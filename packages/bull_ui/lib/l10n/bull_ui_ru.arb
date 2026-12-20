@@ -368,5 +368,6 @@
   "exchangeDefaultWalletNotSet": "Не задан",
   "exchangeDefaultWalletAdd": "Добавить",
   "exchangeLandingCreateAccount": "Создать аккаунт",
-  "exchangeKycRetry": "Retry"
+  "exchangeKycRetry": "Retry",
+  "broadcastSignedTxLede": "Вставьте или отсканируйте подписанную PSBT или необработанную транзакцию с другого устройства."
 }

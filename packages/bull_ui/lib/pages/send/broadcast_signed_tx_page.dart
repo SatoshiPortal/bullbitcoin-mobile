@@ -66,74 +66,76 @@ class BroadcastSignedTxPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = BullUiLocalizations.of(context);
     final reviewing = review != null;
-    final entering = !reviewing && successImage == null;
+    final success = successImage;
+    final entering = !reviewing && success == null;
+    final colors = context.bull;
 
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(
-          title: copy.broadcastSignedTxPageTitle,
-          onBack: onBack,
-        ),
-      ),
-      // Pin actions so the review error does not move them.
-      bottomNavigationBar: entering
-          ? SafeArea(child: _inputActions(copy))
+    return BullPageShell(
+      title: copy.broadcastSignedTxBroadcast,
+      onBack: onBack,
+      // The review section brings its own page gutter.
+      applyHorizontalPadding: entering,
+      // Pin actions so an error does not move them.
+      footer: entering
+          ? _inputActions(copy)
           : reviewing
-          ? SafeArea(child: _broadcastActions(copy))
-          : const SizedBox.shrink(),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            if (entering)
+          ? _broadcastActions(copy)
+          : BullButton.primary(
+              label: copy.broadcastSignedTxDoneButton,
+              onPressed: onDone,
+              uppercase: true,
+            ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (entering) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                copy.broadcastSignedTxPageTitle,
+                style: context.bullType.pageTitle.copyWith(color: colors.text),
+              ),
+            ),
+            const Gap(BullSpacing.xs),
+            BullText(
+              copy.broadcastSignedTxLede,
+              style: context.bullType.body,
+              color: colors.textMuted,
+            ),
+            const Gap(BullSpacing.lg),
+            BullPasteInput(
+              text: '',
+              hint: copy.broadcastSignedTxPasteHint,
+              multiline: true,
+              onChanged: onPaste,
+            ),
+          ],
+          ?review,
+          if (error case final issue? when success == null) ...[
+            const Gap(BullSpacing.md),
+            if (reviewing)
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
+                  horizontal: BullSpacing.page,
                 ),
-                child: BullPasteInput(
-                  text: '',
-                  hint: copy.broadcastSignedTxPasteHint,
-                  onChanged: onPaste,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: context.appColors.error,
+                      size: 20,
+                    ),
+                    const Gap(BullSpacing.xs),
+                    Expanded(child: _errorText(context, issue.localized(copy))),
+                  ],
                 ),
-              ),
-            ?review,
-            if (error case final issue? when successImage == null) ...[
-              const Gap(16),
-              if (reviewing)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: context.appColors.error,
-                        size: 20,
-                      ),
-                      const Gap(8),
-                      Expanded(
-                        child: _errorText(context, issue.localized(copy)),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                _errorText(context, issue.localized(copy)),
-            ],
-            if (successImage case final image?) ...[
-              BullSuccessAnimation(image: image),
-              Padding(
-                padding: const EdgeInsets.only(left: 100, right: 100),
-                child: BullButton.primary(
-                  label: copy.broadcastSignedTxDoneButton,
-                  onPressed: onDone,
-                ),
-              ),
-            ],
+              )
+            else
+              _errorText(context, issue.localized(copy)),
           ],
-        ),
+          if (success != null) BullSuccessAnimation(image: success),
+        ],
       ),
     );
   }
@@ -144,57 +146,70 @@ class BroadcastSignedTxPage extends StatelessWidget {
     color: context.appColors.error,
   );
 
-  Widget _inputActions(BullUiLocalizations copy) => Padding(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullButton.secondary(
-          label: copy.broadcastSignedTxCameraButton,
-          onPressed: onCamera,
-          iconData: Icons.qr_code_scanner,
-        ),
-        const Gap(8),
-        BullButton.secondary(
-          label: copy.broadcastSignedTxNfcButton,
-          onPressed: onNfc,
-          iconData: Icons.nfc,
-        ),
-        const Gap(8),
-        BullButton.secondary(
-          label: copy.broadcastSignedTxPushTxButton,
-          onPressed: onScanPushTx,
-          iconData: Icons.contactless_outlined,
-        ),
-      ],
-    ),
+  /// Prototype `st-broadcast` footer: three borderless sources in one row
+  /// above the Broadcast action, which stays off until a transaction is read.
+  Widget _inputActions(BullUiLocalizations copy) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // Each source is as wide as its own label, so a short one (NFC) leaves
+      // room for a long one instead of truncating it in an equal third. Long
+      // translations or large text wrap onto a second row.
+      Wrap(
+        alignment: WrapAlignment.spaceAround,
+        children: [
+          BullButton.ghost(
+            label: copy.broadcastSignedTxCameraButton,
+            onPressed: onCamera,
+            iconData: Icons.qr_code_scanner,
+            iconFirst: true,
+            compact: true,
+            uppercase: true,
+          ),
+          BullButton.ghost(
+            label: copy.broadcastSignedTxNfcButton,
+            onPressed: onNfc,
+            compact: true,
+            uppercase: true,
+          ),
+          BullButton.ghost(
+            label: copy.broadcastSignedTxPushTxButton,
+            onPressed: onScanPushTx,
+            compact: true,
+            uppercase: true,
+          ),
+        ],
+      ),
+      const Gap(BullSpacing.xs),
+      BullButton.primary(
+        label: forSend ? copy.continueButton : copy.broadcastSignedTxBroadcast,
+        onPressed: null,
+        uppercase: true,
+      ),
+    ],
   );
 
-  Widget _broadcastActions(BullUiLocalizations copy) => Padding(
-    padding: const EdgeInsets.all(BullSpacing.page),
-    child: broadcasting
-        ? Semantics(
-            label: copy.sendSending,
-            liveRegion: true,
-            child: const BullShimmerLine(height: BullSizes.button),
-          )
-        : BullActionStack(
-            primary: BullStackAction(
-              label: forSend
-                  ? copy.continueButton
-                  : copy.broadcastSignedTxBroadcast,
-              onPressed: onBroadcast,
-            ),
-            secondary: [
-              if (showPushTx)
-                BullStackAction(
-                  label: copy.broadcastSignedTxPushTxButton,
-                  onPressed: onSharePushTx,
-                ),
-            ],
+  Widget _broadcastActions(BullUiLocalizations copy) => broadcasting
+      ? Semantics(
+          label: copy.sendSending,
+          liveRegion: true,
+          child: const BullShimmerLine(height: BullSizes.button),
+        )
+      : BullActionStack(
+          primary: BullStackAction(
+            label: forSend
+                ? copy.continueButton
+                : copy.broadcastSignedTxBroadcast,
+            onPressed: onBroadcast,
           ),
-  );
+          secondary: [
+            if (showPushTx)
+              BullStackAction(
+                label: copy.broadcastSignedTxPushTxButton,
+                onPressed: onSharePushTx,
+              ),
+          ],
+        );
 }
 
 typedef BroadcastReviewIdentifier = ({

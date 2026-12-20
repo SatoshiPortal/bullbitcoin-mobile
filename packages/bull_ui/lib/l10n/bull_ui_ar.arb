@@ -846,5 +846,6 @@
   "exchangeDefaultWalletNotSet": "غير محدد",
   "exchangeDefaultWalletAdd": "إضافة",
   "exchangeLandingCreateAccount": "إنشاء حساب",
-  "exchangeKycRetry": "Retry"
+  "exchangeKycRetry": "Retry",
+  "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر."
 }

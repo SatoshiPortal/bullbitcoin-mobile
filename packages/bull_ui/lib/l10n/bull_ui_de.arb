@@ -377,5 +377,6 @@
   "exchangeDefaultWalletNotSet": "Nicht festgelegt",
   "exchangeDefaultWalletAdd": "Hinzufügen",
   "exchangeLandingCreateAccount": "Konto erstellen",
-  "exchangeKycRetry": "Erneut versuchen"
+  "exchangeKycRetry": "Erneut versuchen",
+  "broadcastSignedTxLede": "Füge eine signierte PSBT oder Rohtransaktion von einem anderen Gerät ein oder scanne sie."
 }

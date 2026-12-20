@@ -843,5 +843,6 @@
   "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
   "exchangeDefaultWalletAdd": "เพิ่ม",
   "exchangeLandingCreateAccount": "สร้างบัญชี",
-  "exchangeKycRetry": "ปรึกษา"
+  "exchangeKycRetry": "ปรึกษา",
+  "broadcastSignedTxLede": "วางหรือสแกน PSBT ที่ลงนามแล้วหรือธุรกรรมดิบจากอุปกรณ์อื่น"
 }

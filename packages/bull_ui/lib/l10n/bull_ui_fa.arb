@@ -844,5 +844,6 @@
   "exchangeDefaultWalletNotSet": "تنظیم نشده",
   "exchangeDefaultWalletAdd": "افزودن",
   "exchangeLandingCreateAccount": "ایجاد حساب",
-  "exchangeKycRetry": "Retry"
+  "exchangeKycRetry": "Retry",
+  "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید."
 }

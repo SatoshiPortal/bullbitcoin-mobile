@@ -847,5 +847,6 @@
   "exchangeDefaultWalletNotSet": "सेट नहीं",
   "exchangeDefaultWalletAdd": "जोड़ें",
   "exchangeLandingCreateAccount": "खाता बनाएँ",
-  "exchangeKycRetry": "पुनः प्रयास करें"
+  "exchangeKycRetry": "पुनः प्रयास करें",
+  "broadcastSignedTxLede": "किसी दूसरे डिवाइस से हस्ताक्षरित PSBT या रॉ लेनदेन पेस्ट या स्कैन करें।"
 }

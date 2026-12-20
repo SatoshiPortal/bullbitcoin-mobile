@@ -20,9 +20,6 @@ class _Fees extends Mock implements Fees {}
 
 class _Environment extends Mock implements ActiveEnvironmentReader {}
 
-// BullTopBar renders its title in uppercase.
-Finder _barTitle(String text) => find.text(text.toUpperCase());
-
 void main() {
   testWidgets('mount keeps the signed transaction and fee routes', (
     tester,
@@ -64,7 +61,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_barTitle('Broadcast signed transaction'), findsOneWidget);
+    expect(find.text('Broadcast a signed transaction'), findsOneWidget);
     expect(
       router.namedLocation('broadcastScanQr'),
       '/broadcast-signed-tx/scan-qr',

@@ -843,5 +843,6 @@
   "exchangeDefaultWalletNotSet": "설정 안 됨",
   "exchangeDefaultWalletAdd": "추가",
   "exchangeLandingCreateAccount": "계정 만들기",
-  "exchangeKycRetry": "이름 *"
+  "exchangeKycRetry": "이름 *",
+  "broadcastSignedTxLede": "다른 기기에서 서명된 PSBT 또는 원시 거래를 붙여넣거나 스캔하세요."
 }

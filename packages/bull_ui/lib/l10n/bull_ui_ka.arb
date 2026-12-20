@@ -317,5 +317,6 @@
   "exchangeDefaultWalletNotSet": "არ არის მითითებული",
   "exchangeDefaultWalletAdd": "დამატება",
   "exchangeLandingCreateAccount": "ანგარიშის შექმნა",
-  "exchangeKycRetry": "ხელახლა ცდა"
+  "exchangeKycRetry": "ხელახლა ცდა",
+  "broadcastSignedTxLede": "ჩასვით ან დაასკანერეთ ხელმოწერილი PSBT ან დაუმუშავებელი ტრანზაქცია სხვა მოწყობილობიდან."
 }

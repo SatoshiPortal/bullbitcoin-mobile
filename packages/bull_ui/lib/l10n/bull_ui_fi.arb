@@ -364,5 +364,6 @@
   "exchangeDefaultWalletNotSet": "Ei asetettu",
   "exchangeDefaultWalletAdd": "Lisää",
   "exchangeLandingCreateAccount": "Luo tili",
-  "exchangeKycRetry": "Yritä uudelleen"
+  "exchangeKycRetry": "Yritä uudelleen",
+  "broadcastSignedTxLede": "Liitä tai skannaa allekirjoitettu PSBT tai raakatransaktio toiselta laitteelta."
 }

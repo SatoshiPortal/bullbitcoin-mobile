@@ -365,5 +365,6 @@
   "exchangeDefaultWalletNotSet": "Не задано",
   "exchangeDefaultWalletAdd": "Додати",
   "exchangeLandingCreateAccount": "Створити акаунт",
-  "exchangeKycRetry": "Птиця"
+  "exchangeKycRetry": "Птиця",
+  "broadcastSignedTxLede": "Вставте або відскануйте підписану PSBT чи необроблену транзакцію з іншого пристрою."
 }

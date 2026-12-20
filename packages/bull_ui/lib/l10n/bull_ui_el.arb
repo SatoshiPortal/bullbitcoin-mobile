@@ -843,5 +843,6 @@
   "exchangeDefaultWalletNotSet": "Δεν έχει οριστεί",
   "exchangeDefaultWalletAdd": "Προσθήκη",
   "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
-  "exchangeKycRetry": "Retry"
+  "exchangeKycRetry": "Retry",
+  "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή."
 }

@@ -364,5 +364,6 @@
   "exchangeDefaultWalletNotSet": "未设置",
   "exchangeDefaultWalletAdd": "添加",
   "exchangeLandingCreateAccount": "创建账户",
-  "exchangeKycRetry": "学历"
+  "exchangeKycRetry": "学历",
+  "broadcastSignedTxLede": "粘贴或扫描来自其他设备的已签名 PSBT 或原始交易。"
 }

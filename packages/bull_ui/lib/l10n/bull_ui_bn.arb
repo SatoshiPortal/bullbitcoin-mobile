@@ -847,5 +847,6 @@
   "exchangeDefaultWalletNotSet": "সেট করা নেই",
   "exchangeDefaultWalletAdd": "যোগ করুন",
   "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
-  "exchangeKycRetry": "পুনরায় চেষ্টা করুন"
+  "exchangeKycRetry": "পুনরায় চেষ্টা করুন",
+  "broadcastSignedTxLede": "অন্য ডিভাইস থেকে একটি স্বাক্ষরিত PSBT বা র ট্রান্স্যাকশন পেস্ট বা স্ক্যান করুন।"
 }

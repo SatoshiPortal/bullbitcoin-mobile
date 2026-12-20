@@ -309,5 +309,6 @@
   "exchangeDefaultWalletNotSet": "Սահմանված չէ",
   "exchangeDefaultWalletAdd": "Ավելացնել",
   "exchangeLandingCreateAccount": "Ստեղծել հաշիվ",
-  "exchangeKycRetry": "Կրկին փորձել"
+  "exchangeKycRetry": "Կրկին փորձել",
+  "broadcastSignedTxLede": "Փակցրեք կամ սկանավորեք ստորագրված PSBT կամ հում գործարք այլ սարքից։"
 }

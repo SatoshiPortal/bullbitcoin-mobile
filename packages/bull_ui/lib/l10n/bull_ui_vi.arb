@@ -308,5 +308,6 @@
   "exchangeDefaultWalletNotSet": "Chưa đặt",
   "exchangeDefaultWalletAdd": "Thêm",
   "exchangeLandingCreateAccount": "Tạo tài khoản",
-  "exchangeKycRetry": "Thử lại"
+  "exchangeKycRetry": "Thử lại",
+  "broadcastSignedTxLede": "Dán hoặc quét một PSBT đã ký hoặc giao dịch thô từ thiết bị khác."
 }

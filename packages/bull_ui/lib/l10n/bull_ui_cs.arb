@@ -843,5 +843,6 @@
   "exchangeDefaultWalletNotSet": "Nenastaveno",
   "exchangeDefaultWalletAdd": "Přidat",
   "exchangeLandingCreateAccount": "Vytvořit účet",
-  "exchangeKycRetry": "Hledat"
+  "exchangeKycRetry": "Hledat",
+  "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení."
 }

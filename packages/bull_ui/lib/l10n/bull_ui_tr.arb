@@ -843,5 +843,6 @@
   "exchangeDefaultWalletNotSet": "Ayarlanmadı",
   "exchangeDefaultWalletAdd": "Ekle",
   "exchangeLandingCreateAccount": "Hesap oluştur",
-  "exchangeKycRetry": "Retry"
+  "exchangeKycRetry": "Retry",
+  "broadcastSignedTxLede": "Başka bir cihazdan imzalı bir PSBT veya ham işlem yapıştırın ya da tarayın."
 }

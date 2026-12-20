@@ -563,5 +563,6 @@
   "exchangeDefaultWalletNotSet": "Не е зададен",
   "exchangeDefaultWalletAdd": "Добави",
   "exchangeLandingCreateAccount": "Създай акаунт",
-  "exchangeKycRetry": "Повтори"
+  "exchangeKycRetry": "Повтори",
+  "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство."
 }

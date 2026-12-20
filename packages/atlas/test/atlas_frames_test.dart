@@ -1941,9 +1941,9 @@ void main() {
     final entry = entryOf('send-broadcast');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     expect(_location(tester), entry.path);
-    expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+    expect(find.text('PSBT or transaction hex'), findsOneWidget);
 
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
@@ -1961,7 +1961,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
 
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
@@ -1989,7 +1989,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('send-broadcast').path);
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(_location(tester), entry.path);
@@ -2056,7 +2056,7 @@ void main() {
       isNotNull,
     );
     expect(find.byType(BroadcastTransactionReview), findsNothing);
-    final done = find.widgetWithText(BullButton, 'Done');
+    final done = find.widgetWithText(BullButton, 'DONE');
     await tester.ensureVisible(done);
     await tester.tap(done);
     await tester.pumpAndSettle();
@@ -2113,7 +2113,7 @@ void main() {
     );
     final page = find.byType(BroadcastSignedTxPage);
     final review = find.byType(BroadcastTransactionReview);
-    final input = find.text('Paste a PSBT or transaction HEX');
+    final input = find.text('PSBT or transaction hex');
     Future<void> choose(String value) async {
       variant.value = value;
       await tester.pumpAndSettle();
@@ -2171,7 +2171,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast').path);
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
   });
@@ -2186,14 +2186,14 @@ void main() {
     final broadcast = entryOf('send-broadcast');
     expect(_location(tester), broadcast.path);
 
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     await tester.tap(find.byTooltip('Close'));
     await pumpScannerTransition(tester);
     expect(_location(tester), broadcast.path);
 
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
     await tester.tap(find.byTooltip('Back'));

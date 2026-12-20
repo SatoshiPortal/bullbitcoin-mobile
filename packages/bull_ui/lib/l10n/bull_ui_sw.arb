@@ -308,5 +308,6 @@
   "exchangeDefaultWalletNotSet": "Haijawekwa",
   "exchangeDefaultWalletAdd": "Ongeza",
   "exchangeLandingCreateAccount": "Fungua akaunti",
-  "exchangeKycRetry": "Jaribu Tena"
+  "exchangeKycRetry": "Jaribu Tena",
+  "broadcastSignedTxLede": "Bandika au changanua PSBT iliyosainiwa au muamala ghafi kutoka kifaa kingine."
 }
