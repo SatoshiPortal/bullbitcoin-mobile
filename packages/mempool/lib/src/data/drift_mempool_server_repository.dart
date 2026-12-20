@@ -5,6 +5,13 @@ import 'package:mempool/src/domain/entities/mempool_server.dart';
 import 'package:mempool/src/domain/mempool_failure.dart';
 import 'package:mempool/src/domain/repositories/mempool_server_repository.dart';
 import 'package:primitives/primitives.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
+
+/// A storage error described without its text: a [SqliteException] quotes the
+/// statement parameters, which here include a custom server URL.
+String _describe(Object error) => error is SqliteException
+    ? '${error.runtimeType} code=${error.resultCode}'
+    : error.runtimeType.toString();
 
 class DriftMempoolServerRepository implements MempoolServerRepository {
   final MempoolDao _datasource;
@@ -23,8 +30,12 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
       await _datasource.store(model);
       return const Ok(null);
     } catch (e, st) {
-      log.severe(message: 'Failed to save mempool server', error: e, trace: st);
-      return Err(MempoolSaveFailure(e.toString()));
+      log.severe(
+        message: 'Failed to save mempool server',
+        error: _describe(e),
+        trace: st,
+      );
+      return Err(MempoolSaveFailure(_describe(e)));
     }
   }
 
@@ -51,10 +62,10 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch custom mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
-      return Err(MempoolLoadFailure(MempoolServerKind.custom, e.toString()));
+      return Err(MempoolLoadFailure(MempoolServerKind.custom, _describe(e)));
     }
   }
 
@@ -88,11 +99,11 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to fetch default mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
       return Err(
-        MempoolLoadFailure(MempoolServerKind.defaultServer, e.toString()),
+        MempoolLoadFailure(MempoolServerKind.defaultServer, _describe(e)),
       );
     }
   }
@@ -111,10 +122,10 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     } catch (e, st) {
       log.severe(
         message: 'Failed to delete custom mempool server',
-        error: e,
+        error: _describe(e),
         trace: st,
       );
-      return Err(MempoolDeleteFailure(e.toString()));
+      return Err(MempoolDeleteFailure(_describe(e)));
     }
   }
 
