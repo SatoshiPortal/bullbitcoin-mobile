@@ -28,8 +28,6 @@ class Bbqr {
 
   Bbqr();
 
-  bool get isScanningBbqr => parts.isNotEmpty && options != null;
-
   Future<(ScannedTransaction?, Bbqr)> scanTransaction(String payload) async {
     if (!BbqrOptions.isValid(payload)) {
       try {
