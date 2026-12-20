@@ -164,16 +164,10 @@ class SpWalletDetailPage extends StatelessWidget {
           ),
           slivers: [
             if (isLoading)
-              SliverToBoxAdapter(
-                child: BullFadingLinearProgress(
-                  trigger: true,
-                  height:
-                      Theme.of(context)
-                          .progressIndicatorTheme
-                          .linearMinHeight ??
-                      4,
-                  backgroundColor: context.bull.surface,
-                  foregroundColor: context.bull.primary,
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
+                  child: Center(child: BullLoader.small()),
                 ),
               ),
             SliverToBoxAdapter(

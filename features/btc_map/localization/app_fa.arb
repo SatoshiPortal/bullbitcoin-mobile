@@ -47,5 +47,7 @@
   "merchantMapWebsite": "وب‌سایت",
   "merchantMapZoomInForMore": "نمایش {shown} مکان نزدیک‌تر از {total}. برای دیدن بقیه بزرگ‌نمایی کنید.",
   "merchantMapZoomInToSeeNearby": "برای دیدن مکان‌های نزدیک، نقشه را بزرگ‌نمایی کنید",
-  "merchantMapLinkFailed": "این پیوند باز نشد"
+  "merchantMapLinkFailed": "این پیوند باز نشد",
+  "merchantMapFilterTitle": "فیلتر مکان‌ها",
+  "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی"
 }

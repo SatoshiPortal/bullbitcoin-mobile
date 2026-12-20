@@ -41,5 +41,7 @@
   "merchantMapWebsite": "ვებსაიტი",
   "merchantMapZoomInForMore": "ნაჩვენებია უახლოესი {shown} / {total}. დანარჩენის სანახავად გაადიდეთ.",
   "merchantMapZoomInToSeeNearby": "ახლომდებარე ადგილების სანახავად გაადიდეთ რუკა",
-  "merchantMapLinkFailed": "ამ ბმულის გახსნა ვერ მოხერხდა"
+  "merchantMapLinkFailed": "ამ ბმულის გახსნა ვერ მოხერხდა",
+  "merchantMapFilterTitle": "ადგილების ფილტრი",
+  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით"
 }

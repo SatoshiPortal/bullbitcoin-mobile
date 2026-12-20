@@ -47,5 +47,7 @@
   "merchantMapWebsite": "Web sitesi",
   "merchantMapZoomInForMore": "{total} yerden en yakın {shown} tanesi gösteriliyor. Kalanları görmek için yakınlaştırın.",
   "merchantMapZoomInToSeeNearby": "Yakındaki yerleri görmek için haritayı yakınlaştırın",
-  "merchantMapLinkFailed": "Bu bağlantı açılamadı"
+  "merchantMapLinkFailed": "Bu bağlantı açılamadı",
+  "merchantMapFilterTitle": "Yerleri filtrele",
+  "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele"
 }

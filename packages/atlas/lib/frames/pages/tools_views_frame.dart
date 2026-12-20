@@ -15,7 +15,6 @@ class ToolsViewsFrame extends StatelessWidget {
     builder: (context) => ViewsPage(
       copy: (
         title: 'Views',
-        backLabel: MaterialLocalizations.of(context).backButtonTooltip,
         addLabel: 'Add a view',
         renameLabel: 'Rename',
         deleteLabel: 'Delete',

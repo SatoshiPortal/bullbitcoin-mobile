@@ -27,7 +27,7 @@ class FeeSourcePage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     title: title,
     onBack: onBack,
-    progress: BullFadingLinearProgress(trigger: busy),
+    progress: busy ? const Center(child: BullLoader.small()) : null,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

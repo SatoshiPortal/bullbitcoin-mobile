@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:secrets/storage.dart' show ViewSummary;
 
 import '../generated/l10n/views_localizations.dart';
@@ -24,7 +23,6 @@ final class ViewsView extends StatelessWidget {
         return ViewsPage(
           copy: (
             title: l10n.viewsTitle,
-            backLabel: MaterialLocalizations.of(context).backButtonTooltip,
             addLabel: l10n.viewsAdd,
             renameLabel: l10n.viewRename,
             deleteLabel: l10n.viewDelete,

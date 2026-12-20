@@ -110,10 +110,6 @@ class _MerchantListSheetState extends State<MerchantListSheet> {
                       state: state,
                       searchFocus: _searchFocus,
                       isOpen: _isOpen,
-                      onCategorySelected: (category) {
-                        context.read<MapCubit>().selectCategory(category);
-                        _animateTo(_halfSize);
-                      },
                     ),
                   ),
                   if (_isOpen)

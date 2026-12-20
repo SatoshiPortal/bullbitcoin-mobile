@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullSummaryRow;
+import 'package:bull_ui/bull_ui.dart' show BullLoader, BullSummaryRow;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:silent/src/domain/sp_config.dart';
@@ -177,10 +176,7 @@ class _FirstScanViewState extends State<_FirstScanView> {
     );
   }
 
-  static const _loading = Align(
-    alignment: Alignment.topCenter,
-    child: BullFadingLinearProgress(trigger: true),
-  );
+  static const _loading = Center(child: BullLoader.large());
 
   Widget _chooser(BuildContext context, int min, int tip) {
     final loc = context.silentLoc;

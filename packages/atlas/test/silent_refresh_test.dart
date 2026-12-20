@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/bull_ui.dart' show BullStatusTone;
+import 'package:bull_ui/bull_ui.dart' show BullLoader, BullStatusTone;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,22 +55,17 @@ void main() {
         ),
       ),
     );
-    // The loading bar is the only visible line; the wallet home adds no
-    // refresh line of its own, so a pull leaves it in place.
-    Iterable<Element> visibleLines() =>
-        find.byType(LinearProgressIndicator).evaluate().where((element) {
-          final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
-          return fade == null || fade.opacity.value > 0;
-        });
-    expect(visibleLines(), hasLength(1));
+    // The loading indicator stays in place through a pull without adding
+    // a refresh line of its own.
+    expect(find.byType(BullLoader), findsOneWidget);
     await expectFrameRefresh(
       tester,
       first: find.text('Coins'),
       slow: find.byKey(balance),
-      pageProgress: find.byType(LinearProgressIndicator),
+      pageProgress: find.byType(BullLoader),
       refreshLine: false,
       settle: false,
     );
-    expect(visibleLines(), hasLength(1));
+    expect(find.byType(BullLoader), findsOneWidget);
   });
 }

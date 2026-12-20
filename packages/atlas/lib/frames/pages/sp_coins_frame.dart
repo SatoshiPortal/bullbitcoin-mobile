@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
@@ -22,6 +23,7 @@ class SpCoinsFrame extends StatelessWidget {
       return SpCoinsPage(
         title: 'Coins',
         emptyLabel: 'No coins yet',
+        onBack: () => AtlasLink.back(context),
         coins: [
           for (final payment in spDemoScannedPayments(
             hasScanned: demo.silentHasScanned,
@@ -34,6 +36,8 @@ class SpCoinsFrame extends StatelessWidget {
               statusIcon: Icons.check_circle,
               statusColor: accent,
               statusLabel: 'Unspent',
+              onTap: null,
+              tapLabel: null,
             ),
         ],
       );

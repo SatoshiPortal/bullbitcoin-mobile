@@ -8,6 +8,8 @@ typedef SpCoinRowData = ({
   IconData statusIcon,
   Color statusColor,
   String statusLabel,
+  VoidCallback? onTap,
+  String? tapLabel,
 });
 
 class SpBadge extends StatelessWidget {
@@ -40,13 +42,11 @@ class SpCoinsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => BullScaffold(
     appBar: AppBar(
-      leading: BackButton(onPressed: onBack),
-      title: Text(
-        title,
-        style: context.bullType.subtitle.copyWith(fontWeight: FontWeight.w500),
-      ),
+      forceMaterialTransparency: true,
+      automaticallyImplyLeading: false,
+      flexibleSpace: BullTopBar(title: title, onBack: onBack),
     ),
     body: SafeArea(
       child: coins.isEmpty
@@ -58,22 +58,33 @@ class SpCoinsPage extends StatelessWidget {
                 ),
               ),
             )
-          : ListView.builder(
+          : ListView.separated(
+              padding: const EdgeInsets.symmetric(
+                horizontal: BullSpacing.page,
+                vertical: BullSpacing.sm,
+              ),
               itemCount: coins.length,
+              separatorBuilder: (context, _) => Divider(
+                height: BullSizes.borderHairline,
+                thickness: BullSizes.borderHairline,
+                color: context.bull.outlineVariant,
+              ),
               itemBuilder: (context, index) {
                 final coin = coins[index];
-                return ListTile(
+                return BullListRow(
                   leading: coin.badge,
-                  title: Text(coin.amount),
-                  subtitle: Text(
-                    coin.subtitle,
-                    style: context.bullType.label
-                        .copyWith(fontWeight: FontWeight.w400)
-                        .copyWith(color: context.bull.textMuted),
-                  ),
+                  title: coin.subtitle,
+                  value: coin.amount,
+                  showChevron: false,
+                  onTap: coin.onTap,
+                  tapLabel: coin.tapLabel,
                   trailing: Tooltip(
                     message: coin.statusLabel,
-                    child: Icon(coin.statusIcon, color: coin.statusColor),
+                    child: BullIcon(
+                      coin.statusIcon,
+                      size: 20,
+                      color: coin.statusColor,
+                    ),
                   ),
                 );
               },

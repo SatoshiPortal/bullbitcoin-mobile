@@ -221,5 +221,13 @@
   "merchantMapLinkFailed": "Couldn't open this link",
   "@merchantMapLinkFailed": {
     "description": "Merchant map details: no app on the device could open the tapped phone, email or web link"
+  },
+  "merchantMapFilterTitle": "Filter places",
+  "@merchantMapFilterTitle": {
+    "description": "Title of the merchant category filter sheet"
+  },
+  "merchantMapFilterTooltip": "Filter places by category",
+  "@merchantMapFilterTooltip": {
+    "description": "Tooltip for the merchant map filter button"
   }
 }
