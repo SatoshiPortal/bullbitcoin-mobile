@@ -4,11 +4,11 @@ name: Cache Warmer
 # between PRs. Caches saved on the base branch ARE visible to every PR
 # targeting it. This workflow runs the shared setup (FVM SDK, pub, build_runner
 # outputs) on each develop push so every fresh PR restores warm caches instead
-# of paying the full ~10min prefix. Matrix over both arches because the
-# analyze_and_test jobs run on x64 (checks) and arm64 (integration), and the
-# FVM + build_runner caches are arch-keyed. It is also the only writer of the
-# pub and Cargo source caches: build_runner runs the Native Assets hooks, which
-# compile the in-repo Rust crates and fetch their sources.
+# of paying the full ~10min prefix. All analyze_and_test jobs now run on x64
+# (`ubuntu-24.04`), so only the x64 leg is warmed. It is also the only writer of
+# the FVM, pub, Cargo, build_runner and Native Assets hook caches: build_runner
+# runs the Native Assets hooks, which compile the in-repo Rust crates and fetch
+# their sources.
 on:
   push:
     branches:
@@ -33,25 +33,12 @@ concurrency:
 
 jobs:
   warm:
-    strategy:
-      # The two arch legs are fully independent seeds — one arch's transient
-      # failure must not cancel the other's warm.
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     # A cold warm compiles every Rust crate for the host and runs every member's build_runner (40-55 min on 2026-11-24). With 45 minutes, the x64 leg timed out during setup and skipped its save steps in every sampled run since 2026-11-23.
     timeout-minutes: 90
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # The arm64 partner image keeps a few large preinstalled toolchains; removing them inline takes seconds. x64 runners have ~86 GB free before setup, which uses at most ~14 GB.
-      - name: Free disk space (arm64, inline)
-        if: ${{ runner.arch == 'ARM64' }}
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet /opt/ghc || true
-          df -h /
 
       - name: Flutter setup
         id: setup
@@ -61,6 +48,13 @@ jobs:
 
       # The composite only restores caches and computes their canonical keys;
       # this workflow is the single writer on develop, skipping saves when exact hits exist.
+      - name: Save FVM cache
+        if: ${{ steps.setup.outputs.fvm-cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/fvm/versions
+          key: ${{ steps.setup.outputs.fvm-cache-key }}
+
       - name: Save pub cache
         if: ${{ steps.setup.outputs.pub-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

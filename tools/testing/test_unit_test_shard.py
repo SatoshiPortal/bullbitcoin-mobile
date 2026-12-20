@@ -228,6 +228,75 @@ class UnitTestShardTest(unittest.TestCase):
         self.assertEqual([arg for arg in traced_args if arg != "-v"], plain_args)
         self.assertFalse(any(arg.endswith("_test.dart") for arg in plain_args))
 
+    def test_root_packages_run_from_workspace_root_with_prefixed_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ws = Path(directory)
+            pkg = ws / "packages" / "rust_bindings"
+            other = ws / "packages" / "exchange"
+            for root in (pkg, other):
+                for name in ("a_test.dart", "b_test.dart", "c_test.dart"):
+                    (root / "test" / name).parent.mkdir(parents=True, exist_ok=True)
+                    (root / "test" / name).write_text("")
+            bin_dir = ws / "bin"
+            bin_dir.mkdir()
+            fvm = bin_dir / "fvm"
+            fvm.write_text('#!/bin/sh\npwd -P\nprintf "%s\\n" "$@"\n')
+            fvm.chmod(0o755)
+            base_env = dict(
+                os.environ,
+                PATH=f"{bin_dir}:{os.environ['PATH']}",
+                UNIT_TEST_WORKSPACE_ROOT=str(ws),
+                UNIT_TEST_ROOT_PACKAGES="ark,onion,rust_bindings",
+                TEST_TOTAL_SHARDS="1",
+                TEST_SHARD_INDEX="0",
+            )
+            unsharded = subprocess.run(
+                ["bash", str(SCRIPT), "flutter", "--reporter=compact"],
+                cwd=pkg,
+                env=dict(base_env, MELOS_PACKAGE_NAME="rust_bindings"),
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            sharded_lines = []
+            for idx in range(2):
+                res = subprocess.run(
+                    ["bash", str(SCRIPT), "dart", "--reporter=compact"],
+                    cwd=pkg,
+                    env=dict(base_env, MELOS_PACKAGE_NAME="rust_bindings", TEST_TOTAL_SHARDS="2", TEST_SHARD_INDEX=str(idx)),
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                lines = res.stdout.splitlines()
+                self.assertEqual(lines[1], str(ws.resolve()))
+                sharded_lines.extend(l for l in lines if l.endswith("_test.dart"))
+            ordinary = subprocess.run(
+                ["bash", str(SCRIPT), "flutter", "--reporter=compact"],
+                cwd=other,
+                env=dict(base_env, MELOS_PACKAGE_NAME="exchange"),
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertEqual(unsharded.returncode, 0, unsharded.stderr)
+        u_lines = unsharded.stdout.splitlines()
+        self.assertEqual(u_lines[0], str(ws.resolve()))
+        self.assertIn("packages/rust_bindings/test", u_lines)
+        self.assertEqual(
+            sorted(sharded_lines),
+            [
+                "packages/rust_bindings/test/a_test.dart",
+                "packages/rust_bindings/test/b_test.dart",
+                "packages/rust_bindings/test/c_test.dart",
+            ],
+        )
+        self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
+        o_lines = ordinary.stdout.splitlines()
+        self.assertEqual(o_lines[0], str(other.resolve()))
+        self.assertIn("test", o_lines)
+
 
 if __name__ == "__main__":
     unittest.main()

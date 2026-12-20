@@ -6,7 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 // the bridge. Checked on the bindings the app ships, not a standalone build.
 void main() {
   test('the BWK bindings never expose ScanMode::Continuous', () {
-    final bindings = Directory('lib/src/rust/third_party/dart_bwk');
+    final packageRoot = Directory('packages/rust_bindings').existsSync()
+        ? 'packages/rust_bindings'
+        : '.';
+    final bindings = Directory(
+      '$packageRoot/lib/src/rust/third_party/dart_bwk',
+    );
     expect(bindings.existsSync(), isTrue, reason: bindings.path);
     final files = bindings
         .listSync(recursive: true)
