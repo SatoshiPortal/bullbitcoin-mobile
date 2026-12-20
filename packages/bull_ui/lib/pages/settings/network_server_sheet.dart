@@ -41,18 +41,18 @@ class NetworkOnionHint extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      BullSettingsEntryItem(
-        icon: Icons.vpn_lock,
-        title: title,
-        onTap: onOpenTor,
+      BullListGroup(
+        children: [
+          BullListRow(
+            leading: BullIcon(Icons.vpn_lock, color: context.bull.text),
+            title: title,
+            onTap: onOpenTor,
+          ),
+        ],
       ),
-      const Gap(8),
-      BullInfoCard(
-        description: description,
-        tagColor: context.bull.primary,
-        bgColor: context.bull.surfaceContainer,
-      ),
-      const Gap(8),
+      const Gap(BullSpacing.sm),
+      BullNotice(body: description, tone: BullNoticeTone.info),
+      const Gap(BullSpacing.sm),
     ],
   );
 }

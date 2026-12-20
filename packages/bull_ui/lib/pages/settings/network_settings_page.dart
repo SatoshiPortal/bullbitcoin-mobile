@@ -31,13 +31,7 @@ class NetworkSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullRefreshScope.share(
     child: BullScaffold(
       appBar: _NetworkSettingsBar(
-        bar: SettingsPageBar(
-          title: title,
-          onBack: onBack,
-          onAction: onRefresh,
-          actionIcon: Icons.refresh,
-          actionTooltip: refreshLabel,
-        ),
+        bar: SettingsPageBar(title: title, onBack: onBack),
         busy: busy,
       ),
       body: body,
@@ -123,21 +117,23 @@ class ServiceStatusBody extends StatelessWidget {
         sliver: SliverList.list(
           children: [
             if (error case final message?) ...[
-              BullText(
-                message,
-                style: context.bullType.body,
-                color: context.bull.error,
+              BullNotice(
+                body: message,
+                tone: BullNoticeTone.error,
+                tinted: true,
               ),
-              const SizedBox(height: 16),
+              const Gap(BullSpacing.md),
             ],
-            for (final item in items) ...[
-              ServiceStatusRow(
-                label: item.label,
-                status: item.status,
-                indicator: item.indicator,
-              ),
-              const Gap(BullSpacing.sm),
-            ],
+            BullListGroup(
+              children: [
+                for (final item in items)
+                  ServiceStatusRow(
+                    label: item.label,
+                    status: item.status,
+                    indicator: item.indicator,
+                  ),
+              ],
+            ),
             const Gap(BullSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -191,35 +187,38 @@ class ServiceStatusRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(
-          shape: .circle,
-          color: switch (indicator) {
-            ServiceIndicator.online => context.bull.success,
-            ServiceIndicator.offline => context.bull.error,
-            ServiceIndicator.muted => context.bull.textMuted,
-          },
-        ),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
+      child: Row(
+        children: [
+          BullStatusDot(
+            tone: switch (indicator) {
+              ServiceIndicator.online => BullStatusTone.success,
+              ServiceIndicator.offline => BullStatusTone.error,
+              ServiceIndicator.muted => BullStatusTone.neutral,
+            },
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: BullText(
+              label,
+              style: context.bullType.body.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              color: context.bull.text,
+            ),
+          ),
+          const SizedBox(width: 12),
+          BullText(
+            status,
+            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+            color: context.bull.textMuted,
+          ),
+        ],
       ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: BullText(
-          label,
-          style: context.bullType.body,
-          color: context.bull.onSurface,
-        ),
-      ),
-      const SizedBox(width: 12),
-      BullText(
-        status,
-        style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-        color: context.bull.onSurfaceVariant,
-      ),
-    ],
+    ),
   );
 }
 
