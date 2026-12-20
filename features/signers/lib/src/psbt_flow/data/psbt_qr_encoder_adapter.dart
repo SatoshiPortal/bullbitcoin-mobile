@@ -47,7 +47,8 @@ class PsbtQrEncoderAdapter implements PsbtQrEncoderPort {
     } catch (e, st) {
       // Anything else that goes wrong here still leaves the user with no QR,
       // so it maps to the encoding failure rather than a vaguer catch-all. The
-      // raw reason goes to the logs, never to the screen.
+      // error type goes to the logs, never the raw reason, and nothing to the
+      // screen.
       log.severe(
         message: 'Unexpected failure encoding PSBT as $qrType QR',
         error: e.runtimeType,

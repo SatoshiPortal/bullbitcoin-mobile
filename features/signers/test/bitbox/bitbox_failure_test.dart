@@ -59,6 +59,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp('bitbox-log-');
       addTearDown(() async {
         await log.flush();
+        log = Logger.replace(directory: Directory.current);
         await directory.delete(recursive: true);
       });
       log = Logger.replace(directory: directory);
@@ -78,6 +79,35 @@ void main() {
         expect(line, isNot(contains('sentinel-bitbox')));
       }
     });
+
+    test(
+      'logs the foreign error type of a mapped unexpected failure',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'bitbox-map-log-',
+        );
+        addTearDown(() async {
+          await log.flush();
+          log = Logger.replace(directory: Directory.current);
+          await directory.delete(recursive: true);
+        });
+        log = Logger.replace(directory: directory);
+        when(() => datasource.getMasterFingerprint(any()))
+            .thenThrow(const BitBoxUnexpectedFailure('SocketException'));
+
+        final result = await repository.getMasterFingerprint(_device);
+
+        expect((result as Err).failure, isA<BitBoxUnexpectedFailure>());
+        final lines = await log.readLogs();
+        expect(
+          lines.where(
+            (line) =>
+                line.contains('BitBoxUnexpectedFailure (SocketException)'),
+          ),
+          isNotEmpty,
+        );
+      },
+    );
 
     test('passes through a semantic BitBoxFailure unchanged', () async {
       when(() => datasource.getMasterFingerprint(any()))

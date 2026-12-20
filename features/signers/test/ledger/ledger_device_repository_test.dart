@@ -120,6 +120,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp('ledger-log-');
       addTearDown(() async {
         await log.flush();
+        log = Logger.replace(directory: Directory.current);
         await directory.delete(recursive: true);
       });
       log = Logger.replace(directory: directory);
@@ -139,7 +140,9 @@ void main() {
         scriptType: ScriptType.bip84,
       );
 
-      expect((result as Err).failure.logMessage, contains('6985'));
+      final logMessage = (result as Err).failure.logMessage;
+      expect(logMessage, contains('6985'));
+      expect(logMessage, isNot(contains('sentinel-ledger')));
       final lines = await log.readLogs();
       expect(
         lines.where((line) => line.contains('Ledger operation failed sw=6985')),

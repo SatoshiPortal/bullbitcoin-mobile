@@ -175,24 +175,28 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
   }
 
   /// Interprets a raw device/SDK error string into a typed failure by APDU
-  /// status word. The raw reason is carried in [Failure.logMessage] for logs
-  /// only; it is never rendered by the UI.
+  /// status word. [Failure.logMessage] carries only the error type and the
+  /// status word, never the raw text, so it is safe to log; the UI never
+  /// renders it.
   LedgerFailure _interpretRawError(Object error) {
     final raw = error.toString();
+    final code = _extractApduCode(raw);
+    final safe = code == null
+        ? error.runtimeType.toString()
+        : '${error.runtimeType} sw=$code';
 
     // The Ledger SDK reports a busy device as free text, not an APDU code.
-    if (_deviceBusyPattern.hasMatch(raw)) return LedgerDeviceBusyFailure(raw);
+    if (_deviceBusyPattern.hasMatch(raw)) return LedgerDeviceBusyFailure(safe);
 
-    final code = _extractApduCode(raw);
     if (code != null) {
-      if (code == '6985') return LedgerRejectedByUserFailure(raw);
-      if (code == '5515') return LedgerDeviceLockedFailure(raw);
+      if (code == '6985') return LedgerRejectedByUserFailure(safe);
+      if (code == '5515') return LedgerDeviceLockedFailure(safe);
       const appNotOpenCodes = {'6e01', '6a87', '6d02', '6511', '6e00'};
       if (appNotOpenCodes.contains(code)) {
-        return LedgerBitcoinAppNotOpenFailure(raw);
+        return LedgerBitcoinAppNotOpenFailure(safe);
       }
     }
-    return LedgerUnexpectedFailure(raw);
+    return LedgerUnexpectedFailure(safe);
   }
 
   static final RegExp _deviceBusyPattern = RegExp(

@@ -447,7 +447,7 @@ class BitBoxDeviceDatasource {
     if (error is BitBoxFailure) return error;
 
     return _interpretOperationError(error.toString()) ??
-        BitBoxUnexpectedFailure(error.toString());
+        BitBoxUnexpectedFailure(error.runtimeType.toString());
   }
 
   /// Error text patterns the bridge currently emits, mapped to typed
