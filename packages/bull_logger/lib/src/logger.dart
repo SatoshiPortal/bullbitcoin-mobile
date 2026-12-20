@@ -330,7 +330,8 @@ class Logger {
   /// [trace] is persisted locally and forwarded to the reporter on the normal path when one is configured.
   /// Persists and flushes locally, then invokes the optional reporter on the normal path.
   /// App reporting requires an enabled SDK and user consent; reentrant calls write locally only.
-  /// The local sanitizer does not sanitize reporter arguments: keep [message] and [error] free of sensitive data.
+  /// The local row keeps only the type of [error] (or a [String] as given); the reporter receives the original object.
+  /// The local sanitizer does not sanitize reporter arguments: keep [message] free of sensitive data.
   ///
   /// Optional [category] attaches a `category=<name>` Sentry tag for
   /// crash-cache filtering (e.g. [ReportCategory.migration] for
@@ -350,14 +351,18 @@ class Logger {
       _emitDirect(
         level: 'SEVERE',
         message: message ?? error.runtimeType.toString(),
-        error: error.toString(),
+        error: _persistedError(error),
         trace: trace.toString(),
       );
       return;
     }
 
     try {
-      logger.severe(message ?? error.runtimeType.toString(), error, trace);
+      logger.severe(
+        message ?? error.runtimeType.toString(),
+        _persistedError(error),
+        trace,
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('[logger.severe failed] ${_describeError(e)}');
     }
@@ -403,14 +408,18 @@ class Logger {
       _emitDirect(
         level: 'SHOUT',
         message: message,
-        error: error?.toString() ?? '',
+        error: error == null ? '' : _persistedError(error),
         trace: trace?.toString() ?? '',
       );
       return;
     }
 
     try {
-      logger.shout(message, error, trace);
+      logger.shout(
+        message,
+        error == null ? null : _persistedError(error),
+        trace,
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('[logger.shout failed] ${_describeError(e)}');
     }
@@ -519,6 +528,16 @@ class Logger {
     FileSystemException(:final osError?) =>
       '${error.runtimeType} errno=${osError.errorCode}',
     _ => error.runtimeType.toString(),
+  };
+
+  /// The error column of a local severe or shout row. A [String] is kept as
+  /// the call site's own safe label and a [Type] as its name; any other object
+  /// is reduced to [_describeError], never its `toString()`. The reporter still
+  /// receives the original object, which `Report.beforeSend` scrubs.
+  static String _persistedError(Object error) => switch (error) {
+    String() => error,
+    Type() => error.toString(),
+    _ => _describeError(error),
   };
 
   /// Logs internal logger failures without calling severe() (which would
