@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:recoverbull/recoverbull.dart';
@@ -750,6 +751,150 @@ void main() {
         expect(err(result), isA<InvalidVaultFailure>());
         expect(storage.entries, isEmpty);
       },
+    );
+  });
+
+  group('find and contains lookup budget', () {
+    test('clean absence settles after 2 reads for find and contains', () async {
+      final findStorage = FakeSecureStoragePlatform();
+      expect(
+        ok(
+          await secretsWith(findStorage)
+              .find(words: words, language: Language.english),
+        ),
+        isNull,
+      );
+      expect(findStorage.reads, 2);
+
+      final containsStorage = FakeSecureStoragePlatform();
+      expect(
+        ok(
+          await secretsWith(containsStorage)
+              .contains(words: words, language: Language.english),
+        ),
+        isFalse,
+      );
+      expect(containsStorage.reads, 2);
+    });
+
+    test('rescues a single transient null and logs lookup budget', () async {
+      final storage = FakeSecureStoragePlatform(
+        entries: {'seed_73c5da0a': mnemonicEntry},
+        scripted: [null],
+      );
+      final messages = <String>[];
+      final previous = debugPrint;
+      debugPrint = (message, {wrapWidth}) {
+        if (message != null) messages.add(message);
+      };
+      try {
+        final found = ok(
+          await secretsWith(storage)
+              .find(words: words, language: Language.english),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(found?.id, id);
+        expect(storage.reads, 2);
+        final logged = messages.join('\n');
+        expect(logged, contains('RETRY_RESCUE'));
+        expect(logged, contains('(lookup)'));
+      } finally {
+        debugPrint = previous;
+      }
+    });
+
+    test('rescues a single transient empty read', () async {
+      final storage = FakeSecureStoragePlatform(
+        entries: {'seed_73c5da0a': mnemonicEntry},
+        scripted: [''],
+      );
+      final found = ok(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(found?.id, id);
+      expect(storage.reads, 2);
+    });
+
+    test('rescues a single transient read exception', () async {
+      final storage = FakeSecureStoragePlatform(
+        entries: {'seed_73c5da0a': mnemonicEntry},
+        scripted: [Exception('flaky keystore')],
+      );
+      final found = ok(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(found?.id, id);
+      expect(storage.reads, 2);
+    });
+
+    test('an early empty read followed by null remains a failure', () async {
+      final storage = FakeSecureStoragePlatform(scripted: ['', null]);
+      final failure = err(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(failure, isA<FetchSecretFailure>());
+      expect(storage.reads, 2);
+    });
+
+    test('repeated empty reads remain a failure', () async {
+      final storage = FakeSecureStoragePlatform(scripted: ['', '']);
+      final failure = err(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(failure, isA<FetchSecretFailure>());
+      expect(storage.reads, 2);
+    });
+
+    test('persistent read exceptions remain a failure after 2 reads', () async {
+      final storage = FakeSecureStoragePlatform(
+        scripted: [Exception('first'), Exception('second')],
+      );
+      final failure = err(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(failure, isA<FetchSecretFailure>());
+      expect(storage.reads, 2);
+    });
+
+    test('corrupt stored entry fails in 1 read without modification', () async {
+      final storage = FakeSecureStoragePlatform(
+        entries: {'seed_73c5da0a': 'not json at all'},
+      );
+      final failure = err(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(failure, isA<FetchSecretFailure>());
+      expect(storage.reads, 1);
+      expect(storage.entries['seed_73c5da0a'], 'not json at all');
+    });
+
+    test('locked keystore fails immediately in 1 read', () async {
+      final storage = FakeSecureStoragePlatform(locked: true);
+      final failure = err(
+        await secretsWith(storage)
+            .find(words: words, language: Language.english),
+      );
+      expect(failure, isA<KeystoreLockedFailure>());
+      expect(storage.reads, 1);
+    });
+
+    test(
+      'fetch on clean absence still uses the 5-read settled budget',
+      () async {
+        final storage = FakeSecureStoragePlatform();
+        expect(
+          err(await secretsWith(storage).fetch(id)),
+          isA<SecretNotFoundFailure>(),
+        );
+        expect(storage.reads, 5);
+      },
+      timeout: const Timeout(Duration(seconds: 20)),
     );
   });
 }
