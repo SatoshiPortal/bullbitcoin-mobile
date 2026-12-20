@@ -2,45 +2,8 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/sepa_virtual_payee_activation_cubit.dart';
-import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-/// Activates a SEPA recipient for Confidential SEPA. [onActivated] runs when
-/// the recipient becomes active, or when the user continues with a recipient
-/// that was already active. [onUseRegularSepa] lets the user pay the same
-/// recipient through regular SEPA instead.
-class SepaVirtualPayeeActivationView extends StatelessWidget {
-  const SepaVirtualPayeeActivationView({
-    super.key,
-    required this.recipientId,
-    required this.onActivated,
-    required this.onUseRegularSepa,
-    this.onReturnHome,
-  });
-
-  final String recipientId;
-  final VoidCallback onActivated;
-  final VoidCallback onUseRegularSepa;
-
-  /// Leaves the flow for the app home while activation continues in the
-  /// background. When null, the button is not shown.
-  final VoidCallback? onReturnHome;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          RecipientsScope.read(context).createActivationCubit(recipientId)
-            ..start(),
-      child: SepaVirtualPayeeActivationBody(
-        onActivated: onActivated,
-        onUseRegularSepa: onUseRegularSepa,
-        onReturnHome: onReturnHome,
-      ),
-    );
-  }
-}
 
 class SepaVirtualPayeeActivationBody extends StatelessWidget {
   const SepaVirtualPayeeActivationBody({
