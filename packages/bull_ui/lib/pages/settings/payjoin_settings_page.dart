@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,65 +33,34 @@ class PayjoinSettingsPage extends StatelessWidget {
     this.onBack,
   });
 
-  Widget _sectionTitle(BuildContext context, String title) => BullText(
-    title,
-    style: context.bullType.label,
-    color: context.appColors.secondary,
+  Widget _switchRow(PayjoinSwitchData data) => BullListRow(
+    title: data.label,
+    trailing: BullSwitch(value: data.enabled, onChanged: data.onChanged),
   );
-
-  Widget _label(BuildContext context, String text) => Expanded(
-    child: BullText(
-      text,
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-    ),
-  );
-
-  Widget _switchRow(BuildContext context, PayjoinSwitchData data) =>
-      MergeSemantics(
-        child: Row(
-          children: [
-            _label(context, data.label),
-            BullSwitch(value: data.enabled, onChanged: data.onChanged),
-          ],
-        ),
-      );
-
-  Widget _link(BuildContext context, String label, VoidCallback onTap) =>
-      BullBorderedTile(
-        onTap: onTap,
-        child: Row(
-          children: [_label(context, label), const Icon(Icons.chevron_right)],
-        ),
-      );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      title: Text(title),
-    ),
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => BullPageShell(
+    title: title,
+    onBack: onBack,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BullSectionHeader(title: usersTitle),
+        BullListGroup(children: [for (final data in users) _switchRow(data)]),
+        BullSectionHeader(title: exchangeTitle),
+        BullListGroup(
+          children: [for (final data in exchange) _switchRow(data)],
+        ),
+        const Gap(BullSpacing.md),
+        BullListGroup(
           children: [
-            _sectionTitle(context, usersTitle),
-            const Gap(8),
-            for (final data in users) _switchRow(context, data),
-            const Gap(24),
-            _sectionTitle(context, exchangeTitle),
-            const Gap(8),
-            for (final data in exchange) _switchRow(context, data),
-            const Gap(24),
-            _link(context, disclaimerLabel, onDisclaimer),
-            if (onAdvanced case final open?) ...[
-              const Gap(16),
-              _link(context, advancedLabel, open),
-            ],
+            BullListRow(title: disclaimerLabel, onTap: onDisclaimer),
+            if (onAdvanced case final open?)
+              BullListRow(title: advancedLabel, onTap: open),
           ],
         ),
-      ),
+        const Gap(BullSpacing.lg),
+      ],
     ),
   );
 }
@@ -102,7 +70,9 @@ class PayjoinDisclaimerContent extends StatelessWidget {
   final String title;
   final String privacyGainExplanation;
   final String directoryLeakExplanation;
+  final String? cancelLabel;
   final String okLabel;
+  final VoidCallback? onCancel;
   final VoidCallback onAccept;
 
   const PayjoinDisclaimerContent({
@@ -110,7 +80,9 @@ class PayjoinDisclaimerContent extends StatelessWidget {
     required this.title,
     required this.privacyGainExplanation,
     required this.directoryLeakExplanation,
+    this.cancelLabel,
     required this.okLabel,
+    this.onCancel,
     required this.onAccept,
   });
 
@@ -119,17 +91,21 @@ class PayjoinDisclaimerContent extends StatelessWidget {
     required String title,
     required String privacyGainExplanation,
     required String directoryLeakExplanation,
+    String? cancelLabel,
     required String okLabel,
     required void Function(BuildContext) onAccept,
-  }) => BullDialog.show<bool>(
+  }) => BullBottomSheet.show<bool>(
     context: context,
-    isDismissible: false,
-    builder: (dialogContext) => PayjoinDisclaimerContent(
-      title: title,
-      privacyGainExplanation: privacyGainExplanation,
-      directoryLeakExplanation: directoryLeakExplanation,
-      okLabel: okLabel,
-      onAccept: () => onAccept(dialogContext),
+    child: Builder(
+      builder: (sheetContext) => PayjoinDisclaimerContent(
+        title: title,
+        privacyGainExplanation: privacyGainExplanation,
+        directoryLeakExplanation: directoryLeakExplanation,
+        cancelLabel: cancelLabel,
+        okLabel: okLabel,
+        onCancel: () => Navigator.of(sheetContext).pop(false),
+        onAccept: () => onAccept(sheetContext),
+      ),
     ),
   );
 
@@ -138,30 +114,35 @@ class PayjoinDisclaimerContent extends StatelessWidget {
     final colors = context.bull;
     final typography = context.bullType;
     final paragraph = typography.body.copyWith(color: colors.textSecondary);
-    // Prototype `.dialog`: a display heading, two body paragraphs and one
-    // full-width primary action.
-    return PopScope(
-      canPop: false,
-      child: Column(
+    final cancel =
+        cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel;
+    return BullSheetContent(
+      title: title,
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: typography.sheetTitle.copyWith(color: colors.text),
-            ),
-          ),
-          const Gap(BullSpacing.xs),
           Text(privacyGainExplanation, style: paragraph),
           const Gap(BullSpacing.xs),
           Text(directoryLeakExplanation, style: paragraph),
-          const Gap(BullSpacing.page),
-          BullButton.primary(
-            label: okLabel,
-            uppercase: true,
-            onPressed: onAccept,
+        ],
+      ),
+      footer: Row(
+        children: [
+          Expanded(
+            child: BullButton.secondary(
+              label: cancel,
+              uppercase: true,
+              onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          Expanded(
+            child: BullButton.primary(
+              label: okLabel,
+              uppercase: true,
+              onPressed: onAccept,
+            ),
           ),
         ],
       ),
