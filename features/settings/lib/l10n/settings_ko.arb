@@ -137,10 +137,6 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingBullBitcoin": "비트코인",
-  "@onboardingBullBitcoin": {
-    "description": "Brand name displayed in onboarding"
-  },
   "transactionHistoryTitle": "거래 내역",
   "allSeedViewTitle": "씨 뷰어",
   "@allSeedViewTitle": {

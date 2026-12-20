@@ -500,10 +500,6 @@
   "@ledgerSuccessImportDescription": {
     "description": "Success message description after importing Ledger wallet"
   },
-  "bitboxActionUnlockDeviceButton": "비밀번호",
-  "@bitboxActionUnlockDeviceButton": {
-    "description": "Button text for unlock device"
-  },
   "bitboxScreenTryAgainButton": "다시 시도",
   "@bitboxScreenTryAgainButton": {
     "description": "Button to retry failed action"

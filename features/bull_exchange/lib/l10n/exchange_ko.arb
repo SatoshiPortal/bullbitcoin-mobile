@@ -806,10 +806,6 @@
   "@sellExchangeRate": {
     "description": "Label for exchange rate"
   },
-  "sellTitle": "비트코인",
-  "@sellTitle": {
-    "description": "AppBar title for sell screen"
-  },
   "sellUsdBalance": "100원 (주)",
   "@sellUsdBalance": {
     "description": "Display text for USD balance payout method"

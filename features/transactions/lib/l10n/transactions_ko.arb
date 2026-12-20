@@ -398,10 +398,6 @@
   "@transactionSwapInfoChainDelay": {
     "description": "Additional info about chain transfer delays"
   },
-  "sellTitle": "비트코인",
-  "@sellTitle": {
-    "description": "AppBar title for sell screen"
-  },
   "transactionDetailLabelSwapStatus": "Swap 상태",
   "@transactionDetailLabelSwapStatus": {
     "description": "Label for swap status"
