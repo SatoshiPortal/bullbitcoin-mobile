@@ -76,7 +76,6 @@
   "consolidationSuccessTitle": "Consolidation démarrée",
   "consolidationSuccessBody": "Vos pièces sont en cours de regroupement. Cela se terminera une fois confirmé par le réseau.",
   "consolidationDone": "Terminé",
-  "sendRemaining": "Solde restant",
   "coinsSweepTitle": "Transférer les fonds des pièces sélectionnées",
   "sendTitle": "Envoyer",
   "sendRecipient": "Destinataire",
