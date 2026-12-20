@@ -445,15 +445,17 @@ AtlasSourceReport compareManifestSources({
       // The cited file declares this name and path under another kind:
       // `compareRouteTable` already reports that precise mismatch, and a second
       // line claiming the file "does not declare this record" would contradict
-      // it.
+      // it. A constructor of the right kind in another file is still worth
+      // naming, so the suppression only applies when there is nothing to point
+      // the reader at.
       final otherKind = here.any(
         (route) =>
             route.kind != entry.kind &&
             (route.name ?? '') == (entry.name ?? '') &&
             declaredPaths.matches(entry.path, route.path),
       );
-      if (otherKind) continue;
       final elsewhere = describing(entry);
+      if (otherKind && elsewhere.isEmpty) continue;
       final hint = elsewhere.isEmpty
           ? 'The code does not declare ${_describe(entry.name, entry.path)} at '
                 'all.'

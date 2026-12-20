@@ -194,8 +194,12 @@ void main() {
       rootDirectory: root.path,
     );
 
-    AtlasRouteEntry route(String name, String path, String source) =>
-        AtlasRouteEntry(kind: 'route', name: name, path: path, source: source);
+    AtlasRouteEntry route(
+      String name,
+      String path,
+      String source, {
+      String kind = 'route',
+    }) => AtlasRouteEntry(kind: kind, name: name, path: path, source: source);
 
     AtlasRouteEntry shellAt(String source) =>
         AtlasRouteEntry(kind: 'shell', name: null, path: null, source: source);
@@ -397,6 +401,29 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
         report.warnings.single,
         contains('is now at `lib/router.dart:123`'),
       );
+    });
+
+    test('names the right kind in another file despite the kind mismatch', () {
+      // The cited file declares this name and path under another kind, but a
+      // constructor of the record's own kind lives elsewhere: suppressing the
+      // source problem entirely would hide the one useful pointer.
+      write('lib/old.dart', twoRoutes);
+      write('lib/new.dart', twoRoutes);
+      final routes = [
+        route('a', '/a', 'lib/old.dart:3'),
+        route('b', '/b', 'lib/old.dart:5'),
+        route('b', '/b', 'lib/new.dart:3', kind: 'redirect_only'),
+      ];
+      final entries = [
+        record('b', 'b', '/b', 'lib/old.dart:5', kind: 'redirect_only'),
+      ];
+
+      final report = check(routes, entries);
+
+      expect(report.problems, hasLength(1));
+      expect(report.problems.single, contains('does not declare this record'));
+      expect(report.problems.single, contains('It is at `lib/new.dart:3`'));
+      expect(report.warnings, isEmpty);
     });
 
     test('stays silent when only the cited kind is wrong', () {
