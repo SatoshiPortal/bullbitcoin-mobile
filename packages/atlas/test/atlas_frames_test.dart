@@ -1194,8 +1194,8 @@ void main() {
   ) async {
     final setup = entryOf('tools-sp-setup');
     await pumpFrame(tester, frameOf(setup.id)(setup));
-    await tester.ensureVisible(find.text('Create'));
-    await tester.tap(find.text('Create'));
+    await tester.ensureVisible(find.text('CREATE'));
+    await tester.tap(find.text('CREATE'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
     expect(
@@ -1213,8 +1213,9 @@ void main() {
     final existing = find.text('Import existing wallet');
     await tester.ensureVisible(existing);
     await tester.tap(existing);
-    await tester.ensureVisible(find.text('Create'));
-    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('CREATE'));
+    await tester.tap(find.text('CREATE'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-scan');
     final start = tester.widget<SpScanStartSection>(

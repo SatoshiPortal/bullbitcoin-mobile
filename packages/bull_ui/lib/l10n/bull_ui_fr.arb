@@ -581,5 +581,18 @@
   "silentLastScannedAgo": "Dernière analyse : {ago}",
   "silentPaymentSourceSp": "Paiement silencieux",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Devise fiduciaire par défaut"
+  "currencySettingsDefaultFiatCurrencyLabel": "Devise fiduciaire par défaut",
+  "silentSetupTitle": "Nouveau portefeuille Silent Payments",
+  "silentSetupScanStartLabel": "Historique du portefeuille",
+  "silentSetupScanFromNowTitle": "Nouveau portefeuille",
+  "silentSetupScanFromNowSubtitle": "La surveillance commence au bloc actuel. Aucune analyse nécessaire.",
+  "silentSetupScanEarlierTitle": "Importer un portefeuille existant",
+  "silentSetupScanEarlierSubtitle": "Vous pourrez choisir le point de départ de l’analyse sur l’écran suivant.",
+  "silentServerSection": "Serveur",
+  "silentCreateButton": "Créer",
+  "silentBlindbitUrlLabel": "URL de Blindbit",
+  "silentElectrumUrlLabel": "URL d’Electrum",
+  "silentTestingConnection": "Test de la connexion…",
+  "silentConnected": "Connecté",
+  "silentConnectionFailed": "Échec de la connexion"
 }

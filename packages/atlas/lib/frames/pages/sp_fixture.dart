@@ -100,10 +100,16 @@ const spDemoHeaderStatus = 'Syncing headers';
 const spDemoHeaderProgressLabel = 'Block $spDemoHeaderCurrent / $spDemoTip';
 final spDemoHeaderPercent = '${(spDemoHeaderProgress * 100).round()}%';
 
-/// A server as the Atlas shows it: its synthetic endpoint, already tested.
-SpServerRowData spDemoServerRow(String label, String url) => (
-  label: label,
-  url: url,
-  status: SpBackendTestDisplay.connected,
-  statusLabel: 'Connected',
-);
+/// The servers as the Atlas shows them: synthetic endpoints, already tested.
+const List<SpServerRowData> spDemoServers = [
+  (
+    kind: SpServerKind.blindbit,
+    url: spDemoBlindbit,
+    status: SpBackendTestDisplay.connected,
+  ),
+  (
+    kind: SpServerKind.electrum,
+    url: spDemoElectrum,
+    status: SpBackendTestDisplay.connected,
+  ),
+];

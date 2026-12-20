@@ -224,25 +224,17 @@ void main() {
   _testSemantics('setup exposes wallet history selection and busy progress', (
     tester,
   ) async {
-    int? selected;
+    SpScanStartDisplay? selected;
     await _pump(
       tester,
       SpSetupPage(
-        title: 'Silent Payments',
-        headline: 'New Silent Payments wallet',
         isBusy: true,
-        scanStart: SpScanStartOptions(
-          label: 'Wallet history',
-          options: const [
-            (title: 'New wallet', subtitle: 'Start now'),
-            (title: 'Import existing wallet', subtitle: 'Choose a block'),
-          ],
-          selected: 0,
-          onChanged: (value) => selected = value,
-        ),
-        serversLabel: 'Server',
-        servers: const SizedBox.shrink(),
-        submit: BullButton.primary(label: 'Create', onPressed: () {}),
+        isCreating: false,
+        scanStart: SpScanStartDisplay.fromNow,
+        onScanStartChanged: (value) => selected = value,
+        servers: const [],
+        onEditServers: () {},
+        onCreate: () {},
       ),
     );
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -257,7 +249,7 @@ void main() {
       ),
     );
     await tester.tap(option);
-    expect(selected, 1);
+    expect(selected, SpScanStartDisplay.earlierBlock);
   });
 
   _testSemantics(

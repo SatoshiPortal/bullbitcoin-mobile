@@ -200,14 +200,6 @@
   "@silentNoNotifications": {
     "description": "Silent Payments: empty notifications console message"
   },
-  "silentSetupTitle": "New Silent Payments wallet",
-  "@silentSetupTitle": {
-    "description": "Silent Payments: headline of the create wallet screen"
-  },
-  "silentCreateButton": "Create",
-  "@silentCreateButton": {
-    "description": "Silent Payments: create wallet button"
-  },
   "silentTestButton": "Test",
   "@silentTestButton": {
     "description": "Silent Payments: test backend connection button"
@@ -223,26 +215,6 @@
   "silentConnectionFailed": "Connection failed",
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
-  },
-  "silentSetupScanStartLabel": "Wallet history",
-  "@silentSetupScanStartLabel": {
-    "description": "Section label above the setup choice between a brand new SP wallet and importing one that already has history"
-  },
-  "silentSetupScanFromNowTitle": "New wallet",
-  "@silentSetupScanFromNowTitle": {
-    "description": "Setup option: create a fresh SP wallet with no history to scan"
-  },
-  "silentSetupScanFromNowSubtitle": "Starts watching from the current block. No scan needed.",
-  "@silentSetupScanFromNowSubtitle": {
-    "description": "Explains the new wallet setup option"
-  },
-  "silentSetupScanEarlierTitle": "Import existing wallet",
-  "@silentSetupScanEarlierTitle": {
-    "description": "Setup option: the SP wallet already received funds, so its history must be scanned"
-  },
-  "silentSetupScanEarlierSubtitle": "Choose where scanning starts on the next screen.",
-  "@silentSetupScanEarlierSubtitle": {
-    "description": "Explains the import setup option"
   },
   "silentHeaderValidationReconnecting": "Reconnecting",
   "@silentHeaderValidationReconnecting": {
@@ -280,10 +252,6 @@
   "@silentNetworkName": {
     "description": "Transaction details: Silent Payments"
   },
-  "silentServerSection": "Server",
-  "@silentServerSection": {
-    "description": "Silent Payments: section header above the Blindbit and Electrum server rows"
-  },
   "silentDoneButton": "Done",
   "@silentDoneButton": {
     "description": "Silent Payments: closes the server sheet during wallet setup"
@@ -303,5 +271,9 @@
   "silentSettingsTitle": "Silent Payments Wallet Settings",
   "@silentSettingsTitle": {
     "description": "Silent Payments: settings screen title"
+  },
+  "silentSetupTitle": "New Silent Payments wallet",
+  "@silentSetupTitle": {
+    "description": "Silent Payments: headline of the create wallet screen"
   }
 }

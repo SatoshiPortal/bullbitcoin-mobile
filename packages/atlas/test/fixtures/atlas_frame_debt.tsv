@@ -422,7 +422,6 @@ pages/signers_show_psbt_frame.dart	title	fixture-logic
 pages/sp_fixture.dart	*	fixture-logic
 pages/sp_fixture.dart	-	fixture-logic
 pages/sp_fixture.dart	/	fixture-logic
-pages/sp_fixture.dart	statusLabel	fixture-logic
 pages/sp_settings_frame.dart	autoScanTitle	fixture-logic
 pages/sp_settings_frame.dart	clearTitle	fixture-logic
 pages/sp_settings_frame.dart	consoleTitle	fixture-logic
@@ -432,12 +431,6 @@ pages/sp_settings_frame.dart	minScanTitle	fixture-logic
 pages/sp_settings_frame.dart	scanTitle	fixture-logic
 pages/sp_settings_frame.dart	serversTitle	fixture-logic
 pages/sp_settings_frame.dart	title	fixture-logic
-pages/sp_setup_frame.dart	StatefulBuilder	fixture-logic
-pages/sp_setup_frame.dart	editLabel	fixture-logic
-pages/sp_setup_frame.dart	label	fixture-logic
-pages/sp_setup_frame.dart	serversLabel	fixture-logic
-pages/sp_setup_frame.dart	setState	fixture-logic
-pages/sp_setup_frame.dart	title	fixture-logic
 pages/swap_confirm_frame.dart	*	fixture-logic
 pages/swap_confirm_frame.dart	/	fixture-logic
 pages/swap_confirm_frame.dart	actionLabel	fixture-logic

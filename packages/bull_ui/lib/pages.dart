@@ -526,6 +526,7 @@ export 'pages/tools/silent/sp_backend_form_section.dart'
         SpBackendFormSection,
         SpBackendSubmit,
         SpBackendTestDisplay,
+        SpServerKind,
         SpServerRowData,
         SpServerRows,
         SpServerSheet,
@@ -560,7 +561,12 @@ export 'pages/tools/silent/sp_settings_page.dart'
         SpSettingsNetwork,
         SpSettingsPage;
 export 'pages/tools/silent/sp_setup_page.dart'
-    show SpChoiceRow, SpScanStartOptions, SpSetupNetwork, SpSetupPage;
+    show
+        SpChoiceRow,
+        SpScanStartDisplay,
+        SpScanStartOptions,
+        SpSetupNetwork,
+        SpSetupPage;
 export 'pages/tools/silent/sp_transaction_page.dart'
     show
         SpTransactionDirectionDisplay,

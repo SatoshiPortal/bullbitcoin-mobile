@@ -579,5 +579,18 @@
   "silentLastScannedAgo": "Último escaneo: {ago}",
   "silentPaymentSourceSp": "Pago silencioso",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Moneda fiat predeterminada"
+  "currencySettingsDefaultFiatCurrencyLabel": "Moneda fiat predeterminada",
+  "silentSetupTitle": "Nueva billetera Silent Payments",
+  "silentSetupScanStartLabel": "Historial de la billetera",
+  "silentSetupScanFromNowTitle": "Billetera nueva",
+  "silentSetupScanFromNowSubtitle": "Empieza a vigilar desde el bloque actual. No hace falta escanear.",
+  "silentSetupScanEarlierTitle": "Importar billetera existente",
+  "silentSetupScanEarlierSubtitle": "En la siguiente pantalla eliges desde dónde empieza el escaneo.",
+  "silentServerSection": "Servidor",
+  "silentCreateButton": "Crear",
+  "silentBlindbitUrlLabel": "URL de Blindbit",
+  "silentElectrumUrlLabel": "URL de Electrum",
+  "silentTestingConnection": "Probando la conexión…",
+  "silentConnected": "Conectado",
+  "silentConnectionFailed": "Error de conexión"
 }

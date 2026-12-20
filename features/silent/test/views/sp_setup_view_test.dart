@@ -5,7 +5,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDropdown,
         BullFadingLinearProgress,
-        BullLabeledTextInput;
+        BullLabeledTextInput,
+        BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
@@ -70,6 +71,7 @@ class _FakeSpSetupCubit extends Cubit<SpSetupState> implements SpSetupCubit {
 Widget _buildPage(_FakeSpSetupCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
+    BullUiLocalizations.delegate,
     SilentLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
@@ -323,6 +325,7 @@ void main() {
     Widget buildMockPage(_MockSpSetupCubit c) => MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
       localizationsDelegates: const [
+        BullUiLocalizations.delegate,
         SilentLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

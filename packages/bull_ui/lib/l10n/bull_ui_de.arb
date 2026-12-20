@@ -483,5 +483,18 @@
   "silentLastScannedAgo": "Zuletzt vor {ago} gescannt",
   "silentPaymentSourceSp": "Silent Payment",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Standard-Fiatwährung"
+  "currencySettingsDefaultFiatCurrencyLabel": "Standard-Fiatwährung",
+  "silentSetupTitle": "Neues Silent-Payments-Wallet",
+  "silentSetupScanStartLabel": "Wallet-Verlauf",
+  "silentSetupScanFromNowTitle": "Neue Wallet",
+  "silentSetupScanFromNowSubtitle": "Die Überwachung beginnt beim aktuellen Block. Es ist kein Scan erforderlich.",
+  "silentSetupScanEarlierTitle": "Vorhandene Wallet importieren",
+  "silentSetupScanEarlierSubtitle": "Wähle im nächsten Schritt aus, ab welcher Stelle gescannt werden soll.",
+  "silentServerSection": "Server",
+  "silentCreateButton": "Erstellen",
+  "silentBlindbitUrlLabel": "Blindbit-URL",
+  "silentElectrumUrlLabel": "Electrum-URL",
+  "silentTestingConnection": "Verbindung wird getestet…",
+  "silentConnected": "Verbunden",
+  "silentConnectionFailed": "Verbindung fehlgeschlagen"
 }

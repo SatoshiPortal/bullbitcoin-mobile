@@ -100,6 +100,10 @@ abstract final class AtlasFixtureVariants {
       'first': 'First Taproot address',
       'second': 'Second Taproot address',
     },
+    'tools-sp-setup': {
+      'new-wallet': 'New wallet',
+      'import-existing': 'Import existing wallet',
+    },
   };
 
   static const _exchangeSettings = {
