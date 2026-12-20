@@ -843,5 +843,10 @@
   "bip85NextHex": "পরবর্তী HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "ফি অনুমানের উৎস",
+  "feeSourceCaption": "শুধু বিটকয়েনের জন্য। Liquid-এর ফি নির্দিষ্ট; Regtest সবসময় Electrum ব্যবহার করে।",
+  "feeSourceElectrumDescription": "আপনার Electrum সার্ভার থেকে ফির আনুমানিক হিসাব।",
+  "feeSourceMempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার। (ওয়ালেট › সার্ভার).",
+  "feeSourceRetry": "পুনরায় চেষ্টা করুন"
 }

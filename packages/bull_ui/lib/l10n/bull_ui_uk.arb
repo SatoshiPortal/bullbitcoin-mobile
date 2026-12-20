@@ -353,5 +353,9 @@
   "bip85Title": "BIP85 Визначення ентропії",
   "bip85ExperimentalWarning": "Експериментальні\nРезервне копіювання стежок видалення вручну",
   "bip85NextMnemonic": "Далі Mnemonic",
-  "bip85NextHex": "Далі HEX"
+  "bip85NextHex": "Далі HEX",
+  "feeSourceTitle": "Джерело оцінок комісій",
+  "feeSourceCaption": "Лише для біткоїна. Комісії Liquid фіксовані; Regtest завжди використовує Electrum.",
+  "feeSourceElectrumDescription": "Оцінка комісії з вашого сервера Electrum.",
+  "feeSourceMempoolDescription": "Актуальні ставки комісії з вашого сервера Mempool (Гаманець › Сервери)."
 }

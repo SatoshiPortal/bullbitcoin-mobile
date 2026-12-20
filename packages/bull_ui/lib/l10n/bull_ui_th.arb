@@ -814,5 +814,9 @@
   "bip85NextHex": "ถัดไป",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "แหล่งประมาณค่าธรรมเนียม",
+  "feeSourceCaption": "ใช้กับบิตคอยน์เท่านั้น ค่าธรรมเนียม Liquid คงที่ ส่วน Regtest ใช้ Electrum เสมอ",
+  "feeSourceElectrumDescription": "ค่าธรรมเนียมโดยประมาณจากเซิร์ฟเวอร์ Electrum ของคุณ",
+  "feeSourceMempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ (กระเป๋าเงิน › เซิร์ฟเวอร์)."
 }

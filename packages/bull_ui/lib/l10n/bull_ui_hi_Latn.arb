@@ -846,5 +846,10 @@
   "bip85NextHex": "Agla HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Fees ke anumaan ka srot",
+  "feeSourceCaption": "Sirf Bitcoin ke liye. Liquid fees tay hain; Regtest hamesha Electrum istemal karta hai.",
+  "feeSourceElectrumDescription": "Tumhare Electrum server se fee ka andaaza.",
+  "feeSourceMempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
+  "feeSourceRetry": "Dobara Try Karo"
 }

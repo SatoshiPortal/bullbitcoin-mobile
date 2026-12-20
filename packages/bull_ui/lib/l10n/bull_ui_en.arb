@@ -1839,5 +1839,33 @@
   "bip85NextHex": "Next HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Fee estimates source",
+  "@feeSourceTitle": {
+    "description": "AppBar title of the Bitcoin fee estimates source page"
+  },
+  "feeSourceMempool": "Mempool",
+  "@feeSourceMempool": {
+    "description": "Name of the Mempool fee estimates source option"
+  },
+  "feeSourceElectrum": "Electrum",
+  "@feeSourceElectrum": {
+    "description": "Name of the Electrum fee estimates source option"
+  },
+  "feeSourceCaption": "Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.",
+  "@feeSourceCaption": {
+    "description": "Settings page copy: Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum."
+  },
+  "feeSourceElectrumDescription": "Fee estimate from your Electrum server.",
+  "@feeSourceElectrumDescription": {
+    "description": "Explains that the Electrum option reads the fee estimate from the user's Electrum server"
+  },
+  "feeSourceMempoolDescription": "Live fee rates from your Mempool server (Wallet › Servers).",
+  "@feeSourceMempoolDescription": {
+    "description": "Explains that the Mempool option reads live fee rates from the user's Mempool server"
+  },
+  "feeSourceRetry": "Retry",
+  "@feeSourceRetry": {
+    "description": "Retry button label shown after saving the fee estimates source failed"
   }
 }

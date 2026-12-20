@@ -322,5 +322,10 @@
   "bip85Title": "BIP85 დეტერმინისტული ენტროპიები",
   "bip85ExperimentalWarning": "ექსპერიმენტული \nსარეზერვო ასლი გააკეთეთ თქვენი დერივაციის გზების ხელით",
   "bip85NextMnemonic": "შემდეგი მნემონიკი",
-  "bip85NextHex": "შემდეგი HEX"
+  "bip85NextHex": "შემდეგი HEX",
+  "feeSourceTitle": "საკომისიოს შეფასების წყარო",
+  "feeSourceCaption": "მხოლოდ ბიტკოინისთვის. Liquid-ის საკომისიოები ფიქსირებულია; Regtest ყოველთვის Electrum-ს იყენებს.",
+  "feeSourceElectrumDescription": "საკომისიოს შეფასება თქვენი Electrum სერვერიდან.",
+  "feeSourceMempoolDescription": "საკომისიოს მიმდინარე განაკვეთები თქვენი Mempool სერვერიდან (საფულე › სერვერები).",
+  "feeSourceRetry": "ხელახლა ცდა"
 }

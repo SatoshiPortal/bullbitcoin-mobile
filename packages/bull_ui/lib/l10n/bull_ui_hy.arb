@@ -314,5 +314,10 @@
   "bip85Title": "BIP85 դետերմինիստական էնտրոպիաներ",
   "bip85ExperimentalWarning": "Փորձարարական \nՊահուստավորեք ձեր ածանցման ուղիները ձեռքով",
   "bip85NextMnemonic": "Հաջորդ մնեմոնիկ",
-  "bip85NextHex": "Հաջորդ HEX"
+  "bip85NextHex": "Հաջորդ HEX",
+  "feeSourceTitle": "Վճարի գնահատման աղբյուր",
+  "feeSourceCaption": "Միայն բիթքոինի համար։ Liquid-ի վճարները հաստատուն են, իսկ Regtest-ը միշտ օգտագործում է Electrum։",
+  "feeSourceElectrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
+  "feeSourceMempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Դրամապանակ › Սերվերներ).",
+  "feeSourceRetry": "Կրկին փորձել"
 }

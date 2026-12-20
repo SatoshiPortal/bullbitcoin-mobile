@@ -370,5 +370,10 @@
   "bip85Title": "BIP85 Entropias Deterministas",
   "bip85ExperimentalWarning": "Experimental\nFaça backup de seus caminhos de derivação manualmente",
   "bip85NextMnemonic": "Próximo Mnemonic",
-  "bip85NextHex": "Próximo HEX"
+  "bip85NextHex": "Próximo HEX",
+  "feeSourceTitle": "Fonte da estimativa de taxas",
+  "feeSourceCaption": "Só para Bitcoin. As taxas de Liquid são fixas; Regtest usa sempre Electrum.",
+  "feeSourceElectrumDescription": "Estimativa da comissão do teu servidor Electrum.",
+  "feeSourceMempoolDescription": "Taxas de comissão em tempo real do teu servidor Mempool (Carteira › Servidores).",
+  "feeSourceRetry": "Repito"
 }

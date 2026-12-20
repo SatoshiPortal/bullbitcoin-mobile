@@ -478,5 +478,12 @@
   "bip85Title": "Entropías determinísticas BIP85",
   "bip85ExperimentalWarning": "Experimental \nRespalde sus rutas de derivación manualmente",
   "bip85NextMnemonic": "Siguiente mnemónica",
-  "bip85NextHex": "Siguiente HEX"
+  "bip85NextHex": "Siguiente HEX",
+  "feeSourceTitle": "Fuente de estimación de comisiones",
+  "feeSourceMempool": "Mempool",
+  "feeSourceElectrum": "Electrum",
+  "feeSourceCaption": "Solo para Bitcoin. Las comisiones de Liquid son fijas; Regtest siempre usa Electrum.",
+  "feeSourceElectrumDescription": "Estimación de la comisión de tu servidor Electrum.",
+  "feeSourceMempoolDescription": "Tasas de comisión en tiempo real de tu servidor Mempool (Cartera › Servidores).",
+  "feeSourceRetry": "Reintentar"
 }

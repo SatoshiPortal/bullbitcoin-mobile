@@ -373,5 +373,10 @@
   "bip85Title": "Детерминированные энтропии BIP85",
   "bip85ExperimentalWarning": "Экспериментальный\nЗаверните свои пути вывода вручную",
   "bip85NextMnemonic": "Следующий Mnemonic",
-  "bip85NextHex": "Следующий HEX"
+  "bip85NextHex": "Следующий HEX",
+  "feeSourceTitle": "Источник оценки комиссии",
+  "feeSourceCaption": "Только для биткоина. Комиссии Liquid фиксированы; Regtest всегда использует Electrum.",
+  "feeSourceElectrumDescription": "Оценка комиссии с вашего сервера Electrum.",
+  "feeSourceMempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool (Кошелёк › Серверы).",
+  "feeSourceRetry": "Retry"
 }

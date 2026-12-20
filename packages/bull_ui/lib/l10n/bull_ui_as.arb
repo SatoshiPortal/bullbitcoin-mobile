@@ -774,5 +774,10 @@
   "bip85NextHex": "পৰৱৰ্তী HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "মাচুলৰ অনুমানৰ উৎস",
+  "feeSourceCaption": "কেৱল বিটকইনৰ বাবে। Liquid-ৰ মাচুল নিৰ্দিষ্ট; Regtest-এ সদায় Electrum ব্যৱহাৰ কৰে।",
+  "feeSourceElectrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
+  "feeSourceMempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (ৱালেট › ছাৰ্ভাৰ).",
+  "feeSourceRetry": "পুনৰ চেষ্টা কৰক"
 }

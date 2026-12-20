@@ -382,5 +382,10 @@
   "bip85Title": "BIP85 Deterministische Entropie",
   "bip85ExperimentalWarning": "Experimentell \nSichere deine Ableitungspfade manuell.",
   "bip85NextMnemonic": "Nächste Seedphrase",
-  "bip85NextHex": "Nächste HEX"
+  "bip85NextHex": "Nächste HEX",
+  "feeSourceTitle": "Quelle der Gebührenschätzung",
+  "feeSourceCaption": "Nur für Bitcoin. Liquid-Gebühren sind fest; Regtest verwendet immer Electrum.",
+  "feeSourceElectrumDescription": "Gebührenschätzung von deinem Electrum-Server.",
+  "feeSourceMempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server (Wallet › Server).",
+  "feeSourceRetry": "Erneut versuchen"
 }

@@ -839,5 +839,10 @@
   "bip85NextHex": "Επόμενη HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Πηγή εκτίμησης χρεώσεων",
+  "feeSourceCaption": "Μόνο για Bitcoin. Οι χρεώσεις Liquid είναι σταθερές· το Regtest χρησιμοποιεί πάντα το Electrum.",
+  "feeSourceElectrumDescription": "Εκτίμηση τέλους από τον διακομιστή Electrum σας.",
+  "feeSourceMempoolDescription": "Τρέχουσες τιμές τελών από τον διακομιστή Mempool σας (Πορτοφόλι › Διακομιστές).",
+  "feeSourceRetry": "Retry"
 }

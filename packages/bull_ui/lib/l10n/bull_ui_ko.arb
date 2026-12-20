@@ -740,5 +740,9 @@
   "bip85NextHex": "다음 HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "수수료 추정 출처",
+  "feeSourceCaption": "비트코인에만 적용됩니다. Liquid 수수료는 고정되어 있고, Regtest는 항상 Electrum을 사용합니다.",
+  "feeSourceElectrumDescription": "내 Electrum 서버의 예상 수수료입니다.",
+  "feeSourceMempoolDescription": "내 Mempool 서버의 실시간 수수료율입니다 (지갑 › 서버)."
 }

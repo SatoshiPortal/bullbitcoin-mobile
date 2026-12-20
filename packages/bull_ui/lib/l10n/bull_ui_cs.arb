@@ -721,5 +721,9 @@
   "bip85NextHex": "Další HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Zdroj odhadu poplatků",
+  "feeSourceCaption": "Pouze pro Bitcoin. Poplatky Liquid jsou pevné; Regtest vždy používá Electrum.",
+  "feeSourceElectrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
+  "feeSourceMempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery)."
 }

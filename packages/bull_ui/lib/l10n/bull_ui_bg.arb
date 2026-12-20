@@ -559,5 +559,10 @@
   "bip85NextHex": "Следваща мнемонична фраза",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Източник за оценка на таксите",
+  "feeSourceCaption": "Само за биткойн. Таксите на Liquid са фиксирани; Regtest винаги използва Electrum.",
+  "feeSourceElectrumDescription": "Прогноза за таксата от вашия сървър Electrum.",
+  "feeSourceMempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Портфейл › Сървъри).",
+  "feeSourceRetry": "Повтори"
 }

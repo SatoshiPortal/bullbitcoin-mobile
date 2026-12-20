@@ -840,5 +840,10 @@
   "bip85NextHex": "Próximo HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Fonte da estimativa de taxas",
+  "feeSourceCaption": "Só para Bitcoin. As taxas da Liquid são fixas; Regtest sempre usa Electrum.",
+  "feeSourceElectrumDescription": "Estimativa da taxa do seu servidor Electrum.",
+  "feeSourceMempoolDescription": "Taxas em tempo real do seu servidor Mempool (Carteira › Servidores).",
+  "feeSourceRetry": "Repito"
 }

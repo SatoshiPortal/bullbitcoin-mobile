@@ -351,5 +351,9 @@
   "bip85Title": "BIP85 决定因素",
   "bip85ExperimentalWarning": "试验\n• 人工支持你的衍生途径",
   "bip85NextMnemonic": "接下来的Mnemonic",
-  "bip85NextHex": "下次 HEX"
+  "bip85NextHex": "下次 HEX",
+  "feeSourceTitle": "费用估算来源",
+  "feeSourceCaption": "仅用于比特币。Liquid 费用固定；Regtest 始终使用 Electrum。",
+  "feeSourceElectrumDescription": "来自你的 Electrum 服务器的费用估算。",
+  "feeSourceMempoolDescription": "来自你的 Mempool 服务器的实时费率 (钱包 › 服务器)."
 }

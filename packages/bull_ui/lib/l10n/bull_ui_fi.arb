@@ -369,5 +369,10 @@
   "bip85Title": "BIP85-deterministiset entropiat",
   "bip85ExperimentalWarning": "Kokeellinen\nVarmuuskopioi derivointipolut käsin",
   "bip85NextMnemonic": "Seuraava siemenlause",
-  "bip85NextHex": "Seuraava HEX"
+  "bip85NextHex": "Seuraava HEX",
+  "feeSourceTitle": "Maksuarvion lähde",
+  "feeSourceCaption": "Vain Bitcoinille. Liquidin kulut ovat kiinteät; Regtest käyttää aina Electrumia.",
+  "feeSourceElectrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
+  "feeSourceMempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Lompakko › Palvelimet).",
+  "feeSourceRetry": "Yritä uudelleen"
 }

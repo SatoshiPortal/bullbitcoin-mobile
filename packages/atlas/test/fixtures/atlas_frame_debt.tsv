@@ -545,9 +545,6 @@ pages/swap_status_frame.dart	message	fixture-logic
 pages/swap_status_frame.dart	shareLabel	fixture-logic
 pages/swap_status_frame.dart	statusTitle	fixture-logic
 pages/swap_status_frame.dart	title	fixture-logic
-pages/tools_fee_source_frame.dart	description	fixture-logic
-pages/tools_fee_source_frame.dart	label	fixture-logic
-pages/tools_fee_source_frame.dart	title	fixture-logic
 pages/tools_labels_frame.dart	description	fixture-logic
 pages/tools_labels_frame.dart	exportLabel	fixture-logic
 pages/tools_labels_frame.dart	importLabel	fixture-logic

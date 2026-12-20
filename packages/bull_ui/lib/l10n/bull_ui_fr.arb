@@ -480,5 +480,12 @@
   "bip85Title": "Entropies déterministes BIP85",
   "bip85ExperimentalWarning": "Expérimental \nSauvegardez vos chemins de dérivation manuellement",
   "bip85NextMnemonic": "Mnémonique suivante",
-  "bip85NextHex": "HEX suivant"
+  "bip85NextHex": "HEX suivant",
+  "feeSourceTitle": "Source des estimations de frais",
+  "feeSourceMempool": "Mempool",
+  "feeSourceElectrum": "Electrum",
+  "feeSourceCaption": "Uniquement pour Bitcoin. Les frais Liquid sont fixes ; Regtest utilise toujours Electrum.",
+  "feeSourceElectrumDescription": "Estimation des frais fournie par votre serveur Electrum.",
+  "feeSourceMempoolDescription": "Taux de frais en temps réel fournis par votre serveur Mempool (Portefeuille › Serveurs).",
+  "feeSourceRetry": "Réessayer"
 }

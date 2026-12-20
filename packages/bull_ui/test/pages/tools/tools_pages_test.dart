@@ -65,19 +65,13 @@ void main() {
     await pump(
       tester,
       FeeSourcePage(
-        title: 'Bitcoin fee source',
         onBack: () {},
         busy: false,
+        failure: null,
         options: [
+          (option: FeeSourceOption.electrum, selected: true, onTap: null),
           (
-            label: 'Electrum',
-            description: 'Electrum server',
-            selected: true,
-            onTap: null,
-          ),
-          (
-            label: 'Mempool',
-            description: 'Mempool server',
+            option: FeeSourceOption.mempool,
             selected: false,
             onTap: () => selects++,
           ),
@@ -88,7 +82,7 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Electrum')),
       matchesSemantics(
         label: 'Electrum',
-        hint: 'Electrum server',
+        hint: 'Fee estimate from your Electrum server.',
         isButton: true,
         hasEnabledState: true,
         hasSelectedState: true,

@@ -835,5 +835,10 @@
   "bip85NextHex": "Sonraki HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "Ücret tahmini kaynağı",
+  "feeSourceCaption": "Yalnızca Bitcoin için. Liquid ücretleri sabittir; Regtest her zaman Electrum kullanır.",
+  "feeSourceElectrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
+  "feeSourceMempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
+  "feeSourceRetry": "Retry"
 }

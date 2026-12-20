@@ -892,8 +892,8 @@ void main() {
           .widget<FeeSourcePage>(find.byType(FeeSourcePage))
           .options
           .singleWhere((option) => option.selected)
-          .label,
-      'Electrum',
+          .option,
+      FeeSourceOption.electrum,
     );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();

@@ -843,5 +843,10 @@
   "bip85NextHex": "आगामी HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "शुल्क अनुमान का स्रोत",
+  "feeSourceCaption": "केवल बिटकॉइन के लिए। Liquid के शुल्क निश्चित हैं; Regtest हमेशा Electrum इस्तेमाल करता है।",
+  "feeSourceElectrumDescription": "आपके Electrum सर्वर से शुल्क का अनुमान।",
+  "feeSourceMempoolDescription": "आपके Mempool सर्वर से शुल्क की मौजूदा दरें। (वॉलेट › सर्वर).",
+  "feeSourceRetry": "पुनः प्रयास करें"
 }

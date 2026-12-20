@@ -840,5 +840,10 @@
   "bip85NextHex": "بعدی HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "منبع برآورد کارمزد",
+  "feeSourceCaption": "فقط برای بیت‌کوین. کارمزدهای Liquid ثابت‌اند؛ Regtest همیشه از Electrum استفاده می‌کند.",
+  "feeSourceElectrumDescription": "برآورد کارمزد از سرور Electrum شما.",
+  "feeSourceMempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
+  "feeSourceRetry": "Retry"
 }

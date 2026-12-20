@@ -842,5 +842,10 @@
   "bip85NextHex": "التالي HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  }
+  },
+  "feeSourceTitle": "مصدر تقديرات الرسوم",
+  "feeSourceCaption": "لبيتكوين فقط. رسوم Liquid ثابتة، ويستخدم Regtest دائمًا Electrum.",
+  "feeSourceElectrumDescription": "تقدير الرسوم من خادم Electrum الخاص بك.",
+  "feeSourceMempoolDescription": "معدلات الرسوم اللحظية من خادم Mempool الخاص بك (المحفظة › الخوادم).",
+  "feeSourceRetry": "Retry"
 }

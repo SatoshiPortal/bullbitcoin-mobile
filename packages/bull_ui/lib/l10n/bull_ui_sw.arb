@@ -313,5 +313,10 @@
   "bip85Title": "Entropia za Kiyakinifu za BIP85",
   "bip85ExperimentalWarning": "Ya Kijaribio \nHifadhi njia zako za derivation wewe mwenyewe",
   "bip85NextMnemonic": "Msemo Unaofuata",
-  "bip85NextHex": "HEX Inayofuata"
+  "bip85NextHex": "HEX Inayofuata",
+  "feeSourceTitle": "Chanzo cha makadirio ya ada",
+  "feeSourceCaption": "Kwa Bitcoin pekee. Ada za Liquid ni za kudumu; Regtest hutumia Electrum kila wakati.",
+  "feeSourceElectrumDescription": "Makadirio ya ada kutoka kwa seva yako ya Electrum.",
+  "feeSourceMempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Pochi › Seva).",
+  "feeSourceRetry": "Jaribu Tena"
 }
