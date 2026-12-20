@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "الدعم",
   "exchangeSupportChatYesterday": "أمس",
   "exchangeSupportLoginChatRequired": "للحصول على دعم بشري، يجب عليك أولاً تسجيل الدخول إلى حساب Bull Bitcoin الخاص بك. الخدمة مجانية 100% ولا يتطلب الأمر أي KYC، فقط عنوان بريد إلكتروني.",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "! شيء ما حدث",
   "retry": "Retry",
   "settingsAppSettingsTitle": "التفضيلات",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "(ألغى (بيتكوين) المُتكرر؟?",
   "transactionHistoryTitle": "سجل المعاملات",
   "settingsScreenTitle": "الترتيبات",
-  "homeActionBuy": "شراء",
-  "homeActionSell": "بيع",
-  "homeActionPay": "دفع",
   "homeActionTransfer": "مبادلة",
   "recipientsSearchHint": "متلقي البحث بالاسم أو الوسم",
   "recipientsFieldSinpePhoneNumberHint": "8 أرقام بدون رمز الدولة",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "أدخل تسمية لهذا المستلم",
   "recipientsFieldName": "الاسم",
   "recipientsFieldNameHint": "أدخل اسم المستلم",
-  "recipientsFieldRecipientNameLabel": "اسم المستلم",
   "recipientsFieldPhoneNumber": "رقم الهاتف",
   "recipientsFieldPhoneNumberHint": "أدخل رقم الهاتف",
   "recipientsFieldOwnerName": "اسم صاحب الحساب",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "وقت التصديق",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "إشتريت {amount} مقابل {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "التعجيل بالمعاملات",
   "buyAccelerateHeadline": "احصل عليه أسرع",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "المبلغ",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "سنبي إنفيدو!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "الأولوية",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "المبلغ المدفوع",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "اقترب",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "أسرع",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "التفاصيل",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "شبكة السائل",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "لم تعد مسجّلًا الدخول إلى المنصة. سجّل الدخول مرة أخرى لتعديل محافظك الافتراضية.",
   "destinationExpectedType": "أدخل أو امسح {type} صالحًا.",
   "exchangeTradingUnavailable": "التداول غير متاح.",
-  "priceChartShowTooltip": "عرض مخطط السعر",
   "recipientsErrorSaveOutcomeUnknown": "لم نتمكن من معرفة ما إذا كان هذا المستلم قد حُفظ. تحقّق من قائمة المستلمين قبل إضافته مرة أخرى.",
   "recipientsConfidentialSepaStatusUnknownTitle": "حالة التفعيل غير معروفة",
   "recipientsConfidentialSepaStatusUnknownDescription": "تعذّرت قراءة حالة تفعيل هذا المستلم. يُرجى التواصل مع الدعم قبل استخدامه مع SEPA السري.",

@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "支持地图",
   "exchangeSupportChatYesterday": "昨天",
   "exchangeSupportLoginChatRequired": "如需人工支持，您必须先登录您的 Bull Bitcoin 账户。完全免费，无需 KYC，只需一个电子邮件地址。",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "retry": "学历",
   "settingsAppSettingsTitle": "偏好设置",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Cancel 购物?",
   "transactionHistoryTitle": "交易记录",
   "settingsScreenTitle": "背景",
-  "homeActionBuy": "购买",
-  "homeActionSell": "出售",
-  "homeActionPay": "支付",
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "按名称或标签搜索收件人",
   "recipientsFieldSinpePhoneNumberHint": "不含国家代码的8位数字",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "为此收件人输入一个标签",
   "recipientsFieldName": "姓名",
   "recipientsFieldNameHint": "输入收件人姓名",
-  "recipientsFieldRecipientNameLabel": "收件人姓名",
   "recipientsFieldPhoneNumber": "电话号码",
   "recipientsFieldPhoneNumberHint": "输入电话号码",
   "recipientsFieldOwnerName": "户主姓名",
@@ -546,14 +541,6 @@
   "dcaNetworkValidationError": "请选择网络",
   "dcaWalletTypeBitcoin": "页: 1",
   "buyConfirmationTime": "认可时间",
-  "buyYouBought": "您用 {fiatAmount} 购买了 {amount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "加速交易",
   "buyAccelerateHeadline": "更快到账",
   "buyAcceleratedMessage": "你的比特币正在路上，通常约 10 分钟内确认。",
@@ -612,7 +599,6 @@
   "sellCompleteKYC": "页: 1",
   "payPayFromWallet": "付款钱包",
   "sellEurBalance": "欧元 结余",
-  "paySinpeMonto": "数额",
   "paySinpeEnviado": "SINPE ENVIADO!",
   "sellSecureBitcoinWallet": "安全的比特币钱包",
   "paySinpeOrigen": "1. 起源",
@@ -636,7 +622,6 @@
   "payRbfActivated": "替换",
   "sellCopyInvoice": "复印件",
   "sellFeePriority": "妇女优先",
-  "sellPayinAmount": "薪酬数额",
   "closeDialogButton": "近距离",
   "sellMxnBalance": "MXN 结余",
   "sellCopBalance": "缔约方会议 结余",
@@ -660,7 +645,6 @@
   "sellSelectCoinsManually": "手工选编",
   "payNotAvailable": "N/A",
   "payFastest": "快速",
-  "payOrderDetails": "命令细节",
   "sellLiquidNetwork": "流动网络",
   "payAdvancedOptions": "A. 先进选择",
   "sellOrderNumber": "命令号数",
@@ -755,7 +739,6 @@
   "exchangeBitcoinWalletsSessionEnded": "您已不再登录交易平台。请重新登录以编辑默认钱包。",
   "destinationExpectedType": "请输入或扫描有效的{type}。",
   "exchangeTradingUnavailable": "交易暂不可用。",
-  "priceChartShowTooltip": "显示价格图表",
   "recipientsErrorSaveOutcomeUnknown": "我们无法确定此收款人是否已保存。请先检查您的收款人列表，再重新添加。",
   "recipientsConfidentialSepaStatusUnknownTitle": "激活状态未知",
   "recipientsConfidentialSepaStatusUnknownDescription": "我们无法读取此收款人的激活状态。在将其用于保密 SEPA 之前，请联系客服。",

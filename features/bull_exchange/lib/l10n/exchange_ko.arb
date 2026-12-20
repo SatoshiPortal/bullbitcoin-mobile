@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "지원 채팅",
   "exchangeSupportChatYesterday": "1 년 전",
   "exchangeSupportLoginChatRequired": "실시간 지원을 받으려면 먼저 Bull Bitcoin 계정에 로그인해야 합니다. 완전 무료이며 KYC가 필요하지 않고, 이메일 주소만 있으면 됩니다.",
-  "loginButton": "로그인",
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "retry": "이름 *",
   "settingsAppSettingsTitle": "환경설정",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Bitcoin Recurring 구매를 취소합니까?",
   "transactionHistoryTitle": "거래 내역",
   "settingsScreenTitle": "계정 설정",
-  "homeActionBuy": "구매",
-  "homeActionSell": "판매",
-  "homeActionPay": "결제",
   "homeActionTransfer": "스왑",
   "recipientsSearchHint": "이름 또는 상표로 받는 사람 검색",
   "recipientsFieldSinpePhoneNumberHint": "국가 코드 없이 8자리",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "이 수신자의 라벨을 입력하세요",
   "recipientsFieldName": "이름",
   "recipientsFieldNameHint": "수신자 이름을 입력하세요",
-  "recipientsFieldRecipientNameLabel": "수신자의 이름",
   "recipientsFieldPhoneNumber": "전화번호",
   "recipientsFieldPhoneNumberHint": "전화번호를 입력하세요",
   "recipientsFieldOwnerName": "예금주 이름",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "확인 시간",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "{fiatAmount}으로 {amount}을 구매했습니다",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "계정 만들기",
   "buyAccelerateHeadline": "더 빨리 받기",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "계정 정보",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE 엔비 아도!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "요금 우선",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "Payin 금액",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "뚱 베어",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "빠른 속도",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "주문 세부 사항",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "액체 네트워크",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "거래소에서 로그아웃되었습니다. 기본 지갑을 수정하려면 다시 로그인하세요.",
   "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요.",
   "exchangeTradingUnavailable": "거래를 사용할 수 없습니다.",
-  "priceChartShowTooltip": "가격 차트 보기",
   "recipientsErrorSaveOutcomeUnknown": "이 수취인이 저장되었는지 확인할 수 없습니다. 다시 추가하기 전에 수취인 목록을 확인하세요.",
   "recipientsConfidentialSepaStatusUnknownTitle": "활성화 상태 알 수 없음",
   "recipientsConfidentialSepaStatusUnknownDescription": "이 수취인의 활성화 상태를 읽을 수 없습니다. 기밀 SEPA에 사용하기 전에 고객 지원에 문의하세요.",

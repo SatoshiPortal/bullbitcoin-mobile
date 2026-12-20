@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Чат за поддръжка",
   "exchangeSupportChatYesterday": "Вчера",
   "exchangeSupportLoginChatRequired": "За да получите помощ от жив оператор, първо трябва да влезете в акаунта си в Bull Bitcoin. Напълно безплатно е и не се изисква KYC, само имейл адрес.",
-  "loginButton": "ВХОД",
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
   "retry": "Повтори",
   "settingsAppSettingsTitle": "Предпочитания",
@@ -295,9 +294,6 @@
   "exchangeAuthLoginFailedOkButton": "ОК",
   "transactionHistoryTitle": "История на транзакциите",
   "settingsScreenTitle": "Настройки",
-  "homeActionBuy": "Купи",
-  "homeActionSell": "Продай",
-  "homeActionPay": "Плати",
   "homeActionTransfer": "Обмени",
   "exchangeHomeDepositButton": "Депозит",
   "exchangeHomeWithdrawButton": "Тегли",
@@ -360,7 +356,6 @@
   "recipientsLabelHint": "Въведете етикет за този получател",
   "recipientsFieldName": "Име",
   "recipientsFieldNameHint": "Въведете името на получателя",
-  "recipientsFieldRecipientNameLabel": "Име на получателя",
   "recipientsFieldPhoneNumber": "Телефонен номер",
   "recipientsFieldPhoneNumberHint": "Въведете телефонния номер",
   "recipientsFieldDocumentType": "Тип на ID на получателя",
@@ -572,15 +567,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Купихте {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Ускорете транзакцията",
   "buyAccelerateHeadline": "Получи го по-бързо",
   "buyAcceleratedMessage": "Биткойнът ти е на път. Обикновено се потвърждава за около 10 минути.",
@@ -731,10 +717,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "Сума",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE изпратено!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -818,10 +800,6 @@
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
   },
-  "sellPayinAmount": "Входяща сума",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
-  },
   "sellMxnBalance": "Баланс MXN",
   "@sellMxnBalance": {
     "description": "Display text for MXN balance payout method"
@@ -904,10 +882,6 @@
   "payFastest": "Най-бързият",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "Детайли за поръчката",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "Liquid мрежа",
   "@sellLiquidNetwork": {
@@ -1036,7 +1010,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Вече не сте влезли в борсата. Влезте отново, за да редактирате портфейлите си по подразбиране.",
   "destinationExpectedType": "Въведете или сканирайте валиден {type}.",
   "exchangeTradingUnavailable": "Търговията не е налична.",
-  "priceChartShowTooltip": "Показване на графиката на цената",
   "recipientsErrorSaveOutcomeUnknown": "Не можахме да разберем дали този получател е запазен. Проверете получателите си, преди да го добавите отново.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Неизвестен статус на активиране",
   "recipientsConfidentialSepaStatusUnknownDescription": "Не успяхме да прочетем статуса на активиране на този получател. Моля, свържете се с поддръжката, преди да го използвате за Confidential SEPA.",

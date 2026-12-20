@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Destek Chat",
   "exchangeSupportChatYesterday": "Dün",
   "exchangeSupportLoginChatRequired": "Canlı destek almak için önce Bull Bitcoin hesabınıza giriş yapmanız gerekir. Tamamen ücretsizdir ve KYC gerekmez, sadece bir e-posta adresi yeterlidir.",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
   "retry": "Retry",
   "settingsAppSettingsTitle": "Tercihler",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Bitcoin Recurring Buy?",
   "transactionHistoryTitle": "İşlem geçmişi",
   "settingsScreenTitle": "Ayarlar",
-  "homeActionBuy": "Satın Al",
-  "homeActionSell": "Sat",
-  "homeActionPay": "Öde",
   "homeActionTransfer": "Takas",
   "recipientsSearchHint": "Arama alıcılar isim veya etiket",
   "recipientsFieldSinpePhoneNumberHint": "Ülke kodu olmadan 8 hane",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "Bu alıcı için bir etiket girin",
   "recipientsFieldName": "Ad",
   "recipientsFieldNameHint": "Alıcı adını girin",
-  "recipientsFieldRecipientNameLabel": "Alıcının adı",
   "recipientsFieldPhoneNumber": "Telefon Numarası",
   "recipientsFieldPhoneNumberHint": "Telefon numarasını girin",
   "recipientsFieldOwnerName": "Hesap Sahibinin Adı",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "Onay zamanı",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "{fiatAmount} karşılığında {amount} satın aldınız",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "Hız İşlemleri",
   "buyAccelerateHeadline": "Daha hızlı al",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "$",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "Ücret Önceliği",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "Payin miktarı",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "Close",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "En hızlı",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "Sipariş Detayları",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "Sıvı Ağ Ağı",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Artık borsada oturumunuz açık değil. Varsayılan cüzdanlarınızı düzenlemek için tekrar giriş yapın.",
   "destinationExpectedType": "Geçerli bir {type} girin veya tarayın.",
   "exchangeTradingUnavailable": "Alım satım kullanılamıyor.",
-  "priceChartShowTooltip": "Fiyat grafiğini göster",
   "recipientsErrorSaveOutcomeUnknown": "Bu alıcının kaydedilip kaydedilmediğini anlayamadık. Tekrar eklemeden önce alıcılarınızı kontrol edin.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Etkinleştirme durumu bilinmiyor",
   "recipientsConfidentialSepaStatusUnknownDescription": "Bu alıcının etkinleştirme durumunu okuyamadık. Gizli SEPA için kullanmadan önce lütfen destekle iletişime geçin.",

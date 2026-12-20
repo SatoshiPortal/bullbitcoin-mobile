@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "پشتیبانی از Chat",
   "exchangeSupportChatYesterday": "دیروز",
   "exchangeSupportLoginChatRequired": "برای دریافت پشتیبانی انسانی، ابتدا باید وارد حساب Bull Bitcoin خود شوید. کاملاً رایگان است و نیازی به KYC نیست، فقط یک آدرس ایمیل.",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
   "retry": "Retry",
   "settingsAppSettingsTitle": "ترجیحات",
@@ -315,9 +314,6 @@
   "exchangeKycCardSubtitle": "برای حذف محدودیت های معامله",
   "transactionHistoryTitle": "تاریخچه تراکنش‌ها",
   "settingsScreenTitle": "تنظیمات",
-  "homeActionBuy": "خرید",
-  "homeActionSell": "فروش",
-  "homeActionPay": "پرداخت",
   "homeActionTransfer": "مبادله",
   "recipientsSearchHint": "دریافت کنندگان جستجو با نام یا برچسب",
   "recipientsFieldSinpePhoneNumberHint": "۸ رقم بدون کد کشور",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "برچسبی برای این گیرنده وارد کنید",
   "recipientsFieldName": "نام",
   "recipientsFieldNameHint": "نام گیرنده را وارد کنید",
-  "recipientsFieldRecipientNameLabel": "نام گیرنده",
   "recipientsFieldPhoneNumber": "شماره تلفن",
   "recipientsFieldPhoneNumberHint": "شماره تلفن را وارد کنید",
   "recipientsFieldOwnerName": "نام مالک حساب",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "تایید زمان",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "شما {amount} را با {fiatAmount} خریدید",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "سرعت معاملات",
   "buyAccelerateHeadline": "سریع‌تر دریافت کنید",
@@ -819,10 +805,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "مبلغ",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -905,10 +887,6 @@
   "sellFeePriority": "اولویت هزینه",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "پرداخت",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "نزدیک",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "سریع ترین",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "جزئیات سفارش",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "شبکه نقدینگی",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "دیگر وارد صرافی نیستید. برای ویرایش کیف پول‌های پیش‌فرض دوباره وارد شوید.",
   "destinationExpectedType": "یک {type} معتبر وارد یا اسکن کنید.",
   "exchangeTradingUnavailable": "معامله در دسترس نیست.",
-  "priceChartShowTooltip": "نمایش نمودار قیمت",
   "recipientsErrorSaveOutcomeUnknown": "نتوانستیم بفهمیم این گیرنده ذخیره شده است یا نه. پیش از افزودن دوباره، فهرست گیرندگان خود را بررسی کنید.",
   "recipientsConfidentialSepaStatusUnknownTitle": "وضعیت فعال‌سازی نامشخص",
   "recipientsConfidentialSepaStatusUnknownDescription": "نتوانستیم وضعیت فعال‌سازی این گیرنده را بخوانیم. لطفاً پیش از استفاده از آن برای SEPA محرمانه با پشتیبانی تماس بگیرید.",

@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "समर्थन चैट",
   "exchangeSupportChatYesterday": "कल",
   "exchangeSupportLoginChatRequired": "मानवीय सहायता प्राप्त करने के लिए, आपको पहले अपने Bull Bitcoin खाते में लॉग इन करना होगा। यह पूरी तरह से निःशुल्क है और किसी KYC की आवश्यकता नहीं है, केवल एक ईमेल पता।",
-  "loginButton": "लॉगिन",
   "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
   "retry": "पुनः प्रयास करें",
   "settingsAppSettingsTitle": "प्राथमिकताएँ",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "बिटकॉइन रीकरिंग खरीद रद्द करें?",
   "transactionHistoryTitle": "लेनदेन इतिहास",
   "settingsScreenTitle": "सेटिंग्स",
-  "homeActionBuy": "खरीदें",
-  "homeActionSell": "बेचें",
-  "homeActionPay": "भुगतान करें",
   "homeActionTransfer": "स्वैप करें",
   "recipientsSearchHint": "नाम या लेबल द्वारा प्राप्तकर्ता खोजें",
   "recipientsFieldSinpePhoneNumberHint": "देश कोड के बिना 8 अंक",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "इस प्राप्तकर्ता के लिए एक लेबल दर्ज करें",
   "recipientsFieldName": "नाम",
   "recipientsFieldNameHint": "प्राप्तकर्ता का नाम दर्ज करें",
-  "recipientsFieldRecipientNameLabel": "प्राप्तकर्ता का नाम",
   "recipientsFieldPhoneNumber": "फ़ोन नंबर",
   "recipientsFieldPhoneNumberHint": "फ़ोन नंबर दर्ज करें",
   "recipientsFieldOwnerName": "स्वामी का नाम",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "पुष्टि समय",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "आपने {fiatAmount} में {amount} खरीदा",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "लेनदेन तेज़ करें",
   "buyAccelerateHeadline": "जल्दी पाएँ",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "राशि",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "शुल्क प्राथमिकता",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "भुगतान राशि",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "बंद",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "सबसे तेज़",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "आदेश विवरण",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
@@ -1141,7 +1115,6 @@
   "exchangeBitcoinWalletsSessionEnded": "आप अब एक्सचेंज में साइन इन नहीं हैं। अपने डिफ़ॉल्ट वॉलेट संपादित करने के लिए फिर से साइन इन करें।",
   "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।",
   "exchangeTradingUnavailable": "ट्रेडिंग उपलब्ध नहीं है।",
-  "priceChartShowTooltip": "मूल्य चार्ट दिखाएँ",
   "recipientsErrorSaveOutcomeUnknown": "हम पता नहीं लगा सके कि यह प्राप्तकर्ता सहेजा गया या नहीं। इसे फिर से जोड़ने से पहले अपने प्राप्तकर्ता जाँच लें।",
   "recipientsConfidentialSepaStatusUnknownTitle": "सक्रियण स्थिति अज्ञात",
   "recipientsConfidentialSepaStatusUnknownDescription": "हम इस प्राप्तकर्ता की सक्रियण स्थिति नहीं पढ़ सके। गोपनीय SEPA के लिए इसका उपयोग करने से पहले कृपया सहायता से संपर्क करें।",

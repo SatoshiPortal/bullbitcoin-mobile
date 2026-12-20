@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Chat de Suporte",
   "exchangeSupportChatYesterday": "Ontem",
   "exchangeSupportLoginChatRequired": "Para obter suporte humano, deve primeiro iniciar sessão na sua conta Bull Bitcoin. É 100 % gratuito e não é necessário KYC, apenas um endereço de email.",
-  "loginButton": "LOGIA",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "retry": "Repito",
   "settingsAppSettingsTitle": "Preferências",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Cancelar Bitcoin Recurring Comprar?",
   "transactionHistoryTitle": "Histórico de transações",
   "settingsScreenTitle": "Configurações",
-  "homeActionBuy": "Comprar",
-  "homeActionSell": "Vender",
-  "homeActionPay": "Pagar",
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "Pesquise os destinatários pelo nome ou rótulo.",
   "recipientsScreenTitle": "Selecionar destinatário",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Introduza uma etiqueta para este destinatário",
   "recipientsFieldName": "Nome",
   "recipientsFieldNameHint": "Introduza o nome do destinatário",
-  "recipientsFieldRecipientNameLabel": "Nome do destinatário",
   "recipientsFieldPhoneNumber": "Número de telefone",
   "recipientsFieldPhoneNumberHint": "Introduza o número de telefone",
   "recipientsFieldDocumentType": "Tipo de documento do destinatário",
@@ -546,14 +541,6 @@
   "dcaNetworkValidationError": "Por favor, selecione uma rede",
   "dcaWalletTypeBitcoin": "Bitcoin",
   "buyConfirmationTime": "Tempo de confirmação",
-  "buyYouBought": "Você comprou {amount} por {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Acelere a transação",
   "buyAccelerateHeadline": "Recebe mais depressa",
   "buyAcceleratedMessage": "A tua bitcoin está a caminho. Normalmente confirma em cerca de 10 minutos.",
@@ -612,7 +599,6 @@
   "sellCompleteKYC": "KYC completo",
   "payPayFromWallet": "Pagar da carteira",
   "sellEurBalance": "EUR Balanço",
-  "paySinpeMonto": "Montante",
   "paySinpeEnviado": "SINPE ENVIADO!",
   "sellSecureBitcoinWallet": "Carteira Bitcoin segura",
   "paySinpeOrigen": "Origem",
@@ -636,7 +622,6 @@
   "payRbfActivated": "Substitui-a-taxa activada",
   "sellCopyInvoice": "Fatura de cópia",
   "sellFeePriority": "Prioridade de Taxas",
-  "sellPayinAmount": "Quantidade de pagamento",
   "closeDialogButton": "Fechar",
   "sellMxnBalance": "MXN Balanço",
   "sellCopBalance": "COP Balanço",
@@ -660,7 +645,6 @@
   "sellSelectCoinsManually": "Selecione moedas manualmente",
   "payNotAvailable": "N/A",
   "payFastest": "Mais rápido",
-  "payOrderDetails": "Detalhes do pedido",
   "sellLiquidNetwork": "Rede líquida",
   "payAdvancedOptions": "Opções avançadas",
   "sellOrderNumber": "Número de ordem",
@@ -755,7 +739,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Já não tem sessão iniciada na exchange. Inicie sessão novamente para editar as suas carteiras padrão.",
   "destinationExpectedType": "Introduza ou digitalize um {type} válido.",
   "exchangeTradingUnavailable": "A negociação não está disponível.",
-  "priceChartShowTooltip": "Mostrar gráfico de preços",
   "recipientsErrorSaveOutcomeUnknown": "Não conseguimos saber se este destinatário foi guardado. Verifique os seus destinatários antes de o adicionar novamente.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Estado de ativação desconhecido",
   "recipientsConfidentialSepaStatusUnknownDescription": "Não conseguimos ler o estado de ativação deste destinatário. Contacte o suporte antes de o utilizar para SEPA Confidencial.",
