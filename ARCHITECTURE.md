@@ -77,7 +77,7 @@ So: **rich domain models**, **repositories that own data-shaping**, and **thin u
 
 ### Use-cases: always present, kept thin
 
-Every call from the UI goes `bloc → usecase → repository`. **A bloc never imports a repository or a datasource directly** — the use-case is the stable, testable seam between presentation and data, and the place where data-layer errors are mapped to feature errors. This uniformity is deliberate: one shape to learn, one shape to review, across all 48 features.
+Every call from the UI goes `bloc → usecase → repository`. **A bloc never imports a repository or a datasource directly** — the use-case is the stable, testable seam between presentation and data, and the place where data-layer errors are mapped to feature errors. This uniformity is deliberate: one shape to learn, one shape to review, across all features.
 
 Keeping the use-case *thin* (per the table above) is what prevents the "use-cases are overhead" trap the Flutter team warns about — the overhead is logic with no home, not the seam itself. The Flutter team rates a dedicated domain/use-case layer *Conditional* ("in most apps they add unnecessary overhead", [recommendations](https://docs.flutter.dev/app-architecture/recommendations)); we knowingly accept that small, uniform cost in exchange for one predictable pattern, and we pay it back by keeping use-cases thin.
 
@@ -85,7 +85,7 @@ Keeping the use-case *thin* (per the table above) is what prevents the "use-case
 - **Never:** shaping data, re-checking an invariant the entity's constructor already guarantees, or touching a datasource.
 - **Smell:** a use-case that imports from `data/`; a use-case that re-validates what the entity already enforces.
 
-The entry method is **`execute(...)`** — the codebase convention (206 of 209 use-cases; not `call`), one public method per use-case. Real example: `GetWalletUtxosUsecase.execute(walletId)`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
+The entry method is **`execute(...)`** — the codebase convention (not `call`), one public method per use-case. Real example: `LoadSettingsUsecase.execute()`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
 
 ### Repositories: concrete `final class` by default; abstract interface only at real boundaries
 
@@ -114,7 +114,7 @@ When an abstract contract is earned:
 
 A `datasource` wraps exactly one external system (Drift, BDK, an Electrum socket, an HTTP API), is stateless, and is a **private member of its repository** — bloc and UI can never reach it directly ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer): *"the service is a private member, so that the UI layer can't bypass the repository"*).
 
-- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. `BdkWalletDatasource.getUtxos()` returns `WalletUtxoModel`s, never domain `WalletUtxo`s.
+- **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. For example, `BoltzDatasource` returns `SwapModel`s, never domain `Swap` entities.
 - **Never:** combine two systems, decide policy, cache across calls, or map to a domain entity. One datasource never imports another.
 - **Smell:** a datasource returning a domain entity; a datasource calling another datasource.
 
@@ -153,13 +153,12 @@ How the layers hand off on a real read — fetching a wallet's UTXOs:
 ```
 ui  ── user opens a screen that lists coins
  └─ bloc       e.g. SendCubit / SellBloc   holds List<WalletUtxo> in state; no logic
-     └─ usecase  GetWalletUtxosUsecase.execute(walletId)
-                  coordinates, maps failures → WalletFailure
-         └─ repo  WalletUtxoRepository.getWalletUtxos(walletId)     [concrete final class in data/, or domain interface → data impl when earned]
+     └─ usecase  LoadSettingsUsecase.execute()
+                  coordinates, maps failures → FeatureFailure
+         └─ repo  <Noun>Repository.<method>(...)                    [concrete final class in data/, or domain interface → data impl when earned]
              │     merges datasources, maps model → entity          [domain types only at the boundary]
-             ├─ datasource  WalletMetadataDatasource              → WalletMetadataModel
-             ├─ datasource  BdkWalletDatasource / LwkWalletDatasource → WalletUtxoModel
-             └─ datasource  SyncFreezesDatasource                 → frozen outpoints (sync)
+             ├─ datasource  <Name>Datasource                        → <Noun>Model
+             └─ datasource  SyncFreezesDatasource                   → frozen outpoints (sync)
 ```
 
 Calls flow **down**; data flows **up**, transformed once per boundary: **wire model** (datasource) → **domain entity** (repository) → **UI state** (bloc). Each downward arrow is a call into a narrower contract; each upward return crosses exactly one boundary and changes type exactly once. The bloc never sees a `*Model`; the datasource never sees an entity.
