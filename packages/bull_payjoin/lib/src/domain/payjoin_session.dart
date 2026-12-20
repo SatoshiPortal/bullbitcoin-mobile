@@ -145,7 +145,6 @@ final class PayjoinReceiverSession extends PayjoinSession {
     }
   }
 
-  bool get hasOriginalTx => hasOriginalTransaction;
   String get pjUri => payjoinUri;
 }
 
