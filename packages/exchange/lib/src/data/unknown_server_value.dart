@@ -18,7 +18,8 @@ abstract final class UnknownServerValues {
         ? '${raw.substring(0, _maxLength)}…'
         : raw;
     if (!_reported.add((kind, value))) return false;
-    log.warning('Unknown $kind from the exchange: $value');
+    final detail = raw == null ? _missing : 'length=${raw.length}';
+    log.warning('Unknown $kind from the exchange ($detail)');
     return true;
   }
 }
