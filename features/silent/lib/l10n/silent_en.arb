@@ -305,10 +305,6 @@
       }
     }
   },
-  "silentScanReadyMessage": "Ready to scan for incoming silent payments.",
-  "@silentScanReadyMessage": {
-    "description": "Silent Payments: first scan ready message"
-  },
   "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
   "@silentScanChooseStartMessage": {
     "description": "Silent Payments: start-height chooser message"
@@ -532,10 +528,6 @@
   "silentTransactionTitle": "Transaction",
   "@silentTransactionTitle": {
     "description": "Silent Payments: transaction details screen title"
-  },
-  "silentDirectionLabel": "Direction",
-  "@silentDirectionLabel": {
-    "description": "Silent Payments: transaction direction label"
   },
   "silentTransactionDateLabel": "Date",
   "@silentTransactionDateLabel": {
@@ -771,10 +763,6 @@
   "copiedToClipboard": "Copied to clipboard",
   "@copiedToClipboard": {
     "description": "Generic toast message after copying a value to the clipboard"
-  },
-  "silentFailurePassphraseUnsupported": "Silent Payments is not available for a wallet protected by a passphrase.",
-  "@silentFailurePassphraseUnsupported": {
-    "description": "Silent Payments failure: the default wallet has a BIP39 passphrase, which the Silent Payments library cannot use"
   },
   "silentIncomingPayment": "Incoming payment",
   "@silentIncomingPayment": {
