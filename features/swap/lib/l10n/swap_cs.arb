@@ -343,10 +343,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Celkové poplatky ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Skvělé, počkali jste! Swap byl úspěšně dokončen.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

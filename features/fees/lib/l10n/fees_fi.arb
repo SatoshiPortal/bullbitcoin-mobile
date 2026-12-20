@@ -22,6 +22,5 @@
   "electrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
   "mempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Lompakko › Palvelimet).",
   "feeSourceCaption": "Vain Bitcoinille. Liquidin kulut ovat kiinteät; Regtest käyttää aina Electrumia.",
-  "mempoolDefault": "Oletus",
   "settingsTitle": "Maksuarvion lähde"
 }

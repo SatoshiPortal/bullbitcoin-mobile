@@ -78,14 +78,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionStatusPaymentRefunded": "지불 환불",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "결제 진행",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "transactionSwapDescChainFailed": "스왑에 문제가 발생했습니다. 24시간 이내에 자금이 반환되지 않으면 지원팀에 문의하세요.",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
@@ -113,10 +105,6 @@
   "transactionSwapLiquidToBitcoin": "비트코인",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapProgressClaim": "계정 만들기",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
   },
   "transactionDetailLabelTransferId": "이체 ID",
   "@transactionDetailLabelTransferId": {
@@ -146,10 +134,6 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapProgressCompleted": "지원하다",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
   "transactionSwapDescLnSendCompleted": "번개 결제가 성공적으로 전송되었습니다! 지금 스왑이 완료됩니다.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
@@ -173,10 +157,6 @@
   "coreSwapsLnSendPending": "스왑은 아직 초기화되지 않습니다.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapProgressInitiated": "지원하다",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
   },
   "coreSwapsLnReceivePaid": "Sender는 청구서를 지불했습니다.",
   "@coreSwapsLnReceivePaid": {
@@ -225,10 +205,6 @@
   "transactionFilterReceive": "이름 *",
   "@transactionFilterReceive": {
     "description": "Filter option to show only received transactions"
-  },
-  "transactionSwapProgressInProgress": "진행 중",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
   },
   "coreSwapsLnSendCompletedSuccess": "Swap이 완료되었습니다.",
   "@coreSwapsLnSendCompletedSuccess": {
@@ -290,10 +266,6 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapProgressConfirmed": "이름 *",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
   "transactionSwapDescLnReceivePending": "스왑이 시작되었습니다. Lightning Network에서 결제를 기다리고 있습니다.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -334,17 +306,9 @@
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
   },
-  "transactionSwapProgressFundsClaimed": "펀드\n이름 *",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "coreSwapsLnReceiveCanCoop": "스왑은 순간적으로 완료됩니다.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
-  },
-  "transactionSwapProgressPaymentMade": "제품 정보\n이름 *",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "coreSwapsChainPending": "스왑이 아직 초기화되지 않았습니다.",
   "@coreSwapsChainPending": {
@@ -425,10 +389,6 @@
   "coreSwapsChainPaid": "스왑 제공자의 결제가 확인되기를 기다리는 중입니다. 완료까지 시간이 걸릴 수 있습니다.",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescLnSendPaid": "당신의 온체인 거래가 방송되었습니다. 1 확인 후, 번개 결제가 전송됩니다.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
   },
   "transactionSwapDescChainDefault": "스왑이 진행 중입니다. 이 과정은 자동으로 진행되며 완료까지 시간이 걸릴 수 있습니다.",
   "@transactionSwapDescChainDefault": {
@@ -566,10 +526,6 @@
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
   },
-  "transactionSwapProgressBroadcasted": "방송",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
   "transactionDetailLabelAddress": "이름 *",
   "@transactionDetailLabelAddress": {
     "description": "Label for address"
@@ -581,10 +537,6 @@
   "transactionDetailLabelPayjoinCreationTime": "Payjoin 생성 시간",
   "@transactionDetailLabelPayjoinCreationTime": {
     "description": "Label for payjoin creation time"
-  },
-  "transactionSwapInfoFailedExpired": "질문이나 우려 사항이 있는 경우, 지원 담당자에게 연락해 주십시오.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
   },
   "coreSwapsStatusExpired": "구매하기",
   "@coreSwapsStatusExpired": {
@@ -622,10 +574,6 @@
   "transactionNetworkLiquid": "제품정보",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapDescChainPaid": "귀하의 거래는 방송되었습니다. 우리는 이제 잠금 거래를 기다리고 있습니다.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "coreSwapsStatusCompleted": "지원하다",
   "@coreSwapsStatusCompleted": {
@@ -667,17 +615,9 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionSwapProgressInvoicePaid": "연락처\n뚱 베어",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
   "transactionDetailLabelSwapId": "스왑 ID",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceivePaid": "결제가 접수되었습니다! 이제 지갑에 온체인 트랜잭션을 방송하고 있습니다.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionSwapDescLnReceiveClaimable": "On-chain 거래가 확인되었습니다. 우리는 지금 당신의 스왑을 완료하기 위해 자금 주장.",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -691,7 +631,6 @@
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
   },
-  "transactionStatusPayjoinCompleted": "Payjoin 완료됨",
   "viewerTapToCopy": "복사하려면 탭하세요",
   "viewerViewInExplorer": "탐색기에서 보기",
   "transactionViewerTitle": "거래 ID",
@@ -707,7 +646,6 @@
   "transactionLabelNetworkFees": "네트워크 수수료",
   "transactionSwapOpenWithin24h": "24시간 이내에 앱을 열어 스왑을 완료하세요.",
   "recipientsTypeInteracEmail": "이메일 송금",
-  "transactionStatusPayjoinAborted": "Payjoin 중단됨",
   "transactionDetailLabelPayjoinAborted": "중단됨",
   "transactionDetailLabelPayjoinFeeContribution": "Payjoin 수수료 기여분",
   "transactionPayjoinFeeContributionExplanation": "Payjoin은 개인정보 보호를 강화하기 위해 결제에 귀하의 코인 하나를 추가 입력으로 더합니다. 추가된 입력에 대한 채굴 수수료는 받는 금액에서 차감됩니다 (BIP78).",

@@ -346,10 +346,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "মোট ফি ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "ওয়াও, আপনি অপেক্ষা করেছেন! সোয়াপ সফলভাবে সম্পন্ন হয়েছে।",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

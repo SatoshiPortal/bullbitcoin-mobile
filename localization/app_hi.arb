@@ -310,10 +310,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "अगला Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1753,10 +1749,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "कुल शुल्क ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "जारी रखें",
   "@receiveContinue": {

@@ -91,7 +91,6 @@
   "swapReceiveExactAmountLabel": "Nhận đúng số tiền",
   "swapSubtractFeesLabel": "Trừ phí vào số tiền",
   "swapToLabel": "Đến",
-  "swapTotalFees": "Tổng phí ",
   "swapTransferCompletedMessage": "Ồ, bạn đã chờ đợi! Swap đã hoàn tất thành công.",
   "swapTransferCompletedTitle": "Swap hoàn tất",
   "swapTransferPendingMessage": "Swap đang được xử lý. Giao dịch Bitcoin có thể mất một lúc để xác nhận. Bạn có thể quay về trang chủ và chờ.",

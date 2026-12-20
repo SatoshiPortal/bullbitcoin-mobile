@@ -309,10 +309,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "수입 Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "다음 Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1752,10 +1748,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "총 요금 ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "계속하기",
   "@receiveContinue": {

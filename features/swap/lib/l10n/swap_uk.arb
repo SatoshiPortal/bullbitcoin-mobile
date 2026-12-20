@@ -133,7 +133,6 @@
   "swapReceiveExactAmountLabel": "Отримати точний розмір",
   "swapSubtractFeesLabel": "Відрахування платежів від суми",
   "swapToLabel": "До",
-  "swapTotalFees": "Всього коштів ",
   "swapTransferCompletedMessage": "Ого, ви дочекалися! Обмін успішно завершено.",
   "swapTransferCompletedTitle": "Обмін завершено",
   "swapTransferPendingMessage": "Обмін виконується. Підтвердження транзакцій Bitcoin може тривати деякий час. Ви можете повернутися на головний екран і зачекати.",

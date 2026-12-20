@@ -343,10 +343,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Ολοκληρωμένες χρεώσεις ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Ουάου, περιμένατε! Η ανταλλαγή ολοκληρώθηκε με επιτυχία.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

@@ -302,10 +302,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "Mnemonic আমদানি",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "receivePaymentReceived": "পেমেন্ট প্রাপ্ত হয়েছে!",
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
@@ -1707,10 +1703,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "মোট ফি ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "চালিয়ে যান",
   "@receiveContinue": {

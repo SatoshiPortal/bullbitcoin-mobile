@@ -82,7 +82,6 @@
   },
   "sendRecipientAddress": "Adresse des Empfängers",
   "broadcastSignedTxCameraButton": "Kamera",
-  "importWalletImportMnemonic": "Seedphrase importieren",
   "bip85NextMnemonic": "Nächste Seedphrase",
   "receivePaymentReceived": "Zahlung erhalten!",
   "broadcastSignedTxDoneButton": "Fertig",
@@ -511,7 +510,6 @@
       }
     }
   },
-  "swapTotalFees": "Gesamtgebühr",
   "receiveContinue": "Fortfahren",
   "sendSwapInProgressInvoice": "Der Swap läuft. Die Invoice wird in wenigen Sekunden bezahlt.",
   "coreSwapsLnSendClaimable": "Swap kann eingelöst werden.",

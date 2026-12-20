@@ -70,14 +70,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionStatusPaymentRefunded": "المبالغ المستردة",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "الدفع في التقدم",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "buyTitle": "شراء بيتكوين",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
@@ -85,10 +77,6 @@
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapProgressClaim": "المطالبة",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
   },
   "transactionDetailLabelTransferId": "معرّف التحويل",
   "@transactionDetailLabelTransferId": {
@@ -118,10 +106,6 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapProgressCompleted": "مكتملة",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
   "transactionListNoTransactions": "لا صفقات بعد.",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
@@ -141,10 +125,6 @@
   "coreSwapsLnSendPending": "لم يتم بعد البدء في التبديل.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapProgressInitiated": "بدأ",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
   },
   "coreSwapsLnReceivePaid": "(سندر) دفع الفواتير.",
   "@coreSwapsLnReceivePaid": {
@@ -189,10 +169,6 @@
   "transactionFilterReceive": "الاستلام",
   "@transactionFilterReceive": {
     "description": "Filter option to show only received transactions"
-  },
-  "transactionSwapProgressInProgress": "التقدم المحرز",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
   },
   "coreSwapsLnSendCompletedSuccess": "تم الانتهاء من التبديل بنجاح.",
   "@coreSwapsLnSendCompletedSuccess": {
@@ -242,10 +218,6 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapProgressConfirmed": "تم تأكيدها",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
   "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -282,17 +254,9 @@
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
   },
-  "transactionSwapProgressFundsClaimed": "الصناديق\nالمطالبات",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "coreSwapsLnReceiveCanCoop": "ستنتهي السوائب لحظة.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
-  },
-  "transactionSwapProgressPaymentMade": "المدفوعات\nمصنوعة",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "coreSwapsChainPending": "لم تبدأ المبادلة بعد.",
   "@coreSwapsChainPending": {
@@ -502,10 +466,6 @@
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
   },
-  "transactionSwapProgressBroadcasted": "إذاعة",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
   "transactionDetailLabelAddress": "العنوان",
   "@transactionDetailLabelAddress": {
     "description": "Label for address"
@@ -591,17 +551,9 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionSwapProgressInvoicePaid": "الفواتير\nدفع",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
   "transactionDetailLabelSwapId": "بطاقة الهوية",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceivePaid": "تم استلام الدفع نحن الآن نذيع الصفقة على سلسلة إلى محفظتك.",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionNotesLabel": "ملاحظات بشأن المعاملات",
   "@transactionNotesLabel": {
@@ -667,21 +619,9 @@
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
   },
-  "transactionSwapDescLnSendPaid": "صفقتك في السلسلة تم بثها بعد تأكيد واحد، سيتم إرسال دفعة البرق.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
-  },
   "transactionSwapDescChainDefault": "مبادلتك قيد التنفيذ. هذه العملية تلقائية وقد تستغرق بعض الوقت.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
-  },
-  "transactionSwapInfoFailedExpired": "إذا كان لديك أي أسئلة أو مخاوف، يرجى الاتصال بالدعم للمساعدة.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
-  },
-  "transactionSwapDescChainPaid": "لقد تم بث صفقتك نحن الآن في انتظار أن يتم تأكيد صفقة القفل.",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "transactionSwapDescLnReceiveFailed": "كان هناك مشكلة مع مبادلة الخاص بك. يرجى الاتصال بالدعم إذا لم تُعاد الأموال في غضون 24 ساعة.",
   "@transactionSwapDescLnReceiveFailed": {
@@ -692,7 +632,6 @@
     "description": "Description for claimable Lightning receive swap"
   },
   "transactionSwapOpenWithin24h": "افتح التطبيق خلال 24 ساعة لإكمال عملية المبادلة الخاصة بك",
-  "transactionStatusPayjoinCompleted": "اكتمل Payjoin",
   "viewerTapToCopy": "انقر للنسخ",
   "viewerViewInExplorer": "عرض في المستكشف",
   "transactionViewerTitle": "معرف المعاملة",
@@ -707,7 +646,6 @@
   "transactionListLoadingFailed": "تعذّر تحميل المعاملات.",
   "transactionLabelNetworkFees": "رسوم الشبكة",
   "recipientsTypeInteracEmail": "تحويل مالي عبر البريد الإلكتروني",
-  "transactionStatusPayjoinAborted": "تم إلغاء Payjoin",
   "transactionDetailLabelPayjoinAborted": "ملغى",
   "transactionDetailLabelPayjoinFeeContribution": "مساهمة رسوم Payjoin",
   "transactionPayjoinFeeContributionExplanation": "يضيف Payjoin إحدى عملاتك كمدخل إضافي للدفعة لتحسين الخصوصية. تُخصم رسوم التعدين لهذا المدخل الإضافي من المبلغ الذي تستلمه (BIP78).",

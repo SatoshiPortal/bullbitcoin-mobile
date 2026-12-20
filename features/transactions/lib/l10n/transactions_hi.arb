@@ -79,14 +79,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionStatusPaymentRefunded": "भुगतान वापस किया गया",
-  "@transactionStatusPaymentRefunded": {
-    "description": "Status label for refunded payments"
-  },
-  "transactionStatusPaymentInProgress": "भुगतान प्रगति में",
-  "@transactionStatusPaymentInProgress": {
-    "description": "Status label for Lightning payments in progress"
-  },
   "transactionSwapDescChainFailed": "आपके स्वैप में कोई समस्या आई। यदि 24 घंटों के भीतर फंड वापस नहीं मिले तो कृपया सहायता से संपर्क करें।",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
@@ -114,10 +106,6 @@
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapProgressClaim": "दावा",
-  "@transactionSwapProgressClaim": {
-    "description": "Swap progress step: claim"
   },
   "transactionDetailLabelTransferId": "ट्रांसफ़र आईडी",
   "@transactionDetailLabelTransferId": {
@@ -147,10 +135,6 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapProgressCompleted": "पूर्ण",
-  "@transactionSwapProgressCompleted": {
-    "description": "Swap progress step: completed"
-  },
   "transactionSwapDescLnSendCompleted": "Lightning भुगतान सफलतापूर्वक भेज दिया गया! आपका swap अब पूर्ण है।",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
@@ -174,10 +158,6 @@
   "coreSwapsLnSendPending": "Swap अभी आरंभ नहीं हुआ है।",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapProgressInitiated": "शुरू किया गया",
-  "@transactionSwapProgressInitiated": {
-    "description": "Swap progress step: initiated"
   },
   "coreSwapsLnReceivePaid": "प्रेषक ने invoice का भुगतान कर दिया है।",
   "@coreSwapsLnReceivePaid": {
@@ -226,10 +206,6 @@
   "transactionFilterReceive": "प्राप्त करें",
   "@transactionFilterReceive": {
     "description": "Filter option to show only received transactions"
-  },
-  "transactionSwapProgressInProgress": "प्रगति में",
-  "@transactionSwapProgressInProgress": {
-    "description": "Generic swap progress step: in progress"
   },
   "coreSwapsLnSendCompletedSuccess": "Swap सफलतापूर्वक पूर्ण हो गया है।",
   "@coreSwapsLnSendCompletedSuccess": {
@@ -291,10 +267,6 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapProgressConfirmed": "पुष्टि हो गई",
-  "@transactionSwapProgressConfirmed": {
-    "description": "Swap progress step: confirmed"
-  },
   "transactionSwapDescLnReceivePending": "आपका swap शुरू हो गया है। हम Lightning Network पर भुगतान प्राप्त होने की प्रतीक्षा कर रहे हैं।",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
@@ -335,17 +307,9 @@
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
   },
-  "transactionSwapProgressFundsClaimed": "राशि\nदावा की गई",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
   "coreSwapsLnReceiveCanCoop": "Swap अभी पूर्ण होगा।",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
-  },
-  "transactionSwapProgressPaymentMade": "भुगतान\nकिया गया",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
   },
   "coreSwapsChainPending": "स्वैप अभी आरंभ नहीं हुआ है।",
   "@coreSwapsChainPending": {
@@ -426,10 +390,6 @@
   "coreSwapsChainPaid": "स्वैप प्रदाता के भुगतान की पुष्टि की प्रतीक्षा है। इसे पूर्ण होने में कुछ समय लग सकता है।",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescLnSendPaid": "आपका ऑन-चेन लेनदेन प्रसारित हो गया है। 1 पुष्टि के बाद Lightning भुगतान भेजा जाएगा।",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
   },
   "transactionSwapDescChainDefault": "आपका स्वैप प्रगति में है। यह प्रक्रिया स्वचालित है और इसे पूरा होने में कुछ समय लग सकता है।",
   "@transactionSwapDescChainDefault": {
@@ -567,10 +527,6 @@
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
   },
-  "transactionSwapProgressBroadcasted": "प्रसारित किया गया",
-  "@transactionSwapProgressBroadcasted": {
-    "description": "Swap progress step: transaction broadcasted"
-  },
   "transactionDetailLabelAddress": "पता",
   "@transactionDetailLabelAddress": {
     "description": "Label for address"
@@ -582,10 +538,6 @@
   "transactionDetailLabelPayjoinCreationTime": "Payjoin बनाने का समय",
   "@transactionDetailLabelPayjoinCreationTime": {
     "description": "Label for payjoin creation time"
-  },
-  "transactionSwapInfoFailedExpired": "यदि आपके कोई प्रश्न या चिंताएं हैं, तो कृपया सहायता के लिए support से संपर्क करें।",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
   },
   "coreSwapsStatusExpired": "समयसीमा समाप्त",
   "@coreSwapsStatusExpired": {
@@ -623,10 +575,6 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapDescChainPaid": "आपका लेनदेन प्रसारित कर दिया गया है। हम अब lockup लेनदेन की पुष्टि की प्रतीक्षा कर रहे हैं।",
-  "@transactionSwapDescChainPaid": {
-    "description": "Description for paid chain swap"
   },
   "coreSwapsStatusCompleted": "पूर्ण",
   "@coreSwapsStatusCompleted": {
@@ -668,17 +616,9 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionSwapProgressInvoicePaid": "चालान\nभुगतान किया",
-  "@transactionSwapProgressInvoicePaid": {
-    "description": "Swap progress step: Lightning invoice paid"
-  },
   "transactionDetailLabelSwapId": "Swap ID",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceivePaid": "भुगतान प्राप्त हो गया! अब हम आपके वॉलेट में ऑन-चेन लेनदेन प्रसारित कर रहे हैं।",
-  "@transactionSwapDescLnReceivePaid": {
-    "description": "Description for paid Lightning receive swap"
   },
   "transactionSwapDescLnReceiveClaimable": "ऑन-चेन लेनदेन की पुष्टि हो गई है। अब हम आपका swap पूर्ण करने के लिए राशि का दावा कर रहे हैं।",
   "@transactionSwapDescLnReceiveClaimable": {
@@ -705,10 +645,6 @@
   "@payViewReceipt": {
     "description": "Button to view SINPE payment receipt"
   },
-  "transactionStatusPayjoinCompleted": "Payjoin पूरा हुआ",
-  "@transactionStatusPayjoinCompleted": {
-    "description": "जब Payjoin लेनदेन सफलतापूर्वक पूरा हो जाता है तब यह दिखाया जाता है।"
-  },
   "viewerTapToCopy": "कॉपी करने के लिए टैप करें",
   "viewerViewInExplorer": "एक्सप्लोरर में देखें",
   "transactionViewerTitle": "लेन-देन आईडी",
@@ -717,7 +653,6 @@
   "transactionLabelNetworkFees": "नेटवर्क शुल्क",
   "transactionSwapOpenWithin24h": "अपने Swap को पूरा करने के लिए 24 घंटों के भीतर ऐप खोलें।",
   "recipientsTypeInteracEmail": "ईमेल मनी ट्रांसफर",
-  "transactionStatusPayjoinAborted": "Payjoin रद्द किया गया",
   "transactionDetailLabelPayjoinAborted": "रद्द किया गया",
   "transactionDetailLabelPayjoinFeeContribution": "Payjoin शुल्क योगदान",
   "transactionPayjoinFeeContributionExplanation": "गोपनीयता बेहतर बनाने के लिए Payjoin भुगतान में आपका एक सिक्का अतिरिक्त इनपुट के रूप में जोड़ता है। उस जोड़े गए इनपुट का माइनिंग शुल्क आपको मिलने वाली राशि से काट लिया जाता है (BIP78)।",

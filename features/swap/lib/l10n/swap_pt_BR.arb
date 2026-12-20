@@ -343,10 +343,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "swapTotalFees": "Taxas totais ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
-  },
   "swapTransferCompletedMessage": "Uau, você esperou! O swap foi concluído com sucesso.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"

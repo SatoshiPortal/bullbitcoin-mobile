@@ -133,7 +133,6 @@
   "swapReceiveExactAmountLabel": "Receber quantidade exata",
   "swapSubtractFeesLabel": "Subtrair taxas de montante",
   "swapToLabel": "Para",
-  "swapTotalFees": "Taxas totais ",
   "swapTransferCompletedMessage": "Uau, você esperou! O swap foi concluído com sucesso.",
   "swapTransferCompletedTitle": "Swap concluído",
   "swapTransferPendingMessage": "O swap está em andamento. As transações de Bitcoin podem levar algum tempo para serem confirmadas. Você pode voltar à tela inicial e aguardar.",
