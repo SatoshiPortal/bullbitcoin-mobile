@@ -18,7 +18,6 @@
   },
   "receiveNewAddress": "Новый адрес",
   "receiveNetworkFee": "Network Fee",
-  "receiveLightningInvoice": "Счет-фактура",
   "receiveVerifyAddressError": "Невозможно проверить адрес: Пропущенный кошелек или адресная информация",
   "copyDialogButton": "Копировать",
   "transactionNetworkBitcoin": "Bitcoin",

@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "Lightning in bill",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "Adresi doğrulamak için kullanılamaz: Eksik cüzdan veya bilgi adresi",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

@@ -20,10 +20,6 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "receiveLightningInvoice": "Lightning invoice",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveAddress": "Prapt Karne Ka Pata",
   "@receiveAddress": {
     "description": "Label for generated address"

@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "ใบแจ้งหนี้",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "ตรวจสอบที่อยู่: ส่งข้อความหรือข้อมูล",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

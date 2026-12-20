@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "کاهش فاکتور",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "غیر قابل تأیید برای تأیید آدرس: کیف پول گم شده یا اطلاعات آدرس",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
