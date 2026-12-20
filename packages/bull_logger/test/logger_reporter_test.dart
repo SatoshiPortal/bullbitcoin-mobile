@@ -318,7 +318,19 @@ void main() {
     log = Logger.replace(directory: blocked);
 
     await log.ensureLogsExist(writeDiagnosticContext: false);
+    // A later line makes the logger open its sink on the blocked path, and the
+    // pending queue and sink failures are reported through debugPrint too.
+    log.warning('probe');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await log.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
 
+    // Nothing printed anywhere may quote the path or the OS message.
+    for (final line in printed) {
+      expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
+      expect(line, isNot(contains('Cannot open file')));
+    }
     final emitted = printed.where(
       (line) =>
           line.contains('[REENTRANT]') || line.contains('[Logger internal]'),
