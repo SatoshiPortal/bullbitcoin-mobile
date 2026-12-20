@@ -139,11 +139,6 @@ bool _isPlainLiquidPayment(SendState state, {required bool spMode}) =>
     !state.usesSelectedInputsOnly &&
     !state.isSweep;
 
-/// Opens the Advanced settings of a classic send step. Given by the screen
-/// owner, so a step hosted elsewhere states the dependency instead of looking
-/// for its parent.
-typedef SendAdvancedSettings = VoidCallback;
-
 class SendView extends StatefulWidget {
   const SendView({super.key});
 
@@ -575,7 +570,7 @@ class _SendViewState extends State<SendView> {
   /// a wallet is picked, so a request that opens this screen can still choose
   /// its fee on the recipient step. On the [recipientStep] they also hold the
   /// Multiple recipients switch, as on the new send page.
-  SendAdvancedSettings? _advancedSettings(
+  VoidCallback? _advancedSettings(
     BuildContext context,
     SendState state, {
     bool recipientStep = false,
@@ -720,7 +715,10 @@ class SendAddressView extends StatelessWidget {
   });
 
   final bool multipleRecipients;
-  final SendAdvancedSettings? advancedSettings;
+
+  /// Opens the Advanced settings; the screen that hosts this step provides it,
+  /// so the step states the dependency instead of looking for its parent.
+  final VoidCallback? advancedSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -942,7 +940,9 @@ class AddressErrorSection extends StatelessWidget {
 class SendAmountView extends StatefulWidget {
   const SendAmountView({super.key, this.advancedSettings});
 
-  final SendAdvancedSettings? advancedSettings;
+  /// Opens the Advanced settings; the screen that hosts this step provides it,
+  /// so the step states the dependency instead of looking for its parent.
+  final VoidCallback? advancedSettings;
 
   @override
   State<SendAmountView> createState() => _SendAmountViewState();
