@@ -845,5 +845,21 @@
   "feeSourceCaption": "Só para Bitcoin. As taxas da Liquid são fixas; Regtest sempre usa Electrum.",
   "feeSourceElectrumDescription": "Estimativa da taxa do seu servidor Electrum.",
   "feeSourceMempoolDescription": "Taxas em tempo real do seu servidor Mempool (Carteira › Servidores).",
-  "feeSourceRetry": "Repito"
+  "feeSourceRetry": "Repito",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Importar ou exportar etiquetas de carteira usando o formato padrão BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Etiquetas de importação",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Etiquetas de exportação",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

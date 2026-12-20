@@ -487,5 +487,11 @@
   "feeSourceCaption": "Uniquement pour Bitcoin. Les frais Liquid sont fixes ; Regtest utilise toujours Electrum.",
   "feeSourceElectrumDescription": "Estimation des frais fournie par votre serveur Electrum.",
   "feeSourceMempoolDescription": "Taux de frais en temps réel fournis par votre serveur Mempool (Portefeuille › Serveurs).",
-  "feeSourceRetry": "Réessayer"
+  "feeSourceRetry": "Réessayer",
+  "bip329LabelsTitle": "Étiquettes",
+  "bip329LabelsDescription": "Importez ou exportez les étiquettes de portefeuille en utilisant le format standard BIP329.",
+  "bip329LabelsImportButton": "Importer des étiquettes",
+  "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",
+  "bip329LabelsExportButton": "Exporter les étiquettes",
+  "bip329LabelsExportSubtitle": "Enregistrer ou partager un fichier .jsonl"
 }

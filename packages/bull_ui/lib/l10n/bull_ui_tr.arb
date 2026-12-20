@@ -840,5 +840,21 @@
   "feeSourceCaption": "Yalnızca Bitcoin için. Liquid ücretleri sabittir; Regtest her zaman Electrum kullanır.",
   "feeSourceElectrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
   "feeSourceMempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
-  "feeSourceRetry": "Retry"
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329 Etiketler",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 standart biçimini kullanarak ithalat veya ihracat cüzdan etiketleri.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "İthalat Etiketler",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "İhracat Etiketler",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

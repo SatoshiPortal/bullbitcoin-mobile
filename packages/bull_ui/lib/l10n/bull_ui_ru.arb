@@ -378,5 +378,9 @@
   "feeSourceCaption": "Только для биткоина. Комиссии Liquid фиксированы; Regtest всегда использует Electrum.",
   "feeSourceElectrumDescription": "Оценка комиссии с вашего сервера Electrum.",
   "feeSourceMempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool (Кошелёк › Серверы).",
-  "feeSourceRetry": "Retry"
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329",
+  "bip329LabelsDescription": "Импорт или экспортные этикетки кошельков с использованием стандартного формата BIP329.",
+  "bip329LabelsImportButton": "Импорт этикеток",
+  "bip329LabelsExportButton": "Экспортные этикетки"
 }

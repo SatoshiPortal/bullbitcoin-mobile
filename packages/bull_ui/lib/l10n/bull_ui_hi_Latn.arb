@@ -851,5 +851,21 @@
   "feeSourceCaption": "Sirf Bitcoin ke liye. Liquid fees tay hain; Regtest hamesha Electrum istemal karta hai.",
   "feeSourceElectrumDescription": "Tumhare Electrum server se fee ka andaaza.",
   "feeSourceMempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
-  "feeSourceRetry": "Dobara Try Karo"
+  "feeSourceRetry": "Dobara Try Karo",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 standard format use karke wallet labels import ya export karo.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Labels Import Karo",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Labels Export Karo",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

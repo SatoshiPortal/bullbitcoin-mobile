@@ -389,5 +389,9 @@
   "feeSourceCaption": "Solo per Bitcoin. Le commissioni Liquid sono fisse; Regtest usa sempre Electrum.",
   "feeSourceElectrumDescription": "Stima della commissione dal tuo server Electrum.",
   "feeSourceMempoolDescription": "Tariffe delle commissioni in tempo reale dal tuo server Mempool (Portafoglio › Server).",
-  "feeSourceRetry": "Riprova"
+  "feeSourceRetry": "Riprova",
+  "bip329LabelsTitle": "Etichette BIP329",
+  "bip329LabelsDescription": "Importa o esporta le etichette del portafoglio nel formato standard BIP329.",
+  "bip329LabelsImportButton": "Importa etichette",
+  "bip329LabelsExportButton": "Esporta etichette"
 }

@@ -318,5 +318,9 @@
   "feeSourceCaption": "Kwa Bitcoin pekee. Ada za Liquid ni za kudumu; Regtest hutumia Electrum kila wakati.",
   "feeSourceElectrumDescription": "Makadirio ya ada kutoka kwa seva yako ya Electrum.",
   "feeSourceMempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Pochi › Seva).",
-  "feeSourceRetry": "Jaribu Tena"
+  "feeSourceRetry": "Jaribu Tena",
+  "bip329LabelsTitle": "Lebo za BIP329",
+  "bip329LabelsDescription": "Ingiza au hamisha lebo za pochi ukitumia muundo wa kawaida wa BIP329.",
+  "bip329LabelsImportButton": "Ingiza Lebo",
+  "bip329LabelsExportButton": "Hamisha Lebo"
 }

@@ -847,5 +847,21 @@
   "feeSourceCaption": "لبيتكوين فقط. رسوم Liquid ثابتة، ويستخدم Regtest دائمًا Electrum.",
   "feeSourceElectrumDescription": "تقدير الرسوم من خادم Electrum الخاص بك.",
   "feeSourceMempoolDescription": "معدلات الرسوم اللحظية من خادم Mempool الخاص بك (المحفظة › الخوادم).",
-  "feeSourceRetry": "Retry"
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "(ب) بطاقات محفظة الاستيراد أو التصدير باستخدام النموذج المعياري BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "علامات استيراد",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "علامات التصدير",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

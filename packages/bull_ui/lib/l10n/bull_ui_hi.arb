@@ -848,5 +848,21 @@
   "feeSourceCaption": "केवल बिटकॉइन के लिए। Liquid के शुल्क निश्चित हैं; Regtest हमेशा Electrum इस्तेमाल करता है।",
   "feeSourceElectrumDescription": "आपके Electrum सर्वर से शुल्क का अनुमान।",
   "feeSourceMempoolDescription": "आपके Mempool सर्वर से शुल्क की मौजूदा दरें। (वॉलेट › सर्वर).",
-  "feeSourceRetry": "पुनः प्रयास करें"
+  "feeSourceRetry": "पुनः प्रयास करें",
+  "bip329LabelsTitle": "BIP329 लेबल",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 मानक प्रारूप का उपयोग करके वॉलेट लेबल आयात या निर्यात करें।।",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "आयात लेबल",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "निर्यात लेबल",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

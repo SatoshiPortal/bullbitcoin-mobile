@@ -105,25 +105,28 @@ void main() {
     (tester) async {
       final actions = <String>[];
       LabelsPage page({bool loading = false}) => LabelsPage(
-        title: 'BIP329 Labels',
-        heading: 'Import/Export',
-        description: 'Use the BIP329 format.',
-        importLabel: 'Import Labels',
-        exportLabel: 'Export Labels',
         onBack: () {},
         onImport: () => actions.add('import'),
         onExport: () => actions.add('export'),
         loading: loading,
       );
+      final import = find.bySemanticsLabel(RegExp('^Import labels'));
+      final export = find.bySemanticsLabel(RegExp('^Export labels'));
       await pump(tester, page());
-      await tester.tap(find.bySemanticsLabel('Import Labels'));
-      await tester.tap(find.bySemanticsLabel('Export Labels'));
+      expect(
+        tester.getSemantics(import),
+        isSemantics(isButton: true, isEnabled: true, isFocusable: true),
+      );
+      await tester.tap(import);
+      await tester.tap(export);
       expect(actions, ['import', 'export']);
       await checkTargets(tester);
       await pump(tester, page(loading: true));
       actions.clear();
-      await tester.tap(find.text('Import Labels'));
-      await tester.tap(find.text('Export Labels'));
+      expect(tester.getSemantics(import), isSemantics(isEnabled: false));
+      expect(tester.getSemantics(export), isSemantics(isEnabled: false));
+      await tester.tap(find.text('Import labels'));
+      await tester.tap(find.text('Export labels'));
       expect(actions, isEmpty);
     },
   );

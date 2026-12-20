@@ -17,10 +17,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "Импортиране на етикети",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "bip329LabelsExportSuccess": "Етикети експортирани успешно",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
@@ -28,18 +24,6 @@
   "receiveSave": "Запази",
   "@receiveSave": {
     "description": "Button label for saving receive details"
-  },
-  "bip329LabelsTitle": "Индекс: [X7X]",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
-  "bip329LabelsExportButton": "Експортиране на етикети",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
-  "bip329LabelsDescription": "Импорт/Експорт на етикети BIP329",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "Тази бележка ще бъде видима за получателя на вашия QR код или фактура.",
   "systemLabelSwaps": "Обмени",

@@ -387,5 +387,9 @@
   "feeSourceCaption": "Nur für Bitcoin. Liquid-Gebühren sind fest; Regtest verwendet immer Electrum.",
   "feeSourceElectrumDescription": "Gebührenschätzung von deinem Electrum-Server.",
   "feeSourceMempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server (Wallet › Server).",
-  "feeSourceRetry": "Erneut versuchen"
+  "feeSourceRetry": "Erneut versuchen",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "bip329LabelsDescription": "Wallet-Labels (BIP-329) importieren oder exportieren.",
+  "bip329LabelsImportButton": "Labels importieren",
+  "bip329LabelsExportButton": "Labels exportieren"
 }

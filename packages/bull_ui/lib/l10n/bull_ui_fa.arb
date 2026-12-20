@@ -845,5 +845,21 @@
   "feeSourceCaption": "فقط برای بیت‌کوین. کارمزدهای Liquid ثابت‌اند؛ Regtest همیشه از Electrum استفاده می‌کند.",
   "feeSourceElectrumDescription": "برآورد کارمزد از سرور Electrum شما.",
   "feeSourceMempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
-  "feeSourceRetry": "Retry"
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "برچسب های BIP30",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "واردات یا صادرات کیف پول با استفاده از فرمت استاندارد BIP/30.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "برچسب های Import",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "برچسب های صادرات",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

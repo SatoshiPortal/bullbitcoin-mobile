@@ -725,5 +725,21 @@
   "feeSourceTitle": "Zdroj odhadu poplatků",
   "feeSourceCaption": "Pouze pro Bitcoin. Poplatky Liquid jsou pevné; Regtest vždy používá Electrum.",
   "feeSourceElectrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
-  "feeSourceMempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery)."
+  "feeSourceMempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery).",
+  "bip329LabelsTitle": "BIP329 Štítky",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Import nebo export peněženky pomocí standardu BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Importní štítky",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Export štítků",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

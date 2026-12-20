@@ -49,10 +49,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "برچسب های Import",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "bip329LabelsExportSuccess": "برچسب ها با موفقیت",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
@@ -61,21 +57,9 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "برچسب های BIP30",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "bip329LabelsExportButton": "برچسب های صادرات",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
-  "bip329LabelsDescription": "واردات یا صادرات کیف پول با استفاده از فرمت استاندارد BIP/30.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "این یادداشت برای گیرنده‌ی کد QR یا invoice شما قابل مشاهده خواهد بود.",
   "labelsErrorNoteTooLong": "یادداشت باید حداکثر {max} نویسه باشد",

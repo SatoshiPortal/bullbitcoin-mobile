@@ -779,5 +779,21 @@
   "feeSourceCaption": "কেৱল বিটকইনৰ বাবে। Liquid-ৰ মাচুল নিৰ্দিষ্ট; Regtest-এ সদায় Electrum ব্যৱহাৰ কৰে।",
   "feeSourceElectrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
   "feeSourceMempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (ৱালেট › ছাৰ্ভাৰ).",
-  "feeSourceRetry": "পুনৰ চেষ্টা কৰক"
+  "feeSourceRetry": "পুনৰ চেষ্টা কৰক",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 মানক বিন্যাস ব্যৱহাৰ কৰি wallet লেবেল আমদানি বা ৰপ্তানি কৰক।",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "লেবেল আমদানি কৰক",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "লেবেল ৰপ্তানি কৰক",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

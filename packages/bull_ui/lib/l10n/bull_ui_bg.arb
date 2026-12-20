@@ -564,5 +564,21 @@
   "feeSourceCaption": "Само за биткойн. Таксите на Liquid са фиксирани; Regtest винаги използва Electrum.",
   "feeSourceElectrumDescription": "Прогноза за таксата от вашия сървър Electrum.",
   "feeSourceMempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Портфейл › Сървъри).",
-  "feeSourceRetry": "Повтори"
+  "feeSourceRetry": "Повтори",
+  "bip329LabelsTitle": "Индекс: [X7X]",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Импорт/Експорт на етикети BIP329",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Импортиране на етикети",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Експортиране на етикети",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

@@ -818,5 +818,21 @@
   "feeSourceTitle": "แหล่งประมาณค่าธรรมเนียม",
   "feeSourceCaption": "ใช้กับบิตคอยน์เท่านั้น ค่าธรรมเนียม Liquid คงที่ ส่วน Regtest ใช้ Electrum เสมอ",
   "feeSourceElectrumDescription": "ค่าธรรมเนียมโดยประมาณจากเซิร์ฟเวอร์ Electrum ของคุณ",
-  "feeSourceMempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ (กระเป๋าเงิน › เซิร์ฟเวอร์)."
+  "feeSourceMempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ (กระเป๋าเงิน › เซิร์ฟเวอร์).",
+  "bip329LabelsTitle": "BIP329 ป้าย",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "การนําเข้าหรือฉลากส่งออกโดยใช้รูปแบบ BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "ป้าย",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "ป้ายส่งออก",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

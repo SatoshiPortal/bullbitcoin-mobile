@@ -374,5 +374,9 @@
   "feeSourceCaption": "Vain Bitcoinille. Liquidin kulut ovat kiinteät; Regtest käyttää aina Electrumia.",
   "feeSourceElectrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
   "feeSourceMempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Lompakko › Palvelimet).",
-  "feeSourceRetry": "Yritä uudelleen"
+  "feeSourceRetry": "Yritä uudelleen",
+  "bip329LabelsTitle": "BIP329-tunnisteet",
+  "bip329LabelsDescription": "Tuo tai vie lompakon tunnisteet BIP329-standardin mukaisesti.",
+  "bip329LabelsImportButton": "Tuo tunnisteet",
+  "bip329LabelsExportButton": "Vie tunnisteet"
 }

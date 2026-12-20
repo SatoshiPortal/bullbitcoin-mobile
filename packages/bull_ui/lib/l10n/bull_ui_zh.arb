@@ -355,5 +355,9 @@
   "feeSourceTitle": "费用估算来源",
   "feeSourceCaption": "仅用于比特币。Liquid 费用固定；Regtest 始终使用 Electrum。",
   "feeSourceElectrumDescription": "来自你的 Electrum 服务器的费用估算。",
-  "feeSourceMempoolDescription": "来自你的 Mempool 服务器的实时费率 (钱包 › 服务器)."
+  "feeSourceMempoolDescription": "来自你的 Mempool 服务器的实时费率 (钱包 › 服务器).",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "bip329LabelsDescription": "采用BIP329标准格式的进出口标签.",
+  "bip329LabelsImportButton": "进口标签",
+  "bip329LabelsExportButton": "出口标签"
 }

@@ -1867,5 +1867,29 @@
   "feeSourceRetry": "Retry",
   "@feeSourceRetry": {
     "description": "Retry button label shown after saving the fee estimates source failed"
+  },
+  "bip329LabelsTitle": "Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Import or export wallet labels using the BIP329 standard",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Import labels",
+  "@bip329LabelsImportButton": {
+    "description": "Row label to import labels"
+  },
+  "bip329LabelsImportSubtitle": "From a .jsonl file",
+  "@bip329LabelsImportSubtitle": {
+    "description": "Subtitle under Import labels row"
+  },
+  "bip329LabelsExportButton": "Export labels",
+  "@bip329LabelsExportButton": {
+    "description": "Row label to export labels"
+  },
+  "bip329LabelsExportSubtitle": "Save or share a .jsonl file",
+  "@bip329LabelsExportSubtitle": {
+    "description": "Subtitle under Export labels row"
   }
 }

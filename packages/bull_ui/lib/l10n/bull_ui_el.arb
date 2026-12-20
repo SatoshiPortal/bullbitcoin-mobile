@@ -844,5 +844,21 @@
   "feeSourceCaption": "Μόνο για Bitcoin. Οι χρεώσεις Liquid είναι σταθερές· το Regtest χρησιμοποιεί πάντα το Electrum.",
   "feeSourceElectrumDescription": "Εκτίμηση τέλους από τον διακομιστή Electrum σας.",
   "feeSourceMempoolDescription": "Τρέχουσες τιμές τελών από τον διακομιστή Mempool σας (Πορτοφόλι › Διακομιστές).",
-  "feeSourceRetry": "Retry"
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329 ετικέτες",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Εισαγόμενες ή εξαγωγικές ετικέτες χρησιμοποιώντας την τυποποιημένη μορφή BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Σημειώσεις",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Εξάγει ετικέτες",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  }
 }

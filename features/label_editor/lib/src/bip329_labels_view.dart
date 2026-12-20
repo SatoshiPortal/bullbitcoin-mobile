@@ -60,14 +60,7 @@ class Bip329LabelsView extends StatelessWidget {
         },
         builder: (context, state) {
           final cubit = context.read<Bip329LabelsCubit>();
-          final copy = context.labelLoc;
           return LabelsPage(
-            title: copy.bip329LabelsTitle,
-            description: copy.bip329LabelsDescription,
-            importLabel: copy.bip329LabelsImportButton,
-            importSubtitle: copy.bip329LabelsImportSubtitle,
-            exportLabel: copy.bip329LabelsExportButton,
-            exportSubtitle: copy.bip329LabelsExportSubtitle,
             onBack: () => context.pop(),
             loading: state.maybeWhen(loading: () => true, orElse: () => false),
             onImport: () => cubit.importLabelsFromFile(LabelFormat.bip329),
