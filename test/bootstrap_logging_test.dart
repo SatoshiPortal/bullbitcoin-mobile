@@ -29,37 +29,52 @@ class _Reporter implements LoggerReporter {
   }) async {}
 }
 
+Future<(List<String>, _Reporter)> _runGlobalHandler(Object thrown) async {
+  final directory = await Directory.systemTemp.createTemp(
+    'bootstrap-log-test-',
+  );
+  final reporter = _Reporter();
+  addTearDown(() async {
+    await log.flush();
+    log = Logger.replace(directory: Directory.current);
+    await directory.delete(recursive: true);
+  });
+
+  log = Logger.replace(directory: directory, reporter: reporter);
+  unawaited(
+    startAppWith(
+      admit: () async => false,
+      prepare: () async => true,
+      launch: () => throw thrown,
+    ),
+  );
+  await reporter.reported.future.timeout(const Duration(seconds: 5));
+  await log.flush();
+  return (await log.readLogs(), reporter);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('global unhandled error handler persists the type and reports the original error', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'bootstrap-log-test-',
-    );
-    final reporter = _Reporter();
-    addTearDown(() async {
-      await log.flush();
-      log = Logger.replace(directory: Directory.current);
-      await directory.delete(recursive: true);
-    });
+  test(
+    'global handler persists the type, reports the original error',
+    () async {
+      final thrown = StateError('sentinel-bootstrap-secret');
 
-    log = Logger.replace(directory: directory, reporter: reporter);
-    final thrown = StateError('sentinel-bootstrap-secret');
+      final (lines, reporter) = await _runGlobalHandler(thrown);
 
-    unawaited(
-      startAppWith(
-        admit: () async => false,
-        prepare: () async => true,
-        launch: () => throw thrown,
-      ),
-    );
-    await reporter.reported.future.timeout(const Duration(seconds: 5));
-    await log.flush();
+      expect(lines.join('\n'), isNot(contains('sentinel-bootstrap-secret')));
+      expect(lines.join('\n'), contains('Global Unhandled Error'));
+      expect(lines.join('\n'), contains('StateError'));
+      expect(reporter.exceptions.single, same(thrown));
+    },
+  );
 
-    final lines = await log.readLogs();
-    expect(lines.join('\n'), isNot(contains('sentinel-bootstrap-secret')));
+  test('global handler persists a thrown String as its type only', () async {
+    final (lines, _) = await _runGlobalHandler('sentinel-thrown-string');
+
+    expect(lines.join('\n'), isNot(contains('sentinel-thrown-string')));
     expect(lines.join('\n'), contains('Global Unhandled Error'));
-    expect(lines.join('\n'), contains('StateError'));
-    expect(reporter.exceptions.single, same(thrown));
+    expect(lines.join('\n'), contains('String'));
   });
 }
