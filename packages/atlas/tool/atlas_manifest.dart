@@ -81,7 +81,8 @@ final class AtlasManifestEntry {
 
   /// `file:line` of the constructor. Matching uses [name] and [path] (or the
   /// shell's file and order); [compareManifestSources] separately fails when
-  /// the cited line no longer holds the constructor this record describes.
+  /// the cited file no longer declares this record's constructor, and reports
+  /// a line that has drifted as an advisory warning.
   final String source;
 
   /// One of [atlasStatuses].
