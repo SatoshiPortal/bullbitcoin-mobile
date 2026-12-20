@@ -1,10 +1,10 @@
 import 'package:bull_logger/bull_logger.dart';
 
-/// Logs the server values this build does not know: a status, a frequency,
-/// a type. Each (kind, value) pair is logged once for the life of the app, so
-/// a server that adds a value does not flood the log on every poll. Only the
-/// kind and value length (or `<missing>`) are logged; raw server values are
-/// never persisted into shareable logs.
+/// Reports unknown server values this build does not know: a status, a
+/// frequency, a type. Each (kind, value) pair is reported once for the life of
+/// the app, so a server that adds a value does not flood the log on every poll.
+/// Only the kind and value length (or `<missing>`) are logged; raw server
+/// values are never persisted into shareable logs.
 abstract final class UnknownServerValues {
   static const _missing = '<missing>';
   static const _maxLength = 40;
@@ -14,12 +14,12 @@ abstract final class UnknownServerValues {
   /// Reports [raw] as an unknown [kind] (e.g. `order status`); a null [raw]
   /// is a missing value. Returns whether this call logged it.
   static bool report(String kind, String? raw) {
-    final value = raw == null
+    final dedupeKey = raw == null
         ? _missing
         : raw.length > _maxLength
         ? '${raw.substring(0, _maxLength)}…'
         : raw;
-    if (!_reported.add((kind, value))) return false;
+    if (!_reported.add((kind, dedupeKey))) return false;
     final detail = raw == null ? _missing : 'length=${raw.length}';
     log.warning('Unknown $kind from the exchange ($detail)');
     return true;
