@@ -105,8 +105,6 @@ final class ArkPaymentCubit extends Cubit<ArkPaymentState> {
     }
   }
 
-  bool get canReconcile => synchronize != null;
-
   Future<void> reconcile() async {
     final current = state;
     final id = switch (current) {
