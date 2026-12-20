@@ -255,6 +255,9 @@ void main() {
           .map((line) => line.split('\t'))
           .toList();
       expect(rows.single[2], 'StateError');
+      // Known limit: the error column still holds the raw error text. Call
+      // sites pass `error: e.runtimeType`; the logger does not rewrite it.
+      expect(rows.single[3], contains('sentinel-no-message'));
       expect(reporter.errorMessages, [null]);
       expect(reporter.exceptions.single, same(error));
     },
@@ -291,6 +294,8 @@ void main() {
         .map((line) => line.split('\t'))
         .toList();
     expect(rows.single[2], 'StateError');
+    // Same known limit as the normal branch: the error column is untouched.
+    expect(rows.single[3], contains('sentinel-no-message'));
   });
 
   test('internal logger failures emit only the error type', () async {
@@ -303,6 +308,8 @@ void main() {
     });
     debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
     log = Logger.replace(directory: directory);
+    // The log file is the blocked target, so the failure row cannot be
+    // persisted: this test observes the debug `[REENTRANT]` line instead.
     // A directory in place of the log file makes creating it fail with a
     // FileSystemException that quotes the path.
     final blocked = Directory('${directory.path}/sentinel-internal');
@@ -316,7 +323,7 @@ void main() {
     expect(emitted, isNotEmpty);
     for (final line in emitted) {
       expect(line, isNot(contains('sentinel-internal')));
-      expect(line, contains('FileSystemException'));
+      expect(line, contains('FileSystemException errno='));
     }
   });
 }
