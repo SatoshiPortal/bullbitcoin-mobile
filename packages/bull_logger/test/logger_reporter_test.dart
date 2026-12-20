@@ -322,7 +322,7 @@ void main() {
     await log.shout(message: 'safe-shout', error: error);
     log.severe(
       message: 'safe-string',
-      error: 'code=7',
+      error: const LogLabel('code=7'),
       trace: StackTrace.current,
     );
     log.severe(
@@ -425,4 +425,49 @@ void main() {
       expect(line, contains('FileSystemException errno='));
     }
   });
+
+  test('a thrown String persists as its type, a LogLabel verbatim', () async {
+    final directory = await Directory.systemTemp.createTemp('log-label-test-');
+    final reporter = _LabelReporter();
+    final logger = Logger.replace(directory: directory, reporter: reporter);
+    addTearDown(() => directory.delete(recursive: true));
+
+    logger.severe(
+      message: 'thrown',
+      error: 'sentinel-thrown-string',
+      trace: StackTrace.current,
+    );
+    logger.severe(
+      message: 'labelled',
+      error: const LogLabel('storage'),
+      trace: StackTrace.current,
+    );
+    await logger.flush();
+
+    final text = (await logger.readLogs()).join('\n');
+    expect(text, isNot(contains('sentinel-thrown-string')));
+    expect(text, contains('String'));
+    expect(text, contains('storage'));
+    expect(reporter.exceptions.first, 'sentinel-thrown-string');
+  });
+}
+
+class _LabelReporter implements LoggerReporter {
+  final exceptions = <Object>[];
+
+  @override
+  void reportError({
+    String? message,
+    required Object exception,
+    required StackTrace stackTrace,
+    required ReportCategory category,
+  }) => exceptions.add(exception);
+
+  @override
+  Future<void> reportShout({
+    required String message,
+    Object? exception,
+    StackTrace? stackTrace,
+    ReportCategory? category,
+  }) async {}
 }
