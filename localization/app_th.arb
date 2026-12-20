@@ -1109,7 +1109,7 @@
   "@addressViewChangeAddressesComingSoon": {
     "description": "Empty state message for change addresses feature that is coming soon"
   },
-  "sendSlowPaymentWarningDescription": "บันทึก Bitcoin จะใช้เวลายืนยัน.",
+  "sendSlowPaymentWarningDescription": "การสวอป Bitcoin จะใช้เวลายืนยัน.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
