@@ -31,8 +31,8 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}', github.workflow, github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('{0}-dispatch-{1}', github.workflow, github.run_id) || format('{0}-{1}-{2}', github.workflow, github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# After the prechecks, x64 code generation and arm64 integration run in
-# parallel. All x64 test jobs consume the generated output of their own run.
+# After the prechecks, x64 code generation prepares the shared artifact and all
+# x64 check, unit-test and integration jobs consume the generated output.
 jobs:
   classification:
     name: Detect docs-only PR
@@ -249,7 +249,10 @@ jobs:
           )
           test "${#native_files[@]}" -gt 0
           printf '%s\0' "${native_files[@]}" >> "$RUNNER_TEMP/flutter-codegen-files"
-          python3 tools/verify_packed_native_assets.py --manifest "$RUNNER_TEMP/flutter-codegen-files"
+          python3 tools/verify_packed_native_assets.py \
+            --manifest "$RUNNER_TEMP/flutter-codegen-files" \
+            --write-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256
+          printf '%s\0' .dart_tool/hooks_runner/ci_packed_checksums.sha256 >> "$RUNNER_TEMP/flutter-codegen-files"
           tar --format=pax -czf "$RUNNER_TEMP/flutter-codegen.tar.gz" \
             --null -T "$RUNNER_TEMP/flutter-codegen-files"
 
@@ -342,6 +345,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make format-check
 
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
   checks-architecture:
     needs: prepare-x64
     name: Static checks / architecture
@@ -373,11 +380,15 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make sync-api-docs-check
 
-  checks-compile:
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  checks-atlas:
     needs: prepare-x64
-    name: Static checks / atlas and AOT
+    name: Static checks / atlas
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -408,14 +419,37 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make atlas-web
 
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  checks-aot:
+    needs: prepare-x64
+    name: Static checks / AOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Flutter setup
+        id: setup
+        uses: ./.github/actions/flutter-setup
+        with:
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
+
       # Debug builds and tests run on the JIT, so only this catches a Dart AOT compiler crash before a release build does (dart-lang/sdk#64917).
       - name: Release AOT snapshot compiles
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make aot-check
 
-  # Each selected member has its own rerunnable check. Only the large root app
-  # suite is split into three file-based sub-shards; other modules run intact.
-  # A matrix failure never cancels another member's job.
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  # Each selected member has its own rerunnable check. Only large single
+  # packages (`bb_mobile` and `secrets`) are split into file-based sub-shards;
+  # other modules run intact. A matrix failure never cancels another member's job.
   unit-tests:
     needs: prepare-x64
     name: ${{ matrix.name }}
@@ -431,6 +465,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Flutter setup
+        id: setup
         if: ${{ matrix.run }}
         uses: ./.github/actions/flutter-setup
         with:
@@ -454,6 +489,10 @@ jobs:
         # Keep every unit-test member aligned with the single FVM invocation in prepare-x64.
         run: make unit-test TEST_RUN_MULTIVIEW=0 TEST_TOTAL_SHARDS=${{ matrix.shards }} TEST_SHARD_INDEX=${{ matrix.shard }}
 
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && matrix.run && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
   unit-multiview:
     needs: prepare-x64
     if: ${{ !cancelled() && needs.prepare-x64.result == 'success' && needs.prepare-x64.outputs.unit-test-multi-view == 'true' }}
@@ -465,6 +504,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Flutter setup
+        id: setup
         uses: ./.github/actions/flutter-setup
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
@@ -472,34 +512,24 @@ jobs:
       - name: Multiple-view tests must pass
         run: make secrets-multiview-test
 
-  integration:
-    needs: [classification, action-pins, readiness]
-    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'true' }}
-    name: Integration tests
-    # arm64: free 4-vCPU runners for public repos, native arm execution — the
-    # Rust FRB compile is exactly the workload that benefits. If this arch
-    # surfaces a toolchain wart, revert this job to ubuntu-24.04 in one commit
-    # (x64 runners have ~86 GB free before setup and need no cleanup).
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  integration-desktop:
+    needs: prepare-x64
+    name: Integration tests / Linux desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # This job builds the FRB Rust crates, the Flutter SDK toolchain and the
-      # Linux desktop app on one runner. The arm64 partner image keeps a few
-      # big preinstalled dirs, so reclaim them inline;
-      # `|| true` because they may not exist on this image. The setup action
-      # logs `df -h` to confirm headroom.
-      - name: Free disk space (inline, arch-agnostic)
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet /opt/ghc || true
-          df -h /
-
       - name: Flutter setup
+        id: setup
         uses: ./.github/actions/flutter-setup
         with:
-          cargo-cache: 'true'
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
       - name: Install Linux desktop for integration tests
         run: |
@@ -519,7 +549,7 @@ jobs:
       # xvfb-run gives it a virtual X server. dbus-run-session + an
       # unlocked gnome-keyring provide the Secret Service flutter_secure_storage needs.
       # Live-network fixtures are off: the funded groups skip here and run
-      # against the disposable regtest stacks in the two steps below, so a
+      # against the disposable regtest stacks in the parallel jobs below, so a
       # public testnet Electrum outage can no longer fail the job
       # (SyncConnectionFailure on run 47857078318, PR #3635).
       - name: Integration tests (Linux desktop)
@@ -529,10 +559,77 @@ jobs:
             make integration-test
           '
 
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  integration-regtest:
+    needs: prepare-x64
+    name: Integration tests / Coins and prices regtest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Flutter setup
+        id: setup
+        uses: ./.github/actions/flutter-setup
+        with:
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
+
+      - name: Install Linux desktop for integration tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang lld cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
+            dbus gnome-keyring \
+            xdg-desktop-portal xdg-desktop-portal-gtk \
+            libsqlite3-dev xvfb xauth xdg-user-dirs
+
+      - name: Prepare Linux desktop build before network isolation
+        run: fvm flutter build linux --debug --no-pub
+
       # Run separately: the aggregated suite initializes Bull only once on
       # its normal network and cannot select regtest before services start.
       - name: Coins and prices on isolated local regtest
         run: bash tools/local_regtest_integration.sh
+
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
+  integration-payjoin:
+    needs: prepare-x64
+    name: Integration tests / Payjoin regtest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Flutter setup
+        id: setup
+        uses: ./.github/actions/flutter-setup
+        with:
+          codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
+          cargo-cache: 'true'
+
+      - name: Install Linux desktop for integration tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang lld cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
+            dbus gnome-keyring \
+            xdg-desktop-portal xdg-desktop-portal-gtk \
+            libsqlite3-dev xvfb xauth xdg-user-dirs
+
+      - name: Prepare Linux desktop build before network isolation
+        run: fvm flutter build linux --debug --no-pub
 
       - name: Restore Payjoin fixture binaries
         id: payjoin-fixtures-cache
@@ -573,10 +670,14 @@ jobs:
           export BULL_PAYJOIN_TEST_PEER="$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli"
           tools/local_payjoin_integration.sh
 
+      - name: Verify Native Assets hooks were not rerun
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python3 tools/verify_packed_native_assets.py --check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256 --warn-only
+
   ci:
     name: CI
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-compile, unit-tests, unit-multiview, integration]
+    needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
     runs-on: ubuntu-24.04
     steps:
       - name: Require the expected checks
@@ -589,11 +690,14 @@ jobs:
           PREPARE_RESULT: ${{ needs.prepare-x64.result }}
           CHECKS_QUALITY_RESULT: ${{ needs.checks-quality.result }}
           CHECKS_ARCHITECTURE_RESULT: ${{ needs.checks-architecture.result }}
-          CHECKS_COMPILE_RESULT: ${{ needs.checks-compile.result }}
+          CHECKS_ATLAS_RESULT: ${{ needs.checks-atlas.result }}
+          CHECKS_AOT_RESULT: ${{ needs.checks-aot.result }}
           UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
           MULTI_VIEW_RESULT: ${{ needs.unit-multiview.result }}
           MULTI_VIEW_REQUIRED: ${{ needs.prepare-x64.outputs.unit-test-multi-view }}
-          INTEGRATION_RESULT: ${{ needs.integration.result }}
+          INTEGRATION_DESKTOP_RESULT: ${{ needs.integration-desktop.result }}
+          INTEGRATION_REGTEST_RESULT: ${{ needs.integration-regtest.result }}
+          INTEGRATION_PAYJOIN_RESULT: ${{ needs.integration-payjoin.result }}
         run: |
           set -euo pipefail
 
@@ -629,8 +733,12 @@ jobs:
                 echo "Architecture checks result was ${CHECKS_ARCHITECTURE_RESULT}, expected success" >&2
                 exit 1
               }
-              [[ "$CHECKS_COMPILE_RESULT" == success ]] || {
-                echo "Compile checks result was ${CHECKS_COMPILE_RESULT}, expected success" >&2
+              [[ "$CHECKS_ATLAS_RESULT" == success ]] || {
+                echo "Atlas checks result was ${CHECKS_ATLAS_RESULT}, expected success" >&2
+                exit 1
+              }
+              [[ "$CHECKS_AOT_RESULT" == success ]] || {
+                echo "AOT checks result was ${CHECKS_AOT_RESULT}, expected success" >&2
                 exit 1
               }
               [[ "$UNIT_TESTS_RESULT" == success ]] || {
@@ -655,14 +763,22 @@ jobs:
                   exit 1
                   ;;
               esac
-              [[ "$INTEGRATION_RESULT" == success ]] || {
-                echo "Integration result was ${INTEGRATION_RESULT}, expected success" >&2
+              [[ "$INTEGRATION_DESKTOP_RESULT" == success ]] || {
+                echo "Integration desktop result was ${INTEGRATION_DESKTOP_RESULT}, expected success" >&2
+                exit 1
+              }
+              [[ "$INTEGRATION_REGTEST_RESULT" == success ]] || {
+                echo "Integration regtest result was ${INTEGRATION_REGTEST_RESULT}, expected success" >&2
+                exit 1
+              }
+              [[ "$INTEGRATION_PAYJOIN_RESULT" == success ]] || {
+                echo "Integration payjoin result was ${INTEGRATION_PAYJOIN_RESULT}, expected success" >&2
                 exit 1
               }
               ;;
             false)
-              [[ "$HOST_CHECKS_RESULT" == skipped && "$PREPARE_RESULT" == skipped && "$CHECKS_QUALITY_RESULT" == skipped && "$CHECKS_ARCHITECTURE_RESULT" == skipped && "$CHECKS_COMPILE_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_RESULT" == skipped ]] || {
-                echo "Docs-only PR expected every application job to be skipped; got host=${HOST_CHECKS_RESULT}, prepare=${PREPARE_RESULT}, quality=${CHECKS_QUALITY_RESULT}, architecture=${CHECKS_ARCHITECTURE_RESULT}, compile=${CHECKS_COMPILE_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration=${INTEGRATION_RESULT}" >&2
+              [[ "$HOST_CHECKS_RESULT" == skipped && "$PREPARE_RESULT" == skipped && "$CHECKS_QUALITY_RESULT" == skipped && "$CHECKS_ARCHITECTURE_RESULT" == skipped && "$CHECKS_ATLAS_RESULT" == skipped && "$CHECKS_AOT_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_DESKTOP_RESULT" == skipped && "$INTEGRATION_REGTEST_RESULT" == skipped && "$INTEGRATION_PAYJOIN_RESULT" == skipped ]] || {
+                echo "Docs-only PR expected every application job to be skipped; got host=${HOST_CHECKS_RESULT}, prepare=${PREPARE_RESULT}, quality=${CHECKS_QUALITY_RESULT}, architecture=${CHECKS_ARCHITECTURE_RESULT}, atlas=${CHECKS_ATLAS_RESULT}, aot=${CHECKS_AOT_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration-desktop=${INTEGRATION_DESKTOP_RESULT}, integration-regtest=${INTEGRATION_REGTEST_RESULT}, integration-payjoin=${INTEGRATION_PAYJOIN_RESULT}" >&2
                 exit 1
               }
               ;;

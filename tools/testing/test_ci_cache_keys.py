@@ -184,11 +184,27 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("run: make pr-governance-ci-test", host_checks)
         self.assertIn("run: make custody-ci-check", host_checks)
 
-        for job_id in ("checks-quality", "checks-architecture", "checks-compile", "unit-tests", "unit-multiview"):
+        for job_id in (
+            "checks-quality",
+            "checks-architecture",
+            "checks-atlas",
+            "checks-aot",
+            "unit-tests",
+            "unit-multiview",
+            "integration-desktop",
+            "integration-regtest",
+        ):
             job = _extract_top_job(text, job_id)
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
+            self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", job)
+
+        payjoin_job = _extract_top_job(text, "integration-payjoin")
+        payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
+        self.assertIn("codegen-artifact:", payjoin_setup)
+        self.assertIn("cargo-cache: 'true'", payjoin_setup)
+        self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
 
     def test_native_assets_hook_globs_match_across_workflows(self):
         expected = [
@@ -212,7 +228,7 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
-        integration_job = _extract_top_job(text, "integration")
+        integration_job = _extract_top_job(text, "integration-payjoin")
 
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)
@@ -295,6 +311,19 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("secrets.", ios_pr_text)
         self.assertNotIn("upload-testflight-build", ios_pr_text)
         self.assertNotIn("import-codesign-certs", ios_pr_text)
+
+    def test_isolated_integration_jobs_prepare_linux_build(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        for job_id, script in (
+            ("integration-regtest", "tools/local_regtest_integration.sh"),
+            ("integration-payjoin", "tools/local_payjoin_integration.sh"),
+        ):
+            job = _extract_top_job(analyze_text, job_id)
+            build_idx = job.find("fvm flutter build linux --debug --no-pub")
+            script_idx = job.find(script)
+            self.assertNotEqual(build_idx, -1, f"{job_id} must build Linux debug app before isolation")
+            self.assertNotEqual(script_idx, -1, f"{job_id} must invoke {script}")
+            self.assertLess(build_idx, script_idx, f"{job_id} must build Linux debug app before entering network isolation")
 
 
 if __name__ == "__main__":
