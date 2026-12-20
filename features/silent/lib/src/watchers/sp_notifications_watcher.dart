@@ -104,7 +104,7 @@ class SpNotificationsWatcher {
         case Err(:final failure):
           log.warning(
             'SpNotificationsWatcher: re-establish failed: '
-            '${failure.logMessage}',
+            '${failure.runtimeType}',
           );
           return;
         case Ok(value: null):

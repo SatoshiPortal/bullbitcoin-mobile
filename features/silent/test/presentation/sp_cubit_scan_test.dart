@@ -1,8 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
-
-import 'dart:async';
 
 import 'package:silent/src/domain/entities/sp_balance.dart';
 import 'package:silent/src/domain/silent_failure.dart';
@@ -263,10 +262,13 @@ void main() {
       await Future.delayed(Duration.zero);
 
       expect(cubit.state.isScanning, false);
-      expect(cubit.state.error, isA<SilentUnexpected>());
       expect(
-        (cubit.state.error! as SilentUnexpected).logMessage,
-        contains('network error'),
+        cubit.state.error,
+        isA<SilentUnexpected>().having(
+          (failure) => failure.logMessage,
+          'logMessage',
+          contains('network error'),
+        ),
       );
       // A partial scan may have updated the stores; refresh once (like Completed).
       verify(() => loadUsecase.execute()).called(1);
@@ -368,10 +370,13 @@ void main() {
       await cubit.scan();
 
       expect(cubit.state.isScanning, false);
-      expect(cubit.state.error, isA<SilentUnexpected>());
       expect(
-        (cubit.state.error! as SilentUnexpected).logMessage,
-        contains('scan start failed'),
+        cubit.state.error,
+        isA<SilentUnexpected>().having(
+          (failure) => failure.logMessage,
+          'logMessage',
+          contains('scan start failed'),
+        ),
       );
     },
   );
@@ -433,10 +438,13 @@ void main() {
       );
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.error, isA<SilentUnexpected>());
       expect(
-        (cubit.state.error! as SilentUnexpected).logMessage,
-        contains('sentinel-blindbit'),
+        cubit.state.error,
+        isA<SilentUnexpected>().having(
+          (failure) => failure.logMessage,
+          'logMessage',
+          contains('sentinel-blindbit'),
+        ),
       );
       final lines = await log.readLogs();
       expect(
@@ -448,6 +456,27 @@ void main() {
       }
     },
   );
+
+  test('a load failure keeps its message out of the persisted logs', () async {
+    final directory = await Directory.systemTemp.createTemp('sp-load-log-');
+    addTearDown(() async {
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory);
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async =>
+          const Err(SilentUnexpected('failed https://sentinel-load.example')),
+    );
+
+    await cubit.load();
+
+    final lines = await log.readLogs();
+    expect(lines.where((line) => line.contains('SpCubit.load: ')), isNotEmpty);
+    for (final line in lines) {
+      expect(line, isNot(contains('sentinel-load')));
+    }
+  });
 
   test('scanProgress getter returns 0.0 when scan bounds are null', () {
     expect(cubit.state.scanProgress, 0.0);

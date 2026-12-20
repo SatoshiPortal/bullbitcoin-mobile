@@ -43,7 +43,7 @@ class SpHeaderRetryWatcher {
       _attempts++;
       if (await _resyncSpListenerUsecase.execute() case Err(:final failure)) {
         log.warning(
-          'SpHeaderRetryWatcher: listener restart failed: ${failure.logMessage}',
+          'SpHeaderRetryWatcher: listener restart failed: ${failure.runtimeType}',
         );
       }
       // A restart that works publishes Started, which pauses the watcher;

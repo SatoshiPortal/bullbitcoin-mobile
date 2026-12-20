@@ -60,7 +60,7 @@ class RevokeSpWalletUsecase {
       if (await _configRepository.delete() case Err(:final failure)) {
         log.warning(
           'RevokeSpWalletUsecase: config delete failed, proceeding: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
 
@@ -97,7 +97,7 @@ class RevokeSpWalletUsecase {
       if (await _repository.dispose() case Err(:final failure)) {
         log.warning(
           'RevokeSpWalletUsecase: dispose failed, proceeding: '
-          '${failure.logMessage}',
+          '${failure.runtimeType}',
         );
       }
     }
