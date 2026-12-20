@@ -35,12 +35,6 @@ class ArkBoardPage extends StatelessWidget {
       title: data.title,
       onBack: onBack,
       scrollable: review != null,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: data.busy,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
       body: review == null
           ? BullDetailsSkeleton(loadingLabel: data.loadingLabel, actionCount: 1)
           : Column(
@@ -70,7 +64,7 @@ class ArkBoardPage extends StatelessWidget {
           : BullActionStack(
               primary: BullStackAction(
                 label: review.confirm,
-                onPressed: onConfirm,
+                onPressed: data.busy ? null : onConfirm,
               ),
             ),
     );

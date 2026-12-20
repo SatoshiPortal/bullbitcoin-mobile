@@ -59,10 +59,6 @@ class ArkClaimRecoveryPage extends StatelessWidget {
       title: copy.signedClaimRecovery,
       onBack: onBack,
       scrollable: !showSkeleton,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: data.loading && !showSkeleton,
-      ),
       body: showSkeleton
           ? BullDetailsSkeleton(loadingLabel: copy.loadingLabel, actionCount: 1)
           : Column(
