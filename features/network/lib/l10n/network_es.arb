@@ -255,7 +255,6 @@
   "statusCheckRecoverBull": "RecoverBull",
   "networkRefreshServers": "Actualizar servidores",
   "torSettingsOptions": "Configuración",
-  "torSettingsAdvanced": "Avanzado",
   "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
   "torSettingsProxySelected": "Seleccionado",
   "torSettingsProxyNotSelected": "No seleccionado",

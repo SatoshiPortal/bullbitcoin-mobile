@@ -431,7 +431,6 @@
   "serverEncrypted": "Şifreli",
   "serverUnencrypted": "Şifresiz",
   "torSettingsOptions": "Ayarlar",
-  "torSettingsAdvanced": "Gelişmiş",
   "torSettingsExternalProxyTitle": "Harici proxy (Orbot)",
   "torSettingsProxySelected": "Seçili",
   "torSettingsProxyNotSelected": "Seçili değil",

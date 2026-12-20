@@ -453,7 +453,6 @@
   "serverEncrypted": "এনক্রিপ্ট করা",
   "serverUnencrypted": "এনক্রিপ্ট করা নয়",
   "torSettingsOptions": "সেটিংস",
-  "torSettingsAdvanced": "উন্নত",
   "torSettingsExternalProxyTitle": "বাহ্যিক প্রক্সি (Orbot)",
   "torSettingsProxySelected": "নির্বাচিত",
   "torSettingsProxyNotSelected": "নির্বাচিত নয়",

@@ -716,10 +716,6 @@
   "@torSettingsOptions": {
     "description": "Section heading for the Tor configuration rows"
   },
-  "torSettingsAdvanced": "Advanced",
-  "@torSettingsAdvanced": {
-    "description": "Row opening embedded Tor transport options"
-  },
   "torSettingsExternalProxyTitle": "External proxy (Orbot)",
   "@torSettingsExternalProxyTitle": {
     "description": "Row and sheet for configuring the external Orbot proxy"

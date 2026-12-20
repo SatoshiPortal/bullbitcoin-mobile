@@ -255,7 +255,6 @@
   "torTitle": "Tor",
   "electrumOnionUsesTorDescription": "La connexion à ce serveur .onion passe par Tor.",
   "torSettingsOptions": "Paramètres",
-  "torSettingsAdvanced": "Avancé",
   "torSettingsExternalProxyTitle": "Proxy externe (Orbot)",
   "torSettingsProxySelected": "Sélectionné",
   "torSettingsProxyNotSelected": "Non sélectionné",
