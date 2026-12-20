@@ -1,7 +1,6 @@
 {
   "@@locale": "zh",
   "save": "Save",
-  "copyDialogButton": "页: 1",
   "delete": "删除",
   "transactionListLoadingTransactions": "D. 结算交易.",
   "receiveQRCode": "QR 法典",
@@ -11,10 +10,6 @@
   "transactionListToday": "今天",
   "amountLabel": "数额",
   "oopsSomethingWentWrong": "Oops! 某些错误",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "viewerTapToCopy": "点击复制",
   "viewerViewInExplorer": "在浏览器中查看",
   "transactionViewerTitle": "交易 ID",

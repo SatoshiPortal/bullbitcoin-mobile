@@ -3,7 +3,6 @@
   "sendSelectedUtxosInsufficient": "部分税项不包括所需数额",
   "addressCardCopiedMessage": "地址抄录在纸板上",
   "selectAmountTitle": "选择性数额",
-  "closeDialogButton": "近距离",
   "sendTitle": "修正",
   "cancel": "Cancel",
   "typeLabel": "类型: ",

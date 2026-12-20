@@ -2,10 +2,6 @@
   "allSeedViewSecurityWarningMessage": "显示种子短语是一种安全风险。 任何人如果看到你的种子,就可以获得你们的资金。 确保你位于一个私人地点,没有人能够看到你的屏幕.",
   "cancel": "Cancel",
   "allSeedViewLoadingMessage": "如果你在这种装置上有多种种子,则可能需要装上.",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "allSeedViewNoSeedsFound": "没有发现种子.",
   "allSeedViewSecurityWarningTitle": "安保预警",
@@ -31,7 +27,6 @@
   "@allSeedViewErrorFetch": {
     "description": "Error shown when seeds cannot be loaded"
   },
-  "allSeedViewShowSeedsButton": "图片",
   "allSeedViewTitle": "Seed Viewer",
   "allSeedViewExistingWallets": "已有的钱包：({count})",
   "@allSeedViewExistingWallets": {

@@ -88,11 +88,9 @@
     }
   },
   "delete": "删除",
-  "mempoolSettingsDefaultServer": "违约服务器",
   "electrumTestnet": "测试网",
   "mempoolCustomServerAdd": "添加习俗服务器",
   "statusCheckOnline": "在线",
-  "electrumCloseTooltip": "近距离",
   "electrumServerNotUsed": "未使用",
   "electrumRetryCountEmptyError": "收复国不能成为空洞",
   "torSettingsDescConnecting": "成立 联系",
@@ -133,7 +131,6 @@
     }
   },
   "electrumUnknownError": "发生错误",
-  "electrumDefaultServers": "违约服务器",
   "mempoolCustomServerUrlEmpty": "请输入URL服务器",
   "electrumFormatError": "使用地:港口形式(例如:50001)",
   "cancel": "Cancel",
@@ -157,7 +154,6 @@
   "statusCheckTitle": "状态",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "doneButton": "Done",
-  "electrumNetworkBitcoin": "页: 1",
   "electrumInvalidNumberError": "进入有效编号",
   "electrumRetryCount": "业余",
   "electrumCustomServers": "海关服务器",

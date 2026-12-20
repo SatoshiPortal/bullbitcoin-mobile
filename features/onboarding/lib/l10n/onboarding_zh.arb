@@ -6,10 +6,6 @@
   "onboardingRecoverWallet": "恢复钱包",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "continueButton": "继续",
-  "retry": "学历",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "walletSetupErrorTryAgain": "设置钱包时出了点问题，请重试。",
   "onboardingBackupVerificationError": "您的钱包已恢复，但备份验证未能完成，请重试。",
   "electrumMainnet": "Mainnet",

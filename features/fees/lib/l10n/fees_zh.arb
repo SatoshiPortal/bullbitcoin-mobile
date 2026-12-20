@@ -1,5 +1,4 @@
 {
-  "retry": "学历",
   "doneButton": "Done",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "绝对费用",
@@ -12,7 +11,6 @@
   "sendEstimatedDelivery10Minutes": "10分钟",
   "sendEstimatedDelivery10to30Minutes": "10-30分钟",
   "sendEstimatedDeliveryHours": "小时",
-  "sendEstimatedDeliveryHoursToDays": "每天",
   "sendFastFee": "快速",
   "sendRelativeFees": "相关费用",
   "sendSats": "ats",
