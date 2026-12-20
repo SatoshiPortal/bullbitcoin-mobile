@@ -428,7 +428,6 @@
   "serverEncrypted": "এনক্ৰিপ্ট কৰা",
   "serverUnencrypted": "এনক্ৰিপ্ট নকৰা",
   "torSettingsOptions": "ছেটিংছ",
-  "torSettingsAdvanced": "উন্নত",
   "torSettingsExternalProxyTitle": "বাহ্যিক প্ৰক্সি (Orbot)",
   "torSettingsProxySelected": "বাছনি কৰা হৈছে",
   "torSettingsProxyNotSelected": "বাছনি কৰা হোৱা নাই",

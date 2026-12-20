@@ -39,7 +39,7 @@ void main() {
 
     expect(find.text('Start typing to see results.'), findsNothing);
     expect(find.text('Tor Settings'), findsOneWidget);
-    expect(find.text('Settings → App Settings → Tor Settings'), findsOneWidget);
+    expect(find.text('Settings › App Settings › Tor Settings'), findsOneWidget);
     expect(find.text('Mempool Server'), findsNothing);
   });
 
@@ -75,7 +75,7 @@ void main() {
     await tester.pump();
     expect(find.text('Tor Settings'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('settings-search-clear')));
+    await tester.tap(find.byTooltip('Clear text'));
     await tester.pump();
 
     expect(find.text('Tor Settings'), findsNothing);
@@ -92,7 +92,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('settings-search-clear')), findsNothing);
+    expect(find.byTooltip('Clear text'), findsNothing);
 
     await tester.enterText(
       find.byKey(const Key('settings-search-field')),
@@ -100,7 +100,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('settings-search-clear')), findsOneWidget);
+    expect(find.byTooltip('Clear text'), findsOneWidget);
   });
 
   testWidgets('a result opens over the search, which back returns to', (
@@ -147,7 +147,7 @@ void main() {
     // The search survived the trip, query included: AOSP keeps the results
     // underneath the destination instead of dismissing them.
     expect(find.text('Tor Settings screen'), findsNothing);
-    expect(find.text('Settings → App Settings → Tor Settings'), findsOneWidget);
+    expect(find.text('Settings › App Settings › Tor Settings'), findsOneWidget);
   });
 
   testWidgets('uses a left-pointing breadcrumb in RTL locales', (tester) async {
@@ -181,7 +181,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('الإعدادات ← إعدادات التطبيق ← إعدادات Tor'),
+      find.text('الإعدادات ‹ إعدادات التطبيق ‹ إعدادات Tor'),
       findsOneWidget,
     );
   });

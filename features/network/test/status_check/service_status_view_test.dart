@@ -45,7 +45,7 @@ void main() {
     final initial = indicator.show();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
-    await tester.tap(find.byTooltip('Refresh service status'));
+    indicator.requestRefresh();
     expect(indicator.show(), same(initial));
     verify(
       () => check.execute(
@@ -97,9 +97,9 @@ void main() {
       find.byType(ServiceStatusRow),
     );
     expect(rows.map((row) => row.label), [
-      'Internet connection',
-      'Bitcoin Electrum',
-      'Liquid Electrum',
+      'Internet',
+      'Bitcoin',
+      'Liquid',
       'Payjoin',
       'Exchange rates',
       'Mempool',
@@ -120,11 +120,14 @@ void main() {
     result = const AllServicesStatus(
       silent: ServiceStatusInfo(status: ServiceStatus.online),
     );
-    await tester.tap(find.byTooltip('Refresh service status'));
+    final indicator = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    indicator.requestRefresh();
     await tester.pumpAndSettle();
     expect(find.text('Silent Payments'), findsOneWidget);
     result = const AllServicesStatus();
-    await tester.tap(find.byTooltip('Refresh service status'));
+    indicator.requestRefresh();
     await tester.pumpAndSettle();
     expect(find.text('Silent Payments'), findsNothing);
   });
@@ -160,9 +163,10 @@ void main() {
       ),
     ).called(1);
 
-    final action = find.byTooltip('Actualiser l’état des services');
-    expect(action, findsOneWidget);
-    await tester.tap(action);
+    final indicator = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    indicator.requestRefresh();
     await tester.pumpAndSettle();
     verify(
       () => check.execute(

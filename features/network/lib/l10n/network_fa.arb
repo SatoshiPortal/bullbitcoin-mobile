@@ -431,7 +431,6 @@
   "serverEncrypted": "رمزگذاری‌شده",
   "serverUnencrypted": "رمزگذاری‌نشده",
   "torSettingsOptions": "تنظیمات",
-  "torSettingsAdvanced": "پیشرفته",
   "torSettingsExternalProxyTitle": "پراکسی خارجی (Orbot)",
   "torSettingsProxySelected": "انتخاب شده",
   "torSettingsProxyNotSelected": "انتخاب نشده",

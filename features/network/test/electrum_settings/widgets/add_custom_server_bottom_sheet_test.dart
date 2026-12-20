@@ -144,7 +144,7 @@ void main() {
 
     expect(find.text('Tor Settings'), findsOneWidget);
     expect(find.text('External proxy (Orbot)'), findsOneWidget);
-    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text('Connection method'), findsOneWidget);
     expect(find.text('CONNECT'), findsOneWidget);
     verify(torCubit.refreshSettings).called(1);
     await tester.tap(find.byTooltip('Close').hitTestable());

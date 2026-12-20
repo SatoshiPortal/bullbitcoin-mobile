@@ -3320,6 +3320,10 @@ void main() {
     );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(disclaimer, findsNothing);
+
+    await tester.tap(find.text('Payjoin disclaimer'));
+    await tester.pumpAndSettle();
     expect(disclaimer, findsOneWidget);
 
     final ok = find.text('OK');
@@ -3341,7 +3345,7 @@ void main() {
       of: find
           .ancestor(
             of: find.text('Receive'),
-            matching: find.byType(MergeSemantics),
+            matching: find.byType(BullListRow),
           )
           .first,
       matching: find.byType(Switch),
@@ -4031,7 +4035,7 @@ void main() {
     (
       'settings-tor',
       [
-        'Tor Settings',
+        'TOR SETTINGS',
         'CONNECTION',
         'Tor is ready',
         'Active transport: Direct',
@@ -4613,10 +4617,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PayjoinSettingsPage), findsOneWidget);
     final receive = find
-        .ancestor(
-          of: find.text('Receive'),
-          matching: find.byType(MergeSemantics),
-        )
+        .ancestor(of: find.text('Receive'), matching: find.byType(BullListRow))
         .first;
     final receiveSwitch = find.descendant(
       of: receive,

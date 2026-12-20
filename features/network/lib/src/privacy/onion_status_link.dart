@@ -4,14 +4,7 @@ import 'package:bull_tor/tor.dart' show TorTransport;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart'
-    show
-        AlignmentDirectional,
-        Icons,
-        InkWell,
-        LinearProgressIndicator,
-        ModalRoute,
-        Size,
-        TextButton;
+    show AlignmentDirectional, Icons, InkWell, ModalRoute, Size, TextButton;
 import 'package:mempool/mempool.dart' show MempoolServer;
 
 import '../network_l10n.dart';
@@ -195,12 +188,21 @@ final class _OnionStatusSheet extends StatelessWidget {
               title: title,
               description: description,
               progress: connecting
-                  ? LinearProgressIndicator(
-                      value: status.progress,
-                      semanticsLabel: title,
-                      backgroundColor: context.bull.border,
-                      color: context.bull.warning,
-                      minHeight: 4,
+                  ? Row(
+                      children: [
+                        const BullLoader.small(),
+                        if (status.progress case final p? when p > 0) ...[
+                          const Gap(BullSpacing.sm),
+                          Text(
+                            loc.torSettingsBootstrapProgress(
+                              (p.clamp(0.0, 1.0) * 100).round(),
+                            ),
+                            style: context.bullType.caption.copyWith(
+                              color: context.bull.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
                     )
                   : null,
             ),

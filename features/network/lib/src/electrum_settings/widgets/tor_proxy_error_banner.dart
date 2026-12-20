@@ -5,7 +5,7 @@ import '../../tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart' show BullNotice, BullNoticeTone;
 
 class TorProxyErrorBanner extends StatelessWidget {
   const TorProxyErrorBanner({super.key});
@@ -39,10 +39,10 @@ class TorProxyErrorBanner extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: BullInfoCard(
-        description: context.loc.torSettingsDescDisconnected,
-        tagColor: context.bull.error,
-        bgColor: context.bull.errorContainer,
+      child: BullNotice(
+        body: context.loc.torSettingsDescDisconnected,
+        tone: BullNoticeTone.error,
+        tinted: true,
       ),
     );
   }

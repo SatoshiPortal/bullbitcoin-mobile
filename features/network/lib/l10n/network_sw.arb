@@ -128,7 +128,6 @@
   "serverEncrypted": "Imesimbwa kwa njia fiche",
   "serverUnencrypted": "Haijasimbwa kwa njia fiche",
   "torSettingsOptions": "Mipangilio",
-  "torSettingsAdvanced": "Chaguo za kina",
   "torSettingsExternalProxyTitle": "Proksi ya nje (Orbot)",
   "torSettingsProxySelected": "Imechaguliwa",
   "torSettingsProxyNotSelected": "Haijachaguliwa",

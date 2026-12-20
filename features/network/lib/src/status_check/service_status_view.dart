@@ -51,8 +51,6 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
           ? () => Navigator.maybePop(context)
           : null,
       title: context.loc.statusCheckTitle,
-      refreshLabel: context.loc.statusCheckRefresh,
-      onRefresh: () => _refreshIndicatorKey.currentState?.requestRefresh(),
       body: StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
         stream: _updates,
         builder: (context, update) {
