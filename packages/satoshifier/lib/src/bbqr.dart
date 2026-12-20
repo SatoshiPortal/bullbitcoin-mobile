@@ -38,8 +38,12 @@ class Bbqr {
           ScannedTransaction(format: TxFormat.hex, data: payload, tx: tx),
           this,
         );
-      } catch (e) {
-        log.severe(error: e, trace: StackTrace.current);
+      } catch (e, st) {
+        log.severe(
+          message: 'Failed to decode the scanned transaction',
+          error: e.runtimeType,
+          trace: st,
+        );
         return (null, this);
       }
     } else {
