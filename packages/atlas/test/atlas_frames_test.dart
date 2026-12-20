@@ -3433,13 +3433,13 @@ void main() {
   for (final (id, heading, hosts, liquid) in [
     (
       'settings-electrum',
-      'Default Servers',
+      'IN USE',
       ['fulcrum.bullbitcoin.com:50002', 'wes.bullbitcoin.com:50002'],
       'les.bullbitcoin.com:995',
     ),
     (
       'settings-mempool',
-      'Default Server',
+      'IN USE',
       ['mempool.bullbitcoin.com'],
       'liquid.bullbitcoin.com',
     ),
@@ -3455,15 +3455,15 @@ void main() {
             .map((tile) => tile.server.title),
         hosts,
       );
-      expect(tester.getRect(tile).left, 16);
-      expect(tester.getSize(tile).width, 358);
+      expect(tester.getRect(tile).left, 20);
+      expect(tester.getSize(tile).width, 350);
       expect(
         tester.getBottomLeft(find.text(heading)).dy + 8,
         tester.getTopLeft(tile).dy,
       );
-      expect(tester.getRect(button).left, 16);
-      expect(tester.getSize(button).width, 358);
-      await tester.tap(find.text('Liquid'));
+      expect(tester.getRect(button).left, 20);
+      expect(tester.getSize(button).width, 350);
+      await tester.tap(find.text('LIQUID'));
       await tester.pumpAndSettle();
       expect(tester.widget<NetworkServerTile>(tiles).server.title, liquid);
     });
@@ -3630,10 +3630,10 @@ void main() {
           .map((tile) => tile.server)
           .toList();
       expect(servers.map((server) => server.disabled), [
-        true,
-        true,
         false,
         false,
+        true,
+        true,
       ]);
       expect(find.text('Not Used'), findsNWidgets(2));
       final list = tester.widget<ElectrumServerListContent>(
@@ -3645,7 +3645,7 @@ void main() {
         tester
             .widgetList<NetworkServerTile>(tiles)
             .map((tile) => tile.server.title)
-            .skip(2),
+            .take(2),
         ['electrum-two.example:50002', 'electrum-one.example:50002'],
       );
       await tester.tap(find.byTooltip('Delete').first);
@@ -3776,9 +3776,8 @@ void main() {
     expect(find.byType(NetworkServerIntroduction), findsOneWidget);
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    final help = find.byType(NetworkServerHelp);
-    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
-    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(find.byType(NetworkServerHelp), findsNothing);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Please enter a server URL'), findsOneWidget);
@@ -3799,7 +3798,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
-    expect(serverTitles(), ['mempool.bullbitcoin.com', 'mempool.example']);
+    expect(serverTitles(), ['mempool.example', 'mempool.bullbitcoin.com']);
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete Custom Server?'), findsOneWidget);
@@ -3868,15 +3867,16 @@ void main() {
       expect(find.byType(ElectrumAdvancedSheet), findsOneWidget);
       expect(find.text('Tor'), findsOneWidget);
       expect(find.text('Validate Domain'), findsOneWidget);
-      expect(tester.widgetList<TextFormField>(field), hasLength(3));
-      await tester.enterText(field.at(1), '0');
+      final option = find.byType(TextField);
+      expect(option, findsNWidgets(3));
+      await tester.enterText(option.at(1), '0');
       await tester.pumpAndSettle();
       expect(find.text('Timeout must be positive'), findsOneWidget);
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(find.text('5'), findsNWidgets(2));
-      await tester.enterText(field.at(1), '15');
-      await tester.tap(find.text('Confirm'));
+      await tester.enterText(option.at(1), '15');
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.byType(ElectrumAdvancedSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));

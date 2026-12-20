@@ -16,7 +16,7 @@ class AddCustomServerButton extends StatelessWidget {
     );
     void add() => SetCustomServerBottomSheet.show(context);
     return NetworkAddServerButton(
-      label: context.loc.mempoolSettingsCustomServer,
+      label: context.loc.mempoolCustomServerAdd,
       semanticLabel: context.loc.mempoolCustomServerAdd,
       enabled: !processing,
       onPressed: processing ? null : add,

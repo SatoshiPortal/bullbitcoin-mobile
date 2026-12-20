@@ -25,6 +25,9 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
     final isLoading = context.select(
       (ElectrumSettingsBloc bloc) => bloc.state.isLoading,
     );
+    final isLiquid = context.select(
+      (ElectrumSettingsBloc bloc) => bloc.state.isLiquid,
+    );
 
     final bloc = context.read<ElectrumSettingsBloc>();
     void reload() {
@@ -52,7 +55,9 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
           context.loc.electrumNetworkBitcoin,
           context.loc.electrumNetworkLiquid,
         },
-        selectedChain: context.loc.electrumNetworkBitcoin,
+        selectedChain: isLiquid
+            ? context.loc.electrumNetworkLiquid
+            : context.loc.electrumNetworkBitcoin,
         onChainSelected: (value) {
           context.read<ElectrumSettingsBloc>().add(
             ElectrumSettingsLoaded(
@@ -62,10 +67,7 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
         },
         advancedLabel: context.loc.electrumAdvancedOptions,
         onAdvanced: () => SetAdvancedOptionsBottomSheet.show(context),
-        children: const [
-          TorProxyErrorBanner(),
-          NetworkServerListInset(child: DraggableServerList()),
-        ],
+        children: const [TorProxyErrorBanner(), DraggableServerList()],
       ),
     );
   }

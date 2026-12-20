@@ -113,10 +113,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "Save",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "این سرور در حال حاضر وجود دارد",
   "electrumServerUnreachable": "سرور در دسترس نیست. آدرس را بررسی کرده و دوباره تلاش کنید.",
   "@electrumServerAlreadyExists": {
@@ -162,10 +158,6 @@
   "@mempoolSettingsTitle": {
     "description": "Title for mempool settings screen"
   },
-  "electrumPrivacyNoticeCancel": "لغو",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "mempoolCustomServerDeleteMessage": "آیا مطمئن هستید که می خواهید این سرور سفارشی mempool را حذف کنید؟ سرور پیش فرض در عوض استفاده خواهد شد.",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
@@ -190,18 +182,6 @@
   "electrumStopGapNegativeError": "توقف شکاف نمی تواند منفی باشد",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "آدرس سرور {network} {environment}",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
@@ -245,7 +225,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(فشار طولانی برای کشیدن و تغییر اولویت)",
+  "electrumDragToReorder": "یک سرور را لمس کرده و نگه دارید، سپس برای تغییر اولویت آن را بکشید.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -283,10 +263,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "آدرس سرور را در فرمت وارد کنید: Host:port (به عنوان مثال.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "استفاده نکردن",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -302,10 +278,6 @@
   "electrumDeleteServerTitle": "حذف Custom Server",
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
-  },
-  "electrumPrivacyNoticeTitle": "هشدار حریم خصوصی",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -371,10 +343,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "تایید",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "یک عدد معتبر وارد کنید",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -412,10 +380,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "توجه حریم خصوصی: استفاده از گره خود تضمین می کند که هیچ شخص ثالث نمی تواند آدرس IP شما را با معاملات شما پیوند دهد.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "electrumEnableSsl": "فعال کردن SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
@@ -423,10 +387,6 @@
   "electrumTimeoutEmptyError": "زمان بندی نمی تواند خالی باشد",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "با این حال، اگر معاملات را از طریق mempool با کلیک بر روی شناسه تراکنش یا صفحه جزئیات فوری مشاهده کنید، این اطلاعات به BullBitcoin معروف خواهد بود.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "electrumStopGapHighWarning": "مقادیر بالای stop gap زمان همگام‌سازی را به طور قابل توجهی افزایش می‌دهند. تا اتمام همگام‌سازی، برنامه را در پیش‌زمینه باز نگه دارید — انتقال به پس‌زمینه ممکن است آن را قطع کند.",
   "mempoolErrorInvalidUrl": "آدرس سرور نامعتبر است. یک دامنه یا آدرس IP معتبر وارد کنید.",
@@ -497,5 +457,10 @@
   "onionUnreachable": "دور از دسترس",
   "onionEditServer": "ویرایش سرور",
   "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
-  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید."
+  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید.",
+  "networkServersInUse": "در حال استفاده",
+  "networkServerDefault": "پیش‌فرض",
+  "electrumServersIntro": "کیف پول شما از طریق این سرورها همگام‌سازی می‌شود. برای اینکه به سرورهای ما وابسته نباشید، سرور خودتان را اضافه کنید.",
+  "electrumStopGapDescription": "تعداد آدرس‌های خالی که پیش از توقف بررسی می‌شوند",
+  "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
 }

@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "บันทึก",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "เซิร์ฟเวอร์นี้พร้อมใช้งาน",
   "electrumServerUnreachable": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ได้ ตรวจสอบที่อยู่แล้วลองอีกครั้ง",
   "@electrumServerAlreadyExists": {
@@ -80,10 +76,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "ยกเลิก",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "ปิด",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -116,18 +108,6 @@
   "electrumStopGapNegativeError": "หยุดช่องว่างสามารถลบ",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "URL เซิร์ฟเวอร์ {network} {environment}",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "เก็บเซิร์ฟเวอร์ ",
   "@electrumLoadFailedError": {
@@ -171,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(เปลี่ยนและการเปลี่ยนแปลงที่สําคัญ)",
+  "electrumDragToReorder": "แตะเซิร์ฟเวอร์ค้างไว้ แล้วลากเพื่อเปลี่ยนลำดับความสำคัญ",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -217,10 +197,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "ใส่เซิร์ฟเวอร์ในรูปแบบ: โฮสต์: (เช่นเช่น.g.com: 50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "ไม่ใช้",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -248,10 +224,6 @@
   "torSettingsSaveButton": "บันทึก",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "นโยบายความเป็นส่วนตัว",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "สงวนลิขสิทธิ์",
   "@electrumMainnet": {
@@ -355,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "ยืนยัน",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "ใส่หมายเลขที่ถูกต้อง",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -396,10 +364,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "ข้อมูลความเป็นส่วนตัว: ใช้ของคุณเองไม่มั่นใจในบุคคลที่สามสามารถเชื่อมโยงที่อยู่ IP ของคุณด้วยการทําธุรกรรมของคุณ.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +379,6 @@
   "electrumTimeoutEmptyError": "เวลาในการว่าง",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "อย่างไรก็ตาม หากคุณดูการทําธุรกรรมผ่าน Impool โดยคลิกที่รหัสธุรกรรมหรือรหัสข้อมูลข้อมูลนี้จะเป็นที่รู้จักกับ BullBitcoin.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "TorDB เป็นการทํางานและพร้อม",
   "@torSettingsDescConnected": {
@@ -497,5 +457,10 @@
   "onionUnreachable": "เข้าถึงไม่ได้",
   "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
   "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
-  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง"
+  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง",
+  "networkServersInUse": "กำลังใช้งาน",
+  "networkServerDefault": "ค่าเริ่มต้น",
+  "electrumServersIntro": "กระเป๋าเงินของคุณซิงค์ผ่านเซิร์ฟเวอร์เหล่านี้ เพิ่มเซิร์ฟเวอร์ของคุณเองเพื่อไม่ต้องพึ่งเซิร์ฟเวอร์ของเรา",
+  "electrumStopGapDescription": "จำนวนที่อยู่ว่างที่ตรวจสอบก่อนหยุด",
+  "electrumServerAddressHint": "host:port เช่น example.com:50001"
 }

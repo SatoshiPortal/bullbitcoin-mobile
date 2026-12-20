@@ -11,10 +11,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "제품 정보",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "이 서버는 이미 존재합니다",
   "electrumServerUnreachable": "서버에 연결할 수 없습니다. 주소를 확인하고 다시 시도하세요.",
   "@electrumServerAlreadyExists": {
@@ -80,10 +76,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "이름 *",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "옵션 정보",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -116,18 +108,6 @@
   "electrumStopGapNegativeError": "Gap를 멈추지 않을 수 없습니다",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "{network} {environment} 서버 URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "로드 서버에 실패",
   "@electrumLoadFailedError": {
@@ -171,7 +151,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(지게 눌러 드래그 및 변경 우선 순위)",
+  "electrumDragToReorder": "서버를 길게 누른 다음 드래그하여 우선순위를 변경하세요.",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -217,10 +197,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "형식의 서버 주소를 입력하십시오 : 호스트 : 포트 (예 : example.com : 50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "이름 *",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -248,10 +224,6 @@
   "torSettingsSaveButton": "저장",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "회사연혁",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "메인넷",
   "@electrumMainnet": {
@@ -355,10 +327,6 @@
   "@electrumNetworkBitcoin": {
     "description": "Bitcoin network tab label"
   },
-  "electrumConfirm": "제품정보",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumInvalidNumberError": "유효한 번호를 입력",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -396,10 +364,6 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "개인 정보 보호 정책 : 자신의 노드를 사용하여 제 3자가 귀하의 IP 주소를 링크 할 수 없다는 것을 보장합니다.",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "Tor 설정",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -415,10 +379,6 @@
   "electrumTimeoutEmptyError": "타임아웃은 비어있을 수 없습니다",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "그러나, Transaction ID 또는 Recipient Details 페이지를 클릭하여 mempool을 통해 트랜잭션을 볼 경우, 이 정보는 BullBitcoin으로 알려집니다.",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor 프록시는 실행 및 준비",
   "@torSettingsDescConnected": {
@@ -497,5 +457,10 @@
   "onionUnreachable": "접속할 수 없음",
   "onionEditServer": "서버 수정",
   "onionUseDefault": "Bull Bitcoin 기본 서버 사용",
-  "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요."
+  "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요.",
+  "networkServersInUse": "사용 중",
+  "networkServerDefault": "기본",
+  "electrumServersIntro": "지갑은 이 서버들을 통해 동기화됩니다. 저희 서버에 의존하지 않으려면 직접 서버를 추가하세요.",
+  "electrumStopGapDescription": "중단하기 전에 확인하는 빈 주소 수",
+  "electrumServerAddressHint": "host:port, 예: example.com:50001"
 }

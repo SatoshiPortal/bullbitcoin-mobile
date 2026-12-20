@@ -74,7 +74,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
             title: 'Advanced Options',
             close: 'Close',
             done: 'Done',
-            confirm: 'Confirm',
+            confirm: 'Save',
             reset: 'Reset',
             validateDomain: 'Validate Domain',
             tor: 'Tor',
@@ -84,6 +84,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                 'Your timeout ($timeout seconds) is lower than the recommended value ($recommended seconds) for this Stop Gap.',
             stopGap: (
               label: 'Stop Gap',
+              description: 'Empty addresses checked before stopping',
               empty: "Stop Gap can't be empty",
               tooLow: "Stop Gap can't be negative",
               tooHigh: 'Stop Gap seems too high. (Max. 5000)',
@@ -92,6 +93,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
             ),
             timeout: (
               label: 'Timeout (seconds)',
+              description: null,
               empty: "Timeout can't be empty",
               tooLow: 'Timeout must be positive',
               tooHigh: 'Timeout seems too high. (Max. 300 seconds)',
@@ -100,6 +102,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
             ),
             retry: (
               label: 'Retry Count',
+              description: null,
               empty: "Retry Count can't be empty",
               tooLow: "Retry Count can't be negative",
               tooHigh: null,
@@ -166,14 +169,13 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                 ? null
                 : const NetworkServerIntroduction(
                     description: 'Enter the URL of your custom mempool server. The server will be validated before saving.',
-                    info: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
                   ),
             url: NetworkServerUrlField(
               controller: _inputController,
               label: 'Server URL',
               hint: electrum
-                  ? '$selected Mainnet Server URL'
-                  : 'https://mempool.space',
+                  ? 'host:port, e.g. example.com:50001'
+                  : 'mempool.example.com',
               validate: (value) => _validate(value, electrum: electrum),
               errorMaxLines: electrum ? null : 3,
               onSubmit: submit,
@@ -199,6 +201,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                 : NetworkServerEncryptionOption(
                     label: electrum ? 'Enable SSL' : 'Use SSL',
                     autoDetected: ssl.detected ? '(Auto-detected)' : null,
+                    caption: electrum ? null : 'For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.',
                     value: ssl.enabled,
                     onChanged: ssl.onion
                         ? null
@@ -217,13 +220,10 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                   description: 'This .onion server is routed through Tor.',
                   onOpenTor: () => _openTor(context),
                 ),
-              NetworkServerHelp(
-                message: switch ((electrum, selected)) {
-                  (true, 'Liquid') => 'No protocol should be specified, SSL will be used automatically.',
-                  (true, _) => 'Enter server address in format: host:port (e.g., example.com:50001)',
-                  (false, _) => 'For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.',
-                },
-              ),
+              if (electrum && selected == 'Liquid')
+                const NetworkServerHelp(
+                  message: 'No protocol should be specified, SSL will be used automatically.',
+                ),
               if (failure case final message?)
                 NetworkServerFailureNotice(message: message),
             ],
@@ -298,6 +298,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         statusLabel: 'Online',
         encrypted: encrypted,
         badgeLabel: encrypted ? 'Encrypted' : 'Unencrypted',
+        originLabel: custom ? null : 'Default',
         showDragHandle: widget.electrum && custom,
         disabled: disabled,
         disabledLabel: 'Not Used',
@@ -330,7 +331,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
           ? null
           : NetworkServerBottomBar(
               button: NetworkAddServerButton(
-                label: 'Custom Server',
+                label: 'Add Custom Server',
                 semanticLabel: 'Add Custom Server',
                 onPressed: !electrum && busy ? null : _addServer,
                 enabled: electrum ? null : !busy,
@@ -345,50 +346,48 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         advancedLabel: electrum ? 'Advanced Options' : null,
         onAdvanced: electrum ? _openAdvanced : null,
         children: [
-          NetworkServerListInset(
-            child: electrum
-                ? ElectrumServerListContent(
-                    defaultsTitle: 'Default Servers',
-                    defaults: [
-                      for (final host in hosts)
-                        _server(
-                          host,
-                          custom: false,
-                          disabled: custom.isNotEmpty,
-                        ),
-                    ],
-                    customTitle: 'Custom Servers',
-                    defaultsNotice: 'To protect your privacy, default servers are not used when custom servers are configured.',
-                    reorderLabel: '(Long press to drag and change priority)',
-                    custom: [
-                      for (final server in custom)
-                        _server(
-                          server.host,
+          electrum
+              ? ElectrumServerListContent(
+                  inUseTitle: 'In use',
+                  intro: 'Your wallet syncs through these servers. Add your own to stop relying on ours.',
+                  defaultsTitle: 'Default Servers',
+                  defaults: [
+                    for (final host in hosts)
+                      _server(host, custom: false, disabled: custom.isNotEmpty),
+                  ],
+                  customTitle: 'Custom Servers',
+                  defaultsNotice: 'To protect your privacy, default servers are not used while you have your own.',
+                  reorderLabel: 'Touch and hold a server, then drag it to change its priority.',
+                  custom: [
+                    for (final server in custom)
+                      _server(
+                        server.host,
+                        custom: true,
+                        disabled: false,
+                        enableSsl: server.enableSsl,
+                      ),
+                  ],
+                  onReorder: _reorder,
+                )
+              : MempoolServerListContent(
+                  inUseTitle: 'In use',
+                  intro: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
+                  defaultTitle: 'Default Server',
+                  defaultServer: _server(
+                    hosts.single,
+                    custom: false,
+                    disabled: custom.isNotEmpty,
+                  ),
+                  customTitle: 'Custom Server',
+                  customServer: custom.isEmpty
+                      ? null
+                      : _server(
+                          custom.single.host,
                           custom: true,
                           disabled: false,
-                          enableSsl: server.enableSsl,
+                          enableSsl: custom.single.enableSsl,
                         ),
-                    ],
-                    onReorder: _reorder,
-                  )
-                : MempoolServerListContent(
-                    defaultTitle: 'Default Server',
-                    defaultServer: _server(
-                      hosts.single,
-                      custom: false,
-                      disabled: custom.isNotEmpty,
-                    ),
-                    customTitle: 'Custom Server',
-                    customServer: custom.isEmpty
-                        ? null
-                        : _server(
-                            custom.single.host,
-                            custom: true,
-                            disabled: false,
-                            enableSsl: custom.single.enableSsl,
-                          ),
-                  ),
-          ),
+                ),
         ],
       ),
     );

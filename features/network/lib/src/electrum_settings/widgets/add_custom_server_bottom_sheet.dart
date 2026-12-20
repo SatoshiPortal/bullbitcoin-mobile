@@ -1,4 +1,3 @@
-import 'package:electrum/electrum.dart' show ElectrumEnvironment;
 import 'package:primitives/primitives.dart';
 
 import '../../network_l10n.dart';
@@ -86,14 +85,6 @@ class _AddCustomServerBottomSheetState
     final isLiquid = context.select(
       (ElectrumSettingsBloc bloc) => bloc.state.isLiquid,
     );
-    final environment = context.select(
-      (ElectrumSettingsBloc bloc) => switch (bloc.state.environment) {
-        ElectrumEnvironment.mainnet => context.loc.electrumMainnet,
-        ElectrumEnvironment.testnet => context.loc.electrumTestnet,
-        ElectrumEnvironment.regtest => context.loc.electrumRegtest,
-        null => context.loc.oopsSomethingWentWrong,
-      },
-    );
 
     return NetworkServerForm(
       formKey: _formKey,
@@ -110,12 +101,7 @@ class _AddCustomServerBottomSheetState
         controller: _controller,
         focusNode: _focusNode,
         label: context.loc.networkServerUrl,
-        hint: context.loc.electrumServerUrlHint(
-          isLiquid
-              ? context.loc.electrumNetworkLiquid
-              : context.loc.electrumNetworkBitcoin,
-          environment,
-        ),
+        hint: context.loc.electrumServerAddressHint,
         onSubmit: _submit,
         onChanged: _onUrlChanged,
         validate: (v) {
@@ -158,11 +144,8 @@ class _AddCustomServerBottomSheetState
             onOpenTor: _openTorSettings,
             description: context.loc.electrumOnionUsesTorDescription,
           ),
-        NetworkServerHelp(
-          message: isLiquid
-              ? context.loc.electrumLiquidSslInfo
-              : context.loc.electrumBitcoinServerInfo,
-        ),
+        if (isLiquid)
+          NetworkServerHelp(message: context.loc.electrumLiquidSslInfo),
       ],
     );
   }

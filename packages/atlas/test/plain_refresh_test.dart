@@ -50,16 +50,8 @@ void main() {
       find.text('Internet connection'),
       find.text('STATUS'),
     ),
-    (
-      'settings-electrum',
-      find.byType(BullSegmented),
-      find.text('Electrum Server'),
-    ),
-    (
-      'settings-mempool',
-      find.byType(BullSegmented),
-      find.text('Mempool Server'),
-    ),
+    ('settings-electrum', find.byType(BullTabs), find.text('ELECTRUM SERVER')),
+    ('settings-mempool', find.byType(BullTabs), find.text('MEMPOOL SERVER')),
     (
       'settings-logs',
       find.byKey(const ValueKey('2026-12-09T09:42:14Z')),

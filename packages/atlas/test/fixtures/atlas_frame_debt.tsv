@@ -359,8 +359,10 @@ pages/settings_server_fixture.dart	defaultsTitle	fixture-logic
 pages/settings_server_fixture.dart	description	fixture-logic
 pages/settings_server_fixture.dart	disabledLabel	fixture-logic
 pages/settings_server_fixture.dart	hint	fixture-logic
+pages/settings_server_fixture.dart	inUseTitle	fixture-logic
 pages/settings_server_fixture.dart	label	fixture-logic
 pages/settings_server_fixture.dart	message	fixture-logic
+pages/settings_server_fixture.dart	originLabel	fixture-logic
 pages/settings_server_fixture.dart	parse	fixture-logic
 pages/settings_server_fixture.dart	refreshLabel	fixture-logic
 pages/settings_server_fixture.dart	reorderLabel	fixture-logic
