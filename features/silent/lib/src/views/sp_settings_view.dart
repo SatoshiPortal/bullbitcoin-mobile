@@ -79,6 +79,7 @@ class _SpSettingsViewState extends State<SpSettingsView> {
               serversSubtitle: loc.silentServerSettingsSubtitle,
               minScanTitle: loc.silentMinScanAmount,
               autoScanTitle: loc.silentAutoScanEntry,
+              scanTitle: loc.silentScan,
               headerValidationTitle: loc.silentHeaderValidationTitle,
               clearTitle: loc.silentClearScanStateEntry,
               clearSubtitle: loc.silentClearScanStateSubtitle,
@@ -110,6 +111,7 @@ class _SpSettingsViewState extends State<SpSettingsView> {
             onMinScan: disabled || !state.initialized
                 ? null
                 : () => _editMinScanAmount(context, state.minScanAmountSat),
+            onScan: () => context.pushNamed(SpRoute.spScan.name),
             onHeaderValidation: () =>
                 context.pushNamed(SpRoute.spHeaderValidation.name),
             onClear: disabled ? null : () => _clearScanState(context),

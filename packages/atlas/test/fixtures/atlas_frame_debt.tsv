@@ -476,6 +476,7 @@ pages/sp_settings_frame.dart	label	fixture-logic
 pages/sp_settings_frame.dart	message	fixture-logic
 pages/sp_settings_frame.dart	minScanTitle	fixture-logic
 pages/sp_settings_frame.dart	saveLabel	fixture-logic
+pages/sp_settings_frame.dart	scanTitle	fixture-logic
 pages/sp_settings_frame.dart	serversTitle	fixture-logic
 pages/sp_settings_frame.dart	setState	fixture-logic
 pages/sp_settings_frame.dart	testLabel	fixture-logic

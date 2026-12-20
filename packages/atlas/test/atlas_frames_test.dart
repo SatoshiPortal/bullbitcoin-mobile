@@ -904,6 +904,7 @@ void main() {
       'tools-sp-coins',
       'tools-sp-wallet-detail',
     ),
+    ('tools-sp-settings', 'Scan', 'tools-sp-scan', 'tools-sp-settings'),
     (
       'tools-sp-settings',
       'Header validation',

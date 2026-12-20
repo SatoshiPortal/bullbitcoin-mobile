@@ -35,6 +35,7 @@ Widget _settings(BuildContext context) {
           serversSubtitle: 'Blindbit and Electrum',
           minScanTitle: 'Minimum scan amount',
           autoScanTitle: 'Automatic scanning',
+          scanTitle: 'Scan',
           headerValidationTitle: 'Header validation',
           clearTitle: 'Clear scan state',
           clearSubtitle: 'Keeps payments; rescan from a block you choose',
@@ -74,6 +75,7 @@ Widget _settings(BuildContext context) {
             },
           ),
         ),
+        onScan: () => AtlasLink.open(context, 'tools-sp-scan'),
         onHeaderValidation: () =>
             AtlasLink.open(context, 'tools-sp-header-validation'),
         // The Atlas keeps its demo wallet: confirming changes nothing.

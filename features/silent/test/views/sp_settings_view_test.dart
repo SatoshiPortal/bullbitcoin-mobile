@@ -134,6 +134,7 @@ void main() {
       'Blindbit and Electrum',
       'Minimum scan amount',
       'Automatic scanning',
+      'Scan',
       'Header validation',
       'Clear scan state',
       'Notifications (debug)',

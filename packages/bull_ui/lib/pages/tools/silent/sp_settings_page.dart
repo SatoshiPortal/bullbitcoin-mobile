@@ -6,6 +6,7 @@ typedef SpSettingsCopy = ({
   String serversSubtitle,
   String minScanTitle,
   String autoScanTitle,
+  String scanTitle,
   String headerValidationTitle,
   String clearTitle,
   String clearSubtitle,
@@ -52,6 +53,7 @@ class SpSettingsPage extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback? onServers;
   final VoidCallback? onMinScan;
+  final VoidCallback onScan;
   final VoidCallback onHeaderValidation;
   final VoidCallback? onClear;
   final VoidCallback onConsole;
@@ -68,6 +70,7 @@ class SpSettingsPage extends StatelessWidget {
     required this.onBack,
     required this.onServers,
     required this.onMinScan,
+    required this.onScan,
     required this.onHeaderValidation,
     required this.onClear,
     required this.onConsole,
@@ -128,6 +131,9 @@ class SpSettingsPage extends StatelessWidget {
                   semanticLabel: copy.autoScanTitle,
                 ),
               ),
+              // The wallet's status line leads to header validation while that
+              // is not valid, so the scanner keeps an entry of its own here.
+              BullListRow(title: copy.scanTitle, onTap: onScan),
               BullListRow(
                 title: copy.headerValidationTitle,
                 subtitle: headerValidation.subtitle,

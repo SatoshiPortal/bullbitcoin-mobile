@@ -176,6 +176,7 @@ void main() {
           serversSubtitle: 'Blindbit and Electrum',
           minScanTitle: 'Minimum scan amount',
           autoScanTitle: 'Automatic scanning',
+          scanTitle: 'Scan',
           headerValidationTitle: 'Header validation',
           clearTitle: 'Clear scan state',
           clearSubtitle: 'Keeps payments',
@@ -192,6 +193,7 @@ void main() {
         onBack: () {},
         onServers: () => opened.add('servers'),
         onMinScan: () => opened.add('min'),
+        onScan: () => opened.add('scan'),
         onHeaderValidation: () => opened.add('headers'),
         onClear: () => opened.add('clear'),
         onConsole: () => opened.add('console'),
@@ -202,6 +204,7 @@ void main() {
     for (final label in [
       'Server settings',
       'Minimum scan amount',
+      'Scan',
       'Header validation',
       'Clear scan state',
       'Notifications',
@@ -209,12 +212,12 @@ void main() {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
     }
-    expect(opened, ['servers', 'min', 'headers', 'clear', 'console']);
+    expect(opened, ['servers', 'min', 'scan', 'headers', 'clear', 'console']);
     await tester.tap(find.byType(BullSwitch));
     expect(autoScan, isTrue);
     await tester.ensureVisible(find.text('Delete wallet'));
     await tester.tap(find.text('Delete wallet'), warnIfMissed: false);
-    expect(opened, hasLength(5));
+    expect(opened, hasLength(6));
   });
 
   _testSemantics('notifications sheet disables an empty clear', (tester) async {
