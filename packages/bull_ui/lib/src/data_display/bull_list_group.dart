@@ -239,7 +239,12 @@ class BullListRow extends StatelessWidget {
             Expanded(child: body),
             if (valueBlock != null) ...[
               const Gap(BullSpacing.sm),
-              Flexible(child: valueBlock),
+              Flexible(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: valueBlock,
+                ),
+              ),
             ],
             if (trailing case final trailingWidget?) ...[
               const Gap(BullSpacing.sm),
