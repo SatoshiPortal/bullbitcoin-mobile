@@ -65,10 +65,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 Etiquetas Importação/Exportação",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

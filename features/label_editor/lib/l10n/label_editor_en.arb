@@ -16,10 +16,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 Labels Import/Export",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "bip329LabelsDescription": "Import or export wallet labels using the BIP329 standard",
   "@bip329LabelsDescription": {
     "description": "Description of BIP329 labels functionality"

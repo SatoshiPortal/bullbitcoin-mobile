@@ -25,7 +25,6 @@
   "systemLabelPayjoin": "Payjoin",
   "bip329LabelsExportSuccess": "Labels erfolgreich exportiert",
   "bip329LabelsTitle": "BIP329 Labels",
-  "bip329LabelsHeading": "BIP329-Labels importieren/exportieren",
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "bip329LabelsExportButton": "Labels exportieren",
   "systemLabelSelfSpend": "Eigen-Transfer",

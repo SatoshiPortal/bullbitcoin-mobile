@@ -65,10 +65,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "برچسب های BIP/30 Import/Export",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

@@ -3,7 +3,6 @@
   "receiveSave": "Պահպանել",
   "receiveEnterHere": "Մուտքագրեք այստեղ...",
   "bip329LabelsTitle": "BIP329 պիտակներ",
-  "bip329LabelsHeading": "BIP329 պիտակների ներմուծում/արտահանում",
   "bip329LabelsDescription": "Ներմուծեք կամ արտահանեք դրամապանակի պիտակները՝ օգտագործելով BIP329 ստանդարտ ձևաչափը։",
   "bip329LabelsImportButton": "Ներմուծել պիտակներ",
   "bip329LabelsExportButton": "Արտահանել պիտակներ",

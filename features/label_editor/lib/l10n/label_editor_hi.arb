@@ -62,10 +62,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 लेबल आयात / निर्यात",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
