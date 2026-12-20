@@ -94,9 +94,8 @@ final class TorProxyWidget extends StatelessWidget {
       advanced: external
           ? null
           : (
-              title: loc.torSettingsAdvanced,
-              subtitle:
-                  '${loc.torSettingsTransportMode} · ${_modeLabel(context, state.transportMode)}',
+              title: loc.torSettingsTransportMode,
+              subtitle: _modeLabel(context, state.transportMode),
               onTap: () => _pickTransport(context, cubit),
             ),
       routingNote: loc.torSettingsEmbeddedDescription,
