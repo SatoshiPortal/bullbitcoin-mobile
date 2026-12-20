@@ -27,7 +27,6 @@ class BackupSeedViewerFrame extends StatelessWidget {
               'a private location and that no one can see your screen.',
           confirmLabel: 'I Understand',
           cancelLabel: 'Cancel',
-          isDismissible: false,
         );
       },
     ),

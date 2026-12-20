@@ -12,14 +12,12 @@ class SeedViewerPage extends StatelessWidget {
     required String message,
     required String cancelLabel,
     required String confirmLabel,
-    bool isDismissible = true,
   }) => BullConfirmSheet.show(
     context: context,
     title: title,
     message: message,
     cancelLabel: cancelLabel,
     confirmLabel: confirmLabel,
-    isDismissible: isDismissible,
   );
 
   const SeedViewerPage({
