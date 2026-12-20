@@ -271,8 +271,12 @@ class CiCacheKeysTest(unittest.TestCase):
         docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
         flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")
         self.assertNotIn("docs-flutter-pub", flutter_surfaces)
+        self.assertNotIn("key: docs-flutter-sdk-", flutter_surfaces)
+        self.assertNotIn("Restore Flutter SDK", flutter_surfaces)
+        self.assertNotIn("Save Flutter SDK", flutter_surfaces)
         self.assertIn("key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}", flutter_surfaces)
         self.assertIn("tools/docs_site/flutter_sdk.sha256", flutter_surfaces)
+        self.assertIn("sha256sum --check --strict", flutter_surfaces)
 
         android_text = BUILD_ANDROID_YML.read_text(encoding="utf-8")
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
