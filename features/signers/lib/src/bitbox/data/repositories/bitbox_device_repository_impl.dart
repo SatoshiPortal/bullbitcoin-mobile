@@ -20,15 +20,24 @@ class BitBoxDeviceRepositoryImpl implements BitBoxDeviceRepository {
     try {
       return Ok(await run());
     } on BitBoxFailure catch (f) {
-      log.warning('BitBox failure: ${f.runtimeType}', error: f.logMessage);
+      // An unexpected failure carries only the foreign error type (set where
+      // the bridge error is mapped), so its logMessage is safe to log.
+      final cause = f is BitBoxUnexpectedFailure && f.logMessage != null
+          ? ' (${f.logMessage})'
+          : '';
+      log.warning('BitBox failure: ${f.runtimeType}$cause');
       return Err(f);
     } catch (e, st) {
       if (isCleanup) {
-        log.warning('BitBox cleanup failed', error: e, trace: st);
+        log.warning('BitBox cleanup failed', error: e.runtimeType, trace: st);
       } else {
-        log.severe(message: 'BitBox operation failed', error: e, trace: st);
+        log.severe(
+          message: 'BitBox operation failed',
+          error: e.runtimeType,
+          trace: st,
+        );
       }
-      return Err(BitBoxUnexpectedFailure(e.toString()));
+      return Err(BitBoxUnexpectedFailure(e.runtimeType.toString()));
     }
   }
 

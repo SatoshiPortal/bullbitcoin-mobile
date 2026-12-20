@@ -364,7 +364,7 @@ class _LedgerActionBodyState extends State<_LedgerActionBody> {
     try {
       await openAppSettings();
     } catch (e) {
-      log.warning('Could not open app settings', error: e);
+      log.warning('Could not open app settings', error: e.runtimeType);
     }
   }
 
