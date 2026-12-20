@@ -205,7 +205,7 @@ checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyz
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).
-# Analyze and Test runs this as a dedicated lightweight job for every PR.
+# CI runs this as a dedicated lightweight job for every PR.
 action-pins-check:
 	@echo "📌 Checking GitHub Actions are pinned to a commit SHA"
 	@bash tools/check_action_pins.sh

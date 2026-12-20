@@ -1,8 +1,8 @@
 name: PR readiness feedback
 
-# Mirrors the pull-request readiness verdict as a comment and the `not-ready` label on the pull request, and reruns failed `PR readiness` jobs in "Analyze and Test" when metadata/labels turn a PR ready without cancelling builds on unrelated edits. The policy: tools/pr_governance/policy.js.
+# Mirrors the pull-request readiness verdict as a comment and the `not-ready` label on the pull request, and reruns failed `PR readiness` jobs in "CI" (or legacy "Analyze and Test") when metadata/labels turn a PR ready without cancelling builds on unrelated edits. The policy: tools/pr_governance/policy.js.
 #
-# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02, so this workflow runs via `workflow_run` when "Analyze and Test" or "PR readiness check" completes. The automation stays privileged, so it still never checks out or executes pull-request head content: the checkout is the trusted default branch and the pull request is read through the API only.
+# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02, so this workflow runs via `workflow_run` when "CI" (or legacy "Analyze and Test") or "PR readiness check" completes. The automation stays privileged, so it still never checks out or executes pull-request head content: the checkout is the trusted default branch and the pull request is read through the API only.
 
 on:
   workflow_run:
@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && format('pr-readiness-feedback-{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) || format('pr-readiness-feedback-skip-{0}', github.run_id) }}
+  group: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && (github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml' || github.event.workflow_run.path == '.github/workflows/pr-readiness.yml') && format('pr-readiness-feedback-{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) || format('pr-readiness-feedback-skip-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
@@ -87,7 +87,7 @@ jobs:
                     });
                     if (readinessRerunAction({ ready: true, run: atRun, jobs }) === 'rerun-failed-jobs') {
                       await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: atRun.id });
-                      core.info(`Requested reRunWorkflowFailedJobs for Analyze and Test run ${atRun.id} on PR #${number}.`);
+                      core.info(`Requested reRunWorkflowFailedJobs for CI run ${atRun.id} on PR #${number}.`);
                     }
                   }
                 }
