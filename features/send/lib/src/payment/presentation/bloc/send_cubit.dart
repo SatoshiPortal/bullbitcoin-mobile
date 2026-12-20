@@ -4896,7 +4896,6 @@ class SendCubit extends Cubit<SendState>
         amount: '0',
       ),
     );
-    // await updateFiatApproximatedAmount();
   }
 
   Future<void> getExchangeRate({String? currencyCode}) async {
@@ -5146,9 +5145,6 @@ class SendCubit extends Cubit<SendState>
         .execute(walletId: walletId, txId: txId)
         .listen((tx) {
           if (isClosed) return;
-          // log.info(
-          //   '[SendBloc] Watched transaction ${tx.txId} updated: ${tx.status}',
-          // );
           emit(state.copyWith(walletTransaction: tx));
         });
   }
