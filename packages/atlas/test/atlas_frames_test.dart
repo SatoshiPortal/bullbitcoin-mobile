@@ -4658,24 +4658,24 @@ void main() {
   ) async {
     await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
     await tester.pumpAndSettle();
-    final from = find.text('From');
-    final to = find.text('To');
-    final amount = find.text('Amount');
+    final from = find.text('FROM');
+    final to = find.text('TO');
+    final amount = find.byType(SwapAmountField);
     final balance = find.text('Available balance');
     final feeMode = find.text('Subtract fees from amount');
-    final advanced = find.text('Advanced Options');
-    final proceed = find.widgetWithText(BullButton, 'Continue');
+    final advanced = find.byTooltip('Advanced Options');
+    final proceed = find.widgetWithText(BullButton, 'CONTINUE');
     expect(find.text('Secure Bitcoin'), findsOneWidget);
     expect(find.text('Instant payments'), findsOneWidget);
-    expect(find.text('340,000 sats'), findsOneWidget);
+    expect(find.text('340,000 sats'), findsWidgets);
     expect(find.textContaining('Swap limits:'), findsNothing);
     for (final (above, below) in [
+      (advanced, from),
       (from, to),
       (to, amount),
       (amount, balance),
       (balance, feeMode),
-      (feeMode, advanced),
-      (advanced, proceed),
+      (feeMode, proceed),
     ]) {
       expect(
         tester.getTopLeft(above).dy,
@@ -4683,10 +4683,10 @@ void main() {
       );
     }
     final footer = tester.getRect(proceed);
-    expect(footer.left, 16);
-    expect(footer.right, 374);
+    expect(footer.left, 20);
+    expect(footer.right, 370);
     expect(footer.bottom, 828);
-    expect(footer.height, 52);
+    expect(footer.height, 54);
     await tester.tap(advanced);
     await tester.pumpAndSettle();
     expect(find.text('Replace-by-fee activated'), findsOneWidget);
@@ -4694,7 +4694,7 @@ void main() {
     expect(find.textContaining('Network fee rate:'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(proceed);
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap/confirm');
     expect(find.text('+124,481'), findsOneWidget);
@@ -4781,7 +4781,7 @@ void main() {
     await tester.pumpAndSettle();
     final semantics = tester.ensureSemantics();
     try {
-      await tester.tap(find.bySemanticsLabel('Internal Swap'));
+      await tester.tap(find.bySemanticsLabel('External'));
     } finally {
       semantics.dispose();
     }
@@ -4791,7 +4791,7 @@ void main() {
     expect(find.text('Enter external wallet address'), findsOneWidget);
     expect(find.byTooltip('Reverse direction'), findsNothing);
     expect(
-      tester.getTopLeft(find.byType(SwapWalletField<String>)).dy,
+      tester.getTopLeft(find.byType(SwapWalletPairField<String>)).dy,
       lessThan(tester.getTopLeft(address).dy),
     );
     expect(
@@ -4821,7 +4821,7 @@ void main() {
       tester.widget<PaymentDestinationContent>(address).validAddress,
       isA<ReceiveAddressText>(),
     );
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
     expect(review.transferLabel, 'External Swap');
@@ -4903,7 +4903,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
 
     final semantics = tester.ensureSemantics();
@@ -4955,7 +4955,7 @@ void main() {
     await tester.pumpAndSettle();
     final semantics = tester.ensureSemantics();
     try {
-      await tester.tap(find.bySemanticsLabel('Internal Swap'));
+      await tester.tap(find.bySemanticsLabel('External'));
     } finally {
       semantics.dispose();
     }
@@ -4983,7 +4983,7 @@ void main() {
     expect(listed.validAddress, isA<ReceiveAddressText>());
     expect(listed.kind, 'Bitcoin address');
     expect(listed.error, isNull);
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
     expect(review.reviewDestination?.address, swapDemoBitcoinAddress);
@@ -5152,7 +5152,7 @@ void main() {
       of: find.byType(SwapAmountField),
       matching: find.byType(EditableText),
     );
-    final continueButton = find.widgetWithText(BullButton, 'Continue');
+    final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
     await tester.enterText(amount, '0');
     await tester.pump();
     expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
@@ -5212,7 +5212,7 @@ void main() {
     final page = tester.widget<SwapPage>(find.byType(SwapPage));
     expect(page.feeMode?.value, isFalse);
     expect(page.feeMode?.onChanged, isNull);
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final reviewPage = find.byType(SwapConfirmPage);
     final maxReview = tester.widget<SwapConfirmPage>(reviewPage);
@@ -5240,7 +5240,7 @@ void main() {
     try {
       await tester.tap(find.bySemanticsLabel('Subtract fees from amount'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced Options'));
+      await tester.tap(find.byTooltip('Advanced Options'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Replace-by-fee activated'));
       await tester.pumpAndSettle();
@@ -5257,7 +5257,7 @@ void main() {
     } finally {
       semantics.dispose();
     }
-    await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final exactReview = tester.widget<SwapConfirmPage>(reviewPage);
     expect(exactReview.internalReview?.amount, '125,000');

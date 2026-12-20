@@ -77,7 +77,7 @@ void main() {
       InternalTransfer? request;
       await mount(tester, onContinue: (value) => request = value);
       BullButton continueButton() => tester.widget<BullButton>(
-        find.widgetWithText(BullButton, 'Continue'),
+        find.widgetWithText(BullButton, 'CONTINUE'),
       );
       expect(continueButton().disabled, isTrue);
       await tester.enterText(
@@ -93,7 +93,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(continueButton().disabled, isFalse);
-      await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+      await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
       expect(request?.isBoard, isTrue);
       expect(request?.amount, BigInt.from(100000));
     },
@@ -110,7 +110,7 @@ void main() {
       await tester.tap(find.text('Instant payments'));
       await tester.pumpAndSettle();
       final button = tester.widget<BullButton>(
-        find.widgetWithText(BullButton, 'Continue'),
+        find.widgetWithText(BullButton, 'CONTINUE'),
       );
       expect(button.disabled, isTrue);
       expect(find.textContaining('unavailable'), findsOneWidget);
@@ -142,7 +142,7 @@ void main() {
             await tester.tap(find.byKey(const ValueKey('transfer-to')));
             await tester.pumpAndSettle();
           }
-          final button = find.widgetWithText(BullButton, 'Continue');
+          final button = find.widgetWithText(BullButton, 'CONTINUE');
           expect(tester.getBottomRight(button).dy, lessThanOrEqualTo(844));
           expect(tester.takeException(), isNull);
           final output = Platform.environment['ARK_TRANSFER_OUTPUT'];

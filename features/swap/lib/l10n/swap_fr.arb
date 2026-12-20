@@ -147,6 +147,8 @@
   "swapMaxButton": "MAX",
   "swapReceiveExactAmountLabel": "Recevoir le montant exact",
   "swapReverseDirectionTooltip": "Inverser le sens",
+  "swapSegmentExternal": "Externe",
+  "swapSegmentInternal": "Interne",
   "swapSubtractFeesLabel": "Soustraire les frais du montant",
   "swapToLabel": "Vers",
   "swapTotalFees": "Frais totaux ",

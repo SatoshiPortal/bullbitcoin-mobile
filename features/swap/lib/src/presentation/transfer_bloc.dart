@@ -241,18 +241,21 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           emit(state.copyWith(startError: failure));
           return;
       }
-      if (_getSwapAmountQuotesUsecase != null) {
-        add(const TransferAmountQuotesRequested());
-        _amountQuoteTimer ??= Timer.periodic(const Duration(minutes: 1), (_) {
-          if (!isClosed) add(const TransferAmountQuotesRequested());
-        });
-      }
-      final (walletsResult, feesResult, exchangeRateResult) = await (
+      final quotesUsecase = _getSwapAmountQuotesUsecase;
+      final (
+        walletsResult,
+        feesResult,
+        exchangeRateResult,
+        initialQuotes,
+      ) = await (
         _getWalletsUsecase.execute(settings.activeNetwork),
         _loadNetworkFeesUsecase.execute(settings.activeNetwork),
         _getSwapExchangeRateUsecase.execute(
           currencyCode: settings.currencyCode,
         ),
+        quotesUsecase == null
+            ? Future<Map<SupportedCurrency, BitcoinPrice>?>.value(null)
+            : _fetchInitialAmountQuotes(quotesUsecase),
       ).wait;
       final TransferNetworkFees fees;
       switch (feesResult) {
@@ -338,6 +341,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
               .firstOrNull;
         }
       }
+      final amountQuotes = initialQuotes ?? state.amountQuotes;
       // Set the bitcoin network fees and liquid network fees already here,
       //  since they are needed for the rest of the initialization steps, like
       //  calculating the max amount.
@@ -351,6 +355,7 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
           liquidNetworkFees: fees.liquid,
           fiatCurrencyCode: settings.currencyCode,
           exchangeRate: exchangeRate,
+          amountQuotes: amountQuotes,
         ),
       );
 
@@ -361,10 +366,34 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
       emit(state.copyWith(maxAmountSat: maxAmountSat));
       await _loadSwapRoute(emit);
       await _resumePendingTransfer(emit);
+      if (quotesUsecase != null) {
+        if (initialQuotes == null && !isClosed) {
+          add(const TransferAmountQuotesRequested());
+        }
+        _amountQuoteTimer ??= Timer.periodic(const Duration(minutes: 1), (_) {
+          if (!isClosed) add(const TransferAmountQuotesRequested());
+        });
+      }
     } catch (e) {
       emit(state.copyWith(startError: SwapUnexpectedFailure(e.toString())));
     } finally {
       emit(state.copyWith(isStarting: false));
+    }
+  }
+
+  Future<Map<SupportedCurrency, BitcoinPrice>?> _fetchInitialAmountQuotes(
+    GetSwapAmountQuotesUsecase usecase,
+  ) async {
+    try {
+      final result = await usecase.execute().timeout(
+        const Duration(seconds: 2),
+      );
+      return switch (result) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+    } catch (_) {
+      return null;
     }
   }
 

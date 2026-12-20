@@ -2,14 +2,18 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullDetailsSkeleton,
+        BullAmountCurrency,
+        BullAmountInput,
         BullBrandAssets,
+        BullDetailsSkeleton,
         BullFeeSheet,
+        BullSwapAmountShimmer,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 Widget _app(Widget page) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
@@ -86,14 +90,15 @@ void main() {
     Widget page(VoidCallback? onContinue) => SwapPage(
       title: 'Swap',
       doneLabel: 'Done',
-      description: 'Swap between wallets',
       transferMode: const (
-        label: 'Internal Swap',
+        internalLabel: 'Internal',
+        externalLabel: 'External',
         value: false,
         onChanged: null,
       ),
-      from: const Text('Bitcoin wallet'),
-      to: const Text('Liquid wallet'),
+      wallets: const Column(
+        children: [Text('Bitcoin wallet'), Text('Liquid wallet')],
+      ),
       amount: const Text('125,000 sats'),
       balance: const Text('340,000 sats available'),
       continueLabel: 'Continue',
@@ -113,6 +118,73 @@ void main() {
     await _checkActions(tester);
   });
 
+  testPage('swap shows amount shimmer while initializing and hides errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const SwapPage(
+          title: 'Swap',
+          doneLabel: 'Done',
+          initializing: true,
+          transferMode: (
+            internalLabel: 'Internal',
+            externalLabel: 'External',
+            value: false,
+            onChanged: null,
+          ),
+          wallets: SizedBox.shrink(),
+          amount: Text('Price unavailable'),
+          balance: Text('Available balance …'),
+          continueLabel: 'Continue',
+        ),
+      ),
+    );
+    expect(find.byType(BullSwapAmountShimmer), findsOneWidget);
+    expect(find.text('Price unavailable'), findsNothing);
+    expect(find.text('Available balance …'), findsNothing);
+  });
+
+  testPage('BullAmountInput does not flash Price unavailable while loading', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: BullAmountInput(
+            hero: true,
+            canonicalUnit: BitcoinUnit.sats,
+            amountController: controller,
+            initialCurrencyCode: 'USD',
+            defaultCurrencyCode: 'USD',
+            currencies: const [
+              BullAmountCurrency(code: 'USD', decimals: 2, loading: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('Price unavailable'), findsNothing);
+
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: BullAmountInput(
+            hero: true,
+            canonicalUnit: BitcoinUnit.sats,
+            amountController: controller,
+            initialCurrencyCode: 'USD',
+            defaultCurrencyCode: 'USD',
+            currencies: const [BullAmountCurrency(code: 'USD', decimals: 2)],
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('Price unavailable'), findsOneWidget);
+  });
+
   testPage('Ark swap lays out the Ark review as resolved copy', (tester) async {
     var continued = false;
     await tester.pumpWidget(
@@ -120,17 +192,13 @@ void main() {
         ArkSwapPage(
           title: 'Swap',
           onBack: () {},
-          description: 'Move between your wallets',
-          transferModeLabel: 'Internal Swap',
-          fromLabel: 'From',
-          from: const Text('Bitcoin wallet'),
-          direction: const SizedBox.shrink(),
-          toLabel: 'To',
-          to: const Text('Ark'),
-          amountLabel: 'Amount',
+          internalLabel: 'Internal',
+          externalLabel: 'External',
+          wallets: const Column(
+            children: [Text('Bitcoin wallet'), Text('Ark')],
+          ),
           amount: const Text('125,000 sats'),
           balance: '340,000 sats available',
-          maxLabel: 'Max',
           feeReview: 'Review network fees next',
           continueLabel: 'Continue',
           onContinue: () => continued = true,

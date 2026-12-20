@@ -37,7 +37,32 @@ class InternalTransferForm extends StatefulWidget {
 
 class _InternalTransferFormState extends State<InternalTransferForm> {
   String? _from, _to;
-  late String _amount = widget.initialAmount;
+  late final TextEditingController _amountController;
+  late String _lastAmountText;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastAmountText = widget.initialAmount;
+    _amountController = TextEditingController(text: widget.initialAmount);
+    _amountController.addListener(_onAmountTextChanged);
+  }
+
+  @override
+  void dispose() {
+    _amountController
+      ..removeListener(_onAmountTextChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onAmountTextChanged() {
+    final text = _amountController.text;
+    if (text == _lastAmountText) return;
+    _lastAmountText = text;
+    widget.onEdit?.call();
+    setState(() {});
+  }
 
   List<TransferWallet> get _wallets => [
     ...widget.wallets,
@@ -56,6 +81,18 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
   String _format(BigInt value) =>
       NumberFormat.decimalPattern().format(value.toInt());
 
+  BullWalletBadgeKind _badgeFor(TransferWalletKind kind) => switch (kind) {
+    TransferWalletKind.bitcoin => BullWalletBadgeKind.bitcoin,
+    TransferWalletKind.liquid => BullWalletBadgeKind.liquid,
+    TransferWalletKind.ark => BullWalletBadgeKind.ark,
+  };
+
+  String? _walletBalance(TransferWallet wallet, String unitLabel) =>
+      switch (wallet.balance) {
+        final balance? => '${_format(balance)} $unitLabel',
+        null => null,
+      };
+
   void _pick(String id, {required bool from}) {
     widget.onEdit?.call();
     setState(() {
@@ -70,30 +107,31 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     });
   }
 
-  Widget _picker(TransferWallet selected, bool from) => BullDropdown<String>(
-    key: ValueKey(from ? 'transfer-from' : 'transfer-to'),
-    value: selected.id,
-    onChanged: widget.busy ? null : (id) => _pick(id, from: from),
-    items: [
-      for (final wallet in _wallets)
-        BullPickerItem(
-          value: wallet.id,
-          label: wallet.label,
-          leading: BullIcon(
-            wallet.kind == TransferWalletKind.ark
-                ? BullIcons.accountBalanceWallet
-                : wallet.kind == TransferWalletKind.bitcoin
-                ? BullIcons.currencyBitcoin
-                : BullIcons.payments,
-            color: wallet.kind == TransferWalletKind.bitcoin
-                ? context.bull.bitcoinOrange
-                : wallet.kind == TransferWalletKind.liquid
-                ? context.bull.info
-                : context.bull.text,
+  Future<void> _openPicker(
+    BuildContext context, {
+    required String title,
+    required TransferWallet selected,
+    required bool from,
+    required String unitLabel,
+  }) async {
+    final wallets = _wallets;
+    final index = await showBullPickerItemsSheet<String>(
+      context: context,
+      title: title,
+      value: selected.id,
+      items: [
+        for (final wallet in wallets)
+          BullPickerItem<String>(
+            value: wallet.id,
+            label: wallet.label,
+            subtitle: _walletBalance(wallet, unitLabel),
+            leading: BullWalletBadge(kind: _badgeFor(wallet.kind), size: 28),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+    if (index == null || !mounted || widget.busy) return;
+    _pick(wallets[index].id, from: from);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,71 +148,88 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     final to = wallets.where((w) => w.id == _to).firstOrNull ?? wallets.last;
     _from = from?.id;
     _to = to.id;
+    final rawAmount = _amountController.text;
     final transfer = from == null
         ? null
         : InternalTransfer(
             from: from,
             to: to,
             ark: widget.ark,
-            rawAmount: _amount,
+            rawAmount: rawAmount,
           );
     final failure = widget.failure ?? transfer?.failure;
     final showFailure =
         failure != null &&
-        (_amount.isNotEmpty || failure is SwapUnsupportedNetworkFailure);
+        (rawAmount.isNotEmpty || failure is SwapUnsupportedNetworkFailure);
     final copy = context.swapCopyForLocale;
+    final unit = copy.settingsPayjoinSatsUnit;
+
     return ArkSwapPage(
       title: copy.swapTransferTitle,
       onBack: () => Navigator.pop(context),
-      description: copy.swapInternalTransferDescription,
-      transferModeLabel: copy.swapInternalTransferTitle,
-      onExternal: widget.busy ? null : (_) => widget.onExternal(),
-      fromLabel: copy.swapFromLabel,
-      from: from == null ? null : _picker(from, true),
-      direction: Semantics(
-        label: copy.swapTransferDirection,
-        button: true,
-        enabled: !widget.busy && from != null && to.canSend,
-        child: GestureDetector(
-          onTap: widget.busy || from == null || !to.canSend
+      internalLabel: copy.swapSegmentInternal,
+      externalLabel: copy.swapSegmentExternal,
+      onExternal: widget.busy ? null : widget.onExternal,
+      wallets: BullTransferPairCard(
+        from: BullTransferParty(
+          rowKey: const ValueKey('transfer-from'),
+          directionLabel: copy.swapFromLabel,
+          name: from?.label,
+          balance: from == null ? null : _walletBalance(from, unit),
+          badge: from == null ? null : _badgeFor(from.kind),
+          onTap: widget.busy || from == null
               ? null
-              : () {
-                  widget.onEdit?.call();
-                  setState(() {
-                    final old = _from;
-                    _from = _to;
-                    _to = old;
-                  });
-                },
-          child: Padding(
-            padding: const EdgeInsets.all(BullSpacing.sm),
-            child: BullIcon(BullIcons.swapHoriz, color: context.bull.primary),
-          ),
+              : () => _openPicker(
+                  context,
+                  title: copy.swapFromLabel,
+                  selected: from,
+                  from: true,
+                  unitLabel: unit,
+                ),
         ),
+        to: BullTransferParty(
+          rowKey: const ValueKey('transfer-to'),
+          directionLabel: copy.swapToLabel,
+          name: to.label,
+          balance: _walletBalance(to, unit),
+          badge: _badgeFor(to.kind),
+          onTap: widget.busy
+              ? null
+              : () => _openPicker(
+                  context,
+                  title: copy.swapToLabel,
+                  selected: to,
+                  from: false,
+                  unitLabel: unit,
+                ),
+        ),
+        switchTooltip: widget.busy || from == null || !to.canSend
+            ? null
+            : copy.swapTransferDirection,
+        onSwitch: widget.busy || from == null || !to.canSend
+            ? null
+            : () {
+                widget.onEdit?.call();
+                setState(() {
+                  final old = _from;
+                  _from = _to;
+                  _to = old;
+                });
+              },
       ),
-      toLabel: copy.swapToLabel,
-      to: _picker(to, false),
-      amountLabel: copy.swapAmountLabel,
-      amount: BullInputText(
-        uiKey: const ValueKey('transfer-amount'),
-        value: _amount,
-        hint: copy.swapAmountPlaceholder,
-        suffixText: copy.settingsPayjoinSatsUnit,
-        style: context.bullType.headline.copyWith(color: context.bull.primary),
-        disabled: widget.busy,
-        digitsOnly: true,
-        onlyNumbers: true,
-        onChanged: (value) {
-          widget.onEdit?.call();
-          setState(() => _amount = value);
-        },
+      amount: BullHeroAmountField(
+        key: const ValueKey('transfer-amount'),
+        controller: _amountController,
+        code: unit.toUpperCase(),
+        decimals: 0,
+        readOnly: widget.busy,
+        semanticsLabel: copy.swapAmountLabel,
       ),
       balance:
           '${copy.swapAvailableBalance} ${switch (from?.balance) {
-            final balance? => '${_format(balance)} ${copy.settingsPayjoinSatsUnit}',
+            final balance? => '${_format(balance)} $unit',
             null => widget.busy ? '…' : copy.walletLoadFailed,
           }}',
-      maxLabel: copy.swapMaxButton,
       error: showFailure
           ? switch (failure) {
               SwapUnsupportedNetworkFailure() => copy.swapArkRouteUnavailable,

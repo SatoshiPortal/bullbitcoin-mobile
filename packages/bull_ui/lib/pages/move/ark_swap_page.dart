@@ -1,21 +1,30 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show FocusManager;
 
-/// The alternative swap form used when an Ark wallet is available.
+/// The alternative swap form used when an Ark wallet is available, aligned
+/// with [SwapPage] on the Field Manual chrome and [BullTransferPairCard].
 class ArkSwapPage extends StatelessWidget {
+  static const _internalSegment = 'internal';
+  static const _externalSegment = 'external';
+  static const _pinnedFooterPadding = EdgeInsets.fromLTRB(
+    BullSpacing.page,
+    BullSpacing.xs,
+    BullSpacing.page,
+    BullSpacing.md,
+  );
+  static const _inlineFooterPadding = EdgeInsets.only(
+    top: BullSpacing.xs,
+    bottom: BullSpacing.md,
+  );
+
   final String title;
   final VoidCallback onBack;
-  final String description;
-  final String transferModeLabel;
-  final ValueChanged<bool>? onExternal;
-  final String fromLabel;
-  final Widget? from;
-  final Widget direction;
-  final String toLabel;
-  final Widget to;
-  final String amountLabel;
+  final String internalLabel;
+  final String externalLabel;
+  final VoidCallback? onExternal;
+  final Widget wallets;
   final Widget amount;
   final String balance;
-  final String maxLabel;
   final String? error;
   final String? feeReview;
   final String continueLabel;
@@ -25,18 +34,12 @@ class ArkSwapPage extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    required this.description,
-    required this.transferModeLabel,
+    required this.internalLabel,
+    required this.externalLabel,
     this.onExternal,
-    required this.fromLabel,
-    this.from,
-    required this.direction,
-    required this.toLabel,
-    required this.to,
-    required this.amountLabel,
+    required this.wallets,
     required this.amount,
     required this.balance,
-    required this.maxLabel,
     this.error,
     this.feeReview,
     required this.continueLabel,
@@ -44,87 +47,167 @@ class ArkSwapPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          BullTopBar(title: title, onBack: onBack),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.lg),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const Gap(BullSpacing.xs),
-                  BullInfoCard(
-                    description: description,
-                    bgColor: context.bull.surface,
-                    tagColor: context.bull.text,
-                  ),
-                  const Gap(BullSpacing.md),
-                  Row(
-                    mainAxisAlignment: .spaceBetween,
-                    children: [
-                      ExcludeSemantics(
-                        child: BullText(transferModeLabel, role: .body),
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+    final openExternal = onExternal;
+
+    return BullScaffold(
+      backgroundColor: colors.background,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullTopBar(title: title, onBack: onBack),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                excludeFromSemantics: true,
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final footerHeight =
+                        _pinnedFooterPadding.vertical + BullSizes.button;
+                    final pinActions =
+                        constraints.maxHeight >= footerHeight * 2;
+                    final footer = Padding(
+                      padding: pinActions
+                          ? _pinnedFooterPadding
+                          : _inlineFooterPadding,
+                      child: BullButton.primary(
+                        label: continueLabel,
+                        uppercase: true,
+                        onPressed: onContinue,
                       ),
-                      BullSwitch(
-                        value: false,
-                        semanticLabel: transferModeLabel,
-                        onChanged: onExternal,
-                      ),
-                    ],
-                  ),
-                  const Gap(BullSpacing.md),
-                  BullText(fromLabel, role: .body),
-                  const Gap(BullSpacing.xxs),
-                  ?from,
-                  Align(alignment: Alignment.centerRight, child: direction),
-                  BullText(toLabel, role: .body),
-                  const Gap(BullSpacing.xxs),
-                  to,
-                  const Gap(BullSpacing.lg),
-                  BullText(amountLabel, role: .body),
-                  const Gap(BullSpacing.xs),
-                  amount,
-                  const Gap(BullSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: BullText(
-                          balance,
-                          role: .label,
-                          color: context.bull.textMuted,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, bodyConstraints) {
+                              const padding = EdgeInsets.fromLTRB(
+                                BullSpacing.page,
+                                BullSpacing.xs,
+                                BullSpacing.page,
+                                BullSpacing.sm,
+                              );
+                              final minHeight =
+                                  bodyConstraints.maxHeight.isFinite
+                                  ? bodyConstraints.maxHeight - padding.vertical
+                                  : 0.0;
+                              return SingleChildScrollView(
+                                padding: padding,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: minHeight > 0 ? minHeight : 0,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          BullSegmented(
+                                            outlined: true,
+                                            controlled: true,
+                                            height: BullSizes.touchTarget,
+                                            items: const {
+                                              _internalSegment,
+                                              _externalSegment,
+                                            },
+                                            initialValue: _internalSegment,
+                                            disabledItems: openExternal == null
+                                                ? const {_externalSegment}
+                                                : const {},
+                                            labelBuilder: (item) =>
+                                                item == _externalSegment
+                                                ? externalLabel
+                                                : internalLabel,
+                                            onSelected: (item) {
+                                              if (item == _externalSegment) {
+                                                openExternal?.call();
+                                              }
+                                            },
+                                          ),
+                                          const Gap(BullSpacing.sm),
+                                          wallets,
+                                        ],
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: BullSpacing.md,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (error case final err?) ...[
+                                              Semantics(
+                                                liveRegion: true,
+                                                child: Text(
+                                                  err,
+                                                  textAlign: TextAlign.center,
+                                                  style: type.body.copyWith(
+                                                    fontWeight: FontWeight.w500,
+                                                    color: colors.error,
+                                                  ),
+                                                ),
+                                              ),
+                                              const Gap(BullSpacing.xs),
+                                            ],
+                                            amount,
+                                            const Gap(BullSpacing.xs),
+                                            Text(
+                                              balance,
+                                              textAlign: TextAlign.center,
+                                              style: type.caption.copyWith(
+                                                color: colors.textMuted,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
+                                            ),
+                                            if (feeReview case final fee?) ...[
+                                              const Gap(BullSpacing.xs),
+                                              Text(
+                                                fee,
+                                                textAlign: TextAlign.center,
+                                                style: type.caption.copyWith(
+                                                  color: colors.textMuted,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      if (!pinActions)
+                                        footer
+                                      else
+                                        const SizedBox.shrink(),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                      BullButton.secondary(
-                        size: .small,
-                        label: maxLabel,
-                        onPressed: null,
-                      ),
-                    ],
-                  ),
-                  const Gap(BullSpacing.xs),
-                  if (error case final error?)
-                    BullText(error, role: .label, color: context.bull.error),
-                  if (feeReview case final fee?) ...[
-                    const Gap(BullSpacing.md),
-                    BullText(fee, role: .label, color: context.bull.textMuted),
-                  ],
-                  const Gap(BullSpacing.lg),
-                ],
+                        if (pinActions) footer,
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BullSpacing.lg),
-            child: BullButton.primary(
-              label: continueLabel,
-              onPressed: onContinue,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
