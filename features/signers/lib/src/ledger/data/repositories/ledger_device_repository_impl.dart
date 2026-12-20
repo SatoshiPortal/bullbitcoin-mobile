@@ -118,8 +118,8 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
 
   /// The single try/catch boundary for the ledger domain. Runs [op], logs only
   /// the error type and any APDU status word, and maps every thrown thing to a
-  /// typed [LedgerFailure]; the raw reason stays in [Failure.logMessage] and
-  /// never reaches a log line or the UI. The `on ...LedgerException` arms map
+  /// typed [LedgerFailure]; [Failure.logMessage] holds only the error type and
+  /// status word, so neither a log line nor the UI ever sees the raw text. The `on ...LedgerException` arms map
   /// the datasource's semantic signals; the trailing `catch` interprets raw
   /// device/SDK errors (APDU codes) and falls back to a generic failure.
   Future<Result<T, LedgerFailure>> _guard<T>(
@@ -146,9 +146,9 @@ class LedgerDeviceRepositoryImpl implements LedgerDeviceRepository {
       );
     } catch (e, st) {
       final failure = _interpretRawError(e);
-      // The raw error text stays in the failure's logMessage only: it can
-      // quote an xpub, a derivation path or a PSBT chunk. A status word is a
-      // fixed four-character code and is safe to log.
+      // The raw error text is dropped here and in the failure's logMessage: it
+      // can quote an xpub, a derivation path or a PSBT chunk. A status word is
+      // a fixed four-character code and is safe to log.
       final code = _extractApduCode(e.toString());
       final suffix = code == null ? '' : ' sw=$code';
       if (isCleanup) {

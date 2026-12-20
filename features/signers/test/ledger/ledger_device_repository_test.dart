@@ -112,7 +112,8 @@ void main() {
 
       final failure = (result as Err).failure;
       expect(failure, isA<LedgerRejectedByUserFailure>());
-      // The raw reason is retained for logs/Sentry, never rendered by the UI.
+      // Only the error type and status word are retained for logs, never the
+      // raw text, and the UI never renders them.
       expect(failure.logMessage, contains('6985'));
     });
 
