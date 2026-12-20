@@ -316,5 +316,8 @@
   },
   "receiveQRCode": "Msimbo wa QR",
   "silentShare": "Shiriki",
-  "copyDialogButton": "Nakili"
+  "copyDialogButton": "Nakili",
+  "silentIncomingPayment": "Malipo yanayoingia",
+  "silentTransactionStatus": "Hali",
+  "silentNetworkName": "Silent Payments"
 }

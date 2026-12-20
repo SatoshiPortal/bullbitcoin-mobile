@@ -49,9 +49,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
-  "silentIncomingPayment": "การชำระเงินขาเข้า",
   "silentShare": "แชร์",
-  "silentTransactionStatus": "สถานะ",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
   "silentPaymentSourceTaproot": "Taproot"

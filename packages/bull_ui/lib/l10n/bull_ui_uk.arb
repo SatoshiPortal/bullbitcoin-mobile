@@ -355,5 +355,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "receiveQRCode": "QR-код",
-  "silentShare": "Поділитися"
+  "silentShare": "Поділитися",
+  "silentIncomingPayment": "Вхідний платіж",
+  "silentNetworkName": "Silent Payments"
 }

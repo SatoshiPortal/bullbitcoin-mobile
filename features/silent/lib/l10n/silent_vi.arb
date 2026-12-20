@@ -20,9 +20,7 @@
   "delete": "Xóa",
   "save": "Lưu",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
-  "silentIncomingPayment": "Khoản thanh toán đến",
   "silentShare": "Chia sẻ",
-  "silentTransactionStatus": "Trạng thái",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Thanh toán im lặng",
   "silentPaymentSourceTaproot": "Taproot"

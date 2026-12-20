@@ -4,13 +4,15 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> _pump(WidgetTester tester, Widget page) async {
+Future<void> _pump(WidgetTester tester, Widget page, {Locale? locale}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: bullUiLocalizationsDelegates,
+      supportedLocales: BullUiLocalizations.supportedLocales,
       theme: ThemeData(extensions: testBullExtensions),
       home: page,
     ),
@@ -266,16 +268,11 @@ void main() {
       await _pump(
         tester,
         SpTransactionPage(
-          title: 'Transaction',
-          isIncoming: true,
-          status: 'Verifying',
-          isVerificationFailed: false,
-          amount: '42,000 sats',
-          rows: const [
-            BullDetailsTableItem(label: 'Direction', displayValue: 'Received'),
-          ],
-          transactionIdLabel: 'Transaction ID',
-          transactionId: const Text('Demo transaction'),
+          direction: SpTransactionDirectionDisplay.receive,
+          status: SpTransactionStatusDisplay.confirmedUnverified,
+          amountSat: 42000,
+          hideAmounts: false,
+          txId: '000000000000000000000000000000000000000000000000000000000000dead',
           onClose: () => closed++,
           onOpenValidation: () => validation++,
         ),
@@ -286,6 +283,26 @@ void main() {
       expect(closed, 1);
     },
   );
+
+  testWidgets('transaction formats Hinglish amounts with English grouping', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SpTransactionPage(
+        direction: SpTransactionDirectionDisplay.receive,
+        status: SpTransactionStatusDisplay.verified,
+        amountSat: 123456,
+        hideAmounts: false,
+        txId:
+            '000000000000000000000000000000000000000000000000000000000000dead',
+        onClose: () {},
+      ),
+      locale: const Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    );
+    expect(find.textContaining('123,456'), findsOneWidget);
+    expect(find.textContaining('1,23,456'), findsNothing);
+  });
 
   _testSemantics(
     'wallet detail dispatches its status, coins and named controls',

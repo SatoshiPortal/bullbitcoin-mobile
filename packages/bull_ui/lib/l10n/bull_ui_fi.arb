@@ -372,5 +372,8 @@
   },
   "receiveQRCode": "QR-koodi",
   "silentShare": "Jaa",
-  "copyDialogButton": "Kopioi"
+  "copyDialogButton": "Kopioi",
+  "silentIncomingPayment": "Saapuva maksu",
+  "silentTransactionStatus": "Tila",
+  "silentNetworkName": "Silent Payments"
 }

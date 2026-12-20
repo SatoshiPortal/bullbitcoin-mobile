@@ -53,9 +53,7 @@
   "viewerCopyLink": "Link copy karo",
   "transactionViewerTitle": "Transaction ID",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
-  "silentIncomingPayment": "Aane wala bhugtan",
   "silentShare": "Share karein",
-  "silentTransactionStatus": "Sthiti",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Silent payment",
   "silentPaymentSourceTaproot": "Taproot"

@@ -840,5 +840,8 @@
   "copyDialogButton": "কপি",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "আগত পেমেন্ট",
+  "silentTransactionStatus": "অবস্থা",
+  "silentNetworkName": "Silent Payments"
 }

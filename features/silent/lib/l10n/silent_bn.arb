@@ -53,9 +53,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
-  "silentIncomingPayment": "আগত পেমেন্ট",
   "silentShare": "শেয়ার করুন",
-  "silentTransactionStatus": "অবস্থা",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "নীরব পেমেন্ট",
   "silentPaymentSourceTaproot": "Taproot"

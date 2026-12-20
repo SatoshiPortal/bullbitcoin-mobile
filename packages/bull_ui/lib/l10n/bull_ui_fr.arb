@@ -550,5 +550,20 @@
   "silentDurationHoursMinutes": "{hours} h {minutes} min",
   "silentDurationMinutesSeconds": "{minutes} min {seconds} s",
   "silentDurationSeconds": "{seconds} s",
-  "silentBlindbitBehindWarning": "Le serveur d’analyse a {count} blocs de retard sur la chaîne. Les paiements récents peuvent manquer jusqu’à ce qu’il rattrape son retard."
+  "silentBlindbitBehindWarning": "Le serveur d’analyse a {count} blocs de retard sur la chaîne. Les paiements récents peuvent manquer jusqu’à ce qu’il rattrape son retard.",
+  "silentSelfSend": "Envoi à soi-même",
+  "silentReceived": "Reçu",
+  "silentSent": "Envoyé",
+  "silentIncomingPayment": "Paiement entrant",
+  "silentTransactionTitle": "Transaction",
+  "silentTransactionStatus": "Statut",
+  "silentVerifying": "Vérification en cours",
+  "silentConfirmed": "Confirmé",
+  "silentVerificationFailed": "Échec de la vérification",
+  "silentTransactionDateLabel": "Date",
+  "silentNetworkLabel": "Réseau",
+  "silentNetworkName": "Silent Payments",
+  "silentBlockRowLabel": "Bloc",
+  "silentFeeLabel": "Frais",
+  "silentTransactionIdLabel": "Identifiant de transaction"
 }

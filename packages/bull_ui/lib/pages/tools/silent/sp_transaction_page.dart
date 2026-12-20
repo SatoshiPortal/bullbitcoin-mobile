@@ -1,130 +1,105 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
-class SpTransactionTextRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool singleLineLabel;
+enum SpTransactionDirectionDisplay { receive, send, selfSend }
 
-  const SpTransactionTextRow({
-    super.key,
-    required this.label,
-    required this.value,
-    this.singleLineLabel = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullDetailsTableItem(
-    label: label,
-    displayValue: value,
-    mutedLabel: true,
-    singleLineLabel: singleLineLabel,
-  );
-}
-
-class SpTransactionIdentifier extends StatelessWidget {
-  final String title;
-  final String value;
-  final String copyLabel;
-  final String copiedMessage;
-  final String? explorerLabel;
-  final VoidCallback? onExplorer;
-  final String? shareLabel;
-  final VoidCallback? onShare;
-
-  const SpTransactionIdentifier({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.copyLabel,
-    required this.copiedMessage,
-    this.explorerLabel,
-    this.onExplorer,
-    this.shareLabel,
-    this.onShare,
-  });
-
-  @override
-  Widget build(BuildContext context) => BullTextLink(
-    text: bullShortIdentifier(value),
-    textAlign: TextAlign.end,
-    onTap: () => BullBottomSheet.show<void>(
-      context: context,
-      child: BullIdentifierSheet(
-        title: title,
-        value: value,
-        copyLabel: copyLabel,
-        copiedMessage: copiedMessage,
-        splitTransactionId: true,
-        explorerLabel: explorerLabel,
-        onExplorer: onExplorer,
-        shareLabel: shareLabel,
-        onShare: onShare,
-      ),
-    ),
-  );
+enum SpTransactionStatusDisplay {
+  unconfirmed,
+  confirmedUnverified,
+  verified,
+  verifyFailed,
 }
 
 class SpTransactionPage extends StatelessWidget {
-  final String title;
-  final bool isIncoming;
-  final String status;
-  final bool isVerificationFailed;
-  final String amount;
-  final String? unit;
+  final SpTransactionDirectionDisplay direction;
+  final SpTransactionStatusDisplay status;
+  final int amountSat;
+  final bool hideAmounts;
   final String? fiat;
-  final List<Widget> topRows;
-  final List<Widget> rows;
-  final String? statusLabel;
-  final String transactionIdLabel;
-  final Widget transactionId;
+  final DateTime? timestamp;
+  final String txId;
+  final int? blockHeight;
+  final int? feeSat;
+  final VoidCallback? onExplorer;
+  final VoidCallback? onShare;
   final VoidCallback onClose;
   final VoidCallback? onOpenValidation;
 
   /// Uses a back chevron instead of a close icon for the same exit action.
   final bool showBackButton;
-  final bool hideSign;
 
   const SpTransactionPage({
     super.key,
-    required this.title,
-    required this.isIncoming,
+    required this.direction,
     required this.status,
-    required this.isVerificationFailed,
-    required this.amount,
-    required this.rows,
-    required this.transactionIdLabel,
-    required this.transactionId,
+    required this.amountSat,
+    required this.hideAmounts,
+    required this.txId,
     required this.onClose,
-    this.onOpenValidation,
-    this.topRows = const [],
-    this.statusLabel,
-    this.unit,
     this.fiat,
+    this.timestamp,
+    this.blockHeight,
+    this.feeSat,
+    this.onExplorer,
+    this.onShare,
+    this.onOpenValidation,
     this.showBackButton = false,
-    this.hideSign = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    final incoming = direction == SpTransactionDirectionDisplay.receive;
+    final confirmed = status == SpTransactionStatusDisplay.verified;
+    final isVerificationFailed =
+        status == SpTransactionStatusDisplay.verifyFailed;
+    final clickable =
+        status == SpTransactionStatusDisplay.confirmedUnverified ||
+        isVerificationFailed;
+    final validation = clickable ? onOpenValidation : null;
     final tone = isVerificationFailed
         ? BullStatusTone.error
-        : onOpenValidation != null
+        : validation != null
         ? BullStatusTone.warning
         : BullStatusTone.neutral;
-    final validation = onOpenValidation;
+    final title = direction == SpTransactionDirectionDisplay.selfSend
+        ? loc.silentSelfSend
+        : confirmed
+        ? incoming
+              ? loc.silentReceived
+              : loc.silentSent
+        : incoming
+        ? loc.silentIncomingPayment
+        : loc.silentTransactionTitle;
+    final statusText = switch (status) {
+      SpTransactionStatusDisplay.unconfirmed => loc.silentUnconfirmed,
+      SpTransactionStatusDisplay.confirmedUnverified => loc.silentVerifying,
+      SpTransactionStatusDisplay.verified => loc.silentConfirmed,
+      SpTransactionStatusDisplay.verifyFailed => loc.silentVerificationFailed,
+    };
     final statusValue = validation == null
         ? Text(
-            status,
+            statusText,
             style: context.bullType.body.copyWith(
               color: tone.textColor(context),
             ),
           )
         : BullTextLink(
-            text: status,
+            text: statusText,
             onTap: validation,
             tone: tone,
             textAlign: TextAlign.end,
           );
+    final amountText = hideAmounts
+        ? loc.amountHidden
+        : bullSatsMagnitude(
+            amountSat,
+            BitcoinUnit.sats,
+            bullDateLocale(context),
+          );
+    final hideSign =
+        hideAmounts || direction == SpTransactionDirectionDisplay.selfSend;
+    final fee = feeSat;
     return BullPageShell(
       title: title,
       onBack: showBackButton ? onClose : null,
@@ -133,12 +108,12 @@ class SpTransactionPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BullAmountHero(
-            amount: amount,
-            unit: unit,
-            fiat: fiat,
+            amount: amountText,
+            unit: BitcoinUnit.sats.code.toUpperCase(),
+            fiat: hideAmounts ? null : fiat,
             sign: hideSign
                 ? BullAmountSign.none
-                : isIncoming
+                : incoming
                 ? BullAmountSign.credit
                 : BullAmountSign.debit,
           ),
@@ -146,26 +121,86 @@ class SpTransactionPage extends StatelessWidget {
           BullDetailsTable(
             framed: false,
             items: [
-              ...topRows,
+              if (timestamp case final date?)
+                BullDetailsTableItem(
+                  label: loc.silentTransactionDateLabel,
+                  displayValue: bullDateAndTime(context, date),
+                  mutedLabel: true,
+                ),
               BullDetailsTableItem(
-                label: transactionIdLabel,
-                displayWidget: transactionId,
+                label: loc.silentTransactionIdLabel,
+                displayWidget: _identifier(context, loc),
                 mutedLabel: true,
                 singleLineLabel: true,
               ),
-              if (statusLabel case final label?)
+              BullDetailsTableItem(
+                label: loc.silentTransactionStatus,
+                displayWidget: statusValue,
+                mutedLabel: true,
+                singleLineLabel: true,
+              ),
+              BullDetailsTableItem(
+                label: loc.silentNetworkLabel,
+                displayValue: loc.silentNetworkName,
+                mutedLabel: true,
+                singleLineLabel: true,
+              ),
+              if (blockHeight case final height?)
                 BullDetailsTableItem(
-                  label: label,
-                  displayWidget: statusValue,
+                  label: loc.silentBlockRowLabel,
+                  displayValue: '$height',
                   mutedLabel: true,
                   singleLineLabel: true,
-                )
-              else
-                statusValue,
-              ...rows,
+                ),
+              if (fee != null && fee > 0)
+                BullDetailsTableItem(
+                  label: loc.silentFeeLabel,
+                  mutedLabel: true,
+                  displayWidget: _fee(context, loc, fee),
+                ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _identifier(BuildContext context, BullUiLocalizations loc) =>
+      BullTextLink(
+        text: bullShortIdentifier(txId),
+        textAlign: TextAlign.end,
+        onTap: () => BullBottomSheet.show<void>(
+          context: context,
+          child: BullIdentifierSheet(
+            title: loc.silentTransactionIdLabel,
+            value: txId,
+            copyLabel: loc.copyDialogButton,
+            copiedMessage: loc.copiedToClipboard,
+            splitTransactionId: true,
+            explorerLabel: onExplorer == null ? null : loc.viewerViewInExplorer,
+            onExplorer: onExplorer,
+            shareLabel: onShare == null ? null : loc.silentShare,
+            onShare: onShare,
+          ),
+        ),
+      );
+
+  Widget _fee(BuildContext context, BullUiLocalizations loc, int fee) {
+    final label = loc.silentFeeLabel;
+    final value = hideAmounts
+        ? loc.amountHidden
+        : bullSignedAmount(FormatAmount.sats(fee), BullAmountSign.debit);
+    return BullTextLink(
+      text: value,
+      textAlign: TextAlign.end,
+      onTap: () => BullBottomSheet.show<void>(
+        context: context,
+        child: BullFeeSheet(
+          title: label,
+          rows: const [],
+          total: BullFeeLine(label: label, value: value),
+          explanation: '',
+        ),
       ),
     );
   }

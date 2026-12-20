@@ -23,9 +23,7 @@
   "cancel": "გაუქმება",
   "delete": "წაშლა",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
-  "silentIncomingPayment": "შემომავალი გადახდა",
   "silentShare": "გაზიარება",
-  "silentTransactionStatus": "სტატუსი",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "ჩუმი გადახდა",
   "silentPaymentSourceTaproot": "Taproot"

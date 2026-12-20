@@ -316,5 +316,8 @@
   },
   "receiveQRCode": "Mã QR",
   "silentShare": "Chia sẻ",
-  "copyDialogButton": "Sao chép"
+  "copyDialogButton": "Sao chép",
+  "silentIncomingPayment": "Khoản thanh toán đến",
+  "silentTransactionStatus": "Trạng thái",
+  "silentNetworkName": "Silent Payments"
 }

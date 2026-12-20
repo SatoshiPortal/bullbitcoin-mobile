@@ -317,5 +317,8 @@
   },
   "receiveQRCode": "QR կոդ",
   "silentShare": "Կիսվել",
-  "copyDialogButton": "Պատճենել"
+  "copyDialogButton": "Պատճենել",
+  "silentIncomingPayment": "Մուտքային վճարում",
+  "silentTransactionStatus": "Կարգավիճակ",
+  "silentNetworkName": "Silent Payments"
 }

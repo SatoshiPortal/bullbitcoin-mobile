@@ -836,5 +836,8 @@
   "copyDialogButton": "Αντιγραφή",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "Εισερχόμενη πληρωμή",
+  "silentTransactionStatus": "Κατάσταση status status",
+  "silentNetworkName": "Silent Payments"
 }

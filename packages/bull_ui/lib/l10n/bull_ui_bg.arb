@@ -556,5 +556,8 @@
   "copyDialogButton": "Копирай",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "Входящо плащане",
+  "silentTransactionStatus": "Статус",
+  "silentNetworkName": "Silent Payments"
 }

@@ -452,5 +452,20 @@
   "silentDurationHoursMinutes": "{hours} Std. {minutes} Min.",
   "silentDurationMinutesSeconds": "{minutes} Min. {seconds} Sek.",
   "silentDurationSeconds": "{seconds} Sek.",
-  "silentBlindbitBehindWarning": "{count, plural, =1{Der Scan-Server liegt einen Block hinter dem aktuellen Stand der Blockchain. Neuere Zahlungen werden möglicherweise erst angezeigt, wenn der Server aufgeholt hat.} other{Der Scan-Server liegt {count} Blöcke hinter dem aktuellen Stand der Blockchain. Neuere Zahlungen werden möglicherweise erst angezeigt, wenn der Server aufgeholt hat.}}"
+  "silentBlindbitBehindWarning": "{count, plural, =1{Der Scan-Server liegt einen Block hinter dem aktuellen Stand der Blockchain. Neuere Zahlungen werden möglicherweise erst angezeigt, wenn der Server aufgeholt hat.} other{Der Scan-Server liegt {count} Blöcke hinter dem aktuellen Stand der Blockchain. Neuere Zahlungen werden möglicherweise erst angezeigt, wenn der Server aufgeholt hat.}}",
+  "silentSelfSend": "An sich selbst gesendet",
+  "silentReceived": "Empfangen",
+  "silentSent": "Gesendet",
+  "silentIncomingPayment": "Eingehende Zahlung",
+  "silentTransactionTitle": "Transaktion",
+  "silentTransactionStatus": "Status",
+  "silentVerifying": "Wird verifiziert",
+  "silentConfirmed": "Bestätigt",
+  "silentVerificationFailed": "Verifizierung fehlgeschlagen",
+  "silentTransactionDateLabel": "Datum",
+  "silentNetworkLabel": "Netzwerk",
+  "silentNetworkName": "Silent Payments",
+  "silentBlockRowLabel": "Block",
+  "silentFeeLabel": "Gebühr",
+  "silentTransactionIdLabel": "Transaktions-ID"
 }

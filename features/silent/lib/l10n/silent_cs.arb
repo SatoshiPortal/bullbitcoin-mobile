@@ -29,9 +29,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Zkopírováno do schránky",
-  "silentIncomingPayment": "Příchozí platba",
   "silentShare": "Sdílet",
-  "silentTransactionStatus": "Stav",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Tichá platba",
   "silentPaymentSourceTaproot": "Taproot"

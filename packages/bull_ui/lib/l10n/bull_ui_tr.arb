@@ -832,5 +832,8 @@
   "copyDialogButton": "Kopya kopya",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "Gelen ödeme",
+  "silentTransactionStatus": "Durum durumu",
+  "silentNetworkName": "Silent Payments"
 }

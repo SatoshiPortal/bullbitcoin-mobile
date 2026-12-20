@@ -325,5 +325,8 @@
   },
   "receiveQRCode": "QR კოდი",
   "silentShare": "გაზიარება",
-  "copyDialogButton": "კოპირება"
+  "copyDialogButton": "კოპირება",
+  "silentIncomingPayment": "შემომავალი გადახდა",
+  "silentTransactionStatus": "სტატუსი",
+  "silentNetworkName": "Silent Payments"
 }

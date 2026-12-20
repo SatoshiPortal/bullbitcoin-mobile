@@ -24,9 +24,7 @@
   },
   "copiedToClipboard": "Copiato negli appunti",
   "transactionListPending": "In attesa",
-  "silentIncomingPayment": "Pagamento in entrata",
   "silentShare": "Condividi",
-  "silentTransactionStatus": "Stato",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Pagamento silenzioso",
   "silentPaymentSourceTaproot": "Taproot"

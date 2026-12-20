@@ -141,10 +141,6 @@
   "@silentUnconfirmed": {
     "description": "Silent Payments: unconfirmed status"
   },
-  "silentConfirmed": "Confirmed",
-  "@silentConfirmed": {
-    "description": "Silent Payments: confirmed status"
-  },
   "silentVerifying": "Verifying",
   "@silentVerifying": {
     "description": "Silent Payments: confirmed but still verifying status"
@@ -225,22 +221,6 @@
   "silentAddressTypeSilentPayment": "Silent Payment",
   "@silentAddressTypeSilentPayment": {
     "description": "Silent Payments: label for a silent payment address, on the badge and the receive tab"
-  },
-  "silentFeeLabel": "Fee",
-  "@silentFeeLabel": {
-    "description": "Silent Payments: fee label"
-  },
-  "silentTransactionTitle": "Transaction",
-  "@silentTransactionTitle": {
-    "description": "Silent Payments: transaction details screen title"
-  },
-  "silentTransactionDateLabel": "Date",
-  "@silentTransactionDateLabel": {
-    "description": "Silent Payments: transaction date label"
-  },
-  "silentTransactionIdLabel": "Transaction ID",
-  "@silentTransactionIdLabel": {
-    "description": "Silent Payments: transaction id label"
   },
   "silentSettingsTitle": "Silent Payments Wallet Settings",
   "@silentSettingsTitle": {
@@ -359,10 +339,6 @@
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
   },
-  "silentBlockRowLabel": "Block",
-  "@silentBlockRowLabel": {
-    "description": "Silent Payments: block row label on the transaction details screen"
-  },
   "silentSetupScanStartLabel": "Wallet history",
   "@silentSetupScanStartLabel": {
     "description": "Section label above the setup choice between a brand new SP wallet and importing one that already has history"
@@ -441,17 +417,9 @@
   "@copiedToClipboard": {
     "description": "Generic toast message after copying a value to the clipboard"
   },
-  "silentIncomingPayment": "Incoming payment",
-  "@silentIncomingPayment": {
-    "description": "Transaction details: Incoming payment"
-  },
   "silentShare": "Share",
   "@silentShare": {
     "description": "Transaction details: Share"
-  },
-  "silentTransactionStatus": "Status",
-  "@silentTransactionStatus": {
-    "description": "Transaction details: Status"
   },
   "silentNetworkName": "Silent Payments",
   "@silentNetworkName": {
@@ -484,5 +452,9 @@
   "silentSatsUnit": "sats",
   "@silentSatsUnit": {
     "description": "Silent Payments: unit shown beside the minimum scan amount field"
+  },
+  "silentConfirmed": "Confirmed",
+  "@silentConfirmed": {
+    "description": "Silent Payments: confirmed status"
   }
 }

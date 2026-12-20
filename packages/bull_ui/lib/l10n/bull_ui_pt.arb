@@ -373,5 +373,8 @@
   },
   "receiveQRCode": "Código QR",
   "silentShare": "Partilhar",
-  "copyDialogButton": "Entendido"
+  "copyDialogButton": "Entendido",
+  "silentIncomingPayment": "Pagamento recebido",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments"
 }

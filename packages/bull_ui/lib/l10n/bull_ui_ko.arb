@@ -737,5 +737,8 @@
   "@receiveQRCode": {
     "description": "Section header for QR code display"
   },
-  "silentShare": "공유"
+  "silentShare": "공유",
+  "silentIncomingPayment": "받는 결제",
+  "silentTransactionStatus": "주요연혁",
+  "silentNetworkName": "Silent Payments"
 }

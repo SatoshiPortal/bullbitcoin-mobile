@@ -387,5 +387,8 @@
   },
   "receiveQRCode": "Codice QR",
   "silentShare": "Condividi",
-  "copyDialogButton": "Copia"
+  "copyDialogButton": "Copia",
+  "silentIncomingPayment": "Pagamento in entrata",
+  "silentTransactionStatus": "Stato",
+  "silentNetworkName": "Silent Payments"
 }

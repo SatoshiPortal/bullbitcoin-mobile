@@ -23,9 +23,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Скопировано в буфер обмена",
-  "silentIncomingPayment": "Входящий платёж",
   "silentShare": "Поделиться",
-  "silentTransactionStatus": "Статус",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Тихий платёж",
   "silentPaymentSourceTaproot": "Taproot"

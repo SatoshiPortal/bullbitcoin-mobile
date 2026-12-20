@@ -562,7 +562,10 @@ export 'pages/tools/silent/sp_settings_page.dart'
 export 'pages/tools/silent/sp_setup_page.dart'
     show SpChoiceRow, SpScanStartOptions, SpSetupNetwork, SpSetupPage;
 export 'pages/tools/silent/sp_transaction_page.dart'
-    show SpTransactionIdentifier, SpTransactionPage, SpTransactionTextRow;
+    show
+        SpTransactionDirectionDisplay,
+        SpTransactionPage,
+        SpTransactionStatusDisplay;
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
         SpActivityRow,

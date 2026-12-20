@@ -2203,5 +2203,65 @@
         "type": "int"
       }
     }
+  },
+  "silentSelfSend": "Self-send",
+  "@silentSelfSend": {
+    "description": "Silent Payments: self-send status"
+  },
+  "silentReceived": "Received",
+  "@silentReceived": {
+    "description": "Silent Payments: received status"
+  },
+  "silentSent": "Sent",
+  "@silentSent": {
+    "description": "Silent Payments: sent status"
+  },
+  "silentIncomingPayment": "Incoming payment",
+  "@silentIncomingPayment": {
+    "description": "Transaction details: Incoming payment"
+  },
+  "silentTransactionTitle": "Transaction",
+  "@silentTransactionTitle": {
+    "description": "Silent Payments: transaction details screen title"
+  },
+  "silentTransactionStatus": "Status",
+  "@silentTransactionStatus": {
+    "description": "Transaction details: Status"
+  },
+  "silentVerifying": "Verifying",
+  "@silentVerifying": {
+    "description": "Silent Payments: confirmed but still verifying status"
+  },
+  "silentConfirmed": "Confirmed",
+  "@silentConfirmed": {
+    "description": "Silent Payments: confirmed status"
+  },
+  "silentVerificationFailed": "Verification failed",
+  "@silentVerificationFailed": {
+    "description": "Silent Payments: failed transaction verification status"
+  },
+  "silentTransactionDateLabel": "Date",
+  "@silentTransactionDateLabel": {
+    "description": "Silent Payments: transaction date label"
+  },
+  "silentNetworkLabel": "Network",
+  "@silentNetworkLabel": {
+    "description": "Silent Payments: network field label"
+  },
+  "silentNetworkName": "Silent Payments",
+  "@silentNetworkName": {
+    "description": "Transaction details: Silent Payments"
+  },
+  "silentBlockRowLabel": "Block",
+  "@silentBlockRowLabel": {
+    "description": "Silent Payments: block row label on the transaction details screen"
+  },
+  "silentFeeLabel": "Fee",
+  "@silentFeeLabel": {
+    "description": "Silent Payments: fee label"
+  },
+  "silentTransactionIdLabel": "Transaction ID",
+  "@silentTransactionIdLabel": {
+    "description": "Silent Payments: transaction id label"
   }
 }

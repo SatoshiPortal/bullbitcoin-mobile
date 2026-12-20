@@ -843,5 +843,8 @@
   "copyDialogButton": "Copy Karo",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "Aane wala bhugtan",
+  "silentTransactionStatus": "Sthiti",
+  "silentNetworkName": "Silent Payments"
 }

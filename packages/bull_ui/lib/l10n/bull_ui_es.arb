@@ -548,5 +548,20 @@
   "silentDurationHoursMinutes": "{hours} h {minutes} min",
   "silentDurationMinutesSeconds": "{minutes} min {seconds} s",
   "silentDurationSeconds": "{seconds} s",
-  "silentBlindbitBehindWarning": "El servidor de escaneo va {count} bloques por detrás de la cadena, así que es posible que falten pagos recientes hasta que se ponga al día."
+  "silentBlindbitBehindWarning": "El servidor de escaneo va {count} bloques por detrás de la cadena, así que es posible que falten pagos recientes hasta que se ponga al día.",
+  "silentSelfSend": "Envío a ti mismo",
+  "silentReceived": "Recibido",
+  "silentSent": "Enviado",
+  "silentIncomingPayment": "Pago entrante",
+  "silentTransactionTitle": "Transacción",
+  "silentTransactionStatus": "Estado",
+  "silentVerifying": "Verificando",
+  "silentConfirmed": "Confirmado",
+  "silentVerificationFailed": "Verificación fallida",
+  "silentTransactionDateLabel": "Fecha",
+  "silentNetworkLabel": "Red",
+  "silentNetworkName": "Silent Payments",
+  "silentBlockRowLabel": "Bloque",
+  "silentFeeLabel": "Comisión",
+  "silentTransactionIdLabel": "ID de transacción"
 }

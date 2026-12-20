@@ -811,5 +811,8 @@
   "copyDialogButton": "คัดลอก",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "การชำระเงินขาเข้า",
+  "silentTransactionStatus": "สถานะ",
+  "silentNetworkName": "Silent Payments"
 }

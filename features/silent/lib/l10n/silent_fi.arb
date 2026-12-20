@@ -23,9 +23,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Kopioitu leikepöydälle",
-  "silentIncomingPayment": "Saapuva maksu",
   "silentShare": "Jaa",
-  "silentTransactionStatus": "Tila",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Hiljainen maksu",
   "silentPaymentSourceTaproot": "Taproot"

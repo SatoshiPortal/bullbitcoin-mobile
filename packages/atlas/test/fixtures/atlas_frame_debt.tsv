@@ -438,14 +438,6 @@ pages/sp_setup_frame.dart	label	fixture-logic
 pages/sp_setup_frame.dart	serversLabel	fixture-logic
 pages/sp_setup_frame.dart	setState	fixture-logic
 pages/sp_setup_frame.dart	title	fixture-logic
-pages/sp_transaction_frame.dart	amount	fixture-logic
-pages/sp_transaction_frame.dart	copyLabel	fixture-logic
-pages/sp_transaction_frame.dart	explorerLabel	fixture-logic
-pages/sp_transaction_frame.dart	label	fixture-logic
-pages/sp_transaction_frame.dart	shareLabel	fixture-logic
-pages/sp_transaction_frame.dart	statusLabel	fixture-logic
-pages/sp_transaction_frame.dart	title	fixture-logic
-pages/sp_transaction_frame.dart	transactionIdLabel	fixture-logic
 pages/sp_wallet_detail_frame.dart	+	fixture-logic
 pages/sp_wallet_detail_frame.dart	-	fixture-logic
 pages/sp_wallet_detail_frame.dart	description	fixture-logic

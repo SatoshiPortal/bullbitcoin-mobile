@@ -17,7 +17,6 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Скопійовано в буфер обміну",
-  "silentIncomingPayment": "Вхідний платіж",
   "silentShare": "Поділитися",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Тихий платіж",

@@ -837,5 +837,8 @@
   "copyDialogButton": "Entendido",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "Pagamento de entrada",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments"
 }

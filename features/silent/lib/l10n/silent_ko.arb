@@ -21,9 +21,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "클립보드에 복사되었습니다",
-  "silentIncomingPayment": "받는 결제",
   "silentShare": "공유",
-  "silentTransactionStatus": "주요연혁",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "사일런트 결제",
   "silentPaymentSourceTaproot": "Taproot"

@@ -714,5 +714,8 @@
   "@receiveQRCode": {
     "description": "Section header for QR code display"
   },
-  "silentShare": "Sdílet"
+  "silentShare": "Sdílet",
+  "silentIncomingPayment": "Příchozí platba",
+  "silentTransactionStatus": "Stav",
+  "silentNetworkName": "Silent Payments"
 }

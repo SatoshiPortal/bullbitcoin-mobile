@@ -837,5 +837,8 @@
   "copyDialogButton": "کپی رایت",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "silentIncomingPayment": "پرداخت ورودی",
+  "silentTransactionStatus": "وضعیت",
+  "silentNetworkName": "Silent Payments"
 }

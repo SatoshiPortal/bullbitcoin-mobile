@@ -20,9 +20,7 @@
   "delete": "Futa",
   "save": "Hifadhi",
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
-  "silentIncomingPayment": "Malipo yanayoingia",
   "silentShare": "Shiriki",
-  "silentTransactionStatus": "Hali",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Malipo kimya",
   "silentPaymentSourceTaproot": "Taproot"

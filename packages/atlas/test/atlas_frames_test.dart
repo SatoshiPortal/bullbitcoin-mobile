@@ -1120,26 +1120,24 @@ void main() {
       final detail = tester.widget<SpTransactionPage>(
         find.byType(SpTransactionPage),
       );
-      expect(
-        (detail.transactionId as SpTransactionIdentifier).value,
-        payment.id,
-      );
+      expect(detail.txId, payment.id);
       expect(detail.fiat, demoWalletQuote(payment.sats, demo.currency));
-      expect(
-        detail.rows
-            .whereType<SpTransactionTextRow>()
-            .singleWhere((row) => row.label == 'Block')
-            .value,
-        '${payment.height}',
-      );
-      final dateRows = detail.topRows.whereType<SpTransactionTextRow>();
+      expect(detail.blockHeight, payment.height);
+      expect(find.text('${payment.height}'), findsOneWidget);
       if (date == null) {
-        expect(dateRows, isEmpty);
+        expect(detail.timestamp, isNull);
+        expect(find.text('Date'), findsNothing);
       } else {
-        expect(dateRows.single.label, 'Date');
+        expect(detail.timestamp, date);
+        expect(find.text('Date'), findsOneWidget);
         expect(
-          dateRows.single.value,
-          bullDateAndTime(tester.element(find.byType(SpTransactionPage)), date),
+          find.text(
+            bullDateAndTime(
+              tester.element(find.byType(SpTransactionPage)),
+              date,
+            ),
+          ),
+          findsOneWidget,
         );
       }
       await tester.tap(find.byTooltip('Back'));

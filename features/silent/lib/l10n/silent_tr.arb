@@ -49,9 +49,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "Panoya kopyalandı",
-  "silentIncomingPayment": "Gelen ödeme",
   "silentShare": "Paylaş",
-  "silentTransactionStatus": "Durum durumu",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Sessiz ödeme",
   "silentPaymentSourceTaproot": "Taproot"

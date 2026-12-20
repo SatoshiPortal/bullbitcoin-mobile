@@ -53,9 +53,7 @@
     "description": "Title of the Coins (UTXO) screen"
   },
   "copiedToClipboard": "تم النسخ إلى الحافظة",
-  "silentIncomingPayment": "دفعة واردة",
   "silentShare": "مشاركة",
-  "silentTransactionStatus": "الحالة",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "دفعة صامتة",
   "silentPaymentSourceTaproot": "Taproot"
