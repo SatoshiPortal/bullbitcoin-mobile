@@ -130,16 +130,4 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     final lockupFee = swap?.fees?.lockupFee ?? 0;
     return lockupFee > 0 ? lockupFee : walletTransaction?.feeSat;
   }
-
-  /*
-  bool
-  get isOngoingPayjoin {
-    final transaction = incomingTransaction ?? outgoingTransaction!;
-  }
-      incomingTransaction?.payjoin != null &&
-      transaction!.payjoin!.isOngoing &&
-      // Todo: remove the following line once we put a payjoin to complete or failed
-      // depending on watched transactions
-      transaction?.walletTransaction?.txId ==
-          transaction?.payjoin!.originalTxId;*/
 }
