@@ -273,64 +273,56 @@ class _ConsentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     final fallback = config.fallbackEsploraUrl;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        key: const ValueKey('ark-consent'),
-        padding: const EdgeInsets.fromLTRB(
-          BullSpacing.lg,
-          BullSpacing.lg,
-          BullSpacing.lg,
-          BullSpacing.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              namesRoute: true,
-              child: BullText(
-                l10n.settingsConsentTitle,
-                role: BullTextRole.title,
+    return BullSheetContent(
+      key: const ValueKey('ark-consent'),
+      title: l10n.settingsConsentTitle,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullText(
+            l10n.settingsConsentBody,
+            role: BullTextRole.body,
+            color: context.bull.textMuted,
+          ),
+          const Gap(BullSpacing.md),
+          BullDetailsTable(
+            framed: false,
+            items: [
+              BullDetailsTableItem(
+                label: l10n.arkServer,
+                displayValue: config.arkUrl.toString(),
               ),
-            ),
-            const Gap(BullSpacing.sm),
-            BullText(
-              l10n.settingsConsentBody,
-              role: BullTextRole.body,
-              color: context.bull.textMuted,
-            ),
-            const Gap(BullSpacing.md),
-            BullDetailsTable(
-              items: [
+              BullDetailsTableItem(
+                label: l10n.primaryChainSource,
+                displayValue: config.primaryEsploraUrl.toString(),
+              ),
+              if (fallback != null)
                 BullDetailsTableItem(
-                  label: l10n.arkServer,
-                  displayValue: config.arkUrl.toString(),
+                  label: l10n.fallbackChainSource,
+                  displayValue: fallback.toString(),
                 ),
-                BullDetailsTableItem(
-                  label: l10n.primaryChainSource,
-                  displayValue: config.primaryEsploraUrl.toString(),
-                ),
-                if (fallback != null)
-                  BullDetailsTableItem(
-                    label: l10n.fallbackChainSource,
-                    displayValue: fallback.toString(),
-                  ),
-              ],
-            ),
-            const Gap(BullSpacing.lg),
-            BullButton.primary(
-              label: l10n.acceptPrivacy,
-              onPressed: () => Navigator.pop(context, true),
-            ),
-            const Gap(BullSpacing.xs),
-            BullButton.secondary(
+            ],
+          ),
+        ],
+      ),
+      footer: Row(
+        children: [
+          Expanded(
+            child: BullButton.secondary(
               label: l10n.cancel,
               onPressed: () => Navigator.pop(context, false),
             ),
-          ],
-        ),
+          ),
+          const Gap(BullSpacing.sm),
+          Expanded(
+            child: BullButton.primary(
+              label: l10n.acceptPrivacy,
+              uppercase: true,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ),
+        ],
       ),
     );
   }

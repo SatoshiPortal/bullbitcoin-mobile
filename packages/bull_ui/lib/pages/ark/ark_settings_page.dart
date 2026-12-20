@@ -72,6 +72,28 @@ class ArkSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BullScaffold(
       backgroundColor: context.bull.background,
+      bottomNavigationBar: data.enabled == true
+          ? switch (onExits) {
+              final exits? => SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    BullSpacing.page,
+                    BullSpacing.xs,
+                    BullSpacing.page,
+                    BullSpacing.md,
+                  ),
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: BullTextLink(text: copy.exits, onTap: exits),
+                    ),
+                  ),
+                ),
+              ),
+              null => null,
+            }
+          : null,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,9 +108,8 @@ class ArkSettingsPage extends StatelessWidget {
                     if (data.failure case final failure?)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: BullSpacing.md,
+                          horizontal: BullSpacing.page,
                         ),
-                        // Refused: why, in red, as the app shows it.
                         child: BullText(
                           failure,
                           role: BullTextRole.body,
@@ -99,68 +120,58 @@ class ArkSettingsPage extends StatelessWidget {
                         ),
                       ),
                     if (data.enabled case final enabled?) ...[
-                      _ToggleRow(
-                        label: copy.title,
-                        value: enabled,
-                        onChanged: onToggle,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: BullSpacing.page,
+                        ),
+                        child: BullListGroup(
+                          children: [
+                            BullListRow(
+                              title: copy.title,
+                              trailing: Semantics(
+                                label: copy.title,
+                                child: BullSwitch(
+                                  value: enabled,
+                                  onChanged: onToggle,
+                                ),
+                              ),
+                              showChevron: false,
+                            ),
+                            if (enabled) ...[
+                              ?nextRound,
+                              BullListRow(
+                                title: copy.settingsWalletRow,
+                                onTap: onAccount,
+                              ),
+                              BullListRow(title: copy.vtxos, onTap: onVtxos),
+                              BullListRow(
+                                title: copy.boardToArk,
+                                onTap: onBoard,
+                              ),
+                              BullListRow(title: copy.arkInfo, onTap: onInfo),
+                            ],
+                          ],
+                        ),
                       ),
                       if (enabled)
-                        ?nextRound
-                      else
-                        _OffState(
-                          title: copy.settingsOffTitle,
-                          body: copy.settingsOffBody,
-                        ),
-                      // Every Ark entry is hidden while Ark is off; turning
-                      // it on is the only action left on the screen.
-                      if (enabled) ...[
-                        BullSettingsEntryItem(
-                          icon: BullIcons.accountBalanceWallet,
-                          title: copy.settingsWalletRow,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: BullSpacing.lg,
-                          ),
-                          onTap: onAccount,
-                        ),
-                        for (final row in [
-                          (
-                            icon: BullIcons.accountBalance,
-                            label: copy.arkInfo,
-                            action: onInfo,
-                          ),
-                          (
-                            icon: BullIcons.accountTree,
-                            label: copy.vtxos,
-                            action: onVtxos,
-                          ),
-                          (
-                            icon: BullIcons.arrowUpward,
-                            label: copy.boardToArk,
-                            action: onBoard,
-                          ),
-                          (
-                            icon: BullIcons.warningAmber,
-                            label: copy.exits,
-                            action: onExits,
-                          ),
-                        ])
-                          BullSettingsEntryItem(
-                            icon: row.icon,
-                            title: row.label,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: BullSpacing.lg,
-                            ),
-                            onTap: row.action,
-                          ),
                         Padding(
-                          padding: const EdgeInsets.all(BullSpacing.md),
+                          padding: const EdgeInsets.fromLTRB(
+                            BullSpacing.page,
+                            BullSpacing.md,
+                            BullSpacing.page,
+                            BullSpacing.zero,
+                          ),
                           child: BullText(
                             copy.backgroundNotice,
                             role: BullTextRole.caption,
                             color: context.bull.textMuted,
                           ),
+                        )
+                      else
+                        _OffState(
+                          title: copy.settingsOffTitle,
+                          body: copy.settingsOffBody,
                         ),
-                      ],
                     ] else
                       _LoadingOrRetry(
                         loading: data.busy,
@@ -179,39 +190,6 @@ class ArkSettingsPage extends StatelessWidget {
   }
 }
 
-class _ToggleRow extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  const _ToggleRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.lg,
-        BullSpacing.xxs,
-        BullSpacing.lg,
-        BullSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Expanded(child: BullText(label, role: BullTextRole.body)),
-          Semantics(
-            label: label,
-            child: BullSwitch(value: value, onChanged: onChanged),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Displays the countdown text resolved by the feature's round observer.
 class ArkNextRoundCard extends StatelessWidget {
   final String label;
@@ -220,37 +198,8 @@ class ArkNextRoundCard extends StatelessWidget {
   const ArkNextRoundCard({super.key, required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.md,
-      BullSpacing.zero,
-      BullSpacing.md,
-      BullSpacing.sm,
-    ),
-    child: BullBorderedTile(
-      backgroundColor: context.bull.surface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullText(
-            label,
-            role: BullTextRole.label,
-            color: context.bull.textMuted,
-          ),
-          const Gap(BullSpacing.xs),
-          Row(
-            children: [
-              ExcludeSemantics(
-                child: BullIcon(BullIcons.schedule, color: context.bull.text),
-              ),
-              const Gap(BullSpacing.sm),
-              Expanded(child: BullText(value, role: BullTextRole.subtitle)),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BullListRow(title: label, value: value, showChevron: false);
 }
 
 class _OffState extends StatelessWidget {
@@ -264,33 +213,18 @@ class _OffState extends StatelessWidget {
     final colors = context.bull;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        BullSpacing.lg,
-        BullSpacing.md,
-        BullSpacing.lg,
+        BullSpacing.page,
+        BullSpacing.xl,
+        BullSpacing.page,
         BullSpacing.lg,
       ),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: BullIcon(
-              BullIcons.warningAmber,
-              size: 28,
-              color: colors.text,
-            ),
-          ),
-          const Gap(BullSpacing.sm),
           Semantics(
             header: true,
             child: BullText(
-              title,
-              role: BullTextRole.subtitle,
+              title.toUpperCase(),
+              role: BullTextRole.display,
               textAlign: TextAlign.center,
             ),
           ),
