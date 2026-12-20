@@ -588,7 +588,7 @@ void main() {
       expect(protective.enabled, false);
       protective.onVtxos();
       await frame(tester);
-      expect(find.text('Total in Ark'), findsOneWidget);
+      expect(find.text('VTXOS'), findsOneWidget);
       expect(r.client.calls.where((c) => c != 'read'), isEmpty);
     },
   );

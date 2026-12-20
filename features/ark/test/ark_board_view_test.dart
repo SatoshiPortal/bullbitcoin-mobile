@@ -616,7 +616,7 @@ void main() {
     await tester.pump();
     expect(find.byType(ArkBoardPage), findsOneWidget);
     expect(button(tester, 'Confirm').disabled, true);
-    expect(find.byType(BullLoader), findsNothing);
+    expect(find.byType(BullLoader), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
   });
