@@ -168,7 +168,6 @@ final class TorConnectionStatusCard extends StatelessWidget {
         description: details.isEmpty ? null : details.join('\n'),
         showProgress:
             status == _VisualStatus.connecting || proxyAttemptChecking,
-        progressLabel: null,
         action: label != null && callback != null
             ? (label: label, onPressed: callback)
             : null,

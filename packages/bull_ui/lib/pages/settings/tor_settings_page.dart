@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart'
-    show Form, FormState, InputDecoration, TextFormField;
+    show AlignmentDirectional, Form, FormState, InputDecoration, TextFormField;
 
 /// Uses the same modal chrome for both Tor settings sheets.
 Future<T?> showTorSettingsSheet<T>(BuildContext context, Widget content) =>
@@ -117,7 +117,6 @@ typedef TorStatusData = ({
   String? description,
   TorStatusActionData? action,
   bool showProgress,
-  String? progressLabel,
 });
 
 typedef TorRowData = ({String title, String? subtitle, VoidCallback onTap});
@@ -211,19 +210,9 @@ final class TorConnectionStatus extends StatelessWidget {
     title: data.title,
     description: data.description,
     progress: data.showProgress
-        ? Row(
-            children: [
-              const BullLoader.small(),
-              if (data.progressLabel case final label?) ...[
-                const Gap(BullSpacing.sm),
-                Text(
-                  label,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                ),
-              ],
-            ],
+        ? const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: BullLoader.small(),
           )
         : null,
     action: switch (data.action) {
