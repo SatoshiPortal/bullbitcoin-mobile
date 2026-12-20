@@ -228,63 +228,69 @@ void main() {
     expect(field.center.dy, inInclusiveRange(caption.top - 40, caption.bottom));
   });
 
-  _settingsTest('Payjoin disclaimer heads the dialog and keeps one action', (
+  _settingsTest('Payjoin disclaimer heads the sheet with Cancel and OK', (
     tester,
   ) async {
     var accepted = false;
+    var cancelled = false;
     await _pump(
       tester,
-      BullDialog(
-        child: PayjoinDisclaimerContent(
-          title: 'Payjoin disclaimer',
-          privacyGainExplanation: 'Gain',
-          directoryLeakExplanation: 'Leak',
-          okLabel: 'OK',
-          onAccept: () => accepted = true,
-        ),
+      PayjoinDisclaimerContent(
+        title: 'Payjoin disclaimer',
+        privacyGainExplanation: 'Gain',
+        directoryLeakExplanation: 'Leak',
+        cancelLabel: 'Cancel',
+        okLabel: 'OK',
+        onCancel: () => cancelled = true,
+        onAccept: () => accepted = true,
       ),
     );
     expect(
       tester.getSemantics(find.text('Payjoin disclaimer')),
       isSemantics(label: 'Payjoin disclaimer', isHeader: true),
     );
-    final button = tester.getSize(find.byType(BullButton));
-    expect(button.height, BullSizes.button);
-    await tester.tap(find.byType(BullButton));
+    final buttons = find.byType(BullButton);
+    expect(buttons, findsNWidgets(2));
+    expect(tester.getSize(buttons.first).height, BullSizes.button);
+    await tester.tap(find.text('CANCEL'));
+    expect(cancelled, isTrue);
+    expect(accepted, isFalse);
+    await tester.tap(find.text('OK'));
     expect(accepted, isTrue);
   });
 
-  _settingsTest('network settings announce refresh and render service state', (
-    tester,
-  ) async {
-    var refreshed = false;
-    await _pump(
-      tester,
-      NetworkSettingsPage(
-        title: 'Service Status',
-        refreshLabel: 'Refresh service status',
-        onRefresh: () => refreshed = true,
-        body: const ServiceStatusRow(
-          label: 'Bitcoin Electrum',
-          status: 'Offline',
-          indicator: ServiceIndicator.offline,
+  _settingsTest(
+    'network settings refresh via pull-to-refresh and render service state',
+    (tester) async {
+      var refreshed = false;
+      await _pump(
+        tester,
+        NetworkSettingsPage(
+          title: 'Service Status',
+          refreshLabel: 'Refresh service status',
+          onRefresh: () => refreshed = true,
+          body: ServiceStatusBody(
+            onRefresh: () async => refreshed = true,
+            items: const [
+              (
+                label: 'Bitcoin',
+                status: 'Offline',
+                indicator: ServiceIndicator.offline,
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-    final refresh = find.byTooltip('Refresh service status');
-    expect(
-      tester.getSemantics(refresh),
-      isSemantics(
-        tooltip: 'Refresh service status',
-        isButton: true,
-        hasTapAction: true,
-      ),
-    );
-    expect(find.bySemanticsLabel('Offline'), findsOneWidget);
-    await _checkTargets(tester);
-    await tester.tap(refresh);
-    expect(refreshed, isTrue);
-  });
+      );
+      expect(find.bySemanticsLabel('Offline'), findsOneWidget);
+      await _checkTargets(tester);
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      indicator.requestRefresh();
+      await tester.pumpAndSettle();
+      expect(refreshed, isTrue);
+    },
+  );
 
   _settingsTest('Tor opens proxy configuration from a named row', (
     tester,
