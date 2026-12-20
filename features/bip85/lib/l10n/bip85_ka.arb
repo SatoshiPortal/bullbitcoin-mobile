@@ -13,5 +13,11 @@
   "bip85RevokeButton": "გაუქმება",
   "bip85CancelButton": "უარი",
   "bip85CopyButton": "კოპირება",
-  "bip85CopySemanticLabel": "წარმოებული ენტროპიის კოპირება"
+  "bip85CopySemanticLabel": "წარმოებული ენტროპიის კოპირება",
+  "bip85ActivateTooltip": "დერივაციის გააქტიურება",
+  "bip85RevokeTooltip": "დერივაციის გაუქმება",
+  "bip85EditAliasTooltip": "მეტსახელის რედაქტირება",
+  "bip85SaveAliasTooltip": "მეტსახელის შენახვა",
+  "bip85ShowEntropyTooltip": "წარმოებული ენტროპიის ჩვენება",
+  "bip85HideEntropyTooltip": "წარმოებული ენტროპიის დამალვა"
 }

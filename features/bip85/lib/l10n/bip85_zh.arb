@@ -12,5 +12,11 @@
   "bip85RevokeButton": "撤销",
   "bip85CancelButton": "取消",
   "bip85CopyButton": "复制",
-  "bip85CopySemanticLabel": "复制派生的熵"
+  "bip85CopySemanticLabel": "复制派生的熵",
+  "bip85ActivateTooltip": "激活派生",
+  "bip85RevokeTooltip": "撤销派生",
+  "bip85EditAliasTooltip": "编辑别名",
+  "bip85SaveAliasTooltip": "保存别名",
+  "bip85ShowEntropyTooltip": "显示派生的熵",
+  "bip85HideEntropyTooltip": "隐藏派生的熵"
 }

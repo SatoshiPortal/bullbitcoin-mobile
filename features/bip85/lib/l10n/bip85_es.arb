@@ -17,5 +17,11 @@
   "bip85RevokeButton": "Revocar",
   "bip85CancelButton": "Cancelar",
   "bip85CopyButton": "Copiar",
-  "bip85CopySemanticLabel": "Copiar entropía derivada"
+  "bip85CopySemanticLabel": "Copiar entropía derivada",
+  "bip85ActivateTooltip": "Activar derivación",
+  "bip85RevokeTooltip": "Revocar derivación",
+  "bip85EditAliasTooltip": "Editar alias",
+  "bip85SaveAliasTooltip": "Guardar alias",
+  "bip85ShowEntropyTooltip": "Mostrar entropía derivada",
+  "bip85HideEntropyTooltip": "Ocultar entropía derivada"
 }

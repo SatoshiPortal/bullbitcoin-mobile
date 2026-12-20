@@ -31,5 +31,11 @@
   "bip85RevokeButton": "বাতিল করুন",
   "bip85CancelButton": "বাতিল",
   "bip85CopyButton": "কপি",
-  "bip85CopySemanticLabel": "উদ্ভূত এনট্রপি কপি করুন"
+  "bip85CopySemanticLabel": "উদ্ভূত এনট্রপি কপি করুন",
+  "bip85ActivateTooltip": "ডেরিভেশন সক্রিয় করুন",
+  "bip85RevokeTooltip": "ডেরিভেশন বাতিল করুন",
+  "bip85EditAliasTooltip": "উপনাম সম্পাদনা করুন",
+  "bip85SaveAliasTooltip": "উপনাম সংরক্ষণ করুন",
+  "bip85ShowEntropyTooltip": "উদ্ভূত এনট্রপি দেখান",
+  "bip85HideEntropyTooltip": "উদ্ভূত এনট্রপি লুকান"
 }

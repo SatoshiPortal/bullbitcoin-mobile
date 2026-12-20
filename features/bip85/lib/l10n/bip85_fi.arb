@@ -16,5 +16,11 @@
   "bip85RevokeButton": "Peruuta merkintä",
   "bip85CancelButton": "Peruuta",
   "bip85CopyButton": "Kopioi",
-  "bip85CopySemanticLabel": "Kopioi johdettu entropia"
+  "bip85CopySemanticLabel": "Kopioi johdettu entropia",
+  "bip85ActivateTooltip": "Aktivoi johdos",
+  "bip85RevokeTooltip": "Peruuta johdos",
+  "bip85EditAliasTooltip": "Muokkaa aliasta",
+  "bip85SaveAliasTooltip": "Tallenna alias",
+  "bip85ShowEntropyTooltip": "Näytä johdettu entropia",
+  "bip85HideEntropyTooltip": "Piilota johdettu entropia"
 }

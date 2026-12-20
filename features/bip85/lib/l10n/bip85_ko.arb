@@ -23,5 +23,11 @@
   "bip85RevokeButton": "취소 실행",
   "bip85CancelButton": "취소",
   "bip85CopyButton": "복사",
-  "bip85CopySemanticLabel": "파생된 엔트로피 복사"
+  "bip85CopySemanticLabel": "파생된 엔트로피 복사",
+  "bip85ActivateTooltip": "파생 활성화",
+  "bip85RevokeTooltip": "파생 취소",
+  "bip85EditAliasTooltip": "별칭 편집",
+  "bip85SaveAliasTooltip": "별칭 저장",
+  "bip85ShowEntropyTooltip": "파생된 엔트로피 표시",
+  "bip85HideEntropyTooltip": "파생된 엔트로피 숨기기"
 }

@@ -13,5 +13,11 @@
   "bip85RevokeButton": "Thu hồi",
   "bip85CancelButton": "Hủy",
   "bip85CopyButton": "Sao chép",
-  "bip85CopySemanticLabel": "Sao chép entropy dẫn xuất"
+  "bip85CopySemanticLabel": "Sao chép entropy dẫn xuất",
+  "bip85ActivateTooltip": "Kích hoạt dẫn xuất",
+  "bip85RevokeTooltip": "Thu hồi dẫn xuất",
+  "bip85EditAliasTooltip": "Chỉnh sửa bí danh",
+  "bip85SaveAliasTooltip": "Lưu bí danh",
+  "bip85ShowEntropyTooltip": "Hiện entropy dẫn xuất",
+  "bip85HideEntropyTooltip": "Ẩn entropy dẫn xuất"
 }

@@ -12,5 +12,11 @@
   "bip85RevokeButton": "Відкликати",
   "bip85CancelButton": "Скасувати",
   "bip85CopyButton": "Копіювати",
-  "bip85CopySemanticLabel": "Копіювати похідну ентропію"
+  "bip85CopySemanticLabel": "Копіювати похідну ентропію",
+  "bip85ActivateTooltip": "Активувати деривацію",
+  "bip85RevokeTooltip": "Відкликати деривацію",
+  "bip85EditAliasTooltip": "Редагувати псевдонім",
+  "bip85SaveAliasTooltip": "Зберегти псевдонім",
+  "bip85ShowEntropyTooltip": "Показати похідну ентропію",
+  "bip85HideEntropyTooltip": "Приховати похідну ентропію"
 }

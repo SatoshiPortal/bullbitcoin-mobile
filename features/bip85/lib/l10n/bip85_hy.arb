@@ -13,5 +13,11 @@
   "bip85RevokeButton": "Չեղարկել",
   "bip85CancelButton": "Հրաժարվել",
   "bip85CopyButton": "Պատճենել",
-  "bip85CopySemanticLabel": "Պատճենել ստացված էնտրոպիան"
+  "bip85CopySemanticLabel": "Պատճենել ստացված էնտրոպիան",
+  "bip85ActivateTooltip": "Ակտիվացնել ածանցումը",
+  "bip85RevokeTooltip": "Չեղարկել ածանցումը",
+  "bip85EditAliasTooltip": "Խմբագրել կեղծանունը",
+  "bip85SaveAliasTooltip": "Պահպանել կեղծանունը",
+  "bip85ShowEntropyTooltip": "Ցույց տալ ստացված էնտրոպիան",
+  "bip85HideEntropyTooltip": "Թաքցնել ստացված էնտրոպիան"
 }

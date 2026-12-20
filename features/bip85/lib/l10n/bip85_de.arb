@@ -17,5 +17,11 @@
   "bip85RevokeButton": "Widerrufen",
   "bip85CancelButton": "Abbrechen",
   "bip85CopyButton": "Kopieren",
-  "bip85CopySemanticLabel": "Abgeleitete Entropie kopieren"
+  "bip85CopySemanticLabel": "Abgeleitete Entropie kopieren",
+  "bip85ActivateTooltip": "Ableitung aktivieren",
+  "bip85RevokeTooltip": "Ableitung widerrufen",
+  "bip85EditAliasTooltip": "Alias bearbeiten",
+  "bip85SaveAliasTooltip": "Alias speichern",
+  "bip85ShowEntropyTooltip": "Abgeleitete Entropie anzeigen",
+  "bip85HideEntropyTooltip": "Abgeleitete Entropie verbergen"
 }

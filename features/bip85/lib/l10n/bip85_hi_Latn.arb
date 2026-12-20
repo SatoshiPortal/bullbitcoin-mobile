@@ -31,5 +31,11 @@
   "bip85RevokeButton": "Revoke karein",
   "bip85CancelButton": "Cancel",
   "bip85CopyButton": "Copy karein",
-  "bip85CopySemanticLabel": "Derived entropy copy karein"
+  "bip85CopySemanticLabel": "Derived entropy copy karein",
+  "bip85ActivateTooltip": "Derivation active karein",
+  "bip85RevokeTooltip": "Derivation revoke karein",
+  "bip85EditAliasTooltip": "Alias edit karein",
+  "bip85SaveAliasTooltip": "Alias save karein",
+  "bip85ShowEntropyTooltip": "Derived entropy dikhayein",
+  "bip85HideEntropyTooltip": "Derived entropy chhupayein"
 }

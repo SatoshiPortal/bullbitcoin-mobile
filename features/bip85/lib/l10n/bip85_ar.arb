@@ -31,5 +31,11 @@
   "bip85RevokeButton": "إلغاء الإدخال",
   "bip85CancelButton": "إلغاء",
   "bip85CopyButton": "نسخ",
-  "bip85CopySemanticLabel": "نسخ الإنتروبيا المشتقة"
+  "bip85CopySemanticLabel": "نسخ الإنتروبيا المشتقة",
+  "bip85ActivateTooltip": "تفعيل الاشتقاق",
+  "bip85RevokeTooltip": "إلغاء الاشتقاق",
+  "bip85EditAliasTooltip": "تعديل الاسم المستعار",
+  "bip85SaveAliasTooltip": "حفظ الاسم المستعار",
+  "bip85ShowEntropyTooltip": "إظهار الإنتروبيا المشتقة",
+  "bip85HideEntropyTooltip": "إخفاء الإنتروبيا المشتقة"
 }

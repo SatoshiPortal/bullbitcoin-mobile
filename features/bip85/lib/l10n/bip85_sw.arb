@@ -13,5 +13,11 @@
   "bip85RevokeButton": "Batilisha",
   "bip85CancelButton": "Ghairi",
   "bip85CopyButton": "Nakili",
-  "bip85CopySemanticLabel": "Nakili entropia iliyotolewa"
+  "bip85CopySemanticLabel": "Nakili entropia iliyotolewa",
+  "bip85ActivateTooltip": "Washa mnyambuliko",
+  "bip85RevokeTooltip": "Batilisha mnyambuliko",
+  "bip85EditAliasTooltip": "Hariri lakabu",
+  "bip85SaveAliasTooltip": "Hifadhi lakabu",
+  "bip85ShowEntropyTooltip": "Onyesha entropia iliyotolewa",
+  "bip85HideEntropyTooltip": "Ficha entropia iliyotolewa"
 }

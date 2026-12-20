@@ -31,5 +31,11 @@
   "bip85RevokeButton": "Ανάκληση",
   "bip85CancelButton": "Ακύρωση",
   "bip85CopyButton": "Αντιγραφή",
-  "bip85CopySemanticLabel": "Αντιγραφή παραγόμενης εντροπίας"
+  "bip85CopySemanticLabel": "Αντιγραφή παραγόμενης εντροπίας",
+  "bip85ActivateTooltip": "Ενεργοποίηση παραγωγής",
+  "bip85RevokeTooltip": "Ανάκληση παραγωγής",
+  "bip85EditAliasTooltip": "Επεξεργασία ψευδωνύμου",
+  "bip85SaveAliasTooltip": "Αποθήκευση ψευδωνύμου",
+  "bip85ShowEntropyTooltip": "Εμφάνιση παραγόμενης εντροπίας",
+  "bip85HideEntropyTooltip": "Απόκρυψη παραγόμενης εντροπίας"
 }

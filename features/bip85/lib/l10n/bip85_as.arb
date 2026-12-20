@@ -28,5 +28,11 @@
   "bip85RevokeButton": "বাতিল কৰক",
   "bip85CancelButton": "বাতিল",
   "bip85CopyButton": "কপি",
-  "bip85CopySemanticLabel": "উদ্ভূত এণ্ট্ৰপি কপি কৰক"
+  "bip85CopySemanticLabel": "উদ্ভূত এণ্ট্ৰপি কপি কৰক",
+  "bip85ActivateTooltip": "ডেৰিভেচন সক্ৰিয় কৰক",
+  "bip85RevokeTooltip": "ডেৰিভেচন বাতিল কৰক",
+  "bip85EditAliasTooltip": "উপনাম সম্পাদনা কৰক",
+  "bip85SaveAliasTooltip": "উপনাম সংৰক্ষণ কৰক",
+  "bip85ShowEntropyTooltip": "উদ্ভূত এণ্ট্ৰপি দেখুৱাওক",
+  "bip85HideEntropyTooltip": "উদ্ভূত এণ্ট্ৰপি লুকুৱাওক"
 }
