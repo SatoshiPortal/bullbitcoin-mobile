@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "লেনদেন",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "কোনো ঠিকানা পাওয়া যায়নি",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "ব্যালান্স",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "ঠিকানা",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "QR কোড দেখান",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "ঠিকানাসমূহ",
   "@addressViewAddressesTitle": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "ঠিকানা কপি করুন",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "বাকি",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewChangeAddressesDescription": "ওয়ালেট বদল ঠিকানাগুলো প্রদর্শন করুন",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "ঠিকানার বিস্তারিত",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "ঠিকানা",
   "viewerTapToCopy": "কপি করতে ট্যাপ করুন",

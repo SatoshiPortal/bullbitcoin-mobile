@@ -35,7 +35,6 @@
   "recoverbullGoogleDriveDeleteVaultTitle": "Supprimer le coffre-fort",
   "recoverbullGoogleDriveCancelButton": "Annuler",
   "recoverbullSelectCustomLocationProvider": "Emplacement personnalisé",
-  "recoverbullTorNotStarted": "Tor n'est pas démarré",
   "recoverbullFailed": "Échec",
   "recoverbullConnectionFailed": "Échec de la connexion",
   "backupWalletHowToDecideVaultCustomRecommendation": "Emplacement personnalisé : ",
@@ -50,29 +49,10 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Service de sauvegarde surchargé",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Surveillance des sauvegardes indisponible",
   "recoverbullPasswordMismatch": "Les mots de passe ne correspondent pas",
   "recoverbullErrorDecryptFailed": "Échec du déchiffrement du coffre-fort",
-  "recoverbullGoogleDriveErrorExportFailed": "Échec de l'exportation du coffre-fort de Google Drive",
   "recoverbullTestSuccessDescription": "Tu peux récupérer l'accès à un portefeuille Bitcoin perdu",
   "recoverbullPasswordRequired": "Le mot de passe est requis",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Le serveur a temporairement limité l’accès après trop de tentatives échouées. Si tu les reconnais, attends le délai puis réessaie ; sinon, transfère tes fonds vers un nouveau portefeuille avec une nouvelle phrase mnémotechnique, sécurise chaque copie de la sauvegarde et contacte le support. Ne révèle aucun secret.",
-  "durationSeconds": "{seconds} secondes",
-  "durationSecond": "{seconds} seconde",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Échec de la création du coffre-fort, cela peut être le fichier ou la clé",
-  "recoverbullProviderSaveFailed": "Ta clé de récupération est enregistrée, mais le fichier du coffre-fort n'a pas pu être sauvegardé. Essaie de le sauvegarder à nouveau.",
-  "recoverbullSelectBackupFileNotValidError": "Le fichier de sauvegarde RecoverBull n'est pas valide",
-  "recoverbullErrorFetchKeyFailed": "Échec de la récupération de la clé du coffre-fort depuis le serveur",
   "recoverbullEnterToView": "Pour voir ta clé de coffre-fort, saisis : {inputType}.",
   "@recoverbullEnterToView": {
     "placeholders": {
@@ -96,15 +76,11 @@
     }
   },
   "backupWalletHowToDecideVaultCloudSecurity": "Les fournisseurs de stockage cloud comme Google ou Apple n'auront pas accès à tes Bitcoin car le mot de passe de chiffrement est trop robuste. Ils ne peuvent accéder à tes Bitcoin que dans l'éventualité peu probable qu'ils collaborent avec le serveur de clés (le service en ligne qui stocke ton mot de passe de chiffrement). Si le serveur de clés est un jour piraté, tes Bitcoin pourraient être à risque avec le cloud Google ou Apple.",
-  "recoverbullErrorVaultNotSet": "Le coffre-fort n'est pas défini",
   "recoverbullTorCantStart": "Tor n'a pas réussi à se connecter pour le moment. Réessaie.",
   "recoverbullDecryptVault": "Déchiffrer le coffre-fort",
-  "recoverbullErrorSelectVault": "Échec de la sélection du coffre-fort",
   "recoverbullSettingsUrlMustBeOnion": "L'URL doit se terminer par .onion",
   "recoverbullServerConfirmTitle": "Serveur de récupération du coffre",
-  "recoverbullAttemptMonitoringLockoutTitle": "Accès à la sauvegarde temporairement limité",
   "recoverbullTestCompletedTitle": "Test réussi !",
-  "recoverbullGoogleDriveErrorFetchFailed": "Échec de la récupération des coffres-forts de Google Drive",
   "recoverbullSettingsEdit": "Modifier",
   "recoverbullPIN": "NIP",
   "recoverbullSettingsUrlInvalid": "L'URL n'est pas valide",
@@ -118,46 +94,22 @@
   "recoverbullServerUrlLabel": "URL du serveur :",
   "recoverbullTorNetwork": "Réseau Tor",
   "recoverbullSettingsTitle": "Paramètres RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "Serveur RecoverBull",
   "recoverbullTorOffline": "Il semble n'y avoir aucune connexion Internet.",
   "recoverbullServerUsingDefault": "Serveur par défaut utilisé",
   "recoverbullTestBackupDescription": "Maintenant, testons ta sauvegarde pour nous assurer que tout a été fait correctement.",
-  "recoverbullErrorPasswordNotSet": "Le mot de passe n'est pas défini",
   "recoverbullEncryptedVaultCreated": "Coffre-fort chiffré créé !",
-  "recoverbullErrorRateLimited": "Limite de taux atteinte. Réessaie dans {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorServiceBusy": "Le service est occupé. Réessaie plus tard.",
-  "recoverbullErrorServiceBusyRetryIn": "Le service est occupé. Réessaie dans {retryIn}.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Le serveur rapporte plus de tentatives de sauvegarde que ce téléphone ou cette app n’en attendait. Une réinstallation, un autre téléphone ou appareil, ou ta propre récupération ailleurs peuvent l’expliquer. Si tu les reconnais, aucune action urgente n’est nécessaire ; sinon, considère une compromission possible et consultez les détails.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Le service de sauvegarde approche de sa capacité d’identifiants. Réessaie plus tard.",
   "recoverbullEnterVaultKeyInstead": "Entrer une clé de coffre-fort",
   "recoverbullSettingsUrlHint": "http://exemple.onion",
   "recoverbullLearnMore": "En savoir plus sur RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Échec de la suppression du coffre-fort de Google Drive",
   "recoverbullConfirm": "Confirmer",
   "recoverbullWaiting": "En attente",
   "backupWalletHowToDecideVaultMoreInfo": "Visite recoverbull.com pour plus d'informations.",
   "recoverbullVaultSelected": "Coffre-fort sélectionné",
   "recoverbullSettingsCancel": "Annuler",
   "backupWalletHowToDecideVaultCloudRecommendation": "Cloud Google ou Apple : ",
-  "durationMinute": "{minutes} minute",
-  "@durationMinute": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Connecté",
   "recoverbullGoogleDriveDeleteButton": "Supprimer",
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Tentatives de sauvegarde inattendues",
   "recoverbullVaultKey": "Clé de coffre-fort",
   "recoverbullErrorConnectionFailed": "Échec de la connexion au serveur de clés cible. Réessaie plus tard !",
   "recoverbullSelectTakeYourTime": "Prends ton temps",
@@ -192,105 +144,13 @@
   },
   "recoverbullSelectAppleIcloud": "Apple iCloud",
   "recoverbullServerUnreachableTorOk": "Tor fonctionne, mais le serveur de sauvegarde n'a pas répondu. Cela peut prendre un moment juste après un premier démarrage.",
-  "durationMinutes": "{minutes} minutes",
-  "@durationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Connexion en cours",
-  "recoverbullReconnecting": "Reconnexion en cours",
   "recoverbullRetry": "Réessayer",
-  "recoverbullConnectedTorCheckingServer": "Connecté à Tor. Vérification du serveur de sauvegarde.",
   "recoverbullConnectingTor": "Connexion au serveur de clés via Tor.\nCela peut prendre jusqu'à une minute.",
-  "recoverbullElapsedSinceStart": "Temps écoulé depuis le début de la tentative : {duration}",
-  "@recoverbullElapsedSinceStart": {
-    "description": "Temps écoulé depuis le début de la tentative de connexion en cours"
-  },
-  "recoverbullWaitingForTor": "En attente de Tor",
-  "recoverbullChecking": "Vérification en cours",
-  "recoverbullReachable": "Accessible",
-  "recoverbullUnreachable": "Inaccessible",
   "recoverbullMonitoringTitle": "Surveillance des sauvegardes",
-  "recoverbullMonitoringEnabled": "Surveiller les sauvegardes",
-  "recoverbullMonitoringCount": "Sauvegardes surveillées : {count}",
-  "recoverbullMonitoringLastCheck": "Dernier contrôle réussi : {date}",
-  "recoverbullMonitoringUncovered": "Aucune sauvegarde n’est actuellement couverte.",
-  "recoverbullMonitoringExplanation": "RecoverBull utilise une requête globale des tentatives et filtre localement tes sauvegardes surveillées.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Ce coffre ne correspond pas à ce portefeuille.",
-  "recoverbullMonitoringDisableTitle": "Désactiver la surveillance des sauvegardes ?",
-  "recoverbullMonitoringDisableWarning": "Tes sauvegardes surveillées seront oubliées. Les réactiver ne les restaurera pas.",
-  "recoverbullMonitoringDisableCancel": "Annuler",
-  "recoverbullMonitoringDisableConfirm": "Désactiver",
-  "recoverbullAttemptAlertDetailsTitle": "Détails de la surveillance",
-  "recoverbullAttemptAlertReference": "Référence de sauvegarde : {reference}",
-  "recoverbullAttemptAlertAttempts": "Tentatives : {observed} / attendu : {expected}",
-  "recoverbullAttemptAlertWindow": "Début de la fenêtre : {date}",
-  "recoverbullAttemptAlertAction": "Si tu reconnais ces tentatives, aucune action urgente n’est nécessaire. Sinon, considère une compromission possible : transfère tes fonds vers un nouveau portefeuille avec une nouvelle phrase mnémotechnique, sécurise chaque copie de la sauvegarde et contacte le support.",
-  "recoverbullAttemptAlertLockoutGuidance": "Si tu reconnais les tentatives échouées, attends la fin de la limitation puis réessaie. Sinon, envisage une migration : transfère tes fonds vers un nouveau portefeuille avec une nouvelle phrase mnémotechnique, sécurise chaque copie de la sauvegarde et contacte le support. Ne révèle jamais ta seed, phrase mnémotechnique, mot de passe, code PIN ou matériel de clé.",
-  "recoverbullAttemptAlertInformational": "Cette notification est informative et n’indique pas à elle seule un incident de sécurité. Ne révèle jamais ta seed, phrase mnémotechnique, mot de passe, code PIN ou matériel de clé.",
-  "recoverbullErrorTorConnection": "La connexion réseau n’a pas pu être établie. Réessaie.",
-  "recoverbullErrorOnionUnavailable": "Le serveur de clés est inaccessible. Réessaie plus tard.",
-  "recoverbullErrorServiceRefused": "Le serveur de clés a refusé la connexion. Réessaie plus tard.",
-  "recoverbullErrorConnectionBudget": "Le serveur de clés a mis trop de temps à répondre. Réessaie.",
-  "recoverbullErrorConnectionUnknown": "Le serveur de clés n’a pas pu être joint. Réessaie.",
-  "recoverbullMonitoringServerUnsupported": "Ce serveur ne prend pas en charge le suivi des tentatives. Tu peux toujours sauvegarder et restaurer des coffres.",
-  "recoverbullTemporaryStorageNotice": "Les réglages et la vérification des sauvegardes ne peuvent pas être enregistrés pour le moment. Tu peux toujours approuver le serveur et restaurer un coffre.",
-  "recoverbullVaultRecoveryTitle": "Récupération du coffre-fort RecoverBull",
-  "recoverbullGoogleDriveErrorDisplay": "Erreur : {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Octets manquants dans la réponse Tor. Réessaie, mais si le problème persiste, il s'agit d'un problème connu pour certains appareils avec Tor.",
-  "recoverbullErrorUnexpected": "Erreur inattendue, voir les logs",
   "recoverbullUnexpectedError": "Erreur inattendue",
-  "recoverbullErrorVaultCreatedKeyNotStored": "Échec : Fichier de coffre-fort créé mais clé non stockée sur le serveur",
-  "recoverbullGoogleDriveErrorGeneric": "Une erreur s'est produite. Réessaie.",
-  "recoverbullGoogleDriveErrorSelectFailed": "Échec de la sélection du coffre-fort de Google Drive",
-  "recoverbullSelectRecoverWallet": "Récupérer le portefeuille",
-  "recoverbullSelectVaultSelected": "Coffre-fort sélectionné",
-  "recoverbullSelectCustomLocation": "Emplacement personnalisé",
-  "recoverbullSelectDriveBackups": "Sauvegardes Drive",
-  "recoverbullSelectVaultImportSuccess": "Ton coffre-fort a été importé avec succès",
-  "recoverbullSelectEnterBackupKeyManually": "Entrer la clé de sauvegarde manuellement >>",
-  "recoverbullSelectDecryptVault": "Déchiffrer le coffre-fort",
-  "recoverbullSelectNoBackupsFound": "Aucune sauvegarde trouvée",
-  "recoverbullSelectErrorPrefix": "Erreur :",
-  "recoverbullSelectFetchDriveFilesError": "Échec de la récupération de toutes les sauvegardes Drive",
-  "recoverbullSelectFileNotSelectedError": "Fichier non sélectionné",
-  "recoverbullSelectCustomLocationError": "Échec de la sélection du fichier depuis l'emplacement personnalisé",
-  "recoverbullRecoveryTitle": "Récupération du coffre-fort RecoverBull",
-  "recoverbullRecoveryLoadingMessage": "Recherche du solde et des transactions…",
-  "recoverbullRecoveryBalanceLabel": "Solde : {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullRecoveryTransactionsLabel": "Transactions : {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryContinueButton": "Continuer",
-  "recoverbullRecoveryErrorWalletExists": "Ce portefeuille existe déjà.",
-  "recoverbullRecoveryErrorWalletMismatch": "Un portefeuille par défaut différent existe déjà. Tu ne peux avoir qu'un seul portefeuille par défaut.",
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Échec de la dérivation de la clé de sauvegarde locale.",
-  "recoverbullRecoveryErrorVaultCorrupted": "Le fichier de sauvegarde sélectionné est corrompu.",
-  "recoverbullRecoveryErrorMissingDerivationPath": "Chemin de dérivation manquant dans le fichier de sauvegarde.",
   "recoverbullErrorRejected": "Rejeté par le serveur de clés",
-  "recoverbullErrorServiceUnavailable": "Service indisponible. Vérifie ta connexion.",
   "recoverbullErrorInvalidVaultFile": "Fichier de coffre invalide.",
   "recoverbullServerCircuitTimeout": "Tor n'a pas atteint le serveur de sauvegarde à temps.",
   "recoverbullServerTorNetworkUnreachable": "Tor n'a pas pu établir de chemin à travers son réseau.",

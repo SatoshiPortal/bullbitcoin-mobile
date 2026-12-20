@@ -282,10 +282,6 @@
   "transactionDetailLabelTransferFee": "সোয়াপ ফি",
   "sendReviewOriginalFee": "মূল লেনদেনের ফি",
   "sendReviewSenderFee": "প্রেরকের ফি-এর অংশ",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "ঠিকানা",
   "viewerAddressTab": "ঠিকানা",
   "viewerPaymentUriTab": "পেমেন্ট URI",

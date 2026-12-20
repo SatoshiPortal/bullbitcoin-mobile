@@ -1,6 +1,5 @@
 {
   "@@locale": "fi",
-  "pinCodeAuthentication": "Tunnistautuminen",
   "pinCodeCreateTitle": "Luo uusi PIN",
   "pinCodeCreateDescription": "PIN suojaa pääsyn lompakkoosi ja asetuksiin. Pidä se muistettavana.",
   "pinCodeConfirmTitle": "Vahvista uusi PIN",
@@ -12,8 +11,6 @@
   "pinCodeRemoveButton": "Poista PIN",
   "pinCodeContinue": "Jatka",
   "pinCodeConfirm": "Vahvista",
-  "pinCodeLoading": "Ladataan",
-  "pinCodeCheckingStatus": "Tarkistetaan PIN-tilaa",
   "pinCodeProcessing": "Käsitellään",
   "pinCodeSettingUp": "PIN-koodin käyttöönotto",
   "pinCodeBackupRequiredWarning": "Suorita lompakkosi varmuuskopiointi ennen PIN-koodin asettamista",

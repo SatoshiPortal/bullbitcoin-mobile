@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "Eve git",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "Bitcoin'i cüzdanlarınız arasında sorunsuz bir şekilde takas edin. Günlük harcamalar için yalnızca Anında Ödeme Cüzdanında para tutun.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -434,10 +430,13 @@
   "walletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "copiedToClipboard": "Panoya kopyalandı",
   "coreSwapsStatusCompleted": "Tamamlandı",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pending",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "Miktar",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Geri Yükle",
   "swapRescueCreatedLabel": "Oluşturulma",
   "swapRescueIdLabel": "Takas ID",

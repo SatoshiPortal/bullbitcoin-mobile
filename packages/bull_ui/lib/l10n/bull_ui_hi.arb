@@ -282,10 +282,6 @@
   "transactionDetailLabelTransferFee": "स्वैप शुल्क",
   "sendReviewOriginalFee": "मूल लेन-देन का शुल्क",
   "sendReviewSenderFee": "प्रेषक का शुल्क हिस्सा",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "पता",
   "viewerAddressTab": "पता",
   "viewerPaymentUriTab": "भुगतान URI",

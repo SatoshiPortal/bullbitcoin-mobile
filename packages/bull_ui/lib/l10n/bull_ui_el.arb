@@ -278,10 +278,6 @@
   "transactionDetailLabelTransferFee": "Τέλος ανταλλαγής",
   "sendReviewOriginalFee": "Προμήθεια αρχικής συναλλαγής",
   "sendReviewSenderFee": "Μερίδιο προμήθειας του αποστολέα",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Διεύθυνση",
   "viewerAddressTab": "Διεύθυνση",
   "viewerPaymentUriTab": "URI πληρωμής",

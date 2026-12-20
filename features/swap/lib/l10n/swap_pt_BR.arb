@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "Vai para casa",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "Faça swap de Bitcoin entre suas carteiras com facilidade. Mantenha fundos na Carteira de Pagamento Instantâneo apenas para gastos do dia a dia.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -434,10 +430,13 @@
   "walletLoadFailed": "Não foi possível carregar suas carteiras. Verifique sua conexão e tente novamente.",
   "copiedToClipboard": "Copiado para a área de transferência",
   "coreSwapsStatusCompleted": "Completada",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "Pendente",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "Montante",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "Restaurar",
   "swapRescueCreatedLabel": "Criado em",
   "swapRescueIdLabel": "ID do swap",

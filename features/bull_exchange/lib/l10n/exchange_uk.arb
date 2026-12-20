@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Підтримка чату",
   "exchangeSupportChatYesterday": "Погода",
   "exchangeSupportLoginChatRequired": "Щоб отримати підтримку від живого оператора, спершу потрібно увійти у свій обліковий запис Bull Bitcoin. Це абсолютно безкоштовно, KYC не потрібен — лише адреса електронної пошти.",
-  "loginButton": "ЛОГІН",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "retry": "Птиця",
   "settingsAppSettingsTitle": "Налаштування",
@@ -315,9 +314,6 @@
   "exchangeKycCardTitle": "Завершіть КИЇВ",
   "exchangeDcaCancelDialogTitle": "Скасувати Bitcoin Recurring Купити?",
   "transactionHistoryTitle": "Історія транзакцій",
-  "homeActionBuy": "Купити",
-  "homeActionSell": "Продати",
-  "homeActionPay": "Сплатити",
   "homeActionTransfer": "Обміняти",
   "recipientsSearchHint": "Пошук одержувачів за ім’ям або міткою",
   "recipientsScreenTitle": "Вибрати одержувача",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Введіть мітку для цього одержувача",
   "recipientsFieldName": "Ім'я",
   "recipientsFieldNameHint": "Введіть ім'я одержувача",
-  "recipientsFieldRecipientNameLabel": "Ім'я одержувача",
   "recipientsFieldPhoneNumber": "Номер телефону",
   "recipientsFieldPhoneNumberHint": "Введіть номер телефону",
   "recipientsFieldDocumentType": "Тип ID отримувача",
@@ -542,14 +537,6 @@
   "buyConfirmationTimeValue": "~10 хвилин",
   "buyWaitForFreeWithdrawal": "Очікується безкоштовно",
   "buyThatWasFast": "Це було швидко, це не так?",
-  "buyYouBought": "Ви придбали {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyPayoutWillBeSentIn": "Ваша виплата буде відправлена в ",
   "buyAccelerateTransaction": "Прискорення транзакцій",
   "buyAccelerateHeadline": "Отримай швидше",
@@ -615,7 +602,6 @@
   "sellMxnBalance": "МСН Посилання",
   "sellArsBalance": "ARS Баланс",
   "sellCopBalance": "КАП Посилання",
-  "sellPayinAmount": "Сума виплат",
   "sellExchangeRate": "Курс валют",
   "sellPayFromWallet": "Оплатити з гаманця",
   "sellAdvancedSettings": "Розширені налаштування",
@@ -645,8 +631,6 @@
   "payDone": "Сонце",
   "payCopyInvoice": "Статус на сервери",
   "payQrCode": "QR-код",
-  "payOrderDetails": "Деталі замовлення",
-  "paySinpeMonto": "Сума",
   "paySinpeNumeroOrden": "Номер замовлення",
   "paySinpeNumeroComprobante": "Номер довідки",
   "paySinpeBeneficiario": "Бенефіціар",
@@ -755,7 +739,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Ви більше не ввійшли в біржу. Увійдіть знову, щоб змінити гаманці за замовчуванням.",
   "destinationExpectedType": "Введіть або відскануйте дійсний {type}.",
   "exchangeTradingUnavailable": "Торгівля недоступна.",
-  "priceChartShowTooltip": "Показати графік ціни",
   "recipientsErrorSaveOutcomeUnknown": "Не вдалося визначити, чи цього отримувача збережено. Перевірте список отримувачів, перш ніж додавати його знову.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Статус активації невідомий",
   "recipientsConfidentialSepaStatusUnknownDescription": "Не вдалося прочитати статус активації цього отримувача. Зверніться до підтримки, перш ніж використовувати його для Конфіденційного SEPA.",

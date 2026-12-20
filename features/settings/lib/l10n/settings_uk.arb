@@ -60,7 +60,6 @@
   "settingsSuperuserModeDisabledMessage": "Відключений режим суперкористувача.",
   "settingsSuperuserModeUnlockedMessage": "Режим суперкористувацького розблокування!",
   "backupSettingsLabelsButton": "Етикетки",
-  "backupSettingsRecoverBullSettings": "Реcoverbull",
   "electrumTestnet": "Тестування",
   "electrumMainnet": "Головна",
   "transactionHistoryTitle": "Історія транзакцій",

@@ -144,7 +144,6 @@
   "transactionDetailLabelTransferFee": "Commissione di swap",
   "sendReviewOriginalFee": "Commissione della transazione originale",
   "sendReviewSenderFee": "Quota della commissione del mittente",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "Indirizzo",
   "viewerAddressTab": "Indirizzo",
   "viewerPaymentUriTab": "URI di pagamento",

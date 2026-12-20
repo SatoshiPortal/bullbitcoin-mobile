@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "সহায় চেট",
   "exchangeSupportChatYesterday": "কালি",
   "exchangeSupportLoginChatRequired": "মানৱ সহায়তা পাবলৈ, আপুনি প্ৰথমে আপোনাৰ Bull Bitcoin একাউণ্টত লগ ইন কৰিব লাগিব। ই সম্পূৰ্ণ বিনামূলীয়া আৰু কোনো KYC প্ৰয়োজন নাই, কেৱল এটা ইমেইল ঠিকনা।",
-  "loginButton": "লগইন",
   "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",
   "retry": "পুনৰ চেষ্টা কৰক",
   "settingsAppSettingsTitle": "পছন্দসমূহ",
@@ -315,9 +314,6 @@
   "exchangeKycLevelLimited": "সীমিত",
   "exchangeKycCardTitle": "আপোনাৰ KYC সম্পূৰ্ণ কৰক",
   "exchangeKycCardSubtitle": "লেনদেনৰ সীমা আঁতৰাবলৈ",
-  "homeActionBuy": "কিনক",
-  "homeActionSell": "বিক্ৰী কৰক",
-  "homeActionPay": "পৰিশোধ কৰক",
   "homeActionTransfer": "Swap কৰক",
   "recipientsSearchHint": "নাম বা label অনুযায়ী প্ৰাপকক সন্ধান কৰক",
   "recipientsFieldSinpePhoneNumberHint": "দেশৰ ক'ড অবিহনে 8 ডিজিট",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "এই প্ৰাপকৰ বাবে এটা লেবেল দিয়ক",
   "recipientsFieldName": "নাম",
   "recipientsFieldNameHint": "প্ৰাপকৰ নাম দিয়ক",
-  "recipientsFieldRecipientNameLabel": "প্ৰাপকৰ নাম",
   "recipientsFieldPhoneNumber": "ফোন নম্বৰ",
   "recipientsFieldPhoneNumberHint": "ফোন নম্বৰ দিয়ক",
   "recipientsFieldOwnerName": "মালিকৰ নাম",
@@ -534,14 +529,6 @@
   "buyMax": "সৰ্বোচ্চ",
   "buyEnterBitcoinAddress": "Bitcoin ঠিকনা দিয়ক",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "আপুনি {fiatAmount}ৰ বিনিময়ত {amount} কিনিলে",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyPayoutWillBeSentIn": "আপোনাৰ পেআউট পঠোৱা হ'ব ",
   "buyAccelerateTransaction": "লেনদেন ত্বৰান্বিত কৰক",
   "buyAccelerateHeadline": "সোনকালে পাওক",
@@ -739,7 +726,6 @@
   "sellMxnBalance": "MXN ব্যালেন্স",
   "sellArsBalance": "ARS ব্যালেন্স",
   "sellCopBalance": "COP ব্যালেন্স",
-  "sellPayinAmount": "পেইন পৰিমাণ",
   "sellExchangeRate": "বিনিময় হাৰ",
   "sellPayFromWallet": "Wallet-ৰ পৰা পৰিশোধ কৰক",
   "sellInstantPayments": "তাৎক্ষণিক পৰিশোধ",
@@ -774,8 +760,6 @@
   "payCopyInvoice": "Invoice কপি কৰক",
   "payQrCode": "QR Code",
   "paySinpeEnviado": "SINPE ENVIADO!",
-  "payOrderDetails": "অৰ্ডাৰ বিৱৰণ",
-  "paySinpeMonto": "পৰিমাণ",
   "paySinpeNumeroOrden": "অৰ্ডাৰ নম্বৰ",
   "paySinpeNumeroComprobante": "ৰেফাৰেন্স নম্বৰ",
   "paySinpeBeneficiario": "সুবিধাভোগী",
@@ -915,7 +899,6 @@
   "exchangeBitcoinWalletsSessionEnded": "আপুনি এতিয়া Exchange-ত ছাইন ইন কৰা অৱস্থাত নাই। আপোনাৰ ডিফল্ট ৱালেট সম্পাদনা কৰিবলৈ পুনৰ ছাইন ইন কৰক।",
   "destinationExpectedType": "এটা বৈধ {type} দিয়ক বা স্কেন কৰক।",
   "exchangeTradingUnavailable": "ট্ৰেডিং উপলব্ধ নহয়।",
-  "priceChartShowTooltip": "মূল্যৰ চাৰ্ট দেখুৱাওক",
   "recipientsErrorSaveOutcomeUnknown": "এই প্ৰাপকজনক সংৰক্ষণ কৰা হ'ল নে নাই আমি জানিব নোৱাৰিলোঁ। পুনৰ যোগ কৰাৰ আগতে আপোনাৰ প্ৰাপকৰ তালিকা পৰীক্ষা কৰক।",
   "recipientsConfidentialSepaStatusUnknownTitle": "সক্ৰিয়কৰণৰ স্থিতি অজ্ঞাত",
   "recipientsConfidentialSepaStatusUnknownDescription": "আমি এই প্ৰাপকজনৰ সক্ৰিয়কৰণৰ স্থিতি পঢ়িব নোৱাৰিলোঁ। গোপনীয় SEPA-ৰ বাবে ব্যৱহাৰ কৰাৰ আগতে অনুগ্ৰহ কৰি সহায় দলৰ সৈতে যোগাযোগ কৰক।",

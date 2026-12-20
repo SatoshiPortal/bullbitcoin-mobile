@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "receiveStepDetected": "Detected",
-  "receiveStepBroadcast": "Broadcast",
-  "receiveStepClaiming": "Claiming",
-  "receiveStepReceived": "Received",
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -23,10 +19,6 @@
   "receiveLiquid": "Liquid",
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
-  },
-  "receiveLightningInvoice": "Lightning invoice",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
   },
   "receiveLiquidRiskDisclosureLabel": "Payments will be converted to Liquid L-BTC (not BTC). Learn more.",
   "@receiveLiquidRiskDisclosureLabel": {

@@ -49,10 +49,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 লেবেল আমদানি/রপ্তানি",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "bip329LabelsDescription": "BIP329 স্ট্যান্ডার্ড ফরম্যাট ব্যবহার করে ওয়ালেট লেবেল আমদানি বা রপ্তানি করুন।",
   "@bip329LabelsDescription": {
     "description": "Description of BIP329 labels functionality"

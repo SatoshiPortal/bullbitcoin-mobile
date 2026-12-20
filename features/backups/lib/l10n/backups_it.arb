@@ -12,7 +12,6 @@
   "backupWalletPhysicalBackupTag": "Senza fiducia (richiede più tempo)",
   "backupSettingsTested": "Verificato",
   "backupSettingsLabelsButton": "Etichette",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Sei sicuro di saper nascondere e custodire le parole della tua frase di recupero.",
   "backupWalletHowToDecideBackupEncryptedVault": "La cassaforte crittografata ti protegge dai ladri che cercano di rubare il tuo backup. Ti evita anche di perdere accidentalmente il backup, perché viene salvato nel tuo cloud. I provider cloud come Google o Apple non avranno accesso ai tuoi Bitcoin, perché la password di crittografia è troppo complessa. C'è una piccola possibilità che il server web che conserva la chiave di crittografia del backup venga compromesso. In questo caso, la sicurezza del backup nel tuo account cloud potrebbe essere a rischio.",
   "testBackupTranscribe": "Trascrizione",

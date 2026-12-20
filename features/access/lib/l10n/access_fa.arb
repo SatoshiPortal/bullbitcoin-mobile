@@ -62,14 +62,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "بررسی وضعیت PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "تایید اعتبار",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "تنظیم کد PIN خود",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -105,10 +97,6 @@
   "pinCodeConfirm": "تایید",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "بارگیری",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "pinCodeSaveError": "ذخیره پین شما ممکن نبود. لطفاً دوباره تلاش کنید.",
   "pinCodeDeleteError": "حذف پین شما ممکن نبود. لطفاً دوباره تلاش کنید.",

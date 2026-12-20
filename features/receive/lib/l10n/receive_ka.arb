@@ -9,7 +9,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Lightning ინვოისი",
   "receiveAddress": "მიღების მისამართი",
   "receiveTotalFee": "ჯამური საკომისიო",
   "receiveNetworkFee": "ქსელის საკომისიო",

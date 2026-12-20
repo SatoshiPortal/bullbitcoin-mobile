@@ -45,8 +45,6 @@
   "off": "关闭",
   "backUpNow": "立即备份",
   "turnOff": "关闭",
-  "restoreFromBackup": "从备份恢复",
-  "metadataBackup": "元数据备份",
   "metadataBackupBar": "元数据备份",
   "whatIsSaved": "保存的内容",
   "labels": "标签",

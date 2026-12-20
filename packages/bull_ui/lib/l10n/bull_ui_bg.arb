@@ -236,10 +236,6 @@
   "transactionDetailLabelTransferFee": "Такса за обмен",
   "sendReviewOriginalFee": "Такса на първоначалната трансакция",
   "sendReviewSenderFee": "Дял на подателя от таксата",
-  "sendReviewRateUnit": "сатоши/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Адрес",
   "viewerAddressTab": "Адрес",
   "viewerPaymentUriTab": "URI за плащане",

@@ -4,7 +4,6 @@
   "receiveEnterHere": "(on antamatta)",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "bip329LabelsTitle": "BIP329-tunnisteet",
-  "bip329LabelsHeading": "BIP329-tunnisteiden tuonti/vienti",
   "bip329LabelsDescription": "Tuo tai vie lompakon tunnisteet BIP329-standardin mukaisesti.",
   "bip329LabelsImportButton": "Tuo tunnisteet",
   "bip329LabelsExportButton": "Vie tunnisteet",

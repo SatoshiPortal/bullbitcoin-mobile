@@ -48,10 +48,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "다운로드",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Bitcoin Seed 단어를 숨기고 보존하기 위해 자신의 운영 보안 기능을 확신합니다.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"

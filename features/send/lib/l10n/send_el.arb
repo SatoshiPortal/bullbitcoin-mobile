@@ -131,10 +131,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "Στείλε δίκτυο Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNoteHint": "Σημείωση",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -151,17 +147,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "Αυτό είναι το συνολικό ποσό που αφαιρείται από το ποσό που αποστέλλεται",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "Show PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "Στείλε ποσό",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "Το επιλεγμένο utxos δεν καλύπτει απαιτούμενο ποσό",
   "@sendSelectedUtxosInsufficient": {
@@ -174,10 +162,6 @@
   "sendSwapWillTakeTime": "Θα χρειαστεί λίγος χρόνος για να επιβεβαιωθεί",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "Ανοίξτε την κάμερα",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
@@ -203,10 +187,6 @@
   "sendRecipientAddress": "Η διεύθυνση του Recipient",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "Δίκτυο server Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "Ακυρωμένη διεύθυνση πληρωμής Bitcoin ή Invoice",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -328,10 +308,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "Λήψη δικτύου Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -452,10 +428,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "Βάλτε οποιονδήποτε κωδικό Bitcoin ή Lightning QR για να πληρώσει με bitcoin.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "Επιβεβαίωση",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -475,10 +447,6 @@
   "sendErrorInsufficientBalanceForPayment": "Όχι αρκετή ισορροπία για να καλύψει αυτή την πληρωμή",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "Αποδεχόμενο ποσό",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "bitcoinPriceExchangeRateUnavailable": "Η συναλλαγματική ισοτιμία δεν είναι διαθέσιμη. Παρακαλώ δοκιμάστε ξανά αργότερα.",
   "sendEstimatedDeliveryHours": "ώρες",

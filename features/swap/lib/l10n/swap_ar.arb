@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "عودي للمنزل",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "بادل Bitcoin بسلاسة بين محافظك. احتفظ بالأموال في Instant Payment Wallet فقط للإنفاق اليومي.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -434,10 +430,13 @@
   "walletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "coreSwapsStatusCompleted": "مكتملة",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "معلقة",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "المبلغ",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "استعادة",
   "swapRescueCreatedLabel": "تاريخ الإنشاء",
   "swapRescueIdLabel": "معرّف المبادلة",

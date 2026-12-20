@@ -127,10 +127,6 @@
   "@setupBackup": {
     "description": "Wallet setup: Backup check."
   },
-  "setupWallet": "Wallet",
-  "@setupWallet": {
-    "description": "Wallet setup: Wallet."
-  },
   "networkWalletCreateAction": "Create a wallet",
   "@networkWalletCreateAction": {
     "description": "Empty developer network: row creating a new test wallet"

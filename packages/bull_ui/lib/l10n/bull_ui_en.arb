@@ -4,25 +4,39 @@
   "@paymentStepOf": {
     "description": "Current step of a payment in progress, followed by the step name",
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "label": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
     }
   },
   "paymentStepFailed": "Stopped before step {current} of {total} · {label}",
   "@paymentStepFailed": {
     "description": "The first status a stopped payment never reached, followed by its name",
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "label": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
     }
   },
   "paymentStepsLeft": "{count, plural, =0{Complete} =1{1 step left} other{{count} steps left}}",
   "@paymentStepsLeft": {
     "description": "How many steps of a payment remain",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "paymentNetworkBitcoin": "BITCOIN // ON-CHAIN",
@@ -167,10 +181,6 @@
   },
   "amountChangeFailed": "Could not change the amount unit. Please try again.",
   "@amountChangeFailed": {
-    "description": "Shared Bitcoin amount control."
-  },
-  "amountMax": "MAX",
-  "@amountMax": {
     "description": "Shared Bitcoin amount control."
   },
   "amountHidden": "**",
@@ -902,10 +912,6 @@
   "sendReviewSenderFee": "Sender’s fee share",
   "@sendReviewSenderFee": {
     "description": "Transaction confirmation: Sender’s fee share"
-  },
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
   },
   "addressViewerTitle": "Address",
   "@addressViewerTitle": {

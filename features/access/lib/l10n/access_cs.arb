@@ -1,9 +1,5 @@
 {
   "@@locale": "cs",
-  "pinCodeAuthentication": "Ověřování",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeCreateTitle": "Vytvořit nový pin",
   "@pinCodeCreateTitle": {
     "description": "Title for creating a new PIN code"
@@ -43,14 +39,6 @@
   "pinCodeConfirm": "Odeslat",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Čeština",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
-  },
-  "pinCodeCheckingStatus": "Kontrola stavu PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
   },
   "pinCodeProcessing": "Zpracování",
   "@pinCodeProcessing": {

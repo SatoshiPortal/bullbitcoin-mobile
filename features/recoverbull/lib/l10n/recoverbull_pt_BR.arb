@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor não é iniciado",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "Falhado",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "As senhas não coincidem",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "Falhado para exportar o vault do Google Drive",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "Você é capaz de recuperar o acesso a uma carteira Bitcoin perdida",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,28 +127,6 @@
   "recoverbullPasswordRequired": "A senha é necessária",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} segundos",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "A criação de falhas falhou, pode ser o arquivo ou a chave",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "O arquivo de backup do RecoverBull não é válido",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "Falhado para buscar a chave do cofre do servidor",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "Digite seu {inputType} para ver sua chave do cofre.",
   "@recoverbullEnterToView": {
@@ -199,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "Vault não está definido",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "O Tor não conseguiu conectar agora. Tente novamente.",
   "recoverbullDecryptVault": "Descriptografar cofre",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "Falhado para selecionar o cofre",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "O URL deve terminar em .onion",
   "recoverbullServerConfirmTitle": "Servidor de recuperação do cofre",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Teste concluído com sucesso!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "Falhado para buscar cofres do Google Drive",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "Editar",
   "recoverbullPIN": "PIN",
@@ -260,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "Configurações do RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "Servidor de recuperação",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -271,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "A senha não está definida",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "Criptografado Vault criado!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "Taxa limitada. Por favor, tente novamente em {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "Digite uma chave de cofre em vez",
   "@recoverbullEnterVaultKeyInstead": {
@@ -294,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://exemplo.onion",
   "recoverbullLearnMore": "Saiba mais sobre o RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Falhado para excluir o vault do Google Drive",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "Confirmação",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -319,15 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} minuto",
-  "@durationMinute": {
-    "description": "Duration format for singular minute",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Conectado",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -336,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Chave de fenda",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -395,15 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "O Tor está funcionando, mas o servidor de backup não respondeu. Logo após a primeira inicialização isso pode levar um momento.",
-  "durationMinutes": "{minutes}",
-  "@durationMinutes": {
-    "description": "Duration format for plural minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Conexão",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -412,160 +331,18 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "Conectando-se ao Key Server sobre Tor.\nIsto pode demorar até um minuto.",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "Conectando-se ao Key Server sobre Tor.\nIsto pode demorar até um minuto.",
-  "recoverbullMonitoringDisableCancel": "Cancelar",
-  "recoverbullMonitoringServerUnsupported": "Este servidor não suporta o monitoramento de tentativas. Você ainda pode fazer backup e recuperar cofres.",
-  "recoverbullTemporaryStorageNotice": "As configurações e a verificação dos backups não podem ser salvas agora. Você ainda pode aprovar o servidor e recuperar um cofre.",
-  "recoverbullSelectErrorPrefix": "Erro:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullRecoveryBalanceLabel": "Equilíbrio: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "Seu cofre foi importado com sucesso",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullErrorMissingBytes": "Perdendo bytes da resposta Tor. Retira mas se o problema persistir, é um problema conhecido para alguns dispositivos com Tor.",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullRecoveryTitle": "Recuperação do vault do RecoverBull",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "Uma carteira padrão diferente já existe. Você só pode ter uma carteira padrão.",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullSelectFileNotSelectedError": "Arquivo não selecionado",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "A derivação da chave de backup local falhou.",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullSelectVaultSelected": "Vault selecionado",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "Digite a tecla de backup manualmente >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullSelectDriveBackups": "Drive Backups",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "O arquivo de backup selecionado está corrompido.",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
   "recoverbullErrorInvalidVaultFile": "Arquivo de cofre inválido.",
   "@recoverbullErrorInvalidVaultFile": {
     "description": "Error message when vault file format is invalid"
-  },
-  "recoverbullSelectCustomLocationError": "Falhado para selecionar o arquivo do local personalizado",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullSelectNoBackupsFound": "Nenhum backup encontrado",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
-  "recoverbullVaultRecoveryTitle": "Recuperação do vault do RecoverBull",
-  "@recoverbullVaultRecoveryTitle": {
-    "description": "Title for recoverbull vault recovery screen"
-  },
-  "recoverbullErrorServiceUnavailable": "Serviço indisponível. Por favor, verifique a sua ligação.",
-  "@recoverbullErrorServiceUnavailable": {
-    "description": "Error message when key server service is unavailable"
-  },
-  "recoverbullRecoveryContinueButton": "Continue",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
   },
   "recoverbullUnexpectedError": "Erro inesperado",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullSelectDecryptVault": "Descriptografar cofre",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
-  },
-  "recoverbullRecoveryLoadingMessage": "Procurando equilíbrio e transações..",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "Um erro ocorreu. Por favor, tente novamente.",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullErrorUnexpected": "Erro inesperado, veja logs",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
-  },
-  "recoverbullErrorVaultCreatedKeyNotStored": "Falhado: arquivo Vault criado mas chave não armazenado no servidor",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "Arquivo de backup faltando caminho de derivação.",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
-  "recoverbullRecoveryErrorWalletExists": "Esta carteira já existe.",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
   "recoverbullErrorRejected": "Rejeitado pelo servidor chave",
   "@recoverbullErrorRejected": {
     "description": "Error message when request is rejected by the key server"
-  },
-  "recoverbullSelectCustomLocation": "Localização personalizada",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullSelectFetchDriveFilesError": "Falhado para buscar todos os backups de unidade",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullRecoveryTransactionsLabel": "Transações: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullSelectRecoverWallet": "Recuperar Carteira",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "Falhado para selecionar o vault do Google Drive",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
-  },
-  "recoverbullGoogleDriveErrorDisplay": "Erro: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
   },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
@@ -652,45 +429,10 @@
   "recoverbullDriveRestoreSkipped": "Abra o backup de metadados e escolha Restaurar para procurar uma cópia correspondente.",
   "recoverbullDriveRestoreWalletDetail": "Sua carteira foi restaurada a partir do seu cofre criptografado.",
   "recoverbullDriveBackupChangeNotApplied": "A alteração no backup de metadados não foi aplicada",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Serviço de backup sobrecarregado",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Monitoramento de backups indisponível",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "O servidor limitou temporariamente o acesso após muitas tentativas falhas. Se você as reconhece, espere e tente novamente; caso contrário, mova os fundos para uma nova carteira com uma nova mnemônica, proteja todas as cópias de backup e contate o suporte. Nunca revele um segredo.",
-  "durationSecond": "{seconds} segundo",
-  "recoverbullProviderSaveFailed": "Sua chave de recuperação está guardada, mas o arquivo do cofre não pôde ser salvo. Tente salvá-lo novamente.",
   "recoverbullTorTimedOut": "O Tor não terminou de conectar a tempo. A rede pode estar bloqueando o Tor ou estar muito lenta.",
   "recoverbullTorStorage": "O Tor não pôde iniciar neste dispositivo, e isso não é um problema de rede. Reinicie o Bull e tente novamente.",
-  "recoverbullErrorServiceBusy": "O serviço está ocupado. Tente novamente mais tarde.",
-  "recoverbullErrorServiceBusyRetryIn": "O serviço está ocupado. Tente novamente em {retryIn}.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "O servidor relata mais tentativas de backup do que este telefone ou app esperava. Uma reinstalação, outro telefone ou dispositivo, ou sua própria recuperação em outro lugar podem explicar isso. Se você reconhece, nenhuma ação urgente é necessária; caso contrário, trate como um possível comprometimento e abra os detalhes.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "O serviço de backup está perto do limite de identificadores. Tente novamente mais tarde.",
-  "recoverbullReconnecting": "Reconectando",
-  "recoverbullElapsedSinceStart": "Tempo desde o início da tentativa: {duration}",
-  "recoverbullWaitingForTor": "Aguardando o Tor",
-  "recoverbullChecking": "Verificando",
-  "recoverbullReachable": "Acessível",
-  "recoverbullUnreachable": "Inacessível",
   "recoverbullMonitoringTitle": "Monitoramento de backups",
-  "recoverbullMonitoringEnabled": "Monitorar backups",
-  "recoverbullMonitoringCount": "Backups monitorados: {count}",
-  "recoverbullMonitoringLastCheck": "Última verificação bem-sucedida: {date}",
-  "recoverbullMonitoringUncovered": "Nenhum backup está coberto no momento.",
-  "recoverbullMonitoringExplanation": "O RecoverBull usa uma única solicitação global de tentativas e filtra seus backups monitorados localmente.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Este cofre não pertence a esta carteira.",
-  "recoverbullMonitoringDisableTitle": "Desativar o monitoramento de backups?",
-  "recoverbullMonitoringDisableWarning": "Seus backups monitorados serão esquecidos. Reativar o monitoramento não os trará de volta.",
-  "recoverbullMonitoringDisableConfirm": "Desativar",
-  "recoverbullAttemptAlertDetailsTitle": "Detalhes do monitoramento de backups",
-  "recoverbullAttemptAlertReference": "Referência do backup: {reference}",
-  "recoverbullAttemptAlertAttempts": "Tentativas: {observed} / esperadas: {expected}",
-  "recoverbullAttemptAlertWindow": "Janela iniciada: {date}",
-  "recoverbullAttemptAlertAction": "Se você reconhece essas tentativas, nenhuma ação urgente é necessária. Se não, trate como um possível comprometimento: mova os fundos para uma nova carteira com uma nova mnemônica, proteja todas as cópias de backup e contate o suporte.",
-  "recoverbullAttemptAlertLockoutGuidance": "Se você reconhece as tentativas falhas, espere o limite expirar e tente novamente. Se não, considere migrar: mova os fundos para uma nova carteira com uma nova mnemônica, proteja todas as cópias de backup e contate o suporte. Nunca revele sua seed, mnemônica, senha, PIN ou material de chave.",
-  "recoverbullAttemptAlertInformational": "Esta notificação é informativa e por si só não indica um incidente de segurança. Nunca revele sua seed, mnemônica, senha, PIN ou material de chave.",
-  "recoverbullErrorTorConnection": "A conexão de rede não pôde ser estabelecida. Tente novamente.",
-  "recoverbullErrorOnionUnavailable": "O servidor de chaves não pôde ser alcançado. Tente novamente mais tarde.",
-  "recoverbullErrorServiceRefused": "O servidor de chaves recusou a conexão. Tente novamente mais tarde.",
-  "recoverbullErrorConnectionBudget": "O servidor de chaves demorou demais para responder. Tente novamente.",
-  "recoverbullErrorConnectionUnknown": "O servidor de chaves não pôde ser alcançado. Tente novamente.",
   "recoverbullServerCircuitTimeout": "O Tor não alcançou o servidor de backup a tempo.",
   "recoverbullServerTorNetworkUnreachable": "O Tor não conseguiu montar um caminho pela sua rede.",
   "recoverbullServerOnionUnreachable": "O Tor não encontrou o servidor de backup. Ele pode estar offline ou o caminho até ele falhou.",

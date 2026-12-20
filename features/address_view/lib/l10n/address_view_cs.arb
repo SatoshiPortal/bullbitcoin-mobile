@@ -3,10 +3,6 @@
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
   },
-  "addressViewTransactions": "Transakce",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "Žádné adresy",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -18,14 +14,6 @@
   "addressViewBalance": "Čeština",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "Čeština",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "Zobrazit QR kód",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressCardUsedLabel": "Použité",
   "@addressCardUsedLabel": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "Kopírovat adresu",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "Změna",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewChangeAddressesDescription": "Zobrazit peněženku Změna adresy",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "Podrobnosti o adrese",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "Adresa",
   "viewerTapToCopy": "Klepněte pro kopírování",

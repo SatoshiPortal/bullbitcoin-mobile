@@ -278,10 +278,6 @@
   "transactionDetailLabelTransferFee": "ค่าธรรมเนียม Swap",
   "sendReviewOriginalFee": "ค่าธรรมเนียมธุรกรรมเดิม",
   "sendReviewSenderFee": "ส่วนค่าธรรมเนียมของผู้ส่ง",
-  "sendReviewRateUnit": "เบาะ / VB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "ที่อยู่",
   "viewerAddressTab": "ที่อยู่",
   "viewerPaymentUriTab": "Payment URI",

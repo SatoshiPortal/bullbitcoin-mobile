@@ -151,10 +151,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "بازیابی",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "settingsDevModeUnderstandButton": "درک می کنم",
   "@settingsDevModeUnderstandButton": {
     "description": "Button label to acknowledge developer mode warning"

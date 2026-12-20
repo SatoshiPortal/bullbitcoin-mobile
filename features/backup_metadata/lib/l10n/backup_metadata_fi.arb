@@ -45,8 +45,6 @@
   "off": "Pois",
   "backUpNow": "Varmuuskopioi nyt",
   "turnOff": "Poista käytöstä",
-  "restoreFromBackup": "Palauta varmuuskopiosta",
-  "metadataBackup": "Metatietojen varmuuskopiointi",
   "metadataBackupBar": "Metatietojen varmuuskopiointi",
   "whatIsSaved": "Mitä tallennetaan",
   "labels": "Tunnisteet",

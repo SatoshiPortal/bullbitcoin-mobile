@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "pinCodeAuthentication": "Authentication",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeCreateTitle": "Create new pin",
   "@pinCodeCreateTitle": {
     "description": "Title for creating a new PIN code"
@@ -47,14 +43,6 @@
   "pinCodeConfirm": "Confirm",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Loading",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
-  },
-  "pinCodeCheckingStatus": "Checking PIN status",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
   },
   "pinCodeProcessing": "Processing",
   "@pinCodeProcessing": {

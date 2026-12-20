@@ -62,14 +62,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "PIN statüsünü kontrol edin",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "Kimlik Doğrulama",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "PIN kodunuzu yapılandırın",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -105,10 +97,6 @@
   "pinCodeConfirm": "Onay Onay Onay Onaylandı",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Yükleniyor",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "pinCodeSaveError": "PIN kodunuz kaydedilemedi. Lütfen tekrar deneyin.",
   "pinCodeDeleteError": "PIN kodunuz silinemedi. Lütfen tekrar deneyin.",

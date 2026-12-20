@@ -132,10 +132,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "পাঠানোর নেটওয়ার্ক ফি",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNetworkLightning": "লাইটনিং নেটওয়ার্ক",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
@@ -148,17 +144,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "পাঠানো পরিমাণ থেকে মোট ফি কাটা হয়েছে।",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "PSBT দেখান",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "পাঠানোর পরিমাণ",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "নির্বাচিত UTXO প্রয়োজনীয় পরিমাণ কভার করে না",
   "@sendSelectedUtxosInsufficient": {
@@ -171,10 +159,6 @@
   "sendSwapWillTakeTime": "নিশ্চিত করতে কিছুটা সময় লাগবে।",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "ক্যামেরা খুলুন",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "বদল আইডি",
   "@sendSwapId": {
@@ -200,10 +184,6 @@
   "sendRecipientAddress": "প্রাপকের ঠিকানা",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "বিটকয়েন পেমেন্ট ঠিকানা বা ইনভয়েস অবৈধ",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -325,10 +305,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "পুনরায় চেষ্টা করুন",
   "@retry": {
     "description": "Generic retry button label"
@@ -449,10 +425,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "Bitcoin দিয়ে পেমেন্ট করতে যেকোনো Bitcoin বা Lightning QR code স্ক্যান করুন।",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "নিশ্চিত করুন",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -472,10 +444,6 @@
   "sendErrorInsufficientBalanceForPayment": "এই পেমেন্ট কভার করতে যথেষ্ট ব্যালেন্স নেই",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "প্রাপ্ত পরিমাণ",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "transactionNoteHint": "নোট",
   "@transactionNoteHint": {

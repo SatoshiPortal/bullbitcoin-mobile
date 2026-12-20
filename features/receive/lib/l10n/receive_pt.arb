@@ -18,7 +18,6 @@
   },
   "receiveNewAddress": "Novo endereço",
   "receiveNetworkFee": "Taxa de rede",
-  "receiveLightningInvoice": "Fatura de relâmpago",
   "receiveVerifyAddressError": "Incapaz de verificar o endereço: Falta de informações de carteira ou endereço",
   "copyDialogButton": "Entendido",
   "transactionNetworkBitcoin": "Bitcoin",

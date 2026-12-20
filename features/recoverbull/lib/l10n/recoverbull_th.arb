@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor ไม่ได้เริ่มต้น",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "บ้าน",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "รหัสผ่านไม่ตรงกับรหัสผ่าน",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "ค้นหาการส่งออกจาก Google Drive",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "คุณสามารถกู้คืนการเข้าถึงกระเป๋าสตางค์ Bitcoin",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,28 +127,6 @@
   "recoverbullPasswordRequired": "รหัสผ่าน",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} วินาที",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "สร้างไฟล์ล้มเหลว, สามารถไฟล์หรือคีย์",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "กู้คืนไฟล์สแกน",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "จัดเรียงคีย์คีย์จากเซิร์ฟเวอร์",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "โปรดป้อน {inputType} ไปยังมุมมองของคุณ.",
   "@recoverbullEnterToView": {
@@ -199,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "Vault ไม่ได้ตั้งค่า",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "ขณะนี้ Tor เชื่อมต่อไม่สำเร็จ โปรดลองอีกครั้ง",
   "recoverbullDecryptVault": "ถอดรหัส",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "ค้นหาเลือก vault",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "URL ต้องลงท้ายด้วย .onion",
   "recoverbullServerConfirmTitle": "เซิร์ฟเวอร์กู้คืนวอลต์",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "ทดสอบเสร็จสมบูรณ์!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "มองหา PK จาก Google Drive",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "แก้ไข",
   "recoverbullPIN": "รหัส PIN",
@@ -260,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "การตั้งค่า RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "การกู้คืนเซิร์ฟเวอร์",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -271,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "รหัสผ่าน",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "การเข้ารหัส Vault!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "ถูกจำกัดอัตราการใช้งาน กรุณาลองใหม่อีกครั้งใน {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "ใส่คีย์",
   "@recoverbullEnterVaultKeyInstead": {
@@ -294,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "เรียนรู้เพิ่มเติมเกี่ยวกับ RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "เก็บลบจาก Google Drive",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "ยืนยัน",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -319,15 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} นาที",
-  "@durationMinute": {
-    "description": "Duration format for singular minute",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "เชื่อมต่อ",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -336,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "วิดีโอ",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -395,15 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "Tor ทำงานอยู่ แต่เซิร์ฟเวอร์สำรองข้อมูลไม่ตอบสนอง หลังจากเริ่มครั้งแรกอาจใช้เวลาสักครู่",
-  "durationMinutes": "{minutes} นาที",
-  "@durationMinutes": {
-    "description": "Duration format for plural minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "การเชื่อมต่อการเชื่อมต่อ",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -412,163 +331,21 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "เชื่อมต่อกับเซิร์ฟเวอร์\nคุณสามารถเพิ่มนาที.",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "เชื่อมต่อกับเซิร์ฟเวอร์\nคุณสามารถเพิ่มนาที.",
-  "recoverbullMonitoringDisableCancel": "ยกเลิก",
-  "recoverbullMonitoringServerUnsupported": "เซิร์ฟเวอร์นี้ไม่รองรับการติดตามความพยายาม คุณยังสามารถสำรองและกู้คืนห้องนิรภัยได้",
-  "recoverbullTemporaryStorageNotice": "ขณะนี้ไม่สามารถบันทึกการตั้งค่าและการยืนยันข้อมูลสำรองได้ คุณยังสามารถอนุมัติเซิร์ฟเวอร์และกู้คืนห้องนิรภัยได้",
-  "recoverbullGoogleDriveErrorDisplay": "ข้อผิดพลาด: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "การเปิดใช้งานของคุณประสบความสําเร็จ",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullSelectErrorPrefix": "ข้อผิดพลาด:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullRecoveryBalanceLabel": "สมดุล: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "วันหมดอายุจาก Tor ผู้สมัคร แต่หากมีปัญหาที่ได้รับการยอมรับว่าเป็นปัญหาบางอย่างสําหรับรถ.",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "กระเป๋าเริ่มต้นที่แตกต่างกันที่มีอยู่ คุณสามารถใช้กระเป๋าเงินเริ่มต้น.",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullRecoveryTitle": "การกู้คืนข้อผิดพลาด",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "สํารองข้อมูลท้องถิ่น.",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullSelectFileNotSelectedError": "ไฟล์ไม่เลือก",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullSelectVaultSelected": "ค่าเริ่มต้น",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "ใส่การสํารองข้อมูลด้วยตนเอง >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "ไฟล์ที่เลือกเป็นความเสียหาย.",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
-  "recoverbullSelectDriveBackups": "การสํารองข้อมูล",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
   "recoverbullErrorInvalidVaultFile": "ไฟล์ที่ปิดการใช้งาน.",
   "@recoverbullErrorInvalidVaultFile": {
     "description": "Error message when vault file format is invalid"
   },
-  "recoverbullSelectCustomLocationError": "เลือกไฟล์จากรายการที่กําหนดเอง",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullSelectNoBackupsFound": "ไม่มีการสํารองข้อมูล",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
-  "recoverbullVaultRecoveryTitle": "การกู้คืนข้อผิดพลาด",
-  "@recoverbullVaultRecoveryTitle": {
-    "description": "Title for recoverbull vault recovery screen"
-  },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
-  },
-  "recoverbullErrorServiceUnavailable": "บริการ โปรดตรวจสอบการเชื่อมต่อของคุณ.",
-  "@recoverbullErrorServiceUnavailable": {
-    "description": "Error message when key server service is unavailable"
-  },
-  "recoverbullRecoveryContinueButton": "อ่านต่อ",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
-  },
-  "recoverbullSelectDecryptVault": "ถอดรหัส",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
   },
   "recoverbullUnexpectedError": "ความผิดพลาด",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullRecoveryLoadingMessage": "กําลังมองหายอดคงเหลือและการทําธุรกรรม ..",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "ข้อผิดพลาดเกิดขึ้น กรุณาลองอีกครั้ง.",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullErrorVaultCreatedKeyNotStored": "บ้าน: ไฟล์ Vault สร้างขึ้น แต่คีย์ไม่เก็บไว้ในเซิร์ฟเวอร์",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullRecoveryErrorWalletExists": "กระเป๋านี้มีอยู่.",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
-  "recoverbullErrorUnexpected": "ข้อผิดพลาดที่ผิดพลาด, ดูบันทึก",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
-  },
-  "recoverbullSelectFetchDriveFilesError": "ค้นหาการสํารองข้อมูลทั้งหมด",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullRecoveryTransactionsLabel": "การทําธุรกรรม: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "การสํารองข้อมูลไฟล์หายไป.",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
   "recoverbullErrorRejected": "เปลี่ยนเซิร์ฟเวอร์",
   "@recoverbullErrorRejected": {
     "description": "Error message when request is rejected by the key server"
-  },
-  "recoverbullSelectRecoverWallet": "การกู้คืนกระเป๋าสตางค์",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullSelectCustomLocation": "รายการที่กําหนดเอง",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "ค้นหาเลือก vault จาก Google Drive",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
   },
   "backupKeyWarningMessage": "คําเตือน: ระมัดระวังที่คุณประหยัดเงิน.",
   "backupKeySeparationWarning": "มันเป็นสิ่งสําคัญที่คุณไม่ได้บันทึกการสํารองข้อมูลคีย์เดียวกันที่ทุกที่ที่คุณบันทึกไฟล์ของคุณ เป็นเจ้าของอุปกรณ์แยกต่างหากหรือแยกคลาวด์.",
@@ -652,45 +429,10 @@
   "recoverbullDriveRestoreSkipped": "เปิดการสำรองข้อมูลเมตาและเลือกคืนค่าเพื่อค้นหาสำเนาที่ตรงกัน",
   "recoverbullDriveRestoreWalletDetail": "กู้คืนกระเป๋าเงินจากห้องนิรภัยที่เข้ารหัสแล้ว",
   "recoverbullDriveBackupChangeNotApplied": "ไม่ได้ใช้การเปลี่ยนแปลงการสำรองข้อมูลเมตา",
-  "recoverbullAttemptMonitoringServicePressureTitle": "บริการสำรองข้อมูลมีภาระสูง",
-  "recoverbullAttemptMonitoringUnavailableTitle": "ไม่สามารถติดตามการสำรองข้อมูลได้",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "เซิร์ฟเวอร์จำกัดการเข้าถึงชั่วคราวหลังจากมีความพยายามล้มเหลวมากเกินไป หากคุณรู้จักความพยายามเหล่านี้ โปรดรอแล้วลองอีกครั้ง มิฉะนั้นให้ย้ายเงินไปยังกระเป๋าเงินใหม่ที่มีวลีช่วยจำใหม่ เก็บสำรองข้อมูลทุกชุดให้ปลอดภัย และติดต่อฝ่ายสนับสนุน อย่าเปิดเผยความลับใด ๆ",
-  "durationSecond": "{seconds} วินาที",
-  "recoverbullProviderSaveFailed": "คีย์กู้คืนของคุณถูกบันทึกแล้ว แต่ไม่สามารถบันทึกไฟล์ Vault ได้ โปรดลองบันทึกอีกครั้ง",
   "recoverbullTorTimedOut": "Tor เชื่อมต่อไม่ทันเวลา เครือข่ายอาจปิดกั้น Tor หรือช้าเกินไป",
   "recoverbullTorStorage": "Tor เริ่มทำงานบนอุปกรณ์นี้ไม่ได้ และนี่ไม่ใช่ปัญหาเครือข่าย โปรดรีสตาร์ท Bull แล้วลองอีกครั้ง",
-  "recoverbullErrorServiceBusy": "บริการไม่ว่าง โปรดลองอีกครั้งภายหลัง",
-  "recoverbullErrorServiceBusyRetryIn": "บริการไม่ว่าง โปรดลองอีกครั้งใน {retryIn}",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "เซิร์ฟเวอร์รายงานความพยายามสำรองข้อมูลมากกว่าที่โทรศัพท์หรือแอปนี้คาดไว้ การติดตั้งใหม่ การใช้โทรศัพท์หรืออุปกรณ์อื่น หรือการที่คุณกู้คืนที่อื่นด้วยตนเอง อาจอธิบายเรื่องนี้ได้ หากคุณรู้จักความพยายามเหล่านี้ ไม่จำเป็นต้องดำเนินการเร่งด่วน มิฉะนั้นให้ถือว่าเป็นการถูกบุกรุกที่อาจเกิดขึ้นและเปิดดูรายละเอียด",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "บริการสำรองข้อมูลใกล้ถึงขีดจำกัดจำนวนตัวระบุ โปรดลองอีกครั้งภายหลัง",
-  "recoverbullReconnecting": "กำลังเชื่อมต่อใหม่",
-  "recoverbullElapsedSinceStart": "เวลาที่ผ่านไปตั้งแต่เริ่มความพยายาม: {duration}",
-  "recoverbullWaitingForTor": "กำลังรอ Tor",
-  "recoverbullChecking": "กำลังตรวจสอบ",
-  "recoverbullReachable": "เข้าถึงได้",
-  "recoverbullUnreachable": "เข้าถึงไม่ได้",
   "recoverbullMonitoringTitle": "การติดตามการสำรองข้อมูล",
-  "recoverbullMonitoringEnabled": "ติดตามการสำรองข้อมูล",
-  "recoverbullMonitoringCount": "การสำรองข้อมูลที่ติดตาม: {count}",
-  "recoverbullMonitoringLastCheck": "การตรวจสอบสำเร็จครั้งล่าสุด: {date}",
-  "recoverbullMonitoringUncovered": "ขณะนี้ยังไม่มีการสำรองข้อมูลที่ถูกครอบคลุม",
-  "recoverbullMonitoringExplanation": "RecoverBull ใช้คำขอความพยายามชุดเดียวและกรองการสำรองข้อมูลที่คุณติดตามไว้ในเครื่อง",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Vault นี้ไม่ได้เป็นของกระเป๋าเงินนี้",
-  "recoverbullMonitoringDisableTitle": "ปิดการติดตามการสำรองข้อมูลหรือไม่",
-  "recoverbullMonitoringDisableWarning": "การสำรองข้อมูลที่คุณติดตามจะถูกลืม การเปิดการติดตามอีกครั้งจะไม่นำกลับมา",
-  "recoverbullMonitoringDisableConfirm": "ปิด",
-  "recoverbullAttemptAlertDetailsTitle": "รายละเอียดการติดตามการสำรองข้อมูล",
-  "recoverbullAttemptAlertReference": "ข้อมูลอ้างอิงการสำรองข้อมูล: {reference}",
-  "recoverbullAttemptAlertAttempts": "ความพยายาม: {observed} / คาดไว้: {expected}",
-  "recoverbullAttemptAlertWindow": "ช่วงเวลาเริ่มเมื่อ: {date}",
-  "recoverbullAttemptAlertAction": "หากคุณรู้จักความพยายามเหล่านี้ ไม่จำเป็นต้องดำเนินการเร่งด่วน หากไม่รู้จัก ให้ถือว่าเป็นการถูกบุกรุกที่อาจเกิดขึ้น: ย้ายเงินไปยังกระเป๋าเงินใหม่ที่มีวลีช่วยจำใหม่ เก็บสำรองข้อมูลทุกชุดให้ปลอดภัย และติดต่อฝ่ายสนับสนุน",
-  "recoverbullAttemptAlertLockoutGuidance": "หากคุณรู้จักความพยายามที่ล้มเหลวเหล่านี้ โปรดรอให้ขีดจำกัดสิ้นสุดแล้วลองอีกครั้ง หากไม่รู้จัก ให้พิจารณาการย้าย: ย้ายเงินไปยังกระเป๋าเงินใหม่ที่มีวลีช่วยจำใหม่ เก็บสำรองข้อมูลทุกชุดให้ปลอดภัย และติดต่อฝ่ายสนับสนุน อย่าเปิดเผย seed วลีช่วยจำ รหัสผ่าน PIN หรือข้อมูลคีย์ของคุณ",
-  "recoverbullAttemptAlertInformational": "การแจ้งเตือนนี้เป็นข้อมูลเท่านั้น และไม่ได้บ่งชี้เหตุการณ์ด้านความปลอดภัยด้วยตัวเอง อย่าเปิดเผย seed วลีช่วยจำ รหัสผ่าน PIN หรือข้อมูลคีย์ของคุณ",
-  "recoverbullErrorTorConnection": "ไม่สามารถสร้างการเชื่อมต่อเครือข่ายได้ โปรดลองอีกครั้ง",
-  "recoverbullErrorOnionUnavailable": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์คีย์ได้ โปรดลองอีกครั้งภายหลัง",
-  "recoverbullErrorServiceRefused": "เซิร์ฟเวอร์คีย์ปฏิเสธการเชื่อมต่อ โปรดลองอีกครั้งภายหลัง",
-  "recoverbullErrorConnectionBudget": "เซิร์ฟเวอร์คีย์ใช้เวลาตอบสนองนานเกินไป โปรดลองอีกครั้ง",
-  "recoverbullErrorConnectionUnknown": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์คีย์ได้ โปรดลองอีกครั้ง",
   "recoverbullServerCircuitTimeout": "Tor ไปไม่ถึงเซิร์ฟเวอร์สำรองข้อมูลทันเวลา",
   "recoverbullServerTorNetworkUnreachable": "Tor สร้างเส้นทางผ่านเครือข่ายของตนไม่ได้",
   "recoverbullServerOnionUnreachable": "Tor หาเซิร์ฟเวอร์สำรองข้อมูลไม่พบ อาจออฟไลน์หรือเส้นทางไปถึงล้มเหลว",

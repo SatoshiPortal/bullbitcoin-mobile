@@ -126,8 +126,6 @@
   "@claimableHeight": {},
   "claimTxid": "Claim transaction",
   "@claimTxid": {},
-  "renewalSubmitted": "Renewal submitted",
-  "@renewalSubmitted": {},
   "arkServer": "Ark server",
   "@arkServer": {},
   "primaryChainSource": "Primary Esplora",
@@ -148,16 +146,8 @@
   "@maximumVtxo": {},
   "boardConfirmations": "Board confirmations",
   "@boardConfirmations": {},
-  "roundInterval": "Round interval (seconds)",
-  "@roundInterval": {},
-  "vtxoLifetime": "VTXO lifetime (blocks)",
-  "@vtxoLifetime": {},
   "renewalThreshold": "Renewal threshold (blocks)",
   "@renewalThreshold": {},
-  "publicServerKey": "Public server key",
-  "@publicServerKey": {},
-  "sendFromArk": "Send from Ark",
-  "@sendFromArk": {},
   "sendFromArkAccount": "Send from Ark ({account})",
   "@sendFromArkAccount": {
     "placeholders": {
@@ -206,8 +196,6 @@
   "@exitProgressClaimBroadcast": {},
   "exitProgressConfirmed": "Confirmed",
   "@exitProgressConfirmed": {},
-  "spendableInSats": "Spendable (sats)",
-  "@spendableInSats": {},
   "operationPrepared": "Prepared",
   "@operationPrepared": {},
   "operationAdmitted": "Admitted",
@@ -228,10 +216,6 @@
   "@operationUnknown": {},
   "operationConflicted": "Conflicting transaction observed",
   "@operationConflicted": {},
-  "observedActivity": "Observed activity",
-  "@observedActivity": {},
-  "activityObservationsUnavailable": "Activity observations unavailable",
-  "@activityObservationsUnavailable": {},
   "movementBoard": "Board",
   "@movementBoard": {},
   "movementPayment": "Payment",
@@ -258,12 +242,6 @@
   "@boardSourceWallet": {
     "description": "Board review: the wallet the bitcoin moves from"
   },
-  "boardMinerFeeInSats": "Miner fee (sats)",
-  "@boardMinerFeeInSats": {},
-  "boardArkFeeInSats": "Ark board fee (sats)",
-  "@boardArkFeeInSats": {},
-  "boardSourceDebitInSats": "Source debit (sats)",
-  "@boardSourceDebitInSats": {},
   "exitMaximumClaimFee": "Maximum claim fee (sats)",
   "@exitMaximumClaimFee": {},
   "abandonedBoardState": "Abandoned board (never signed)",
@@ -333,20 +311,12 @@
   "@paymentAddressHint": {
     "description": "Ark payment journey label"
   },
-  "paymentScanHint": "Scan a payment address or invoice.",
-  "@paymentScanHint": {
-    "description": "Ark payment journey label"
-  },
   "openCamera": "Open the Camera",
   "@openCamera": {
     "description": "Ark payment journey label"
   },
   "cameraUnavailable": "Camera is unavailable. Enter the recipient's address.",
   "@cameraUnavailable": {
-    "description": "Ark payment journey label"
-  },
-  "confirmSend": "Confirm Send",
-  "@confirmSend": {
     "description": "Ark payment journey label"
   },
   "paymentSent": "Payment sent",
@@ -459,10 +429,6 @@
   },
   "operationRenewalStarted": "Renewal started",
   "@operationRenewalStarted": {
-    "description": "Native operation review outcome or estimate"
-  },
-  "emergencyExitStarted": "Emergency exit started",
-  "@emergencyExitStarted": {
     "description": "Native operation review outcome or estimate"
   },
   "operationEstimatedNet": "Estimated net amount",
@@ -587,29 +553,9 @@
   "@settingsWalletRow": {
     "description": "Ark settings row opening the Ark account page"
   },
-  "boardConfirmTitle": "Confirm board",
-  "@boardConfirmTitle": {
-    "description": "Heading of the Board funding review"
-  },
   "boardArkFee": "Ark boarding fee",
   "@boardArkFee": {
     "description": "Fee the Ark server charges to board, from the funding review"
-  },
-  "boardFees": "Fees",
-  "@boardFees": {
-    "description": "Board review: total of the network fee and the Ark boarding fee, expandable to show each"
-  },
-  "boardFeesShow": "Show fee details",
-  "@boardFeesShow": {
-    "description": "Board review: accessibility label to expand the fee breakdown"
-  },
-  "boardFeesHide": "Hide fee details",
-  "@boardFeesHide": {
-    "description": "Board review: accessibility label to collapse the fee breakdown"
-  },
-  "boardArkReceives": "Receive amount",
-  "@boardArkReceives": {
-    "description": "Net amount credited to the Ark balance after boarding"
   },
   "boardTotalDebit": "Total debited",
   "@boardTotalDebit": {
@@ -627,21 +573,9 @@
   "@boardCompleted": {
     "description": "Board reported as completed by the backend"
   },
-  "boardFundingTransaction": "Funding transaction",
-  "@boardFundingTransaction": {
-    "description": "Board started screen: heading above the on-chain transaction that funds the Board"
-  },
-  "boardCopyFundingTransaction": "Copy funding transaction ID",
-  "@boardCopyFundingTransaction": {
-    "description": "Board started screen: accessibility label of the copy button"
-  },
   "defaultBitcoinWalletLabel": "Secure Bitcoin",
   "@defaultBitcoinWalletLabel": {
     "description": "Name of the default Bitcoin wallet, same as the app's globalDefaultBitcoinWalletLabel"
-  },
-  "boardOperationHeading": "Board operation",
-  "@boardOperationHeading": {
-    "description": "Heading of the submitted Board operation card"
   },
   "walletArkSettings": "Ark settings",
   "@walletArkSettings": {
@@ -671,14 +605,6 @@
   "@movementAmountReceived": {
     "description": "Ark movement details: amount of an incoming movement"
   },
-  "movementAmountSent": "Amount sent",
-  "@movementAmountSent": {
-    "description": "Ark movement details: amount of an outgoing movement"
-  },
-  "movementAmount": "Amount",
-  "@movementAmount": {
-    "description": "Ark movement details: amount of a movement without a known direction"
-  },
   "movementFee": "Transaction fee",
   "@movementFee": {
     "description": "Ark movement details: fee, worded as for app transactions"
@@ -686,10 +612,6 @@
   "movementStatus": "Status",
   "@movementStatus": {
     "description": "Ark movement details: status row"
-  },
-  "movementDate": "Date",
-  "@movementDate": {
-    "description": "Ark movement details: when the movement was created"
   },
   "walletActivityEmptyTitle": "No transactions yet.",
   "@walletActivityEmptyTitle": {
@@ -720,18 +642,6 @@
   "@exitSendOnChain": {
     "description": "Ark emergency exit flow"
   },
-  "exitListUnknownTitle": "Couldn’t confirm your emergency exits",
-  "@exitListUnknownTitle": {
-    "description": "Ark emergency exit flow"
-  },
-  "exitListUnknownBody": "Exit information is unavailable or out of date. Refresh to check again.",
-  "@exitListUnknownBody": {
-    "description": "Ark emergency exit flow"
-  },
-  "exitTryAgain": "Try again",
-  "@exitTryAgain": {
-    "description": "Ark emergency exit flow"
-  },
   "exitRowSemantics": "{amount}, {status}. Show details",
   "@exitRowSemantics": {
     "description": "Ark emergency exit flow",
@@ -740,15 +650,6 @@
         "type": "String"
       },
       "status": {
-        "type": "String"
-      }
-    }
-  },
-  "exitClaimableAt": "Claimable at block {height}",
-  "@exitClaimableAt": {
-    "description": "Ark emergency exit flow",
-    "placeholders": {
-      "height": {
         "type": "String"
       }
     }
@@ -838,10 +739,6 @@
   "@exitDetailUnknown": {
     "description": "Ark emergency exit flow"
   },
-  "exitContinue": "Continue exit",
-  "@exitContinue": {
-    "description": "Ark emergency exit flow"
-  },
   "exitReviewClaim": "Review claim",
   "@exitReviewClaim": {
     "description": "Ark emergency exit flow"
@@ -905,14 +802,6 @@
   },
   "exitReviewExit": "Review exit",
   "@exitReviewExit": {
-    "description": "Ark emergency exit flow"
-  },
-  "exitIrreversible": "This can’t be undone. Network fees are paid from your on-chain fee reserve and may change. Keep the app open: an exit only moves forward while you review each step. The quoted fees are shown on the next screen before you confirm.",
-  "@exitIrreversible": {
-    "description": "Ark emergency exit flow"
-  },
-  "exitHoldToContinue": "Hold to continue",
-  "@exitHoldToContinue": {
     "description": "Ark emergency exit flow"
   },
   "exitKeepHolding": "Keep holding…",
@@ -1032,19 +921,6 @@
   "@vtxosExpiring": {
     "description": "Ark VTXOs screen"
   },
-  "vtxosLockedReason": "Locked · {reason}",
-  "@vtxosLockedReason": {
-    "description": "Ark VTXOs screen",
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "vtxosJoiningRound": "Joining the next round",
-  "@vtxosJoiningRound": {
-    "description": "Ark VTXOs screen"
-  },
   "vtxosRowSemantics": "{amount}, {status}. Show details",
   "@vtxosRowSemantics": {
     "description": "Ark VTXOs screen",
@@ -1160,10 +1036,6 @@
   "@vtxosLockedNote": {
     "description": "Ark VTXOs screen"
   },
-  "vtxosLockedRoundNote": "Joining the next round. This VTXO can’t be spent or renewed until that finishes.",
-  "@vtxosLockedRoundNote": {
-    "description": "Ark VTXOs screen"
-  },
   "vtxosRenew": "Renew",
   "@vtxosRenew": {
     "description": "Ark VTXOs screen"
@@ -1276,7 +1148,6 @@
   "exitStartNote": "This can’t be undone. Network fees are paid from your Secure Bitcoin wallet as the exit moves forward, and may change. Keep the app open so the exit keeps moving. After the exit delay, the app claims the funds to the wallet you chose.",
   "operationExitStarted": "Emergency exit started",
   "movementAddress": "Address",
-  "movementConfirmationTime": "Confirmation time",
   "vtxosIncomplete": "Some VTXO details are still loading. Pull down to refresh.",
   "arkLoadFailedTitle": "Couldn’t load Ark",
   "tryAgain": "Try again",
@@ -1289,67 +1160,13 @@
       }
     }
   },
-  "renewalDelegated": "Renewal started. Your warning stays until replacement VTXOs are observed.",
-  "@renewalDelegated": {},
   "expiryHeight": "Expiry block height",
   "@expiryHeight": {},
   "minimumBoard": "Minimum boarding amount (sats)",
   "@minimumBoard": {},
-  "pendingInSats": "Pending (sats)",
-  "@pendingInSats": {},
-  "reserveInSats": "On-chain fee reserve (sats)",
-  "@reserveInSats": {},
-  "observedTimeUtc": "Observed time (UTC)",
-  "@observedTimeUtc": {},
-  "boardDestination": "Board destination: {account}",
-  "@boardDestination": {
-    "placeholders": {
-      "account": {
-        "type": "String"
-      }
-    }
-  },
-  "boardFastPolicy": "FAST fee policy only. No fee speed selection.",
-  "@boardFastPolicy": {},
-  "boardFeeReview": "The actual miner fee and source debit are determined in the future funding review.",
-  "@boardFeeReview": {},
-  "boardValidUntil": "Review valid until (UTC)",
-  "@boardValidUntil": {},
   "maxUnavailable": "Max is unavailable without a current fast-fee estimate.",
   "@maxUnavailable": {
     "description": "Maximum remains disabled when no applicable miner fee quote exists"
-  },
-  "boardAction": "Board",
-  "@boardAction": {
-    "description": "Continue from the Board amount form to the actual funding review"
-  },
-  "vtxoAnchor": "Anchor",
-  "@vtxoAnchor": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoBlocksRemaining": "Blocks remaining",
-  "@vtxoBlocksRemaining": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoTotal": "Total value",
-  "@vtxoTotal": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoEmptyTitle": "No VTXOs",
-  "@vtxoEmptyTitle": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoEmptyBody": "Your VTXOs will appear here once you receive funds.",
-  "@vtxoEmptyBody": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoNoMatches": "No VTXOs match this filter.",
-  "@vtxoNoMatches": {
-    "description": "Ark VTXO or emergency exit presentation"
-  },
-  "vtxoCount": "VTXOs",
-  "@vtxoCount": {
-    "description": "Ark VTXO or emergency exit presentation"
   },
   "exitWaitingForFunds": "Your emergency exit is waiting for fees. Add at least {amount} to your Secure Bitcoin wallet and it continues on its own.",
   "@exitWaitingForFunds": {
@@ -1383,10 +1200,6 @@
   "@exitViewDetails": {
     "description": "Switch to the details of an emergency exit"
   },
-  "exitViewsLabel": "Exit views",
-  "@exitViewsLabel": {
-    "description": "Accessible name of the Status and Details switch on an emergency exit"
-  },
   "paymentViewStatus": "Status",
   "@paymentViewStatus": {
     "description": "Switch to the status of an Ark payment or Board"
@@ -1394,10 +1207,6 @@
   "paymentViewDetails": "Details",
   "@paymentViewDetails": {
     "description": "Switch to the details of an Ark payment or Board"
-  },
-  "paymentViewsLabel": "Payment views",
-  "@paymentViewsLabel": {
-    "description": "Accessible name of the Status and Details switch on an Ark payment or Board"
   },
   "detailsDate": "Date",
   "@detailsDate": {

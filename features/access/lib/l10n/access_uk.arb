@@ -1,6 +1,5 @@
 {
   "@@locale": "uk",
-  "pinCodeAuthentication": "Аутентифікація",
   "pinCodeCreateTitle": "Створення нового штифта",
   "pinCodeCreateDescription": "Ваш PIN захищає доступ до вашого гаманця та налаштувань. Збережіть його незабутнім.",
   "pinCodeConfirmTitle": "Підтвердити новий штифт",
@@ -12,8 +11,6 @@
   "pinCodeRemoveButton": "Видалення безпеки PIN",
   "pinCodeContinue": "Продовжити",
   "pinCodeConfirm": "Підтвердження",
-  "pinCodeLoading": "Завантаження",
-  "pinCodeCheckingStatus": "Перевірка стану PIN",
   "pinCodeProcessing": "Переробка",
   "pinCodeSettingUp": "Налаштування коду PIN",
   "pinCodeBackupRequiredWarning": "Будь ласка, виконайте резервне копіювання гаманця перед встановленням PIN-коду",

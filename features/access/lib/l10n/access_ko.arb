@@ -62,14 +62,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "PIN 상태 확인",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "회사연혁",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "PIN 코드를 설정",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -105,10 +97,6 @@
   "pinCodeConfirm": "제품정보",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "제품정보",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "pinCodeSaveError": "PIN을 저장할 수 없습니다. 다시 시도해 주세요.",
   "pinCodeDeleteError": "PIN을 삭제할 수 없습니다. 다시 시도해 주세요.",

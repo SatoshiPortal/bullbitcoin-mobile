@@ -278,10 +278,6 @@
   "transactionDetailLabelTransferFee": "Poplatek za swap",
   "sendReviewOriginalFee": "Poplatek původní transakce",
   "sendReviewSenderFee": "Podíl odesílatele na poplatku",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Adresa",
   "viewerAddressTab": "Adresa",
   "viewerPaymentUriTab": "Platební URI",

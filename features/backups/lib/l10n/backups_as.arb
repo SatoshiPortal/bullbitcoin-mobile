@@ -46,10 +46,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletImportanceWarning": "বেকআপ নোহোৱাকৈ আপুনি শেষত আপোনাৰ ধনলৈ প্ৰৱেশ হেৰুৱাব। বেকআপ কৰাটো অতি গুৰুত্বপূৰ্ণ।",
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"

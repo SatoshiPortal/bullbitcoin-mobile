@@ -70,17 +70,9 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "Verificando o status PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
   "appUnlockEnterPinMessage": "Digite seu código do pino para desbloquear",
   "@appUnlockEnterPinMessage": {
     "description": "Message prompting user to enter their PIN code to unlock the app"
-  },
-  "pinCodeAuthentication": "Autenticação",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
   },
   "pinCodeSettingUp": "Configurando seu código PIN",
   "@pinCodeSettingUp": {
@@ -97,10 +89,6 @@
   "appUnlockScreenTitle": "Autenticação",
   "@appUnlockScreenTitle": {
     "description": "Title of the app unlock screen"
-  },
-  "pinCodeLoading": "A carregar",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "backupSettingsStartBackup": "Iniciar backup",
   "@backupSettingsStartBackup": {

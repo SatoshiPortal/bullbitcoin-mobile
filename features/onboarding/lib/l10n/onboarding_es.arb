@@ -42,7 +42,6 @@
   "setupBitcoin": "Bitcoin",
   "setupLiquid": "Liquid",
   "setupBackup": "Verificación de respaldo",
-  "setupWallet": "Cartera",
   "networkWalletCreateAction": "Crear una billetera",
   "networkWalletImportAction": "Importar una billetera",
   "networkWalletSetupDescription": "Modo desarrollador. Crea una billetera de prueba, importa una o reutiliza el secreto de una billetera que ya tienes.",

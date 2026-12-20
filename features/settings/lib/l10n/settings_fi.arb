@@ -66,7 +66,6 @@
   "doneButton": "Valmis",
   "backupSettingsStartBackup": "Aloita varmuuskopiointi",
   "backupSettingsLabelsButton": "Tunnisteet",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "transactionHistoryTitle": "Tapahtumahistoria",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",

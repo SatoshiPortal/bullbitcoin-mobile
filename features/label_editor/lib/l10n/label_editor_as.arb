@@ -9,10 +9,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 Labels আমদানি/ৰপ্তানি",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "bip329LabelsDescription": "BIP329 মানক বিন্যাস ব্যৱহাৰ কৰি wallet লেবেল আমদানি বা ৰপ্তানি কৰক।",
   "@bip329LabelsDescription": {
     "description": "Description of BIP329 labels functionality"

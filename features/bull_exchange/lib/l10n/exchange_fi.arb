@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Tukichatti",
   "exchangeSupportChatYesterday": "Eilen",
   "exchangeSupportLoginChatRequired": "Saadaksesi henkilökohtaista tukea sinun on ensin kirjauduttava Bull Bitcoin -tilillesi. Se on 100 % ilmaista eikä KYC:tä vaadita, ainoastaan sähköpostiosoite.",
-  "loginButton": "KIRJAUDU SISÄÄN",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "retry": "Yritä uudelleen",
   "settingsAppSettingsTitle": "Asetukset",
@@ -315,9 +314,6 @@
   "exchangeKycLevelLimited": "Rajoitettu",
   "exchangeKycCardTitle": "Suorita KYC-tunnistautuminen",
   "exchangeKycCardSubtitle": "Poistaaksesi tapahtumarajat",
-  "homeActionBuy": "Osta",
-  "homeActionSell": "Myy",
-  "homeActionPay": "Maksa",
   "homeActionTransfer": "Swappaa",
   "recipientsSearchHint": "Etsi vastaanottajia nimen tai tunnisteen perusteella.",
   "recipientsScreenTitle": "Valitse vastaanottaja",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Syötä tunniste tälle vastaanottajalle",
   "recipientsFieldName": "Nimi",
   "recipientsFieldNameHint": "Syötä vastaanottajan nimi",
-  "recipientsFieldRecipientNameLabel": "Vastaanottajan nimi",
   "recipientsFieldPhoneNumber": "Puhelinnumero",
   "recipientsFieldPhoneNumberHint": "Syötä puhelinnumero",
   "recipientsFieldDocumentType": "Vastaanottajan tunnistetyyppi",
@@ -534,14 +529,6 @@
   "buyMax": "Maksimi",
   "buyEnterBitcoinAddress": "Syötä Bitcoin-osoite",
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "buyYouBought": "Ostit {amount} hintaan {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyPayoutWillBeSentIn": "Maksusi lähetetään ",
   "buyAccelerateTransaction": "Kiihdytä transaktiota",
   "buyAccelerateHeadline": "Saat sen nopeammin",
@@ -619,7 +606,6 @@
   "sellMxnBalance": "MXN-saldo",
   "sellArsBalance": "ARS-saldo",
   "sellCopBalance": "COP-saldo",
-  "sellPayinAmount": "Maksun määrä",
   "sellExchangeRate": "Vaihtokurssi",
   "sellPayFromWallet": "Maksa lompakosta",
   "sellInstantPayments": "Välittömät maksut",
@@ -654,8 +640,6 @@
   "payCopyInvoice": "Kopioi lasku",
   "payQrCode": "QR-koodi",
   "paySinpeEnviado": "SINPE LÄHETETTY!",
-  "payOrderDetails": "Tilaustiedot",
-  "paySinpeMonto": "Määrä",
   "paySinpeNumeroOrden": "Tilausnumero",
   "paySinpeNumeroComprobante": "Viitenumero",
   "paySinpeBeneficiario": "Saaja",
@@ -755,7 +739,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Et ole enää kirjautuneena pörssiin. Kirjaudu uudelleen muokataksesi oletuslompakoitasi.",
   "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}.",
   "exchangeTradingUnavailable": "Kaupankäynti ei ole käytettävissä.",
-  "priceChartShowTooltip": "Näytä hintakaavio",
   "recipientsErrorSaveOutcomeUnknown": "Emme saaneet selville, tallennettiinko tämä vastaanottaja. Tarkista vastaanottajasi ennen kuin lisäät sen uudelleen.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Aktivoinnin tila tuntematon",
   "recipientsConfidentialSepaStatusUnknownDescription": "Emme voineet lukea tämän vastaanottajan aktivoinnin tilaa. Ota yhteyttä tukeen ennen kuin käytät sitä Confidential SEPA -maksuihin.",

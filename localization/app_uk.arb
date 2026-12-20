@@ -1,36 +1,9 @@
 {
-  "translationWarningDismissButton": "Зрозуміло",
-  "durationSeconds": "{seconds} секунд",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
   "exchangeSettingsSecuritySettingsTitle": "Налаштування безпеки",
   "appStartupContactSupportButton": "Контакти",
   "physicalBackupTitle": "Фізична резервна копія",
-  "physicalBackupDescription": "Написати 12 слів на аркуші паперу. Збережіть їх безпечно і переконайтеся, що не втратити їх.",
-  "physicalBackupTag": "Бездоганний (забрати час)",
-  "howToDecideButton": "Як вирішити?",
-  "backupBestPracticesTitle": "Кращі практики",
-  "backupInstruction3": "Будь-який з доступом до вашого 12 резервного копіювання може вкрасти ваші біткоїни. Приховати його добре.",
-  "enterBackupKeyLabel": "Введіть ключ резервного копіювання",
-  "passwordLabel": "Логін",
-  "pickPinInsteadButton": "Підібрати PIN замість >>",
-  "howToDecideBackupText2": "Зашифрована схованка запобігає вам з тих, хто шукає крадіжку вашої резервної копії. Ви також не зможете втратити резервну копію, оскільки вона буде зберігатися у хмарі. Ми не маємо доступу до вашого біткойн, оскільки пароль шифрування занадто сильний. Існує невелика ймовірність, що веб-сервер, який зберігає ключ шифрування резервної копії. У цьому випадку безпека резервного копіювання у хмарному обліковому записі може бути на ризику.",
-  "physicalBackupRecommendation": "Фізична резервна копія: ",
-  "physicalBackupRecommendationText": "Ви впевнені, що ваші можливості оперативної безпеки приховати і зберегти ваші слова насіннєвих.",
-  "encryptedVaultRecommendation": "Зашифрована сорочка: ",
-  "encryptedVaultRecommendationText": "Ви не впевнені, що вам потрібно більше часу, щоб дізнатися про методи резервної копії.",
-  "visitRecoverBullMessage": "Відвідайте rebull.com для отримання додаткової інформації.",
-  "howToDecideVaultLocationText1": "Ми не маємо доступу до вашого біткойн, оскільки пароль шифрування занадто сильний. Вони можуть мати доступ до вашого біткойн в малоймовірному випадку, вони з'єднуються з ключовим сервером (онлайн-сервіс, який зберігає пароль шифрування). Якщо сервер ключа коли-небудь отримує зламаний, ваш Біткойн може бути на ризику з Google або Apple хмарою.",
   "coreSwapsStatusPending": "Закінчення",
   "coreSwapsStatusCompleted": "Виконаний",
-  "coreSwapsActionClaim": "Клейм",
-  "coreSwapsActionClose": "Закрити",
-  "coreSwapsActionRefund": "Повернення",
   "coreSwapsLnReceivePending": "Обмін ще не ініціюється.",
   "coreSwapsLnReceiveClaimable": "Обмін готовий бути заявленим.",
   "coreSwapsLnReceiveRefundable": "Обмін готовий бути поверненим.",
@@ -58,16 +31,8 @@
   "coreSwapsChainFailedRefunding": "Кошти за обміном буде повернено найближчим часом.",
   "coreSwapsChainFailed": "Обмін не вдався.",
   "coreWalletTransactionStatusConfirmed": "Підтвердження",
-  "onboardingScreenTitle": "Про нас",
-  "onboardingCreateWalletButtonLabel": "Створити гаманець",
-  "onboardingRecoverWalletButtonLabel": "Відновлення гаманця",
   "settingsScreenTitle": "Налаштування",
-  "testnetModeSettingsLabel": "Режим тестування",
-  "satsBitcoinUnitSettingsLabel": "Дисплей блок в сати",
-  "languageSettingsLabel": "Українська",
-  "backupSettingsLabel": "Резервування стін",
   "fiatCurrencySettingsLabel": "Фіат валюта",
-  "languageSettingsScreenTitle": "Українська",
   "settingsExchangeSettingsTitle": "Налаштування Exchange",
   "settingsCurrencyTitle": "Ціна",
   "settingsAppSettingsTitle": "Налаштування додатків",
@@ -75,7 +40,6 @@
   "settingsLanguageTitle": "Українська",
   "walletDetailsWalletFingerprintLabel": "Гаманець відбитків пальців",
   "logSettingsLogsTitle": "Логін",
-  "logSettingsErrorLoadingMessage": "Журнали завантаження помилок: ",
   "currencySettingsDefaultFiatCurrencyLabel": "Валюта за замовчуванням",
   "exchangeAccountInfoLoadErrorMessage": "Неможливо завантажити інформацію",
   "walletDeletionErrorDefaultWallet": "Ви не можете видалити за замовчуванням гаманець.",
@@ -92,35 +56,23 @@
   "sendSelectCoinsManually": "Виберіть монети вручну",
   "sendRecipientAddress": "Адреса одержувача",
   "sendInsufficientBalance": "Недостатній баланс",
-  "sendScanBitcoinQRCode": "Сканувати будь-який Bitcoin або Lightning QR код для оплати з Bitcoin.",
-  "sendOpenTheCamera": "Відкрийте камеру",
   "sendTo": "До",
   "sendAmount": "Сума",
   "sendNetworkFees": "Мережеві збори",
-  "sendFeePriority": "Пріоритетність",
   "receiveTitle": "Отримати",
   "receiveBitcoin": "Bitcoin у USD",
   "receiveLightning": "Освітлення",
   "receiveLiquid": "Рідина",
-  "receiveAddLabel": "Додати етикетку",
   "receiveNote": "Зареєструватися",
   "receiveSave": "Зберегти",
-  "receivePayjoinActivated": "Payjoin активований",
-  "receiveLightningInvoice": "Освітлювальний рахунок",
   "receiveAddress": "Отримати адресу",
-  "receiveNoteLabel": "Зареєструватися",
   "receiveEnterHere": "Увійти.",
   "receiveSwapID": "Обмін ID",
   "receiveTotalFee": "Всього Фе",
   "receiveNetworkFee": "Партнерство",
   "receiveBoltzSwapFee": "Boltz Обмінюється Fee",
-  "receiveCopyOrScanAddressOnly": "Статус на сервери",
   "receiveNewAddress": "Нова адреса",
-  "receiveVerifyAddressOnLedger": "Перевірити адресу на Ledger",
-  "receiveUnableToVerifyAddress": "Неможливо перевірити адресу: Гаманець або адресна інформація",
   "receivePaymentReceived": "Отримувач платежу!",
-  "receiveDetails": "Детальніше",
-  "receivePayjoinInProgress": "Payjoin в прогресі",
   "receiveFeeExplanation": "Цей збір буде відхилений від суми, відправленого",
   "receiveSendNetworkFee": "Закупи хостинг »",
   "receiveServerNetworkFees": "Статус на сервери",
@@ -128,10 +80,6 @@
   "receiveTransferFee": "Комісія обміну",
   "receiveVerifyAddressError": "Неможливо перевірити адресу: Гаманець або адресна інформація",
   "receiveVerifyAddressLedger": "Перевірити адресу на Ledger",
-  "receiveBitcoinConfirmationMessage": "Біткойн-транзакція буде проходити під час підтвердження.",
-  "receiveLiquidConfirmationMessage": "Це буде підтверджено протягом декількох секунд",
-  "receiveWaitForPayjoin": "Зачекайте відправника, щоб закінчити операцію Payjoin",
-  "receivePayjoinFailQuestion": "Чи не встигли почекати, чи не зробив платник на боці відправника?",
   "sellExchangeRate": "Курс валют",
   "transactionDetailTransferProgress": "Перебіг обміну",
   "transactionDetailSwapProgress": "Swap Прогрес",
@@ -183,25 +131,16 @@
   "addressCardUsedLabel": "Використовується",
   "addressCardUnusedLabel": "Непристойна",
   "addressCardCopiedMessage": "Адреса копіюється на буфер",
-  "sendRecipientAddressOrInvoice": "Адреса або рахунок одержувача",
   "sendPasteAddressOrInvoice": "Введіть адресу платежу або рахунок-фактуру",
   "sendContinue": "Продовжити",
   "sendSelectNetworkFee": "Оберіть послугу",
-  "sendSelectAmount": "Оберіть розмір",
-  "sendAmountRequested": "За запитом: ",
   "sendDone": "Сонце",
   "sendSelectedUtxosInsufficient": "Вибраний utxos не покриває необхідну кількість",
   "sendCustomFee": "Спеціальний Fee",
   "sendSats": "атласне",
   "sendSatsPerVB": "сати/ВБ",
-  "sendConfirmCustomFee": "Підтвердити збір",
   "sendEstimatedDelivery10to30Minutes": "10-30 хвилин",
-  "sendEstimatedDeliveryFewHours": "кілька годин",
-  "sendAddress": "Адреса: ",
   "sendType": "Тип: ",
-  "sendReceive": "Отримати",
-  "sendChange": "Зареєструватися",
-  "sendCouldNotBuildTransaction": "Чи не будувати транзакції",
   "sendHighFeeWarning": "Попередження про збір",
   "sendSlowPaymentWarning": "Попередження про платежі",
   "sendSlowPaymentWarningDescription": "Біткойн-повідачі запрошують підтвердження.",
@@ -209,13 +148,8 @@
   "sendConfirm": "Підтвердження",
   "sendBroadcastTransaction": "Трансмісія",
   "sendFrom": "З",
-  "receiveBitcoinTransactionWillTakeTime": "Біткойн-транзакція буде проходити під час підтвердження.",
-  "receiveConfirmedInFewSeconds": "Це буде підтверджено протягом декількох секунд",
-  "receiveWaitForSenderToFinish": "Зачекайте відправника, щоб закінчити операцію Payjoin",
-  "receiveNoTimeToWait": "Чи не встигли почекати, чи не зробив платник на боці відправника?",
   "receivePaymentNormally": "Отримуйте додаткову оплату",
   "receiveContinue": "Продовжити",
-  "receiveCopyAddressOnly": "Статус на сервери",
   "transactionStatusTransferInProgress": "Обмін виконується",
   "transactionSwapStatusSwapStatus": "Статус на сервери",
   "transactionSwapDescLnSendCompleted": "Відшкодування відправлено успішно! Ваш ковпачок тепер завершено.",
@@ -232,257 +166,56 @@
   "fundExchangeSepaTitle": "Передача СПА",
   "backupWalletTitle": "Резервне копіювання гаманця",
   "testBackupTitle": "Тестування резервної копії вашого гаманця",
-  "backupImportanceMessage": "Без резервної копії ви в кінцевому підсумку втратите доступ до ваших грошей. Важливо зробити резервну копію.",
-  "encryptedVaultTitle": "Зашифрована сорочка",
-  "encryptedVaultDescription": "Анонімне резервне копіювання з використанням сильного шифрування за допомогою хмари.",
-  "encryptedVaultTag": "Легкий і простий (1 хвилину)",
-  "lastBackupTestLabel": "Останнє оновлення: {date}",
-  "@lastBackupTestLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "backupInstruction1": "Якщо ви втратите резервну копію 12 слів, ви не зможете відновити доступ до біткоїнів.",
-  "backupInstruction2": "Якщо ви втратите або перейдете свій телефон, або якщо ви встановите додаток Bull Bitcoin, ваші біткоїни будуть втрачені назавжди.",
-  "backupInstruction4": "Не робити цифрові копії вашого резервного копіювання. Написати його на шматку паперу, або гравійований в металі.",
-  "backupButton": "Зареєструватися",
-  "backupCompletedTitle": "Закінчення завершено!",
-  "backupCompletedDescription": "Тепер перевірте вашу резервну копію, щоб переконатися, що все було зроблено належним чином.",
-  "testBackupButton": "Тест резервного копіювання",
-  "keyServerLabel": "Статус на сервери ",
-  "physicalBackupStatusLabel": "Фізичний фон",
-  "encryptedVaultStatusLabel": "Зашифрований Vault",
-  "testedStatus": "Тестування",
-  "notTestedStatus": "Не тестувати",
-  "startBackupButton": "Початок резервного копіювання",
-  "exportVaultButton": "Експорт Vault",
-  "exportingVaultButton": "Експорт.",
-  "revealingVaultKeyButton": "Відновлення ...",
-  "errorLabel": "Помилка",
-  "backupKeyTitle": "Зворотній зв'язок",
-  "failedToDeriveBackupKey": "Переміщений для відновлення ключа резервного копіювання",
-  "securityWarningTitle": "Попередження про безпеку",
   "backupKeyWarningMessage": "Попередження: Будьте обережні, де ви зберігаєте ключ резервного копіювання.",
   "backupKeySeparationWarning": "Важливо, що ви не зберігаєте ключ резервного копіювання на одному місці, де ви зберігаєте файл резервного копіювання. Завжди зберігати їх на окремих пристроях або окремих хмарних провайдерах.",
   "backupKeyExampleWarning": "Наприклад, якщо ви використовували Google Диск для файлів резервної копії, не використовуйте Google Диск для ключа резервного копіювання.",
-  "cancelButton": "Зареєструватися",
   "continueButton": "Продовжити",
-  "testWalletTitle": "Тест {walletName}",
-  "@testWalletTitle": {
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
   "confirmButton": "Підтвердження",
-  "recoveryPhraseTitle": "Напишіть слово відновлення\nв правильному порядку",
-  "storeItSafelyMessage": "Зберігайте його кудись безпечно.",
-  "doNotShareWarning": "НЕ ЗДОРОВ'Я",
-  "transcribeLabel": "Тран",
-  "digitalCopyLabel": "Цифрова копія",
-  "screenshotLabel": "Скріншоти",
-  "nextButton": "Про нас",
-  "tapWordsInOrderTitle": "Натисніть кнопку відновлення в\nправо",
-  "whatIsWordNumberPrompt": "Що таке слово {number}?",
-  "@whatIsWordNumberPrompt": {
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "allWordsSelectedMessage": "Ви вибрали всі слова",
-  "verifyButton": "Видання",
   "passphraseLabel": "Проксимус",
-  "testYourWalletTitle": "Перевірте свій гаманець",
-  "vaultSuccessfullyImported": "Ви успішно імпортували",
-  "backupIdLabel": "Ідентифікатор резервного копіювання:",
-  "createdAtLabel": "Створено:",
-  "enterBackupKeyManuallyButton": "Введіть ключ Backup вручну >>",
-  "decryptVaultButton": "Розшифрування за замовчуванням",
-  "testCompletedSuccessTitle": "Випробувано успішно!",
-  "testCompletedSuccessMessage": "Ви можете відновити доступ до втраченого біткойн-гаманця",
-  "gotItButton": "Про нас",
-  "enterBackupKeyManuallyTitle": "Введіть ключ резервного копіювання вручну",
-  "enterBackupKeyManuallyDescription": "Якщо ви експортували ключ резервного копіювання і зберігайте його в локації, що знаходиться на території, ви можете ввести його вручну тут. Інакше, повернутися до попереднього екрану.",
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2..",
-  "automaticallyFetchKeyButton": "Автоматичний ключ Fetch >>",
-  "enterYourPinTitle": "{pinOrPassword}",
-  "@enterYourPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterYourBackupPinTitle": "Введіть резервну копію {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinToContinueMessage": "Введіть своє {pinOrPassword} для продовження",
-  "@enterPinToContinueMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupPinMessage": "Тест, щоб переконатися, що ви пам'ятаєте резервну копію {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pickPasswordInsteadButton": "Виберіть пароль замість >>",
-  "recoverYourWalletTitle": "Відновити гаманець",
-  "recoverViaCloudDescription": "Відновити резервну копію через хмару за допомогою PIN.",
-  "recoverVia12WordsDescription": "Відновити гаманець через 12 слів.",
-  "recoverButton": "Відновити",
-  "recoverWalletButton": "Відновлення гаманця",
-  "howToDecideBackupTitle": "Як вирішити",
-  "howToDecideBackupText1": "Один з найбільш поширених способів втратити Біткойн, тому що вони втрачають фізичну резервну копію. Будь-ласка, що знаходить вашу фізичну резервну копію, зможе прийняти всі ваші біткойни. Якщо ви дуже впевнені, що ви можете приховати його добре і ніколи не втратите його, це хороший варіант.",
   "swapMax": "МАКС",
-  "importColdcardInstructionsStep10": "Комплектація",
-  "sendScheduledPayment": "Графік роботи",
-  "sendSendNetworkFee": "Закупи хостинг »",
-  "addressViewTransactions": "Твитнуть",
   "receiveInvoice": "Блискавка Invoice",
-  "receiveGenerateAddress": "Створити новий сайт",
-  "hwColdcardQ": "Холодна картка Q",
   "autoswapAlwaysBlockEnabledInfo": "Якщо ввімкнено, автообміни з комісією понад встановлений ліміт завжди блокуватимуться",
-  "importColdcardInstructionsStep2": "Вкажіть прохід, якщо це можливо",
-  "satsSuffix": " атласне",
   "addressViewNoAddressesFound": "Не знайдено адреси",
-  "backupWalletErrorSaveBackup": "Не вдалося зберегти резервну копію",
   "replaceByFeeErrorNoFeeRateSelected": "Оберіть тариф",
   "coreScreensTransferFeeLabel": "Комісія обміну",
-  "receiveInvoiceCopied": "Invoice copied до буфера",
   "autoswapUpdateSettingsError": "Не вдалося оновити налаштування автоматичного затискання",
-  "importQrDeviceImporting": "Імпорт гаманця ...",
-  "rbfFastest": "Швидке",
-  "hwKrux": "Кошик",
-  "receiveConfirming": "Підтвердження... ({count}/{required})",
-  "@receiveConfirming": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "Імпорт Watch-Only Wallet",
   "sendBroadcastingTransaction": "Трансляція угоди.",
   "swapReceiveExactAmountLabel": "Отримати точний розмір",
   "swapInsufficientFunds": "Недостатньо коштів",
-  "broadcastSignedTxFee": "Плей",
   "save": "Зберегти",
   "swapAmountPlaceholder": "0 р",
-  "receiveBitcoinNetwork": "Bitcoin у USD",
   "testBackupWriteDownPhrase": "Напишіть слово відновлення\nв правильному порядку",
-  "customLocationTitle": "Місцезнаходження",
-  "approximateFiatPrefix": "до",
   "autoswapMaxBalanceInfo": "Коли баланс гаманця перевищує подвійну цю суму, автообмін спрацює, щоб зменшити баланс до цього рівня",
-  "importColdcardInstructionsTitle": "Coldcard Q Інструкції",
-  "sendVerifyOnDevice": "Перевірити на пристрої",
-  "sendFreezeCoin": "Freeze Монета",
-  "sendTransferFeeDescription": "Це загальна плата, яка відхилена від суми, відправленого",
   "sendShowPsbt": "Показати PSBT",
-  "broadcastSignedTxAmount": "Сума",
-  "hwJade": "Блокстрім Jade",
   "testBackupDigitalCopy": "Цифрова копія",
-  "passwordMinLengthError": "{pinOrPassword} повинен бути принаймні 6 цифр довго",
-  "@passwordMinLengthError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "backupWalletEncryptedVaultTag": "Легкий і простий (1 хвилину)",
-  "receiveShareAddress": "Адреса електронної пошти",
-  "sharedWithBullBitcoin": "bitcoin у USD.",
   "allSeedViewIUnderstandButton": "Я витримую",
   "coreScreensExternalTransfer": "Зовнішній обмін",
-  "connectHardwareWalletKrux": "Кошик",
-  "receiveSelectNetwork": "Оберіть мережу",
   "bip85Mnemonic": "Мінуси",
-  "receiveShareInvoice": "Надіслати запит",
-  "testBackupWarningMessage": "Без резервної копії ви в кінцевому підсумку втратите доступ до ваших грошей. Важливо зробити резервну копію.",
-  "importWatchOnlyYpub": "й",
   "autoswapWarningTitle": "Autoswap включений до наступних налаштувань:",
   "backupWalletHowToDecideBackupLosePhysical": "Один з найбільш поширених способів втратити Біткойн, тому що вони втрачають фізичну резервну копію. Будь-ласка, що знаходить вашу фізичну резервну копію, зможе прийняти всі ваші біткойни. Якщо ви дуже впевнені, що ви можете приховати його добре і ніколи не втратите його, це хороший варіант.",
   "coreScreensReceiveNetworkFeeLabel": "Отримувати Мережі",
-  "sendSendAmount": "Надіслати",
   "swapErrorBalanceTooLow": "Баланс занадто низький для мінімальної кількості клаптів",
-  "rbfCustomFee": "Спеціальний Fee",
-  "importQrDeviceFingerprint": "Друк",
   "fromLabel": "З",
-  "hwConnectTitle": "Підключіть обладнання Wallet",
-  "backupWalletSuccessTitle": "Закінчення завершено!",
-  "sendCoinAmount": "Кількість: {amount}",
-  "@sendCoinAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "Обмін не завантажується",
-  "backupWalletGoogleDrivePrivacyMessage3": "залишити свій телефон і ",
   "sendErrorInsufficientFundsForFees": "Не достатньо коштів для покриття суми та комісій",
   "testBackupTapWordsInOrder": "Натисніть кнопку відновлення в\nправо",
   "coreScreensInternalTransfer": "Внутрішній обмін",
   "sendSwapWillTakeTime": "Під час підтвердження",
   "autoswapSelectWalletError": "Будь ласка, виберіть одержувача Bitcoin гаманець",
-  "connectHardwareWalletTitle": "Підключіть обладнання Wallet",
-  "replaceByFeeCustomFeeTitle": "Спеціальний Fee",
   "broadcastSignedTxNfcTitle": "НФК",
   "appStartupErrorMessage": "Не вдалося запустити застосунок. Спробуйте повністю його закрити та перезапустити. Якщо помилка повторюється, зверніться до підтримки та поділіться логами.",
   "sendSwapId": "Обмін ID",
   "testBackupDefaultWallets": "Гаманець за замовчуванням",
   "autoswapRecipientWalletInfoText": "Виберіть який гаманець Bitcoin отримає передані кошти (обов'язково)",
   "okButton": "ЗАРЕЄСТРУВАТИСЯ",
-  "pinButtonChange": "Зміна PIN",
-  "sendErrorInsufficientFundsForPayment": "Не вистачає коштів, доступних для цього платежу.",
-  "autoswapWarningOkButton": "ЗАРЕЄСТРУВАТИСЯ",
   "swapTitle": "Внутрішній обмін",
-  "sendOutputTooSmall": "Вихід нижче обмеження пилу",
-  "backupSettingsFailedToDeriveKey": "Переміщений для відновлення ключа резервного копіювання",
-  "googleDriveProvider": "Українська",
-  "howToDecideVaultLocationText2": "Зручне розташування може бути набагато більш безпечною, в залежності від місця розташування, яку ви обираєте. Ви також повинні переконатися, що не втратити файл резервного копіювання або втратити пристрій, на якому зберігаються файли резервного копіювання.",
   "sendErrorLiquidWalletRequired": "Рідкий гаманець повинен використовуватися для рідини для блискавки",
   "swapTransferRefundedMessage": "Кошти за обміном успішно повернено.",
   "swapTransferPendingMessage": "Обмін виконується. Підтвердження транзакцій Bitcoin може тривати деякий час. Ви можете повернутися на головний екран і зачекати.",
-  "testBackupDecryptVault": "Розшифрування за замовчуванням",
-  "totalFeeLabel": "Всього Фе",
   "swapTransferTitle": "Обмін",
   "testBackupSuccessTitle": "Випробувано успішно!",
-  "coreScreensTotalFeesLabel": "Загальна вартість",
-  "mempoolSettingsDescription": "Налаштування користувацького мемпул-сервера для різних мереж. Кожна мережа може використовувати власний сервер для блочного дослідника та оцінки комісій.",
-  "sendTransactionBuilt": "Трансакція готова",
-  "loginButton": "ЛОГІН",
-  "sendUnfreezeCoin": "Нефризе Монета",
   "scanNfcButton": "Сканер NFC",
-  "testBackupChooseVaultLocation": "Виберіть місце розташування",
   "sendErrorAmountBelowMinimum": "Розмір нижче мінімального ліміту застібки: {minLimit} sats",
   "@sendErrorAmountBelowMinimum": {
     "placeholders": {
@@ -494,36 +227,9 @@
   "broadcastSignedTxCameraButton": "Камери",
   "importWalletImportMnemonic": "Імпортний мнемічний",
   "bip85NextMnemonic": "Далі Mnemonic",
-  "coldcardStep13": "Гаманець Bull Bitcoin попросить вас сканування QR-коду на Coldcard. Сканування.",
-  "rbfSatsPerVbyte": "сати/ВБ",
   "broadcastSignedTxDoneButton": "Сонце",
-  "sendRecommendedFee": "{rate} sat/vB",
-  "@sendRecommendedFee": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "Статус на сервери",
-  "sendServerNetworkFees": "Статус на сервери",
-  "backupWalletBackupButton": "Зареєструватися",
-  "backupWalletErrorGoogleDriveConnection": "З'єднання з Google Диском",
   "broadcastSignedTxPasteHint": "Вставити PSBT або транзакцій HEX",
   "testBackupPassphrase": "Проксимус",
-  "confirmTransferTitle": "Підтвердження трансферу",
-  "importQrDevicePassportStep11": "Введіть мітку для вашого паспорта гаманця і натисніть \"Імпорт\"",
-  "swapYouPay": "Оплатити",
-  "chooseAccessPinTitle": "Виберіть доступ {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "featureComingSoonTitle": "Характеристика Сходження Незабаром",
   "swapProgressRefundInProgress": "Триває повернення коштів за обміном",
   "sendErrorBitcoinWalletRequired": "Біткойн-гаманець повинен бути використаний для блискавки",
   "allSeedViewOldWallets": "Старі Wallets ({count})",
@@ -536,19 +242,8 @@
     }
   },
   "broadcastSignedTxBroadcast": "Радіоканал",
-  "lastKnownEncryptedVault": "Останній Знаний Зашифрований {date}",
-  "@lastKnownEncryptedVault": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "hwChooseDevice": "Виберіть апаратний гаманець, який ви хочете підключитися",
   "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
   "sendErrorUnsupportedQrCodeFormat": "Непідтримуваний формат QR-коду",
-  "broadcastSignedTxScanQR": "Сканування QR-коду з вашого апаратного гаманця",
   "sendSignWithBitBox": "Підписатися на BitBox",
   "sendSwapRefundInProgress": "Повернення коштів в прогрес",
   "swapErrorAmountBelowMinimum": "Сума нижче мінімальна сума затиску: {min} сати",
@@ -559,11 +254,6 @@
       }
     }
   },
-  "coldcardStep5": "Якщо у вас є проблеми сканування:",
-  "receiveConfirmed": "Підтвердження",
-  "sendNormalFee": "Нормативно",
-  "importWalletConnectHardware": "Підключіть обладнання Wallet",
-  "connectHardwareWalletDescription": "Виберіть апаратний гаманець, який ви хочете підключитися",
   "swapTransferFrom": "Обмін з",
   "errorSharingLogsMessage": "Журнали обміну повідомленнями: {error}",
   "@errorSharingLogsMessage": {
@@ -574,81 +264,32 @@
     }
   },
   "swapAvailableBalance": "Доступний баланс",
-  "receiveGenerateInvoice": "Генерувати інвойси",
   "coreScreensFeeDeductionExplanation": "Це загальна плата, яка відхилена від суми, відправленого",
-  "coldcardStep12": "Натисніть \"Я зробив\" в Гаманець Біткойн.",
   "autoswapAlwaysBlockDisabledInfo": "Якщо вимкнено, вам буде запропоновано дозволити автообмін, заблокований через високі комісії",
-  "bip85Index": "Індекс: {index}",
-  "@bip85Index": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "broadcastSignedTxPageTitle": "Трансляція підписана угода",
-  "importQrDeviceError": "Заборонено імпортувати гаманець",
-  "testBackupGoogleDrivePrivacyPart2": "не буде ",
-  "backupWalletGoogleDrivePrivacyMessage2": "не буде ",
-  "autoswapWarningDontShowAgain": "Не показувати цю попередження знову.",
-  "coldcardStep6": "   - Збільшення яскравості екрану на вашому пристрої",
-  "swapValidationInsufficientBalance": "Недостатній баланс",
-  "autoswapAlwaysBlock": "Завжди блокувати високі Fees",
-  "mempoolNetworkBitcoinMainnet": "Bitcoin у USD",
-  "networkFeeLabel": "Партнерство",
-  "sendSigningFailed": "Не вдалося",
-  "transferIdLabel": "Трансфер ID",
   "swapValidationSelectFromWallet": "Виберіть гаманець, з якого обміняти",
   "sendSwapInitiated": "Обмін ініціюється",
-  "backupSettingsKeyWarningMessage": "Важливо, що ви не зберігаєте ключ резервного копіювання на одному місці, де ви зберігаєте файл резервного копіювання. Завжди зберігати їх на окремих пристроях або окремих хмарних провайдерах.",
   "testBackupAllWordsSelected": "Ви вибрали всі слова",
-  "backupSettingsError": "Помилка",
   "coreScreensAmountLabel": "Сума",
   "swapTransferRefundInProgressTitle": "Триває повернення коштів за обміном",
-  "swapYouReceive": "Ви отримуєте",
-  "informationWillNotLeave": "Інформація ",
-  "backupWalletInstructionSecurityRisk": "Будь-який з доступом до вашого 12 резервного копіювання може вкрасти ваші біткоїни. Приховати його добре.",
-  "pleaseWaitFetching": "Будь ласка, почекайте, коли ми фіксуємо файл резервного копіювання.",
   "backupWalletPhysicalBackupTag": "Бездоганний (забрати час)",
-  "importColdcardInstructionsStep9": "Введіть номер мобільного, який Ви вказали при укладаннi договору з банком - для ідентифікації",
-  "backupSettingsExportVault": "Експорт Vault",
-  "autoswapRecipientRequired": "Ім'я *",
-  "backupWalletGoogleDrivePermissionWarning": "Google попросить Вас поділитися персональною інформацією з цією програмою.",
   "selectAmountTitle": "Оберіть розмір",
-  "routeErrorMessage": "Не знайдено",
-  "connectHardwareWalletPassport": "Паспорт Фундації",
   "autoswapTriggerBalanceError": "Максимальний баланс повинен бути щонайменше у 2 рази більшим за цільовий баланс.",
   "autoswapLoadSettingsError": "Переміщення для завантаження параметрів автоматичного затискання",
-  "broadcastSignedTxReviewTransaction": "Огляд транзакцій",
   "backupSettingsTested": "Тестування",
-  "testBackupVerify": "Видання",
-  "autoswapWarningCardSubtitle": "Запуск буде тривати, якщо ваш баланс миттєвих платежів перевищує 0.02 BTC.",
   "broadcastSignedTxPushTxButton": "Кошик",
-  "importWatchOnlyFingerprint": "Друк",
   "allSeedViewSecurityWarningMessage": "Відображення слів насіння є ризиком безпеки. Будь-який, хто бачить ваше слово насіння, може отримати доступ до ваших коштів. Переконайтеся, що ви перебуваєте в приватному місці і що ніхто не може бачити ваш екран.",
-  "pinProtectionDescription": "Ваш PIN захищає доступ до вашого гаманця та налаштувань. Збережіть його незабутнім.",
   "backupSettingsLabelsButton": "Етикетки",
-  "importColdcardInstructionsStep1": "Ввійти до пристрою Coldcard Q",
-  "swapProgressGoHome": "Головна",
-  "replaceByFeeSatsVbUnit": "сати/ВБ",
   "coreScreensSendAmountLabel": "Надіслати",
-  "backupSettingsRecoverBullSettings": "Реcoverbull",
   "exchangeDcaAddressLabelLiquid": "Контакти",
-  "backupWalletGoogleDrivePrivacyMessage5": "bitcoin у USD.",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Ви впевнені, що ваші можливості оперативної безпеки приховати і зберегти ваші слова насіннєвих.",
   "sendErrorAmountAboveSwapLimits": "Сума вище лімітів закрутки",
   "backupWalletHowToDecideBackupEncryptedVault": "Зашифрована схованка запобігає вам з тих, хто шукає крадіжку вашої резервної копії. Ви також не зможете втратити резервну копію, оскільки вона буде зберігатися у хмарі. Ми не маємо доступу до вашого біткойн, оскільки пароль шифрування занадто сильний. Існує невелика ймовірність, що веб-сервер, який зберігає ключ шифрування резервної копії. У цьому випадку безпека резервного копіювання у хмарному обліковому записі може бути на ризику.",
   "sellUpdatingRate": "Оновлення курсу обміну...",
   "bip85Hex": "ХЕКС",
-  "receiveLightningNetwork": "Освітлення",
   "swapTransferRefundedTitle": "Кошти за обміном повернено",
-  "pinButtonContinue": "Продовжити",
-  "importColdcardSuccess": "Гаманець холодної картки імпортований",
-  "testBackupRecoverWallet": "Відновлення гаманця",
   "coreScreensTransferIdLabel": "ID обміну",
-  "anErrorOccurred": "Помилки",
   "allSeedViewPassphraseLabel": "Пасфрак:",
-  "confirmSendTitle": "Підтвердження",
   "sendErrorAmountAboveMaximum": "Кількість вище максимальна кількість ковпачок: {maxLimit} сати",
   "@sendErrorAmountAboveMaximum": {
     "placeholders": {
@@ -657,86 +298,37 @@
       }
     }
   },
-  "importColdcardScanning": "Сканування ...",
   "swapTransferTo": "Обмін на",
-  "selectCoinsManuallyLabel": "Виберіть монети вручну",
-  "importMnemonicImport": "Імпорт",
-  "sendBuildFailed": "Не вдалося побудувати операцію",
-  "broadcastSignedTxTitle": "Трансмісія",
-  "backupWalletVaultProviderTakeYourTime": "Зробіть свій час",
   "sendRefundProcessed": "Опрацьовується Ваше повернення.",
-  "importColdcardInvalidQR": "Invalid Coldcard QR код",
   "testBackupTranscribe": "Тран",
-  "sendUnconfirmed": "Підтвердити",
-  "testBackupRetrieveVaultDescription": "Перевірте, щоб переконатися, що ви можете отримати зашифрований за замовчуванням.",
   "copyDialogButton": "Партнерство",
   "swapConfirmTransferTitle": "Підтвердьте обмін",
   "sendTransferFee": "Комісія обміну",
-  "testBackupPhysicalBackupDescription": "Написати 12 слів на аркуші паперу. Збережіть їх безпечно і переконайтеся, що не втратити їх.",
   "sendInitiatingSwap": "Ініціюється ковпа ...",
   "testBackupErrorIncorrectOrder": "Некоректне слово замовлення. Будь ласка, спробуйте знову.",
-  "importColdcardInstructionsStep6": "Виберіть \"Bull Bitcoin\" як варіант експорту",
   "swapValidationSelectToWallet": "Виберіть гаманець, на який обміняти",
-  "importColdcardInstructionsStep5": "Виберіть \"Експорт Гаманець\"",
-  "pinStatusCheckingDescription": "Перевірка стану PIN",
   "coreScreensConfirmButton": "Підтвердження",
   "autoswapTriggerAtBalanceInfoText": "Автообмін ініціюватиметься, коли ваш баланс перевищить цей максимальний баланс.",
-  "sendCustomFeeRate": "Спеціальна ціна",
   "swapErrorAmountExceedsMaximum": "Сума перевищена максимальна сума затиску",
-  "receiveInsufficientInboundLiquidity": "Недостатня вантажопідйомність",
-  "sendFeeRateTooLow": "Платна швидкість занадто низька",
-  "rbfErrorAlreadyConfirmed": "Підтверджено оригінальну операцію",
   "swapProgressCompleted": "Обмін завершено",
   "sendErrorSwapCreationFailed": "В'язаний для створення застібки.",
   "sendErrorHardwareWalletCannotSwap": "Апаратні гаманці не можна використовувати для обмінів.",
   "sendErrorInvoiceMustContainAmount": "Рахунок повинен містити суму",
   "autoswapWarningCardTitle": "Автообмін увімкнено.",
-  "autoswapMaxBalance": "Max Миттєвий баланс гаманця",
-  "importQrDeviceImport": "Імпорт",
   "bip85ExperimentalWarning": "Експериментальні\nРезервне копіювання стежок видалення вручну",
   "addressViewBalance": "Посилання",
-  "hwPassport": "Паспорт Фундації",
   "backupWalletEncryptedVaultTitle": "Зашифрована сорочка",
-  "mempoolNetworkLiquidMainnet": "Головна",
   "replaceByFeeScreenTitle": "Замінити платіж",
-  "addressViewAddress": "Контакти",
   "autoswapWarningExplanation": "Коли ваш баланс перевищить максимальний баланс, буде ініційовано обмін. Цільовий баланс залишиться у вашому гаманці миттєвих платежів, а залишок буде обміняний у ваш безпечний гаманець Bitcoin.",
   "sendSwapDetails": "Обмін подробиці",
-  "pinStatusLoading": "Завантаження",
-  "coldcardStep7": "   - Перемістити червоному лазеру вгору і вниз по QR-коду",
   "sendPaymentWillTakeTime": "Оплата буде приймати час",
-  "coldcardStep8": "   - Спробуйте перемістити пристрій назад трохи",
   "bitboxScreenDefaultWalletLabel": "BitBox Гаманець",
   "replaceByFeeBroadcastButton": "Радіоканал",
   "swapExternalTransferLabel": "Зовнішній обмін",
-  "confirmAccessPinTitle": "Підтвердження доступу {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pinCreateHeadline": "Створення нового штифта",
-  "importWatchOnlyXpub": "хаб",
-  "testBackupGoogleDrivePermission": "Google попросить Вас поділитися персональною інформацією з цією програмою.",
-  "testBackupErrorUnexpectedSuccess": "Невибагливий успіх: резервне копіювання повинно відповідати існуючому гаманцю",
   "coreScreensReceiveAmountLabel": "Отримувати Amount",
-  "importMnemonicChecking": "Перевірити...",
-  "sendConnectDevice": "Підключення пристрою",
-  "connectHardwareWalletSeedSigner": "НасінняСинер",
   "delete": "Видалення",
-  "connectingToKeyServer": "Підключення до Key Server над Tor.\nЦе може прийняти до хвилини.",
-  "tryAgainButton": "Зареєструватися",
   "swapConfirmTitle": "Підтвердьте обмін",
-  "testBackupGoogleDrivePrivacyPart1": "Інформація ",
-  "connectHardwareWalletKeystone": "Головна",
   "swapToLabel": "До",
-  "sendSignatureReceived": "Отримали підпис",
-  "importQrDeviceInvalidQR": "Неточний QR-код",
-  "addressViewShowQR": "Показати QR-код",
-  "testBackupVaultSuccessMessage": "Ви успішно імпортували",
   "electrumTestnet": "Тестування",
   "sendHighFeeWarningDescription": "Сумарний збір {feePercent}% від суми, яку ви відправили",
   "@sendHighFeeWarningDescription": {
@@ -746,180 +338,55 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Сканування QR-коду, що відображається на вашому пристрої Coldcard Q",
-  "sendSelectedCoins": "{count} монети вибрані",
-  "@sendSelectedCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "Оберіть тариф",
-  "backupWalletGoogleDrivePrivacyMessage1": "Інформація ",
   "ledgerDefaultWalletLabel": "Ledger гаманець",
-  "customLocationProvider": "Місцезнаходження",
-  "autoswapSave": "Зберегти",
-  "swapGoHomeButton": "Головна",
-  "sendFeeRateTooHigh": "Витрата здається дуже високою",
-  "sendCoinConfirmations": "{count} підтвердження",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "autoswapAlwaysBlockInfoEnabled": "Якщо ввімкнено, автообміни з комісією понад встановлений ліміт завжди блокуватимуться",
-  "importMnemonicEmpty": "Зручність",
   "sendErrorInsufficientBalanceForSwap": "Чи не достатньо балансу для оплати за допомогою Рідини і не в межах обмежених обмежень для оплати через Біткойн.",
-  "psbtFlowColdcardTitle": "Coldcard Q Інструкції",
   "coreScreensNetworkFeesLabel": "Мережеві збори",
-  "sendReceiveNetworkFee": "Отримувати Мережі",
-  "swapValidationMaximumAmount": "Максимальна сума {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletErrorFileSystemPath": "Не вдалося вибрати шлях файлової системи",
   "backupWalletHowToDecideBackupPhysicalRecommendation": "Фізична резервна копія: ",
-  "receiveRequestInboundLiquidity": "Запит Отримання ємності",
   "backupWalletHowToDecideBackupMoreInfo": "Відвідайте rebull.com для отримання додаткової інформації.",
   "swapExternalAddressHint": "Введіть адресу зовнішнього гаманця",
-  "appleICloudProvider": "Яблуко iCloud",
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Зашифрована сорочка: ",
-  "logoutButton": "Зареєструватися",
-  "pinButtonCreate": "Створення PIN",
   "replaceByFeeFastestTitle": "Швидке",
   "autoswapMaxBalanceInfoText": "Коли баланс гаманця перевищує подвійну цю суму, автообмін спрацює, щоб зменшити баланс до цього рівня",
-  "sendTypeSend": "Відправити",
-  "receiveGenerationFailed": "Вимкнено для створення {type}",
-  "@receiveGenerationFailed": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "coldcardStep9": "Після того, як угода була імпортована в холодильнику, перевірте адресу призначення і суму.",
   "receiveCopyAddress": "Статус на сервери",
-  "mempoolNetworkBitcoinTestnet": "Біткойн Testnet",
   "replaceByFeeOriginalTransactionTitle": "Оригінальна угода",
-  "testBackupPhysicalBackupTag": "Бездоганний (забрати час)",
-  "totalFeesLabel": "Загальна вартість",
-  "importQrDevicePassportStep10": "У додатку BULL гаманця виберіть пункт \"Segwit (BIP84)\" як варіант виведення",
-  "sendFrozenCoin": "Заморожені",
-  "importColdcardInstructionsStep4": "Перевірити, що ваша прошивка оновлена до версії 1.3.4Q",
-  "connectHardwareWalletJade": "Блокстрім Jade",
   "autoswapMaxFee": "Макс. комісія обміну",
-  "coldcardStep3": "Виберіть параметр \"Зберегти будь-який QR-код\"",
-  "coldcardStep14": "Операція буде імпортована в гаманці Bull Bitcoin.",
-  "passwordTooCommonError": "Це {pinOrPassword} занадто поширений. Будь ласка, оберіть інший.",
-  "@passwordTooCommonError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "advancedOptionsTitle": "Додаткові параметри",
-  "broadcastSignedTxTo": "До",
-  "psbtSignTransaction": "Реєстрація",
-  "importMnemonicHasBalance": "Має баланс",
-  "googleAppleCloudRecommendationText": "ви хочете переконатися, що ви ніколи не втратите доступ до файлу за замовчуванням, навіть якщо ви втратите ваші пристрої.",
   "closeDialogButton": "Закрити",
-  "importColdcardError": "Заборонено імпортувати Coldcard",
-  "customLocationRecommendationText": "ви впевнені, що ви не втратите файл за замовчуванням і він все ще буде доступний, якщо ви втратите свій телефон.",
   "confirmLogoutMessage": "Ви впевнені, що ви хочете увійти з вашого облікового запису Bitcoin Bull? Щоб отримати доступ до функцій обміну.",
   "swapInfoBanner": "Обмінюйте Bitcoin між своїми гаманцями без зайвих зусиль. Тримайте кошти на гаманці миттєвих платежів лише для щоденних витрат.",
-  "takeYourTimeTag": "Зробіть свій час",
   "bip85Title": "BIP85 Визначення ентропії",
   "sendSwapTimeout": "Обмін часу",
-  "networkFeesLabel": "Мережеві збори",
   "backupWalletPhysicalBackupDescription": "Написати 12 слів на аркуші паперу. Збережіть їх безпечно і переконайтеся, що не втратити їх.",
   "sendSwapInProgressBitcoin": "Ведуться ковпа. Біткойн-транзакції можуть зайняти під час підтвердження. Ви можете повернутися додому і чекати.",
-  "backupSettingsKeyWarningBold": "Попередження: Будьте обережні, де ви зберігаєте ключ резервного копіювання.",
   "swapTransferRefundInProgressMessage": "Під час обміну сталася помилка. Повернення коштів виконується.",
-  "importColdcardMultisigPrompt": "Для багатосигових гаманців сканування дескриптора гаманця QR коду",
-  "importWatchOnlyZpub": "зоп",
   "testBackupNext": "Про нас",
-  "transferFeeLabel": "Плата за трансфер",
-  "pinValidationError": "PIN повинен бути принаймні {minLength} цифр довго",
-  "@pinValidationError": {
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "Показати насіння",
   "testBackupScreenshot": "Скріншоти",
-  "receiveAwaitingPayment": "Відкликання платежу...",
   "receiveQRCode": "QR-код",
-  "rbfErrorFeeTooLow": "Ви повинні збільшити плату за принаймні 1 sat/vbyte порівняно з оригінальною угодою",
-  "coldcardStep1": "Ввійти до пристрою Coldcard Q",
-  "testBackupGoogleDriveSignIn": "Ви повинні зареєструватися на Google Диску",
   "sendTransactionSignedLedger": "Заява, підписана успішно з Ledger",
-  "testBackupErrorNoMnemonic": "Немає мнемічних навантажень",
-  "confirmButtonLabel": "Підтвердження",
   "autoswapMaxFeeInfo": "Якщо загальна комісія обміну перевищує встановлений відсоток, автообмін буде заблоковано",
   "swapProgressRefundedMessage": "Кошти за обміном успішно повернено.",
   "sendEconomyFee": "Економ",
   "electrumMainnet": "Головна",
   "coreScreensServerNetworkFeesLabel": "Статус на сервери",
   "exchangeAuthLoginFailedOkButton": "ЗАРЕЄСТРУВАТИСЯ",
-  "importQrDeviceSuccess": "Гаманець імпортований успішно",
   "autoswapEnable": "Увімкнути автообмін",
   "coreScreensFromLabel": "З",
-  "backupWalletGoogleDriveSignInTitle": "Ви повинні зареєструватися на Google Диску",
-  "testBackupBackupId": "Ідентифікатор резервного копіювання:",
-  "sendClearSelection": "Очистити вибір",
-  "backupWalletVaultProviderQuickEasy": "Швидкий і простий",
-  "enterPinAgainMessage": "Введіть своє {pinOrPassword} знову, щоб продовжити.",
-  "@enterPinAgainMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapAlwaysBlockLabel": "Завжди блокувати високі Fees",
-  "receiveFixedAmount": "Сума",
-  "importColdcardInstructionsStep3": "Navigate до \"Advanced/Tools\"",
   "appStartupErrorTitle": "Помилка старту",
   "allSeedViewDeleteWarningTitle": "УВАГА!",
-  "backupSettingsBackupKey": "Зворотній зв'язок",
   "addressViewChangeAddressesComingSoon": "Змінити адреси, що надходяться",
-  "testBackupErrorInvalidFile": "Інвалідний вміст файлу",
-  "pinConfirmHeadline": "Підтвердити новий штифт",
   "bip85NextHex": "Далі HEX",
-  "recoverWalletScreenTitle": "Відновлення гаманця",
-  "rbfEstimatedDelivery": "Орієнтовна доставка ~ 10 хвилин",
   "sendSwapCancelled": "Заміна",
-  "backupWalletGoogleDrivePrivacyMessage4": "ні ",
   "swapTransferCompletedTitle": "Обмін завершено",
-  "hwLedger": "Клей",
   "sendTypeSwap": "Обмін",
   "sendErrorAmountExceedsMaximum": "Сума перевищена максимальна сума затиску",
   "fundExchangeMethodInstantSepa": "Миттєвий і стандартний SEPA-переказ",
-  "importColdcardTitle": "Підключення холодної картки Р",
-  "pinStatusProcessing": "Переробка",
   "allSeedViewDeleteWarningMessage": "Видалення насіння незворотної дії. Тільки робіть це, якщо у вас є безпечні резервні копії цього насіння або асоційованих гаманців повністю зливаються.",
   "transactionHistoryTitle": "Історія транзакцій",
   "exportTransactionsDescription": "Експортуйте всі транзакції вашого гаманця (Bitcoin, Liquid, Lightning і свопи) як файл CSV. За бажанням відфільтруйте за діапазоном дат.",
-  "autoswapSelectWalletRequired": "Виберіть гаманець Bitcoin *",
-  "hwSeedSigner": "НасінняСинер",
   "autoswapBaseBalanceInfoText": "==WEBLATE_PART==\nБаланс вашого гаманця миттєвих платежів повернеться до цього цільового балансу після автообміну.",
   "autoswapEnableToggleLabel": "Увімкнути автообмін",
-  "sendDustAmount": "Кріплення занадто малий (пило)",
   "allSeedViewExistingWallets": "Надходження на гаманці ({count})",
   "@allSeedViewExistingWallets": {
     "placeholders": {
@@ -930,42 +397,14 @@
     }
   },
   "allSeedViewTitle": "Вид на насіння",
-  "connectHardwareWalletLedger": "Клей",
-  "rbfFeeRate": "{rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "leaveYourPhone": "залишити свій телефон і ",
   "sendFastFee": "Швидкий",
   "backupSettingsPhysicalBackup": "Фізичний фон",
-  "importColdcardDescription": "Імпорт сканера гаманця QR-коду від вашого Coldcard Q",
   "backupSettingsSecurityWarning": "Попередження про безпеку",
-  "sendScheduleFor": "Графік роботи {date}",
-  "@sendScheduleFor": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "pinButtonRemove": "Видалення безпеки PIN",
-  "coldcardInstructionsTitle": "Coldcard Q Інструкції",
   "backupWalletHowToDecide": "Як вирішити?",
   "swapProgressPending": "Обмін у черзі",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin адреса",
-  "loadingBackupFile": "Завантаження файлів резервного копіювання ...",
-  "receiveAddressCopied": "Адреса копіюється на буфер",
-  "backupSettingsKeyServer": "Статус на сервери ",
-  "connectHardwareWalletColdcardQ": "Холодна картка Q",
   "cancel": "Зареєструватися",
-  "testBackupCreatedAt": "Створено:",
-  "importQrDeviceScanning": "Сканування ...",
   "testBackupConfirm": "Підтвердження",
-  "backupWalletChooseVaultLocationTitle": "Виберіть місце розташування",
   "testBackupLastBackupTest": "Останнє оновлення: {timestamp}",
   "@testBackupLastBackupTest": {
     "placeholders": {
@@ -974,30 +413,17 @@
       }
     }
   },
-  "replaceByFeeActivatedLabel": "Замініть активоване",
   "sendPaymentProcessing": "Опрацьовується платіж. До хвилини",
-  "importWatchOnlyDerivationPath": "Деприація шлях",
   "sendErrorBroadcastFailed": "Ввімкнути трансляцію. Перевірити підключення мережі і спробувати знову.",
-  "backupWalletHowToDecideVaultModalTitle": "Як вирішити",
-  "testBackupEncryptedVaultTag": "Легкий і простий (1 хвилину)",
-  "addressViewCopyAddress": "Статус на сервери",
-  "pinAuthenticationTitle": "Аутентифікація",
-  "testBackupFetchingFromDevice": "Захоплення від пристрою.",
-  "backupWalletInstructionNoDigitalCopies": "Не робити цифрові копії вашого резервного копіювання. Написати його на шматку паперу, або гравійований в металі.",
   "replaceByFeeFastestDescription": "Орієнтовна доставка ~ 10 хвилин",
   "autoswapWarningDescription": "Автообмін запобігає випадковому збереженню занадто великої суми в гаманці миттєвих платежів, що не є безпечним для довготривалого зберігання.",
   "autoswapRecipientWalletPlaceholderRequired": "Виберіть гаманець Bitcoin *",
-  "coreScreensConfirmSend": "Підтвердження",
   "typeLabel": "Тип: ",
   "amountLabel": "Сума",
-  "psbtInstructions": "Інструкції",
   "swapProgressCompletedMessage": "Ого, ви дочекалися! Обмін успішно завершено.",
   "swapInternalTransferTitle": "Внутрішній обмін",
   "navigationTabExchange": "Обмін",
   "autoswapRecipientWalletPlaceholder": "Виберіть гаманець Bitcoin",
-  "backupSettingsExporting": "Експорт.",
-  "swapErrorInsufficientFunds": "Не вдалося побудувати операцію. Як правило, через недостатні кошти для покриття зборів і суми.",
-  "receiveInvoiceExpired": "Войце розширюється",
   "autoswapMinimumThresholdErrorSats": "Мінімальний поріг балансу {amount} сати",
   "@autoswapMinimumThresholdErrorSats": {
     "placeholders": {
@@ -1006,17 +432,11 @@
       }
     }
   },
-  "pasteInputDefaultHint": "Введіть адресу платежу або рахунок-фактуру",
   "sendSwapRefundCompleted": "Повернення коштів завершено",
   "sendConfirmSwap": "Підтвердити обмін",
   "sendSending": "Відправити",
   "sendErrorConfirmationFailed": "Підтвердження",
-  "backupWalletVaultProviderGoogleDrive": "Українська",
-  "bitboxCubitDeviceNotFound": "Не знайдено пристрій BitBox. Будь ласка, підключіть пристрій і спробуйте знову.",
-  "swapContinue": "Продовжити",
   "backupSettingsNotTested": "Не тестувати",
-  "googleDrivePrivacyMessage": "Google попросить Вас поділитися персональною інформацією з цією програмою.",
-  "errorGenericTitle": "Опери Хтось пішов неправильно",
   "backupWalletHowToDecideBackupModalTitle": "Як вирішити",
   "autoswapMaximumFeeError": "Максимальний термін оплати {threshold}%",
   "@autoswapMaximumFeeError": {
@@ -1026,18 +446,11 @@
       }
     }
   },
-  "swapValidationEnterAmount": "Введіть суму",
   "exchangeLoginButton": "Увійти",
   "coreScreensFeePriorityLabel": "Пріоритетність",
-  "coreScreensLogsTitle": "Логін",
-  "testBackupErrorWalletMismatch": "Резервне копіювання не відповідає існуючому гаманцю",
-  "coldcardStep4": "Сканування QR-коду, показаного в булл-гаманці",
   "sendInvoicePaid": "Пайд пароля",
-  "autoswapRecipientWalletInfo": "Виберіть який гаманець Bitcoin отримає передані кошти (обов'язково)",
   "swapContinueButton": "Продовжити",
   "sendSignWithLedger": "Знак з Ledger",
-  "pinSecurityTitle": "Безпека PIN",
-  "swapValidationPositiveAmount": "Введіть позитивну суму",
   "addressLabel": "Адреса: ",
   "testBackupWalletTitle": "Тест {walletName}",
   "@testBackupWalletTitle": {
@@ -1047,84 +460,25 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "Останній тест резервного копіювання: ",
   "exchangeAuthErrorMessage": "Помилкові помилки, будь ласка, спробуйте увійти знову.",
-  "testBackupGoogleDrivePrivacyPart3": "залишити свій телефон і ",
   "swapMaxButton": "МАКС",
-  "quickAndEasyTag": "Швидкий і простий",
-  "coldcardStep10": "Натисніть кнопку, щоб записати операцію на холодильнику.",
   "sendErrorAmountBelowSwapLimits": "Сума нижче лімітів закрутки",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Розгляньте поповнення Миттєвих Платежів для менших платежів.",
-  "autoswapDefaultWalletLabel": "Bitcoin гаманець",
-  "autoswapRecipientWallet": "Отримувач Bitcoin Wallet",
-  "pickPasswordOrPinButton": "Виберіть {pinOrPassword} замість >>",
-  "@pickPasswordOrPinButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "autoswapWarningSettingsLink": "Візьміть мене на налаштування автозавантаження",
-  "backupSettingsKeyWarningExample": "Наприклад, якщо ви використовували Google Диск для файлів резервної копії, не використовуйте Google Диск для ключа резервного копіювання.",
-  "testBackupEncryptedVaultDescription": "Анонімне резервне копіювання з використанням сильного шифрування за допомогою хмари.",
   "addressViewChangeType": "Зареєструватися",
-  "confirmLogoutTitle": "Підтвердити запис",
   "swapTransferCompletedMessage": "Ого, ви дочекалися! Обмін успішно завершено.",
-  "testBackupGoogleDrivePrivacyPart4": "ні ",
   "sendCoinControl": "Монета управління",
-  "navigationTabWallet": "Гаманець",
-  "savingToDevice": "Збереження вашого пристрою.",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "bip85NoDefaultWalletError": "Гаманець Bitcoin за замовчуванням не знайдено. Будь ласка, встановіть гаманець за замовчуванням і спробуйте знову.",
-  "pinStatusSettingUpDescription": "Налаштування коду PIN",
   "swapFromLabel": "З",
-  "rbfOriginalTransaction": "Оригінальна угода",
-  "sendSelectCoins": "Виберіть монети",
   "allSeedViewLoadingMessage": "Це може зайняти деякий час для завантаження, якщо у вас є багато насіння на цьому пристрої.",
-  "backupWalletLastKnownEncryptedVault": "Останній Знаний Зашифрований За замовчуванням: ",
-  "usePasswordInsteadButton": "{pinOrPassword} замість >>",
-  "@usePasswordInsteadButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "backupWalletVaultProviderAppleICloud": "Яблуко iCloud",
-  "swapValidationMinimumAmount": "Мінімальна сума {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "testBackupDoNotShare": "НЕ ЗДОРОВ'Я",
   "backupSettingsViewVaultKey": "Переглянути Vault Головна",
   "testBackupSuccessButton": "Про нас",
   "doneButton": "Сонце",
-  "backupWalletBestPracticesTitle": "Кращі практики",
-  "memorizePasswordWarning": "Ви повинні запам'ятати цей {pinOrPassword} для відновлення доступу до вашого гаманця. Потрібно не менше 6 цифр. Якщо ви втратите це {pinOrPassword} ви не можете відновити резервну копію.",
-  "@memorizePasswordWarning": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Українська Хмара яблука: ",
-  "backupWalletSuccessTestButton": "Тест резервного копіювання",
   "replaceByFeeErrorFeeRateTooLow": "Ви повинні збільшити плату за принаймні 1 sat/vbyte порівняно з оригінальною угодою",
   "allSeedViewNoSeedsFound": "Не знайдено насіння.",
   "swapProgressRefundMessage": "Під час обміну сталася помилка. Повернення коштів виконується.",
-  "importColdcardInstructionsStep7": "На мобільному пристрої натисніть \"відкрита камера\"",
   "testBackupStoreItSafe": "Зберігайте його кудись безпечно.",
   "never": "ні ",
   "testBackupWhatIsWordNumber": "Що таке слово {number}?",
@@ -1135,9 +489,7 @@
       }
     }
   },
-  "torSettingsEnableProxy": "Увімкнути Tor Proxy",
   "addressViewReceiveType": "Отримати",
-  "coldcardStep11": "Холодна листівка Після того, як ви покажете свій власний QR-код.",
   "swapDoNotUninstallWarning": "Не видаляйте застосунок, доки обмін не завершиться!",
   "sendSubmarineSwap": "Submarine Заміна",
   "allSeedViewSecurityWarningTitle": "Попередження про безпеку",
@@ -1149,67 +501,22 @@
       }
     }
   },
-  "sendBuildingTransaction": "Будівельна угода...",
   "coreScreensSendNetworkFeeLabel": "Закупи хостинг »",
   "backupWalletEncryptedVaultDescription": "Анонімне резервне копіювання з використанням сильного шифрування за допомогою хмари.",
   "sellRateExpired": "Курс обміну. Відновити ...",
-  "importMnemonicTransactions": "{count} операції",
-  "@importMnemonicTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "Замінити платіж",
-  "backupWalletVaultProviderCustomLocation": "Місцезнаходження",
   "autoswapMaxFeeLabel": "Макс. комісія обміну",
-  "importMnemonicBalance": "Баланс: {amount}",
-  "@importMnemonicBalance": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "Назва гаманця",
-  "receiveInvoiceExpiry": "Invoice закінчується {time}",
-  "@receiveInvoiceExpiry": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "bitcoin у USD.",
-  "backupWalletInstructionLosePhone": "Якщо ви втратите або перейдете свій телефон, або якщо ви встановите додаток Bull Bitcoin, ваші біткоїни будуть втрачені назавжди.",
-  "backupWalletErrorGoogleDriveSave": "Не вдалося зберегти Google диск",
   "addressViewChangeAddressesDescription": "Показати гаманець Зміна адрес",
-  "sendSigningTransaction": "Реєстрація.",
   "swapProgressTitle": "Внутрішній обмін",
-  "pinButtonConfirm": "Підтвердження",
-  "coldcardStep2": "Якщо у вас є одна (необов'язково)",
-  "importQrDevicePassportStep12": "Настроювання завершено.",
-  "importMnemonicImporting": "Імпорт.",
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Ви не впевнені, що вам потрібно більше часу, щоб дізнатися про методи резервної копії.",
   "backupWalletImportanceWarning": "Без резервної копії ви в кінцевому підсумку втратите доступ до ваших грошей. Важливо зробити резервну копію.",
   "autoswapMaxFeeInfoText": "Якщо загальна комісія обміну перевищує встановлений відсоток, автообмін буде заблоковано",
-  "backupWalletSuccessDescription": "Тепер перевірте вашу резервну копію, щоб переконатися, що все було зроблено належним чином.",
-  "rbfBroadcast": "Радіоканал",
-  "importWatchOnlyScriptType": "Тип сценарію",
   "sendErrorBuildFailed": "Не вдалося підготувати цей платіж. Будь ласка, спробуйте ще раз.",
-  "backupWalletInstructionLoseBackup": "Якщо ви втратите резервну копію 12 слів, ви не зможете відновити доступ до біткоїнів.",
   "swapTransferPendingTitle": "Обмін у черзі",
-  "mempoolCustomServerSaveSuccess": "Користувальницький сервер успішно збережений",
   "sendErrorBalanceTooLowForMinimum": "Баланс занадто низький для мінімальної кількості клаптів",
   "testBackupSuccessMessage": "Ви можете відновити доступ до втраченого біткойн-гаманця",
-  "mempoolCustomServerDelete": "Видалення",
-  "importColdcardImporting": "Імпортування холодної картки гаманець ...",
   "coreScreensPageNotFound": "Не знайдено",
   "swapInfoDescription": "Обмінюйте Bitcoin між своїми гаманцями без зайвих зусиль. Тримайте кошти на гаманці миттєвих платежів лише для щоденних витрат.",
   "autoswapSaveButton": "Зберегти",
-  "sendConfirmSend": "Підтвердження",
-  "sendDeviceConnected": "Пристрій підключений",
   "swapErrorAmountAboveMaximum": "Сума перевищила максимальну кількість ковпачок: {max} сати",
   "@swapErrorAmountAboveMaximum": {
     "placeholders": {
@@ -1219,44 +526,18 @@
     }
   },
   "swapTotalFees": "Всього коштів ",
-  "testBackupLastKnownVault": "Останній Знаний Зашифрований {timestamp}",
-  "@testBackupLastKnownVault": {
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "Ведуться ковпа. Оплатити рахунок за кілька секунд.",
-  "backupWalletSavingToDeviceTitle": "Збереження вашого пристрою.",
   "autoswapRecipientWalletLabel": "Отримувач Bitcoin Wallet",
   "coreScreensConfirmTransfer": "Підтвердьте обмін",
   "receiveCopyInvoice": "Статус на сервери",
-  "googleDriveSignInMessage": "Ви повинні зареєструватися на Google Диску",
-  "importMnemonicSelectType": "Виберіть тип гаманця для імпорту",
   "swapTransferAmount": "Сума обміну",
-  "feePriorityLabel": "Пріоритетність",
   "coreScreensToLabel": "До",
   "backupSettingsTestBackup": "Тест резервного копіювання",
-  "viewLogsLabel": "Перегляд журналів",
-  "sendSwapTimeEstimate": "Оцініть час: {time}",
-  "@sendSwapTimeEstimate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Головна",
-  "testBackupEnterKeyManually": "Введіть ключ Backup вручну >>",
-  "testBackupErrorSelectAllWords": "Будь ласка, оберіть всі слова",
   "toLabel": "До",
-  "sendInsufficientFunds": "Недостатні кошти",
   "sendSuccessfullySent": "Успішно",
   "sendSwapAmount": "Обмін Amount",
   "autoswapTitle": "Налаштування автообміну",
   "sellInteracTransfer": "Грошовий переказ електронною поштою",
-  "pinConfirmMismatchError": "ПІНС не відповідає",
   "autoswapMinimumThresholdErrorBtc": "Мінімальний поріг балансу {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "placeholders": {
@@ -1265,35 +546,16 @@
       }
     }
   },
-  "receiveLiquidNetwork": "Рідина",
   "autoswapSettingsTitle": "Налаштування автообміну",
   "sendSwapFailed": "Не вдалося. Ваше повернення буде оброблятися найближчим часом.",
-  "sendHardwareWallet": "Обладнання гаманець",
-  "sendUserRejected": "Користувач відхилений від пристрою",
   "swapSubtractFeesLabel": "Відрахування платежів від суми",
-  "receiveNetworkUnavailable": "{network} в даний час 0",
-  "@receiveNetworkUnavailable": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
   "backupWalletPhysicalBackupTitle": "Фізична резервна копія",
-  "psbtImDone": "Я зробив",
   "torSettingsTitle": "Налаштування Tor",
-  "backupSettingsRevealing": "Відновлення ...",
   "exchangeDcaAddressLabelLightning": "Адреса блискавки",
-  "addressViewTitle": "Адреса Подробиці",
-  "sendDeviceDisconnected": "Відключення пристроїв",
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin гаманець",
   "swapProgressPendingMessage": "Обмін виконується. Підтвердження транзакцій Bitcoin може тривати деякий час. Ви можете повернутися на головний екран і зачекати.",
-  "broadcastSignedTxBroadcasting": "Трансляція...",
   "broadcastSignedTxBroadcastError": "Не вдалося передати вашу транзакцію. Перевірте підключення до інтернету та спробуйте ще раз.",
   "broadcastSignedTxErrorInvalidTransaction": "Це не схоже на дійсну підписану транзакцію. Переконайтеся, що ви вставили повний PSBT або транзакцію.",
   "broadcastSignedTxErrorInvalidPushTx": "Не вдалося зчитати транзакцію з цієї мітки. Будь ласка, спробуйте відсканувати ще раз.",
-  "chooseVaultLocationTitle": "Виберіть місце розташування",
-  "testBackupEncryptedVaultTitle": "Зашифрована сорочка",
   "swapAmountLabel": "Сума",
   "replaceByFeeFeeRateDisplay": "{feeRate} sat/vbyte",
   "@replaceByFeeFeeRateDisplay": {
@@ -1303,21 +565,11 @@
       }
     }
   },
-  "importColdcardScanPrompt": "Сканування QR-коду з вашої холодної картки Q",
   "backupSettingsEncryptedVault": "Зашифрований Vault",
   "autoswapAlwaysBlockInfoDisabled": "Якщо вимкнено, вам буде запропоновано дозволити автообмін, заблокований через високі комісії",
   "sendErrorInsufficientBalanceForPayment": "Не достатній баланс для покриття платежу",
-  "testBackupPhysicalBackupTitle": "Фізична резервна копія",
-  "coldcardStep15": "Зараз готовий до трансляції! Як тільки ви натиснете трансляцію, операція буде опублікована на мережі Біткойн і будуть відправлені кошти.",
-  "comingSoonDefaultMessage": "Ця функція доступна найближчим часом.",
   "backupSettingsStartBackup": "Початок резервного копіювання",
-  "sendReceiveAmount": "Отримувати Amount",
-  "willNot": "не буде ",
-  "pinManageDescription": "Управління безпекою PIN",
-  "mempoolNetworkLiquidTestnet": "Рідкий Testnet",
   "autoswapMaxBalanceLabel": "Max Миттєвий баланс гаманця",
-  "customLocationRecommendation": "Місцезнаходження: ",
-  "receiveDescription": "Опис (за бажанням)",
   "amountRequestedLabel": "{amount}",
   "@amountRequestedLabel": {
     "placeholders": {
@@ -1327,13 +579,7 @@
     }
   },
   "swapProgressRefunded": "Кошти за обміном повернено",
-  "autoswapSelectWallet": "Виберіть гаманець Bitcoin",
   "autoswapRecipientWalletRequired": "Ім'я *",
-  "importWatchOnlyCancel": "Зареєструватися",
-  "autoswapInfoSettingsButton": "Налаштування параметрів",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
   "autoswapInfoRemindLater": "Змінити мене пізніше",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -1341,10 +587,6 @@
   "autoswapInfoTitle": "Autoswap активний",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "Не покажуть",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
   },
   "retry": "Птиця",
   "@retry": {
@@ -1359,20 +601,12 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "priceFailedToLoad": "Не вдалося завантажити ціну",
-  "statusScreenTryAgain": "Спробувати ще раз",
-  "statusScreenContinue": "Продовжити",
-  "autoswapWarningExplanationBold": "автоматично",
   "sendSelfTransfer": "Переказ собі",
   "autoswapInfoConsentMessage": "Autoswap наразі увімкнено, але він не спрацює, поки ви не дасте згоду. Бажаєте залишити його увімкненим?",
   "mempoolServerStatusUnknown": "Невідомо",
   "appInitErrorTitle": "Не вдалося запустити додаток",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "Під час запуску виникла помилка. Будь ласка, перезапустіть додаток. Якщо проблема не зникне, поділіться журналами та зверніться до служби підтримки.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "Поділитися журналами",
   "@appInitErrorShareLogsButton": {
@@ -1401,30 +635,6 @@
   "getStartedButton": "Почати",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Світла",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Темна",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "Системна",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Я долучаюсь",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "Я не долучаюсь",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Стандартні журнали",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "Використайте резервну копію",
   "@appInitErrorHasBackupTitle": {
@@ -1457,7 +667,6 @@
   "coreScreensUnknown": "Невідомо",
   "coreScreensFetchFailed": "Не вдалося отримати транзакцію {txid} з Electrum.",
   "coreScreensInputResolutionFailed": "Вхід не знайдено: вихід {vout} з {parentTxId} не існує.",
-  "coreScreensParseFailed": "Не вдалося розібрати транзакцію: {message}.",
   "coreScreensNoServersAvailable": "Немає доступних серверів Electrum.",
   "addressViewerTitle": "Адреса",
   "viewerTapToCopy": "Натисніть для копіювання",
@@ -1475,7 +684,6 @@
   "autoswapTargetBalanceLabel": "Цільовий баланс миттєвого гаманця",
   "autoswapMaximumBalanceLabel": "Максимальний баланс миттєвого гаманця",
   "appStartupContactSupportMessage": "Звʼяжіться з підтримкою за адресою app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox підтримується лише на Android",
   "bitcoinPriceExchangeRateUnavailable": "Обмінний курс недоступний. Будь ласка, спробуйте пізніше.",
   "allSeedViewErrorFetch": "Не вдалося завантажити сіди. Будь ласка, спробуйте ще раз.",
   "@allSeedViewErrorFetch": {
@@ -1486,16 +694,9 @@
     "description": "Error shown when seed deletion fails"
   },
   "sendEstimatedDeliveryHours": "години",
-  "mempoolErrorUnexpected": "Сталася неочікувана помилка",
-  "mempoolErrorUpdateSettingsFailed": "Не вдалося оновити налаштування: {error}",
-  "coreScreensUnexpectedError": "Неочікувана помилка: {message}.",
   "walletButtonCoins": "Керувати монетами",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Синхронізувати",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, one{Вибрано {count}} few{Вибрано {count}} many{Вибрано {count}} other{Вибрано {count}}}",
   "@coinsSelectedCount": {
@@ -1509,13 +710,10 @@
   "logsShareOptionExport": "Експорт",
   "logsExportedMessage": "Журнали успішно експортовано",
   "logsExportFailedMessage": "Не вдалося експортувати журнали",
-  "receivePayjoinNoUtxos": "Спочатку отримайте кошти, щоб увімкнути цю функцію.\nДля використання payjoin потрібні UTXO.",
   "receiveLiquidRiskDisclosureLabel": "Платежі буде конвертовано в Liquid L-BTC (не BTC). Дізнатися більше.",
-  "walletLiquidRiskDisclosureLabel": "Ці кошти — це Liquid L-BTC (не BTC). Дізнатися більше.",
   "liquidRiskDisclosureSemanticLabel": "Відкрити розкриття ризиків Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "Розкриття ризиків Liquid Bitcoin гаманця миттєвих платежів",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
-  "sendCoordinatingPayjoinTransaction": "Узгодження транзакції Payjoin.",
   "sendErrorInvoiceExpired": "Термін дії цього рахунку минув. Попросіть отримувача створити новий рахунок.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Піднесіть Coldcard, щоб отримати підписану транзакцію через NFC",
@@ -1573,7 +771,6 @@
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "recipientsTypeConfidentialSepaDescription": "Зняття коштів відображаються як переказ самому собі з іменем вашого рахунку",
   "sellPayoutBalance": "Додати до балансу мого рахунку",
-  "sellPayoutTitle": "Вибрати одержувача",
   "coreScreensOutputsExceedInputs": "Виходи перевищують входи: ця транзакція недійсна, і мережа її відхилить.",
   "swapUnderReviewTitle": "Обмін на перевірці",
   "swapUnderReviewDescription": "Цей обмін потребує ручної перевірки. Зверніться до підтримки по допомогу. Якщо у вас немає облікового запису підтримки, достатньо його створити; KYC не потрібен.",
@@ -1585,27 +782,9 @@
   "settingsDarkModeTitle": "Темний режим",
   "torSettingsExternalProxyUnavailableDescription": "Bull не вдалося підключитися до налаштованого проксі SOCKS5.",
   "backgroundTasksTitle": "Фонові завдання",
-  "blockedInSystemSettings": "Заблоковано в налаштуваннях системи",
   "notificationsTitle": "Сповіщення",
   "openSystemSettings": "Відкрити налаштування системи",
   "sendErrorInvoiceExpiryTooShort": "Термін дії цього рахунка спливає надто скоро. Попросіть отримувача надати новий рахунок.",
-  "walletDetailsDeletingMessage": "Видалення гаманця ...",
-  "walletDetailsPubkeyLabel": "Пабке",
-  "walletDetailsDescriptorLabel": "Дескриптор",
-  "walletDetailsAddressTypeLabel": "Тип адреси",
-  "walletDetailsNetworkLabel": "Мережа",
-  "walletDetailsDerivationPathLabel": "Деприація шлях",
-  "walletDeletionConfirmationTitle": "Видалити гаманець",
-  "walletDeletionConfirmationMessage": "Ви впевнені, що ви хочете видалити цей гаманець?",
-  "walletDeletionConfirmationCancelButton": "Зареєструватися",
-  "walletDeletionConfirmationDeleteButton": "Видалення",
-  "walletDeletionFailedTitle": "Видалити з'єднання",
-  "walletDetailsUnnamedWalletFallback": "Без назви Wallet",
-  "walletDetailsSignerLabel": "Підписка",
-  "walletDetailsSignerDeviceLabel": "Пристрої сигналізації",
-  "walletDetailsSignerDeviceNotSupported": "Не підтримується",
-  "walletDeletionErrorGeneric": "Не вдалося видалити гаманець, будь ласка, спробуйте знову.",
-  "walletDeletionFailedOkButton": "ЗАРЕЄСТРУВАТИСЯ",
   "destinationExpectedType": "Введіть або відскануйте дійсний {type}.",
   "exchangeAccessSignIn": "Увійти або створити обліковий запис",
   "networkFeatureUnavailable": "Ця функція недоступна у вибраній мережі.",

@@ -278,10 +278,6 @@
   "transactionDetailLabelTransferFee": "Takas Ücreti",
   "sendReviewOriginalFee": "İlk işlemin ücreti",
   "sendReviewSenderFee": "Gönderenin ücret payı",
-  "sendReviewRateUnit": "satmak/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Adres",
   "viewerAddressTab": "Adres",
   "viewerPaymentUriTab": "Ödeme URI'si",

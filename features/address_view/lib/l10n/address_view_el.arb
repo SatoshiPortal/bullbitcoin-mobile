@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "Συναλλαγές",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "Δεν υπάρχουν διευθύνσεις που",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "Ισορροπία",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "Διεύθυνση",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "Show QR Code",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "Απαιτήσεις",
   "@addressViewAddressesTitle": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "Αντίγραφο διεύθυνση αντιγραφής",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "Αλλαγή αλλαγής",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -62,10 +46,6 @@
   "addressViewChangeAddressesDescription": "Display πορτοφόλι Αλλαγή διευθύνσεων",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "Λεπτομέρειες διευθύνσεων",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "@oopsSomethingWentWrong": {

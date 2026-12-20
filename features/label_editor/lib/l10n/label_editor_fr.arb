@@ -4,7 +4,6 @@
   "receiveEnterHere": "Entrez ici...",
   "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
   "bip329LabelsTitle": "Étiquettes",
-  "bip329LabelsHeading": "Import/Export d'étiquettes BIP329",
   "bip329LabelsDescription": "Importez ou exportez les étiquettes de portefeuille en utilisant le format standard BIP329.",
   "bip329LabelsImportButton": "Importer des étiquettes",
   "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",

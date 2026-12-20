@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor শুরু হয়নি",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "ব্যর্থ",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "পাসওয়ার্ড মেলেনি",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "Google Drive থেকে ভল্ট এক্সপোর্ট করতে ব্যর্থ হয়েছে",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "আপনি হারিয়ে যাওয়া বিটকয়েন ওয়ালেটের অ্যাক্সেস পুনরুদ্ধার করতে সক্ষম",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,27 +127,6 @@
   "recoverbullPasswordRequired": "পাসওয়ার্ড আবশ্যক",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} সেকেন্ড",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "ভল্ট সৃষ্টি ব্যর্থ হয়েছে, এটি ফাইল বা কী-তে সমস্যা হতে পারে",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull ব্যাকআপ ফাইলটি বৈধ নয়",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "সার্ভার থেকে ভল্ট কী আনতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "ভল্ট কী দেখতে অনুগ্রহ করে আপনার {inputType} দিন",
   "@recoverbullEnterToView": {
@@ -198,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "ভল্ট সেট করা হয়নি",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "Tor এখন সংযোগ করতে পারেনি। আবার চেষ্টা করুন।",
   "recoverbullDecryptVault": "ভল্ট ডিক্রিপ্ট করুন",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "ভল্ট নির্বাচন করতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "URL অবশ্যই .onion দিয়ে শেষ হতে হবে",
   "recoverbullServerConfirmTitle": "Vault রিকভারি সার্ভার",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "পরীক্ষা সফলভাবে সম্পন্ন হয়েছে!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "Google Drive থেকে ভল্টগুলি আনতে ব্যর্থ হয়েছে",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "সম্পাদনা করুন",
   "recoverbullPIN": "পিন",
@@ -259,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "RecoverBull সেটিংস",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull সার্ভার",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -270,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "পাসওয়ার্ড সেট করা হয়নি",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "এনক্রিপ্টেড ভল্ট তৈরি করা হয়েছে!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "রেট সীমিত। অনুগ্রহ করে {retryIn} পরে আবার চেষ্টা করুন",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "বিকল্পভাবে একটি ভল্ট কী দিন",
   "@recoverbullEnterVaultKeyInstead": {
@@ -293,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "RecoverBull সম্পর্কে আরও জানুন",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive থেকে ভল্ট মুছে ফেলতে ব্যর্থ হয়েছে",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "নিশ্চিত করুন",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -318,14 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} মিনিট",
-  "@durationMinute": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "সংযোগ হয়েছে",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -334,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "ভল্ট কী",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -393,14 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "Tor কাজ করছে, কিন্তু ব্যাকআপ সার্ভার সাড়া দেয়নি। প্রথমবার চালুর পরপরই এতে কিছুটা সময় লাগতে পারে।",
-  "durationMinutes": "{minutes} মিনিট",
-  "@durationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "সংযোগ হচ্ছে",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -409,205 +331,21 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "Tor-এর মাধ্যমে Key Server-এ সংযোগ হচ্ছে।\nএতে এক মিনিট পর্যন্ত লাগতে পারে।",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "Tor-এর মাধ্যমে Key Server-এ সংযোগ হচ্ছে।\nএতে এক মিনিট পর্যন্ত লাগতে পারে।",
-  "recoverbullMonitoringDisableCancel": "বাতিল করুন",
-  "recoverbullMonitoringServerUnsupported": "এই সার্ভার প্রচেষ্টার পর্যবেক্ষণ সমর্থন করে না। আপনি এখনও ভল্টের ব্যাকআপ নিতে এবং পুনরুদ্ধার করতে পারবেন।",
-  "recoverbullTemporaryStorageNotice": "এখন সেটিংস এবং ব্যাকআপ যাচাই সংরক্ষণ করা যাবে না। আপনি এখনও সার্ভার অনুমোদন করে ভল্ট পুনরুদ্ধার করতে পারবেন।",
-  "recoverbullGoogleDriveErrorDisplay": "ত্রুটি: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "আপনার ভল্ট সফলভাবে ইমপোর্ট করা হয়েছে",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullSelectErrorPrefix": "ত্রুটি:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullRecoveryBalanceLabel": "ব্যালেন্স: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Tor প্রতিক্রিয়ায় বাইট অনুপস্থিত। পুনরায় চেষ্টা করুন, তবে সমস্যা স্থায়ী হলে এটি Tor‑সহ কিছু ডিভাইসের জন্য একটি পরিচিত সমস্যা।",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "একটি আলাদা ডিফল্ট ওয়ালেট ইতিমধ্যেই বিদ্যমান। আপনি কেবল একটি ডিফল্ট ওয়ালেট রাখতে পারবেন।",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullRecoveryTitle": "RecoverBull ভল্ট পুনরুদ্ধার",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "স্থানীয় ব্যাকআপ কী উৎপত্তি ব্যর্থ হয়েছে।",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullSelectFileNotSelectedError": "ফাইল নির্বাচন করা হয়নি",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullSelectVaultSelected": "ভল্ট নির্বাচন করা হয়েছে",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "ব্যাকআপ কী ম্যানুয়ালি লিখুন >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "নির্বাচিত ব্যাকআপ ফাইলটি ক্ষতিগ্রস্ত হয়েছে।",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
-  "recoverbullSelectDriveBackups": "ড্রাইভ ব্যাকআপসমূহ",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
   "recoverbullErrorInvalidVaultFile": "অবৈধ ভল্ট ফাইল।",
   "@recoverbullErrorInvalidVaultFile": {
     "description": "Error message when vault file format is invalid"
   },
-  "recoverbullSelectCustomLocationError": "কাস্টম অবস্থান থেকে ফাইল নির্বাচন করতে ব্যর্থ হয়েছে",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullSelectNoBackupsFound": "কোনো ব্যাকআপ পাওয়া যায়নি",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
-  "recoverbullVaultRecoveryTitle": "RecoverBull ভল্ট পুনরুদ্ধার",
-  "@recoverbullVaultRecoveryTitle": {
-    "description": "Title for recoverbull vault recovery screen"
-  },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
-  },
-  "recoverbullErrorServiceUnavailable": "সার্ভিসটি বর্তমানে অনুপলব্ধ। অনুগ্রহ করে আপনার সংযোগটি যাচাই করুন।",
-  "@recoverbullErrorServiceUnavailable": {
-    "description": "Error message when key server service is unavailable"
-  },
-  "recoverbullRecoveryContinueButton": "চালিয়ে যান",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
-  },
-  "recoverbullSelectDecryptVault": "ভল্ট ডিক্রিপ্ট করুন",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
   },
   "recoverbullUnexpectedError": "অপ্রত্যাশিত ত্রুটি",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullRecoveryLoadingMessage": "ব্যালেন্স এবং লেনদেন খুঁজছি…",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "একটি ত্রুটি ঘটেছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullErrorVaultCreatedKeyNotStored": "ব্যর্থতা: ভল্ট ফাইল তৈরি হয়েছে কিন্তু কী সার্ভারে সংরক্ষিত হয়নি",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullRecoveryErrorWalletExists": "এই ওয়ালেটটি ইতিমধ্যেই বিদ্যমান।",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
-  "recoverbullErrorUnexpected": "অপ্রত্যাশিত ত্রুটি, লগ দেখুন",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
-  },
-  "recoverbullSelectFetchDriveFilesError": "সমস্ত ড্রাইভ ব্যাকআপ আনতে ব্যর্থ হয়েছে",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullRecoveryTransactionsLabel": "লেনদেন: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "ব্যাকআপ ফাইলটির উৎপত্তি পথ অনুপস্থিত।",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
   "recoverbullErrorRejected": "Key Server দ্বারা প্রত্যাখ্যাত",
   "@recoverbullErrorRejected": {
     "description": "Error message when request is rejected by the key server"
-  },
-  "recoverbullSelectRecoverWallet": "ওয়ালেট পুনরুদ্ধার করুন",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullSelectCustomLocation": "নিজস্ব স্থান",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "Google Drive থেকে ভল্ট নির্বাচন করতে ব্যর্থ হয়েছে",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
-  },
-  "recoverbullBalance": "ব্যালেন্স: {balance}",
-  "@recoverbullBalance": {
-    "description": "Label showing wallet balance during vault recovery",
-    "placeholders": {
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullVaultRecovery": "ভল্ট পুনরুদ্ধার",
-  "@recoverbullVaultRecovery": {
-    "description": "Screen title for vault recovery process"
-  },
-  "recoverbullTransactions": "লেনদেন: {count}",
-  "@recoverbullTransactions": {
-    "description": "Label showing transaction count during vault recovery",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullErrorCheckStatusFailed": "ভল্টের অবস্থা যাচাই করতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorCheckStatusFailed": {
-    "description": "Error message when vault status check fails"
-  },
-  "recoverbullErrorInvalidFlow": "অবৈধ প্রবাহ",
-  "@recoverbullErrorInvalidFlow": {
-    "description": "Error message for invalid operation flow"
-  },
-  "recoverbullErrorRecoveryFailed": "ভল্ট পুনরুদ্ধার করতে ব্যর্থ হয়েছে",
-  "@recoverbullErrorRecoveryFailed": {
-    "description": "Error message when vault recovery fails"
-  },
-  "recoverbullLookingForBalance": "ব্যালেন্স এবং লেনদেন খুঁজছি…",
-  "@recoverbullLookingForBalance": {
-    "description": "Loading message while scanning wallet"
-  },
-  "recoverbullErrorDecryptedVaultNotSet": "ডিক্রিপ্ট করা ভল্ট সেট করা হয়নি",
-  "@recoverbullErrorDecryptedVaultNotSet": {
-    "description": "Error when attempting operation without decrypted vault"
   },
   "backupKeyWarningMessage": "সতর্কতা: ব্যাকআপ কী কোথায় সংরক্ষণ করবেন তা সাবধানে বিবেচনা করুন।",
   "backupKeySeparationWarning": "এটি খুবই গুরুত্বপূর্ণ যে আপনি ব্যাকআপ কীটি সেই একই জায়গায় সংরক্ষণ করবেন না যেখানে আপনি আপনার ব্যাকআপ ফাইল সংরক্ষণ করেন। এগুলো সর্বদা আলাদা ডিভাইস বা আলাদা ক্লাউড পরিষেবায় সংরক্ষণ করুন।",
@@ -691,45 +429,10 @@
   "recoverbullDriveRestoreSkipped": "মেটাডেটা ব্যাকআপ খুলুন এবং একটি মিলে যাওয়া অনুলিপি সন্ধান করতে পুনরুদ্ধার নির্বাচন করুন৷",
   "recoverbullDriveRestoreWalletDetail": "আপনার এনক্রিপ্ট করা ভল্ট থেকে আপনার ওয়ালেট পুনরুদ্ধার করা হয়েছে।",
   "recoverbullDriveBackupChangeNotApplied": "মেটাডেটা ব্যাকআপের পরিবর্তন প্রয়োগ করা হয়নি",
-  "recoverbullAttemptMonitoringServicePressureTitle": "ব্যাকআপ সেবা চাপে আছে",
-  "recoverbullAttemptMonitoringUnavailableTitle": "ব্যাকআপ মনিটরিং অনুপলব্ধ",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "অনেক ব্যর্থ চেষ্টার পরে সার্ভার সাময়িকভাবে অ্যাক্সেস সীমিত করেছে। আপনি সেগুলো চিনলে অপেক্ষা করে আবার চেষ্টা করুন; না চিনলে নতুন মনের রাশি দিয়ে নতুন ওয়ালেটে তহবিল সরান, প্রতিটি ব্যাকআপ কপি সুরক্ষিত রাখুন এবং সহায়তায় যোগাযোগ করুন। কোনো গোপন তথ্য কখনও প্রকাশ করবেন না।",
-  "durationSecond": "{seconds} সেকেন্ড",
-  "recoverbullProviderSaveFailed": "আপনার পুনরুদ্ধার কী সংরক্ষিত হয়েছে, কিন্তু ভল্ট ফাইল সংরক্ষণ করা যায়নি। এটি আবার সংরক্ষণ করার চেষ্টা করুন।",
   "recoverbullTorTimedOut": "Tor সময়মতো সংযোগ সম্পন্ন করেনি। নেটওয়ার্ক Tor ব্লক করছে বা খুব ধীর হতে পারে।",
   "recoverbullTorStorage": "এই ডিভাইসে Tor চালু হয়নি, এবং এটি নেটওয়ার্ক সমস্যা নয়। Bull পুনরায় চালু করে আবার চেষ্টা করুন।",
-  "recoverbullErrorServiceBusy": "সেবা ব্যস্ত। পরে আবার চেষ্টা করুন।",
-  "recoverbullErrorServiceBusyRetryIn": "সেবা ব্যস্ত। {retryIn} পরে আবার চেষ্টা করুন।",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "সার্ভার এই ফোন বা অ্যাপের প্রত্যাশার চেয়ে বেশি ব্যাকআপ চেষ্টার কথা জানাচ্ছে। পুনরায় ইনস্টল, অন্য ফোন বা ডিভাইস, অথবা অন্যত্র আপনার নিজের পুনরুদ্ধার এর ব্যাখ্যা হতে পারে। আপনি এটি চিনলে জরুরি ব্যবস্থা লাগবে না; না চিনলে সম্ভাব্য আপত্তিকর প্রবেশ ধরে বিবরণ খুলুন।",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "ব্যাকআপ সেবা তার শনাক্তকারীর সীমার কাছাকাছি পৌঁছেছে। পরে আবার চেষ্টা করুন।",
-  "recoverbullReconnecting": "আবার সংযুক্ত হচ্ছে",
-  "recoverbullElapsedSinceStart": "চেষ্টা শুরুর পর অতিবাহিত: {duration}",
-  "recoverbullWaitingForTor": "Tor-এর অপেক্ষায়",
-  "recoverbullChecking": "যাচাই করা হচ্ছে",
-  "recoverbullReachable": "পৌঁছানো যায়",
-  "recoverbullUnreachable": "পৌঁছানো যায় না",
   "recoverbullMonitoringTitle": "ব্যাকআপ মনিটরিং",
-  "recoverbullMonitoringEnabled": "ব্যাকআপ মনিটর করুন",
-  "recoverbullMonitoringCount": "মনিটর করা ব্যাকআপ: {count}",
-  "recoverbullMonitoringLastCheck": "সর্বশেষ সফল যাচাই: {date}",
-  "recoverbullMonitoringUncovered": "এই মুহূর্তে কোনো ব্যাকআপ আওতাভুক্ত নয়।",
-  "recoverbullMonitoringExplanation": "RecoverBull একটি সাধারণ চেষ্টা অনুরোধ ব্যবহার করে এবং আপনার মনিটর করা ব্যাকআপ স্থানীয়ভাবে ফিল্টার করে।",
   "recoverbullErrorVaultBelongsToAnotherWallet": "এই ভল্ট এই ওয়ালেটের নয়।",
-  "recoverbullMonitoringDisableTitle": "ব্যাকআপ মনিটরিং বন্ধ করবেন?",
-  "recoverbullMonitoringDisableWarning": "আপনার মনিটর করা ব্যাকআপ ভুলে যাওয়া হবে। মনিটরিং আবার চালু করলে সেগুলো ফিরে আসবে না।",
-  "recoverbullMonitoringDisableConfirm": "বন্ধ করুন",
-  "recoverbullAttemptAlertDetailsTitle": "ব্যাকআপ মনিটরিংয়ের বিবরণ",
-  "recoverbullAttemptAlertReference": "ব্যাকআপ রেফারেন্স: {reference}",
-  "recoverbullAttemptAlertAttempts": "চেষ্টা: {observed} / প্রত্যাশিত: {expected}",
-  "recoverbullAttemptAlertWindow": "সময়সীমা শুরু: {date}",
-  "recoverbullAttemptAlertAction": "আপনি এই চেষ্টাগুলো চিনলে জরুরি কোনো ব্যবস্থা লাগবে না। না চিনলে এটিকে সম্ভাব্য আপত্তিকর প্রবেশ ধরুন: নতুন মনের রাশি দিয়ে নতুন ওয়ালেটে তহবিল সরান, প্রতিটি ব্যাকআপ কপি সুরক্ষিত রাখুন এবং সহায়তায় যোগাযোগ করুন।",
-  "recoverbullAttemptAlertLockoutGuidance": "ব্যর্থ চেষ্টাগুলো চিনলে সীমা শেষ হওয়া পর্যন্ত অপেক্ষা করে আবার চেষ্টা করুন। না চিনলে স্থানান্তর বিবেচনা করুন: নতুন মনের রাশি দিয়ে নতুন ওয়ালেটে তহবিল সরান, প্রতিটি ব্যাকআপ কপি সুরক্ষিত রাখুন এবং সহায়তায় যোগাযোগ করুন। আপনার সিড, মনের রাশি, পাসওয়ার্ড, PIN বা কী উপাদান কখনও প্রকাশ করবেন না।",
-  "recoverbullAttemptAlertInformational": "এই বিজ্ঞপ্তি তথ্যমূলক এবং নিজে থেকে কোনো নিরাপত্তা ঘটনা বোঝায় না। আপনার সিড, মনের রাশি, পাসওয়ার্ড, PIN বা কী উপাদান কখনও প্রকাশ করবেন না।",
-  "recoverbullErrorTorConnection": "নেটওয়ার্ক সংযোগ স্থাপন করা যায়নি। আবার চেষ্টা করুন।",
-  "recoverbullErrorOnionUnavailable": "কী সার্ভারে পৌঁছানো যায়নি। পরে আবার চেষ্টা করুন।",
-  "recoverbullErrorServiceRefused": "কী সার্ভার সংযোগ প্রত্যাখ্যান করেছে। পরে আবার চেষ্টা করুন।",
-  "recoverbullErrorConnectionBudget": "কী সার্ভার উত্তর দিতে খুব দেরি করেছে। আবার চেষ্টা করুন।",
-  "recoverbullErrorConnectionUnknown": "কী সার্ভারে পৌঁছানো যায়নি। আবার চেষ্টা করুন।",
   "recoverbullServerCircuitTimeout": "Tor সময়মতো ব্যাকআপ সার্ভারে পৌঁছায়নি।",
   "recoverbullServerTorNetworkUnreachable": "Tor তার নেটওয়ার্ক দিয়ে পথ তৈরি করতে পারেনি।",
   "recoverbullServerOnionUnreachable": "Tor ব্যাকআপ সার্ভার খুঁজে পায়নি। এটি অফলাইন হতে পারে, বা সেখানে যাওয়ার পথ ব্যর্থ হয়েছে।",

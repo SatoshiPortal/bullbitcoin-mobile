@@ -132,10 +132,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "नेटवर्क शुल्क",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNoteHint": "नोट",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -152,17 +148,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "यह भेजे गए राशि से कुल शुल्क काटा जाता है",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "राशि भेजना",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "चुने गए UTXO आवश्यक राशि को कवर नहीं करते",
   "@sendSelectedUtxosInsufficient": {
@@ -175,10 +163,6 @@
   "sendSwapWillTakeTime": "यह पुष्टि करने में कुछ समय लगेगा",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "कैमरा खोलें",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
@@ -204,10 +188,6 @@
   "sendRecipientAddress": "प्राप्तकर्ता का पता",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "सर्वर नेटवर्क शुल्क",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "Invalid Bitcoin भुगतान पता या चालान",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -329,10 +309,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "प्राप्त नेटवर्क शुल्क",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "पुनः प्रयास करें",
   "@retry": {
     "description": "Generic retry button label"
@@ -453,10 +429,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "Bitcoin से भुगतान करने के लिए कोई भी Bitcoin या Lightning QR code स्कैन करें।",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "पुष्टि करें",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -476,10 +448,6 @@
   "sendErrorInsufficientBalanceForPayment": "इस भुगतान को कवर करने के लिए पर्याप्त शेष राशि नहीं",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "राशि प्राप्त करना",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "sendSelfTransfer": "स्व-स्थानांतरण",
   "@sendSelfTransfer": {

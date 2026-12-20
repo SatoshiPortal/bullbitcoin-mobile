@@ -49,10 +49,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "আপনি আপনার বিটকয়েন সিড ওয়ার্ডগুলো লুকিয়ে রাখা ও সংরক্ষণ করার জন্য আপনার নিজস্ব অপারেশনাল সিকিউরিটি ক্ষমতার ওপর আত্মবিশ্বাসী।",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"

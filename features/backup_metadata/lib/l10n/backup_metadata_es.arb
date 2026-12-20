@@ -45,8 +45,6 @@
   "off": "Desactivado",
   "backUpNow": "Hacer copia ahora",
   "turnOff": "Desactivar",
-  "restoreFromBackup": "Restaurar desde una copia",
-  "metadataBackup": "Copia de seguridad de metadatos",
   "metadataBackupBar": "Copia de seguridad de metadatos",
   "whatIsSaved": "Qué se guarda",
   "labels": "Etiquetas",

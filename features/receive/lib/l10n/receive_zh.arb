@@ -18,7 +18,6 @@
   },
   "receiveNewAddress": "新地址",
   "receiveNetworkFee": "Fee",
-  "receiveLightningInvoice": "照明发票",
   "receiveVerifyAddressError": "无法验证地址：缺少钱包或者地址信息",
   "copyDialogButton": "页: 1",
   "transactionNetworkBitcoin": "页: 1",

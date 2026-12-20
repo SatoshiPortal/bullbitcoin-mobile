@@ -45,8 +45,6 @@
   "off": "متوقف",
   "backUpNow": "أنشئ نسخة احتياطية الآن",
   "turnOff": "إيقاف",
-  "restoreFromBackup": "استعادة من نسخة احتياطية",
-  "metadataBackup": "النسخ الاحتياطي للبيانات الوصفية",
   "metadataBackupBar": "النسخ الاحتياطي للبيانات الوصفية",
   "whatIsSaved": "ما يُحفظ",
   "labels": "التسميات",

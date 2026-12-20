@@ -69,8 +69,6 @@
   "sendReplaceByFeeActivated": "Замініть активоване",
   "sendRecipientAddress": "Адреса одержувача",
   "sendInsufficientBalance": "Недостатній баланс",
-  "sendScanBitcoinQRCode": "Сканувати будь-який Bitcoin або Lightning QR код для оплати з Bitcoin.",
-  "sendOpenTheCamera": "Відкрийте камеру",
   "sendTo": "До",
   "sendAmount": "Сума",
   "sendNetworkFees": "Мережеві збори",
@@ -100,11 +98,8 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin у USD",
   "globalDefaultLiquidWalletLabel": "Миттєві платежі",
   "swapMax": "МАКС",
-  "sendSendNetworkFee": "Закупи хостинг »",
   "sendBroadcastingTransaction": "Трансляція угоди.",
-  "sendTransferFeeDescription": "Це загальна плата, яка відхилена від суми, відправленого",
   "sendShowPsbt": "Показати PSBT",
-  "sendSendAmount": "Надіслати",
   "sendErrorInsufficientFundsForFees": "Не достатньо коштів для покриття суми та комісій",
   "sendSwapWillTakeTime": "Під час підтвердження",
   "appStartupErrorMessage": "Не вдалося запустити застосунок. Спробуйте повністю його закрити та перезапустити. Якщо помилка повторюється, зверніться до підтримки та поділіться логами.",
@@ -117,7 +112,6 @@
       }
     }
   },
-  "sendServerNetworkFees": "Статус на сервери",
   "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
   "sendErrorUnsupportedQrCodeFormat": "Непідтримуваний формат QR-коду",
   "sendSignWithBitBox": "Підписатися на BitBox",
@@ -147,7 +141,6 @@
       }
     }
   },
-  "sendReceiveNetworkFee": "Отримувати Мережі",
   "sendTransactionSignedLedger": "Заява, підписана успішно з Ledger",
   "sendEconomyFee": "Економ",
   "sendFastFee": "Швидкий",
@@ -169,7 +162,6 @@
   "sendSwapFailed": "Не вдалося. Ваше повернення буде оброблятися найближчим часом.",
   "exchangeDcaAddressLabelLightning": "Адреса блискавки",
   "sendErrorInsufficientBalanceForPayment": "Не достатній баланс для покриття платежу",
-  "sendReceiveAmount": "Отримувати Amount",
   "retry": "Птиця",
   "@retry": {
     "description": "Generic retry button label"

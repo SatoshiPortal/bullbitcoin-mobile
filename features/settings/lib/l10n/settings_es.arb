@@ -69,7 +69,6 @@
   "doneButton": "Hecho",
   "backupSettingsStartBackup": "Iniciar Respaldo",
   "backupSettingsLabelsButton": "Etiquetas",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "transactionHistoryTitle": "Historial de transacciones",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",

@@ -18,7 +18,6 @@
   },
   "receiveNewAddress": "Nuovo indirizzo",
   "receiveNetworkFee": "Commissioni di rete",
-  "receiveLightningInvoice": "Fattura Lightning",
   "receiveVerifyAddressError": "In grado di verificare l'indirizzo: Informazioni sul portafoglio mancante o sull'indirizzo",
   "copyDialogButton": "Copia",
   "transactionNetworkBitcoin": "Bitcoin",

@@ -5,7 +5,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Lightning invoice",
   "receiveAddress": "গ্ৰহণ ঠিকনা",
   "receiveTotalFee": "মুঠ মাচুল",
   "receiveNetworkFee": "নেটৱৰ্ক মাচুল",

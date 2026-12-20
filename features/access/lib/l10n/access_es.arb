@@ -1,6 +1,5 @@
 {
   "@@locale": "es",
-  "pinCodeAuthentication": "Autenticación",
   "pinCodeCreateTitle": "Crear nuevo PIN",
   "pinCodeCreateDescription": "Su PIN protege el acceso a su billetera y ajustes. Manténgalo memorable.",
   "pinCodeConfirmTitle": "Confirmar nuevo PIN",
@@ -12,8 +11,6 @@
   "pinCodeRemoveButton": "Retirar PIN de seguridad",
   "pinCodeContinue": "Continuar",
   "pinCodeConfirm": "Confirmar",
-  "pinCodeLoading": "Cargando",
-  "pinCodeCheckingStatus": "Verificando estado del PIN",
   "pinCodeProcessing": "Procesando",
   "pinCodeSettingUp": "Configurando su código PIN",
   "pinCodeBackupRequiredWarning": "Por favor, completa una copia de seguridad de la billetera antes de establecer un PIN",

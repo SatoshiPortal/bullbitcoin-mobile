@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "Lightning τιμολόγιο",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "Δεν είναι σε θέση να επαληθεύσει τη διεύθυνση: Missing πορτοφόλι ή διεύθυνση πληροφοριών",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

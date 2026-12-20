@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "สนับสนุนการสนทนา",
   "exchangeSupportChatYesterday": "สุดท้าย",
   "exchangeSupportLoginChatRequired": "หากต้องการความช่วยเหลือจากเจ้าหน้าที่ คุณต้องเข้าสู่ระบบบัญชี Bull Bitcoin ของคุณก่อน ฟรี 100% ไม่ต้องยืนยันตัวตน (KYC) ใช้เพียงที่อยู่อีเมลเท่านั้น",
-  "loginButton": "สําเนา",
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "retry": "ปรึกษา",
   "settingsAppSettingsTitle": "ค่ากำหนด",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "ยกเลิก Bitcoin ซ้ํา?",
   "transactionHistoryTitle": "ประวัติธุรกรรม",
   "settingsScreenTitle": "การตั้งค่า",
-  "homeActionBuy": "ซื้อ",
-  "homeActionSell": "ขาย",
-  "homeActionPay": "จ่าย",
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "ค้นหาชื่อหรือฉลาก",
   "recipientsFieldSinpePhoneNumberHint": "8 หลักโดยไม่มีรหัสประเทศ",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "กรอกป้ายกำกับสำหรับผู้รับเงินนี้",
   "recipientsFieldName": "ชื่อ",
   "recipientsFieldNameHint": "กรอกชื่อผู้รับเงิน",
-  "recipientsFieldRecipientNameLabel": "ชื่อของผู้รับเงิน",
   "recipientsFieldPhoneNumber": "หมายเลขโทรศัพท์",
   "recipientsFieldPhoneNumberHint": "กรอกหมายเลขโทรศัพท์",
   "recipientsFieldOwnerName": "ชื่อเจ้าของบัญชี",
@@ -587,15 +582,6 @@
   "buyConfirmationTime": "การยืนยัน",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "buyYouBought": "คุณซื้อ {amount} ด้วย {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyAccelerateTransaction": "คํานวณการทําธุรกรรม",
   "buyAccelerateHeadline": "รับเร็วขึ้น",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "จํานวน",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "ค่าธรรมเนียม",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "จํานวนเงิน",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "ปิด",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "รวดเร็ว",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "รายละเอียด",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "เครือข่ายของเหลว",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "คุณไม่ได้เข้าสู่ระบบแพลตฟอร์มซื้อขายแล้ว โปรดเข้าสู่ระบบอีกครั้งเพื่อแก้ไขกระเป๋าเงินเริ่มต้น",
   "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง",
   "exchangeTradingUnavailable": "ไม่สามารถซื้อขายได้ในขณะนี้",
-  "priceChartShowTooltip": "แสดงกราฟราคา",
   "recipientsErrorSaveOutcomeUnknown": "เราไม่ทราบว่าผู้รับเงินรายนี้ถูกบันทึกแล้วหรือไม่ โปรดตรวจสอบรายชื่อผู้รับเงินก่อนเพิ่มอีกครั้ง",
   "recipientsConfidentialSepaStatusUnknownTitle": "ไม่ทราบสถานะการเปิดใช้งาน",
   "recipientsConfidentialSepaStatusUnknownDescription": "เราไม่สามารถอ่านสถานะการเปิดใช้งานของผู้รับเงินรายนี้ได้ โปรดติดต่อฝ่ายสนับสนุนก่อนใช้กับ SEPA แบบเป็นความลับ",

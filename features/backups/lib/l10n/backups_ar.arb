@@ -48,10 +48,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupEncryptedVault": "الخزنة المشفرة تمنعك من اللصوص الذين يبحثون عن سرقة دعمك كما أنه يمنعك من فقدان دعمك عن طريق الخطأ بما أنه سيخزن في سحابتك متعهدي تخزين السحاب مثل (جوجل) أو (آبل) لن يتمكنوا من الوصول إلى (بيتكوين) الخاص بك لأن كلمة سر التشفير قوية جداً هناك احتمال صغير أن خادم الشبكة الذي يخزن مفتاح التشفير الخاص بك يمكن أن يتعرض للخطر. في هذه الحالة، أمن الدعم في حسابك السحابي قد يكون في خطر.",
   "@backupWalletHowToDecideBackupEncryptedVault": {
     "description": "Explanation of encrypted vault benefits and risks in decision help modal"

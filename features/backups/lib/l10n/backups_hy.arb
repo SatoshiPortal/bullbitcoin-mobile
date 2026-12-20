@@ -17,7 +17,6 @@
   "backupSettingsStartBackup": "Սկսել պահուստավորումը",
   "backupSettingsViewVaultKey": "Պահոցի բանալի",
   "backupSettingsLabelsButton": "Պիտակներ",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Առանց պահուստի, դուք ի վերջո կկորցնեք ձեր փողերի հասանելիությունը։ Չափազանց կարևոր է կատարել պահուստավորում։",
   "backupWalletEncryptedVaultTitle": "Գաղտնագրված պահոց",
   "backupWalletEncryptedVaultDescription": "Անանուն պահուստ ուժեղ գաղտնագրմամբ՝ օգտագործելով ձեր ամպային պահեստը։",

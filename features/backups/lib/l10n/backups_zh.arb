@@ -12,7 +12,6 @@
   "backupWalletPhysicalBackupTag": "无信托能力(时间)",
   "backupSettingsTested": "测试",
   "backupSettingsLabelsButton": "Labels",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "你相信你自己的业务安全能力,能够隐藏和维护你的种子.",
   "backupWalletHowToDecideBackupEncryptedVault": "被加密的过失使你无法looking望偷走。 这也使你无法意外地失去支持,因为它将储存在你的云层。 谷歌或 Apple果等云层储存供应商由于加密密码太强而无法进入海底。 储存你的后备加密钥匙的网络服务器可能受到削弱。 在这种情况下,贵云层账户的备份安全可能受到威胁.",
   "testBackupTranscribe": "说明",

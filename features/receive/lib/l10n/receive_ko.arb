@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "연락처",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "주소 확인 가능: 지갑 또는 주소 정보",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

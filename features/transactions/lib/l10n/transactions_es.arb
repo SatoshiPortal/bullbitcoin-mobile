@@ -243,7 +243,6 @@
   "transactionListExchangeOrdersUnavailable": "No se pudieron cargar las órdenes del exchange.",
   "paymentStatusViewStatus": "Estado",
   "paymentStatusViewDetails": "Detalles",
-  "paymentStatusViewsLabel": "Vista de la transacción",
   "paymentStatusSigning": "Firmando",
   "paymentStatusBroadcasted": "Difundida",
   "paymentStatusConfirmed": "Confirmada",

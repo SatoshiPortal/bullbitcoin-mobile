@@ -144,10 +144,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "settingsDevModeUnderstandButton": "আমি বুঝলাম",
   "@settingsDevModeUnderstandButton": {
     "description": "Button label to acknowledge developer mode warning"

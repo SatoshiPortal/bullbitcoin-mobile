@@ -125,7 +125,6 @@
   "transactionDetailLabelTransferFee": "Փոխանակման վճար",
   "sendReviewOriginalFee": "Սկզբնական գործարքի վճար",
   "sendReviewSenderFee": "Ուղարկողի վճարի բաժին",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "Հասցե",
   "viewerAddressTab": "Հասցե",
   "viewerPaymentUriTab": "Վճարման URI",

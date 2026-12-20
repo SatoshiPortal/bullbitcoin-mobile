@@ -131,10 +131,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "Enviar Taxa de rede",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "globalDefaultBitcoinWalletLabel": "Bitcoin seguro",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -151,14 +147,6 @@
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
   },
-  "sendTransferFeeDescription": "Esta é a taxa total deduzida do montante enviado",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendSendAmount": "Enviar valor",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
   "sendSelectedUtxosInsufficient": "Utxos selecionados não cobre a quantidade necessária",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
@@ -174,10 +162,6 @@
   "sendSwapId": "ID do balanço",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
-  },
-  "sendOpenTheCamera": "Abra a câmera",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "receiveNote": "Nota",
   "@receiveNote": {
@@ -199,10 +183,6 @@
   "sendFrom": "A partir de",
   "@sendFrom": {
     "description": "Label for the sender/source in a transaction"
-  },
-  "sendServerNetworkFees": "Taxas de rede do servidor",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendSignWithBitBox": "Sinal com BitBox",
   "@sendSignWithBitBox": {
@@ -306,10 +286,6 @@
   "sendTo": "Para",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendReceiveNetworkFee": "Receber Taxas de Rede",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
   },
   "sendPasteAddressOrInvoice": "Cole um endereço de pagamento ou fatura",
   "@sendPasteAddressOrInvoice": {
@@ -444,10 +420,6 @@
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
   },
-  "sendScanBitcoinQRCode": "Digitalize qualquer código QR Bitcoin ou Lightning para pagar com bitcoin.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
@@ -455,10 +427,6 @@
   "sendSwapFailed": "A troca falhou. Seu reembolso será processado em breve.",
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
-  },
-  "sendReceiveAmount": "Receber valor",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "sendErrorInsufficientBalanceForPayment": "Não saldo suficiente para cobrir este pagamento",
   "@sendErrorInsufficientBalanceForPayment": {

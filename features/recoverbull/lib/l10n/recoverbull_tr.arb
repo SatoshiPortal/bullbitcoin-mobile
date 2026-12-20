@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor başlamadı",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "Başarısızlık",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "Şifreler eşleşmez",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "Google Drive'dan uzaklaşmak için başarısız oldu",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "Kayıp bir Bitcoin cüzdanına erişmek mümkün",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,28 +127,6 @@
   "recoverbullPasswordRequired": "Şifre gereklidir",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} saniyeler",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Vault oluşturma başarısız oldu, dosya veya anahtar",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull yedekleme dosyası geçerli değildir",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "Sunucu anahtarını sunucudan getiremedi",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "Lütfen {inputType} to view yourob key.",
   "@recoverbullEnterToView": {
@@ -199,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "Vault ayarlanmamış değildir",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "Tor şu anda bağlanamadı. Lütfen tekrar deneyin.",
   "recoverbullDecryptVault": "Decryptob",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "Kaçını seçmek için başarısız oldu",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "URL, .onion ile bitmelidir",
   "recoverbullServerConfirmTitle": "Kasa Kurtarma Sunucusu",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Test başarıyla tamamlandı!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "Google Drive'dan toplayamadı",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "Düzenle",
   "recoverbullPIN": "PIN",
@@ -260,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "RecoverBull Ayarları",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull Server",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -271,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "Şifre ayarlanmamış",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "Şifreli Vault oluşturuldu!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "Oran sınırlı. Lütfen tekrar deneyin {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "Bunun yerine biraz anahtar girin",
   "@recoverbullEnterVaultKeyInstead": {
@@ -294,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "RecoverBull hakkında daha fazla bilgi edinin",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Google Drive'dan uzaklaşmak için başarısız oldu",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "Onay Onay Onay Onaylandı",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -319,15 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} dakika",
-  "@durationMinute": {
-    "description": "Duration format for singular minute",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Connected",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -336,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Pencere",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -395,15 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "Tor çalışıyor ancak yedek sunucusu yanıt vermedi. İlk başlatmanın hemen ardından bu biraz zaman alabilir.",
-  "durationMinutes": "{minutes} dakika",
-  "@durationMinutes": {
-    "description": "Duration format for plural minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Connecting",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -412,163 +331,21 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "Tor üzerinde Key Server'a bağlanın.\nBu bir dakikaya kadar sürebilir.",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "Tor üzerinde Key Server'a bağlanın.\nBu bir dakikaya kadar sürebilir.",
-  "recoverbullMonitoringDisableCancel": "İptal",
-  "recoverbullMonitoringServerUnsupported": "Bu sunucu deneme izlemeyi desteklemiyor. Kasaları yedeklemeye ve kurtarmaya devam edebilirsiniz.",
-  "recoverbullTemporaryStorageNotice": "Ayarlar ve yedek doğrulaması şu anda kaydedilemiyor. Sunucuyu onaylayabilir ve kasayı kurtarabilirsiniz.",
-  "recoverbullGoogleDriveErrorDisplay": "Hata: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "Torununuz başarıyla ithal edildi",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullSelectErrorPrefix": "Hata:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullRecoveryBalanceLabel": "Denge: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Tor yanıtından gelen gecikmeler. Retry ama konu devam ederse, Tor ile bazı cihazlar için bilinen bir konudur.",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "Farklı bir varsayılan cüzdan zaten var. Sadece tek bir varsayılan cüzdana sahip olabilirsiniz.",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullRecoveryTitle": "RecoverBullob kurtarma",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Yerel yedekleme anahtarı çıkarma başarısız oldu.",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullSelectFileNotSelectedError": "Dosyayı seçmedi",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullSelectVaultSelected": "Pencere Seçilmiş",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "Backup key manuel >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "Seçilmiş yedekleme dosyası bozulmuştur.",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
-  "recoverbullSelectDriveBackups": "Drive Backups",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
   "recoverbullErrorInvalidVaultFile": "Invalidob dosyası.",
   "@recoverbullErrorInvalidVaultFile": {
     "description": "Error message when vault file format is invalid"
   },
-  "recoverbullSelectCustomLocationError": "Özel yerden dosya seçmek için başarısız oldu",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullSelectNoBackupsFound": "Hiçbir yedek bulunamadı",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
-  "recoverbullVaultRecoveryTitle": "RecoverBullob kurtarma",
-  "@recoverbullVaultRecoveryTitle": {
-    "description": "Title for recoverbull vault recovery screen"
-  },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
-  },
-  "recoverbullErrorServiceUnavailable": "Hizmet mevcut değildir. Lütfen bağlantınızı kontrol edin.",
-  "@recoverbullErrorServiceUnavailable": {
-    "description": "Error message when key server service is unavailable"
-  },
-  "recoverbullRecoveryContinueButton": "Devam etmeye devam et",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
-  },
-  "recoverbullSelectDecryptVault": "Decryptob",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
   },
   "recoverbullUnexpectedError": "Beklenmeyen hata",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullRecoveryLoadingMessage": "Denge ve işlemlere bakmak..",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "Bir hata oluştu. Lütfen tekrar deneyin.",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullErrorVaultCreatedKeyNotStored": "Başarısız: Kamera dosyası oluşturuldu ancak sunucuda depolanmadı",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullRecoveryErrorWalletExists": "Bu cüzdan zaten var.",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
-  "recoverbullErrorUnexpected": "Beklenmeyen hata, logları görmek",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
-  },
-  "recoverbullSelectFetchDriveFilesError": "Tüm sürücü yedeklerini getirmek için başarısız oldu",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullRecoveryTransactionsLabel": "İşlemler: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "Backup file eksik toplama yolu.",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
   "recoverbullErrorRejected": "Anahtar Server tarafından reddedilen",
   "@recoverbullErrorRejected": {
     "description": "Error message when request is rejected by the key server"
-  },
-  "recoverbullSelectRecoverWallet": "Recover Cüzdan",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullSelectCustomLocation": "Özel Konum",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "Google Drive'dan uzaklaşmak için başarısız oldu",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
   },
   "backupKeyWarningMessage": "Uyarı: Yedek anahtarını nereden kurtardığınızı dikkatli olun.",
   "backupKeySeparationWarning": "Yedekleme dosyasını kurtardığınız aynı yerde yedekleme anahtarını kurtarmamanız önemlidir. Her zaman onları ayrı cihazlara veya ayrı bulut sağlayıcılarına saklayın.",
@@ -652,45 +429,10 @@
   "recoverbullDriveRestoreSkipped": "Meta veri yedeklemeyi açın ve eşleşen bir kopya aramak için Geri Yükle'yi seçin.",
   "recoverbullDriveRestoreWalletDetail": "Cüzdanın şifreli kasandan geri yüklendi.",
   "recoverbullDriveBackupChangeNotApplied": "Meta veri yedekleme değişikliği uygulanmadı",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Yedekleme hizmeti yük altında",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Yedek izleme kullanılamıyor",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Sunucu, çok sayıda başarısız denemeden sonra erişimi geçici olarak sınırladı. Bunları tanıyorsanız bekleyip tekrar deneyin; tanımıyorsanız fonlarınızı yeni bir mnemonic ile yeni bir cüzdana taşıyın, her yedek kopyasını güvene alın ve destek ekibiyle iletişime geçin. Hiçbir zaman bir sırrı açıklamayın.",
-  "durationSecond": "{seconds} saniye",
-  "recoverbullProviderSaveFailed": "Kurtarma anahtarınız kaydedildi, ancak kasa dosyası kaydedilemedi. Tekrar kaydetmeyi deneyin.",
   "recoverbullTorTimedOut": "Tor bağlantıyı zamanında tamamlayamadı. Ağ Tor'u engelliyor veya çok yavaş olabilir.",
   "recoverbullTorStorage": "Tor bu cihazda başlayamadı ve bu bir ağ sorunu değil. Bull'u yeniden başlatıp tekrar deneyin.",
-  "recoverbullErrorServiceBusy": "Hizmet meşgul. Lütfen daha sonra tekrar deneyin.",
-  "recoverbullErrorServiceBusyRetryIn": "Hizmet meşgul. Lütfen {retryIn} sonra tekrar deneyin.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Sunucu, bu telefonun veya uygulamanın beklediğinden daha fazla yedekleme denemesi bildiriyor. Yeniden kurulum, başka bir telefon veya cihaz ya da kendi kurtarmanızı başka bir yerde yapmanız bunu açıklayabilir. Tanıyorsanız acil bir işlem gerekmez; tanımıyorsanız olası bir ele geçirme olarak değerlendirin ve ayrıntıları açın.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Yedekleme hizmeti tanımlayıcı sınırına yaklaşıyor. Lütfen daha sonra tekrar deneyin.",
-  "recoverbullReconnecting": "Yeniden bağlanıyor",
-  "recoverbullElapsedSinceStart": "Deneme başlayalı geçen süre: {duration}",
-  "recoverbullWaitingForTor": "Tor bekleniyor",
-  "recoverbullChecking": "Kontrol ediliyor",
-  "recoverbullReachable": "Erişilebilir",
-  "recoverbullUnreachable": "Erişilemiyor",
   "recoverbullMonitoringTitle": "Yedek izleme",
-  "recoverbullMonitoringEnabled": "Yedekleri izle",
-  "recoverbullMonitoringCount": "İzlenen yedekler: {count}",
-  "recoverbullMonitoringLastCheck": "Son başarılı kontrol: {date}",
-  "recoverbullMonitoringUncovered": "Şu anda hiçbir yedek kapsanmıyor.",
-  "recoverbullMonitoringExplanation": "RecoverBull tek bir genel deneme isteği kullanır ve izlediğiniz yedekleri yerel olarak filtreler.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Bu kasa bu cüzdana ait değil.",
-  "recoverbullMonitoringDisableTitle": "Yedek izleme kapatılsın mı?",
-  "recoverbullMonitoringDisableWarning": "İzlenen yedekleriniz unutulacak. İzlemeyi yeniden açmak onları geri getirmez.",
-  "recoverbullMonitoringDisableConfirm": "Kapat",
-  "recoverbullAttemptAlertDetailsTitle": "Yedek izleme ayrıntıları",
-  "recoverbullAttemptAlertReference": "Yedek referansı: {reference}",
-  "recoverbullAttemptAlertAttempts": "Denemeler: {observed} / beklenen: {expected}",
-  "recoverbullAttemptAlertWindow": "Pencere başlangıcı: {date}",
-  "recoverbullAttemptAlertAction": "Bu denemeleri tanıyorsanız acil bir işlem gerekmez. Tanımıyorsanız olası bir ele geçirme olarak değerlendirin: fonlarınızı yeni bir mnemonic ile yeni bir cüzdana taşıyın, her yedek kopyasını güvene alın ve destek ekibiyle iletişime geçin.",
-  "recoverbullAttemptAlertLockoutGuidance": "Başarısız denemeleri tanıyorsanız sınırın bitmesini bekleyip tekrar deneyin. Tanımıyorsanız taşımayı düşünün: fonlarınızı yeni bir mnemonic ile yeni bir cüzdana taşıyın, her yedek kopyasını güvene alın ve destek ekibiyle iletişime geçin. Seed'inizi, mnemonic'inizi, parolanızı, PIN'inizi veya anahtar malzemesini asla açıklamayın.",
-  "recoverbullAttemptAlertInformational": "Bu bildirim bilgilendirme amaçlıdır ve tek başına bir güvenlik olayına işaret etmez. Seed'inizi, mnemonic'inizi, parolanızı, PIN'inizi veya anahtar malzemesini asla açıklamayın.",
-  "recoverbullErrorTorConnection": "Ağ bağlantısı kurulamadı. Lütfen tekrar deneyin.",
-  "recoverbullErrorOnionUnavailable": "Anahtar sunucusuna ulaşılamadı. Lütfen daha sonra tekrar deneyin.",
-  "recoverbullErrorServiceRefused": "Anahtar sunucusu bağlantıyı reddetti. Lütfen daha sonra tekrar deneyin.",
-  "recoverbullErrorConnectionBudget": "Anahtar sunucusu yanıt vermekte çok yavaş kaldı. Lütfen tekrar deneyin.",
-  "recoverbullErrorConnectionUnknown": "Anahtar sunucusuna ulaşılamadı. Lütfen tekrar deneyin.",
   "recoverbullServerCircuitTimeout": "Tor yedekleme sunucusuna zamanında ulaşamadı.",
   "recoverbullServerTorNetworkUnreachable": "Tor kendi ağı üzerinden bir yol kuramadı.",
   "recoverbullServerOnionUnreachable": "Tor yedekleme sunucusunu bulamadı. Sunucu çevrimdışı olabilir veya ona giden yol başarısız oldu.",

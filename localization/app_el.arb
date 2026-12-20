@@ -3,33 +3,9 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "importColdcardInstructionsStep10": "Εγκατάσταση ολοκληρωμένη",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
-  "sendScheduledPayment": "Προγραμματισμένη πληρωμή",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendSendNetworkFee": "Στείλε δίκτυο Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
-  "addressViewTransactions": "Συναλλαγές",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "receiveInvoice": "Lightning Invoice",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveGenerateAddress": "Generate New Address",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
-  },
-  "hwColdcardQ": "Coldcard Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
   },
   "autoswapAlwaysBlockEnabledInfo": "Όταν είναι ενεργοποιημένο, οι αυτόματες ανταλλαγές με τέλη πάνω από το καθορισμένο όριο θα αποκλείονται πάντα",
   "@autoswapAlwaysBlockEnabledInfo": {
@@ -42,14 +18,6 @@
   "coreSwapsChainCanCoop": "Η ανταλλαγή θα ολοκληρωθεί σε λίγο.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
-  },
-  "importColdcardInstructionsStep2": "Εισαγάγετε ένα παθητικό εάν εφαρμόζεται",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
-  },
-  "satsSuffix": " καθόταν",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
   },
   "addressViewNoAddressesFound": "Δεν υπάρχουν διευθύνσεις που",
   "@addressViewNoAddressesFound": {
@@ -67,10 +35,6 @@
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
   },
-  "receiveInvoiceCopied": "Το Invoice αντιγράφηκε στο clipboard",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
   "autoswapUpdateSettingsError": "Επιθυμήθηκε να ενημερώσει τις ρυθμίσεις αυτόματης ανταλλαγής",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
@@ -83,41 +47,9 @@
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
   },
-  "importQrDeviceImporting": "Εισαγωγή πορτοφόλι ...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "rbfFastest": "Πιο γρήγορα",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "backupInstruction4": "Μην κάνετε ψηφιακά αντίγραφα του backup σας. Γράψτε το σε ένα κομμάτι χαρτί ή χαραγμένο στο μέταλλο.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
   "transactionFilterTransfer": "Ανταλλαγή",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
-  },
-  "receiveConfirming": "Επιβεβαίωση ... ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "Εισαγωγή Watch-Μόνο Wallet",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
   },
   "transactionNetworkLightning": "Lightning",
   "@transactionNetworkLightning": {
@@ -136,10 +68,6 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "broadcastSignedTxFee": "Fee",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -156,22 +84,6 @@
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"
   },
-  "sendAddress": "Διεύθυνση: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
-  "transactionFilterBuy": "Αγοράστε αγορά αγορά",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
-  },
   "autoswapMaxBalanceInfo": "Όταν το υπόλοιπο του πορτοφολιού υπερβεί το διπλάσιο αυτού του ποσού, η αυτόματη ανταλλαγή θα ενεργοποιηθεί για να μειώσει το υπόλοιπο σε αυτό το επίπεδο",
   "@autoswapMaxBalanceInfo": {
     "description": "Info tooltip for max balance field"
@@ -179,26 +91,6 @@
   "transactionDetailLabelTransferStatus": "Κατάσταση ανταλλαγής",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q Οδηγίες",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
-  "sendVerifyOnDevice": "Verify on Device",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendAmountRequested": "Ποσό που απαιτείται: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
-  "sendFreezeCoin": "Δωρεάν νόμισμα",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendTransferFeeDescription": "Αυτό είναι το συνολικό ποσό που αφαιρείται από το ποσό που αποστέλλεται",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
   },
   "sendShowPsbt": "Show PSBT",
   "@sendShowPsbt": {
@@ -208,14 +100,6 @@
   "@receiveAddress": {
     "description": "Label for generated address"
   },
-  "broadcastSignedTxAmount": "Ποσο Ποσό Ποσο",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
-  },
   "coreSwapsLnSendExpired": "Swap Expired",
   "@coreSwapsLnSendExpired": {
     "description": "Status message for expired Lightning send swap"
@@ -223,18 +107,6 @@
   "backupWalletEncryptedVaultTag": "Εύκολο και απλό (1 λεπτό)",
   "@backupWalletEncryptedVaultTag": {
     "description": "Tag indicating difficulty and time for encrypted vault backup"
-  },
-  "languageSettingsScreenTitle": "Γλώσσα",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
-  },
-  "receiveShareAddress": "Κοινή διεύθυνση",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "sendCouldNotBuildTransaction": "Δεν θα μπορούσε να δημιουργήσει συναλλαγές",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
   },
   "allSeedViewIUnderstandButton": "Κατανοώ",
   "@allSeedViewIUnderstandButton": {
@@ -248,29 +120,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "sendSelectAmount": "Επιλέξτε ποσό",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "receiveSelectNetwork": "Επιλέξτε Network",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
   "bip85Mnemonic": "Mnemonic",
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
-  },
-  "receiveShareInvoice": "Share Invoice",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
   },
   "autoswapWarningTitle": "Το Autoswap ενεργοποιείται με τις ακόλουθες ρυθμίσεις:",
   "@autoswapWarningTitle": {
@@ -280,10 +132,6 @@
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"
   },
-  "sendSendAmount": "Στείλε ποσό",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
   "sendSelectedUtxosInsufficient": "Το επιλεγμένο utxos δεν καλύπτει απαιτούμενο ποσό",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
@@ -292,50 +140,17 @@
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
   },
-  "rbfCustomFee": "Custom Fee",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "importQrDeviceFingerprint": "Fingerprint",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
   "fromLabel": "Από",
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
-  },
-  "hwConnectTitle": "Connect Hardware Wallet",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "sendCoinAmount": "Ποσό: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "sendErrorSwapFeesNotLoaded": "Τα τέλη Swap δεν φορτώνονται",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
   },
-  "backupCompletedDescription": "Τώρα ας δοκιμάσουμε το εφεδρικό σας για να βεβαιωθείτε ότι όλα έγιναν σωστά.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
-  },
   "sendErrorInsufficientFundsForFees": "Όχι αρκετά κεφάλαια για να καλύψει το ποσό και τα τέλη",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "testBackupButton": "Backup Test Backup Test Backup",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "sendChange": "Αλλαγή αλλαγής",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
   },
   "coreScreensInternalTransfer": "Εσωτερική ανταλλαγή",
   "@coreScreensInternalTransfer": {
@@ -349,25 +164,9 @@
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
   },
-  "connectHardwareWalletTitle": "Connect Hardware Wallet",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "replaceByFeeCustomFeeTitle": "Custom Fee",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
-  },
-  "languageSettingsLabel": "Γλώσσα",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  },
-  "sendOpenTheCamera": "Ανοίξτε την κάμερα",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
@@ -385,33 +184,13 @@
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
   },
-  "pinButtonChange": "Αλλαγή PIN",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "sendErrorInsufficientFundsForPayment": "Δεν υπάρχουν αρκετά διαθέσιμα κονδύλια για να γίνει αυτή η πληρωμή.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "autoswapWarningOkButton": "ΕΝΤΆΞΕΙ",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
   "swapTitle": "Εσωτερική ανταλλαγή",
   "@swapTitle": {
     "description": "AppBar title for swap/internal transfer screen"
   },
-  "sendOutputTooSmall": "Παραγωγή κάτω από το όριο σκόνης",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
   "receiveNote": "Σημείωση",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "backupSettingsFailedToDeriveKey": "Επιθυμήθηκε να αντλήσει το κλειδί ασφαλείας",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "logSettingsLogsTitle": "Logs",
   "@logSettingsLogsTitle": {
@@ -425,10 +204,6 @@
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
   },
-  "receiveWaitForPayjoin": "Περιμένετε τον αποστολέα να ολοκληρώσει τη συναλλαγή payjoin",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "physicalBackupTitle": "Φυσικό backup",
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
@@ -441,41 +216,13 @@
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
   },
-  "totalFeeLabel": "Total Fee",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
-  },
   "swapTransferTitle": "Ανταλλαγή",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
   },
-  "sendConfirmCustomFee": "Επιβεβαίωση προσαρμοσμένη αμοιβή",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
-  "coreScreensTotalFeesLabel": "Σύνολο τελών",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
-  },
-  "mempoolSettingsDescription": "Configure προσαρμοσμένες servers mempool για διαφορετικά δίκτυα. Κάθε δίκτυο μπορεί να χρησιμοποιήσει το δικό του διακομιστή για τον block Explorer και την εκτίμηση των τελών.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
   "sendFrom": "Από",
   "@sendFrom": {
     "description": "Label for the sender/source in a transaction"
-  },
-  "sendTransactionBuilt": "Η έτοιμη συναλλαγή",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "loginButton": "LOGIN",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
-  },
-  "revealingVaultKeyButton": "Αποκαλύπτει...",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
   },
   "transactionDetailLabelTransferId": "ID ανταλλαγής",
   "@transactionDetailLabelTransferId": {
@@ -484,10 +231,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Προεπιλεγμένο νόμισμα fiat",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  },
-  "sendUnfreezeCoin": "Unfreeze Coin",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
   },
   "scanNfcButton": "Scan NFC",
   "@scanNfcButton": {
@@ -522,34 +265,9 @@
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
   },
-  "coldcardStep13": "Το πορτοφόλι Bitcoin Bull θα σας ζητήσει να σαρώσετε τον κωδικό QR στο Coldcard. Βάλτε το.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
-  "rbfSatsPerVbyte": "sats/vB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
   "broadcastSignedTxDoneButton": "Έγινε",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
-  },
-  "sendRecommendedFee": "Συνιστώ: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "Server URL",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "sendServerNetworkFees": "Δίκτυο server Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "broadcastSignedTxPasteHint": "Paste a PSBT ή συναλλαγή HEX",
   "@broadcastSignedTxPasteHint": {
@@ -558,26 +276,6 @@
   "walletDeletionErrorDefaultWallet": "Δεν μπορείτε να διαγράψετε ένα προεπιλεγμένο πορτοφόλι.",
   "@walletDeletionErrorDefaultWallet": {
     "description": "Error message when attempting to delete a default wallet"
-  },
-  "confirmTransferTitle": "Επιβεβαίωση Μεταφορά",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
-  },
-  "receiveCopyOrScanAddressOnly": "Αντίγραφο ή διεύθυνση σάρωσης μόνο",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
-  "swapYouPay": "Πληρώνετε",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "encryptedVaultTitle": "Αποκρυπτωμένο θησαυροφυλάκιο",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "featureComingSoonTitle": "Το χαρακτηριστικό έρχεται σύντομα",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
   },
   "swapProgressRefundInProgress": "Επιστροφή ανταλλαγής σε εξέλιξη",
   "@swapProgressRefundInProgress": {
@@ -601,23 +299,11 @@
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "hwChooseDevice": "Επιλέξτε το πορτοφόλι υλικού που θέλετε να συνδέσετε",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "backupInstruction1": "Αν χάσετε 12 λέξεις αντίγραφα ασφαλείας, δεν θα είστε σε θέση να ανακτήσετε την πρόσβαση στο Bitcoin Wallet.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
   "sendErrorInvalidAddressOrInvoice": "Ακυρωμένη διεύθυνση πληρωμής Bitcoin ή Invoice",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "Μη υποστηριζόμενη μορφή κωδικού QR",
-  "broadcastSignedTxScanQR": "Βάλτε τον κωδικό QR από το πορτοφόλι υλικού σας",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
   "transactionStatusTransferInProgress": "Ανταλλαγή σε εξέλιξη",
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
@@ -643,29 +329,9 @@
       }
     }
   },
-  "coldcardStep5": "Αν έχετε πρόβλημα σάρωση:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
-  "receiveConfirmed": "Επιβεβαιώθηκε",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
   "transactionDetailTransferProgress": "Πρόοδος ανταλλαγής",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
-  },
-  "sendNormalFee": "Κανονικά",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
-  },
-  "importWalletConnectHardware": "Connect Hardware Wallet",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
-  "connectHardwareWalletDescription": "Επιλέξτε το πορτοφόλι υλικού που θέλετε να συνδέσετε",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
   },
   "swapTransferFrom": "Ανταλλαγή από",
   "@swapTransferFrom": {
@@ -680,10 +346,6 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "Recover πορτοφόλι",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "swapAvailableBalance": "Διαθέσιμο ισοζύγιο",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -692,30 +354,13 @@
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
   },
-  "receiveGenerateInvoice": "Generate Invoice",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
-  },
   "coreScreensFeeDeductionExplanation": "Αυτό είναι το συνολικό ποσό που αφαιρείται από το ποσό που αποστέλλεται",
   "@coreScreensFeeDeductionExplanation": {
     "description": "Explanation text for fee deduction"
   },
-  "coldcardStep12": "Κάντε κλικ στο \"I'm do\" στο πορτοφόλι Bitcoin Bull.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "autoswapAlwaysBlockDisabledInfo": "Όταν είναι απενεργοποιημένο, θα σας δοθεί η επιλογή να επιτρέψετε μια αυτόματη ανταλλαγή που αποκλείστηκε λόγω υψηλών τελών",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
-  },
-  "bip85Index": "Index: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
   },
   "broadcastSignedTxPageTitle": "Broadcast υπογεγραμμένη συναλλαγή",
   "@broadcastSignedTxPageTitle": {
@@ -725,53 +370,13 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "importQrDeviceError": "Αποζημιωμένος στο πορτοφόλι εισαγωγής",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "autoswapWarningDontShowAgain": "Μην δείξετε ξανά αυτή την προειδοποίηση.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
-  "coldcardStep6": "   - Αυξήστε τη φωτεινότητα οθόνης στη συσκευή σας",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
-  "swapValidationInsufficientBalance": "Ανεπαρκή ισορροπία",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "autoswapAlwaysBlock": "Πάντα Block High Fees",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "sendNetworkFees": "Network χρεώσεις",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "networkFeeLabel": "Network Fee",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
-  },
   "confirmButton": "Επιβεβαίωση",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "sendSigningFailed": "Η εγγραφή απέτυχε",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "transferIdLabel": "Transfer ID",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "transcribeLabel": "Transcript",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
   },
   "swapValidationSelectFromWallet": "Επιλέξτε ένα πορτοφόλι για ανταλλαγή από",
   "@swapValidationSelectFromWallet": {
@@ -781,21 +386,9 @@
   "@sendSwapInitiated": {
     "description": "Title when chain swap begins"
   },
-  "backupSettingsKeyWarningMessage": "Είναι εξαιρετικά σημαντικό να μην αποθηκεύσετε το κλειδί ασφαλείας στο ίδιο μέρος όπου εξοικονομείτε το αρχείο αντιγράφων ασφαλείας σας. Πάντα να τα αποθηκεύει σε ξεχωριστές συσκευές ή ξεχωριστά παρόχους cloud.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
   "onboardingEncryptedVault": "Αποκρυπτωμένο θησαυροφυλάκιο",
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
-  },
-  "exportingVaultButton": "Εξαγωγή...",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
-  "digitalCopyLabel": "Ψηφιακό αντίγραφο",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
   },
   "receiveNewAddress": "Νέα διεύθυνση",
   "@receiveNewAddress": {
@@ -804,10 +397,6 @@
   "transactionNoteAddTitle": "Προσθήκη σημείωση",
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
-  },
-  "backupSettingsError": "Error",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
   },
   "coreScreensAmountLabel": "Ποσο Ποσό Ποσο",
   "@coreScreensAmountLabel": {
@@ -821,21 +410,9 @@
   "@swapTransferRefundInProgressTitle": {
     "description": "Title when swap is being refunded"
   },
-  "swapYouReceive": "Παίρνεις",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
-  "doNotShareWarning": "ΜΗΝ ΜΟΙΡΆΖΕΣΑΙ ΜΕ ΚΑΝΈΝΑΝ",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
   "backupWalletPhysicalBackupTag": "Εμπιστοσύνη (πάρτε το χρόνο σας)",
   "@backupWalletPhysicalBackupTag": {
     "description": "Tag indicating difficulty and trust model for physical backup"
-  },
-  "backupCompletedTitle": "Το Backup ολοκληρώθηκε!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
   },
   "sendHighFeeWarning": "Υψηλή προειδοποίηση",
   "@sendHighFeeWarning": {
@@ -845,37 +422,9 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "importColdcardInstructionsStep9": "Εισάγετε ένα \"Label\" για το πορτοφόλι Q και πατήστε \"Import\"",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
-  "backupSettingsExportVault": "Εξαγωγή Vault",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "autoswapInfoSettingsButton": "Ρυθμίσεις Configure",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "Η Google θα σας ζητήσει να μοιραστείτε προσωπικές πληροφορίες με αυτή την εφαρμογή.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
   "selectAmountTitle": "Επιλέξτε ποσό",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
-  },
-  "routeErrorMessage": "Page δεν βρέθηκε",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
-  "connectHardwareWalletPassport": "Ίδρυμα Passport",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
   },
   "autoswapTriggerBalanceError": "Η μέγιστη ισορροπία πρέπει να είναι τουλάχιστον 2x η ισορροπία στόχων",
   "@autoswapTriggerBalanceError": {
@@ -897,54 +446,17 @@
   "@autoswapLoadSettingsError": {
     "description": "Error message when loading settings fails"
   },
-  "durationSeconds": "{seconds} δευτερόλεπτα",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "Επανεξέταση συναλλαγής",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
   "backupSettingsTested": "Tested",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
-  },
-  "receiveLiquidConfirmationMessage": "Θα επιβεβαιωθεί σε λίγα δευτερόλεπτα",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "transactionDetailLabelPayjoinCompleted": "Πλήρης",
-  "@transactionDetailLabelPayjoinCompleted": {
-    "description": "Payjoin completed status"
-  },
-  "backupInstruction3": "Όποιος έχει πρόσβαση στο 12ο αντίγραφο ασφαλείας μπορεί να κλέψει τα bitcoins σας. Κρύψε το καλά.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "testedStatus": "Tested",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
   },
   "broadcastSignedTxPushTxButton": "PushTxx",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
   },
-  "importWatchOnlyFingerprint": "Fingerprint",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
   "allSeedViewSecurityWarningMessage": "Η εμφάνιση φράσεων σπόρων είναι ένας κίνδυνος ασφαλείας. Όποιος βλέπει τη φράση του σπόρου σας μπορεί να έχει πρόσβαση στα χρήματά σας. Βεβαιωθείτε ότι βρίσκεστε σε ιδιωτική τοποθεσία και ότι κανείς δεν μπορεί να δει την οθόνη σας.",
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
-  },
-  "pinProtectionDescription": "Το PIN σας προστατεύει την πρόσβαση στο πορτοφόλι και τις ρυθμίσεις σας. Κρατήστε το αξέχαστη.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
   },
   "backupSettingsLabelsButton": "Ετικέτες",
   "@backupSettingsLabelsButton": {
@@ -954,29 +466,9 @@
   "@sendDone": {
     "description": "Button label for completing the send flow"
   },
-  "importColdcardInstructionsStep1": "Συνδεθείτε στη συσκευή σας Coldcard Q",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
-  },
-  "receiveLightningInvoice": "Lightning τιμολόγιο",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
-  "swapProgressGoHome": "Πήγαινε σπίτι",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
-  "replaceByFeeSatsVbUnit": "sats/vB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "coreScreensSendAmountLabel": "Στείλε ποσό",
   "@coreScreensSendAmountLabel": {
     "description": "Label for send amount field"
-  },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
   },
   "exchangeDcaAddressLabelLiquid": "Liquid διεύθυνση",
   "@exchangeDcaAddressLabelLiquid": {
@@ -998,14 +490,6 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "storeItSafelyMessage": "Το αποθηκεύει κάπου ασφαλές.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "receiveLightningNetwork": "Lightning",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
   "receiveVerifyAddressError": "Δεν είναι σε θέση να επαληθεύσει τη διεύθυνση: Missing πορτοφόλι ή διεύθυνση πληροφοριών",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
@@ -1013,14 +497,6 @@
   "swapTransferRefundedTitle": "Η ανταλλαγή επιστράφηκε",
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
-  },
-  "pinButtonContinue": "Συνεχίστε να συνεχίζετε",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "importColdcardSuccess": "Coldcard πορτοφόλι εισαγόμενο",
-  "@importColdcardSuccess": {
-    "description": "Success message"
   },
   "coreScreensTransferIdLabel": "ID ανταλλαγής",
   "@coreScreensTransferIdLabel": {
@@ -1038,10 +514,6 @@
   "@allSeedViewErrorDelete": {
     "description": "Error shown when seed deletion fails"
   },
-  "confirmSendTitle": "Επιβεβαίωση αποστολής",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
-  },
   "sendErrorAmountAboveMaximum": "Ποσό πάνω από το μέγιστο όριο ανταλλαγής: {maxLimit} καθόταν",
   "@sendErrorAmountAboveMaximum": {
     "description": "Error with specific maximum swap amount",
@@ -1055,45 +527,13 @@
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
   },
-  "importColdcardScanning": "Σκάνινγκ...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
   "swapTransferTo": "Ανταλλαγή προς",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
   },
-  "selectCoinsManuallyLabel": "Επιλέξτε νομίσματα",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
-  },
-  "startBackupButton": "Ξεκινήστε το Backup",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "importMnemonicImport": "Εισαγόμενη εισαγωγή",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "sendBuildFailed": "Επιθυμήθηκε να χτίσει συναλλαγή",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "broadcastSignedTxTitle": "Broadcast Transaction",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
   "sendRefundProcessed": "Η επιστροφή σας έχει υποβληθεί σε επεξεργασία.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
-  },
-  "importColdcardInvalidQR": "Invalid Coldcard QR code",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
-  "sendUnconfirmed": "Ανεπιβεβαίωτος",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
   },
   "fiatCurrencySettingsLabel": "Fiat νόμισμα",
   "@fiatCurrencySettingsLabel": {
@@ -1115,25 +555,9 @@
   "@sendInitiatingSwap": {
     "description": "Loading message during swap setup"
   },
-  "importColdcardInstructionsStep6": "Επιλέξτε \"Bull Bitcoin\" ως επιλογή εξαγωγής",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
   "swapValidationSelectToWallet": "Επιλέξτε ένα πορτοφόλι για ανταλλαγή προς",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
-  },
-  "receiveWaitForSenderToFinish": "Περιμένετε τον αποστολέα να ολοκληρώσει τη συναλλαγή payjoin",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "importColdcardInstructionsStep5": "Επιλέξτε \"Export Wallet\"",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
-  "pinStatusCheckingDescription": "Ελέγξτε το καθεστώς PIN",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
   },
   "coreScreensConfirmButton": "Επιβεβαίωση",
   "@coreScreensConfirmButton": {
@@ -1143,29 +567,9 @@
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
   },
-  "sendCustomFeeRate": "Custom Fee rate",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
   "swapErrorAmountExceedsMaximum": "Ποσό υπερβαίνει το μέγιστο ποσό ανταλλαγής",
   "@swapErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum swap limit"
-  },
-  "errorLabel": "Error",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "receiveInsufficientInboundLiquidity": "Ανεπαρκή Lightning που λαμβάνει χωρητικότητα",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "sendFeeRateTooLow": "Το ποσοστό Fee πολύ χαμηλό",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "rbfErrorAlreadyConfirmed": "Η αρχική συναλλαγή έχει επιβεβαιωθεί",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
   },
   "swapProgressCompleted": "Η ανταλλαγή ολοκληρώθηκε",
   "@swapProgressCompleted": {
@@ -1188,14 +592,6 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "autoswapMaxBalance": "Μέγιστο Υπόλοιπο Instant Wallet",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
-  },
-  "importQrDeviceImport": "Εισαγόμενη εισαγωγή",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
   "bip85ExperimentalWarning": "Experimental\nΚλείστε τα μονοπάτια στέρησης σας χειροκίνητα",
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
@@ -1212,21 +608,9 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "transactionDetailLabelPayinStatus": "Payin status",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
-  "hwPassport": "Ίδρυμα Passport",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
   "backupWalletEncryptedVaultTitle": "Αποκρυπτωμένο θησαυροφυλάκιο",
   "@backupWalletEncryptedVaultTitle": {
     "description": "Title for encrypted vault backup option"
-  },
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
   },
   "sendSelectNetworkFee": "Επιλέξτε τέλος του δικτύου",
   "@sendSelectNetworkFee": {
@@ -1240,10 +624,6 @@
   "@sendType": {
     "description": "Label prefix for transaction type field"
   },
-  "addressViewAddress": "Διεύθυνση",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "autoswapWarningExplanation": "Όταν η ισορροπία σας υπερβαίνει τη μέγιστη ισορροπία, θα προκληθεί ανταλλαγή. Η ισορροπία στόχου θα διατηρηθεί στο πορτοφόλι πληρωμών Instant και το υπόλοιπο ποσό θα μεταφερθεί στο Secure Bitcoin Wallet σας.",
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
@@ -1256,17 +636,9 @@
   "@sendSwapDetails": {
     "description": "Section header for swap information"
   },
-  "pinStatusLoading": "Φόρτωση Φόρου",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
-  },
   "sendSats": "καθόταν",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "coldcardStep7": "   - Μετακινήστε το κόκκινο λέιζερ πάνω από τον κωδικό QR",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
   },
   "sendPaymentWillTakeTime": "Η πληρωμή θα πάρει χρόνο",
   "@sendPaymentWillTakeTime": {
@@ -1275,10 +647,6 @@
   "receivePaymentNormally": "Λήψη πληρωμής κανονικά",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   - Προσπαθήστε να μετακινήσετε τη συσκευή σας πίσω λίγο",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "BitBox Wallet",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1296,45 +664,9 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "pinCreateHeadline": "Δημιουργήστε νέο pin",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "backupImportanceMessage": "Χωρίς ένα αντίγραφο ασφαλείας, θα χάσετε τελικά την πρόσβαση στα χρήματά σας. Είναι εξαιρετικά σημαντικό να κάνετε ένα αντίγραφο ασφαλείας.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "testnetModeSettingsLabel": "Testnet mode",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
   "coreScreensReceiveAmountLabel": "Αποδεχόμενο ποσό",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
-  },
-  "onboardingScreenTitle": "ΚαλώςWelcome",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "keyServerLabel": "Key Server ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "importMnemonicChecking": "Ελέγξτε...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "sendConnectDevice": "Connect Device",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
   },
   "delete": "Διαγράψτε",
   "@delete": {
@@ -1348,17 +680,9 @@
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
   },
-  "tryAgainButton": "Δοκιμάστε ξανά",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
   "swapConfirmTitle": "Επιβεβαίωση ανταλλαγής",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
   },
   "sendPasteAddressOrInvoice": "Παρακολουθήστε μια διεύθυνση πληρωμής ή τιμολόγιο",
   "@sendPasteAddressOrInvoice": {
@@ -1368,14 +692,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "sendSignatureReceived": "Υπογραφή",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "failedToDeriveBackupKey": "Επιθυμήθηκε να αντλήσει το κλειδί ασφαλείας",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
   "walletDeletionErrorWalletNotFound": "Το πορτοφόλι που προσπαθείτε να διαγράψετε δεν υπάρχει.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
@@ -1383,14 +699,6 @@
   "settingsLanguageTitle": "Γλώσσα",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "importQrDeviceInvalidQR": "Invalid QR code",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "addressViewShowQR": "Show QR Code",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
@@ -1405,27 +713,6 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Βάλτε τον κωδικό QR που εμφανίζεται στο Coldcard Q",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
-  "sendSelectedCoins": "{count} νομίσματα επιλεγμένα",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "Επιλέξτε ένα επιτόκιο χρέωσης",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "Αυτές οι πληροφορίες ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
@@ -1434,94 +721,25 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "backupInstruction2": "Χωρίς αντίγραφα ασφαλείας, αν χάσετε ή σπάσει το τηλέφωνό σας ή αν απεγκαταστήσετε την εφαρμογή Bull Bitcoin, τα bitcoins σας θα χαθούν για πάντα.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "autoswapSave": "Εξοικονομήστε",
-  "@autoswapSave": {
-    "description": "Save button label"
-  },
-  "swapGoHomeButton": "Πήγαινε σπίτι",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
-  "sendFeeRateTooHigh": "Το ποσοστό Fee φαίνεται πολύ υψηλό",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "sendCoinConfirmations": "{count} επιβεβαιώσεις",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "Για να",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  },
-  "sendFeePriority": "Προτεραιότητα",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
   },
   "sendSelectCoinsManually": "Επιλέξτε νομίσματα",
   "@sendSelectCoinsManually": {
     "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
-  "importMnemonicEmpty": "Έμφαση",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
   "sendErrorInsufficientBalanceForSwap": "Όχι αρκετή ισορροπία για να πληρώσει αυτή την ανταλλαγή μέσω της Liquid και όχι εντός ορίων ανταλλαγής για να πληρώσει μέσω Bitcoin.",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
-  },
-  "transactionFilterPayjoin": "Payjoinin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "psbtFlowColdcardTitle": "Coldcard Q Οδηγίες",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
-  "cancelButton": "Ακύρωση",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
   },
   "coreScreensNetworkFeesLabel": "Network χρεώσεις",
   "@coreScreensNetworkFeesLabel": {
     "description": "Label for network fees field"
   },
-  "sendReceiveNetworkFee": "Λήψη δικτύου Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "swapValidationMaximumAmount": "Μέγιστη ποσότητα είναι {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsLnSendCanCoop": "Το Swap θα ολοκληρώσει στιγμιαία.",
   "@coreSwapsLnSendCanCoop": {
     "description": "Status message for Lightning send swap that can complete cooperatively"
-  },
-  "receiveRequestInboundLiquidity": "Αίτηση παραλαβής της ικανότητας",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
-  },
-  "physicalBackupTag": "Εμπιστοσύνη (πάρτε το χρόνο σας)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
   },
   "retry": "Retry",
   "@retry": {
@@ -1531,17 +749,9 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "logoutButton": "Logout",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
   "coreSwapsLnReceiveClaimable": "Το Swap είναι έτοιμο να διεκδικήσει.",
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
-  },
-  "pinButtonCreate": "Δημιουργήστε PIN",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
   },
   "settingsExchangeSettingsTitle": "Ρυθμίσεις ανταλλαγής",
   "@settingsExchangeSettingsTitle": {
@@ -1551,23 +761,6 @@
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
   },
-  "sendTypeSend": "Αποστολή αποστολής",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
-  "transactionSwapProgressFundsClaimed": "Ταμεία\nΑπαιτείται",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "receiveGenerationFailed": "Επιθυμήθηκε να δημιουργήσει {type}",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsLnReceiveCanCoop": "Το Swap θα ολοκληρώσει στιγμιαία.",
   "@coreSwapsLnReceiveCanCoop": {
     "description": "Status message for Lightning receive swap that can complete cooperatively"
@@ -1576,17 +769,9 @@
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
   },
-  "transactionSwapProgressPaymentMade": "Πληρωμή πληρωμής\nMade Made",
-  "@transactionSwapProgressPaymentMade": {
-    "description": "Swap progress step: payment made"
-  },
   "coreSwapsChainPending": "Η ανταλλαγή δεν έχει ακόμη αρχικοποιηθεί.",
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
-  },
-  "coldcardStep9": "Μόλις η συναλλαγή εισαγάγεται στο Coldcard σας, επανεξετάζετε τη διεύθυνση προορισμού και το ποσό.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
   },
   "receiveCopyAddress": "Αντίγραφο διεύθυνση αντιγραφής",
   "@receiveCopyAddress": {
@@ -1595,10 +780,6 @@
   "receiveSave": "Εξοικονομήστε",
   "@receiveSave": {
     "description": "Button label for saving receive details"
-  },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
   },
   "autoswapInfoTitle": "Autoswap είναι ενεργό",
   "@autoswapInfoTitle": {
@@ -1620,39 +801,9 @@
   "@coreSwapsLnSendFailed": {
     "description": "Status message for failed Lightning send swap"
   },
-  "totalFeesLabel": "Σύνολο τελών",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "sendFrozenCoin": "Frozen",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "importColdcardInstructionsStep4": "Επισημαίνει ότι το firmware σας ενημερώνεται για την έκδοση 1.3.4Q",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
-  "lastBackupTestLabel": "Τελευταία εφεδρική δοκιμή: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "Broadcast Transaction",
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
-  },
-  "receiveBitcoinConfirmationMessage": "Η συναλλαγή Bitcoin θα πάρει λίγο χρόνο για να επιβεβαιώσει.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
   },
   "coreSwapsChainRefundable": "Η ανταλλαγή είναι έτοιμη για επιστροφή.",
   "@coreSwapsChainRefundable": {
@@ -1662,41 +813,13 @@
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
   },
-  "coldcardStep3": "Επιλέξτε \"Scan οποιοδήποτε QR code\" επιλογή",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "Η συναλλαγή θα εισαχθεί στο πορτοφόλι Bitcoin Bull.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
-  },
   "receiveTotalFee": "Total Fee",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "advancedOptionsTitle": "Προχωρημένες επιλογές",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "broadcastSignedTxTo": "Για να",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
-  "psbtSignTransaction": "Sign συναλλαγής",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "importMnemonicHasBalance": "Έχει ισορροπία",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
   "closeDialogButton": "Κλείστε κοντά",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "importColdcardError": "Επέτειος στην εισαγωγή του Coldcard",
-  "@importColdcardError": {
-    "description": "Error message"
   },
   "confirmLogoutMessage": "Είστε σίγουροι ότι θέλετε να συνδεθείτε από το λογαριασμό σας Bitcoin Bull; Θα πρέπει να συνδεθείτε ξανά σε χαρακτηριστικά ανταλλαγής.",
   "@confirmLogoutMessage": {
@@ -1718,10 +841,6 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "networkFeesLabel": "Network χρεώσεις",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
   "backupWalletPhysicalBackupDescription": "Γράψτε 12 λέξεις σε ένα κομμάτι χαρτί. Κρατήστε τους ασφαλείς και βεβαιωθείτε ότι δεν τα χάσετε.",
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
@@ -1729,14 +848,6 @@
   "sendSwapInProgressBitcoin": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Οι συναλλαγές Bitcoin μπορούν να πάρουν λίγο χρόνο για να επιβεβαιώσουν. Μπορείτε να επιστρέψετε στο σπίτι και να περιμένετε.",
   "@sendSwapInProgressBitcoin": {
     "description": "Message for Bitcoin swap in progress"
-  },
-  "receiveVerifyAddressOnLedger": "Verify Address on Ledger",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "backupSettingsKeyWarningBold": "Προειδοποίηση: Να είστε προσεκτικοί όπου εξοικονομείτε το κλειδί ασφαλείας.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
   },
   "settingsAppSettingsTitle": "Εφαρμογή ρυθμίσεις",
   "@settingsAppSettingsTitle": {
@@ -1746,38 +857,13 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "importColdcardMultisigPrompt": "Για τα πορτοφόλια multisig, σαρώστε τον κωδικό του πορτοφολιού QR",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
-  "importWatchOnlyZpub": "zpub",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
-  },
   "coreSwapsLnSendCompletedRefunded": "Το Swap έχει επιστραφεί.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
   },
-  "transferFeeLabel": "Μεταφορά",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "pinValidationError": "Το PIN πρέπει να είναι τουλάχιστον {minLength} ψηφία",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "Show Seeds",
   "@allSeedViewShowSeedsButton": {
     "description": "Button label to show seed phrases"
-  },
-  "receiveAwaitingPayment": "Περιμένοντας πληρωμή...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
   },
   "onboardingRecover": "Recover",
   "@onboardingRecover": {
@@ -1787,10 +873,6 @@
   "@receiveQRCode": {
     "description": "Section header for QR code display"
   },
-  "rbfErrorFeeTooLow": "Πρέπει να αυξήσετε το ποσοστό χρέωσης κατά τουλάχιστον 1 sat/vbyte σε σύγκριση με την αρχική συναλλαγή",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
-  },
   "backupWalletTitle": "Ανοίξτε το πορτοφόλι σας",
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
@@ -1799,21 +881,9 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "coldcardStep1": "Συνδεθείτε στη συσκευή σας Coldcard Q",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
-  "translationWarningDismissButton": "Got It Got It",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
   "sendTransactionSignedLedger": "Η συναλλαγή υπέγραψε με επιτυχία με τον Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
-  },
-  "confirmButtonLabel": "Επιβεβαίωση",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
   },
   "autoswapMaxFeeInfo": "Εάν το συνολικό τέλος ανταλλαγής είναι πάνω από το καθορισμένο ποσοστό, η αυτόματη ανταλλαγή θα αποκλειστεί",
   "@autoswapMaxFeeInfo": {
@@ -1839,10 +909,6 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingCreateWalletButtonLabel": "Δημιουργήστε πορτοφόλι",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
   "coreScreensServerNetworkFeesLabel": "Δίκτυο server Fees",
   "@coreScreensServerNetworkFeesLabel": {
     "description": "Label for server network fees field"
@@ -1850,10 +916,6 @@
   "receiveTransferFee": "Τέλος ανταλλαγής",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
-  },
-  "importQrDeviceSuccess": "Το Wallet εισήγαγε με επιτυχία",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
   },
   "autoswapEnable": "Ενεργοποίηση αυτόματης ανταλλαγής",
   "@autoswapEnable": {
@@ -1867,10 +929,6 @@
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
   },
-  "backupWalletGoogleDriveSignInTitle": "Θα πρέπει να εγγραφείτε στο Google Drive",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 λεπτά",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
@@ -1879,22 +937,6 @@
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
   },
-  "sendReceive": "Παραλαβή",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendClearSelection": "Clear Selection",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "receiveUnableToVerifyAddress": "Δεν είναι σε θέση να επαληθεύσει τη διεύθυνση: Missing πορτοφόλι ή διεύθυνση πληροφοριών",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
-  "exportVaultButton": "Εξαγωγή Vault",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
-  },
   "coreSwapsChainPaid": "Περιμένοντας την πληρωμή του παρόχου ανταλλαγής για να λάβετε επιβεβαίωση. Αυτό μπορεί να πάρει λίγο χρόνο για να ολοκληρωθεί.",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
@@ -1902,10 +944,6 @@
   "sendSatsPerVB": "sat/vB",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  },
-  "receiveFixedAmount": "Ποσο Ποσό Ποσο",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
   },
   "onboardingBullBitcoin": "Bull Bitcoin",
   "@onboardingBullBitcoin": {
@@ -1919,10 +957,6 @@
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
   },
-  "importColdcardInstructionsStep3": "Navigate to \"Advanced/Tools\"",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
   "appStartupErrorTitle": "Έναρξη σφάλματος",
   "@appStartupErrorTitle": {
     "description": "Title shown when the app fails to start up properly"
@@ -1935,10 +969,6 @@
   "@allSeedViewDeleteWarningTitle": {
     "description": "Title for delete seed warning dialog"
   },
-  "backupSettingsBackupKey": "Backup Key Backup",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
   "addressViewChangeAddressesComingSoon": "Αλλαγές διευθύνσεις που έρχονται σύντομα",
   "@addressViewChangeAddressesComingSoon": {
     "description": "Empty state message for change addresses feature that is coming soon"
@@ -1947,25 +977,13 @@
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
-  "pinConfirmHeadline": "Επιβεβαίωση νέου pin",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
   "bip85NextHex": "Επόμενη HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
   },
-  "physicalBackupStatusLabel": "Φυσικό Backup",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
-  },
   "addressCardBalanceLabel": "Balance: ",
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
-  },
-  "rbfEstimatedDelivery": "Εκτιμώμενη παράδοση - 10 λεπτά",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
   },
   "sendSwapCancelled": "Swap ακυρώθηκε",
   "@sendSwapCancelled": {
@@ -1974,14 +992,6 @@
   "swapTransferCompletedTitle": "Η ανταλλαγή ολοκληρώθηκε",
   "@swapTransferCompletedTitle": {
     "description": "Title when swap completes successfully"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "physicalBackupDescription": "Γράψτε 12 λέξεις σε ένα κομμάτι χαρτί. Κρατήστε τους ασφαλείς και βεβαιωθείτε ότι δεν τα χάσετε.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
   },
   "globalDefaultLiquidWalletLabel": "Instant πληρωμές",
   "@globalDefaultLiquidWalletLabel": {
@@ -1999,35 +1009,15 @@
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
-  "importColdcardTitle": "Connect Coldcard Q Q Q Q",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
-  },
-  "pinStatusProcessing": "Επεξεργασία επεξεργασίας",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
   "allSeedViewDeleteWarningMessage": "Η διαγραφή του σπόρου είναι μια μη αναστρέψιμη δράση. Μόνο αν έχετε εξασφαλίσει αντίγραφα ασφαλείας αυτού του σπόρου ή τα συνδεδεμένα πορτοφόλια έχουν αποστραγγιστεί πλήρως.",
   "@allSeedViewDeleteWarningMessage": {
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "Ιστορικό συναλλαγών",
   "exportTransactionsDescription": "Εξαγωγή όλων των συναλλαγών του πορτοφολιού σας (Bitcoin, Liquid, Lightning και swaps) ως αρχείο CSV. Προαιρετικά φιλτράρετε ανά εύρος ημερομηνιών.",
-  "autoswapSelectWalletRequired": "Επιλέξτε ένα πορτοφόλι Bitcoin *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "hwSeedSigner": "SeedSigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
   "autoswapEnableToggleLabel": "Ενεργοποίηση αυτόματης ανταλλαγής",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
-  },
-  "sendDustAmount": "Ποσό πολύ μικρό (βιομηχανία)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
   },
   "allSeedViewExistingWallets": "Υπάρχοντα Wallets ({count})",
   "@allSeedViewExistingWallets": {
@@ -2047,19 +1037,6 @@
   "@allSeedViewTitle": {
     "description": "Title for the seed viewer screen"
   },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "rbfFeeRate": "Fee rate: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendFastFee": "Fast",
   "@sendFastFee": {
     "description": "Highest fee tier"
@@ -2072,38 +1049,13 @@
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "importColdcardDescription": "Εισαγωγή του κωδικού εγγραφής πορτοφολιού QR από το Coldcard Q",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
   "backupSettingsSecurityWarning": "Προειδοποίηση ασφαλείας",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "sendScheduleFor": "Προγραμματισμός {date}",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addressCardUnusedLabel": "Μη χρησιμοποιούμενη",
   "@addressCardUnusedLabel": {
     "description": "Label indicating an address has not been used"
-  },
-  "receivePayjoinInProgress": "Payjoin σε πρόοδο",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "pinButtonRemove": "Αφαιρέστε PIN ασφαλείας",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q Οδηγίες",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
   },
   "backupWalletHowToDecide": "Πώς να αποφασίσετε?",
   "@backupWalletHowToDecide": {
@@ -2113,10 +1065,6 @@
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "sendRecipientAddressOrInvoice": "Η διεύθυνση ή το τιμολόγιο",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
-  },
   "swapProgressPending": "Ανταλλαγή σε εκκρεμότητα",
   "@swapProgressPending": {
     "description": "Pending transfer status"
@@ -2124,18 +1072,6 @@
   "exchangeDcaAddressLabelBitcoin": "Bitcoin διεύθυνση",
   "@exchangeDcaAddressLabelBitcoin": {
     "description": "Label for Bitcoin address in DCA settings"
-  },
-  "receiveAddressCopied": "Διεύθυνση που αντιγράφεται στο clipboard",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "backupSettingsKeyServer": "Key Server ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
   },
   "addressCardIndexLabel": "Index: ",
   "@addressCardIndexLabel": {
@@ -2157,18 +1093,6 @@
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
-  "importQrDeviceScanning": "Σκάνινγκ...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
-  "backupWalletChooseVaultLocationTitle": "Επιλέξτε χώρο θύλακα",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "receiveCopyAddressOnly": "Αντίγραφο ή διεύθυνση σάρωσης μόνο",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
   "exchangeSettingsSecuritySettingsTitle": "Ρυθμίσεις ασφαλείας",
   "@exchangeSettingsSecuritySettingsTitle": {
     "description": "Title for the security settings section in exchange settings"
@@ -2181,45 +1105,21 @@
   "@walletButtonReceive": {
     "description": "Button label to receive funds"
   },
-  "replaceByFeeActivatedLabel": "Replace-by-fee ενεργοποιημένη",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "sendPaymentProcessing": "Η πληρωμή γίνεται επεξεργασία. Μπορεί να διαρκέσει έως και ένα λεπτό",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
-  },
-  "receivePayjoinFailQuestion": "Δεν υπάρχει χρόνος να περιμένουμε ή να αποτύχει το payjoin στο πλευρό του αποστολέα?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "importWatchOnlyDerivationPath": "Πρωτότυπο Path",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
   },
   "sendErrorBroadcastFailed": "Απέτυχε να μεταδώσει συναλλαγή. Ελέγξτε τη σύνδεση δικτύου σας και δοκιμάστε ξανά.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
   },
-  "addressViewCopyAddress": "Αντίγραφο διεύθυνση αντιγραφής",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
   },
-  "pinAuthenticationTitle": "Αναγνώριση",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
-  },
   "receiveVerifyAddressLedger": "Verify Address on Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "howToDecideButton": "Πώς να αποφασίσετε?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
   },
   "replaceByFeeFastestDescription": "Εκτιμώμενη παράδοση - 10 λεπτά",
   "@replaceByFeeFastestDescription": {
@@ -2228,10 +1128,6 @@
   "sellExchangeRate": "Συναλλαγματική ισοτιμία",
   "@sellExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "coreScreensConfirmSend": "Επιβεβαίωση αποστολής",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
   },
   "transactionDetailLabelSwapStatus": "Καθεστώς Swap",
   "@transactionDetailLabelSwapStatus": {
@@ -2245,10 +1141,6 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "psbtInstructions": "Οδηγίες",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
-  },
   "swapProgressCompletedMessage": "Ουάου, περιμένατε! Η ανταλλαγή ολοκληρώθηκε με επιτυχία.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
@@ -2261,14 +1153,6 @@
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
   },
-  "backupSettingsExporting": "Εξαγωγή...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
-  "receiveDetails": "Λεπτομέρειες λεπτομέρειες",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
-  },
   "sendCustomFee": "Custom Fee",
   "@sendCustomFee": {
     "description": "Label for setting a custom transaction fee"
@@ -2276,18 +1160,6 @@
   "sendAmount": "Ποσο Ποσό Ποσο",
   "@sendAmount": {
     "description": "Label for the transaction amount"
-  },
-  "swapErrorInsufficientFunds": "Δεν θα μπορούσε να χτίσει συναλλαγές. Ακριβώς λόγω ανεπαρκών κεφαλαίων για την κάλυψη των τελών και του ποσού.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
-  "receiveNoteLabel": "Σημείωση",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
-  },
-  "receiveInvoiceExpired": "Το Invoice έληξε",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
   },
   "autoswapMinimumThresholdErrorSats": "Το κατώτατο όριο ισορροπίας είναι {amount} sats",
   "@autoswapMinimumThresholdErrorSats": {
@@ -2301,10 +1173,6 @@
   "coreSwapsLnReceiveRefundable": "Το Swap είναι έτοιμο να επιστραφεί.",
   "@coreSwapsLnReceiveRefundable": {
     "description": "Status message for refundable Lightning receive swap"
-  },
-  "pasteInputDefaultHint": "Παρακολουθήστε μια διεύθυνση πληρωμής ή τιμολόγιο",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
   },
   "appStartupContactSupportButton": "Υποστήριξη επικοινωνίας",
   "@appStartupContactSupportButton": {
@@ -2326,29 +1194,9 @@
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
   },
-  "backupButton": "Backup",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
   "sendErrorConfirmationFailed": "Επιβεβαίωση",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "notTestedStatus": "Δεν Tested",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "backupBestPracticesTitle": "Backup βέλτιστες πρακτικές",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "bitboxCubitDeviceNotFound": "Καμία συσκευή BitBox δεν βρέθηκε. Επικοινωνήστε με τη συσκευή σας και δοκιμάστε ξανά.",
-  "@bitboxCubitDeviceNotFound": {
-    "description": "Error interpretation for device not found"
-  },
-  "swapContinue": "Συνεχίστε να συνεχίζετε",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "transactionDetailLabelTransferFees": "Τέλη ανταλλαγής",
   "@transactionDetailLabelTransferFees": {
@@ -2358,21 +1206,9 @@
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "errorGenericTitle": "Oops! Κάτι πήγε στραβά",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
   "receiveSwapID": "Swap ID",
   "@receiveSwapID": {
     "description": "Label for the swap identifier in a receive transaction"
-  },
-  "backupSettingsLabel": "Wallet backup",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
-  "coreSwapsActionClose": "Κλείστε κοντά",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
   },
   "autoswapMaximumFeeError": "Μέγιστη αμοιβή είναι {threshold}%",
   "@autoswapMaximumFeeError": {
@@ -2383,29 +1219,13 @@
       }
     }
   },
-  "swapValidationEnterAmount": "Παρακαλώ εισάγετε ένα ποσό",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
   "coreScreensFeePriorityLabel": "Προτεραιότητα",
   "@coreScreensFeePriorityLabel": {
     "description": "Label for fee priority field"
   },
-  "coreScreensLogsTitle": "Logs",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "coldcardStep4": "Βάλτε τον κωδικό QR που εμφανίζεται στο πορτοφόλι Bull",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
   "sendInvoicePaid": "Invoice Paid",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
-  },
-  "autoswapRecipientWalletInfo": "Επιλέξτε ποια πορτοφόλι Bitcoin θα λάβει τα μεταβιβασθέντα κεφάλαια (απαιτείται)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
   },
   "swapContinueButton": "Συνεχίστε να συνεχίζετε",
   "@swapContinueButton": {
@@ -2414,14 +1234,6 @@
   "sendSignWithLedger": "Εγγραφείτε με Ledger",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "pinSecurityTitle": "Ασφάλεια PIN",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "swapValidationPositiveAmount": "Εισάγετε ένα θετικό ποσό",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
   },
   "addressLabel": "Διεύθυνση: ",
   "@addressLabel": {
@@ -2435,10 +1247,6 @@
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
   },
-  "logSettingsErrorLoadingMessage": "Error φόρτωσης logs: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
-  },
   "swapMaxButton": "MAX",
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
@@ -2447,85 +1255,37 @@
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
   },
-  "backupKeyTitle": "Backup Key Backup",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
   "sendSlowPaymentWarning": "Αργή προειδοποίηση πληρωμής",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
-  },
-  "coldcardStep10": "Κάντε κλικ στα κουμπιά για να υπογράψετε τη συναλλαγή στο Coldcard σας.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
   },
   "sendErrorAmountBelowSwapLimits": "Ποσό είναι κάτω από όρια ανταλλαγής",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
   },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapRecipientWallet": "Recipient Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
   "autoswapWarningSettingsLink": "Πάρε με στις ρυθμίσεις αυτόματης πώλησης",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
-  },
-  "backupSettingsKeyWarningExample": "Για παράδειγμα, εάν χρησιμοποιήσατε το Google Drive για το αρχείο αντιγράφων ασφαλείας σας, μην χρησιμοποιείτε το Google Drive για το εφεδρικό σας κλειδί.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
   },
   "addressViewChangeType": "Αλλαγή αλλαγής",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "confirmLogoutTitle": "Επιβεβαίωση Logout",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
-  },
   "swapTransferCompletedMessage": "Ουάου, περιμένατε! Η ανταλλαγή ολοκληρώθηκε με επιτυχία.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
-  },
-  "encryptedVaultTag": "Εύκολο και απλό (1 λεπτό)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
   },
   "sendCoinControl": "Έλεγχος νομισμάτων",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
   },
-  "navigationTabWallet": "Wallet",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
-  "pinStatusSettingUpDescription": "Δημιουργία κωδικού PIN σας",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
-  },
   "swapFromLabel": "Από",
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "rbfOriginalTransaction": "Original συναλλαγή",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "sendSelectCoins": "Επιλέξτε νομίσματα",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
   "allSeedViewLoadingMessage": "Αυτό μπορεί να πάρει λίγο χρόνο για να φορτώσει αν έχετε πολλούς σπόρους σε αυτή τη συσκευή.",
   "@allSeedViewLoadingMessage": {
     "description": "Loading message shown while fetching seeds"
-  },
-  "backupWalletLastKnownEncryptedVault": "Τελευταία Γνωστή κρυπτογράφηση Vault: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
   },
   "sendAdvancedOptions": "Προχωρημένες επιλογές",
   "@sendAdvancedOptions": {
@@ -2534,18 +1294,6 @@
   "coreSwapsLnSendFailedRefunding": "Το Swap θα επιστραφεί σύντομα.",
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
-  },
-  "swapValidationMinimumAmount": "Ελάχιστη ποσότητα είναι {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "backupSettingsViewVaultKey": "Δείτε Vault Key Key Key",
   "@backupSettingsViewVaultKey": {
@@ -2559,23 +1307,9 @@
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
   },
-  "testWalletTitle": "Test {walletName}",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
   "replaceByFeeErrorFeeRateTooLow": "Πρέπει να αυξήσετε το ποσοστό χρέωσης κατά τουλάχιστον 1 sat/vbyte σε σύγκριση με την αρχική συναλλαγή",
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
-  },
-  "receiveNoTimeToWait": "Δεν υπάρχει χρόνος να περιμένουμε ή να αποτύχει το payjoin στο πλευρό του αποστολέα?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "allSeedViewNoSeedsFound": "Δεν βρέθηκαν σπόροι.",
   "@allSeedViewNoSeedsFound": {
@@ -2585,29 +1319,9 @@
   "@swapProgressRefundMessage": {
     "description": "Refund in progress message"
   },
-  "importColdcardInstructionsStep7": "Στην κινητή συσκευή σας, πατήστε \"ανοιχτή κάμερα\"",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
-  "securityWarningTitle": "Προειδοποίηση ασφαλείας",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
-  },
-  "torSettingsEnableProxy": "Enable Tor Proxy",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "recoveryPhraseTitle": "Γράψτε τη φράση ανάκτησης\nστη σωστή τάξη",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
-  },
   "addressViewReceiveType": "Παραλαβή",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "coldcardStep11": "The Coldcard Το Q θα σας δείξει τον δικό του κωδικό QR.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
   },
   "swapDoNotUninstallWarning": "Μην απεγκαταστήσετε την εφαρμογή μέχρι να ολοκληρωθεί η ανταλλαγή!",
   "@swapDoNotUninstallWarning": {
@@ -2634,10 +1348,6 @@
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
   },
-  "sendBuildingTransaction": "Δημιουργία συναλλαγής...",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
   "coreScreensSendNetworkFeeLabel": "Στείλε δίκτυο Fee",
   "@coreScreensSendNetworkFeeLabel": {
     "description": "Label for send network fee field"
@@ -2650,48 +1360,9 @@
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
   },
-  "importMnemonicTransactions": "{count} συναλλαγές",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "Αντικαταστήστε με αμοιβή",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
   "settingsSuperuserModeUnlockedMessage": "Η λειτουργία Superuser ξεκλειδώθηκε!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
-  },
-  "importMnemonicBalance": "Balance: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "Wallet Name",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "receiveAddLabel": "Add Label",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
-  "receiveInvoiceExpiry": "Το Invoice λήγει στο {time}",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
   },
   "transactionStatusTransferExpired": "Η ανταλλαγή έληξε",
   "@transactionStatusTransferExpired": {
@@ -2700,10 +1371,6 @@
   "coreSwapsLnReceiveCompleted": "Το Swap ολοκληρώνεται.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "Η συναλλαγή Bitcoin θα πάρει λίγο χρόνο για να επιβεβαιώσει.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
   },
   "addressViewChangeAddressesDescription": "Display πορτοφόλι Αλλαγή διευθύνσεων",
   "@addressViewChangeAddressesDescription": {
@@ -2721,10 +1388,6 @@
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
   },
-  "sendSigningTransaction": "Υπογραφή συναλλαγής...",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
-  },
   "coreSwapsStatusCompleted": "Πλήρης",
   "@coreSwapsStatusCompleted": {
     "description": "Display name for completed swap status"
@@ -2733,41 +1396,13 @@
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
   },
-  "pinButtonConfirm": "Επιβεβαίωση",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
-  "coldcardStep2": "Προσθέστε ένα παθητικό εάν έχετε ένα (προαιρετικό)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
   "coreWalletTransactionStatusConfirmed": "Επιβεβαιώθηκε",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "autoswapInfoDismissButton": "Got it, μην το δείξετε ξανά",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "importMnemonicImporting": "Εισαγωγή...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
-  },
   "backupWalletImportanceWarning": "Χωρίς ένα αντίγραφο ασφαλείας, θα χάσετε τελικά την πρόσβαση στα χρήματά σας. Είναι εξαιρετικά σημαντικό να κάνετε ένα αντίγραφο ασφαλείας.",
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
-  },
-  "rbfBroadcast": "Broadcast",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "sendEstimatedDeliveryFewHours": "λίγες ώρες",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "importWatchOnlyScriptType": "Script Type",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
   },
   "transactionStatusSwapFailed": "Σουβάλι",
   "@transactionStatusSwapFailed": {
@@ -2789,25 +1424,9 @@
   "@swapTransferPendingTitle": {
     "description": "Title during pending swap status"
   },
-  "mempoolCustomServerSaveSuccess": "Custom server έσωσε με επιτυχία",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
-  },
   "sendErrorBalanceTooLowForMinimum": "Ισορροπία πολύ χαμηλή για το ελάχιστο ποσό ανταλλαγής",
   "@sendErrorBalanceTooLowForMinimum": {
     "description": "Error when balance is below minimum required for swap"
-  },
-  "transactionDetailLabelOrderStatus": "Θέση",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
-  },
-  "mempoolCustomServerDelete": "Διαγράψτε",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "importColdcardImporting": "Εισαγωγή πορτοφολιού...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
   },
   "coreScreensPageNotFound": "Page δεν βρέθηκε",
   "@coreScreensPageNotFound": {
@@ -2816,18 +1435,6 @@
   "swapInfoDescription": "Ανταλλάξτε Bitcoin απρόσκοπτα μεταξύ των πορτοφολιών σας. Διατηρήστε χρήματα μόνο στο Instant Payment Wallet για καθημερινές δαπάνες.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
-  },
-  "encryptedVaultStatusLabel": "Κατακρυπτόμενος Vault",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "sendConfirmSend": "Επιβεβαίωση αποστολής",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
-  },
-  "sendDeviceConnected": "Συσκευή συνδεδεμένες",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
   },
   "swapErrorAmountAboveMaximum": "Ποσό υπερβαίνει το μέγιστο ποσό ανταλλαγής: {max} sats",
   "@swapErrorAmountAboveMaximum": {
@@ -2850,10 +1457,6 @@
   "@sendSwapInProgressInvoice": {
     "description": "Message for Liquid swap in progress"
   },
-  "transactionFilterSend": "Αποστολή αποστολής",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "Το Swap είναι έτοιμο να διεκδικήσει.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
@@ -2866,17 +1469,9 @@
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
   },
-  "importMnemonicSelectType": "Επιλέξτε έναν τύπο πορτοφολιού για εισαγωγή",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
   "swapTransferAmount": "Ποσό ανταλλαγής",
   "@swapTransferAmount": {
     "description": "Label for amount input field"
-  },
-  "feePriorityLabel": "Προτεραιότητα",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
   },
   "coreScreensToLabel": "Για να",
   "@coreScreensToLabel": {
@@ -2886,35 +1481,6 @@
   "@backupSettingsTestBackup": {
     "description": "Button text to test existing backup"
   },
-  "coreSwapsActionRefund": "Refund",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
-  },
-  "viewLogsLabel": "View logs",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
-  "sendSwapTimeEstimate": "Εκτιμώμενος χρόνος: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "coreSwapsActionClaim": "Αξιώσεις",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "sendScanBitcoinQRCode": "Βάλτε οποιονδήποτε κωδικό Bitcoin ή Lightning QR για να πληρώσει με bitcoin.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "toLabel": "Για να",
   "@toLabel": {
     "description": "Label for destination address in transaction details"
@@ -2922,10 +1488,6 @@
   "sendConfirm": "Επιβεβαίωση",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendInsufficientFunds": "Ανεπαρκή κεφάλαια",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
   },
   "sendSuccessfullySent": "Με επιτυχία",
   "@sendSuccessfullySent": {
@@ -2943,10 +1505,6 @@
   "@sellInteracTransfer": {
     "description": "Option for Interac payment (Canada)"
   },
-  "pinConfirmMismatchError": "Τα PIN δεν ταιριάζουν",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
   "autoswapMinimumThresholdErrorBtc": "Το κατώτατο όριο ισορροπίας είναι {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "description": "Validation error shown when amount threshold is below minimum (BTC display)",
@@ -2956,17 +1514,9 @@
       }
     }
   },
-  "receiveLiquidNetwork": "Υγρό",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "autoswapSettingsTitle": "Ρυθμίσεις αυτόματης ανταλλαγής",
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
-  },
-  "receiveConfirmedInFewSeconds": "Θα επιβεβαιωθεί σε λίγα δευτερόλεπτα",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
   },
   "transactionDetailLabelSwapId": "Swap ID",
   "@transactionDetailLabelSwapId": {
@@ -2976,74 +1526,29 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "sendHardwareWallet": "Hardware Wallet",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendUserRejected": "Ο Χρήστης απέρριψε τη συσκευή",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
   "swapSubtractFeesLabel": "Υποχρεωτικά τέλη από το ποσό",
   "@swapSubtractFeesLabel": {
     "description": "Label when receive exact amount toggle is off"
-  },
-  "receiveNetworkUnavailable": "{network} σήμερα δεν είναι διαθέσιμη",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
   },
   "backupWalletPhysicalBackupTitle": "Φυσικό backup",
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "psbtImDone": "Έχω κάνει",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
   "torSettingsTitle": "Οι ρυθμίσεις Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "backupSettingsRevealing": "Αποκαλύπτει...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
   },
   "exchangeDcaAddressLabelLightning": "Lightning διεύθυνση Lightning",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
   },
-  "addressViewTitle": "Λεπτομέρειες διευθύνσεων",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "sendDeviceDisconnected": "Συσκευή αποσυνδεδεμένη",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
   "swapProgressPendingMessage": "Η ανταλλαγή βρίσκεται σε εξέλιξη. Οι συναλλαγές Bitcoin μπορεί να χρειαστούν λίγο χρόνο για να επιβεβαιωθούν. Μπορείτε να επιστρέψετε στην αρχική οθόνη και να περιμένετε.",
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
   },
-  "broadcastSignedTxBroadcasting": "Broadcasting...",
   "broadcastSignedTxBroadcastError": "Δεν μπορέσαμε να μεταδώσουμε τη συναλλαγή σας. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
   "broadcastSignedTxErrorInvalidTransaction": "Αυτό δεν μοιάζει με έγκυρη υπογεγραμμένη συναλλαγή. Βεβαιωθείτε ότι επικολλήσατε ολόκληρο το PSBT ή τη συναλλαγή.",
   "broadcastSignedTxErrorInvalidPushTx": "Δεν μπορέσαμε να διαβάσουμε συναλλαγή από αυτή την ετικέτα. Δοκιμάστε να σαρώσετε ξανά.",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
-  "receivePayjoinActivated": "Payjoin ενεργοποιηθεί",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
-  "encryptedVaultDescription": "Anonymous backup με ισχυρή κρυπτογράφηση χρησιμοποιώντας το σύννεφο σας.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
   "swapAmountLabel": "Ποσο Ποσό Ποσο",
   "@swapAmountLabel": {
     "description": "Label for amount input section"
@@ -3057,10 +1562,6 @@
       }
     }
   },
-  "importColdcardScanPrompt": "Βάλτε τον κωδικό QR από το Coldcard Q",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
   "backupSettingsEncryptedVault": "Κατακρυπτόμενος Vault",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
@@ -3069,37 +1570,9 @@
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
   },
-  "coldcardStep15": "Είναι τώρα έτοιμο να μεταδοθεί! Μόλις κάνετε κλικ στην εκπομπή, η συναλλαγή θα δημοσιευθεί στο δίκτυο Bitcoin και τα κεφάλαια θα σταλούν.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
-  },
-  "comingSoonDefaultMessage": "Αυτή η λειτουργία είναι σήμερα υπό ανάπτυξη και θα είναι διαθέσιμη σύντομα.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
   "backupSettingsStartBackup": "Ξεκινήστε το Backup",
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
-  },
-  "sendReceiveAmount": "Αποδεχόμενο ποσό",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "pinManageDescription": "Διαχείριση του PIN ασφαλείας σας",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
-  "satsBitcoinUnitSettingsLabel": "Η μονάδα εμφάνισης σε καθίσει",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "receiveDescription": "Περιγραφή (προαιρετικό)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
   },
   "amountRequestedLabel": "Ποσό που απαιτείται: {amount}",
   "@amountRequestedLabel": {
@@ -3114,21 +1587,9 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "autoswapSelectWallet": "Επιλέξτε ένα πορτοφόλι Bitcoin",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "importWatchOnlyCancel": "Ακύρωση",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
-  },
   "transactionSwapDescLnSendPending": "Η ανταλλαγή σας έχει ξεκινήσει. Μεταδίδουμε τη συναλλαγή on-chain για να κλειδώσουμε τα χρήματά σας.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
-  },
-  "backupWalletErrorSaveBackup": "Επιθυμήθηκε να σώσει το backup",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
   },
   "transactionSwapDescChainPending": "Η ανταλλαγή σας έχει δημιουργηθεί αλλά δεν έχει ξεκινήσει ακόμα.",
   "@transactionSwapDescChainPending": {
@@ -3138,35 +1599,13 @@
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
   },
-  "customLocationTitle": "Προσαρμοσμένη τοποθεσία",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
   "testBackupDigitalCopy": "Ψηφιακό αντίγραφο",
   "@testBackupDigitalCopy": {
     "description": "Label with X mark warning against making digital copies"
   },
-  "passwordMinLengthError": "{pinOrPassword} πρέπει να είναι τουλάχιστον 6 ψηφία για μεγάλο χρονικό διάστημα",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "sharedWithBullBitcoin": "μοιράζονται με το Bull Bitcoin.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
-  },
   "transactionSwapDescChainFailed": "Παρουσιάστηκε πρόβλημα με τη ανταλλαγή σας. Επικοινωνήστε με την υποστήριξη εάν τα κεφάλαια δεν έχουν επιστραφεί εντός 24 ωρών.",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
-  },
-  "testBackupWarningMessage": "Χωρίς ένα αντίγραφο ασφαλείας, θα χάσετε τελικά την πρόσβαση στα χρήματά σας. Είναι εξαιρετικά σημαντικό να κάνετε ένα αντίγραφο ασφαλείας.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
   },
   "backupWalletHowToDecideBackupLosePhysical": "Ένας από τους πιο συνηθισμένους τρόπους που οι άνθρωποι χάνουν το Bitcoin τους είναι επειδή χάνουν το φυσικό αντίγραφο ασφαλείας. Ο καθένας που βρίσκει το φυσικό σας αντίγραφο ασφαλείας θα είναι σε θέση να πάρει όλο το Bitcoin σας. Αν είστε πολύ σίγουροι ότι μπορείτε να το κρύψετε καλά και ποτέ να το χάσετε, είναι μια καλή επιλογή.",
   "@backupWalletHowToDecideBackupLosePhysical": {
@@ -3176,21 +1615,9 @@
   "@transactionSwapDescLnSendDefault": {
     "description": "Default description for Lightning send swap"
   },
-  "physicalBackupRecommendationText": "Είστε σίγουροι για τις δικές σας δυνατότητες επιχειρησιακής ασφάλειας για να κρύψετε και να διατηρήσετε τα λόγια σας για σπόρους Bitcoin.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
-  },
-  "backupWalletSuccessTitle": "Το Backup ολοκληρώθηκε!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
   "transactionSwapDescLnSendFailed": "Υπήρχε ένα θέμα με την ανταλλαγή σας. Τα χρήματά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
   "@transactionSwapDescLnSendFailed": {
     "description": "Description for failed Lightning send swap"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "αφήστε το τηλέφωνό σας και είναι ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
   },
   "testBackupTapWordsInOrder": "Πατήστε τις λέξεις ανάκτησης στις\nσωστή τάξη",
   "@testBackupTapWordsInOrder": {
@@ -3208,155 +1635,33 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "verifyButton": "Verify",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
-  "googleDriveProvider": "Google Drive",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "howToDecideVaultLocationText2": "Μια προσαρμοσμένη τοποθεσία μπορεί να είναι πολύ πιο ασφαλής, ανάλογα με την τοποθεσία που επιλέγετε. Πρέπει επίσης να βεβαιωθείτε ότι δεν χάσετε το αρχείο αντιγράφων ασφαλείας ή να χάσετε τη συσκευή στην οποία αποθηκεύεται το αρχείο αντιγράφων ασφαλείας σας.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
-  },
   "transactionSwapDescLnReceiveExpired": "Αυτή η ανταλλαγή έχει λήξει. Κάθε ταμείο που αποστέλλεται θα επιστραφεί αυτόματα στον αποστολέα.",
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
-  },
-  "testBackupDecryptVault": "Decrypt Monkey",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
   },
   "testBackupSuccessTitle": "Το Test ολοκληρώθηκε με επιτυχία!",
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "testBackupChooseVaultLocation": "Επιλέξτε χώρο θύλακα",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
-  },
-  "howToDecideBackupText1": "Ένας από τους πιο συνηθισμένους τρόπους που οι άνθρωποι χάνουν το Bitcoin τους είναι επειδή χάνουν το φυσικό αντίγραφο ασφαλείας. Ο καθένας που βρίσκει το φυσικό σας αντίγραφο ασφαλείας θα είναι σε θέση να πάρει όλο το Bitcoin σας. Αν είστε πολύ σίγουροι ότι μπορείτε να το κρύψετε καλά και ποτέ να το χάσετε, είναι μια καλή επιλογή.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
-  },
-  "backupWalletBackupButton": "Backup",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletErrorGoogleDriveConnection": "Επιθυμήθηκε να συνδεθεί με το Google Drive",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
-  },
   "testBackupPassphrase": "Passphrase",
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
-  },
-  "chooseAccessPinTitle": "Επιλέξτε πρόσβαση {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "transactionSwapDescLnSendCompleted": "Η πληρωμή Lightning έχει αποσταλεί με επιτυχία! Η ανταλλαγή σας είναι τώρα πλήρης.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
   },
-  "lastKnownEncryptedVault": "Τελευταία Γνωστή κρυπτογράφηση Vault: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "transactionListNoTransactions": "Καμία συναλλαγή ακόμα.",
-  "@transactionListNoTransactions": {
-    "description": "Message displayed when there are no transactions"
-  },
-  "transactionDetailLabelPayinAmount": "Ποσό Payin",
-  "@transactionDetailLabelPayinAmount": {
-    "description": "Label for payin amount"
-  },
-  "enterPinToContinueMessage": "Εισάγετε το {pinOrPassword} για να συνεχίσετε",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordLabel": "Password",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "δεν θα ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "vaultSuccessfullyImported": "Το θύλακα σας εισήχθη με επιτυχία",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "δεν θα ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "recoverWalletButton": "Ανακαλύψτε το Wallet",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
   "transactionSwapInfoClaimableTransfer": "Η ανταλλαγή θα ολοκληρωθεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε χειροκίνητη διεκδίκηση πατώντας το κουμπί «Επανάληψη διεκδίκησης ανταλλαγής».",
   "@transactionSwapInfoClaimableTransfer": {
     "description": "Additional info for claimable transfers"
-  },
-  "encryptedVaultRecommendation": "Κατακρυπτόμενο θησαυροφυλάκιο: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
   },
   "testBackupAllWordsSelected": "Έχετε επιλέξει όλες τις λέξεις",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
   },
-  "informationWillNotLeave": "Αυτές οι πληροφορίες ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "backupWalletInstructionSecurityRisk": "Όποιος έχει πρόσβαση στο 12ο αντίγραφο ασφαλείας μπορεί να κλέψει τα bitcoins σας. Κρύψε το καλά.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "pleaseWaitFetching": "Παρακαλώ περιμένετε ενώ θα τραβήξουμε το εφεδρικό αρχείο σας.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
-  "testCompletedSuccessMessage": "Μπορείτε να ανακτήσετε την πρόσβαση σε ένα χαμένο πορτοφόλι Bitcoin",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
-  "testBackupVerify": "Verify",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
-  "autoswapWarningCardSubtitle": "Μια ανταλλαγή θα ενεργοποιηθεί εάν η ισορροπία Instant Payments υπερβαίνει το 0,02 BTC.",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
   "transactionSwapDescChainExpired": "Αυτή η ανταλλαγή έληξε. Τα κεφάλαιά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
   "@transactionSwapDescChainExpired": {
     "description": "Description for expired chain swap"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "μοιράζονται με το Bull Bitcoin.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Είστε σίγουροι για τις δικές σας δυνατότητες επιχειρησιακής ασφάλειας για να κρύψετε και να διατηρήσετε τα λόγια σας για σπόρους Bitcoin.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
@@ -3366,55 +1671,13 @@
   "@backupWalletHowToDecideBackupEncryptedVault": {
     "description": "Explanation of encrypted vault benefits and risks in decision help modal"
   },
-  "testYourWalletTitle": "Δοκιμάστε το πορτοφόλι σας",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "testBackupRecoverWallet": "Ανακαλύψτε το Wallet",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
-  "anErrorOccurred": "Ένα λάθος συνέβη",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
-  },
-  "howToDecideBackupText2": "Τα κρυπτογραφημένα θησαυροφυλάκια σας εμποδίζουν από τους κλέφτες που θέλουν να κλέψουν το εφεδρικό σας. Επίσης σας αποτρέπει από το να χάσετε τυχαία το εφεδρικό σας δεδομένου ότι θα αποθηκευτεί στο σύννεφο σας. Οι πάροχοι αποθήκευσης Cloud όπως η Google ή η Apple δεν θα έχουν πρόσβαση στο Bitcoin σας επειδή ο κωδικός κρυπτογράφησης είναι πολύ ισχυρός. Υπάρχει μια μικρή πιθανότητα ότι ο διακομιστής ιστού που αποθηκεύει το κλειδί κρυπτογράφησης του backup σας θα μπορούσε να συμβιβαστεί. Σε αυτή την περίπτωση, η ασφάλεια του backup στο λογαριασμό του cloud θα μπορούσε να τεθεί σε κίνδυνο.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
-  },
-  "visitRecoverBullMessage": "Επισκεφθείτε το ανάκτησηbull.com για περισσότερες πληροφορίες.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
-  "testBackupPinMessage": "Δοκιμάστε για να βεβαιωθείτε ότι θυμάστε το εφεδρικό σας {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescLnReceiveDefault": "Η ανταλλαγή σας βρίσκεται σε εξέλιξη. Αυτή η διαδικασία είναι αυτοματοποιημένη και μπορεί να πάρει κάποιο χρόνο για να ολοκληρωθεί.",
   "@transactionSwapDescLnReceiveDefault": {
     "description": "Default description for Lightning receive swap"
   },
-  "backupIdLabel": "Backup ID:",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "backupWalletVaultProviderTakeYourTime": "Πάρτε το χρόνο σας",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
-  },
   "testBackupTranscribe": "Transcript",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
-  },
-  "testBackupRetrieveVaultDescription": "Προσπαθήστε να βεβαιωθείτε ότι μπορείτε να ανακτήσετε το κρυπτογραφημένο θύλακα σας.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
   },
   "transactionSwapDoNotUninstall": "Μην απεγκαταστήσετε την εφαρμογή μέχρι να ολοκληρωθεί η ανταλλαγή.",
   "@transactionSwapDoNotUninstall": {
@@ -3423,10 +1686,6 @@
   "transactionDetailLabelExchangeRate": "Συναλλαγματική ισοτιμία",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "testBackupPhysicalBackupDescription": "Γράψτε 12 λέξεις σε ένα κομμάτι χαρτί. Κρατήστε τους ασφαλείς και βεβαιωθείτε ότι δεν τα χάσετε.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
   },
   "testBackupErrorIncorrectOrder": "Η σωστή σειρά λέξεων. Παρακαλώ δοκιμάστε ξανά.",
   "@testBackupErrorIncorrectOrder": {
@@ -3440,14 +1699,6 @@
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
   },
-  "physicalBackupRecommendation": "Φυσικό αντίγραφο ασφαλείας: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
-  },
-  "automaticallyFetchKeyButton": "Αυτόματα Fetch key»",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
-  },
   "transactionListOngoingTransfersTitle": "Ανταλλαγές σε εξέλιξη",
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
@@ -3460,59 +1711,13 @@
   "@transactionSwapDescChainRefundable": {
     "description": "Description for refundable chain swap"
   },
-  "confirmAccessPinTitle": "Επιβεβαίωση πρόσβασης {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupGoogleDrivePermission": "Η Google θα σας ζητήσει να μοιραστείτε προσωπικές πληροφορίες με αυτή την εφαρμογή.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testBackupErrorUnexpectedSuccess": "Ανεπιθύμητη επιτυχία: το backup θα πρέπει να ταιριάζει με το υπάρχον πορτοφόλι",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
-  "connectingToKeyServer": "Συνδέοντας με τον Key Server πάνω από το Tor.\nΑυτό μπορεί να διαρκέσει μέχρι ένα λεπτό.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "Αυτές οι πληροφορίες ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "testBackupVaultSuccessMessage": "Το θύλακα σας εισήχθη με επιτυχία",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
-  },
-  "customLocationProvider": "Προσαρμοσμένη τοποθεσία",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
-  },
   "transactionSwapDescChainCompleted": "Η ανταλλαγή σας ολοκληρώθηκε με επιτυχία! Τα κεφάλαια θα πρέπει να είναι πλέον διαθέσιμα στο πορτοφόλι σας.",
   "@transactionSwapDescChainCompleted": {
     "description": "Description for completed chain swap"
   },
-  "recoverVia12WordsDescription": "Ανακαλύψτε το πορτοφόλι σας μέσω 12 λέξεων.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "gotItButton": "Got it Got it Got it",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
   "autoswapAlwaysBlockInfoEnabled": "Όταν είναι ενεργοποιημένο, οι αυτόματες ανταλλαγές με τέλη πάνω από το καθορισμένο όριο θα αποκλείονται πάντα",
   "@autoswapAlwaysBlockInfoEnabled": {
     "description": "Help text when always block is enabled"
-  },
-  "backupWalletErrorFileSystemPath": "Επιθυμήθηκε να επιλέξει μονοπάτι του συστήματος αρχείων",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendation": "Φυσικό αντίγραφο ασφαλείας: ",
   "@backupWalletHowToDecideBackupPhysicalRecommendation": {
@@ -3522,10 +1727,6 @@
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
   },
-  "appleICloudProvider": "Apple iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
-  },
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Κατακρυπτόμενο θησαυροφυλάκιο: ",
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
     "description": "Bold label for encrypted vault recommendation"
@@ -3534,47 +1735,9 @@
   "@autoswapMaxBalanceInfoText": {
     "description": "Help text explaining how the max balance threshold works"
   },
-  "enterBackupKeyManuallyDescription": "Αν έχετε εξάγει το πλήκτρο αντιγράφων ασφαλείας σας και το έχετε αποθηκεύσει σε μια θέση seperate από τον εαυτό σας, μπορείτε να το εισάγετε χειροκίνητα εδώ. Διαφορετικά, πηγαίνετε πίσω στην προηγούμενη οθόνη.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
-  "testBackupPhysicalBackupTag": "Εμπιστοσύνη (πάρτε το χρόνο σας)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
-  "passwordTooCommonError": "Αυτό {pinOrPassword} είναι πολύ συνηθισμένο. Επιλέξτε ένα διαφορετικό.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "nextButton": "Next",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "googleAppleCloudRecommendationText": "θέλετε να βεβαιωθείτε ότι ποτέ δεν χάνετε την πρόσβαση στο αρχείο σας, ακόμη και αν χάσετε τις συσκευές σας.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
-  "customLocationRecommendationText": "είστε σίγουροι ότι δεν θα χάσετε το αρχείο θύλακα και θα εξακολουθεί να είναι προσβάσιμο αν χάσετε το τηλέφωνό σας.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
-  },
   "transactionSwapInfoRefundableTransfer": "Αυτή η ανταλλαγή θα επιστραφεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε χειροκίνητη επιστροφή πατώντας το κουμπί «Επανάληψη επιστροφής ανταλλαγής».",
   "@transactionSwapInfoRefundableTransfer": {
     "description": "Additional info for refundable transfers"
-  },
-  "takeYourTimeTag": "Πάρτε το χρόνο σας",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
-  "recoverYourWalletTitle": "Ανακαλύψτε το πορτοφόλι σας",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
   },
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
@@ -3600,39 +1763,9 @@
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "testBackupGoogleDriveSignIn": "Θα πρέπει να εγγραφείτε στο Google Drive",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
-  "testBackupErrorNoMnemonic": "No mnemonic φορτωμένο",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
   "exchangeAuthLoginFailedOkButton": "ΕΝΤΆΞΕΙ",
   "@exchangeAuthLoginFailedOkButton": {
     "description": "OK button label in the login failed dialog"
-  },
-  "testBackupBackupId": "Backup ID:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
-  "backupWalletVaultProviderQuickEasy": "Γρήγορη και εύκολη",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "tapWordsInOrderTitle": "Πατήστε τις λέξεις ανάκτησης στις\nσωστή τάξη",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "enterPinAgainMessage": "Εισάγετε ξανά το {pinOrPassword} για να συνεχίσετε.",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "autoswapAlwaysBlockLabel": "Πάντα Block High Fees",
   "@autoswapAlwaysBlockLabel": {
@@ -3642,18 +1775,6 @@
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
   },
-  "testBackupErrorInvalidFile": "Avalid περιεχόμενο περιεχόμενο αρχείου",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
-  },
-  "recoverWalletScreenTitle": "Ανακαλύψτε το Wallet",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "backupWalletGoogleDrivePrivacyMessage4": "ποτέ ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
   "autoswapBaseBalanceInfoText": "Η άμεση ισορροπία του πορτοφόλι σας θα επιστρέψει σε αυτή την ισορροπία-στόχο μετά από ένα autoswap.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -3661,22 +1782,6 @@
   "transactionSwapInfoRefundableSwap": "Αυτή η ανταλλαγή θα επιστραφεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε μια χειρωνακτική επιστροφή κάνοντας κλικ στο κουμπί \"Retry Swap Refund\".",
   "@transactionSwapInfoRefundableSwap": {
     "description": "Additional info for refundable swaps"
-  },
-  "leaveYourPhone": "αφήστε το τηλέφωνό σας και είναι ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
-  },
-  "screenshotLabel": "Screenshot",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
-  },
-  "loadingBackupFile": "Φόρισμα εφεδρικού αρχείου ...",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
-  "testBackupCreatedAt": "Δημιουργήθηκε στο:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
   },
   "testBackupConfirm": "Επιβεβαίωση",
   "@testBackupConfirm": {
@@ -3694,30 +1799,6 @@
   "transactionListYesterday": "Χθες",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
-  },
-  "backupWalletHowToDecideVaultModalTitle": "Πώς να αποφασίσετε",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "testBackupEncryptedVaultTag": "Εύκολο και απλό (1 λεπτό)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testCompletedSuccessTitle": "Το Test ολοκληρώθηκε με επιτυχία!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "testBackupFetchingFromDevice": "Κερδίζοντας από τη συσκευή σας.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "backupWalletInstructionNoDigitalCopies": "Μην κάνετε ψηφιακά αντίγραφα του backup σας. Γράψτε το σε ένα κομμάτι χαρτί ή χαραγμένο στο μέταλλο.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
   },
   "transactionSwapInfoChainDelay": "Οι ανταλλαγές on-chain μπορεί να χρειαστούν λίγο χρόνο για να ολοκληρωθούν λόγω των χρόνων επιβεβαίωσης του blockchain.",
   "@transactionSwapInfoChainDelay": {
@@ -3739,36 +1820,6 @@
   "@autoswapRecipientWalletPlaceholder": {
     "description": "Dropdown placeholder text when no wallet is selected"
   },
-  "enterYourBackupPinTitle": "Εισαγάγετε το εφεδρικό σας {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "recoverViaCloudDescription": "Ανακαλύψτε το εφεδρικό σας μέσω cloud χρησιμοποιώντας το PIN σας.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "encryptedVaultRecommendationText": "Δεν είστε σίγουροι και χρειάζεστε περισσότερο χρόνο για να μάθετε σχετικά με τις πρακτικές ασφαλείας.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
-  "howToDecideVaultLocationText1": "Οι πάροχοι αποθήκευσης Cloud όπως η Google ή η Apple δεν θα έχουν πρόσβαση στο Bitcoin σας επειδή ο κωδικός κρυπτογράφησης είναι πολύ ισχυρός. Μπορούν μόνο να έχουν πρόσβαση στο Bitcoin σας στην απίθανη περίπτωση που συνεργάζονται με τον βασικό διακομιστή (η online υπηρεσία που αποθηκεύει τον κωδικό κρυπτογράφησης). Εάν ο βασικός διακομιστής ποτέ χακαριστεί, το Bitcoin σας θα μπορούσε να είναι σε κίνδυνο με το cloud Google ή Apple.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "googleDrivePrivacyMessage": "Η Google θα σας ζητήσει να μοιραστείτε προσωπικές πληροφορίες με αυτή την εφαρμογή.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
   "backupWalletHowToDecideBackupModalTitle": "Πώς να αποφασίσετε",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
@@ -3776,10 +1827,6 @@
   "exchangeLoginButton": "Είσοδος ή εγγραφή",
   "@exchangeLoginButton": {
     "description": "Button label for logging in or signing up to the exchange"
-  },
-  "testBackupErrorWalletMismatch": "Το Backup δεν ταιριάζει με το υπάρχον πορτοφόλι",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
   },
   "testBackupWalletTitle": "Test {walletName}",
   "@testBackupWalletTitle": {
@@ -3790,86 +1837,10 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "Τελευταία εφεδρική δοκιμή: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "whatIsWordNumberPrompt": "Τι είναι ο αριθμός των λέξεων {number}?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart3": "αφήστε το τηλέφωνό σας και είναι ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "quickAndEasyTag": "Γρήγορη και εύκολη",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
-  },
-  "pickPasswordOrPinButton": "Επιλέξτε ένα {pinOrPassword} αντ 'αυτού",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "testBackupEncryptedVaultDescription": "Anonymous backup με ισχυρή κρυπτογράφηση χρησιμοποιώντας το σύννεφο σας.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "ποτέ ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
-  "howToDecideBackupTitle": "Πώς να αποφασίσετε",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
-  },
-  "savingToDevice": "Αποθήκευση στη συσκευή σας.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
-  },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "bip85NoDefaultWalletError": "Δεν βρέθηκε προεπιλεγμένο πορτοφόλι Bitcoin. Ορίστε ένα προεπιλεγμένο πορτοφόλι και δοκιμάστε ξανά.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "enterYourPinTitle": "Εισάγετε το {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterBackupKeyManuallyButton": "Εισάγετε το Backup key χειροκίνητα >>",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
-  },
-  "usePasswordInsteadButton": "Χρησιμοποιήστε {pinOrPassword} αντ 'αυτού >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
   },
   "testBackupDoNotShare": "ΜΗΝ ΜΟΙΡΆΖΕΣΑΙ ΜΕ ΚΑΝΈΝΑΝ",
   "@testBackupDoNotShare": {
@@ -3879,39 +1850,9 @@
   "@testBackupSuccessButton": {
     "description": "Button to dismiss success screen"
   },
-  "backupWalletBestPracticesTitle": "Backup βέλτιστες πρακτικές",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "memorizePasswordWarning": "Πρέπει να απομνημονεύσετε αυτό {pinOrPassword} για να ανακτήσετε την πρόσβαση στο πορτοφόλι σας. Πρέπει να είναι τουλάχιστον 6 ψηφία. Αν χάσετε αυτό {pinOrPassword} δεν μπορείτε να ανακτήσετε το αντίγραφο ασφαλείας σας.",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Google ή Google Apple Cloud: ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
-  },
-  "backupWalletSuccessTestButton": "Backup Test Backup Test Backup",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
-  "decryptVaultButton": "Decrypt Monkey",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
   "testBackupStoreItSafe": "Το αποθηκεύει κάπου ασφαλές.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
-  },
-  "enterBackupKeyLabel": "Εισάγετε εφεδρικό κλειδί",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
   },
   "never": "ποτέ ",
   "@never": {
@@ -3926,18 +1867,6 @@
       }
     }
   },
-  "pickPasswordInsteadButton": "Επιλέξτε κωδικό πρόσβασης αντ 'αυτού >>",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
-  "pickPinInsteadButton": "Επιλέξτε PIN αντ 'αυτού >>",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
-  },
-  "backupWalletVaultProviderCustomLocation": "Προσαρμοσμένη τοποθεσία",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
   "transactionListOngoingTransfersDescription": "Αυτές οι ανταλλαγές βρίσκονται σε εξέλιξη. Τα κεφάλαιά σας είναι ασφαλή και θα είναι διαθέσιμα όταν ολοκληρωθεί η ανταλλαγή.",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
@@ -3945,22 +1874,6 @@
   "autoswapMaxFeeLabel": "Μέγιστο τέλος ανταλλαγής",
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
-  },
-  "testBackupGoogleDrivePrivacyPart5": "μοιράζονται με το Bull Bitcoin.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
-  "backupWalletInstructionLosePhone": "Χωρίς αντίγραφα ασφαλείας, αν χάσετε ή σπάσει το τηλέφωνό σας ή αν απεγκαταστήσετε την εφαρμογή Bull Bitcoin, τα bitcoins σας θα χαθούν για πάντα.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
-  "backupWalletErrorGoogleDriveSave": "Απέτυχε να σώσει την οδήγηση Google",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
-  },
-  "recoverButton": "Recover",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Δεν είστε σίγουροι και χρειάζεστε περισσότερο χρόνο για να μάθετε σχετικά με τις πρακτικές ασφαλείας.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {
@@ -3970,17 +1883,9 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "backupWalletSuccessDescription": "Τώρα ας δοκιμάσουμε το εφεδρικό σας για να βεβαιωθείτε ότι όλα έγιναν σωστά.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
   "transactionSwapDescLnReceiveFailed": "Υπήρχε ένα θέμα με την ανταλλαγή σας. Παρακαλούμε επικοινωνήστε με την υποστήριξη εάν τα κεφάλαια δεν έχουν επιστραφεί εντός 24 ωρών.",
   "@transactionSwapDescLnReceiveFailed": {
     "description": "Description for failed Lightning receive swap"
-  },
-  "backupWalletInstructionLoseBackup": "Αν χάσετε 12 λέξεις αντίγραφα ασφαλείας, δεν θα είστε σε θέση να ανακτήσετε την πρόσβαση στο Bitcoin Wallet.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
   },
   "testBackupSuccessMessage": "Μπορείτε να ανακτήσετε την πρόσβαση σε ένα χαμένο πορτοφόλι Bitcoin",
   "@testBackupSuccessMessage": {
@@ -3990,82 +1895,21 @@
   "@autoswapSaveButton": {
     "description": "Save button label at bottom of settings sheet"
   },
-  "testBackupLastKnownVault": "Τελευταία Γνωστή κρυπτογράφηση Vault: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletSavingToDeviceTitle": "Αποθήκευση στη συσκευή σας.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
-  },
   "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
   "@autoswapRecipientWalletLabel": {
     "description": "Label for wallet selection dropdown"
-  },
-  "googleDriveSignInMessage": "Θα πρέπει να εγγραφείτε στο Google Drive",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
-  "testBackupEnterKeyManually": "Εισάγετε το Backup key χειροκίνητα >>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "allWordsSelectedMessage": "Έχετε επιλέξει όλες τις λέξεις",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "testBackupErrorSelectAllWords": "Επιλέξτε όλες τις λέξεις",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
-  "createdAtLabel": "Δημιουργήθηκε στο:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
   },
   "transactionSwapDescLnReceiveClaimable": "Η συναλλαγή on-chain έχει επιβεβαιωθεί. Υποστηρίζουμε τώρα τα κεφάλαια για να ολοκληρώσουμε την ανταλλαγή σας.",
   "@transactionSwapDescLnReceiveClaimable": {
     "description": "Description for claimable Lightning receive swap"
   },
-  "chooseVaultLocationTitle": "Επιλέξτε χώρο θύλακα",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
-  },
-  "testBackupEncryptedVaultTitle": "Αποκρυπτωμένο θησαυροφυλάκιο",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
   "autoswapAlwaysBlockInfoDisabled": "Όταν είναι απενεργοποιημένο, θα σας δοθεί η επιλογή να επιτρέψετε μια αυτόματη ανταλλαγή που αποκλείστηκε λόγω υψηλών τελών",
   "@autoswapAlwaysBlockInfoDisabled": {
     "description": "Help text when always block is disabled"
   },
-  "testBackupPhysicalBackupTitle": "Φυσικό backup",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "enterBackupKeyManuallyTitle": "Εισάγετε το εφεδρικό κλειδί",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
-  "willNot": "δεν θα ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
   "autoswapMaxBalanceLabel": "Μέγιστο Υπόλοιπο Instant Wallet",
   "@autoswapMaxBalanceLabel": {
     "description": "Label for amount threshold input field"
-  },
-  "customLocationRecommendation": "Προσαρμοσμένη τοποθεσία: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
   },
   "autoswapRecipientWalletRequired": "*",
   "@autoswapRecipientWalletRequired": {
@@ -4074,10 +1918,6 @@
   "appInitErrorTitle": "Αποτυχία εκκίνησης εφαρμογής",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "Παρουσιάστηκε σφάλμα κατά την εκκίνηση. Επανεκκινήστε την εφαρμογή. Αν το πρόβλημα παραμένει, μοιραστείτε τα αρχεία καταγραφής και επικοινωνήστε με την υποστήριξη.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "Κοινοποίηση αρχείων καταγραφής",
   "@appInitErrorShareLogsButton": {
@@ -4106,30 +1946,6 @@
   "getStartedButton": "Ξεκινήστε",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Φωτεινό",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Σκούρο",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "Σύστημα",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Συμμετέχω",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "Δεν συμμετέχω",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Τυπικά αρχεία καταγραφής",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "Χρησιμοποιήστε το αντίγραφο ασφαλείας σας",
   "@appInitErrorHasBackupTitle": {
@@ -4162,7 +1978,6 @@
   "coreScreensUnknown": "Άγνωστο",
   "coreScreensFetchFailed": "Αδυναμία ανάκτησης συναλλαγής {txid} από το Electrum.",
   "coreScreensInputResolutionFailed": "Η είσοδος δεν βρέθηκε: η έξοδος {vout} του {parentTxId} δεν υπάρχει.",
-  "coreScreensParseFailed": "Αποτυχία ανάλυσης συναλλαγής: {message}.",
   "coreScreensNoServersAvailable": "Δεν υπάρχουν διαθέσιμοι Electrum διακομιστές.",
   "addressViewerTitle": "Διεύθυνση",
   "viewerTapToCopy": "Πατήστε για αντιγραφή",
@@ -4180,20 +1995,14 @@
   "autoswapTargetBalanceLabel": "Στόχος υπολοίπου άμεσου πορτοφολιού",
   "autoswapMaximumBalanceLabel": "Μέγιστο υπόλοιπο άμεσου πορτοφολιού",
   "appStartupContactSupportMessage": "Επικοινωνήστε με την υποστήριξη στο app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "Το BitBox υποστηρίζεται μόνο σε Android",
   "bitcoinPriceExchangeRateUnavailable": "Η συναλλαγματική ισοτιμία δεν είναι διαθέσιμη. Παρακαλώ δοκιμάστε ξανά αργότερα.",
   "sendEstimatedDeliveryHours": "ώρες",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
   },
-  "coreScreensUnexpectedError": "Μη αναμενόμενο σφάλμα: {message}.",
   "walletButtonCoins": "Διαχείριση νομισμάτων",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Συγχρονισμός",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{1 επιλεγμένο} other{{count} επιλεγμένα}}",
   "@coinsSelectedCount": {
@@ -4208,31 +2017,22 @@
   "logsExportedMessage": "Τα αρχεία καταγραφής εξήχθησαν επιτυχώς",
   "logsExportFailedMessage": "Αποτυχία εξαγωγής αρχείων καταγραφής",
   "mempoolServerStatusUnknown": "Άγνωστο",
-  "receivePayjoinNoUtxos": "Λάβετε πρώτα κεφάλαια για να το ενεργοποιήσετε.\nΑπαιτούνται UTXOs για να χρησιμοποιήσετε το payjoin.",
   "receiveLiquidRiskDisclosureLabel": "Οι πληρωμές θα μετατραπούν σε Liquid L-BTC (όχι BTC). Μάθετε περισσότερα.",
-  "walletLiquidRiskDisclosureLabel": "Αυτά τα κεφάλαια είναι Liquid L-BTC (όχι BTC). Μάθετε περισσότερα.",
   "liquidRiskDisclosureSemanticLabel": "Άνοιγμα γνωστοποίησης κινδύνου Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "Γνωστοποίηση Κινδύνου Liquid Bitcoin του Instant Payments Wallet",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
   "autoswapActiveCardTitle": "Autoswap είναι ενεργό",
-  "autoswapWarningExplanationBold": "αυτόματα",
   "autoswapInfoConsentMessage": "Το Autoswap είναι αυτή τη στιγμή ενεργοποιημένο, αλλά δεν θα ενεργοποιηθεί μέχρι να δώσετε τη συγκατάθεσή σας. Θέλετε να παραμείνει ενεργό;",
   "deleteLogsTitle": "Διαγραφή αρχείων καταγραφής",
   "logsDeletedMessage": "Τα αρχεία καταγραφής διαγράφηκαν",
   "sendSelfTransfer": "Αυτομεταφορά",
-  "sendCoordinatingPayjoinTransaction": "Συντονισμός συναλλαγής Payjoin.",
   "sendErrorInvoiceExpired": "Αυτό το invoice έχει λήξει. Ζητήστε ένα νέο invoice από τον παραλήπτη.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Σκεφτείτε να χρηματοδοτήσετε το Instant Payments για να κάνετε μικρότερες πληρωμές.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Πλησιάστε το Coldcard σας για να λάβετε την υπογεγραμμένη συναλλαγή μέσω NFC",
-  "priceFailedToLoad": "Αποτυχία φόρτωσης τιμής",
-  "statusScreenTryAgain": "Δοκιμάστε ξανά",
-  "statusScreenContinue": "Συνέχεια",
   "viewerAddressTab": "Διεύθυνση",
   "viewerPaymentUriTab": "URI πληρωμής",
   "transactionSwapOpenWithin24h": "Ανοίξτε την εφαρμογή εντός 24 ωρών για να ολοκληρώσετε την ανταλλαγή σας.",
-  "mempoolErrorUnexpected": "Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα",
-  "mempoolErrorUpdateSettingsFailed": "Αποτυχία ενημέρωσης ρυθμίσεων: {error}",
   "sendErrorInsufficientBalanceFrozenHint": "Δεν υπάρχει αρκετό διαθέσιμο υπόλοιπο — {amount} είναι παγωμένα. Ξεπαγώστε νομίσματα στη Διαχείριση νομισμάτων για να τα χρησιμοποιήσετε.",
   "consolidationDone": "Τέλος",
   "consolidationFailedBody": "Παρουσιάστηκε μη αναμενόμενο σφάλμα. Τα κεφάλαιά σας είναι ασφαλή: δεν μεταδόθηκε καμία συναλλαγή. Δοκιμάστε ξανά.",
@@ -4284,7 +2084,6 @@
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "recipientsTypeConfidentialSepaDescription": "Οι αναλήψεις εμφανίζονται ως μεταφορά στον εαυτό σας με το όνομα του λογαριασμού σας",
   "sellPayoutBalance": "Προσθήκη στο υπόλοιπο του λογαριασμού μου",
-  "sellPayoutTitle": "Επιλογή παραλήπτη",
   "coreScreensOutputsExceedInputs": "Οι έξοδοι υπερβαίνουν τις εισόδους: αυτή η συναλλαγή είναι άκυρη και το δίκτυο θα την απορρίψει.",
   "swapUnderReviewTitle": "Ανταλλαγή υπό έλεγχο",
   "swapUnderReviewDescription": "Αυτή η ανταλλαγή απαιτεί χειροκίνητο έλεγχο. Επικοινωνήστε με την υποστήριξη για βοήθεια. Εάν δεν έχετε λογαριασμό υποστήριξης, χρειάζεται μόνο να δημιουργήσετε έναν· δεν απαιτείται KYC.",
@@ -4296,78 +2095,9 @@
   "settingsDarkModeTitle": "Σκούρα λειτουργία",
   "torSettingsExternalProxyUnavailableDescription": "Το Bull δεν μπόρεσε να συνδεθεί στον ρυθμισμένο διακομιστή μεσολάβησης SOCKS5.",
   "backgroundTasksTitle": "Εργασίες στο παρασκήνιο",
-  "blockedInSystemSettings": "Αποκλείστηκε στις ρυθμίσεις συστήματος",
   "notificationsTitle": "Ειδοποιήσεις",
   "openSystemSettings": "Άνοιγμα ρυθμίσεων συστήματος",
   "sendErrorInvoiceExpiryTooShort": "Αυτό το invoice λήγει πολύ σύντομα. Ζητήστε ένα νέο invoice από τον παραλήπτη.",
-  "walletDeletionFailedOkButton": "ΕΝΤΆΞΕΙ",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "Τύπος τύπου διευθύνσεων",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "Διαγράψτε",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "Ακύρωση",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "Διαγράψτε Wallet",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "Πρωτότυπο Path",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "Δεν υποστηρίζεται",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "Επιθυμούμενοι να διαγράψετε το πορτοφόλι, παρακαλώ δοκιμάστε ξανά.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "Unnamed Wallet",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "Deleting πορτοφόλι...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "Signer",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "Διαγράψτε",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτό το πορτοφόλι?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "Descriptor",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "Signer Deviceer",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "Network",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "Εισαγάγετε ή σαρώστε ένα έγκυρο {type}.",
   "exchangeAccessSignIn": "Σύνδεση ή δημιουργία λογαριασμού",
   "networkFeatureUnavailable": "Αυτή η λειτουργία δεν είναι διαθέσιμη στο επιλεγμένο δίκτυο.",

@@ -45,8 +45,6 @@
   "off": "बंद",
   "backUpNow": "अभी बैकअप लें",
   "turnOff": "बंद करें",
-  "restoreFromBackup": "बैकअप से पुनर्स्थापित करें",
-  "metadataBackup": "मेटाडेटा बैकअप",
   "metadataBackupBar": "मेटाडेटा बैकअप",
   "whatIsSaved": "क्या सहेजा जाता है",
   "labels": "लेबल",

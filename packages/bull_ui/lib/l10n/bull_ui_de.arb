@@ -145,7 +145,6 @@
   "transactionDetailLabelTransferFee": "Swap-Gebühr",
   "sendReviewOriginalFee": "Gebühr der ursprünglichen Transaktion",
   "sendReviewSenderFee": "Gebührenanteil des Absenders",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "Adresse",
   "viewerAddressTab": "Adresse",
   "viewerPaymentUriTab": "Zahlungs-URI",

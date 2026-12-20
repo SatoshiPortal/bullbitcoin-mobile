@@ -17,7 +17,6 @@
   "backupSettingsStartBackup": "Bắt đầu sao lưu",
   "backupSettingsViewVaultKey": "Khóa két",
   "backupSettingsLabelsButton": "Nhãn",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "backupWalletImportanceWarning": "Nếu không có bản sao lưu, bạn sẽ mất quyền truy cập vào tiền của mình. Việc sao lưu là vô cùng quan trọng.",
   "backupWalletEncryptedVaultTitle": "Kho lưu trữ mã hóa",
   "backupWalletEncryptedVaultDescription": "Sao lưu ẩn danh với mã hóa mạnh, sử dụng đám mây của bạn.",

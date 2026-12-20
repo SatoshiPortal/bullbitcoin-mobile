@@ -285,10 +285,6 @@
   "transactionDetailLabelTransferFee": "Swap Fee",
   "sendReviewOriginalFee": "Mool len-den ka shulk",
   "sendReviewSenderFee": "Bhejne wale ka shulk hissa",
-  "sendReviewRateUnit": "sat/vB",
-  "@sendReviewRateUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "addressViewerTitle": "Address",
   "viewerAddressTab": "Address",
   "viewerPaymentUriTab": "Payment URI",

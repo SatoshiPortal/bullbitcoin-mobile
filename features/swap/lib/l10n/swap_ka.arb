@@ -93,7 +93,6 @@
   "swapExternalAddressHint": "შეიყვანეთ გარე საფულის მისამართი",
   "swapExternalTransferLabel": "გარე სვაპი",
   "swapFromLabel": "საიდან",
-  "swapGoHomeButton": "მთავარ გვერდზე დაბრუნება",
   "swapInfoDescription": "გააკეთეთ Bitcoin-ის სვაპი შეუფერხებლად თქვენს საფულეებს შორის. Instant Payments საფულეში ინახეთ თანხა მხოლოდ ყოველდღიური ხარჯებისთვის.",
   "swapInsufficientFunds": "არასაკმარისი სახსრები",
   "swapInternalTransferTitle": "შიდა სვაპი",
@@ -128,9 +127,10 @@
   "walletLoadFailed": "თქვენი საფულეების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
   "coreSwapsStatusCompleted": "დასრულებულია",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "მოლოდინში",
-  "swapRescueAmountLabel": "თანხა",
   "swapRescueButton": "აღდგენა",
   "swapRescueCreatedLabel": "შექმნილია",
   "swapRescueIdLabel": "სვაპის ID",

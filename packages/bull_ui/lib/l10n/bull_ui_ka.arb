@@ -133,7 +133,6 @@
   "transactionDetailLabelTransferFee": "სვაპის საკომისიო",
   "sendReviewOriginalFee": "საწყისი ტრანზაქციის საკომისიო",
   "sendReviewSenderFee": "გამგზავნის საკომისიოს წილი",
-  "sendReviewRateUnit": "sat/vB",
   "addressViewerTitle": "მისამართი",
   "viewerAddressTab": "მისამართი",
   "viewerPaymentUriTab": "გადახდის URI",

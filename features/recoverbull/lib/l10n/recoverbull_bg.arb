@@ -82,10 +82,6 @@
   "@recoverbullSelectCustomLocationProvider": {
     "description": "Name label for custom location backup provider option"
   },
-  "recoverbullTorNotStarted": "Tor не е стартиран",
-  "@recoverbullTorNotStarted": {
-    "description": "Error message when Tor is not started"
-  },
   "recoverbullFailed": "Неуспешно",
   "@recoverbullFailed": {
     "description": "Status label indicating operation failure"
@@ -116,7 +112,6 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "Паролите не съвпадат",
   "@recoverbullPasswordMismatch": {
     "description": "Validation error when passwords don't match"
@@ -125,10 +120,6 @@
   "@recoverbullErrorDecryptFailed": {
     "description": "Error message when vault decryption fails"
   },
-  "recoverbullGoogleDriveErrorExportFailed": "Неуспешно експортиране на хранилище от Google Drive.",
-  "@recoverbullGoogleDriveErrorExportFailed": {
-    "description": "Error message when exporting a drive backup fails"
-  },
   "recoverbullTestSuccessDescription": "Можете да възстановите достъп до изгубен биткойн портфейл",
   "@recoverbullTestSuccessDescription": {
     "description": "Description shown after successful recovery test"
@@ -136,28 +127,6 @@
   "recoverbullPasswordRequired": "Паролата е задължителна",
   "@recoverbullPasswordRequired": {
     "description": "Validation error when password field is empty"
-  },
-  "durationSeconds": "{seconds} секунди",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Създаването на сейфа се провали, може да е файлът или ключът",
-  "@recoverbullErrorVaultCreationFailed": {
-    "description": "Error message when overall vault creation fails"
-  },
-  "recoverbullSelectBackupFileNotValidError": "Резервното копие на RecoverBull не е валидно",
-  "@recoverbullSelectBackupFileNotValidError": {
-    "description": "Error when selected file is not a valid RecoverBull backup format"
-  },
-  "recoverbullErrorFetchKeyFailed": "Не успях да получа ключа за сейфа от сървъра",
-  "@recoverbullErrorFetchKeyFailed": {
-    "description": "Error message when server key fetch fails"
   },
   "recoverbullEnterToView": "Моля, въведете вашето {inputType}, за да видите ключа на вашето хранилище.",
   "@recoverbullEnterToView": {
@@ -199,29 +168,16 @@
   "@backupWalletHowToDecideVaultCloudSecurity": {
     "description": "Explanation of cloud storage security in vault location decision help modal"
   },
-  "recoverbullErrorVaultNotSet": "Сейфът не е зададен",
-  "@recoverbullErrorVaultNotSet": {
-    "description": "Error when attempting operation without selected vault"
-  },
   "recoverbullTorCantStart": "В момента Tor не успя да се свърже. Опитайте отново.",
   "recoverbullDecryptVault": "Дешифрирайте сейфа",
   "@recoverbullDecryptVault": {
     "description": "Button text to decrypt the selected vault"
   },
-  "recoverbullErrorSelectVault": "Не успях да избера сейфа",
-  "@recoverbullErrorSelectVault": {
-    "description": "Error message when vault selection fails"
-  },
   "recoverbullSettingsUrlMustBeOnion": "URL трябва да завършва на .onion",
   "recoverbullServerConfirmTitle": "Сървър за възстановяване на трезора",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Тестът завърши успешно!",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
-  },
-  "recoverbullGoogleDriveErrorFetchFailed": "Неуспешно извличане на хранилища от Google Drive.",
-  "@recoverbullGoogleDriveErrorFetchFailed": {
-    "description": "Error message when fetching drive backups fails"
   },
   "recoverbullSettingsEdit": "Редактирай",
   "recoverbullPIN": "ПИН",
@@ -260,7 +216,6 @@
     "description": "Label for Tor network connection status"
   },
   "recoverbullSettingsTitle": "Настройки на RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "RecoverBull сървър",
   "@recoverbullRecoverBullServer": {
     "description": "Label for RecoverBull server connection status"
@@ -271,22 +226,9 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullErrorPasswordNotSet": "Паролата не е зададена",
-  "@recoverbullErrorPasswordNotSet": {
-    "description": "Error when attempting operation without setting password"
-  },
   "recoverbullEncryptedVaultCreated": "Криптираното хранилище е създадено!",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
-  },
-  "recoverbullErrorRateLimited": "Ограничена скорост. Моля, опитайте отново след {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "description": "Error message when rate limited by the server",
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
   },
   "recoverbullEnterVaultKeyInstead": "Въведете ключ за хранилището вместо това",
   "@recoverbullEnterVaultKeyInstead": {
@@ -294,10 +236,6 @@
   },
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "Научете повече за RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Неуспешно изтриване на хранилище от Google Drive.",
-  "@recoverbullGoogleDriveErrorDeleteFailed": {
-    "description": "Error message when deleting a drive backup fails"
-  },
   "recoverbullConfirm": "Потвърди",
   "@recoverbullConfirm": {
     "description": "Button text to confirm an action"
@@ -319,15 +257,6 @@
   "@backupWalletHowToDecideVaultCloudRecommendation": {
     "description": "Bold label for cloud storage recommendation"
   },
-  "durationMinute": "{minutes} минута",
-  "@durationMinute": {
-    "description": "Duration format for singular minute",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Свързан",
   "@recoverbullConnected": {
     "description": "Status label indicating successful connection"
@@ -336,7 +265,6 @@
   "@recoverbullGoogleDriveDeleteButton": {
     "description": "Delete button text for vault backup"
   },
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Ключ за Vault",
   "@recoverbullVaultKey": {
     "description": "Screen title and label for vault key"
@@ -395,15 +323,6 @@
     "description": "Name label for Apple iCloud backup provider option"
   },
   "recoverbullServerUnreachableTorOk": "Tor работи, но сървърът за резервни копия не отговори. Веднага след първо стартиране това може да отнеме момент.",
-  "durationMinutes": "{minutes} минути",
-  "@durationMinutes": {
-    "description": "Duration format for plural minutes",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Свързване",
   "@recoverbullConnecting": {
     "description": "Status label indicating connection in progress"
@@ -412,151 +331,15 @@
   "@recoverbullRetry": {
     "description": "Button text to retry failed operation"
   },
-  "recoverbullConnectedTorCheckingServer": "Свързване към сървъра за ключове през Tor. Това може да отнеме до минута.",
-  "@recoverbullConnectedTorCheckingServer": {
-    "description": "Message shown while establishing Tor connection"
-  },
   "recoverbullConnectingTor": "Свързване към сървъра за ключове през Tor. Това може да отнеме до минута.",
-  "recoverbullMonitoringDisableCancel": "Отказ",
-  "recoverbullMonitoringServerUnsupported": "Този сървър не поддържа наблюдение на опитите. Все още можете да архивирате и възстановявате хранилища.",
-  "recoverbullTemporaryStorageNotice": "Настройките и проверката на архивите не могат да бъдат запазени сега. Все още можете да одобрите сървъра и да възстановите хранилище.",
-  "recoverbullGoogleDriveErrorDisplay": "Грешка: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "description": "Error message display format",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "Вашият сейф беше успешно импортиран",
-  "@recoverbullSelectVaultImportSuccess": {
-    "description": "Success message shown on vault selected page"
-  },
-  "recoverbullSelectErrorPrefix": "Грешка:",
-  "@recoverbullSelectErrorPrefix": {
-    "description": "Prefix text shown before error messages"
-  },
-  "recoverbullRecoveryBalanceLabel": "Баланс: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "description": "Label showing total wallet balance found",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Липсват байтове от отговора на Tor. Опитайте отново, но ако проблемът продължи, това е известен проблем за някои устройства с Tor.",
-  "@recoverbullErrorMissingBytes": {
-    "description": "Error message when Tor response is incomplete"
-  },
-  "recoverbullRecoveryErrorWalletMismatch": "Вече съществува друг портфейл по подразбиране. Можете да имате само един портфейл по подразбиране.",
-  "@recoverbullRecoveryErrorWalletMismatch": {
-    "description": "Error when different default wallet already exists"
-  },
-  "recoverbullRecoveryTitle": "RecoverBull vault възстановяване",
-  "@recoverbullRecoveryTitle": {
-    "description": "AppBar title for vault recovery screen"
-  },
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Извличането на локалния ключ за резервно копие се провали.",
-  "@recoverbullRecoveryErrorKeyDerivationFailed": {
-    "description": "Error when app fails to derive backup encryption key"
-  },
-  "recoverbullSelectFileNotSelectedError": "Файлът не е избран",
-  "@recoverbullSelectFileNotSelectedError": {
-    "description": "Error when user cancels file selection"
-  },
-  "recoverbullSelectVaultSelected": "Избран сейф",
-  "@recoverbullSelectVaultSelected": {
-    "description": "AppBar title shown after vault has been selected"
-  },
-  "recoverbullSelectEnterBackupKeyManually": "Въведете ключ за резервно копие ръчно >>",
-  "@recoverbullSelectEnterBackupKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "recoverbullRecoveryErrorVaultCorrupted": "Избраният файл за резервно копие е повреден.",
-  "@recoverbullRecoveryErrorVaultCorrupted": {
-    "description": "Error when vault backup file cannot be decrypted or is invalid"
-  },
-  "recoverbullSelectDriveBackups": "Резервни копия в Google Диск",
-  "@recoverbullSelectDriveBackups": {
-    "description": "AppBar title for screen showing list of Google Drive backups"
-  },
-  "recoverbullSelectCustomLocationError": "Неуспешно избиране на файл от персонализирано местоположение",
-  "@recoverbullSelectCustomLocationError": {
-    "description": "Error when file selection from custom location fails"
-  },
-  "recoverbullSelectNoBackupsFound": "Няма намерени резервни копия.",
-  "@recoverbullSelectNoBackupsFound": {
-    "description": "Empty state message when no backup files found in Google Drive"
-  },
   "@recoverbullConnectingTor": {
     "description": "Message shown while establishing Tor connection"
-  },
-  "recoverbullRecoveryContinueButton": "Продължи",
-  "@recoverbullRecoveryContinueButton": {
-    "description": "Button text to proceed with importing the wallet"
-  },
-  "recoverbullSelectDecryptVault": "Дешифрирайте сейфа",
-  "@recoverbullSelectDecryptVault": {
-    "description": "Primary button text to proceed with vault decryption"
   },
   "recoverbullUnexpectedError": "Неочаквана грешка",
   "@recoverbullUnexpectedError": {
     "description": "Short unexpected error message"
   },
-  "recoverbullRecoveryLoadingMessage": "Търся баланс и транзакции…",
-  "@recoverbullRecoveryLoadingMessage": {
-    "description": "Loading message while checking wallet balance and transactions"
-  },
-  "recoverbullGoogleDriveErrorGeneric": "Възникна грешка. Моля, опитайте отново.",
-  "@recoverbullGoogleDriveErrorGeneric": {
-    "description": "Generic error message for unknown errors"
-  },
-  "recoverbullErrorVaultCreatedKeyNotStored": "Грешка: файлът на сейфа е създаден, но ключът не е съхранен в сървъра",
-  "@recoverbullErrorVaultCreatedKeyNotStored": {
-    "description": "Error when vault file created but server key storage failed"
-  },
-  "recoverbullRecoveryErrorWalletExists": "Този портфейл вече съществува.",
-  "@recoverbullRecoveryErrorWalletExists": {
-    "description": "Error when attempting to restore vault that already exists"
-  },
-  "recoverbullErrorUnexpected": "Неочаквана грешка, вижте логовете",
-  "@recoverbullErrorUnexpected": {
-    "description": "Error message for unexpected errors"
-  },
-  "recoverbullSelectFetchDriveFilesError": "Не успях да заредя всички резервни копия от Google Диск",
-  "@recoverbullSelectFetchDriveFilesError": {
-    "description": "Error when unable to retrieve backup list from Google Drive"
-  },
-  "recoverbullRecoveryTransactionsLabel": "Транзакции: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "description": "Label showing total number of transactions found",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "Липсва деривационен път за резервното копие.",
-  "@recoverbullRecoveryErrorMissingDerivationPath": {
-    "description": "Error when vault backup file is missing required derivation path"
-  },
-  "recoverbullSelectRecoverWallet": "Възстанови портфейла.",
-  "@recoverbullSelectRecoverWallet": {
-    "description": "AppBar title for initial provider selection screen"
-  },
-  "recoverbullSelectCustomLocation": "Персонализирано местоположение",
-  "@recoverbullSelectCustomLocation": {
-    "description": "AppBar title for custom location file picker screen"
-  },
-  "recoverbullGoogleDriveErrorSelectFailed": "Неуспешно избиране на хранилище от Google Drive.",
-  "@recoverbullGoogleDriveErrorSelectFailed": {
-    "description": "Error message when selecting/loading a drive backup fails"
-  },
-  "recoverbullVaultRecoveryTitle": "Възстановяване на RecoverBull трезор",
   "recoverbullErrorRejected": "Отхвърлено от ключовия сървър",
-  "recoverbullErrorServiceUnavailable": "Услугата не е достъпна. Моля, проверете връзката си.",
   "recoverbullErrorInvalidVaultFile": "Невалиден файл на трезора.",
   "backupKeyWarningMessage": "Внимание: Бъдете внимателни къде съхранявате резервния ключ.",
   "backupKeySeparationWarning": "Изключително важно е да не съхранявате резервния ключ на едно и също място, на което съхранявате резервния файл. Винаги ги съхранявайте на отделни устройства или на различни облачни доставчици.",
@@ -640,45 +423,10 @@
   "recoverbullDriveRestoreSkipped": "Отворете архивиране на метаданни и изберете Възстановяване, за да потърсите съответстващо копие.",
   "recoverbullDriveRestoreWalletDetail": "Портфейлът ти е възстановен от криптирания ти трезор.",
   "recoverbullDriveBackupChangeNotApplied": "Промяната в архивирането на метаданни не е приложена",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Услугата за архивиране е претоварена",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Наблюдението на резервните копия е недостъпно",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Сървърът временно ограничи достъпа след твърде много неуспешни опита. Ако ги разпознавате, изчакайте и опитайте отново; иначе прехвърлете средствата в нов портфейл с нова мнемоника, осигурете всяко резервно копие и се свържете с поддръжката. Никога не разкривайте тайна.",
-  "durationSecond": "{seconds} секунда",
-  "recoverbullProviderSaveFailed": "Ключът ви за възстановяване е запазен, но файлът на сейфа не можа да бъде запазен. Опитайте да го запазите отново.",
   "recoverbullTorTimedOut": "Tor не успя да се свърже навреме. Възможно е мрежата да блокира Tor или да е твърде бавна.",
   "recoverbullTorStorage": "Tor не успя да стартира на това устройство и това не е мрежов проблем. Рестартирайте Bull и опитайте отново.",
-  "recoverbullErrorServiceBusy": "Услугата е заета. Опитайте по-късно.",
-  "recoverbullErrorServiceBusyRetryIn": "Услугата е заета. Опитайте отново след {retryIn}.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Сървърът съобщава за повече опити за архивиране, отколкото този телефон или приложение очакваше. Преинсталиране, друг телефон или устройство, или ваше собствено възстановяване другаде може да обясни това. Ако го разпознавате, не е нужно спешно действие; иначе го приемете като възможно компрометиране и отворете подробностите.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Услугата за архивиране наближава лимита си за идентификатори. Опитайте по-късно.",
-  "recoverbullReconnecting": "Повторно свързване",
-  "recoverbullElapsedSinceStart": "Изминало от началото на опита: {duration}",
-  "recoverbullWaitingForTor": "Изчакване на Tor",
-  "recoverbullChecking": "Проверка",
-  "recoverbullReachable": "Достъпен",
-  "recoverbullUnreachable": "Недостъпен",
   "recoverbullMonitoringTitle": "Наблюдение на резервните копия",
-  "recoverbullMonitoringEnabled": "Наблюдавай резервните копия",
-  "recoverbullMonitoringCount": "Наблюдавани резервни копия: {count}",
-  "recoverbullMonitoringLastCheck": "Последна успешна проверка: {date}",
-  "recoverbullMonitoringUncovered": "В момента няма обхванати резервни копия.",
-  "recoverbullMonitoringExplanation": "RecoverBull използва една глобална заявка за опити и филтрира наблюдаваните от вас резервни копия локално.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Този сейф не принадлежи на този портфейл.",
-  "recoverbullMonitoringDisableTitle": "Да изключите ли наблюдението на резервните копия?",
-  "recoverbullMonitoringDisableWarning": "Наблюдаваните резервни копия ще бъдат забравени. Повторното включване на наблюдението няма да ги върне.",
-  "recoverbullMonitoringDisableConfirm": "Изключи",
-  "recoverbullAttemptAlertDetailsTitle": "Подробности за наблюдението на резервните копия",
-  "recoverbullAttemptAlertReference": "Референция на резервното копие: {reference}",
-  "recoverbullAttemptAlertAttempts": "Опити: {observed} / очаквани: {expected}",
-  "recoverbullAttemptAlertWindow": "Прозорецът започна: {date}",
-  "recoverbullAttemptAlertAction": "Ако разпознавате тези опити, не е нужно спешно действие. Ако не ги разпознавате, приемете това като възможно компрометиране: прехвърлете средствата в нов портфейл с нова мнемоника, осигурете всяко резервно копие и се свържете с поддръжката.",
-  "recoverbullAttemptAlertLockoutGuidance": "Ако разпознавате неуспешните опити, изчакайте ограничението да изтече и опитайте отново. Ако не ги разпознавате, обмислете преместване: прехвърлете средствата в нов портфейл с нова мнемоника, осигурете всяко резервно копие и се свържете с поддръжката. Никога не разкривайте своя seed, мнемоника, парола, PIN или ключов материал.",
-  "recoverbullAttemptAlertInformational": "Това известие е информативно и само по себе си не означава инцидент със сигурността. Никога не разкривайте своя seed, мнемоника, парола, PIN или ключов материал.",
-  "recoverbullErrorTorConnection": "Мрежовата връзка не можа да бъде установена. Опитайте отново.",
-  "recoverbullErrorOnionUnavailable": "Ключовият сървър е недостъпен. Опитайте по-късно.",
-  "recoverbullErrorServiceRefused": "Ключовият сървър отказа връзката. Опитайте по-късно.",
-  "recoverbullErrorConnectionBudget": "Ключовият сървър се забави твърде много с отговора. Опитайте отново.",
-  "recoverbullErrorConnectionUnknown": "Ключовият сървър е недостъпен. Опитайте отново.",
   "recoverbullServerCircuitTimeout": "Tor не достигна сървъра за архивиране навреме.",
   "recoverbullServerTorNetworkUnreachable": "Tor не успя да изгради път през собствената си мрежа.",
   "recoverbullServerOnionUnreachable": "Tor не намери сървъра за архивиране. Възможно е да е офлайн или пътят до него да се провали.",

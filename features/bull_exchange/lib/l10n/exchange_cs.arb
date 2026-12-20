@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Podpora Chat",
   "exchangeSupportChatYesterday": "Včera",
   "exchangeSupportLoginChatRequired": "Pro získání lidské podpory se musíte nejprve přihlásit ke svému účtu Bull Bitcoin. Je to zcela zdarma a není vyžadováno žádné KYC, pouze e-mailová adresa.",
-  "loginButton": "ČEŠTINA",
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "retry": "Hledat",
   "settingsAppSettingsTitle": "Předvolby",
@@ -315,9 +314,6 @@
   "exchangeKycCardTitle": "Kompletní KYC",
   "exchangeDcaCancelDialogTitle": "Zrušit nákup Bitcoinu?",
   "transactionHistoryTitle": "Historie transakcí",
-  "homeActionBuy": "Koupit",
-  "homeActionSell": "Prodat",
-  "homeActionPay": "Zaplatit",
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "Hledání příjemců podle jména nebo štítku",
   "recipientsScreenTitle": "Vybrat příjemce",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Zadejte štítek pro tohoto příjemce",
   "recipientsFieldName": "Jméno",
   "recipientsFieldNameHint": "Zadejte jméno příjemce",
-  "recipientsFieldRecipientNameLabel": "Jméno příjemce",
   "recipientsFieldPhoneNumber": "Telefonní číslo",
   "recipientsFieldPhoneNumberHint": "Zadejte telefonní číslo",
   "recipientsFieldDocumentType": "Typ dokladu příjemce",
@@ -584,15 +579,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Koupili jste {amount} za {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Zrychlení Transakce",
   "buyAccelerateHeadline": "Získej to rychleji",
   "buyAcceleratedMessage": "Tvůj bitcoin je na cestě. Obvykle se potvrdí asi za 10 minut.",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "Množství",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "Prioritní priority",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "Payin částka",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "sellMxnBalance": "Čeština Čeština",
   "@sellMxnBalance": {
@@ -992,10 +970,6 @@
   "payFastest": "Čeština",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "Detaily objednávky",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "Tekutý síť",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Již nejste přihlášeni k burze. Pro úpravu výchozích peněženek se znovu přihlaste.",
   "destinationExpectedType": "Zadejte nebo naskenujte platnou hodnotu {type}.",
   "exchangeTradingUnavailable": "Obchodování není dostupné.",
-  "priceChartShowTooltip": "Zobrazit graf ceny",
   "recipientsErrorSaveOutcomeUnknown": "Nepodařilo se zjistit, zda byl tento příjemce uložen. Než jej přidáte znovu, zkontrolujte své příjemce.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Stav aktivace neznámý",
   "recipientsConfidentialSepaStatusUnknownDescription": "Stav aktivace tohoto příjemce se nepodařilo načíst. Než jej použijete pro Confidential SEPA, kontaktujte podporu.",

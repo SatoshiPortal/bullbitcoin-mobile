@@ -234,7 +234,6 @@
   "transactionListExchangeOrdersUnavailable": "Impossible de charger les ordres de la plateforme d'échange.",
   "paymentStatusViewStatus": "Statut",
   "paymentStatusViewDetails": "Détails",
-  "paymentStatusViewsLabel": "Vue de la transaction",
   "paymentStatusSigning": "Signature",
   "paymentStatusBroadcasted": "Diffusée",
   "paymentStatusConfirmed": "Confirmée",

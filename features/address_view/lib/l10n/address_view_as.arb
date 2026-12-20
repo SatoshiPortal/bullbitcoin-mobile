@@ -20,29 +20,9 @@
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "addressViewTitle": "ঠিকনাৰ বিৱৰণ",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "addressViewAddress": "ঠিকনা",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "addressViewBalance": "বেলেন্স",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewTransactions": "লেনদেন",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
-  "addressViewCopyAddress": "ঠিকনা কপি কৰক",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "addressViewShowQR": "QR Code দেখুৱাওক",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewNoAddressesFound": "কোনো ঠিকনা পোৱা নগ'ল",
   "@addressViewNoAddressesFound": {

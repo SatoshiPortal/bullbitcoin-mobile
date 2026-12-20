@@ -71,7 +71,6 @@
   "doneButton": "Պատրաստ է",
   "backupSettingsStartBackup": "Սկսել պահուստավորումը",
   "backupSettingsLabelsButton": "Պիտակներ",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
   "torSettingsTitle": "Tor",

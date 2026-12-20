@@ -61,10 +61,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "BIP329 นําเข้าและส่งออก",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

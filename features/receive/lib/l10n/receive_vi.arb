@@ -9,7 +9,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Hóa đơn Lightning",
   "receiveAddress": "Địa chỉ nhận",
   "receiveTotalFee": "Tổng phí",
   "receiveNetworkFee": "Phí mạng",

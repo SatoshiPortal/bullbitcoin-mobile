@@ -1,179 +1,79 @@
 {
-  "translationWarningDismissButton": "Ho capito",
   "swapMax": "MAX",
-  "importColdcardInstructionsStep10": "Setup completo",
   "transactionSwapDescLnSendPending": "Il tuo swap è stato avviato. Stiamo trasmettendo la transazione on-chain che avvia lo swap.",
-  "sendScheduledPayment": "Pagamento pianificato",
-  "sendSendNetworkFee": "Commissione di rete per l'invio",
-  "addressViewTransactions": "Transazioni",
   "receiveInvoice": "Fattura Lightning",
-  "receiveGenerateAddress": "Genera un nuovo indirizzo",
-  "hwColdcardQ": "Coldcard Q",
   "autoswapAlwaysBlockEnabledInfo": "Quando abilitato, gli swap automatici con commissioni superiori al limite impostato saranno sempre bloccati",
   "transactionNoteHint": "Nota",
   "coreSwapsChainCanCoop": "Lo swap verrà completato a breve.",
-  "importColdcardInstructionsStep2": "Inserire una passphrase se applicabile",
-  "satsSuffix": " sats",
   "addressViewNoAddressesFound": "Nessun indirizzo trovato",
-  "backupWalletErrorSaveBackup": "Errore nel salvataggio del backup",
   "replaceByFeeErrorNoFeeRateSelected": "Seleziona un tasso di commissioni",
   "transactionSwapDescChainPending": "Il tuo swap è stato creato ma non è ancora iniziato.",
   "coreScreensTransferFeeLabel": "Commissione di swap",
   "transactionSwapStatusSwapStatus": "Stato dello swap",
-  "receiveInvoiceCopied": "Fattura copiata negli appunti",
   "autoswapUpdateSettingsError": "Impossibile aggiornare le impostazioni di swap automatico",
   "transactionStatusTransferFailed": "Swap non riuscito",
   "receiveServerNetworkFees": "Commissioni di rete del server",
-  "importQrDeviceImporting": "Importare portafoglio...",
-  "rbfFastest": "Più veloce",
-  "backupInstruction4": "Non fare copie digitali del backup. Scrivilo su un pezzo di carta o incidilo su metallo.",
-  "hwKrux": "Krux",
   "transactionFilterTransfer": "Swap",
-  "receiveConfirming": "Conferma... ({count}/{required})",
-  "@receiveConfirming": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "Importa portafoglio in sola lettura (watch-only)",
   "transactionNetworkLightning": "Lightning",
   "sendBroadcastingTransaction": "Trasmissione della transazione in corso.",
   "swapReceiveExactAmountLabel": "Ricevi la quantità esatta",
   "swapInsufficientFunds": "Fondi insufficienti",
   "transactionDetailLabelSwapFees": "Commissioni di swap",
-  "broadcastSignedTxFee": "Fee",
   "globalDefaultBitcoinWalletLabel": "Bitcoin sicuri",
   "save": "Salva",
   "transactionStatusSwapExpired": "Swap scaduto",
   "swapAmountPlaceholder": "0",
-  "sendAddress": "Indirizzo: ",
-  "receiveBitcoinNetwork": "Bitcoin",
   "testBackupWriteDownPhrase": "Scrivi la tua frase di recupero\nnell'ordine corretto",
-  "customLocationTitle": "Location personalizzata",
-  "transactionFilterBuy": "Acquisto",
-  "approximateFiatPrefix": "~",
   "autoswapMaxBalanceInfo": "Quando il saldo del portafoglio supera il doppio di questa quantità, lo swap automatico si attiva per ridurre il saldo a questo livello",
   "transactionDetailLabelTransferStatus": "Stato dello swap",
-  "importColdcardInstructionsTitle": "Istruzioni Coldcard Q",
-  "sendVerifyOnDevice": "Verifica sul dispositivo",
-  "sendAmountRequested": "Importo richiesto: ",
-  "sendFreezeCoin": "Congela moneta",
-  "sendTransferFeeDescription": "Questa è la commissione totale detratta dall'importo inviato",
   "sendShowPsbt": "Mostra PSBT",
   "receiveAddress": "Indirizzo di ricezione",
-  "broadcastSignedTxAmount": "Importo",
-  "hwJade": "Blockstream Jade",
   "testBackupDigitalCopy": "Copia digitale",
-  "passwordMinLengthError": "{pinOrPassword} deve essere lungo almeno 6 cifre",
-  "@passwordMinLengthError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "coreSwapsLnSendExpired": "Swap scaduto",
   "backupWalletEncryptedVaultTag": "Facile e semplice (1 minuto)",
-  "languageSettingsScreenTitle": "Lingua",
-  "receiveShareAddress": "Condividi l'indirizzo",
-  "sharedWithBullBitcoin": "condiviso con Bull Bitcoin.",
-  "sendCouldNotBuildTransaction": "Impossibile creare la transazione",
   "allSeedViewIUnderstandButton": "Ho capito",
   "coreScreensExternalTransfer": "Swap esterno",
   "coreSwapsChainFailedRefunding": "Lo swap verrà rimborsato a breve.",
-  "sendSelectAmount": "Seleziona l'importo",
-  "connectHardwareWalletKrux": "Krux",
-  "receiveSelectNetwork": "Seleziona la rete",
   "bip85Mnemonic": "Mnemonica",
-  "receiveShareInvoice": "Condividi la fattura",
   "transactionSwapDescChainFailed": "Si è verificato un problema con il tuo swap. Contatta il supporto se i fondi non sono stati restituiti entro 24 ore.",
-  "testBackupWarningMessage": "Senza un backup, alla fine perderai l'accesso ai tuoi soldi. È fondamentale fare un backup.",
-  "importWatchOnlyYpub": "ypub",
   "autoswapWarningTitle": "Trasferimento automatico attivo con le seguenti impostazioni:",
   "backupWalletHowToDecideBackupLosePhysical": "Uno dei modi più comuni in cui si perdono i propri Bitcoin è smarrire il backup fisico. Chiunque lo trovi potrà prendere i tuoi Bitcoin. Se sei sicuro di poterlo nascondere bene e di non perderlo mai, è una buona opzione.",
   "transactionSwapDescLnSendDefault": "Il tuo swap è in corso. Il processo è automatico e può richiedere un po' di tempo.",
   "coreScreensReceiveNetworkFeeLabel": "Commissione di rete per la ricezione",
-  "sendSendAmount": "Importo inviato",
   "sendSelectedUtxosInsufficient": "Gli UTXO selezionate non coprono l'importo richiesto",
   "swapErrorBalanceTooLow": "Saldo troppo basso per l'importo minimo di swap",
-  "rbfCustomFee": "Personalizza le commissioni",
-  "importQrDeviceFingerprint": "Impronta (fingerprint)",
-  "physicalBackupRecommendationText": "Sei sicuro di saper nascondere e custodire le parole della tua frase di recupero (seed).",
   "fromLabel": "Da",
-  "hwConnectTitle": "Collega il portafoglio hardware",
-  "backupWalletSuccessTitle": "Backup completato!",
   "transactionSwapDescLnSendFailed": "Si è verificato un problema con lo swap. I fondi verranno restituiti automaticamente al tuo portafoglio.",
-  "sendCoinAmount": "Importo: {amount}",
-  "@sendCoinAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "Impossibile caricare le commissioni di swap",
-  "backupWalletGoogleDrivePrivacyMessage3": "lasciare il telefono ed è ",
-  "backupCompletedDescription": "Ora verifichiamo il backup per assicurarci che tutto sia stato fatto correttamente.",
   "sendErrorInsufficientFundsForFees": "Non ci sono abbastanza fondi per coprire l'importo e le commissioni",
   "testBackupTapWordsInOrder": "Toccare le parole di recupero in\nordine giusto",
   "transactionSwapDescLnSendExpired": "Questo swap è scaduto. I fondi verranno restituiti automaticamente al tuo portafoglio.",
-  "testBackupButton": "Verifica il backup",
-  "sendChange": "Resto",
   "coreScreensInternalTransfer": "Swap interno",
   "sendSwapWillTakeTime": "Ci vorrà un po' per confermare",
   "autoswapSelectWalletError": "Seleziona un portafoglio Bitcoin destinatario",
-  "connectHardwareWalletTitle": "Collegare il portafoglio hardware",
-  "replaceByFeeCustomFeeTitle": "Commissione personalizzata",
-  "languageSettingsLabel": "Lingua",
   "broadcastSignedTxNfcTitle": "NFC",
   "appStartupErrorMessage": "L'app non è riuscita ad avviarsi. Prova a chiuderla completamente e a riavviarla. Se l'errore persiste, contatta il supporto e condividi i tuoi log.",
-  "sendOpenTheCamera": "Apri la fotocamera",
   "sendSwapId": "ID Swap",
   "testBackupDefaultWallets": "Portafogli predefiniti",
   "receiveSendNetworkFee": "Commissione di rete per l'invio",
   "autoswapRecipientWalletInfoText": "Scegliere quale portafoglio Bitcoin riceverà i fondi trasferiti (richiesto)",
   "okButton": "OK",
   "exchangeAccountInfoLoadErrorMessage": "Impossibile caricare le informazioni dell'account",
-  "pinButtonChange": "Cambia PIN",
-  "sendErrorInsufficientFundsForPayment": "Non ci sono abbastanza fondi per fare questo pagamento.",
-  "verifyButton": "Verifica",
-  "autoswapWarningOkButton": "OK",
   "swapTitle": "Swap interno",
-  "sendOutputTooSmall": "Importo troppo basso (sotto la soglia di dust)",
   "receiveNote": "Nota",
-  "backupSettingsFailedToDeriveKey": "Impossibile derivare la chiave di backup",
-  "googleDriveProvider": "Google Drive",
-  "howToDecideVaultLocationText2": "Una posizione personalizzata può essere molto più sicura, a seconda di quella che scegli. Dovrai però assicurarti di non perdere il file di backup né il dispositivo su cui è salvato.",
   "logSettingsLogsTitle": "Log",
   "sendErrorLiquidWalletRequired": "Per uno swap da Liquid a Lightning è necessario usare il portafoglio Liquid",
   "swapTransferRefundedMessage": "Lo swap è stato rimborsato con successo.",
-  "receiveWaitForPayjoin": "Attendere che il mittente finisca la transazione payjoin",
   "transactionSwapDescLnReceiveExpired": "Questo swap è scaduto. Eventuali fondi inviati verranno restituiti automaticamente al mittente.",
   "physicalBackupTitle": "Backup fisico",
   "swapTransferPendingMessage": "Lo swap è in corso. Le transazioni Bitcoin possono richiedere un po' di tempo per confermare. Puoi tornare alla home e aspettare.",
-  "testBackupDecryptVault": "Decifra la cassaforte",
   "addressCardCopiedMessage": "Indirizzo copiato negli appunti",
-  "totalFeeLabel": "Costo totale",
   "swapTransferTitle": "Swap",
   "testBackupSuccessTitle": "Verifica completata con successo!",
-  "sendConfirmCustomFee": "Conferma le commissioni personalizzate",
-  "coreScreensTotalFeesLabel": "Commissioni totali",
-  "mempoolSettingsDescription": "Configurare server mempool personalizzati per diverse reti. Ogni rete può utilizzare il proprio server per l'esploratore del blocco e la stima delle commissioni.",
   "sendFrom": "Da",
-  "sendTransactionBuilt": "Transazione pronta",
-  "loginButton": "LOGIN",
-  "revealingVaultKeyButton": "Recupero in corso...",
   "transactionDetailLabelTransferId": "ID swap",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
-  "sendUnfreezeCoin": "Scongela moneta",
   "scanNfcButton": "Scansione NFC",
-  "testBackupChooseVaultLocation": "Scegli la posizione della cassaforte",
   "sendErrorAmountBelowMinimum": "Importo sotto il limite minimo di swap: {minLimit} sats",
   "@sendErrorAmountBelowMinimum": {
     "placeholders": {
@@ -187,40 +87,10 @@
   "importWalletImportMnemonic": "Importazione della mnemonica",
   "bip85NextMnemonic": "Mnemonica successiva",
   "receivePaymentReceived": "Pagamento ricevuto!",
-  "howToDecideBackupText1": "Uno dei modi più comuni che le persone perdono il loro Bitcoin è perché perdono il backup fisico. Chiunque trovi il tuo backup fisico sarà in grado di prendere tutto il tuo Bitcoin. Se siete molto sicuri che si può nascondere bene e non perdere mai, è una buona opzione.",
-  "coldcardStep13": "Il portafoglio Bull Bitcoin ti chiederà di scansionare il codice QR sulla Coldcard. Scansionalo.",
-  "rbfSatsPerVbyte": "sats/vB",
   "broadcastSignedTxDoneButton": "Fatto",
-  "sendRecommendedFee": "Consigliato: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "URL del server",
-  "sendServerNetworkFees": "Commissioni di rete del server",
-  "backupWalletBackupButton": "Backup",
-  "backupWalletErrorGoogleDriveConnection": "Collegamento a Google Drive fallito",
   "broadcastSignedTxPasteHint": "Incolla un PSBT o una transazione HEX",
   "testBackupPassphrase": "Passphrase",
   "walletDeletionErrorDefaultWallet": "Impossibile eliminare un portafoglio predefinito.",
-  "confirmTransferTitle": "Conferma il trasferimento",
-  "receiveCopyOrScanAddressOnly": "Copia o scansiona solo l'indirizzo",
-  "importQrDevicePassportStep11": "Inserisci un'etichetta per il tuo portafoglio Passport e tocca \"Import\"",
-  "swapYouPay": "Paga",
-  "encryptedVaultTitle": "Cassaforte crittografata",
-  "chooseAccessPinTitle": "Scegli l'accesso {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "featureComingSoonTitle": "Disponibile prossimamente",
   "swapProgressRefundInProgress": "Rimborso dello swap in corso",
   "sendErrorBitcoinWalletRequired": "Per uno swap da Bitcoin a Lightning è necessario usare un portafoglio Bitcoin.",
   "transactionSwapDescLnSendCompleted": "Il pagamento Lightning è stato inviato con successo! Il tuo swap è ora completo.",
@@ -234,20 +104,8 @@
     }
   },
   "broadcastSignedTxBroadcast": "Trasmetti",
-  "lastKnownEncryptedVault": "Ultima cassaforte crittografata nota: {date}",
-  "@lastKnownEncryptedVault": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "hwChooseDevice": "Scegli il portafoglio hardware che si desidera collegare",
-  "backupInstruction1": "Se perdi il backup di 12 parole, non potrai più recuperare il tuo portafoglio Bitcoin.",
   "sendErrorInvalidAddressOrInvoice": "Indirizzo di pagamento Bitcoin o fattura Lightning non validi",
   "sendErrorUnsupportedQrCodeFormat": "Formato codice QR non supportato",
-  "broadcastSignedTxScanQR": "Scansiona il codice QR dal tuo portafoglio hardware",
   "transactionStatusTransferInProgress": "Swap in corso",
   "sendSignWithBitBox": "Firma con BitBox",
   "sendSwapRefundInProgress": "Rimborso Swap in progresso",
@@ -259,21 +117,7 @@
       }
     }
   },
-  "coldcardStep5": "Se hai problemi di scansione:",
-  "receiveConfirmed": "Confermato",
   "transactionDetailTransferProgress": "Avanzamento dello swap",
-  "sendNormalFee": "Normale",
-  "importWalletConnectHardware": "Collegare il portafoglio hardware",
-  "connectHardwareWalletDescription": "Scegliere il portafoglio hardware che si desidera collegare",
-  "enterPinToContinueMessage": "Inserisci il tuo {pinOrPassword} per continuare",
-  "@enterPinToContinueMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapTransferFrom": "Swap da",
   "errorSharingLogsMessage": "Errore durante la condivisione dei log: {error}",
   "@errorSharingLogsMessage": {
@@ -283,127 +127,51 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "Recupera portafoglio",
   "swapAvailableBalance": "Saldo disponibile",
   "coreSwapsLnSendPending": "Lo swap non è ancora stato avviato.",
-  "receiveGenerateInvoice": "Crea una fattura",
   "coreScreensFeeDeductionExplanation": "Questa è la commissione totale detratta dall'importo inviato",
-  "coldcardStep12": "Fare clic su \"Ho finito\" nel portafoglio Bull Bitcoin.",
   "autoswapAlwaysBlockDisabledInfo": "Se disattivato, potrai scegliere di consentire uno swap automatico bloccato a causa di commissioni elevate",
-  "bip85Index": "Indice: {index}",
-  "@bip85Index": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "broadcastSignedTxPageTitle": "Trasmetti transazione firmata",
   "sendInsufficientBalance": "Saldo insufficiente",
-  "passwordLabel": "Password",
-  "importQrDeviceError": "Non importare il portafoglio",
-  "testBackupGoogleDrivePrivacyPart2": "non lo farà ",
-  "vaultSuccessfullyImported": "La tua cassaforte è stata importata con successo",
-  "backupWalletGoogleDrivePrivacyMessage2": "non lo farà ",
-  "autoswapWarningDontShowAgain": "Non mostrare di nuovo questo avvertimento.",
-  "recoverWalletButton": "Recupera portafoglio",
-  "coldcardStep6": "   - Aumentare la luminosità dello schermo sul dispositivo",
-  "swapValidationInsufficientBalance": "Saldo insufficiente",
-  "autoswapAlwaysBlock": "Blocca sempre le commissioni elevate",
   "sendNetworkFees": "Commissioni di rete",
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "networkFeeLabel": "Commissioni di rete",
   "confirmButton": "Conferma",
   "transactionSwapInfoClaimableTransfer": "Lo swap verrà completato automaticamente entro pochi secondi. In caso contrario, puoi provare a riscuotere manualmente toccando il pulsante “Retry Swap Claim”.",
-  "sendSigningFailed": "La firma fallita",
-  "transferIdLabel": "ID trasferimento",
-  "transcribeLabel": "Trascrizione",
   "swapValidationSelectFromWallet": "Seleziona il portafoglio da cui eseguire lo swap",
   "sendSwapInitiated": "Swap iniziato",
-  "backupSettingsKeyWarningMessage": "È fondamentale non salvare la chiave di backup nello stesso posto in cui salvi il file di backup. Conservali sempre su dispositivi diversi o su servizi cloud diversi.",
   "onboardingEncryptedVault": "Cassaforte crittografata",
-  "encryptedVaultRecommendation": "Cassaforte crittografata: ",
-  "exportingVaultButton": "Esportazione...",
   "testBackupAllWordsSelected": "Hai selezionato tutte le parole",
-  "digitalCopyLabel": "Copia digitale",
   "receiveNewAddress": "Nuovo indirizzo",
   "transactionNoteAddTitle": "Aggiungi nota",
-  "backupSettingsError": "Errore",
   "coreScreensAmountLabel": "Importo",
   "receiveSwapId": "ID Swap",
   "swapTransferRefundInProgressTitle": "Rimborso dello swap in corso",
-  "swapYouReceive": "Hai ricevuto",
-  "informationWillNotLeave": "Queste informazioni ",
-  "backupWalletInstructionSecurityRisk": "Chiunque abbia accesso al backup di 12 parole può rubare i tuoi bitcoin. Nascondilo bene.",
-  "doNotShareWarning": "NON CONDIVIDERLA MAI!",
-  "pleaseWaitFetching": "Attendi mentre recuperiamo il tuo file di backup.",
   "backupWalletPhysicalBackupTag": "Senza fiducia (richiede più tempo)",
-  "backupCompletedTitle": "Backup completato!",
   "sendHighFeeWarning": "Avviso di commissioni elevate",
   "walletButtonSend": "Invia",
-  "importColdcardInstructionsStep9": "Inserisci una 'Etichetta' per il tuo portafoglio Coldcard Q e tocca \"Import\"",
-  "backupSettingsExportVault": "Esportazione della cassaforte",
-  "autoswapRecipientRequired": "#",
-  "backupWalletGoogleDrivePermissionWarning": "Google ti chiederà di condividere le informazioni personali con questa app.",
-  "testCompletedSuccessMessage": "Sei in grado di recuperare l'accesso a un portafoglio Bitcoin perso",
   "selectAmountTitle": "Seleziona l'importo",
-  "routeErrorMessage": "Pagina non trovata",
-  "connectHardwareWalletPassport": "Foundation Passport",
   "autoswapTriggerBalanceError": "Il saldo massimo deve essere almeno il doppio del saldo obiettivo",
   "receiveEnterHere": "Entra qui...",
   "receiveNetworkFee": "Commissioni di rete",
   "fundExchangeSepaTitle": "Bonifico SEPA",
   "autoswapLoadSettingsError": "Impossibile caricare le impostazioni del trasferimento automatico",
-  "durationSeconds": "{seconds} secondi",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "Revisione delle transazioni",
   "backupSettingsTested": "Verificato",
-  "receiveLiquidConfirmationMessage": "Sarà confermato in pochi secondi",
-  "transactionDetailLabelPayjoinCompleted": "Completato",
-  "backupInstruction3": "Chiunque abbia accesso al backup di 12 parole può rubare i tuoi bitcoin. Nascondilo bene.",
-  "testBackupVerify": "Verifica",
-  "autoswapWarningCardSubtitle": "Tocca per saperne di più, disattivarlo o configurarlo",
-  "testedStatus": "Verificato",
   "broadcastSignedTxPushTxButton": "PushTx",
-  "importWatchOnlyFingerprint": "Impronta (fingerprint)",
   "allSeedViewSecurityWarningMessage": "Mostrare le frasi di recupero è un rischio per la sicurezza. Chiunque veda la tua frase di recupero può accedere ai tuoi fondi. Assicurati di essere in un luogo privato e che nessuno possa vedere lo schermo.",
-  "pinProtectionDescription": "Il PIN protegge l'accesso al portafoglio e alle impostazioni. Non dimenticartelo.",
   "backupSettingsLabelsButton": "Etichette",
   "transactionSwapDescChainExpired": "Questo swap è scaduto. I tuoi fondi saranno automaticamente restituiti al tuo portafoglio.",
   "sendDone": "Fatto",
-  "importColdcardInstructionsStep1": "Accedi al dispositivo Coldcard Q",
-  "receiveLightningInvoice": "Fattura Lightning",
-  "swapProgressGoHome": "Torna alla home",
-  "replaceByFeeSatsVbUnit": "sats/vB",
   "coreScreensSendAmountLabel": "Inviare Importo",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "exchangeDcaAddressLabelLiquid": "Indirizzo Liquid",
-  "backupWalletGoogleDrivePrivacyMessage5": "condiviso con Bull Bitcoin.",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Sei sicuro di saper nascondere e custodire le parole della tua frase di recupero.",
   "sendErrorAmountAboveSwapLimits": "L'importo è superiore ai limiti di swap",
   "backupWalletHowToDecideBackupEncryptedVault": "La cassaforte crittografata ti protegge dai ladri che cercano di rubare il tuo backup. Ti evita anche di perdere accidentalmente il backup, perché viene salvato nel tuo cloud. I provider cloud come Google o Apple non avranno accesso ai tuoi Bitcoin, perché la password di crittografia è troppo complessa. C'è una piccola possibilità che il server web che conserva la chiave di crittografia del backup venga compromesso. In questo caso, la sicurezza del backup nel tuo account cloud potrebbe essere a rischio.",
   "coreSwapsChainCompletedRefunded": "Lo swap è stato rimborsato.",
   "sellUpdatingRate": "Aggiornamento del tasso di cambio...",
   "bip85Hex": "HEX",
-  "testYourWalletTitle": "Metti alla prova il portafoglio",
-  "storeItSafelyMessage": "Conservalo in un posto sicuro.",
-  "receiveLightningNetwork": "Lightning",
   "receiveVerifyAddressError": "In grado di verificare l'indirizzo: Informazioni sul portafoglio mancante o sull'indirizzo",
   "swapTransferRefundedTitle": "Swap rimborsato",
-  "pinButtonContinue": "Continua",
-  "importColdcardSuccess": "Portafoglio Coldcard importato",
-  "testBackupRecoverWallet": "Recupera portafoglio",
   "coreScreensTransferIdLabel": "ID swap",
-  "anErrorOccurred": "Si è verificato un errore",
-  "howToDecideBackupText2": "La cassaforte crittografata impedisce di ladri che cercano di rubare il tuo backup. Ti impedisce anche di perdere accidentalmente il backup in quanto verrà memorizzato nel cloud. I provider di storage cloud come Google o Apple non avranno accesso al tuo Bitcoin perché la password di crittografia è troppo forte. C'è una piccola possibilità che il server web che memorizza la chiave di crittografia del backup potrebbe essere compromesso. In questo caso, la sicurezza del backup nel tuo account cloud potrebbe essere a rischio.",
   "allSeedViewPassphraseLabel": "Passphrase:",
-  "confirmSendTitle": "Conferma Invia",
   "sendErrorAmountAboveMaximum": "Importo sopra il limite massimo di swap: {maxLimit} sats",
   "@sendErrorAmountAboveMaximum": {
     "placeholders": {
@@ -413,54 +181,23 @@
     }
   },
   "coreSwapsLnSendCompletedSuccess": "Swap è completato con successo.",
-  "importColdcardScanning": "Scansione...",
-  "visitRecoverBullMessage": "Visitare Recoverbull.com per ulteriori informazioni.",
   "swapTransferTo": "Swap a",
-  "testBackupPinMessage": "Prova per assicurarti di ricordare il backup {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescLnReceiveDefault": "Il tuo swap è in corso. Il processo è automatico e può richiedere un po' di tempo.",
-  "selectCoinsManuallyLabel": "Seleziona le monete manualmente",
-  "backupIdLabel": "ID di backup:",
-  "startBackupButton": "Avvio di backup",
-  "importMnemonicImport": "Importa",
-  "sendBuildFailed": "Errore nella creazione della transazione",
-  "broadcastSignedTxTitle": "Trasmetti transazione",
-  "backupWalletVaultProviderTakeYourTime": "Richiede più tempo",
   "sendRefundProcessed": "Il rimborso è stato effettuato.",
-  "importColdcardInvalidQR": "Codice QR Invalid Coldcard",
   "testBackupTranscribe": "Trascrizione",
-  "sendUnconfirmed": "Non confermato",
-  "testBackupRetrieveVaultDescription": "Verifica di poter recuperare la tua cassaforte crittografata.",
   "fiatCurrencySettingsLabel": "Valuta fiat",
   "transactionSwapDoNotUninstall": "Non disinstallare l'app finché non si completa lo swap.",
   "copyDialogButton": "Copia",
   "swapConfirmTransferTitle": "Conferma lo swap",
   "transactionDetailLabelExchangeRate": "Tasso di cambio",
   "sendTransferFee": "Commissione di swap",
-  "testBackupPhysicalBackupDescription": "Scrivi 12 parole su un pezzo di carta. Tienili al sicuro e assicurati di non perderli.",
   "sendInitiatingSwap": "Iniziare lo scambio...",
   "testBackupErrorIncorrectOrder": "Ordine delle parole non corretto. Riprova.",
-  "importColdcardInstructionsStep6": "Scegliere \"Bull Bitcoin\" come opzione di esportazione",
   "swapValidationSelectToWallet": "Seleziona il portafoglio verso cui eseguire lo swap",
-  "receiveWaitForSenderToFinish": "Attendere che il mittente finisca la transazione payjoin",
-  "importColdcardInstructionsStep5": "Seleziona \"Export Wallet\"",
-  "pinStatusCheckingDescription": "Controllo dello stato del PIN in corso",
   "coreScreensConfirmButton": "Conferma",
   "coreSwapsStatusPending": "In attesa",
   "autoswapTriggerAtBalanceInfoText": "Il trasferimento automatico si attiva quando il tuo saldo supera questo saldo massimo.",
-  "sendCustomFeeRate": "Tasso di commissione personalizzato",
   "swapErrorAmountExceedsMaximum": "Importo supera il massimo importo swap",
-  "errorLabel": "Errore",
-  "receiveInsufficientInboundLiquidity": "Capacità di ricezione Lightning insufficiente",
-  "sendFeeRateTooLow": "Tasso di commissione troppo basso",
-  "rbfErrorAlreadyConfirmed": "La transazione originale è stata confermata",
   "swapProgressCompleted": "Swap completato",
   "sendContinue": "Continua",
   "sendErrorSwapCreationFailed": "Non sono riuscito a creare swap.",
@@ -468,75 +205,35 @@
   "sendErrorInvoiceMustContainAmount": "La fattura deve contenere un importo",
   "autoswapWarningCardTitle": "Trasferimento automatico consigliato",
   "coreSwapsChainCompletedSuccess": "Lo swap è stato completato con successo.",
-  "physicalBackupRecommendation": "Backup fisico: ",
-  "autoswapMaxBalance": "Saldo massimo del portafoglio istantaneo",
-  "importQrDeviceImport": "Importazioni",
   "bip85ExperimentalWarning": "Sperimentale\nEsegui manualmente il backup dei percorsi di derivazione",
   "addressViewBalance": "Saldo",
   "sendReplaceByFeeActivated": "Replace-By-Fee (RBF) attivato",
   "coreSwapsLnReceiveFailed": "Swap non riuscito.",
-  "transactionDetailLabelPayinStatus": "Stato di pagamento",
-  "hwPassport": "Foundation Passport",
   "backupWalletEncryptedVaultTitle": "Cassaforte crittografata",
-  "mempoolNetworkLiquidMainnet": "Mainnet Liquid",
-  "automaticallyFetchKeyButton": "Tasto automatico >",
   "sendSelectNetworkFee": "Seleziona la commissione di rete",
   "replaceByFeeScreenTitle": "Replace-By-Fee (RBF)",
   "sendType": "Tipo: ",
   "transactionListOngoingTransfersTitle": "Swap in corso",
-  "addressViewAddress": "Indirizzo",
   "autoswapWarningExplanation": "Quando il tuo saldo supera il saldo massimo, verrà eseguito uno swap. Il saldo obiettivo sarà mantenuto nel tuo Portafoglio Pagamenti Istantanei e la parte rimanente verrà scambiata nel tuo Portafoglio Bitcoin Sicuro.",
   "settingsCurrencyTitle": "Valuta",
   "transactionSwapDescChainClaimable": "La transazione di blocco dei fondi è stata confermata. Ora stai riscuotendo i fondi per completare lo swap.",
   "sendSwapDetails": "Dettagli dello swap",
-  "pinStatusLoading": "Caricamento",
   "sendSats": "sats",
-  "coldcardStep7": "   - Spostare il laser rosso su e giù sul codice QR",
   "transactionSwapDescChainRefundable": "Lo swap sarà rimborsato. I tuoi fondi verranno restituiti automaticamente al tuo portafoglio.",
   "sendPaymentWillTakeTime": "Il pagamento richiederà del tempo",
   "receivePaymentNormally": "Ricevi il pagamento normalmente",
-  "coldcardStep8": "   - Prova a spostare il dispositivo indietro un po'",
   "bitboxScreenDefaultWalletLabel": "Portafoglio BitBox",
   "replaceByFeeBroadcastButton": "Trasmetti",
   "swapExternalTransferLabel": "Swap esterno",
   "backupKeySeparationWarning": "È fondamentale non salvare la chiave di backup nello stesso posto in cui salvi il file di backup. Conservali sempre su dispositivi diversi o su servizi cloud diversi.",
-  "confirmAccessPinTitle": "Confermare l'accesso {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pinCreateHeadline": "Crea nuovo pin",
-  "importWatchOnlyXpub": "xpub",
-  "backupImportanceMessage": "Senza un backup, perderai l'accesso ai tuoi soldi. È fondamentale fare un backup.",
-  "testBackupGoogleDrivePermission": "Google ti chiederà di condividere le informazioni personali con questa app.",
-  "testnetModeSettingsLabel": "Modalità Testnet",
-  "testBackupErrorUnexpectedSuccess": "Risultato imprevisto: il backup dovrebbe corrispondere al portafoglio esistente.",
   "coreScreensReceiveAmountLabel": "Ricevi l'importo",
-  "onboardingScreenTitle": "Benvenuto",
-  "keyServerLabel": "Server delle chiavi",
-  "importMnemonicChecking": "Controllo in corso...",
-  "sendConnectDevice": "Collega il dispositivo",
-  "connectHardwareWalletSeedSigner": "SeedSigner",
   "delete": "Elimina",
-  "connectingToKeyServer": "Connessione al server delle chiavi tramite Tor in corso...\nPotrebbe volerci fino a un minuto.",
   "transactionSwapDescLnReceivePending": "Il tuo swap è stato avviato. Stiamo aspettando di ricevere un pagamento sulla rete Lightning.",
-  "tryAgainButton": "Riprova",
   "swapConfirmTitle": "Conferma lo swap",
-  "testBackupGoogleDrivePrivacyPart1": "Queste informazioni ",
-  "connectHardwareWalletKeystone": "Keystone",
   "sendPasteAddressOrInvoice": "Incolla un indirizzo di pagamento o una fattura",
   "swapToLabel": "A",
-  "sendSignatureReceived": "Firma ricevuta",
-  "failedToDeriveBackupKey": "Impossibile derivare la chiave di backup",
   "walletDeletionErrorWalletNotFound": "Il portafoglio che stai cercando di eliminare non esiste.",
   "settingsLanguageTitle": "Lingua",
-  "importQrDeviceInvalidQR": "Codice QR non valido",
-  "addressViewShowQR": "Mostra il codice QR",
-  "testBackupVaultSuccessMessage": "La tua cassaforte è stata importata con successo",
   "electrumTestnet": "Testnet",
   "sendHighFeeWarningDescription": "Costo totale è {feePercent}% dell'importo che state inviando",
   "@sendHighFeeWarningDescription": {
@@ -546,256 +243,99 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Scansiona il codice QR visualizzato sul tuo Coldcard Q",
-  "sendSelectedCoins": "{count} monete selezionate",
-  "@sendSelectedCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "Imposta le commissioni di rete",
-  "backupWalletGoogleDrivePrivacyMessage1": "Queste informazioni ",
   "ledgerDefaultWalletLabel": "Portafoglio Ledger",
-  "customLocationProvider": "Posizione personalizzata",
   "transactionSwapDescChainCompleted": "Il tuo swap è stato completato con successo! I fondi dovrebbero ora essere disponibili nel portafoglio.",
   "coreSwapsLnSendRefundable": "Lo swap è pronto per il rimborso.",
-  "backupInstruction2": "Senza un backup, se si perde o si rompe il telefono, o se si disinstalla l'app Bull Bitcoin, i bitcoin saranno persi per sempre.",
-  "autoswapSave": "Salva",
-  "swapGoHomeButton": "Torna alla home",
-  "sendFeeRateTooHigh": "Il tasso di commissione sembra molto alto",
-  "recoverVia12WordsDescription": "Recupera il portafoglio tramite 12 parole.",
-  "sendCoinConfirmations": "{count} conferme",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "A",
-  "gotItButton": "Ho capito",
-  "sendFeePriority": "Priorità",
   "autoswapAlwaysBlockInfoEnabled": "Quando abilitato, gli swap automatici con commissioni superiori al limite impostato saranno sempre bloccati",
   "sendSelectCoinsManually": "Seleziona le monete manualmente",
-  "importMnemonicEmpty": "Vuoto",
   "sendErrorInsufficientBalanceForSwap": "Non ci sono abbastanza fondi per pagare questo swap tramite Liquid e non entro limiti di swap per pagare tramite Bitcoin.",
-  "transactionFilterPayjoin": "Payjoin",
-  "psbtFlowColdcardTitle": "Istruzioni Coldcard Q",
-  "cancelButton": "Annulla",
   "coreScreensNetworkFeesLabel": "Commissioni di rete",
-  "sendReceiveNetworkFee": "Commissione di rete per la ricezione",
-  "swapValidationMaximumAmount": "Importo massimo è {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletErrorFileSystemPath": "Impossibile selezionare il percorso nel file system",
   "coreSwapsLnSendCanCoop": "Lo swap verrà completato a breve.",
   "backupWalletHowToDecideBackupPhysicalRecommendation": "Backup fisico: ",
-  "receiveRequestInboundLiquidity": "Richiedi capacità di ricezione",
   "backupWalletHowToDecideBackupMoreInfo": "Visita recoverbull.com per ulteriori informazioni.",
-  "physicalBackupTag": "Senza fiducia (richiede più tempo)",
   "swapExternalAddressHint": "Inserisci l'indirizzo del portafoglio esterno",
-  "appleICloudProvider": "Apple iCloud",
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Cassaforte crittografata: ",
-  "logoutButton": "Esci",
   "coreSwapsLnReceiveClaimable": "Lo swap è pronto per la riscossione.",
-  "pinButtonCreate": "Crea PIN",
   "settingsExchangeSettingsTitle": "Impostazioni exchange",
   "replaceByFeeFastestTitle": "Più veloce",
   "autoswapMaxBalanceInfoText": "Quando il saldo del portafoglio supera il doppio di questa quantità, lo swap automatico si attiva per ridurre il saldo a questo livello",
-  "sendTypeSend": "Invia",
-  "transactionSwapProgressFundsClaimed": "Fondi\nRiscossi",
-  "receiveGenerationFailed": "Impossibile generare {type}",
-  "@receiveGenerationFailed": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsLnReceiveCanCoop": "Lo swap verrà completato a breve.",
   "addressViewAddressesTitle": "Indirizzi",
-  "transactionSwapProgressPaymentMade": "Pagamento\nFatto",
   "coreSwapsChainPending": "Lo swap non è ancora stato avviato.",
-  "coldcardStep9": "Una volta importata la transazione nella tua Coldcard, controlla l'indirizzo di destinazione e l'importo.",
-  "enterBackupKeyManuallyDescription": "Se hai esportato la chiave di backup e l'hai salvata in una posizione separata da solo, puoi entrare manualmente qui. Altrimenti torna alla schermata precedente.",
   "receiveCopyAddress": "Copia indirizzo",
   "receiveSave": "Salva",
-  "mempoolNetworkBitcoinTestnet": "Testnet Bitcoin",
   "transactionNetworkBitcoin": "Bitcoin",
   "replaceByFeeOriginalTransactionTitle": "Transazione originale",
-  "testBackupPhysicalBackupTag": "Senza fiducia (richiede più tempo)",
   "testBackupTitle": "Verifica il backup del portafoglio",
   "coreSwapsLnSendFailed": "Lo swap è fallito.",
-  "totalFeesLabel": "Commissioni totali",
-  "importQrDevicePassportStep10": "Nell'app BULL, seleziona \"Segwit (BIP84)\" come opzione di derivazione",
-  "sendFrozenCoin": "Congelato",
-  "importColdcardInstructionsStep4": "Verifica che il firmware sia aggiornato alla versione 1.3.4Q",
-  "lastBackupTestLabel": "Ultima verifica del backup: {date}",
-  "@lastBackupTestLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "Trasmetti transazione",
-  "receiveBitcoinConfirmationMessage": "La transazione Bitcoin richiederà un po' di tempo per essere confermata.",
-  "connectHardwareWalletJade": "Blockstream Jade",
   "coreSwapsChainRefundable": "Lo swap è pronto per il rimborso.",
   "autoswapMaxFee": "Commissione massima di swap",
-  "coldcardStep3": "Selezionare l'opzione \"Scan any QR code\"",
-  "coldcardStep14": "La transazione verrà importata nel portafoglio Bull Bitcoin.",
-  "passwordTooCommonError": "Questo {pinOrPassword} è troppo comune. Scegline uno diverso.",
-  "@passwordTooCommonError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "receiveTotalFee": "Commissione totale",
-  "advancedOptionsTitle": "Opzioni avanzate",
-  "broadcastSignedTxTo": "A",
-  "psbtSignTransaction": "Firma transazione",
-  "nextButton": "Avanti",
-  "importMnemonicHasBalance": "Con saldo",
-  "googleAppleCloudRecommendationText": "vuoi essere sicuro di non perdere mai l'accesso al file della cassaforte, anche se perdi i tuoi dispositivi.",
   "closeDialogButton": "Chiudi",
-  "importColdcardError": "Non importare Coldcard",
-  "customLocationRecommendationText": "sei sicuro di non perdere il file della cassaforte e che resterà accessibile anche se perdi il telefono.",
   "transactionSwapInfoRefundableTransfer": "Questo swap verrà rimborsato automaticamente entro pochi secondi. In caso contrario, puoi provare un rimborso manuale toccando il pulsante “Retry Swap Refund”.",
   "confirmLogoutMessage": "Vuoi davvero uscire dal tuo account Bull Bitcoin? Dovrai accedere di nuovo per usare le funzioni dell'exchange.",
   "receiveBoltzSwapFee": "Commissione di swap Boltz",
   "swapInfoBanner": "Esegui swap di Bitcoin tra i tuoi portafogli senza soluzione di continuità. Tieni nel portafoglio dei Pagamenti istantanei solo i fondi per le spese giornaliere.",
-  "takeYourTimeTag": "Richiede più tempo",
   "bip85Title": "Entropie deterministiche BIP85",
   "sendSwapTimeout": "Tempo scaduto per lo swap",
-  "networkFeesLabel": "Commissioni di rete",
   "backupWalletPhysicalBackupDescription": "Scrivi 12 parole su un pezzo di carta. Tienilo al sicuro e assicurati di non perderlo.",
   "sendSwapInProgressBitcoin": "Swap in corso. Le transazioni Bitcoin possono richiedere un po' di tempo per essere confermate. Puoi tornare alla home e attendere.",
-  "receiveVerifyAddressOnLedger": "Verifica l'indirizzo su Ledger",
-  "backupSettingsKeyWarningBold": "Attenzione: fai attenzione a dove salvi la chiave di backup.",
-  "recoverYourWalletTitle": "Recupera il portafoglio",
   "settingsAppSettingsTitle": "Impostazioni app",
   "swapTransferRefundInProgressMessage": "Si è verificato un errore nello swap. Il rimborso è in corso.",
-  "importColdcardMultisigPrompt": "Per i portafogli multisig, eseguire la scansione del codice QR del descrittore del portafoglio",
   "passphraseLabel": "Passphrase",
   "transactionSwapDescLnReceiveCompleted": "Il tuo swap è stato completato con successo! Ora i fondi dovrebbero essere disponibili nel portafoglio.",
-  "importWatchOnlyZpub": "zpub",
   "testBackupNext": "Avanti",
   "coreSwapsLnSendCompletedRefunded": "Lo swap è stato rimborsato.",
   "transactionSwapInfoClaimableSwap": "Lo swap verrà completato automaticamente entro pochi secondi. In caso contrario, puoi provare a riscuotere manualmente toccando il pulsante “Retry Swap Claim”.",
-  "transferFeeLabel": "Commissione di trasferimento",
-  "pinValidationError": "Il PIN deve essere almeno {minLength} cifre lunghe",
-  "@pinValidationError": {
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "Mostra le frasi di recupero",
   "testBackupScreenshot": "Schermata",
   "transactionListLoadingTransactions": "Caricamento delle transazioni...",
-  "receiveAwaitingPayment": "Pagamenti in attesa...",
   "onboardingRecover": "Recupera",
   "receiveQRCode": "Codice QR",
-  "rbfErrorFeeTooLow": "Devi aumentare le commissioni di rete di almeno 1 sat/vbyte rispetto alla transazione originale",
   "backupWalletTitle": "Esegui il backup del portafoglio",
   "receiveLiquid": "Liquid",
-  "coldcardStep1": "Accedi al dispositivo Coldcard Q",
-  "testBackupGoogleDriveSignIn": "Dovrai accedere a Google Drive",
   "sendTransactionSignedLedger": "Transazione firmata con successo con Ledger",
-  "testBackupErrorNoMnemonic": "Nessun mnemonic caricato",
-  "confirmButtonLabel": "Conferma",
   "autoswapMaxFeeInfo": "Se la commissione di swap totale è superiore alla percentuale impostata, lo swap automatico sarà bloccato",
   "swapProgressRefundedMessage": "Lo swap è stato rimborsato.",
   "sendEconomyFee": "Economica",
   "coreSwapsChainFailed": "Swap non riuscito.",
   "addressCardUsedLabel": "Usato",
   "electrumMainnet": "Mainnet",
-  "onboardingCreateWalletButtonLabel": "Crea portafoglio",
   "coreScreensServerNetworkFeesLabel": "Commissioni di rete del server",
   "receiveTransferFee": "Commissione di swap",
   "exchangeAuthLoginFailedOkButton": "OK",
-  "importQrDeviceSuccess": "Portafoglio importato con successo",
   "autoswapEnable": "Attiva Auto Swap",
   "transactionStatusTransferCompleted": "Swap completato",
   "coreScreensFromLabel": "Da",
-  "backupWalletGoogleDriveSignInTitle": "Dovrai accedere a Google Drive",
   "sendEstimatedDelivery10to30Minutes": "10-30 minuti",
-  "testBackupBackupId": "ID di backup:",
   "walletDeletionErrorOngoingSwaps": "Impossibile eliminare un portafoglio con swap in corso.",
-  "transactionLabelServerNetworkFees": "Commissioni di rete del server",
-  "sendReceive": "Ricevi",
-  "sendClearSelection": "Cancella selezione",
-  "backupWalletVaultProviderQuickEasy": "Veloce e facile",
-  "tapWordsInOrderTitle": "Toccare le parole di recupero in\nordine giusto",
-  "receiveUnableToVerifyAddress": "Impossibile verificare l'indirizzo: mancano le informazioni sul portafoglio o sull'indirizzo",
-  "exportVaultButton": "Esportazione della cassaforte",
   "coreSwapsChainPaid": "In attesa della conferma del pagamento del fornitore dello swap. Potrebbe volerci un po'.",
   "sendSatsPerVB": "sat/vB",
-  "enterPinAgainMessage": "Inserisci nuovamente il tuo {pinOrPassword} per continuare.",
-  "@enterPinAgainMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapAlwaysBlockLabel": "Blocca sempre le commissioni elevate",
-  "receiveFixedAmount": "Importo",
   "transactionSwapDescChainDefault": "Il tuo swap è in corso. Il processo è automatico e può richiedere un po' di tempo.",
   "onboardingBullBitcoin": "Bull Bitcoin",
   "coreSwapsChainClaimable": "Lo swap è pronto per la riscossione.",
   "backupKeyExampleWarning": "Ad esempio, se si utilizza Google Drive per il file di backup, non utilizzare Google Drive per la chiave di backup.",
-  "importColdcardInstructionsStep3": "Passare a \"Advanced/Tools\"",
   "appStartupErrorTitle": "Errore di avvio",
   "sendTitle": "Invia",
   "allSeedViewDeleteWarningTitle": "ATTENZIONE!",
-  "backupSettingsBackupKey": "Chiave di backup",
   "addressViewChangeAddressesComingSoon": "Indirizzi di resto: presto disponibili",
-  "testBackupErrorInvalidFile": "Contenuto del file non valido",
   "sendSlowPaymentWarningDescription": "Gli swap Bitcoin richiedono un po' di tempo per essere confermati.",
-  "pinConfirmHeadline": "Conferma il nuovo PIN",
   "bip85NextHex": "HEX successivo",
-  "physicalBackupStatusLabel": "Backup fisico",
   "addressCardBalanceLabel": "Saldo: ",
-  "recoverWalletScreenTitle": "Recupera portafoglio",
-  "rbfEstimatedDelivery": "Consegna stimata ~ 10 minuti",
   "sendSwapCancelled": "Swap annullato",
-  "backupWalletGoogleDrivePrivacyMessage4": "mai ",
   "swapTransferCompletedTitle": "Swap completato",
-  "hwLedger": "Ledger",
-  "physicalBackupDescription": "Scrivi 12 parole su un pezzo di carta. Tienilo al sicuro e assicurati di non perderlo.",
-  "transactionOrderLabelOriginName": "Nome dell'ordinante",
   "globalDefaultLiquidWalletLabel": "Pagamenti istantanei",
   "sendTypeSwap": "Scambio",
   "sendErrorAmountExceedsMaximum": "L'importo supera il limite massimo di swap",
   "fundExchangeMethodInstantSepa": "SEPA istantaneo e ordinario",
-  "importColdcardTitle": "Collegare Coldcard Q",
-  "pinStatusProcessing": "In elaborazione",
   "allSeedViewDeleteWarningMessage": "Eliminare la frase di recupero è un'azione irreversibile. Fallo solo se ne hai un backup sicuro o se i portafogli associati sono stati completamente svuotati.",
   "transactionHistoryTitle": "Cronologia transazioni",
   "exportTransactionsDescription": "Esporta tutte le transazioni del tuo portafoglio (Bitcoin, Liquid, Lightning e swap) come file CSV. Filtra facoltativamente per intervallo di date.",
-  "autoswapSelectWalletRequired": "Seleziona un portafoglio Bitcoin *",
-  "hwSeedSigner": "SeedSigner",
   "autoswapBaseBalanceInfoText": "Dopo un trasferimento automatico, il saldo del tuo portafoglio Pagamenti istantanei tornerà a questo saldo obiettivo.",
   "autoswapEnableToggleLabel": "Attiva Auto Swap",
-  "sendDustAmount": "Importo troppo piccolo (dust)",
   "allSeedViewExistingWallets": "Portafogli esistenti ({count})",
   "@allSeedViewExistingWallets": {
     "placeholders": {
@@ -808,55 +348,21 @@
   "receiveTitle": "Ricevi",
   "transactionSwapInfoRefundableSwap": "Questo swap verrà rimborsato automaticamente entro pochi secondi. In caso contrario, è possibile tentare un rimborso manuale facendo clic sul pulsante \"Rimborso Swap\".",
   "allSeedViewTitle": "Frasi di recupero",
-  "connectHardwareWalletLedger": "Ledger",
-  "rbfFeeRate": "Tariffa: {rate}",
-  "@rbfFeeRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "leaveYourPhone": "lasciare il telefono ed è ",
   "sendFastFee": "Veloce",
   "sendAdvancedSettings": "Impostazioni avanzate",
   "backupSettingsPhysicalBackup": "Backup fisico",
-  "importColdcardDescription": "Importa il codice QR del descrittore del portafoglio dal tuo Coldcard Q",
   "backupSettingsSecurityWarning": "Avviso di sicurezza",
-  "sendScheduleFor": "Programma per {date}",
-  "@sendScheduleFor": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addressCardUnusedLabel": "Non usato",
-  "receivePayjoinInProgress": "Payjoin in corso",
-  "pinButtonRemove": "Rimuovere il PIN di sicurezza",
-  "transactionDetailLabelAddressNotes": "Note di indirizzo",
-  "coldcardInstructionsTitle": "Istruzioni Coldcard Q",
-  "transactionOrderLabelReferenceNumber": "Numero di riferimento",
   "backupWalletHowToDecide": "Come decidere?",
-  "screenshotLabel": "Schermata",
   "receiveLightning": "Lightning",
-  "sendRecipientAddressOrInvoice": "Indirizzo o fattura del destinatario",
   "swapProgressPending": "Swap in attesa",
   "exchangeDcaAddressLabelBitcoin": "Indirizzo Bitcoin",
-  "loadingBackupFile": "Caricamento file di backup...",
-  "receiveAddressCopied": "Indirizzo copiato negli appunti",
-  "backupSettingsKeyServer": "Server delle chiavi",
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
   "addressCardIndexLabel": "Indice: ",
   "cancel": "Annulla",
   "walletDetailsWalletFingerprintLabel": "Impronta portafoglio (fingerprint)",
-  "testBackupCreatedAt": "Creato il:",
   "transactionStatusPending": "In attesa",
   "settingsTermsOfServiceTitle": "Termini di servizio",
-  "importQrDeviceScanning": "Scansione...",
   "testBackupConfirm": "Conferma",
-  "backupWalletChooseVaultLocationTitle": "Scegli la posizione della cassaforte",
-  "receiveCopyAddressOnly": "Solo indirizzo di copia o di scansione",
   "testBackupLastBackupTest": "Ultima verifica del backup: {timestamp}",
   "@testBackupLastBackupTest": {
     "placeholders": {
@@ -868,54 +374,25 @@
   "coreSwapsChainExpired": "Swap scaduto",
   "transactionListYesterday": "Ieri",
   "walletButtonReceive": "Ricevi",
-  "replaceByFeeActivatedLabel": "Replace-By-Fee (RBF) attivato",
   "sendPaymentProcessing": "Pagamento in corso. Potrebbe volerci fino a un minuto",
-  "receivePayjoinFailQuestion": "Non hai tempo di aspettare o il Payjoin non è riuscito da parte del mittente?",
-  "importWatchOnlyDerivationPath": "Percorso di derivazione",
   "sendErrorBroadcastFailed": "La transazione non è stata trasmessa. Controlla la tua connessione di rete e riprova.",
-  "backupWalletHowToDecideVaultModalTitle": "Come decidere",
-  "testBackupEncryptedVaultTag": "Facile e semplice (1 minuto)",
-  "testCompletedSuccessTitle": "Verifica completata con successo!",
-  "addressViewCopyAddress": "Copia indirizzo",
   "receiveBitcoin": "Bitcoin",
-  "pinAuthenticationTitle": "Autenticazione",
   "receiveVerifyAddressLedger": "Verifica l'indirizzo su Ledger",
-  "howToDecideButton": "Come decidere?",
-  "testBackupFetchingFromDevice": "Recupero dal dispositivo in corso.",
-  "backupWalletInstructionNoDigitalCopies": "Non fare copie digitali del backup. Scrivilo su un pezzo di carta o incidilo su metallo.",
   "replaceByFeeFastestDescription": "Consegna stimata ~ 10 minuti",
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2..",
   "transactionSwapInfoChainDelay": "Gli swap on-chain possono richiedere un po' di tempo per completarsi a causa dei tempi di conferma della blockchain.",
   "sellExchangeRate": "Tasso di cambio",
   "transactionListToday": "Oggi",
   "autoswapWarningDescription": "Il trasferimento automatico evita che tu tenga per errore troppo denaro nel portafoglio Pagamenti istantanei, che non è sicuro per la conservazione a lungo termine.",
   "autoswapRecipientWalletPlaceholderRequired": "Seleziona un portafoglio Bitcoin *",
-  "coreScreensConfirmSend": "Conferma invio",
   "transactionDetailLabelSwapStatus": "Stato dello swap",
   "typeLabel": "Tipo: ",
   "amountLabel": "Importo",
-  "psbtInstructions": "Istruzioni",
   "swapProgressCompletedMessage": "Wow, hai aspettato! Lo swap è stato completato.",
   "swapInternalTransferTitle": "Swap interno",
   "navigationTabExchange": "Exchange",
   "autoswapRecipientWalletPlaceholder": "Seleziona un portafoglio Bitcoin",
-  "enterYourBackupPinTitle": "Inserisci il backup {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "backupSettingsExporting": "Esportazione...",
-  "receiveDetails": "Dettagli",
   "sendCustomFee": "Commissione personalizzata",
   "sendAmount": "Importo",
-  "swapErrorInsufficientFunds": "Impossibile creare la transazione. Probabilmente i fondi non sono sufficienti per coprire l'importo e le commissioni.",
-  "receiveNoteLabel": "Nota",
-  "recoverViaCloudDescription": "Recuperare il backup tramite cloud utilizzando il PIN.",
-  "receiveInvoiceExpired": "Fattura scaduta",
   "autoswapMinimumThresholdErrorSats": "Il saldo minimo è {amount} sats",
   "@autoswapMinimumThresholdErrorSats": {
     "placeholders": {
@@ -925,29 +402,16 @@
     }
   },
   "coreSwapsLnReceiveRefundable": "Lo swap è pronto per il rimborso.",
-  "pasteInputDefaultHint": "Incolla un indirizzo di pagamento o una fattura",
-  "encryptedVaultRecommendationText": "Non sei sicuro e hai bisogno di più tempo per conoscere le buone pratiche di sicurezza del backup.",
   "appStartupContactSupportButton": "Supporto di contatto",
-  "howToDecideVaultLocationText1": "I provider cloud come Google o Apple non avranno accesso ai tuoi bitcoin, perché la password di crittografia è troppo forte. Potrebbero accedervi solo nell'improbabile caso in cui si accordassero con il server delle chiavi (il servizio online che conserva la password di crittografia). Se il server delle chiavi venisse violato, i tuoi bitcoin protetti tramite il cloud di Google o Apple potrebbero essere a rischio.",
   "receiveFeeExplanation": "Questa commissione sarà detratta dall'importo inviato",
   "sendSwapRefundCompleted": "Rimborso dello swap completato",
   "sendConfirmSwap": "Conferma lo swap",
   "sendSending": "Inviare",
-  "backupButton": "Backup",
   "sendErrorConfirmationFailed": "Conferma non riuscita",
-  "notTestedStatus": "Non verificato",
-  "backupBestPracticesTitle": "Migliori pratiche di backup",
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "bitboxCubitDeviceNotFound": "Nessun dispositivo BitBox trovato. Collega il dispositivo e riprova.",
-  "swapContinue": "Continua",
   "transactionDetailLabelTransferFees": "Commissioni di swap",
   "backupSettingsNotTested": "Non verificato",
-  "googleDrivePrivacyMessage": "Google ti chiederà di condividere le informazioni personali con questa app.",
-  "errorGenericTitle": "Ops! Qualcosa non va",
   "receiveSwapID": "ID Swap",
   "backupWalletHowToDecideBackupModalTitle": "Come decidere",
-  "backupSettingsLabel": "Backup del portafoglio",
-  "coreSwapsActionClose": "Chiudi",
   "autoswapMaximumFeeError": "La soglia massima della commissione è {threshold}%",
   "@autoswapMaximumFeeError": {
     "placeholders": {
@@ -956,18 +420,11 @@
       }
     }
   },
-  "swapValidationEnterAmount": "Inserisci un importo",
   "exchangeLoginButton": "Accedi o registrati",
   "coreScreensFeePriorityLabel": "Priorità",
-  "coreScreensLogsTitle": "Log",
-  "testBackupErrorWalletMismatch": "Backup non corrisponde al portafoglio esistente",
-  "coldcardStep4": "Scansione del codice QR mostrato nel portafoglio Bull",
   "sendInvoicePaid": "Fattura pagata",
-  "autoswapRecipientWalletInfo": "Scegli quale portafoglio Bitcoin riceverà i fondi trasferiti (richiesto)",
   "swapContinueButton": "Continua",
   "sendSignWithLedger": "Firma con Ledger",
-  "pinSecurityTitle": "PIN di sicurezza",
-  "swapValidationPositiveAmount": "Inserisci un importo positivo",
   "addressLabel": "Indirizzo: ",
   "testBackupWalletTitle": "Verifica {walletName}",
   "@testBackupWalletTitle": {
@@ -977,128 +434,32 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "Ultima verifica del backup: ",
-  "whatIsWordNumberPrompt": "Qual è la parola numero {number}?",
-  "@whatIsWordNumberPrompt": {
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "backupKeyWarningMessage": "Attenzione: scegli con cura dove salvare la chiave di backup.",
   "exchangeAuthErrorMessage": "Si è verificato un errore, prova ad accedere di nuovo.",
-  "testBackupGoogleDrivePrivacyPart3": "lasciare il telefono ed è ",
-  "logSettingsErrorLoadingMessage": "Errore durante il caricamento dei log:␣",
   "swapMaxButton": "MAX",
   "transactionSwapStatusTransferStatus": "Stato dello swap",
-  "backupKeyTitle": "Chiave di backup",
   "sendSlowPaymentWarning": "Avviso di pagamento lento",
-  "quickAndEasyTag": "Veloce e facile",
-  "coldcardStep10": "Fai clic sui pulsanti per firmare la transazione sulla Coldcard.",
   "sendErrorAmountBelowSwapLimits": "L'importo è inferiore ai limiti di swap",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Valuta di trasferire fondi nel portafoglio Pagamenti istantanei per effettuare pagamenti più piccoli.",
-  "autoswapDefaultWalletLabel": "Portafoglio Bitcoin",
-  "autoswapRecipientWallet": "Portafoglio Bitcoin di destinazione",
-  "pickPasswordOrPinButton": "Scegli invece: {pinOrPassword} >>",
-  "@pickPasswordOrPinButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "autoswapWarningSettingsLink": "Portami alle impostazioni del trasferimento automatico",
-  "backupSettingsKeyWarningExample": "Ad esempio, se si utilizza Google Drive per il file di backup, non utilizzare Google Drive per la chiave di backup.",
-  "testBackupEncryptedVaultDescription": "Backup anonimo con crittografia forte utilizzando il cloud.",
   "addressViewChangeType": "Resto",
-  "confirmLogoutTitle": "Conferma l'uscita",
   "swapTransferCompletedMessage": "Wow, hai aspettato! Lo swap è stato completato con successo.",
-  "encryptedVaultTag": "Facile e semplice (1 minuto)",
-  "testBackupGoogleDrivePrivacyPart4": "mai ",
   "sendCoinControl": "Controllo delle monete",
-  "navigationTabWallet": "Portafoglio",
-  "howToDecideBackupTitle": "Come decidere",
-  "savingToDevice": "Salvando il tuo dispositivo.",
-  "transactionDetailLabelPayoutAmount": "Importo accreditato",
   "oopsSomethingWentWrong": "Ops! Qualcosa non va",
   "bip85NoDefaultWalletError": "Nessun portafoglio Bitcoin predefinito trovato. Imposta un portafoglio predefinito e riprova.",
-  "pinStatusSettingUpDescription": "Impostazione del codice PIN in corso",
-  "enterYourPinTitle": "Inserisci il tuo {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapFromLabel": "Da",
-  "rbfOriginalTransaction": "Transazione originale",
-  "sendSelectCoins": "Seleziona monete",
-  "enterBackupKeyManuallyButton": "Inserisci la chiave di backup manualmente > >",
   "allSeedViewLoadingMessage": "Il caricamento potrebbe richiedere un po' di tempo se su questo dispositivo ci sono molte frasi di recupero.",
-  "backupWalletLastKnownEncryptedVault": "Ultima cassaforte crittografata nota: ",
   "sendAdvancedOptions": "Opzioni avanzate",
-  "usePasswordInsteadButton": "Usa invece: {pinOrPassword} >>",
-  "@usePasswordInsteadButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "coreSwapsLnSendFailedRefunding": "Lo swap verrà rimborsato a breve.",
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "swapValidationMinimumAmount": "Importo minimo è {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "testBackupDoNotShare": "NON CONDIVIDERLA MAI!",
   "backupSettingsViewVaultKey": "Chiave della cassaforte",
   "testBackupSuccessButton": "Ho capito",
   "doneButton": "Fatto",
   "coreSwapsLnReceivePending": "Lo swap non è ancora stato avviato.",
-  "backupWalletBestPracticesTitle": "Migliori pratiche di backup",
-  "memorizePasswordWarning": "È necessario memorizzare questo {pinOrPassword} per recuperare l'accesso al portafoglio. Deve essere di almeno 6 cifre. Se perdi questo {pinOrPassword} non puoi recuperare il backup.",
-  "@memorizePasswordWarning": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Google o cloud Apple: ",
-  "testWalletTitle": "Verifica {walletName}",
-  "@testWalletTitle": {
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
-  "backupWalletSuccessTestButton": "Verifica del backup",
   "replaceByFeeErrorFeeRateTooLow": "Devi aumentare il tasso di commissioni di rete di almeno 1 sat/vbyte rispetto alla transazione originale",
-  "receiveNoTimeToWait": "Non c'è tempo di aspettare, o il payjoin non è riuscito dal lato del mittente?",
   "allSeedViewNoSeedsFound": "Nessuna frase di recupero trovata.",
   "swapProgressRefundMessage": "Si è verificato un errore nello swap. Il rimborso è in corso.",
-  "decryptVaultButton": "Decifra la cassaforte",
-  "importColdcardInstructionsStep7": "Sul dispositivo mobile, toccare \"open camera\"",
   "testBackupStoreItSafe": "Conservalo in un posto sicuro.",
-  "enterBackupKeyLabel": "Inserisci la chiave di backup",
-  "securityWarningTitle": "Avviso di sicurezza",
   "never": "mai ",
   "testBackupWhatIsWordNumber": "Qual è la parola numero {number}?",
   "@testBackupWhatIsWordNumber": {
@@ -1108,10 +469,7 @@
       }
     }
   },
-  "torSettingsEnableProxy": "Abilita Tor Proxy",
-  "recoveryPhraseTitle": "Scrivi la tua frase di recupero\nnell'ordine corretto",
   "addressViewReceiveType": "Ricezione",
-  "coldcardStep11": "La Coldcard Q ti mostrerà il suo codice QR.",
   "swapDoNotUninstallWarning": "Non disinstallare l'app finché lo swap non sarà completato!",
   "sendSubmarineSwap": "Submarine swap",
   "allSeedViewSecurityWarningTitle": "Avviso di sicurezza",
@@ -1124,88 +482,35 @@
     }
   },
   "coreSwapsLnReceiveExpired": "Swap scaduto.",
-  "sendBuildingTransaction": "Operazione di costruzione...",
-  "pickPasswordInsteadButton": "Scegli invece una password >>",
   "coreScreensSendNetworkFeeLabel": "Commissione di rete per l'invio",
   "backupWalletEncryptedVaultDescription": "Backup anonimo con crittografia forte utilizzando il cloud.",
   "sellRateExpired": "Tasso di cambio scaduto. Aggiornamento in corso…)",
-  "importMnemonicTransactions": "{count} transazioni",
-  "@importMnemonicTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "Replace-By-Fee (RBF)",
   "settingsSuperuserModeUnlockedMessage": "Modalità Superuser sbloccata!",
-  "pickPinInsteadButton": "Scegli invece un PIN >>",
-  "backupWalletVaultProviderCustomLocation": "Posizione personalizzata",
   "transactionListOngoingTransfersDescription": "Questi swap sono attualmente in corso. I fondi sono al sicuro e saranno disponibili quando lo swap sarà completato.",
   "autoswapMaxFeeLabel": "Commissione massima di swap",
-  "importMnemonicBalance": "Saldo: {amount}",
-  "@importMnemonicBalance": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "Nome del portafoglio",
-  "receiveAddLabel": "Aggiungi l'etichetta",
-  "receiveInvoiceExpiry": "La fattura scade in {time}",
-  "@receiveInvoiceExpiry": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "condiviso con Bull Bitcoin.",
   "transactionStatusTransferExpired": "Swap scaduto",
-  "backupWalletInstructionLosePhone": "Senza un backup, se perdi o rompi il telefono, o se disinstalli l'app Bull Bitcoin, i tuoi bitcoin andranno persi per sempre.",
   "coreSwapsLnReceiveCompleted": "Lo swap è stato completato.",
-  "backupWalletErrorGoogleDriveSave": "Impossibile salvare su Google Drive",
-  "receiveBitcoinTransactionWillTakeTime": "La transazione Bitcoin richiederà un po 'per confermare.",
   "addressViewChangeAddressesDescription": "Mostra gli indirizzi di resto del portafoglio",
   "settingsScreenTitle": "Impostazioni",
   "transactionDetailLabelTransferFee": "Commissione di swap",
-  "recoverButton": "Recuperare",
   "transactionNetworkLiquid": "Liquid",
-  "sendSigningTransaction": "Firma della transazione in corso...",
   "coreSwapsStatusCompleted": "Completato",
   "swapProgressTitle": "Swap interno",
-  "pinButtonConfirm": "Conferma",
-  "coldcardStep2": "Aggiungi una passphrase se ne hai una (facoltativo)",
   "coreWalletTransactionStatusConfirmed": "Confermato",
-  "importQrDevicePassportStep12": "Configurazione completata.",
-  "importMnemonicImporting": "Importazione in corso...",
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Non sei sicuro e hai bisogno di più tempo per conoscere le pratiche di sicurezza di backup.",
   "backupWalletImportanceWarning": "Senza un backup, alla fine perderai l'accesso ai tuoi soldi. È fondamentale fare un backup.",
   "autoswapMaxFeeInfoText": "Se la commissione di swap totale è superiore alla percentuale impostata, lo swap automatico sarà bloccato",
-  "backupWalletSuccessDescription": "Ora verifichiamo il backup per assicurarci che tutto sia stato fatto correttamente.",
-  "rbfBroadcast": "Trasmetti",
-  "sendEstimatedDeliveryFewHours": "poche ore",
-  "importWatchOnlyScriptType": "Tipo di script",
   "transactionStatusSwapFailed": "Scambio non riuscito",
   "continueButton": "Continua",
   "transactionSwapDescLnReceiveFailed": "Si è verificato un problema con il tuo swap. Contatta il supporto se i fondi non vengono restituiti entro 24 ore.",
   "sendErrorBuildFailed": "Impossibile preparare questo pagamento. Riprova.",
   "transactionDetailSwapProgress": "Avanzamento dello swap",
-  "backupWalletInstructionLoseBackup": "Se si perde il backup di 12 parole, non si potrà recuperare l'accesso al portafoglio Bitcoin.",
   "swapTransferPendingTitle": "Swap in attesa",
-  "mempoolCustomServerSaveSuccess": "Server personalizzato salvato con successo",
   "sendErrorBalanceTooLowForMinimum": "Saldo troppo basso per importo minimo di swap",
   "testBackupSuccessMessage": "Sei in grado di recuperare l'accesso a un portafoglio Bitcoin perso",
-  "transactionDetailLabelOrderStatus": "Stato dell'ordine",
-  "mempoolCustomServerDelete": "Elimina",
-  "importColdcardImporting": "Importazione portafoglio Coldcard...",
   "coreScreensPageNotFound": "Pagina non trovata",
   "swapInfoDescription": "Esegui swap di Bitcoin tra i tuoi portafogli in modo semplice. Tieni nel portafoglio Pagamenti istantanei solo i fondi per le spese di tutti i giorni.",
   "autoswapSaveButton": "Salva",
-  "encryptedVaultStatusLabel": "Cassaforte crittografata",
-  "sendConfirmSend": "Conferma invio",
-  "sendDeviceConnected": "Dispositivo collegato",
   "swapErrorAmountAboveMaximum": "Importo superiore al massimo importo swap: {max} sats",
   "@swapErrorAmountAboveMaximum": {
     "placeholders": {
@@ -1216,51 +521,20 @@
   },
   "swapTotalFees": "Commissioni totali",
   "receiveContinue": "Continua",
-  "testBackupLastKnownVault": "Ultima cassaforte nota: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "Lo scambio è in corso. La fattura sarà pagata in pochi secondi.",
-  "backupWalletSavingToDeviceTitle": "Salvataggio sul dispositivo in corso.",
   "coreSwapsLnSendClaimable": "Lo swap è pronto per la riscossione.",
   "autoswapRecipientWalletLabel": "Portafoglio Bitcoin di destinazione",
   "coreScreensConfirmTransfer": "Conferma lo swap",
   "receiveCopyInvoice": "Copia fattura",
-  "googleDriveSignInMessage": "Dovrai accedere a Google Drive",
-  "importMnemonicSelectType": "Seleziona il tipo di portafoglio da importare",
   "swapTransferAmount": "Importo dello swap",
-  "feePriorityLabel": "Priorità",
   "coreScreensToLabel": "A",
   "backupSettingsTestBackup": "Verifica il backup",
-  "coreSwapsActionRefund": "Rimborso",
-  "viewLogsLabel": "Visualizza i log",
-  "sendSwapTimeEstimate": "Tempo stimato: {time}",
-  "@sendSwapTimeEstimate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Keystone",
-  "coreSwapsActionClaim": "Riscuoti",
-  "testBackupEnterKeyManually": "Inserisci la chiave di backup manualmente > >",
-  "allWordsSelectedMessage": "Hai selezionato tutte le parole",
-  "testBackupErrorSelectAllWords": "Seleziona tutte le parole",
-  "sendScanBitcoinQRCode": "Scansiona qualsiasi codice QR Bitcoin o Lightning da pagare con bitcoin.",
   "toLabel": "A",
   "sendConfirm": "Conferma",
-  "sendInsufficientFunds": "Fondi insufficienti",
   "sendSuccessfullySent": "Inviati con successo",
   "sendSwapAmount": "Importo di swap",
   "autoswapTitle": "Impostazioni Auto Swap",
   "sellInteracTransfer": "Trasferimento di denaro via email",
-  "createdAtLabel": "Creato il:",
-  "pinConfirmMismatchError": "I PIN non corrispondono",
   "autoswapMinimumThresholdErrorBtc": "Il saldo minimo è {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "placeholders": {
@@ -1269,40 +543,18 @@
       }
     }
   },
-  "receiveLiquidNetwork": "Liquid",
   "autoswapSettingsTitle": "Impostazioni Auto Swap",
-  "receiveConfirmedInFewSeconds": "Sarà confermato in pochi secondi",
   "transactionDetailLabelSwapId": "ID Swap",
   "sendSwapFailed": "Lo swap non è riuscito. Il rimborso verrà effettuato a breve.",
-  "sendHardwareWallet": "Portafoglio hardware",
-  "sendUserRejected": "Operazione rifiutata sul dispositivo",
   "swapSubtractFeesLabel": "Sottrarre commissioni da importo",
-  "receiveNetworkUnavailable": "{network} non è attualmente disponibile",
-  "@receiveNetworkUnavailable": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
   "backupWalletPhysicalBackupTitle": "Backup fisico",
-  "psbtImDone": "Ho finito",
   "torSettingsTitle": "Impostazioni Tor",
-  "backupSettingsRevealing": "Recupero in corso...",
   "exchangeDcaAddressLabelLightning": "Indirizzo Lightning",
-  "addressViewTitle": "Dettagli dell'indirizzo",
-  "sendDeviceDisconnected": "Dispositivo staccato",
-  "autoswapRecipientWalletDefaultLabel": "Portafoglio Bitcoin",
   "transactionSwapDescLnReceiveClaimable": "La transazione on-chain è stata confermata. Ora stiamo riscuotendo i fondi per completare lo swap.",
   "swapProgressPendingMessage": "Lo swap è in corso. Le transazioni Bitcoin possono richiedere un po' di tempo per essere confermate. Puoi tornare alla home e attendere.",
-  "broadcastSignedTxBroadcasting": "Trasmissione in corso...",
   "broadcastSignedTxBroadcastError": "Non siamo riusciti a trasmettere la tua transazione. Controlla la tua connessione a internet e riprova.",
   "broadcastSignedTxErrorInvalidTransaction": "Questa non sembra una transazione firmata valida. Assicurati di aver incollato il PSBT o la transazione completi.",
   "broadcastSignedTxErrorInvalidPushTx": "Non siamo riusciti a leggere una transazione da questo tag. Prova a scansionare di nuovo.",
-  "receivePayjoinActivated": "Payjoin attivato",
-  "chooseVaultLocationTitle": "Scegli la posizione della cassaforte",
-  "testBackupEncryptedVaultTitle": "Cassaforte crittografata",
-  "encryptedVaultDescription": "Backup anonimo con crittografia forte utilizzando il cloud.",
   "swapAmountLabel": "Importo",
   "replaceByFeeFeeRateDisplay": "Tasso di commissione: {feeRate} sat/vbyte",
   "@replaceByFeeFeeRateDisplay": {
@@ -1312,23 +564,11 @@
       }
     }
   },
-  "importColdcardScanPrompt": "Scansiona il codice QR dal tuo Coldcard Q",
   "backupSettingsEncryptedVault": "Cassaforte crittografata",
   "autoswapAlwaysBlockInfoDisabled": "Se disattivato, potrai scegliere di consentire uno swap automatico bloccato a causa di commissioni elevate",
   "sendErrorInsufficientBalanceForPayment": "Non ci sono abbastanza fondi per coprire questo pagamento",
-  "testBackupPhysicalBackupTitle": "Backup fisico",
-  "coldcardStep15": "Ora è pronto a trasmettere! Non appena si fa clic sulla trasmissione, la transazione verrà pubblicata sulla rete Bitcoin e i fondi saranno inviati.",
-  "comingSoonDefaultMessage": "Questa funzione è attualmente in fase di sviluppo e sarà disponibile presto.",
-  "enterBackupKeyManuallyTitle": "Inserire la chiave di backup manualmente",
   "backupSettingsStartBackup": "Avvia il backup",
-  "sendReceiveAmount": "Ricevi l'importo",
-  "willNot": "non lo farà ",
-  "pinManageDescription": "Gestione del PIN di sicurezza",
-  "mempoolNetworkLiquidTestnet": "Testnet Liquid",
   "autoswapMaxBalanceLabel": "Saldo massimo del portafoglio istantaneo",
-  "satsBitcoinUnitSettingsLabel": "Unità di visualizzazione in sats",
-  "customLocationRecommendation": "Posizione personalizzata: ",
-  "receiveDescription": "Descrizione (facoltativa)",
   "amountRequestedLabel": "Quantità richiesta: {amount}",
   "@amountRequestedLabel": {
     "placeholders": {
@@ -1338,14 +578,8 @@
     }
   },
   "swapProgressRefunded": "Swap rimborsato",
-  "autoswapSelectWallet": "Seleziona un portafoglio Bitcoin",
   "autoswapRecipientWalletRequired": "#",
-  "importWatchOnlyCancel": "Annulla",
   "exchangeSettingsSecuritySettingsTitle": "Impostazioni di sicurezza",
-  "autoswapInfoSettingsButton": "Configura le impostazioni",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
   "autoswapInfoRemindLater": "Ricordamelo più tardi",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -1353,10 +587,6 @@
   "autoswapInfoTitle": "Trasferimento automatico consigliato",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "Ho capito, non mostrare più",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
   },
   "retry": "Riprova",
   "@retry": {
@@ -1371,20 +601,12 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "priceFailedToLoad": "Impossibile caricare il prezzo",
-  "statusScreenTryAgain": "Riprova",
-  "statusScreenContinue": "Continua",
-  "autoswapWarningExplanationBold": "automaticamente",
   "sendSelfTransfer": "Trasferimento a sé",
   "autoswapInfoConsentMessage": "Il trasferimento automatico è attivo, ma non partirà finché non darai il tuo consenso. Vuoi mantenerlo attivo?",
   "mempoolServerStatusUnknown": "Sconosciuto",
   "appInitErrorTitle": "Impossibile avviare l'app",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "Si è verificato un errore durante l'avvio. Riavvia l'app. Se il problema persiste, condividi i tuoi log e contatta il supporto.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "Condividi i log",
   "@appInitErrorShareLogsButton": {
@@ -1413,30 +635,6 @@
   "getStartedButton": "Inizia",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Chiaro",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Scuro",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "Sistema",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Contribuisco",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "Non contribuisco",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Log standard",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "Usa il tuo backup",
   "@appInitErrorHasBackupTitle": {
@@ -1469,7 +667,6 @@
   "coreScreensUnknown": "Sconosciuto",
   "coreScreensFetchFailed": "Impossibile recuperare la transazione {txid} da Electrum.",
   "coreScreensInputResolutionFailed": "Input non trovato: l'output {vout} di {parentTxId} non esiste.",
-  "coreScreensParseFailed": "Analisi della transazione fallita: {message}.",
   "coreScreensNoServersAvailable": "Nessun server Electrum disponibile.",
   "addressViewerTitle": "Indirizzo",
   "viewerTapToCopy": "Tocca per copiare",
@@ -1487,7 +684,6 @@
   "autoswapTargetBalanceLabel": "Saldo obiettivo del portafoglio istantaneo",
   "autoswapMaximumBalanceLabel": "Saldo massimo del portafoglio istantaneo",
   "appStartupContactSupportMessage": "Contatta il supporto su app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox è supportato solo su Android",
   "bitcoinPriceExchangeRateUnavailable": "Tasso di cambio non disponibile. Riprova più tardi.",
   "allSeedViewErrorFetch": "Impossibile caricare le frasi di recupero. Riprova.",
   "@allSeedViewErrorFetch": {
@@ -1498,16 +694,9 @@
     "description": "Error shown when seed deletion fails"
   },
   "sendEstimatedDeliveryHours": "ore",
-  "mempoolErrorUnexpected": "Si è verificato un errore imprevisto",
-  "mempoolErrorUpdateSettingsFailed": "Impossibile aggiornare le impostazioni: {error}",
-  "coreScreensUnexpectedError": "Errore imprevisto: {message}.",
   "walletButtonCoins": "Gestisci monete",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Sincronizza",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{1 selezionata} other{{count} selezionate}}",
   "@coinsSelectedCount": {
@@ -1521,13 +710,10 @@
   "logsShareOptionExport": "Esporta",
   "logsExportedMessage": "Log esportati",
   "logsExportFailedMessage": "Impossibile esportare i log",
-  "receivePayjoinNoUtxos": "Ricevi prima dei fondi per abilitarlo.\nPer usare il Payjoin servono degli UTXO.",
   "receiveLiquidRiskDisclosureLabel": "I pagamenti saranno convertiti in Liquid L-BTC (non BTC). Scopri di più.",
-  "walletLiquidRiskDisclosureLabel": "Questi fondi sono Liquid L-BTC (non BTC). Scopri di più.",
   "liquidRiskDisclosureSemanticLabel": "Apri l'informativa sui rischi di Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "Informativa sui rischi di Liquid Bitcoin del Portafoglio Pagamenti Istantanei",
   "liquidRiskDisclosureBody": "I fondi nel portafoglio Pagamenti istantanei non sono Bitcoin \"veri\". Sono Bitcoin della rete Liquid (L-BTC), un token garantito da Bitcoin che esiste su un registro separato chiamato \"sidechain\".\n\nOgni Liquid Bitcoin è garantito 1:1 da Bitcoin veri tramite un meccanismo di ancoraggio (peg) trasparente, gestito da una federazione di 15 aziende. Le riserve di Bitcoin detenute dalla Federazione Liquid sono completamente verificabili, e chiunque può controllare che ogni Liquid Bitcoin sia garantito da un Bitcoin vero.\n\nTenere denaro sulla rete Liquid è molto più sicuro che usare un portafoglio custodial tradizionale o un exchange. Tuttavia, tenere i tuoi soldi in Liquid Bitcoin nel portafoglio Pagamenti istantanei è molto meno sicuro che tenerli in Bitcoin veri nel portafoglio Bitcoin sicuri.\n\nI pagamenti sulla rete Liquid sono più veloci, più economici e più riservati dei normali pagamenti Bitcoin. Hai la piena autocustodia dei Liquid Bitcoin nel portafoglio Pagamenti istantanei e non ti serve il permesso di nessuno per inviare e ricevere pagamenti.\n\nSei pienamente ed esclusivamente responsabile di proteggere l'accesso al backup del tuo portafoglio: senza di esso nessuno potrà ripristinare l'accesso ai tuoi Liquid Bitcoin.\n\nIl valore reale degli L-BTC dipende dalla possibilità di riscattarli in cambio di Bitcoin veri, che a sua volta dipende dai fornitori di swap che fanno parte della rete Liquid, che a loro volta dipendono dal fatto che la federazione della rete Liquid non venga mai compromessa o chiusa.\n\nIn altre parole, se i membri della federazione della rete Liquid non potessero o non volessero più riscattare i tuoi Liquid Bitcoin in cambio di Bitcoin veri, i token L-BTC perderebbero tutto il loro valore.\n\n> Raccomandazione\n> Tieni solo piccole somme nel portafoglio Pagamenti istantanei. Tieni i tuoi risparmi nel portafoglio Bitcoin sicuri o in un hardware wallet importato.\n\n## Che cos'è il portafoglio Pagamenti istantanei?\n\nOgni volta che ricevi un pagamento sulla rete Lightning con il portafoglio Pagamenti istantanei, i fondi del mittente vengono in realtà ricevuti da un fornitore di swap terzo, convertiti in Liquid Bitcoin e inviati al tuo portafoglio.\n\nOgni volta che invii un pagamento sulla rete Lightning con questo portafoglio, in realtà invii un pagamento in Liquid Bitcoin a un fornitore di swap terzo, che lo converte in Bitcoin veri sulla rete Lightning e invia un pagamento Lightning al destinatario.\n\nQuesti swap sono completamente non custodial e trustless: il fornitore di swap non ha alcun modo di rubare i tuoi fondi. Bull Bitcoin non partecipa a queste transazioni di swap e non richiede né conserva alcun dato personale.\n\n## Cosa devo fare con questo portafoglio?\n\nIl portafoglio Pagamenti istantanei serve a ricevere pagamenti in Bitcoin (o acquistare Bitcoin) e inviare pagamenti in Bitcoin (o vendere Bitcoin) nella vita di tutti i giorni, senza pagare le commissioni della rete Bitcoin.\n\nSe sei un esercente o stai accumulando Bitcoin, usa questo portafoglio per ricevere pagamenti sotto 0,01 BTC e, quando hai accumulato più di 0,01 BTC, trasferisci quei Bitcoin nel portafoglio Bitcoin sicuri o in un altro portafoglio Bitcoin in autocustodia.\n\nSe vuoi spendere i tuoi Bitcoin, trasferisci una piccola somma nel portafoglio Pagamenti istantanei e usala per le tue spese. Quando i fondi nel portafoglio Pagamenti istantanei finiscono, basta ricaricarlo.\n\n## Che cos'è il trasferimento automatico (auto-swap) e come funziona?\n\nIl trasferimento automatico, chiamato anche auto-swap, è una funzione ideata da Bull Bitcoin che converte automaticamente i Bitcoin della rete Liquid (L-BTC) in Bitcoin (BTC) quando l'importo di L-BTC nel tuo portafoglio raggiunge una soglia stabilita.\n\nIl trasferimento automatico è attivo per impostazione predefinita:\n\n- **Saldo massimo del portafoglio istantaneo:** 0,01 BTC\n- **Saldo obiettivo dopo il trasferimento automatico:** 0,005 BTC\n- **Importo minimo di trasferimento:** 0,005 BTC\n\nQuando il saldo raggiunge 0,01 BTC, appena apri l'app viene avviato un trasferimento e tutti i fondi oltre 0,005 BTC vengono convertiti da L-BTC a BTC.\n\n### Esempio\n\nSe hai 0,012 L-BTC e il trasferimento automatico è attivo, viene avviato un trasferimento di 0,007 L-BTC: ti restano 0,005 L-BTC e il tuo saldo in BTC aumenta di 0,007 BTC.\n\n## Come faccio a ricaricare o prelevare L-BTC dal portafoglio Pagamenti istantanei?\n\nPer ricaricare il portafoglio con Bitcoin \"veri\", tocca \"Ricevi\" e scegli \"Lightning\". Per prelevare L-BTC, tocca \"Invia\" e incolla una fattura Lightning.\n\n## Come funziona il backup?\n\nIl portafoglio Pagamenti istantanei usa le stesse parole della frase di recupero del portafoglio Bitcoin sicuri. Ti basta un solo backup per entrambi i portafogli.\n\n## Devo usare il portafoglio Pagamenti istantanei invece di un portafoglio Lightning non custodial?\n\nUn portafoglio Lightning non custodial come Phoenix Wallet ti offre un livello di sicurezza più alto. Poiché dovrai occuparti della gestione dei canali Lightning, potrebbe essere meno comodo e più difficile da usare.\n\nPoiché aprire e chiudere i canali Lightning richiede transazioni on-chain, e probabilmente dovrai pagare una commissione ai fornitori di servizi Lightning, in alcuni casi usare un portafoglio Lightning completamente non custodial può costare di più.\n\nSe puoi e vuoi usare un portafoglio Lightning puro e completamente non custodial, ti consigliamo vivamente di provare Phoenix Wallet.\n\n## Quali sono le commissioni di transazione?\n\nOgni pagamento in entrata o in uscita dal portafoglio Pagamenti istantanei comporta due transazioni sulla rete Liquid. Di solito sono molto piccole, intorno a 0,00000050 BTC (50 sats).\n\nSe ricevi o invii pagamenti Lightning con il portafoglio Bitcoin sicuri, a ogni pagamento dovrai pagare due transazioni Bitcoin on-chain, che possono costare parecchio.\n\nInoltre, il fornitore di swap può applicare commissioni di swap. Attualmente il fornitore di swap (Boltz) applica queste commissioni:\n\n- **Ricezione di pagamenti Lightning nel portafoglio Pagamenti istantanei:** 0,25%\n- **Invio di pagamenti Lightning dal portafoglio Pagamenti istantanei:** 0,1%\n- **Ricezione di pagamenti Lightning nel portafoglio Bitcoin sicuri:** 0,5%\n- **Invio di pagamenti Lightning dal portafoglio Bitcoin sicuri:** 0,1%\n",
-  "sendCoordinatingPayjoinTransaction": "Coordinamento di una transazione Payjoin.",
   "sendErrorInvoiceExpired": "Questa fattura è scaduta. Chiedi al destinatario una nuova fattura.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Tocca il tuo Coldcard per ricevere la transazione firmata via NFC",
@@ -1585,7 +771,6 @@
   "copiedToClipboard": "Copiato negli appunti",
   "recipientsTypeConfidentialSepaDescription": "I prelievi appaiono come un trasferimento a sé stessi con il nome del proprio conto",
   "sellPayoutBalance": "Aggiungi al saldo del mio account",
-  "sellPayoutTitle": "Seleziona destinatario",
   "torSettingsExternalProxyUnavailable": "Proxy SOCKS5 non disponibile",
   "walletSpExperimental": "Sperimentale",
   "walletSpTitle": "Silent Payments",
@@ -1601,8 +786,6 @@
   "swapErrorRouteUnavailable": "Lo swap da {fromNetwork} a {toNetwork} non è disponibile.",
   "swapErrorRouteUnavailableGeneric": "Questo swap non è disponibile.",
   "feePrioritySlow": "Lenta",
-  "sendPayjoinFallbackCountdown": "Passaggio a un pagamento normale tra",
-  "sendSentWithoutPayjoin": "Inviato senza Payjoin: il destinatario non ha completato il Payjoin, quindi è stata trasmessa una transazione normale.",
   "sendUnconfidentialLiquidWarning": "Importo pubblico",
   "sendUnconfidentialLiquidWarningDescription": "Questo indirizzo Liquid non supporta le transazioni confidenziali. L'importo che invii sarà visibile pubblicamente sulla blockchain.",
   "sendErrorAddressNetworkMismatch": "Questo indirizzo appartiene a una rete diversa da quella del tuo portafoglio.",
@@ -1618,14 +801,6 @@
   "replaceByFeeUnverifiableTransaction": "Non è ancora stato possibile verificare questa transazione, quindi l'accelerazione è disattivata. Attendi che il portafoglio finisca la sincronizzazione.",
   "settingsPayjoinPrivacyGainExplanation": "Il Payjoin aumenta molto la privacy contro l'analisi della blockchain: smentisce il presupposto che tutti gli input di una transazione appartengano alla stessa persona. In cambio c'è un rischio: accettando un Payjoin, riveli uno dei tuoi UTXO alla controparte.",
   "settingsPayjoinV1DirectoryLeakExplanation": "Se la controparte usa una versione meno recente del Payjoin (v1) invece di quella attuale (v2), lo stesso UTXO può essere rivelato anche alla directory Payjoin, un servizio terzo usato per coordinare il Payjoin.",
-  "legacyBackupTitle": "Backup necessario",
-  "legacyBackupMessage": "Questa versione dell'app è troppo vecchia per essere aggiornata automaticamente. Per non perdere i tuoi bitcoin, scrivi la frase o le frasi di recupero qui sotto, poi elimina e reinstalla l'app.",
-  "legacyBackupWalletLabel": "Portafoglio",
-  "legacyBackupPassphraseLabel": "Passphrase",
-  "legacyBackupConfirm": "Ho scritto tutte le frasi di recupero e le passphrase qui sopra",
-  "legacyBackupReinstallMessage": "Elimina questa app e reinstallala dallo store. Durante la configurazione scegli di recuperare un portafoglio esistente e inserisci la tua frase di recupero.",
-  "legacyBackupReinstallTitle": "Prossimi passi",
-  "legacyBackupNoSeedsMessage": "Non è stato possibile leggere nessuna frase di recupero da questa installazione. NON eliminare l'app: contatta prima l'assistenza.",
   "settingsPayjoinSatsUnit": "sats",
   "comingSoonTitle": "Funzione in arrivo",
   "settingsWalletSettingsTitle": "Impostazioni dei portafogli",
@@ -1637,50 +812,16 @@
   "coreScreensOutputsExceedInputs": "Le uscite superano gli ingressi: questa transazione non è valida e la rete la rifiuterà.",
   "settingsDarkModeTitle": "Modalità scura",
   "backgroundTasksTitle": "Attività in background",
-  "blockedInSystemSettings": "Bloccato nelle impostazioni di sistema",
   "notificationsTitle": "Notifiche",
   "openSystemSettings": "Apri impostazioni di sistema",
   "sendErrorInvoiceExpiryTooShort": "Questa fattura scade troppo presto. Chiedi al destinatario una nuova fattura.",
-  "walletDeletionFailedOkButton": "OK",
-  "walletDetailsAddressTypeLabel": "Tipo di indirizzo",
-  "walletDeletionFailedTitle": "Eliminazione non riuscita",
-  "walletDeletionConfirmationCancelButton": "Annulla",
-  "walletDeletionConfirmationTitle": "Elimina portafoglio",
-  "walletDetailsDerivationPathLabel": "Percorso di derivazione",
-  "walletDetailsSignerDeviceNotSupported": "Non supportato",
-  "walletDeletionErrorGeneric": "Impossibile eliminare il portafoglio. Riprova.",
-  "walletDetailsUnnamedWalletFallback": "Portafoglio senza nome",
-  "walletDetailsDeletingMessage": "Eliminazione del portafoglio…",
-  "walletDetailsSignerLabel": "Firmatario",
-  "walletDeletionConfirmationDeleteButton": "Elimina",
-  "walletDeletionConfirmationMessage": "Sei sicuro di voler eliminare questo portafoglio?",
-  "walletDetailsDescriptorLabel": "Descrittore",
-  "walletDetailsSignerDeviceLabel": "Dispositivo di firma",
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "walletDetailsNetworkLabel": "Rete",
   "destinationExpectedType": "Inserisci o scansiona un {type} valido.",
   "exchangeAccessSignIn": "Accedi o crea un account",
   "networkFeatureUnavailable": "Questa funzione non è disponibile sulla rete selezionata.",
   "sendPayjoinSpendPaused": "Questo pagamento Payjoin è in pausa perché il portafoglio non può continuare in sicurezza. I suoi input restano riservati. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova questa proposta finché è ancora valida. Se è scaduta, controlla il pagamento in Transazioni prima di fare altro.",
   "walletSpendAwaitingObservation": "Non puoi spendere finché questo portafoglio non è sincronizzato e non ha rilevato i suoi pagamenti precedenti sulla rete. Aggiorna il portafoglio o usa \"Cerca transazioni mancanti\", poi riprova.",
   "walletSpendBusy": "Il portafoglio è occupato. Riprova tra un momento.",
-  "mempoolErrorTorNotRunning": "Impossibile raggiungere l'indirizzo .onion. Controlla che Tor/Orbot sia attivo e riprova.",
-  "torSettingsPortHelper": "Porta predefinita di Orbot: 9050",
-  "torSettingsDescUnknown": "Impossibile determinare lo stato di Tor. Controlla che Orbot sia installato e attivo.",
   "torSettingsExternalProxyTitle": "Proxy Tor esterno (avanzato)",
-  "torSettingsExternalProxyDescription": "Puoi usare Orbot in modalità VPN per far passare il traffico di rete di Bull attraverso Tor. Configurando qui sotto la porta SOCKS di Orbot, passa attraverso Tor solo il traffico di RecoverBull e dei server Bitcoin Electrum .onion.",
-  "torStatusReady": "Tor pronto",
-  "torStatusConnecting": "Connessione a Tor: {progress}%",
-  "torStatusNotStarted": "Tor non avviato",
-  "torStatusStopped": "Tor fermato",
-  "torStatusUnavailable": "Tor non disponibile",
-  "torStatusDetailsTitle": "Stato del Tor integrato",
-  "torStatusStateLabel": "Stato",
-  "torStatusTransportLabel": "Trasporto",
-  "torStatusProtectedTrafficLabel": "Traffico instradato tramite Tor",
-  "torStatusNotStartedDescription": "Il Tor integrato si avvia automaticamente quando serve a RecoverBull o a un server Bitcoin .onion.",
-  "torStatusTelemetryUnavailable": "Il motore Tor integrato non fornisce i percorsi dei circuiti né la velocità di trasferimento.",
-  "torStatusProxyEndpointLabel": "Endpoint SOCKS5",
   "coinsSweepTitle": "Sweep delle monete",
   "recoverbullVaultPassphraseNotIncluded": "Il tuo portafoglio ha una passphrase, ma questa cassaforte non la contiene. Conserva la passphrase insieme al backup: la sola cassaforte ripristina un portafoglio diverso.",
   "allSeedViewUnreadableEntries": "{count, plural, =1{1 elemento salvato non può essere letto e non viene mostrato.} other{{count} elementi salvati non possono essere letti e non vengono mostrati.}}",
@@ -1688,12 +829,8 @@
   "appStartupMissingSecretMessage": "Su questo dispositivo non c'è più la frase di recupero del tuo portafoglio. Inseriscila di nuovo per recuperare il portafoglio.",
   "appStartupRestoreSecretButton": "Inserisci la mia frase di recupero",
   "appStartupRestoreMismatch": "Questa frase di recupero appartiene a un altro portafoglio. Inserisci la frase del portafoglio presente su questo dispositivo.",
-  "sendRemainingBalance": "Invia il saldo restante",
-  "sendRemaining": "Restante",
   "sendRecipientNumber": "Destinatario {number}",
-  "sendRecipientAddressNumber": "Indirizzo del destinatario {number}",
   "sendToRecipientNumber": "A {number}",
-  "sendAddRecipient": "Aggiungi destinatario",
   "sendRemoveRecipient": "Rimuovi destinatario",
   "sendSelectedCoinsLabel": "Monete selezionate",
   "passphraseShow": "Mostra passphrase",
@@ -1704,7 +841,6 @@
   "walletDiscoveryFailed": "Impossibile completare la scansione del portafoglio. Riprova.",
   "backgroundPaymentCount": "{count, plural, =1{Hai ricevuto un pagamento} other{Hai ricevuto {count} pagamenti}}",
   "electrumRegtest": "Regtest",
-  "walletSpendReplacementUnavailable": "Non puoi aumentare la commissione finché questo portafoglio non vede il pagamento sulla rete. Aggiorna il portafoglio e riprova.",
   "passphraseWhitespaceWarning": "Gli spazi all'inizio o alla fine fanno parte della passphrase.",
   "passphraseBackupPrompt": "Inserisci la passphrase per verificare il backup.",
   "passphraseIncorrect": "Passphrase non corretta.",
@@ -1717,26 +853,17 @@
   "walletTypeWatchSigner": "Firma esterna",
   "swapErrorInvalidBitcoinAddress": "Inserisci un indirizzo Bitcoin valido",
   "swapErrorInvalidLiquidAddress": "Inserisci un indirizzo Liquid valido",
-  "walletShowAmountsTooltip": "Mostra importi",
-  "walletHideAmountsTooltip": "Nascondi importi",
   "swapReverseDirectionTooltip": "Inverti direzione",
   "destinationAmountFromQr": "{type} · {amount} sats dal QR",
   "sendRecipients": "Destinatari",
   "sendMultipleRecipients": "Più destinatari",
-  "sendMultipleRecipientsHint": "Paga più indirizzi con una sola transazione",
-  "sendMultipleUnavailable": "Non disponibile per questa destinazione",
   "sendAdd": "Aggiungi",
   "sendRecipient": "Destinatario",
   "sendMyWallet": "Il mio portafoglio",
   "sendRemoveOtherRecipients": "Rimuovere gli altri destinatari?",
   "sendRemoveOtherRecipientsMessage": "Gli altri destinatari verranno rimossi. Il destinatario 1 viene mantenuto.",
   "sendToMyWallet": "Invia al mio portafoglio",
-  "sendMyWalletAddressHint": "Viene usato un nuovo indirizzo di ricezione del portafoglio scelto.",
   "sendLiquidUnavailable": "Liquid non è disponibile con più destinatari",
-  "sendMultipleUnavailableLightning": "Non disponibile per fatture o indirizzi Lightning",
-  "sendMultipleUnavailableLiquid": "Non disponibile per i pagamenti Liquid",
-  "sendMultipleUnavailableAmount": "Non disponibile quando la richiesta di pagamento indica un importo",
-  "sendMultipleUnavailableSilent": "Non disponibile per i silent payment",
   "sendLightningInvoice": "Fattura Lightning",
   "sendRemove": "Rimuovi",
   "sendAmountSetByRequest": "Importo stabilito dalla richiesta di pagamento",
@@ -1752,16 +879,12 @@
   "sendSilentPaymentAddress": "Indirizzo silent payment",
   "sendPsbtRequest": "PSBT",
   "swapTransferDirection": "Inverti origine e destinazione",
-  "swapArkMinimum": "Importo minimo {amount} sats + commissioni di rete",
   "swapArkBelowMinimum": "Importo troppo basso. Il minimo è {amount} sats + commissioni",
   "swapArkFeeReview": "Le commissioni e l'importo ricevuto vengono confermati nel riepilogo successivo.",
   "swapArkRouteUnavailable": "Questo trasferimento non è disponibile.",
   "swapInternalTransferDescription": "Trasferisci Bitcoin tra i tuoi portafogli in modo semplice. Tieni nel portafoglio Pagamenti istantanei solo i fondi per le spese di tutti i giorni.",
   "networkRelaunchRequiredError": "La rete è cambiata dopo l'avvio dell'app. Chiudi e riapri l'app, poi riprova.",
-  "amountInputStartChanged": "Da ora gli importi si inseriscono in {currency}",
   "amountEnteredAtRate": "Hai inserito {amount} {currency} · tasso delle {time}",
-  "amountInputHeader": "Importi in",
-  "sendAmountLocked": "Inserisci prima un destinatario valido",
   "sendWholeBalanceTitle": "Inviare tutto il saldo?",
   "sendWholeBalanceDescription": "Tutto il saldo del portafoglio {wallet} viene inviato. La commissione di rete viene presa dal saldo, quindi nel portafoglio non resta nulla.",
   "sendAvailableBalanceTitle": "Inviare il saldo disponibile?",
@@ -1770,29 +893,23 @@
   "sendSelectedCoinsDescription": "Le monete spendibili selezionate escono dal portafoglio {wallet}. La commissione di rete viene presa da queste monete. Le altre monete restano nel portafoglio.",
   "sendRecipientGets": "Il destinatario riceve",
   "sendAllAction": "Invia tutto",
-  "sendYouSend": "Invii",
   "sendCustomRateMode": "Tasso (sat/vB)",
   "sendCustomTotalMode": "Totale (sats)",
-  "sendCustomApplyHint": "Conferma con il tasto ✓ della tastiera.",
   "sendCustomInvalid": "Inserisci una commissione valida.",
   "sendCustomSizeUnavailable": "Inserisci prima un importo per calcolare la dimensione della transazione.",
   "sendCustomSubOne": "Le transazioni sotto 1 sat/vB possono richiedere più tempo per essere confermate.",
   "sendPaymentChanged": "Il pagamento è cambiato. Controllalo di nuovo.",
   "sendCustomMinimumRate": "Minimo {rate} sat/vB.",
   "sendCustomMinimumTotal": "Minimo {amount} sats ({rate} sat/vB).",
-  "sendCustomEffectiveRate": "Tasso effettivo: {rate} sat/vB",
   "sendEdit": "Modifica",
   "sendClose": "Chiudi",
-  "sendBack": "Indietro",
   "sendBalance": "Saldo",
-  "sendEnteredQuote": "Hai inserito {amount} {currency} · tasso delle {time}",
   "sendFeeCustom": "Personalizzata",
   "sendFeeTimeFast": "~10 min",
   "sendCoinsInstead": "Scegli gli UTXO da spendere",
   "sendLeavePaymentTitle": "Uscire da questo pagamento?",
   "sendLeavePaymentDescription": "Il destinatario e l'importo inseriti verranno cancellati. Si aprirà la schermata Monete, dove potrai scegliere quali monete spendere.",
   "sendOpenCoins": "Apri Monete",
-  "sendSecureWalletDescription": "Portafoglio Bitcoin sicuri",
   "receiveAdvancedSettings": "Impostazioni avanzate",
   "receiveInto": "Ricevi su",
   "receiveRecipientMessage": "Messaggio per chi paga",
@@ -1808,7 +925,6 @@
   "receivePayjoinOn": "Payjoin attivo",
   "receivePayjoinSettings": "Impostazioni Payjoin",
   "receiveArrivesAsLiquid": "Arriva come L-BTC su Liquid.",
-  "receiveEnlargeQr": "Ingrandisci il codice QR",
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "receiveBelowMinimum": "Inserisci almeno {min} sats",
   "receiveAboveMaximum": "Inserisci al massimo {max} sats",
