@@ -305,11 +305,11 @@ final class AtlasSourceReport {
 /// A record cites the `file:line` of the constructor it describes. The file is
 /// what the pointer is checked against: a route is matched to the constructors
 /// the scan found in that file by kind, name and normalized path, a shell by
-/// its file and its exact line, falling back to order of appearance in that
-/// file when no shell sits on the cited line. A file that is gone, or that no
-/// longer declares the record's constructor, is a problem — that is the code
-/// having moved, which the empty-handed loading of a reviewer cannot recover
-/// from.
+/// its file and its exact line, falling back to the shells no other record
+/// claims, in file order, when no shell sits on the cited line. A file that is
+/// gone, or that no longer declares the record's constructor, is a problem —
+/// that is the code having moved, which the empty-handed loading of a reviewer
+/// cannot recover from.
 /// A line that has merely shifted is a warning: it sends a reader to the wrong
 /// line but names the same file, the comparison matches records by name and
 /// path rather than by line, and failing on it would make every unrelated edit
@@ -359,7 +359,51 @@ AtlasSourceReport compareManifestSources({
       'does not fail the check; refresh the source when you next edit the '
       'manifest.';
 
-  final shellOrdinals = <String, int>{};
+  // Pair every manifest shell with a scanned shell of its file, one to one. A
+  // cited line that holds a shell is direct evidence, so exact matches are
+  // resolved first, and only the pointers left over take the unassigned shells
+  // in file order. Pairing them all by position would let an earlier record
+  // consume the shell a later record cites, leaving two records pointing at the
+  // same line while one of them is wrong.
+  final shellPairs = <AtlasManifestEntry, AtlasRouteEntry>{};
+  final shellEntriesByFile = <String, List<AtlasManifestEntry>>{};
+  for (final entry in manifest.entries) {
+    if (entry.kind != 'shell') continue;
+    shellEntriesByFile.putIfAbsent(_fileOf(entry.source), () => []).add(entry);
+  }
+  for (final MapEntry(key: file, value: entries)
+      in shellEntriesByFile.entries) {
+    final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
+    final assigned = <int>{};
+    final pending = <AtlasManifestEntry>[];
+    for (final entry in entries) {
+      final index = shells.indexWhere((shell) => shell.source == entry.source);
+      if (index < 0 || assigned.contains(index)) {
+        pending.add(entry);
+        continue;
+      }
+      assigned.add(index);
+      shellPairs[entry] = shells[index];
+    }
+    var previous = -1;
+    for (final entry in pending) {
+      var index = -1;
+      for (
+        var candidate = previous + 1;
+        candidate < shells.length;
+        candidate++
+      ) {
+        if (assigned.contains(candidate)) continue;
+        index = candidate;
+        break;
+      }
+      if (index < 0) continue;
+      assigned.add(index);
+      previous = index;
+      shellPairs[entry] = shells[index];
+    }
+  }
+
   for (final entry in manifest.entries) {
     final file = _fileOf(entry.source);
     if (!File(p.join(root, file)).existsSync()) {
@@ -372,29 +416,18 @@ AtlasSourceReport compareManifestSources({
       continue;
     }
     if (entry.kind == 'shell') {
-      final ordinal = shellOrdinals.update(
-        file,
-        (value) => value + 1,
-        ifAbsent: () => 0,
-      );
-      final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
-      // A cited line that holds a ShellRoute is the strongest evidence this
-      // record is right, whatever its position among the manifest's shells.
-      // Only fall back to the ordinal when the line is not a shell, so a
-      // manifest order that disagrees with the file cannot pair two records
-      // with each other's line and then advise swapping them.
-      if (shells.any((shell) => shell.source == entry.source)) continue;
-      if (ordinal >= shells.length) {
+      final shell = shellPairs[entry];
+      if (shell == null) {
+        final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
         problems.add(
           '$manifestPath shell entry `${entry.id}` cites `${entry.source}`, '
           'which holds ${shells.length} ShellRoute'
           '${shells.length == 1 ? '' : 's'}, not the one this record '
-          'describes: a shell is matched by its file and order of '
-          'appearance.',
+          'describes: a shell is matched by its file and its line, or by '
+          'order of appearance when no other record owns that shell.',
         );
         continue;
       }
-      final shell = shells[ordinal];
       if (shell.source != entry.source) {
         warnings.add(drift(entry, shell.source, 'ShellRoute'));
       }

@@ -375,6 +375,30 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
       expect(report.warnings, isEmpty);
     });
 
+    test('does not give two records the same shell', () {
+      // Pointers `:99, :111` with the shells moved to `:111, :123`: the first
+      // record must not be sent to the line the second one cites, which would
+      // leave both records pointing at `:111` and make one of them wrong.
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:111'),
+        shellAt('lib/router.dart:123'),
+      ];
+      final entries = [
+        shell('root', 'lib/router.dart:99'),
+        shell('tabs', 'lib/router.dart:111'),
+      ];
+
+      final report = check(routes, entries);
+
+      expect(report.problems, isEmpty);
+      expect(report.warnings, hasLength(1));
+      expect(
+        report.warnings.single,
+        contains('is now at `lib/router.dart:123`'),
+      );
+    });
+
     test('stays silent when only the cited kind is wrong', () {
       write('lib/routes.dart', twoRoutes);
       final routes = [route('a', '/a', 'lib/routes.dart:3')];
