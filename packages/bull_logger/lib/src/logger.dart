@@ -96,7 +96,9 @@ class Logger {
         // Debug builds print the same sanitized content used for the file.
         if (kDebugMode) debugPrint(content.join('\t'));
       } catch (e) {
-        if (kDebugMode) debugPrint('[Logger listener failed] $e');
+        if (kDebugMode) {
+          debugPrint('[Logger listener failed] ${_describeError(e)}');
+        }
       } finally {
         _isLogging = false;
       }
@@ -347,7 +349,7 @@ class Logger {
     if (_isLogging) {
       _emitDirect(
         level: 'SEVERE',
-        message: message ?? error.toString(),
+        message: message ?? error.runtimeType.toString(),
         error: error.toString(),
         trace: trace.toString(),
       );
@@ -355,9 +357,9 @@ class Logger {
     }
 
     try {
-      logger.severe(message ?? error.toString(), error, trace);
+      logger.severe(message ?? error.runtimeType.toString(), error, trace);
     } catch (e) {
-      if (kDebugMode) debugPrint('[logger.severe failed] $e');
+      if (kDebugMode) debugPrint('[logger.severe failed] ${_describeError(e)}');
     }
 
     try {
@@ -368,7 +370,7 @@ class Logger {
         category: category,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[Report.error failed] $e');
+      if (kDebugMode) debugPrint('[Report.error failed] ${_describeError(e)}');
     }
   }
 
@@ -410,7 +412,7 @@ class Logger {
     try {
       logger.shout(message, error, trace);
     } catch (e) {
-      if (kDebugMode) debugPrint('[logger.shout failed] $e');
+      if (kDebugMode) debugPrint('[logger.shout failed] ${_describeError(e)}');
     }
 
     try {
@@ -421,7 +423,7 @@ class Logger {
         category: category,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[Report.shout failed] $e');
+      if (kDebugMode) debugPrint('[Report.shout failed] ${_describeError(e)}');
     }
   }
 
@@ -442,7 +444,9 @@ class Logger {
     unawaited(
       sink.done.catchError((Object error) {
         if (identical(_sink, sink)) _sink = null;
-        if (kDebugMode) debugPrint('[Logger sink failed] $error');
+        if (kDebugMode) {
+          debugPrint('[Logger sink failed] ${_describeError(error)}');
+        }
       }),
     );
   }
@@ -490,7 +494,7 @@ class Logger {
       try {
         await operation();
       } catch (e) {
-        if (kDebugMode) debugPrint('[Logger op failed] $e');
+        if (kDebugMode) debugPrint('[Logger op failed] ${_describeError(e)}');
       }
     });
     return _opChain;
@@ -508,18 +512,28 @@ class Logger {
     );
   }
 
+  /// An error reduced to safe metadata for diagnostics: its type, plus the OS
+  /// error code for a [FileSystemException]. Never the message or the path,
+  /// which can quote the log directory or the failing payload.
+  static String _describeError(Object error) => switch (error) {
+    FileSystemException(:final osError?) =>
+      '${error.runtimeType} errno=${osError.errorCode}',
+    _ => error.runtimeType.toString(),
+  };
+
   /// Logs internal logger failures without calling severe() (which would
   /// risk recursion if the logger itself is broken).
   void _reportLoggerFailure(String context, Object error) {
+    final safe = _describeError(error);
     if (_handlingLoggerFailure) {
-      if (kDebugMode) debugPrint('[Logger internal] $context: $error');
+      if (kDebugMode) debugPrint('[Logger internal] $context: $safe');
       return;
     }
 
     _handlingLoggerFailure = true;
     try {
-      _emitDirect(level: 'SEVERE', message: context, error: error.toString());
-      if (kDebugMode) debugPrint('[Logger internal] $context: $error');
+      _emitDirect(level: 'SEVERE', message: context, error: safe);
+      if (kDebugMode) debugPrint('[Logger internal] $context: $safe');
     } finally {
       _handlingLoggerFailure = false;
     }
