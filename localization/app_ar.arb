@@ -1028,10 +1028,6 @@
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "allSeedViewDeleteWarningTitle": "!",
-  "@allSeedViewDeleteWarningTitle": {
-    "description": "Title for delete seed warning dialog"
-  },
   "addressViewChangeAddressesComingSoon": "عنوان التغيير قادم قريبا",
   "@addressViewChangeAddressesComingSoon": {
     "description": "Empty state message for change addresses feature that is coming soon"
@@ -1468,10 +1464,6 @@
   "sellRateExpired": "سعر الصرف انتهى ....",
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
-  },
-  "settingsSuperuserModeUnlockedMessage": "!",
-  "@settingsSuperuserModeUnlockedMessage": {
-    "description": "Message shown when superuser mode is enabled"
   },
   "transactionListOngoingTransfersDescription": "هذه المبادلات قيد التنفيذ حالياً. أموالك آمنة وستكون متاحة عند اكتمال المبادلة.",
   "@transactionListOngoingTransfersDescription": {
