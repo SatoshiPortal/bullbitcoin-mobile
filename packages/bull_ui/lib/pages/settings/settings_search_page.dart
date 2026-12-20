@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullSettingsEntryItem, BullThemeX, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart';
 
 typedef SettingsSearchResult = ({
   String id,
@@ -15,6 +14,7 @@ typedef SettingsSearchResult = ({
 ///
 /// The destination is pushed over this view so Back restores the query.
 class SettingsSearchPage extends StatefulWidget {
+  final String? title;
   final List<SettingsSearchResult> Function(String) search;
   final String hint;
   final String startTyping;
@@ -23,6 +23,7 @@ class SettingsSearchPage extends StatefulWidget {
 
   const SettingsSearchPage({
     super.key,
+    this.title,
     required this.search,
     required this.hint,
     required this.startTyping,
@@ -36,7 +37,6 @@ class SettingsSearchPage extends StatefulWidget {
 
 class _SettingsSearchViewState extends State<SettingsSearchPage> {
   final FocusNode _focusNode = FocusNode();
-  final TextEditingController _controller = TextEditingController();
   String _query = '';
 
   @override
@@ -50,12 +50,10 @@ class _SettingsSearchViewState extends State<SettingsSearchPage> {
   @override
   void dispose() {
     _focusNode.dispose();
-    _controller.dispose();
     super.dispose();
   }
 
   void _clear() {
-    _controller.clear();
     setState(() => _query = '');
     _focusNode.requestFocus();
   }
@@ -74,68 +72,72 @@ class _SettingsSearchViewState extends State<SettingsSearchPage> {
         ? widget.search(_query)
         : const <SettingsSearchResult>[];
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: widget.onBack == null
-            ? null
-            : BackButton(onPressed: widget.onBack),
-        title: TextField(
-          key: const Key('settings-search-field'),
-          controller: _controller,
-          focusNode: _focusNode,
-          onChanged: (query) => setState(() => _query = query),
-          maxLines: 1,
-          textInputAction: TextInputAction.search,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.bull.onSurface),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(color: context.bull.textMuted),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-        ),
-        actionsPadding: const EdgeInsets.only(right: 8),
-        actions: [
-          if (hasQuery)
-            IconButton(
-              key: const Key('settings-search-clear'),
-              tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-              color: context.bull.secondary,
-              icon: const Icon(Icons.clear),
-              onPressed: _clear,
-            ),
-        ],
-      ),
+    return BullScaffold(
       body: SafeArea(
-        child: switch ((hasQuery, results.isEmpty)) {
-          (false, _) => _Message(text: widget.startTyping),
-          (true, true) => _Message(text: widget.noResults),
-          (true, false) => ListView.builder(
-            key: const Key('settings-search-results'),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: results.length,
-            itemBuilder: (context, index) {
-              final entry = results[index];
-              return BullSettingsEntryItem(
-                key: Key('settings-search-result-${entry.id}-$index'),
-                icon: entry.icon,
-                title: entry.title,
-                subtitle: entry.breadcrumbs.join(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? ' ← '
-                      : ' → ',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullTopBar(title: widget.title ?? '', onBack: widget.onBack),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.zero,
+                BullSpacing.page,
+                BullSpacing.sm,
+              ),
+              child: BullSearchBar(
+                fieldKey: const Key('settings-search-field'),
+                hint: widget.hint,
+                value: _query,
+                focusNode: _focusNode,
+                clearTooltip: MaterialLocalizations.of(context)
+                    .clearButtonTooltip,
+                onChanged: (query) => setState(() => _query = query),
+                onCleared: _clear,
+              ),
+            ),
+            Expanded(
+              child: switch ((hasQuery, results.isEmpty)) {
+                (false, _) => _Message(text: widget.startTyping),
+                (true, true) => _Message(text: widget.noResults),
+                (true, false) => ListView.separated(
+                  key: const Key('settings-search-results'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.page,
+                  ),
+                  itemCount: results.length,
+                  separatorBuilder: (_, _) => Divider(
+                    height: BullSizes.borderHairline,
+                    thickness: BullSizes.borderHairline,
+                    color: context.bull.outlineVariant,
+                  ),
+                  itemBuilder: (context, index) {
+                    final entry = results[index];
+                    return BullListRow(
+                      key: Key('settings-search-result-${entry.id}-$index'),
+                      leading: BullIcon(
+                        entry.icon,
+                        color: entry.isSuperuser
+                            ? context.bull.primary
+                            : context.bull.textMuted,
+                      ),
+                      title: entry.title,
+                      titleColor: entry.isSuperuser
+                          ? context.bull.primary
+                          : null,
+                      subtitle: entry.breadcrumbs.join(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? ' ‹ '
+                            : ' › ',
+                      ),
+                      onTap: () => _open(entry),
+                    );
+                  },
                 ),
-                isSuperUser: entry.isSuperuser,
-                onTap: () => _open(entry),
-              );
-            },
-          ),
-        },
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
