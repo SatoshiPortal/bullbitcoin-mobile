@@ -72,14 +72,12 @@ void main() {
           (
             label: 'Electrum',
             description: 'Electrum server',
-            icon: BullIcons.accountTree,
             selected: true,
             onTap: null,
           ),
           (
             label: 'Mempool',
             description: 'Mempool server',
-            icon: BullIcons.showChart,
             selected: false,
             onTap: () => selects++,
           ),

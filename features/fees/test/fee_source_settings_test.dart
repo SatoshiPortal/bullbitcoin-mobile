@@ -45,8 +45,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fees.source, FeeSource.mempool);
-      expect(_selected(tester, 'Mempool, Default'), Tristate.isTrue);
-      expect(find.text('Default'), findsOneWidget);
+      expect(_selected(tester, 'Mempool'), Tristate.isTrue);
+      expect(find.text('Default'), findsNothing);
       expect(
         find.textContaining('Regtest always uses Electrum.'),
         findsOneWidget,
@@ -81,7 +81,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fees.source, FeeSource.mempool);
-      expect(_selected(tester, 'Mempool, Default'), Tristate.isTrue);
+      expect(_selected(tester, 'Mempool'), Tristate.isTrue);
       expect(find.textContaining('Could not save'), findsNothing);
     } finally {
       semantics.dispose();

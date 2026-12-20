@@ -564,7 +564,6 @@ pages/swap_status_frame.dart	title	fixture-logic
 pages/tools_bip85_frame.dart	hexLabel	fixture-logic
 pages/tools_bip85_frame.dart	mnemonicLabel	fixture-logic
 pages/tools_bip85_frame.dart	title	fixture-logic
-pages/tools_fee_source_frame.dart	defaultLabel	fixture-logic
 pages/tools_fee_source_frame.dart	description	fixture-logic
 pages/tools_fee_source_frame.dart	label	fixture-logic
 pages/tools_fee_source_frame.dart	title	fixture-logic
