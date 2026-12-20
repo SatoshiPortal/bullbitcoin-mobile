@@ -34,6 +34,7 @@ class SpCoinsFrame extends StatelessWidget {
               statusIcon: Icons.check_circle,
               statusColor: accent,
               statusLabel: 'Unspent',
+              onTap: null,
             ),
         ],
       );

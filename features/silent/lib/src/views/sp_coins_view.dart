@@ -1,7 +1,6 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/presentation/silent_l10n.dart';
@@ -15,6 +14,7 @@ class SpCoinsView extends StatelessWidget {
   Widget build(BuildContext context) => SpCoinsPage(
     title: context.silentLoc.coinsTitle,
     emptyLabel: context.silentLoc.silentCoinsEmpty,
+    onBack: () => Navigator.of(context).maybePop(),
     coins: context
         .watch<SpCubit>()
         .state
@@ -26,26 +26,27 @@ class SpCoinsView extends StatelessWidget {
   SpCoinRowData _row(BuildContext context, SpCoin coin) {
     final (icon, color, tooltip) = switch (coin.status) {
       SpCoinStatus.unconfirmed => (
-        Icons.schedule,
+        BullIcons.schedule,
         context.bull.textMuted,
         context.silentLoc.silentUnconfirmed,
       ),
       SpCoinStatus.unspent => (
-        Icons.check_circle,
+        BullIcons.checkCircle,
         context.bull.success,
         context.silentLoc.silentCoinStatusUnspent,
       ),
       SpCoinStatus.spent => (
-        Icons.remove_circle,
+        BullIcons.removeCircleOutline,
         context.bull.textMuted,
         context.silentLoc.silentCoinStatusSpent,
       ),
     };
+    final outpoint = '${coin.outpoint.txId}:${coin.outpoint.vout}';
     return (
       amount: FormatAmount.sats(coin.amountSat.value.toInt()),
       subtitle: context.silentLoc.silentCoinSubtitle(
         StringFormatting.truncateMiddle(
-          '${coin.outpoint.txId}:${coin.outpoint.vout}',
+          outpoint,
           head: 10,
           tail: 8,
           placeholder: '…',
@@ -61,6 +62,13 @@ class SpCoinsView extends StatelessWidget {
       statusIcon: icon,
       statusColor: color,
       statusLabel: tooltip,
+      onTap: () => BullIdentifierSheet.show(
+        context,
+        title: context.silentLoc.coinsTitle,
+        value: outpoint,
+        copyLabel: context.silentLoc.copyDialogButton,
+        copiedMessage: context.silentLoc.copiedToClipboard,
+      ),
     );
   }
 }
