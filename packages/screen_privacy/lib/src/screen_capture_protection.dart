@@ -151,7 +151,7 @@ class ScreenCaptureProtection {
         onError: (Object error, StackTrace trace) {
           log.severe(
             message: 'screen_privacy: capture blocking was not applied',
-            error: error,
+            error: error is String ? 'thrown String' : error,
             trace: trace,
           );
         },
