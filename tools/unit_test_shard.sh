@@ -67,7 +67,8 @@ if [[ "$index" -lt 0 || "$index" -ge "$total" ]]; then
   exit 2
 fi
 
-offset=$(( $(printf %s "${MELOS_PACKAGE_NAME:-$(basename "$PWD")}" | cksum | cut -d' ' -f1) % total ))
+pkg_name="${MELOS_PACKAGE_NAME:-$(basename "$PWD")}"
+offset=$(( $(printf %s "$pkg_name" | cksum | cut -d' ' -f1) % total ))
 mapfile -t files < <(
   find test -name '*_test.dart' -type f | LC_ALL=C sort |
     awk -v n="$total" -v i="$index" -v o="$offset" '(NR - 1 + o) % n == i'
@@ -77,6 +78,38 @@ if [[ ${#files[@]} -eq 0 ]]; then
   echo "No test files in shard $index of $total."
   exit 0
 fi
+
+priority_file=${UNIT_TEST_PRIORITY_FILE:-$(dirname "${BASH_SOURCE[0]}")/slow_unit_test_files.txt}
+if [[ -r "$priority_file" ]]; then
+  declare -A _assigned=()
+  declare -A _seen=()
+  for f in "${files[@]}"; do
+    _assigned["$f"]=1
+  done
+  ordered=()
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%%#*}"
+    line="${line%"${line##*[![:space:]]}"}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    [[ -n "$line" ]] || continue
+    case "$line" in
+      "$pkg_name:"*)
+        rel="${line#"$pkg_name:"}"
+        if [[ -n ${_assigned["$rel"]+set} && -z ${_seen["$rel"]+set} ]]; then
+          ordered+=("$rel")
+          _seen["$rel"]=1
+        fi
+        ;;
+    esac
+  done < "$priority_file"
+  for f in "${files[@]}"; do
+    if [[ -z ${_seen["$f"]+set} ]]; then
+      ordered+=("$f")
+    fi
+  done
+  files=("${ordered[@]}")
+fi
+
 if [[ -n $rel_pkg ]]; then
   for i in "${!files[@]}"; do
     files[i]="$rel_pkg/${files[i]}"

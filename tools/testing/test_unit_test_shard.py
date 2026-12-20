@@ -297,6 +297,91 @@ class UnitTestShardTest(unittest.TestCase):
         self.assertEqual(o_lines[0], str(other.resolve()))
         self.assertIn("test", o_lines)
 
+    def test_priority_file_moves_matching_tests_first_without_changing_partition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = [f"test/t{i}_test.dart" for i in range(6)]
+            for name in names:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("")
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            (bin_dir / "fvm").write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            (bin_dir / "fvm").chmod(0o755)
+            priority = root / "priority.txt"
+            priority.write_text(
+                "\n".join([
+                    "# comment",
+                    "",
+                    "other:test/t0_test.dart",
+                    "member:test/missing_test.dart",
+                    "member:test/t5_test.dart",
+                    "member:test/t4_test.dart",
+                    "member:test/t5_test.dart  # duplicate",
+                    "member:test/t2_test.dart",
+                ])
+                + "\n"
+            )
+            base_env = dict(
+                os.environ,
+                PATH=f"{bin_dir}:{os.environ['PATH']}",
+                TEST_TOTAL_SHARDS="2",
+                MELOS_PACKAGE_NAME="member",
+            )
+            baseline_all = []
+            prioritized_all = []
+            for idx in range(2):
+                base_res = subprocess.run(
+                    ["bash", str(SCRIPT), "flutter"],
+                    cwd=root,
+                    env=dict(base_env, TEST_SHARD_INDEX=str(idx), UNIT_TEST_PRIORITY_FILE=str(root / "absent.txt")),
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                prio_res = subprocess.run(
+                    ["bash", str(SCRIPT), "flutter"],
+                    cwd=root,
+                    env=dict(base_env, TEST_SHARD_INDEX=str(idx), UNIT_TEST_PRIORITY_FILE=str(priority)),
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(base_res.returncode, 0, base_res.stderr)
+                self.assertEqual(prio_res.returncode, 0, prio_res.stderr)
+                base_files = [l for l in base_res.stdout.splitlines() if l.endswith("_test.dart")]
+                prio_files = [l for l in prio_res.stdout.splitlines() if l.endswith("_test.dart")]
+                self.assertEqual(sorted(prio_files), sorted(base_files))
+                self.assertEqual(len(prio_files), len(set(prio_files)))
+                expected_head = [p for p in ("test/t5_test.dart", "test/t4_test.dart", "test/t2_test.dart") if p in base_files]
+                self.assertEqual(prio_files[: len(expected_head)], expected_head)
+                self.assertEqual(prio_files[len(expected_head) :], [f for f in base_files if f not in expected_head])
+                baseline_all.extend(base_files)
+                prioritized_all.extend(prio_files)
+            self.assertEqual(sorted(baseline_all), sorted(names))
+            self.assertEqual(sorted(prioritized_all), sorted(names))
+
+    def test_checked_in_slow_unit_test_files_exist(self):
+        repo = SCRIPT.parent.parent
+        priority_file = SCRIPT.parent / "slow_unit_test_files.txt"
+        self.assertTrue(priority_file.is_file())
+        entries = []
+        for raw in priority_file.read_text(encoding="utf-8").splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line:
+                continue
+            pkg, rel = line.split(":", 1)
+            entries.append((pkg, rel))
+            if pkg == "bb_mobile":
+                candidate = repo / rel
+            elif (repo / "packages" / pkg / rel).exists():
+                candidate = repo / "packages" / pkg / rel
+            else:
+                candidate = repo / "features" / pkg / rel
+            self.assertTrue(candidate.is_file(), f"missing slow test entry {pkg}:{rel} ({candidate})")
+        self.assertGreater(len(entries), 0)
+        self.assertEqual(len(entries), len(set(entries)))
+
 
 if __name__ == "__main__":
     unittest.main()

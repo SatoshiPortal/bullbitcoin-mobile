@@ -1,0 +1,10 @@
+# Measured slow unit test files started first within their assigned shard
+# (longest-processing-time-first within each shard's existing partition).
+# Format: <melos_package_name>:<relative_test_path>
+bb_mobile:test/features/wallet_import/domain/check_duplicate_mnemonic_usecase_test.dart
+bb_mobile:test/features/wallet_import/domain/import_wallet_usecase_test.dart
+bb_mobile:test/features/test_wallet_backup/ui/views/verify_mnemonic_view_test.dart
+bb_mobile:test/features/wallet_import/domain/import_parent_custody_test.dart
+bb_mobile:test/features/secrets/data/parent_custody_admission_test.dart
+secrets:test/mnemonic_language_widgets_test.dart
+secrets:test/vault_language_test.dart

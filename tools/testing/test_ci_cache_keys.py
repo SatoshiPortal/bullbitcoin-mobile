@@ -219,8 +219,8 @@ class CiCacheKeysTest(unittest.TestCase):
         payjoin_job = _extract_top_job(text, "integration-payjoin")
         payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
         self.assertIn("codegen-artifact:", payjoin_setup)
-        self.assertIn("cargo-cache: 'true'", payjoin_setup)
-        self.assertIn("install-rust: 'true'", payjoin_setup)
+        self.assertIn("cargo-cache: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
+        self.assertIn("install-rust: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
         self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
         self.assertNotIn("--warn-only", payjoin_job)
 
@@ -248,13 +248,31 @@ class CiCacheKeysTest(unittest.TestCase):
         text = ANALYZE_YML.read_text(encoding="utf-8")
         integration_job = _extract_top_job(text, "integration-payjoin")
 
+        rust_pos = integration_job.index("- name: Load pinned Rust versions")
+        restore_pos = integration_job.index("- name: Restore Payjoin fixture binaries")
+        check_pos = integration_job.index("- name: Check Payjoin fixture binaries")
+        setup_pos = integration_job.index("- name: Flutter setup")
+        self.assertLess(rust_pos, restore_pos)
+        self.assertLess(restore_pos, check_pos)
+        self.assertLess(check_pos, setup_pos)
+
+        load_rust = _extract_block(integration_job, "- name: Load pinned Rust versions")
+        self.assertIn('make -s rust-versions >> "$GITHUB_ENV"', load_rust)
+
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)
         self.assertIn("payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-", restore)
         self.assertIn("tools/local_payjoin_mailrooms/Cargo.lock", restore)
         self.assertIn("tools/local_payjoin_mailrooms/build-peer.sh", restore)
 
+        check = _extract_block(integration_job, "- name: Check Payjoin fixture binaries")
+        self.assertIn("id: payjoin-fixtures", check)
+        self.assertIn('echo "needs-build=false" >> "$GITHUB_OUTPUT"', check)
+        self.assertIn('echo "needs-build=true" >> "$GITHUB_OUTPUT"', check)
+        self.assertIn("incomplete", check)
+
         build = _extract_block(integration_job, "- name: Build missing Payjoin fixture binaries")
+        self.assertIn("if: ${{ steps.payjoin-fixtures.outputs.needs-build == 'true' }}", build)
         self.assertIn("cargo build --locked --manifest-path tools/local_payjoin_mailrooms/Cargo.toml", build)
         self.assertIn('[[ ! -x "$mailrooms_bin" ]]', build)
         self.assertIn('[[ ! -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]', build)

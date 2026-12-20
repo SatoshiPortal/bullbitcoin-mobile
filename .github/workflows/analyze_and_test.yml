@@ -614,13 +614,38 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Load pinned Rust versions
+        run: make -s rust-versions >> "$GITHUB_ENV"
+
+      - name: Restore Payjoin fixture binaries
+        id: payjoin-fixtures-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/payjoin-mailrooms-bin
+            ${{ runner.temp }}/payjoin-peer
+          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
+
+      - name: Check Payjoin fixture binaries
+        id: payjoin-fixtures
+        run: |
+          set -euo pipefail
+          if [[ -x "$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms" && -x "$RUNNER_TEMP/payjoin-peer/bin/payjoin-cli" ]]; then
+            echo "needs-build=false" >> "$GITHUB_OUTPUT"
+          else
+            if [[ "${{ steps.payjoin-fixtures-cache.outputs.cache-hit }}" == "true" ]]; then
+              echo "::warning::Payjoin fixture cache hit was incomplete; rebuilding missing binaries"
+            fi
+            echo "needs-build=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Flutter setup
         id: setup
         uses: ./.github/actions/flutter-setup
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
-          cargo-cache: 'true'
-          install-rust: 'true'
+          cargo-cache: ${{ steps.payjoin-fixtures.outputs.needs-build }}
+          install-rust: ${{ steps.payjoin-fixtures.outputs.needs-build }}
 
       - name: Install Linux desktop for integration tests
         run: |
@@ -636,16 +661,8 @@ jobs:
       - name: Prepare Linux desktop build before network isolation
         run: fvm flutter build linux --debug --no-pub
 
-      - name: Restore Payjoin fixture binaries
-        id: payjoin-fixtures-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/payjoin-mailrooms-bin
-            ${{ runner.temp }}/payjoin-peer
-          key: payjoin-fixtures-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ hashFiles('tools/local_payjoin_mailrooms/Cargo.toml', 'tools/local_payjoin_mailrooms/Cargo.lock', 'tools/local_payjoin_mailrooms/src/**', 'tools/local_payjoin_mailrooms/build-peer.sh') }}
-
       - name: Build missing Payjoin fixture binaries
+        if: ${{ steps.payjoin-fixtures.outputs.needs-build == 'true' }}
         run: |
           set -euo pipefail
           mailrooms_bin="$RUNNER_TEMP/payjoin-mailrooms-bin/bull-regtest-mailrooms"
