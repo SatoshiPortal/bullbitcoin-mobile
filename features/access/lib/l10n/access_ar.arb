@@ -62,14 +62,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "التحقق من مركز PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "التوثيق",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "وضع رمز PIN الخاص بك",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -105,10 +97,6 @@
   "pinCodeConfirm": "Confirm",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Loading",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "pinCodeSaveError": "تعذر حفظ رمز PIN الخاص بك. يرجى المحاولة مرة أخرى.",
   "pinCodeDeleteError": "تعذر حذف رمز PIN الخاص بك. يرجى المحاولة مرة أخرى.",
