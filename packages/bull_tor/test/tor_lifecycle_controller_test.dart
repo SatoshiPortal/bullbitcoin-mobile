@@ -79,10 +79,10 @@ void main() {
 }
 
 final class _FakeTorRepository implements TorRepository {
-  _FakeTorRepository({this.onSetDormant});
-
   final void Function()? onSetDormant;
   final List<bool> dormancyChanges = [];
+
+  _FakeTorRepository({this.onSetDormant});
 
   @override
   TorConnectionState get current => const TorUninitialized();
