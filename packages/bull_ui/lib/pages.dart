@@ -211,13 +211,19 @@ export 'pages/exchange/exchange_statistics_page.dart'
         ExchangeStatisticsData,
         ExchangeStatisticsPage;
 export 'pages/import/import_hardware_page.dart'
-    show ImportHardwareActionData, ImportHardwarePage;
+    show
+        ImportHardwareAction,
+        ImportHardwareActionData,
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ImportHardwarePage;
 export 'pages/import/import_home_page.dart'
-    show ImportHomeActionData, ImportHomePage;
+    show ImportHomeActionData, ImportHomeOption, ImportHomePage;
 export 'pages/import/import_mnemonic_page.dart' show ImportMnemonicPage;
 export 'pages/import/import_script_type_page.dart'
-    show ImportScriptTypeData, ImportScriptTypePage;
-export 'pages/import/import_watch_only_page.dart' show ImportWatchOnlyPage;
+    show ImportScriptScanIssue, ImportScriptTypeData, ImportScriptTypePage;
+export 'pages/import/import_watch_only_page.dart'
+    show ImportWatchOnlyIssue, ImportWatchOnlyPage;
 export 'pages/import/scan_watch_only_page.dart' show ScanWatchOnlyPage;
 export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/swap_advanced_options_content.dart'
@@ -333,7 +339,11 @@ export 'pages/send/broadcast_scan_qr_page.dart'
     show BroadcastScanProgress, BroadcastScanQrPage;
 export 'pages/qr_scanner_surface.dart' show QrScannerSurface;
 export 'pages/send/nfc_session_sheet.dart'
-    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
+    show
+        ColdcardImportModel,
+        NfcSessionPolling,
+        NfcSessionPrompt,
+        NfcSessionSheet;
 export 'pages/send/broadcast_signed_tx_page.dart'
     show
         BroadcastReviewDetails,

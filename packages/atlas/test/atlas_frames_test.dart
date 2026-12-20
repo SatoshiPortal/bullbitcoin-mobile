@@ -1389,7 +1389,8 @@ void main() {
     await tester.tap(find.text('Import watch-only'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Scan QR'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Close'));
@@ -1407,7 +1408,8 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.text('Open the camera'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Close'));
@@ -1415,6 +1417,28 @@ void main() {
     expect(_location(tester), '/import-jade');
     expect(tester.takeException(), isNull);
   });
+
+  for (final (id, device) in [
+    ('import-coldcard-q', 'Coldcard Q'),
+    ('import-coldcard-mk4', 'Coldcard Mk4'),
+  ]) {
+    testWidgets('$device previews its own import NFC sheet', (tester) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.text('Scan NFC'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(NfcSessionSheet), findsOneWidget);
+      expect(
+        find.text('Tap your $device to import wallet descriptor via NFC'),
+        findsOneWidget,
+      );
+      final context = tester.element(find.byType(NfcSessionSheet));
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf(id).path);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('wallet Send matches app availability and opens Recipient', (
     tester,

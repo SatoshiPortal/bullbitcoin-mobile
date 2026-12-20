@@ -1,8 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/viewer/atlas_qr_preview.dart';
+import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullText;
 import 'package:material_ui/material_ui.dart';
 
 class ScanWatchOnlyFrame extends StatelessWidget {
@@ -13,20 +14,14 @@ class ScanWatchOnlyFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const _ScannerFixture(),
-  );
-}
-
-class _ScannerFixture extends StatelessWidget {
-  const _ScannerFixture();
-
-  @override
-  Widget build(BuildContext context) => ScanWatchOnlyPage(
-    closeIcon: Icons.cancel_outlined,
-    scanner: const Center(
-      child: BullText('Camera preview unavailable in the atlas.'),
+    builder: (context) => ScanWatchOnlyPage(
+      closeIcon: Icons.cancel_outlined,
+      // The native ZXing reader is not part of the atlas.
+      scanner: AtlasQrPreview(
+        preview: ColoredBox(color: context.bull.onSurfaceFixed),
+      ),
+      onClose: () =>
+          AtlasLink.back(context, fallbackEntryId: 'import-watch-only'),
     ),
-    onClose: () =>
-        AtlasLink.back(context, fallbackEntryId: 'import-watch-only'),
   );
 }

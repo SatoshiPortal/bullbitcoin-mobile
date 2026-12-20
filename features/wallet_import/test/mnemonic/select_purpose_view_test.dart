@@ -4,6 +4,8 @@ import 'package:wallet_import/src/mnemonic/select_purpose_view.dart';
 import 'package:wallet_import/wallet_import.dart';
 import 'package:primitives/primitives.dart' show ScriptType;
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,13 +17,11 @@ class _MockImportMnemonicCubit extends MockCubit<ImportMnemonicState>
 
 void main() {
   late _MockImportMnemonicCubit cubit;
-  late ImportLocalizations loc;
-  late ImportLocalizations importLoc;
+  late BullUiLocalizations loc;
 
   setUpAll(() async {
     registerFallbackValue(ScriptType.bip84);
-    loc = await ImportLocalizations.delegate.load(const Locale('en'));
-    importLoc = await ImportLocalizations.delegate.load(const Locale('en'));
+    loc = await bullUiLocalizationsDelegate.load(const Locale('en'));
   });
 
   setUp(() {
@@ -35,7 +35,10 @@ void main() {
     return tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: ImportLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          ...ImportLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
         supportedLocales: ImportLocalizations.supportedLocales,
         home: BlocProvider<ImportMnemonicCubit>.value(
           value: cubit,
@@ -59,10 +62,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text(importLoc.importMnemonicUnsupportedScript),
-      findsOneWidget,
-    );
+    expect(find.text(loc.importMnemonicUnsupportedScript), findsOneWidget);
     await tester.ensureVisible(find.text(loc.importMnemonicLegacy));
     await tester.tap(find.text(loc.importMnemonicLegacy), warnIfMissed: false);
     verifyNever(() => cubit.updateBip39Purpose(ScriptType.bip44));
@@ -108,7 +108,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text(importLoc.importMnemonicScanServerUnavailable),
+        find.text(loc.importMnemonicScanServerUnavailable),
         findsOneWidget,
       );
       expect(find.text(loc.importMnemonicBalanceLabel('1500')), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(importLoc.importMnemonicScanUnavailable), findsOneWidget);
+    expect(find.text(loc.importMnemonicScanUnavailable), findsOneWidget);
     expect(find.textContaining('StateError'), findsNothing);
   });
 }

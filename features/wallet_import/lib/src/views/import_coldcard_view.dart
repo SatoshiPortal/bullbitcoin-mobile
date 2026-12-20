@@ -1,5 +1,12 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ImportHardwarePage, NfcSessionPrompt;
+import 'package:bull_ui/pages.dart'
+    show
+        ColdcardImportModel,
+        ImportHardwareAction,
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ImportHardwarePage,
+        NfcSessionPrompt;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
 import 'package:bull_logger/bull_logger.dart';
@@ -64,36 +71,38 @@ class ImportColdcardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deviceName = signerDevice.displayName;
+    final isQ = signerDevice == SignerDevice.coldcardQ;
+    final device = isQ
+        ? ImportHardwareDevice.coldcardQ
+        : ImportHardwareDevice.coldcardMk4;
 
     return ImportHardwarePage(
-      title: context.loc.importColdcardConnectTitle(deviceName),
-      description: context.loc.importColdcardConnectDescription(deviceName),
+      device: device,
       layoutSize: Device.screen,
       illustration: qrIllustration,
       actions: [
-        if (signerDevice == SignerDevice.coldcardQ)
+        if (isQ)
           (
-            label: context.loc.importColdcardButtonOpenCamera,
+            action: ImportHardwareAction.camera,
             onPressed: () => ImportNavigation.openWatchOnlyScanner(
               context,
               device: signerDevice,
             ),
           ),
         (
-          label: context.loc.scanNfcButton,
+          action: ImportHardwareAction.nfc,
           onPressed: () => NfcBottomSheet.showReadNfc(
             context: context,
-            prompt: NfcSessionPrompt.custom(
-              context.loc.importColdcardScanNfcSheetTitle(deviceName),
+            prompt: NfcSessionPrompt.importColdcard(
+              isQ ? ColdcardImportModel.q : ColdcardImportModel.mk4,
             ),
             onDataReceived: (payload) => _handleNfcData(context, payload),
           ),
         ),
         (
-          label: context.loc.importColdcardButtonInstructions,
+          action: ImportHardwareAction.instructions,
           onPressed: () =>
-              ImportNavigation.showColdcardInstructions(context, signerDevice),
+              ImportHardwareInstructionsSheet.show(context, device),
         ),
       ],
     );

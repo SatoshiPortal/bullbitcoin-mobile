@@ -3,6 +3,20 @@ import 'package:material_ui/material_ui.dart';
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
   static const labels = {
+    'import-home': {
+      'ios': 'iOS with hardware',
+      'android': 'Android with hardware',
+      'no-hardware': 'Without hardware',
+    },
+    'import-watch-only': {
+      'empty': 'Empty',
+      'invalid-format': 'Invalid format error',
+    },
+    'import-script-type': {
+      'segwit': 'Segwit selected',
+      'nested-segwit': 'Nested Segwit selected',
+      'legacy': 'Legacy selected',
+    },
     'send-payment': {
       'address': 'Recipient',
       'address-recognized': 'Recognized recipient',
