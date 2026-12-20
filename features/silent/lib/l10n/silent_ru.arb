@@ -29,5 +29,6 @@
   "silentTransactionStatus": "Статус",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Тихий платёж",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}"
 }

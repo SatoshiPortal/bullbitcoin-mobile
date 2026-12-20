@@ -24,5 +24,6 @@
   "silentTransactionStatus": "现况",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "静默支付",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
 }

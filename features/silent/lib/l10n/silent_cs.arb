@@ -38,5 +38,6 @@
   "silentTransactionStatus": "Stav",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Tichá platba",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}"
 }

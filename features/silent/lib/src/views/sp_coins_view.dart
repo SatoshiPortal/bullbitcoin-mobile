@@ -42,15 +42,17 @@ class SpCoinsView extends StatelessWidget {
       ),
     };
     final outpoint = '${coin.outpoint.txId}:${coin.outpoint.vout}';
+    final truncatedOutpoint = StringFormatting.truncateMiddle(
+      outpoint,
+      head: 10,
+      tail: 8,
+      placeholder: '…',
+    );
+    final amount = FormatAmount.sats(coin.amountSat.value.toInt());
     return (
-      amount: FormatAmount.sats(coin.amountSat.value.toInt()),
+      amount: amount,
       subtitle: context.silentLoc.silentCoinSubtitle(
-        StringFormatting.truncateMiddle(
-          outpoint,
-          head: 10,
-          tail: 8,
-          placeholder: '…',
-        ),
+        truncatedOutpoint,
         coin.height != null
             ? context.silentLoc.silentBlockLabel('${coin.height}')
             : context.silentLoc.silentUnconfirmed,
@@ -69,7 +71,10 @@ class SpCoinsView extends StatelessWidget {
         copyLabel: context.silentLoc.copyDialogButton,
         copiedMessage: context.silentLoc.copiedToClipboard,
       ),
-      tapLabel: context.silentLoc.viewerTapToCopy,
+      tapLabel: context.silentLoc.silentCoinInspectLabel(
+        truncatedOutpoint,
+        amount,
+      ),
     );
   }
 }

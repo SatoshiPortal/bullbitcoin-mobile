@@ -58,5 +58,6 @@
   "silentTransactionStatus": "Durum durumu",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Sessiz ödeme",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}"
 }

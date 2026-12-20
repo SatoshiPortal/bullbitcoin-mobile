@@ -29,5 +29,6 @@
   "silentTransactionStatus": "Tila",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Hiljainen maksu",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
 }

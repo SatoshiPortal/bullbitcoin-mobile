@@ -29,5 +29,6 @@
   "silentTransactionStatus": "Estado",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Pagamento silencioso",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
 }

@@ -26,5 +26,6 @@
   "silentTransactionStatus": "Կարգավիճակ",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Լուռ վճարում",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Դիտել outpoint {outpoint}, {amount}"
 }

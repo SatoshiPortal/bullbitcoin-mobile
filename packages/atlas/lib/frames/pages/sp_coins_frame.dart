@@ -5,7 +5,6 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
 
 class SpCoinsFrame extends StatelessWidget {
@@ -28,17 +27,32 @@ class SpCoinsFrame extends StatelessWidget {
           for (final payment in spDemoScannedPayments(
             hasScanned: demo.silentHasScanned,
           ))
-            (
-              amount: FormatAmount.sats(payment.sats),
-              subtitle:
-                  '${StringFormatting.truncateMiddle('${payment.id}:0', head: 10, tail: 8, placeholder: '…')} · Block ${payment.height}',
-              badge: SpBadge(label: 'SP', color: accent),
-              statusIcon: Icons.check_circle,
-              statusColor: accent,
-              statusLabel: 'Unspent',
-              onTap: null,
-              tapLabel: null,
-            ),
+            () {
+              final outpoint = '${payment.id}:0';
+              final truncated = StringFormatting.truncateMiddle(
+                outpoint,
+                head: 10,
+                tail: 8,
+                placeholder: '…',
+              );
+              final amount = FormatAmount.sats(payment.sats);
+              return (
+                amount: amount,
+                subtitle: '$truncated · Block ${payment.height}',
+                badge: SpBadge(label: 'SP', color: accent),
+                statusIcon: BullIcons.checkCircle,
+                statusColor: accent,
+                statusLabel: 'Unspent',
+                onTap: () => BullIdentifierSheet.show(
+                  context,
+                  title: 'Coins',
+                  value: outpoint,
+                  copyLabel: 'Copy',
+                  copiedMessage: 'Copied to clipboard',
+                ),
+                tapLabel: 'View outpoint $truncated, $amount',
+              );
+            }(),
         ],
       );
     },
