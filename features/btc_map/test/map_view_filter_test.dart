@@ -91,49 +91,52 @@ void main() {
     'filter action opens BullPickerSheet, exposes selection semantics, hides empty categories when zoomed in, and selects category',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-      final cubit = await pump(tester);
-      addTearDown(cubit.close);
+      try {
+        final cubit = await pump(tester);
+        addTearDown(cubit.close);
 
-      await tester.tap(find.byTooltip('Filter places by category'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Filter places by category'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
-      expect(find.text('Filter places'), findsOne);
-      expect(find.text('All'), findsOne);
-      expect(find.text('Coffee'), findsOne);
-      expect(find.text('Hotels'), findsOne);
-      // No restaurant in view when zoomed in.
-      expect(find.text('Restaurants'), findsNothing);
+        expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
+        expect(find.text('Filter places'), findsOne);
+        expect(find.text('All'), findsOne);
+        expect(find.text('Coffee'), findsOne);
+        expect(find.text('Hotels'), findsOne);
+        // No restaurant in view when zoomed in.
+        expect(find.text('Restaurants'), findsNothing);
 
-      expect(
-        tester.getSemantics(find.widgetWithText(BullPickerRow, 'All')),
-        isSemantics(
-          label: 'All',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: true,
-          isInMutuallyExclusiveGroup: true,
-          hasTapAction: true,
-        ),
-      );
-      expect(
-        tester.getSemantics(find.widgetWithText(BullPickerRow, 'Hotels')),
-        isSemantics(
-          label: 'Hotels',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: false,
-          isInMutuallyExclusiveGroup: true,
-          hasTapAction: true,
-        ),
-      );
+        expect(
+          tester.getSemantics(find.widgetWithText(BullPickerRow, 'All')),
+          isSemantics(
+            label: 'All',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: true,
+            isInMutuallyExclusiveGroup: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(find.widgetWithText(BullPickerRow, 'Hotels')),
+          isSemantics(
+            label: 'Hotels',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: false,
+            isInMutuallyExclusiveGroup: true,
+            hasTapAction: true,
+          ),
+        );
 
-      await tester.tap(find.text('Hotels'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Hotels'));
+        await tester.pumpAndSettle();
 
-      expect(cubit.state.category, MerchantCategory.hotels);
-      expect(find.byType(BullPickerSheet<MerchantCategory?>), findsNothing);
+        expect(cubit.state.category, MerchantCategory.hotels);
+        expect(find.byType(BullPickerSheet<MerchantCategory?>), findsNothing);
+      } finally {
+        semantics.dispose();
+      }
     },
   );
 
