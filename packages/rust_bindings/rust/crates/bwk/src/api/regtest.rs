@@ -12,7 +12,7 @@ use crate::api::types::RegtestDefaults;
 pub fn get_regtest_defaults() -> RegtestDefaults {
     let url = "http://minta.pythcoiner.dev/api/status";
 
-    let response = match ureq::get(url).call() {
+    let mut response = match ureq::get(url).call() {
         Ok(r) => r,
         Err(e) => {
             log::warn!("failed to fetch regtest defaults: {e}");
@@ -26,7 +26,7 @@ pub fn get_regtest_defaults() -> RegtestDefaults {
         }
     };
 
-    let body: String = match response.into_string() {
+    let body: String = match response.body_mut().read_to_string() {
         Ok(s) => s,
         Err(e) => {
             log::warn!("failed to read regtest defaults response: {e}");

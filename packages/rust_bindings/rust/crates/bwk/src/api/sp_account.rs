@@ -184,15 +184,15 @@ fn to_bitcoin_network(n: SpNetwork) -> bitcoin::Network {
 }
 
 fn sp_network_matches(
-    address_network: bwk_sp::core::utils::common::Network,
+    address_network: bwk_address::sp::Network,
     network: Network,
 ) -> bool {
     match address_network {
-        bwk_sp::core::utils::common::Network::Mainnet => network == Network::Bitcoin,
-        bwk_sp::core::utils::common::Network::Testnet => {
+        bwk_address::sp::Network::Mainnet => network == Network::Bitcoin,
+        bwk_address::sp::Network::Testnet => {
             network == Network::Testnet || network == Network::Signet
         }
-        bwk_sp::core::utils::common::Network::Regtest => network == Network::Regtest,
+        bwk_address::sp::Network::Regtest => network == Network::Regtest,
     }
 }
 
@@ -217,7 +217,7 @@ pub fn validate_recipient_address(
 ) -> Result<SpRecipientAddressKind, String> {
     let network = to_bitcoin_network(network);
     if let Ok(sp_address) =
-        bwk_sp::core::utils::common::SilentPaymentAddress::try_from(address.as_str())
+        bwk_address::backend::rust_bitcoin::SilentPaymentAddress::try_from(address.as_str())
     {
         if !sp_network_matches(sp_address.get_network(), network) {
             return Err(format!("wrong network for '{address}'"));
@@ -358,9 +358,9 @@ fn build_tx_with_coin_selection(
                 ..
             } => {
                 let sp_addr =
-                    bwk_sp::core::utils::common::SilentPaymentAddress::try_from(address.as_str())
+                    bwk_address::backend::rust_bitcoin::SilentPaymentAddress::try_from(address.as_str())
                         .map_err(|e| format!("invalid SP address '{address}': {e}"))?;
-                if sp_addr.get_network() == bwk_sp::core::utils::common::Network::Mainnet
+                if sp_addr.get_network() == bwk_address::sp::Network::Mainnet
                     && network != Network::Bitcoin
                 {
                     return Err(format!("Wrong network for SP address {sp_addr}"));
@@ -1766,13 +1766,13 @@ mod tests {
         bitcoin::Address::p2wpkh(&public_key, network).to_string()
     }
 
-    fn test_sp_address(network: bwk_sp::core::utils::common::Network) -> String {
+    fn test_sp_address(network: bwk_address::sp::Network) -> String {
         let secp = Secp256k1::new();
         let scan_secret = SecretKey::from_slice(&[1u8; 32]).expect("valid scan key");
         let spend_secret = SecretKey::from_slice(&[2u8; 32]).expect("valid spend key");
         let scan = PublicKey::from_secret_key(&secp, &scan_secret);
         let spend = PublicKey::from_secret_key(&secp, &spend_secret);
-        bwk_sp::core::utils::common::SilentPaymentAddress::new(scan, spend, network, 0)
+        bwk_address::backend::rust_bitcoin::SilentPaymentAddress::new(scan, spend, network, 0)
             .expect("valid sp address")
             .to_string()
     }
@@ -1786,7 +1786,7 @@ mod tests {
 
     #[test]
     fn validate_recipient_address_accepts_sp_address() {
-        let address = test_sp_address(bwk_sp::core::utils::common::Network::Mainnet);
+        let address = test_sp_address(bwk_address::sp::Network::Mainnet);
         let kind = validate_recipient_address(address, SpNetwork::Bitcoin).expect("valid address");
         assert_eq!(kind, SpRecipientAddressKind::Sp);
     }
@@ -1801,7 +1801,7 @@ mod tests {
 
     #[test]
     fn validate_recipient_address_rejects_wrong_sp_network() {
-        let address = test_sp_address(bwk_sp::core::utils::common::Network::Mainnet);
+        let address = test_sp_address(bwk_address::sp::Network::Mainnet);
         let err = validate_recipient_address(address, SpNetwork::Testnet)
             .expect_err("wrong network must fail");
         assert!(err.contains("wrong network"));
