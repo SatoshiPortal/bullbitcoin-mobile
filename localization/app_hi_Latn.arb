@@ -1471,10 +1471,6 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "importWalletImportMnemonic": "Mnemonic Import Karo",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85Title": "BIP85 Deterministic Entropies",
   "@bip85Title": {
     "description": "AppBar title for BIP85 entropy derivation screen"
@@ -1863,10 +1859,6 @@
   "fundExchangeMethodInstantSepa": "Instant aur regular SEPA transfer",
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
-  },
-  "swapTotalFees": "Total Fees ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "swapContinueButton": "Aage badhein",
   "@swapContinueButton": {

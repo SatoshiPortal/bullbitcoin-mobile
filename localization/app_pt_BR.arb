@@ -257,10 +257,6 @@
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "importWalletImportMnemonic": "Importação Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "testBackupSuccessTitle": "Teste concluído com sucesso!",
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
@@ -1503,10 +1499,6 @@
   "coreScreensPageNotFound": "Página não encontrada",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
-  },
-  "swapTotalFees": "Taxas totais ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Você não tem certeza e precisa de mais tempo para aprender sobre práticas de segurança de backup.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {

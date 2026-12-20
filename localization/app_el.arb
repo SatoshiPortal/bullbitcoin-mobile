@@ -253,10 +253,6 @@
   "@broadcastSignedTxCameraButton": {
     "description": "Button to open camera QR scanner"
   },
-  "importWalletImportMnemonic": "Εισαγωγή Mnemonic",
-  "@importWalletImportMnemonic": {
-    "description": "Button to import wallet from seed phrase"
-  },
   "bip85NextMnemonic": "Next Mnemonic",
   "@bip85NextMnemonic": {
     "description": "Button to derive next mnemonic entropy"
@@ -1444,10 +1440,6 @@
         "type": "String"
       }
     }
-  },
-  "swapTotalFees": "Ολοκληρωμένες χρεώσεις ",
-  "@swapTotalFees": {
-    "description": "Total fees label"
   },
   "receiveContinue": "Συνεχίστε να συνεχίζετε",
   "@receiveContinue": {

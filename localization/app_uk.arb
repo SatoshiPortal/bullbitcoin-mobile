@@ -225,7 +225,6 @@
     }
   },
   "broadcastSignedTxCameraButton": "Камери",
-  "importWalletImportMnemonic": "Імпортний мнемічний",
   "bip85NextMnemonic": "Далі Mnemonic",
   "broadcastSignedTxDoneButton": "Сонце",
   "broadcastSignedTxPasteHint": "Вставити PSBT або транзакцій HEX",
@@ -525,7 +524,6 @@
       }
     }
   },
-  "swapTotalFees": "Всього коштів ",
   "sendSwapInProgressInvoice": "Ведуться ковпа. Оплатити рахунок за кілька секунд.",
   "autoswapRecipientWalletLabel": "Отримувач Bitcoin Wallet",
   "coreScreensConfirmTransfer": "Підтвердьте обмін",

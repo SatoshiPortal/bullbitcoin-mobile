@@ -84,7 +84,6 @@
   },
   "sendRecipientAddress": "接收人的讲话",
   "broadcastSignedTxCameraButton": "摄像机",
-  "importWalletImportMnemonic": "导入助记词",
   "bip85NextMnemonic": "接下来的Mnemonic",
   "receivePaymentReceived": "收到的捐款!",
   "broadcastSignedTxDoneButton": "Done",
@@ -519,7 +518,6 @@
       }
     }
   },
-  "swapTotalFees": "总费用 ",
   "receiveContinue": "继续",
   "sendSwapInProgressInvoice": "该轮车正在铺设。 发票将分几秒支付.",
   "coreSwapsLnSendClaimable": "斯瓦普可以申请.",
