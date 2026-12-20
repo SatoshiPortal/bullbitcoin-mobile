@@ -48,20 +48,6 @@ final class WalletValue<D extends Object> {
     WalletRevision revision, [
     SyncFailure? failure,
   ]) : this._(ValueStatus.stale, revision, failure, data);
-
-  /// Same projection: status, lifecycle, failure category and data. A newer
-  /// revision with identical data is not a change.
-  bool samePublication(WalletValue<D> other) {
-    final rev = revision;
-    final otherRev = other.revision;
-    final sameLifecycle = rev == null
-        ? otherRev == null
-        : otherRev != null && rev.sameLifecycle(otherRev);
-    return status == other.status &&
-        sameLifecycle &&
-        failure?.runtimeType == other.failure?.runtimeType &&
-        data == other.data;
-  }
 }
 
 /// Satoshi amounts. Liquid reports its L-BTC balance as confirmed, spendable

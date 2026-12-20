@@ -155,10 +155,6 @@ class BoltzWebSocket {
     _broadcastController?.close();
     channel?.sink.close();
   }
-
-  bool isSwapStatusChannelOpen() {
-    return channel != null && channel!.closeCode == null;
-  }
 }
 
 String wssProtocolCheck(String url) {
