@@ -308,9 +308,11 @@ final class AtlasSourceReport {
 /// A record cites the `file:line` of the constructor it describes. The file is
 /// what the pointer is checked against: a route is matched to the constructors
 /// the scan found in that file by kind, name and normalized path, a shell by
-/// file and order of appearance. A file that is gone, or that no longer
-/// declares the record's constructor, is a problem — that is the code having
-/// moved, which the empty-handed loading of a reviewer cannot recover from.
+/// its file and its exact line, falling back to order of appearance in that
+/// file when no shell sits on the cited line. A file that is gone, or that no
+/// longer declares the record's constructor, is a problem — that is the code
+/// having moved, which the empty-handed loading of a reviewer cannot recover
+/// from.
 /// A line that has merely shifted is a warning: it sends a reader to the wrong
 /// line but names the same file, the comparison matches records by name and
 /// path rather than by line, and failing on it would make every unrelated edit
@@ -379,6 +381,12 @@ AtlasSourceReport compareManifestSources({
         ifAbsent: () => 0,
       );
       final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
+      // A cited line that holds a ShellRoute is the strongest evidence this
+      // record is right, whatever its position among the manifest's shells.
+      // Only fall back to the ordinal when the line is not a shell, so a
+      // manifest order that disagrees with the file cannot pair two records
+      // with each other's line and then advise swapping them.
+      if (shells.any((shell) => shell.source == entry.source)) continue;
       if (ordinal >= shells.length) {
         problems.add(
           '$manifestPath shell entry `${entry.id}` cites `${entry.source}`, '
@@ -550,15 +558,30 @@ void _checkOrder(
   String manifestPath,
   List<String> problems,
 ) {
-  String sortKey(AtlasManifestEntry entry) =>
-      '${atlasFlows.indexOf(entry.flow).toString().padLeft(2, '0')}\u0000'
-      '${entry.path ?? entry.source}';
+  // Routes sort by path within their flow; shells have no path, so they sort by
+  // their cited source compared as `file:line`, not as text: ordering the raw
+  // strings would put `…:111` before `…:99` and make the order this check
+  // demands disagree with the file.
+  int compare(AtlasManifestEntry a, AtlasManifestEntry b) {
+    final byFlow = atlasFlows
+        .indexOf(a.flow)
+        .compareTo(atlasFlows.indexOf(b.flow));
+    if (byFlow != 0) return byFlow;
+    final aPath = a.path;
+    final bPath = b.path;
+    if (aPath == null && bPath == null) {
+      return _compareSources(a.source, b.source);
+    }
+    return (aPath ?? a.source).compareTo(bPath ?? b.source);
+  }
+
   for (var index = 1; index < entries.length; index++) {
     final previous = entries[index - 1];
     final current = entries[index];
-    if (sortKey(previous).compareTo(sortKey(current)) > 0) {
+    if (compare(previous, current) > 0) {
       problems.add(
-        '$manifestPath must be ordered by flow then path: `${current.id}` '
+        '$manifestPath must be ordered by flow then path, and shells by source '
+        'line: `${current.id}` '
         '(${current.flow} ${current.path ?? current.source}) comes after '
         '`${previous.id}` (${previous.flow} '
         '${previous.path ?? previous.source}).',

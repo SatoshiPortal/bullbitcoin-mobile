@@ -327,6 +327,53 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
       expect(report.warnings, isEmpty);
     });
 
+    test('orders two shells by line across a digit boundary', () {
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:99'),
+        shellAt('lib/router.dart:111'),
+      ];
+      final entries = [
+        shell('root', 'lib/router.dart:99'),
+        shell('tabs', 'lib/router.dart:111'),
+      ];
+
+      expect(
+        compareRouteTable(routes: routes, manifest: AtlasManifest(entries)),
+        isEmpty,
+        reason: 'numeric order: `:99` precedes `:111`',
+      );
+      final report = check(routes, entries);
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
+    test('accepts shells listed in the order a string sort would reject', () {
+      // The order a lexicographic check demands, `:111` before `:99`: the order
+      // check reports it, but no record cites another shell's line, so the
+      // source check must stay silent instead of advising a swap.
+      write('lib/router.dart', twoShells);
+      final routes = [
+        shellAt('lib/router.dart:99'),
+        shellAt('lib/router.dart:111'),
+      ];
+      final entries = [
+        shell('tabs', 'lib/router.dart:111'),
+        shell('root', 'lib/router.dart:99'),
+      ];
+
+      final problems = compareRouteTable(
+        routes: routes,
+        manifest: AtlasManifest(entries),
+      );
+      expect(problems, hasLength(1));
+      expect(problems.single, contains('must be ordered by flow then path'));
+
+      final report = check(routes, entries);
+      expect(report.problems, isEmpty);
+      expect(report.warnings, isEmpty);
+    });
+
     test('accepts a shifted shell line and warns about the current one', () {
       write('lib/router.dart', twoShells);
 
