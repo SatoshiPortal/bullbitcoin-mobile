@@ -489,5 +489,11 @@
   "bip329LabelsTitle": "Etiquetas BIP329",
   "bip329LabelsDescription": "Importa o exporta etiquetas de billetera usando el formato estándar BIP329.",
   "bip329LabelsImportButton": "Importar etiquetas",
-  "bip329LabelsExportButton": "Exportar etiquetas"
+  "bip329LabelsExportButton": "Exportar etiquetas",
+  "merchantMapTitle": "Mapa",
+  "merchantMapRetry": "Reintentar",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Buscar lugares"
 }

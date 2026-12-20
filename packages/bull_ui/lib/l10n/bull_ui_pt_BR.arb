@@ -861,5 +861,11 @@
   "bip329LabelsExportButton": "Etiquetas de exportação",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "Mapa",
+  "merchantMapRetry": "Repito",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Buscar locais"
 }

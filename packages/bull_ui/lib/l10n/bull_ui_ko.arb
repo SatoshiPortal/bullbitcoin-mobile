@@ -760,5 +760,7 @@
   "bip329LabelsExportButton": "수출 상표",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "지도",
+  "merchantMapSearchHint": "장소 검색"
 }

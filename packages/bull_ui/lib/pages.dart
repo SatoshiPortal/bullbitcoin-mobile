@@ -521,7 +521,8 @@ export 'pages/tools/fee_source_page.dart'
         FeeSourceOptionData,
         FeeSourcePage;
 export 'pages/tools/labels_page.dart' show LabelsPage;
-export 'pages/tools/merchant_map_page.dart' show MerchantMapPage;
+export 'pages/tools/merchant_map_page.dart'
+    show MerchantMapFailureData, MerchantMapPage;
 export 'pages/tools/price_chart_content.dart' show PriceChartContent;
 export 'src/formatting/chart_price_format.dart' show formatChartPrice;
 export 'src/inputs/picker_choice.dart' show PickerChoice;

@@ -378,5 +378,11 @@
   "bip329LabelsTitle": "BIP329-tunnisteet",
   "bip329LabelsDescription": "Tuo tai vie lompakon tunnisteet BIP329-standardin mukaisesti.",
   "bip329LabelsImportButton": "Tuo tunnisteet",
-  "bip329LabelsExportButton": "Vie tunnisteet"
+  "bip329LabelsExportButton": "Vie tunnisteet",
+  "merchantMapTitle": "Kartta",
+  "merchantMapRetry": "Yritä uudelleen",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Hae paikkoja"
 }

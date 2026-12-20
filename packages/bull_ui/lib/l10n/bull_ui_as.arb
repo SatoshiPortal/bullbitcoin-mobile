@@ -795,5 +795,8 @@
   "bip329LabelsExportButton": "লেবেল ৰপ্তানি কৰক",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "মানচিত্ৰ",
+  "merchantMapRetry": "পুনৰ চেষ্টা কৰক",
+  "merchantMapSearchHint": "ঠাই বিচাৰক"
 }

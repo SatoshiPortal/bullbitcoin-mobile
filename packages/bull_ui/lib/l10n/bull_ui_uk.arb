@@ -361,5 +361,7 @@
   "bip329LabelsTitle": "BIP329 етикетки",
   "bip329LabelsDescription": "Імпорт або експорт етикеток гаманця за допомогою стандартного формату BIP329.",
   "bip329LabelsImportButton": "Імпорт етикеток",
-  "bip329LabelsExportButton": "Експорт етикеток"
+  "bip329LabelsExportButton": "Експорт етикеток",
+  "merchantMapTitle": "Карта",
+  "merchantMapSearchHint": "Пошук місць"
 }

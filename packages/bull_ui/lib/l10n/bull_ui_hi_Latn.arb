@@ -867,5 +867,11 @@
   "bip329LabelsExportButton": "Labels Export Karo",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "Naksha",
+  "merchantMapRetry": "Dobara Try Karo",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Jagahein khojein"
 }

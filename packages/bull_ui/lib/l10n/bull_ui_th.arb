@@ -834,5 +834,7 @@
   "bip329LabelsExportButton": "ป้ายส่งออก",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "แผนที่",
+  "merchantMapSearchHint": "ค้นหาสถานที่"
 }

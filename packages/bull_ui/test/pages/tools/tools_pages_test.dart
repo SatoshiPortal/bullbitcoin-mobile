@@ -138,14 +138,14 @@ void main() {
     await pump(
       tester,
       MerchantMapPage(
-        title: 'Map',
         onBack: () => actions.add('back'),
         map: const Text('Map surface'),
         syncing: false,
         merchantList: const Text('Places nearby'),
-        blockingFailure: 'Could not load places',
-        retryLabel: 'Retry',
-        onRetry: () => actions.add('retry'),
+        failure: (
+          message: 'Could not load places',
+          onRetry: () => actions.add('retry'),
+        ),
       ),
     );
     expect(find.text('Places nearby'), findsNothing);

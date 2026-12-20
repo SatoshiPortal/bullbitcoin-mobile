@@ -580,5 +580,11 @@
   "bip329LabelsExportButton": "Експортиране на етикети",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "Карта",
+  "merchantMapRetry": "Повтори",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Търсене на места"
 }

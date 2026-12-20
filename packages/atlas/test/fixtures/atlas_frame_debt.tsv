@@ -545,11 +545,6 @@ pages/swap_status_frame.dart	message	fixture-logic
 pages/swap_status_frame.dart	shareLabel	fixture-logic
 pages/swap_status_frame.dart	statusTitle	fixture-logic
 pages/swap_status_frame.dart	title	fixture-logic
-pages/tools_map_frame.dart	*	fixture-logic
-pages/tools_map_frame.dart	+	fixture-logic
-pages/tools_map_frame.dart	-	fixture-logic
-pages/tools_map_frame.dart	label	fixture-logic
-pages/tools_map_frame.dart	title	fixture-logic
 pages/tools_views_frame.dart	activeLabel	fixture-logic
 pages/tools_views_frame.dart	addLabel	fixture-logic
 pages/tools_views_frame.dart	backgroundTitle	fixture-logic

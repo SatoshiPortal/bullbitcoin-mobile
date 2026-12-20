@@ -322,5 +322,8 @@
   "bip329LabelsTitle": "Lebo za BIP329",
   "bip329LabelsDescription": "Ingiza au hamisha lebo za pochi ukitumia muundo wa kawaida wa BIP329.",
   "bip329LabelsImportButton": "Ingiza Lebo",
-  "bip329LabelsExportButton": "Hamisha Lebo"
+  "bip329LabelsExportButton": "Hamisha Lebo",
+  "merchantMapTitle": "Ramani",
+  "merchantMapRetry": "Jaribu Tena",
+  "merchantMapSearchHint": "Tafuta maeneo"
 }

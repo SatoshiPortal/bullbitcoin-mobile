@@ -18,6 +18,7 @@ import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
+import 'package:atlas/viewer/atlas_map_preview.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
@@ -790,6 +791,16 @@ void main() {
       expect(_location(tester), entry.path);
     });
   }
+
+  testWidgets('the map frame mounts the page with platform stand-ins', (
+    tester,
+  ) async {
+    const id = 'tools-map';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(MerchantMapPage), findsOneWidget);
+    expect(find.byType(AtlasMapPreview), findsOneWidget);
+    expect(find.byType(AtlasMerchantSheetPreview), findsOneWidget);
+  });
 
   const backupSettingsLinks = {
     'Recovery phrase': 'backup-options',

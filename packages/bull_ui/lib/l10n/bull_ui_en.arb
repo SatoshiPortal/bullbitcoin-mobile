@@ -1891,5 +1891,17 @@
   "bip329LabelsExportSubtitle": "Save or share a .jsonl file",
   "@bip329LabelsExportSubtitle": {
     "description": "Subtitle under Export labels row"
+  },
+  "merchantMapTitle": "Map",
+  "@merchantMapTitle": {
+    "description": "Title of the merchant map screen"
+  },
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Search places",
+  "@merchantMapSearchHint": {
+    "description": "Merchant map: hint of the search field docked at the bottom of the map"
   }
 }

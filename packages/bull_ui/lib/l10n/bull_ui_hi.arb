@@ -864,5 +864,11 @@
   "bip329LabelsExportButton": "निर्यात लेबल",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "मानचित्र",
+  "merchantMapRetry": "पुनः प्रयास करें",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "जगहें खोजें"
 }

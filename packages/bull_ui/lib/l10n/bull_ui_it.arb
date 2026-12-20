@@ -393,5 +393,11 @@
   "bip329LabelsTitle": "Etichette BIP329",
   "bip329LabelsDescription": "Importa o esporta le etichette del portafoglio nel formato standard BIP329.",
   "bip329LabelsImportButton": "Importa etichette",
-  "bip329LabelsExportButton": "Esporta etichette"
+  "bip329LabelsExportButton": "Esporta etichette",
+  "merchantMapTitle": "Mappa esercenti",
+  "merchantMapRetry": "Riprova",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Cerca luoghi"
 }

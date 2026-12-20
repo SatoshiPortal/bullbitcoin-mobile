@@ -493,5 +493,11 @@
   "bip329LabelsImportButton": "Importer des étiquettes",
   "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",
   "bip329LabelsExportButton": "Exporter les étiquettes",
-  "bip329LabelsExportSubtitle": "Enregistrer ou partager un fichier .jsonl"
+  "bip329LabelsExportSubtitle": "Enregistrer ou partager un fichier .jsonl",
+  "merchantMapTitle": "Carte",
+  "merchantMapRetry": "Réessayer",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Rechercher des lieux"
 }

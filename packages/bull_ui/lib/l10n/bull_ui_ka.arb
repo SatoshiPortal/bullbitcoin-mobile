@@ -331,5 +331,8 @@
   "bip329LabelsTitle": "BIP329 ლეიბლები",
   "bip329LabelsDescription": "იმპორტი ან ექსპორტი გაუკეთეთ საფულის ლეიბლებს BIP329 სტანდარტული ფორმატის გამოყენებით.",
   "bip329LabelsImportButton": "ლეიბლების იმპორტი",
-  "bip329LabelsExportButton": "ლეიბლების ექსპორტი"
+  "bip329LabelsExportButton": "ლეიბლების ექსპორტი",
+  "merchantMapTitle": "რუკა",
+  "merchantMapRetry": "ხელახლა ცდა",
+  "merchantMapSearchHint": "ადგილების ძიება"
 }

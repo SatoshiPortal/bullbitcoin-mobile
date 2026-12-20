@@ -863,5 +863,11 @@
   "bip329LabelsExportButton": "علامات التصدير",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "خريطة",
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "ابحث عن أماكن"
 }

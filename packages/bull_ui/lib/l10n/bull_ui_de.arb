@@ -391,5 +391,11 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "bip329LabelsDescription": "Wallet-Labels (BIP-329) importieren oder exportieren.",
   "bip329LabelsImportButton": "Labels importieren",
-  "bip329LabelsExportButton": "Labels exportieren"
+  "bip329LabelsExportButton": "Labels exportieren",
+  "merchantMapTitle": "Karte",
+  "merchantMapRetry": "Erneut versuchen",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Orte suchen"
 }

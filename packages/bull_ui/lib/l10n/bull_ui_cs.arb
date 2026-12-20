@@ -741,5 +741,7 @@
   "bip329LabelsExportButton": "Export štítků",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"
-  }
+  },
+  "merchantMapTitle": "Mapa",
+  "merchantMapSearchHint": "Hledat místa"
 }

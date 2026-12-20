@@ -359,5 +359,7 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "bip329LabelsDescription": "采用BIP329标准格式的进出口标签.",
   "bip329LabelsImportButton": "进口标签",
-  "bip329LabelsExportButton": "出口标签"
+  "bip329LabelsExportButton": "出口标签",
+  "merchantMapTitle": "地图",
+  "merchantMapSearchHint": "搜索地点"
 }
