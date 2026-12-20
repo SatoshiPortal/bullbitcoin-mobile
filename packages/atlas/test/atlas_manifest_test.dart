@@ -353,7 +353,7 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
       expect(report.warnings, isEmpty);
     });
 
-    test('accepts shells listed in the order a string sort would reject', () {
+    test('stays silent on sources when shells are in string-sort order', () {
       // The order a lexicographic check demands, `:111` before `:99`: the order
       // check reports it, but no record cites another shell's line, so the
       // source check must stay silent instead of advising a swap.
