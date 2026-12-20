@@ -74,6 +74,61 @@ void main() {
     },
   );
 
+  test('beforeSend drops JVM exceptions and threads parsed from a '
+      'PlatformException', () async {
+    final options = SentryFlutterOptions();
+    Report.configureSentryOptions(
+      options,
+      dsn: 'https://public@example.invalid/1',
+    );
+    Report.consent = true;
+    addTearDown(() => Report.consent = false);
+    SentryException jvm(String source, int thread) => SentryException(
+      // `Could not open /sentinel/x.db` parses to module + type text.
+      type: 'sentinel-db',
+      value: 'sentinel-value',
+      module: 'Could not open /sentinel/x',
+      threadId: thread,
+      mechanism: Mechanism(type: 'generic', source: source),
+      stackTrace: SentryStackTrace(
+        frames: [
+          SentryStackFrame(
+            function: 'sentinel-function',
+            module: 'sentinel.module',
+            fileName: 'sentinel-file.kt',
+            absPath: 'sentinel-file.kt',
+          ),
+        ],
+      ),
+    );
+    final event = SentryEvent(
+      exceptions: [
+        SentryException(
+          type: 'PlatformException',
+          value: 'sentinel-dart',
+          mechanism: Mechanism(type: 'platformException'),
+        ),
+        jvm('stackTrace', 1),
+        jvm('details', 2),
+        jvm('causes[0]', 3),
+        jvm('suppressed[0]', 4),
+      ],
+      threads: [
+        SentryThread(id: 0, name: 'main', crashed: false),
+        SentryThread(id: 1, name: 'Android: sentinel-thread-1'),
+        SentryThread(id: 2, name: 'sentinel-thread-2'),
+        SentryThread(id: 3, name: 'Android: sentinel-thread-3'),
+        SentryThread(id: 4, name: 'Android: sentinel-thread-4'),
+      ],
+    );
+
+    final sent = await options.beforeSend?.call(event, Hint());
+
+    expect(sent?.exceptions?.map((e) => e.type), ['PlatformException']);
+    expect(sent?.threads?.map((t) => t.name), ['main']);
+    expect(sent?.toJson().toString(), isNot(contains('sentinel')));
+  });
+
   test(
     'refresh updates the live gate without accessing the boot mirror',
     () async {

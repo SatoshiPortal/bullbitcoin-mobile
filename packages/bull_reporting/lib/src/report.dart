@@ -199,9 +199,35 @@ class Report {
     options.beforeSend = (event, hint) {
       if (!Report.consent) return null;
 
-      // The Flutter SDK's platform-exception processor copies
-      // `PlatformException.message` into `mechanism.data` before this runs.
-      // Keep the code, drop the free text.
+      // On Android the SDK parses `PlatformException.stacktrace` and
+      // `.details` into extra JVM exceptions and threads whose type, module,
+      // frames and thread names are free text from the platform side. Drop
+      // them whole, with the threads they reference.
+      final platformTextThreadIds = <int>{};
+      final exceptions = event.exceptions;
+      if (exceptions != null) {
+        final kept = <SentryException>[];
+        for (final e in exceptions) {
+          if (_isPlatformText(e)) {
+            final threadId = e.threadId;
+            if (threadId != null) platformTextThreadIds.add(threadId);
+          } else {
+            kept.add(e);
+          }
+        }
+        event.exceptions = kept;
+      }
+      final threads = event.threads;
+      if (threads != null) {
+        event.threads = threads.where((t) {
+          final id = t.id;
+          return !(id != null && platformTextThreadIds.contains(id)) &&
+              !(t.name?.startsWith('Android: ') ?? false);
+        }).toList();
+      }
+      // The platform-exception processor also copies
+      // `PlatformException.message` into `mechanism.data`. Keep the code,
+      // drop the free text.
       event.exceptions?.forEach((e) {
         e.value = null;
         final mechanism = e.mechanism;
@@ -358,6 +384,16 @@ class Report {
 
   static String _versionFromSchema(int schema) =>
       _schemaToVersion[schema] ?? 'schema-$schema';
+
+  /// True for an exception the SDK derived from the text of a
+  /// `PlatformException` (`stackTrace`, `details`, `causes[n]`, `suppressed[n]`).
+  static bool _isPlatformText(SentryException exception) {
+    final source = exception.mechanism?.source;
+    return source == 'stackTrace' ||
+        source == 'details' ||
+        (source != null &&
+            (source.startsWith('causes[') || source.startsWith('suppressed[')));
+  }
 
   /// Consent-gated error capture. Dropped by `beforeSend` when the user
   /// has opted out of the error-report program. Tagged `category=error`
