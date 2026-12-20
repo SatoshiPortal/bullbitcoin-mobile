@@ -93,7 +93,8 @@ class Logger {
           );
         }
 
-        // Debug builds print the same sanitized content used for the file.
+        // Debug builds print the unsanitized row; severe and shout errors are
+        // already reduced to safe metadata.
         if (kDebugMode) debugPrint(content.join('\t'));
       } catch (e) {
         if (kDebugMode) {
