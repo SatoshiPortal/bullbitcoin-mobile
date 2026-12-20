@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "계정 관리",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "자주 묻는 질문",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "(주)",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "이름 *",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "QR 코드 보기",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "이름 *",
   "@addressViewAddressesTitle": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "본문 바로가기",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "- 기타",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewChangeAddressesDescription": "표시 지갑 변경사항",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "회사연혁",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "주소",
   "viewerTapToCopy": "복사하려면 탭하세요",

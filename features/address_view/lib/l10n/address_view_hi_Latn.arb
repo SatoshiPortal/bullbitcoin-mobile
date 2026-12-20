@@ -35,29 +35,9 @@
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "addressViewTitle": "Address Details",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "addressViewAddress": "Address",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "addressViewBalance": "Balance",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewTransactions": "Transactions",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
-  "addressViewCopyAddress": "Address Copy Karo",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "addressViewShowQR": "QR Code Dikhaao",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewNoAddressesFound": "Koi address nahi mila",
   "@addressViewNoAddressesFound": {

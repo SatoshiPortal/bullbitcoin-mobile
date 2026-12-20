@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "المعاملات",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "لا توجد عناوين",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "الرصيد",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "العنوان",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "يُظهرُ الرمز QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "العناوين",
   "@addressViewAddressesTitle": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "العنوان",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "التغيير",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewChangeAddressesDescription": "محفظة التلاعب عناوين التغيير",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "التفاصيل",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "العنوان",
   "viewerTapToCopy": "انقر للنسخ",

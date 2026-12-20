@@ -11,10 +11,6 @@
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
-  "addressViewTransactions": "معاملات",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "okButton": "OK",
   "@okButton": {
     "description": "Button to dismiss coming soon message"
@@ -22,14 +18,6 @@
   "addressViewBalance": "تعادل",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "آدرس",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "کد QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "آدرس ها",
   "@addressViewAddressesTitle": {
@@ -51,10 +39,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "آدرس Copy Address",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "تغییر",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewReceiveType": "دریافت کننده",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "addressViewTitle": "جزئیات آدرس",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "آدرس",
   "viewerTapToCopy": "برای کپی ضربه بزنید",

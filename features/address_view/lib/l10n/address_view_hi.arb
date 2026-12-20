@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "लेनदेन",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "कोई पता नहीं मिला",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "शेष",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "पता",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "QR कोड",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "पते",
   "@addressViewAddressesTitle": {
@@ -47,10 +35,6 @@
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
   },
-  "addressViewCopyAddress": "पता कॉपी करें",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressViewChangeType": "परिवर्तन",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
@@ -66,10 +50,6 @@
   "addressViewChangeAddressesDescription": "वॉलेट प्रदर्शित करें पते बदलें",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "पता विवरण",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "addressViewerTitle": "पता",
   "viewerTapToCopy": "कॉपी करने के लिए टैप करें",

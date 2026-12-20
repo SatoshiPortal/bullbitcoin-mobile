@@ -1,8 +1,4 @@
 {
-  "addressViewTransactions": "Transações",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "addressViewNoAddressesFound": "Nenhum endereço encontrado",
   "@addressViewNoAddressesFound": {
     "description": "Empty state message when no addresses are available"
@@ -14,14 +10,6 @@
   "addressViewBalance": "Balanço",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewAddress": "Endereço",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
-  "addressViewShowQR": "Mostrar código QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
   },
   "addressViewAddressesTitle": "Endereços",
   "@addressViewAddressesTitle": {
@@ -43,10 +31,6 @@
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
   },
-  "addressViewCopyAddress": "Endereço de cópia",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "addressCardIndexLabel": "Índice: ",
   "@addressCardIndexLabel": {
     "description": "Label for the address index field in address card"
@@ -62,10 +46,6 @@
   "addressViewChangeAddressesDescription": "Carteira de exibição Alterar endereços",
   "@addressViewChangeAddressesDescription": {
     "description": "Description for the coming soon dialog when trying to view change addresses"
-  },
-  "addressViewTitle": "Detalhes do endereço",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
   },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "@oopsSomethingWentWrong": {
