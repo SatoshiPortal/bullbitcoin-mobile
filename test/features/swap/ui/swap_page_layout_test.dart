@@ -50,7 +50,7 @@ void main() {
     );
     await tester.pump();
 
-    return tester.getRect(find.text('Continue'));
+    return tester.getRect(find.text('CONTINUE'));
   }
 
   testWidgets('Continue stays pinned at the bottom whatever is toggled', (
@@ -87,7 +87,7 @@ void main() {
     await continueRect(tester, TransferState(fromWallet: _wallet));
     expect(tester.takeException(), isNull);
 
-    final continueButton = find.text('Continue');
+    final continueButton = find.text('CONTINUE');
     await tester.scrollUntilVisible(
       continueButton,
       100,
@@ -134,13 +134,13 @@ void main() {
     );
     when(() => bloc.state).thenReturn(failed);
     states.add(failed);
-    // Build the error, start the scroll after that frame, then finish it.
-    await tester.pump();
+    // Deliver the stream event and build the error, start the scroll, then finish it.
+    await tester.pump(Duration.zero);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
     final error = tester.getRect(find.text('Insufficient Funds'));
-    final actions = tester.getRect(find.text('Continue'));
+    final actions = tester.getRect(find.text('CONTINUE'));
     expect(error.bottom, lessThanOrEqualTo(actions.top));
   });
 

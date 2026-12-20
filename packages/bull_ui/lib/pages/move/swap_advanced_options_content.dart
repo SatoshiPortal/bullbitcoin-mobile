@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show EdgeInsetsDirectional, InkWell, Material, MaterialType;
 
 class SwapAdvancedOptionsContent extends StatelessWidget {
   final String title;
@@ -26,85 +28,119 @@ class SwapAdvancedOptionsContent extends StatelessWidget {
       BullBottomSheet.show<void>(context: context, child: content);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.md,
-        BullSpacing.sm,
-        BullSpacing.md,
-        BullSpacing.lg,
-      ),
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final type = context.bullType;
+
+    return SafeArea(
+      top: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const SizedBox(width: BullSpacing.xxl),
-              Expanded(
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: context.bullType.subtitle,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: BullSpacing.page,
+              end: BullSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title, style: type.sheetTitle),
+                  ),
                 ),
-              ),
-              BullInlineIconButton(
-                onPressed: onClose,
-                tooltip: closeTooltip,
-                icon: const BullIcon(BullIcons.close),
-              ),
-            ],
-          ),
-          const Gap(BullSpacing.md),
-          Semantics(
-            label: rbfLabel,
-            toggled: rbfEnabled,
-            excludeSemantics: true,
-            onTap: () => onRbfChanged(!rbfEnabled),
-            child: GestureDetector(
-              onTap: () => onRbfChanged(!rbfEnabled),
-              child: Container(
-                color: context.bull.transparent,
-                constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
-                padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(rbfLabel, style: context.bullType.body),
-                    ),
-                    BullSwitch(value: rbfEnabled, onChanged: onRbfChanged),
-                  ],
+                BullInlineIconButton(
+                  tooltip: closeTooltip,
+                  onPressed: onClose,
+                  icon: const BullGlyph(BullGlyphShape.close),
                 ),
-              ),
+              ],
             ),
           ),
-          Semantics(
-            button: true,
-            label: selectCoinsLabel,
-            excludeSemantics: true,
-            onTap: onSelectCoins,
-            child: GestureDetector(
-              onTap: onSelectCoins,
-              child: Container(
-                color: context.bull.transparent,
-                constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        selectCoinsLabel,
-                        style: context.bullType.body,
-                      ),
-                    ),
-                    const BullIcon(BullIcons.chevronRight),
-                  ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _OptionRow(
+                  label: rbfLabel,
+                  toggled: rbfEnabled,
+                  onTap: () => onRbfChanged(!rbfEnabled),
+                  trailing: BullSwitch(
+                    value: rbfEnabled,
+                    onChanged: onRbfChanged,
+                  ),
                 ),
-              ),
+                _OptionRow(
+                  label: selectCoinsLabel,
+                  onTap: onSelectCoins,
+                  trailing: BullIcon(
+                    BullIcons.chevronRight,
+                    color: colors.textMuted,
+                  ),
+                ),
+              ],
             ),
           ),
+          const Gap(BullSpacing.lg),
         ],
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _OptionRow extends StatelessWidget {
+  const _OptionRow({
+    required this.label,
+    required this.onTap,
+    required this.trailing,
+    this.toggled,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget trailing;
+  final bool? toggled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return Semantics(
+      button: toggled == null,
+      toggled: toggled,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+            ),
+            constraints: const BoxConstraints(minHeight: BullSizes.row),
+            padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: context.bullType.body.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: colors.text,
+                    ),
+                  ),
+                ),
+                trailing,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

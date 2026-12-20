@@ -79,6 +79,7 @@ sealed class TransferState with _$TransferState {
     int? bitcoinTxSize,
     double? exchangeRate,
     @Default({}) Map<SupportedCurrency, BitcoinPrice> amountQuotes,
+    @Default(false) bool isLoadingAmountQuotes,
     @Default(true) bool amountEntryValid,
     @Default(false) bool maxSelected,
     SwapAmountConversion? amountConversion,

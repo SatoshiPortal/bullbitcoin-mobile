@@ -31,7 +31,6 @@ class SwapAmountInput extends StatelessWidget {
             : null,
     };
     return SwapAmountField(
-      label: context.swapCopyForLocale.swapAmountLabel,
       canonicalUnit: state.bitcoinUnit,
       amountController: amountController,
       focusNode: focusNode,
@@ -50,6 +49,9 @@ class SwapAmountInput extends StatelessWidget {
             priceAt: state.amountQuotes[currency]?.fetchedAt,
           ),
       ],
+      quotesLoading:
+          state.isStarting ||
+          (state.isLoadingAmountQuotes && state.amountQuotes.isEmpty),
       onEntryChanged: (entry) => context.read<TransferBloc>().add(
         TransferAmountEntryChanged(
           sats: entry.sats,

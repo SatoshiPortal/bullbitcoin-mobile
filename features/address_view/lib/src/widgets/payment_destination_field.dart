@@ -17,6 +17,8 @@ import 'full_screen_scanner_view.dart';
 class PaymentDestinationField extends StatefulWidget {
   final String value;
   final String? label;
+  final String? inlineLabel;
+  final bool attachTop;
   final String hint;
   final Set<PaymentDestinationType> acceptedTypes;
   final ValueChanged<String> onChanged;
@@ -31,6 +33,8 @@ class PaymentDestinationField extends StatefulWidget {
     super.key,
     required this.value,
     this.label,
+    this.inlineLabel,
+    this.attachTop = false,
     required this.hint,
     required this.acceptedTypes,
     required this.onChanged,
@@ -120,6 +124,8 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
     return PaymentDestinationContent(
       value: _value,
       label: widget.label,
+      inlineLabel: widget.inlineLabel,
+      attachTop: widget.attachTop,
       hint: widget.hint,
       enabled: widget.enabled,
       keyboardType:

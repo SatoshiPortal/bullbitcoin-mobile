@@ -14,8 +14,7 @@ import '../widgets/swap_advanced_options_bottom_sheet.dart';
 import '../widgets/swap_amount_input.dart';
 import '../widgets/swap_balance_row.dart';
 import '../widgets/swap_external_address_input.dart';
-import '../widgets/swap_from_wallet_dropdown.dart';
-import '../widgets/swap_to_wallet_dropdown.dart';
+import '../widgets/swap_wallet_pair.dart';
 
 class SwapView extends StatefulWidget {
   const SwapView({super.key});
@@ -48,8 +47,6 @@ class SwapPageState extends State<SwapView> {
     final bloc = context.watch<TransferBloc>();
     final state = bloc.state;
     final copy = context.swapCopyForLocale;
-    final from = state.fromWallet;
-    final to = state.toWallet;
     final disabled =
         state.isStarting ||
         state.isCreatingSwap ||
@@ -87,53 +84,36 @@ class SwapPageState extends State<SwapView> {
         title: copy.swapTransferTitle,
         doneLabel: copy.doneButton,
         formKey: _formKey,
-        loading: state.isStarting || state.isCreatingSwap,
-        description: copy.swapInfoDescription,
+        initializing: state.isStarting,
+        loading: state.isCreatingSwap,
         transferMode: (
-          label: state.sendToExternal
-              ? copy.swapExternalTransferLabel
-              : copy.swapInternalTransferTitle,
           value: state.sendToExternal,
           onChanged: (value) =>
               bloc.add(TransferEvent.sendToExternalToggled(value)),
         ),
-        from: const SwapFromWalletDropdown(),
-        to: state.sendToExternal
-            ? const SwapExternalDestinationFields(
-                address: SwapExternalAddressInput(),
-              )
-            : SwapDestinationFields(
-                reverseTooltip: copy.swapReverseDirectionTooltip,
-                onReverse: from != null && to != null
-                    ? () => bloc.add(
-                        TransferEvent.walletsChanged(
-                          fromWallet: to,
-                          toWallet: from,
-                        ),
-                      )
-                    : null,
-                wallet: const SwapToWalletDropdown(),
-              ),
+        wallets: SwapWalletPair(
+          externalDestination: state.sendToExternal
+              ? const SwapExternalAddressInput()
+              : null,
+        ),
         amount: SwapAmountInput(
           amountController: _amountController,
           focusNode: _amountNode,
         ),
         balance: const SwapBalanceRow(),
         consolidation: state.consolidationRequired
-            ? Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: BullAlertCard(
-                  title: copy.consolidationRequiredTitle,
-                  onTap: () {
-                    final walletId = bloc.state.fromWallet?.id;
-                    if (walletId != null) {
-                      context.pushNamed(
-                        ConsolidationRoute.consolidation.name,
-                        pathParameters: {'walletId': walletId},
-                      );
-                    }
-                  },
-                ),
+            ? BullNotice(
+                body: copy.consolidationRequiredTitle,
+                tone: BullNoticeTone.warning,
+                onTap: () {
+                  final walletId = bloc.state.fromWallet?.id;
+                  if (walletId != null) {
+                    context.pushNamed(
+                      ConsolidationRoute.consolidation.name,
+                      pathParameters: {'walletId': walletId},
+                    );
+                  }
+                },
               )
             : null,
         error: swapFailure == null && creationError == null
@@ -163,6 +143,7 @@ class SwapPageState extends State<SwapView> {
         advanced: state.shouldShowAdvancedOptions
             ? (
                 label: copy.sendAdvancedOptions,
+                active: state.selectedUtxos.isNotEmpty || !state.replaceByFee,
                 onPressed: () => SwapAdvancedOptionsContent.show(
                   context,
                   BlocProvider.value(

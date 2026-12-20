@@ -496,7 +496,6 @@ pages/swap_frame.dart	clearLabel	fixture-logic
 pages/swap_frame.dart	continueLabel	fixture-logic
 pages/swap_frame.dart	copy	fixture-logic
 pages/swap_frame.dart	copyLink	fixture-logic
-pages/swap_frame.dart	description	fixture-logic
 pages/swap_frame.dart	doneLabel	fixture-logic
 pages/swap_frame.dart	error	fixture-logic
 pages/swap_frame.dart	hint	fixture-logic

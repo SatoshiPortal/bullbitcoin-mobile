@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart' show TextInputType;
 class PaymentDestinationContent extends StatelessWidget {
   final String value;
   final String? label;
+  final String? inlineLabel;
+  final bool attachTop;
   final String hint;
   final bool enabled;
   final TextInputType keyboardType;
@@ -23,6 +25,8 @@ class PaymentDestinationContent extends StatelessWidget {
     super.key,
     required this.value,
     required this.label,
+    this.inlineLabel,
+    this.attachTop = false,
     required this.hint,
     required this.enabled,
     required this.keyboardType,
@@ -42,6 +46,12 @@ class PaymentDestinationContent extends StatelessWidget {
   Widget build(BuildContext context) => BullPaymentDestinationInput(
     value: value,
     label: label,
+    inlineLabel:
+        inlineLabel ??
+        (attachTop && label == null
+            ? BullUiLocalizations.of(context).sendTo
+            : null),
+    attachTop: attachTop,
     hint: hint,
     enabled: enabled,
     keyboardType: keyboardType,

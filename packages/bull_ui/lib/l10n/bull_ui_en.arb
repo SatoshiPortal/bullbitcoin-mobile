@@ -739,6 +739,14 @@
   "@swapMax": {
     "description": "MAX button label"
   },
+  "swapSegmentInternal": "Internal",
+  "@swapSegmentInternal": {
+    "description": "Short segment label for swapping between the user's own wallets"
+  },
+  "swapSegmentExternal": "External",
+  "@swapSegmentExternal": {
+    "description": "Short segment label for swapping to an external wallet address"
+  },
   "consolidationRequiredTitle": "Consolidate the wallet",
   "@consolidationRequiredTitle": {
     "description": "Title of the message prompting the user to consolidate their Liquid wallet"
