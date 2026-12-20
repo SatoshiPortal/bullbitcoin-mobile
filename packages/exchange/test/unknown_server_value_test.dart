@@ -27,7 +27,7 @@ void main() {
   );
 
   test(
-    'logs enum-like tokens verbatim and redacts free-form values to length',
+    'logs only kind and length, never sentinel or enum-like values',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         'unknown-server-value-log-',
@@ -39,29 +39,34 @@ void main() {
       });
       log = Logger.replace(directory: directory);
 
-      expect(
-        UnknownServerValues.report('test status E', 'PENDING_REVIEW_V2'),
-        isTrue,
-      );
-      expect(
-        UnknownServerValues.report(
-          'test status F',
-          'https://secret.example/pay?id=42',
+      const sentinels = <(String, String)>[
+        (
+          'sentinel txid',
+          '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
         ),
-        isTrue,
-      );
+        ('sentinel address', 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'),
+        ('sentinel iban', 'DE89370400440532013000'),
+        ('sentinel amount', '0.00123'),
+        ('sentinel numeric id', '98765432101234'),
+        ('sentinel uuid', '550e8400-e29b-41d4-a716-446655440000'),
+        ('sentinel order id', 'order-sentinel-987654321'),
+        ('sentinel ip', '192.0.2.42'),
+        ('sentinel enum', 'FUNDS_RECEIVED'),
+      ];
+
+      for (final (kind, value) in sentinels) {
+        expect(UnknownServerValues.report(kind, value), isTrue);
+      }
       await log.flush();
 
       final persisted = (await log.readLogs()).join('\n');
-      expect(
-        persisted,
-        contains('Unknown test status E from the exchange (PENDING_REVIEW_V2)'),
-      );
-      expect(
-        persisted,
-        contains('Unknown test status F from the exchange (length=32)'),
-      );
-      expect(persisted, isNot(contains('https://secret.example')));
+      for (final (kind, value) in sentinels) {
+        expect(
+          persisted,
+          contains('Unknown $kind from the exchange (length=${value.length})'),
+        );
+        expect(persisted, isNot(contains(value)));
+      }
     },
   );
 }

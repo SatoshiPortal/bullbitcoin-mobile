@@ -2,13 +2,12 @@ import 'package:bull_logger/bull_logger.dart';
 
 /// Logs the server values this build does not know: a status, a frequency,
 /// a type. Each (kind, value) pair is logged once for the life of the app, so
-/// a server that adds a value does not flood the log on every poll. Enum-like
-/// tokens are logged verbatim; free-form or URL-like strings are logged by
-/// length only so unexpected payloads never leak into shareable logs.
+/// a server that adds a value does not flood the log on every poll. Only the
+/// kind and value length (or `<missing>`) are logged; raw server values are
+/// never persisted into shareable logs.
 abstract final class UnknownServerValues {
   static const _missing = '<missing>';
   static const _maxLength = 40;
-  static final _enumToken = RegExp(r'^[A-Za-z0-9_.-]{1,64}$');
 
   static final _reported = <(String, String)>{};
 
@@ -21,11 +20,7 @@ abstract final class UnknownServerValues {
         ? '${raw.substring(0, _maxLength)}…'
         : raw;
     if (!_reported.add((kind, value))) return false;
-    final detail = raw == null
-        ? _missing
-        : _enumToken.hasMatch(raw)
-        ? raw
-        : 'length=${raw.length}';
+    final detail = raw == null ? _missing : 'length=${raw.length}';
     log.warning('Unknown $kind from the exchange ($detail)');
     return true;
   }
