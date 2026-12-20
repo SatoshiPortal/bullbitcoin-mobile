@@ -93,7 +93,7 @@ void main() {
     });
 
     test('interprets a raw APDU 6985 device string as rejected-by-user, '
-        'keeping the raw reason for logs only', () async {
+        'keeping only the type and status word', () async {
       when(
         () => datasource.signPsbt(
           any(),
