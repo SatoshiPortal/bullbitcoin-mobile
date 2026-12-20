@@ -381,6 +381,18 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       );
     }
 
+    final filters = [
+      for (final filter in _VtxoFilter.values)
+        ArkVtxoFilterData(
+          index: filter.index,
+          label: l10n.vtxosFilterCount(
+            _filterLabel(l10n, filter),
+            shown.where((v) => _matches(v, filter)).length,
+          ),
+          selected: _filter == filter,
+        ),
+    ];
+
     return PopScope<Object?>(
       canPop: details == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -395,17 +407,7 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
                     : _noneLabel(l10n))
               : null,
           noneLabel: _noneLabel(l10n),
-          filters: [
-            for (final filter in _VtxoFilter.values)
-              ArkVtxoFilterData(
-                index: filter.index,
-                label: l10n.vtxosFilterCount(
-                  _filterLabel(l10n, filter),
-                  shown.where((v) => _matches(v, filter)).length,
-                ),
-                selected: _filter == filter,
-              ),
-          ],
+          filters: filters,
           summary: shown.isEmpty
               ? null
               : ArkVtxoSummaryData(
@@ -429,12 +431,37 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
           vtxosEmptyBody: l10n.vtxosEmptyBody,
           vtxosBoardToArk: l10n.vtxosBoardToArk,
           vtxos: l10n.vtxos,
+          filterTooltip: l10n.vtxosFilter,
         ),
         details: details == null ? null : _details(l10n, details),
         onBack: () => Navigator.maybePop(context),
         onBoard: widget.onBoard,
         onFilter: (index) =>
             setState(() => _filter = _VtxoFilter.values[index]),
+        onOpenFilters: () {
+          final current = filters.firstWhere(
+            (f) => f.selected,
+            orElse: () => filters.first,
+          );
+          BullBottomSheet.show<void>(
+            context: context,
+            child: BullSheetContent(
+              title: l10n.vtxosFilter,
+              body: BullSegmented(
+                items: {for (final f in filters) f.label},
+                initialValue: current.label,
+                onSelected: (label) {
+                  final match = filters.firstWhere(
+                    (f) => f.label == label,
+                    orElse: () => current,
+                  );
+                  setState(() => _filter = _VtxoFilter.values[match.index]);
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          );
+        },
         onOpen: (id) => _openDetails(snapshot.account, id),
       ),
     );
