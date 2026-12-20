@@ -8,6 +8,7 @@ import 'package:screen_privacy/screen_privacy.dart';
 class _Reporter implements LoggerReporter {
   final exceptions = <Object>[];
   final messages = <String?>[];
+  final categories = <ReportCategory>[];
 
   @override
   void reportError({
@@ -18,6 +19,7 @@ class _Reporter implements LoggerReporter {
   }) {
     messages.add(message);
     exceptions.add(exception);
+    categories.add(category);
   }
 
   @override
@@ -175,7 +177,10 @@ void main() {
       expect(lines.join('\n'), isNot(contains('sentinel-platform-secret')));
       expect(lines.join('\n'), contains('PlatformException'));
       expect(reporter.exceptions, [PlatformException]);
-      expect(reporter.messages, ['failed to enable capture blocking']);
+      expect(reporter.messages, [
+        'screen_privacy: failed to enable capture blocking',
+      ]);
+      expect(reporter.categories, [ReportCategory.error]);
     });
 
     test('platform refusal logs warning without invoking reporter', () async {
@@ -198,7 +203,9 @@ void main() {
       expect(lines.join('\n'), contains('WARNING'));
       expect(
         lines.join('\n'),
-        contains('capture blocking was refused by the platform'),
+        contains(
+          'screen_privacy: capture blocking was refused by the platform',
+        ),
       );
       expect(reporter.exceptions, isEmpty);
     });

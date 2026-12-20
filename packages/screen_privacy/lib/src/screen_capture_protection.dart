@@ -150,7 +150,7 @@ class ScreenCaptureProtection {
         (_) {},
         onError: (Object error, StackTrace trace) {
           log.severe(
-            message: 'capture blocking was not applied',
+            message: 'screen_privacy: capture blocking was not applied',
             error: error.runtimeType,
             trace: trace,
           );
@@ -168,7 +168,9 @@ class ScreenCaptureProtection {
         // iOS, a native failure on Android): not a secret screen's green light.
         final protected = await _noScreenshot.screenshotOff();
         if (!protected) {
-          log.warning('capture blocking was refused by the platform');
+          log.warning(
+            'screen_privacy: capture blocking was refused by the platform',
+          );
         }
         return protected;
       }
@@ -181,7 +183,8 @@ class ScreenCaptureProtection {
       // FLAG_SECURE set, so make it loud rather than let it disappear.
       log.severe(
         message:
-            'failed to ${shouldProtect ? 'enable' : 'disable'} capture blocking',
+            'screen_privacy: failed to '
+            '${shouldProtect ? 'enable' : 'disable'} capture blocking',
         error: e.runtimeType,
         trace: st,
       );
