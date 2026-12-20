@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 final class _Reporter implements LoggerReporter {
   final List<String> calls = [];
   final List<String?> errorMessages = [];
+  final List<Object> exceptions = [];
   final Completer<void> shoutCompletion = Completer<void>();
 
   @override
@@ -19,6 +20,7 @@ final class _Reporter implements LoggerReporter {
   }) {
     calls.add('error:$message');
     errorMessages.add(message);
+    exceptions.add(exception);
   }
 
   @override
@@ -246,16 +248,15 @@ void main() {
       final reporter = _Reporter();
       log = Logger.replace(directory: directory, reporter: reporter);
 
-      log.severe(
-        error: StateError('sentinel-no-message'),
-        trace: StackTrace.current,
-      );
+      final error = StateError('sentinel-no-message');
+      log.severe(error: error, trace: StackTrace.current);
 
       final rows = (await log.readLogs())
           .map((line) => line.split('\t'))
           .toList();
       expect(rows.single[2], 'StateError');
       expect(reporter.errorMessages, [null]);
+      expect(reporter.exceptions.single, same(error));
     },
   );
 
