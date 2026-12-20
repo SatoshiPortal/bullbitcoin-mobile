@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+import os
 import subprocess
 import tempfile
 import unittest
@@ -163,6 +166,55 @@ class VerifyReproStampsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "armeabi-v7a/librust_lib_onion.so"):
                 verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
 
+    def test_accepts_secondary_aab_module_without_required_libs_and_labels_stamped_lib(self):
+        stamp = EXPECTED_DOUBLE_DIGIT_STAMP
+        with tempfile.TemporaryDirectory() as directory:
+            aab = self._build_archive(
+                directory,
+                "BULL-release.aab",
+                {
+                    "base/lib/arm64-v8a/librust_lib_bull_sdk.so": b"\x00" + stamp + b"\x00",
+                    "base/lib/arm64-v8a/librust_lib_onion.so": b"\x00" + stamp + b"\x00",
+                    "feature_x/lib/arm64-v8a/libplain.so": b"no openssl stamp",
+                    "feature_x/lib/arm64-v8a/libextra.so": b"\x00" + stamp + b"\x00",
+                },
+            )
+            verified = verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
+            self.assertIn(
+                "feature_x/arm64-v8a/libextra.so: built on: Sun Dec 20 06:56:14 2026 UTC",
+                verified,
+            )
+
+    def test_rejects_mismatch_in_secondary_aab_module(self):
+        stamp = EXPECTED_DOUBLE_DIGIT_STAMP
+        with tempfile.TemporaryDirectory() as directory:
+            aab = self._build_archive(
+                directory,
+                "BULL-release.aab",
+                {
+                    "base/lib/arm64-v8a/librust_lib_bull_sdk.so": b"\x00" + stamp + b"\x00",
+                    "base/lib/arm64-v8a/librust_lib_onion.so": b"\x00" + stamp + b"\x00",
+                    "feature_x/lib/arm64-v8a/libextra.so": b"\x00built on: Sun Dec 20 07:52:54 2026 UTC\x00",
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "feature_x/arm64-v8a/libextra.so"):
+                verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
+
+    def test_rejects_unstamped_required_lib_in_secondary_aab_module(self):
+        stamp = EXPECTED_DOUBLE_DIGIT_STAMP
+        with tempfile.TemporaryDirectory() as directory:
+            aab = self._build_archive(
+                directory,
+                "BULL-release.aab",
+                {
+                    "base/lib/arm64-v8a/librust_lib_bull_sdk.so": b"\x00" + stamp + b"\x00",
+                    "base/lib/arm64-v8a/librust_lib_onion.so": b"\x00" + stamp + b"\x00",
+                    "feature_x/lib/arm64-v8a/librust_lib_onion.so": b"stripped stamp",
+                },
+            )
+            with self.assertRaisesRegex(ValueError, "Missing OpenSSL 'built on:' timestamp.*feature_x/arm64-v8a/librust_lib_onion.so"):
+                verify_archive(aab, EPOCH_DOUBLE_DIGIT_DAY)
+
     def test_rejects_missing_required_lib_and_invalid_archive(self):
         stamp = EXPECTED_DOUBLE_DIGIT_STAMP
         with tempfile.TemporaryDirectory() as directory:
@@ -208,7 +260,7 @@ class VerifyReproStampsTest(unittest.TestCase):
                     "--no-print-directory",
                     "verify-repro-stamps",
                     f"ARCHIVE={apk}",
-                    f"EPOCH={EPOCH_DOUBLE_DIGIT_DAY}",
+                    f"REPRO_EPOCH={EPOCH_DOUBLE_DIGIT_DAY}",
                 ],
                 cwd=REPO_ROOT,
                 text=True,
@@ -218,6 +270,18 @@ class VerifyReproStampsTest(unittest.TestCase):
             self.assertEqual(via_make.returncode, 0, via_make.stdout + via_make.stderr)
             self.assertIn("arm64-v8a/librust_lib_bull_sdk.so", via_make.stdout)
             self.assertIn("arm64-v8a/librust_lib_onion.so", via_make.stdout)
+
+            # An exported REPRO_EPOCH env var must not override the commit epoch.
+            env_plan = subprocess.run(
+                ["make", "-n", "verify-repro-stamps", f"ARCHIVE={apk}"],
+                cwd=REPO_ROOT,
+                env={**os.environ, "REPRO_EPOCH": "1"},
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(env_plan.returncode, 0, env_plan.stderr)
+            self.assertIn('epoch="";', env_plan.stdout)
 
 
 if __name__ == "__main__":

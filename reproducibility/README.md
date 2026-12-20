@@ -46,7 +46,7 @@ For build-to-build comparisons to be reproducible, both builds must use the exac
 - Docker or Podman
 - 8GB+ available RAM
 - 50GB+ free disk space
-- `curl` and `git` installed
+- `curl`, `git`, and `python3` installed
 
 ## Usage
 
