@@ -72,6 +72,28 @@ abstract final class BullIcons {
   static const IconData searchOff = Icons.search_off;
   static const IconData circle = Icons.circle;
   static const IconData device = Icons.smartphone_outlined;
+  static const IconData backup = Icons.backup_outlined;
+  static const IconData broadcast = Icons.cell_tower_outlined;
+  static const IconData bugReportOutlined = Icons.bug_report_outlined;
+  static const IconData calculateOutlined = Icons.calculate_outlined;
+  static const IconData calendarToday = Icons.calendar_today_outlined;
+  static const IconData cloudSync = Icons.cloud_sync_outlined;
+  static const IconData code = Icons.code;
+  static const IconData description = Icons.description_outlined;
+  static const IconData editOutlined = Icons.edit_outlined;
+  static const IconData fileDownload = Icons.file_download;
+  static const IconData lockOutlined = Icons.lock_outlined;
+  static const IconData memory = Icons.memory_outlined;
+  static const IconData monitorHeart = Icons.monitor_heart_outlined;
+  static const IconData openInNew = Icons.open_in_new;
+  static const IconData paletteOutlined = Icons.palette_outlined;
+  static const IconData pinOutlined = Icons.pin_outlined;
+  static const IconData scienceOutlined = Icons.science_outlined;
+  static const IconData screenshotMonitor = Icons.screenshot_monitor_outlined;
+  static const IconData visibilityOff = Icons.visibility_off_outlined;
+  static const IconData vpnKeyOutlined = Icons.vpn_key_outlined;
+  static const IconData vpnLock = Icons.vpn_lock_outlined;
+  static const IconData walletOutlined = Icons.account_balance_wallet_outlined;
 }
 
 /// A thin wrapper over the Flutter [Icon] so feature code never touches
