@@ -1,7 +1,7 @@
 import 'package:bolt11_decoder/bolt11_decoder.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:primitives/primitives.dart'
-    show ConversionConstants, Network, StringFormatting, calculatePercentage;
+    show ConversionConstants, Network, calculatePercentage;
 
 part 'swap.freezed.dart';
 
@@ -102,13 +102,6 @@ abstract class SwapFees with _$SwapFees {
       return 0;
     }
     return ((amount * boltzPercent!) / 100).ceil();
-  }
-
-  double boltzPercentFromFees(int amount) {
-    if (boltzFee == null) {
-      return 0;
-    }
-    return double.parse(((boltzFee! / amount) * 100).toStringAsFixed(2));
   }
 
   double totalFeeAsPercentOfAmount(int amount) {
@@ -392,22 +385,6 @@ sealed class Swap with _$Swap {
     ChainSwap(:final sendTxid) => sendTxid,
   };
 
-  String get abbreviatedReceiveTxid => switch (this) {
-    final LnReceiveSwap swap => StringFormatting.truncateMiddle(
-      swap.receiveTxid ?? '',
-    ),
-    final ChainSwap swap => StringFormatting.truncateMiddle(
-      swap.receiveTxid ?? '',
-    ),
-    _ => '',
-  };
-
-  String get abbreviatedInvoice => switch (this) {
-    final LnReceiveSwap swap => StringFormatting.truncateMiddle(swap.invoice),
-    final LnSendSwap swap => StringFormatting.truncateMiddle(swap.invoice),
-    _ => '',
-  };
-
   @override
   String get id => switch (this) {
     LnReceiveSwap(:final id) => id,
@@ -484,12 +461,6 @@ sealed class Swap with _$Swap {
     ChainSwap(:final sendWalletId) => sendWalletId,
   };
 
-  bool get swapInProgress =>
-      status == SwapStatus.paid ||
-      status == SwapStatus.canCoop ||
-      status == SwapStatus.claimable ||
-      status == SwapStatus.refundable;
-
   bool get swapRefunded =>
       status == SwapStatus.refunded ||
       (status == SwapStatus.completed &&
@@ -498,9 +469,6 @@ sealed class Swap with _$Swap {
 
   bool get isChainSwapInternal =>
       this is ChainSwap && (this as ChainSwap).receiveWalletId != null;
-
-  bool get isChainSwapExternal =>
-      this is ChainSwap && (this as ChainSwap).receiveWalletId == null;
 
   bool get swapCompleted => status == SwapStatus.completed;
 
