@@ -826,5 +826,49 @@
   "importHardwareDescription": "تبقى مفاتيحك على الجهاز. يراقب Bull الرصيد ويجهّز المعاملات ليوقّعها الجهاز.",
   "importWatchOnlyInputTitle": "مفتاح عام أو واصف",
   "importWatchOnlyAddWallet": "إضافة المحفظة",
-  "importWatchOnlyImport": "الواردات"
+  "importWatchOnlyImport": "الواردات",
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "التجارب\nدعم مسارات التنشيط يدوياً",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "التالي",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "التالي HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "مصدر تقديرات الرسوم",
+  "feeSourceCaption": "لبيتكوين فقط. رسوم Liquid ثابتة، ويستخدم Regtest دائمًا Electrum.",
+  "feeSourceElectrumDescription": "تقدير الرسوم من خادم Electrum الخاص بك.",
+  "feeSourceMempoolDescription": "معدلات الرسوم اللحظية من خادم Mempool الخاص بك (المحفظة › الخوادم).",
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "(ب) بطاقات محفظة الاستيراد أو التصدير باستخدام النموذج المعياري BIP329.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "علامات استيراد",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "علامات التصدير",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "خريطة",
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "ابحث عن أماكن",
+  "viewsPageTitle": "Views"
 }

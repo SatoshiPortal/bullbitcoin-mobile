@@ -824,5 +824,49 @@
   "importHardwareDescription": "کلیدهای شما روی دستگاه می‌مانند. Bull موجودی را زیر نظر دارد و تراکنش‌ها را برای امضای دستگاه آماده می‌کند.",
   "importWatchOnlyInputTitle": "کلید عمومی یا توصیف‌گر",
   "importWatchOnlyAddWallet": "افزودن کیف پول",
-  "importWatchOnlyImport": "واردات"
+  "importWatchOnlyImport": "واردات",
+  "bip85Title": "BIP85 تعیین کننده Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "تجربی\nراه های انگیزشی خود را به صورت دستی پشتیبان گیری کنید",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "بعدی Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "بعدی HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "منبع برآورد کارمزد",
+  "feeSourceCaption": "فقط برای بیت‌کوین. کارمزدهای Liquid ثابت‌اند؛ Regtest همیشه از Electrum استفاده می‌کند.",
+  "feeSourceElectrumDescription": "برآورد کارمزد از سرور Electrum شما.",
+  "feeSourceMempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "برچسب های BIP30",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "واردات یا صادرات کیف پول با استفاده از فرمت استاندارد BIP/30.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "برچسب های Import",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "برچسب های صادرات",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "نقشه",
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "جستجوی مکان‌ها",
+  "viewsPageTitle": "Views"
 }

@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -36,9 +37,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp.router(
           theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: const [
+          localizationsDelegates: [
             LabelEditorLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
+            ...bullUiLocalizationsDelegates,
           ],
           supportedLocales: LabelEditorLocalizations.supportedLocales,
           routerConfig: router,
@@ -84,9 +85,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [
+        localizationsDelegates: [
           LabelEditorLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
+          ...bullUiLocalizationsDelegates,
         ],
         supportedLocales: LabelEditorLocalizations.supportedLocales,
         routerConfig: router,
@@ -136,9 +137,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp.router(
           theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: const [
+          localizationsDelegates: [
             LabelEditorLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
+            ...bullUiLocalizationsDelegates,
           ],
           supportedLocales: LabelEditorLocalizations.supportedLocales,
           routerConfig: router,
@@ -189,9 +190,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [
+        localizationsDelegates: [
           LabelEditorLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
+          ...bullUiLocalizationsDelegates,
         ],
         supportedLocales: LabelEditorLocalizations.supportedLocales,
         routerConfig: router,
@@ -238,9 +239,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [
+        localizationsDelegates: [
           LabelEditorLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
+          ...bullUiLocalizationsDelegates,
         ],
         supportedLocales: LabelEditorLocalizations.supportedLocales,
         routerConfig: router,

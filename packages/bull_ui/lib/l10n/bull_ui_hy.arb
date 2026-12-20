@@ -310,5 +310,22 @@
   "importHardwareDescription": "Ձեր բանալիները մնում են սարքում։ Bull-ը հետևում է մնացորդին և պատրաստում գործարքները, որոնք սարքը ստորագրում է։",
   "importWatchOnlyInputTitle": "Հանրային բանալի կամ դեսկրիպտոր",
   "importWatchOnlyAddWallet": "Ավելացնել դրամապանակ",
-  "importWatchOnlyImport": "Ներմուծել"
+  "importWatchOnlyImport": "Ներմուծել",
+  "bip85Title": "BIP85 դետերմինիստական էնտրոպիաներ",
+  "bip85ExperimentalWarning": "Փորձարարական \nՊահուստավորեք ձեր ածանցման ուղիները ձեռքով",
+  "bip85NextMnemonic": "Հաջորդ մնեմոնիկ",
+  "bip85NextHex": "Հաջորդ HEX",
+  "feeSourceTitle": "Վճարի գնահատման աղբյուր",
+  "feeSourceCaption": "Միայն բիթքոինի համար։ Liquid-ի վճարները հաստատուն են, իսկ Regtest-ը միշտ օգտագործում է Electrum։",
+  "feeSourceElectrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
+  "feeSourceMempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Դրամապանակ › Սերվերներ).",
+  "feeSourceRetry": "Կրկին փորձել",
+  "bip329LabelsTitle": "BIP329 պիտակներ",
+  "bip329LabelsDescription": "Ներմուծեք կամ արտահանեք դրամապանակի պիտակները՝ օգտագործելով BIP329 ստանդարտ ձևաչափը։",
+  "bip329LabelsImportButton": "Ներմուծել պիտակներ",
+  "bip329LabelsExportButton": "Արտահանել պիտակներ",
+  "merchantMapTitle": "Քարտեզ",
+  "merchantMapRetry": "Կրկին փորձել",
+  "merchantMapSearchHint": "Որոնել վայրեր",
+  "viewsPageTitle": "Views"
 }

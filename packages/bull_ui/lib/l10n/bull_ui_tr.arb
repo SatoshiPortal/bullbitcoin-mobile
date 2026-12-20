@@ -819,5 +819,49 @@
   "importHardwareDescription": "Anahtarlarınız cihazda kalır. Bull bakiyeyi izler ve cihazın imzalaması için işlemleri hazırlar.",
   "importWatchOnlyInputTitle": "Açık anahtar veya tanımlayıcı",
   "importWatchOnlyAddWallet": "Cüzdan ekle",
-  "importWatchOnlyImport": "İthalat"
+  "importWatchOnlyImport": "İthalat",
+  "bip85Title": "BIP85 Deterministik Entropiler",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Deneysel\nTürleme yollarınızı manuel olarak yedekleme",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Sonraki Mnemonik",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Sonraki HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Ücret tahmini kaynağı",
+  "feeSourceCaption": "Yalnızca Bitcoin için. Liquid ücretleri sabittir; Regtest her zaman Electrum kullanır.",
+  "feeSourceElectrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
+  "feeSourceMempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329 Etiketler",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 standart biçimini kullanarak ithalat veya ihracat cüzdan etiketleri.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "İthalat Etiketler",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "İhracat Etiketler",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "Harita",
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Yer ara",
+  "viewsPageTitle": "Views"
 }

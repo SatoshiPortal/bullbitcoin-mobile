@@ -28,7 +28,6 @@
   "merchantMapSearchClear": "Очистити пошук",
   "merchantMapSearchHint": "Пошук місць",
   "merchantMapShowingSavedData": "Не вдалося оновити продавців. Показано збережені дані.",
-  "merchantMapTitle": "Карта",
   "merchantMapUnnamed": "Місце без назви",
   "merchantMapVerificationOutdated": "Остання перевірка {date}",
   "merchantMapVerified": "Перевірено",

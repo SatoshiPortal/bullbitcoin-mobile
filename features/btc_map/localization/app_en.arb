@@ -154,10 +154,6 @@
   "@merchantMapShowingSavedData": {
     "description": "Snackbar: the update failed but merchants saved earlier are shown"
   },
-  "merchantMapTitle": "Map",
-  "@merchantMapTitle": {
-    "description": "Title of the merchant map screen"
-  },
   "merchantMapUnnamed": "Unnamed place",
   "@merchantMapUnnamed": {
     "description": "Name shown for a merchant without a name"

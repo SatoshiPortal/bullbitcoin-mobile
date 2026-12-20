@@ -758,5 +758,46 @@
   "importHardwareDescription": "আপোনাৰ কীবোৰ ডিভাইচতে থাকে। Bull-এ বেলেঞ্চ চায় আৰু ডিভাইচে স্বাক্ষৰ কৰিবলৈ লেনদেন প্ৰস্তুত কৰে।",
   "importWatchOnlyInputTitle": "পাব্লিক কী বা ডেস্ক্ৰিপ্টৰ",
   "importWatchOnlyAddWallet": "Wallet যোগ কৰক",
-  "importWatchOnlyImport": "আমদানি কৰক"
+  "importWatchOnlyImport": "আমদানি কৰক",
+  "bip85Title": "BIP85 নিৰ্ণায়ক Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "পৰীক্ষামূলক \nআপোনাৰ Derivation Path বোৰ মানৱীয়ভাৱে বেকআপ কৰক",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "পৰৱৰ্তী Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "পৰৱৰ্তী HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "মাচুলৰ অনুমানৰ উৎস",
+  "feeSourceCaption": "কেৱল বিটকইনৰ বাবে। Liquid-ৰ মাচুল নিৰ্দিষ্ট; Regtest-এ সদায় Electrum ব্যৱহাৰ কৰে।",
+  "feeSourceElectrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
+  "feeSourceMempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (ৱালেট › ছাৰ্ভাৰ).",
+  "feeSourceRetry": "পুনৰ চেষ্টা কৰক",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 মানক বিন্যাস ব্যৱহাৰ কৰি wallet লেবেল আমদানি বা ৰপ্তানি কৰক।",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "লেবেল আমদানি কৰক",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "লেবেল ৰপ্তানি কৰক",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "মানচিত্ৰ",
+  "merchantMapRetry": "পুনৰ চেষ্টা কৰক",
+  "merchantMapSearchHint": "ঠাই বিচাৰক",
+  "viewsPageTitle": "Views"
 }

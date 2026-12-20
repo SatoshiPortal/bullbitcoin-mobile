@@ -5,22 +5,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsTitle": "BIP329 Labels",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
-  "bip329LabelsDescription": "BIP329 মানক বিন্যাস ব্যৱহাৰ কৰি wallet লেবেল আমদানি বা ৰপ্তানি কৰক।",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
-  },
-  "bip329LabelsImportButton": "লেবেল আমদানি কৰক",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
-  "bip329LabelsExportButton": "লেবেল ৰপ্তানি কৰক",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "bip329LabelsExportSuccess": "লেবেলবোৰ সফলভাৱে ৰপ্তানি কৰা হৈছে",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"

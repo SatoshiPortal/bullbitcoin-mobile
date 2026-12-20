@@ -1823,5 +1823,121 @@
   "importWatchOnlyImport": "Import",
   "@importWatchOnlyImport": {
     "description": "Button label to import watch-only wallet"
+  },
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental \nBackup your derivation paths manually",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Next Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Next HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Fee estimates source",
+  "@feeSourceTitle": {
+    "description": "AppBar title of the Bitcoin fee estimates source page"
+  },
+  "feeSourceMempool": "Mempool",
+  "@feeSourceMempool": {
+    "description": "Name of the Mempool fee estimates source option"
+  },
+  "feeSourceElectrum": "Electrum",
+  "@feeSourceElectrum": {
+    "description": "Name of the Electrum fee estimates source option"
+  },
+  "feeSourceCaption": "Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum.",
+  "@feeSourceCaption": {
+    "description": "Settings page copy: Only used for Bitcoin. Liquid fees are fixed; Regtest always uses Electrum."
+  },
+  "feeSourceElectrumDescription": "Fee estimate from your Electrum server.",
+  "@feeSourceElectrumDescription": {
+    "description": "Explains that the Electrum option reads the fee estimate from the user's Electrum server"
+  },
+  "feeSourceMempoolDescription": "Live fee rates from your Mempool server (Wallet › Servers).",
+  "@feeSourceMempoolDescription": {
+    "description": "Explains that the Mempool option reads live fee rates from the user's Mempool server"
+  },
+  "feeSourceRetry": "Retry",
+  "@feeSourceRetry": {
+    "description": "Retry button label shown after saving the fee estimates source failed"
+  },
+  "bip329LabelsTitle": "Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Import or export wallet labels using the BIP329 standard",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Import labels",
+  "@bip329LabelsImportButton": {
+    "description": "Row label to import labels"
+  },
+  "bip329LabelsImportSubtitle": "From a .jsonl file",
+  "@bip329LabelsImportSubtitle": {
+    "description": "Subtitle under Import labels row"
+  },
+  "bip329LabelsExportButton": "Export labels",
+  "@bip329LabelsExportButton": {
+    "description": "Row label to export labels"
+  },
+  "bip329LabelsExportSubtitle": "Save or share a .jsonl file",
+  "@bip329LabelsExportSubtitle": {
+    "description": "Subtitle under Export labels row"
+  },
+  "merchantMapTitle": "Map",
+  "@merchantMapTitle": {
+    "description": "Title of the merchant map screen"
+  },
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Search places",
+  "@merchantMapSearchHint": {
+    "description": "Merchant map: hint of the search field docked at the bottom of the map"
+  },
+  "viewsPageTitle": "Views",
+  "@viewsPageTitle": {
+    "description": "Title of the screen listing the views"
+  },
+  "viewsPageActive": "In use",
+  "@viewsPageActive": {
+    "description": "Marks the view currently in use"
+  },
+  "viewsPageBackgroundTitle": "Sync in the background",
+  "@viewsPageBackgroundTitle": {
+    "description": "Title of the switch that lets a view sync while the app is locked"
+  },
+  "viewsPageBackgroundBody": "Lets this view’s public wallet data sync and notify while the app is locked. Seeds are never read.",
+  "@viewsPageBackgroundBody": {
+    "description": "Explains what the background switch allows"
+  },
+  "viewsPageProtected": "Protected",
+  "@viewsPageProtected": {
+    "description": "Badge of a view that requires a PIN"
+  },
+  "viewsPageUnprotected": "No PIN",
+  "@viewsPageUnprotected": {
+    "description": "Badge of a view that does not require a PIN"
+  },
+  "viewsPageAdd": "Add a view",
+  "@viewsPageAdd": {
+    "description": "Button that creates a view"
+  },
+  "viewsPageRename": "Rename",
+  "@viewsPageRename": {
+    "description": "Action that renames a view"
+  },
+  "viewsPageDelete": "Delete",
+  "@viewsPageDelete": {
+    "description": "Action that deletes a view"
   }
 }

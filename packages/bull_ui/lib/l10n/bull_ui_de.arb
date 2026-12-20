@@ -378,5 +378,25 @@
   "importHardwareDescription": "Deine Schlüssel bleiben auf dem Gerät. Bull beobachtet das Guthaben und bereitet Transaktionen vor, die das Gerät signiert.",
   "importWatchOnlyInputTitle": "Öffentlicher Schlüssel oder Deskriptor",
   "importWatchOnlyAddWallet": "Wallet hinzufügen",
-  "importWatchOnlyImport": "Importieren"
+  "importWatchOnlyImport": "Importieren",
+  "bip85Title": "BIP85 Deterministische Entropie",
+  "bip85ExperimentalWarning": "Experimentell \nSichere deine Ableitungspfade manuell.",
+  "bip85NextMnemonic": "Nächste Seedphrase",
+  "bip85NextHex": "Nächste HEX",
+  "feeSourceTitle": "Quelle der Gebührenschätzung",
+  "feeSourceCaption": "Nur für Bitcoin. Liquid-Gebühren sind fest; Regtest verwendet immer Electrum.",
+  "feeSourceElectrumDescription": "Gebührenschätzung von deinem Electrum-Server.",
+  "feeSourceMempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server (Wallet › Server).",
+  "feeSourceRetry": "Erneut versuchen",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "bip329LabelsDescription": "Wallet-Labels (BIP-329) importieren oder exportieren.",
+  "bip329LabelsImportButton": "Labels importieren",
+  "bip329LabelsExportButton": "Labels exportieren",
+  "merchantMapTitle": "Karte",
+  "merchantMapRetry": "Erneut versuchen",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Orte suchen",
+  "viewsPageTitle": "Views"
 }

@@ -6,26 +6,12 @@ import '../settings/settings_list_page.dart';
 class LabelsPage extends StatelessWidget {
   const LabelsPage({
     super.key,
-    required this.title,
-    this.heading,
-    required this.description,
-    required this.importLabel,
-    required this.exportLabel,
     required this.onBack,
-    this.importSubtitle,
-    this.exportSubtitle,
-    this.onImport,
-    this.onExport,
-    this.loading = false,
+    required this.onImport,
+    required this.onExport,
+    required this.loading,
   });
 
-  final String title;
-  final String? heading;
-  final String description;
-  final String importLabel;
-  final String exportLabel;
-  final String? importSubtitle;
-  final String? exportSubtitle;
   final VoidCallback onBack;
   final VoidCallback? onImport;
   final VoidCallback? onExport;
@@ -34,8 +20,9 @@ class LabelsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     return BullScaffold(
-      appBar: SettingsPageBar(title: title, onBack: onBack),
+      appBar: SettingsPageBar(title: loc.bip329LabelsTitle, onBack: onBack),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: .stretch,
@@ -55,20 +42,8 @@ class LabelsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: .stretch,
                   children: [
-                    if (heading case final text? when text.isNotEmpty) ...[
-                      Semantics(
-                        header: true,
-                        child: BullText(
-                          text,
-                          style: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const Gap(BullSpacing.sm),
-                    ],
                     BullText(
-                      description,
+                      loc.bip329LabelsDescription,
                       style: context.bullType.body.copyWith(
                         color: colors.textMuted,
                       ),
@@ -78,14 +53,14 @@ class LabelsPage extends StatelessWidget {
                       children: [
                         SettingsListRow(
                           icon: Icons.file_upload_outlined,
-                          title: importLabel,
-                          subtitle: importSubtitle,
+                          title: loc.bip329LabelsImportButton,
+                          subtitle: loc.bip329LabelsImportSubtitle,
                           onTap: loading ? null : onImport,
                         ),
                         SettingsListRow(
                           icon: Icons.file_download_outlined,
-                          title: exportLabel,
-                          subtitle: exportSubtitle,
+                          title: loc.bip329LabelsExportButton,
+                          subtitle: loc.bip329LabelsExportSubtitle,
                           onTap: loading ? null : onExport,
                         ),
                       ],

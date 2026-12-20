@@ -830,5 +830,49 @@
   "importHardwareDescription": "Aapki keys device par hi rehti hain. Bull balance dekhta hai aur device ke sign karne ke liye transactions taiyaar karta hai.",
   "importWatchOnlyInputTitle": "Public key ya descriptor",
   "importWatchOnlyAddWallet": "Wallet add karo",
-  "importWatchOnlyImport": "Import Karo"
+  "importWatchOnlyImport": "Import Karo",
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Experimental \nApne derivation paths manually backup karo",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Agla Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Agla HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Fees ke anumaan ka srot",
+  "feeSourceCaption": "Sirf Bitcoin ke liye. Liquid fees tay hain; Regtest hamesha Electrum istemal karta hai.",
+  "feeSourceElectrumDescription": "Tumhare Electrum server se fee ka andaaza.",
+  "feeSourceMempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
+  "feeSourceRetry": "Dobara Try Karo",
+  "bip329LabelsTitle": "BIP329 Labels",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 standard format use karke wallet labels import ya export karo.",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Labels Import Karo",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Labels Export Karo",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "Naksha",
+  "merchantMapRetry": "Dobara Try Karo",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Jagahein khojein",
+  "viewsPageTitle": "Views"
 }

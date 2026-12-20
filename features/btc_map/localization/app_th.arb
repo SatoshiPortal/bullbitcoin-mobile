@@ -33,7 +33,6 @@
   "merchantMapSearchClear": "ล้างการค้นหา",
   "merchantMapSearchHint": "ค้นหาสถานที่",
   "merchantMapShowingSavedData": "ไม่สามารถอัปเดตร้านค้าได้ กำลังแสดงข้อมูลที่บันทึกไว้",
-  "merchantMapTitle": "แผนที่",
   "merchantMapUnnamed": "สถานที่ไม่มีชื่อ",
   "merchantMapVerificationOutdated": "ยืนยันล่าสุดเมื่อ {date}",
   "merchantMapVerified": "ยืนยันแล้ว",

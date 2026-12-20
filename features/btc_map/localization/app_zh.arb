@@ -30,7 +30,6 @@
   "merchantMapSearchClear": "清除搜索",
   "merchantMapSearchHint": "搜索地点",
   "merchantMapShowingSavedData": "无法更新商家。正在显示已保存的数据。",
-  "merchantMapTitle": "地图",
   "merchantMapUnnamed": "未命名地点",
   "merchantMapVerificationOutdated": "最后验证于 {date}",
   "merchantMapVerified": "已验证",
