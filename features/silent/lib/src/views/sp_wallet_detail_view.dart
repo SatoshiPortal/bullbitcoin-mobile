@@ -111,45 +111,50 @@ class SpWalletDetailView extends StatelessWidget {
   }
 }
 
-/// The hero's status line. Header validation leads while it is running or has
-/// failed, since payments stay in Verifying until it ends; otherwise it is the
-/// scan status. The line opens what explains or fixes it.
+/// The hero's status line, which opens what explains or fixes it. A wrong
+/// chain leads, since nothing works until the server changes. A scan the user
+/// still has to start or resume comes next, so a long-running or failed header
+/// validation never hides it. Then header validation while it is not valid,
+/// since payments stay in Verifying until it ends, and last the scan status.
 SpWalletHeroStatus? _heroStatus(BuildContext context, SpState state) {
   final loc = context.silentLoc;
   void open(SpRoute route) => context.pushNamed(route.name);
-  switch (state.headerValidationStatus) {
-    case SpHeaderValidationStatus.idle || SpHeaderValidationStatus.valid:
-      break;
-    case final status:
-      return (
-        label: state.headerValidationLabel(context),
-        tone: state.headerValidationTone,
-        // A wrong chain is fixed by another server, so go where it is changed.
-        onTap: () => open(
-          status == SpHeaderValidationStatus.invalidChain
-              ? SpRoute.spSettings
-              : SpRoute.spHeaderValidation,
-        ),
-      );
+  SpWalletHeroStatus scan(String label, BullStatusTone tone) =>
+      (label: label, tone: tone, onTap: () => open(SpRoute.spScan));
+
+  final headerStatus = state.headerValidationStatus;
+  final invalidChain = headerStatus == SpHeaderValidationStatus.invalidChain;
+  final SpWalletHeroStatus? header = switch (headerStatus) {
+    SpHeaderValidationStatus.idle || SpHeaderValidationStatus.valid => null,
+    _ => (
+      label: state.headerValidationLabel(context),
+      tone: state.headerValidationTone,
+      // A wrong chain is fixed by another server, so go where it is changed.
+      onTap: () =>
+          open(invalidChain ? SpRoute.spSettings : SpRoute.spHeaderValidation),
+    ),
+  };
+  if (invalidChain) return header;
+
+  final scanKnown =
+      !state.isScanning && !state.isLoading && state.minBirthdayHeight != null;
+  if (scanKnown && state.hasPendingScan) {
+    return scan(loc.silentScanResumeInterrupted, BullStatusTone.warning);
   }
+  if (scanKnown && !state.hasScannedBefore) {
+    return scan(loc.silentWalletScanRequired, BullStatusTone.warning);
+  }
+  if (header != null) return header;
+
   if (state.isScanning) {
-    return (
-      label: loc.silentScanScanning,
-      tone: BullStatusTone.neutral,
-      onTap: () => open(SpRoute.spScan),
-    );
+    return scan(loc.silentScanScanning, BullStatusTone.neutral);
   }
-  if (state.isLoading || state.minBirthdayHeight == null) return null;
-  final (label, tone) = state.hasPendingScan
-      ? (loc.silentScanResumeInterrupted, BullStatusTone.warning)
-      : !state.hasScannedBefore
-      ? (loc.silentWalletScanRequired, BullStatusTone.warning)
-      : state.isCaughtUp
-      ? (loc.silentWalletScanUpToDate, BullStatusTone.success)
+  if (!scanKnown) return null;
+  return state.isCaughtUp
+      ? scan(loc.silentWalletScanUpToDate, BullStatusTone.success)
       : state.isChainTipReliable
-      ? (loc.silentWalletScanBehind, BullStatusTone.warning)
-      : (loc.silentWalletScanUnknown, BullStatusTone.neutral);
-  return (label: label, tone: tone, onTap: () => open(SpRoute.spScan));
+      ? scan(loc.silentWalletScanBehind, BullStatusTone.warning)
+      : scan(loc.silentWalletScanUnknown, BullStatusTone.neutral);
 }
 
 /// Asks the user to scan, with how long ago the wallet was last scanned. Shown

@@ -10,6 +10,7 @@ import 'package:silent/src/sp_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/views/sp_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullDropdown;
+import 'package:bull_ui/pages.dart' show SpServerSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,6 +213,9 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.saveBackendConfig()).called(1);
+    // The mocked save changes nothing, as when the servers are unchanged: the
+    // sheet still closes, since the save ended without an error.
+    expect(find.byType(SpServerSheet), findsNothing);
   });
 
   testWidgets('empty fields disable save', (tester) async {

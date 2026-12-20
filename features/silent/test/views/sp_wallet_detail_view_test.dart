@@ -422,6 +422,51 @@ void main() {
     expect(find.text('Settings destination'), findsOneWidget);
   });
 
+  testWidgets('a failed header validation does not hide a needed scan', (
+    tester,
+  ) async {
+    final notifications = StreamController<SpNotification>.broadcast();
+    addTearDown(notifications.close);
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => notifications.stream);
+    await cubit.load();
+    await pumpPage(tester);
+
+    notifications.add(
+      const SpHeaderProgressFailed(SpHeaderValidationPhase.replay),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Scan needed'), findsOneWidget);
+    expect(find.text('Header verification failed'), findsNothing);
+  });
+
+  testWidgets('a failed header validation leads once the scan is done', (
+    tester,
+  ) async {
+    final notifications = StreamController<SpNotification>.broadcast();
+    addTearDown(notifications.close);
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => notifications.stream);
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        _walletData(lastScannedHeight: 900000, chainTip: 900000),
+      ),
+    );
+    await cubit.load();
+    await pumpPage(tester);
+
+    notifications.add(
+      const SpHeaderProgressFailed(SpHeaderValidationPhase.replay),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Header verification failed'), findsOneWidget);
+    expect(find.text('Scan up to date'), findsNothing);
+  });
+
   testWidgets('shows scan strip when scanning', (tester) async {
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(

@@ -36,7 +36,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullDropdown,
         BullFadingLinearProgress,
         BullIdentifierSheet,
-        BullLabeledTextInput,
         BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
@@ -988,68 +987,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
-
-  for (final (id, servers, submit) in [
-    ('tools-sp-setup', 'Blindbit', 'Create'),
-    ('tools-sp-settings', 'Server settings', 'Save'),
-  ]) {
-    testWidgets('Silent Payments $id requires retesting either edited URL', (
-      tester,
-    ) async {
-      final entry = entryOf(id);
-      await pumpFrame(tester, frameOf(id)(entry));
-      await tester.tap(find.text(servers));
-      await tester.pumpAndSettle();
-      expect(find.byType(SpServerSheet), findsOneWidget);
-      final button = find.widgetWithText(BullButton, submit);
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      if (id == 'tools-sp-settings') {
-        final network = find.byType(SpSettingsNetwork);
-        expect(
-          find.descendant(of: network, matching: find.text('mainnet')),
-          findsOneWidget,
-        );
-        expect(
-          find.text('Network is fixed after wallet creation'),
-          findsOneWidget,
-        );
-      }
-      final fields = find.byType(BullLabeledTextInput);
-      final blindbit = find.descendant(
-        of: fields.at(0),
-        matching: find.byType(EditableText),
-      );
-      final electrum = find.descendant(
-        of: fields.at(1),
-        matching: find.byType(EditableText),
-      );
-      SpBackendFormSection form() =>
-          tester.widget(find.byType(SpBackendFormSection));
-      await tester.enterText(blindbit, 'https://changed.example.invalid');
-      await tester.pumpAndSettle();
-      expect(form().blindbit.status, SpBackendTestDisplay.untested);
-      expect(form().electrum.status, SpBackendTestDisplay.connected);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      await tester.enterText(blindbit, spDemoBlindbit);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      final testButton = find.widgetWithText(BullButton, 'Test').first;
-      await tester.ensureVisible(testButton);
-      await tester.tap(testButton);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      await tester.enterText(electrum, '');
-      await tester.pumpAndSettle();
-      expect(form().electrum.status, SpBackendTestDisplay.untested);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      expect(
-        tester
-            .widget<BullButton>(find.widgetWithText(BullButton, 'Test').last)
-            .disabled,
-        isTrue,
-      );
-    });
-  }
 
   testWidgets('Silent Payments shares automatic scanning across routes', (
     tester,

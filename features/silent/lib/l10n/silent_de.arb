@@ -170,5 +170,13 @@
   "silentReceiveTaprootHeadline": "Eine Standardadresse",
   "silentScanElapsedLabel": "Vergangen",
   "silentScanRemainingLabel": "Verbleibend",
-  "silentSatsUnit": "sats"
+  "silentSatsUnit": "sats",
+  "silentFailureBackendRollbackFailed": "Die vorherige Wallet-Verbindung konnte nicht wiederhergestellt werden. Prüfe die gespeicherten Servereinstellungen, bevor du es erneut versuchst.",
+  "silentScanTipUnavailable": "Der neueste Block konnte nicht vom Scan-Server abgerufen werden.",
+  "silentScanResumeInterrupted": "Scan nicht abgeschlossen",
+  "silentScanResumeButton": "Scan fortsetzen",
+  "silentWalletScanUpToDate": "Scan aktuell",
+  "silentWalletScanBehind": "Scan im Rückstand",
+  "silentWalletScanRequired": "Scan erforderlich",
+  "silentWalletScanUnknown": "Scan-Status unbekannt"
 }

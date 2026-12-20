@@ -193,7 +193,9 @@ class _BackendConfigSection extends StatelessWidget {
                 );
                 if (!confirmed || !context.mounted) return;
                 await cubit.saveBackendConfig();
-                if (context.mounted && cubit.state.saved) onSaved();
+                // Saving unchanged servers succeeds without `saved`: close
+                // the sheet on any save that ends without an error.
+                if (context.mounted && cubit.state.error == null) onSaved();
               },
         label: context.silentLoc.save,
       ),

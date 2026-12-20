@@ -251,7 +251,7 @@ class _ScanTimingsState extends State<_ScanTimings> {
         if (eta != null)
           BullSummaryRow.text(
             label: loc.silentScanRemainingLabel,
-            value: '~${formatDuration(loc, eta)}',
+            value: loc.silentScanApproxDuration(formatDuration(loc, eta)),
             divider: false,
           ),
       ],

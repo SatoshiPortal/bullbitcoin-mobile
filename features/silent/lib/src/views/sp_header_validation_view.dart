@@ -16,6 +16,11 @@ class SpHeaderValidationView extends StatelessWidget {
     final state = context.watch<SpCubit>().state;
     final invalidChain =
         state.headerValidationStatus == SpHeaderValidationStatus.invalidChain;
+    // Servers only help once validation has failed; while it runs or is valid
+    // there is nothing to change there.
+    final offerServers =
+        invalidChain ||
+        state.headerValidationStatus == SpHeaderValidationStatus.failed;
     final progress = _progressValue(state);
     final percent = (progress * 100).round();
 
@@ -35,13 +40,30 @@ class SpHeaderValidationView extends StatelessWidget {
               body: context.silentLoc.silentHeaderValidationInvalidChainDetail,
             )
           : null,
-      actionLabel: context.silentLoc.silentSettingsBackendConfig,
-      onAction: () => context.pushNamed(SpRoute.spSettings.name),
+      actionLabel: offerServers
+          ? context.silentLoc.silentSettingsBackendConfig
+          : null,
+      onAction: offerServers ? () => _openSettings(context) : null,
       // The chain was wiped, so there is no progress to show.
       progress: invalidChain ? null : progress,
       progressLabel: _progressLabel(context, state),
       percentLabel: context.silentLoc.silentScanPercent('$percent'),
     );
+  }
+
+  /// Returns to settings when this screen was opened from there, so the two
+  /// never stack on each other; otherwise opens them.
+  void _openSettings(BuildContext context) {
+    final matches = GoRouter.of(context)
+        .routerDelegate
+        .currentConfiguration
+        .matches;
+    final below = matches.length < 2 ? null : matches[matches.length - 2].route;
+    if (below is GoRoute && below.name == SpRoute.spSettings.name) {
+      context.pop();
+    } else {
+      context.pushNamed(SpRoute.spSettings.name);
+    }
   }
 
   String _progressLabel(BuildContext context, SpState state) {
