@@ -24,11 +24,11 @@ class ArkAttention extends StatelessWidget {
       l10n: arkLocalizationsOf(context),
     );
     if (message == null) return const SizedBox.shrink();
-    // The app's warning card, as on its swap screens.
-    return BullInfoCard(
-      description: message,
-      tagColor: context.bull.tertiary,
-      bgColor: context.bull.warningContainer,
+    return BullNotice(
+      body: message,
+      tone: BullNoticeTone.warning,
+      tinted: true,
+      icon: BullIcons.warningAmber,
       onTap: onOpen,
     );
   }
