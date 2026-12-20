@@ -52,12 +52,4 @@ enum LabelSystem {
       return false;
     }
   }
-
-  bool isExchangeRelated() {
-    return switch (this) {
-      LabelSystem.exchangeBuy => true,
-      LabelSystem.exchangeSell => true,
-      _ => false,
-    };
-  }
 }
