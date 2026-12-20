@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BackupSeedViewerFrame extends StatelessWidget {
   const BackupSeedViewerFrame({required this.entry, super.key});
@@ -18,7 +18,7 @@ class BackupSeedViewerFrame extends StatelessWidget {
       revealLabel: 'Show Seeds',
       onReveal: () async {
         // The warning is previewable; neither branch ever supplies content.
-        await BullConfirmSheet.show(
+        await SeedViewerPage.showConfirmSheet(
           context: context,
           title: 'Security Warning',
           message:

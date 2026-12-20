@@ -98,7 +98,6 @@ const Set<_Violation> _allowedViolations = {
   ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
   ('backup_recoverbull_frame.dart', 'BullText', 'bull-composition'),
   ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
-  ('backup_seed_viewer_frame.dart', 'BullConfirmSheet', 'bull-composition'),
   ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
   ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('onboarding_physical_recovery_frame.dart', 'BullButton', 'bull-composition'),
