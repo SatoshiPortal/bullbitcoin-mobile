@@ -158,7 +158,7 @@ class DriftLabelsRepository extends DatabaseAccessor<GeneratedDatabase>
         log.warning(
           'Skipping corrupt label row id=${row.id}: failed to map to a '
           'LabelEntity',
-          error: e,
+          error: e.runtimeType,
         );
       }
     }

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 import 'package:labels/src/domain/application_label.dart';
 import 'package:labels/src/domain/labels_repository_port.dart';
@@ -72,5 +75,33 @@ void main() {
         );
       },
     );
+
+    test('keeps raw error text out of the persisted logs', () async {
+      final directory = await Directory.systemTemp.createTemp('labels-fetch-');
+      addTearDown(() async {
+        await log.flush();
+        await directory.delete(recursive: true);
+      });
+      log = Logger.replace(directory: directory);
+      when(() => repository.fetchAll())
+          .thenThrow(StateError('sentinel-label-text'));
+
+      final result = await usecase.execute();
+
+      expect(
+        (result as Err<List<ApplicationLabel>, LabelFailure>)
+            .failure
+            .logMessage,
+        'StateError',
+      );
+      final lines = await log.readLogs();
+      expect(
+        lines.where((line) => line.contains('Failed to fetch labels')),
+        isNotEmpty,
+      );
+      for (final line in lines) {
+        expect(line, isNot(contains('sentinel-label-text')));
+      }
+    });
   });
 }

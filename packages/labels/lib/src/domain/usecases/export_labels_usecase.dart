@@ -40,7 +40,7 @@ class ExportLabelsUsecase {
       return Ok(_getExportString(formattedLabels));
     } on Object catch (e, st) {
       // warning, not severe: the reason can quote the labels being exported.
-      log.warning('Failed to export labels', error: e, trace: st);
+      log.warning('Failed to export labels', error: e.runtimeType, trace: st);
       return const Err(LabelsExportFailure());
     }
   }

@@ -23,11 +23,11 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
         await into(mempoolServers).insert(row);
       });
 
-      log.fine('Successfully stored/updated mempool server: ${server.url}');
+      log.fine('Mempool server stored');
     } catch (e) {
       log.severe(
         message: 'Failed to store/update mempool server',
-        error: e,
+        error: e.runtimeType,
         trace: StackTrace.current,
       );
       rethrow;
@@ -66,7 +66,7 @@ class MempoolDao extends DatabaseAccessor<GeneratedDatabase>
     } catch (e) {
       log.severe(
         message: 'Failed to delete custom mempool server',
-        error: e,
+        error: e.runtimeType,
         trace: StackTrace.current,
       );
       return false;
