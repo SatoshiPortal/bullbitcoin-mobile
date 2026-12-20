@@ -298,7 +298,7 @@ void main() {
     expect(rows.single[3], contains('sentinel-no-message'));
   });
 
-  test('internal logger failures emit only the error type', () async {
+  test('internal logger failures emit only the error type and errno', () async {
     final directory = await Directory.systemTemp.createTemp('logger-internal-');
     final previousDebugPrint = debugPrint;
     final printed = <String>[];
@@ -308,10 +308,10 @@ void main() {
     });
     debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
     log = Logger.replace(directory: directory);
-    // The log file is the blocked target, so the failure row cannot be
-    // persisted: this test observes the debug `[REENTRANT]` line instead.
     // A directory in place of the log file makes creating it fail with a
-    // FileSystemException that quotes the path.
+    // FileSystemException that quotes the path. The log file is the blocked
+    // target, so the failure row cannot be persisted: this test observes the
+    // debug output instead.
     final blocked = Directory('${directory.path}/sentinel-internal');
     final name = log.logsFile.uri.pathSegments.last;
     await Directory('${blocked.path}/$name').create(recursive: true);
@@ -319,10 +319,18 @@ void main() {
 
     await log.ensureLogsExist(writeDiagnosticContext: false);
 
-    final emitted = printed.where((line) => line.contains('[REENTRANT]'));
-    expect(emitted, isNotEmpty);
+    final emitted = printed.where(
+      (line) =>
+          line.contains('[REENTRANT]') || line.contains('[Logger internal]'),
+    );
+    expect(emitted.where((line) => line.contains('[REENTRANT]')), isNotEmpty);
+    expect(
+      emitted.where((line) => line.contains('[Logger internal]')),
+      isNotEmpty,
+    );
     for (final line in emitted) {
       expect(line, isNot(contains('sentinel-internal')));
+      expect(line, isNot(contains('Cannot create file')));
       expect(line, contains('FileSystemException errno='));
     }
   });

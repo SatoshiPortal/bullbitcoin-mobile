@@ -511,25 +511,22 @@ class Logger {
   /// Logs internal logger failures without calling severe() (which would
   /// risk recursion if the logger itself is broken).
   void _reportLoggerFailure(String context, Object error) {
+    // The OS code helps diagnose a broken log file; the message and the path
+    // are left out of the row and of the debug output alike.
+    final safe = switch (error) {
+      FileSystemException(:final osError?) =>
+        '${error.runtimeType} errno=${osError.errorCode}',
+      _ => error.runtimeType.toString(),
+    };
     if (_handlingLoggerFailure) {
-      if (kDebugMode) debugPrint('[Logger internal] $context: $error');
+      if (kDebugMode) debugPrint('[Logger internal] $context: $safe');
       return;
     }
 
     _handlingLoggerFailure = true;
     try {
-      _emitDirect(
-        level: 'SEVERE',
-        message: context,
-        error: switch (error) {
-          // The OS code helps diagnose a broken log file; the message and the
-          // path are left out.
-          FileSystemException(:final osError?) =>
-            '${error.runtimeType} errno=${osError.errorCode}',
-          _ => error.runtimeType.toString(),
-        },
-      );
-      if (kDebugMode) debugPrint('[Logger internal] $context: $error');
+      _emitDirect(level: 'SEVERE', message: context, error: safe);
+      if (kDebugMode) debugPrint('[Logger internal] $context: $safe');
     } finally {
       _handlingLoggerFailure = false;
     }
