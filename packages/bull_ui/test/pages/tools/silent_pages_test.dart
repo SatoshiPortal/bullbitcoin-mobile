@@ -126,24 +126,19 @@ void main() {
     await _pump(
       tester,
       SpScanPage(
-        title: 'Scan',
-        autoScan: (isEnabled: false, label: 'Automatic scanning is off'),
+        autoScanEnabled: false,
         content: SpScanStartSection(
-          minBirthday: 899000,
+          minBirthday: 895000,
           tip: 900000,
-          ticks: const [(height: 899500, label: 'Demo stop')],
-          prompt: 'Choose where to start scanning',
-          heightLabel: 'Block height',
-          startLabel: (height) => 'Start scan from $height',
           onStart: (selected) => height = selected,
         ),
       ),
     );
-    expect(find.bySemanticsLabel('Start scan from 899000'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Demo stop'));
+    expect(find.bySemanticsLabel('Start scan from 895000'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('1 week'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Start scan from 899500'));
-    expect(height, 899500);
+    await tester.tap(find.bySemanticsLabel('Start scan from 898992'));
+    expect(height, 898992);
   });
 
   _testSemantics('settings rows dispatch and a disabled delete stays inert', (

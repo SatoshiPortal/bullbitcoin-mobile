@@ -422,13 +422,7 @@ pages/signers_show_psbt_frame.dart	title	fixture-logic
 pages/sp_fixture.dart	*	fixture-logic
 pages/sp_fixture.dart	-	fixture-logic
 pages/sp_fixture.dart	/	fixture-logic
-pages/sp_fixture.dart	label	fixture-logic
 pages/sp_fixture.dart	statusLabel	fixture-logic
-pages/sp_scan_frame.dart	-	fixture-logic
-pages/sp_scan_frame.dart	actionLabel	fixture-logic
-pages/sp_scan_frame.dart	heightLabel	fixture-logic
-pages/sp_scan_frame.dart	label	fixture-logic
-pages/sp_scan_frame.dart	title	fixture-logic
 pages/sp_settings_frame.dart	autoScanTitle	fixture-logic
 pages/sp_settings_frame.dart	clearTitle	fixture-logic
 pages/sp_settings_frame.dart	consoleTitle	fixture-logic

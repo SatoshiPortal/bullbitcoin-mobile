@@ -543,11 +543,15 @@ export 'pages/tools/silent/sp_receive_page.dart' show SpReceivePage;
 export 'pages/tools/silent/sp_scan_page.dart'
     show
         SpScanHeightTick,
+        SpScanPage,
+        SpScanPhaseDisplay,
         SpScanProgressSection,
         SpScanStartSection,
         SpScanStatusKind,
         SpScanStatusSection,
-        SpScanPage;
+        spBlocksToApproxDuration,
+        spFormatDuration,
+        spScanStartTicks;
 export 'pages/tools/silent/sp_settings_page.dart'
     show
         SpMinScanAmountSheet,

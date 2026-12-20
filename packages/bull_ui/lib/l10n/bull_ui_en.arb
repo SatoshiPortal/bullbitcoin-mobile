@@ -2001,5 +2001,207 @@
   "copyDialogButton": "Copy",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentScanStopButton": "Stop",
+  "@silentScanStopButton": {
+    "description": "Silent Payments: stop scan button"
+  },
+  "silentScanScannedIn": "Scanned in {duration}",
+  "@silentScanScannedIn": {
+    "description": "Silent Payments: scan duration message",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "silentScanStartButton": "Start scan",
+  "@silentScanStartButton": {
+    "description": "Silent Payments: start scan button"
+  },
+  "silentScanDismissSummary": "Dismiss scan summary",
+  "@silentScanDismissSummary": {
+    "description": "Accessibility label for dismissing the duration of a completed Silent Payments scan."
+  },
+  "silentScanBlocksBehind": "{count, plural, =1{1 block behind} other{{count} blocks behind}}",
+  "@silentScanBlocksBehind": {
+    "description": "Silent Payments: how many blocks behind the chain tip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentScanApproxDuration": "~{duration}",
+  "@silentScanApproxDuration": {
+    "description": "Silent Payments: approximate scan duration",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
+  "@silentScanChooseStartMessage": {
+    "description": "Silent Payments: start-height chooser message"
+  },
+  "silentScanBlockHeightLabel": "Block height",
+  "@silentScanBlockHeightLabel": {
+    "description": "Silent Payments: block height field label"
+  },
+  "silentScanStartFromButton": "Start scan from {height}",
+  "@silentScanStartFromButton": {
+    "description": "Silent Payments: start scan from a chosen height button",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "silentScanStep": "Step {step} of {total}: {phase}",
+  "@silentScanStep": {
+    "description": "Silent Payments: two-step scan phase header",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "silentScanPhaseReceiving": "Receiving",
+  "@silentScanPhaseReceiving": {
+    "description": "Silent Payments: scan receive phase label"
+  },
+  "silentScanPhaseCheckingSpends": "Checking spends",
+  "@silentScanPhaseCheckingSpends": {
+    "description": "Silent Payments: scan spend phase label"
+  },
+  "silentScanScanning": "Scanning",
+  "@silentScanScanning": {
+    "description": "Silent Payments: scanning label when counts are unknown"
+  },
+  "silentScanSyncedAutoOn": "Auto scan enabled, synced",
+  "@silentScanSyncedAutoOn": {
+    "description": "Scan screen message when the wallet is up to date and scanning continues on its own"
+  },
+  "silentScanSyncedManual": "Synced, automatic scanning is off",
+  "@silentScanSyncedManual": {
+    "description": "Scan screen message when the wallet is up to date but the user starts each scan"
+  },
+  "silentScanCaughtUpManualDetail": "Automatic scanning is off, so you start each scan.",
+  "@silentScanCaughtUpManualDetail": {
+    "description": "Explains that scanning will not resume by itself because the user turned it off"
+  },
+  "silentScanResumeInterrupted": "Scan unfinished",
+  "silentWalletScanUnknown": "Scan status unknown",
+  "silentScanResumeButton": "Resume scan",
+  "silentScanTipUnavailable": "Couldn’t get the latest block from the scan server.",
+  "silentScanElapsedLabel": "Elapsed",
+  "@silentScanElapsedLabel": {
+    "description": "Silent Payments scan: label of the elapsed time row"
+  },
+  "silentScanRemainingLabel": "Remaining",
+  "@silentScanRemainingLabel": {
+    "description": "Silent Payments scan: label of the estimated remaining time row"
+  },
+  "silentScanTickEarliest": "Earliest",
+  "@silentScanTickEarliest": {
+    "description": "Silent Payments: earliest scan-start ruler stop"
+  },
+  "silentDurationYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@silentDurationYears": {
+    "description": "Silent Payments: duration in years",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentDurationMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@silentDurationMonths": {
+    "description": "Silent Payments: duration in months",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentDurationWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@silentDurationWeeks": {
+    "description": "Silent Payments: duration in weeks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@silentDurationDays": {
+    "description": "Silent Payments: duration in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@silentDurationHours": {
+    "description": "Silent Payments: duration in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "silentDurationLessThanHour": "less than an hour",
+  "@silentDurationLessThanHour": {
+    "description": "Silent Payments: duration under one hour"
+  },
+  "silentDurationHoursMinutes": "{hours}h {minutes}m",
+  "@silentDurationHoursMinutes": {
+    "description": "Silent Payments: compact hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "silentDurationMinutesSeconds": "{minutes}m {seconds}s",
+  "@silentDurationMinutesSeconds": {
+    "description": "Silent Payments: compact minutes and seconds",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "silentDurationSeconds": "{seconds}s",
+  "@silentDurationSeconds": {
+    "description": "Silent Payments: compact seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "silentBlindbitBehindWarning": "The scan server is {count} blocks behind the chain, so recent payments may be missing until it catches up.",
+  "@silentBlindbitBehindWarning": {
+    "description": "Warning on the SP wallet and scan screens when the Blindbit server tip is behind the header chain tip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

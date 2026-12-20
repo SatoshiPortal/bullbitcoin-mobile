@@ -28,6 +28,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        BullUiLocalizations,
         BullAmountInput,
         BullAmountScope,
         BullButton,
@@ -1041,7 +1042,7 @@ void main() {
       await tap(find.byTooltip('Close'));
       await tap(find.text('Scan behind'));
       expect(
-        tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScan?.isEnabled,
+        tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScanEnabled,
         enabled,
       );
       await tap(back);
@@ -1208,20 +1209,30 @@ void main() {
       find.byType(SpScanStartSection),
     );
     expect(start.minBirthday, 709632);
-    expect(start.ticks, [
-      (label: 'Earliest', height: 709632),
-      (label: '1 year', height: start.tip - 365 * 144),
-      for (var months = 6; months >= 1; months--)
-        (
-          label: '$months ${months == 1 ? 'month' : 'months'}',
-          height: start.tip - months * 30 * 144,
+    expect(
+      spScanStartTicks(
+        loc: BullUiLocalizations.of(
+          tester.element(find.byType(SpScanStartSection)),
         ),
-      for (var weeks = 3; weeks >= 1; weeks--)
-        (
-          label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
-          height: start.tip - weeks * 7 * 144,
-        ),
-    ]);
+        tip: start.tip,
+        minBirthday: start.minBirthday,
+        blocksPerDay: start.blocksPerDay,
+      ),
+      [
+        (label: 'Earliest', height: 709632),
+        (label: '1 year', height: start.tip - 365 * 144),
+        for (var months = 6; months >= 1; months--)
+          (
+            label: '$months ${months == 1 ? 'month' : 'months'}',
+            height: start.tip - months * 30 * 144,
+          ),
+        for (var weeks = 3; weeks >= 1; weeks--)
+          (
+            label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
+            height: start.tip - weeks * 7 * 144,
+          ),
+      ],
+    );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-wallet-detail');

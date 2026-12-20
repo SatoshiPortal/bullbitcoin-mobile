@@ -7,24 +7,9 @@ const spDemoElectrum = 'ssl://electrum.example.invalid:50002';
 // scan_start_ticks.dart (144 blocks per day).
 const spDemoMinBirthday = 709632;
 const spDemoTip = 970000;
-const spDemoLastScanned = spDemoTip - 48;
-const spDemoScanAge = Duration(minutes: (spDemoTip - spDemoLastScanned) * 10);
-const _blocksPerDay = 144;
-
-final List<SpScanHeightTick> spDemoScanTicks = List.unmodifiable([
-  (height: spDemoMinBirthday, label: 'Earliest'),
-  (height: spDemoTip - 365 * _blocksPerDay, label: '1 year'),
-  for (var months = 6; months >= 1; months--)
-    (
-      height: spDemoTip - months * 30 * _blocksPerDay,
-      label: '$months ${months == 1 ? 'month' : 'months'}',
-    ),
-  for (var weeks = 3; weeks >= 1; weeks--)
-    (
-      height: spDemoTip - weeks * 7 * _blocksPerDay,
-      label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
-    ),
-]);
+const spDemoBlocksBehind = 48;
+const spDemoLastScanned = spDemoTip - spDemoBlocksBehind;
+const spDemoScanAge = Duration(minutes: spDemoBlocksBehind * 10);
 
 // Public demo strings only, with intentionally invalid checksums.
 const spDemoReusableAddress =
