@@ -3,6 +3,3 @@ targets:
     builders:
       freezed:
         enabled: true
-        generate_for:
-          exclude:
-            - "example/**" 

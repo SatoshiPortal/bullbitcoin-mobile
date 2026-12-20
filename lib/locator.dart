@@ -365,10 +365,6 @@ class AppLocator {
       (electrum as Ok<Electrum, ElectrumFailure>).value,
     );
     // Lazy registrations only; storage is prepared before network repositories.
-    // Note: since the WalletLocator repositories depend on ports for electrum servers,
-    // we need to make sure the ports are registered before the repositories
-    // This is a hack though as normally repositories should not depend on ports
-    // The proper solution is to refactor the code to remove this dependency
     final labels = await CoreLocator.registerPorts(
       locator,
       openLabels: openLabels,
