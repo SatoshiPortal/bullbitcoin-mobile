@@ -92,7 +92,9 @@ class LabelExchangeOrdersUsecase {
             labels.add(label);
           }
         } catch (e) {
-          log.warning('$LabelExchangeOrdersUsecase order ${order.orderId}: $e');
+          log.warning(
+            '$LabelExchangeOrdersUsecase order ${order.orderId}: ${e.runtimeType}',
+          );
         }
       }
 
@@ -103,8 +105,12 @@ class LabelExchangeOrdersUsecase {
       log.fine(
         '$LabelExchangeOrdersUsecase stored ${labels.length} exchange labels',
       );
-    } catch (e) {
-      log.severe(error: e, trace: StackTrace.current);
+    } catch (e, st) {
+      log.severe(
+        message: 'Failed to label exchange orders',
+        error: e.runtimeType,
+        trace: st,
+      );
     }
   }
 }
