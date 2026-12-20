@@ -288,11 +288,15 @@ class CiCacheKeysTest(unittest.TestCase):
 
         feedback_text = READINESS_FEEDBACK_YML.read_text(encoding="utf-8")
         custody_text = CUSTODY_REVIEW_YML.read_text(encoding="utf-8")
-        self.assertIn('workflows: ["Analyze and Test", "PR readiness check"]', feedback_text)
+        self.assertIn('workflows: ["CI", "Analyze and Test", "PR readiness check"]', feedback_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", feedback_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/pr-readiness.yml'", feedback_text)
         self.assertIn("actions: write", feedback_text)
         self.assertIn("reRunWorkflowFailedJobs", feedback_text)
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", feedback_text)
         self.assertIn("pr-readiness-feedback-skip-{0}", _extract_block(feedback_text, "concurrency:"))
+        self.assertIn('workflows: ["CI", "Analyze and Test"]', custody_text)
+        self.assertIn("github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml'", custody_text)
         self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", custody_text)
         self.assertIn("pr-custody-review-skip-{0}", _extract_block(custody_text, "concurrency:"))
 

@@ -6,7 +6,8 @@ name: PR readiness feedback
 
 on:
   workflow_run:
-    workflows: ["Analyze and Test", "PR readiness check"]
+    # Keep "Analyze and Test" so PRs targeting main/feat/sp-9-26 and old reruns keep receiving feedback.
+    workflows: ["CI", "Analyze and Test", "PR readiness check"]
     types: [completed]
 
 permissions:
@@ -23,7 +24,7 @@ jobs:
   feedback:
     # Only pull-request runs of the upstream workflow may post PR comments; a
     # develop push or cancelled run has nothing to report.
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && (github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml' || github.event.workflow_run.path == '.github/workflows/pr-readiness.yml') }}
     runs-on: ubuntu-latest
     steps:
       # The workflow_run token is privileged. Checkout is pinned to the trusted

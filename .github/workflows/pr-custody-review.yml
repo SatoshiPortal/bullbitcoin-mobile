@@ -6,7 +6,8 @@ name: PR custody review
 
 on:
   workflow_run:
-    workflows: ["Analyze and Test"]
+    # Keep both names so PRs targeting main/feat/sp-9-26 and old reruns keep triggering custody review.
+    workflows: ["CI", "Analyze and Test"]
     types: [completed]
 
 permissions:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   review:
     # Only completed pull-request runs of the upstream workflow may post PR comments.
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.path == '.github/workflows/analyze_and_test.yml' }}
     runs-on: ubuntu-latest
     steps:
       # The workflow_run token is privileged. Checkout is pinned to the trusted
