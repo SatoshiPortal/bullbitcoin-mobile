@@ -14,7 +14,7 @@ typedef SettingsSearchResult = ({
 ///
 /// The destination is pushed over this view so Back restores the query.
 class SettingsSearchPage extends StatefulWidget {
-  final String? title;
+  final String title;
   final List<SettingsSearchResult> Function(String) search;
   final String hint;
   final String startTyping;
@@ -23,7 +23,7 @@ class SettingsSearchPage extends StatefulWidget {
 
   const SettingsSearchPage({
     super.key,
-    this.title,
+    required this.title,
     required this.search,
     required this.hint,
     required this.startTyping,
@@ -77,7 +77,7 @@ class _SettingsSearchViewState extends State<SettingsSearchPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullTopBar(title: widget.title ?? '', onBack: widget.onBack),
+            BullTopBar(title: widget.title, onBack: widget.onBack),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 BullSpacing.page,

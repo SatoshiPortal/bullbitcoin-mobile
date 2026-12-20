@@ -35,7 +35,11 @@ class PayjoinSettingsPage extends StatelessWidget {
 
   Widget _switchRow(PayjoinSwitchData data) => BullListRow(
     title: data.label,
-    trailing: BullSwitch(value: data.enabled, onChanged: data.onChanged),
+    trailing: BullSwitch(
+      value: data.enabled,
+      onChanged: data.onChanged,
+      semanticLabel: data.label,
+    ),
   );
 
   @override
