@@ -1,5 +1,4 @@
 {
-  "globalDefaultBitcoinWalletLabel": "Bitcoin у USD",
   "walletDetailsUnnamedWalletFallback": "Без назви Wallet",
   "backupWalletTitle": "Резервне копіювання гаманця",
   "testBackupTitle": "Тестування резервної копії вашого гаманця",
@@ -27,7 +26,6 @@
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Зашифрована сорочка: ",
   "closeDialogButton": "Закрити",
   "backupWalletPhysicalBackupDescription": "Написати 12 слів на аркуші паперу. Збережіть їх безпечно і переконайтеся, що не втратити їх.",
-  "testBackupNext": "Про нас",
   "testBackupScreenshot": "Скріншоти",
   "backupSettingsPhysicalBackup": "Фраза відновлення",
   "backupWalletHowToDecide": "Як вирішити?",
@@ -53,7 +51,6 @@
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "testBackupDoNotShare": "НЕ ЗДОРОВ'Я",
   "backupSettingsViewVaultKey": "Ключ сховища",
-  "testBackupSuccessButton": "Про нас",
   "testBackupStoreItSafe": "Зберігайте його кудись безпечно.",
   "testBackupWhatIsWordNumber": "Що таке слово {number}?",
   "@testBackupWhatIsWordNumber": {
@@ -71,10 +68,6 @@
   "backupWalletPhysicalBackupTitle": "Фізична резервна копія",
   "backupSettingsEncryptedVault": "Зашифроване сховище",
   "backupSettingsStartBackup": "Початок резервного копіювання",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "coreScreensUnknown": "Невідомо",
   "testBackupErrorWalletsUnavailable": "Не вдалося завантажити ваші гаманці. Спробуйте ще раз.",
   "testBackupErrorNoWallets": "Немає гаманця, резервну копію якого можна перевірити.",

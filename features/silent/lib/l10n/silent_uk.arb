@@ -5,16 +5,10 @@
   "transactionListYesterday": "Погода",
   "transactionListLoadingTransactions": "Завантаження операцій.",
   "save": "Зберегти",
-  "copyDialogButton": "Партнерство",
   "delete": "Видалення",
   "receiveQRCode": "QR-код",
-  "cancel": "Зареєструватися",
   "amountLabel": "Сума",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "viewerTapToCopy": "Натисніть для копіювання",
   "viewerViewInExplorer": "Переглянути в оглядачі",
   "transactionViewerTitle": "ID транзакції",
@@ -26,7 +20,6 @@
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "silentIncomingPayment": "Вхідний платіж",
   "silentShare": "Поділитися",
-  "silentTransactionStatus": "Статус на сервери",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Тихий платіж",
   "silentPaymentSourceTaproot": "Taproot"

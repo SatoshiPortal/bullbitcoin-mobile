@@ -12,10 +12,6 @@
   },
   "appStartupErrorTitle": "Помилка старту",
   "coreScreensPageNotFound": "Не знайдено",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "deleteLogsTitle": "Видалити журнали",
   "@deleteLogsTitle": {
     "description": "Clickable text to delete application logs"
@@ -64,6 +60,5 @@
   "appInitErrorLogsSheetTitle": "Журнали",
   "appInitErrorExportLogsButton": "Експортувати журнали",
   "inventoryUnreadableExplanation": "На цьому пристрої не вдається прочитати сховище з вашими гаманцями. Нічого не було видалено або замінено.",
-  "inventoryUnreadableNextSteps": "Спробуйте ще раз або зверніться до служби підтримки, перш ніж видаляти застосунок чи щось змінювати на цьому телефоні.",
-  "startupLanguageTitle": "Українська"
+  "inventoryUnreadableNextSteps": "Спробуйте ще раз або зверніться до служби підтримки, перш ніж видаляти застосунок чи щось змінювати на цьому телефоні."
 }

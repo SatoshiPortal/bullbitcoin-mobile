@@ -1,11 +1,6 @@
 {
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
-  "retry": "Птиця",
-  "@retry": {
-    "description": "Generic retry button label"
-  },
   "merchantMapAccepts": "Приймає",
-  "merchantMapAddress": "Контакти",
   "merchantMapCategoryAll": "Усі",
   "merchantMapCategoryAtms": "Банкомати",
   "merchantMapCategoryBeauty": "Краса",
@@ -28,7 +23,6 @@
   "merchantMapPaymentLightning": "Lightning",
   "merchantMapPaymentLightningContactless": "Lightning безконтактно",
   "merchantMapPaymentOnchain": "Ончейн",
-  "merchantMapPhone": "Зареєструватися",
   "merchantMapRequiredApp": "Для оплати тут потрібен додатковий застосунок",
   "merchantMapResultsCount": "Результати: {count}",
   "merchantMapSearchClear": "Очистити пошук",

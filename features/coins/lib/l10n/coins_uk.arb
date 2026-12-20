@@ -6,7 +6,6 @@
   "sendSelectedUtxosInsufficient": "Вибраний utxos не покриває необхідну кількість",
   "selectAmountTitle": "Оберіть розмір",
   "closeDialogButton": "Закрити",
-  "cancel": "Зареєструватися",
   "typeLabel": "Тип: ",
   "addressLabel": "Адреса: ",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",

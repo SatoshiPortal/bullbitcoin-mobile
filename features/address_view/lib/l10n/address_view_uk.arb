@@ -1,14 +1,12 @@
 {
   "addressCardIndexLabel": "Індекс: ",
   "addressCardBalanceLabel": "Баланс: ",
-  "addressViewAddressesTitle": "Контакти",
   "addressCardUsedLabel": "Використовується",
   "addressCardUnusedLabel": "Непристойна",
   "addressViewNoAddressesFound": "Не знайдено адреси",
   "okButton": "ЗАРЕЄСТРУВАТИСЯ",
   "addressViewBalance": "Посилання",
   "addressViewChangeAddressesComingSoon": "Змінити адреси, що надходяться",
-  "addressViewChangeType": "Зареєструватися",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "addressViewReceiveType": "Отримати",
   "addressViewChangeAddressesDescription": "Показати гаманець Зміна адрес",
@@ -23,7 +21,6 @@
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "sendErrorInvalidAddressOrInvoice": "Плата за неоплату Bitcoin або Invoice",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin адреса",
-  "exchangeDcaAddressLabelLiquid": "Контакти",
   "exchangeDcaAddressLabelLightning": "Адреса блискавки",
   "destinationExpectedType": "Введіть або відскануйте дійсний {type}."
 }
