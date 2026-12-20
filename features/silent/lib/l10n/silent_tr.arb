@@ -4,10 +4,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "copyDialogButton": "Kopya kopya",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "delete": "Delete",
   "@delete": {
     "description": "Generic delete button label"
@@ -16,41 +12,16 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "transactionListLoadingTransactions": "Yükleniyor işlemleri...",
-  "@transactionListLoadingTransactions": {
-    "description": "Message displayed while loading transactions"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
-  },
-  "transactionStatusPending": "Pending",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
-  "transactionListYesterday": "Dün",
-  "@transactionListYesterday": {
-    "description": "Date label for yesterday's transactions"
-  },
-  "transactionListToday": "Bugün",
-  "@transactionListToday": {
-    "description": "Date label for today's transactions"
   },
   "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
   "viewerTapToCopy": "Kopyalamak için dokunun",
-  "viewerViewInExplorer": "Gezginde görüntüle",
   "transactionViewerTitle": "İşlem kimliği",
   "viewerCopyLink": "Bağlantıyı kopyala",
-  "coinsTitle": "Coin'ler",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "Panoya kopyalandı",
-  "silentShare": "Paylaş",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Sessiz ödeme",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentNetworkName": "Silent Payments"
 }

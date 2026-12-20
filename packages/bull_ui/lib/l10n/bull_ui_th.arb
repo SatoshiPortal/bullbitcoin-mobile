@@ -814,5 +814,27 @@
   },
   "silentIncomingPayment": "การชำระเงินขาเข้า",
   "silentTransactionStatus": "สถานะ",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "โหลดการทําธุรกรรม ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "สิ้นสุด",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "วันนี้",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "สุดท้าย",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "เปลี่ยนสกุลเงิน",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  }
 }

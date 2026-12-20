@@ -961,11 +961,22 @@ void main() {
   ) async {
     final wallet = entryOf('tools-sp-wallet-detail');
     await pumpFrame(tester, frameOf(wallet.id)(wallet));
-    await tester.tap(find.text('Scan behind'));
+    await tester.tap(find.text('Syncing headers'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/sp-header-validation');
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), wallet.path);
+
+    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-scan');
     expect(find.byType(SpScanStartSection), findsNothing);
     expect(find.byType(SpScanStatusSection), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), wallet.path);
@@ -1040,11 +1051,13 @@ void main() {
         findsOneWidget,
       );
       await tap(find.byTooltip('Close'));
-      await tap(find.text('Scan behind'));
+      await tap(settings);
+      await tap(find.text('Scan'));
       expect(
         tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScanEnabled,
         enabled,
       );
+      await tap(back);
       await tap(back);
     }
     await tap(settings);
@@ -1102,7 +1115,8 @@ void main() {
         (entry) => entry.value.any((row) => row.id == payment.id),
       );
       if (date == null) {
-        expect(history.dayLabel?.call(group.key), 'Verifying');
+        expect(group.key, history.verifyingGroupKey);
+        expect(find.text('VERIFYING'), findsOneWidget);
       } else {
         expect(group.key, DateUtils.dateOnly(date).millisecondsSinceEpoch);
       }

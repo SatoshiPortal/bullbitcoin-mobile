@@ -774,5 +774,12 @@
   },
   "silentIncomingPayment": "অহা পৰিশোধ",
   "silentTransactionStatus": "স্থিতি",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "লেনদেন লোড হৈ আছে...",
+  "transactionStatusPending": "অপেক্ষাৰত",
+  "transactionListToday": "আজি",
+  "transactionListYesterday": "কালি",
+  "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট fiat মুদ্ৰা"
 }

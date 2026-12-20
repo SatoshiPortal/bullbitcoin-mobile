@@ -315,37 +315,27 @@ void main() {
       await _pump(
         tester,
         SpWalletDetailPage(
-          copy: const (
-            title: 'Silent Payment Wallet',
-            settings: 'Wallet settings',
-            coins: 'Coins',
-            receive: 'Receive',
-            send: 'Send',
-            empty: 'No activity',
-            loading: 'Loading',
-            pending: 'Pending',
-            today: 'Today',
-            yesterday: 'Yesterday',
-          ),
           balance: const Text('42,000 sats'),
           isLoading: false,
           historyByDay: const {},
-          status: (
-            label: 'Scan behind',
-            tone: BullStatusTone.warning,
-            onTap: () => scan++,
+          status: const SpWalletHeroScanStatus(
+            SpWalletScanStatusDisplay.behind,
           ),
           onRefresh: () async {},
           onBack: () {},
           onSettings: () => settings++,
           onCoins: () => coins++,
           onScan: () => scan++,
+          onHeaderValidation: () {},
           onReceive: () => received++,
           onSend: () => sent++,
         ),
       );
-      expect(find.text('No activity'), findsOneWidget);
-      await tester.tap(find.byTooltip('Wallet settings'));
+      expect(
+        find.text('Tap Scan to look for incoming silent payments'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
       await tester.tap(find.bySemanticsLabel('Scan behind'));
       await tester.tap(find.text('Coins'));
       await tester.tap(find.bySemanticsLabel('Receive'));

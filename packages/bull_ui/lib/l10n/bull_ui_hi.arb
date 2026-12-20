@@ -843,5 +843,27 @@
   },
   "silentIncomingPayment": "आने वाला भुगतान",
   "silentTransactionStatus": "स्थिति",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "लेनदेन लोड हो रहे हैं...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "लंबित",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "आज",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "कल",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "साइलेंट पेमेंट",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "डिफ़ॉल्ट फ़िएट मुद्रा",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  }
 }

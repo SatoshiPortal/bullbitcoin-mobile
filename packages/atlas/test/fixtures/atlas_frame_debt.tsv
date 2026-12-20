@@ -438,13 +438,6 @@ pages/sp_setup_frame.dart	label	fixture-logic
 pages/sp_setup_frame.dart	serversLabel	fixture-logic
 pages/sp_setup_frame.dart	setState	fixture-logic
 pages/sp_setup_frame.dart	title	fixture-logic
-pages/sp_wallet_detail_frame.dart	+	fixture-logic
-pages/sp_wallet_detail_frame.dart	-	fixture-logic
-pages/sp_wallet_detail_frame.dart	description	fixture-logic
-pages/sp_wallet_detail_frame.dart	label	fixture-logic
-pages/sp_wallet_detail_frame.dart	scanLabel	fixture-logic
-pages/sp_wallet_detail_frame.dart	title	fixture-logic
-pages/sp_wallet_detail_frame.dart	tooltip	fixture-logic
 pages/swap_confirm_frame.dart	*	fixture-logic
 pages/swap_confirm_frame.dart	/	fixture-logic
 pages/swap_confirm_frame.dart	actionLabel	fixture-logic
@@ -561,7 +554,6 @@ pages/wallet_detail_frame.dart	semanticLabel	fixture-logic
 pages/wallet_detail_frame.dart	sendLabel	fixture-logic
 pages/wallet_detail_frame.dart	title	fixture-logic
 pages/wallet_detail_frame.dart	todayLabel	fixture-logic
-pages/wallet_detail_frame.dart	tooltip	fixture-logic
 pages/wallet_detail_frame.dart	whyLabel	fixture-logic
 pages/wallet_detail_frame.dart	yesterdayLabel	fixture-logic
 pages/wallet_home_frame.dart	+	fixture-logic
@@ -573,7 +565,6 @@ pages/wallet_home_frame.dart	receiveLabel	fixture-logic
 pages/wallet_home_frame.dart	semanticLabel	fixture-logic
 pages/wallet_home_frame.dart	sendLabel	fixture-logic
 pages/wallet_home_frame.dart	title	fixture-logic
-pages/wallet_home_frame.dart	tooltip	fixture-logic
 wallet_demo.dart	*	fixture-logic
 wallet_demo.dart	+	fixture-logic
 wallet_demo.dart	/	fixture-logic

@@ -375,5 +375,12 @@
   "copyDialogButton": "Kopioi",
   "silentIncomingPayment": "Saapuva maksu",
   "silentTransactionStatus": "Tila",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Ladataan transaktioita...",
+  "transactionStatusPending": "Odottaa",
+  "transactionListToday": "Tänään",
+  "transactionListYesterday": "Eilen",
+  "silentPaymentSourceSp": "Hiljainen maksu",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta"
 }

@@ -840,5 +840,27 @@
   },
   "silentIncomingPayment": "پرداخت ورودی",
   "silentTransactionStatus": "وضعیت",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "بارگذاری معاملات ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "امتناع",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "امروز",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "دیروز",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "پرداخت خاموش",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "پول نقد",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  }
 }

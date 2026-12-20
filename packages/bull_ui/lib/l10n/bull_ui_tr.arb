@@ -835,5 +835,27 @@
   },
   "silentIncomingPayment": "Gelen ödeme",
   "silentTransactionStatus": "Durum durumu",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Yükleniyor işlemleri...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "Pending",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "Bugün",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Dün",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "Sessiz ödeme",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Varsayılan olarak",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  }
 }

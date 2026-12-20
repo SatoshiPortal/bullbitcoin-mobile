@@ -320,5 +320,12 @@
   "copyDialogButton": "Պատճենել",
   "silentIncomingPayment": "Մուտքային վճարում",
   "silentTransactionStatus": "Կարգավիճակ",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Գործարքները բեռնվում են...",
+  "transactionStatusPending": "Սպասման մեջ",
+  "transactionListToday": "Այսօր",
+  "transactionListYesterday": "Երեկ",
+  "silentPaymentSourceSp": "Լուռ վճարում",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Լռելյայն ֆիատ արժույթ"
 }

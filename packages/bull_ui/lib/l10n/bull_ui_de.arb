@@ -467,5 +467,21 @@
   "silentNetworkName": "Silent Payments",
   "silentBlockRowLabel": "Block",
   "silentFeeLabel": "Gebühr",
-  "silentTransactionIdLabel": "Transaktions-ID"
+  "silentTransactionIdLabel": "Transaktions-ID",
+  "silentWalletDetailTitle": "Silent-Payments-Wallet",
+  "silentSettingsTitle": "Einstellungen der Silent-Payments-Wallet",
+  "silentSend": "Senden",
+  "silentActivityEmpty": "Tippe auf „Scannen“, um nach eingehenden Silent Payments zu suchen.",
+  "transactionListLoadingTransactions": "Transaktionen werden geladen…",
+  "transactionListPending": "Ausstehend",
+  "transactionStatusPending": "Ausstehend",
+  "transactionListToday": "Heute",
+  "transactionListYesterday": "Gestern",
+  "silentWalletScanRequired": "Scan erforderlich",
+  "silentWalletScanUpToDate": "Scan aktuell",
+  "silentWalletScanBehind": "Scan im Rückstand",
+  "silentLastScannedAgo": "Zuletzt vor {ago} gescannt",
+  "silentPaymentSourceSp": "Silent Payment",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Standard-Fiatwährung"
 }

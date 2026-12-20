@@ -563,5 +563,21 @@
   "silentNetworkName": "Silent Payments",
   "silentBlockRowLabel": "Bloque",
   "silentFeeLabel": "Comisión",
-  "silentTransactionIdLabel": "ID de transacción"
+  "silentTransactionIdLabel": "ID de transacción",
+  "silentWalletDetailTitle": "Billetera Silent Payments",
+  "silentSettingsTitle": "Configuración de la billetera Silent Payments",
+  "silentSend": "Enviar",
+  "silentActivityEmpty": "Toca Escanear para buscar pagos silenciosos entrantes",
+  "transactionListLoadingTransactions": "Cargando transacciones...",
+  "transactionListPending": "Pendientes",
+  "transactionStatusPending": "Pendiente",
+  "transactionListToday": "Hoy",
+  "transactionListYesterday": "Ayer",
+  "silentWalletScanRequired": "Escaneo necesario",
+  "silentWalletScanUpToDate": "Escaneo al día",
+  "silentWalletScanBehind": "Escaneo atrasado",
+  "silentLastScannedAgo": "Último escaneo: {ago}",
+  "silentPaymentSourceSp": "Pago silencioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Moneda fiat predeterminada"
 }

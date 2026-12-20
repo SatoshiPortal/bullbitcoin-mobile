@@ -2,26 +2,12 @@
   "@@locale": "hy",
   "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "viewerTapToCopy": "Հպեք պատճենելու համար",
-  "viewerViewInExplorer": "Դիտել հետախույզում",
   "viewerCopyLink": "Պատճենել հղումը",
   "transactionViewerTitle": "Գործարքի նույնացուցիչ",
-  "coinsTitle": "Մետաղադրամներ",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
   "retry": "Կրկին փորձել",
-  "transactionStatusPending": "Սպասման մեջ",
-  "transactionListLoadingTransactions": "Գործարքները բեռնվում են...",
-  "transactionListToday": "Այսօր",
-  "transactionListYesterday": "Երեկ",
-  "copyDialogButton": "Պատճենել",
   "amountLabel": "Գումար",
   "cancel": "Չեղարկել",
   "delete": "Ջնջել",
   "save": "Պահպանել",
-  "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
-  "silentShare": "Կիսվել",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Լուռ վճարում",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentNetworkName": "Silent Payments"
 }

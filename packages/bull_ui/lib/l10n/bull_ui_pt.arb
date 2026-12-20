@@ -376,5 +376,12 @@
   "copyDialogButton": "Entendido",
   "silentIncomingPayment": "Pagamento recebido",
   "silentTransactionStatus": "Estado",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Carregando transações...",
+  "transactionStatusPending": "Pendente",
+  "transactionListToday": "Hoje",
+  "transactionListYesterday": "Ontem",
+  "silentPaymentSourceSp": "Pagamento silencioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Moeda de fiat padrão"
 }

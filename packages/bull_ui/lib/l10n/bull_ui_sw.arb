@@ -319,5 +319,12 @@
   "copyDialogButton": "Nakili",
   "silentIncomingPayment": "Malipo yanayoingia",
   "silentTransactionStatus": "Hali",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Inapakia miamala...",
+  "transactionStatusPending": "Inasubiri",
+  "transactionListToday": "Leo",
+  "transactionListYesterday": "Jana",
+  "silentPaymentSourceSp": "Malipo kimya",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi"
 }

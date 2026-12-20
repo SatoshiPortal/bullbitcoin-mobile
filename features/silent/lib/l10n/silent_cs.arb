@@ -1,17 +1,5 @@
 {
   "@@locale": "cs",
-  "transactionListLoadingTransactions": "Vkládání transakcí...",
-  "@transactionListLoadingTransactions": {
-    "description": "Message displayed while loading transactions"
-  },
-  "transactionListYesterday": "Včera",
-  "@transactionListYesterday": {
-    "description": "Date label for yesterday's transactions"
-  },
-  "transactionListToday": "Dnes",
-  "@transactionListToday": {
-    "description": "Date label for today's transactions"
-  },
   "amountLabel": "Množství",
   "@amountLabel": {
     "description": "Label for transaction amount display"
@@ -21,16 +9,7 @@
     "description": "Error title when something goes wrong"
   },
   "viewerTapToCopy": "Klepněte pro kopírování",
-  "viewerViewInExplorer": "Zobrazit v prohlížeči",
   "transactionViewerTitle": "ID transakce",
   "viewerCopyLink": "Kopírovat odkaz",
-  "coinsTitle": "Mince",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "Zkopírováno do schránky",
-  "silentShare": "Sdílet",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Tichá platba",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentNetworkName": "Silent Payments"
 }

@@ -1,4 +1,5 @@
 import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 const spDemoBlindbit = 'https://blindbit.example.invalid';
 const spDemoElectrum = 'ssl://electrum.example.invalid:50002';
@@ -54,6 +55,34 @@ List<SpCoinItem> spDemoCoins({required bool hasScanned}) => [
       status: SpCoinStatusDisplay.unspent,
     ),
 ];
+
+const spDemoVerifyingGroupKey = 8639999999999999;
+
+int spDemoBalance({required bool hasScanned}) => hasScanned ? 58000 : 0;
+
+Map<int, List<SpActivityItem>> spDemoHistoryByDay({
+  required bool hasScanned,
+  required DateTime clock,
+  required void Function(String id) onOpenPayment,
+}) {
+  final history = <int, List<SpActivityItem>>{};
+  for (final payment in spDemoScannedPayments(hasScanned: hasScanned)) {
+    final date = spDemoPaymentDate(payment, clock);
+    final day = date == null
+        ? spDemoVerifyingGroupKey
+        : DateUtils.dateOnly(date).millisecondsSinceEpoch;
+    (history[day] ??= []).add((
+      id: payment.id,
+      direction: SpTransactionDirectionDisplay.receive,
+      status: SpTransactionStatusDisplay.confirmedUnverified,
+      hasSpOutput: true,
+      amountSat: payment.sats,
+      timestamp: date,
+      onTap: () => onOpenPayment(payment.id),
+    ));
+  }
+  return history;
+}
 
 DateTime? spDemoPaymentDate(SpDemoPayment payment, DateTime clock) =>
     switch (payment.age) {

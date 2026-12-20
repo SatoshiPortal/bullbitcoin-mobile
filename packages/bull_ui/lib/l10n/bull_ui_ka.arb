@@ -328,5 +328,12 @@
   "copyDialogButton": "კოპირება",
   "silentIncomingPayment": "შემომავალი გადახდა",
   "silentTransactionStatus": "სტატუსი",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "ტრანზაქციები იტვირთება...",
+  "transactionStatusPending": "მოლოდინში",
+  "transactionListToday": "დღეს",
+  "transactionListYesterday": "გუშინ",
+  "silentPaymentSourceSp": "ჩუმი გადახდა",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა"
 }

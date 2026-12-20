@@ -2263,5 +2263,65 @@
   "silentTransactionIdLabel": "Transaction ID",
   "@silentTransactionIdLabel": {
     "description": "Silent Payments: transaction id label"
+  },
+  "silentWalletDetailTitle": "Silent Payment Wallet",
+  "@silentWalletDetailTitle": {
+    "description": "Silent Payments wallet detail screen title"
+  },
+  "silentSettingsTitle": "Silent Payments Wallet Settings",
+  "@silentSettingsTitle": {
+    "description": "Silent Payments: settings screen title"
+  },
+  "silentSend": "Send",
+  "@silentSend": {
+    "description": "Silent Payments: send action label"
+  },
+  "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
+  "@silentActivityEmpty": {
+    "description": "Silent Payments: empty activity hint"
+  },
+  "transactionListLoadingTransactions": "Loading transactions…",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListPending": "Pending",
+  "@transactionListPending": {
+    "description": "Date label for the pending transactions group"
+  },
+  "transactionStatusPending": "Pending",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "Today",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Yesterday",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentWalletScanRequired": "Scan needed",
+  "silentWalletScanUpToDate": "Scan up to date",
+  "silentWalletScanBehind": "Scan behind",
+  "silentLastScannedAgo": "Last scanned {ago}",
+  "@silentLastScannedAgo": {
+    "description": "Nudge label showing how long ago the SP wallet was scanned, next to a Scan button",
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "silentPaymentSourceSp": "Silent Payment",
+  "@silentPaymentSourceSp": {
+    "description": "Provenance of an activity row with a Silent Payment output."
+  },
+  "silentPaymentSourceTaproot": "Taproot",
+  "@silentPaymentSourceTaproot": {
+    "description": "Provenance of an activity row without a Silent Payment output: the Taproot address."
+  },
+  "currencySettingsDefaultFiatCurrencyLabel": "Default fiat currency",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
   }
 }

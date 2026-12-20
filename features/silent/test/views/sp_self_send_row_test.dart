@@ -1,7 +1,11 @@
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountScope, BullAmountSnapshot, bullUiLocalizationsDelegate;
 import 'package:bull_ui/pages.dart'
-    show TransactionHistoryRow, TransactionHistoryStatusData, spActivityItem;
+    show
+        SpTransactionDirectionDisplay,
+        SpTransactionStatusDisplay,
+        SpWalletDetailPage,
+        TransactionHistoryRow;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,17 +35,30 @@ void main() {
               isReady: true,
             ),
             writeUnit: (_) async => true,
-            child: Builder(
-              builder: (context) => spActivityItem(
-                context,
-                id: 'self-send',
-                title: 'Self-send',
-                provenance: 'Taproot',
-                direction: .transfer,
-                sats: -2000,
-                status: const TransactionHistoryStatusData('Pending'),
-                onTap: () {},
-              ),
+            child: SpWalletDetailPage(
+              balance: const SizedBox.shrink(),
+              isLoading: false,
+              historyByDay: {
+                DateUtils.dateOnly(DateTime.now()).millisecondsSinceEpoch: [
+                  (
+                    id: 'self-send',
+                    direction: SpTransactionDirectionDisplay.selfSend,
+                    status: SpTransactionStatusDisplay.unconfirmed,
+                    hasSpOutput: false,
+                    amountSat: -2000,
+                    timestamp: null,
+                    onTap: () {},
+                  ),
+                ],
+              },
+              onRefresh: () async {},
+              onBack: () {},
+              onSettings: () {},
+              onCoins: () {},
+              onScan: () {},
+              onHeaderValidation: () {},
+              onReceive: () {},
+              onSend: () {},
             ),
           ),
         ),

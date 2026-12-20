@@ -356,5 +356,12 @@
   "silentShare": "分享",
   "silentIncomingPayment": "入账付款",
   "silentTransactionStatus": "现况",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "D. 结算交易.",
+  "transactionStatusPending": "待决",
+  "transactionListToday": "今天",
+  "transactionListYesterday": "昨天",
+  "silentPaymentSourceSp": "静默支付",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币"
 }

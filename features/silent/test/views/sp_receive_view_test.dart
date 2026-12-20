@@ -131,7 +131,7 @@ void main() {
 
     await tester.pumpWidget(_buildMockPage(mockCubit));
     await tester.pumpAndSettle();
-    final loc = SilentLocalizations.of(
+    final loc = BullUiLocalizations.of(
       tester.element(find.byType(SpReceiveView)),
     );
     final copyAction = _button(loc.copyDialogButton);

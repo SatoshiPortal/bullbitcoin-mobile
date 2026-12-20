@@ -568,13 +568,14 @@ export 'pages/tools/silent/sp_transaction_page.dart'
         SpTransactionStatusDisplay;
 export 'pages/tools/silent/sp_wallet_detail_page.dart'
     show
-        SpActivityRow,
+        SpActivityItem,
         SpScanNudgeCard,
-        SpWalletDetailCopy,
         SpWalletDetailPage,
+        SpWalletHeroHeaderStatus,
+        SpWalletHeroScanStatus,
         SpWalletHeroStatus,
         SpWalletScanProgress,
-        spActivityItem;
+        SpWalletScanStatusDisplay;
 export 'pages/tools/silent/sp_wallet_balance.dart' show SilentWalletBalance;
 export 'pages/transactions/transaction_details_table.dart'
     show

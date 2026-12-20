@@ -390,5 +390,13 @@
   "copyDialogButton": "Copia",
   "silentIncomingPayment": "Pagamento in entrata",
   "silentTransactionStatus": "Stato",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Caricamento delle transazioni...",
+  "transactionListPending": "In attesa",
+  "transactionStatusPending": "In attesa",
+  "transactionListToday": "Oggi",
+  "transactionListYesterday": "Ieri",
+  "silentPaymentSourceSp": "Pagamento silenzioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita"
 }

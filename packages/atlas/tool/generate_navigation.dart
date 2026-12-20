@@ -94,6 +94,31 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'ImportColdcardView',
     call: 'showReadNfc',
   ),
+  AtlasNavigationAction.openSpSettings: (
+    file: 'features/silent/lib/src/views/sp_wallet_detail_view.dart',
+    owner: 'onSettings',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSpCoins: (
+    file: 'features/silent/lib/src/views/sp_wallet_detail_view.dart',
+    owner: 'onCoins',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSpScan: (
+    file: 'features/silent/lib/src/views/sp_wallet_detail_view.dart',
+    owner: 'onScan',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSpHeaderValidation: (
+    file: 'features/silent/lib/src/views/sp_wallet_detail_view.dart',
+    owner: 'onHeaderValidation',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSpReceive: (
+    file: 'features/silent/lib/src/views/sp_wallet_detail_view.dart',
+    owner: 'onReceive',
+    call: 'pushNamed',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});

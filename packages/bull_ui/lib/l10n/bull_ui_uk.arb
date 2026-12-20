@@ -357,5 +357,12 @@
   "receiveQRCode": "QR-код",
   "silentShare": "Поділитися",
   "silentIncomingPayment": "Вхідний платіж",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Завантаження операцій.",
+  "transactionStatusPending": "Закінчення",
+  "transactionListToday": "Сьогодні",
+  "transactionListYesterday": "Погода",
+  "silentPaymentSourceSp": "Тихий платіж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Валюта за замовчуванням"
 }

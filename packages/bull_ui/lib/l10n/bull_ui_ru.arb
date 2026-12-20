@@ -379,5 +379,12 @@
   "copyDialogButton": "Копировать",
   "silentIncomingPayment": "Входящий платёж",
   "silentTransactionStatus": "Статус",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Загрузка транзакций...",
+  "transactionStatusPending": "Завершение",
+  "transactionListToday": "Сегодня",
+  "transactionListYesterday": "Вчера",
+  "silentPaymentSourceSp": "Тихий платёж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "По умолчанию фиатная валюта"
 }

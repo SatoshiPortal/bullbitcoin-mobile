@@ -14,6 +14,11 @@ enum AtlasNavigationAction {
   finishSend,
   readImportColdcardNfc,
   finishImport,
+  openSpSettings,
+  openSpCoins,
+  openSpScan,
+  openSpHeaderValidation,
+  openSpReceive,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

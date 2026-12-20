@@ -319,5 +319,12 @@
   "copyDialogButton": "Sao chép",
   "silentIncomingPayment": "Khoản thanh toán đến",
   "silentTransactionStatus": "Trạng thái",
-  "silentNetworkName": "Silent Payments"
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Đang tải giao dịch...",
+  "transactionStatusPending": "Đang chờ",
+  "transactionListToday": "Hôm nay",
+  "transactionListYesterday": "Hôm qua",
+  "silentPaymentSourceSp": "Thanh toán im lặng",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định"
 }
