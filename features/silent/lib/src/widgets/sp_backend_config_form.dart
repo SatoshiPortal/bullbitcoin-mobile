@@ -7,6 +7,60 @@ import 'package:silent/src/presentation/sp_backend_form_state.dart';
 import 'package:silent/src/presentation/sp_connection_status.dart';
 import 'package:silent/src/presentation/sp_failure_l10n.dart';
 
+/// The Blindbit and Electrum servers of a backend form as read rows, each with
+/// its connection test's result. The full failure text stays in the sheet.
+class SpServerSummary<S extends SpBackendFormState<S>> extends StatelessWidget {
+  const SpServerSummary({super.key, required this.state, required this.onTap});
+
+  final S state;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = context.silentLoc;
+    SpServerRowData row(String label, String url, SpConnectionStatus status) {
+      final (display, statusLabel) = switch (status) {
+        SpConnectionStatus.untested => (SpBackendTestDisplay.untested, ''),
+        SpConnectionStatus.testing => (
+          SpBackendTestDisplay.testing,
+          loc.silentTestingConnection,
+        ),
+        SpConnectionStatus.ok => (
+          SpBackendTestDisplay.connected,
+          loc.silentConnected,
+        ),
+        SpConnectionStatus.failed => (
+          SpBackendTestDisplay.failed,
+          loc.silentConnectionFailed,
+        ),
+      };
+      return (
+        label: label,
+        url: url,
+        status: display,
+        statusLabel: statusLabel,
+      );
+    }
+
+    return SpServerRows(
+      editLabel: loc.silentSettingsBackendConfig,
+      onTap: onTap,
+      servers: [
+        row(
+          loc.silentBlindbitUrlLabel,
+          state.blindbitUrl,
+          state.blindbitStatus,
+        ),
+        row(
+          loc.silentElectrumUrlLabel,
+          state.electrumUrl,
+          state.electrumStatus,
+        ),
+      ],
+    );
+  }
+}
+
 /// Resolves feature-owned backend connection state for the shared form.
 class SpBackendConfigForm<S extends SpBackendFormState<S>>
     extends StatelessWidget {

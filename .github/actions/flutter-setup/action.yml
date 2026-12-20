@@ -21,8 +21,18 @@ inputs:
     description: Artifact ID from the x64 preparation job, if code has already been generated for this revision
     required: false
     default: ''
+  install-rust:
+    description: Install pinned Rust toolchains even when consuming codegen-artifact (e.g. for building Payjoin fixtures)
+    required: false
+    default: 'false'
 
 outputs:
+  fvm-cache-key:
+    description: Primary key for the FVM SDK cache
+    value: ${{ steps.fvm-cache.outputs.cache-primary-key }}
+  fvm-cache-hit:
+    description: Exact hit indicator for the FVM SDK cache
+    value: ${{ steps.fvm-cache.outputs.cache-hit }}
   pub-cache-key:
     description: Primary key for the pub cache
     value: ${{ steps.pub-cache.outputs.cache-primary-key }}
@@ -59,25 +69,25 @@ runs:
         case "$(uname -m)" in
           x86_64)
             protoc_arch=x86_64
-            protoc_sha=f3340e28a83d1c637d8bafdeed92b9f7db6a384c26bca880a6e5217b40a4328b
+            protoc_sha=46f17ec11a31c78aee697c1e588924b8a3c85d72ffbd10690f6b617a331e4bd8
             ;;
           aarch64|arm64)
             protoc_arch=aarch_64
-            protoc_sha=6018147740548e0e0f764408c87f4cd040e6e1c1203e13aeacaf811892b604f3
+            protoc_sha=9a7af4dd2e1fbfd72d84cf8c98733198d0aae28966871e57dca5e90236cc7462
             ;;
           *) echo "Unsupported protoc host architecture: $(uname -m)" >&2; exit 1 ;;
         esac
         # Official release asset digests:
-        # https://github.com/protocolbuffers/protobuf/releases/expanded_assets/v33.1
-        protoc_archive="$RUNNER_TEMP/protoc-33.1-linux-${protoc_arch}.zip"
-        protoc_dir="$RUNNER_TEMP/protoc-33.1"
+        # https://github.com/protocolbuffers/protobuf/releases/expanded_assets/v37.1
+        protoc_archive="$RUNNER_TEMP/protoc-37.1-linux-${protoc_arch}.zip"
+        protoc_dir="$RUNNER_TEMP/protoc-37.1"
         curl --retry 5 --retry-all-errors -fL \
-          "https://github.com/protocolbuffers/protobuf/releases/download/v33.1/protoc-33.1-linux-${protoc_arch}.zip" \
+          "https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protoc-37.1-linux-${protoc_arch}.zip" \
           -o "$protoc_archive"
         echo "$protoc_sha  $protoc_archive" | sha256sum --check --strict
         mkdir -p "$protoc_dir"
         unzip -q -o "$protoc_archive" -d "$protoc_dir"
-        test "$("$protoc_dir/bin/protoc" --version)" = 'libprotoc 33.1'
+        test "$("$protoc_dir/bin/protoc" --version)" = 'libprotoc 37.1'
         test -f "$protoc_dir/include/google/protobuf/descriptor.proto"
         echo "$protoc_dir/bin" >> "$GITHUB_PATH"
         echo "PROTOC=$protoc_dir/bin/protoc" >> "$GITHUB_ENV"
@@ -95,14 +105,14 @@ runs:
         echo RUSTUP_AUTO_INSTALL=0 >> "$GITHUB_ENV"
         echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
 
-    # Every caller must install the pinned toolchains, artifact consumers
-    # included: restoring the codegen artifact does not prove that no hook
-    # re-runs in that job (the unit-test jobs of ark, onion and rust_bindings do
-    # exactly that), and with RUSTUP_AUTO_INSTALL=0 exported above a re-run hook
-    # fails with "override toolchain ... is not installed" instead of installing
-    # it. The arm64 runner may lack rustup, so it is installed there first when
-    # needed.
+    # Native Assets hooks are already built and verified in prepare-x64 and
+    # reused without recompiling across artifact consumers (ark, onion and
+    # rust_bindings run from the workspace root so input.json matches). Only
+    # producers and callers that opt in via install-rust (e.g. Payjoin fixture
+    # builds on a cache miss) install the Rust toolchains. RUSTUP_AUTO_INSTALL=0
+    # above keeps any unexpected hook rerun failing loudly.
     - name: Install pinned Rust toolchains
+      if: ${{ inputs.codegen-artifact == '' || inputs.install-rust == 'true' }}
       shell: bash
       run: |
         eval "$(make -s rust-versions)"
@@ -117,13 +127,13 @@ runs:
         rustup run "$RUST_VERSION" rustc --version | grep -F "rustc $RUST_VERSION"
         rustup run "$PAYJOIN_RUST_VERSION" rustc --version | grep -F "rustc $PAYJOIN_RUST_VERSION"
 
-    # runner.arch is in the FVM key because the SDK is native binaries — an
-    # x64 SDK restored on an arm64 runner is broken. pub/cargo caches hold
-    # sources only (arch-independent), so they keep os-only keys and stay
-    # shared across arches.
+    # FVM is RESTORE ONLY like pub/cargo/build_runner so evicted develop keys
+    # never cause PR jobs to upload ~850 MB PR-scoped copies. cache-warmer.yml
+    # saves it on develop. runner.arch stays in the key because the SDK holds
+    # native binaries; pub/cargo hold sources only and keep os-only keys.
     - name: Cache Flutter SDK (FVM)
       id: fvm-cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/fvm/versions
         key: fvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc') }}
@@ -151,14 +161,21 @@ runs:
       shell: bash
       run: |
         case "$(uname -m)" in
-          x86_64) fvm_arch=x64 ;;
-          aarch64|arm64) fvm_arch=arm64 ;;
+          x86_64)
+            fvm_arch=x64
+            fvm_sha=17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb
+            ;;
+          aarch64|arm64)
+            fvm_arch=arm64
+            fvm_sha=df05c7682eeac21b08939e7be131687dc3d54fd5575b5e4bca931717ddeb0a01
+            ;;
           *) echo "Unsupported FVM architecture: $(uname -m)" >&2; exit 1 ;;
         esac
-        archive="$RUNNER_TEMP/fvm-4.1.2-linux-${fvm_arch}.tar.gz"
+        archive="$RUNNER_TEMP/fvm-4.3.2-linux-${fvm_arch}.tar.gz"
         curl --retry 5 --retry-all-errors -fL \
-          "https://github.com/conceptadev/fvm/releases/download/4.1.2/fvm-4.1.2-linux-${fvm_arch}.tar.gz" \
+          "https://github.com/conceptadev/fvm/releases/download/4.3.2/fvm-4.3.2-linux-${fvm_arch}.tar.gz" \
           -o "$archive"
+        echo "$fvm_sha  $archive" | sha256sum --check --strict
         mkdir -p "$HOME/fvm/bin"
         # Extract the whole tree, not just `fvm/fvm`: the two release archives
         # have different layouts. x64 ships a self-contained binary, arm64 a
@@ -192,7 +209,14 @@ runs:
 
     - name: Get dependencies
       shell: bash
-      run: make deps
+      run: |
+        if [[ "${{ steps.pub-cache.outputs.cache-hit }}" == "true" ]]; then
+          if fvm flutter pub get --offline --enforce-lockfile; then
+            exit 0
+          fi
+          echo "::warning::Offline pub get failed on exact pub cache hit; falling back to make deps"
+        fi
+        make deps
 
     # build_runner's incremental cache — RESTORE ONLY. PR jobs never save (per-PR saves would blow the 10GB repo cache quota and evict the FVM/pub/cargo caches); only the cache-warmer workflow saves, on develop pushes, so all PRs restore develop's latest warm snapshot.
     # ALL gitignored generated source files are cached alongside .dart_tool/build so the restored state is self-consistent (outputs present + asset graph present); build_runner hashes inputs itself and regenerates what changed.

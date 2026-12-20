@@ -137,8 +137,6 @@
   "off": "Off",
   "backUpNow": "Back up now",
   "turnOff": "Turn off",
-  "restoreFromBackup": "Restore from backup",
-  "metadataBackup": "Metadata backup",
   "metadataBackupBar": "Metadata backup",
   "whatIsSaved": "What is saved",
   "labels": "Labels",

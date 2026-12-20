@@ -12,10 +12,6 @@
   "@mempoolSettingsCustomServer": {
     "description": "Label for custom mempool server section"
   },
-  "electrumPrivacyNoticeSave": "সংরক্ষণ করুন",
-  "@electrumPrivacyNoticeSave": {
-    "description": "Save button in privacy notice dialog"
-  },
   "electrumServerAlreadyExists": "এই সার্ভারটি আগে থেকেই বিদ্যমান",
   "electrumServerUnreachable": "সার্ভারে পৌঁছানো যাচ্ছে না। ঠিকানা যাচাই করে আবার চেষ্টা করুন।",
   "@electrumServerAlreadyExists": {
@@ -69,10 +65,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumPrivacyNoticeCancel": "বাতিল",
-  "@electrumPrivacyNoticeCancel": {
-    "description": "Cancel button in privacy notice dialog"
-  },
   "statusCheckOffline": "অসক্রিয়",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
@@ -92,18 +84,6 @@
   "electrumStopGapNegativeError": "স্টপ গ্যাপ ঋণাত্মক হতে পারে না",
   "@electrumStopGapNegativeError": {
     "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumServerUrlHint": "{network} {environment} সার্ভার URL",
-  "@electrumServerUrlHint": {
-    "description": "Hint text for server URL input",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
   },
   "electrumLoadFailedError": "সার্ভারগুলো লোড করতে ব্যর্থ হয়েছে",
   "@electrumLoadFailedError": {
@@ -158,10 +138,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumBitcoinServerInfo": "সার্ভারের ঠিকানা ফরম্যাটে লিখুন: হোস্ট:পোর্ট (যেমন, example.com:50001)",
-  "@electrumBitcoinServerInfo": {
-    "description": "Info text for Bitcoin server URL format"
-  },
   "electrumServerNotUsed": "ব্যবহৃত নয়",
   "@electrumServerNotUsed": {
     "description": "Status text for disabled servers"
@@ -181,10 +157,6 @@
   "torSettingsSaveButton": "সংরক্ষণ করুন",
   "@torSettingsSaveButton": {
     "description": "Save button label for Tor port settings"
-  },
-  "electrumPrivacyNoticeTitle": "গোপনীয়তা নীতি",
-  "@electrumPrivacyNoticeTitle": {
-    "description": "Title for privacy notice bottom sheet"
   },
   "electrumMainnet": "মেইননেট",
   "@electrumMainnet": {
@@ -284,10 +256,6 @@
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
   },
-  "electrumPrivacyNoticeContent1": "গোপনীয়তা নীতি: আপনার নিজস্ব নোড ব্যবহার করলে কোনো তৃতীয় পক্ষ আপনার IP ঠিকানা আপনার লেনদেনগুলোর সাথে লিংক করতে পারবে না।",
-  "@electrumPrivacyNoticeContent1": {
-    "description": "First paragraph of privacy notice"
-  },
   "torSettingsTitle": "টর সেটিংস",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
@@ -303,10 +271,6 @@
   "electrumTimeoutEmptyError": "টাইমআউট খালি হতে পারে না",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumPrivacyNoticeContent2": "তবে, মেমপুলে লেনদেনগুলো দেখতে আপনার লেনদেন শনাক্তকরণ নম্বর বা প্রাপক বিবরণ পৃষ্ঠায় ক্লিক করলে, এই তথ্য BullBitcoin-কে জানা যাবে।",
-  "@electrumPrivacyNoticeContent2": {
-    "description": "Second paragraph of privacy notice"
   },
   "torSettingsDescConnected": "Tor প্রক্সি চলছে এবং প্রস্তুত",
   "@torSettingsDescConnected": {
@@ -427,10 +391,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumConfirm": "নিশ্চিত করুন",
-  "@electrumConfirm": {
-    "description": "Confirm button label in advanced options"
-  },
   "electrumDeleteServerTitle": "কাস্টম সার্ভার মুছুন",
   "@electrumDeleteServerTitle": {
     "description": "Delete server dialog title"
@@ -468,7 +428,7 @@
   "@electrumCustomServers": {
     "description": "Section header for custom servers list"
   },
-  "electrumDragToReorder": "(দীর্ঘ চাপ দিয়ে টেনে অগ্রাধিকার পরিবর্তন করুন)",
+  "electrumDragToReorder": "একটি সার্ভার চেপে ধরে রাখুন, তারপর অগ্রাধিকার পরিবর্তন করতে টানুন।",
   "@electrumDragToReorder": {
     "description": "Instruction text for reordering servers"
   },
@@ -519,5 +479,10 @@
   "onionUnreachable": "পৌঁছানো যাচ্ছে না",
   "onionEditServer": "সার্ভার সম্পাদনা করুন",
   "onionUseDefault": "Bull Bitcoin-এর ডিফল্ট সার্ভার ব্যবহার করুন",
-  "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।"
+  "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।",
+  "networkServersInUse": "ব্যবহৃত হচ্ছে",
+  "networkServerDefault": "ডিফল্ট",
+  "electrumServersIntro": "আপনার ওয়ালেট এই সার্ভারগুলোর মাধ্যমে সিঙ্ক হয়। আমাদের সার্ভারের ওপর নির্ভর না করতে নিজের সার্ভার যোগ করুন।",
+  "electrumStopGapDescription": "থামার আগে যতগুলো খালি ঠিকানা পরীক্ষা করা হয়",
+  "electrumServerAddressHint": "host:port, যেমন example.com:50001"
 }

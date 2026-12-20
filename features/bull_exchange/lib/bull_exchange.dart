@@ -32,8 +32,6 @@ export 'src/recipients/public/recipient_filter_criteria.dart'
 export 'src/recipients/public/recipient_view_model.dart';
 export 'src/recipients/recipients_scope.dart' show RecipientsScope;
 export 'src/recipients/views/recipients_view.dart' show RecipientsView;
-export 'src/recipients/views/sepa_virtual_payee_activation_view.dart'
-    show SepaVirtualPayeeActivationView;
 export 'src/recipients/views/virtual_iban_onboarding_view.dart'
     show VirtualIbanOnboardingView;
 export 'src/session/exchange_access_builder.dart' show ExchangeAccessBuilder;

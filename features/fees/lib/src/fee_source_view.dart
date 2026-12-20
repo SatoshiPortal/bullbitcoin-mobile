@@ -21,12 +21,6 @@ class FeeSourceView extends StatelessWidget {
           title: copy.settingsTitle,
           onBack: () => Navigator.of(context).maybePop(),
           busy: busy,
-          defaultLabel: copy.mempoolDefault,
-          defaultOption: switch (state.defaultSource) {
-            FeeSource.electrum => copy.electrumLabel,
-            FeeSource.mempool => copy.mempoolLabel,
-            null => null,
-          },
           caption: copy.feeSourceCaption,
           options: [
             if (state.source case final selected?)
@@ -39,10 +33,6 @@ class FeeSourceView extends StatelessWidget {
                   description: switch (source) {
                     FeeSource.electrum => copy.electrumDescription,
                     FeeSource.mempool => copy.mempoolDescription,
-                  },
-                  icon: switch (source) {
-                    FeeSource.electrum => BullIcons.accountTree,
-                    FeeSource.mempool => BullIcons.showChart,
                   },
                   selected: selected == source,
                   onTap: busy ? null : () => cubit.select(source),

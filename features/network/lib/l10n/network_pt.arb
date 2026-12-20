@@ -2,7 +2,6 @@
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "O tempo limite deve ser positivo",
   "mempoolSettingsCustomServer": "Servidor personalizado",
-  "electrumPrivacyNoticeSave": "Salvar",
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
   "electrumTitle": "Configurações do servidor Electrum",
@@ -28,7 +27,6 @@
   "mempoolSettingsTitle": "Servidor de Mempool",
   "torSettingsConnectionStatus": "Ligação",
   "torSettingsPortValidationEmpty": "Digite um número de porta",
-  "electrumPrivacyNoticeCancel": "Cancelar",
   "statusCheckOffline": "Offline",
   "mempoolCustomServerDeleteMessage": "Tem a certeza de que deseja excluir este servidor de mempool personalizado? O servidor padrão será usado em vez disso.",
   "electrumValidateDomain": "Validar domínio",
@@ -43,17 +41,6 @@
   "torSettingsPortNumber": "Número de porta",
   "electrumReset": "Redefinição",
   "electrumStopGapNegativeError": "O Gap não pode ser negativo",
-  "electrumServerUrlHint": "{network} {environment} URL do servidor",
-  "@electrumServerUrlHint": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      },
-      "environment": {
-        "type": "String"
-      }
-    }
-  },
   "electrumLoadFailedError": "Falhados em servidores de carga",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -83,7 +70,7 @@
       }
     }
   },
-  "electrumDragToReorder": "(Long pressione para arrastar e mudar prioridade)",
+  "electrumDragToReorder": "Prima sem soltar um servidor e arraste-o para alterar a sua prioridade.",
   "electrumInvalidStopGapError": "Paragem inválida Valor Gap: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -106,7 +93,6 @@
   "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Fechar",
-  "electrumBitcoinServerInfo": "Digite o endereço do servidor em formato: host:port (por exemplo, example.com:50001)",
   "electrumServerNotUsed": "Não usado",
   "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
   "torSettingsPortValidationInvalid": "Digite um número válido",
@@ -120,7 +106,6 @@
   },
   "electrumDeleteServerTitle": "Excluir servidor personalizado",
   "torSettingsSaveButton": "Salvar",
-  "electrumPrivacyNoticeTitle": "Aviso de privacidade",
   "electrumMainnet": "Principal",
   "statusCheckLastChecked": "Última verificação: {time}",
   "@statusCheckLastChecked": {
@@ -171,7 +156,6 @@
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "doneButton": "Feito",
   "electrumNetworkBitcoin": "Bitcoin",
-  "electrumConfirm": "Confirmação",
   "electrumInvalidNumberError": "Insira um número válido",
   "electrumRetryCount": "Contagem de Restrições",
   "electrumCustomServers": "Servidores personalizados",
@@ -187,12 +171,10 @@
       }
     }
   },
-  "electrumPrivacyNoticeContent1": "Aviso de Privacidade: Usar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP, com suas transações.",
   "torSettingsTitle": "Configurações do Tor",
   "electrumEnableSsl": "Habilitar SSL",
   "torSettingsPortValidationRange": "O porto deve estar entre 1 e 65535",
   "electrumTimeoutEmptyError": "O timeout não pode estar vazio",
-  "electrumPrivacyNoticeContent2": "No entanto, Se você visualizar transações via mempool clicando em seu ID de Transação ou na página Detalhes Destinatários, essas informações serão conhecidas pelo BullBitcoin.",
   "torSettingsDescConnecting": "Estabelecendo conexão com o Tor",
   "@torSettingsDescConnecting": {
     "description": "Description when Tor is connecting"
@@ -278,5 +260,10 @@
   "onionUnreachable": "Inacessível",
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
-  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente."
+  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente.",
+  "networkServersInUse": "Em uso",
+  "networkServerDefault": "Predefinido",
+  "electrumServersIntro": "A sua carteira sincroniza através destes servidores. Adicione o seu para não depender dos nossos.",
+  "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
+  "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }

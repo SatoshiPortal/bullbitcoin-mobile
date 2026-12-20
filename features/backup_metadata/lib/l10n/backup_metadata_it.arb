@@ -45,8 +45,6 @@
   "off": "Disattivato",
   "backUpNow": "Esegui il backup ora",
   "turnOff": "Disattiva",
-  "restoreFromBackup": "Ripristina da un backup",
-  "metadataBackup": "Backup dei metadati",
   "metadataBackupBar": "Backup dei metadati",
   "whatIsSaved": "Cosa viene salvato",
   "labels": "Etichette",

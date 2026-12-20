@@ -131,10 +131,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "sendSendNetworkFee": "Ağ Fee gönder",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "transactionNoteHint": "Not",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -151,17 +147,9 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "sendTransferFeeDescription": "Bu, gönderilen miktarın toplam ücretidir",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "Göster PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
-  },
-  "sendSendAmount": "Gönder",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "Seçilmiş utxos gerekli miktarda kapsamaz",
   "@sendSelectedUtxosInsufficient": {
@@ -174,10 +162,6 @@
   "sendSwapWillTakeTime": "Onaylamak için bir süre alacak",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
-  },
-  "sendOpenTheCamera": "Kamerayı açın",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
@@ -203,10 +187,6 @@
   "sendRecipientAddress": "Recipient's address",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
-  },
-  "sendServerNetworkFees": "Server Network Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendErrorInvalidAddressOrInvoice": "Invalid Bitcoin Ödeme Adresi veya Fatura",
   "@sendErrorInvalidAddressOrInvoice": {
@@ -328,10 +308,6 @@
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "sendReceiveNetworkFee": "Ağ Ücreti Al",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
@@ -452,10 +428,6 @@
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
   },
-  "sendScanBitcoinQRCode": "Bitcoin ile ödeme yapmak için herhangi bir Bitcoin veya Lightning QR kodu tarayın.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
   "sendConfirm": "Onay Onay Onay Onaylandı",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
@@ -475,10 +447,6 @@
   "sendErrorInsufficientBalanceForPayment": "Bu ödemeyi kapsamak için yeterli bakiye değil",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
-  },
-  "sendReceiveAmount": "Kabul Miktarı",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
   },
   "bitcoinPriceExchangeRateUnavailable": "Döviz kuru mevcut değil. Lütfen daha sonra tekrar deneyin.",
   "sendEstimatedDeliveryHours": "saatler",

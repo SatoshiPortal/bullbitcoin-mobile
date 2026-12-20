@@ -12,7 +12,6 @@
   "backupWalletPhysicalBackupTag": "Vertrauenslos (benötigt etwas Zeit)",
   "backupSettingsTested": "Getestet",
   "backupSettingsLabelsButton": "Labels",
-  "backupSettingsRecoverBullSettings": "RecoverBull",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Du hast Vertrauen in deine Fähigkeit, selbst Sicherheitsvorkehrungen zu treffen, um deine Bitcoin-Seed-Wörter sicher zu verwahren.",
   "backupWalletHowToDecideBackupEncryptedVault": "Der verschlüsselte Tresor verhindert, dass Diebe nach deiner Sicherung suchen. Er verhindert auch, dass du deine Sicherung versehentlich verlierst, da sie in deiner Cloud gespeichert wird. Cloud-Speicheranbieter wie Google oder Apple haben keinen Zugriff auf dein Bitcoin, da das Verschlüsselungspasswort zu stark ist. Es gibt eine kleine Möglichkeit, dass der Webserver, der die Verschlüsselungsschlüssel deiner Sicherung speichert, beeinträchtigt werden könnte. In diesem Fall könnte die Sicherheit der Sicherung in deinem Cloud-Konto gefährdet sein.",
   "testBackupTranscribe": "Aufschreiben",

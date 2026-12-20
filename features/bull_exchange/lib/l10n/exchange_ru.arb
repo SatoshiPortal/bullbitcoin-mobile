@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Поддержка чат",
   "exchangeSupportChatYesterday": "Вчера",
   "exchangeSupportLoginChatRequired": "Чтобы получить поддержку от живого оператора, необходимо сначала войти в свой аккаунт Bull Bitcoin. Это полностью бесплатно, KYC не требуется — только адрес электронной почты.",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "retry": "Retry",
   "settingsAppSettingsTitle": "Предпочтения",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Отменить покупку Bitcoin?",
   "transactionHistoryTitle": "История транзакций",
   "settingsScreenTitle": "Настройка",
-  "homeActionBuy": "Купить",
-  "homeActionSell": "Продать",
-  "homeActionPay": "Оплатить",
   "homeActionTransfer": "Своп",
   "recipientsSearchHint": "Поиск получателей по имени или этикетке",
   "recipientsScreenTitle": "Выбрать получателя",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Введите метку для этого получателя",
   "recipientsFieldName": "Имя",
   "recipientsFieldNameHint": "Введите имя получателя",
-  "recipientsFieldRecipientNameLabel": "Имя получателя",
   "recipientsFieldPhoneNumber": "Номер телефона",
   "recipientsFieldPhoneNumberHint": "Введите номер телефона",
   "recipientsFieldDocumentType": "Тип ID получателя",
@@ -546,14 +541,6 @@
   "dcaNetworkValidationError": "Выберите сеть",
   "dcaWalletTypeBitcoin": "Bitcoin",
   "buyConfirmationTime": "Время подтверждения",
-  "buyYouBought": "Вы купили {amount} за {fiatAmount}",
-  "@buyYouBought": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Ускорение связи",
   "buyAccelerateHeadline": "Получи быстрее",
   "buyAcceleratedMessage": "Твой биткоин уже в пути. Обычно он подтверждается примерно за 10 минут.",
@@ -612,7 +599,6 @@
   "sellCompleteKYC": "Полный KYC",
   "payPayFromWallet": "Платить за кошелек",
   "sellEurBalance": "EUR Баланс",
-  "paySinpeMonto": "Сумма",
   "paySinpeEnviado": "СИНПЕ ЭНВИАДО!",
   "sellSecureBitcoinWallet": "Безопасный биткойн-кошелек",
   "paySinpeOrigen": "Происхождение",
@@ -636,7 +622,6 @@
   "payRbfActivated": "Замена по фе активирована",
   "sellCopyInvoice": "Счет-фактура",
   "sellFeePriority": "Очередность",
-  "sellPayinAmount": "Сумма выплат",
   "closeDialogButton": "Закрыть",
   "sellMxnBalance": "MXN Баланс",
   "sellCopBalance": "КС Баланс",
@@ -660,7 +645,6 @@
   "sellSelectCoinsManually": "Выбрать монеты вручную",
   "payNotAvailable": "N/A",
   "payFastest": "Самый быстрый",
-  "payOrderDetails": "Детали заказа",
   "sellLiquidNetwork": "Жидкая сеть",
   "payAdvancedOptions": "Дополнительные варианты",
   "sellOrderNumber": "Номер заказа",
@@ -755,7 +739,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Вы больше не авторизованы на бирже. Войдите снова, чтобы изменить кошельки по умолчанию.",
   "destinationExpectedType": "Введите или отсканируйте действительный {type}.",
   "exchangeTradingUnavailable": "Торговля недоступна.",
-  "priceChartShowTooltip": "Показать график цены",
   "recipientsErrorSaveOutcomeUnknown": "Не удалось определить, был ли сохранён этот получатель. Проверьте список получателей, прежде чем добавлять его снова.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Статус активации неизвестен",
   "recipientsConfidentialSepaStatusUnknownDescription": "Не удалось прочитать статус активации этого получателя. Обратитесь в поддержку, прежде чем использовать его для Конфиденциального SEPA.",

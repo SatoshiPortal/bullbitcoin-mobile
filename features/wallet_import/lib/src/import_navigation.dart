@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:wallet_import/src/coldcard_instructions.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:signers/signers.dart';
 import 'package:wallet_import/src/domain/watch_only_input.dart';
@@ -38,17 +37,6 @@ abstract final class ImportNavigation {
   static const watchOnlyScannerPath = '/import-watch-only-scanner';
   static const watchOnlyConfirmationName = 'import';
   static const watchOnlyConfirmationPath = '/import-watch-only';
-
-  static Future<void> showColdcardInstructions(
-    BuildContext context,
-    SignerDevice device,
-  ) => switch (device) {
-    SignerDevice.coldcardQ => ColdcardQInstructionsBottomSheet.show(context),
-    SignerDevice.coldcardMk4 => ColdcardMk4InstructionsBottomSheet.show(
-      context,
-    ),
-    _ => throw ArgumentError.value(device, 'device', 'Unsupported Coldcard'),
-  };
 
   static Future<void> openQrInstructions(
     BuildContext context,

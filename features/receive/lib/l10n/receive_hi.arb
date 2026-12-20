@@ -53,10 +53,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "Lightning invoice",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "पता सत्यापित करने में असमर्थ: वॉलेट या पता जानकारी अनुपलब्ध",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

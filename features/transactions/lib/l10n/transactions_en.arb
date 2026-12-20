@@ -936,10 +936,6 @@
   "@paymentStatusViewDetails": {
     "description": "Label of the switch showing the details of a payment"
   },
-  "paymentStatusViewsLabel": "Transaction view",
-  "@paymentStatusViewsLabel": {
-    "description": "Accessible label of the Status and Details switch"
-  },
   "paymentStatusSigning": "Signing",
   "@paymentStatusSigning": {
     "description": "Payment status: the transaction is being signed"

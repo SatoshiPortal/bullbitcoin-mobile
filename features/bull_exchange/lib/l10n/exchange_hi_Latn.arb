@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Support Chat",
   "exchangeSupportChatYesterday": "Kal",
   "exchangeSupportLoginChatRequired": "Human support lene ke liye aapko pehle apne Bull Bitcoin account mein log in karna hoga. Ye bilkul free hai aur koi KYC nahi chahiye, sirf email address chahiye.",
-  "loginButton": "LOGIN KARO",
   "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
   "retry": "Dobara Try Karo",
   "settingsAppSettingsTitle": "Pasandida settings",
@@ -315,9 +314,6 @@
   "exchangeKycLevelLimited": "Limited",
   "exchangeKycCardTitle": "Apna KYC complete karo",
   "exchangeKycCardSubtitle": "Transaction limits hatane ke liye",
-  "homeActionBuy": "Kharido",
-  "homeActionSell": "Becho",
-  "homeActionPay": "Pay Karo",
   "homeActionTransfer": "Swap Karo",
   "recipientsSearchHint": "Recipients ko naam ya label se search karo",
   "recipientsFieldSinpePhoneNumberHint": "Country code ke bina 8 digits",
@@ -373,7 +369,6 @@
   "recipientsLabelHint": "Is recipient ke liye ek label enter karein",
   "recipientsFieldName": "Name",
   "recipientsFieldNameHint": "Recipient ka naam daalein",
-  "recipientsFieldRecipientNameLabel": "Recipient ka naam",
   "recipientsFieldPhoneNumber": "Phone Number",
   "recipientsFieldPhoneNumberHint": "Phone number enter karein",
   "recipientsFieldOwnerName": "Owner Name",
@@ -548,15 +543,6 @@
   "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "@buyBitcoinAddressHint": {
     "description": "Placeholder hint for bitcoin address input"
-  },
-  "buyYouBought": "Aapne {fiatAmount} mein {amount} kharida",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "buyPayoutWillBeSentIn": "Aapka payout bheja jayega ",
   "@buyPayoutWillBeSentIn": {
@@ -839,10 +825,6 @@
   "@sellCopBalance": {
     "description": "Display text for COP balance payout method"
   },
-  "sellPayinAmount": "Payin raashi",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
-  },
   "sellExchangeRate": "Vinimay dar",
   "@sellExchangeRate": {
     "description": "Label for exchange rate"
@@ -1002,14 +984,6 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "payOrderDetails": "Order Details",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
-  },
-  "paySinpeMonto": "Amount",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeNumeroOrden": "Order number",
   "@paySinpeNumeroOrden": {
     "description": "Label for order number in SINPE details"
@@ -1141,7 +1115,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Aap ab exchange mein signed in nahi hain. Apne default wallets edit karne ke liye dobara sign in karein.",
   "destinationExpectedType": "Ek valid {type} enter ya scan karein.",
   "exchangeTradingUnavailable": "Trading available nahi hai.",
-  "priceChartShowTooltip": "Price chart dikhayein",
   "recipientsErrorSaveOutcomeUnknown": "Hum pata nahi laga sake ki yeh recipient save hua ya nahi. Ise dobara add karne se pehle apne recipients check karein.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Activation sthiti agyaat",
   "recipientsConfidentialSepaStatusUnknownDescription": "Hum is recipient ka activation status padh nahi sake. Confidential SEPA ke liye iska istemal karne se pehle kripya support se sampark karein.",

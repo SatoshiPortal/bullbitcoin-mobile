@@ -48,10 +48,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "การกู้คืน",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "คุณมั่นใจในประสิทธิภาพความปลอดภัยของคุณเพื่อซ่อนและรักษาผลเมล็ดพันธุ์ Bitcoin.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"

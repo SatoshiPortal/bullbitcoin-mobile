@@ -55,7 +55,7 @@ jobs:
             flutter=false
             while IFS= read -r -d '' path; do
               case "$path" in
-                packages/atlas/*|packages/bull_ui/*|packages/bull_ui_catalogue/*|packages/primitives/*|packages/novlang/*|tools/docs_site/*|tools/novlang_bridge.dart|assets/backgrounds/bg-red.png|assets/backgrounds/bg_instant_wallet.png|assets/backgrounds/bg_secure_wallet.png|*.arb|l10n.yaml|*/l10n.yaml|pubspec.yaml|*/pubspec.yaml|pubspec.lock|*/pubspec.lock|pubspec_overrides.yaml|*/pubspec_overrides.yaml|.fvmrc|makefile|.github/workflows/docs-site.yml)
+                packages/atlas/*|packages/bull_ui/*|packages/bull_ui_catalogue/*|packages/primitives/*|packages/novlang/*|tools/docs_site/*|tools/novlang_bridge.dart|assets/backgrounds/bg-red.png|assets/backgrounds/bg_secure_wallet.png|*.arb|l10n.yaml|*/l10n.yaml|pubspec.yaml|*/pubspec.yaml|pubspec.lock|*/pubspec.lock|pubspec_overrides.yaml|*/pubspec_overrides.yaml|.fvmrc|makefile|.github/workflows/docs-site.yml)
                   flutter=true
                   break
                   ;;
@@ -84,13 +84,6 @@ jobs:
           ref: ${{ needs.revision.outputs.sha }}
           persist-credentials: false
 
-      - name: Restore Flutter SDK
-        id: sdk-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/docs-flutter-sdk
-          key: docs-flutter-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc', 'tools/docs_site/flutter_sdk.sha256') }}
-
       - name: Install the verified Flutter SDK
         shell: bash
         run: |
@@ -100,15 +93,13 @@ jobs:
           # Fail closed if .fvmrc changes without updating the official hash.
           digest=$(awk -v file="$archive" '$2 == file { print $1 }' tools/docs_site/flutter_sdk.sha256)
           [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
-          if [[ ! -x "$sdk/flutter/bin/flutter" ]]; then
-            mkdir -p "$sdk"
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive" \
-              -o "$RUNNER_TEMP/$archive"
-            printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$archive" | sha256sum --check --strict
-            tar -xJf "$RUNNER_TEMP/$archive" -C "$sdk"
-            rm "$RUNNER_TEMP/$archive"
-          fi
+          mkdir -p "$sdk"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive" \
+            -o "$RUNNER_TEMP/$archive"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$sdk"
+          rm "$RUNNER_TEMP/$archive"
           git config --global --add safe.directory "$sdk/flutter"
           "$sdk/flutter/bin/flutter" --version --machine | jq -e --arg version "$version" '.frameworkVersion == $version'
           echo "$sdk/flutter/bin" >> "$GITHUB_PATH"
@@ -135,13 +126,6 @@ jobs:
           printf '%s\n' "$SITE_REVISION" > "$bundle/sha.txt"
           cp -a packages/atlas/build/web "$bundle/atlas"
           cp -a packages/bull_ui_catalogue/build/web "$bundle/catalogue"
-
-      - name: Save Flutter SDK on develop
-        if: ${{ github.event_name != 'pull_request' && steps.sdk-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/docs-flutter-sdk
-          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
 
       - name: Upload the paired bundles
         id: upload

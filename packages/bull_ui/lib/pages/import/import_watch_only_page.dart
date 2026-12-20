@@ -2,6 +2,27 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:material_ui/material_ui.dart';
 
+enum ImportWatchOnlyIssue {
+  noWalletSelected,
+  labelRequired,
+  invalidFormat,
+  importFailed,
+  networkMismatch,
+  alreadyExists;
+
+  String message(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      noWalletSelected => loc.importWatchOnlyErrorNoWalletSelected,
+      labelRequired => loc.importWatchOnlyErrorLabelRequired,
+      invalidFormat => loc.importWatchOnlyErrorInvalidFormat,
+      importFailed => loc.importWatchOnlyErrorImportFailed,
+      networkMismatch => loc.importWatchOnlyErrorNetworkMismatch,
+      alreadyExists => loc.importWatchOnlyErrorAlreadyExists,
+    };
+  }
+}
+
 /// One fact read from the pasted key: a muted caption over its value, with an
 /// optional confirmation badge, a second fact at the end of the row, an inline
 /// link beside the caption, and a chevron when the fact can be changed.
@@ -47,14 +68,9 @@ final class ImportWatchOnlyDetails {
 /// Watch-only import (`i-watch`): the pasted or scanned public key, what the
 /// app read from it, the wallet's label and the action that adds it.
 class ImportWatchOnlyPage extends StatelessWidget {
-  final String title;
-  final String inputTitle;
-  final String pasteHint;
-  final String scanLabel;
   final String input;
-  final String? error;
+  final ImportWatchOnlyIssue? issue;
   final ImportWatchOnlyDetails? details;
-  final String submitLabel;
   final VoidCallback onBack;
   final VoidCallback onScan;
   final ValueChanged<String> onPaste;
@@ -65,80 +81,85 @@ class ImportWatchOnlyPage extends StatelessWidget {
 
   const ImportWatchOnlyPage({
     super.key,
-    required this.title,
-    required this.inputTitle,
-    required this.pasteHint,
-    required this.scanLabel,
     required this.input,
-    required this.submitLabel,
     required this.onBack,
     required this.onScan,
     required this.onPaste,
     required this.onSubmit,
     this.onClear,
-    this.error,
+    this.issue,
     this.details,
   });
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: title,
-    onBack: onBack,
-    onAction: onScan,
-    actionIcon: Icons.qr_code_scanner,
-    actionTooltip: scanLabel,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullSectionHeader(
-          title: inputTitle,
-          padding: const EdgeInsetsDirectional.only(bottom: BullSpacing.xs),
-        ),
-        _KeyField(
-          text: input,
-          hint: pasteHint,
-          onPaste: onPaste,
-          onClear: onClear,
-        ),
-        if (error case final error?) ...[
-          const Gap(BullSpacing.xs),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              error,
-              style: context.bullType.label.copyWith(color: context.bull.error),
-            ),
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullPageShell(
+      title: loc.importWalletWatchOnly,
+      onBack: onBack,
+      onAction: onScan,
+      actionIcon: Icons.qr_code_scanner,
+      actionTooltip: loc.importWatchOnlyScanQR,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullSectionHeader(
+            title: loc.importWatchOnlyInputTitle,
+            padding: const EdgeInsetsDirectional.only(bottom: BullSpacing.xs),
           ),
-        ],
-        if (details case final details?) ...[
-          const Gap(BullSpacing.sm),
-          BullListGroup(
-            children: [for (final fact in details.facts) _FactRow(fact: fact)],
+          _KeyField(
+            text: input,
+            hint: loc.importWatchOnlyPasteHint,
+            onPaste: onPaste,
+            onClear: onClear,
           ),
-          if (details.warning case final warning?) ...[
-            const Gap(BullSpacing.sm),
-            BullNotice(
-              title: details.warningTitle,
-              body: warning,
-              tone: BullNoticeTone.warning,
+          if (issue case final issue?) ...[
+            const Gap(BullSpacing.xs),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                issue.message(context),
+                style: context.bullType.label.copyWith(
+                  color: context.bull.error,
+                ),
+              ),
             ),
           ],
-          BullSectionHeader(title: details.labelTitle),
-          BullInputText(
-            value: details.label,
-            hint: details.labelHint,
-            semanticLabel: details.labelTitle,
-            onChanged: details.onLabelChanged,
-            maxLines: 1,
-          ),
-          const Gap(BullSpacing.md),
+          if (details case final details?) ...[
+            const Gap(BullSpacing.sm),
+            BullListGroup(
+              children: [
+                for (final fact in details.facts) _FactRow(fact: fact),
+              ],
+            ),
+            if (details.warning case final warning?) ...[
+              const Gap(BullSpacing.sm),
+              BullNotice(
+                title: details.warningTitle,
+                body: warning,
+                tone: BullNoticeTone.warning,
+              ),
+            ],
+            BullSectionHeader(title: details.labelTitle),
+            BullInputText(
+              value: details.label,
+              hint: details.labelHint,
+              semanticLabel: details.labelTitle,
+              onChanged: details.onLabelChanged,
+              maxLines: 1,
+            ),
+            const Gap(BullSpacing.md),
+          ],
         ],
+      ),
+      footerActions: [
+        BullButton.primary(
+          label: loc.importWatchOnlyAddWallet,
+          onPressed: onSubmit,
+        ),
       ],
-    ),
-    footerActions: [
-      BullButton.primary(label: submitLabel, onPressed: onSubmit),
-    ],
-  );
+    );
+  }
 }
 
 class _KeyField extends StatelessWidget {

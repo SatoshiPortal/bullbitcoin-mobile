@@ -300,10 +300,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "ঘৰলৈ যাওক",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "আপোনাৰ ৱালেটসমূহৰ মাজত Bitcoin সহজে Swap কৰক। দৈনন্দিন খৰচৰ বাবে কেৱল Instant Payment Wallet ত ধন ৰাখক।",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -396,7 +392,6 @@
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "coreSwapsStatusCompleted": "সম্পন্ন হৈছে",
   "coreSwapsStatusPending": "অপেক্ষাৰত",
-  "swapRescueAmountLabel": "পৰিমাণ",
   "swapRescueButton": "পুনৰুদ্ধাৰ কৰক",
   "swapRescueCreatedLabel": "তৈয়াৰ হৈছে",
   "swapRescueIdLabel": "Swap আইডি",

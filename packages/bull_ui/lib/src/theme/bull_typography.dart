@@ -144,6 +144,10 @@ class BullTypography extends ThemeExtension<BullTypography> {
     fontFamilyFallback: const ['Menlo', 'Courier New'],
   );
 
+  /// Compact identifier in a read-only list, such as a server host
+  /// (prototype `.mono`): [identifier] at 13.
+  TextStyle get identifierCompact => identifier.copyWith(fontSize: 13);
+
   /// Display magnitude and accompanying unit in a transaction hero.
   TextStyle get transactionAmount =>
       display.copyWith(fontSize: 60, height: .95);

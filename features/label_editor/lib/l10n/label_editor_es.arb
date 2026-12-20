@@ -4,7 +4,6 @@
   "receiveEnterHere": "Ingrese aquí…",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "bip329LabelsTitle": "Etiquetas BIP329",
-  "bip329LabelsHeading": "Importar/Exportar etiquetas BIP329",
   "bip329LabelsDescription": "Importa o exporta etiquetas de billetera usando el formato estándar BIP329.",
   "bip329LabelsImportButton": "Importar etiquetas",
   "bip329LabelsExportButton": "Exportar etiquetas",

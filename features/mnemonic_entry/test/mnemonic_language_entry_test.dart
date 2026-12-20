@@ -475,8 +475,6 @@ void main() {
     });
   }
 
-  group('a checksum-valid reading decides the language', () {});
-
   group('a language choice answers one phrase', () {
     testWidgets('a single shared word does not announce an ambiguity', (
       tester,

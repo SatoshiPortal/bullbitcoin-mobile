@@ -246,10 +246,6 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "torSettingsTitle": "Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"

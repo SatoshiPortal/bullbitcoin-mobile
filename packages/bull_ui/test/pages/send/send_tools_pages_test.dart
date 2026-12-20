@@ -2,6 +2,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,9 @@ void main() {
   for (final theme in AppThemeType.values) {
     testWidgets('broadcast input actions work in $theme', (tester) async {
       var cameras = 0;
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(theme),
@@ -25,16 +29,27 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+      expect(find.text('PSBT or transaction hex'), findsOneWidget);
+      // One row of sources, in reading order, above the Broadcast action.
+      final camera = tester.getCenter(find.text('CAMERA'));
+      final nfc = tester.getCenter(find.text('NFC'));
+      final pushTx = tester.getCenter(find.text('PUSHTX'));
+      expect(camera.dy, nfc.dy);
+      expect(nfc.dy, pushTx.dy);
+      expect(camera.dx, lessThan(nfc.dx));
+      expect(nfc.dx, lessThan(pushTx.dx));
       expect(
-        tester.getTopLeft(find.text('Camera')).dy,
-        lessThan(tester.getTopLeft(find.text('NFC')).dy),
+        nfc.dy,
+        lessThan(
+          tester.getCenter(find.widgetWithText(BullButton, 'BROADCAST')).dy,
+        ),
       );
-      expect(
-        tester.getTopLeft(find.text('NFC')).dy,
-        lessThan(tester.getTopLeft(find.text('PushTx')).dy),
-      );
-      await tester.tap(find.text('Camera'));
+      // A phone-width screen shows every source label in full.
+      for (final label in ['CAMERA', 'NFC', 'PUSHTX']) {
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, isFalse, reason: label);
+      }
+      await tester.tap(find.text('CAMERA'));
       expect(cameras, 1);
       expect(tester.takeException(), isNull);
     });
@@ -119,11 +134,21 @@ void main() {
     await tester.pumpWidget(wrapWithTheme(page()));
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Broadcast signed transaction'),
+      tester.getSemantics(
+        find.bySemanticsLabel('Broadcast a signed transaction'),
+      ),
+      matchesSemantics(label: 'Broadcast a signed transaction', isHeader: true),
+    );
+    expect(
+      find.text(
+        'Paste or scan a signed PSBT or raw transaction from another device.',
+      ),
       findsOneWidget,
     );
+    // Off until a signed transaction has been pasted or scanned.
+    _expectEnabled(tester, 'Broadcast', false);
     expect(find.bySemanticsLabel('Paste'), findsOneWidget);
-    expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+    expect(find.text('PSBT or transaction hex'), findsOneWidget);
     expect(find.bySemanticsLabel('PushTx'), findsOneWidget);
     expect(find.bySemanticsLabel('NFC'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Camera'));
@@ -349,7 +374,13 @@ void main() {
 
 void _expectEnabled(WidgetTester tester, String label, bool enabled) {
   expect(
-    tester.getSemantics(find.bySemanticsLabel(label)),
+    // The bar title can carry the same name as the action.
+    tester.getSemantics(
+      find.descendant(
+        of: find.byType(BullButton),
+        matching: find.bySemanticsLabel(label),
+      ),
+    ),
     matchesSemantics(
       label: label,
       isButton: true,

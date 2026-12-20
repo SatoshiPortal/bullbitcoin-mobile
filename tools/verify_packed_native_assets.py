@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -129,7 +130,20 @@ def _verify_asset_targets(
         raise ValueError(f"Declared native library does not exist on disk: {current}")
 
 
-def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path]:
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_packed_native_assets(
+    *,
+    root: Path,
+    manifest_path: Path,
+    write_checksums_path: Path | None = None,
+) -> list[Path]:
     """Return all verified .so libraries or raise ValueError if any hook output or .so is missing."""
     resolved_root = root.resolve()
     packed = _read_manifest(manifest_path, root, resolved_root)
@@ -139,10 +153,12 @@ def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path
 
     verified: list[Path] = []
     seen: set[Path] = set()
+    checksum_targets: set[Path] = set()
     for output_file in output_files:
         normalized_output = _normalize_under_root(output_file, root, resolved_root)
         if normalized_output not in packed:
             raise ValueError(f"Hook output not included in pack manifest: {output_file}")
+        checksum_targets.add(normalized_output)
         payload = json.loads(output_file.read_text(encoding="utf-8"))
         status = payload.get("status")
         if status is not None and status != "success":
@@ -163,23 +179,92 @@ def verify_packed_native_assets(*, root: Path, manifest_path: Path) -> list[Path
             if asset_path not in packed:
                 raise ValueError(f"Declared native library missing from pack manifest: {asset_path}")
             _verify_asset_targets(asset_path, root, resolved_root, packed)
+            checksum_targets.add(asset_path.resolve())
             if asset_path not in seen:
                 seen.add(asset_path)
                 verified.append(asset_path)
 
     if not verified:
         raise ValueError("No Native Assets shared libraries (.so) declared across hook outputs")
+
+    if write_checksums_path is not None:
+        checksum_lines = []
+        for target in sorted(checksum_targets, key=lambda p: p.relative_to(resolved_root).as_posix()):
+            rel = target.relative_to(resolved_root).as_posix()
+            checksum_lines.append(f"{_sha256_file(target)}  {rel}")
+        out_path = write_checksums_path if write_checksums_path.is_absolute() else resolved_root / write_checksums_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+
     return verified
+
+
+def check_hook_checksums(*, root: Path, checksums_path: Path) -> list[tuple[str, str]]:
+    """Return list of (reason, relpath) mismatches for recorded hook outputs and libraries."""
+    resolved_root = root.resolve()
+    target_file = checksums_path if checksums_path.is_absolute() else resolved_root / checksums_path
+    if not target_file.is_file():
+        raise ValueError(f"Hook checksum manifest does not exist: {checksums_path}")
+    lines = [line for line in target_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        raise ValueError(f"Hook checksum manifest is empty: {checksums_path}")
+
+    mismatches: list[tuple[str, str]] = []
+    for line in lines:
+        if "  " not in line:
+            raise ValueError(f"Malformed checksum line: {line!r}")
+        expected_hash, rel = line.split("  ", 1)
+        rel_path = Path(rel)
+        if rel_path.is_absolute():
+            raise ValueError(f"Checksum path must be relative to workspace root: {rel!r}")
+        candidate = _normalize_under_root(rel_path, root, resolved_root)
+        try:
+            candidate.relative_to(resolved_root)
+        except ValueError as exc:
+            raise ValueError(f"Checksum path escapes workspace root: {rel!r}") from exc
+        if not candidate.is_file():
+            mismatches.append(("missing", rel))
+            continue
+        actual_hash = _sha256_file(candidate)
+        if actual_hash != expected_hash:
+            mismatches.append(("changed", rel))
+    return mismatches
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", required=True, help="Path to NUL-delimited tar file list")
+    parser.add_argument("--manifest", help="Path to NUL-delimited tar file list")
+    parser.add_argument("--write-checksums", help="Write SHA-256 manifest of verified outputs and .so files")
+    parser.add_argument("--check-checksums", help="Verify recorded SHA-256 manifest has not changed")
+    parser.add_argument("--warn-only", action="store_true", help="Emit workflow warnings instead of failing on mismatch")
     parser.add_argument("--root", default=".", help="Workspace root containing .dart_tool/hooks_runner")
     args = parser.parse_args(argv)
 
+    if args.check_checksums and args.manifest:
+        parser.error("--check-checksums cannot be combined with --manifest")
+    if args.check_checksums and args.write_checksums:
+        parser.error("--check-checksums cannot be combined with --write-checksums")
+    if not args.check_checksums and not args.manifest:
+        parser.error("--manifest is required unless --check-checksums is set")
+
     try:
-        verified = verify_packed_native_assets(root=Path(args.root), manifest_path=Path(args.manifest))
+        if args.check_checksums:
+            mismatches = check_hook_checksums(root=Path(args.root), checksums_path=Path(args.check_checksums))
+            if mismatches:
+                for reason, rel in mismatches:
+                    if args.warn_only:
+                        print(f"::warning::Native Assets hook output {reason}: {rel}")
+                    else:
+                        print(f"ERROR: Native Assets hook output {reason}: {rel}", file=sys.stderr)
+                return 0 if args.warn_only else 1
+            print("Verified Native Assets hook outputs were not rerun.")
+            return 0
+
+        verified = verify_packed_native_assets(
+            root=Path(args.root),
+            manifest_path=Path(args.manifest),
+            write_checksums_path=Path(args.write_checksums) if args.write_checksums else None,
+        )
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

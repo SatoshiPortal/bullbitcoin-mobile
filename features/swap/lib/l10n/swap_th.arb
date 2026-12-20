@@ -318,10 +318,6 @@
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
   },
-  "swapGoHomeButton": "กลับบ้าน",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
   "swapInfoDescription": "Swap Bitcoin ระหว่างกระเป๋าเงินของคุณได้อย่างราบรื่น เก็บเงินไว้ในกระเป๋าเงินชำระเงินทันทีเฉพาะสำหรับการใช้จ่ายประจำวันเท่านั้น",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
@@ -434,10 +430,13 @@
   "walletLoadFailed": "ไม่สามารถโหลดกระเป๋าเงินของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "coreSwapsStatusCompleted": "สมบูรณ์",
-  "@coreSwapsStatusCompleted": {"description": "Display name for completed swap status"},
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
   "coreSwapsStatusPending": "สิ้นสุด",
-  "@coreSwapsStatusPending": {"description": "Display name for pending swap status"},
-  "swapRescueAmountLabel": "จำนวน",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
   "swapRescueButton": "กู้คืน",
   "swapRescueCreatedLabel": "สร้างเมื่อ",
   "swapRescueIdLabel": "รหัส Swap",

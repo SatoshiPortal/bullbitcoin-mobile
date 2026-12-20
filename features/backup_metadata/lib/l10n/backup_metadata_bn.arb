@@ -45,8 +45,6 @@
   "off": "বন্ধ",
   "backUpNow": "এখনই ব্যাকআপ করুন",
   "turnOff": "বন্ধ করুন",
-  "restoreFromBackup": "ব্যাকআপ থেকে পুনরুদ্ধার করুন",
-  "metadataBackup": "মেটাডেটা ব্যাকআপ",
   "metadataBackupBar": "মেটাডেটা ব্যাকআপ",
   "whatIsSaved": "কী সংরক্ষিত হয়",
   "labels": "লেবেল",

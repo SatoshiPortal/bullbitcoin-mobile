@@ -12,7 +12,7 @@ import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
 
-/// Maps every manifest entry in [atlasPageFrames] (117 ids) to the exact
+/// Maps every manifest entry in [atlasPageFrames] (118 ids) to the exact
 /// `package:bull_ui/pages.dart` page widget it must mount.
 ///
 /// One line per manifest id. Shared frames (Ark, Activity details, Hardware
@@ -156,7 +156,6 @@ const Map<String, Type> _expectedPages = {
   'tools-fee-source': FeeSourcePage,
   'tools-labels': LabelsPage,
   'tools-map': MerchantMapPage,
-  'tools-price-history': PriceHistoryPage,
   'tools-views': ViewsPage,
 
   // Signers (shared BitBox/Ledger frames)

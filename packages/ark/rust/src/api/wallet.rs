@@ -295,7 +295,7 @@ impl ScuttleWallet {
         let session = guard.as_ref().ok_or("Wallet closed")?;
         session
             .wallet
-            .refresh_server()
+            .reconnect_server()
             .await
             .map_err(|_| "Cannot reach Ark server".into())
     }
@@ -400,7 +400,7 @@ impl ScuttleWallet {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
         wallet
-            .refresh_server()
+            .reconnect_server()
             .await
             .map_err(|_| "Cannot refresh board server")?;
         let info = wallet
@@ -507,7 +507,7 @@ impl ScuttleWallet {
             return Err("Board finalization restricted to regtest".into());
         }
         wallet
-            .refresh_server()
+            .reconnect_server()
             .await
             .map_err(|_| "Cannot refresh board server")?;
         let info = wallet
@@ -536,39 +536,62 @@ impl ScuttleWallet {
             return Ok(None);
         }
 
-        let pending = wallet
+        let checkpoints = wallet
             .db
             .get_all_wallet_action_checkpoints()
             .await
-            .map_err(|_| "Cannot read pending boards")?
-            .into_iter()
-            .filter_map(|checkpoint| checkpoint.into_board())
-            .collect::<Vec<_>>();
+            .map_err(|_| "Cannot read pending boards")?;
+        let mut pending = Vec::new();
+        for checkpoint in checkpoints {
+            match checkpoint {
+                bark::actions::WalletActionCheckpoint::Board(board) => {
+                    let stored = wallet
+                        .db
+                        .get_board(&board.id)
+                        .await
+                        .map_err(|_| "Cannot identify pending board")?
+                        .ok_or("Cannot identify pending board")?;
+                    let has_final_funding = stored
+                        .funding_psbt
+                        .inputs
+                        .iter()
+                        .all(|i| i.final_script_sig.is_some() || i.final_script_witness.is_some());
+                    pending.push((
+                        stored.funding_psbt.unsigned_tx.compute_txid(),
+                        board.vtxo_id,
+                        has_final_funding,
+                    ));
+                }
+                bark::actions::WalletActionCheckpoint::BoardLegacy(board) => {
+                    let funding_txid = board
+                        .funding_txid()
+                        .map_err(|_| "Cannot identify pending board")?;
+                    let has_final_funding = board
+                        .to_broadcast()
+                        .map_err(|_| "Cannot verify pending funding")?
+                        .is_some();
+                    pending.push((funding_txid, board.vtxo_id, has_final_funding));
+                }
+                _ => {}
+            }
+        }
         let matches_pending = pending
             .iter()
-            .map(|board| board.funding_txid())
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|_| "Cannot identify pending board")?
-            .into_iter()
-            .filter(|funding| *funding == txid)
+            .filter(|(funding, _, _)| *funding == txid)
             .count();
         if matches_pending > 1 {
             return Err("Ambiguous pending board".into());
         }
         if matches_pending == 1 {
             let safe_margin = wallet.config().vtxo_exit_margin.to_u32().saturating_add(12);
-            for board in &pending {
+            for &(_, vtxo_id, has_final_funding) in &pending {
                 // The public PendingBoard projects the unsigned transaction
-                // even for a final PSBT. Inspect the actual action checkpoint.
-                if board
-                    .to_broadcast()
-                    .map_err(|_| "Cannot verify pending funding")?
-                    .is_some()
-                {
+                // even for a final PSBT. Inspect the actual stored board/checkpoint.
+                if has_final_funding {
                     return Err("Board wallet has unsupported pending funding".into());
                 }
                 let vtxo = wallet
-                    .get_vtxo_by_id(board.vtxo_id)
+                    .get_vtxo_by_id(vtxo_id)
                     .await
                     .map_err(|_| "Cannot verify pending board VTXO")?;
                 if vtxo.expiry_height().checked_blocks_since(tip).unwrap_or(0) <= safe_margin
@@ -634,7 +657,7 @@ fn child_account_id(network: Network, seed: &[u8; 64]) -> Result<String, String>
 }
 
 #[frb(ignore)]
-fn encode_funding(account_id: &str, funding: &bark::BoardFundingAddress) -> Result<String, String> {
+fn encode_funding(account_id: &str, funding: &bark::BoardFundingSession) -> Result<String, String> {
     serde_json::to_string(&serde_json::json!({
         "account": account_id,
         "funding": funding,
@@ -644,7 +667,7 @@ fn encode_funding(account_id: &str, funding: &bark::BoardFundingAddress) -> Resu
 }
 
 #[frb(ignore)]
-fn decode_funding(account_id: &str, token: &str) -> Result<bark::BoardFundingAddress, String> {
+fn decode_funding(account_id: &str, token: &str) -> Result<bark::BoardFundingSession, String> {
     if token.len() > 16_384 {
         return Err("Invalid board funding".into());
     }
@@ -658,7 +681,7 @@ fn decode_funding(account_id: &str, token: &str) -> Result<bark::BoardFundingAdd
     {
         return Err("Invalid board funding".into());
     }
-    let funding: bark::BoardFundingAddress = serde_json::from_value(
+    let funding: bark::BoardFundingSession = serde_json::from_value(
         object
             .get("funding")
             .cloned()
@@ -672,7 +695,7 @@ fn decode_funding(account_id: &str, token: &str) -> Result<bark::BoardFundingAdd
 }
 
 #[frb(ignore)]
-fn validate_unsigned_board(psbt: &Psbt, funding: &bark::BoardFundingAddress) -> Result<(), String> {
+fn validate_unsigned_board(psbt: &Psbt, funding: &bark::BoardFundingSession) -> Result<(), String> {
     if psbt.inputs.is_empty()
         || psbt.inputs.len() != psbt.unsigned_tx.input.len()
         || psbt.inputs.iter().any(|input| {
@@ -739,7 +762,7 @@ mod tests {
         );
     }
 
-    fn funding() -> bark::BoardFundingAddress {
+    fn funding() -> bark::BoardFundingSession {
         serde_json::from_value(serde_json::json!({
             "address": "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn",
             "user_pubkey": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
@@ -748,7 +771,7 @@ mod tests {
         .unwrap()
     }
 
-    fn proposal(funding: &bark::BoardFundingAddress) -> Psbt {
+    fn proposal(funding: &bark::BoardFundingSession) -> Psbt {
         let tx = Transaction {
             version: Version::TWO,
             lock_time: LockTime::ZERO,

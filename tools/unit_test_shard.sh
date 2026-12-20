@@ -18,6 +18,24 @@ if [[ -n ${UNIT_TEST_HOST_PATH:-} ]]; then
   export PATH="$UNIT_TEST_HOST_PATH"
 fi
 
+# Hook-owning members declare codegen dev_dependencies (e.g. ffigen) that are
+# absent from the root workspace hook graph. Running them from the workspace
+# root keeps hooks_runner's input.json identical to build_runner/prepare-x64 so
+# the packed Native Assets libraries are reused instead of recompiled.
+root_real=""
+rel_pkg=""
+if [[ -n ${UNIT_TEST_WORKSPACE_ROOT:-} && -n ${UNIT_TEST_ROOT_PACKAGES:-} && -n ${MELOS_PACKAGE_NAME:-} ]]; then
+  case ",$UNIT_TEST_ROOT_PACKAGES," in
+    *",$MELOS_PACKAGE_NAME,"*)
+      root_real=$(cd "$UNIT_TEST_WORKSPACE_ROOT" && pwd -P)
+      pkg_real=$(pwd -P)
+      if [[ "$pkg_real" == "$root_real/"* ]]; then
+        rel_pkg="${pkg_real#"$root_real"/}"
+      fi
+      ;;
+  esac
+fi
+
 trace_access_tests() {
   # Keep the original invocation and opt in to filtered verbose diagnostics in CI.
   # Emit only fixed labels and numeric values, never environment or arguments.
@@ -38,6 +56,10 @@ if [[ "$total" -le 1 ]]; then
     trace_access_tests "$@"
     exit $?
   fi
+  if [[ -n $rel_pkg ]]; then
+    cd "$root_real"
+    exec fvm "$runner" test "$@" "$rel_pkg/test"
+  fi
   exec fvm "$runner" test "$@"
 fi
 if [[ "$index" -lt 0 || "$index" -ge "$total" ]]; then
@@ -54,6 +76,12 @@ mapfile -t files < <(
 if [[ ${#files[@]} -eq 0 ]]; then
   echo "No test files in shard $index of $total."
   exit 0
+fi
+if [[ -n $rel_pkg ]]; then
+  for i in "${!files[@]}"; do
+    files[i]="$rel_pkg/${files[i]}"
+  done
+  cd "$root_real"
 fi
 echo "Shard $index of $total: ${#files[@]} test files."
 if [[ ${TRACE_ACCESS_SHARD:-0} == 1 && $runner == flutter && ${MELOS_PACKAGE_NAME:-} == access ]]; then

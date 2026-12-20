@@ -8,8 +8,9 @@ import 'package:wallet_import/src/watch_only/import_watch_only_view.dart';
 import 'package:primitives/primitives.dart' show Ok;
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:wallet_import/wallet_import.dart' show ImportLocalizations;
-import 'package:wallet_import/generated/l10n/import_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -21,6 +22,11 @@ class _Xpub extends Mock implements ImportWatchOnlyXpubUsecase {}
 class _Descriptor extends Mock implements ImportWatchOnlyDescriptorUsecase {}
 
 void main() {
+  late BullUiLocalizations bullLoc;
+  setUpAll(() async {
+    bullLoc = await bullUiLocalizationsDelegate.load(const Locale('en'));
+  });
+
   for (final labelCorrection in [false, true]) {
     testWidgets(
       'label edit preserves only valid errors, correction=$labelCorrection',
@@ -42,7 +48,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.themeData(AppThemeType.light),
-            localizationsDelegates: ImportLocalizations.localizationsDelegates,
+            localizationsDelegates: const [
+              ...ImportLocalizations.localizationsDelegates,
+              bullUiLocalizationsDelegate,
+            ],
             supportedLocales: ImportLocalizations.supportedLocales,
             home: ImportWatchOnlyView(
               createCubit: () => ImportWatchOnlyCubit(
@@ -64,9 +73,7 @@ void main() {
               .thenAnswer((_) async => Ok(Environment.mainnet));
         }
         for (var attempt = 0; attempt < 2; attempt++) {
-          final button = find.text(
-            ImportLocalizationsEn().importWatchOnlyAddWallet,
-          );
+          final button = find.text(bullLoc.importWatchOnlyAddWallet);
           await tester.ensureVisible(button);
           await tester.tap(button);
           await tester.pumpAndSettle();
@@ -80,8 +87,8 @@ void main() {
           expect(
             find.text(
               labelCorrection
-                  ? ImportLocalizationsEn().importWatchOnlyErrorLabelRequired
-                  : ImportLocalizationsEn().importWatchOnlyErrorNetworkMismatch,
+                  ? bullLoc.importWatchOnlyErrorLabelRequired
+                  : bullLoc.importWatchOnlyErrorNetworkMismatch,
             ),
             labelCorrection ? findsNothing : findsOneWidget,
           );

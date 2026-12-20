@@ -135,14 +135,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsEnableProxy": "فعال کردن Tor Proxy",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "navigationTabWallet": "کیف پول",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
   "navigationTabExchange": "Exchange",
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
@@ -150,14 +142,6 @@
   "coreScreensPageNotFound": "صفحه پیدا نشد",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
-  },
-  "coreScreensLogsTitle": "Logs",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "coreScreensConfirmSend": "تایید ارسال",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
   },
   "coreScreensExternalTransfer": "مبادله خارجی",
   "@coreScreensExternalTransfer": {
@@ -195,10 +179,6 @@
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
   },
-  "coreScreensTotalFeesLabel": "مجموع هزینه ها",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
-  },
   "coreScreensTransferFeeLabel": "هزینه مبادله",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
@@ -235,33 +215,9 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "importColdcardInstructionsStep10": "راه اندازی کامل",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
-  },
-  "sendScheduledPayment": "پرداخت برنامه ریزی شده",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendSendNetworkFee": "ارسال هزینه شبکه",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
-  "addressViewTransactions": "معاملات",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
   "receiveInvoice": "رعد و برق در صدا",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveGenerateAddress": "آدرس جدید",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
-  },
-  "hwColdcardQ": "کارت سرد Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
   },
   "autoswapAlwaysBlockEnabledInfo": "هنگامی که فعال، مبادله خودکار با هزینه های بالاتر از حد تنظیم همیشه مسدود خواهد شد",
   "@autoswapAlwaysBlockEnabledInfo": {
@@ -275,18 +231,6 @@
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
   },
-  "importColdcardInstructionsStep2": "در صورتی که قابل اجرا باشد",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
-  },
-  "satsSuffix": " نشستن",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
-  },
-  "backupWalletErrorSaveBackup": "شکست برای نجات نسخه پشتیبان",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
-  },
   "replaceByFeeErrorNoFeeRateSelected": "لطفا نرخ هزینه را انتخاب کنید",
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
@@ -294,10 +238,6 @@
   "transactionSwapStatusSwapStatus": "تغییر وضعیت",
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
-  },
-  "receiveInvoiceCopied": "کپی شده در Clipboard",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
   },
   "transactionStatusTransferFailed": "مبادله ناموفق بود",
   "@transactionStatusTransferFailed": {
@@ -307,41 +247,9 @@
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
   },
-  "importQrDeviceImporting": "کیف پول وارداتی ...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "rbfFastest": "سریع ترین",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "backupInstruction4": "نسخه های دیجیتال پشتیبان خود را بسازید. آن را بر روی یک تکه کاغذ بنویسید یا در فلز حک شود.",
-  "@backupInstruction4": {
-    "description": "Fourth backup instruction about not making digital copies"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
   "transactionFilterTransfer": "مبادله",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
-  },
-  "receiveConfirming": "تایید...{count}/{required}",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "Watch- Only Wallet",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
   },
   "transactionNetworkLightning": "رعد و برق",
   "@transactionNetworkLightning": {
@@ -360,10 +268,6 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "broadcastSignedTxFee": "هزینه",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
   "globalDefaultBitcoinWalletLabel": "Bitcoin امن",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
@@ -376,25 +280,9 @@
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"
   },
-  "sendAddress": "آدرس: ",
-  "@sendAddress": {
-    "description": "Label prefix for address field"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
   "testBackupWriteDownPhrase": "عبارت بازیابی خود را بنویسید\nدر دستور صحیح",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
-  },
-  "transactionFilterBuy": "خرید",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
   },
   "autoswapMaxBalanceInfo": "وقتی موجودی کیف پول از دو برابر این مقدار بیشتر شود، مبادله خودکار اجرا می‌شود تا موجودی به این سطح کاهش یابد",
   "@autoswapMaxBalanceInfo": {
@@ -404,26 +292,6 @@
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
-  "importColdcardInstructionsTitle": "دستورالعمل های Cold Card Q",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
-  "sendVerifyOnDevice": "بررسی دستگاه",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendAmountRequested": "مقدار درخواست شده: ",
-  "@sendAmountRequested": {
-    "description": "Label for the requested amount in a payment request"
-  },
-  "sendFreezeCoin": "سکه سرد",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendTransferFeeDescription": "این کل هزینه ای است که از مبلغ ارسال شده کسر می شود",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
   "sendShowPsbt": "نمایش PSBT",
   "@sendShowPsbt": {
     "description": "Button to display PSBT for external signing"
@@ -431,14 +299,6 @@
   "receiveAddress": "دریافت آدرس",
   "@receiveAddress": {
     "description": "Label for generated address"
-  },
-  "broadcastSignedTxAmount": "مبلغ",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
   },
   "testBackupDigitalCopy": "کپی دیجیتال",
   "@testBackupDigitalCopy": {
@@ -452,57 +312,17 @@
   "@backupWalletEncryptedVaultTag": {
     "description": "Tag indicating difficulty and time for encrypted vault backup"
   },
-  "languageSettingsScreenTitle": "زبان",
-  "@languageSettingsScreenTitle": {
-    "description": "The title of the language settings screen"
-  },
-  "receiveShareAddress": "Share Address",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "sendCouldNotBuildTransaction": "نمی تواند معامله را بسازد",
-  "@sendCouldNotBuildTransaction": {
-    "description": "Error message when a transaction cannot be built"
-  },
   "coreSwapsChainFailedRefunding": "مبادله به زودی بازپرداخت خواهد شد.",
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
-  },
-  "sendSelectAmount": "انتخاب مقدار",
-  "@sendSelectAmount": {
-    "description": "Label for selecting the amount to send"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "receiveSelectNetwork": "انتخاب شبکه",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
   },
   "bip85Mnemonic": "Mnemonic",
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "receiveShareInvoice": "Share Invoice",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "testBackupWarningMessage": "بدون نسخه پشتیبان، شما در نهایت دسترسی به پول خود را از دست خواهید داد. بسیار مهم است که یک پشتیبان بگیرید.",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
-  },
   "backupWalletHowToDecideBackupLosePhysical": "یکی از رایج ترین راه هایی که مردم بیت کوین خود را از دست می دهند این است که آنها پشتیبان فیزیکی خود را از دست می دهند. هر کسی که پشتیبان فیزیکی شما را پیدا کند می تواند تمام Bitcoin شما را بگیرد. اگر بسیار مطمئن هستید که می توانید آن را به خوبی پنهان کنید و هرگز آن را از دست ندهید، گزینه خوبی است.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "sendSendAmount": "ارسال مبلغ",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
   },
   "sendSelectedUtxosInsufficient": "نسخه های انتخاب شده حاوی مقدار مورد نیاز نیستند",
   "@sendSelectedUtxosInsufficient": {
@@ -512,46 +332,13 @@
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
   },
-  "rbfCustomFee": "هزینه های سفارشی",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "importQrDeviceFingerprint": "اثر انگشت",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
   "fromLabel": "از",
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "hwConnectTitle": "گزینه سخت افزاری",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "backupWalletSuccessTitle": "پشتیبان گیری کامل!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
-  "sendCoinAmount": "{amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "هزینه های بارگذاری نشده",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "تلفن خود را ترک کنید و ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupCompletedDescription": "حالا اجازه دهید نسخه پشتیبان خود را تست کنیم تا مطمئن شویم همه چیز به درستی انجام شده است.",
-  "@backupCompletedDescription": {
-    "description": "Description prompting user to test their backup"
   },
   "sendErrorInsufficientFundsForFees": "بودجه کافی برای پوشش مبلغ و هزینه ها",
   "@sendErrorInsufficientFundsForFees": {
@@ -561,37 +348,13 @@
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
   },
-  "testBackupButton": "تست پشتیبان",
-  "@testBackupButton": {
-    "description": "Button label to test backup"
-  },
-  "sendChange": "تغییر",
-  "@sendChange": {
-    "description": "Label for change output in a transaction"
-  },
   "sendSwapWillTakeTime": "مدتی طول می کشد تا تایید شود",
   "@sendSwapWillTakeTime": {
     "description": "Message warning swap confirmation takes time"
   },
-  "connectHardwareWalletTitle": "گزینه سخت افزاری",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "replaceByFeeCustomFeeTitle": "هزینه های سفارشی",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
-  },
-  "languageSettingsLabel": "زبان",
-  "@languageSettingsLabel": {
-    "description": "The label for the button to access the language settings"
-  },
   "broadcastSignedTxNfcTitle": "NFC",
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
-  },
-  "sendOpenTheCamera": "دوربین را باز کنید",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendSwapId": "تغییر شناسه ID",
   "@sendSwapId": {
@@ -613,33 +376,13 @@
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
   },
-  "pinButtonChange": "تغییر PIN",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "sendErrorInsufficientFundsForPayment": "بودجه کافی برای انجام این پرداخت وجود ندارد.",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "verifyButton": "بررسی",
-  "@verifyButton": {
-    "description": "Button label to verify recovery phrase"
-  },
   "swapTitle": "مبادله داخلی",
   "@swapTitle": {
     "description": "AppBar title for swap/internal transfer screen"
   },
-  "sendOutputTooSmall": "خروجی زیر حد گرد و غبار",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
   "receiveNote": "Note",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "backupSettingsFailedToDeriveKey": "شکست برای به دست آوردن کلید پشتیبان",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "logSettingsLogsTitle": "Logs",
   "@logSettingsLogsTitle": {
@@ -653,10 +396,6 @@
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
   },
-  "receiveWaitForPayjoin": "منتظر فرستنده باشید تا معامله Payjoin را به پایان برساند",
-  "@receiveWaitForPayjoin": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
   "physicalBackupTitle": "پشتیبانی فیزیکی",
   "@physicalBackupTitle": {
     "description": "Title for physical backup option"
@@ -665,17 +404,9 @@
   "@swapTransferPendingMessage": {
     "description": "Message shown during pending swap"
   },
-  "testBackupDecryptVault": "آرشیوهای برچسب: Decrypt",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
   "addressCardCopiedMessage": "آدرس کپی شده برای Clipboard",
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
-  },
-  "totalFeeLabel": "مجموع هزینه",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
   },
   "swapTransferTitle": "مبادله",
   "@swapTransferTitle": {
@@ -685,29 +416,9 @@
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },
-  "sendConfirmCustomFee": "تایید هزینه سفارشی",
-  "@sendConfirmCustomFee": {
-    "description": "Button label for confirming a custom fee"
-  },
-  "mempoolSettingsDescription": "سرورهای سفارشی mempool برای شبکه های مختلف هر شبکه می تواند از سرور خود برای مسدود کردن و برآورد هزینه استفاده کند.",
-  "@mempoolSettingsDescription": {
-    "description": "Description text for mempool settings screen"
-  },
   "sendFrom": "از",
   "@sendFrom": {
     "description": "Label for the sender/source in a transaction"
-  },
-  "sendTransactionBuilt": "معاملات آماده",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "loginButton": "LOGIN",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
-  },
-  "revealingVaultKeyButton": "بازسازی ...",
-  "@revealingVaultKeyButton": {
-    "description": "Button label shown while revealing vault key"
   },
   "transactionDetailLabelTransferId": "شناسه مبادله",
   "@transactionDetailLabelTransferId": {
@@ -717,17 +428,9 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "sendUnfreezeCoin": "سکه های آزاد",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
-  },
   "scanNfcButton": "NFC",
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
-  },
-  "testBackupChooseVaultLocation": "انتخاب موقعیت مکانی",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
   },
   "sendErrorAmountBelowMinimum": "مقدار کمتر از حد مبادله: {minLimit}",
   "@sendErrorAmountBelowMinimum": {
@@ -758,42 +461,9 @@
   "@receivePaymentReceived": {
     "description": "Success message after receiving payment"
   },
-  "coldcardStep13": "کیف پول Bitcoin بول از شما می خواهد کد QR را در کارت سرد اسکن کنید. آن را اسکن کنید.",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
-  "rbfSatsPerVbyte": "نشستن/vB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
   "broadcastSignedTxDoneButton": "انجام کارها",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
-  },
-  "sendRecommendedFee": "پیشنهادی: {rate} ساتوشی/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "سرور URL",
-  "@mempoolCustomServerUrl": {
-    "description": "Label for custom mempool server URL input field"
-  },
-  "sendServerNetworkFees": "هزینه های شبکه سرور",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "backupWalletBackupButton": "پشتیبان گیری",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletErrorGoogleDriveConnection": "شکست در اتصال به Google Drive",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
   },
   "broadcastSignedTxPasteHint": "PSBT یا معامله HEX را انتخاب کنید",
   "@broadcastSignedTxPasteHint": {
@@ -807,26 +477,6 @@
   "@walletDeletionErrorDefaultWallet": {
     "description": "Error message when attempting to delete a default wallet"
   },
-  "confirmTransferTitle": "تایید انتقال",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
-  },
-  "receiveCopyOrScanAddressOnly": "آدرس کپی یا اسکن فقط",
-  "@receiveCopyOrScanAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
-  },
-  "swapYouPay": "پرداخت می کنید",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "encryptedVaultTitle": "بایگانی برچسب ها",
-  "@encryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option"
-  },
-  "featureComingSoonTitle": "بزودی",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
-  },
   "swapProgressRefundInProgress": "بازپرداخت مبادله در حال انجام",
   "@swapProgressRefundInProgress": {
     "description": "Refund in progress status"
@@ -839,23 +489,11 @@
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "hwChooseDevice": "کیف پول سخت افزاری را انتخاب کنید که دوست دارید به آن متصل شوید",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "backupInstruction1": "اگر شما ۱۲ کلمه پشتیبان خود را از دست بدهید، نمی توانید دسترسی به کیف پول Bitcoin را بازیابی کنید.",
-  "@backupInstruction1": {
-    "description": "First backup instruction warning about losing 12 word backup"
-  },
   "sendErrorInvalidAddressOrInvoice": "آدرس پرداخت Bitcoin یا Invoice",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "فرمت کد QR پشتیبانی نمی‌شود",
-  "broadcastSignedTxScanQR": "کد QR را از کیف پول سخت افزاری خود اسکن کنید",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
   "transactionStatusTransferInProgress": "مبادله در حال انجام",
   "@transactionStatusTransferInProgress": {
     "description": "Status label for transfers in progress"
@@ -877,39 +515,9 @@
       }
     }
   },
-  "coldcardStep5": "اگر در اسکن مشکل دارید:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
-  "receiveConfirmed": "تایید",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
   "transactionDetailTransferProgress": "پیشرفت مبادله",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
-  },
-  "sendNormalFee": "عادی",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
-  },
-  "importWalletConnectHardware": "گزینه سخت افزاری",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
-  "connectHardwareWalletDescription": "کیف پول سخت افزاری را انتخاب کنید که دوست دارید به آن متصل شوید",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "enterPinToContinueMessage": "برای ادامه، {pinOrPassword} خود را وارد کنید",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "swapTransferFrom": "مبادله از",
   "@swapTransferFrom": {
@@ -924,10 +532,6 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "بازیابی کیف پول",
-  "@onboardingRecoverWalletButtonLabel": {
-    "description": "The label for the button to recover a wallet from the onboarding screen"
-  },
   "swapAvailableBalance": "تعادل موجود",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -936,26 +540,9 @@
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
   },
-  "receiveGenerateInvoice": "تهدید در صدا",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
-  },
-  "coldcardStep12": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
   "autoswapAlwaysBlockDisabledInfo": "وقتی غیرفعال باشد، گزینه‌ای برای اجازه دادن به مبادله خودکاری که به دلیل هزینه‌های بالا مسدود شده است به شما داده می‌شود",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
-  },
-  "bip85Index": "شاخص: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
   },
   "broadcastSignedTxPageTitle": "ارسال قرارداد امضا شده",
   "@broadcastSignedTxPageTitle": {
@@ -965,69 +552,13 @@
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
   },
-  "passwordLabel": "Password",
-  "@passwordLabel": {
-    "description": "Label for password input field"
-  },
-  "importQrDeviceError": "شکست در واردات کیف پول",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "نخواهد بود ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "vaultSuccessfullyImported": "صندلی شما با موفقیت وارد شد",
-  "@vaultSuccessfullyImported": {
-    "description": "Message shown when vault is imported successfully"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "نخواهد بود ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "recoverWalletButton": "بازیابی کیف پول",
-  "@recoverWalletButton": {
-    "description": "Button label to recover wallet"
-  },
-  "coldcardStep6": "   افزایش روشنایی صفحه بر روی دستگاه شما",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
-  "swapValidationInsufficientBalance": "عدم تعادل",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "autoswapAlwaysBlock": "همیشه هزینه های بالا را مسدود کنید",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "sendNetworkFees": "هزینه های شبکه",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
   },
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "@mempoolNetworkBitcoinMainnet": {
-    "description": "Label for Bitcoin Mainnet network"
-  },
-  "networkFeeLabel": "هزینه شبکه",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
-  },
   "confirmButton": "تایید",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "sendSigningFailed": "ثبت نام شکست خورده",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "transferIdLabel": "انتقال ID",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "transcribeLabel": "Transcribe",
-  "@transcribeLabel": {
-    "description": "Label indicating user should transcribe the words"
   },
   "swapValidationSelectFromWallet": "یک کیف پول برای مبادله از آن انتخاب کنید",
   "@swapValidationSelectFromWallet": {
@@ -1037,25 +568,13 @@
   "@sendSwapInitiated": {
     "description": "Title when chain swap begins"
   },
-  "backupSettingsKeyWarningMessage": "بسیار مهم است که شما کلید پشتیبان را در همان جایی که فایل پشتیبان خود را ذخیره می کنید ذخیره نکنید. همیشه آنها را در دستگاه های جداگانه یا ارائه دهندگان ابر جداگانه ذخیره کنید.",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
   "onboardingEncryptedVault": "بایگانی برچسب ها",
   "@onboardingEncryptedVault": {
     "description": "Title for the encrypted vault recovery option in onboarding"
   },
-  "exportingVaultButton": "صادرات ...",
-  "@exportingVaultButton": {
-    "description": "Button label shown while exporting vault"
-  },
   "testBackupAllWordsSelected": "همه کلمات را انتخاب کرده اید",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
-  },
-  "digitalCopyLabel": "کپی دیجیتال",
-  "@digitalCopyLabel": {
-    "description": "Label for digital copy (with X mark)"
   },
   "receiveNewAddress": "آدرس جدید",
   "@receiveNewAddress": {
@@ -1065,10 +584,6 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
-  "backupSettingsError": "خطای خطا",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
-  },
   "receiveSwapId": "تغییر شناسه ID",
   "@receiveSwapId": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -1077,25 +592,9 @@
   "@swapTransferRefundInProgressTitle": {
     "description": "Title when swap is being refunded"
   },
-  "swapYouReceive": "شما دریافت می کنید",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
-  "backupWalletInstructionSecurityRisk": "هر کسی با دسترسی به 12 کلمه پشتیبان می تواند بیت کوین شما را سرقت کند. آن را خوب پنهان کنید.",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "doNotShareWarning": "با هیچ کس مخالفت نکن",
-  "@doNotShareWarning": {
-    "description": "Warning to not share recovery phrase with anyone"
-  },
   "backupWalletPhysicalBackupTag": "بی اعتماد (زمان خود را)",
   "@backupWalletPhysicalBackupTag": {
     "description": "Tag indicating difficulty and trust model for physical backup"
-  },
-  "backupCompletedTitle": "پشتیبان گیری کامل!",
-  "@backupCompletedTitle": {
-    "description": "Title shown when backup is completed successfully"
   },
   "sendHighFeeWarning": "هشدار هزینه بالا",
   "@sendHighFeeWarning": {
@@ -1105,37 +604,9 @@
   "@walletButtonSend": {
     "description": "Button label to send funds"
   },
-  "importColdcardInstructionsStep9": "یک “Label” را برای کیف پول کارت سرد خود وارد کنید و به “Import” ضربه بزنید",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
-  "backupSettingsExportVault": "صادرات Vault",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "گوگل از شما می خواهد اطلاعات شخصی را با این برنامه به اشتراک بگذارید.",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "testCompletedSuccessMessage": "شما می توانید دسترسی به کیف پول از دست رفته بیت کوین را بازیابی کنید",
-  "@testCompletedSuccessMessage": {
-    "description": "Message shown when backup test is successful"
-  },
   "selectAmountTitle": "انتخاب مقدار",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
-  },
-  "routeErrorMessage": "صفحه پیدا نشد",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
-  "connectHardwareWalletPassport": "پایه گذرنامه",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
   },
   "receiveEnterHere": "وارد اینجا شوید ...",
   "@receiveEnterHere": {
@@ -1149,54 +620,13 @@
   "@fundExchangeSepaTitle": {
     "description": "Screen title for SEPA transfer payment details"
   },
-  "durationSeconds": "{seconds} ثانیه",
-  "@durationSeconds": {
-    "description": "Duration format for seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "بررسی معاملات",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
   "backupSettingsTested": "آزمون",
   "@backupSettingsTested": {
     "description": "Status text shown when backup has been tested"
   },
-  "receiveLiquidConfirmationMessage": "در چند ثانیه تایید خواهد شد",
-  "@receiveLiquidConfirmationMessage": {
-    "description": "Message indicating quick confirmation time for Liquid transactions"
-  },
-  "transactionDetailLabelPayjoinCompleted": "تکمیل شده",
-  "@transactionDetailLabelPayjoinCompleted": {
-    "description": "Payjoin completed status"
-  },
-  "backupInstruction3": "هر کسی با دسترسی به 12 کلمه پشتیبان می تواند بیت کوین شما را سرقت کند. آن را خوب پنهان کنید.",
-  "@backupInstruction3": {
-    "description": "Third backup instruction warning about backup security"
-  },
-  "testBackupVerify": "بررسی",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
-  "testedStatus": "آزمون",
-  "@testedStatus": {
-    "description": "Status text indicating backup has been tested"
-  },
   "broadcastSignedTxPushTxButton": "PushTx",
   "@broadcastSignedTxPushTxButton": {
     "description": "Button to use PushTx NFC device"
-  },
-  "importWatchOnlyFingerprint": "اثر انگشت",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
-  "pinProtectionDescription": "PIN شما از دسترسی به کیف پول و تنظیمات شما محافظت می کند. آن را به یاد ماندنی نگه دارید.",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
   },
   "backupSettingsLabelsButton": "برچسب ها",
   "@backupSettingsLabelsButton": {
@@ -1205,30 +635,6 @@
   "sendDone": "انجام کارها",
   "@sendDone": {
     "description": "Button label for completing the send flow"
-  },
-  "importColdcardInstructionsStep1": "ورود به دستگاه کارت سرد",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
-  },
-  "receiveLightningInvoice": "کاهش فاکتور",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
-  "swapProgressGoHome": "به خانه برو",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
-  "replaceByFeeSatsVbUnit": "نشستن/vB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
-  "backupSettingsRecoverBullSettings": "بازیابی",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "مشترک با Bitcoin Bull.",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "شما به قابلیت های امنیتی عملیاتی خود برای پنهان کردن و حفظ کلمات بذر بیت کوین اعتماد دارید.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
@@ -1254,18 +660,6 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "testYourWalletTitle": "کیف پول خود را تست کنید",
-  "@testYourWalletTitle": {
-    "description": "Title for test your wallet screen"
-  },
-  "storeItSafelyMessage": "آن را در جایی امن ذخیره کنید.",
-  "@storeItSafelyMessage": {
-    "description": "Instruction to store recovery phrase safely"
-  },
-  "receiveLightningNetwork": "رعد و برق",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
   "receiveVerifyAddressError": "غیر قابل تأیید برای تأیید آدرس: کیف پول گم شده یا اطلاعات آدرس",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
@@ -1273,26 +667,6 @@
   "swapTransferRefundedTitle": "مبادله بازپرداخت شد",
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
-  },
-  "pinButtonContinue": "ادامه",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "importColdcardSuccess": "کیف پول کارت سرد وارداتی",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "testBackupRecoverWallet": "بازیابی کیف پول",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
-  "anErrorOccurred": "خطایی رخ داد",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
-  },
-  "confirmSendTitle": "تایید ارسال",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
   },
   "sendErrorAmountAboveMaximum": "مقدار بالاتر از حد مبادله: {maxLimit}",
   "@sendErrorAmountAboveMaximum": {
@@ -1307,71 +681,17 @@
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
   },
-  "importColdcardScanning": "اسکن ...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
   "swapTransferTo": "مبادله به",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "testBackupPinMessage": "تست برای اطمینان از اینکه {pinOrPassword} پشتیبان خود را به خاطر می آورید",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "selectCoinsManuallyLabel": "انتخاب سکه های دستی",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
-  },
-  "backupIdLabel": "Backup ID :",
-  "@backupIdLabel": {
-    "description": "Label for backup ID"
-  },
-  "startBackupButton": "Start Backup",
-  "@startBackupButton": {
-    "description": "Button label to start backup process"
-  },
-  "importMnemonicImport": "واردات",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "sendBuildFailed": "شکست برای ساخت معامله",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "broadcastSignedTxTitle": "دانلود بازی Broadcast",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
-  "backupWalletVaultProviderTakeYourTime": "زمان خود را در نظر بگیرید",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
   },
   "sendRefundProcessed": "بازپرداخت شما پردازش شده است.",
   "@sendRefundProcessed": {
     "description": "Message confirming refund completion"
   },
-  "importColdcardInvalidQR": "کد QR Invalid",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
   "testBackupTranscribe": "Transcribe",
   "@testBackupTranscribe": {
     "description": "Label with checkmark indicating users should transcribe the phrase"
-  },
-  "sendUnconfirmed": "تایید نشده",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "testBackupRetrieveVaultDescription": "تست برای اطمینان از اینکه می توانید کابینت رمزگذاری شده خود را بازیابی کنید.",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
   },
   "fiatCurrencySettingsLabel": "ارز فیات",
   "@fiatCurrencySettingsLabel": {
@@ -1393,10 +713,6 @@
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
   },
-  "testBackupPhysicalBackupDescription": "12 کلمه را روی یک تکه کاغذ بنویسید. آنها را امن نگه دارید و مطمئن شوید که آنها را از دست ندهید.",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
   "sendInitiatingSwap": "شروع به مبادله ...",
   "@sendInitiatingSwap": {
     "description": "Loading message during swap setup"
@@ -1405,53 +721,17 @@
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "importColdcardInstructionsStep6": "گزینه “Bull Bitcoin” را به عنوان گزینه صادرات انتخاب کنید",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
   "swapValidationSelectToWallet": "یک کیف پول برای مبادله به آن انتخاب کنید",
   "@swapValidationSelectToWallet": {
     "description": "Validation error when no destination wallet selected"
-  },
-  "receiveWaitForSenderToFinish": "منتظر فرستنده باشید تا معامله Payjoin را به پایان برساند",
-  "@receiveWaitForSenderToFinish": {
-    "description": "Instructions to wait for the sender during a payjoin transaction"
-  },
-  "importColdcardInstructionsStep5": "گزینه “Export Wallet” را انتخاب کنید",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
-  "pinStatusCheckingDescription": "بررسی وضعیت PIN",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
   },
   "coreSwapsStatusPending": "امتناع",
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
   },
-  "sendCustomFeeRate": "نرخ پرداخت سفارشی",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
   "swapErrorAmountExceedsMaximum": "مقدار بیش از حداکثر مقدار مبادله",
   "@swapErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum swap limit"
-  },
-  "errorLabel": "خطای خطا",
-  "@errorLabel": {
-    "description": "Label for error messages"
-  },
-  "receiveInsufficientInboundLiquidity": "توانایی دریافت توانایی",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "sendFeeRateTooLow": "نرخ هزینه بسیار پایین",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "rbfErrorAlreadyConfirmed": "معامله اصلی تایید شده است",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
   },
   "swapProgressCompleted": "مبادله کامل شد",
   "@swapProgressCompleted": {
@@ -1474,14 +754,6 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "autoswapMaxBalance": "حداکثر موجودی کیف پول فوری",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
-  },
-  "importQrDeviceImport": "واردات",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
   "bip85ExperimentalWarning": "تجربی\nراه های انگیزشی خود را به صورت دستی پشتیبان گیری کنید",
   "@bip85ExperimentalWarning": {
     "description": "Warning message about experimental feature"
@@ -1498,25 +770,9 @@
   "@coreSwapsLnReceiveFailed": {
     "description": "Status message for failed Lightning receive swap"
   },
-  "transactionDetailLabelPayinStatus": "وضعیت پرداخت",
-  "@transactionDetailLabelPayinStatus": {
-    "description": "Label for payin status"
-  },
-  "hwPassport": "پایه گذرنامه",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
   "backupWalletEncryptedVaultTitle": "بایگانی برچسب ها",
   "@backupWalletEncryptedVaultTitle": {
     "description": "Title for encrypted vault backup option"
-  },
-  "mempoolNetworkLiquidMainnet": "نقدینگی اصلی",
-  "@mempoolNetworkLiquidMainnet": {
-    "description": "Label for Liquid Mainnet network"
-  },
-  "automaticallyFetchKeyButton": "به طور خودکار Fetch key >>",
-  "@automaticallyFetchKeyButton": {
-    "description": "Button label to automatically fetch key"
   },
   "sendSelectNetworkFee": "انتخاب هزینه شبکه",
   "@sendSelectNetworkFee": {
@@ -1530,10 +786,6 @@
   "@sendType": {
     "description": "Label prefix for transaction type field"
   },
-  "addressViewAddress": "آدرس",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "settingsCurrencyTitle": "ارز",
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
@@ -1542,17 +794,9 @@
   "@sendSwapDetails": {
     "description": "Section header for swap information"
   },
-  "pinStatusLoading": "بارگیری",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
-  },
   "sendSats": "نشستن",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "coldcardStep7": "   لیزر قرمز را بالا و پایین تر از کد QR حرکت دهید",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
   },
   "sendPaymentWillTakeTime": "پرداخت زمان خواهد برد",
   "@sendPaymentWillTakeTime": {
@@ -1561,10 +805,6 @@
   "receivePaymentNormally": "دریافت پرداخت به طور معمول",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "coldcardStep8": "   سعی کنید دستگاه خود را کمی به عقب برگردانید",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
   },
   "bitboxScreenDefaultWalletLabel": "کیف پول BitBox",
   "@bitboxScreenDefaultWalletLabel": {
@@ -1582,73 +822,13 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "pinCreateHeadline": "ایجاد پین جدید",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "backupImportanceMessage": "بدون نسخه پشتیبان، شما در نهایت دسترسی به پول خود را از دست خواهید داد. بسیار مهم است که یک پشتیبان بگیرید.",
-  "@backupImportanceMessage": {
-    "description": "Critical warning message about the importance of backing up the wallet"
-  },
-  "testBackupGoogleDrivePermission": "گوگل از شما می خواهد اطلاعات شخصی را با این برنامه به اشتراک بگذارید.",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testnetModeSettingsLabel": "حالت Testnet Mode",
-  "@testnetModeSettingsLabel": {
-    "description": "The label for the testnet mode settings"
-  },
-  "testBackupErrorUnexpectedSuccess": "موفقیت غیرمنتظره: پشتیبان گیری باید با کیف پول موجود مطابقت داشته باشد",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
-  "onboardingScreenTitle": "خوش آمدید خوش آمدید",
-  "@onboardingScreenTitle": {
-    "description": "The title of the onboarding screen"
-  },
-  "keyServerLabel": "Key Server ",
-  "@keyServerLabel": {
-    "description": "Label for key server status"
-  },
-  "importMnemonicChecking": "بررسی ...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "sendConnectDevice": "Connect Device",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "connectHardwareWalletSeedSigner": "Seedsigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
-  },
-  "connectingToKeyServer": "اتصال به Key Server over Tor\nاین می تواند تا یک دقیقه طول بکشد.",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
   "transactionSwapDescLnReceivePending": "مبادله شما آغاز شده است. ما منتظر پرداخت در شبکه لایتنینگ هستیم.",
   "@transactionSwapDescLnReceivePending": {
     "description": "Description for pending Lightning receive swap"
   },
-  "tryAgainButton": "دوباره امتحان کنید",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
   "swapConfirmTitle": "تایید مبادله",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "این اطلاعات ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
   },
   "sendPasteAddressOrInvoice": "یک آدرس پرداخت یا فاکتور",
   "@sendPasteAddressOrInvoice": {
@@ -1658,14 +838,6 @@
   "@swapToLabel": {
     "description": "Label for destination wallet dropdown or address input"
   },
-  "sendSignatureReceived": "امضا",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "failedToDeriveBackupKey": "شکست برای به دست آوردن کلید پشتیبان",
-  "@failedToDeriveBackupKey": {
-    "description": "Error message when backup key derivation fails"
-  },
   "walletDeletionErrorWalletNotFound": "کیف پولی که می خواهید حذف کنید وجود ندارد.",
   "@walletDeletionErrorWalletNotFound": {
     "description": "Error message when the wallet to delete cannot be found"
@@ -1673,18 +845,6 @@
   "settingsLanguageTitle": "زبان",
   "@settingsLanguageTitle": {
     "description": "Title for the language selection in app settings"
-  },
-  "importQrDeviceInvalidQR": "کد QR Invalid",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "addressViewShowQR": "کد QR",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "testBackupVaultSuccessMessage": "صندلی شما با موفقیت وارد شد",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
   },
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
@@ -1699,111 +859,21 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "کد QR را که روی کارت سرد شما نمایش داده شده است، اسکن کنید",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
-  "sendSelectedCoins": "{count} سکه های انتخاب شده",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "لطفا نرخ هزینه را انتخاب کنید",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "این اطلاعات ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
   "coreSwapsLnSendRefundable": "آماده است تا بازپرداخت شود.",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
-  },
-  "backupInstruction2": "بدون نسخه پشتیبان، اگر تلفن خود را از دست بدهید یا شکست دهید، یا اگر برنامه Bitcoin Bull را نصب نکنید، بیت کوین شما برای همیشه از بین خواهد رفت.",
-  "@backupInstruction2": {
-    "description": "Second backup instruction warning about losing phone or app"
-  },
-  "autoswapSave": "Save",
-  "@autoswapSave": {
-    "description": "Save button label"
-  },
-  "swapGoHomeButton": "به خانه برو",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
-  },
-  "sendFeeRateTooHigh": "نرخ هزینه بسیار بالا به نظر می رسد",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "recoverVia12WordsDescription": "کیف پول خود را از طریق 12 کلمه بازیابی کنید.",
-  "@recoverVia12WordsDescription": {
-    "description": "Description for recovering via 12 words"
-  },
-  "sendCoinConfirmations": "{count} تایید",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "sendTo": "برای",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
   },
-  "gotItButton": "آن را",
-  "@gotItButton": {
-    "description": "Button label to acknowledge successful test"
-  },
-  "sendFeePriority": "اولویت هزینه",
-  "@sendFeePriority": {
-    "description": "Label for selecting fee priority level"
-  },
   "sendSelectCoinsManually": "انتخاب سکه های دستی",
   "@sendSelectCoinsManually": {
     "description": "Label for manually selecting coins (UTXOs) in the send flow"
   },
-  "importMnemonicEmpty": "خالی",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
   "sendErrorInsufficientBalanceForSwap": "تعادل کافی برای پرداخت این مبادله از طریق نقدینگی و نه در محدوده مبادله برای پرداخت از طریق Bitcoin نیست.",
   "@sendErrorInsufficientBalanceForSwap": {
     "description": "Error when balance insufficient for swap through either network"
-  },
-  "psbtFlowColdcardTitle": "دستورالعمل های Cold Card Q",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
-  "cancelButton": "لغو",
-  "@cancelButton": {
-    "description": "Button to cancel logout action"
-  },
-  "sendReceiveNetworkFee": "دریافت هزینه شبکه",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "swapValidationMaximumAmount": "حداکثر مقدار {amount} {currency} است",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletErrorFileSystemPath": "شکست در انتخاب مسیر سیستم فایل",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
   },
   "coreSwapsLnSendCanCoop": "به طور کامل در حال تغییر است.",
   "@coreSwapsLnSendCanCoop": {
@@ -1813,17 +883,9 @@
   "@backupWalletHowToDecideBackupPhysicalRecommendation": {
     "description": "Bold label for physical backup recommendation"
   },
-  "receiveRequestInboundLiquidity": "درخواست دریافت ظرفیت",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
-  },
   "backupWalletHowToDecideBackupMoreInfo": "برای کسب اطلاعات بیشتر به Recoverybull.com مراجعه کنید.",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "physicalBackupTag": "بی اعتماد (زمان خود را)",
-  "@physicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes time"
   },
   "retry": "Retry",
   "@retry": {
@@ -1837,17 +899,9 @@
   "@backupWalletHowToDecideBackupEncryptedRecommendation": {
     "description": "Bold label for encrypted vault recommendation"
   },
-  "logoutButton": "Logout",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
   "coreSwapsLnReceiveClaimable": "آماده تغییر است تا ادعا شود.",
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"
-  },
-  "pinButtonCreate": "ایجاد PIN",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
   },
   "settingsExchangeSettingsTitle": "تنظیمات Exchange Settings",
   "@settingsExchangeSettingsTitle": {
@@ -1856,23 +910,6 @@
   "replaceByFeeFastestTitle": "سریع ترین",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
-  },
-  "sendTypeSend": "ارسال",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
-  "transactionSwapProgressFundsClaimed": "صندوق ها\nمطالبات",
-  "@transactionSwapProgressFundsClaimed": {
-    "description": "Swap progress step: funds claimed"
-  },
-  "receiveGenerationFailed": "Failed to generate {type}",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
   },
   "coreSwapsLnReceiveCanCoop": "به طور کامل در حال تغییر است.",
   "@coreSwapsLnReceiveCanCoop": {
@@ -1886,14 +923,6 @@
   "@coreSwapsChainPending": {
     "description": "Status message for pending chain swap"
   },
-  "coldcardStep9": "هنگامی که معامله در کارت سرد شما وارد می شود، آدرس مقصد و مقدار را بررسی کنید.",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
-  "enterBackupKeyManuallyDescription": "اگر کلید پشتیبان خود را صادر کرده اید و آن را در یک مکان جداگانه توسط خودتان ذخیره کرده اید، می توانید آن را به صورت دستی وارد کنید. در غیر این صورت، به صفحه قبلی برگردید.",
-  "@enterBackupKeyManuallyDescription": {
-    "description": "Description for entering backup key manually"
-  },
   "receiveCopyAddress": "آدرس Copy Address",
   "@receiveCopyAddress": {
     "description": "Button to copy address to clipboard"
@@ -1901,10 +930,6 @@
   "receiveSave": "Save",
   "@receiveSave": {
     "description": "Button label for saving receive details"
-  },
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "@mempoolNetworkBitcoinTestnet": {
-    "description": "Label for Bitcoin Testnet network"
   },
   "transactionNetworkBitcoin": "Bitcoin",
   "@transactionNetworkBitcoin": {
@@ -1914,10 +939,6 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "testBackupPhysicalBackupTag": "بی اعتماد (زمان خود را)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
   "testBackupTitle": "کیف پول خود را تست کنید",
   "@testBackupTitle": {
     "description": "AppBar title for main backup options screen"
@@ -1926,39 +947,9 @@
   "@coreSwapsLnSendFailed": {
     "description": "Status message for failed Lightning send swap"
   },
-  "totalFeesLabel": "مجموع هزینه ها",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "sendFrozenCoin": "منجمد",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "importColdcardInstructionsStep4": "بررسی کنید که سیستم عامل شما به نسخه 1.3.4Q به روز می شود",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
-  "lastBackupTestLabel": "آخرین تست پشتیبان: {date}",
-  "@lastBackupTestLabel": {
-    "description": "Label showing the date of the last backup test",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "دانلود بازی Broadcast",
   "@sendBroadcastTransaction": {
     "description": "Button label for broadcasting a transaction to the network"
-  },
-  "receiveBitcoinConfirmationMessage": "معامله Bitcoin مدتی طول می کشد تا تایید شود.",
-  "@receiveBitcoinConfirmationMessage": {
-    "description": "Information message about Bitcoin transaction confirmation time"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
   },
   "coreSwapsChainRefundable": "مبادله آماده بازپرداخت است.",
   "@coreSwapsChainRefundable": {
@@ -1968,45 +959,13 @@
   "@autoswapMaxFee": {
     "description": "Field label for max fee threshold"
   },
-  "coldcardStep3": "گزینه “Scan Any QR code” را انتخاب کنید",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep14": "این معامله در کیف پول Bitcoin بول وارد خواهد شد.",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
-  },
   "receiveTotalFee": "مجموع هزینه",
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "advancedOptionsTitle": "گزینه های پیشرفته",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "broadcastSignedTxTo": "برای",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
-  "psbtSignTransaction": "امضای تراکنش",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "nextButton": "بعدی",
-  "@nextButton": {
-    "description": "Button label to go to next step"
-  },
-  "importMnemonicHasBalance": "تعادل",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
   "closeDialogButton": "نزدیک",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
-  },
-  "importColdcardError": "شکست در واردات کارت سرد",
-  "@importColdcardError": {
-    "description": "Error message"
   },
   "confirmLogoutMessage": "آیا مطمئن هستید که می خواهید از حساب Bitcoin بول خود خارج شوید؟ شما باید دوباره برای دسترسی به ویژگی های مبادله وارد شوید.",
   "@confirmLogoutMessage": {
@@ -2028,10 +987,6 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "networkFeesLabel": "هزینه های شبکه",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
   "backupWalletPhysicalBackupDescription": "12 کلمه را روی یک تکه کاغذ بنویسید. آنها را امن نگه دارید و مطمئن شوید که آنها را از دست ندهید.",
   "@backupWalletPhysicalBackupDescription": {
     "description": "Description of physical backup method"
@@ -2039,18 +994,6 @@
   "sendSwapInProgressBitcoin": "مبادله در حال پیشرفت است. معاملات بیت کوین می تواند مدتی طول بکشد تا تایید شود. می توانید به خانه برگردید و صبر کنید.",
   "@sendSwapInProgressBitcoin": {
     "description": "Message for Bitcoin swap in progress"
-  },
-  "receiveVerifyAddressOnLedger": "بررسی آدرس در Ledger",
-  "@receiveVerifyAddressOnLedger": {
-    "description": "Button label for verifying an address on a Ledger hardware wallet"
-  },
-  "backupSettingsKeyWarningBold": "هشدار: مراقب باشید که کلید پشتیبان را کجا ذخیره می کنید.",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "recoverYourWalletTitle": "بازیابی کیف پول",
-  "@recoverYourWalletTitle": {
-    "description": "Title for recover wallet screen"
   },
   "settingsAppSettingsTitle": "App Settings",
   "@settingsAppSettingsTitle": {
@@ -2060,17 +1003,9 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "importColdcardMultisigPrompt": "برای کیف پول های چند امضایی، کد QR کیف پول را اسکن کنید",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
-  },
-  "importWatchOnlyZpub": "zpub",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
   },
   "testBackupNext": "بعدی",
   "@testBackupNext": {
@@ -2080,26 +1015,9 @@
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
   },
-  "transferFeeLabel": "انتقال هزینه",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "pinValidationError": "PIN باید حداقل {minLength} رقم داشته باشد",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "testBackupScreenshot": "Screenshot",
   "@testBackupScreenshot": {
     "description": "Label with X mark warning against taking screenshots"
-  },
-  "receiveAwaitingPayment": "منتظر پرداخت ...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
   },
   "onboardingRecover": "بازیابی",
   "@onboardingRecover": {
@@ -2109,10 +1027,6 @@
   "@receiveQRCode": {
     "description": "Section header for QR code display"
   },
-  "rbfErrorFeeTooLow": "شما نیاز به افزایش نرخ هزینه با حداقل 1 نشست/vbyte در مقایسه با معامله اصلی",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
-  },
   "backupWalletTitle": "کیف پول خود را پشتیبان بگیرید",
   "@backupWalletTitle": {
     "description": "AppBar title for main backup options screen"
@@ -2121,29 +1035,9 @@
   "@receiveLiquid": {
     "description": "Label for receiving Bitcoin via Liquid Network"
   },
-  "coldcardStep1": "ورود به دستگاه کارت سرد",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
-  "translationWarningDismissButton": "It Got It",
-  "@translationWarningDismissButton": {
-    "description": "Button to dismiss the translation warning"
-  },
-  "testBackupGoogleDriveSignIn": "شما باید به Google Drive وارد شوید",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
   "sendTransactionSignedLedger": "امضای موفقیت آمیز با Ledger",
   "@sendTransactionSignedLedger": {
     "description": "Success message after Ledger signing"
-  },
-  "testBackupErrorNoMnemonic": "دانلود آهنگ No mnemonic",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "confirmButtonLabel": "تایید",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
   },
   "autoswapMaxFeeInfo": "اگر کل هزینه مبادله بالاتر از درصد تعیین شده باشد، مبادله خودکار مسدود خواهد شد",
   "@autoswapMaxFeeInfo": {
@@ -2169,17 +1063,9 @@
   "@electrumMainnet": {
     "description": "Mainnet environment label"
   },
-  "onboardingCreateWalletButtonLabel": "ایجاد کیف پول",
-  "@onboardingCreateWalletButtonLabel": {
-    "description": "The label for the button to create a wallet from the onboarding screen"
-  },
   "receiveTransferFee": "هزینه مبادله",
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
-  },
-  "importQrDeviceSuccess": "کیف پول با موفقیت",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
   },
   "autoswapEnable": "فعال‌سازی مبادله خودکار",
   "@autoswapEnable": {
@@ -2189,45 +1075,13 @@
   "@transactionStatusTransferCompleted": {
     "description": "Status label for completed transfers"
   },
-  "backupWalletGoogleDriveSignInTitle": "شما باید به Google Drive وارد شوید",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 دقیقه",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
   },
-  "testBackupBackupId": "Backup ID :",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
   "walletDeletionErrorOngoingSwaps": "شما نمی توانید یک کیف پول را با مبادله های مداوم حذف کنید.",
   "@walletDeletionErrorOngoingSwaps": {
     "description": "Error message when attempting to delete a wallet with ongoing swaps"
-  },
-  "sendReceive": "دریافت کننده",
-  "@sendReceive": {
-    "description": "Label for receive transaction type"
-  },
-  "sendClearSelection": "انتخاب واضح",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "backupWalletVaultProviderQuickEasy": "سریع و آسان",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "tapWordsInOrderTitle": "روی کلمات بازیابی در\nدستور صحیح",
-  "@tapWordsInOrderTitle": {
-    "description": "Title instructing user to tap words in order"
-  },
-  "receiveUnableToVerifyAddress": "غیر قابل تأیید برای تأیید آدرس: کیف پول گم شده یا اطلاعات آدرس",
-  "@receiveUnableToVerifyAddress": {
-    "description": "Error message when address verification is not possible"
-  },
-  "exportVaultButton": "صادرات Vault",
-  "@exportVaultButton": {
-    "description": "Button label to export vault"
   },
   "coreSwapsChainPaid": "در انتظار تأیید پرداخت ارائه‌دهنده مبادله. ممکن است تکمیل آن مدتی طول بکشد.",
   "@coreSwapsChainPaid": {
@@ -2236,10 +1090,6 @@
   "sendSatsPerVB": "نشستن/vB",
   "@sendSatsPerVB": {
     "description": "Unit label for satoshis per virtual byte"
-  },
-  "receiveFixedAmount": "مبلغ",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
   },
   "onboardingBullBitcoin": "Bitcoin",
   "@onboardingBullBitcoin": {
@@ -2253,69 +1103,29 @@
   "@backupKeyExampleWarning": {
     "description": "Example warning about not using same cloud provider"
   },
-  "importColdcardInstructionsStep3": "به “Advanced/Tools” بروید",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
   "sendTitle": "ارسال",
   "@sendTitle": {
     "description": "Title for the send screen"
-  },
-  "backupSettingsBackupKey": "کلید پشتیبان",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
-  "testBackupErrorInvalidFile": "محتوای فایل Invalid",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
   },
   "sendSlowPaymentWarningDescription": "مبادلات بیت کوین برای تایید زمان می برد.",
   "@sendSlowPaymentWarningDescription": {
     "description": "Description for slow payment warning"
   },
-  "pinConfirmHeadline": "تایید جدید پین",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
   "bip85NextHex": "بعدی HEX",
   "@bip85NextHex": {
     "description": "Button to derive next hex entropy"
-  },
-  "physicalBackupStatusLabel": "پشتیبانی فیزیکی",
-  "@physicalBackupStatusLabel": {
-    "description": "Status label for physical backup"
   },
   "addressCardBalanceLabel": "تعادل: ",
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
   },
-  "rbfEstimatedDelivery": "تحویل تخمین زده شده – 10 دقیقه",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
   "sendSwapCancelled": "لغو تغییر",
   "@sendSwapCancelled": {
     "description": "Message when user cancels swap"
   },
-  "backupWalletGoogleDrivePrivacyMessage4": "هرگز ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
   "swapTransferCompletedTitle": "مبادله کامل شد",
   "@swapTransferCompletedTitle": {
     "description": "Title when swap completes successfully"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "physicalBackupDescription": "12 کلمه را روی یک تکه کاغذ بنویسید. آنها را امن نگه دارید و مطمئن شوید که آنها را از دست ندهید.",
-  "@physicalBackupDescription": {
-    "description": "Description of physical backup method"
-  },
-  "transactionOrderLabelOriginName": "نام اصلی",
-  "@transactionOrderLabelOriginName": {
-    "description": "Label for origin name in fiat payment order"
   },
   "globalDefaultLiquidWalletLabel": "پرداخت های فوری",
   "@globalDefaultLiquidWalletLabel": {
@@ -2333,48 +1143,15 @@
   "@fundExchangeMethodInstantSepa": {
     "description": "Payment method: Instant SEPA (Europe)"
   },
-  "importColdcardTitle": "کارت سرد Q",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
-  },
-  "pinStatusProcessing": "پردازش",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
   "transactionHistoryTitle": "تاریخچه تراکنش‌ها",
   "exportTransactionsDescription": "همه تراکنش‌های کیف پول خود (بیت‌کوین، لیکویید، لایتنینگ و سوآپ‌ها) را به‌صورت فایل CSV صادر کنید. به‌صورت اختیاری بر اساس بازه زمانی فیلتر کنید.",
-  "autoswapSelectWalletRequired": "کیف پول Bitcoin را انتخاب کنید *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "hwSeedSigner": "Seedsigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
   "autoswapEnableToggleLabel": "فعال‌سازی مبادله خودکار",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
   },
-  "sendDustAmount": "مقدار بسیار کوچک (صنعت)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
-  },
   "receiveTitle": "دریافت کننده",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "rbfFeeRate": "نرخ هزینه: {rate}",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
   },
   "sendFastFee": "سریع",
   "@sendFastFee": {
@@ -2388,78 +1165,25 @@
   "@backupSettingsPhysicalBackup": {
     "description": "Label for physical backup status row"
   },
-  "importColdcardDescription": "واردات کد QR کیف پول از کارت سرد شما",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
   "backupSettingsSecurityWarning": "هشدار امنیتی",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
-  },
-  "sendScheduleFor": "برنامه ریزی برای {date}",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "addressCardUnusedLabel": "Unuse",
   "@addressCardUnusedLabel": {
     "description": "Label indicating an address has not been used"
   },
-  "receivePayjoinInProgress": "Payjoin در پیشرفت",
-  "@receivePayjoinInProgress": {
-    "description": "Status message when a payjoin transaction is in progress"
-  },
-  "pinButtonRemove": "حذف PIN امنیتی",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
-  },
-  "transactionDetailLabelAddressNotes": "یادداشت های آدرس",
-  "@transactionDetailLabelAddressNotes": {
-    "description": "Label for address notes"
-  },
-  "coldcardInstructionsTitle": "دستورالعمل های Cold Card Q",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "transactionOrderLabelReferenceNumber": "شماره مرجع",
-  "@transactionOrderLabelReferenceNumber": {
-    "description": "Label for reference number in order details"
-  },
   "backupWalletHowToDecide": "چگونه تصمیم بگیریم؟?",
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
-  },
-  "screenshotLabel": "Screenshot",
-  "@screenshotLabel": {
-    "description": "Label for screenshot (with X mark)"
   },
   "receiveLightning": "رعد و برق",
   "@receiveLightning": {
     "description": "Label for receiving Bitcoin via Lightning Network"
   },
-  "sendRecipientAddressOrInvoice": "آدرس یا فاکتور Recipient",
-  "@sendRecipientAddressOrInvoice": {
-    "description": "Label for the recipient address or invoice input field"
-  },
   "swapProgressPending": "مبادله در انتظار",
   "@swapProgressPending": {
     "description": "Pending transfer status"
-  },
-  "receiveAddressCopied": "آدرس کپی شده برای Clipboard",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "backupSettingsKeyServer": "Key Server ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "connectHardwareWalletColdcardQ": "کارت سرد Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
   },
   "addressCardIndexLabel": "شاخص: ",
   "@addressCardIndexLabel": {
@@ -2469,10 +1193,6 @@
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
   },
-  "testBackupCreatedAt": "ساخته شده در:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
   "transactionStatusPending": "امتناع",
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
@@ -2481,21 +1201,9 @@
   "@settingsTermsOfServiceTitle": {
     "description": "Title for the terms of service section in the settings menu"
   },
-  "importQrDeviceScanning": "اسکن ...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
   "testBackupConfirm": "تایید",
   "@testBackupConfirm": {
     "description": "Button text to confirm wallet selection"
-  },
-  "backupWalletChooseVaultLocationTitle": "انتخاب موقعیت مکانی",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "receiveCopyAddressOnly": "آدرس کپی یا اسکن فقط",
-  "@receiveCopyAddressOnly": {
-    "description": "Option to copy or scan only the address without amount or other details"
   },
   "testBackupLastBackupTest": "آخرین تست پشتیبان: {timestamp}",
   "@testBackupLastBackupTest": {
@@ -2514,73 +1222,25 @@
   "@walletButtonReceive": {
     "description": "Button label to receive funds"
   },
-  "replaceByFeeActivatedLabel": "فعال شده توسط-fee فعال",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "sendPaymentProcessing": "پرداخت پردازش می شود. ممکن است تا یک دقیقه طول بکشد",
   "@sendPaymentProcessing": {
     "description": "Message while payment processes"
-  },
-  "receivePayjoinFailQuestion": "هیچ زمانی برای صبر و یا انجام پرداخت در سمت فرستنده شکست نمی خورد؟?",
-  "@receivePayjoinFailQuestion": {
-    "description": "Question prompting user if they want to proceed without payjoin"
-  },
-  "importWatchOnlyDerivationPath": "مسیر حرکت",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
   },
   "sendErrorBroadcastFailed": "شکست در پخش معاملات اتصال شبکه خود را بررسی کنید و دوباره امتحان کنید.",
   "@sendErrorBroadcastFailed": {
     "description": "Error when transaction broadcast fails"
   },
-  "backupWalletHowToDecideVaultModalTitle": "چگونه تصمیم بگیریم",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "testBackupEncryptedVaultTag": "آسان و ساده (1 دقیقه)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testCompletedSuccessTitle": "آزمون با موفقیت تمام شد!",
-  "@testCompletedSuccessTitle": {
-    "description": "Title shown when backup test is successful"
-  },
-  "addressViewCopyAddress": "آدرس Copy Address",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
     "description": "Label for receiving Bitcoin on the base layer"
-  },
-  "pinAuthenticationTitle": "تایید اعتبار",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
   },
   "receiveVerifyAddressLedger": "بررسی آدرس در Ledger",
   "@receiveVerifyAddressLedger": {
     "description": "Button label for verifying an address on a Ledger hardware wallet"
   },
-  "howToDecideButton": "چگونه تصمیم بگیریم؟?",
-  "@howToDecideButton": {
-    "description": "Button label to show information about choosing backup methods"
-  },
-  "testBackupFetchingFromDevice": "تزریق از دستگاه شما.",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "backupWalletInstructionNoDigitalCopies": "نسخه های دیجیتال پشتیبان خود را بسازید. آن را بر روی یک تکه کاغذ بنویسید یا در فلز حک شود.",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
   "replaceByFeeFastestDescription": "تحویل تخمین زده شده – 10 دقیقه",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2",
-  "@backupKeyHint": {
-    "description": "Hint text for backup key input"
   },
   "sellExchangeRate": "نرخ تبادل",
   "@sellExchangeRate": {
@@ -2598,10 +1258,6 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "psbtInstructions": "دستورالعمل ها",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
-  },
   "swapProgressCompletedMessage": "عالی بود، صبر کردید! مبادله با موفقیت کامل شد.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
@@ -2609,24 +1265,6 @@
   "swapInternalTransferTitle": "مبادله داخلی",
   "@swapInternalTransferTitle": {
     "description": "AppBar title on the amount entry page"
-  },
-  "enterYourBackupPinTitle": "{pinOrPassword} پشتیبان خود را وارد کنید",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "backupSettingsExporting": "صادرات ...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
-  "receiveDetails": "جزئیات",
-  "@receiveDetails": {
-    "description": "Label for viewing transaction details"
   },
   "sendCustomFee": "هزینه های سفارشی",
   "@sendCustomFee": {
@@ -2636,29 +1274,9 @@
   "@sendAmount": {
     "description": "Label for the transaction amount"
   },
-  "swapErrorInsufficientFunds": "نمی تواند معامله ایجاد کند. به دلیل بودجه کافی برای پوشش هزینه ها و مبلغ.",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
-  "receiveNoteLabel": "Note",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
-  },
-  "recoverViaCloudDescription": "پشتیبان گیری خود را از طریق ابر با استفاده از PIN خود بازیابی کنید.",
-  "@recoverViaCloudDescription": {
-    "description": "Description for recovering via cloud"
-  },
-  "receiveInvoiceExpired": "پایان نامه",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
-  },
   "coreSwapsLnReceiveRefundable": "آماده است تا بازپرداخت شود.",
   "@coreSwapsLnReceiveRefundable": {
     "description": "Status message for refundable Lightning receive swap"
-  },
-  "pasteInputDefaultHint": "یک آدرس پرداخت یا فاکتور",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
   },
   "receiveFeeExplanation": "این هزینه از مبلغ ارسال شده کسر خواهد شد",
   "@receiveFeeExplanation": {
@@ -2676,33 +1294,9 @@
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
   },
-  "backupButton": "پشتیبان گیری",
-  "@backupButton": {
-    "description": "Button label to start backup process"
-  },
   "sendErrorConfirmationFailed": "تایید شکست",
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
-  },
-  "notTestedStatus": "تست نکردن",
-  "@notTestedStatus": {
-    "description": "Status text indicating backup has not been tested"
-  },
-  "backupBestPracticesTitle": "بهترین روش های پشتیبان گیری",
-  "@backupBestPracticesTitle": {
-    "description": "Title for backup best practices screen"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "bitboxCubitDeviceNotFound": "هیچ دستگاه BitBox پیدا نشد. لطفا دستگاه خود را متصل کنید و دوباره امتحان کنید.",
-  "@bitboxCubitDeviceNotFound": {
-    "description": "Error interpretation for device not found"
-  },
-  "swapContinue": "ادامه",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "transactionDetailLabelTransferFees": "هزینه های مبادله",
   "@transactionDetailLabelTransferFees": {
@@ -2712,10 +1306,6 @@
   "@backupSettingsNotTested": {
     "description": "Status text shown when backup has not been tested"
   },
-  "errorGenericTitle": "Oops! چیزی اشتباه کرد",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
   "receiveSwapID": "تغییر شناسه ID",
   "@receiveSwapID": {
     "description": "Label for the swap identifier in a receive transaction"
@@ -2724,33 +1314,9 @@
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
   },
-  "backupSettingsLabel": "کیف پول پشتیبان",
-  "@backupSettingsLabel": {
-    "description": "The label for the button to access the backup settings"
-  },
-  "coreSwapsActionClose": "نزدیک",
-  "@coreSwapsActionClose": {
-    "description": "Action label for closing a swap cooperatively"
-  },
-  "swapValidationEnterAmount": "لطفا یک مقدار را وارد کنید",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
-  "testBackupErrorWalletMismatch": "پشتیبان گیری با کیف پول موجود مطابقت ندارد",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
-  "coldcardStep4": "کد QR نشان داده شده در کیف پول بول",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
   "sendInvoicePaid": "پرداخت هزینه",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
-  },
-  "autoswapRecipientWalletInfo": "انتخاب کنید که کیف پول بیت کوین وجوه منتقل شده (باید) را دریافت کند",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
   },
   "swapContinueButton": "ادامه",
   "@swapContinueButton": {
@@ -2759,14 +1325,6 @@
   "sendSignWithLedger": "ثبت نام با Ledger",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
-  },
-  "pinSecurityTitle": "PIN امنیتی",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "swapValidationPositiveAmount": "مقدار مثبت را وارد کنید",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
   },
   "addressLabel": "آدرس: ",
   "@addressLabel": {
@@ -2781,20 +1339,6 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "آخرین تست پشتیبان: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "whatIsWordNumberPrompt": "کلمه‌ی شماره {number} چیست؟",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "backupKeyWarningMessage": "هشدار: مراقب باشید که کلید پشتیبان را کجا ذخیره می کنید.",
   "@backupKeyWarningMessage": {
     "description": "Warning message about backup key storage"
@@ -2802,14 +1346,6 @@
   "exchangeAuthErrorMessage": "یک خطا رخ داد، لطفا دوباره وارد شوید.",
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "تلفن خود را ترک کنید و ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "logSettingsErrorLoadingMessage": "کپی رایت خطا: ",
-  "@logSettingsErrorLoadingMessage": {
-    "description": "Error message displayed when logs fail to load"
   },
   "swapMaxButton": "MAX",
   "@swapMaxButton": {
@@ -2819,142 +1355,42 @@
   "@transactionSwapStatusTransferStatus": {
     "description": "Header for transfer status section"
   },
-  "backupKeyTitle": "کلید پشتیبان",
-  "@backupKeyTitle": {
-    "description": "Title for backup key screen"
-  },
   "sendSlowPaymentWarning": "هشدار پرداخت آهسته",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
-  },
-  "coldcardStep10": "روی دکمه ها کلیک کنید تا تراکنش را روی کارت سرد خود امضا کنید.",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
   },
   "sendErrorAmountBelowSwapLimits": "مقدار زیر حد مبادله",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
   },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapRecipientWallet": "راهنمای Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "backupSettingsKeyWarningExample": "به عنوان مثال، اگر از Google Drive برای فایل پشتیبان خود استفاده می کنید، از Google Drive برای کلید پشتیبان خود استفاده نکنید.",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
-  "testBackupEncryptedVaultDescription": "نسخه پشتیبان ناشناس با رمزگذاری قوی با استفاده از ابر شما.",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
   "addressViewChangeType": "تغییر",
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
-  },
-  "confirmLogoutTitle": "تایید Logout",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
   },
   "swapTransferCompletedMessage": "عالی بود، صبر کردید! مبادله با موفقیت کامل شد.",
   "@swapTransferCompletedMessage": {
     "description": "Success message after transfer completion"
   },
-  "encryptedVaultTag": "آسان و ساده (1 دقیقه)",
-  "@encryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "هرگز ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "howToDecideBackupTitle": "چگونه تصمیم بگیریم",
-  "@howToDecideBackupTitle": {
-    "description": "Title for how to decide backup method modal"
-  },
-  "transactionDetailLabelPayoutAmount": "پرداخت مبلغ",
-  "@transactionDetailLabelPayoutAmount": {
-    "description": "Label for payout amount"
   },
   "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
   "bip85NoDefaultWalletError": "کیف پول پیش‌فرض Bitcoin یافت نشد. لطفاً یک کیف پول پیش‌فرض تنظیم کنید و دوباره امتحان کنید.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "pinStatusSettingUpDescription": "تنظیم کد PIN خود",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
-  },
-  "enterYourPinTitle": "{pinOrPassword} خود را وارد کنید",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapFromLabel": "از",
   "@swapFromLabel": {
     "description": "Label for source wallet dropdown"
-  },
-  "rbfOriginalTransaction": "معاملات اصلی",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "sendSelectCoins": "انتخاب سکه",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "enterBackupKeyManuallyButton": "کلید پشتیبان گیری را به صورت دستی وارد کنید>",
-  "@enterBackupKeyManuallyButton": {
-    "description": "Button label to enter backup key manually"
-  },
-  "backupWalletLastKnownEncryptedVault": "آخرین رمزنگاری شده Vault: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
   },
   "sendAdvancedOptions": "گزینه های پیشرفته",
   "@sendAdvancedOptions": {
     "description": "Section header for advanced sending features"
   },
-  "usePasswordInsteadButton": "استفاده از {pinOrPassword} به جای >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "coreSwapsLnSendFailedRefunding": "به زودی جبران خواهد شد.",
   "@coreSwapsLnSendFailedRefunding": {
     "description": "Status message for failed Lightning send swap that will be refunded"
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "swapValidationMinimumAmount": "حداقل مقدار {amount} {currency} است",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
   },
   "testBackupDoNotShare": "با هیچ کس مخالفت نکن",
   "@testBackupDoNotShare": {
@@ -2976,55 +1412,17 @@
   "@coreSwapsLnReceivePending": {
     "description": "Status message for pending Lightning receive swap"
   },
-  "backupWalletBestPracticesTitle": "بهترین روش های پشتیبان گیری",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "testWalletTitle": "Test {walletName}",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
-  "backupWalletSuccessTestButton": "تست پشتیبان",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "replaceByFeeErrorFeeRateTooLow": "شما نیاز به افزایش نرخ هزینه با حداقل 1 نشست/vbyte در مقایسه با معامله اصلی",
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
-  },
-  "receiveNoTimeToWait": "هیچ زمانی برای صبر و یا انجام پرداخت در سمت فرستنده شکست نمی خورد؟?",
-  "@receiveNoTimeToWait": {
-    "description": "Question prompting user if they want to proceed without payjoin"
   },
   "swapProgressRefundMessage": "خطایی با مبادله وجود داشت. بازپرداخت شما در حال پیشرفت است.",
   "@swapProgressRefundMessage": {
     "description": "Refund in progress message"
   },
-  "decryptVaultButton": "آرشیوهای برچسب: Decrypt",
-  "@decryptVaultButton": {
-    "description": "Button label to decrypt vault"
-  },
-  "importColdcardInstructionsStep7": "در دستگاه تلفن همراه خود، روی “دوربین باز” ضربه بزنید",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
   "testBackupStoreItSafe": "آن را در جایی امن ذخیره کنید.",
   "@testBackupStoreItSafe": {
     "description": "Sub-instruction telling users to store recovery phrase safely"
-  },
-  "enterBackupKeyLabel": "پشتیبان گیری key",
-  "@enterBackupKeyLabel": {
-    "description": "Label for backup key input field"
-  },
-  "securityWarningTitle": "هشدار امنیتی",
-  "@securityWarningTitle": {
-    "description": "Title for security warning dialog"
   },
   "testBackupWhatIsWordNumber": "کلمه‌ی شماره {number} چیست؟",
   "@testBackupWhatIsWordNumber": {
@@ -3035,17 +1433,9 @@
       }
     }
   },
-  "recoveryPhraseTitle": "عبارت بازیابی خود را بنویسید\nدر دستور صحیح",
-  "@recoveryPhraseTitle": {
-    "description": "Title instructing user to write down recovery phrase"
-  },
   "addressViewReceiveType": "دریافت کننده",
   "@addressViewReceiveType": {
     "description": "Address type label for external/receive addresses"
-  },
-  "coldcardStep11": "کارت سرد Q سپس کد QR خود را به شما نشان می دهد.",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
   },
   "swapDoNotUninstallWarning": "برنامه را تا زمانی که مبادله کامل شود، حذف نکنید!",
   "@swapDoNotUninstallWarning": {
@@ -3068,14 +1458,6 @@
   "@coreSwapsLnReceiveExpired": {
     "description": "Status message for expired Lightning receive swap"
   },
-  "sendBuildingTransaction": "ساخت معامله ...",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "pickPasswordInsteadButton": "انتخاب رمز عبور به جای >>",
-  "@pickPasswordInsteadButton": {
-    "description": "Button label to switch to password input"
-  },
   "backupWalletEncryptedVaultDescription": "نسخه پشتیبان ناشناس با رمزگذاری قوی با استفاده از ابر شما.",
   "@backupWalletEncryptedVaultDescription": {
     "description": "Description of encrypted vault backup method"
@@ -3084,80 +1466,17 @@
   "@sellRateExpired": {
     "description": "Message when rate quote times out"
   },
-  "importMnemonicTransactions": "{count} معاملات",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "جایگزین با هزینه",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
   "settingsSuperuserModeUnlockedMessage": "حالت Superuser باز شد!",
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
-  },
-  "pickPinInsteadButton": "در عوض پین را انتخاب کنید >>",
-  "@pickPinInsteadButton": {
-    "description": "Button label to switch to PIN input"
-  },
-  "backupWalletVaultProviderCustomLocation": "مکان سفارشی",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
-  "importMnemonicBalance": "تعادل: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "نام کیف پول",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "receiveAddLabel": "اضافه کردن برچسب",
-  "@receiveAddLabel": {
-    "description": "Button label for adding a label to a receive address"
-  },
-  "receiveInvoiceExpiry": "در این صورت در {time} منقضی می شود",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "مشترک با Bitcoin Bull.",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
   },
   "transactionStatusTransferExpired": "مبادله منقضی شد",
   "@transactionStatusTransferExpired": {
     "description": "Status label for expired transfers"
   },
-  "backupWalletInstructionLosePhone": "بدون نسخه پشتیبان، اگر تلفن خود را از دست بدهید یا شکست دهید، یا اگر برنامه Bitcoin Bull را نصب نکنید، بیت کوین شما برای همیشه از بین خواهد رفت.",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
   "coreSwapsLnReceiveCompleted": "به پایان رسید.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
-  },
-  "backupWalletErrorGoogleDriveSave": "شکست برای نجات Google Drive",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
-  },
-  "receiveBitcoinTransactionWillTakeTime": "معامله Bitcoin مدتی طول می کشد تا تایید شود.",
-  "@receiveBitcoinTransactionWillTakeTime": {
-    "description": "Information message about Bitcoin transaction confirmation time"
   },
   "settingsScreenTitle": "تنظیمات",
   "@settingsScreenTitle": {
@@ -3167,17 +1486,9 @@
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
   },
-  "recoverButton": "بازیابی",
-  "@recoverButton": {
-    "description": "Button label to recover wallet"
-  },
   "transactionNetworkLiquid": "مایع",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "sendSigningTransaction": "امضای معامله ...",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
   },
   "coreSwapsStatusCompleted": "تکمیل شده",
   "@coreSwapsStatusCompleted": {
@@ -3187,21 +1498,9 @@
   "@swapProgressTitle": {
     "description": "AppBar title for swap progress screen"
   },
-  "pinButtonConfirm": "تایید",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
-  "coldcardStep2": "اضافه کردن یک passphrase اگر شما یک (اختیاری)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
   "coreWalletTransactionStatusConfirmed": "تایید",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "importMnemonicImporting": "واردات ...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
   },
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "شما مطمئن نیستید و نیاز به زمان بیشتری برای یادگیری در مورد شیوه های امنیتی پشتیبان دارید.",
   "@backupWalletHowToDecideBackupEncryptedRecommendationText": {
@@ -3210,22 +1509,6 @@
   "backupWalletImportanceWarning": "بدون نسخه پشتیبان، شما در نهایت دسترسی به پول خود را از دست خواهید داد. بسیار مهم است که یک پشتیبان بگیرید.",
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
-  },
-  "backupWalletSuccessDescription": "حالا اجازه دهید نسخه پشتیبان خود را تست کنیم تا مطمئن شویم همه چیز به درستی انجام شده است.",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "rbfBroadcast": "پخش Broadcast",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "sendEstimatedDeliveryFewHours": "چند ساعت",
-  "@sendEstimatedDeliveryFewHours": {
-    "description": "Estimated delivery time of a few hours"
-  },
-  "importWatchOnlyScriptType": "نوع Script",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
   },
   "transactionStatusSwapFailed": "عدم تغییر",
   "@transactionStatusSwapFailed": {
@@ -3243,17 +1526,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "backupWalletInstructionLoseBackup": "اگر شما ۱۲ کلمه پشتیبان خود را از دست بدهید، نمی توانید دسترسی به کیف پول Bitcoin را بازیابی کنید.",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
   "swapTransferPendingTitle": "مبادله در انتظار",
   "@swapTransferPendingTitle": {
     "description": "Title during pending swap status"
-  },
-  "mempoolCustomServerSaveSuccess": "سرور سفارشی با موفقیت نجات یافت",
-  "@mempoolCustomServerSaveSuccess": {
-    "description": "Success message when custom server is saved"
   },
   "sendErrorBalanceTooLowForMinimum": "تعادل بیش از حد برای حداقل مقدار مبادله",
   "@sendErrorBalanceTooLowForMinimum": {
@@ -3263,33 +1538,9 @@
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
   },
-  "transactionDetailLabelOrderStatus": "سفارش وضعیت",
-  "@transactionDetailLabelOrderStatus": {
-    "description": "Label for order status"
-  },
-  "mempoolCustomServerDelete": "حذف",
-  "@mempoolCustomServerDelete": {
-    "description": "Button text to delete custom mempool server"
-  },
-  "importColdcardImporting": "واردات کیف پول کارت سرد ...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
-  },
   "swapInfoDescription": "Bitcoin را به‌صورت یکپارچه بین کیف پول‌هایتان مبادله کنید. برای هزینه‌های روزمره فقط در کیف پول پرداخت فوری پول نگه دارید.",
   "@swapInfoDescription": {
     "description": "Information banner text on amount page"
-  },
-  "encryptedVaultStatusLabel": "رمزگذاری Vault",
-  "@encryptedVaultStatusLabel": {
-    "description": "Status label for encrypted vault"
-  },
-  "sendConfirmSend": "تایید ارسال",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
-  },
-  "sendDeviceConnected": "دستگاه متصل",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
   },
   "swapErrorAmountAboveMaximum": "مقدار بیش از حداکثر مقدار مبادله است: {max} ساتوشی",
   "@swapErrorAmountAboveMaximum": {
@@ -3308,22 +1559,9 @@
   "@receiveContinue": {
     "description": "Button label for continuing in the receive flow"
   },
-  "testBackupLastKnownVault": "آخرین رمزنگاری شده Vault: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "مبادله در حال پیشرفت است. این فاکتور در چند ثانیه پرداخت خواهد شد.",
   "@sendSwapInProgressInvoice": {
     "description": "Message for Liquid swap in progress"
-  },
-  "backupWalletSavingToDeviceTitle": "پس انداز برای دستگاه شما.",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
   },
   "coreSwapsLnSendClaimable": "آماده تغییر است تا ادعا شود.",
   "@coreSwapsLnSendClaimable": {
@@ -3333,62 +1571,13 @@
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
   },
-  "importMnemonicSelectType": "انتخاب یک نوع کیف پول برای واردات",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
   "swapTransferAmount": "مقدار مبادله",
   "@swapTransferAmount": {
     "description": "Label for amount input field"
   },
-  "feePriorityLabel": "اولویت هزینه",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
-  },
   "backupSettingsTestBackup": "تست پشتیبان",
   "@backupSettingsTestBackup": {
     "description": "Button text to test existing backup"
-  },
-  "coreSwapsActionRefund": "Refund",
-  "@coreSwapsActionRefund": {
-    "description": "Action label for refunding a swap"
-  },
-  "viewLogsLabel": "View logs",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
-  "sendSwapTimeEstimate": "زمان برآورد شده: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "coreSwapsActionClaim": "مطالبات",
-  "@coreSwapsActionClaim": {
-    "description": "Action label for claiming a swap"
-  },
-  "testBackupEnterKeyManually": "کلید پشتیبان گیری را به صورت دستی وارد کنید>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "allWordsSelectedMessage": "همه کلمات را انتخاب کرده اید",
-  "@allWordsSelectedMessage": {
-    "description": "Message shown when all words are selected"
-  },
-  "testBackupErrorSelectAllWords": "همه کلمات را انتخاب کنید",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
-  "sendScanBitcoinQRCode": "هر کد Bitcoin یا Lightning QR را برای پرداخت با Bitcoin اسکن کنید.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
   },
   "toLabel": "برای",
   "@toLabel": {
@@ -3397,10 +1586,6 @@
   "sendConfirm": "تایید",
   "@sendConfirm": {
     "description": "Button label for confirming a send transaction"
-  },
-  "sendInsufficientFunds": "بودجه های ناکافی",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
   },
   "sendSuccessfullySent": "موفقیت آمیز",
   "@sendSuccessfullySent": {
@@ -3418,25 +1603,9 @@
   "@sellInteracTransfer": {
     "description": "Option for Interac payment (Canada)"
   },
-  "createdAtLabel": "ساخته شده در:",
-  "@createdAtLabel": {
-    "description": "Label for creation date"
-  },
-  "pinConfirmMismatchError": "PIN ها مطابقت ندارند",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
-  "receiveLiquidNetwork": "مایع",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "autoswapSettingsTitle": "تنظیمات مبادله خودکار",
   "@autoswapSettingsTitle": {
     "description": "Main header/title of the auto swap settings bottom sheet"
-  },
-  "receiveConfirmedInFewSeconds": "در چند ثانیه تایید خواهد شد",
-  "@receiveConfirmedInFewSeconds": {
-    "description": "Message indicating quick confirmation time for Lightning transactions"
   },
   "transactionDetailLabelSwapId": "تغییر شناسه ID",
   "@transactionDetailLabelSwapId": {
@@ -3446,70 +1615,21 @@
   "@sendSwapFailed": {
     "description": "Message explaining swap failure and refund"
   },
-  "sendHardwareWallet": "کیف پول سخت افزاری",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendUserRejected": "کاربر در دستگاه رد شد",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
   "swapSubtractFeesLabel": "هزینه های تخفیف از مقدار",
   "@swapSubtractFeesLabel": {
     "description": "Label when receive exact amount toggle is off"
-  },
-  "receiveNetworkUnavailable": "{network} در حال حاضر در دسترس نیست",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
   },
   "backupWalletPhysicalBackupTitle": "پشتیبانی فیزیکی",
   "@backupWalletPhysicalBackupTitle": {
     "description": "Title for physical backup option"
   },
-  "psbtImDone": "من انجام دادم",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
-  "backupSettingsRevealing": "بازسازی ...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
-  },
-  "addressViewTitle": "جزئیات آدرس",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "sendDeviceDisconnected": "دستگاه قطع شده",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
   "swapProgressPendingMessage": "مبادله در حال انجام است. تأیید تراکنش‌های Bitcoin می‌تواند مدتی طول بکشد. می‌توانید به صفحه اصلی برگردید و منتظر بمانید.",
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
   },
-  "broadcastSignedTxBroadcasting": "پخش ...",
   "broadcastSignedTxBroadcastError": "نتوانستیم تراکنش شما را منتشر کنیم. اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.",
   "broadcastSignedTxErrorInvalidTransaction": "این به نظر یک تراکنش امضاشده معتبر نمی‌رسد. مطمئن شوید که PSBT یا تراکنش کامل را چسبانده‌اید.",
   "broadcastSignedTxErrorInvalidPushTx": "نتوانستیم تراکنشی از این برچسب بخوانیم. لطفاً دوباره اسکن کنید.",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
-  "receivePayjoinActivated": "فعال سازی Payjoin",
-  "@receivePayjoinActivated": {
-    "description": "Message indicating that payjoin is activated for the receive transaction"
-  },
-  "testBackupEncryptedVaultTitle": "بایگانی برچسب ها",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "encryptedVaultDescription": "نسخه پشتیبان ناشناس با رمزگذاری قوی با استفاده از ابر شما.",
-  "@encryptedVaultDescription": {
-    "description": "Description of encrypted vault backup method"
-  },
   "swapAmountLabel": "مبلغ",
   "@swapAmountLabel": {
     "description": "Label for amount input section"
@@ -3523,10 +1643,6 @@
       }
     }
   },
-  "importColdcardScanPrompt": "کد QR را از کارت سرد خود اسکن کنید",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
   "backupSettingsEncryptedVault": "رمزگذاری Vault",
   "@backupSettingsEncryptedVault": {
     "description": "Label for encrypted vault backup status row"
@@ -3535,45 +1651,9 @@
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
   },
-  "testBackupPhysicalBackupTitle": "پشتیبانی فیزیکی",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "coldcardStep15": "حالا آماده پخش است! به محض اینکه شما بر روی پخش کلیک کنید، معامله در شبکه Bitcoin منتشر خواهد شد و وجوه ارسال خواهد شد.",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
-  },
-  "comingSoonDefaultMessage": "این ویژگی در حال حاضر در حال توسعه است و به زودی در دسترس خواهد بود.",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "enterBackupKeyManuallyTitle": "کلید پشتیبان گیری را به صورت دستی وارد کنید",
-  "@enterBackupKeyManuallyTitle": {
-    "description": "Title for enter backup key manually screen"
-  },
   "backupSettingsStartBackup": "Start Backup",
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
-  },
-  "sendReceiveAmount": "دریافت مبلغ",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "pinManageDescription": "مدیریت PIN امنیتی",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "mempoolNetworkLiquidTestnet": "تست نقدینگی",
-  "@mempoolNetworkLiquidTestnet": {
-    "description": "Label for Liquid Testnet network"
-  },
-  "satsBitcoinUnitSettingsLabel": "واحد نمایش در جلسات",
-  "@satsBitcoinUnitSettingsLabel": {
-    "description": "The label to switch the Bitcoin unit to sats in settings"
-  },
-  "receiveDescription": "توضیحات (اختیاری)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
   },
   "amountRequestedLabel": "درخواست: {amount}",
   "@amountRequestedLabel": {
@@ -3588,18 +1668,6 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "autoswapSelectWallet": "کیف پول Bitcoin را انتخاب کنید",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "importWatchOnlyCancel": "لغو",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
-  },
-  "transactionLabelPreimage": "تصویر",
-  "@transactionLabelPreimage": {
-    "description": "Label for preimage in Lightning swap details"
-  },
   "autoswapUpdateSettingsError": "شکست در به روز رسانی تنظیمات مبادله خودکار",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
@@ -3608,35 +1676,13 @@
   "@transactionSwapDescChainPending": {
     "description": "Description for pending chain swap"
   },
-  "customLocationTitle": "مکان های سفارشی",
-  "@customLocationTitle": {
-    "description": "Title for custom location screen"
-  },
   "transactionSwapDescLnSendPending": "مبادله شما آغاز شده است. ما در حال پخش معامله زنجیره ای برای قفل کردن وجوه شما هستیم.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "sharedWithBullBitcoin": "مشترک با Bitcoin Bull.",
-  "@sharedWithBullBitcoin": {
-    "description": "End part of privacy assurance message"
-  },
-  "passwordMinLengthError": "{pinOrPassword} باید حداقل 6 رقمی طولانی داشته باشد",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapWarningTitle": "Autoswap با تنظیمات زیر فعال می شود:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
-  },
-  "autoswapWarningOkButton": "OK",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
   },
   "transactionSwapDescLnSendDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
   "@transactionSwapDescLnSendDefault": {
@@ -3650,14 +1696,6 @@
   "@transactionSwapDescLnSendExpired": {
     "description": "Description for expired Lightning send swap"
   },
-  "googleDriveProvider": "Google Drive",
-  "@googleDriveProvider": {
-    "description": "Name of Google Drive provider"
-  },
-  "physicalBackupRecommendationText": "شما به قابلیت های امنیتی عملیاتی خود برای پنهان کردن و حفظ کلمات بذر بیت کوین اعتماد دارید.",
-  "@physicalBackupRecommendationText": {
-    "description": "Text explaining when to use physical backup"
-  },
   "autoswapSelectWalletError": "یک کیف پول Bitcoin را انتخاب کنید",
   "@autoswapSelectWalletError": {
     "description": "Validation error when trying to enable auto transfer without selecting a wallet"
@@ -3666,65 +1704,13 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "chooseAccessPinTitle": "انتخاب {pinOrPassword} دسترسی",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescChainFailed": "مشکلی در مبادله شما پیش آمد. اگر وجوه ظرف ۲۴ ساعت بازگردانده نشد، لطفاً با پشتیبانی تماس بگیرید.",
   "@transactionSwapDescChainFailed": {
     "description": "Description for failed chain swap"
   },
-  "lastKnownEncryptedVault": "آخرین رمزنگاری شده Vault: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "encryptedVaultRecommendation": "بایگانی برچسب ها: ",
-  "@encryptedVaultRecommendation": {
-    "description": "Bold label for encrypted vault recommendation"
-  },
-  "autoswapWarningDontShowAgain": "این هشدار را دوباره نشان ندهید.",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
   "transactionSwapDescLnSendCompleted": "پرداخت رعد و برق با موفقیت ارسال شده است! مبادله شما در حال حاضر کامل است.",
   "@transactionSwapDescLnSendCompleted": {
     "description": "Description for completed Lightning send swap"
-  },
-  "informationWillNotLeave": "این اطلاعات ",
-  "@informationWillNotLeave": {
-    "description": "First part of privacy assurance message"
-  },
-  "howToDecideVaultLocationText2": "یک مکان سفارشی می تواند بسیار امن تر باشد، بسته به جایی که انتخاب می کنید. شما همچنین باید مطمئن شوید که فایل پشتیبان را از دست ندهید یا دستگاه ذخیره شده را از دست ندهید.",
-  "@howToDecideVaultLocationText2": {
-    "description": "Second paragraph explaining custom location benefits"
-  },
-  "pleaseWaitFetching": "لطفا منتظر بمانید تا فایل پشتیبان خود را تهیه کنید.",
-  "@pleaseWaitFetching": {
-    "description": "Message asking user to wait while fetching backup"
-  },
-  "transactionLabelSendAmount": "ارسال مبلغ",
-  "@transactionLabelSendAmount": {
-    "description": "Label for send amount in swap details"
-  },
-  "transactionLabelReceiveNetworkFee": "دریافت هزینه شبکه",
-  "@transactionLabelReceiveNetworkFee": {
-    "description": "Label for receive network fee in swap details"
-  },
-  "autoswapInfoSettingsButton": "تنظیمات Configure",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
   },
   "autoswapLoadSettingsError": "شکست در بارگذاری تنظیمات مبادله خودکار",
   "@autoswapLoadSettingsError": {
@@ -3733,14 +1719,6 @@
   "autoswapTriggerBalanceError": "حداکثر تعادل باید حداقل 2 برابر تعادل هدف باشد",
   "@autoswapTriggerBalanceError": {
     "description": "Validation error shown when maximum balance is less than 2x the target balance"
-  },
-  "autoswapWarningCardSubtitle": "یک مبادله ایجاد خواهد شد اگر تعادل پرداخت فوری شما بیش از 0.02 بیت کوین باشد.",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
-  "howToDecideBackupText1": "یکی از رایج ترین راه هایی که مردم بیت کوین خود را از دست می دهند این است که آنها پشتیبان فیزیکی خود را از دست می دهند. هر کسی که پشتیبان فیزیکی شما را پیدا کند می تواند تمام Bitcoin شما را بگیرد. اگر بسیار مطمئن هستید که می توانید آن را به خوبی پنهان کنید و هرگز آن را از دست ندهید، گزینه خوبی است.",
-  "@howToDecideBackupText1": {
-    "description": "First paragraph explaining backup method decision"
   },
   "transactionSwapInfoClaimableTransfer": "این مبادله به‌طور خودکار ظرف چند ثانیه تکمیل خواهد شد. اگر نشد، می‌توانید با کلیک روی دکمه “Retry Swap Claim” یک برداشت دستی را امتحان کنید.",
   "@transactionSwapInfoClaimableTransfer": {
@@ -3754,10 +1732,6 @@
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
   },
-  "visitRecoverBullMessage": "برای کسب اطلاعات بیشتر به Recoverybull.com مراجعه کنید.",
-  "@visitRecoverBullMessage": {
-    "description": "Message with link to more information"
-  },
   "transactionSwapDescLnReceiveDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
   "@transactionSwapDescLnReceiveDefault": {
     "description": "Default description for Lightning receive swap"
@@ -3766,23 +1740,9 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "physicalBackupRecommendation": "پشتیبانی فیزیکی: ",
-  "@physicalBackupRecommendation": {
-    "description": "Bold label for physical backup recommendation"
-  },
   "transactionSwapDoNotUninstall": "برنامه را تا زمانی که مبادله کامل شود، نصب نکنید.",
   "@transactionSwapDoNotUninstall": {
     "description": "Warning message to not uninstall app during swap"
-  },
-  "confirmAccessPinTitle": "تأیید {pinOrPassword} دسترسی",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "autoswapTriggerAtBalanceInfoText": "Autoswap زمانی ایجاد می شود که تعادل شما بالاتر از این حداکثر تعادل باشد.",
   "@autoswapTriggerAtBalanceInfoText": {
@@ -3799,14 +1759,6 @@
   "autoswapInfoRemindLater": "بعدا به من یادآوری کنید",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
-  },
-  "customLocationProvider": "مکان سفارشی",
-  "@customLocationProvider": {
-    "description": "Name of custom location provider"
-  },
-  "appleICloudProvider": "Apple iCloud",
-  "@appleICloudProvider": {
-    "description": "Name of Apple iCloud provider"
   },
   "autoswapWarningExplanation": "هنگامی که تعادل شما بالاتر از حداکثر تعادل باشد، یک مبادله ایجاد خواهد شد. تعادل هدف در کیف پول پرداخت فوری شما حفظ خواهد شد و مقدار باقی مانده به کیف پول Bitcoin امن شما مبادله خواهد شد.",
   "@autoswapWarningExplanation": {
@@ -3828,57 +1780,13 @@
   "@autoswapMaxBalanceInfoText": {
     "description": "Help text explaining how the max balance threshold works"
   },
-  "transactionFeesTotalDeducted": "این کل هزینه ای است که از مبلغ ارسال شده کسر می شود",
-  "@transactionFeesTotalDeducted": {
-    "description": "Fee deduction explanation for sending swaps"
-  },
-  "takeYourTimeTag": "زمان خود را در نظر بگیرید",
-  "@takeYourTimeTag": {
-    "description": "Tag for options requiring more time"
-  },
-  "passwordTooCommonError": "این {pinOrPassword} بسیار رایج است. لطفا یکی دیگر را انتخاب کنید.",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionListLoadingTransactions": "بارگذاری معاملات ...",
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
-  "googleAppleCloudRecommendationText": "شما می خواهید مطمئن شوید که هرگز دسترسی به فایل ذخیره خود را از دست ندهید حتی اگر دستگاه های خود را از دست بدهید.",
-  "@googleAppleCloudRecommendationText": {
-    "description": "Text explaining when to use Google/Apple cloud"
-  },
-  "customLocationRecommendationText": "شما مطمئن هستید که فایل را از دست نخواهید داد و هنوز در صورت از دست دادن تلفن شما قابل دسترسی خواهد بود.",
-  "@customLocationRecommendationText": {
-    "description": "Text explaining when to use custom location"
-  },
-  "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
-  "@transactionLabelServerNetworkFees": {
-    "description": "Label for server network fees in swap details"
-  },
   "transactionSwapDescLnReceiveCompleted": "معامله شما با موفقیت تکمیل شده است! حالا باید در کیف پول شما در دسترس باشد.",
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
-  },
-  "enterPinAgainMessage": "دوباره {pinOrPassword} خود را وارد کنید تا ادامه دهید.",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "howToDecideBackupText2": "کابینت رمزگذاری شده مانع از شما دزدان می شود که به دنبال سرقت پشتیبان خود هستید. همچنین از از دست دادن نسخه پشتیبان خود به طور تصادفی جلوگیری می کند زیرا در ابر شما ذخیره می شود. ارائه دهندگان ذخیره سازی ابری مانند گوگل یا اپل به Bitcoin شما دسترسی نخواهند داشت زیرا رمز عبور رمزگذاری بسیار قوی است. احتمال کمی وجود دارد که سرور وب که کلید رمزگذاری پشتیبان شما را ذخیره می کند، به خطر بیفتد. در این رویداد، امنیت پشتیبان گیری در حساب ابری شما می تواند در معرض خطر باشد.",
-  "@howToDecideBackupText2": {
-    "description": "Second paragraph explaining encrypted vault benefits and risks"
   },
   "transactionSwapInfoRefundableTransfer": "این مبادله به طور خودکار در عرض چند ثانیه بازپرداخت خواهد شد. اگر نه، می توانید با کلیک بر روی دکمه “Retry Swap Refund” یک بازپرداخت دستی را امتحان کنید.",
   "@transactionSwapInfoRefundableTransfer": {
@@ -3892,18 +1800,6 @@
   "@transactionSwapInfoClaimableSwap": {
     "description": "Additional info for claimable swaps"
   },
-  "recoverWalletScreenTitle": "بازیابی کیف پول",
-  "@recoverWalletScreenTitle": {
-    "description": "Title for recover wallet screen"
-  },
-  "leaveYourPhone": "تلفن خود را ترک کنید و ",
-  "@leaveYourPhone": {
-    "description": "Middle part of privacy assurance message"
-  },
-  "loadingBackupFile": "بارگذاری فایل پشتیبان ...",
-  "@loadingBackupFile": {
-    "description": "Message shown while loading backup file"
-  },
   "transactionSwapDescChainDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
   "@transactionSwapDescChainDefault": {
     "description": "Default description for chain swap"
@@ -3911,10 +1807,6 @@
   "transactionListYesterday": "دیروز",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
-  },
-  "transactionSwapDescLnSendPaid": "معامله در زنجیره شما پخش شده است. پس از 1 تایید، پرداخت رعد و برق ارسال خواهد شد.",
-  "@transactionSwapDescLnSendPaid": {
-    "description": "Description for paid Lightning send swap"
   },
   "autoswapBaseBalanceInfoText": "تعادل کیف پول پرداخت فوری شما پس از یک خودکار به این تعادل هدف باز می گردد.",
   "@autoswapBaseBalanceInfoText": {
@@ -3941,10 +1833,6 @@
       }
     }
   },
-  "quickAndEasyTag": "سریع و آسان",
-  "@quickAndEasyTag": {
-    "description": "Tag for quick and easy options"
-  },
   "autoswapMaximumFeeError": "حداکثر آستانه‌ی هزینه {threshold}% است",
   "@autoswapMaximumFeeError": {
     "description": "Validation error shown when fee threshold exceeds maximum",
@@ -3958,10 +1846,6 @@
   "@transactionSwapInfoChainDelay": {
     "description": "Additional info about chain transfer delays"
   },
-  "googleDrivePrivacyMessage": "گوگل از شما می خواهد اطلاعات شخصی را با این برنامه به اشتراک بگذارید.",
-  "@googleDrivePrivacyMessage": {
-    "description": "Message about Google requesting personal information"
-  },
   "transactionSwapDescLnReceiveExpired": "این مبادله منقضی شده است. هرگونه پول ارسال شده به صورت خودکار به فرستنده بازگردانده می شود.",
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
@@ -3970,31 +1854,9 @@
   "@transactionSwapInfoRefundableSwap": {
     "description": "Additional info for refundable swaps"
   },
-  "encryptedVaultRecommendationText": "شما مطمئن نیستید و نیاز به زمان بیشتری برای یادگیری در مورد شیوه های امنیتی پشتیبان دارید.",
-  "@encryptedVaultRecommendationText": {
-    "description": "Text explaining when to use encrypted vault"
-  },
   "autoswapWarningSettingsLink": "مرا به تنظیمات Autoswap ببرید",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
-  },
-  "savingToDevice": "پس انداز برای دستگاه شما.",
-  "@savingToDevice": {
-    "description": "Message shown when saving to device"
-  },
-  "pickPasswordOrPinButton": "در عوض {pinOrPassword} را انتخاب کنید",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "گوگل یا Apple Cloud : ",
-  "@googleAppleCloudRecommendation": {
-    "description": "Bold label for Google/Apple cloud recommendation"
   },
   "never": "هرگز ",
   "@never": {
@@ -4008,10 +1870,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionSwapInfoFailedExpired": "اگر سوالی یا نگرانی دارید، لطفا با حمایت از کمک تماس بگیرید.",
-  "@transactionSwapInfoFailedExpired": {
-    "description": "Additional info for failed or expired swaps"
-  },
   "autoswapSaveButton": "Save",
   "@autoswapSaveButton": {
     "description": "Save button label at bottom of settings sheet"
@@ -4019,20 +1877,6 @@
   "autoswapMaxFeeInfoText": "اگر کل هزینه مبادله بالاتر از درصد تعیین شده باشد، مبادله خودکار مسدود خواهد شد",
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
-  },
-  "autoswapInfoDismissButton": "آن را، دوباره نشان ندهید",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "memorizePasswordWarning": "شما باید این {pinOrPassword} را برای بازیابی دسترسی به کیف پول خود حفظ کنید. باید حداقل 6 رقم باشد. اگر این را از دست بدهید، نمی توانید نسخه پشتیبان خود را بازیابی کنید.",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
   },
   "autoswapMinimumThresholdErrorBtc": "حداقل آستانه‌ی موجودی {amount} BTC است",
   "@autoswapMinimumThresholdErrorBtc": {
@@ -4047,41 +1891,17 @@
   "@autoswapRecipientWalletLabel": {
     "description": "Label for wallet selection dropdown"
   },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
-  },
-  "googleDriveSignInMessage": "شما باید به Google Drive وارد شوید",
-  "@googleDriveSignInMessage": {
-    "description": "Message about needing to sign in to Google Drive"
-  },
   "autoswapRecipientWalletRequired": "*",
   "@autoswapRecipientWalletRequired": {
     "description": "Required field indicator asterisk"
-  },
-  "chooseVaultLocationTitle": "انتخاب موقعیت مکانی",
-  "@chooseVaultLocationTitle": {
-    "description": "Title for choose vault location screen"
   },
   "autoswapMaxBalanceLabel": "حداکثر موجودی کیف پول فوری",
   "@autoswapMaxBalanceLabel": {
     "description": "Label for amount threshold input field"
   },
-  "howToDecideVaultLocationText1": "ارائه دهندگان ذخیره سازی ابری مانند گوگل یا اپل به Bitcoin شما دسترسی نخواهند داشت زیرا رمز عبور رمزگذاری بسیار قوی است. آنها فقط می توانند به Bitcoin شما در رویداد غیر محتمل که آنها با سرور کلیدی (خدمات آنلاین که رمز رمزگذاری شما را ذخیره می کند) دسترسی پیدا کنند. اگر سرور کلیدی هک شود، Bitcoin شما می تواند در معرض خطر با Google یا Apple Cloud باشد.",
-  "@howToDecideVaultLocationText1": {
-    "description": "First paragraph explaining vault location decision"
-  },
-  "willNot": "نخواهد بود ",
-  "@willNot": {
-    "description": "Bold part of privacy assurance (will not)"
-  },
   "transactionListOngoingTransfersDescription": "این مبادله ها در حال حاضر در حال پیشرفت هستند. وجوه شما امن است و در هنگام تکمیل مبادله در دسترس خواهد بود.",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
-  },
-  "customLocationRecommendation": "مکان سفارشی: ",
-  "@customLocationRecommendation": {
-    "description": "Bold label for custom location recommendation"
   },
   "transactionSwapDescLnReceiveFailed": "یک مسئله با مبادله شما وجود دارد. لطفا پشتیبانی تماس بگیرید اگر وجوه در عرض 24 ساعت بازگردانده نشده باشد.",
   "@transactionSwapDescLnReceiveFailed": {
@@ -4098,10 +1918,6 @@
   "appInitErrorTitle": "برنامه راه‌اندازی نشد",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "خطایی در هنگام راه‌اندازی رخ داد. لطفاً برنامه را مجدداً راه‌اندازی کنید. اگر مشکل ادامه دارد، گزارش‌های خود را به اشتراک بگذارید و با پشتیبانی تماس بگیرید.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "اشتراک‌گذاری گزارش‌ها",
   "@appInitErrorShareLogsButton": {
@@ -4130,30 +1946,6 @@
   "getStartedButton": "شروع کنید",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "روشن",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "تیره",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "سیستم",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "مشارکت می‌کنم",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "مشارکت نمی‌کنم",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "گزارش‌های استاندارد",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "از نسخه پشتیبان خود استفاده کنید",
   "@appInitErrorHasBackupTitle": {
@@ -4186,7 +1978,6 @@
   "coreScreensUnknown": "نامشخص",
   "coreScreensFetchFailed": "دریافت تراکنش {txid} از Electrum ناموفق بود.",
   "coreScreensInputResolutionFailed": "ورودی یافت نشد: خروجی {vout} از {parentTxId} وجود ندارد.",
-  "coreScreensParseFailed": "تحلیل تراکنش ناموفق بود: {message}.",
   "coreScreensNoServersAvailable": "هیچ سرور Electrum در دسترس نیست.",
   "addressViewerTitle": "آدرس",
   "viewerTapToCopy": "برای کپی ضربه بزنید",
@@ -4200,20 +1991,14 @@
   "autoswapTargetBalanceLabel": "موجودی هدف کیف پول فوری",
   "autoswapMaximumBalanceLabel": "حداکثر موجودی کیف پول فوری",
   "appStartupContactSupportMessage": "با پشتیبانی در app.bullbitcoin.com/support تماس بگیرید",
-  "importWalletBitboxAndroidOnly": "BitBox فقط در Android پشتیبانی می‌شود",
   "bitcoinPriceExchangeRateUnavailable": "نرخ ارز در دسترس نیست. لطفاً بعداً دوباره امتحان کنید.",
   "sendEstimatedDeliveryHours": "ساعت",
   "@sendEstimatedDeliveryHours": {
     "description": "Estimated delivery time of a few hours"
   },
-  "coreScreensUnexpectedError": "خطای غیرمنتظره: {message}.",
   "walletButtonCoins": "مدیریت سکه‌ها",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "همگام‌سازی",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, =1{۱ انتخاب‌شده} other{{count} انتخاب‌شده}}",
   "@coinsSelectedCount": {
@@ -4228,26 +2013,19 @@
   "logsExportedMessage": "گزارش‌ها با موفقیت صادر شدند",
   "logsExportFailedMessage": "صدور گزارش‌ها ناموفق بود",
   "mempoolServerStatusUnknown": "نامشخص",
-  "receivePayjoinNoUtxos": "ابتدا وجهی دریافت کنید تا آن را فعال کنید.\nبرای استفاده از Payjoin به UTXO نیاز است.",
   "receiveLiquidRiskDisclosureLabel": "پرداخت‌ها به Liquid L-BTC (نه BTC) تبدیل خواهند شد. بیشتر بدانید.",
-  "walletLiquidRiskDisclosureLabel": "این وجوه Liquid L-BTC هستند (نه BTC). بیشتر بدانید.",
   "liquidRiskDisclosureSemanticLabel": "باز کردن افشای ریسک Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "افشای ریسک Liquid Bitcoin کیف پول پرداخت فوری",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
   "autoswapActiveCardTitle": "Autoswap فعال است",
-  "autoswapWarningExplanationBold": "به‌طور خودکار",
   "autoswapInfoConsentMessage": "Autoswap در حال حاضر فعال است اما تا زمانی که رضایت ندهید فعال نخواهد شد. آیا می‌خواهید آن را فعال نگه دارید؟",
   "deleteLogsTitle": "حذف گزارش‌ها",
   "logsDeletedMessage": "گزارش‌ها حذف شدند",
   "sendSelfTransfer": "انتقال به خود",
-  "sendCoordinatingPayjoinTransaction": "در حال هماهنگی یک تراکنش Payjoin.",
   "sendErrorInvoiceExpired": "این invoice منقضی شده است. از گیرنده یک invoice جدید بخواهید.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "برای انجام پرداخت‌های کوچک‌تر، واریز به کیف پول پرداخت فوری را در نظر بگیرید.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "برای دریافت تراکنش امضاشده از طریق NFC، Coldcard خود را لمس کنید",
-  "priceFailedToLoad": "بارگذاری قیمت ممکن نشد",
-  "statusScreenTryAgain": "تلاش مجدد",
-  "statusScreenContinue": "ادامه",
   "viewerAddressTab": "آدرس",
   "viewerPaymentUriTab": "نشانی پرداخت",
   "transactionSwapOpenWithin24h": "برای تکمیل مبادله‌ی خود، ظرف ۲۴ ساعت برنامه را باز کنید.",
@@ -4255,8 +2033,6 @@
   "recipientsTypeInteracEmail": "انتقال پول از طریق ایمیل",
   "recipientsTypeBillPayment": "پرداخت صورتحساب",
   "recipientsTypeBankTransfer": "انتقال بانک",
-  "mempoolErrorUnexpected": "خطایی غیرمنتظره رخ داد",
-  "mempoolErrorUpdateSettingsFailed": "به‌روزرسانی تنظیمات ممکن نشد: {error}",
   "sendErrorInsufficientBalanceFrozenHint": "موجودی قابل خرج کافی نیست — {amount} منجمد شده است. برای استفاده از آن، سکه‌ها را در «مدیریت سکه‌ها» از حالت انجماد خارج کنید.",
   "consolidationDone": "تمام",
   "consolidationFailedBody": "خطای غیرمنتظره‌ای رخ داد. وجوه شما امن است: هیچ تراکنشی ارسال نشد. لطفاً دوباره تلاش کنید.",
@@ -4308,7 +2084,6 @@
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "recipientsTypeConfidentialSepaDescription": "برداشت‌ها به‌صورت انتقال به خودتان با نام حساب شما نمایش داده می‌شوند",
   "sellPayoutBalance": "افزودن به موجودی حساب من",
-  "sellPayoutTitle": "انتخاب گیرنده",
   "coreScreensOutputsExceedInputs": "خروجی‌ها از ورودی‌ها بیشترند: این تراکنش نامعتبر است و شبکه آن را رد خواهد کرد.",
   "swapUnderReviewTitle": "مبادله در حال بررسی",
   "swapUnderReviewDescription": "این مبادله به بررسی دستی نیاز دارد. برای دریافت کمک با پشتیبانی تماس بگیرید. اگر حساب پشتیبانی ندارید، فقط کافی است یکی بسازید؛ KYC لازم نیست.",
@@ -4320,78 +2095,9 @@
   "settingsDarkModeTitle": "حالت تیره",
   "torSettingsExternalProxyUnavailableDescription": "Bull نتوانست به پراکسی SOCKS5 پیکربندی‌شده وصل شود.",
   "backgroundTasksTitle": "وظایف پس‌زمینه",
-  "blockedInSystemSettings": "در تنظیمات سیستم مسدود است",
   "notificationsTitle": "اعلان‌ها",
   "openSystemSettings": "باز کردن تنظیمات سیستم",
   "sendErrorInvoiceExpiryTooShort": "این invoice خیلی زود منقضی می‌شود. از گیرنده یک invoice جدید بخواهید.",
-  "walletDeletionFailedOkButton": "OK",
-  "@walletDeletionFailedOkButton": {
-    "description": "OK button label in wallet deletion failed dialog"
-  },
-  "walletDetailsAddressTypeLabel": "نوع آدرس",
-  "@walletDetailsAddressTypeLabel": {
-    "description": "Label for the address type field in wallet details"
-  },
-  "walletDeletionFailedTitle": "حذف شکست",
-  "@walletDeletionFailedTitle": {
-    "description": "Title for the wallet deletion failed dialog"
-  },
-  "walletDeletionConfirmationCancelButton": "لغو",
-  "@walletDeletionConfirmationCancelButton": {
-    "description": "Cancel button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationTitle": "کیف پول",
-  "@walletDeletionConfirmationTitle": {
-    "description": "Title for the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDerivationPathLabel": "مسیر حرکت",
-  "@walletDetailsDerivationPathLabel": {
-    "description": "Label for the derivation path field in wallet details"
-  },
-  "walletDetailsSignerDeviceNotSupported": "پشتیبانی نکردن",
-  "@walletDetailsSignerDeviceNotSupported": {
-    "description": "Message displayed when a signer device is not supported"
-  },
-  "walletDeletionErrorGeneric": "برای حذف کیف پول، لطفا دوباره امتحان کنید.",
-  "@walletDeletionErrorGeneric": {
-    "description": "Generic error message when wallet deletion fails"
-  },
-  "walletDetailsUnnamedWalletFallback": "کیف پول بدون نام",
-  "@walletDetailsUnnamedWalletFallback": {
-    "description": "Fallback name displayed for wallets without a specified name"
-  },
-  "walletDetailsDeletingMessage": "کیف پول...",
-  "@walletDetailsDeletingMessage": {
-    "description": "Message displayed while a wallet is being deleted"
-  },
-  "walletDetailsSignerLabel": "ثبت نام",
-  "@walletDetailsSignerLabel": {
-    "description": "Label for the signer field in wallet details"
-  },
-  "walletDeletionConfirmationDeleteButton": "حذف",
-  "@walletDeletionConfirmationDeleteButton": {
-    "description": "Delete button label in wallet deletion confirmation dialog"
-  },
-  "walletDeletionConfirmationMessage": "آیا می خواهید این کیف پول را حذف کنید؟?",
-  "@walletDeletionConfirmationMessage": {
-    "description": "Message in the wallet deletion confirmation dialog"
-  },
-  "walletDetailsDescriptorLabel": "Descriptor",
-  "@walletDetailsDescriptorLabel": {
-    "description": "Label for the wallet descriptor field in wallet details"
-  },
-  "walletDetailsSignerDeviceLabel": "دستگاه امضا کننده",
-  "@walletDetailsSignerDeviceLabel": {
-    "description": "Label for the signer device field in wallet details"
-  },
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "@walletDetailsPubkeyLabel": {
-    "description": "Label for the public key field in wallet details"
-  },
-  "walletDetailsNetworkLabel": "شبکه Network",
-  "@walletDetailsNetworkLabel": {
-    "description": "Label for the network field in wallet details"
-  },
   "destinationExpectedType": "یک {type} معتبر وارد یا اسکن کنید.",
   "exchangeAccessSignIn": "ورود یا ساخت حساب",
   "networkFeatureUnavailable": "این قابلیت در شبکه انتخاب‌شده در دسترس نیست.",

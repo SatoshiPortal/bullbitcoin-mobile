@@ -115,13 +115,12 @@ class _SetCustomServerBottomSheetState
       ),
       introduction: NetworkServerIntroduction(
         description: context.loc.mempoolCustomServerBottomSheetDescription,
-        info: context.loc.mempoolCustomServerInfoDescription,
       ),
       url: NetworkServerUrlField(
         controller: _urlController,
         focusNode: _focusNode,
         label: context.loc.networkServerUrl,
-        hint: 'https://mempool.space',
+        hint: 'mempool.example.com',
         errorMaxLines: 3,
         onSubmit: _saveServer,
         validate: (v) {
@@ -137,6 +136,7 @@ class _SetCustomServerBottomSheetState
         autoDetected: _sslAutoDetected
             ? context.loc.mempoolCustomServerSslAutoDetected
             : null,
+        caption: context.loc.mempoolCustomServerSslHelpText,
         value: _enableSsl,
         onChanged: (value) {
           setState(() {
@@ -146,7 +146,6 @@ class _SetCustomServerBottomSheetState
         },
       ),
       children: [
-        NetworkServerHelp(message: context.loc.mempoolCustomServerSslHelpText),
         if (_errorMessage case final errorMessage?)
           NetworkServerFailureNotice(message: errorMessage),
       ],

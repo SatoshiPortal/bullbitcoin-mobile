@@ -46,16 +46,10 @@ class ImportWatchOnlyView extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<ImportWatchOnlyCubit>();
           final wallet = state.watchOnlyWallet;
-          final loc = context.loc;
           return ImportWatchOnlyPage(
-            title: loc.importWalletWatchOnly,
-            inputTitle: loc.importWatchOnlyInputTitle,
-            pasteHint: loc.importWatchOnlyPasteHint,
-            scanLabel: loc.importWatchOnlyScanQR,
             input: wallet == null ? state.input : _source(wallet),
-            error: state.failure?.toTranslated(context),
+            issue: state.failure?.issue,
             details: wallet == null ? null : _details(context, cubit, wallet),
-            submitLabel: loc.importWatchOnlyAddWallet,
             onBack: context.pop,
             onScan: () => ImportNavigation.replaceWithWatchOnlyScanner(context),
             onPaste: cubit.parsePastedInput,

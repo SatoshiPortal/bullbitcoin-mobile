@@ -31,7 +31,7 @@ class _SettingsPayjoinAdvancedFrameState
         doneLabel: 'Done',
         minimum: (
           title: 'Minimum amount',
-          description: 'Payjoin is declined below this amount, and the payment is received normally instead.',
+          description: 'Below this, payments are received normally',
           value: minimum,
           suffix: 'sats',
           error: minimumError,
@@ -47,7 +47,7 @@ class _SettingsPayjoinAdvancedFrameState
         ),
         expiry: (
           title: 'Session expiry',
-          description: 'How long a payjoin session stays open before falling back to a normal payment.',
+          description: 'How long a payjoin stays open before a normal payment',
           value: expiry,
           suffix: 'min',
           error: expiryError,
@@ -63,10 +63,10 @@ class _SettingsPayjoinAdvancedFrameState
         ),
         serversTitle: 'Servers',
         servers: const [
-          'https://pj.bullbitcoin.com',
-          'https://pj.bobspacebkk.com',
-          'https://payjoin.lab.vinteum.org',
-          'https://pj.pow.plan-b.foundation',
+          'pj.bullbitcoin.com',
+          'pj.bobspacebkk.com',
+          'payjoin.lab.vinteum.org',
+          'pj.pow.plan-b.foundation',
         ],
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       ),

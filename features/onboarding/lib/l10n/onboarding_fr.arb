@@ -42,7 +42,6 @@
   "setupBitcoin": "Bitcoin",
   "setupLiquid": "Liquid",
   "setupBackup": "Vérification de sauvegarde",
-  "setupWallet": "Portefeuille",
   "networkWalletCreateAction": "Créer un portefeuille",
   "networkWalletImportAction": "Importer un portefeuille",
   "networkWalletSetupDescription": "Mode développeur. Créez un portefeuille de test, importez-en un ou réutilisez le secret d’un portefeuille que vous avez déjà.",

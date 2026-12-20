@@ -59,14 +59,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "Проверка на състоянието на PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "Аутентикация",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "Настройване на вашия PIN код",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -102,10 +94,6 @@
   "pinCodeConfirm": "Потвърди",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Зареждане",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "pinCodeSaveError": "Неуспешно запазване на вашия ПИН. Моля, опитайте отново.",
   "pinCodeDeleteError": "Неуспешно изтриване на вашия ПИН. Моля, опитайте отново.",

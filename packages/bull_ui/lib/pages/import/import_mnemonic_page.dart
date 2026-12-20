@@ -1,16 +1,15 @@
 import 'package:bull_ui/app_theme.dart' show ThemeEx;
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress, BullTopBar;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullTopBar, BullUiLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 class ImportMnemonicPage extends StatelessWidget {
-  final String title;
   final bool isLoading;
   final VoidCallback onBack;
   final Widget entry;
 
   const ImportMnemonicPage({
     super.key,
-    required this.title,
     required this.isLoading,
     required this.onBack,
     required this.entry,
@@ -23,7 +22,7 @@ class ImportMnemonicPage extends StatelessWidget {
       forceMaterialTransparency: true,
       automaticallyImplyLeading: false,
       flexibleSpace: BullTopBar(
-        title: title,
+        title: BullUiLocalizations.of(context).importWalletRecoveryPhrase,
         color: context.appColors.background,
         onBack: onBack,
       ),

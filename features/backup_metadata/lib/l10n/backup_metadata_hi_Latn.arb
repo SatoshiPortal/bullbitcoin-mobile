@@ -45,8 +45,6 @@
   "off": "Off",
   "backUpNow": "Abhi backup lo",
   "turnOff": "Off karein",
-  "restoreFromBackup": "Backup se restore karein",
-  "metadataBackup": "Metadata backup",
   "metadataBackupBar": "Metadata backup",
   "whatIsSaved": "Kya save hota hai",
   "labels": "Labels",

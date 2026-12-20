@@ -1,5 +1,12 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ImportHardwarePage, NfcSessionPrompt;
+import 'package:bull_ui/pages.dart'
+    show
+        ColdcardImportModel,
+        ImportHardwareAction,
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ImportHardwarePage,
+        NfcSessionPrompt;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:scanning/scanning.dart';
@@ -51,31 +58,29 @@ class ImportColdcardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deviceName = signerDevice.displayName;
+    final isQ = signerDevice == SignerDevice.coldcardQ;
+    final device = isQ
+        ? ImportHardwareDevice.coldcardQ
+        : ImportHardwareDevice.coldcardMk4;
 
     return ImportHardwarePage(
-      title: deviceName,
-      headline: context.loc.importColdcardConnectTitle(deviceName),
-      description: context.loc.importColdcardConnectDescription(deviceName),
+      device: device,
       onBack: context.pop,
-      instructionsLabel: context.loc.importColdcardButtonInstructions,
       onInstructions: () =>
-          ImportNavigation.showColdcardInstructions(context, signerDevice),
+          ImportHardwareInstructionsSheet.show(context, device),
       primary: (
-        label: context.loc.scanNfcButton,
-        icon: null,
+        action: ImportHardwareAction.nfc,
         onPressed: () => NfcBottomSheet.showReadNfc(
           context: context,
-          prompt: NfcSessionPrompt.custom(
-            context.loc.importColdcardScanNfcSheetTitle(deviceName),
+          prompt: NfcSessionPrompt.importColdcard(
+            isQ ? ColdcardImportModel.q : ColdcardImportModel.mk4,
           ),
           onDataReceived: (payload) => _handleNfcData(context, payload),
         ),
       ),
-      secondary: signerDevice == SignerDevice.coldcardQ
+      secondary: isQ
           ? (
-              label: context.loc.importColdcardButtonOpenCamera,
-              icon: Icons.qr_code_scanner,
+              action: ImportHardwareAction.camera,
               onPressed: () => ImportNavigation.openWatchOnlyScanner(
                 context,
                 device: signerDevice,

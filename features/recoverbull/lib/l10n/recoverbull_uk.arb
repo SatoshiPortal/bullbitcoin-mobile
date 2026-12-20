@@ -35,7 +35,6 @@
   "recoverbullGoogleDriveDeleteVaultTitle": "Видалити Vault",
   "recoverbullGoogleDriveCancelButton": "Зареєструватися",
   "recoverbullSelectCustomLocationProvider": "Місцезнаходження",
-  "recoverbullTorNotStarted": "Не розпочато",
   "recoverbullFailed": "В'язниця",
   "recoverbullConnectionFailed": "Підключення не вдалося",
   "backupWalletHowToDecideVaultCustomRecommendation": "Місцезнаходження: ",
@@ -50,24 +49,10 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "Backup service is under pressure. Please try again later.",
   "recoverbullPasswordMismatch": "Пароль не відповідає",
   "recoverbullErrorDecryptFailed": "Не вдалося розшифрувати запобіжник",
-  "recoverbullGoogleDriveErrorExportFailed": "Заборонено експортувати сховище з Google Drive",
   "recoverbullTestSuccessDescription": "Ви можете відновити доступ до втраченого біткойн-гаманця",
   "recoverbullPasswordRequired": "Необхідний пароль",
-  "durationSeconds": "{seconds} секунд",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Створення Vault не вдалося, це може бути файл або ключ",
-  "recoverbullSelectBackupFileNotValidError": "RecoverBull резервний файл не діє",
-  "recoverbullErrorFetchKeyFailed": "Вимкнено до ключа за замовчуванням від сервера",
   "recoverbullEnterToView": "Будь ласка, введіть {inputType}, щоб переглянути свій ключ за замовчуванням.",
   "@recoverbullEnterToView": {
     "placeholders": {
@@ -91,15 +76,11 @@
     }
   },
   "backupWalletHowToDecideVaultCloudSecurity": "Ми не маємо доступу до вашого біткойн, оскільки пароль шифрування занадто сильний. Вони можуть мати доступ до вашого біткойн в малоймовірному випадку, вони з'єднуються з ключовим сервером (онлайн-сервіс, який зберігає пароль шифрування). Якщо сервер ключа коли-небудь отримує зламаний, ваш Біткойн може бути на ризику з Google або Apple хмарою.",
-  "recoverbullErrorVaultNotSet": "Не встановлено",
   "recoverbullTorCantStart": "Наразі Tor не зміг підключитися. Спробуйте ще раз.",
   "recoverbullDecryptVault": "Розшифрування за замовчуванням",
-  "recoverbullErrorSelectVault": "Ввімкнено до вибору за замовчуванням",
   "recoverbullSettingsUrlMustBeOnion": "URL має закінчуватися на .onion",
   "recoverbullServerConfirmTitle": "Сервер відновлення сховища",
-  "recoverbullAttemptMonitoringLockoutTitle": "Backup access temporarily limited",
   "recoverbullTestCompletedTitle": "Випробувано успішно!",
-  "recoverbullGoogleDriveErrorFetchFailed": "Заборонено фіксувати помилки з Google Диску",
   "recoverbullSettingsEdit": "Редагувати",
   "recoverbullPIN": "ПІН",
   "recoverbullSettingsUrlInvalid": "URL недійсний",
@@ -113,42 +94,22 @@
   "recoverbullServerUrlLabel": "URL сервера:",
   "recoverbullTorNetwork": "Веб-сайт",
   "recoverbullSettingsTitle": "Налаштування RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "Backup monitoring is temporarily unavailable.",
   "recoverbullRecoverBullServer": "Статус на сервери",
   "recoverbullTorOffline": "Схоже, інтернет-з'єднання відсутнє.",
   "recoverbullServerUsingDefault": "Використовується сервер за замовчуванням",
   "recoverbullTestBackupDescription": "Тепер перевірте вашу резервну копію, щоб переконатися, що все було зроблено належним чином.",
-  "recoverbullErrorPasswordNotSet": "Пароль не встановлюється",
   "recoverbullEncryptedVaultCreated": "Зашифрований Vault створений!",
-  "recoverbullErrorRateLimited": "Тарифи обмежені. Будь ласка, спробуйте знову в {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullEnterVaultKeyInstead": "Введіть ключ vault замість",
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "Дізнатися більше про RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Заборонено видалити сховище з Google Диску",
   "recoverbullConfirm": "Підтвердження",
   "recoverbullWaiting": "Чекати",
   "backupWalletHowToDecideVaultMoreInfo": "Відвідайте rebull.com для отримання додаткової інформації.",
   "recoverbullVaultSelected": "Вибрані",
   "recoverbullSettingsCancel": "Скасувати",
   "backupWalletHowToDecideVaultCloudRecommendation": "Українська Хмара яблука: ",
-  "durationMinute": "{minutes} хвилин",
-  "@durationMinute": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Зв'язатися",
   "recoverbullGoogleDriveDeleteButton": "Видалення",
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Unusual backup activity",
   "recoverbullVaultKey": "Vault ключ",
   "recoverbullErrorConnectionFailed": "Заборонено підключення до цільового сервера ключа. Будь ласка, спробуйте ще раз!",
   "recoverbullSelectTakeYourTime": "Зробіть свій час",
@@ -183,75 +144,12 @@
   },
   "recoverbullSelectAppleIcloud": "Яблуко iCloud",
   "recoverbullServerUnreachableTorOk": "Tor працює, але сервер резервних копій не відповів. Одразу після першого запуску це може зайняти трохи часу.",
-  "durationMinutes": "{minutes} хвилин",
-  "@durationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Підключення",
   "recoverbullRetry": "Птиця",
-  "recoverbullConnectedTorCheckingServer": "Підключення до Key Server над Tor.\nЦе може прийняти до хвилини.",
   "recoverbullConnectingTor": "Підключення до Key Server над Tor.\nЦе може прийняти до хвилини.",
-  "recoverbullMonitoringDisableCancel": "Скасувати",
-  "recoverbullMonitoringServerUnsupported": "Цей сервер не підтримує відстеження спроб. Ви й надалі можете створювати резервні копії та відновлювати сховища.",
-  "recoverbullTemporaryStorageNotice": "Зараз неможливо зберегти налаштування та перевірку резервних копій. Ви можете схвалити сервер і відновити сховище.",
-  "recoverbullGoogleDriveErrorDisplay": "{error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullSelectVaultImportSuccess": "Ви успішно імпортували",
-  "recoverbullSelectErrorPrefix": "Помилка:",
-  "recoverbullRecoveryBalanceLabel": "Баланс: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Пропускання байтів від реагування тор. Ретри, але якщо питання зберігається, це відомий питання для деяких пристроїв з Tor.",
-  "recoverbullRecoveryErrorWalletMismatch": "За замовчуванням гаманець вже існує. Ви можете мати один гаманець за замовчуванням.",
-  "recoverbullRecoveryTitle": "RecoverBull відновлення",
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Не вдалося відхилити локальну резервну копію ключа.",
-  "recoverbullSelectFileNotSelectedError": "Файл не вибрано",
-  "recoverbullSelectVaultSelected": "Вибрані",
-  "recoverbullSelectEnterBackupKeyManually": "Введіть ключ Backup вручну >>",
-  "recoverbullRecoveryErrorVaultCorrupted": "Вибраний файл резервного копіювання пошкоджений.",
-  "recoverbullSelectDriveBackups": "Приводні резервні копії",
   "recoverbullErrorInvalidVaultFile": "Недійсний файл схову.",
-  "recoverbullSelectCustomLocationError": "Вимкнено вибрати файл з індивідуального розташування",
-  "recoverbullSelectNoBackupsFound": "Не знайдено резервних копій",
-  "recoverbullVaultRecoveryTitle": "RecoverBull відновлення",
-  "recoverbullErrorServiceUnavailable": "Сервіс 0 Будь ласка, перевірте підключення.",
-  "recoverbullRecoveryContinueButton": "Продовжити",
-  "recoverbullSelectDecryptVault": "Розшифрування за замовчуванням",
   "recoverbullUnexpectedError": "Несподівана помилка",
-  "recoverbullRecoveryLoadingMessage": "Шукаємо баланс і операції..",
-  "recoverbullGoogleDriveErrorGeneric": "Помилки. Будь ласка, спробуйте знову.",
-  "recoverbullErrorVaultCreatedKeyNotStored": "Переміщений файл Vault створений, але ключ не зберігається в сервері",
-  "recoverbullRecoveryErrorWalletExists": "Цей гаманець вже існує.",
-  "recoverbullErrorUnexpected": "Несподівана помилка, див. журнали",
-  "recoverbullSelectFetchDriveFilesError": "Заборонено фіксувати всі резервні копії приводу",
-  "recoverbullRecoveryTransactionsLabel": "{count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryErrorMissingDerivationPath": "Файл резервного копіювання відсутній шлях видалення.",
   "recoverbullErrorRejected": "Відхилено Key Server",
-  "recoverbullSelectRecoverWallet": "Відновлення гаманця",
-  "recoverbullSelectCustomLocation": "Місцезнаходження",
-  "recoverbullGoogleDriveErrorSelectFailed": "Вимкнено для вибору за замовчуванням з Google Диску",
   "backupKeyWarningMessage": "Попередження: Будьте обережні, де ви зберігаєте ключ резервного копіювання.",
   "backupKeySeparationWarning": "Важливо, що ви не зберігаєте ключ резервного копіювання на одному місці, де ви зберігаєте файл резервного копіювання. Завжди зберігати їх на окремих пристроях або окремих хмарних провайдерах.",
   "backupKeyExampleWarning": "Наприклад, якщо ви використовували Google Диск для файлів резервної копії, не використовуйте Google Диск для ключа резервного копіювання.",
@@ -334,45 +232,10 @@
   "recoverbullDriveRestoreSkipped": "Відкрийте Резервне копіювання метаданих і виберіть Відновити, щоб знайти відповідну копію.",
   "recoverbullDriveRestoreWalletDetail": "Твій гаманець відновлено із зашифрованого сховища.",
   "recoverbullDriveBackupChangeNotApplied": "Зміну резервного копіювання метаданих не застосовано",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Сервіс резервного копіювання перевантажено",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Моніторинг резервних копій недоступний",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "Сервер тимчасово обмежив доступ після надто багатьох невдалих спроб. Якщо ви їх упізнаєте, зачекайте й повторіть спробу; інакше переведіть кошти в новий гаманець із новою мнемонікою, збережіть усі копії резервних копій і зверніться до підтримки. Ніколи не розкривайте секрет.",
-  "durationSecond": "{seconds} секунда",
-  "recoverbullProviderSaveFailed": "Ваш ключ відновлення збережено, але файл сховища зберегти не вдалося. Спробуйте зберегти його ще раз.",
   "recoverbullTorTimedOut": "Tor не встиг підключитися. Можливо, мережа блокує Tor або надто повільна.",
   "recoverbullTorStorage": "Tor не вдалося запустити на цьому пристрої, і це не проблема мережі. Перезапустіть Bull і повторіть спробу.",
-  "recoverbullErrorServiceBusy": "Сервіс зайнятий. Спробуйте пізніше.",
-  "recoverbullErrorServiceBusyRetryIn": "Сервіс зайнятий. Спробуйте через {retryIn}.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "Сервер повідомляє про більше спроб резервного копіювання, ніж очікували цей телефон або застосунок. Це можуть пояснити перевстановлення, інший телефон чи пристрій або ваше власне відновлення в іншому місці. Якщо ви це впізнаєте, термінових дій не потрібно; інакше поставтеся до цього як до можливої компрометації й відкрийте подробиці.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "Сервіс резервного копіювання наближається до межі ідентифікаторів. Спробуйте пізніше.",
-  "recoverbullReconnecting": "Перепідключення",
-  "recoverbullElapsedSinceStart": "Минуло з початку спроби: {duration}",
-  "recoverbullWaitingForTor": "Очікування Tor",
-  "recoverbullChecking": "Перевірка",
-  "recoverbullReachable": "Доступний",
-  "recoverbullUnreachable": "Недоступний",
   "recoverbullMonitoringTitle": "Моніторинг резервних копій",
-  "recoverbullMonitoringEnabled": "Відстежувати резервні копії",
-  "recoverbullMonitoringCount": "Відстежується резервних копій: {count}",
-  "recoverbullMonitoringLastCheck": "Остання успішна перевірка: {date}",
-  "recoverbullMonitoringUncovered": "Зараз жодна резервна копія не охоплена.",
-  "recoverbullMonitoringExplanation": "RecoverBull використовує один глобальний запит спроб і фільтрує відстежувані вами резервні копії локально.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Це сховище не належить цьому гаманцю.",
-  "recoverbullMonitoringDisableTitle": "Вимкнути моніторинг резервних копій?",
-  "recoverbullMonitoringDisableWarning": "Ваші відстежувані резервні копії буде забуто. Повторне ввімкнення моніторингу їх не поверне.",
-  "recoverbullMonitoringDisableConfirm": "Вимкнути",
-  "recoverbullAttemptAlertDetailsTitle": "Подробиці моніторингу резервних копій",
-  "recoverbullAttemptAlertReference": "Посилання резервної копії: {reference}",
-  "recoverbullAttemptAlertAttempts": "Спроби: {observed} / очікувано: {expected}",
-  "recoverbullAttemptAlertWindow": "Вікно почалося: {date}",
-  "recoverbullAttemptAlertAction": "Якщо ви впізнаєте ці спроби, термінових дій не потрібно. Якщо ні, поставтеся до цього як до можливої компрометації: переведіть кошти в новий гаманець із новою мнемонікою, збережіть усі копії резервних копій і зверніться до підтримки.",
-  "recoverbullAttemptAlertLockoutGuidance": "Якщо ви впізнаєте невдалі спроби, дочекайтеся завершення обмеження й повторіть спробу. Якщо ні, розгляньте перехід: переведіть кошти в новий гаманець із новою мнемонікою, збережіть усі копії резервних копій і зверніться до підтримки. Ніколи не розкривайте свій seed, мнемоніку, пароль, PIN або ключовий матеріал.",
-  "recoverbullAttemptAlertInformational": "Це повідомлення має інформаційний характер і саме по собі не вказує на інцидент безпеки. Ніколи не розкривайте свій seed, мнемоніку, пароль, PIN або ключовий матеріал.",
-  "recoverbullErrorTorConnection": "Не вдалося встановити мережеве з'єднання. Спробуйте ще раз.",
-  "recoverbullErrorOnionUnavailable": "Сервер ключів недоступний. Спробуйте пізніше.",
-  "recoverbullErrorServiceRefused": "Сервер ключів відхилив з'єднання. Спробуйте пізніше.",
-  "recoverbullErrorConnectionBudget": "Сервер ключів надто довго не відповідав. Спробуйте ще раз.",
-  "recoverbullErrorConnectionUnknown": "Сервер ключів недоступний. Спробуйте ще раз.",
   "recoverbullServerCircuitTimeout": "Tor не встиг досягти сервера резервного копіювання.",
   "recoverbullServerTorNetworkUnreachable": "Tor не зміг побудувати шлях через свою мережу.",
   "recoverbullServerOnionUnreachable": "Tor не знайшов сервер резервного копіювання. Можливо, він офлайн або шлях до нього не вдався.",

@@ -1,7 +1,8 @@
 import 'dart:io' show Platform;
 
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart' show ImportHardwareListPage;
+import 'package:bull_ui/pages.dart'
+    show ImportHardwareListOption, ImportHardwareListPage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok;
@@ -21,37 +22,34 @@ class ImportHardwareListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final network = networkOf(context);
-    final loc = context.loc;
     return ImportHardwareListPage(
-      title: loc.importWalletHardware,
-      description: loc.importHardwareDescription,
       onBack: context.pop,
       devices: [
         (
-          title: loc.importWalletColdcardQ,
+          device: ImportHardwareListOption.coldcardQ,
           onTap: () =>
               context.pushNamed(ImportColdcardRoute.importColdcardQ.name),
         ),
         (
-          title: loc.importWalletColdcardMk4,
+          device: ImportHardwareListOption.coldcardMk4,
           onTap: () =>
               context.pushNamed(ImportColdcardRoute.importColdcardMk4.name),
         ),
-        for (final (title, device) in [
-          (loc.importWalletSeedSigner, QrImportDevice.seedsigner),
-          (loc.importWalletSpecter, QrImportDevice.specter),
-          (loc.importWalletKrux, QrImportDevice.krux),
-          (loc.importWalletJade, QrImportDevice.jade),
-          (loc.importWalletPassport, QrImportDevice.passport),
-          (loc.importWalletKeystone, QrImportDevice.keystone),
+        for (final (option, device) in const [
+          (ImportHardwareListOption.seedSigner, QrImportDevice.seedsigner),
+          (ImportHardwareListOption.specter, QrImportDevice.specter),
+          (ImportHardwareListOption.krux, QrImportDevice.krux),
+          (ImportHardwareListOption.jade, QrImportDevice.jade),
+          (ImportHardwareListOption.passport, QrImportDevice.passport),
+          (ImportHardwareListOption.keystone, QrImportDevice.keystone),
         ])
           (
-            title: title,
+            device: option,
             onTap: () => ImportNavigation.openQrInstructions(context, device),
           ),
         if (network != null) ...[
           (
-            title: loc.importWalletLedger,
+            device: ImportHardwareListOption.ledger,
             onTap: () async {
               final account = await SignersNavigation.importLedger(
                 context,
@@ -66,9 +64,9 @@ class ImportHardwareListView extends StatelessWidget {
             },
           ),
           (
-            title: Platform.isAndroid
-                ? loc.importWalletBitBox
-                : loc.importWalletBitBoxNova,
+            device: Platform.isAndroid
+                ? ImportHardwareListOption.bitBox
+                : ImportHardwareListOption.bitBoxNova,
             onTap: () async {
               final account = await SignersNavigation.importBitBox(
                 context,

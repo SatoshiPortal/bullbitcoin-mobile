@@ -48,10 +48,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Bitcoin tohum kelimelerinizi gizlemek ve korumak için kendi operasyonel güvenlik yeteneklerinize güveniyorum.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"

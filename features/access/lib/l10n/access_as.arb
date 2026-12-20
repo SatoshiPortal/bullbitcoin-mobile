@@ -1,7 +1,6 @@
 {
   "@@locale": "as",
   "pinCodeBackupRequiredWarning": "PIN ছেট কৰাৰ আগতে অনুগ্ৰহ কৰি এটা ৱালেট বেকআপ সম্পূৰ্ণ কৰক",
-  "pinCodeAuthentication": "প্ৰমাণীকৰণ",
   "pinCodeCreateTitle": "নতুন PIN তৈয়াৰ কৰক",
   "pinCodeCreateDescription": "আপোনাৰ PIN আপোনাৰ wallet আৰু ছেটিংছলৈ প্ৰৱেশ সুৰক্ষিত কৰে। ইয়াক মনত ৰখাব পৰাকৈ ছেট কৰক।",
   "pinCodeConfirmTitle": "নতুন PIN নিশ্চিত কৰক",
@@ -13,8 +12,6 @@
   "pinCodeRemoveButton": "নিৰাপত্তা PIN আঁতৰাওক",
   "pinCodeContinue": "অব্যাহত ৰাখক",
   "pinCodeConfirm": "নিশ্চিত কৰক",
-  "pinCodeLoading": "লোড হৈ আছে",
-  "pinCodeCheckingStatus": "PIN স্থিতি পৰীক্ষা কৰা হৈছে",
   "pinCodeProcessing": "প্ৰক্ৰিয়া কৰা হৈছে",
   "pinCodeSettingUp": "আপোনাৰ PIN কোড ছেট কৰা হৈছে",
   "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",

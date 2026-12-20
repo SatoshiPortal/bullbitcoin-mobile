@@ -61,10 +61,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "Εισαγωγή/Εξαγωγή Ετικετών BIP329",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "bip329LabelsExportButton": "Εξάγει ετικέτες",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"

@@ -18,6 +18,161 @@ class SpBackendSubmit extends StatelessWidget {
 
 enum SpBackendTestDisplay { untested, testing, connected, failed }
 
+typedef SpServerRowData = ({
+  String label,
+  String url,
+  SpBackendTestDisplay status,
+  String statusLabel,
+});
+
+/// The Blindbit and Electrum servers as read rows (prototype `sp-setup`
+/// "Server"): the URL under its label, with the connection test's result as a
+/// pill. Tapping a row opens the server sheet where they are edited.
+class SpServerRows extends StatelessWidget {
+  final List<SpServerRowData> servers;
+  final String editLabel;
+  final VoidCallback? onTap;
+
+  const SpServerRows({
+    super.key,
+    required this.servers,
+    required this.editLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullListGroup(
+    children: [for (final server in servers) _row(context, server)],
+  );
+
+  Widget _row(BuildContext context, SpServerRowData server) {
+    final colors = context.bull;
+    final type = context.bullType;
+    final pill = spServerStatusPill(context, server.status, server.statusLabel);
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BullSizes.row),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wrap(
+                    spacing: BullSpacing.xs,
+                    runSpacing: BullSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        server.label,
+                        style: type.caption.copyWith(color: colors.textMuted),
+                      ),
+                      ?pill,
+                    ],
+                  ),
+                  const Gap(BullSpacing.xxs),
+                  Text(
+                    server.url,
+                    style: type.mono.copyWith(color: colors.text),
+                  ),
+                ],
+              ),
+            ),
+            if (onTap != null) ...[
+              const Gap(BullSpacing.xs),
+              BullGlyph(
+                BullGlyphShape.chevronRight,
+                size: 20,
+                color: colors.textMuted,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      button: onTap != null,
+      label: [
+        server.label,
+        server.url,
+        if (server.statusLabel.isNotEmpty) server.statusLabel,
+      ].join(', '),
+      hint: onTap == null ? null : editLabel,
+      onTap: onTap,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(onTap: onTap, child: content),
+      ),
+    );
+  }
+}
+
+/// The connection test's result as a pill (prototype `.pill`), or null while
+/// the server is untested.
+Widget? spServerStatusPill(
+  BuildContext context,
+  SpBackendTestDisplay status,
+  String label,
+) {
+  final colors = context.bull;
+  final (background, foreground) = switch (status) {
+    SpBackendTestDisplay.untested => (null, null),
+    SpBackendTestDisplay.testing => (
+      colors.surfaceContainerHighest,
+      colors.textSecondary,
+    ),
+    SpBackendTestDisplay.connected => (colors.successContainer, colors.success),
+    SpBackendTestDisplay.failed => (colors.errorContainer, colors.error),
+  };
+  if (background == null || foreground == null || label.isEmpty) return null;
+  return BullBadge(
+    label: label,
+    background: background,
+    foreground: foreground,
+    uppercase: true,
+  );
+}
+
+/// Sheet body for the server settings (prototype `sp-settings` "Server
+/// settings"): a display title above the editable form.
+class SpServerSheet extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const SpServerSheet({super.key, required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(
+      BullSpacing.page,
+      BullSpacing.xs,
+      BullSpacing.page,
+      BullSpacing.lg,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: context.bullType.sheetTitle.copyWith(
+              color: context.bull.text,
+            ),
+          ),
+        ),
+        const Gap(BullSpacing.md),
+        child,
+      ],
+    ),
+  );
+}
+
 typedef SpBackendFieldData = ({
   String label,
   String value,

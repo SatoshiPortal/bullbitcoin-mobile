@@ -9,7 +9,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Lightning ապրանքագիր",
   "receiveAddress": "Ստացման հասցե",
   "receiveTotalFee": "Ընդհանուր վճար",
   "receiveNetworkFee": "Ցանցի վճար",

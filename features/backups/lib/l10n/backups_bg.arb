@@ -53,10 +53,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Уверени сте в собствените си оперативни умения за сигурност да скриете и запазите вашите seed думи за биткойн.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"

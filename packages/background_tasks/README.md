@@ -1,6 +1,6 @@
 # background_tasks
 
-Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled = false`: nothing is scheduled and the headless entry builds nothing until device validation enables it, on Android and iOS only.
+Headless wallet sync on WorkManager, behind the maintainer gate `backgroundSyncEnabled = true`, on Android and iOS only.
 
 ## Runs
 

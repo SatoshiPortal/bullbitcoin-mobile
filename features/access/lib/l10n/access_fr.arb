@@ -1,6 +1,5 @@
 {
   "@@locale": "fr",
-  "pinCodeAuthentication": "Authentification",
   "pinCodeCreateTitle": "Créer un nouveau code PIN",
   "pinCodeCreateDescription": "Votre code PIN protège l'accès à votre portefeuille et à vos paramètres. Gardez-le mémorisable.",
   "pinCodeConfirmTitle": "Confirmer le nouveau code PIN",
@@ -12,8 +11,6 @@
   "pinCodeRemoveButton": "Supprimer le code PIN de sécurité",
   "pinCodeContinue": "Continuer",
   "pinCodeConfirm": "Confirmer",
-  "pinCodeLoading": "Chargement",
-  "pinCodeCheckingStatus": "Vérification du statut du code PIN",
   "pinCodeProcessing": "Traitement",
   "pinCodeSettingUp": "Configuration de votre code PIN",
   "pinCodeBackupRequiredWarning": "Veuillez effectuer une sauvegarde du portefeuille avant de définir un code PIN",

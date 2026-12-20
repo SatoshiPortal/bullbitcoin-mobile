@@ -5,7 +5,6 @@ import 'package:primitives/primitives.dart'
     show BitcoinNetwork, NetworkCapabilities, NetworkCapability, NetworkEnv;
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/mnemonic/mnemonic_routes.dart';
-import 'package:wallet_import/src/presentation/import_l10n.dart';
 
 class ImportWalletView extends StatelessWidget {
   final NetworkEnv? Function(BuildContext) networkOf;
@@ -21,12 +20,7 @@ class ImportWalletView extends StatelessWidget {
           BitcoinNetwork.fromName(network.name),
           NetworkCapability.hardwareWallet,
         );
-    final loc = context.loc;
     return ImportHomePage(
-      title: loc.importWalletTitle,
-      recoveryPhraseTitle: loc.importWalletRecoveryPhrase,
-      hardwareTitle: loc.importWalletHardware,
-      watchOnlyTitle: loc.importWalletWatchOnly,
       onBack: context.pop,
       onRecoveryPhrase: () =>
           context.pushNamed(ImportMnemonicRoute.importMnemonicHome.name),

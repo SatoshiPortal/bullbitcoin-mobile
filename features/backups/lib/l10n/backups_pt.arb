@@ -12,7 +12,6 @@
   "backupWalletPhysicalBackupTag": "Trustless (ter o seu tempo)",
   "backupSettingsTested": "Testado",
   "backupSettingsLabelsButton": "Etiquetas",
-  "backupSettingsRecoverBullSettings": "Recuperação",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Você está confiante em suas próprias capacidades de segurança operacional para esconder e preservar suas palavras de semente Bitcoin.",
   "backupWalletHowToDecideBackupEncryptedVault": "O cofre encriptado impede-te de ladrões que procuram roubar o teu apoio. Ele também impede que você perca acidentalmente seu backup, uma vez que ele será armazenado em sua nuvem. Provedores de armazenamento em nuvem como o Google ou a Apple não terão acesso ao seu Bitcoin porque a senha de criptografia é muito forte. Há uma pequena possibilidade de que o servidor web que armazena a chave de criptografia do seu backup possa ser comprometida. Neste caso, a segurança do backup em sua conta na nuvem pode estar em risco.",
   "testBackupTranscribe": "Transcrição",

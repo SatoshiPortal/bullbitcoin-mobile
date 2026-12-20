@@ -36,7 +36,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullDropdown,
         BullFadingLinearProgress,
         BullIdentifierSheet,
-        BullLabeledTextInput,
         BullQrViewfinder,
         BullShortcut,
         BullShortcutBar,
@@ -337,10 +336,6 @@ void main() {
       final lines = find.byType(LinearProgressIndicator).evaluate().where((
         element,
       ) {
-        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
-            null) {
-          return false;
-        }
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
         return fade == null || fade.opacity.value > 0;
       });
@@ -403,13 +398,9 @@ void main() {
         element,
       ) {
         // A page's own progress (header validation, history sync) stays.
-        if (element.findAncestorWidgetOfExactType<SpHeaderValidationCard>() !=
-                null ||
-            element
-                    .findAncestorWidgetOfExactType<
-                      WalletHistorySyncIndicator
-                    >() !=
-                null) {
+        if (element
+                .findAncestorWidgetOfExactType<WalletHistorySyncIndicator>() !=
+            null) {
           return false;
         }
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
@@ -548,8 +539,8 @@ void main() {
     'send-replace-by-fee': ReplaceByFeePage,
     'import-coldcard-mk4': ImportHardwarePage,
     'import-coldcard-q': ImportHardwarePage,
-    'import-home': ImportHomePage,
     'import-hardware': ImportHardwareListPage,
+    'import-home': ImportHomePage,
     'import-jade': ImportHardwarePage,
     'import-keystone': ImportHardwarePage,
     'import-krux': ImportHardwarePage,
@@ -611,7 +602,6 @@ void main() {
     'tools-fee-source': FeeSourcePage,
     'tools-labels': LabelsPage,
     'tools-map': MerchantMapPage,
-    'tools-price-history': PriceHistoryPage,
     'tools-views': ViewsPage,
     'start-onboarding': OnboardingSplashPage,
     'start-physical-recovery': OnboardingPhysicalRecoveryPage,
@@ -768,7 +758,6 @@ void main() {
     'tools-fee-source': 'Mempool',
     'tools-labels': 'Import labels',
     'tools-map': 'Search places',
-    'tools-price-history': '130,500.00',
   };
 
   testWidgets(
@@ -912,18 +901,25 @@ void main() {
     expect(find.text('Electrum'), findsOneWidget);
   });
 
-  const spSettingsLinks = {
-    'Open wallet': 'tools-sp-wallet-detail',
-    'Coins': 'tools-sp-coins',
-    'Scan': 'tools-sp-scan',
-    'Header validation': 'tools-sp-header-validation',
-  };
-  for (final MapEntry(key: label, value: id) in spSettingsLinks.entries) {
-    testWidgets('Silent Payments settings opens $label and returns', (
+  for (final (source, label, id, back) in [
+    (
+      'tools-sp-wallet-detail',
+      'Coins',
+      'tools-sp-coins',
+      'tools-sp-wallet-detail',
+    ),
+    ('tools-sp-settings', 'Scan', 'tools-sp-scan', 'tools-sp-settings'),
+    (
+      'tools-sp-settings',
+      'Header validation',
+      'tools-sp-header-validation',
+      'tools-sp-settings',
+    ),
+  ]) {
+    testWidgets('Silent Payments $source opens $label and returns', (
       tester,
     ) async {
-      final settings = entryOf('tools-sp-settings');
-      await pumpFrame(tester, frameOf(settings.id)(settings));
+      await pumpFrame(tester, frameOf(source)(entryOf(source)));
       final action = find.text(label);
       await tester.ensureVisible(action);
       await tester.tap(action);
@@ -943,10 +939,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(
-        _location(tester),
-        id == 'tools-sp-wallet-detail' ? '/wallet' : settings.path,
-      );
+      expect(_location(tester), entryOf(back).path);
     });
   }
 
@@ -967,7 +960,7 @@ void main() {
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-receive');
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(_location(tester), wallet.path);
 
@@ -999,66 +992,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
-
-  for (final (id, submit) in [
-    ('tools-sp-setup', 'Create'),
-    ('tools-sp-settings', 'Save server settings'),
-  ]) {
-    testWidgets('Silent Payments $id requires retesting either edited URL', (
-      tester,
-    ) async {
-      final entry = entryOf(id);
-      await pumpFrame(tester, frameOf(id)(entry));
-      final button = find.widgetWithText(BullButton, submit);
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      if (id == 'tools-sp-settings') {
-        final network = find.byType(SpSettingsNetwork);
-        final field = tester.widget<TextFormField>(
-          find.descendant(of: network, matching: find.byType(TextFormField)),
-        );
-        expect(field.initialValue, 'mainnet');
-        expect(field.enabled, isFalse);
-        expect(
-          find.text('Network is fixed after wallet creation'),
-          findsOneWidget,
-        );
-      }
-      final fields = find.byType(BullLabeledTextInput);
-      final blindbit = find.descendant(
-        of: fields.at(0),
-        matching: find.byType(EditableText),
-      );
-      final electrum = find.descendant(
-        of: fields.at(1),
-        matching: find.byType(EditableText),
-      );
-      SpBackendFormSection form() =>
-          tester.widget(find.byType(SpBackendFormSection));
-      await tester.enterText(blindbit, 'https://changed.example.invalid');
-      await tester.pumpAndSettle();
-      expect(form().blindbit.status, SpBackendTestDisplay.untested);
-      expect(form().electrum.status, SpBackendTestDisplay.connected);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      await tester.enterText(blindbit, spDemoBlindbit);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      final testButton = find.widgetWithText(BullButton, 'Test').first;
-      await tester.ensureVisible(testButton);
-      await tester.tap(testButton);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(button).disabled, isFalse);
-      await tester.enterText(electrum, '');
-      await tester.pumpAndSettle();
-      expect(form().electrum.status, SpBackendTestDisplay.untested);
-      expect(tester.widget<BullButton>(button).disabled, isTrue);
-      expect(
-        tester
-            .widget<BullButton>(find.widgetWithText(BullButton, 'Test').last)
-            .disabled,
-        isTrue,
-      );
-    });
-  }
 
   testWidgets('Silent Payments shares automatic scanning across routes', (
     tester,
@@ -1093,7 +1026,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tap(back);
+      await tap(find.byTooltip('Close'));
       await tap(find.text('Scan behind'));
       expect(
         tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScan?.isEnabled,
@@ -1201,15 +1134,22 @@ void main() {
     }
   });
 
-  testWidgets('Silent Payments wallet and header page share mainnet progress', (
+  testWidgets('Silent Payments settings open mainnet header progress', (
     tester,
   ) async {
     final wallet = entryOf('tools-sp-wallet-detail');
     await pumpFrame(tester, frameOf(wallet.id)(wallet));
-    final finder = find.byType(SpHeaderValidationCard);
-    final card = tester.widget<SpHeaderValidationCard>(finder);
+    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
+    await tester.pumpAndSettle();
+    final row = find.text('Header validation');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    final page = tester.widget<SpHeaderValidationPage>(
+      find.byType(SpHeaderValidationPage),
+    );
     final heights = RegExp(r'\d+')
-        .allMatches(card.progressLabel)
+        .allMatches(page.progressLabel)
         .map((match) => int.parse(match[0] ?? ''))
         .toList();
     expect(heights, hasLength(2));
@@ -1218,21 +1158,9 @@ void main() {
     expect(current, greaterThan(checkpoint));
     expect(current, lessThan(tip));
     expect(
-      card.progress,
+      page.progress,
       closeTo((current - checkpoint) / (tip - checkpoint), 0.0001),
     );
-    await tester.ensureVisible(finder);
-    await tester.tap(
-      find.descendant(of: finder, matching: find.text(card.title)),
-    );
-    await tester.pumpAndSettle();
-    final page = tester.widget<SpHeaderValidationPage>(
-      find.byType(SpHeaderValidationPage),
-    );
-    expect(page.status, card.title);
-    expect(page.progress, card.progress);
-    expect(page.progressLabel, card.progressLabel);
-    expect(page.percentLabel, card.percentLabel);
   });
 
   testWidgets('Silent Payments setup chooses the real success destination', (
@@ -1284,8 +1212,6 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-wallet-detail');
-    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
-    await tester.pumpAndSettle();
     final coins = find.text('Coins');
     await tester.ensureVisible(coins);
     await tester.tap(coins);
@@ -1413,7 +1339,8 @@ void main() {
     await tester.tap(find.text('Watch-only'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Scan QR'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Back'));
@@ -1431,7 +1358,8 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.text('Open the camera'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
 
     await tester.tap(find.byTooltip('Back'));
@@ -1439,6 +1367,28 @@ void main() {
     expect(_location(tester), '/import-jade');
     expect(tester.takeException(), isNull);
   });
+
+  for (final (id, device) in [
+    ('import-coldcard-q', 'Coldcard Q'),
+    ('import-coldcard-mk4', 'Coldcard Mk4'),
+  ]) {
+    testWidgets('$device previews its own import NFC sheet', (tester) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.text('Scan NFC'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(NfcSessionSheet), findsOneWidget);
+      expect(
+        find.text('Tap your $device to import wallet descriptor via NFC'),
+        findsOneWidget,
+      );
+      final context = tester.element(find.byType(NfcSessionSheet));
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      expect(_location(tester), entryOf(id).path);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('wallet Send matches app availability and opens Recipient', (
     tester,
@@ -1943,9 +1893,9 @@ void main() {
     final entry = entryOf('send-broadcast');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     expect(_location(tester), entry.path);
-    expect(find.text('Paste a PSBT or transaction HEX'), findsOneWidget);
+    expect(find.text('PSBT or transaction hex'), findsOneWidget);
 
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     expect(find.byType(BroadcastScanQrPage), findsOneWidget);
@@ -1963,7 +1913,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
 
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
@@ -1991,7 +1941,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('send-broadcast').path);
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(_location(tester), entry.path);
@@ -2058,7 +2008,7 @@ void main() {
       isNotNull,
     );
     expect(find.byType(BroadcastTransactionReview), findsNothing);
-    final done = find.widgetWithText(BullButton, 'Done');
+    final done = find.widgetWithText(BullButton, 'DONE');
     await tester.ensureVisible(done);
     await tester.tap(done);
     await tester.pumpAndSettle();
@@ -2115,7 +2065,7 @@ void main() {
     );
     final page = find.byType(BroadcastSignedTxPage);
     final review = find.byType(BroadcastTransactionReview);
-    final input = find.text('Paste a PSBT or transaction HEX');
+    final input = find.text('PSBT or transaction hex');
     Future<void> choose(String value) async {
       variant.value = value;
       await tester.pumpAndSettle();
@@ -2173,7 +2123,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast').path);
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entry.path);
   });
@@ -2188,14 +2138,14 @@ void main() {
     final broadcast = entryOf('send-broadcast');
     expect(_location(tester), broadcast.path);
 
-    await tester.tap(find.text('Camera'));
+    await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-qr').path);
     await tester.tap(find.byTooltip('Close'));
     await pumpScannerTransition(tester);
     expect(_location(tester), broadcast.path);
 
-    await tester.tap(find.text('PushTx'));
+    await tester.tap(find.text('PUSHTX'));
     await pumpScannerTransition(tester);
     expect(_location(tester), entryOf('send-broadcast-scan-nfc').path);
     await tester.tap(find.byTooltip('Back'));
@@ -3435,13 +3385,13 @@ void main() {
   for (final (id, heading, hosts, liquid) in [
     (
       'settings-electrum',
-      'Default Servers',
+      'IN USE',
       ['fulcrum.bullbitcoin.com:50002', 'wes.bullbitcoin.com:50002'],
       'les.bullbitcoin.com:995',
     ),
     (
       'settings-mempool',
-      'Default Server',
+      'IN USE',
       ['mempool.bullbitcoin.com'],
       'liquid.bullbitcoin.com',
     ),
@@ -3457,15 +3407,15 @@ void main() {
             .map((tile) => tile.server.title),
         hosts,
       );
-      expect(tester.getRect(tile).left, 16);
-      expect(tester.getSize(tile).width, 358);
+      expect(tester.getRect(tile).left, 20);
+      expect(tester.getSize(tile).width, 350);
       expect(
         tester.getBottomLeft(find.text(heading)).dy + 8,
         tester.getTopLeft(tile).dy,
       );
-      expect(tester.getRect(button).left, 16);
-      expect(tester.getSize(button).width, 358);
-      await tester.tap(find.text('Liquid'));
+      expect(tester.getRect(button).left, 20);
+      expect(tester.getSize(button).width, 350);
+      await tester.tap(find.text('LIQUID'));
       await tester.pumpAndSettle();
       expect(tester.widget<NetworkServerTile>(tiles).server.title, liquid);
     });
@@ -3500,18 +3450,6 @@ void main() {
       'Online',
     ]);
     expect(find.text('Last checked: 09:43'), findsOneWidget);
-  });
-
-  testWidgets('price history atlas uses app price text and foreground', (
-    tester,
-  ) async {
-    const id = 'tools-price-history';
-    await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    final price = find.text('130,500.00');
-    expect(
-      tester.widget<Text>(price).style?.color,
-      tester.element(price).bull.text,
-    );
   });
 
   testWidgets('logs atlas uses the app row order and severity colors', (
@@ -3644,10 +3582,10 @@ void main() {
           .map((tile) => tile.server)
           .toList();
       expect(servers.map((server) => server.disabled), [
-        true,
-        true,
         false,
         false,
+        true,
+        true,
       ]);
       expect(find.text('Not Used'), findsNWidgets(2));
       final list = tester.widget<ElectrumServerListContent>(
@@ -3659,7 +3597,7 @@ void main() {
         tester
             .widgetList<NetworkServerTile>(tiles)
             .map((tile) => tile.server.title)
-            .skip(2),
+            .take(2),
         ['electrum-two.example:50002', 'electrum-one.example:50002'],
       );
       await tester.tap(find.byTooltip('Delete').first);
@@ -3790,9 +3728,8 @@ void main() {
     expect(find.byType(NetworkServerIntroduction), findsOneWidget);
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    final help = find.byType(NetworkServerHelp);
-    expect(tester.getTopLeft(ssl).dy - tester.getBottomLeft(url).dy, 8);
-    expect(tester.getTopLeft(help).dy - tester.getBottomLeft(ssl).dy, 8);
+    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(find.byType(NetworkServerHelp), findsNothing);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Please enter a server URL'), findsOneWidget);
@@ -3813,7 +3750,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
-    expect(serverTitles(), ['mempool.bullbitcoin.com', 'mempool.example']);
+    expect(serverTitles(), ['mempool.example', 'mempool.bullbitcoin.com']);
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete Custom Server?'), findsOneWidget);
@@ -3882,15 +3819,16 @@ void main() {
       expect(find.byType(ElectrumAdvancedSheet), findsOneWidget);
       expect(find.text('Tor'), findsOneWidget);
       expect(find.text('Validate Domain'), findsOneWidget);
-      expect(tester.widgetList<TextFormField>(field), hasLength(3));
-      await tester.enterText(field.at(1), '0');
+      final option = find.byType(TextField);
+      expect(option, findsNWidgets(3));
+      await tester.enterText(option.at(1), '0');
       await tester.pumpAndSettle();
       expect(find.text('Timeout must be positive'), findsOneWidget);
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(find.text('5'), findsNWidgets(2));
-      await tester.enterText(field.at(1), '15');
-      await tester.tap(find.text('Confirm'));
+      await tester.enterText(option.at(1), '15');
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.byType(ElectrumAdvancedSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));
@@ -4231,7 +4169,7 @@ void main() {
 
   for (final (fixture, target, page) in [
     ('silent-unconfigured', 'tools-sp-setup', SpSetupPage),
-    ('silent-configured', 'tools-sp-settings', SpSettingsPage),
+    ('silent-configured', 'tools-sp-wallet-detail', SpWalletDetailPage),
   ]) {
     testWidgets('Danger Zone opens the Silent Payments family: $fixture', (
       tester,
@@ -4392,13 +4330,15 @@ void main() {
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-receive');
-    final back = find.byTooltip('Back');
+    final back = find.byTooltip('Close');
     expect(back, findsOneWidget);
     expect(
       tester.widget<SpReceivePage>(find.byType(SpReceivePage)).reusableAddress,
       spDemoReusableAddress,
     );
-    final copy = find.byTooltip('Copy');
+    final copy = find.byWidgetPredicate(
+      (widget) => widget is BullButton && widget.label == 'Copy',
+    );
     await tester.ensureVisible(copy);
     await tester.tap(copy);
     await tester.pumpAndSettle();
@@ -4407,13 +4347,19 @@ void main() {
     ]);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Taproot'));
+    await tester.tap(
+      find.textContaining(RegExp('taproot', caseSensitive: false)),
+    );
     await tester.pumpAndSettle();
     for (final (index, label) in [
       'Generate address',
       'Generate new address',
     ].indexed) {
-      await tester.tap(find.text(label));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == label,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         tester.widget<SpReceivePage>(find.byType(SpReceivePage)).taprootAddress,

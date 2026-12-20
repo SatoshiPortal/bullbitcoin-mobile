@@ -8,7 +8,7 @@ publish = false
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
-bark-wallet = { git = "https://github.com/ethicnology-agent/scuttle", rev = "2ad259dcf6c89d6b2ae8ae6153bdd454e1b6b7c5", default-features = false, features = ["sqlite-bundled", "native", "onchain-bdk", "tls-webpki-roots", "rand"] }
+bark-wallet = { git = "https://github.com/ethicnology-agent/scuttle", rev = "f10b0726997dfbb54fe208818840a002f061b161", default-features = false, features = ["sqlite-bundled", "native", "onchain-bdk", "tls-webpki-roots", "rand"] }
 bitcoin = "0.32.7"
 flutter_rust_bridge = "=2.13.0"
 serde_json = "1"

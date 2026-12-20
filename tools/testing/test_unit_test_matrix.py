@@ -43,13 +43,21 @@ class MatrixWorkspace(unittest.TestCase):
             workspace=self.workspace,
         )
 
-    def test_full_mode_shards_only_the_root_application(self):
+    def test_full_mode_shards_only_bb_mobile_and_secrets(self):
         jobs, multi_view = self.jobs(mode=tool.FULL, packages="")
         self.assertTrue(multi_view)
-        self.assertEqual(len(jobs), 6)
+        self.assertEqual(len(jobs), 8)
         self.assertEqual(
-            [(job["package"], job["shard"], job["shards"]) for job in jobs[:3]],
-            [("bb_mobile", shard, 3) for shard in range(3)],
+            [(job["package"], job["shard"], job["shards"]) for job in jobs if job["package"] == "bb_mobile"],
+            [("bb_mobile", shard, 4) for shard in range(4)],
+        )
+        self.assertEqual(
+            [(job["package"], job["shard"], job["shards"]) for job in jobs if job["package"] == "secrets"],
+            [("secrets", shard, 2) for shard in range(2)],
+        )
+        self.assertEqual(
+            [(job["package"], job["shard"], job["shards"]) for job in jobs if job["package"] in ("exchange", "sync")],
+            [("exchange", 0, 1), ("sync", 0, 1)],
         )
         self.assertNotIn("without_tests", {job["package"] for job in jobs})
         for job in jobs:
@@ -206,7 +214,7 @@ class WorkflowContractTest(unittest.TestCase):
                         value = value[segment]
                     self.assertIsNotNone(value)
 
-    def test_static_checks_are_split_into_host_and_three_parallel_flutter_jobs(self):
+    def test_static_checks_are_split_into_host_and_four_parallel_flutter_jobs(self):
         host_checks = WORKFLOW.split("  host-checks:\n", 1)[1].split("  checks-quality:\n", 1)[0]
         self.assertNotIn("flutter-setup", host_checks)
         self.assertIn("make pr-governance-ci-test", host_checks)
@@ -216,13 +224,16 @@ class WorkflowContractTest(unittest.TestCase):
         static_block = WORKFLOW.split("  checks-quality:\n", 1)[1].split("  # Each selected", 1)[0]
         self.assertNotIn("make unit-test ", static_block)
         self.assertIn("  checks-architecture:\n", WORKFLOW)
-        compile_job = WORKFLOW.split("  checks-compile:\n", 1)[1].split("  # Each selected", 1)[0]
-        self.assertIn("run: make atlas-test", compile_job)
-        self.assertIn("run: make aot-check", compile_job)
+        atlas_job = WORKFLOW.split("  checks-atlas:\n", 1)[1].split("  checks-aot:\n", 1)[0]
+        aot_job = WORKFLOW.split("  checks-aot:\n", 1)[1].split("  # Each selected", 1)[0]
+        self.assertIn("run: make atlas-check", atlas_job)
+        self.assertIn("run: make atlas-test", atlas_job)
+        self.assertIn("run: make atlas-web", atlas_job)
+        self.assertIn("run: make aot-check", aot_job)
 
     def test_gate_depends_on_preparation_and_every_unit_test_result(self):
         self.assertIn(
-            "needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-compile, unit-tests, unit-multiview, integration]",
+            "needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]",
             WORKFLOW,
         )
         gate = WORKFLOW.split("  ci:\n", 1)[1]
@@ -231,19 +242,32 @@ class WorkflowContractTest(unittest.TestCase):
             "PREPARE_RESULT",
             "CHECKS_QUALITY_RESULT",
             "CHECKS_ARCHITECTURE_RESULT",
-            "CHECKS_COMPILE_RESULT",
+            "CHECKS_ATLAS_RESULT",
+            "CHECKS_AOT_RESULT",
             "UNIT_TESTS_RESULT",
             "MULTI_VIEW_RESULT",
             "MULTI_VIEW_REQUIRED",
-            "INTEGRATION_RESULT",
+            "INTEGRATION_DESKTOP_RESULT",
+            "INTEGRATION_REGTEST_RESULT",
+            "INTEGRATION_PAYJOIN_RESULT",
         ):
             self.assertIn(name, gate)
 
-    def test_integration_remains_unfiltered(self):
-        integration = WORKFLOW.split("  integration:\n", 1)[1].split("  ci:\n", 1)[0]
-        self.assertIn("runs-on: ubuntu-24.04-arm", integration)
-        self.assertIn("make integration-test", integration)
-        self.assertNotIn("unit-test-packages", integration)
+    def test_integration_jobs_run_on_x64_and_remain_unfiltered(self):
+        desktop = WORKFLOW.split("  integration-desktop:\n", 1)[1].split("  integration-regtest:\n", 1)[0]
+        regtest = WORKFLOW.split("  integration-regtest:\n", 1)[1].split("  integration-payjoin:\n", 1)[0]
+        payjoin = WORKFLOW.split("  integration-payjoin:\n", 1)[1].split("  ci:\n", 1)[0]
+        for block, expected_cmd in (
+            (desktop, "make integration-test"),
+            (regtest, "bash tools/local_regtest_integration.sh"),
+            (payjoin, "tools/local_payjoin_integration.sh"),
+        ):
+            self.assertIn("needs: prepare-x64", block)
+            self.assertIn("runs-on: ubuntu-24.04", block)
+            self.assertNotIn("ubuntu-24.04-arm", block)
+            self.assertIn("codegen-artifact:", block)
+            self.assertIn(expected_cmd, block)
+            self.assertNotIn("unit-test-packages", block)
 
 
 if __name__ == "__main__":

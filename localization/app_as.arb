@@ -3,10 +3,6 @@
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
   },
-  "appInitErrorMessage": "আৰম্ভণিৰ সময়ত এটা ত্ৰুটি ঘটিছে। অনুগ্ৰহ কৰি এপটো পুনৰ আৰম্ভ কৰক। সমস্যাটো অব্যাহত থাকিলে, আপোনাৰ লগ শ্বেয়াৰ কৰক আৰু সহায়ৰ সৈতে যোগাযোগ কৰক।",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
-  },
   "appInitErrorShareLogsButton": "লগ শ্বেয়াৰ কৰক",
   "@appInitErrorShareLogsButton": {
     "description": "Button label to share logs on the fatal init error screen"
@@ -39,30 +35,6 @@
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
   },
-  "themeLight": "পোহৰ",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "আন্ধাৰ",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "চিষ্টেম",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "মই অৱদান দিওঁ",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "মই অৱদান নিদিওঁ",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "মানক লগসমূহ",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
-  },
   "appInitErrorHasBackupTitle": "আপোনাৰ বেকআপ ব্যৱহাৰ কৰক",
   "@appInitErrorHasBackupTitle": {
     "description": "Reassurance headline shown on the init-error screen when the user already has a backup"
@@ -88,20 +60,8 @@
     "description": "Label on the collapsed section that reveals the raw exception text"
   },
   "appStartupErrorMessage": "এপটো আৰম্ভ হ'বলৈ বিফল হৈছে। এপটো সম্পূৰ্ণৰূপে বন্ধ কৰি পুনৰ আৰম্ভ কৰক। সমস্যাটো অব্যাহত থাকিলে, সহায়লৈ প্ৰতিবেদন দিয়ক আৰু আপোনাৰ লগ শ্বেয়াৰ কৰক।",
-  "translationWarningDismissButton": "বুজিলোঁ",
-  "durationSeconds": "{seconds} ছেকেণ্ড",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsStatusPending": "অপেক্ষাৰত",
   "coreSwapsStatusCompleted": "সম্পন্ন হৈছে",
-  "coreSwapsActionClaim": "দাবী কৰক",
-  "coreSwapsActionClose": "বন্ধ কৰক",
-  "coreSwapsActionRefund": "ঘূৰাই দিয়ক",
   "coreSwapsLnReceivePending": "Swap এতিয়াও আৰম্ভ হোৱা নাই।",
   "coreSwapsLnReceiveClaimable": "Swap দাবী কৰিবলৈ সাজু।",
   "coreSwapsLnReceiveRefundable": "Swap ঘূৰাই দিবলৈ সাজু।",
@@ -129,16 +89,8 @@
   "coreSwapsChainFailedRefunding": "Swap অতি সোনকালে ঘূৰাই দিয়া হ'ব।",
   "coreSwapsChainFailed": "Swap বিফল হৈছে।",
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত হৈছে",
-  "onboardingScreenTitle": "স্বাগতম",
-  "onboardingCreateWalletButtonLabel": "Wallet তৈয়াৰ কৰক",
-  "onboardingRecoverWalletButtonLabel": "Wallet পুনৰুদ্ধাৰ কৰক",
   "settingsScreenTitle": "ছেটিংছ",
-  "testnetModeSettingsLabel": "Testnet মোড",
-  "satsBitcoinUnitSettingsLabel": "sats ত প্ৰদৰ্শন কৰক",
-  "languageSettingsLabel": "ভাষা",
-  "backupSettingsLabel": "Wallet বেকআপ",
   "fiatCurrencySettingsLabel": "Fiat মুদ্ৰা",
-  "languageSettingsScreenTitle": "ভাষা",
   "settingsExchangeSettingsTitle": "Exchange ছেটিংছ",
   "settingsCurrencyTitle": "মুদ্ৰা",
   "settingsAppSettingsTitle": "এপ্প ছেটিংছ",
@@ -147,17 +99,8 @@
   "settingsSuperuserModeUnlockedMessage": "Superuser মোড আনলক হৈছে!",
   "addressViewAddressesTitle": "ঠিকনাসমূহ",
   "walletDetailsWalletFingerprintLabel": "Wallet ফিংগাৰপ্ৰিন্ট",
-  "mempoolSettingsDescription": "বিভিন্ন নেটৱৰ্কৰ বাবে কাষ্টম mempool চাৰ্ভাৰ কনফিগাৰ কৰক। প্ৰতিটো নেটৱৰ্কে ব্লক এক্সপ্লোৰাৰ আৰু মাচুল অনুমানৰ বাবে নিজৰ চাৰ্ভাৰ ব্যৱহাৰ কৰিব পাৰে।",
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "mempoolNetworkLiquidTestnet": "Liquid Testnet",
-  "mempoolCustomServerDelete": "মচক",
-  "mempoolCustomServerUrl": "চাৰ্ভাৰ URL",
-  "mempoolCustomServerSaveSuccess": "কাষ্টম চাৰ্ভাৰ সফলভাৱে সংৰক্ষণ হৈছে",
   "mempoolServerStatusUnknown": "অজ্ঞাত",
   "logSettingsLogsTitle": "লগসমূহ",
-  "logSettingsErrorLoadingMessage": "লগ লোড কৰিবলৈ ভুল: ",
   "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট fiat মুদ্ৰা",
   "exchangeSettingsSecuritySettingsTitle": "নিৰাপত্তা ছেটিংছ",
   "exchangeAccountInfoLoadErrorMessage": "একাউন্ট তথ্য লোড কৰিবলৈ অক্ষম",
@@ -174,12 +117,9 @@
   "onboardingRecover": "পুনৰুদ্ধাৰ কৰক",
   "onboardingBullBitcoin": "Bull Bitcoin",
   "sendTitle": "প্ৰেৰণ কৰক",
-  "sendRecipientAddressOrInvoice": "প্ৰাপকৰ ঠিকনা বা invoice",
   "sendPasteAddressOrInvoice": "পৰিশোধ ঠিকনা বা invoice পেষ্ট কৰক",
   "sendContinue": "অব্যাহত ৰাখক",
   "sendSelectNetworkFee": "নেটৱৰ্ক মাচুল বাছক",
-  "sendSelectAmount": "পৰিমাণ বাছক",
-  "sendAmountRequested": "অনুৰোধ কৰা পৰিমাণ: ",
   "sendDone": "সম্পন্ন",
   "sendSelectedUtxosInsufficient": "বাছনি কৰা UTXO-সমূহে প্ৰয়োজনীয় পৰিমাণ পূৰণ কৰিবলৈ অপৰ্যাপ্ত",
   "sendAdvancedOptions": "উন্নত বিকল্পসমূহ",
@@ -187,19 +127,11 @@
   "sendSelectCoinsManually": "Coin হাতেৰে বাছক",
   "sendRecipientAddress": "প্ৰাপকৰ ঠিকনা",
   "sendInsufficientBalance": "পৰ্যাপ্ত ব্যালেন্স নাই",
-  "sendScanBitcoinQRCode": "Bitcoin বা Lightning QR code স্কেন কৰক আৰু bitcoin দিয়ক।",
-  "sendOpenTheCamera": "কেমেৰা খোলক",
   "sendCustomFee": "কাষ্টম মাচুল",
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
-  "sendConfirmCustomFee": "কাষ্টম মাচুল নিশ্চিত কৰক",
   "sendEstimatedDelivery10to30Minutes": "10-30 মিনিট",
-  "sendEstimatedDeliveryFewHours": "কেইঘণ্টামান",
-  "sendAddress": "ঠিকনা: ",
   "sendType": "ধৰণ: ",
-  "sendReceive": "গ্ৰহণ কৰক",
-  "sendChange": "পৰিৱৰ্তন",
-  "sendCouldNotBuildTransaction": "লেনদেন তৈয়াৰ কৰিব পৰা নগ'ল",
   "sendHighFeeWarning": "উচ্চ মাচুলৰ সতৰ্কবাণী",
   "sendSlowPaymentWarning": "লেহেমীয়া পৰিশোধৰ সতৰ্কবাণী",
   "sendSlowPaymentWarningDescription": "Bitcoin swap নিশ্চিত হ'বলৈ সময় লাগিব।",
@@ -210,37 +142,22 @@
   "sendTo": "লৈ",
   "sendAmount": "পৰিমাণ",
   "sendNetworkFees": "নেটৱৰ্ক মাচুল",
-  "sendFeePriority": "মাচুলৰ অগ্ৰাধিকাৰ",
   "receiveTitle": "গ্ৰহণ কৰক",
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveAddLabel": "লেবেল যোগ কৰক",
   "receiveNote": "টোকা",
   "receiveSave": "সংৰক্ষণ কৰক",
-  "receivePayjoinActivated": "Payjoin সক্ৰিয় কৰা হৈছে",
-  "receiveLightningInvoice": "Lightning invoice",
   "receiveAddress": "গ্ৰহণ ঠিকনা",
-  "receiveNoteLabel": "টোকা",
   "receiveEnterHere": "ইয়াত দিয়ক...",
   "receiveSwapID": "Swap ID",
   "receiveTotalFee": "মুঠ মাচুল",
   "receiveNetworkFee": "নেটৱৰ্ক মাচুল",
   "receiveBoltzSwapFee": "Boltz Swap মাচুল",
-  "receiveCopyOrScanAddressOnly": "কেৱল ঠিকনা কপি বা স্কেন কৰক",
   "receiveNewAddress": "নতুন ঠিকনা",
-  "receiveVerifyAddressOnLedger": "Ledger-ত ঠিকনা যাচাই কৰক",
-  "receiveUnableToVerifyAddress": "ঠিকনা যাচাই কৰিবলৈ অক্ষম: Wallet বা ঠিকনাৰ তথ্য অনুপস্থিত",
   "receivePaymentReceived": "পৰিশোধ গ্ৰহণ হৈছে!",
-  "receiveDetails": "বিৱৰণ",
-  "receiveBitcoinTransactionWillTakeTime": "Bitcoin লেনদেন নিশ্চিত হ'বলৈ সময় লাগিব।",
-  "receiveConfirmedInFewSeconds": "এয়া কেইছেকেণ্ডমানৰ ভিতৰত নিশ্চিত হ'ব",
-  "receivePayjoinInProgress": "Payjoin চলি আছে",
-  "receiveWaitForSenderToFinish": "প্ৰেৰকে payjoin লেনদেন সম্পন্ন কৰালৈ অপেক্ষা কৰক",
-  "receiveNoTimeToWait": "অপেক্ষা কৰিবলৈ সময় নাই বা প্ৰেৰকৰ ফালৰ পৰা payjoin বিফল হৈছে নেকি?",
   "receivePaymentNormally": "সাধাৰণভাৱে পৰিশোধ গ্ৰহণ কৰক",
   "receiveContinue": "অব্যাহত ৰাখক",
-  "receiveCopyAddressOnly": "কেৱল ঠিকনা কপি বা স্কেন কৰক",
   "receiveFeeExplanation": "এই মাচুল প্ৰেৰণ কৰা পৰিমাণৰ পৰা কাটি লোৱা হ'ব",
   "receiveSendNetworkFee": "প্ৰেৰণ নেটৱৰ্ক মাচুল",
   "receiveServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক মাচুল",
@@ -248,10 +165,6 @@
   "receiveTransferFee": "Swap ফী",
   "receiveVerifyAddressError": "ঠিকনা যাচাই কৰিবলৈ অক্ষম: Wallet বা ঠিকনাৰ তথ্য অনুপস্থিত",
   "receiveVerifyAddressLedger": "Ledger-ত ঠিকনা যাচাই কৰক",
-  "receiveBitcoinConfirmationMessage": "Bitcoin লেনদেন নিশ্চিত হ'বলৈ সময় লাগিব।",
-  "receiveLiquidConfirmationMessage": "এয়া কেইছেকেণ্ডমানৰ ভিতৰত নিশ্চিত হ'ব",
-  "receiveWaitForPayjoin": "প্ৰেৰকে payjoin লেনদেন সম্পন্ন কৰালৈ অপেক্ষা কৰক",
-  "receivePayjoinFailQuestion": "অপেক্ষা কৰিবলৈ সময় নাই বা প্ৰেৰকৰ ফালৰ পৰা payjoin বিফল হৈছে নেকি?",
   "sellExchangeRate": "বিনিময় হাৰ",
   "transactionDetailTransferProgress": "Swap অগ্ৰগতি",
   "transactionDetailSwapProgress": "Swap অগ্ৰগতি",
@@ -315,277 +228,18 @@
   "fundExchangeSepaTitle": "SEPA transfer",
   "backupWalletTitle": "আপোনাৰ wallet বেকআপ কৰক",
   "testBackupTitle": "আপোনাৰ wallet বেকআপ পৰীক্ষা কৰক",
-  "backupImportanceMessage": "বেকআপ নোহোৱাকৈ, আপুনি শেষত আপোনাৰ ধনলৈ প্ৰৱেশ হেৰুৱাব। বেকআপ কৰাটো অত্যন্ত গুৰুত্বপূৰ্ণ।",
-  "encryptedVaultTitle": "এনক্ৰিপ্টেড vault",
-  "encryptedVaultDescription": "আপোনাৰ cloud ব্যৱহাৰ কৰি শক্তিশালী এনক্ৰিপচনৰ সৈতে বেনামী বেকআপ।",
-  "encryptedVaultTag": "সহজ আৰু সৰল (1 মিনিট)",
   "physicalBackupTitle": "ভৌতিক বেকআপ",
-  "physicalBackupDescription": "কাগজত 12 শব্দ লিখক। সেইবোৰ সুৰক্ষিতভাৱে ৰাখক আৰু হেৰোৱাব নালাগিব বোলা নিশ্চিত কৰক।",
-  "physicalBackupTag": "বিশ্বাসহীন (সময় লওক)",
-  "howToDecideButton": "কেনেকৈ সিদ্ধান্ত ল'ব?",
-  "backupBestPracticesTitle": "বেকআপৰ সৰ্বোত্তম পদ্ধতি",
-  "lastBackupTestLabel": "শেষ বেকআপ পৰীক্ষা: {date}",
-  "@lastBackupTestLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "backupInstruction1": "যদি আপুনি আপোনাৰ 12 শব্দৰ বেকআপ হেৰুৱায়, আপুনি Bitcoin Wallet-লৈ প্ৰৱেশ পুনৰুদ্ধাৰ কৰিব নোৱাৰিব।",
-  "backupInstruction2": "বেকআপ নোহোৱাকৈ, যদি আপুনি আপোনাৰ ফোন হেৰুৱায় বা ভাঙে, বা যদি আপুনি Bull Bitcoin এপ্প আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাব।",
-  "backupInstruction3": "আপোনাৰ 12 শব্দৰ বেকআপত প্ৰৱেশ থকা যিকোনো ব্যক্তিয়ে আপোনাৰ bitcoin চুৰি কৰিব পাৰে। ভালদৰে লুকুৱাই ৰাখক।",
-  "backupInstruction4": "আপোনাৰ বেকআপৰ ডিজিটেল কপি নকৰিব। কাগজত লিখক, বা ধাতুত খোদিত কৰক।",
-  "backupButton": "বেকআপ কৰক",
-  "backupCompletedTitle": "বেকআপ সম্পন্ন হৈছে!",
-  "backupCompletedDescription": "এতিয়া আপোনাৰ বেকআপ পৰীক্ষা কৰোঁ আহক যাতে সকলো ঠিকমতে কৰা হৈছে।",
-  "testBackupButton": "বেকআপ পৰীক্ষা কৰক",
-  "keyServerLabel": "Key Server ",
-  "physicalBackupStatusLabel": "ভৌতিক বেকআপ",
-  "encryptedVaultStatusLabel": "এনক্ৰিপ্টেড Vault",
-  "testedStatus": "পৰীক্ষিত",
-  "notTestedStatus": "পৰীক্ষা কৰা হোৱা নাই",
-  "startBackupButton": "বেকআপ আৰম্ভ কৰক",
-  "exportVaultButton": "Vault ৰপ্তানি কৰক",
-  "exportingVaultButton": "ৰপ্তানি হৈ আছে...",
-  "revealingVaultKeyButton": "প্ৰকাশ কৰা হৈ আছে...",
-  "errorLabel": "ত্ৰুটি",
-  "backupKeyTitle": "বেকআপ Key",
-  "failedToDeriveBackupKey": "বেকআপ key উলিয়াব পৰা নগ'ল",
-  "securityWarningTitle": "সুৰক্ষা সতৰ্কবাণী",
   "backupKeyWarningMessage": "সতৰ্কবাণী: আপুনি বেকআপ key ক'ত সংৰক্ষণ কৰিছে সেই বিষয়ে সাৱধান হওক।",
   "backupKeySeparationWarning": "অতি গুৰুত্বপূৰ্ণ যে আপুনি বেকআপ key আৰু বেকআপ ফাইল একেটা ঠাইতে সংৰক্ষণ নকৰে। সদায় সেইবোৰ পৃথক ডিভাইচত বা পৃথক cloud প্ৰদানকৰ্তাত ৰাখক।",
   "backupKeyExampleWarning": "উদাহৰণস্বৰূপে, যদি আপুনি বেকআপ ফাইলৰ বাবে Google Drive ব্যৱহাৰ কৰিছে, তেন্তে বেকআপ key-ৰ বাবে Google Drive ব্যৱহাৰ নকৰিব।",
-  "cancelButton": "বাতিল কৰক",
   "continueButton": "অব্যাহত ৰাখক",
-  "testWalletTitle": "{walletName} পৰীক্ষা কৰক",
-  "@testWalletTitle": {
-    "description": "Title for testing wallet backup",
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
   "confirmButton": "নিশ্চিত কৰক",
-  "recoveryPhraseTitle": "আপোনাৰ recovery phrase সঠিক ক্ৰমত লিখি ৰাখক\n",
-  "storeItSafelyMessage": "ইয়াক কোনো সুৰক্ষিত ঠাইত সংৰক্ষণ কৰক।",
-  "doNotShareWarning": "কাৰো সৈতে ভাগ নকৰিব",
-  "transcribeLabel": "লিখি লওক",
-  "digitalCopyLabel": "ডিজিটেল কপি",
-  "screenshotLabel": "Screenshot",
-  "nextButton": "পৰৱৰ্তী",
-  "tapWordsInOrderTitle": "recovery শব্দবোৰ সঠিক ক্ৰমত টেপ কৰক\n",
-  "whatIsWordNumberPrompt": "{number} নম্বৰ শব্দটো কি?",
-  "@whatIsWordNumberPrompt": {
-    "description": "Prompt asking for specific word number",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "allWordsSelectedMessage": "আপুনি সকলো শব্দ বাছনি কৰিছে",
-  "verifyButton": "যাচাই কৰক",
   "passphraseLabel": "Passphrase",
-  "testYourWalletTitle": "আপোনাৰ wallet পৰীক্ষা কৰক",
-  "vaultSuccessfullyImported": "আপোনাৰ vault সফলতাৰে আমদানি কৰা হৈছে",
-  "backupIdLabel": "বেকআপ ID:",
-  "createdAtLabel": "তৈয়াৰ হোৱাৰ তাৰিখ:",
-  "enterBackupKeyManuallyButton": "বেকআপ key হাতেৰে দিয়ক >>",
-  "decryptVaultButton": "Vault ডিক্ৰিপ্ট কৰক",
-  "testCompletedSuccessTitle": "পৰীক্ষা সফলতাৰে সম্পন্ন হৈছে!",
-  "testCompletedSuccessMessage": "আপুনি হেৰুওৱা Bitcoin wallet পুনৰ প্ৰাপ্ত কৰিব পাৰিব",
-  "gotItButton": "বুজিলোঁ",
-  "enterBackupKeyManuallyTitle": "বেকআপ key হাতেৰে দিয়ক",
-  "enterBackupKeyManuallyDescription": "যদি আপুনি বেকআপ key ৰপ্তানি কৰি নিজে পৃথক ঠাইত সংৰক্ষণ কৰিছে, তেন্তে ইয়াত হাতেৰে দিব পাৰে। অন্যথা, আগৰ স্ক্ৰীনলৈ উভতি যাওক।",
-  "enterBackupKeyLabel": "বেকআপ key দিয়ক",
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2…",
-  "automaticallyFetchKeyButton": "স্বয়ংক্ৰিয়ভাৱে key আনক >>",
-  "enterYourPinTitle": "আপোনাৰ {pinOrPassword} দিয়ক",
-  "@enterYourPinTitle": {
-    "description": "Title for entering PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterYourBackupPinTitle": "আপোনাৰ বেকআপ {pinOrPassword} দিয়ক",
-  "@enterYourBackupPinTitle": {
-    "description": "Title for entering backup PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinToContinueMessage": "অব্যাহত ৰাখিবলৈ আপোনাৰ {pinOrPassword} দিয়ক",
-  "@enterPinToContinueMessage": {
-    "description": "Message prompting user to enter PIN/password to continue",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "testBackupPinMessage": "আপোনাৰ বেকআপ {pinOrPassword} মনত আছে নে নাই পৰীক্ষা কৰক",
-  "@testBackupPinMessage": {
-    "description": "Message prompting user to test backup PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordLabel": "পাছৱৰ্ড",
-  "pickPasswordInsteadButton": "পৰিৱৰ্তে পাছৱৰ্ড বাছক >>",
-  "pickPinInsteadButton": "পৰিৱৰ্তে PIN বাছক >>",
-  "recoverYourWalletTitle": "আপোনাৰ wallet পুনৰুদ্ধাৰ কৰক",
-  "recoverViaCloudDescription": "আপোনাৰ PIN ব্যৱহাৰ কৰি cloud-ৰ জৰিয়তে বেকআপ পুনৰুদ্ধাৰ কৰক।",
-  "recoverVia12WordsDescription": "12 টা শব্দৰ জৰিয়তে আপোনাৰ wallet পুনৰুদ্ধাৰ কৰক।",
-  "recoverButton": "পুনৰুদ্ধাৰ কৰক",
-  "recoverWalletButton": "Wallet পুনৰুদ্ধাৰ কৰক",
-  "howToDecideBackupTitle": "কেনেকৈ সিদ্ধান্ত লব",
-  "howToDecideBackupText1": "মানুহে Bitcoin হেৰুওৱাৰ এটা সাধাৰণ কাৰণ হ'ল ভৌতিক বেকআপ হেৰুওৱা। যিকোনো মানুহে আপোনাৰ ভৌতিক বেকআপ বিচাৰি পালে আপোনাৰ সকলো Bitcoin লৈ যাব পাৰিব। যদি আপুনি নিশ্চিত যে ভালকৈ লুকাই ৰাখিব পাৰিব আৰু কেতিয়াও হেৰাব নিদিব, তেন্তে ই এটা ভাল বিকল্প।",
-  "howToDecideBackupText2": "এনক্ৰিপ্টেড vault-এ চোৰক আপোনাৰ বেকআপ চুৰি কৰাৰ পৰা ৰক্ষা কৰে। ই আপোনাক আকস্মিকভাৱে বেকআপ হেৰুওৱাৰ পৰাও ৰক্ষা কৰে কাৰণ ই cloud-ত সংৰক্ষিত থাকিব। Google বা Apple-ৰ দৰে cloud সংৰক্ষণ প্ৰদানকৰ্তাৰ আপোনাৰ Bitcoin-লৈ প্ৰৱেশ নাথাকিব কাৰণ এনক্ৰিপশ্যন পাছৱৰ্ড অতি শক্তিশালী।",
-  "physicalBackupRecommendation": "ভৌতিক বেকআপ: ",
-  "physicalBackupRecommendationText": "আপুনি আপোনাৰ Bitcoin seed শব্দবোৰ লুকাই ৰখা আৰু সংৰক্ষণ কৰাৰ নিজৰ অপাৰেশ্যনেল সুৰক্ষা সক্ষমতাৰ প্ৰতি আত্মবিশ্বাসী।",
-  "encryptedVaultRecommendation": "এনক্ৰিপ্টেড vault: ",
-  "encryptedVaultRecommendationText": "আপুনি নিশ্চিত নহয় আৰু বেকআপ সুৰক্ষা পদ্ধতিৰ বিষয়ে জানিবলৈ আৰু সময়ৰ প্ৰয়োজন।",
-  "visitRecoverBullMessage": "অধিক তথ্যৰ বাবে recoverbull.com চাওক।",
-  "howToDecideVaultLocationText1": "Google বা Apple-ৰ দৰে cloud সংৰক্ষণ প্ৰদানকৰ্তাসকলৰ আপোনাৰ Bitcoin-লৈ প্ৰৱেশাধিকাৰ নাথাকিব কাৰণ এনক্ৰিপশ্যন পাছৱৰ্ড অতি শক্তিশালী।",
-  "howToDecideVaultLocationText2": "আপুনি কোন ঠাই বাছনি কৰিছে তাৰ ওপৰত নিৰ্ভৰ কৰি এটা কাস্টম ঠাই অনেক বেছি সুৰক্ষিত হ'ব পাৰে।",
-  "customLocationRecommendation": "কাস্টম ঠাই: ",
-  "customLocationRecommendationText": "আপুনি আত্মবিশ্বাসী যে vault ফাইলটো নেহেৰাব আৰু ফোন হেৰালেও সেইটো প্ৰৱেশযোগ্য হৈ থাকিব।",
-  "googleAppleCloudRecommendation": "Google বা Apple cloud: ",
-  "googleAppleCloudRecommendationText": "আপুনি নিশ্চিত হ'ব বিচাৰে যে ডিভাইচ হেৰালেও vault ফাইলটো কেতিয়াও হেৰাব নাযায়।",
-  "chooseVaultLocationTitle": "Vault ৰ ঠাই বাছনি কৰক",
-  "lastKnownEncryptedVault": "শেষবাৰ জনা এনক্ৰিপ্টেড Vault: {date}",
-  "@lastKnownEncryptedVault": {
-    "description": "Label showing last known encrypted vault date",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "googleDriveSignInMessage": "আপুনি Google Drive-ত ছাইন-ইন কৰিব লাগিব",
-  "googleDrivePrivacyMessage": "Google-এ এই এপৰ সৈতে ব্যক্তিগত তথ্য ভাগ কৰিবলৈ কব।",
-  "informationWillNotLeave": "এই তথ্য ",
-  "willNot": "নাযাব ",
-  "leaveYourPhone": "আপোনাৰ ফোনৰ বাহিৰলৈ আৰু ",
   "never": "কেতিয়াও ",
-  "sharedWithBullBitcoin": "Bull Bitcoin-ৰ সৈতে ভাগ কৰা নহয়।",
-  "savingToDevice": "আপোনাৰ ডিভাইচত সংৰক্ষণ হৈ আছে।",
-  "loadingBackupFile": "বেকআপ ফাইল লোড হৈ আছে...",
-  "pleaseWaitFetching": "অনুগ্ৰহ কৰি অপেক্ষা কৰক, আপোনাৰ বেকআপ ফাইল আনি আছোঁ।",
-  "googleDriveProvider": "Google Drive",
-  "appleICloudProvider": "Apple iCloud",
-  "customLocationProvider": "কাস্টম ঠাই",
-  "quickAndEasyTag": "দ্ৰুত আৰু সহজ",
-  "takeYourTimeTag": "সময় লওক",
-  "customLocationTitle": "কাস্টম ঠাই",
-  "recoverWalletScreenTitle": "Wallet পুনৰুদ্ধাৰ কৰক",
-  "chooseAccessPinTitle": "প্ৰৱেশ {pinOrPassword} বাছনি কৰক",
-  "@chooseAccessPinTitle": {
-    "description": "Title for choosing access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "memorizePasswordWarning": "wallet-লৈ প্ৰৱেশ পুনৰুদ্ধাৰ কৰিবলৈ আপুনি এই {pinOrPassword} মনত ৰাখিব লাগিব। ই কমেও 6 অংকৰ হ'ব লাগিব। যদি এই {pinOrPassword} হেৰায় তেন্তে আপুনি বেকআপ পুনৰুদ্ধাৰ কৰিব নোৱাৰিব।",
-  "@memorizePasswordWarning": {
-    "description": "Warning about memorizing PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordTooCommonError": "এই {pinOrPassword} অতি সাধাৰণ। অনুগ্ৰহ কৰি এটা বেলেগ বাছক।",
-  "@passwordTooCommonError": {
-    "description": "Error message for common password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "passwordMinLengthError": "{pinOrPassword} কমেও 6 অংকৰ দীঘল হ'ব লাগিব",
-  "@passwordMinLengthError": {
-    "description": "Error message for password minimum length",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pickPasswordOrPinButton": "পৰিৱৰ্তে {pinOrPassword} বাছক >>",
-  "@pickPasswordOrPinButton": {
-    "description": "Button to switch between PIN and password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
-  "confirmAccessPinTitle": "প্ৰৱেশ {pinOrPassword} নিশ্চিত কৰক",
-  "@confirmAccessPinTitle": {
-    "description": "Title for confirming access PIN or password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "enterPinAgainMessage": "অব্যাহত ৰাখিবলৈ আপোনাৰ {pinOrPassword} পুনৰ দিয়ক।",
-  "@enterPinAgainMessage": {
-    "description": "Message asking to re-enter PIN/password",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "usePasswordInsteadButton": "পৰিৱৰ্তে {pinOrPassword} ব্যৱহাৰ কৰক >>",
-  "@usePasswordInsteadButton": {
-    "description": "Button to use password/PIN instead",
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",
   "bip85NoDefaultWalletError": "কোনো ডিফ'ল্ট Bitcoin ৱালেট পোৱা নগ'ল। অনুগ্ৰহ কৰি এটা ডিফ'ল্ট ৱালেট ছেট কৰক আৰু পুনৰ চেষ্টা কৰক।",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "connectingToKeyServer": "Tor ৰ যোগেদি Key Server ৰ সৈতে সংযোগ কৰি আছে।\nইয়াত এক মিনিটলৈকে সময় লাগিব পাৰে।",
-  "@connectingToKeyServer": {
-    "description": "Message shown while connecting to key server via Tor"
-  },
-  "anErrorOccurred": "এটা ত্ৰুটি ঘটিছে",
-  "@anErrorOccurred": {
-    "description": "Generic error message"
   },
   "swapInternalTransferTitle": "অভ্যন্তৰীণ Swap",
   "@swapInternalTransferTitle": {
@@ -611,14 +265,6 @@
   "@swapTransferAmount": {
     "description": "Label for amount input field"
   },
-  "swapYouPay": "আপুনি পৰিশোধ কৰিব",
-  "@swapYouPay": {
-    "description": "Label in swap card for payment amount"
-  },
-  "swapYouReceive": "আপুনি পাব",
-  "@swapYouReceive": {
-    "description": "Label in swap card for receiving amount"
-  },
   "swapAvailableBalance": "উপলব্ধ বেলেঞ্চ",
   "@swapAvailableBalance": {
     "description": "Available balance label"
@@ -634,10 +280,6 @@
   "swapContinueButton": "অব্যাহত ৰাখক",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
-  },
-  "swapGoHomeButton": "ঘৰলৈ যাওক",
-  "@swapGoHomeButton": {
-    "description": "Button to return home from progress page"
   },
   "swapTransferPendingTitle": "Swap বিচাৰাধীন",
   "@swapTransferPendingTitle": {
@@ -701,10 +343,6 @@
       }
     }
   },
-  "swapErrorInsufficientFunds": "লেনদেন তৈয়াৰ কৰিব পৰা নগ'ল। সম্ভৱতঃ মাচুল আৰু পৰিমাণ বহন কৰিবলৈ যথেষ্ট পুঁজি নাই।",
-  "@swapErrorInsufficientFunds": {
-    "description": "Error when transaction cannot be built due to insufficient funds"
-  },
   "swapTransferTitle": "Swap",
   "@swapTransferTitle": {
     "description": "AppBar title on the main swap page"
@@ -738,42 +376,6 @@
   "@swapExternalAddressHint": {
     "description": "Hint text for external address input"
   },
-  "swapValidationEnterAmount": "অনুগ্ৰহ কৰি এটা পৰিমাণ দিয়ক",
-  "@swapValidationEnterAmount": {
-    "description": "Validation error when amount is empty"
-  },
-  "swapValidationPositiveAmount": "এটা ধনাত্মক পৰিমাণ দিয়ক",
-  "@swapValidationPositiveAmount": {
-    "description": "Validation error when amount is not positive"
-  },
-  "swapValidationInsufficientBalance": "অপৰ্যাপ্ত বেলেঞ্চ",
-  "@swapValidationInsufficientBalance": {
-    "description": "Validation error when amount exceeds wallet balance"
-  },
-  "swapValidationMinimumAmount": "ন্যূনতম পৰিমাণ হ'ল {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "description": "Validation error when amount is below minimum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "swapValidationMaximumAmount": "সৰ্বোচ্চ পৰিমাণ হ'ল {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "description": "Validation error when amount exceeds maximum",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "swapValidationSelectFromWallet": "অনুগ্ৰহ কৰি ইয়াৰ পৰা Swap কৰিবলৈ এটা ৱালেট বাছনি কৰক",
   "@swapValidationSelectFromWallet": {
     "description": "Validation error when no source wallet selected"
@@ -785,79 +387,6 @@
   "swapDoNotUninstallWarning": "Swap সম্পূৰ্ণ নোহোৱালৈকে এপ্টো আনইনষ্টল নকৰিব!",
   "@swapDoNotUninstallWarning": {
     "description": "Warning message during pending transfer"
-  },
-  "pinSecurityTitle": "সুৰক্ষা PIN",
-  "@pinSecurityTitle": {
-    "description": "AppBar title for PIN settings screen"
-  },
-  "pinManageDescription": "আপোনাৰ সুৰক্ষা PIN পৰিচালনা কৰক",
-  "@pinManageDescription": {
-    "description": "Headline text on PIN settings screen"
-  },
-  "pinProtectionDescription": "আপোনাৰ PIN আপোনাৰ ৱালেট আৰু ছেটিংছলৈ প্ৰৱেশ সুৰক্ষিত কৰে। ইয়াক মনত ৰখাকৈ বাছক।",
-  "@pinProtectionDescription": {
-    "description": "Informational text explaining PIN purpose"
-  },
-  "pinButtonChange": "PIN সলনি কৰক",
-  "@pinButtonChange": {
-    "description": "Button label when PIN already exists"
-  },
-  "pinButtonCreate": "PIN সৃষ্টি কৰক",
-  "@pinButtonCreate": {
-    "description": "Button label when no PIN exists"
-  },
-  "pinButtonRemove": "সুৰক্ষা PIN আঁতৰাওক",
-  "@pinButtonRemove": {
-    "description": "Button label to delete existing PIN"
-  },
-  "pinAuthenticationTitle": "প্ৰমাণীকৰণ",
-  "@pinAuthenticationTitle": {
-    "description": "AppBar title for create/confirm PIN screens"
-  },
-  "pinCreateHeadline": "নতুন PIN সৃষ্টি কৰক",
-  "@pinCreateHeadline": {
-    "description": "Headline text on PIN creation screen"
-  },
-  "pinValidationError": "PIN কমেও {minLength} সংখ্যাৰ দীঘল হ'ব লাগিব",
-  "@pinValidationError": {
-    "description": "Error message when PIN is too short",
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
-  "pinButtonContinue": "অব্যাহত ৰাখক",
-  "@pinButtonContinue": {
-    "description": "Button label to proceed after entering new PIN"
-  },
-  "pinConfirmHeadline": "নতুন PIN নিশ্চিত কৰক",
-  "@pinConfirmHeadline": {
-    "description": "Headline text on PIN confirmation screen"
-  },
-  "pinConfirmMismatchError": "PIN মিলা নাই",
-  "@pinConfirmMismatchError": {
-    "description": "Error message when confirmation PIN doesn't match original"
-  },
-  "pinButtonConfirm": "নিশ্চিত কৰক",
-  "@pinButtonConfirm": {
-    "description": "Button label to submit confirmed PIN"
-  },
-  "pinStatusLoading": "লোড হৈ আছে",
-  "@pinStatusLoading": {
-    "description": "Status screen title during initialization"
-  },
-  "pinStatusCheckingDescription": "PIN স্থিতি পৰীক্ষা কৰি আছে",
-  "@pinStatusCheckingDescription": {
-    "description": "Status screen description during initialization"
-  },
-  "pinStatusProcessing": "প্ৰক্ৰিয়াকৰণ হৈ আছে",
-  "@pinStatusProcessing": {
-    "description": "Status screen title during PIN save/delete operations"
-  },
-  "pinStatusSettingUpDescription": "আপোনাৰ PIN কোড ছেটআপ কৰি আছে",
-  "@pinStatusSettingUpDescription": {
-    "description": "Status screen description during PIN save/delete operations"
   },
   "autoswapSettingsTitle": "স্বয়ংক্ৰিয় Swap ছেটিংছ",
   "@autoswapSettingsTitle": {
@@ -911,10 +440,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin ৱালেট",
-  "@autoswapRecipientWalletDefaultLabel": {
-    "description": "Default label shown for wallets without a custom label in the dropdown"
-  },
   "autoswapAlwaysBlockLabel": "সদায় উচ্চ মাচুল বাধা দিয়ক",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
@@ -935,10 +460,6 @@
   "@autoswapWarningCardTitle": {
     "description": "Title text shown on the autoswap warning card on home screen"
   },
-  "autoswapWarningCardSubtitle": "অধিক জানিবলৈ, নিষ্ক্ৰিয় বা কনফিগাৰ কৰিবলৈ ক্লিক কৰক",
-  "@autoswapWarningCardSubtitle": {
-    "description": "Subtitle text shown on the autoswap warning card on home screen"
-  },
   "autoswapActiveCardTitle": "Autoswap সক্ৰিয় আছে",
   "@autoswapActiveCardTitle": {
     "description": "Title text shown when autoswap is enabled and active"
@@ -955,33 +476,13 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "autoswapWarningExplanationBold": "স্বয়ংক্ৰিয়ভাৱে",
-  "@autoswapWarningExplanationBold": {
-    "description": "The word 'automatically' to be displayed in bold"
-  },
-  "autoswapWarningDontShowAgain": "এই সতৰ্কবাণী পুনৰ নেদেখুৱাব।",
-  "@autoswapWarningDontShowAgain": {
-    "description": "Checkbox label for dismissing the autoswap warning"
-  },
   "autoswapWarningSettingsLink": "মোক autoswap ছেটিংছলৈ লৈ যাওক",
   "@autoswapWarningSettingsLink": {
     "description": "Link text to navigate to autoswap settings from the warning bottom sheet"
   },
-  "autoswapWarningOkButton": "ঠিক আছে",
-  "@autoswapWarningOkButton": {
-    "description": "OK button label in the autoswap warning bottom sheet"
-  },
   "autoswapInfoTitle": "Autoswap পৰামৰ্শযোগ্য",
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
-  },
-  "autoswapInfoDismissButton": "হয়, ধন্যবাদ",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
-  "autoswapInfoSettingsButton": "নহয়, মই বিপদ বুজি পাওঁ",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to disable autoswap"
   },
   "autoswapInfoRemindLater": "Autoswap ছেটিংছ কনফিগাৰ কৰক",
   "@autoswapInfoRemindLater": {
@@ -1038,21 +539,9 @@
   "@bitboxScreenDefaultWalletLabel": {
     "description": "Default label for imported BitBox wallet"
   },
-  "advancedOptionsTitle": "উন্নত বিকল্পসমূহ",
-  "@advancedOptionsTitle": {
-    "description": "Bottom sheet header/title for advanced sending options"
-  },
-  "replaceByFeeActivatedLabel": "Replace-by-fee সক্রিয় কৰা হৈছে",
-  "@replaceByFeeActivatedLabel": {
-    "description": "Label for RBF toggle switch"
-  },
   "replaceByFeeBroadcastButton": "Broadcast কৰক",
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
-  },
-  "replaceByFeeCustomFeeTitle": "কাষ্টম ফি",
-  "@replaceByFeeCustomFeeTitle": {
-    "description": "Title for custom fee input section"
   },
   "replaceByFeeErrorFeeRateTooLow": "আপুনি মূল লেনদেনৰ তুলনাত কমেও ১ sat/vbyte ফি হাৰ বৃদ্ধি কৰিব লাগিব",
   "@replaceByFeeErrorFeeRateTooLow": {
@@ -1083,49 +572,21 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "replaceByFeeSatsVbUnit": "sats/vB",
-  "@replaceByFeeSatsVbUnit": {
-    "description": "Unit label for satoshis per virtual byte"
-  },
   "replaceByFeeScreenTitle": "Replace by fee",
   "@replaceByFeeScreenTitle": {
     "description": "Screen title for replace by fee feature"
-  },
-  "selectCoinsManuallyLabel": "মেনুৱেলি কয়েন নিৰ্বাচন কৰক",
-  "@selectCoinsManuallyLabel": {
-    "description": "List tile option to manually select UTXOs"
   },
   "doneButton": "সম্পন্ন",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "confirmLogoutTitle": "লগআউট নিশ্চিত কৰক",
-  "@confirmLogoutTitle": {
-    "description": "Dialog title for logout confirmation"
-  },
   "confirmLogoutMessage": "আপুনি নিশ্চিতনে আপোনাৰ Bull Bitcoin একাউণ্টৰ পৰা লগআউট কৰিব বিচাৰে? Exchange সুবিধাসমূহ ব্যৱহাৰ কৰিবলৈ আপুনি পুনৰ লগইন কৰিব লাগিব।",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
   },
-  "logoutButton": "লগআউট",
-  "@logoutButton": {
-    "description": "Button to confirm logout action"
-  },
-  "comingSoonDefaultMessage": "এই সুবিধাটো বৰ্তমান বিকাশাধীন আৰু অতি সোনকালে উপলব্ধ হ'ব।",
-  "@comingSoonDefaultMessage": {
-    "description": "Default message for features under development"
-  },
-  "featureComingSoonTitle": "সুবিধা অতি সোনকালে আহিব",
-  "@featureComingSoonTitle": {
-    "description": "Title for coming soon bottom sheet"
-  },
   "okButton": "ঠিক আছে",
   "@okButton": {
     "description": "Button to dismiss coming soon message"
-  },
-  "loginButton": "লগইন",
-  "@loginButton": {
-    "description": "Button to navigate to login screen"
   },
   "selectAmountTitle": "পৰিমাণ নিৰ্বাচন কৰক",
   "@selectAmountTitle": {
@@ -1156,10 +617,6 @@
   "@addressViewChangeType": {
     "description": "Address type label for internal/change addresses"
   },
-  "pasteInputDefaultHint": "এটা পেমেণ্ট ঠিকনা বা invoice পেষ্ট কৰক",
-  "@pasteInputDefaultHint": {
-    "description": "Default placeholder hint for paste input field"
-  },
   "copyDialogButton": "কপি কৰক",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
@@ -1180,10 +637,6 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "viewLogsLabel": "লগ চাওক",
-  "@viewLogsLabel": {
-    "description": "List tile label to view logs inline or in viewer"
-  },
   "errorSharingLogsMessage": "লগ শ্বেয়াৰ কৰোঁতে ত্ৰুটি: {error}",
   "@errorSharingLogsMessage": {
     "description": "Error message when log sharing fails",
@@ -1192,22 +645,6 @@
         "type": "String"
       }
     }
-  },
-  "tryAgainButton": "পুনৰ চেষ্টা কৰক",
-  "@tryAgainButton": {
-    "description": "Default button text for error state"
-  },
-  "errorGenericTitle": "অ'! কিবা এটা ভুল হৈছে",
-  "@errorGenericTitle": {
-    "description": "Generic error title when hasError is true"
-  },
-  "confirmSendTitle": "প্ৰেৰণ নিশ্চিত কৰক",
-  "@confirmSendTitle": {
-    "description": "Title for send confirmation screen when sending bitcoin"
-  },
-  "confirmTransferTitle": "Transfer নিশ্চিত কৰক",
-  "@confirmTransferTitle": {
-    "description": "Title for confirmation screen when transferring between wallets"
   },
   "fromLabel": "প্ৰেৰক",
   "@fromLabel": {
@@ -1221,104 +658,9 @@
   "@amountLabel": {
     "description": "Label for transaction amount display"
   },
-  "networkFeesLabel": "নেটৱৰ্ক ফি",
-  "@networkFeesLabel": {
-    "description": "Label for network transaction fees in onchain send"
-  },
-  "feePriorityLabel": "ফি অগ্ৰাধিকাৰ",
-  "@feePriorityLabel": {
-    "description": "Label for fee selection priority option"
-  },
-  "transferIdLabel": "Transfer ID",
-  "@transferIdLabel": {
-    "description": "Label for swap transfer ID"
-  },
-  "totalFeesLabel": "মুঠ ফি",
-  "@totalFeesLabel": {
-    "description": "Label for total fees in lightning swap"
-  },
-  "totalFeeLabel": "মুঠ ফি",
-  "@totalFeeLabel": {
-    "description": "Label for expandable total fee breakdown in swap"
-  },
-  "networkFeeLabel": "নেটৱৰ্ক ফি",
-  "@networkFeeLabel": {
-    "description": "Breakdown component showing network fee portion"
-  },
-  "transferFeeLabel": "Transfer ফি",
-  "@transferFeeLabel": {
-    "description": "Breakdown component showing Boltz transfer fee portion"
-  },
-  "confirmButtonLabel": "নিশ্চিত কৰক",
-  "@confirmButtonLabel": {
-    "description": "Button label to confirm and execute the transaction"
-  },
-  "satsSuffix": " sats",
-  "@satsSuffix": {
-    "description": "Unit suffix for satoshi amounts"
-  },
-  "approximateFiatPrefix": "~",
-  "@approximateFiatPrefix": {
-    "description": "Prefix indicating approximate fiat equivalent value"
-  },
-  "routeErrorMessage": "পৃষ্ঠা পোৱা নগ'ল",
-  "@routeErrorMessage": {
-    "description": "Error message displayed when user navigates to non-existent route"
-  },
   "sendCoinControl": "Coin Control",
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
-  },
-  "sendSelectCoins": "কয়েন নিৰ্বাচন কৰক",
-  "@sendSelectCoins": {
-    "description": "Button to open UTXO selector"
-  },
-  "sendSelectedCoins": "{count} টা কয়েন নিৰ্বাচিত",
-  "@sendSelectedCoins": {
-    "description": "Label showing number of UTXOs selected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendClearSelection": "নিৰ্বাচন মচক",
-  "@sendClearSelection": {
-    "description": "Button to deselect all UTXOs"
-  },
-  "sendCoinAmount": "পৰিমাণ: {amount}",
-  "@sendCoinAmount": {
-    "description": "Label for UTXO amount",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "sendCoinConfirmations": "{count} টা নিশ্চিতকৰণ",
-  "@sendCoinConfirmations": {
-    "description": "Label for UTXO confirmation count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sendUnconfirmed": "অনিশ্চিত",
-  "@sendUnconfirmed": {
-    "description": "Status for 0-conf UTXO"
-  },
-  "sendFrozenCoin": "জমা কৰা",
-  "@sendFrozenCoin": {
-    "description": "Status for manually frozen UTXO"
-  },
-  "sendFreezeCoin": "কয়েন জমা কৰক",
-  "@sendFreezeCoin": {
-    "description": "Action to prevent UTXO from being spent"
-  },
-  "sendUnfreezeCoin": "কয়েন মুকলি কৰক",
-  "@sendUnfreezeCoin": {
-    "description": "Action to allow spending frozen UTXO"
   },
   "sendSubmarineSwap": "Submarine Swap",
   "@sendSubmarineSwap": {
@@ -1345,15 +687,6 @@
       }
     }
   },
-  "sendSwapTimeEstimate": "আনুমানিক সময়: {time}",
-  "@sendSwapTimeEstimate": {
-    "description": "Expected swap duration",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendConfirmSwap": "Swap নিশ্চিত কৰক",
   "@sendConfirmSwap": {
     "description": "Button to proceed with swap"
@@ -1366,147 +699,21 @@
   "@sendSwapTimeout": {
     "description": "Error when swap expires"
   },
-  "sendCustomFeeRate": "কাষ্টম ফি হাৰ",
-  "@sendCustomFeeRate": {
-    "description": "Option to manually set fee"
-  },
-  "sendFeeRateTooLow": "ফি হাৰ অতি কম",
-  "@sendFeeRateTooLow": {
-    "description": "Error for insufficient fee"
-  },
-  "sendFeeRateTooHigh": "ফি হাৰ অতি বেছি যেন লাগিছে",
-  "@sendFeeRateTooHigh": {
-    "description": "Warning for excessive fee"
-  },
-  "sendRecommendedFee": "পৰামৰ্শিত: {rate} sat/vB",
-  "@sendRecommendedFee": {
-    "description": "Suggested fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "sendEconomyFee": "সাশ্ৰয়ী",
   "@sendEconomyFee": {
     "description": "Lowest fee tier"
-  },
-  "sendNormalFee": "সাধাৰণ",
-  "@sendNormalFee": {
-    "description": "Standard fee tier"
   },
   "sendFastFee": "দ্ৰুত",
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendHardwareWallet": "Hardware Wallet",
-  "@sendHardwareWallet": {
-    "description": "Option to sign with hardware device"
-  },
-  "sendConnectDevice": "ডিভাইচ সংযুক্ত কৰক",
-  "@sendConnectDevice": {
-    "description": "Prompt to plug in hardware wallet"
-  },
-  "sendDeviceConnected": "ডিভাইচ সংযুক্ত হৈছে",
-  "@sendDeviceConnected": {
-    "description": "Status when hardware wallet is detected"
-  },
-  "sendDeviceDisconnected": "ডিভাইচ বিচ্ছিন্ন হৈছে",
-  "@sendDeviceDisconnected": {
-    "description": "Error when hardware wallet unplugged"
-  },
-  "sendVerifyOnDevice": "ডিভাইচত যাচাই কৰক",
-  "@sendVerifyOnDevice": {
-    "description": "Instruction to check hardware wallet screen"
-  },
-  "sendSigningTransaction": "লেনদেন স্বাক্ষৰ কৰা হৈছে...",
-  "@sendSigningTransaction": {
-    "description": "Status while hardware wallet signs"
-  },
-  "sendSignatureReceived": "স্বাক্ষৰ প্ৰাপ্ত হৈছে",
-  "@sendSignatureReceived": {
-    "description": "Success after hardware wallet signs"
-  },
-  "sendSigningFailed": "স্বাক্ষৰ বিফল হৈছে",
-  "@sendSigningFailed": {
-    "description": "Error during hardware wallet signing"
-  },
-  "sendUserRejected": "ডিভাইচত ব্যৱহাৰকাৰীয়ে প্ৰত্যাখ্যান কৰিছে",
-  "@sendUserRejected": {
-    "description": "Error when user declines on hardware wallet"
-  },
-  "sendBuildingTransaction": "লেনদেন নিৰ্মাণ কৰা হৈছে...",
-  "@sendBuildingTransaction": {
-    "description": "Status while constructing transaction"
-  },
-  "sendTransactionBuilt": "লেনদেন সাজু",
-  "@sendTransactionBuilt": {
-    "description": "Success after transaction constructed"
-  },
-  "sendBuildFailed": "লেনদেন নিৰ্মাণ কৰিবলৈ বিফল হৈছে",
-  "@sendBuildFailed": {
-    "description": "Error during transaction construction"
-  },
-  "sendInsufficientFunds": "অপৰ্যাপ্ত ধন",
-  "@sendInsufficientFunds": {
-    "description": "Error when balance too low"
-  },
-  "sendDustAmount": "পৰিমাণ অতি সৰু (dust)",
-  "@sendDustAmount": {
-    "description": "Error for uneconomical amount"
-  },
-  "sendOutputTooSmall": "আউটপুট dust সীমাতকৈ কম",
-  "@sendOutputTooSmall": {
-    "description": "Error for tiny output amount"
-  },
-  "sendScheduledPayment": "নিৰ্ধাৰিত পেমেণ্ট",
-  "@sendScheduledPayment": {
-    "description": "Feature to delay transaction"
-  },
-  "sendScheduleFor": "{date} ৰ বাবে নিৰ্ধাৰণ কৰক",
-  "@sendScheduleFor": {
-    "description": "Label for scheduled date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapId": "Swap ID",
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "প্ৰেৰণ পৰিমাণ",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "গ্ৰহণ পৰিমাণ",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "প্ৰেৰণ নেটৱৰ্ক ফি",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap ফী",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "এইটো প্ৰেৰণ কৰা পৰিমাণৰ পৰা কটা মুঠ ফি",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "গ্ৰহণ নেটৱৰ্ক ফি",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক ফি",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
-  },
-  "sendConfirmSend": "প্ৰেৰণ নিশ্চিত কৰক",
-  "@sendConfirmSend": {
-    "description": "Title for send confirmation screen"
   },
   "sendSelfTransfer": "নিজলৈ Transfer",
   "@sendSelfTransfer": {
@@ -1519,10 +726,6 @@
   "sendBroadcastingTransaction": "লেনদেন broadcast কৰা হৈছে।",
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
-  },
-  "sendCoordinatingPayjoinTransaction": "Payjoin লেনদেন সমন্বয় কৰা হৈছে।",
-  "@sendCoordinatingPayjoinTransaction": {
-    "description": "Message shown while coordinating Payjoin send transaction"
   },
   "sendSwapInProgressInvoice": "Swap চলি আছে। Invoice কেইছেকেণ্ডমানৰ ভিতৰত পৰিশোধ কৰা হ'ব।",
   "@sendSwapInProgressInvoice": {
@@ -1680,14 +883,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "sendErrorInsufficientFundsForPayment": "এই পেমেণ্ট কৰিবলৈ পৰ্যাপ্ত ধন উপলব্ধ নাই।",
-  "@sendErrorInsufficientFundsForPayment": {
-    "description": "Error when insufficient funds available"
-  },
-  "sendTypeSend": "প্ৰেৰণ",
-  "@sendTypeSend": {
-    "description": "Send type name for Bitcoin/Liquid transactions"
-  },
   "sendTypeSwap": "Swap",
   "@sendTypeSwap": {
     "description": "Send type name for Lightning swap transactions"
@@ -1704,41 +899,9 @@
   "@sellUpdatingRate": {
     "description": "Loading message while fetching new rate"
   },
-  "receiveSelectNetwork": "নেটৱৰ্ক বাছনি কৰক",
-  "@receiveSelectNetwork": {
-    "description": "Dropdown to choose receiving network"
-  },
-  "receiveBitcoinNetwork": "Bitcoin",
-  "@receiveBitcoinNetwork": {
-    "description": "Bitcoin on-chain network option"
-  },
-  "receiveLightningNetwork": "Lightning",
-  "@receiveLightningNetwork": {
-    "description": "Lightning Network option"
-  },
-  "receiveLiquidNetwork": "Liquid",
-  "@receiveLiquidNetwork": {
-    "description": "Liquid Network option"
-  },
   "receiveInvoice": "Lightning Invoice",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
-  },
-  "receiveFixedAmount": "পৰিমাণ",
-  "@receiveFixedAmount": {
-    "description": "Required amount field"
-  },
-  "receiveDescription": "বিৱৰণ (ঐচ্ছিক)",
-  "@receiveDescription": {
-    "description": "Optional memo field"
-  },
-  "receiveGenerateInvoice": "Invoice তৈয়াৰ কৰক",
-  "@receiveGenerateInvoice": {
-    "description": "Button to create Lightning invoice"
-  },
-  "receiveGenerateAddress": "নতুন ঠিকনা তৈয়াৰ কৰক",
-  "@receiveGenerateAddress": {
-    "description": "Button to create new on-chain address"
   },
   "receiveQRCode": "QR কোড",
   "@receiveQRCode": {
@@ -1751,81 +914,6 @@
   "receiveCopyInvoice": "Invoice কপি কৰক",
   "@receiveCopyInvoice": {
     "description": "Button to copy invoice to clipboard"
-  },
-  "receiveAddressCopied": "ঠিকনা ক্লিপব'ৰ্ডত কপি হৈছে",
-  "@receiveAddressCopied": {
-    "description": "Toast message after copying address"
-  },
-  "receiveInvoiceCopied": "Invoice ক্লিপব'ৰ্ডত কপি হৈছে",
-  "@receiveInvoiceCopied": {
-    "description": "Toast message after copying invoice"
-  },
-  "receiveShareAddress": "ঠিকনা শ্বেয়াৰ কৰক",
-  "@receiveShareAddress": {
-    "description": "Button to share via system share sheet"
-  },
-  "receiveShareInvoice": "Invoice শ্বেয়াৰ কৰক",
-  "@receiveShareInvoice": {
-    "description": "Button to share invoice"
-  },
-  "receiveInvoiceExpiry": "Invoice {time}-ত মেয়াদ উত্তীৰ্ণ হ'ব",
-  "@receiveInvoiceExpiry": {
-    "description": "Shows expiration countdown",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInvoiceExpired": "Invoice-ৰ মেয়াদ উত্তীৰ্ণ হৈছে",
-  "@receiveInvoiceExpired": {
-    "description": "Status when invoice is no longer valid"
-  },
-  "receiveAwaitingPayment": "পৰিশোধৰ বাবে অপেক্ষা কৰা হৈছে...",
-  "@receiveAwaitingPayment": {
-    "description": "Status while waiting for payment"
-  },
-  "receiveConfirming": "নিশ্চিত কৰা হৈছে... ({count}/{required})",
-  "@receiveConfirming": {
-    "description": "Shows confirmation progress",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "receiveConfirmed": "নিশ্চিত হৈছে",
-  "@receiveConfirmed": {
-    "description": "Status when fully confirmed"
-  },
-  "receiveGenerationFailed": "{type} তৈয়াৰ কৰিবলৈ বিফল হৈছে",
-  "@receiveGenerationFailed": {
-    "description": "Error when address/invoice generation fails",
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveNetworkUnavailable": "{network} বৰ্তমান উপলব্ধ নহয়",
-  "@receiveNetworkUnavailable": {
-    "description": "Error when network is down",
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveInsufficientInboundLiquidity": "Lightning গ্ৰহণ ক্ষমতা পৰ্যাপ্ত নহয়",
-  "@receiveInsufficientInboundLiquidity": {
-    "description": "Error when Lightning channels lack inbound capacity"
-  },
-  "receiveRequestInboundLiquidity": "গ্ৰহণ ক্ষমতাৰ অনুৰোধ কৰক",
-  "@receiveRequestInboundLiquidity": {
-    "description": "Button to open channel for receiving"
   },
   "backupSettingsPhysicalBackup": "ভৌতিক বেকআপ",
   "@backupSettingsPhysicalBackup": {
@@ -1851,61 +939,17 @@
   "@backupSettingsStartBackup": {
     "description": "Button text to start new backup process"
   },
-  "backupSettingsExportVault": "Vault ৰপ্তানি কৰক",
-  "@backupSettingsExportVault": {
-    "description": "Button text to export encrypted vault file"
-  },
-  "backupSettingsExporting": "ৰপ্তানি কৰা হৈছে...",
-  "@backupSettingsExporting": {
-    "description": "Button text while vault export is in progress"
-  },
   "backupSettingsViewVaultKey": "Vault কী চাওক",
   "@backupSettingsViewVaultKey": {
     "description": "Button text to view vault decryption key"
-  },
-  "backupSettingsRevealing": "প্ৰকাশ কৰা হৈছে...",
-  "@backupSettingsRevealing": {
-    "description": "Button text while revealing vault key"
-  },
-  "backupSettingsKeyServer": "Key Server ",
-  "@backupSettingsKeyServer": {
-    "description": "Label for key server connection status indicator"
-  },
-  "backupSettingsError": "ত্ৰুটি",
-  "@backupSettingsError": {
-    "description": "Header text for error message display"
-  },
-  "backupSettingsBackupKey": "বেকআপ কী",
-  "@backupSettingsBackupKey": {
-    "description": "AppBar title for view backup key screen"
-  },
-  "backupSettingsFailedToDeriveKey": "বেকআপ কী নিৰ্ধাৰণ কৰিবলৈ বিফল হৈছে",
-  "@backupSettingsFailedToDeriveKey": {
-    "description": "Error message when backup key derivation fails"
   },
   "backupSettingsSecurityWarning": "সুৰক্ষা সতৰ্কতা",
   "@backupSettingsSecurityWarning": {
     "description": "Title for backup key security warning modal"
   },
-  "backupSettingsKeyWarningBold": "সতৰ্কতা: আপুনি বেকআপ কী ক'ত সংৰক্ষণ কৰিছে সেই বিষয়ে সাৱধান থাকক।",
-  "@backupSettingsKeyWarningBold": {
-    "description": "Bold warning message in backup key warning modal"
-  },
-  "backupSettingsKeyWarningMessage": "এটা অতি গুৰুত্বপূৰ্ণ কথা হ'ল যে আপুনি বেকআপ কী আৰু বেকআপ ফাইল একে ঠাইত সংৰক্ষণ নকৰিব। সেইবোৰ সদায় পৃথক ডিভাইচ বা পৃথক ক্লাউড প্ৰদানকাৰীত সংৰক্ষণ কৰক।",
-  "@backupSettingsKeyWarningMessage": {
-    "description": "Detailed warning about storing backup key separately"
-  },
-  "backupSettingsKeyWarningExample": "উদাহৰণস্বৰূপ, যদি আপুনি বেকআপ ফাইলৰ বাবে Google Drive ব্যৱহাৰ কৰিছে, তেন্তে বেকআপ কীৰ বাবে Google Drive ব্যৱহাৰ নকৰিব।",
-  "@backupSettingsKeyWarningExample": {
-    "description": "Example explaining backup key storage separation"
-  },
   "backupSettingsLabelsButton": "লেবেলসমূহ",
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
-  },
-  "backupSettingsRecoverBullSettings": "Recoverbull",
-  "@backupSettingsRecoverBullSettings": {
-    "description": "Button text for Recoverbull"
   },
   "backupWalletImportanceWarning": "বেকআপ নোহোৱাকৈ আপুনি শেষত আপোনাৰ ধনলৈ প্ৰৱেশ হেৰুৱাব। বেকআপ কৰাটো অতি গুৰুত্বপূৰ্ণ।",
   "@backupWalletImportanceWarning": {
@@ -1939,86 +983,6 @@
   "@backupWalletHowToDecide": {
     "description": "Link text to open modal explaining how to choose backup method"
   },
-  "backupWalletChooseVaultLocationTitle": "vault-ৰ স্থান বাছনি কৰক",
-  "@backupWalletChooseVaultLocationTitle": {
-    "description": "AppBar title for choosing encrypted vault provider screen"
-  },
-  "backupWalletLastKnownEncryptedVault": "শেষবাৰৰ জ্ঞাত এনক্ৰিপ্টেড Vault: ",
-  "@backupWalletLastKnownEncryptedVault": {
-    "description": "Label prefix for displaying timestamp of last encrypted vault backup"
-  },
-  "backupWalletGoogleDriveSignInTitle": "আপুনি Google Drive-ত চাইন-ইন কৰিব লাগিব",
-  "@backupWalletGoogleDriveSignInTitle": {
-    "description": "Loading screen title when initiating Google Drive backup"
-  },
-  "backupWalletGoogleDrivePermissionWarning": "Google-এ আপোনাক এই এপৰ সৈতে ব্যক্তিগত তথ্য শ্বেয়াৰ কৰিবলৈ ক'ব।",
-  "@backupWalletGoogleDrivePermissionWarning": {
-    "description": "Warning message about Google Drive permission request"
-  },
-  "backupWalletGoogleDrivePrivacyMessage1": "এই তথ্য ",
-  "@backupWalletGoogleDrivePrivacyMessage1": {
-    "description": "First part of privacy message about Google Drive data"
-  },
-  "backupWalletGoogleDrivePrivacyMessage2": "আপোনাৰ ফোন এৰি নাযাব ",
-  "@backupWalletGoogleDrivePrivacyMessage2": {
-    "description": "Second part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage3": "আৰু এইটো ",
-  "@backupWalletGoogleDrivePrivacyMessage3": {
-    "description": "Third part of privacy message"
-  },
-  "backupWalletGoogleDrivePrivacyMessage4": "কেতিয়াও ",
-  "@backupWalletGoogleDrivePrivacyMessage4": {
-    "description": "Fourth part of privacy message (bold)"
-  },
-  "backupWalletGoogleDrivePrivacyMessage5": "Bull Bitcoin-ৰ সৈতে শ্বেয়াৰ কৰা নহ'ব।",
-  "@backupWalletGoogleDrivePrivacyMessage5": {
-    "description": "Fifth part of privacy message"
-  },
-  "backupWalletSavingToDeviceTitle": "আপোনাৰ ডিভাইচত সংৰক্ষণ কৰা হৈছে।",
-  "@backupWalletSavingToDeviceTitle": {
-    "description": "Loading screen title when saving to custom location"
-  },
-  "backupWalletBestPracticesTitle": "বেকআপৰ সৰ্বোত্তম পদ্ধতি",
-  "@backupWalletBestPracticesTitle": {
-    "description": "AppBar title for physical backup checklist screen"
-  },
-  "backupWalletLastBackupTest": "শেষবাৰৰ বেকআপ পৰীক্ষা: ",
-  "@backupWalletLastBackupTest": {
-    "description": "Label prefix for displaying timestamp of last physical backup test"
-  },
-  "backupWalletInstructionLoseBackup": "যদি আপুনি ১২ শব্দৰ বেকআপ হেৰুৱাই পেলায়, তেন্তে আপুনি Bitcoin Wallet-লৈ প্ৰৱেশ পুনৰুদ্ধাৰ কৰিব নোৱাৰিব।",
-  "@backupWalletInstructionLoseBackup": {
-    "description": "Warning instruction about losing backup"
-  },
-  "backupWalletInstructionLosePhone": "বেকআপ নোহোৱাকৈ, যদি আপুনি ফোন হেৰুৱায় বা ভাঙে, বা Bull Bitcoin এপ আনইনষ্টল কৰে, আপোনাৰ bitcoin চিৰকালৰ বাবে হেৰাই যাব।",
-  "@backupWalletInstructionLosePhone": {
-    "description": "Warning instruction about consequences without backup"
-  },
-  "backupWalletInstructionSecurityRisk": "আপোনাৰ ১২ শব্দৰ বেকআপলৈ প্ৰৱেশ থকা যিকোনো ব্যক্তিয়ে আপোনাৰ bitcoin চুৰি কৰিব পাৰে। ইয়াক ভালদৰে লুকুৱাই ৰাখক।",
-  "@backupWalletInstructionSecurityRisk": {
-    "description": "Security warning about protecting backup from theft"
-  },
-  "backupWalletInstructionNoDigitalCopies": "আপোনাৰ বেকআপৰ ডিজিটেল কপি নবনাওক। এখন কাগজত লিখক, বা ধাতুত খোদাই কৰক।",
-  "@backupWalletInstructionNoDigitalCopies": {
-    "description": "Instruction to avoid digital copies and use physical medium"
-  },
-  "backupWalletBackupButton": "বেকআপ",
-  "@backupWalletBackupButton": {
-    "description": "Button text to proceed with physical backup"
-  },
-  "backupWalletSuccessTitle": "বেকআপ সম্পন্ন হৈছে!",
-  "@backupWalletSuccessTitle": {
-    "description": "Success screen title after backup is completed"
-  },
-  "backupWalletSuccessDescription": "এতিয়া সঠিকভাৱে কৰা হৈছে নে নাই নিশ্চিত কৰিবলৈ আপোনাৰ বেকআপ পৰীক্ষা কৰোঁ আহক।",
-  "@backupWalletSuccessDescription": {
-    "description": "Success screen description prompting user to test backup"
-  },
-  "backupWalletSuccessTestButton": "বেকআপ পৰীক্ষা কৰক",
-  "@backupWalletSuccessTestButton": {
-    "description": "Button text to proceed to backup testing"
-  },
   "backupWalletHowToDecideBackupModalTitle": "কেনেকৈ সিদ্ধান্ত ল'ব",
   "@backupWalletHowToDecideBackupModalTitle": {
     "description": "Modal title for backup method comparison help"
@@ -2050,46 +1014,6 @@
   "backupWalletHowToDecideBackupMoreInfo": "অধিক তথ্যৰ বাবে recoverbull.com চাওক।",
   "@backupWalletHowToDecideBackupMoreInfo": {
     "description": "Link text to external resource"
-  },
-  "backupWalletHowToDecideVaultModalTitle": "কেনেকৈ সিদ্ধান্ত ল'ব",
-  "@backupWalletHowToDecideVaultModalTitle": {
-    "description": "Modal title for vault location comparison help"
-  },
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "@backupWalletVaultProviderGoogleDrive": {
-    "description": "Name of Google Drive vault provider option"
-  },
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "@backupWalletVaultProviderAppleICloud": {
-    "description": "Name of Apple iCloud vault provider option"
-  },
-  "backupWalletVaultProviderCustomLocation": "কাষ্টম স্থান",
-  "@backupWalletVaultProviderCustomLocation": {
-    "description": "Name of custom location vault provider option"
-  },
-  "backupWalletVaultProviderQuickEasy": "দ্ৰুত আৰু সহজ",
-  "@backupWalletVaultProviderQuickEasy": {
-    "description": "Tag for Google Drive and iCloud providers"
-  },
-  "backupWalletVaultProviderTakeYourTime": "সময় লওক",
-  "@backupWalletVaultProviderTakeYourTime": {
-    "description": "Tag for custom location provider"
-  },
-  "backupWalletErrorFileSystemPath": "ফাইল চিস্টেম পাথ বাছনি কৰিবলৈ বিফল হৈছে",
-  "@backupWalletErrorFileSystemPath": {
-    "description": "Error when file system path selection fails"
-  },
-  "backupWalletErrorGoogleDriveConnection": "Google Drive-ত সংযোগ কৰিবলৈ বিফল হৈছে",
-  "@backupWalletErrorGoogleDriveConnection": {
-    "description": "Error when Google Drive connection fails"
-  },
-  "backupWalletErrorSaveBackup": "বেকআপ সংৰক্ষণ কৰিবলৈ বিফল হৈছে",
-  "@backupWalletErrorSaveBackup": {
-    "description": "Error when backup save operation fails"
-  },
-  "backupWalletErrorGoogleDriveSave": "Google Drive সংৰক্ষণ কৰিবলৈ বিফল হৈছে",
-  "@backupWalletErrorGoogleDriveSave": {
-    "description": "Error when saving to Google Drive fails"
   },
   "testBackupWalletTitle": "{walletName} পৰীক্ষা কৰক",
   "@testBackupWalletTitle": {
@@ -2162,10 +1086,6 @@
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
   },
-  "testBackupVerify": "যাচাই কৰক",
-  "@testBackupVerify": {
-    "description": "Button text to verify the selected word order"
-  },
   "testBackupPassphrase": "Passphrase",
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
@@ -2182,413 +1102,13 @@
   "@testBackupSuccessButton": {
     "description": "Button to dismiss success screen"
   },
-  "testBackupWarningMessage": "বেকআপ নোহোৱাকৈ আপুনি শেষত আপোনাৰ ধনলৈ প্ৰৱেশ হেৰুৱাব। বেকআপ কৰাটো অতি গুৰুত্বপূৰ্ণ।",
-  "@testBackupWarningMessage": {
-    "description": "Warning message emphasizing importance of backups"
-  },
-  "testBackupEncryptedVaultTitle": "এনক্ৰিপ্টেড vault",
-  "@testBackupEncryptedVaultTitle": {
-    "description": "Title for encrypted vault backup option card"
-  },
-  "testBackupEncryptedVaultDescription": "আপোনাৰ ক্লাউড ব্যৱহাৰ কৰি শক্তিশালী এনক্ৰিপ্শনসহ বেনামী বেকআপ।",
-  "@testBackupEncryptedVaultDescription": {
-    "description": "Description for encrypted vault backup option"
-  },
-  "testBackupEncryptedVaultTag": "সহজ আৰু সৰল (১ মিনিট)",
-  "@testBackupEncryptedVaultTag": {
-    "description": "Tag indicating encrypted vault is quick and easy"
-  },
-  "testBackupPhysicalBackupTitle": "ভৌতিক বেকআপ",
-  "@testBackupPhysicalBackupTitle": {
-    "description": "Title for physical backup option card"
-  },
-  "testBackupPhysicalBackupDescription": "এখন কাগজত ১২টা শব্দ লিখক। সেইবোৰ সুৰক্ষিত ৰাখক আৰু হেৰুৱাব নোৱাৰাকৈ মনোযোগ দিয়ক।",
-  "@testBackupPhysicalBackupDescription": {
-    "description": "Description for physical backup option"
-  },
-  "testBackupPhysicalBackupTag": "বিশ্বাসহীন (সময় লওক)",
-  "@testBackupPhysicalBackupTag": {
-    "description": "Tag indicating physical backup is trustless but takes longer"
-  },
-  "testBackupChooseVaultLocation": "vault-ৰ স্থান বাছনি কৰক",
-  "@testBackupChooseVaultLocation": {
-    "description": "AppBar title for encrypted vault provider selection screen"
-  },
-  "testBackupLastKnownVault": "শেষবাৰৰ জ্ঞাত এনক্ৰিপ্টেড Vault: {timestamp}",
-  "@testBackupLastKnownVault": {
-    "description": "Shows timestamp of last encrypted vault backup",
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupRetrieveVaultDescription": "আপুনি এনক্ৰিপ্টেড vault পুনৰুদ্ধাৰ কৰিব পাৰিব নে নাই পৰীক্ষা কৰক।",
-  "@testBackupRetrieveVaultDescription": {
-    "description": "Description explaining purpose of vault location selection"
-  },
-  "testBackupGoogleDriveSignIn": "আপুনি Google Drive-ত চাইন-ইন কৰিব লাগিব",
-  "@testBackupGoogleDriveSignIn": {
-    "description": "Progress screen title when fetching from Google Drive"
-  },
-  "testBackupGoogleDrivePermission": "Google-এ আপোনাক এই এপৰ সৈতে ব্যক্তিগত তথ্য শ্বেয়াৰ কৰিবলৈ ক'ব।",
-  "@testBackupGoogleDrivePermission": {
-    "description": "Progress screen description explaining Google Drive permission request"
-  },
-  "testBackupGoogleDrivePrivacyPart1": "এই তথ্য ",
-  "@testBackupGoogleDrivePrivacyPart1": {
-    "description": "First part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart2": "আপোনাৰ ফোন এৰি নাযাব ",
-  "@testBackupGoogleDrivePrivacyPart2": {
-    "description": "Second part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart3": "আৰু এইটো ",
-  "@testBackupGoogleDrivePrivacyPart3": {
-    "description": "Third part of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart4": "কেতিয়াও ",
-  "@testBackupGoogleDrivePrivacyPart4": {
-    "description": "Fourth part (emphasized) of privacy message"
-  },
-  "testBackupGoogleDrivePrivacyPart5": "Bull Bitcoin-ৰ সৈতে শ্বেয়াৰ কৰা নহ'ব।",
-  "@testBackupGoogleDrivePrivacyPart5": {
-    "description": "Fifth part of privacy message"
-  },
-  "testBackupFetchingFromDevice": "আপোনাৰ ডিভাইচৰ পৰা আনা হৈছে।",
-  "@testBackupFetchingFromDevice": {
-    "description": "Progress screen title when fetching from local device"
-  },
-  "testBackupRecoverWallet": "Wallet পুনৰুদ্ধাৰ কৰক",
-  "@testBackupRecoverWallet": {
-    "description": "AppBar title for fetched backup info screen"
-  },
-  "testBackupVaultSuccessMessage": "আপোনাৰ vault সফলভাৱে আমদানি হৈছে",
-  "@testBackupVaultSuccessMessage": {
-    "description": "Success message after vault is imported"
-  },
-  "testBackupBackupId": "বেকআপ ID:",
-  "@testBackupBackupId": {
-    "description": "Label for backup ID field"
-  },
-  "testBackupCreatedAt": "তৈয়াৰ হৈছিল:",
-  "@testBackupCreatedAt": {
-    "description": "Label for vault creation timestamp field"
-  },
-  "testBackupEnterKeyManually": "বেকআপ কী হাতেৰে দিয়ক >>",
-  "@testBackupEnterKeyManually": {
-    "description": "Button text to manually enter backup key"
-  },
-  "testBackupDecryptVault": "Vault ডিক্ৰিপ্ট কৰক",
-  "@testBackupDecryptVault": {
-    "description": "Button text to decrypt the vault"
-  },
-  "testBackupErrorNoMnemonic": "কোনো mnemonic লোড হোৱা নাই",
-  "@testBackupErrorNoMnemonic": {
-    "description": "Error when mnemonic is not loaded"
-  },
-  "testBackupErrorSelectAllWords": "অনুগ্ৰহ কৰি সকলো শব্দ বাছনি কৰক",
-  "@testBackupErrorSelectAllWords": {
-    "description": "Error when not all words are selected"
-  },
   "testBackupErrorIncorrectOrder": "ভুল শব্দ ক্ৰম। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
   "@testBackupErrorIncorrectOrder": {
     "description": "Error when words are selected in wrong order"
   },
-  "testBackupErrorInvalidFile": "অবৈধ ফাইল বিষয়বস্তু",
-  "@testBackupErrorInvalidFile": {
-    "description": "Error when selected file has invalid content"
-  },
-  "testBackupErrorUnexpectedSuccess": "অপ্ৰত্যাশিত সাফল্য: বেকআপ বৰ্তমানৰ wallet-ৰ সৈতে মিলিব লাগিব",
-  "@testBackupErrorUnexpectedSuccess": {
-    "description": "Error for unexpected successful vault restoration"
-  },
-  "testBackupErrorWalletMismatch": "বেকআপ বৰ্তমানৰ wallet-ৰ সৈতে নিমিলে",
-  "@testBackupErrorWalletMismatch": {
-    "description": "Error when backup doesn't match current wallet"
-  },
-  "rbfTitle": "Replace by fee",
-  "@rbfTitle": {
-    "description": "AppBar title for Replace-By-Fee screen"
-  },
-  "rbfOriginalTransaction": "মূল লেনদেন",
-  "@rbfOriginalTransaction": {
-    "description": "Header label for original transaction details"
-  },
-  "rbfBroadcast": "প্ৰচাৰ কৰক",
-  "@rbfBroadcast": {
-    "description": "Button text to broadcast the bumped transaction"
-  },
-  "rbfFastest": "সৰ্বাধিক দ্ৰুত",
-  "@rbfFastest": {
-    "description": "Label for fastest fee option"
-  },
-  "rbfEstimatedDelivery": "আনুমানিক সময় ~ ১০ মিনিট",
-  "@rbfEstimatedDelivery": {
-    "description": "Estimated confirmation time for fastest fee"
-  },
-  "rbfFeeRate": "ফি হাৰ: {rate} sat/vbyte",
-  "@rbfFeeRate": {
-    "description": "Label showing fee rate",
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "rbfCustomFee": "কাষ্টম ফী",
-  "@rbfCustomFee": {
-    "description": "Label for custom fee option"
-  },
-  "rbfSatsPerVbyte": "sats/vB",
-  "@rbfSatsPerVbyte": {
-    "description": "Unit label for fee rate input"
-  },
-  "rbfErrorNoFeeRate": "অনুগ্ৰহ কৰি এটা fee rate বাছনি কৰক",
-  "@rbfErrorNoFeeRate": {
-    "description": "Error when no fee rate is selected"
-  },
-  "rbfErrorAlreadyConfirmed": "মূল লেনদেনটো নিশ্চিত হৈছে",
-  "@rbfErrorAlreadyConfirmed": {
-    "description": "Error when trying to RBF a confirmed transaction"
-  },
-  "rbfErrorFeeTooLow": "মূল লেনদেনৰ তুলনাত আপোনাক কমেও ১ sat/vbyte বেছি fee rate দিব লাগিব",
-  "@rbfErrorFeeTooLow": {
-    "description": "Error when new fee rate is not high enough"
-  },
-  "psbtSignTransaction": "লেনদেনত স্বাক্ষৰ কৰক",
-  "@psbtSignTransaction": {
-    "description": "AppBar title for PSBT signing screen"
-  },
-  "psbtInstructions": "নিৰ্দেশনা",
-  "@psbtInstructions": {
-    "description": "Button text to show device-specific signing instructions"
-  },
-  "psbtImDone": "মই সম্পন্ন কৰিলোঁ",
-  "@psbtImDone": {
-    "description": "Button text to proceed after signing transaction on hardware device"
-  },
-  "psbtFlowColdcardTitle": "Coldcard Q নিৰ্দেশনা",
-  "@psbtFlowColdcardTitle": {
-    "description": "Title for Coldcard Q device signing instructions"
-  },
-  "hwConnectTitle": "Hardware Wallet সংযোগ কৰক",
-  "@hwConnectTitle": {
-    "description": "AppBar title for hardware wallet selection screen"
-  },
-  "hwChooseDevice": "আপুনি সংযোগ কৰিব বিচৰা hardware wallet টো বাছনি কৰক",
-  "@hwChooseDevice": {
-    "description": "Instruction text for hardware wallet selection"
-  },
-  "hwColdcardQ": "Coldcard Q",
-  "@hwColdcardQ": {
-    "description": "Name of Coldcard Q hardware wallet"
-  },
-  "hwLedger": "Ledger",
-  "@hwLedger": {
-    "description": "Name of Ledger hardware wallet"
-  },
-  "hwJade": "Blockstream Jade",
-  "@hwJade": {
-    "description": "Name of Blockstream Jade hardware wallet"
-  },
-  "hwKeystone": "Keystone",
-  "@hwKeystone": {
-    "description": "Name of Keystone hardware wallet"
-  },
-  "hwKrux": "Krux",
-  "@hwKrux": {
-    "description": "Name of Krux hardware wallet"
-  },
-  "hwPassport": "Foundation Passport",
-  "@hwPassport": {
-    "description": "Name of Foundation Passport hardware wallet"
-  },
-  "hwSeedSigner": "SeedSigner",
-  "@hwSeedSigner": {
-    "description": "Name of SeedSigner hardware wallet"
-  },
-  "connectHardwareWalletTitle": "Hardware Wallet সংযোগ কৰক",
-  "@connectHardwareWalletTitle": {
-    "description": "Title for connect hardware wallet page"
-  },
-  "connectHardwareWalletDescription": "আপুনি সংযোগ কৰিব বিচৰা hardware wallet টো বাছনি কৰক",
-  "@connectHardwareWalletDescription": {
-    "description": "Description text on connect hardware wallet page"
-  },
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
-  "@connectHardwareWalletColdcardQ": {
-    "description": "Coldcard Q hardware wallet option"
-  },
-  "connectHardwareWalletLedger": "Ledger",
-  "@connectHardwareWalletLedger": {
-    "description": "Ledger hardware wallet option"
-  },
-  "connectHardwareWalletJade": "Blockstream Jade",
-  "@connectHardwareWalletJade": {
-    "description": "Blockstream Jade hardware wallet option"
-  },
-  "connectHardwareWalletKeystone": "Keystone",
-  "@connectHardwareWalletKeystone": {
-    "description": "Keystone hardware wallet option"
-  },
-  "connectHardwareWalletKrux": "Krux",
-  "@connectHardwareWalletKrux": {
-    "description": "Krux hardware wallet option"
-  },
-  "connectHardwareWalletPassport": "Foundation Passport",
-  "@connectHardwareWalletPassport": {
-    "description": "Foundation Passport hardware wallet option"
-  },
-  "connectHardwareWalletSeedSigner": "SeedSigner",
-  "@connectHardwareWalletSeedSigner": {
-    "description": "SeedSigner hardware wallet option"
-  },
-  "coldcardInstructionsTitle": "Coldcard Q নিৰ্দেশনা",
-  "@coldcardInstructionsTitle": {
-    "description": "Title for Coldcard Q signing instructions modal"
-  },
-  "coldcardStep1": "আপোনাৰ Coldcard Q ডিভাইচত লগিন কৰক",
-  "@coldcardStep1": {
-    "description": "Coldcard instruction step 1"
-  },
-  "coldcardStep2": "যদি আপোনাৰ কাছফ্ৰেজ আছে তেন্তে যোগ কৰক (ঐচ্ছিক)",
-  "@coldcardStep2": {
-    "description": "Coldcard instruction step 2"
-  },
-  "coldcardStep3": "\"Scan any QR code\" বিকল্পটো বাছনি কৰক",
-  "@coldcardStep3": {
-    "description": "Coldcard instruction step 3"
-  },
-  "coldcardStep4": "Bull wallet ত দেখুওৱা QR code স্কেন কৰক",
-  "@coldcardStep4": {
-    "description": "Coldcard instruction step 4"
-  },
-  "coldcardStep5": "স্কেন কৰিবলৈ সমস্যা হ'লে:",
-  "@coldcardStep5": {
-    "description": "Coldcard troubleshooting header"
-  },
-  "coldcardStep6": "   - আপোনাৰ ডিভাইচৰ স্ক্ৰীনৰ উজ্জ্বলতা বঢ়াওক",
-  "@coldcardStep6": {
-    "description": "Coldcard troubleshooting tip 1"
-  },
-  "coldcardStep7": "   - QR code ৰ ওপৰেদি ৰঙা লেজাৰটো ওপৰ-তললৈ লৰাওক",
-  "@coldcardStep7": {
-    "description": "Coldcard troubleshooting tip 2"
-  },
-  "coldcardStep8": "   - আপোনাৰ ডিভাইচটো অলপ আঁতৰাই চেষ্টা কৰক",
-  "@coldcardStep8": {
-    "description": "Coldcard troubleshooting tip 3"
-  },
-  "coldcardStep9": "আপোনাৰ Coldcard ত লেনদেনটো আমদানি হোৱাৰ পিছত, গন্তব্য ঠিকনা আৰু পৰিমাণ পৰীক্ষা কৰক।",
-  "@coldcardStep9": {
-    "description": "Coldcard instruction for reviewing transaction"
-  },
-  "coldcardStep10": "আপোনাৰ Coldcard ত লেনদেনত স্বাক্ষৰ কৰিবলৈ বুটামবোৰ ক্লিক কৰক।",
-  "@coldcardStep10": {
-    "description": "Coldcard instruction for signing"
-  },
-  "coldcardStep11": "Coldcard Q এ তেতিয়া আপোনাক নিজৰ QR code দেখুৱাব।",
-  "@coldcardStep11": {
-    "description": "Coldcard instruction about signed PSBT QR"
-  },
-  "coldcardStep12": "Bull Bitcoin wallet ত \"মই সম্পন্ন কৰিলোঁ\" ক্লিক কৰক।",
-  "@coldcardStep12": {
-    "description": "Coldcard instruction to return to app"
-  },
-  "coldcardStep13": "Bull Bitcoin wallet এ আপোনাক Coldcard ৰ QR code স্কেন কৰিবলৈ ক'ব। স্কেন কৰক।",
-  "@coldcardStep13": {
-    "description": "Coldcard instruction for scanning signed PSBT"
-  },
-  "coldcardStep14": "লেনদেনটো Bull Bitcoin wallet ত আমদানি কৰা হ'ব।",
-  "@coldcardStep14": {
-    "description": "Coldcard instruction about import completion"
-  },
-  "coldcardStep15": "এতিয়া প্ৰচাৰ কৰিবলৈ সাজু! আপুনি প্ৰচাৰ ক্লিক কৰামাত্ৰে, লেনদেনটো Bitcoin নেটৱৰ্কত প্ৰকাশিত হ'ব আৰু পুঁজিবোৰ পঠোৱা হ'ব।",
-  "@coldcardStep15": {
-    "description": "Coldcard final instruction about broadcasting"
-  },
-  "importWalletConnectHardware": "Hardware Wallet সংযোগ কৰক",
-  "@importWalletConnectHardware": {
-    "description": "Button to connect hardware wallet"
-  },
   "importWalletImportMnemonic": "Mnemonic আমদানি কৰক",
   "@importWalletImportMnemonic": {
     "description": "Button to import wallet from seed phrase"
-  },
-  "importMnemonicChecking": "পৰীক্ষা কৰি আছে...",
-  "@importMnemonicChecking": {
-    "description": "Status while checking wallet type"
-  },
-  "importMnemonicEmpty": "খালি",
-  "@importMnemonicEmpty": {
-    "description": "Status for wallet type with no transactions"
-  },
-  "importMnemonicHasBalance": "বেলেন্স আছে",
-  "@importMnemonicHasBalance": {
-    "description": "Status for wallet type with balance"
-  },
-  "importMnemonicTransactions": "{count}টা লেনদেন",
-  "@importMnemonicTransactions": {
-    "description": "Shows number of transactions for wallet type",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "importMnemonicBalance": "বেলেন্স: {amount}",
-  "@importMnemonicBalance": {
-    "description": "Shows balance for wallet type",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importMnemonicImport": "আমদানি কৰক",
-  "@importMnemonicImport": {
-    "description": "Button to import selected wallet type"
-  },
-  "importMnemonicImporting": "আমদানি হৈ আছে...",
-  "@importMnemonicImporting": {
-    "description": "Loading message while importing wallet"
-  },
-  "importMnemonicSelectType": "আমদানি কৰিবলৈ wallet ধৰণ এটা বাছনি কৰক",
-  "@importMnemonicSelectType": {
-    "description": "Instruction to select wallet type"
-  },
-  "importWatchOnlyXpub": "xpub",
-  "@importWatchOnlyXpub": {
-    "description": "Label for xpub import method"
-  },
-  "importWatchOnlyYpub": "ypub",
-  "@importWatchOnlyYpub": {
-    "description": "Label for ypub import method"
-  },
-  "importWatchOnlyZpub": "zpub",
-  "@importWatchOnlyZpub": {
-    "description": "Label for zpub import method"
-  },
-  "importWatchOnlyScriptType": "Script Type",
-  "@importWatchOnlyScriptType": {
-    "description": "Label for script type field"
-  },
-  "importWatchOnlyFingerprint": "Fingerprint",
-  "@importWatchOnlyFingerprint": {
-    "description": "Label for wallet fingerprint field"
-  },
-  "importWatchOnlyDerivationPath": "Derivation Path",
-  "@importWatchOnlyDerivationPath": {
-    "description": "Label for derivation path field"
-  },
-  "importWatchOnlyImportButton": "Watch-Only Wallet আমদানি কৰক",
-  "@importWatchOnlyImportButton": {
-    "description": "Button to confirm watch-only import"
-  },
-  "importWatchOnlyCancel": "বাতিল কৰক",
-  "@importWatchOnlyCancel": {
-    "description": "Button to cancel watch-only import"
   },
   "bip85Title": "BIP85 নিৰ্ণায়ক Entropies",
   "@bip85Title": {
@@ -2614,52 +1134,15 @@
   "@bip85Hex": {
     "description": "Label for hex type entropy"
   },
-  "bip85Index": "Index: {index}",
-  "@bip85Index": {
-    "description": "Shows derivation index",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "transactionHistoryTitle": "লেনদেনৰ ইতিহাস",
   "exportTransactionsDescription": "আপোনাৰ সকলো ৱালেট লেনদেন (বিটকইন, লিকুইড, লাইটনিং আৰু চোৱাপ) CSV ফাইল হিচাপে এক্সপৰ্ট কৰক। ইচ্ছাকৃতভাৱে তাৰিখৰ পৰিসৰৰ দ্বাৰা ফিল্টাৰ কৰক।",
-  "broadcastSignedTxTitle": "লেনদেন প্ৰচাৰ কৰক",
-  "@broadcastSignedTxTitle": {
-    "description": "AppBar title for broadcast signed transaction screen"
-  },
-  "broadcastSignedTxScanQR": "আপোনাৰ hardware wallet ৰ QR code স্কেন কৰক",
-  "@broadcastSignedTxScanQR": {
-    "description": "Instruction to scan signed PSBT QR code"
-  },
-  "broadcastSignedTxReviewTransaction": "লেনদেন পৰীক্ষা কৰক",
-  "@broadcastSignedTxReviewTransaction": {
-    "description": "Section header for transaction review"
-  },
-  "broadcastSignedTxAmount": "পৰিমাণ",
-  "@broadcastSignedTxAmount": {
-    "description": "Label for transaction amount"
-  },
-  "broadcastSignedTxFee": "ফী",
-  "@broadcastSignedTxFee": {
-    "description": "Label for transaction fee"
-  },
-  "broadcastSignedTxTo": "প্ৰেৰণ কৰক",
-  "@broadcastSignedTxTo": {
-    "description": "Label for destination address"
-  },
   "broadcastSignedTxBroadcast": "প্ৰচাৰ কৰক",
   "@broadcastSignedTxBroadcast": {
     "description": "Button to broadcast signed transaction"
   },
-  "broadcastSignedTxBroadcasting": "প্ৰচাৰ হৈ আছে...",
   "broadcastSignedTxBroadcastError": "আমি আপোনাৰ লেনদেন ব্ৰডকাষ্ট কৰিব নোৱাৰিলোঁ। আপোনাৰ ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
   "broadcastSignedTxErrorInvalidTransaction": "এইটো এটা বৈধ স্বাক্ষৰিত লেনদেন যেন নালাগে। আপুনি সম্পূৰ্ণ PSBT বা লেনদেন পেষ্ট কৰাটো নিশ্চিত কৰক।",
   "broadcastSignedTxErrorInvalidPushTx": "আমি এই টেগৰ পৰা কোনো লেনদেন পঢ়িব নোৱাৰিলোঁ। অনুগ্ৰহ কৰি পুনৰ স্কেন কৰক।",
-  "@broadcastSignedTxBroadcasting": {
-    "description": "Loading message while broadcasting"
-  },
   "broadcastSignedTxPageTitle": "স্বাক্ষৰিত লেনদেন প্ৰচাৰ কৰক",
   "@broadcastSignedTxPageTitle": {
     "description": "Page title for broadcast signed transaction screen"
@@ -2684,141 +1167,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "addressViewTitle": "ঠিকনাৰ বিৱৰণ",
-  "@addressViewTitle": {
-    "description": "AppBar title for address details screen"
-  },
-  "addressViewAddress": "ঠিকনা",
-  "@addressViewAddress": {
-    "description": "Label for address field"
-  },
   "addressViewBalance": "বেলেন্স",
   "@addressViewBalance": {
     "description": "Label for address balance"
-  },
-  "addressViewTransactions": "লেনদেন",
-  "@addressViewTransactions": {
-    "description": "Label for number of transactions"
-  },
-  "addressViewCopyAddress": "ঠিকনা কপি কৰক",
-  "@addressViewCopyAddress": {
-    "description": "Button to copy address to clipboard"
-  },
-  "addressViewShowQR": "QR Code দেখুৱাওক",
-  "@addressViewShowQR": {
-    "description": "Button to display address as QR code"
-  },
-  "importQrDeviceScanning": "স্কেন হৈ আছে...",
-  "@importQrDeviceScanning": {
-    "description": "Status while scanning QR code"
-  },
-  "importQrDeviceImporting": "wallet আমদানি হৈ আছে...",
-  "@importQrDeviceImporting": {
-    "description": "Status while importing from QR device"
-  },
-  "importQrDeviceSuccess": "Wallet সফলভাৱে আমদানি কৰা হৈছে",
-  "@importQrDeviceSuccess": {
-    "description": "Success message after import"
-  },
-  "importQrDeviceError": "Wallet আমদানি কৰিবলৈ বিফল হৈছে",
-  "@importQrDeviceError": {
-    "description": "Error message when import fails"
-  },
-  "importQrDeviceInvalidQR": "অবৈধ QR code",
-  "@importQrDeviceInvalidQR": {
-    "description": "Error for invalid QR code format"
-  },
-  "importQrDeviceWalletName": "Wallet ৰ নাম",
-  "@importQrDeviceWalletName": {
-    "description": "Label for wallet name field"
-  },
-  "importQrDeviceFingerprint": "Fingerprint",
-  "@importQrDeviceFingerprint": {
-    "description": "Label for device fingerprint"
-  },
-  "importQrDeviceImport": "আমদানি কৰক",
-  "@importQrDeviceImport": {
-    "description": "Button to confirm import from QR device"
-  },
-  "importColdcardTitle": "Coldcard Q সংযোগ কৰক",
-  "@importColdcardTitle": {
-    "description": "AppBar title for Coldcard Q import"
-  },
-  "importColdcardScanPrompt": "আপোনাৰ Coldcard Q ৰ পৰা QR code স্কেন কৰক",
-  "@importColdcardScanPrompt": {
-    "description": "Instruction to scan Coldcard QR"
-  },
-  "importColdcardMultisigPrompt": "multisig wallet ৰ বাবে, wallet descriptor QR code স্কেন কৰক",
-  "@importColdcardMultisigPrompt": {
-    "description": "Additional instruction for multisig"
-  },
-  "importColdcardScanning": "স্কেন কৰি আছে...",
-  "@importColdcardScanning": {
-    "description": "Status while scanning"
-  },
-  "importColdcardImporting": "Coldcard wallet আমদানি কৰি আছে...",
-  "@importColdcardImporting": {
-    "description": "Status while importing"
-  },
-  "importColdcardSuccess": "Coldcard wallet আমদানি হৈছে",
-  "@importColdcardSuccess": {
-    "description": "Success message"
-  },
-  "importColdcardError": "Coldcard আমদানি কৰিবলৈ ব্যৰ্থ হৈছে",
-  "@importColdcardError": {
-    "description": "Error message"
-  },
-  "importColdcardInvalidQR": "অবৈধ Coldcard QR code",
-  "@importColdcardInvalidQR": {
-    "description": "Error for invalid QR format"
-  },
-  "importColdcardDescription": "আপোনাৰ Coldcard Q ৰ পৰা wallet descriptor QR code আমদানি কৰক",
-  "@importColdcardDescription": {
-    "description": "ImportColdcardQ: Main instruction text on import page"
-  },
-  "importColdcardInstructionsTitle": "Coldcard Q নিৰ্দেশনা",
-  "@importColdcardInstructionsTitle": {
-    "description": "ImportColdcardQ: Title of instructions bottom sheet"
-  },
-  "importColdcardInstructionsStep1": "আপোনাৰ Coldcard Q ডিভাইচত লগইন কৰক",
-  "@importColdcardInstructionsStep1": {
-    "description": "ImportColdcardQ: First instruction step"
-  },
-  "importColdcardInstructionsStep2": "প্ৰযোজ্য হ'লে এটা passphrase দিয়ক",
-  "@importColdcardInstructionsStep2": {
-    "description": "ImportColdcardQ: Second instruction step"
-  },
-  "importColdcardInstructionsStep3": "\"Advanced/Tools\" লৈ নেভিগেট কৰক",
-  "@importColdcardInstructionsStep3": {
-    "description": "ImportColdcardQ: Third instruction step"
-  },
-  "importColdcardInstructionsStep4": "নিশ্চিত কৰক যে আপোনাৰ firmware সংস্কৰণ 1.3.4Q লৈ আপডেট কৰা হৈছে",
-  "@importColdcardInstructionsStep4": {
-    "description": "ImportColdcardQ: Fourth instruction step"
-  },
-  "importColdcardInstructionsStep5": "\"Export Wallet\" বাছনি কৰক",
-  "@importColdcardInstructionsStep5": {
-    "description": "ImportColdcardQ: Fifth instruction step"
-  },
-  "importColdcardInstructionsStep6": "export বিকল্প হিচাপে \"Bull Bitcoin\" বাছনি কৰক",
-  "@importColdcardInstructionsStep6": {
-    "description": "ImportColdcardQ: Sixth instruction step"
-  },
-  "importColdcardInstructionsStep7": "আপোনাৰ মোবাইল ডিভাইচত, \"open camera\" টেপ কৰক",
-  "@importColdcardInstructionsStep7": {
-    "description": "ImportColdcardQ: Seventh instruction step"
-  },
-  "importColdcardInstructionsStep8": "আপোনাৰ Coldcard Q ত প্ৰদৰ্শিত QR code স্কেন কৰক",
-  "@importColdcardInstructionsStep8": {
-    "description": "ImportColdcardQ: Eighth instruction step"
-  },
-  "importColdcardInstructionsStep9": "আপোনাৰ Coldcard Q wallet ৰ বাবে এটা 'Label' দিয়ক আৰু \"Import\" টেপ কৰক",
-  "@importColdcardInstructionsStep9": {
-    "description": "ImportColdcardQ: Ninth instruction step"
-  },
-  "importColdcardInstructionsStep10": "ছেটআপ সম্পন্ন",
-  "@importColdcardInstructionsStep10": {
-    "description": "ImportColdcardQ: Final instruction step"
   },
   "exchangeAuthErrorMessage": "এটা ত্ৰুটি ঘটিছে, অনুগ্ৰহ কৰি পুনৰ লগইন কৰিবলৈ চেষ্টা কৰক।",
   "@exchangeAuthErrorMessage": {
@@ -2835,10 +1186,6 @@
   "swapMax": "সৰ্বোচ্চ",
   "@swapMax": {
     "description": "MAX button label"
-  },
-  "swapContinue": "অব্যাহত ৰাখক",
-  "@swapContinue": {
-    "description": "Continue button on swap amount screen"
   },
   "swapConfirmTitle": "Swap নিশ্চিত কৰক",
   "@swapConfirmTitle": {
@@ -2880,10 +1227,6 @@
   "@swapProgressRefundedMessage": {
     "description": "Refunded transfer message"
   },
-  "swapProgressGoHome": "ঘৰলৈ যাওক",
-  "@swapProgressGoHome": {
-    "description": "Go home button on progress screen"
-  },
   "autoswapTitle": "স্বয়ংক্ৰিয় Swap ছেটিংছ",
   "@autoswapTitle": {
     "description": "Header title for auto transfer settings bottom sheet"
@@ -2891,10 +1234,6 @@
   "autoswapEnable": "স্বয়ংক্ৰিয় Swap সক্ষম কৰক",
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
-  },
-  "autoswapMaxBalance": "সৰ্বোচ্চ Instant Wallet ব্যালেন্স",
-  "@autoswapMaxBalance": {
-    "description": "Field label for max balance threshold"
   },
   "autoswapMaxBalanceInfo": "ৱালেটৰ বেলেঞ্চ এই পৰিমাণৰ দুগুণতকৈ বেছি হ'লে, বেলেঞ্চ এই স্তৰলৈ হ্ৰাস কৰিবলৈ স্বয়ংক্ৰিয় Swap আৰম্ভ হ'ব",
   "@autoswapMaxBalanceInfo": {
@@ -2908,10 +1247,6 @@
   "@autoswapMaxFeeInfo": {
     "description": "Info tooltip for max fee field"
   },
-  "autoswapAlwaysBlock": "সদায় উচ্চ মাচুল বাধিত কৰক",
-  "@autoswapAlwaysBlock": {
-    "description": "Toggle label for always block high fees"
-  },
   "autoswapAlwaysBlockEnabledInfo": "সক্ষম কৰা থাকিলে, নিৰ্ধাৰিত সীমাতকৈ বেছি ফী থকা স্বয়ংক্ৰিয় Swap সদায় অৱৰুদ্ধ কৰা হ'ব",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -2919,34 +1254,6 @@
   "autoswapAlwaysBlockDisabledInfo": "নিষ্ক্ৰিয় থাকিলে, উচ্চ ফীৰ কাৰণে অৱৰুদ্ধ হোৱা স্বয়ংক্ৰিয় Swap অনুমতি দিয়াৰ বিকল্প আপোনাক দিয়া হ'ব",
   "@autoswapAlwaysBlockDisabledInfo": {
     "description": "Info text when always block is disabled"
-  },
-  "autoswapRecipientWallet": "প্ৰাপক Bitcoin Wallet",
-  "@autoswapRecipientWallet": {
-    "description": "Field label for recipient wallet dropdown"
-  },
-  "autoswapRecipientRequired": "*",
-  "@autoswapRecipientRequired": {
-    "description": "Required field indicator"
-  },
-  "autoswapSelectWallet": "এটা Bitcoin wallet বাছনি কৰক",
-  "@autoswapSelectWallet": {
-    "description": "Placeholder for wallet dropdown"
-  },
-  "autoswapSelectWalletRequired": "এটা Bitcoin wallet বাছনি কৰক *",
-  "@autoswapSelectWalletRequired": {
-    "description": "Placeholder for wallet dropdown when required"
-  },
-  "autoswapRecipientWalletInfo": "স্থানান্তৰিত পুঁজি গ্ৰহণ কৰিব কোনখন Bitcoin wallet বাছনি কৰক (প্ৰয়োজনীয়)",
-  "@autoswapRecipientWalletInfo": {
-    "description": "Info tooltip for recipient wallet field"
-  },
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "@autoswapDefaultWalletLabel": {
-    "description": "Default label for unnamed Bitcoin wallet"
-  },
-  "autoswapSave": "সংৰক্ষণ কৰক",
-  "@autoswapSave": {
-    "description": "Save button label"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -2982,18 +1289,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "priceFailedToLoad": "মূল্য লোড কৰিবলৈ বিফল হৈছে",
-  "@priceFailedToLoad": {
-    "description": "Error message shown when bitcoin price fails to load"
-  },
-  "statusScreenTryAgain": "পুনৰ চেষ্টা কৰক",
-  "@statusScreenTryAgain": {
-    "description": "Button text to retry after an error"
-  },
-  "statusScreenContinue": "অব্যাহত ৰাখক",
-  "@statusScreenContinue": {
-    "description": "Button text to proceed to next step"
   },
   "exchangeLoginButton": "লগইন বা চাইন আপ কৰক",
   "@exchangeLoginButton": {
@@ -3099,14 +1394,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "torSettingsEnableProxy": "Tor Proxy সামৰ্থ্য কৰক",
-  "@torSettingsEnableProxy": {
-    "description": "Label for the toggle to enable/disable Tor proxy"
-  },
-  "navigationTabWallet": "Wallet",
-  "@navigationTabWallet": {
-    "description": "Label for the Wallet tab in bottom navigation"
-  },
   "navigationTabExchange": "Exchange",
   "@navigationTabExchange": {
     "description": "Label for the Exchange tab in bottom navigation"
@@ -3114,14 +1401,6 @@
   "coreScreensPageNotFound": "পৃষ্ঠা পোৱা নগ'ল",
   "@coreScreensPageNotFound": {
     "description": "Error message shown when a page/route is not found"
-  },
-  "coreScreensLogsTitle": "লগ",
-  "@coreScreensLogsTitle": {
-    "description": "AppBar title for logs viewer screen"
-  },
-  "coreScreensConfirmSend": "পঠোৱা নিশ্চিত কৰক",
-  "@coreScreensConfirmSend": {
-    "description": "Title for confirm send action"
   },
   "coreScreensExternalTransfer": "বাহ্যিক Swap",
   "@coreScreensExternalTransfer": {
@@ -3158,10 +1437,6 @@
   "coreScreensTransferIdLabel": "Swap আইডি",
   "@coreScreensTransferIdLabel": {
     "description": "Label for transfer ID field"
-  },
-  "coreScreensTotalFeesLabel": "মুঠ মাচুল",
-  "@coreScreensTotalFeesLabel": {
-    "description": "Label for total fees field"
   },
   "coreScreensTransferFeeLabel": "Swap ফী",
   "@coreScreensTransferFeeLabel": {
@@ -3202,7 +1477,6 @@
   "coreScreensUnknown": "Unknown",
   "coreScreensFetchFailed": "Electrum ৰ পৰা লেনদেন {txid} আনিব পৰা নগ'ল।",
   "coreScreensInputResolutionFailed": "ইনপুট পোৱা নগ'ল: {parentTxId} ৰ আউটপুট {vout} বিদ্যমান নাই।",
-  "coreScreensParseFailed": "লেনদেন পাৰ্ছ কৰিবলৈ ব্যৰ্থ হ'ল: {message}।",
   "coreScreensNoServersAvailable": "কোনো Electrum চাৰ্ভাৰ উপলব্ধ নাই।",
   "addressViewerTitle": "ঠিকনা",
   "viewerTapToCopy": "কপি কৰিবলৈ টিপক",
@@ -3216,26 +1490,11 @@
   "autoswapTargetBalanceLabel": "লক্ষ্য Instant Wallet বেলেন্স",
   "autoswapMaximumBalanceLabel": "সৰ্বাধিক Instant Wallet বেলেন্স",
   "appStartupContactSupportMessage": "app.bullbitcoin.com/support ত সহায়ৰ সৈতে যোগাযোগ কৰক",
-  "importWalletBitboxAndroidOnly": "BitBox কেৱল Android ত সমৰ্থিত",
   "bitcoinPriceExchangeRateUnavailable": "বিনিময় হাৰ উপলব্ধ নহয়। অনুগ্ৰহ কৰি পাছত পুনৰাই চেষ্টা কৰক।",
-  "mempoolErrorUnexpected": "অপ্ৰত্যাশিত ভুল হৈছে",
-  "mempoolErrorUpdateSettingsFailed": "ছেটিংছ আপডেট কৰিবলৈ বিফল হৈছে: {error}",
-  "@mempoolErrorUpdateSettingsFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "sendEstimatedDeliveryHours": "ঘণ্টা",
-  "coreScreensUnexpectedError": "অপ্ৰত্যাশিত ত্ৰুটি: {message}।",
   "walletButtonCoins": "কইন পৰিচালনা কৰক",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "ছিংক",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, one{১ টা বাছনি কৰা হৈছে} other{{count} টা বাছনি কৰা হৈছে}}",
   "@coinsSelectedCount": {
@@ -3249,9 +1508,7 @@
   "logsShareOptionExport": "ৰপ্তানি কৰক",
   "logsExportedMessage": "লগসমূহ সফলভাৱে ৰপ্তানি কৰা হৈছে",
   "logsExportFailedMessage": "লগ ৰপ্তানি কৰিবলৈ বিফল হৈছে",
-  "receivePayjoinNoUtxos": "ইয়াক সক্ষম কৰিবলৈ প্ৰথমে পুঁজি গ্ৰহণ কৰক।\npayjoin ব্যৱহাৰ কৰিবলৈ UTXO প্ৰয়োজন।",
   "receiveLiquidRiskDisclosureLabel": "পৰিশোধবোৰ Liquid L-BTC (BTC নহয়) লৈ ৰূপান্তৰিত কৰা হ'ব। অধিক জানক।",
-  "walletLiquidRiskDisclosureLabel": "এই পুঁজিবোৰ Liquid L-BTC (BTC নহয়)। অধিক জানক।",
   "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin জোখাম সম্পৰ্কীয় প্ৰকাশ খোলক",
   "liquidRiskDisclosureTitle": "Instant Payments Wallet Liquid Bitcoin জোখাম সম্পৰ্কীয় প্ৰকাশ",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
@@ -3317,7 +1574,6 @@
   "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
   "recipientsTypeConfidentialSepaDescription": "উত্তোলনসমূহ আপোনাৰ একাউণ্টৰ নামত নিজৰ একাউণ্টলৈ কৰা স্থানান্তৰ হিচাপে দেখা যায়",
   "sellPayoutBalance": "মোৰ একাউণ্টৰ বেলেঞ্চত যোগ কৰক",
-  "sellPayoutTitle": "প্ৰাপক বাছক",
   "coreScreensOutputsExceedInputs": "আউটপুট ইনপুটতকৈ বেছি: এই লেনদেনটো অবৈধ আৰু নেটৱৰ্কে ইয়াক নাকচ কৰিব।",
   "swapUnderReviewTitle": "Swap পৰ্যালোচনাধীন",
   "swapUnderReviewDescription": "এই Swap ৰ বাবে হাতে-কলমে পৰ্যালোচনাৰ প্ৰয়োজন। সহায়তাৰ বাবে সহায়তা দলৰ সৈতে যোগাযোগ কৰক। আপোনাৰ সহায়তা একাউন্ট নাথাকিলে, আপুনি কেৱল এটা সৃষ্টি কৰিলেই হ'ব; KYC প্ৰয়োজন নাই।",
@@ -3329,7 +1585,6 @@
   "settingsDarkModeTitle": "আন্ধাৰ ম'ড",
   "torSettingsExternalProxyUnavailableDescription": "Bull-এ কনফিগাৰ কৰা SOCKS5 প্ৰক্সিত সংযোগ কৰিব নোৱাৰিলে।",
   "backgroundTasksTitle": "নেপথ্যৰ কাম",
-  "blockedInSystemSettings": "ছিষ্টেম ছেটিংছত অৱৰুদ্ধ",
   "notificationsTitle": "জাননী",
   "openSystemSettings": "ছিষ্টেম ছেটিংছ খোলক",
   "sendErrorInvoiceExpiryTooShort": "এই invoice ৰ মেয়াদ অতি সোনকালে উকলিব। প্ৰাপকৰ পৰা এটা নতুন invoice বিচাৰক।",

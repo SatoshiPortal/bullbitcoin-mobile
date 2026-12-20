@@ -45,8 +45,6 @@
   "off": "خاموش",
   "backUpNow": "همین حالا پشتیبان بگیرید",
   "turnOff": "خاموش کردن",
-  "restoreFromBackup": "بازیابی از پشتیبان",
-  "metadataBackup": "پشتیبان گیری از فراداده ها",
   "metadataBackupBar": "پشتیبان گیری از فراداده ها",
   "whatIsSaved": "چه چیزی ذخیره می‌شود",
   "labels": "برچسب ها",

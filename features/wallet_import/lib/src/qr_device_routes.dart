@@ -1,8 +1,6 @@
+import 'package:bull_ui/pages.dart' show ImportHardwareDevice;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:wallet_import/src/import_navigation.dart';
-import 'package:wallet_import/src/presentation/import_l10n.dart';
-import 'package:wallet_import/src/device_config.dart';
 import 'package:wallet_import/src/views/import_qr_device_view.dart';
 
 List<RouteBase> qrDeviceRoutes() => [
@@ -10,20 +8,16 @@ List<RouteBase> qrDeviceRoutes() => [
     GoRoute(
       name: device.routeName,
       path: device.path,
-      builder: (context, state) {
-        final config = DeviceConfig.configs[device.signer];
-        if (config == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: Center(child: Text(context.loc.oopsSomethingWentWrong)),
-          );
-        }
-        return ImportQrDeviceView(
-          device: config.device,
-          deviceName: config.getName(context),
-          instructionsTitle: config.getInstructionsTitle(context),
-          instructions: config.getInstructions(context),
-        );
-      },
+      builder: (context, state) => ImportQrDeviceView(
+        device: switch (device) {
+          QrImportDevice.jade => ImportHardwareDevice.jade,
+          QrImportDevice.krux => ImportHardwareDevice.krux,
+          QrImportDevice.keystone => ImportHardwareDevice.keystone,
+          QrImportDevice.passport => ImportHardwareDevice.passport,
+          QrImportDevice.seedsigner => ImportHardwareDevice.seedSigner,
+          QrImportDevice.specter => ImportHardwareDevice.specter,
+        },
+        signer: device.signer,
+      ),
     ),
 ];

@@ -9,7 +9,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Ankara ya Lightning",
   "receiveAddress": "Anwani ya Kupokea",
   "receiveTotalFee": "Jumla ya Ada",
   "receiveNetworkFee": "Ada ya Mtandao",

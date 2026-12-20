@@ -159,10 +159,12 @@ class WalletHomeFrame extends StatelessWidget {
                     ? 'Show amounts'
                     : 'Hide amounts',
               ),
-              link(
+              // The app swaps the chart into this header; the frame keeps
+              // its balance.
+              _action(
                 'Price',
                 BullIcons.showChart,
-                'tools-price-history',
+                () => Navigator.pop(sheetContext),
                 semanticLabel: 'Price history',
               ),
               link('Map', BullIcons.map, 'tools-map'),

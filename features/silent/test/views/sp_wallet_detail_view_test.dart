@@ -412,19 +412,59 @@ void main() {
     notifications.add(const SpHeaderCheckpointMismatch());
     await tester.pump();
 
+    // The hero status names the problem; the advice lives on the header
+    // validation page and the status opens settings directly.
     expect(find.text('Electrum server sends a wrong chain'), findsOneWidget);
-    expect(
-      find.text(
-        'This server does not follow the real Bitcoin chain. Switch to '
-        'another Electrum server in the settings.',
-      ),
-      findsOneWidget,
-    );
     await tester.tap(
       find.bySemanticsLabel(RegExp('Electrum server sends a wrong chain')),
     );
     await tester.pumpAndSettle();
     expect(find.text('Settings destination'), findsOneWidget);
+  });
+
+  testWidgets('a failed header validation does not hide a needed scan', (
+    tester,
+  ) async {
+    final notifications = StreamController<SpNotification>.broadcast();
+    addTearDown(notifications.close);
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => notifications.stream);
+    await cubit.load();
+    await pumpPage(tester);
+
+    notifications.add(
+      const SpHeaderProgressFailed(SpHeaderValidationPhase.replay),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Scan needed'), findsOneWidget);
+    expect(find.text('Header verification failed'), findsNothing);
+  });
+
+  testWidgets('a failed header validation leads once the scan is done', (
+    tester,
+  ) async {
+    final notifications = StreamController<SpNotification>.broadcast();
+    addTearDown(notifications.close);
+    when(() => harness.watchUsecase.execute())
+        .thenAnswer((_) => notifications.stream);
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        _walletData(lastScannedHeight: 900000, chainTip: 900000),
+      ),
+    );
+    await cubit.load();
+    await pumpPage(tester);
+
+    notifications.add(
+      const SpHeaderProgressFailed(SpHeaderValidationPhase.replay),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Header verification failed'), findsOneWidget);
+    expect(find.text('Scan up to date'), findsNothing);
   });
 
   testWidgets('shows scan strip when scanning', (tester) async {
@@ -443,9 +483,7 @@ void main() {
     expect(find.textContaining('null'), findsNothing);
   });
 
-  testWidgets('a pull keeps the scan and header lines without adding one', (
-    tester,
-  ) async {
+  testWidgets('a pull keeps the scan line without adding one', (tester) async {
     final notifications = StreamController<SpNotification>.broadcast();
     addTearDown(notifications.close);
     when(() => harness.watchUsecase.execute())
@@ -473,18 +511,19 @@ void main() {
       final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
       return fade == null || fade.opacity.value > 0;
     });
-    expect(visible, findsNWidgets(2));
+    // Header validation shows as the hero status, not as a second line.
+    expect(visible, findsOneWidget);
     final shown = tester
         .state<BullRefreshIndicatorState>(find.byType(BullRefreshIndicator))
         .show();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 500));
-    // The Silent wallet home has no refresh line of its own, so its scan and
-    // header validation lines stay the only progress shown during a pull.
+    // The Silent wallet home has no refresh line of its own, so its scan line
+    // stays the only progress shown during a pull.
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
-    expect(progress, findsNWidgets(2));
-    expect(visible, findsNWidgets(2));
+    expect(progress, findsOneWidget);
+    expect(visible, findsOneWidget);
     await tester.pumpAndSettle();
     await shown;
   });

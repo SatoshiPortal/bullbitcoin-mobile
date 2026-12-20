@@ -73,6 +73,8 @@ class CiCacheKeysTest(unittest.TestCase):
         text = ACTION_YML.read_text(encoding="utf-8")
         outputs_block = _extract_block(text, "outputs:")
         for expected in (
+            "fvm-cache-key:",
+            "fvm-cache-hit:",
             "pub-cache-key:",
             "pub-cache-hit:",
             "cargo-cache-key:",
@@ -84,6 +86,9 @@ class CiCacheKeysTest(unittest.TestCase):
         ):
             self.assertIn(expected, outputs_block)
 
+        inputs_block = _extract_block(text, "inputs:")
+        self.assertIn("install-rust:", inputs_block)
+
         rust_env_step = _extract_block(text, "- name: Export pinned Rust toolchain environment")
         self.assertNotIn("codegen-artifact", rust_env_step)
         self.assertIn("make -s rust-versions", rust_env_step)
@@ -91,15 +96,23 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("RUSTUP_TOOLCHAIN=$RUST_VERSION", rust_env_step)
 
         rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
-        # Artifact consumers still re-run the ark, onion and rust_bindings
-        # Native Assets hooks, so the install must not be gated on the artifact.
-        self.assertNotIn("codegen-artifact", rust_step)
+        self.assertIn("inputs.codegen-artifact == '' || inputs.install-rust == 'true'", rust_step)
         self.assertIn('rustup toolchain install "$RUST_VERSION"', rust_step)
         self.assertNotIn("clippy", rust_step)
         self.assertNotIn("rustfmt", rust_step)
 
         fvm_cache_step = _extract_block(text, "- name: Cache Flutter SDK (FVM)")
         self.assertIn("id: fvm-cache", fvm_cache_step)
+        self.assertIn("actions/cache/restore@", fvm_cache_step)
+
+        install_fvm_step = _extract_block(text, "- name: Install FVM")
+        self.assertIn("sha256sum --check --strict", install_fvm_step)
+        self.assertIn("17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb", install_fvm_step)
+        self.assertIn("df05c7682eeac21b08939e7be131687dc3d54fd5575b5e4bca931717ddeb0a01", install_fvm_step)
+
+        deps_step = _extract_block(text, "- name: Get dependencies")
+        self.assertIn("fvm flutter pub get --offline --enforce-lockfile", deps_step)
+        self.assertIn("make deps", deps_step)
 
         fvm_check_step = _extract_block(text, "- name: Check Flutter version")
         self.assertIn("steps.fvm-cache.outputs.cache-hit", fvm_check_step)
@@ -143,11 +156,14 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_cache_warmer_reuses_setup_keys_and_guards_saves_on_hit(self):
         text = WARMER_YML.read_text(encoding="utf-8")
+        self.assertNotIn("ubuntu-24.04-arm", text)
+        self.assertNotIn("Free disk space (arm64, inline)", text)
         setup_step = _extract_block(text, "- name: Flutter setup")
         self.assertIn("id: setup", setup_step)
         self.assertIn("cargo-cache: 'true'", setup_step)
 
         for step_header, prefix in (
+            ("- name: Save FVM cache", "fvm-cache"),
             ("- name: Save pub cache", "pub-cache"),
             ("- name: Save Cargo cache", "cargo-cache"),
             ("- name: Save build_runner cache", "buildrunner-cache"),
@@ -184,11 +200,31 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("run: make pr-governance-ci-test", host_checks)
         self.assertIn("run: make custody-ci-check", host_checks)
 
-        for job_id in ("checks-quality", "checks-architecture", "checks-compile", "unit-tests", "unit-multiview"):
+        for job_id in (
+            "checks-quality",
+            "checks-architecture",
+            "checks-atlas",
+            "checks-aot",
+            "unit-tests",
+            "unit-multiview",
+            "integration-desktop",
+            "integration-regtest",
+        ):
             job = _extract_top_job(text, job_id)
             setup = _extract_block(job, "- name: Flutter setup")
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
+            self.assertNotIn("install-rust:", setup)
+            self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", job)
+            self.assertNotIn("--warn-only", job)
+
+        payjoin_job = _extract_top_job(text, "integration-payjoin")
+        payjoin_setup = _extract_block(payjoin_job, "- name: Flutter setup")
+        self.assertIn("codegen-artifact:", payjoin_setup)
+        self.assertIn("cargo-cache: 'true'", payjoin_setup)
+        self.assertIn("install-rust: 'true'", payjoin_setup)
+        self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
+        self.assertNotIn("--warn-only", payjoin_job)
 
     def test_native_assets_hook_globs_match_across_workflows(self):
         expected = [
@@ -212,7 +248,7 @@ class CiCacheKeysTest(unittest.TestCase):
 
     def test_payjoin_fixture_binaries_cached_only_on_develop_and_built_locked(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
-        integration_job = _extract_top_job(text, "integration")
+        integration_job = _extract_top_job(text, "integration-payjoin")
 
         restore = _extract_block(integration_job, "- name: Restore Payjoin fixture binaries")
         self.assertIn("id: payjoin-fixtures-cache", restore)
@@ -271,8 +307,12 @@ class CiCacheKeysTest(unittest.TestCase):
         docs_text = DOCS_SITE_YML.read_text(encoding="utf-8")
         flutter_surfaces = _extract_top_job(docs_text, "flutter-surfaces")
         self.assertNotIn("docs-flutter-pub", flutter_surfaces)
+        self.assertNotIn("key: docs-flutter-sdk-", flutter_surfaces)
+        self.assertNotIn("Restore Flutter SDK", flutter_surfaces)
+        self.assertNotIn("Save Flutter SDK", flutter_surfaces)
         self.assertIn("key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}", flutter_surfaces)
         self.assertIn("tools/docs_site/flutter_sdk.sha256", flutter_surfaces)
+        self.assertIn("sha256sum --check --strict", flutter_surfaces)
 
         android_text = BUILD_ANDROID_YML.read_text(encoding="utf-8")
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
@@ -291,6 +331,19 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("secrets.", ios_pr_text)
         self.assertNotIn("upload-testflight-build", ios_pr_text)
         self.assertNotIn("import-codesign-certs", ios_pr_text)
+
+    def test_isolated_integration_jobs_prepare_linux_build(self):
+        analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
+        for job_id, script in (
+            ("integration-regtest", "tools/local_regtest_integration.sh"),
+            ("integration-payjoin", "tools/local_payjoin_integration.sh"),
+        ):
+            job = _extract_top_job(analyze_text, job_id)
+            build_idx = job.find("fvm flutter build linux --debug --no-pub")
+            script_idx = job.find(script)
+            self.assertNotEqual(build_idx, -1, f"{job_id} must build Linux debug app before isolation")
+            self.assertNotEqual(script_idx, -1, f"{job_id} must invoke {script}")
+            self.assertLess(build_idx, script_idx, f"{job_id} must build Linux debug app before entering network isolation")
 
 
 if __name__ == "__main__":

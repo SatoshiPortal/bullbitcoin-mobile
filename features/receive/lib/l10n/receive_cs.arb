@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "Blesková faktura",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "Nelze ověřit adresu: Chybí peněženky nebo informace o adrese",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

@@ -4,9 +4,6 @@ import 'dart:convert';
 import 'package:rust_bindings/boltz.dart';
 import 'package:web_socket_channel/io.dart';
 
-final String mainnetBaseUrl = 'api.boltz.exchange/v2';
-final String testnetBaseUrl = 'api.testnet.boltz.exchange/v2';
-
 class BoltzWebSocket {
   IOWebSocketChannel? channel;
   StreamController<SwapStreamStatus>? _broadcastController;
@@ -163,16 +160,6 @@ class BoltzWebSocket {
     return channel != null && channel!.closeCode == null;
   }
 }
-
-// String httpProtocolCheck(String url) {
-//   const List<String> protocols = ['http://', 'https://'];
-//   for (var protocol in protocols) {
-//     if (url.startsWith(protocol)) {
-//       return url;
-//     }
-//   }
-//   return 'https://$url';
-// }
 
 String wssProtocolCheck(String url) {
   const List<String> wsProtocols = ['wss://', 'ws://'];

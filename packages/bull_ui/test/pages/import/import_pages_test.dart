@@ -1,12 +1,13 @@
-import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFadingLinearProgress,
         BullUiLocalizations,
         bullUiLocalizationsDelegates;
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show ScriptType;
 
 void main() {
   void testPage(String description, Future<void> Function(WidgetTester) body) {
@@ -36,110 +37,117 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   }
 
-  testPage('import home names and opens the available options', (tester) async {
-    String? opened;
-    var back = 0;
+  testPage('import home offers the three methods and hides hardware', (
+    tester,
+  ) async {
+    final taps = <String>[];
     ImportHomePage page({required bool showHardware}) => ImportHomePage(
-      title: 'Add a wallet',
-      recoveryPhraseTitle: 'Recovery phrase',
-      hardwareTitle: 'Hardware wallet',
-      watchOnlyTitle: 'Watch-only',
-      onBack: () => back++,
-      onRecoveryPhrase: () => opened = 'phrase',
-      onHardware: showHardware ? () => opened = 'hardware' : null,
-      onWatchOnly: () => opened = 'watch-only',
+      onBack: () => taps.add('back'),
+      onRecoveryPhrase: () => taps.add('phrase'),
+      onHardware: showHardware ? () => taps.add('hardware') : null,
+      onWatchOnly: () => taps.add('watch'),
     );
     await pumpPage(tester, page(showHardware: true));
-    expect(find.text('ADD A WALLET'), findsOneWidget);
+    expect(find.text('ADD A NEW WALLET'), findsOneWidget);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Add a wallet')),
-      matchesSemantics(label: 'Add a wallet', isHeader: true),
+      tester.getSemantics(find.bySemanticsLabel('Add a new wallet')),
+      matchesSemantics(label: 'Add a new wallet', isHeader: true),
     );
-    await tester.tap(find.text('Recovery phrase'));
-    expect(opened, 'phrase');
-    await tester.tap(find.text('Hardware wallet'));
-    expect(opened, 'hardware');
+    await tester.tap(find.bySemanticsLabel('Recovery phrase'));
+    await tester.tap(find.bySemanticsLabel('Hardware wallet'));
+    await tester.tap(find.bySemanticsLabel('Watch-only'));
     await tester.tap(find.byTooltip('Back'));
-    expect(back, 1);
+    expect(taps, ['phrase', 'hardware', 'watch', 'back']);
     await expectTargets(tester);
 
     await pumpPage(tester, page(showHardware: false));
-    expect(find.text('Hardware wallet'), findsNothing);
-    await tester.tap(find.text('Watch-only'));
-    expect(opened, 'watch-only');
+    expect(find.bySemanticsLabel('Hardware wallet'), findsNothing);
+    expect(find.bySemanticsLabel('Recovery phrase'), findsOneWidget);
+    expect(find.bySemanticsLabel('Watch-only'), findsOneWidget);
+    await expectTargets(tester);
   });
 
-  testPage('hardware list explains the import and opens a device', (
-    tester,
-  ) async {
+  testPage('hardware list names and opens each device', (tester) async {
     String? opened;
     await pumpPage(
       tester,
       ImportHardwareListPage(
-        title: 'Hardware wallet',
-        description: 'Your keys stay on the device.',
-        onBack: () {},
+        onBack: () => opened = 'back',
         devices: [
-          (title: 'Coldcard Q', onTap: () => opened = 'coldcard'),
-          (title: 'Ledger', onTap: () => opened = 'ledger'),
+          (
+            device: ImportHardwareListOption.coldcardQ,
+            onTap: () => opened = 'q',
+          ),
+          (
+            device: ImportHardwareListOption.ledger,
+            onTap: () => opened = 'ledger',
+          ),
         ],
       ),
     );
-    expect(find.bySemanticsLabel('Hardware wallet'), findsOneWidget);
-    expect(find.text('Your keys stay on the device.'), findsOneWidget);
-    await tester.tap(find.text('Ledger'));
+    expect(
+      find.text(
+        'Your keys stay on the device. Bull watches the balance and '
+        'prepares transactions for it to sign.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.bySemanticsLabel('Coldcard Q'));
+    expect(opened, 'q');
+    await tester.tap(find.bySemanticsLabel('Ledger'));
     expect(opened, 'ledger');
+    await tester.tap(find.byTooltip('Back'));
+    expect(opened, 'back');
     await expectTargets(tester);
   });
 
-  testPage('hardware device shows its warning, instructions and scan actions', (
+  testPage('hardware instructions show the warning, link and pinned actions', (
     tester,
   ) async {
     final taps = <String>[];
-    ImportHardwarePage page({required bool coldcard}) => ImportHardwarePage(
-      title: coldcard ? 'Coldcard Q' : 'Blockstream Jade',
-      headline: coldcard ? 'Connect Coldcard Q' : 'Connect Blockstream Jade',
-      description: coldcard
-          ? 'Import the wallet descriptor from your Coldcard Q'
-          : 'Scan the QR code from your Blockstream Jade',
-      warning: coldcard ? null : 'Update Jade to the latest firmware',
-      onBack: () {},
-      instructionsLabel: 'Instructions',
+    ImportHardwarePage page({required bool isJade}) => ImportHardwarePage(
+      device: isJade
+          ? ImportHardwareDevice.jade
+          : ImportHardwareDevice.coldcardQ,
+      onBack: () => taps.add('back'),
       onInstructions: () => taps.add('instructions'),
-      primary: coldcard
-          ? (label: 'Scan NFC', icon: null, onPressed: () => taps.add('nfc'))
+      primary: (
+        action: isJade ? ImportHardwareAction.camera : ImportHardwareAction.nfc,
+        onPressed: () => taps.add('primary'),
+      ),
+      secondary: isJade
+          ? null
           : (
-              label: 'Open the camera',
-              icon: Icons.qr_code_scanner,
-              onPressed: () => taps.add('camera'),
+              action: ImportHardwareAction.camera,
+              onPressed: () => taps.add('secondary'),
             ),
-      secondary: coldcard
-          ? (
-              label: 'Open the camera',
-              icon: Icons.qr_code_scanner,
-              onPressed: () => taps.add('camera'),
-            )
-          : null,
     );
-    await pumpPage(tester, page(coldcard: false));
-    expect(find.bySemanticsLabel('Blockstream Jade'), findsOneWidget);
+    await pumpPage(tester, page(isJade: true));
+    expect(find.text('CONNECT BLOCKSTREAM JADE'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Connect Blockstream Jade')),
       matchesSemantics(label: 'Connect Blockstream Jade', isHeader: true),
     );
-    expect(find.text('Update Jade to the latest firmware'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Open the camera'));
+    expect(
+      find.text('Make sure your Jade is updated to the latest firmware'),
+      findsOneWidget,
+    );
     await tester.tap(find.bySemanticsLabel('Instructions'));
-    expect(taps, ['camera', 'instructions']);
-    expect(find.bySemanticsLabel('Scan NFC'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Open the camera'));
+    await tester.tap(find.byTooltip('Back'));
+    expect(taps, ['instructions', 'primary', 'back']);
     await expectTargets(tester);
 
     taps.clear();
-    await pumpPage(tester, page(coldcard: true));
-    expect(find.text('Update Jade to the latest firmware'), findsNothing);
+    await pumpPage(tester, page(isJade: false));
+    expect(find.text('CONNECT COLDCARD Q'), findsOneWidget);
+    expect(
+      find.text('Make sure your Jade is updated to the latest firmware'),
+      findsNothing,
+    );
     await tester.tap(find.bySemanticsLabel('Scan NFC'));
     await tester.tap(find.bySemanticsLabel('Open the camera'));
-    expect(taps, ['nfc', 'camera']);
+    expect(taps, ['primary', 'secondary']);
     await expectTargets(tester);
   });
 
@@ -148,7 +156,6 @@ void main() {
   ) async {
     var back = 0;
     ImportMnemonicPage page({required bool isLoading}) => ImportMnemonicPage(
-      title: 'Recovery phrase',
       isLoading: isLoading,
       onBack: () => back++,
       entry: const Center(child: Text('Empty recovery phrase form')),
@@ -156,14 +163,6 @@ void main() {
     await pumpPage(tester, page(isLoading: false));
     expect(find.bySemanticsLabel('Recovery phrase'), findsOneWidget);
     expect(find.text('Empty recovery phrase form'), findsOneWidget);
-    expect(
-      tester
-          .widget<BullFadingLinearProgress>(
-            find.byType(BullFadingLinearProgress),
-          )
-          .trigger,
-      isFalse,
-    );
     await tester.tap(find.byTooltip('Back'));
     expect(back, 1);
     await expectTargets(tester);
@@ -179,44 +178,39 @@ void main() {
     );
   });
 
-  testPage('script type displays summaries, retry and disabled continue', (
+  testPage('script type selection exposes selected state and retry', (
     tester,
   ) async {
-    var selected = false;
-    var retried = false;
+    String? event;
     await pumpPage(
       tester,
       ImportScriptTypePage(
-        title: 'Import Mnemonic',
-        description: 'Choose a wallet type',
-        retryLabel: 'Retry',
-        continueLabel: 'Continue',
-        onBack: () {},
-        onContinue: null,
+        onBack: () => event = 'back',
+        onContinue: () => event = 'continue',
         scripts: [
           (
-            title: 'Segwit',
-            summary: const ['Balance: 125000', 'Transactions: 3'],
+            type: ScriptType.bip84,
+            balance: (satoshis: BigInt.from(120000), transactions: 3),
+            issue: null,
             isLoading: false,
             isSelected: true,
-            onSelect: () => selected = true,
+            onSelect: () => event = 'segwit',
             onRetry: null,
           ),
           (
-            title: 'Legacy',
-            summary: const ['Could not check balance'],
+            type: ScriptType.bip49,
+            balance: null,
+            issue: ImportScriptScanIssue.serverUnavailable,
             isLoading: false,
             isSelected: false,
-            onSelect: () {},
-            onRetry: () => retried = true,
+            onSelect: () => event = 'nested',
+            onRetry: () => event = 'retry',
           ),
         ],
       ),
     );
-    expect(find.text('Balance: 125000'), findsOneWidget);
-    expect(find.text('Could not check balance'), findsOneWidget);
     expect(
-      tester.getSemantics(find.text('Segwit')),
+      tester.getSemantics(find.bySemanticsLabel('Segwit')),
       matchesSemantics(
         label: 'Segwit',
         isButton: true,
@@ -227,51 +221,45 @@ void main() {
         hasTapAction: true,
       ),
     );
+    await tester.tap(find.bySemanticsLabel('Nested Segwit'));
+    expect(event, 'nested');
     await tester.tap(find.bySemanticsLabel('Retry'));
-    expect(retried, isTrue);
-    expect(selected, isFalse);
-    await tester.tap(find.text('Segwit'));
-    expect(selected, isTrue);
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Continue')),
-      matchesSemantics(
-        label: 'Continue',
-        isButton: true,
-        hasEnabledState: true,
-      ),
-    );
+    expect(event, 'retry');
+    await tester.tap(find.bySemanticsLabel('Continue'));
+    expect(event, 'continue');
     await expectTargets(tester);
   });
 
-  testPage('watch-only asks for a key, then reviews what it read', (
+  testPage('watch-only shows paste, clear, facts, warning and label', (
     tester,
   ) async {
     final taps = <String>[];
     String? label;
     ImportWatchOnlyPage page({
+      ImportWatchOnlyIssue? issue,
       ImportWatchOnlyDetails? details,
-      String? error,
       bool clearable = true,
     }) => ImportWatchOnlyPage(
-      title: 'Watch-only',
-      inputTitle: 'Public key or descriptor',
-      pasteHint: 'Paste a descriptor',
-      scanLabel: 'Scan QR',
       input: details == null ? '' : 'zpub6sample',
+      issue: issue,
       details: details,
-      error: error,
-      submitLabel: 'Add wallet',
       onBack: () {},
       onScan: () => taps.add('scan'),
       onPaste: (_) {},
       onClear: clearable ? () => taps.add('clear') : null,
       onSubmit: details == null ? null : () => taps.add('submit'),
     );
-    await pumpPage(tester, page(error: 'Unsupported format'));
-    expect(find.text('Paste a descriptor'), findsOneWidget);
+    await pumpPage(tester, page(issue: ImportWatchOnlyIssue.invalidFormat));
+    expect(find.text('Paste xpub, ypub, zpub or descriptor'), findsOneWidget);
     expect(find.byTooltip('Paste'), findsOneWidget);
     expect(find.byTooltip('Clear text'), findsNothing);
-    expect(find.text('Unsupported format'), findsOneWidget);
+    expect(
+      find.text(
+        "This doesn't look like a valid public key or descriptor. "
+        'Double-check what you pasted.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('Scan QR'));
     expect(taps, ['scan']);
     expect(
@@ -363,12 +351,10 @@ void main() {
     tester,
   ) async {
     final taps = <String>[];
-    ScanWatchOnlyPage page({String? label, bool device = true}) =>
+    ScanWatchOnlyPage page({String? label, bool withDevice = true}) =>
         ScanWatchOnlyPage(
-          title: device ? 'SeedSigner' : 'Scan QR',
-          prompt: device ? 'Scan the QR code from your SeedSigner' : null,
-          instructionsLabel: device ? 'Instructions' : null,
-          onInstructions: device ? () => taps.add('instructions') : null,
+          device: withDevice ? ImportHardwareDevice.seedSigner : null,
+          onInstructions: withDevice ? () => taps.add('instructions') : null,
           scanner: const Center(child: Text('Camera preview')),
           scannedLabel: label,
           onCopy: () => taps.add('copy'),
@@ -388,7 +374,7 @@ void main() {
     await expectTargets(tester);
 
     taps.clear();
-    await pumpPage(tester, page(label: 'Demo QR data', device: false));
+    await pumpPage(tester, page(label: 'Demo QR data', withDevice: false));
     expect(find.bySemanticsLabel('Instructions'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Demo QR data'));
     expect(taps, ['copy']);

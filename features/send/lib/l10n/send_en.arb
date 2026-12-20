@@ -256,10 +256,6 @@
   "@walletSpendAwaitingObservation": {
     "description": "Bitcoin wallet spend gate. No timeout releases a payment: a sync must see it, or prove it can no longer confirm. A payment no sync ever sees keeps the wallet blocked, so the text promises no end."
   },
-  "walletSpendReplacementUnavailable": "Fee bumping is unavailable until this wallet sees the payment on the network. Refresh the wallet, then try again.",
-  "@walletSpendReplacementUnavailable": {
-    "description": "RBF is refused only while the tracked Bitcoin broadcast it replaces has not been observed by a sync."
-  },
   "walletSpendBusy": "The wallet is busy. Try again in a moment.",
   "@walletSpendBusy": {
     "description": "Bitcoin spend refused only because another wallet operation, usually a sync, holds the wallet. Retrying shortly works; it says nothing about previous payments."
@@ -323,14 +319,6 @@
   "sendInsufficientBalance": "Insufficient balance",
   "@sendInsufficientBalance": {
     "description": "Error message when the wallet has insufficient balance to send"
-  },
-  "sendScanBitcoinQRCode": "Scan any Bitcoin or Lightning QR code to pay with bitcoin.",
-  "@sendScanBitcoinQRCode": {
-    "description": "Instructions for scanning a QR code to make a Bitcoin payment"
-  },
-  "sendOpenTheCamera": "Open the Camera",
-  "@sendOpenTheCamera": {
-    "description": "Button label for opening the camera to scan QR codes"
   },
   "sendCustomFee": "Custom fee",
   "@sendCustomFee": {
@@ -448,33 +436,9 @@
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "Send Amount",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "Receive Amount",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "Send Network Fee",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap Fee",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "This is the total fee deducted from the amount sent",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "Receive Network Fee",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "Server Network Fees",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendSelfTransfer": "Self-transfer",
   "@sendSelfTransfer": {
@@ -962,8 +926,6 @@
   "@sendRecipientGets": {},
   "sendAllAction": "Send all",
   "@sendAllAction": {},
-  "sendYouSend": "You send",
-  "@sendYouSend": {},
   "sendCustomRateMode": "Rate (sat/vB)",
   "@sendCustomRateMode": {},
   "sendCustomTotalMode": "Total (sats)",
@@ -1025,24 +987,8 @@
       }
     }
   },
-  "sendBack": "Back",
-  "@sendBack": {},
   "sendBalance": "Balance",
   "@sendBalance": {},
-  "sendEnteredQuote": "You entered {amount} {currency} · rate of {time}",
-  "@sendEnteredQuote": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "sendFeeCustom": "Custom",
   "@sendFeeCustom": {
     "description": "Mono Send payment interface"
@@ -1075,18 +1021,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "paymentStepSigning": "Signing",
-  "paymentStepSendingPayin": "Sending payin",
-  "paymentStepSendingLockup": "Sending lockup",
-  "paymentStepLockupSent": "Lockup sent",
-  "paymentStepInvoicePaid": "Invoice paid",
-  "paymentStepClaimable": "Claimable",
-  "paymentStepPayinBroadcast": "Payin broadcast",
-  "paymentStepCompleted": "Completed",
-  "paymentStepClaimBroadcast": "Claim broadcast",
-  "paymentStepPayoutInProgress": "Payout in progress",
-  "paymentPendingMempool": "Pending in the mempool",
-  "paymentExchangeDescriptor": "EXCHANGE // ORDER",
   "sendHighProviderFeeWarning": "Swap provider fee is high",
   "@sendHighProviderFeeWarning": {
     "description": "Warning title when the swap provider's own fee is above 1%"

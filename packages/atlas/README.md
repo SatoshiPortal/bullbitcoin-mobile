@@ -35,9 +35,8 @@ it cannot resolve is an error naming the file, line and expression, so a new
 shape of route definition cannot slip past silently.
 
 What the scan sees is every constructor, not the reachability graph. A
-constructor that no code mounts is still listed (with its own `source`), which
-is how the manifest surfaced the unused legacy `walletDetailRoute` in
-`features/overview/lib/routes.dart`.
+constructor that no code mounts is still listed (with its own `source`),
+surfacing dead route definitions.
 
 ## Record fields
 

@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Υποστήριξη Chat",
   "exchangeSupportChatYesterday": "Χθες",
   "exchangeSupportLoginChatRequired": "Για να λάβετε ανθρώπινη υποστήριξη, πρέπει πρώτα να συνδεθείτε στον λογαριασμό σας Bull Bitcoin. Είναι 100% δωρεάν και δεν απαιτείται KYC, μόνο μια διεύθυνση email.",
-  "loginButton": "LOGIN",
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "retry": "Retry",
   "settingsAppSettingsTitle": "Προτιμήσεις",
@@ -315,9 +314,6 @@
   "exchangeAccountVerified": "Επαληθευμένος",
   "exchangeLogOut": "Αποσύνδεση",
   "exchangeLogOutTitle": "Αποσύνδεση από το ανταλλακτήριο;",
-  "homeActionBuy": "Αγορά",
-  "homeActionSell": "Πώληση",
-  "homeActionPay": "Πληρωμή",
   "homeActionTransfer": "Ανταλλαγή",
   "recipientsSearchHint": "Παραλήπτες αναζήτησης με όνομα ή ετικέτα",
   "recipientsScreenTitle": "Επιλογή παραλήπτη",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Εισαγάγετε μια ετικέτα για αυτόν τον παραλήπτη",
   "recipientsFieldName": "Όνομα",
   "recipientsFieldNameHint": "Εισαγάγετε το όνομα του παραλήπτη",
-  "recipientsFieldRecipientNameLabel": "Όνομα του παραλήπτη",
   "recipientsFieldPhoneNumber": "Αριθμός τηλεφώνου",
   "recipientsFieldPhoneNumberHint": "Εισαγάγετε τον αριθμό τηλεφώνου",
   "recipientsFieldDocumentType": "Τύπος ταυτότητας παραλήπτη",
@@ -584,15 +579,6 @@
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
   },
-  "buyYouBought": "Αγοράσατε {amount} με {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Επιτυχημένη συναλλαγή",
   "buyAccelerateHeadline": "Πάρ' τα πιο γρήγορα",
   "buyAcceleratedMessage": "Τα bitcoin σου είναι καθ' οδόν. Συνήθως επιβεβαιώνονται σε περίπου 10 λεπτά.",
@@ -811,10 +797,6 @@
   "@sellEurBalance": {
     "description": "Display text for EUR balance payout method"
   },
-  "paySinpeMonto": "Ποσο Ποσό Ποσο",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -897,10 +879,6 @@
   "sellFeePriority": "Προτεραιότητα",
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
-  },
-  "sellPayinAmount": "Ποσό Payin",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
   },
   "closeDialogButton": "Κλείστε κοντά",
   "@closeDialogButton": {
@@ -996,10 +974,6 @@
   "payFastest": "Πιο γρήγορα",
   "@payFastest": {
     "description": "Display text for fastest fee option"
-  },
-  "payOrderDetails": "Λεπτομέρειες παραγγελίας",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Δεν είστε πλέον συνδεδεμένοι στο ανταλλακτήριο. Συνδεθείτε ξανά για να επεξεργαστείτε τα προεπιλεγμένα πορτοφόλια σας.",
   "destinationExpectedType": "Εισαγάγετε ή σαρώστε ένα έγκυρο {type}.",
   "exchangeTradingUnavailable": "Οι συναλλαγές δεν είναι διαθέσιμες.",
-  "priceChartShowTooltip": "Εμφάνιση γραφήματος τιμής",
   "recipientsErrorSaveOutcomeUnknown": "Δεν ήταν δυνατό να διαπιστωθεί αν αποθηκεύτηκε αυτός ο παραλήπτης. Ελέγξτε τους παραλήπτες σας πριν τον προσθέσετε ξανά.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Άγνωστη κατάσταση ενεργοποίησης",
   "recipientsConfidentialSepaStatusUnknownDescription": "Δεν ήταν δυνατή η ανάγνωση της κατάστασης ενεργοποίησης αυτού του παραλήπτη. Επικοινωνήστε με την υποστήριξη πριν τον χρησιμοποιήσετε για Confidential SEPA.",

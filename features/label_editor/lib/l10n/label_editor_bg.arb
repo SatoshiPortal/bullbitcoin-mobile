@@ -33,10 +33,6 @@
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
   },
-  "bip329LabelsHeading": "Етикети BIP329",
-  "@bip329LabelsHeading": {
-    "description": "Main heading on BIP329 labels page"
-  },
   "bip329LabelsExportButton": "Експортиране на етикети",
   "@bip329LabelsExportButton": {
     "description": "Button text to export labels"

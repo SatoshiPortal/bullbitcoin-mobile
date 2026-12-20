@@ -35,7 +35,6 @@
   "recoverbullGoogleDriveDeleteVaultTitle": "Eliminar Cofre",
   "recoverbullGoogleDriveCancelButton": "Cancelar",
   "recoverbullSelectCustomLocationProvider": "Ubicación personalizada",
-  "recoverbullTorNotStarted": "Tor no está iniciado",
   "recoverbullFailed": "Fallido",
   "recoverbullConnectionFailed": "Conexión fallida",
   "backupWalletHowToDecideVaultCustomRecommendation": "Ubicación personalizada: ",
@@ -50,29 +49,10 @@
       }
     }
   },
-  "recoverbullAttemptMonitoringServicePressure": "El servicio de copias de seguridad tiene mucha carga. Inténtalo de nuevo más tarde.",
-  "recoverbullAttemptMonitoringServicePressureTitle": "Servicio de copias de seguridad con mucha carga",
-  "recoverbullAttemptMonitoringUnavailableTitle": "Seguimiento de copias de seguridad no disponible",
   "recoverbullPasswordMismatch": "Las contraseñas no coinciden",
   "recoverbullErrorDecryptFailed": "Error al descifrar la bóveda",
-  "recoverbullGoogleDriveErrorExportFailed": "Error al exportar el cofre de Google Drive",
   "recoverbullTestSuccessDescription": "Puede recuperar el acceso a una billetera Bitcoin perdida",
   "recoverbullPasswordRequired": "La contraseña es requerida",
-  "recoverbullAttemptMonitoringLockoutAnnouncement": "El servidor ha limitado temporalmente el acceso tras demasiados intentos fallidos. Si los reconoces, espera y vuelve a intentarlo; si no, mueve los fondos a una billetera nueva con una frase mnemónica nueva, protege todas las copias de seguridad y contacta con soporte. Nunca reveles un secreto.",
-  "durationSeconds": "{seconds} segundos",
-  "durationSecond": "{seconds} segundo",
-  "recoverbullDurationMinutesSeconds": "{minutes} {seconds}",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorVaultCreationFailed": "Error al crear la bóveda, puede ser el archivo o la clave",
-  "recoverbullProviderSaveFailed": "Tu clave de recuperación está guardada, pero no se pudo guardar el archivo de la bóveda. Intenta guardarlo de nuevo.",
-  "recoverbullSelectBackupFileNotValidError": "El archivo de respaldo de RecoverBull no es válido",
-  "recoverbullErrorFetchKeyFailed": "Error al obtener la clave de bóveda del servidor",
   "recoverbullEnterToView": "Por favor ingrese su {inputType} para ver su clave de bóveda.",
   "@recoverbullEnterToView": {
     "placeholders": {
@@ -96,15 +76,11 @@
     }
   },
   "backupWalletHowToDecideVaultCloudSecurity": "Los proveedores de almacenamiento en nube como Google o Apple no tendrán acceso a sus Bitcoin porque la contraseña de cifrado es demasiado robusta. Solo pueden acceder a sus Bitcoin en el caso improbable de que colaboren con el servidor de claves (el servicio en línea que almacena su contraseña de cifrado). Si el servidor de claves alguna vez es pirateado, sus Bitcoin podrían estar en riesgo con la nube de Google o Apple.",
-  "recoverbullErrorVaultNotSet": "La bóveda no está configurada",
   "recoverbullTorCantStart": "Tor no pudo conectarse en este momento. Inténtalo de nuevo.",
   "recoverbullDecryptVault": "Descifrar bóveda",
-  "recoverbullErrorSelectVault": "Error al seleccionar la bóveda",
   "recoverbullSettingsUrlMustBeOnion": "La URL debe terminar en .onion",
   "recoverbullServerConfirmTitle": "Servidor de recuperación de la bóveda",
-  "recoverbullAttemptMonitoringLockoutTitle": "Acceso a la copia de seguridad limitado temporalmente",
   "recoverbullTestCompletedTitle": "¡Prueba completada con éxito!",
-  "recoverbullGoogleDriveErrorFetchFailed": "Error al obtener los cofres de Google Drive",
   "recoverbullSettingsEdit": "Editar",
   "recoverbullPIN": "PIN",
   "recoverbullSettingsUrlInvalid": "La URL no es válida",
@@ -118,46 +94,22 @@
   "recoverbullServerUrlLabel": "URL del servidor:",
   "recoverbullTorNetwork": "Red Tor",
   "recoverbullSettingsTitle": "Ajustes de RecoverBull",
-  "recoverbullAttemptMonitoringUnavailableUnknownDuration": "El seguimiento de copias de seguridad no está disponible temporalmente.",
   "recoverbullRecoverBullServer": "Servidor RecoverBull",
   "recoverbullTorOffline": "Parece que no hay conexión a internet.",
   "recoverbullServerUsingDefault": "Usando el servidor predeterminado",
   "recoverbullTestBackupDescription": "Ahora probemos su respaldo para asegurarnos de que todo se hizo correctamente.",
-  "recoverbullErrorPasswordNotSet": "La contraseña no está configurada",
   "recoverbullEncryptedVaultCreated": "¡Bóveda Cifrada creada!",
-  "recoverbullErrorRateLimited": "Límite de solicitudes alcanzado. Por favor, inténtalo en {retryIn}",
-  "@recoverbullErrorRateLimited": {
-    "placeholders": {
-      "retryIn": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorServiceBusy": "El servicio está ocupado. Inténtalo de nuevo más tarde.",
-  "recoverbullErrorServiceBusyRetryIn": "El servicio está ocupado. Inténtalo de nuevo dentro de {retryIn}.",
-  "recoverbullAttemptMonitoringSuspiciousActivityAnnouncement": "El servidor informa de más intentos de copia de seguridad de los que este teléfono o esta app esperaban. Puede deberse a una reinstalación, a otro teléfono o dispositivo, o a una recuperación que hayas hecho en otro lugar. Si lo reconoces, no hace falta que hagas nada urgente; si no, considéralo un posible compromiso y abre los detalles.",
-  "recoverbullAttemptMonitoringIdentifierSaturation": "El servicio de copias de seguridad está cerca de su capacidad de identificadores. Inténtalo de nuevo más tarde.",
   "recoverbullEnterVaultKeyInstead": "Ingresar una clave de bóveda en su lugar",
   "recoverbullSettingsUrlHint": "http://example.onion",
   "recoverbullLearnMore": "Más información sobre RecoverBull",
-  "recoverbullGoogleDriveErrorDeleteFailed": "Error al eliminar el cofre de Google Drive",
   "recoverbullConfirm": "Confirmar",
   "recoverbullWaiting": "Esperando",
   "backupWalletHowToDecideVaultMoreInfo": "Visite recoverbull.com para más información.",
   "recoverbullVaultSelected": "Bóveda Seleccionada",
   "recoverbullSettingsCancel": "Cancelar",
   "backupWalletHowToDecideVaultCloudRecommendation": "Nube de Google o Apple: ",
-  "durationMinute": "{minutes} minuto",
-  "@durationMinute": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnected": "Conectado",
   "recoverbullGoogleDriveDeleteButton": "Eliminar",
-  "recoverbullAttemptMonitoringSuspiciousActivityTitle": "Intentos de copia de seguridad inesperados",
   "recoverbullVaultKey": "Clave de Bóveda",
   "recoverbullErrorConnectionFailed": "Error al conectar con el servidor de claves de destino. ¡Por favor intente de nuevo más tarde!",
   "recoverbullSelectTakeYourTime": "Tómese su tiempo",
@@ -192,102 +144,13 @@
   },
   "recoverbullSelectAppleIcloud": "Apple iCloud",
   "recoverbullServerUnreachableTorOk": "Tor funciona, pero el servidor de respaldo no respondió. Justo después de un primer inicio esto puede tardar un momento.",
-  "durationMinutes": "{minutes} minutos",
-  "@durationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "recoverbullConnecting": "Conectando",
-  "recoverbullReconnecting": "Reconectando",
   "recoverbullRetry": "Reintentar",
-  "recoverbullConnectedTorCheckingServer": "Conectado a Tor. Comprobando el servidor de copias de seguridad.",
   "recoverbullConnectingTor": "Conectando al servidor de claves a través de Tor.\nEsto puede tomar hasta un minuto.",
-  "recoverbullElapsedSinceStart": "Tiempo transcurrido desde el inicio del intento: {duration}",
-  "recoverbullWaitingForTor": "Esperando a Tor",
-  "recoverbullChecking": "Comprobando",
-  "recoverbullReachable": "Accesible",
-  "recoverbullUnreachable": "No accesible",
   "recoverbullMonitoringTitle": "Seguimiento de copias de seguridad",
-  "recoverbullMonitoringEnabled": "Supervisar las copias de seguridad",
-  "recoverbullMonitoringCount": "Copias de seguridad en seguimiento: {count}",
-  "recoverbullMonitoringLastCheck": "Última comprobación correcta: {date}",
-  "recoverbullMonitoringUncovered": "Ahora mismo no hay ninguna copia de seguridad cubierta.",
-  "recoverbullMonitoringExplanation": "RecoverBull usa una única solicitud global de intentos y filtra localmente tus copias de seguridad en seguimiento.",
   "recoverbullErrorVaultBelongsToAnotherWallet": "Esta bóveda no pertenece a esta billetera.",
-  "recoverbullMonitoringDisableTitle": "¿Desactivar el seguimiento de copias de seguridad?",
-  "recoverbullMonitoringDisableWarning": "Se olvidarán tus copias de seguridad en seguimiento. Volver a activar el seguimiento no las restaurará.",
-  "recoverbullMonitoringDisableCancel": "Cancelar",
-  "recoverbullMonitoringDisableConfirm": "Desactivar",
-  "recoverbullAttemptAlertDetailsTitle": "Detalles del seguimiento de copias de seguridad",
-  "recoverbullAttemptAlertReference": "Referencia de la copia de seguridad: {reference}",
-  "recoverbullAttemptAlertAttempts": "Intentos: {observed} / esperados: {expected}",
-  "recoverbullAttemptAlertWindow": "Inicio del periodo: {date}",
-  "recoverbullAttemptAlertAction": "Si reconoces estos intentos, no hace falta que hagas nada urgente. Si no los reconoces, considéralo un posible compromiso: mueve los fondos a una billetera nueva con una frase mnemónica nueva, protege todas las copias de seguridad y contacta con soporte.",
-  "recoverbullAttemptAlertLockoutGuidance": "Si reconoces los intentos fallidos, espera a que caduque el límite y vuelve a intentarlo. Si no los reconoces, plantéate migrar: mueve los fondos a una billetera nueva con una frase mnemónica nueva, protege todas las copias de seguridad y contacta con soporte. Nunca reveles tu semilla, tu frase mnemónica, tu contraseña, tu PIN ni ningún material de claves.",
-  "recoverbullAttemptAlertInformational": "Esta notificación es informativa y por sí sola no indica un incidente de seguridad. Nunca reveles tu semilla, tu frase mnemónica, tu contraseña, tu PIN ni ningún material de claves.",
-  "recoverbullErrorTorConnection": "No se pudo establecer la conexión de red. Inténtalo de nuevo.",
-  "recoverbullErrorOnionUnavailable": "No se pudo conectar con el servidor de claves. Inténtalo de nuevo más tarde.",
-  "recoverbullErrorServiceRefused": "El servidor de claves rechazó la conexión. Inténtalo de nuevo más tarde.",
-  "recoverbullErrorConnectionBudget": "El servidor de claves tardó demasiado en responder. Inténtalo de nuevo.",
-  "recoverbullErrorConnectionUnknown": "No se pudo conectar con el servidor de claves. Inténtalo de nuevo.",
-  "recoverbullMonitoringServerUnsupported": "Este servidor no admite el seguimiento de intentos. Puedes seguir creando copias de seguridad y recuperando bóvedas.",
-  "recoverbullTemporaryStorageNotice": "Ahora no se pueden guardar los ajustes ni la verificación de las copias de seguridad. Puedes aprobar el servidor y recuperar una bóveda.",
-  "recoverbullVaultRecoveryTitle": "Recuperación de bóveda RecoverBull",
-  "recoverbullGoogleDriveErrorDisplay": "Error: {error}",
-  "@recoverbullGoogleDriveErrorDisplay": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullErrorMissingBytes": "Faltan bytes en la respuesta de Tor. Reintente, pero si el problema persiste, es un problema conocido para algunos dispositivos con Tor.",
-  "recoverbullErrorUnexpected": "Error inesperado, ver registros",
   "recoverbullUnexpectedError": "Error inesperado",
-  "recoverbullErrorVaultCreatedKeyNotStored": "Error: Archivo de bóveda creado pero clave no almacenada en el servidor",
-  "recoverbullGoogleDriveErrorGeneric": "Se produjo un error. Por favor, inténtelo de nuevo.",
-  "recoverbullGoogleDriveErrorSelectFailed": "Error al seleccionar el cofre de Google Drive",
-  "recoverbullSelectRecoverWallet": "Recuperar Billetera",
-  "recoverbullSelectVaultSelected": "Bóveda Seleccionada",
-  "recoverbullSelectCustomLocation": "Ubicación Personalizada",
-  "recoverbullSelectDriveBackups": "Respaldos de Drive",
-  "recoverbullSelectVaultImportSuccess": "Su bóveda se importó exitosamente",
-  "recoverbullSelectEnterBackupKeyManually": "Ingresar clave de respaldo manualmente >>",
-  "recoverbullSelectDecryptVault": "Descifrar bóveda",
-  "recoverbullSelectNoBackupsFound": "No se encontraron respaldos",
-  "recoverbullSelectErrorPrefix": "Error:",
-  "recoverbullSelectFetchDriveFilesError": "Error al obtener todos los respaldos de Drive",
-  "recoverbullSelectFileNotSelectedError": "Archivo no seleccionado",
-  "recoverbullSelectCustomLocationError": "Error al seleccionar archivo desde ubicación personalizada",
-  "recoverbullRecoveryTitle": "Recuperación de bóveda RecoverBull",
-  "recoverbullRecoveryLoadingMessage": "Buscando saldo y transacciones…",
-  "recoverbullRecoveryBalanceLabel": "Saldo: {amount}",
-  "@recoverbullRecoveryBalanceLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "recoverbullRecoveryTransactionsLabel": "Transacciones: {count}",
-  "@recoverbullRecoveryTransactionsLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recoverbullRecoveryContinueButton": "Continuar",
-  "recoverbullRecoveryErrorWalletExists": "Esta Billetera ya existe.",
-  "recoverbullRecoveryErrorWalletMismatch": "Ya existe una billetera predeterminada diferente. Solo puede tener una billetera predeterminada.",
-  "recoverbullRecoveryErrorKeyDerivationFailed": "Error en la derivación de la clave de respaldo local.",
-  "recoverbullRecoveryErrorVaultCorrupted": "El archivo de respaldo seleccionado está corrupto.",
-  "recoverbullRecoveryErrorMissingDerivationPath": "Ruta de derivación faltante en el archivo de respaldo.",
   "recoverbullErrorRejected": "Rechazado por el servidor de claves",
-  "recoverbullErrorServiceUnavailable": "Servicio no disponible. Por favor, verifica tu conexión.",
   "recoverbullErrorInvalidVaultFile": "Archivo de bóveda inválido.",
   "recoverbullServerCircuitTimeout": "Tor no llegó a tiempo al servidor de copias de seguridad.",
   "recoverbullServerTorNetworkUnreachable": "Tor no pudo crear una ruta a través de su red.",

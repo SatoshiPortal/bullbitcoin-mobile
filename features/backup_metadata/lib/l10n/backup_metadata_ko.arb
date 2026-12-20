@@ -45,8 +45,6 @@
   "off": "꺼짐",
   "backUpNow": "지금 백업",
   "turnOff": "끄기",
-  "restoreFromBackup": "백업에서 복구",
-  "metadataBackup": "메타데이터 백업",
   "metadataBackupBar": "메타데이터 백업",
   "whatIsSaved": "저장되는 항목",
   "labels": "라벨",

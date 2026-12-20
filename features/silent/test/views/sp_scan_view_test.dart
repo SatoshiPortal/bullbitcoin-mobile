@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullTopBar;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 
@@ -65,14 +66,14 @@ void main() {
 
   testWidgets('renders scan page title', (tester) async {
     await tester.pumpWidget(_buildPage(cubit));
-    expect(find.text('Scan'), findsOneWidget);
+    expect(_label('Scan'), findsOneWidget);
   });
 
   testWidgets('scanning shows progress indicator and Stop', (tester) async {
     await loadWith(tester, spWalletData(isScanning: true));
 
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text('Stop'), findsOneWidget);
+    expect(_label('Stop'), findsOneWidget);
   });
 
   testWidgets('scan progress shows determinate bar and current/target', (
@@ -94,11 +95,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('5 / 9'), findsOneWidget);
     // Inclusive range [1, 9]: block 5 is the 5th of 9, not the 4th of 8.
     expect(find.text('56%'), findsOneWidget);
-    expect(find.text('Step 1 of 2: Receiving'), findsOneWidget);
-    expect(find.textContaining('Elapsed'), findsOneWidget);
+    expect(find.text('Step 1 of 2: Receiving · Block 5 / 9'), findsOneWidget);
+    expect(find.text('Elapsed'), findsOneWidget);
     final indicator = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
@@ -108,7 +108,7 @@ void main() {
   testWidgets('Stop button calls stopScan usecase once', (tester) async {
     await loadWith(tester, spWalletData(isScanning: true));
 
-    await tester.tap(find.text('Stop'));
+    await tester.tap(_label('Stop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -125,7 +125,7 @@ void main() {
 
     expect(find.byType(Slider), findsOneWidget);
     expect(find.text('Earliest'), findsOneWidget);
-    expect(find.text('Start scan from 709632'), findsOneWidget);
+    expect(_label('Start scan from 709632'), findsOneWidget);
   });
 
   testWidgets('tapping Start from chosen height scans from that height', (
@@ -136,7 +136,7 @@ void main() {
       spWalletData(chainTip: 900000, minBirthdayHeight: 709632),
     );
 
-    await tester.tap(find.text('Start scan from 709632'));
+    await tester.tap(_label('Start scan from 709632'));
     await tester.pump();
 
     verify(() => scanUsecase.execute(startHeight: 709632)).called(1);
@@ -149,7 +149,7 @@ void main() {
         .thenAnswer((_) async => const Ok(900000));
     await loadWith(tester, spWalletData(minBirthdayHeight: 709656));
     await tester.pumpAndSettle();
-    expect(find.text('Start scan from 709656'), findsOneWidget);
+    expect(_label('Start scan from 709656'), findsOneWidget);
     verify(() => harness.scanTipUsecase.execute()).called(1);
   });
 
@@ -157,7 +157,7 @@ void main() {
     await loadWith(tester, spWalletData(hasPendingScan: true));
     expect(find.text('Scan unfinished'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
-    await tester.tap(find.text('Resume scan'));
+    await tester.tap(_label('Resume scan'));
     verify(() => scanUsecase.execute()).called(1);
     verifyNever(() => harness.scanTipUsecase.execute());
   });
@@ -174,7 +174,7 @@ void main() {
     expect(find.text('~1 year 10 months'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
 
-    await tester.tap(find.text('Start scan'));
+    await tester.tap(_label('Start scan'));
     await tester.pump();
 
     // Resume: no start height (null) is forwarded.
@@ -196,7 +196,7 @@ void main() {
     expect(find.text('Synced, automatic scanning is off'), findsOneWidget);
     expect(find.text('Automatic scanning is on'), findsNothing);
     // Nothing else will scan, so the user needs the button back.
-    expect(find.text('Start scan'), findsOneWidget);
+    expect(_label('Start scan'), findsOneWidget);
   });
 
   testWidgets('the auto scan status shows on every state, not just caught up', (
@@ -221,7 +221,7 @@ void main() {
     expect(find.text('Auto scan enabled, synced'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
     // Nothing left to start by hand, so the button is gone.
-    expect(find.text('Start scan'), findsNothing);
+    expect(_label('Start scan'), findsNothing);
     verifyNever(
       () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
     );
@@ -308,3 +308,10 @@ void main() {
     verifyNever(() => stopUsecase.execute());
   });
 }
+
+/// Titles and buttons render their label in capitals; match the label itself.
+Finder _label(String label) => find.byWidgetPredicate(
+  (widget) =>
+      (widget is BullButton && widget.label == label) ||
+      (widget is BullTopBar && widget.title == label),
+);

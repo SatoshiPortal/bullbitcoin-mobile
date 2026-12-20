@@ -51,7 +51,7 @@ These rules are already enforced by code review and the architecture rules in [A
 
 Pointers, not an exhaustive map — grep for the pattern if a reference below has moved:
 
-- Secure storage access: `flutter_secure_storage` usages under `lib/core/` and the `secrets`/`recoverbull` domains.
+- Secure storage access: `flutter_secure_storage` usages are restricted to `packages/secrets` (enforced in CI by `make custody-ci-check`; rules in `tools/pr_governance/custody.js`).
 - Sealed display widgets: `MnemonicView` and similar widgets that read a secret internally and never expose a getter for it.
 - Screen-capture blocking: `no_screenshot` usage on mnemonic-display and PIN-entry screens.
 - Domain-boundary validation: value objects such as `Amount`, `Address`, and descriptor types that validate in their constructor/factory (see AGENTS.md rule #9 and rule #6).

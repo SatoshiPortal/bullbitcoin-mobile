@@ -52,10 +52,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "فاتورة البرق",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "غير قادر على التحقق من العنوان: محفظة مفقودة أو عنوان معلومات",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

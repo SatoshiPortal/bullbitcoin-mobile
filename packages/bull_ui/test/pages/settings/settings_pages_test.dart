@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart'
         MaterialApp,
         MaterialLocalizations,
         Size,
+        TextField,
         TextScaler,
         ThemeData;
 
@@ -218,6 +219,39 @@ void main() {
     expect(find.bySemanticsLabel('Session expiry'), findsOneWidget);
     expect(find.text('Must be between 1 and 60 minutes'), findsOneWidget);
     expect(find.text('https://relay.example'), findsOneWidget);
+    // Field Manual chrome: the shared top bar, and each threshold as one row
+    // with its field beside the title.
+    expect(find.byType(BullTopBar), findsOneWidget);
+    final field = tester.getRect(find.byType(TextField).first);
+    final caption = tester.getRect(find.text('Minimum amount description'));
+    expect(field.left, greaterThan(caption.right));
+    expect(field.center.dy, inInclusiveRange(caption.top - 40, caption.bottom));
+  });
+
+  _settingsTest('Payjoin disclaimer heads the dialog and keeps one action', (
+    tester,
+  ) async {
+    var accepted = false;
+    await _pump(
+      tester,
+      BullDialog(
+        child: PayjoinDisclaimerContent(
+          title: 'Payjoin disclaimer',
+          privacyGainExplanation: 'Gain',
+          directoryLeakExplanation: 'Leak',
+          okLabel: 'OK',
+          onAccept: () => accepted = true,
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Payjoin disclaimer')),
+      isSemantics(label: 'Payjoin disclaimer', isHeader: true),
+    );
+    final button = tester.getSize(find.byType(BullButton));
+    expect(button.height, BullSizes.button);
+    await tester.tap(find.byType(BullButton));
+    expect(accepted, isTrue);
   });
 
   _settingsTest('network settings announce refresh and render service state', (
@@ -409,7 +443,7 @@ void main() {
             busy: false,
             bottom: NetworkServerBottomBar(
               button: NetworkAddServerButton(
-                label: 'Custom Server',
+                label: 'Add Custom Server',
                 semanticLabel: 'Add Custom Server',
                 onPressed: () => added = true,
               ),
@@ -423,6 +457,8 @@ void main() {
               onAdvanced: () => advanced = true,
               children: [
                 ElectrumServerListContent(
+                  inUseTitle: 'In use',
+                  intro: 'Your wallet syncs through these servers.',
                   defaultsTitle: 'Default Servers',
                   customTitle: 'Custom Servers',
                   defaultsNotice: 'Custom servers override defaults',
@@ -437,7 +473,8 @@ void main() {
                         statusLabel: 'Online',
                         encrypted: true,
                         badgeLabel: 'Encrypted',
-                        showDragHandle: true,
+                        originLabel: 'Default',
+                        showDragHandle: false,
                         disabled: false,
                         disabledLabel: 'Not used',
                         onDelete: null,
@@ -450,7 +487,12 @@ void main() {
             ),
           ),
         );
-        expect(find.text('Default Servers'), findsOneWidget);
+        expect(find.text('IN USE'), findsOneWidget);
+        expect(find.text('Default Servers'), findsNothing);
+        expect(
+          find.text('Your wallet syncs through these servers.'),
+          findsOneWidget,
+        );
         await tester.tap(find.bySemanticsLabel('Add Custom Server'));
         await tester.tap(find.text('Advanced Options'));
         expect((added, advanced), (true, true));
@@ -588,6 +630,8 @@ void main() {
         refreshLabel: 'Refresh servers',
         onRefresh: null,
         body: MempoolServerListContent(
+          inUseTitle: 'In use',
+          intro: 'Used for fee estimates.',
           defaultTitle: 'Default Server',
           defaultServer: null,
           customTitle: 'Custom Server',
@@ -595,7 +639,7 @@ void main() {
         ),
         bottom: NetworkServerBottomBar(
           button: NetworkAddServerButton(
-            label: 'Custom Server',
+            label: 'Add Custom Server',
             semanticLabel: 'Add Custom Server',
             enabled: false,
             onPressed: null,
@@ -604,8 +648,8 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.text('Default Server')),
-      matchesSemantics(label: 'Default Server', isHeader: true),
+      tester.getSemantics(find.text('IN USE')),
+      matchesSemantics(label: 'In use', isHeader: true),
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Add Custom Server')),

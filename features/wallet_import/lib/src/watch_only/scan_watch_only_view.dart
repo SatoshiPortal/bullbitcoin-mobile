@@ -1,5 +1,9 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart' show ScanWatchOnlyPage;
+import 'package:bull_ui/pages.dart'
+    show
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ScanWatchOnlyPage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:scanning/scanning.dart';
@@ -10,8 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInstructionsSheet, BullSnackBar;
-import 'package:wallet_import/src/device_config.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 
 class ScanWatchOnlyView extends StatefulWidget {
   final SignerDevice? signerDevice;
@@ -26,39 +29,27 @@ class _ScanWatchOnlyViewState extends State<ScanWatchOnlyView> {
   String _scanned = '';
   bool _handled = false;
 
-  /// The step-by-step sheet of the device being scanned, when it has one.
-  VoidCallback? _instructions(BuildContext context) {
-    final device = widget.signerDevice;
-    if (device == null) return null;
-    if (device == SignerDevice.coldcardQ ||
-        device == SignerDevice.coldcardMk4) {
-      return () => ImportNavigation.showColdcardInstructions(context, device);
-    }
-    final config = DeviceConfig.configs[device];
-    if (config == null) return null;
-    return () => BullInstructionsSheet.show(
-      context,
-      title: config.getInstructionsTitle(context),
-      instructions: config.getInstructions(context),
-    );
-  }
+  ImportHardwareDevice? _hardwareDevice(SignerDevice? device) =>
+      switch (device) {
+        SignerDevice.coldcardQ => ImportHardwareDevice.coldcardQ,
+        SignerDevice.coldcardMk4 => ImportHardwareDevice.coldcardMk4,
+        SignerDevice.jade => ImportHardwareDevice.jade,
+        SignerDevice.keystone => ImportHardwareDevice.keystone,
+        SignerDevice.krux => ImportHardwareDevice.krux,
+        SignerDevice.passport => ImportHardwareDevice.passport,
+        SignerDevice.seedsigner => ImportHardwareDevice.seedSigner,
+        SignerDevice.specter => ImportHardwareDevice.specter,
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
-    final device = widget.signerDevice;
-    final deviceName = device == null
-        ? null
-        : DeviceConfig.configs[device]?.getName(context) ?? device.displayName;
-    final instructions = _instructions(context);
+    final hardwareDevice = _hardwareDevice(widget.signerDevice);
     return ScanWatchOnlyPage(
-      title: deviceName ?? context.loc.importWatchOnlyScanQR,
-      prompt: deviceName == null
+      device: hardwareDevice,
+      onInstructions: hardwareDevice == null
           ? null
-          : context.loc.importQrDeviceScanPrompt(deviceName),
-      instructionsLabel: instructions == null
-          ? null
-          : context.loc.importQrDeviceButtonInstructions,
-      onInstructions: instructions,
+          : () => ImportHardwareInstructionsSheet.show(context, hardwareDevice),
       scanner: QrScannerWidget(
         scanDelay: widget.signerDevice?.supportedQrType == QrType.urqr
             ? const Duration(milliseconds: 10)

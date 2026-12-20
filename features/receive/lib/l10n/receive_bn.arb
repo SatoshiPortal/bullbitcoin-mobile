@@ -53,10 +53,6 @@
   "@receiveNetworkFee": {
     "description": "Label for the network fee in a receive transaction"
   },
-  "receiveLightningInvoice": "Lightning ইনভয়েস",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "receiveVerifyAddressError": "ঠিকানা যাচাই করা সম্ভব হয়নি: ওয়ালেট বা ঠিকানার তথ্য নেই",
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"

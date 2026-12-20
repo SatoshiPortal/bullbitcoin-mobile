@@ -4,7 +4,6 @@
   "receiveBitcoin": "Bitcoin",
   "receiveLightning": "Lightning",
   "receiveLiquid": "Liquid",
-  "receiveLightningInvoice": "Lightning-lasku",
   "receiveAddress": "Vastaanottajan osoite",
   "receiveTotalFee": "Kulut yhteensä",
   "receiveNetworkFee": "Verkkokulut",

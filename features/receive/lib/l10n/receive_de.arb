@@ -17,7 +17,6 @@
   },
   "receiveNewAddress": "Neue Adresse",
   "receiveNetworkFee": "Netzwerkgebühren",
-  "receiveLightningInvoice": "Lightning-Invoice",
   "receiveVerifyAddressError": "Adresse konnte nicht überprüft werden: Fehlende Wallet- oder Adressinformationen",
   "copyDialogButton": "Kopieren",
   "transactionNetworkBitcoin": "Bitcoin",

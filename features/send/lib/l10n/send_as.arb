@@ -140,8 +140,6 @@
   "sendReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
   "sendRecipientAddress": "প্ৰাপকৰ ঠিকনা",
   "sendInsufficientBalance": "পৰ্যাপ্ত ব্যালেন্স নাই",
-  "sendScanBitcoinQRCode": "Bitcoin বা Lightning QR code স্কেন কৰক আৰু bitcoin দিয়ক।",
-  "sendOpenTheCamera": "কেমেৰা খোলক",
   "sendCustomFee": "কাষ্টম মাচুল",
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
@@ -182,33 +180,9 @@
   "@sendSwapId": {
     "description": "Label for swap identifier in transaction details"
   },
-  "sendSendAmount": "প্ৰেৰণ পৰিমাণ",
-  "@sendSendAmount": {
-    "description": "Label for amount being sent in swap"
-  },
-  "sendReceiveAmount": "গ্ৰহণ পৰিমাণ",
-  "@sendReceiveAmount": {
-    "description": "Label for amount being received in swap"
-  },
-  "sendSendNetworkFee": "প্ৰেৰণ নেটৱৰ্ক ফি",
-  "@sendSendNetworkFee": {
-    "description": "Label for network fee on send side of swap"
-  },
   "sendTransferFee": "Swap ফী",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendTransferFeeDescription": "এইটো প্ৰেৰণ কৰা পৰিমাণৰ পৰা কটা মুঠ ফি",
-  "@sendTransferFeeDescription": {
-    "description": "Explanation of what the transfer fee represents"
-  },
-  "sendReceiveNetworkFee": "গ্ৰহণ নেটৱৰ্ক ফি",
-  "@sendReceiveNetworkFee": {
-    "description": "Label for network fee on receive side"
-  },
-  "sendServerNetworkFees": "চাৰ্ভাৰ নেটৱৰ্ক ফি",
-  "@sendServerNetworkFees": {
-    "description": "Label for Boltz server fees"
   },
   "sendSelfTransfer": "নিজলৈ Transfer",
   "@sendSelfTransfer": {

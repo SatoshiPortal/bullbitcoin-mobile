@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'import_hardware_page.dart' show ImportHardwareDevice;
+
 /// The camera screen that reads a hardware wallet's QR code (`i-hw-connect`):
 /// the device name and a one-line prompt over the preview, and a link to the
 /// device's instructions at the bottom.
@@ -11,10 +13,8 @@ class ScanWatchOnlyPage extends StatelessWidget {
   static const _scannerControls = 72.0;
 
   final Widget scanner;
-  final String title;
-  final String? prompt;
+  final ImportHardwareDevice? device;
   final VoidCallback onBack;
-  final String? instructionsLabel;
   final VoidCallback? onInstructions;
   final String? scannedLabel;
   final VoidCallback? onCopy;
@@ -22,24 +22,28 @@ class ScanWatchOnlyPage extends StatelessWidget {
   const ScanWatchOnlyPage({
     super.key,
     required this.scanner,
-    required this.title,
     required this.onBack,
-    this.prompt,
-    this.instructionsLabel,
+    this.device,
     this.onInstructions,
     this.scannedLabel,
     this.onCopy,
-  }) : assert(
-         (instructionsLabel == null) == (onInstructions == null),
-         'instructionsLabel and onInstructions must be provided together',
-       );
+  });
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     final colors = context.bull;
     // The preview is dark in both themes, so its chrome keeps fixed colours.
     final ink = colors.surfaceFixed;
     final safeArea = MediaQuery.paddingOf(context);
+    final deviceName = device?.localizedName(context);
+    final title = deviceName ?? loc.importWatchOnlyScanQR;
+    final prompt = deviceName == null
+        ? null
+        : loc.importQrDeviceScanPrompt(deviceName);
+    final instructionsLabel = onInstructions == null
+        ? null
+        : loc.importQrDeviceButtonInstructions;
     return Scaffold(
       backgroundColor: colors.onSurfaceFixed,
       body: Stack(

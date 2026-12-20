@@ -1,9 +1,5 @@
 {
   "@@locale": "hi_Latn",
-  "pinCodeAuthentication": "Authentication",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeCreateTitle": "Naya PIN banao",
   "@pinCodeCreateTitle": {
     "description": "Title for creating a new PIN code"
@@ -47,14 +43,6 @@
   "pinCodeConfirm": "Confirm Karo",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Load ho raha hai",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
-  },
-  "pinCodeCheckingStatus": "PIN status check ho raha hai",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
   },
   "pinCodeProcessing": "Process ho raha hai",
   "@pinCodeProcessing": {

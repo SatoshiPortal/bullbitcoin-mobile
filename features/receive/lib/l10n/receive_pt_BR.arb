@@ -56,10 +56,6 @@
   "@receiveVerifyAddressError": {
     "description": "Error message when address verification is not possible"
   },
-  "receiveLightningInvoice": "Fatura de relâmpago",
-  "@receiveLightningInvoice": {
-    "description": "Label for a Lightning Network invoice"
-  },
   "copyDialogButton": "Entendido",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"

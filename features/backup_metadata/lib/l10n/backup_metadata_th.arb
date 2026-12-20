@@ -45,8 +45,6 @@
   "off": "ปิด",
   "backUpNow": "สำรองข้อมูลตอนนี้",
   "turnOff": "ปิด",
-  "restoreFromBackup": "กู้คืนจากการสำรองข้อมูล",
-  "metadataBackup": "การสำรองข้อมูลเมตา",
   "metadataBackupBar": "การสำรองข้อมูลเมตา",
   "whatIsSaved": "สิ่งที่ถูกบันทึก",
   "labels": "ป้ายกำกับ",

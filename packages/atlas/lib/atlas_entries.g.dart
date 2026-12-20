@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'd42dfa0b538c67b4e41851441cf4515abf7d9e27a3f407756cf42da2a44d0689';
+    'f46df424401e1b55da950194ac630bcec41c8a3d3395b5b614ae76d9d6a3f5ae';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -401,7 +401,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/wallet/:walletId',
     source: 'lib/overview_router.dart:174',
     status: 'covered',
-    note: 'The constructor at features/overview/lib/routes.dart:14 is a legacy duplicate referenced only by its own test.',
   ),
   AtlasEntry(
     id: 'tools-bip85',
@@ -441,16 +440,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'map',
     path: '/map',
     source: 'features/btc_map/lib/src/map_router.dart:11',
-    status: 'covered',
-  ),
-  AtlasEntry(
-    id: 'tools-price-history',
-    flow: 'tools',
-    title: 'Price history',
-    kind: 'route',
-    name: 'priceHistory',
-    path: '/settings/price-history',
-    source: 'features/bitcoin_price/lib/src/bitcoin_price_feature.dart:64',
     status: 'covered',
   ),
   AtlasEntry(

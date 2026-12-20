@@ -58,14 +58,6 @@
   "@pinCodeChangeButton": {
     "description": "Button label to change existing PIN"
   },
-  "pinCodeCheckingStatus": "Ελέγξτε το καθεστώς PIN",
-  "@pinCodeCheckingStatus": {
-    "description": "Status screen description while checking PIN status"
-  },
-  "pinCodeAuthentication": "Αναγνώριση",
-  "@pinCodeAuthentication": {
-    "description": "AppBar title for PIN code authentication screens"
-  },
   "pinCodeSettingUp": "Δημιουργία κωδικού PIN σας",
   "@pinCodeSettingUp": {
     "description": "Status screen description while setting up PIN"
@@ -101,10 +93,6 @@
   "pinCodeConfirm": "Επιβεβαίωση",
   "@pinCodeConfirm": {
     "description": "Button label to confirm PIN entry"
-  },
-  "pinCodeLoading": "Φόρτωση Φόρου",
-  "@pinCodeLoading": {
-    "description": "Status screen title while loading PIN settings"
   },
   "oopsSomethingWentWrong": "Oops! Κάτι πήγε στραβά",
   "@oopsSomethingWentWrong": {

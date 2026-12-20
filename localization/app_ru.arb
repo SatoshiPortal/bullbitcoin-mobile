@@ -1,177 +1,77 @@
 {
-  "translationWarningDismissButton": "Понятно",
   "swapMax": "MAX",
-  "importColdcardInstructionsStep10": "Завершение установки",
   "transactionSwapDescLnSendPending": "Ваш обмен был инициирован. Мы транслируем сделку на цепочке, чтобы заблокировать ваши средства.",
-  "sendScheduledPayment": "Расписание платежей",
-  "sendSendNetworkFee": "Отправить Сеть",
-  "addressViewTransactions": "Операции",
   "receiveInvoice": "Осветительный счет",
-  "receiveGenerateAddress": "Создать новый адрес",
-  "hwColdcardQ": "Coldcard Q",
   "autoswapAlwaysBlockEnabledInfo": "Если включено, автосвопы с комиссией выше заданного лимита всегда будут блокироваться",
   "coreSwapsChainCanCoop": "Своп завершится через мгновение.",
-  "importColdcardInstructionsStep2": "Введите пароль, если применимо",
-  "satsSuffix": " сидение",
   "addressViewNoAddressesFound": "Адреса не найдены",
-  "backupWalletErrorSaveBackup": "Не удалось сохранить резервную копию",
   "replaceByFeeErrorNoFeeRateSelected": "Пожалуйста, выберите ставку сбора",
   "transactionSwapDescChainPending": "Ваш своп создан, но ещё не инициирован.",
   "coreScreensTransferFeeLabel": "Комиссия за своп",
   "transactionSwapStatusSwapStatus": "Статус швапа",
-  "receiveInvoiceCopied": "Счет-фактура скопирован в буфер обмена",
   "autoswapUpdateSettingsError": "Не удалось обновить настройки автоматического обмена",
   "transactionStatusTransferFailed": "Своп не удался",
   "receiveServerNetworkFees": "Фейсы сети сервера",
-  "importQrDeviceImporting": "Импорт кошелька...",
-  "rbfFastest": "Самый быстрый",
-  "backupInstruction4": "Не делайте цифровые копии вашей резервной копии. Запишите его на бумаге или выгравированы в металле.",
-  "hwKrux": "Krux",
   "transactionFilterTransfer": "Своп",
-  "receiveConfirming": "{count}/{required}",
-  "@receiveConfirming": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "required": {
-        "type": "int"
-      }
-    }
-  },
-  "importWatchOnlyImportButton": "Импорт Watch-Only Wallet",
   "transactionNetworkLightning": "Освещение",
   "sendBroadcastingTransaction": "Трансляция сделки.",
   "swapReceiveExactAmountLabel": "Получить точную сумму",
   "swapInsufficientFunds": "Недостаточно средств",
   "transactionDetailLabelSwapFees": "Плата за смывку",
-  "broadcastSignedTxFee": "Fee",
   "globalDefaultBitcoinWalletLabel": "Безопасный биткойн",
   "save": "Сохранить",
   "transactionStatusSwapExpired": "Замыкается",
   "swapAmountPlaceholder": "0",
-  "sendAddress": "Адрес: ",
-  "receiveBitcoinNetwork": "Bitcoin",
   "testBackupWriteDownPhrase": "Запишите свою фразу восстановления\nв правильном порядке",
-  "customLocationTitle": "Пользовательское расположение",
-  "transactionFilterBuy": "Купить",
-  "approximateFiatPrefix": "~",
   "autoswapMaxBalanceInfo": "Когда баланс кошелька превысит это значение вдвое, сработает автосвоп, чтобы снизить баланс до этого уровня",
   "transactionDetailLabelTransferStatus": "Статус свопа",
-  "importColdcardInstructionsTitle": "Инструкции Coldcard Q",
-  "sendVerifyOnDevice": "Проверка на устройстве",
-  "sendAmountRequested": "Запрошенная сумма: ",
-  "sendFreezeCoin": "Заморозить монету",
-  "sendTransferFeeDescription": "Это общая плата, вычтенная из суммы, отправленной",
   "sendShowPsbt": "Показать PSBT",
   "receiveAddress": "Адрес",
-  "broadcastSignedTxAmount": "Сумма",
-  "hwJade": "Жадный блок",
   "testBackupDigitalCopy": "Цифровая копия",
-  "passwordMinLengthError": "{pinOrPassword} должно быть не менее 6 цифр длиной",
-  "@passwordMinLengthError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "coreSwapsLnSendExpired": "Замыкается",
   "backupWalletEncryptedVaultTag": "Легко и просто (1 минута)",
-  "languageSettingsScreenTitle": "Язык",
-  "receiveShareAddress": "Адрес",
-  "sharedWithBullBitcoin": "поделился с Bull Bitcoin.",
-  "sendCouldNotBuildTransaction": "Невозможно создать транзакции",
   "allSeedViewIUnderstandButton": "Я понимаю",
   "coreScreensExternalTransfer": "Внешний своп",
   "coreSwapsChainFailedRefunding": "Своп скоро будет возвращён.",
-  "sendSelectAmount": "Выберите сумму",
-  "connectHardwareWalletKrux": "Krux",
-  "receiveSelectNetwork": "Выберите сеть",
   "bip85Mnemonic": "Mnemonic",
-  "receiveShareInvoice": "Счет-фактура",
   "transactionSwapDescChainFailed": "С вашим свопом возникла проблема. Свяжитесь с поддержкой, если средства не будут возвращены в течение 24 часов.",
-  "testBackupWarningMessage": "Без резервного копирования вы в конечном итоге потеряете доступ к своим деньгам. Крайне важно сделать резервную копию.",
-  "importWatchOnlyYpub": "ypub",
   "autoswapWarningTitle": "Autoswap включен со следующими настройками:",
   "backupWalletHowToDecideBackupLosePhysical": "Один из самых распространенных способов, которыми люди теряют свой биткойн, заключается в том, что они теряют физическую резервную копию. Любой, кто найдет вашу физическую поддержку, сможет взять весь ваш биткойн. Если вы очень уверены, что можете хорошо спрятать его и никогда его не потерять, это хороший вариант.",
   "transactionSwapDescLnSendDefault": "Ваш обмен идет. Этот процесс автоматизирован и может занять некоторое время для завершения.",
   "coreScreensReceiveNetworkFeeLabel": "Получение сетевой платы",
-  "sendSendAmount": "Отправить",
   "sendSelectedUtxosInsufficient": "Выбранные utxos не покрывают требуемую сумму",
   "swapErrorBalanceTooLow": "Слишком низкий баланс для минимальной суммы свопов",
-  "rbfCustomFee": "Пользовательские феи",
-  "importQrDeviceFingerprint": "Fingerprint",
-  "physicalBackupRecommendationText": "Вы уверены в своих собственных возможностях операционной безопасности, чтобы скрыть и сохранить ваши семенные слова Bitcoin.",
   "fromLabel": "Из",
-  "hwConnectTitle": "Соедините аппаратное обеспечение",
-  "backupWalletSuccessTitle": "Закрытие завершено!",
   "transactionSwapDescLnSendFailed": "С твоим обменом была проблема. Ваши средства будут возвращены в ваш кошелек автоматически.",
-  "sendCoinAmount": "Сумма: {amount}",
-  "@sendCoinAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "sendErrorSwapFeesNotLoaded": "Плата за смывку не взимается",
-  "backupWalletGoogleDrivePrivacyMessage3": "оставьте свой телефон и ",
-  "backupCompletedDescription": "Теперь давайте проверим вашу резервную копию, чтобы убедиться, что все было сделано правильно.",
   "sendErrorInsufficientFundsForFees": "Недостаточно средств для покрытия суммы и сборов",
   "testBackupTapWordsInOrder": "Переместите слова восстановления в\nправильный заказ",
   "transactionSwapDescLnSendExpired": "Этот обмен истек. Ваши средства будут автоматически возвращены в ваш кошелек.",
-  "testBackupButton": "Проверка",
-  "sendChange": "Изменение",
   "coreScreensInternalTransfer": "Внутренний своп",
   "sendSwapWillTakeTime": "Это займет некоторое время, чтобы подтвердить",
   "autoswapSelectWalletError": "Пожалуйста, выберите получателя Bitcoin кошелёк",
-  "connectHardwareWalletTitle": "Соедините аппаратное обеспечение",
-  "replaceByFeeCustomFeeTitle": "Пользовательские феи",
-  "languageSettingsLabel": "Язык",
   "broadcastSignedTxNfcTitle": "NFC",
   "appStartupErrorMessage": "Не удалось запустить приложение. Попробуйте полностью закрыть его и перезапустить. Если ошибка сохраняется, обратитесь в поддержку и отправьте логи.",
-  "sendOpenTheCamera": "Откройте камеру",
   "sendSwapId": "Идентификатор швапа",
   "testBackupDefaultWallets": "По умолчанию",
   "receiveSendNetworkFee": "Отправить Сеть",
   "autoswapRecipientWalletInfoText": "Выберите, какой биткойн-кошелек получит переведенные средства (требуется)",
   "okButton": "ХОРОШО",
   "exchangeAccountInfoLoadErrorMessage": "Невозможно загрузить информацию о счете",
-  "pinButtonChange": "Изменение PIN",
-  "sendErrorInsufficientFundsForPayment": "Недостаточно средств для оплаты.",
-  "verifyButton": "Проверка",
-  "autoswapWarningOkButton": "ХОРОШО",
   "swapTitle": "Внутренний своп",
-  "sendOutputTooSmall": "Выход за пределы пыли",
-  "backupSettingsFailedToDeriveKey": "Не удалось вывести резервный ключ",
-  "googleDriveProvider": "Google Drive",
-  "howToDecideVaultLocationText2": "Настраиваемое местоположение может быть гораздо более безопасным, в зависимости от того, какое место вы выберете. Вы также должны убедиться, что не потеряете резервный файл или потеряете устройство, на котором хранится ваш резервный файл.",
   "logSettingsLogsTitle": "Журналы",
   "sendErrorLiquidWalletRequired": "Жидкий кошелек должен использоваться для замены жидкости молнии",
   "swapTransferRefundedMessage": "Своп успешно возвращён.",
-  "receiveWaitForPayjoin": "Ожидайте, что отправитель завершит сделку payjoin",
   "transactionSwapDescLnReceiveExpired": "Этот обмен истек. Любые отправленные средства будут автоматически возвращены отправителю.",
   "physicalBackupTitle": "Физическая резервная копия",
   "swapTransferPendingMessage": "Своп выполняется. Подтверждение транзакций Bitcoin может занять некоторое время. Вы можете вернуться на главный экран и подождать.",
-  "testBackupDecryptVault": "Зашифрованное хранилище",
   "addressCardCopiedMessage": "Адрес, скопированный в буфер обмена",
-  "totalFeeLabel": "Итого",
   "swapTransferTitle": "Своп",
   "testBackupSuccessTitle": "Тест завершен успешно!",
-  "sendConfirmCustomFee": "Подтвердить пользовательский сбор",
-  "coreScreensTotalFeesLabel": "Итого, сборы",
-  "mempoolSettingsDescription": "Настроить пользовательские серверы mempool для различных сетей. Каждая сеть может использовать свой собственный сервер для исследования блоков и оценки сборов.",
   "sendFrom": "Из",
-  "sendTransactionBuilt": "Готово",
-  "loginButton": "LOGIN",
-  "revealingVaultKeyButton": "Откровение...",
   "transactionDetailLabelTransferId": "ID свопа",
   "currencySettingsDefaultFiatCurrencyLabel": "По умолчанию фиатная валюта",
-  "sendUnfreezeCoin": "Unfreeze Coin",
   "scanNfcButton": "Scan NFC",
-  "testBackupChooseVaultLocation": "Выберите местоположение хранилища",
   "sendErrorAmountBelowMinimum": "Сумма ниже минимального предела свопа: {minLimit}",
   "@sendErrorAmountBelowMinimum": {
     "placeholders": {
@@ -185,40 +85,10 @@
   "importWalletImportMnemonic": "Импорт Mnemonic",
   "bip85NextMnemonic": "Следующий Mnemonic",
   "receivePaymentReceived": "Получена оплата!",
-  "howToDecideBackupText1": "Один из самых распространенных способов, которыми люди теряют свой биткойн, заключается в том, что они теряют физическую резервную копию. Любой, кто найдет вашу физическую поддержку, сможет взять весь ваш биткойн. Если вы очень уверены, что можете хорошо спрятать его и никогда его не потерять, это хороший вариант.",
-  "coldcardStep13": "Кошелек Bull Bitcoin попросит вас сканировать QR-код на Coldcard. Сканируйте.",
-  "rbfSatsPerVbyte": "sats/vB",
   "broadcastSignedTxDoneButton": "Дон",
-  "sendRecommendedFee": "Рекомендуемые: {rate}",
-  "@sendRecommendedFee": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "mempoolCustomServerUrl": "Адрес сервера",
-  "sendServerNetworkFees": "Фейсы сети сервера",
-  "backupWalletBackupButton": "Назад",
-  "backupWalletErrorGoogleDriveConnection": "Не удалось подключиться к Google Drive",
   "broadcastSignedTxPasteHint": "Вставить PSBT или транзакции HEX",
   "testBackupPassphrase": "Passphrase",
   "walletDeletionErrorDefaultWallet": "Невозможно удалить кошелек по умолчанию.",
-  "confirmTransferTitle": "Подтверждение передачи",
-  "receiveCopyOrScanAddressOnly": "Скопировать или сканировать только",
-  "importQrDevicePassportStep11": "Введите этикетку для вашего паспортного кошелька и нажмите «Import»",
-  "swapYouPay": "Вы платите",
-  "encryptedVaultTitle": "Зашифрованное хранилище",
-  "chooseAccessPinTitle": "Выберите доступ {pinOrPassword}",
-  "@chooseAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "featureComingSoonTitle": "Особенность Скоро",
   "swapProgressRefundInProgress": "Возврат по свопу выполняется",
   "sendErrorBitcoinWalletRequired": "Биткойн-кошелек должен использоваться для обмена биткойнами",
   "transactionSwapDescLnSendCompleted": "Освещение было отправлено успешно! Теперь твой обмен завершен.",
@@ -232,20 +102,8 @@
     }
   },
   "broadcastSignedTxBroadcast": "Broadcast",
-  "lastKnownEncryptedVault": "Last Known Encrypted {date}",
-  "@lastKnownEncryptedVault": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
-  "hwChooseDevice": "Выберите аппаратный кошелек, который вы хотели бы подключить",
-  "backupInstruction1": "Если вы потеряете резервное копирование на 12 слов, вы не сможете восстановить доступ к Bitcoin Wallet.",
   "sendErrorInvalidAddressOrInvoice": "Неверный адрес оплаты Bitcoin или счет",
   "sendErrorUnsupportedQrCodeFormat": "Неподдерживаемый формат QR-кода",
-  "broadcastSignedTxScanQR": "Сканировать QR-код из вашего аппаратного кошелька",
   "transactionStatusTransferInProgress": "Своп выполняется",
   "sendSignWithBitBox": "Знак с BitBox",
   "sendSwapRefundInProgress": "Возвращение смыва в прогресс",
@@ -257,21 +115,7 @@
       }
     }
   },
-  "coldcardStep5": "Если у вас есть проблемы с сканированием:",
-  "receiveConfirmed": "Подтверждено",
   "transactionDetailTransferProgress": "Ход свопа",
-  "sendNormalFee": "Нормальный",
-  "importWalletConnectHardware": "Соедините аппаратное обеспечение",
-  "connectHardwareWalletDescription": "Выберите аппаратный кошелек, который вы хотели бы подключить",
-  "enterPinToContinueMessage": "Введите {pinOrPassword}",
-  "@enterPinToContinueMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapTransferFrom": "Своп из",
   "errorSharingLogsMessage": "{error}",
   "@errorSharingLogsMessage": {
@@ -281,127 +125,51 @@
       }
     }
   },
-  "onboardingRecoverWalletButtonLabel": "Восстановление кошелька",
   "swapAvailableBalance": "Имеющийся остаток",
   "coreSwapsLnSendPending": "Свап еще не инициализирован.",
-  "receiveGenerateInvoice": "Составление счета-фактуры",
   "coreScreensFeeDeductionExplanation": "Это общая плата, вычтенная из суммы, отправленной",
-  "coldcardStep12": "Нажмите «I'm done» в кошельке Bull Bitcoin.",
   "autoswapAlwaysBlockDisabledInfo": "Если выключено, у вас будет возможность разрешить автосвоп, заблокированный из-за высоких комиссий",
-  "bip85Index": "Индекс: {index}",
-  "@bip85Index": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "broadcastSignedTxPageTitle": "Трансляция подписанная сделка",
   "sendInsufficientBalance": "Недостаточный баланс",
-  "passwordLabel": "Пароль",
-  "importQrDeviceError": "Не удалось импортировать кошелек",
-  "testBackupGoogleDrivePrivacyPart2": "не будет ",
-  "vaultSuccessfullyImported": "Ваше хранилище было успешно импортировано",
-  "backupWalletGoogleDrivePrivacyMessage2": "не будет ",
-  "autoswapWarningDontShowAgain": "Не повторяйте это предупреждение снова.",
-  "recoverWalletButton": "Recover Wallet",
-  "coldcardStep6": "   - Увеличить яркость экрана на вашем устройстве",
-  "swapValidationInsufficientBalance": "Недостаточный баланс",
-  "autoswapAlwaysBlock": "Всегда блокируйте высокие тарифы",
   "sendNetworkFees": "Сетевые сборы",
-  "mempoolNetworkBitcoinMainnet": "Bitcoin Mainnet",
-  "networkFeeLabel": "Network Fee",
   "confirmButton": "Подтверждение",
   "transactionSwapInfoClaimableTransfer": "Своп будет завершён автоматически в течение нескольких секунд. Если этого не произошло, вы можете попробовать получить средства вручную, нажав кнопку \"Retry Swap Claim\".",
-  "sendSigningFailed": "Подписание не удалось",
-  "transferIdLabel": "ID передачи",
-  "transcribeLabel": "Transcribe",
   "swapValidationSelectFromWallet": "Выберите кошелёк, из которого выполнить своп",
   "sendSwapInitiated": "Свап Инициированный",
-  "backupSettingsKeyWarningMessage": "Крайне важно, чтобы вы не сохранили резервный ключ в том же месте, где вы сохраняете резервный файл. Всегда храните их на отдельных устройствах или отдельных облачных провайдерах.",
   "onboardingEncryptedVault": "Зашифрованное хранилище",
-  "encryptedVaultRecommendation": "Зашифрованное хранилище: ",
-  "exportingVaultButton": "Экспорт...",
   "testBackupAllWordsSelected": "Вы выбрали все слова",
-  "digitalCopyLabel": "Цифровая копия",
   "receiveNewAddress": "Новый адрес",
   "transactionNoteAddTitle": "Добавление",
-  "backupSettingsError": "Ошибка",
   "coreScreensAmountLabel": "Сумма",
   "receiveSwapId": "Идентификатор швапа",
   "swapTransferRefundInProgressTitle": "Возврат по свопу выполняется",
-  "swapYouReceive": "Вы получите",
-  "informationWillNotLeave": "Эта информация ",
-  "backupWalletInstructionSecurityRisk": "Любой, кто имеет доступ к вашей 12-ти словах резервного копирования, может украсть ваши биткойны. Спрячься.",
-  "doNotShareWarning": "НЕ С КЕМ БЫ ТО НИ БЫЛО",
-  "pleaseWaitFetching": "Подождите, пока мы заберем ваш архив.",
   "backupWalletPhysicalBackupTag": "Неверный (примите свое время)",
-  "backupCompletedTitle": "Закрытие завершено!",
   "sendHighFeeWarning": "Предупреждение",
   "walletButtonSend": "Отправить",
-  "importColdcardInstructionsStep9": "Введите «Label» для вашего кошелька Coldcard Q и нажмите «Import»",
-  "backupSettingsExportVault": "Экспортное хранилище",
-  "autoswapRecipientRequired": "*",
-  "backupWalletGoogleDrivePermissionWarning": "Google попросит вас поделиться личной информацией с этим приложением.",
-  "testCompletedSuccessMessage": "Вы можете восстановить доступ к потерянному кошельку Bitcoin",
   "selectAmountTitle": "Выберите сумму",
-  "routeErrorMessage": "Страница не найдена",
-  "connectHardwareWalletPassport": "Паспорт",
   "autoswapTriggerBalanceError": "Максимальный баланс должен быть не менее чем в два раза больше целевого баланса.",
   "receiveEnterHere": "Входите сюда...",
   "receiveNetworkFee": "Network Fee",
   "fundExchangeSepaTitle": "SEPA transfer",
   "autoswapLoadSettingsError": "Не удалось загрузить настройки автоматического обмена",
-  "durationSeconds": "{seconds} секунд",
-  "@durationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "broadcastSignedTxReviewTransaction": "Обзорная сделка",
   "backupSettingsTested": "Испытываемые",
-  "receiveLiquidConfirmationMessage": "Это будет подтверждено через несколько секунд",
-  "transactionDetailLabelPayjoinCompleted": "Завершено",
-  "backupInstruction3": "Любой, кто имеет доступ к вашей 12-ти словах резервного копирования, может украсть ваши биткойны. Спрячься.",
-  "testBackupVerify": "Проверка",
-  "autoswapWarningCardSubtitle": "Свопа будет срабатывать, если ваш баланс Instant Payments превысит 0,02 BTC.",
-  "testedStatus": "Испытываемые",
   "broadcastSignedTxPushTxButton": "PushTx",
-  "importWatchOnlyFingerprint": "Fingerprint",
   "allSeedViewSecurityWarningMessage": "Отображение семенных фраз - это риск безопасности. Любой, кто видит вашу семенную фразу, может получить доступ к вашим средствам. Убедитесь, что вы находитесь в частном месте и что никто не может увидеть ваш экран.",
-  "pinProtectionDescription": "Ваш PIN защищает доступ к вашему кошельку и настройкам. Не забывай об этом.",
   "backupSettingsLabelsButton": "Этикетки",
   "transactionSwapDescChainExpired": "Срок этого свопа истёк. Ваши средства будут автоматически возвращены в ваш кошелёк.",
   "sendDone": "Дон",
-  "importColdcardInstructionsStep1": "Войдите в устройство Coldcard Q",
-  "receiveLightningInvoice": "Счет-фактура",
-  "swapProgressGoHome": "Иди домой",
-  "replaceByFeeSatsVbUnit": "sats/vB",
   "coreScreensSendAmountLabel": "Отправить",
-  "backupSettingsRecoverBullSettings": "Recoverbull",
   "exchangeDcaAddressLabelLiquid": "Жидкий адрес",
-  "backupWalletGoogleDrivePrivacyMessage5": "поделился с Bull Bitcoin.",
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Вы уверены в своих собственных возможностях операционной безопасности, чтобы скрыть и сохранить ваши семенные слова Bitcoin.",
   "sendErrorAmountAboveSwapLimits": "Сумма выше лимитов на свопы",
   "backupWalletHowToDecideBackupEncryptedVault": "Зашифрованное хранилище предотвращает вас от воров, стремящихся украсть вашу резервную копию. Это также мешает вам случайно потерять резервную копию, поскольку она будет храниться в вашем облаке. Поставщики облачного хранилища, такие как Google или Apple, не будут иметь доступа к вашему биткойну, потому что пароль шифрования слишком силен. Существует небольшая вероятность того, что веб-сервер, который хранит ключ шифрования вашего резервного копирования, может быть скомпрометирован. В этом случае безопасность резервного копирования в вашем облачном аккаунте может быть под угрозой.",
   "coreSwapsChainCompletedRefunded": "Своп возвращён.",
   "sellUpdatingRate": "Повышение обменного курса...",
   "bip85Hex": "HEX",
-  "testYourWalletTitle": "Проверьте свой кошелек",
-  "storeItSafelyMessage": "Храни его где-нибудь в безопасности.",
-  "receiveLightningNetwork": "Освещение",
   "receiveVerifyAddressError": "Невозможно проверить адрес: Пропущенный кошелек или адресная информация",
   "swapTransferRefundedTitle": "Своп возвращён",
-  "pinButtonContinue": "Продолжить",
-  "importColdcardSuccess": "Холодный кошелёк импортный",
-  "testBackupRecoverWallet": "Recover Wallet",
   "coreScreensTransferIdLabel": "ID свопа",
-  "anErrorOccurred": "Произошла ошибка",
-  "howToDecideBackupText2": "Зашифрованное хранилище предотвращает вас от воров, стремящихся украсть вашу резервную копию. Это также мешает вам случайно потерять резервную копию, поскольку она будет храниться в вашем облаке. Поставщики облачного хранилища, такие как Google или Apple, не будут иметь доступа к вашему биткойну, потому что пароль шифрования слишком силен. Существует небольшая вероятность того, что веб-сервер, который хранит ключ шифрования вашего резервного копирования, может быть скомпрометирован. В этом случае безопасность резервного копирования в вашем облачном аккаунте может быть под угрозой.",
   "allSeedViewPassphraseLabel": "Пасфаза:",
-  "confirmSendTitle": "Добавить",
   "sendErrorAmountAboveMaximum": "Сумма выше максимального предела свопа: {maxLimit}",
   "@sendErrorAmountAboveMaximum": {
     "placeholders": {
@@ -411,54 +179,23 @@
     }
   },
   "coreSwapsLnSendCompletedSuccess": "Свап успешно завершен.",
-  "importColdcardScanning": "Сканирование...",
-  "visitRecoverBullMessage": "Посетите Recoverybull.com для получения дополнительной информации.",
   "swapTransferTo": "Своп в",
-  "testBackupPinMessage": "Тест, чтобы убедиться, что вы помните свою резервную копию {pinOrPassword}",
-  "@testBackupPinMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "transactionSwapDescLnReceiveDefault": "Ваш обмен идет. Этот процесс автоматизирован и может занять некоторое время для завершения.",
-  "selectCoinsManuallyLabel": "Выбрать монеты вручную",
-  "backupIdLabel": "ИД:",
-  "startBackupButton": "Запуск",
-  "importMnemonicImport": "Импорт",
-  "sendBuildFailed": "Не удалось построить сделку",
-  "broadcastSignedTxTitle": "Трансляция",
-  "backupWalletVaultProviderTakeYourTime": "Возьми время",
   "sendRefundProcessed": "Ваш возврат был обработан.",
-  "importColdcardInvalidQR": "Неверный код Coldcard QR",
   "testBackupTranscribe": "Transcribe",
-  "sendUnconfirmed": "Неподтвержденные",
-  "testBackupRetrieveVaultDescription": "Тест, чтобы убедиться, что вы можете получить зашифрованное хранилище.",
   "fiatCurrencySettingsLabel": "Fiat валюта",
   "transactionSwapDoNotUninstall": "Не удаляйте приложение до завершения обмена.",
   "copyDialogButton": "Копировать",
   "swapConfirmTransferTitle": "Подтвердить своп",
   "transactionDetailLabelExchangeRate": "Обменный курс",
   "sendTransferFee": "Комиссия за своп",
-  "testBackupPhysicalBackupDescription": "Запишите 12 слов на бумаге. Держите их в безопасности и убедитесь, что не потерять их.",
   "sendInitiatingSwap": "Начало обмена...",
   "testBackupErrorIncorrectOrder": "Неправильный порядок слов. Попробуй еще раз.",
-  "importColdcardInstructionsStep6": "Выберите «Bull Bitcoin» в качестве варианта экспорта",
   "swapValidationSelectToWallet": "Выберите кошелёк, в который выполнить своп",
-  "receiveWaitForSenderToFinish": "Ожидайте, что отправитель завершит сделку payjoin",
-  "importColdcardInstructionsStep5": "Выберите \"Export Wallet\"",
-  "pinStatusCheckingDescription": "Проверка состояния PIN",
   "coreScreensConfirmButton": "Подтверждение",
   "coreSwapsStatusPending": "Завершение",
   "autoswapTriggerAtBalanceInfoText": "Автообмен сработает, когда ваш баланс превысит этот максимальный баланс.",
-  "sendCustomFeeRate": "Пользовательские ставки",
   "swapErrorAmountExceedsMaximum": "Сумма превышает максимальную сумму свопа",
-  "errorLabel": "Ошибка",
-  "receiveInsufficientInboundLiquidity": "Недостаточная пропускная способность",
-  "sendFeeRateTooLow": "Слишком низкий уровень",
-  "rbfErrorAlreadyConfirmed": "Первоначальная сделка подтверждена",
   "swapProgressCompleted": "Своп завершён",
   "sendContinue": "Продолжить",
   "sendErrorSwapCreationFailed": "Не удалось создать свопы.",
@@ -466,75 +203,35 @@
   "sendErrorInvoiceMustContainAmount": "Счёт должен содержать сумму",
   "autoswapWarningCardTitle": "Автообмен включен",
   "coreSwapsChainCompletedSuccess": "Своп успешно завершён.",
-  "physicalBackupRecommendation": "Физическая поддержка: ",
-  "autoswapMaxBalance": "Макс Мгновенный баланс",
-  "importQrDeviceImport": "Импорт",
   "bip85ExperimentalWarning": "Экспериментальный\nЗаверните свои пути вывода вручную",
   "addressViewBalance": "Баланс",
   "sendReplaceByFeeActivated": "Замена по фе активирована",
   "coreSwapsLnReceiveFailed": "Неудачно.",
-  "transactionDetailLabelPayinStatus": "Статус оплаты",
-  "hwPassport": "Паспорт",
   "backupWalletEncryptedVaultTitle": "Зашифрованное хранилище",
-  "mempoolNetworkLiquidMainnet": "Liquid Mainnet",
-  "automaticallyFetchKeyButton": ">>",
   "sendSelectNetworkFee": "Выберите сетевой сбор",
   "replaceByFeeScreenTitle": "Заменить:",
   "sendType": "Тип: ",
   "transactionListOngoingTransfersTitle": "Текущие свопы",
-  "addressViewAddress": "Адрес",
   "autoswapWarningExplanation": "Когда ваш баланс превысит максимальный баланс, будет выполнен обмен. Целевой баланс будет сохранён в вашем кошельке мгновенных платежей, а оставшаяся сумма будет обменена в ваш безопасный кошелек Bitcoin.",
   "settingsCurrencyTitle": "Валюта",
   "transactionSwapDescChainClaimable": "Транзакция блокировки подтверждена. Сейчас вы получаете средства, чтобы завершить ваш своп.",
   "sendSwapDetails": "Скачайте детали",
-  "pinStatusLoading": "Загрузка",
   "sendSats": "сидение",
-  "coldcardStep7": "   - Переместить красный лазер вверх и вниз по QR-коду",
   "transactionSwapDescChainRefundable": "Своп будет возвращён. Ваши средства будут автоматически возвращены в ваш кошелёк.",
   "sendPaymentWillTakeTime": "Оплата займет время",
   "receivePaymentNormally": "Получение платежа обычно",
-  "coldcardStep8": "   - Попробуйте переместить устройство назад",
   "bitboxScreenDefaultWalletLabel": "BitBox Wallet",
   "replaceByFeeBroadcastButton": "Broadcast",
   "swapExternalTransferLabel": "Внешний своп",
   "backupKeySeparationWarning": "Крайне важно, чтобы вы не сохранили резервный ключ в том же месте, где вы сохраняете резервный файл. Всегда храните их на отдельных устройствах или отдельных облачных провайдерах.",
-  "confirmAccessPinTitle": "Подтвердить доступ {pinOrPassword}",
-  "@confirmAccessPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "pinCreateHeadline": "Создать новый значок",
-  "importWatchOnlyXpub": "xpub",
-  "backupImportanceMessage": "Без резервного копирования вы в конечном итоге потеряете доступ к своим деньгам. Крайне важно сделать резервную копию.",
-  "testBackupGoogleDrivePermission": "Google попросит вас поделиться личной информацией с этим приложением.",
-  "testnetModeSettingsLabel": "Режим работы",
-  "testBackupErrorUnexpectedSuccess": "Неожиданный успех: резервное копирование должно соответствовать существующему кошельку",
   "coreScreensReceiveAmountLabel": "Получить сумму",
-  "onboardingScreenTitle": "Добро пожаловать",
-  "keyServerLabel": "Ключевой сервер ",
-  "importMnemonicChecking": "Проверка...",
-  "sendConnectDevice": "Устройство подключения",
-  "connectHardwareWalletSeedSigner": "SeedSigner",
   "delete": "Удалить",
-  "connectingToKeyServer": "Подключение к Key Server через Tor.\nЭто может занять до минуты.",
   "transactionSwapDescLnReceivePending": "Ваш обмен был инициирован. Мы ожидаем, что платеж будет получен в Lightning Network.",
-  "tryAgainButton": "Попробуйте снова",
   "swapConfirmTitle": "Подтвердить своп",
-  "testBackupGoogleDrivePrivacyPart1": "Эта информация ",
-  "connectHardwareWalletKeystone": "Keystone",
   "sendPasteAddressOrInvoice": "Вставить адрес платежа или счет-фактуру",
   "swapToLabel": "В",
-  "sendSignatureReceived": "Подписание получено",
-  "failedToDeriveBackupKey": "Не удалось вывести резервный ключ",
   "walletDeletionErrorWalletNotFound": "Кошелек, который вы пытаетесь удалить, не существует.",
   "settingsLanguageTitle": "Язык",
-  "importQrDeviceInvalidQR": "Неверный QR-код",
-  "addressViewShowQR": "Показать QR-код",
-  "testBackupVaultSuccessMessage": "Ваше хранилище было успешно импортировано",
   "electrumTestnet": "Testnet",
   "sendHighFeeWarningDescription": "Общая плата {feePercent}% от суммы, которую вы отправляете",
   "@sendHighFeeWarningDescription": {
@@ -544,256 +241,99 @@
       }
     }
   },
-  "importColdcardInstructionsStep8": "Сканируйте QR-код, отображаемый на вашем Coldcard Q",
-  "sendSelectedCoins": "{count} монеты выбраны",
-  "@sendSelectedCoins": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfErrorNoFeeRate": "Пожалуйста, выберите ставку сбора",
-  "backupWalletGoogleDrivePrivacyMessage1": "Эта информация ",
   "ledgerDefaultWalletLabel": "Ledger Wallet",
-  "customLocationProvider": "Пользовательское местоположение",
   "transactionSwapDescChainCompleted": "Ваш своп успешно завершён! Средства теперь должны быть доступны в вашем кошельке.",
   "coreSwapsLnSendRefundable": "Свап готов к возврату.",
-  "backupInstruction2": "Без резервного копирования, если вы потеряете или сломаете свой телефон, или если вы удалите приложение Bull Bitcoin, ваши биткойны будут потеряны навсегда.",
-  "autoswapSave": "Сохранить",
-  "swapGoHomeButton": "Иди домой",
-  "sendFeeRateTooHigh": "Уровень белья кажется очень высоким",
-  "recoverVia12WordsDescription": "Восстановите свой кошелек через 12 слов.",
-  "sendCoinConfirmations": "{count}",
-  "@sendCoinConfirmations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "sendTo": "В",
-  "gotItButton": "Понял",
-  "sendFeePriority": "Очередность",
   "autoswapAlwaysBlockInfoEnabled": "Если включено, автосвопы с комиссией выше заданного лимита всегда будут блокироваться",
   "sendSelectCoinsManually": "Выбрать монеты вручную",
-  "importMnemonicEmpty": "Пустые",
   "sendErrorInsufficientBalanceForSwap": "Недостаточно баланса, чтобы оплатить этот своп через Жидкий и не в пределах свопов, чтобы заплатить через Bitcoin.",
-  "transactionFilterPayjoin": "Payjoin",
-  "psbtFlowColdcardTitle": "Инструкции Coldcard Q",
-  "cancelButton": "Отмена",
   "coreScreensNetworkFeesLabel": "Сетевые сборы",
-  "sendReceiveNetworkFee": "Получение сетевой платы",
-  "swapValidationMaximumAmount": "Максимальная сумма {amount} {currency}",
-  "@swapValidationMaximumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "backupWalletErrorFileSystemPath": "Не удалось выбрать путь файловой системы",
   "coreSwapsLnSendCanCoop": "Свап завершится мгновенно.",
   "backupWalletHowToDecideBackupPhysicalRecommendation": "Физическая поддержка: ",
-  "receiveRequestInboundLiquidity": "Получение запроса",
   "backupWalletHowToDecideBackupMoreInfo": "Посетите Recoverybull.com для получения дополнительной информации.",
-  "physicalBackupTag": "Неверный (примите свое время)",
   "swapExternalAddressHint": "Введите адрес внешнего кошелька",
-  "appleICloudProvider": "Apple iCloud",
   "backupWalletHowToDecideBackupEncryptedRecommendation": "Зашифрованное хранилище: ",
-  "logoutButton": "Выход",
   "coreSwapsLnReceiveClaimable": "Свап готов к претензии.",
-  "pinButtonCreate": "Создать PIN",
   "settingsExchangeSettingsTitle": "Параметры обмена",
   "replaceByFeeFastestTitle": "Самый быстрый",
   "autoswapMaxBalanceInfoText": "Когда баланс кошелька превысит это значение вдвое, сработает автосвоп, чтобы снизить баланс до этого уровня",
-  "sendTypeSend": "Отправить",
-  "transactionSwapProgressFundsClaimed": "Фонды\nПретензия",
-  "receiveGenerationFailed": "Не удалось создать {type}",
-  "@receiveGenerationFailed": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "coreSwapsLnReceiveCanCoop": "Свап завершится мгновенно.",
   "addressViewAddressesTitle": "Адреса",
-  "transactionSwapProgressPaymentMade": "Оплата\nСделано",
   "coreSwapsChainPending": "Своп ещё не инициализирован.",
-  "coldcardStep9": "После того, как транзакция будет импортирована в вашем Coldcard, рассмотрите адрес назначения и сумму.",
-  "enterBackupKeyManuallyDescription": "Если вы экспортировали резервный ключ и сохранили его в отрывном месте самостоятельно, вы можете ввести его здесь вручную. В противном случае, возвращайтесь на предыдущий экран.",
   "receiveCopyAddress": "Копировать адрес",
   "receiveSave": "Сохранить",
-  "mempoolNetworkBitcoinTestnet": "Bitcoin Testnet",
   "transactionNetworkBitcoin": "Bitcoin",
   "replaceByFeeOriginalTransactionTitle": "Первоначальная сделка",
-  "testBackupPhysicalBackupTag": "Неверный (примите свое время)",
   "testBackupTitle": "Проверьте резервную копию кошелька",
   "coreSwapsLnSendFailed": "Неудачно.",
-  "totalFeesLabel": "Итого, сборы",
-  "importQrDevicePassportStep10": "В приложении кошелька BULL выберите «Segwit (BIP84)» в качестве опции выведения",
-  "sendFrozenCoin": "Замороженное",
-  "importColdcardInstructionsStep4": "Убедитесь, что ваша прошивка обновляется до версии 1.3.4Q",
-  "lastBackupTestLabel": "Последний тест резервного копирования: {date}",
-  "@lastBackupTestLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "2025-01-20 15:30:45"
-      }
-    }
-  },
   "sendBroadcastTransaction": "Трансляция",
-  "receiveBitcoinConfirmationMessage": "Биткоин-транзакция займет некоторое время, чтобы подтвердить.",
-  "connectHardwareWalletJade": "Жадный блок",
   "coreSwapsChainRefundable": "Своп готов к возврату.",
   "autoswapMaxFee": "Максимальная комиссия за своп",
-  "coldcardStep3": "Выберите опцию \"Сканировать любой QR-код\"",
-  "coldcardStep14": "Сделка будет импортирована в кошельке Bull Bitcoin.",
-  "passwordTooCommonError": "Это {pinOrPassword} слишком распространено. Выберите другой.",
-  "@passwordTooCommonError": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "receiveTotalFee": "Итого",
-  "advancedOptionsTitle": "Дополнительные варианты",
-  "broadcastSignedTxTo": "В",
-  "psbtSignTransaction": "Подписание сделки",
-  "nextButton": "Следующий",
-  "importMnemonicHasBalance": "Имеет баланс",
-  "googleAppleCloudRecommendationText": "вы хотите убедиться, что вы никогда не потеряете доступ к файлу хранилища, даже если вы потеряете свои устройства.",
   "closeDialogButton": "Закрыть",
-  "importColdcardError": "Не удалось импортировать Coldcard",
-  "customLocationRecommendationText": "вы уверены, что не потеряете файл хранилища, и он все равно будет доступен, если вы потеряете свой телефон.",
   "transactionSwapInfoRefundableTransfer": "Этот своп будет возвращён автоматически в течение нескольких секунд. Если этого не произошло, вы можете попробовать выполнить возврат вручную, нажав кнопку \"Retry Swap Refund\".",
   "confirmLogoutMessage": "Вы уверены, что хотите выйти из своей учетной записи Bull Bitcoin? Вам нужно будет войти снова, чтобы получить доступ к функциям обмена.",
   "receiveBoltzSwapFee": "Болц Свап Фе",
   "swapInfoBanner": "Выполняйте своп Bitcoin между вашими кошельками без лишних усилий. Храните средства в кошельке мгновенных платежей только для повседневных расходов.",
-  "takeYourTimeTag": "Возьми время",
   "bip85Title": "Детерминированные энтропии BIP85",
   "sendSwapTimeout": "Время от времени",
-  "networkFeesLabel": "Сетевые сборы",
   "backupWalletPhysicalBackupDescription": "Запишите 12 слов на бумаге. Держите их в безопасности и убедитесь, что не потерять их.",
   "sendSwapInProgressBitcoin": "Свопа продолжается. Биткойн-транзакции могут занять некоторое время, чтобы подтвердить. Вы можете вернуться домой и подождать.",
-  "receiveVerifyAddressOnLedger": "Проверка Адреса на Ledger",
-  "backupSettingsKeyWarningBold": "Предупреждение: Будьте осторожны, где вы сохраняете резервный ключ.",
-  "recoverYourWalletTitle": "Восстановление кошелька",
   "settingsAppSettingsTitle": "Параметры приложения",
   "swapTransferRefundInProgressMessage": "При выполнении свопа произошла ошибка. Ваш возврат выполняется.",
-  "importColdcardMultisigPrompt": "Для многосиговых кошельков сканируйте дескриптор QR-код кошелька",
   "passphraseLabel": "Passphrase",
   "transactionSwapDescLnReceiveCompleted": "Ваш обмен был успешно завершен! Средства теперь должны быть доступны в вашем кошельке.",
-  "importWatchOnlyZpub": "zpub",
   "testBackupNext": "Следующий",
   "coreSwapsLnSendCompletedRefunded": "Свап был возвращен.",
   "transactionSwapInfoClaimableSwap": "Свопа будет завершена автоматически в течение нескольких секунд. Если нет, вы можете попробовать ручное утверждение, нажав на кнопку \"Retry Swap Claim\".",
-  "transferFeeLabel": "Перенос",
-  "pinValidationError": "PIN должен быть как минимум {minLength} цифр",
-  "@pinValidationError": {
-    "placeholders": {
-      "minLength": {
-        "type": "String"
-      }
-    }
-  },
   "allSeedViewShowSeedsButton": "Показать семена",
   "testBackupScreenshot": "Скриншот",
   "transactionListLoadingTransactions": "Загрузка транзакций...",
-  "receiveAwaitingPayment": "Пробуждение оплаты...",
   "onboardingRecover": "Восстановление",
   "receiveQRCode": "Код QR",
-  "rbfErrorFeeTooLow": "Вы должны увеличить ставку сбора как минимум на 1 атт/вбайт по сравнению с первоначальной транзакцией",
   "backupWalletTitle": "Назад ваш кошелек",
   "receiveLiquid": "Liquid",
-  "coldcardStep1": "Войти в устройство Coldcard Q",
-  "testBackupGoogleDriveSignIn": "Вам нужно будет войти в Google Drive",
   "sendTransactionSignedLedger": "Сделка успешно подписана с Ledger",
-  "testBackupErrorNoMnemonic": "No mnemonic Load",
-  "confirmButtonLabel": "Подтверждение",
   "autoswapMaxFeeInfo": "Если общая комиссия за своп превышает заданный процент, автосвоп будет заблокирован",
   "swapProgressRefundedMessage": "Своп успешно возвращён.",
   "sendEconomyFee": "Экономика",
   "coreSwapsChainFailed": "Своп не удался.",
   "addressCardUsedLabel": "Использовано",
   "electrumMainnet": "Mainnet",
-  "onboardingCreateWalletButtonLabel": "Создать кошелёк",
   "coreScreensServerNetworkFeesLabel": "Фейсы сети сервера",
   "receiveTransferFee": "Комиссия за своп",
   "exchangeAuthLoginFailedOkButton": "ХОРОШО",
-  "importQrDeviceSuccess": "Валюта импортируется успешно",
   "autoswapEnable": "Включить автосвоп",
   "transactionStatusTransferCompleted": "Своп завершён",
   "coreScreensFromLabel": "Из",
-  "backupWalletGoogleDriveSignInTitle": "Вам нужно будет войти в Google Drive",
   "sendEstimatedDelivery10to30Minutes": "10-30 минут",
-  "testBackupBackupId": "ИД:",
   "walletDeletionErrorOngoingSwaps": "Вы не можете удалить кошелек с текущими свопами.",
-  "transactionLabelServerNetworkFees": "Фейсы сети сервера",
-  "sendReceive": "Получить",
-  "sendClearSelection": "Чистый выбор",
-  "backupWalletVaultProviderQuickEasy": "Quick & easy",
-  "tapWordsInOrderTitle": "Переместите слова восстановления в\nправильный заказ",
-  "receiveUnableToVerifyAddress": "Невозможно проверить адрес: Пропущенный кошелек или адресная информация",
-  "exportVaultButton": "Экспортное хранилище",
   "coreSwapsChainPaid": "Ожидание подтверждения платежа провайдера свопа. Это может занять некоторое время.",
   "sendSatsPerVB": "sat/vB",
-  "enterPinAgainMessage": "Введите свой {pinOrPassword} снова, чтобы продолжить.",
-  "@enterPinAgainMessage": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "autoswapAlwaysBlockLabel": "Всегда блокируйте высокие тарифы",
-  "receiveFixedAmount": "Сумма",
   "transactionSwapDescChainDefault": "Ваш своп выполняется. Этот процесс автоматизирован и может занять некоторое время.",
   "onboardingBullBitcoin": "Bitcoin",
   "coreSwapsChainClaimable": "Своп готов к получению.",
   "backupKeyExampleWarning": "Например, если вы использовали Google Drive для резервного файла, не используйте Google Drive для резервного ключа.",
-  "importColdcardInstructionsStep3": "Навигация к «Advanced/Tools»",
   "appStartupErrorTitle": "Ошибка запуска",
   "sendTitle": "Отправить",
   "allSeedViewDeleteWarningTitle": "УХОДИ!",
-  "backupSettingsBackupKey": "Ключ резервного копирования",
   "addressViewChangeAddressesComingSoon": "Изменение адресов скоро",
-  "testBackupErrorInvalidFile": "Неверный контент файла",
   "sendSlowPaymentWarningDescription": "Биткойн обмены потребуют времени, чтобы подтвердить.",
-  "pinConfirmHeadline": "Подтвердить новый значок",
   "bip85NextHex": "Следующий HEX",
-  "physicalBackupStatusLabel": "Физическая поддержка",
   "addressCardBalanceLabel": "Остаток: ",
-  "recoverWalletScreenTitle": "Recover Wallet",
-  "rbfEstimatedDelivery": "Предполагаемая доставка ~ 10 минут",
   "sendSwapCancelled": "Отменено",
-  "backupWalletGoogleDrivePrivacyMessage4": "никогда ",
   "swapTransferCompletedTitle": "Своп завершён",
-  "hwLedger": "Ledger",
-  "physicalBackupDescription": "Запишите 12 слов на бумаге. Держите их в безопасности и убедитесь, что не потерять их.",
-  "transactionOrderLabelOriginName": "Название происхождения",
   "globalDefaultLiquidWalletLabel": "Мгновенные платежи",
   "sendTypeSwap": "Купить",
   "sendErrorAmountExceedsMaximum": "Сумма превышает максимальную сумму свопа",
   "fundExchangeMethodInstantSepa": "Мгновенный и стандартный SEPA-перевод",
-  "importColdcardTitle": "Соединение с Coldcard Q",
-  "pinStatusProcessing": "Обработка",
   "allSeedViewDeleteWarningMessage": "Удаление семян является необратимым действием. Только сделайте это, если у вас есть безопасное резервное копирование этого семени или связанных с ним кошельков были полностью истощены.",
   "transactionHistoryTitle": "История транзакций",
   "exportTransactionsDescription": "Экспортируйте все транзакции вашего кошелька (Bitcoin, Liquid, Lightning и свопы) в файл CSV. При желании отфильтруйте по диапазону дат.",
-  "autoswapSelectWalletRequired": "Выберите биткойн-кошелек*",
-  "hwSeedSigner": "SeedSigner",
   "autoswapBaseBalanceInfoText": "Баланс вашего мгновенного платежного кошелька вернется к этому целевому балансу после автоматического обмена.",
   "autoswapEnableToggleLabel": "Включить автосвоп",
-  "sendDustAmount": "Слишком мало (пыль)",
   "allSeedViewExistingWallets": "Существующие кошельки ({count}",
   "@allSeedViewExistingWallets": {
     "placeholders": {
@@ -806,55 +346,21 @@
   "receiveTitle": "Получить",
   "transactionSwapInfoRefundableSwap": "Этот обмен будет возвращен автоматически в течение нескольких секунд. Если нет, вы можете попробовать ручной возврат, нажав на кнопку \"Retry Swap Refund\".",
   "allSeedViewTitle": "Вид",
-  "connectHardwareWalletLedger": "Ledger",
-  "rbfFeeRate": "Ставка: {rate}",
-  "@rbfFeeRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "leaveYourPhone": "оставьте свой телефон и ",
   "sendFastFee": "Быстро",
   "sendAdvancedSettings": "Дополнительные настройки",
   "backupSettingsPhysicalBackup": "Физическая поддержка",
-  "importColdcardDescription": "Импорт дескриптора QR-кода кошелька из вашего Coldcard Q",
   "backupSettingsSecurityWarning": "Предупреждение",
-  "sendScheduleFor": "График {date}",
-  "@sendScheduleFor": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addressCardUnusedLabel": "Неиспользуемый",
-  "receivePayjoinInProgress": "Заработная плата",
-  "pinButtonRemove": "Удалить PIN",
-  "transactionDetailLabelAddressNotes": "Адресные записки",
-  "coldcardInstructionsTitle": "Инструкции Coldcard Q",
-  "transactionOrderLabelReferenceNumber": "Номер",
   "backupWalletHowToDecide": "Как решить?",
-  "screenshotLabel": "Скриншот",
   "receiveLightning": "Освещение",
-  "sendRecipientAddressOrInvoice": "Адрес или счет-фактура получателя",
   "swapProgressPending": "Своп в ожидании",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin адрес",
-  "loadingBackupFile": "Загрузка архива...",
-  "receiveAddressCopied": "Адрес, скопированный в буфер обмена",
-  "backupSettingsKeyServer": "Ключевой сервер ",
-  "connectHardwareWalletColdcardQ": "Coldcard Q",
   "addressCardIndexLabel": "Индекс: ",
   "cancel": "Отмена",
   "walletDetailsWalletFingerprintLabel": "Фотография",
-  "testBackupCreatedAt": "Создано:",
   "transactionStatusPending": "Завершение",
   "settingsTermsOfServiceTitle": "Условия службы",
-  "importQrDeviceScanning": "Сканирование...",
   "testBackupConfirm": "Подтверждение",
-  "backupWalletChooseVaultLocationTitle": "Выберите местоположение хранилища",
-  "receiveCopyAddressOnly": "Скопировать или сканировать только",
   "exchangeSettingsSecuritySettingsTitle": "Параметры безопасности",
   "testBackupLastBackupTest": "Последний тест резервного копирования: {timestamp}",
   "@testBackupLastBackupTest": {
@@ -867,53 +373,25 @@
   "coreSwapsChainExpired": "Срок свопа истёк",
   "transactionListYesterday": "Вчера",
   "walletButtonReceive": "Получить",
-  "replaceByFeeActivatedLabel": "Замена по фе активирована",
   "sendPaymentProcessing": "Платежи обрабатываются. Это может занять до минуты",
-  "receivePayjoinFailQuestion": "Нет времени ждать, или джоин провалился на стороне отправителя?",
-  "importWatchOnlyDerivationPath": "Путь вывода",
   "sendErrorBroadcastFailed": "Не удалось транслировать сделку. Проверьте подключение к сети и попробуйте еще раз.",
-  "backupWalletHowToDecideVaultModalTitle": "Как решить",
-  "testBackupEncryptedVaultTag": "Легко и просто (1 минута)",
-  "testCompletedSuccessTitle": "Тест завершен успешно!",
-  "addressViewCopyAddress": "Копировать адрес",
   "receiveBitcoin": "Bitcoin",
-  "pinAuthenticationTitle": "Аутентификация",
   "receiveVerifyAddressLedger": "Проверка Адреса на Ledger",
-  "howToDecideButton": "Как решить?",
-  "testBackupFetchingFromDevice": "Принесите с вашего устройства.",
-  "backupWalletInstructionNoDigitalCopies": "Не делайте цифровые копии вашей резервной копии. Запишите его на бумаге или выгравированы в металле.",
   "replaceByFeeFastestDescription": "Предполагаемая доставка ~ 10 минут",
-  "backupKeyHint": "acc8b7b12daf06412f45a90b7fd2..",
   "transactionSwapInfoChainDelay": "Ончейн-свопы могут занять некоторое время из-за времени подтверждения блокчейна.",
   "sellExchangeRate": "Обменный курс",
   "transactionListToday": "Сегодня",
   "autoswapWarningDescription": "Автообмен предотвращает случайное хранение слишком большой суммы в мгновенном платежном кошельке, что небезопасно для долгосрочного хранения.",
   "autoswapRecipientWalletPlaceholderRequired": "Выберите биткойн-кошелек*",
-  "coreScreensConfirmSend": "Добавить",
   "transactionDetailLabelSwapStatus": "Статус шва",
   "typeLabel": "Тип: ",
   "amountLabel": "Сумма",
-  "psbtInstructions": "Инструкции",
   "swapProgressCompletedMessage": "Ого, вы дождались! Своп успешно завершён.",
   "swapInternalTransferTitle": "Внутренний своп",
   "navigationTabExchange": "Обмен",
   "autoswapRecipientWalletPlaceholder": "Выберите биткойн-кошелек",
-  "enterYourBackupPinTitle": "Введите резервное копирование {pinOrPassword}",
-  "@enterYourBackupPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "backupSettingsExporting": "Экспорт...",
-  "receiveDetails": "Подробности",
   "sendCustomFee": "Пользовательские феи",
   "sendAmount": "Сумма",
-  "swapErrorInsufficientFunds": "Невозможно построить транзакцию. Вероятно, из-за нехватки средств для покрытия сборов и суммы.",
-  "recoverViaCloudDescription": "Восстановите резервное копирование через облако с помощью PIN.",
-  "receiveInvoiceExpired": "Срок действия счета-фактуры",
   "autoswapMinimumThresholdErrorSats": "Минимальный порог баланса - {amount}",
   "@autoswapMinimumThresholdErrorSats": {
     "placeholders": {
@@ -923,29 +401,16 @@
     }
   },
   "coreSwapsLnReceiveRefundable": "Свап готов к возврату.",
-  "pasteInputDefaultHint": "Вставить адрес платежа или счет-фактуру",
-  "encryptedVaultRecommendationText": "Вы не уверены, и вам нужно больше времени, чтобы узнать о практике резервного копирования безопасности.",
   "appStartupContactSupportButton": "Контактная поддержка",
-  "howToDecideVaultLocationText1": "Поставщики облачного хранилища, такие как Google или Apple, не будут иметь доступа к вашему биткойну, потому что пароль шифрования слишком силен. Они могут получить доступ к вашему биткойну только в маловероятном случае, если они столкнутся с ключевым сервером (интернет-сервис, который хранит ваш пароль шифрования). Если ключевой сервер когда-либо взломан, ваш биткойн может быть под угрозой с облаком Google или Apple.",
   "receiveFeeExplanation": "Эта плата будет вычтена из суммы, отправленной",
   "sendSwapRefundCompleted": "Завершение возврата",
   "sendConfirmSwap": "Подтвердить",
   "sendSending": "Отправка",
-  "backupButton": "Назад",
   "sendErrorConfirmationFailed": "Подтверждение не удалось",
-  "notTestedStatus": "Not Tested",
-  "backupBestPracticesTitle": "Наилучшая практика",
-  "backupWalletVaultProviderGoogleDrive": "Google Drive",
-  "bitboxCubitDeviceNotFound": "Устройство BitBox не найдено. Пожалуйста, подключите ваше устройство и попробуйте снова.",
-  "swapContinue": "Продолжить",
   "transactionDetailLabelTransferFees": "Комиссии за своп",
   "backupSettingsNotTested": "Not Tested",
-  "googleDrivePrivacyMessage": "Google попросит вас поделиться личной информацией с этим приложением.",
-  "errorGenericTitle": "Упс! Что-то не так",
   "receiveSwapID": "Идентификатор швапа",
   "backupWalletHowToDecideBackupModalTitle": "Как решить",
-  "backupSettingsLabel": "Резервная копия",
-  "coreSwapsActionClose": "Закрыть",
   "autoswapMaximumFeeError": "Максимальный порог платы {threshold}%",
   "@autoswapMaximumFeeError": {
     "placeholders": {
@@ -954,18 +419,11 @@
       }
     }
   },
-  "swapValidationEnterAmount": "Пожалуйста, введите сумму",
   "exchangeLoginButton": "Зарегистрироваться или зарегистрироваться",
   "coreScreensFeePriorityLabel": "Очередность",
-  "coreScreensLogsTitle": "Журналы",
-  "testBackupErrorWalletMismatch": "Резервное копирование не соответствует существующему кошельку",
-  "coldcardStep4": "Сканировать код QR, показанный в кошельке Bull",
   "sendInvoicePaid": "Оплата счетов-фактур",
-  "autoswapRecipientWalletInfo": "Выберите, какой биткойн-кошелек получит переведенные средства (требуется)",
   "swapContinueButton": "Продолжить",
   "sendSignWithLedger": "Знак с Ledger",
-  "pinSecurityTitle": "Безопасность PIN",
-  "swapValidationPositiveAmount": "Введите положительное количество",
   "addressLabel": "Адрес: ",
   "testBackupWalletTitle": "Испытание {walletName}",
   "@testBackupWalletTitle": {
@@ -975,128 +433,32 @@
       }
     }
   },
-  "backupWalletLastBackupTest": "Последний тест резервного копирования: ",
-  "whatIsWordNumberPrompt": "Что такое число слов {number}?",
-  "@whatIsWordNumberPrompt": {
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "backupKeyWarningMessage": "Предупреждение: Будьте осторожны, где вы сохраняете резервный ключ.",
   "exchangeAuthErrorMessage": "Произошла ошибка, пожалуйста, попробуйте снова войти.",
-  "testBackupGoogleDrivePrivacyPart3": "оставьте свой телефон и ",
-  "logSettingsErrorLoadingMessage": "Загрузка журналов: ",
   "swapMaxButton": "MAX",
   "transactionSwapStatusTransferStatus": "Статус свопа",
-  "backupKeyTitle": "Ключ резервного копирования",
   "sendSlowPaymentWarning": "Предупреждение о медленном платеже",
-  "quickAndEasyTag": "Quick & easy",
-  "coldcardStep10": "Нажмите на кнопки, чтобы подписать транзакцию на вашем Coldcard.",
   "sendErrorAmountBelowSwapLimits": "Сумма ниже лимитов на свопы",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Рассмотрите пополнение Мгновенных Платежей для меньших платежей.",
-  "autoswapDefaultWalletLabel": "Bitcoin Wallet",
-  "autoswapRecipientWallet": "Реципиент Bitcoin Wallet",
-  "pickPasswordOrPinButton": "Вместо этого выберите {pinOrPassword} >>",
-  "@pickPasswordOrPinButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "autoswapWarningSettingsLink": "Отвезите меня в настройки автоволны",
-  "backupSettingsKeyWarningExample": "Например, если вы использовали Google Drive для резервного файла, не используйте Google Drive для резервного ключа.",
-  "testBackupEncryptedVaultDescription": "Anonymousная резервная копия с сильным шифрованием с помощью вашего облака.",
   "addressViewChangeType": "Изменение",
-  "confirmLogoutTitle": "Подтверждение",
   "swapTransferCompletedMessage": "Ого, вы дождались! Своп успешно завершён.",
-  "encryptedVaultTag": "Легко и просто (1 минута)",
-  "testBackupGoogleDrivePrivacyPart4": "никогда ",
   "sendCoinControl": "Контроль",
-  "navigationTabWallet": "Wallet",
-  "howToDecideBackupTitle": "Как решить",
-  "savingToDevice": "Сбережение к вашему устройству.",
-  "transactionDetailLabelPayoutAmount": "Сумма выплат",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "bip85NoDefaultWalletError": "Кошелёк Bitcoin по умолчанию не найден. Пожалуйста, установите кошелёк по умолчанию и попробуйте снова.",
-  "pinStatusSettingUpDescription": "Настройка PIN-кода",
-  "enterYourPinTitle": "Введите {pinOrPassword}",
-  "@enterYourPinTitle": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
   "swapFromLabel": "Из",
-  "rbfOriginalTransaction": "Первоначальная сделка",
-  "sendSelectCoins": "Выберите монеты",
-  "enterBackupKeyManuallyButton": "Введите ключ резервного копирования вручную >>",
   "allSeedViewLoadingMessage": "Это может занять некоторое время, если у вас есть много семян на этом устройстве.",
-  "backupWalletLastKnownEncryptedVault": "Last Known Encrypted Стоп: ",
   "sendAdvancedOptions": "Дополнительные параметры",
-  "usePasswordInsteadButton": "Использовать {pinOrPassword} вместо >>",
-  "@usePasswordInsteadButton": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "password"
-      }
-    }
-  },
   "coreSwapsLnSendFailedRefunding": "Свап будет возвращен в ближайшее время.",
-  "backupWalletVaultProviderAppleICloud": "Apple iCloud",
-  "swapValidationMinimumAmount": "Минимальная сумма {amount} {currency}",
-  "@swapValidationMinimumAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "currency": {
-        "type": "String"
-      }
-    }
-  },
   "testBackupDoNotShare": "НЕ С КЕМ БЫ ТО НИ БЫЛО",
   "backupSettingsViewVaultKey": "Посмотреть хранилище Ключ",
   "testBackupSuccessButton": "Понял",
   "doneButton": "Дон",
   "coreSwapsLnReceivePending": "Свап еще не инициализирован.",
-  "backupWalletBestPracticesTitle": "Наилучшая практика",
-  "memorizePasswordWarning": "Вы должны запомнить это {pinOrPassword}, чтобы восстановить доступ к своему кошельку. Должно быть не менее 6 цифр. Если вы потеряете это {pinOrPassword}, вы не можете восстановить свое резервное копирование.",
-  "@memorizePasswordWarning": {
-    "placeholders": {
-      "pinOrPassword": {
-        "type": "String",
-        "example": "PIN"
-      }
-    }
-  },
-  "googleAppleCloudRecommendation": "Google или Облако Apple: ",
-  "testWalletTitle": "Испытание {walletName}",
-  "@testWalletTitle": {
-    "placeholders": {
-      "walletName": {
-        "type": "String",
-        "example": "Default Wallets"
-      }
-    }
-  },
-  "backupWalletSuccessTestButton": "Проверка",
   "replaceByFeeErrorFeeRateTooLow": "Вы должны увеличить ставку сбора как минимум на 1 атт/вбайт по сравнению с первоначальной транзакцией",
-  "receiveNoTimeToWait": "Нет времени ждать, или джоин провалился на стороне отправителя?",
   "allSeedViewNoSeedsFound": "Семена не нашли.",
   "swapProgressRefundMessage": "При выполнении свопа произошла ошибка. Ваш возврат выполняется.",
-  "decryptVaultButton": "Зашифрованное хранилище",
-  "importColdcardInstructionsStep7": "На вашем мобильном устройстве нажмите «открытая камера»",
   "testBackupStoreItSafe": "Храни его где-нибудь в безопасности.",
-  "enterBackupKeyLabel": "Введите резервный ключ",
-  "securityWarningTitle": "Предупреждение",
   "never": "никогда ",
   "testBackupWhatIsWordNumber": "Что такое число слов {number}?",
   "@testBackupWhatIsWordNumber": {
@@ -1106,10 +468,7 @@
       }
     }
   },
-  "torSettingsEnableProxy": "Включить Tor Proxy",
-  "recoveryPhraseTitle": "Запишите свою фразу восстановления\nв правильном порядке",
   "addressViewReceiveType": "Получить",
-  "coldcardStep11": "The Coldcard Затем Q покажет вам свой собственный QR-код.",
   "swapDoNotUninstallWarning": "Не удаляйте приложение до завершения свопа!",
   "sendSubmarineSwap": "Submarine Swap",
   "allSeedViewSecurityWarningTitle": "Предупреждение",
@@ -1122,88 +481,35 @@
     }
   },
   "coreSwapsLnReceiveExpired": "Свап закончился.",
-  "sendBuildingTransaction": "Строительная сделка...",
-  "pickPasswordInsteadButton": "Выберите пароль вместо >>",
   "coreScreensSendNetworkFeeLabel": "Отправить Сеть",
   "backupWalletEncryptedVaultDescription": "Anonymousная резервная копия с сильным шифрованием с помощью вашего облака.",
   "sellRateExpired": "Обменный курс истек. Размышляя...",
-  "importMnemonicTransactions": "{count}",
-  "@importMnemonicTransactions": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rbfTitle": "Заменить:",
   "settingsSuperuserModeUnlockedMessage": "Режим Superuser разблокирован!",
-  "pickPinInsteadButton": "Выберите PIN вместо >>",
-  "backupWalletVaultProviderCustomLocation": "Пользовательское местоположение",
   "transactionListOngoingTransfersDescription": "Эти свопы выполняются. Ваши средства в безопасности и будут доступны после завершения свопа.",
   "autoswapMaxFeeLabel": "Максимальная комиссия за своп",
-  "importMnemonicBalance": "Остаток: {amount}",
-  "@importMnemonicBalance": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "importQrDeviceWalletName": "Название",
-  "receiveAddLabel": "Добавить этикетку",
-  "receiveInvoiceExpiry": "Срок действия счета-фактуры в {time}",
-  "@receiveInvoiceExpiry": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "testBackupGoogleDrivePrivacyPart5": "поделился с Bull Bitcoin.",
   "transactionStatusTransferExpired": "Срок свопа истёк",
-  "backupWalletInstructionLosePhone": "Без резервного копирования, если вы потеряете или сломаете свой телефон, или если вы удалите приложение Bull Bitcoin, ваши биткойны будут потеряны навсегда.",
   "coreSwapsLnReceiveCompleted": "Завершение.",
-  "backupWalletErrorGoogleDriveSave": "Не удалось сохранить Google Drive",
-  "receiveBitcoinTransactionWillTakeTime": "Биткоин-транзакция займет некоторое время, чтобы подтвердить.",
   "addressViewChangeAddressesDescription": "Показать кошелёк Изменение адресов",
   "settingsScreenTitle": "Настройка",
   "transactionDetailLabelTransferFee": "Комиссия за своп",
-  "recoverButton": "Восстановление",
   "transactionNetworkLiquid": "Жидкость",
-  "sendSigningTransaction": "Подписание сделки...",
   "coreSwapsStatusCompleted": "Завершено",
   "swapProgressTitle": "Внутренний своп",
-  "pinButtonConfirm": "Подтверждение",
-  "coldcardStep2": "Добавить пароль, если у вас есть один (факультативно)",
   "coreWalletTransactionStatusConfirmed": "Подтверждено",
-  "importQrDevicePassportStep12": "Настройка завершена.",
-  "importMnemonicImporting": "Импорт...",
   "backupWalletHowToDecideBackupEncryptedRecommendationText": "Вы не уверены, и вам нужно больше времени, чтобы узнать о практике резервного копирования безопасности.",
   "backupWalletImportanceWarning": "Без резервного копирования вы в конечном итоге потеряете доступ к своим деньгам. Крайне важно сделать резервную копию.",
   "autoswapMaxFeeInfoText": "Если общая комиссия за своп превышает заданный процент, автосвоп будет заблокирован",
-  "backupWalletSuccessDescription": "Теперь давайте проверим вашу резервную копию, чтобы убедиться, что все было сделано правильно.",
-  "rbfBroadcast": "Broadcast",
-  "sendEstimatedDeliveryFewHours": "несколько часов",
-  "importWatchOnlyScriptType": "Тип сценария",
   "transactionStatusSwapFailed": "Плавка",
   "continueButton": "Продолжить",
   "transactionSwapDescLnReceiveFailed": "С твоим обменом была проблема. Пожалуйста, свяжитесь с поддержкой, если средства не были возвращены в течение 24 часов.",
   "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",
   "transactionDetailSwapProgress": "Прогресс",
-  "backupWalletInstructionLoseBackup": "Если вы потеряете резервное копирование на 12 слов, вы не сможете восстановить доступ к Bitcoin Wallet.",
   "swapTransferPendingTitle": "Своп в ожидании",
-  "mempoolCustomServerSaveSuccess": "Пользовательский сервер успешно сохранен",
   "sendErrorBalanceTooLowForMinimum": "Слишком низкий баланс для минимальной суммы свопов",
   "testBackupSuccessMessage": "Вы можете восстановить доступ к потерянному кошельку Bitcoin",
-  "transactionDetailLabelOrderStatus": "Статус заказа",
-  "mempoolCustomServerDelete": "Удалить",
-  "importColdcardImporting": "Импорт кошелька Coldcard...",
   "coreScreensPageNotFound": "Страница не найдена",
   "swapInfoDescription": "Выполняйте своп Bitcoin между вашими кошельками без лишних усилий. Храните средства в кошельке мгновенных платежей только для повседневных расходов.",
   "autoswapSaveButton": "Сохранить",
-  "encryptedVaultStatusLabel": "Зашифрованное хранилище",
-  "sendConfirmSend": "Добавить",
-  "sendDeviceConnected": "Устройство подключено",
   "swapErrorAmountAboveMaximum": "Сумма превышает максимальную сумму свопа: {max}",
   "@swapErrorAmountAboveMaximum": {
     "placeholders": {
@@ -1214,51 +520,20 @@
   },
   "swapTotalFees": "Итого ",
   "receiveContinue": "Продолжить",
-  "testBackupLastKnownVault": "Last Known Encrypted {timestamp}",
-  "@testBackupLastKnownVault": {
-    "placeholders": {
-      "timestamp": {
-        "type": "String"
-      }
-    }
-  },
   "sendSwapInProgressInvoice": "Свопа продолжается. Счет будет оплачен через несколько секунд.",
-  "backupWalletSavingToDeviceTitle": "Сбережение к вашему устройству.",
   "coreSwapsLnSendClaimable": "Свап готов к претензии.",
   "autoswapRecipientWalletLabel": "Реципиент Bitcoin Wallet",
   "coreScreensConfirmTransfer": "Подтвердить своп",
   "receiveCopyInvoice": "Счет-фактура",
-  "googleDriveSignInMessage": "Вам нужно будет войти в Google Drive",
-  "importMnemonicSelectType": "Выберите тип кошелька для импорта",
   "swapTransferAmount": "Сумма свопа",
-  "feePriorityLabel": "Очередность",
   "coreScreensToLabel": "В",
   "backupSettingsTestBackup": "Проверка",
-  "coreSwapsActionRefund": "Возмещение",
-  "viewLogsLabel": "Просмотр журналов",
-  "sendSwapTimeEstimate": "Расчетное время: {time}",
-  "@sendSwapTimeEstimate": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "hwKeystone": "Keystone",
-  "coreSwapsActionClaim": "Claim",
-  "testBackupEnterKeyManually": "Введите ключ резервного копирования вручную >>",
-  "allWordsSelectedMessage": "Вы выбрали все слова",
-  "testBackupErrorSelectAllWords": "Выберите все слова",
-  "sendScanBitcoinQRCode": "Сканируйте любой код Bitcoin или Lightning QR, чтобы заплатить с биткойном.",
   "toLabel": "В",
   "sendConfirm": "Подтверждение",
-  "sendInsufficientFunds": "Недостаточные средства",
   "sendSuccessfullySent": "Успешное направление",
   "sendSwapAmount": "Сумма",
   "autoswapTitle": "Настройки автосвопа",
   "sellInteracTransfer": "Денежный перевод по email",
-  "createdAtLabel": "Создано:",
-  "pinConfirmMismatchError": "PIN не совпадает",
   "autoswapMinimumThresholdErrorBtc": "Минимальный порог баланса {amount} BTC",
   "@autoswapMinimumThresholdErrorBtc": {
     "placeholders": {
@@ -1267,40 +542,18 @@
       }
     }
   },
-  "receiveLiquidNetwork": "Жидкость",
   "autoswapSettingsTitle": "Настройки автосвопа",
-  "receiveConfirmedInFewSeconds": "Это будет подтверждено через несколько секунд",
   "transactionDetailLabelSwapId": "Идентификатор швапа",
   "sendSwapFailed": "Свопа провалилась. Ваш возврат будет обработан в ближайшее время.",
-  "sendHardwareWallet": "Оборудование",
-  "sendUserRejected": "Пользователь отказался на устройстве",
   "swapSubtractFeesLabel": "Вычитать сборы из суммы",
-  "receiveNetworkUnavailable": "{network} в настоящее время отсутствует",
-  "@receiveNetworkUnavailable": {
-    "placeholders": {
-      "network": {
-        "type": "String"
-      }
-    }
-  },
   "backupWalletPhysicalBackupTitle": "Физическая резервная копия",
-  "psbtImDone": "Я закончил",
   "torSettingsTitle": "Параметры Tor",
-  "backupSettingsRevealing": "Откровение...",
   "exchangeDcaAddressLabelLightning": "Адрес освещения",
-  "addressViewTitle": "Подробности адресов",
-  "sendDeviceDisconnected": "Устройство отключено",
-  "autoswapRecipientWalletDefaultLabel": "Bitcoin Wallet",
   "transactionSwapDescLnReceiveClaimable": "Сделка на цепи подтверждена. Теперь мы претендуем на средства, чтобы завершить ваш обмен.",
   "swapProgressPendingMessage": "Своп выполняется. Подтверждение транзакций Bitcoin может занять некоторое время. Вы можете вернуться на главный экран и подождать.",
-  "broadcastSignedTxBroadcasting": "Вещание...",
   "broadcastSignedTxBroadcastError": "Не удалось передать вашу транзакцию. Проверьте подключение к интернету и попробуйте снова.",
   "broadcastSignedTxErrorInvalidTransaction": "Это не похоже на действительную подписанную транзакцию. Убедитесь, что вы вставили полный PSBT или транзакцию.",
   "broadcastSignedTxErrorInvalidPushTx": "Не удалось прочитать транзакцию из этой метки. Пожалуйста, попробуйте отсканировать снова.",
-  "receivePayjoinActivated": "Payjoin активирован",
-  "chooseVaultLocationTitle": "Выберите местоположение хранилища",
-  "testBackupEncryptedVaultTitle": "Зашифрованное хранилище",
-  "encryptedVaultDescription": "Anonymousная резервная копия с сильным шифрованием с помощью вашего облака.",
   "swapAmountLabel": "Сумма",
   "replaceByFeeFeeRateDisplay": "Ставка: {feeRate}",
   "@replaceByFeeFeeRateDisplay": {
@@ -1310,23 +563,11 @@
       }
     }
   },
-  "importColdcardScanPrompt": "Сканировать QR-код из вашего Coldcard Q",
   "backupSettingsEncryptedVault": "Зашифрованное хранилище",
   "autoswapAlwaysBlockInfoDisabled": "Если выключено, у вас будет возможность разрешить автосвоп, заблокированный из-за высоких комиссий",
   "sendErrorInsufficientBalanceForPayment": "Недостаточный баланс для покрытия этой выплаты",
-  "testBackupPhysicalBackupTitle": "Физическая резервная копия",
-  "coldcardStep15": "Теперь он готов к трансляции! Как только вы нажмете трансляцию, транзакция будет опубликована в сети Bitcoin и средства будут отправлены.",
-  "comingSoonDefaultMessage": "Эта функция в настоящее время находится в стадии разработки и вскоре будет доступна.",
-  "enterBackupKeyManuallyTitle": "Введите ключ резервного копирования вручную",
   "backupSettingsStartBackup": "Запуск",
-  "sendReceiveAmount": "Получить сумму",
-  "willNot": "не будет ",
-  "pinManageDescription": "Управляйте своей безопасностью PIN",
-  "mempoolNetworkLiquidTestnet": "Liquid Тестет",
   "autoswapMaxBalanceLabel": "Макс Мгновенный баланс",
-  "satsBitcoinUnitSettingsLabel": "Отображение в сате",
-  "customLocationRecommendation": "Настраиваемое расположение: ",
-  "receiveDescription": "Описание (факультативно)",
   "amountRequestedLabel": "Запрошенная сумма: {amount}",
   "@amountRequestedLabel": {
     "placeholders": {
@@ -1336,13 +577,7 @@
     }
   },
   "swapProgressRefunded": "Своп возвращён",
-  "autoswapSelectWallet": "Выберите биткойн-кошелек",
   "autoswapRecipientWalletRequired": "*",
-  "importWatchOnlyCancel": "Отмена",
-  "autoswapInfoSettingsButton": "Настройка",
-  "@autoswapInfoSettingsButton": {
-    "description": "Secondary button to navigate to autoswap settings"
-  },
   "autoswapInfoRemindLater": "Напомни мне позже",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -1351,10 +586,6 @@
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
   },
-  "autoswapInfoDismissButton": "Понял, не показывай",
-  "@autoswapInfoDismissButton": {
-    "description": "Primary button to dismiss autoswap info permanently"
-  },
   "transactionNoteHint": "Заметка",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -1362,10 +593,6 @@
   "receiveNote": "Заметка",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
-  },
-  "receiveNoteLabel": "Заметка",
-  "@receiveNoteLabel": {
-    "description": "Label for the note field in receive"
   },
   "retry": "Retry",
   "@retry": {
@@ -1380,20 +607,12 @@
   "@logsDeletedMessage": {
     "description": "Confirmation message when logs are deleted"
   },
-  "priceFailedToLoad": "Не удалось загрузить цену",
-  "statusScreenTryAgain": "Попробовать снова",
-  "statusScreenContinue": "Продолжить",
-  "autoswapWarningExplanationBold": "автоматически",
   "sendSelfTransfer": "Перевод себе",
   "autoswapInfoConsentMessage": "Autoswap в настоящее время включен, но не сработает, пока вы не дадите согласие. Хотите оставить его включенным?",
   "mempoolServerStatusUnknown": "Неизвестно",
   "appInitErrorTitle": "Не удалось запустить приложение",
   "@appInitErrorTitle": {
     "description": "Title shown on the fatal init error screen in main.dart"
-  },
-  "appInitErrorMessage": "Во время запуска произошла ошибка. Пожалуйста, перезапустите приложение. Если проблема не исчезнет, поделитесь журналами и обратитесь в службу поддержки.",
-  "@appInitErrorMessage": {
-    "description": "Body text on the fatal init error screen in main.dart"
   },
   "appInitErrorShareLogsButton": "Поделиться журналами",
   "@appInitErrorShareLogsButton": {
@@ -1422,30 +641,6 @@
   "getStartedButton": "Начать",
   "@getStartedButton": {
     "description": "Final call-to-action button that finishes the install/upgrade wizard"
-  },
-  "themeLight": "Светлая",
-  "@themeLight": {
-    "description": "Light theme option label"
-  },
-  "themeDark": "Тёмная",
-  "@themeDark": {
-    "description": "Dark theme option label"
-  },
-  "themeSystem": "Системная",
-  "@themeSystem": {
-    "description": "System (follow OS) theme option label"
-  },
-  "errorReportingIContribute": "Я участвую",
-  "@errorReportingIContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts in"
-  },
-  "errorReportingIDoNotContribute": "Я не участвую",
-  "@errorReportingIDoNotContribute": {
-    "description": "Label shown next to the error reporting switch when the user opts out"
-  },
-  "errorReportingStandardLogsTitle": "Стандартные журналы",
-  "@errorReportingStandardLogsTitle": {
-    "description": "Title of the standard error reporting switch"
   },
   "appInitErrorHasBackupTitle": "Используйте резервную копию",
   "@appInitErrorHasBackupTitle": {
@@ -1478,7 +673,6 @@
   "coreScreensUnknown": "Неизвестно",
   "coreScreensFetchFailed": "Не удалось получить транзакцию {txid} из Electrum.",
   "coreScreensInputResolutionFailed": "Вход не найден: выход {vout} из {parentTxId} не существует.",
-  "coreScreensParseFailed": "Не удалось разобрать транзакцию: {message}.",
   "coreScreensNoServersAvailable": "Нет доступных серверов Electrum.",
   "addressViewerTitle": "Адрес",
   "viewerTapToCopy": "Нажмите для копирования",
@@ -1496,7 +690,6 @@
   "autoswapTargetBalanceLabel": "Целевой баланс мгновенного кошелька",
   "autoswapMaximumBalanceLabel": "Максимальный баланс мгновенного кошелька",
   "appStartupContactSupportMessage": "Обратитесь в поддержку по адресу app.bullbitcoin.com/support",
-  "importWalletBitboxAndroidOnly": "BitBox поддерживается только на Android",
   "bitcoinPriceExchangeRateUnavailable": "Обменный курс недоступен. Пожалуйста, попробуйте позже.",
   "allSeedViewErrorFetch": "Не удалось загрузить сид-фразы. Пожалуйста, попробуйте снова.",
   "@allSeedViewErrorFetch": {
@@ -1507,16 +700,9 @@
     "description": "Error shown when seed deletion fails"
   },
   "sendEstimatedDeliveryHours": "часы",
-  "mempoolErrorUnexpected": "Произошла непредвиденная ошибка",
-  "mempoolErrorUpdateSettingsFailed": "Не удалось обновить настройки: {error}",
-  "coreScreensUnexpectedError": "Непредвиденная ошибка: {message}.",
   "walletButtonCoins": "Управление монетами",
   "@walletButtonCoins": {
     "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
-  },
-  "coinsSync": "Синхронизировать",
-  "@coinsSync": {
-    "description": "Label for the manual sync button on the Coins screen"
   },
   "coinsSelectedCount": "{count, plural, one{Выбрана {count}} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",
   "@coinsSelectedCount": {
@@ -1530,13 +716,10 @@
   "logsShareOptionExport": "Экспорт",
   "logsExportedMessage": "Журналы успешно экспортированы",
   "logsExportFailedMessage": "Не удалось экспортировать журналы",
-  "receivePayjoinNoUtxos": "Сначала получите средства, чтобы включить эту функцию.\nДля использования Payjoin необходимы UTXO.",
   "receiveLiquidRiskDisclosureLabel": "Платежи будут конвертированы в Liquid L-BTC (не BTC). Подробнее.",
-  "walletLiquidRiskDisclosureLabel": "Эти средства — Liquid L-BTC (не BTC). Подробнее.",
   "liquidRiskDisclosureSemanticLabel": "Открыть предупреждение о рисках Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "Предупреждение о рисках Liquid Bitcoin в Кошельке мгновенных платежей",
   "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
-  "sendCoordinatingPayjoinTransaction": "Согласование транзакции Payjoin.",
   "sendErrorInvoiceExpired": "Срок действия этого счета-фактуры истек. Попросите получателя выставить новый.",
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Поднесите Coldcard, чтобы получить подписанную транзакцию через NFC",
@@ -1594,7 +777,6 @@
   "copiedToClipboard": "Скопировано в буфер обмена",
   "recipientsTypeConfidentialSepaDescription": "Выводы средств отображаются как перевод самому себе с именем вашего счёта",
   "sellPayoutBalance": "Добавить к балансу моего счёта",
-  "sellPayoutTitle": "Выбрать получателя",
   "coreScreensOutputsExceedInputs": "Выходы превышают входы: эта транзакция недействительна, и сеть её отклонит.",
   "swapUnderReviewTitle": "Своп на проверке",
   "swapUnderReviewDescription": "Этот своп требует ручной проверки. Обратитесь в поддержку за помощью. Если у вас нет аккаунта поддержки, достаточно просто создать его; KYC не требуется.",
@@ -1606,27 +788,9 @@
   "settingsDarkModeTitle": "Тёмная тема",
   "torSettingsExternalProxyUnavailableDescription": "Bull не удалось подключиться к настроенному прокси SOCKS5.",
   "backgroundTasksTitle": "Фоновые задачи",
-  "blockedInSystemSettings": "Заблокировано в настройках системы",
   "notificationsTitle": "Уведомления",
   "openSystemSettings": "Открыть настройки системы",
   "sendErrorInvoiceExpiryTooShort": "Срок действия этого счета-фактуры истекает слишком скоро. Попросите получателя выставить новый.",
-  "walletDeletionFailedOkButton": "ХОРОШО",
-  "walletDetailsAddressTypeLabel": "Тип адреса",
-  "walletDeletionFailedTitle": "Удалить не удалось",
-  "walletDeletionConfirmationCancelButton": "Отмена",
-  "walletDeletionConfirmationTitle": "Удалить Wallet",
-  "walletDetailsDerivationPathLabel": "Путь вывода",
-  "walletDetailsSignerDeviceNotSupported": "Не поддерживается",
-  "walletDeletionErrorGeneric": "Не удалось удалить кошелек, попробуйте еще раз.",
-  "walletDetailsUnnamedWalletFallback": "Неназванный кошелек",
-  "walletDetailsDeletingMessage": "Удаление кошелька...",
-  "walletDetailsSignerLabel": "Signer",
-  "walletDeletionConfirmationDeleteButton": "Удалить",
-  "walletDeletionConfirmationMessage": "Вы уверены, что хотите удалить этот кошелек?",
-  "walletDetailsDescriptorLabel": "Дескриптор",
-  "walletDetailsSignerDeviceLabel": "Устройство",
-  "walletDetailsPubkeyLabel": "Pubkey",
-  "walletDetailsNetworkLabel": "Сеть",
   "destinationExpectedType": "Введите или отсканируйте действительный {type}.",
   "exchangeAccessSignIn": "Войти или создать аккаунт",
   "networkFeatureUnavailable": "Эта функция недоступна в выбранной сети.",

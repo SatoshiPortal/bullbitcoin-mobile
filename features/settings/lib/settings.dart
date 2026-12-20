@@ -6,8 +6,6 @@ export 'src/domain/settings_failure.dart';
 export 'src/presentation/settings_failure_l10n.dart' show SettingsFailureL10n;
 export 'src/public/active_network_scope.dart' show ActiveNetworkScope;
 export 'src/public/language_locale.dart' show LanguageExtension;
-export 'src/public/network_capability_visibility.dart'
-    show NetworkCapabilityVisibility;
 export 'src/public/support.dart' show Support;
 export 'src/settings.dart' show Settings;
 export 'src/settings_feature.dart' show SettingsFeature, SettingsNavigation;

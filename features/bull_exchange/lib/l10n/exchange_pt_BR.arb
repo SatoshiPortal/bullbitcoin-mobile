@@ -78,7 +78,6 @@
   "exchangeSupportChatTitle": "Chat de Suporte",
   "exchangeSupportChatYesterday": "Ontem",
   "exchangeSupportLoginChatRequired": "Para obter suporte humano, você precisa primeiro fazer login na sua conta Bull Bitcoin. É 100% gratuito e não é necessário KYC, apenas um endereço de e-mail.",
-  "loginButton": "LOGIA",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "retry": "Repito",
   "settingsAppSettingsTitle": "Preferências",
@@ -315,9 +314,6 @@
   "exchangeDcaCancelDialogTitle": "Cancelar Bitcoin Recurring Comprar?",
   "settingsScreenTitle": "Configurações",
   "transactionHistoryTitle": "Histórico de transações",
-  "homeActionBuy": "Comprar",
-  "homeActionSell": "Vender",
-  "homeActionPay": "Pagar",
   "homeActionTransfer": "Swap",
   "recipientsSearchHint": "Pesquisar destinatários por nome ou rótulo",
   "recipientsScreenTitle": "Selecionar destinatário",
@@ -361,7 +357,6 @@
   "recipientsLabelHint": "Insira uma etiqueta para este destinatário",
   "recipientsFieldName": "Nome",
   "recipientsFieldNameHint": "Insira o nome do destinatário",
-  "recipientsFieldRecipientNameLabel": "Nome do destinatário",
   "recipientsFieldPhoneNumber": "Número de telefone",
   "recipientsFieldPhoneNumberHint": "Insira o número de telefone",
   "recipientsFieldDocumentType": "Tipo de documento do destinatário",
@@ -588,15 +583,6 @@
   "@dcaWalletTypeBitcoin": {
     "description": "Radio button option for Bitcoin wallet"
   },
-  "buyYouBought": "Você comprou {amount} por {fiatAmount}",
-  "@buyYouBought": {
-    "description": "Success message with amount bought",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "buyAccelerateTransaction": "Acelere a transação",
   "buyAccelerateHeadline": "Receba mais rápido",
   "buyAcceleratedMessage": "Seu bitcoin está a caminho. Normalmente confirma em cerca de 10 minutos.",
@@ -815,10 +801,6 @@
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
   },
-  "paySinpeMonto": "Montante",
-  "@paySinpeMonto": {
-    "description": "Label for amount in SINPE order details"
-  },
   "sellSecureBitcoinWallet": "Carteira Bitcoin segura",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
@@ -894,10 +876,6 @@
   "@sellFeePriority": {
     "description": "Label for fee priority selection"
   },
-  "sellPayinAmount": "Quantidade de pagamento",
-  "@sellPayinAmount": {
-    "description": "Label for amount user pays in"
-  },
   "sellCopyInvoice": "Fatura de cópia",
   "@sellCopyInvoice": {
     "description": "Button to copy invoice"
@@ -964,10 +942,6 @@
   "sellConfirmPayment": "Confirmar pagamento",
   "@sellConfirmPayment": {
     "description": "Screen title for payment confirmation"
-  },
-  "payOrderDetails": "Detalhes do pedido",
-  "@payOrderDetails": {
-    "description": "Title for SINPE order details screen"
   },
   "payOrderNumber": "Número de ordem",
   "@payOrderNumber": {
@@ -1138,7 +1112,6 @@
   "exchangeBitcoinWalletsSessionEnded": "Você não está mais conectado à exchange. Entre novamente para editar suas carteiras padrão.",
   "destinationExpectedType": "Digite ou escaneie um {type} válido.",
   "exchangeTradingUnavailable": "As negociações não estão disponíveis.",
-  "priceChartShowTooltip": "Mostrar gráfico de preços",
   "recipientsErrorSaveOutcomeUnknown": "Não conseguimos saber se este destinatário foi salvo. Confira seus destinatários antes de adicioná-lo novamente.",
   "recipientsConfidentialSepaStatusUnknownTitle": "Status de ativação desconhecido",
   "recipientsConfidentialSepaStatusUnknownDescription": "Não conseguimos ler o status de ativação deste destinatário. Entre em contato com o suporte antes de usá-lo para SEPA Confidencial.",

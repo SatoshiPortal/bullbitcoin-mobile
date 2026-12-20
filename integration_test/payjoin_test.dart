@@ -90,30 +90,6 @@ Future<void> main({bool isInitialized = false}) async {
     }
   });
 
-  test(
-    'resumes an ongoing Payjoin after an app restart',
-    () {},
-    skip: 'Requires an integration harness that restarts the app and DB',
-  );
-
-  test(
-    'rejects a Payjoin when the receiver has insufficient funds',
-    () {},
-    skip: 'Requires a funded sender and an underfunded receiver fixture',
-  );
-
-  test(
-    'rejects a Payjoin when the sender has insufficient funds',
-    () {},
-    skip: 'Requires an underfunded sender fixture',
-  );
-
-  test(
-    'supports concurrent Payjoins backed by distinct UTXOs',
-    () {},
-    skip: 'Requires a fixture that coordinates concurrent sessions',
-  );
-
   group('local regtest Payjoin', () {
     setUpAll(() async {
       addresses = locator<AddressView>();
