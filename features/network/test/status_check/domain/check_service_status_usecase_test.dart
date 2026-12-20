@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/src/status_check/domain/check_all_service_status_usecase.dart';
@@ -95,5 +98,34 @@ void main() {
         status,
       ),
     );
+  });
+
+  test('keeps raw error text out of the persisted logs', () async {
+    final directory = await Directory.systemTemp.createTemp('network-log-');
+    addTearDown(() async {
+      await log.flush();
+      await directory.delete(recursive: true);
+    });
+    log = Logger.replace(directory: directory);
+
+    readNetwork = () async => const Err(_WalletReadFailure());
+    expect(
+      await usecase.execute(),
+      isA<Err<AllServicesStatus, NetworkFailure>>(),
+    );
+    readNetwork = () async =>
+        throw Exception('sentinel https://custom.example');
+    expect(
+      await usecase.execute(),
+      isA<Err<AllServicesStatus, NetworkFailure>>(),
+    );
+
+    final lines = await log.readLogs();
+    expect(lines.where((line) => line.contains('status check')), isNotEmpty);
+    expect(lines.where((line) => line.contains('Failed to check')), isNotEmpty);
+    for (final line in lines) {
+      expect(line, isNot(contains('sentinel')));
+      expect(line, isNot(contains('wallet storage could not be read')));
+    }
   });
 }

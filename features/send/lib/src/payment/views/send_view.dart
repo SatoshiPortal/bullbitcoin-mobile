@@ -2688,7 +2688,11 @@ class SignBitBoxButton extends StatelessWidget {
       }
       return signedPsbt;
     } catch (e, st) {
-      log.warning('Failed to finalize BitBox signed PSBT', error: e, trace: st);
+      log.warning(
+        'Failed to finalize BitBox signed PSBT',
+        error: e.runtimeType,
+        trace: st,
+      );
       Error.throwWithStackTrace(e, st);
     }
   }
