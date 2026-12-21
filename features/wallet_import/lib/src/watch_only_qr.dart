@@ -68,7 +68,8 @@ Future<Result<String?, ImportFailure>> _chooseDerivation(
         label: switch (key) {
           'bip84' => '${loc.importMnemonicSegwit} (BIP84)',
           'bip49' => '${loc.importMnemonicNestedSegwit} (BIP49)',
-          _ => '${loc.importMnemonicLegacy} (BIP44)',
+          'bip44' => '${loc.importMnemonicLegacy} (BIP44)',
+          _ => throw StateError('Unsupported derivation key: $key'),
         },
         descriptor: descriptor,
       ),
