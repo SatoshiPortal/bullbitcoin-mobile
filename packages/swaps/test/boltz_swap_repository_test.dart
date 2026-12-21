@@ -1,3 +1,8 @@
+import 'dart:io';
+
+import 'package:bull_logger/bull_logger.dart';
+import 'package:swaps/src/data/swap_integrations.dart';
+import 'package:swaps/src/log.dart';
 import 'package:primitives/primitives.dart'
     show
         BitcoinNetwork,
@@ -28,6 +33,91 @@ import 'package:test/test.dart';
 class _MockBoltzDatasource extends Mock implements BoltzDatasource {}
 
 class _MockSwapStorage extends Mock implements SwapStorage {}
+
+class _RecordingLogger extends Fake implements Logger {
+  final messages = <String>[];
+  final errors = <Object>[];
+  final traces = <StackTrace>[];
+
+  @override
+  void fine(Object? message, {Object? error, StackTrace? trace}) {
+    messages.add('$message');
+    if (error != null) errors.add(error);
+    if (trace != null) traces.add(trace);
+  }
+
+  @override
+  void info(Object? message, {Object? error, StackTrace? trace}) {
+    messages.add('$message');
+    if (error != null) errors.add(error);
+    if (trace != null) traces.add(trace);
+  }
+
+  @override
+  void warning(Object? message, {Object? error, StackTrace? trace}) {
+    messages.add('$message');
+    if (error != null) errors.add(error);
+    if (trace != null) traces.add(trace);
+  }
+
+  @override
+  void severe({
+    required Object error,
+    StackTrace? trace,
+    String? message,
+    Object? category,
+  }) {
+    if (message != null) messages.add(message);
+    errors.add(error);
+    if (trace != null) traces.add(trace);
+  }
+
+  @override
+  Future<void> flush() async {}
+}
+
+class _CapturedReport {
+  final String? message;
+  final Object exception;
+  final StackTrace stackTrace;
+  final ReportCategory category;
+
+  const _CapturedReport({
+    required this.message,
+    required this.exception,
+    required this.stackTrace,
+    required this.category,
+  });
+}
+
+class _RecordingReporter implements LoggerReporter {
+  final errorReports = <_CapturedReport>[];
+
+  @override
+  void reportError({
+    String? message,
+    required Object exception,
+    required StackTrace stackTrace,
+    required ReportCategory category,
+  }) {
+    errorReports.add(
+      _CapturedReport(
+        message: message,
+        exception: exception,
+        stackTrace: stackTrace,
+        category: category,
+      ),
+    );
+  }
+
+  @override
+  Future<void> reportShout({
+    required String message,
+    Object? exception,
+    StackTrace? stackTrace,
+    ReportCategory? category,
+  }) async {}
+}
 
 class _PassthroughElectrum implements ElectrumRunner {
   final bool custom;
@@ -234,6 +324,25 @@ void main() {
     registerFallbackValue(SwapType.liquidToBitcoin);
     registerFallbackValue(LiquidNetwork.mainnet);
     registerFallbackValue(SwapDirection.liquidToBitcoin);
+    registerFallbackValue(
+      const SwapMasterKeyModel(
+        xprv: 'xprv',
+        xpub: 'xpub',
+        mnemonic: 'ab cd',
+        fingerprint: '00000001',
+        network: 'mainnet',
+      ),
+    );
+    registerFallbackValue(
+      const DerivedSwapMasterKey(
+        walletFingerprint: '00000000',
+        xprv: 'xprv',
+        xpub: 'xpub',
+        mnemonic: 'ab cd',
+        fingerprint: '00000001',
+        environment: NetworkEnv.mainnet,
+      ),
+    );
     Future<Swap> swapWrite() async => throw UnimplementedError();
     Future<void> voidWrite() async {}
     registerFallbackValue(swapWrite);
@@ -1014,6 +1123,76 @@ void main() {
       expect(stored.status, SwapStatus.refunded.name);
     });
 
+    test('refund logs omit swap id, txid, and foreign error details on coop fallback', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final recorder = _RecordingLogger();
+      log = recorder;
+      swapsLog = const BullSwapsLog();
+      addTearDown(() {
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+      });
+
+      const canaryTxid = 'canary-refund-txid-9999';
+      const canaryForeignError = 'canary-foreign-coop-error';
+      when(
+        () => boltz.refundLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          refundLiquidAddress: any(named: 'refundLiquidAddress'),
+          absoluteFees: any(named: 'absoluteFees'),
+          tryCooperate: true,
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(StateError(canaryForeignError));
+      when(
+        () => boltz.refundLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          refundLiquidAddress: any(named: 'refundLiquidAddress'),
+          absoluteFees: any(named: 'absoluteFees'),
+          tryCooperate: false,
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 'signed-hex');
+      when(
+        () => boltz.broadcastChainSwapRefund(
+          swapId: any(named: 'swapId'),
+          signedTxHex: any(named: 'signedTxHex'),
+          broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => canaryTxid);
+
+      final swap = chainSwap();
+      final result = await repo().refund(swap);
+      expect(
+        result,
+        isA<Ok<String, SwapsFailure>>().having(
+          (ok) => ok.value,
+          'txid',
+          canaryTxid,
+        ),
+      );
+      final stored =
+          verify(() => storage.store(captureAny())).captured.last as SwapModel;
+      expect(stored.status, SwapStatus.refunded.name);
+
+      final combined = [
+        ...recorder.messages,
+        ...recorder.errors.map((e) => '$e'),
+        ...recorder.traces.map((t) => '$t'),
+      ].join('\n');
+      expect(combined, isNot(contains(swap.id)));
+      expect(combined, isNot(contains(canaryTxid)));
+      expect(combined, isNot(contains(canaryForeignError)));
+      expect(combined, contains('SWAPS: coop refund failed'));
+      expect(combined, contains('SWAPS: refund succeeded'));
+      expect(combined, isNot(contains('lq1refund')));
+      expect(combined, isNot(contains('lockup-txid')));
+    });
+
     test('does NOT settle on an in-wallet but outgoing spend of the lockup '
         '(change consolidation)', () async {
       when(
@@ -1668,6 +1847,58 @@ void main() {
       },
     );
 
+    test(
+      'restoreSwaps logs operational status without leaking swap metadata',
+      () async {
+        final previousLogger = log;
+        final previousSwapsLog = swapsLog;
+        final recorder = _RecordingLogger();
+        log = recorder;
+        swapsLog = const BullSwapsLog();
+        addTearDown(() {
+          swapsLog = previousSwapsLog;
+          log = previousLogger;
+        });
+
+        const canaryId = 'canary-swap-id-4242';
+        const canaryAmount = 123456789;
+        const canaryCreatedAt = 1750099887;
+        const canaryFrom = 'CANARY_FROM';
+        const canaryTo = 'CANARY_TO';
+        stubSummaries(
+          frb.RestoredSwapSummary(
+            id: canaryId,
+            kind: frb.SwapType.reverse,
+            status: 'transaction.mempool',
+            createdAt: BigInt.from(canaryCreatedAt),
+            from: canaryFrom,
+            to: canaryTo,
+            amount: BigInt.from(canaryAmount),
+            recoverable: true,
+          ),
+        );
+
+        final restored = await repo().restoreSwaps(
+          environment: NetworkEnv.mainnet,
+        );
+        expect(restored.single.id, canaryId);
+        expect(restored.single.amountSat, canaryAmount);
+        expect(restored.single.recoverable, isTrue);
+
+        final combined = recorder.messages.join('\n');
+        expect(combined, contains('SWAP_RESTORE:'));
+        expect(combined, contains('kind=reverse'));
+        expect(combined, contains('boltzStatus=transaction.mempool'));
+        expect(combined, contains('recoverable=true'));
+        expect(combined, isNot(contains(masterKey.fingerprint)));
+        expect(combined, isNot(contains(canaryId)));
+        expect(combined, isNot(contains('$canaryAmount')));
+        expect(combined, isNot(contains('$canaryCreatedAt')));
+        expect(combined, isNot(contains(canaryFrom)));
+        expect(combined, isNot(contains(canaryTo)));
+      },
+    );
+
     test('trusts a positive boltz verdict', () async {
       stubSummaries(summary(recoverable: true));
 
@@ -2300,6 +2531,411 @@ void main() {
         SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
         isFalse,
       );
+    });
+  });
+
+  group('privacy log redaction', () {
+    const knownBoltzStatuses = [
+      'swap.created',
+      'swap.expired',
+      'swap.refunded',
+      'swap.error',
+      'transaction.mempool',
+      'transaction.claim.pending',
+      'transaction.claimed',
+      'transaction.confirmed',
+      'transaction.refunded',
+      'transaction.failed',
+      'transaction.lockupFailed',
+      'transaction.server.mempool',
+      'transaction.server.confirmed',
+      'transaction.direct',
+      'invoice.set',
+      'invoice.pending',
+      'invoice.paid',
+      'invoice.failedToPay',
+      'invoice.settled',
+      'invoice.expired',
+      'minerfee.paid',
+    ];
+
+    test('restoreSwaps allowlists all 21 Boltz statuses, rejects unknown status with newline, and omits master key network', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final recorder = _RecordingLogger();
+      log = recorder;
+      swapsLog = const BullSwapsLog();
+      addTearDown(() {
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+      });
+
+      const masterKey = SwapMasterKeyModel(
+        xprv: 'xprv-canary',
+        xpub: 'xpub-canary',
+        mnemonic: 'mnemonic-canary',
+        fingerprint: 'fp-canary-1111',
+        network: 'canary-network-string',
+      );
+      when(() => boltz.getSwapMasterKey(environment: any(named: 'environment')))
+          .thenAnswer((_) async => masterKey);
+
+      const unknownStatusCanary = 'evil.status\ncanary-injected-line';
+      when(
+        () => boltz.restoreSwapSummaries(
+          swapMasterKey: any(named: 'swapMasterKey'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          for (final status in knownBoltzStatuses)
+            frb.RestoredSwapSummary(
+              id: 'canary-id-$status',
+              kind: frb.SwapType.reverse,
+              status: status,
+              createdAt: BigInt.from(1750099887),
+              from: 'BTC',
+              to: 'L-BTC',
+              amount: BigInt.from(50000),
+              recoverable: false,
+            ),
+          frb.RestoredSwapSummary(
+            id: 'canary-id-unknown',
+            kind: frb.SwapType.reverse,
+            status: unknownStatusCanary,
+            createdAt: BigInt.from(1750099887),
+            from: 'BTC',
+            to: 'L-BTC',
+            amount: BigInt.from(50000),
+            recoverable: false,
+          ),
+        ],
+      );
+
+      final restored = await repo().restoreSwaps(
+        environment: NetworkEnv.mainnet,
+      );
+
+      expect(restored.last.status, SwapStatus.pending);
+
+      final combined = recorder.messages.join('\n');
+      expect(combined, isNot(contains('evil.status')));
+      expect(combined, isNot(contains('canary-injected-line')));
+      expect(combined, isNot(contains('network=')));
+      expect(combined, isNot(contains(masterKey.network)));
+      expect(combined, isNot(contains(masterKey.fingerprint)));
+      expect(combined, contains('SWAP_RESTORE: master key loaded'));
+
+      for (final status in knownBoltzStatuses) {
+        expect(combined, contains('boltzStatus=$status'));
+      }
+      expect(combined, contains('boltzStatus=unknown'));
+    });
+
+    test('restore skipped, master key storage, and rescue omit swap ids, fingerprints, wallet ids, and raw errors', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final recorder = _RecordingLogger();
+      log = recorder;
+      swapsLog = const BullSwapsLog();
+      addTearDown(() {
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+      });
+
+      const canarySkippedId = 'canary-skipped-swap-id';
+      const canarySkippedError = 'canary-skipped-raw-error';
+      const canaryRescuedId = 'canary-rescued-swap-id';
+      const canaryWalletId = 'canary-wallet-id-7777';
+
+      when(
+        () => boltz.swapMasterKeyReady(
+          walletFingerprint: any(named: 'walletFingerprint'),
+          environment: any(named: 'environment'),
+        ),
+      ).thenAnswer((_) async => false);
+      when(
+        () => boltz.storeSwapMasterKey(
+          key: any(named: 'key'),
+          environment: any(named: 'environment'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => boltz.getSwapMasterKey(environment: any(named: 'environment')))
+          .thenAnswer(
+            (_) async => const SwapMasterKeyModel(
+              xprv: 'xprv',
+              xpub: 'xpub',
+              mnemonic: 'ab cd',
+              fingerprint: 'cafe0001',
+              network: 'mainnet',
+            ),
+          );
+      when(
+        () => boltz.restoreBtcLnSwaps(
+          swapMasterKey: any(named: 'swapMasterKey'),
+          electrumUrl: any(named: 'electrumUrl'),
+        ),
+      ).thenAnswer(
+        (_) async => frb.RestoredBtcLnSwaps(
+          swaps: const [],
+          skipped: [
+            const frb.SkippedRestoreSwap(
+              id: canarySkippedId,
+              error: canarySkippedError,
+            ),
+          ],
+        ),
+      );
+
+      final repository = repo(
+        wallets: const [
+          SwapWalletInfo(
+            id: canaryWalletId,
+            isLiquid: false,
+            isDefault: true,
+            fingerprint: 'f00dbabe',
+          ),
+        ],
+      );
+
+      final result = await repository.rescue(
+        RestoredSwap(
+          environment: NetworkEnv.mainnet,
+          id: canaryRescuedId,
+          kind: RestoredSwapKind.lightningReceive,
+          status: SwapStatus.claimable,
+          recoverable: true,
+          amountSat: 50000,
+          createdAt: DateTime.utc(2026, 7),
+          fromAsset: 'BTC',
+          toAsset: 'BTC',
+        ),
+        walletId: canaryWalletId,
+      );
+      expect(
+        result,
+        isA<Err<Swap, SwapsFailure>>().having(
+          (e) => e.failure,
+          'failure',
+          isA<SwapsNotRestorableFailure>(),
+        ),
+      );
+
+      final combined = [
+        ...recorder.messages,
+        ...recorder.errors.map((e) => '$e'),
+      ].join('\n');
+      expect(combined, isNot(contains('f00dbabe')));
+      expect(combined, isNot(contains(canaryWalletId)));
+      expect(combined, isNot(contains(canaryRescuedId)));
+      expect(combined, isNot(contains(canarySkippedId)));
+      expect(combined, isNot(contains(canarySkippedError)));
+      expect(combined, contains('SWAPS: swap master key stored'));
+      expect(combined, contains('SWAPS: rescuing swap kind=lightningReceive'));
+      expect(combined, contains('SWAP_RESTORE: skipped non-rebuildable swap'));
+    });
+
+    test('claim fastestFee failure and outspend recovery omit swap id, txid, and raw error', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final recorder = _RecordingLogger();
+      log = recorder;
+      swapsLog = const BullSwapsLog();
+      addTearDown(() {
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+      });
+
+      const canaryFeeError = 'canary-fee-api-error-url-https://secret.local';
+      const canaryClaimSpenderTxid = 'canary-claim-spender-txid-8888';
+      final swapModel = chainModel(
+        status: 'claimable',
+        type: SwapType.liquidToBitcoin,
+      );
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => swapModel);
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 200);
+      when(
+        () => boltz.claimLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+          absoluteFees: any(named: 'absoluteFees'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(StateError('canary-claim-broadcast-error'));
+      when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: true,
+        ),
+      ).thenAnswer(
+        (_) async => [
+          SwapTxOutspendModel(
+            txid: canaryClaimSpenderTxid,
+            timestamp: DateTime.utc(2026, 7),
+          ),
+        ],
+      );
+      walletTxs[canaryClaimSpenderTxid] = const SwapWalletTx(
+        txId: canaryClaimSpenderTxid,
+        isIncoming: true,
+      );
+
+      final repository = BoltzSwapRepository(
+        boltz: boltz,
+        environment: NetworkEnv.mainnet,
+        electrum: _PassthroughElectrum(),
+        lockupChain: lockupChain,
+        newAddressFor: (walletId) async => Ok('bc1qclaim$walletId'),
+        walletTx: (txid, {required walletId}) async => walletTxs[txid],
+        walletTxs: (walletId, {bool sync = false}) async =>
+            walletTxs.values.toList(),
+        fastestFee: ({
+          required int txSize,
+          required bool isLiquid,
+          required NetworkEnv environment,
+        }) async => throw StateError(canaryFeeError),
+        wallets: ({required NetworkEnv environment}) async => const [],
+        swapMasterKeySource: ({required NetworkEnv environment}) async => null,
+      );
+
+      final result = await repository.claim(swapModel.toEntity());
+      expect(
+        result,
+        isA<Ok<String, SwapsFailure>>().having(
+          (o) => o.value,
+          'value',
+          canaryClaimSpenderTxid,
+        ),
+      );
+
+      final combined = [
+        ...recorder.messages,
+        ...recorder.errors.map((e) => '$e'),
+      ].join('\n');
+      expect(combined, isNot(contains(canaryClaimSpenderTxid)));
+      expect(combined, isNot(contains(swapModel.id)));
+      expect(combined, isNot(contains(canaryFeeError)));
+      expect(combined, isNot(contains('canary-claim-broadcast-error')));
+      expect(
+        combined,
+        contains('SWAPS: fee estimation unavailable errorType=StateError'),
+      );
+      expect(
+        combined,
+        contains('SWAPS: claim already on-chain (verified incoming)'),
+      );
+    });
+
+    test('refund and outspend failure redact LogRecord, LoggerReporter, and persisted log file', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final tempDir = Directory.systemTemp.createTempSync(
+        'swaps_privacy_logger_',
+      );
+      final reporter = _RecordingReporter();
+      final realLogger = Logger.replace(directory: tempDir, reporter: reporter);
+      log = realLogger;
+      swapsLog = const BullSwapsLog();
+
+      final records =
+          <(String message, Object? error, StackTrace? stackTrace)>[];
+      final subscription = realLogger.logger.logger.onRecord.listen((record) {
+        records.add((record.message, record.error, record.stackTrace));
+      });
+
+      addTearDown(() async {
+        await subscription.cancel();
+        await realLogger.flush();
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+
+      const canaryRefundError = 'canary-refund-err-secret-uri';
+      const canaryOutspendError = 'canary-outspend-err-secret-txid';
+      final refundException = StateError(canaryRefundError);
+      final outspendException = StateError(canaryOutspendError);
+
+      when(
+        () => boltz.refundLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          refundLiquidAddress: any(named: 'refundLiquidAddress'),
+          absoluteFees: any(named: 'absoluteFees'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(refundException);
+      when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: false,
+        ),
+      ).thenThrow(outspendException);
+
+      final swap = chainSwap();
+      await expectLater(repo().refund(swap), throwsA(isA<SwapsException>()));
+      await swapsLog.flush();
+
+      final persisted = realLogger.logsFile.readAsStringSync();
+      expect(persisted, isNot(contains(canaryRefundError)));
+      expect(persisted, isNot(contains(canaryOutspendError)));
+
+      // Check the reporter independently of what the local log contains.
+      expect(reporter.errorReports, isNotEmpty);
+      for (final report in reporter.errorReports) {
+        expect(report.message, 'SWAPS: engine failure');
+        expect(report.category, ReportCategory.error);
+        expect(report.exception, isNot(same(refundException)));
+        expect(report.exception, isNot(same(outspendException)));
+        expect(report.exception, 'swaps');
+      }
+
+      final recordMessages = records.map((r) => r.$1).join('\n');
+      expect(
+        recordMessages,
+        contains('SWAPS: refund failed errorType=StateError'),
+      );
+      expect(
+        recordMessages,
+        contains('SWAPS: outspend check failed errorType=StateError'),
+      );
+      expect(persisted, contains('SWAPS: refund failed errorType=StateError'));
+      expect(
+        persisted,
+        contains('SWAPS: outspend check failed errorType=StateError'),
+      );
+
+      // Absence assertions across all three channels.
+      final allText = [
+        for (final r in records) '${r.$1}\n${r.$2}\n${r.$3}',
+        for (final report in reporter.errorReports)
+          '${report.message}\n${report.exception}\n${report.stackTrace}',
+        persisted,
+      ].join('\n');
+      expect(allText, isNot(contains(swap.id)));
+      expect(allText, isNot(contains(canaryRefundError)));
+      expect(allText, isNot(contains(canaryOutspendError)));
+      expect(allText, isNot(contains('lq1refund')));
+      expect(allText, isNot(contains('lockup-txid')));
     });
   });
 }
