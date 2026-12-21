@@ -931,5 +931,39 @@
   "swapRescueRouteLabel": "ৰুট",
   "swapRescueWalletLabel": "wallet লৈ পুনৰুদ্ধাৰ কৰক",
   "swapRescueWalletHint": "এটা wallet বাছনি কৰক",
-  "swapRescueButton": "পুনৰুদ্ধাৰ কৰক"
+  "swapRescueButton": "পুনৰুদ্ধাৰ কৰক",
+  "swapConfirmTransferTitle": "Swap নিশ্চিত কৰক",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "বাহ্যিক Swap",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "অভ্যন্তৰীণ Swap",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "আশা কৰা জমা",
+  "txDetailsFromWallet": "{wallet}ৰ পৰা",
+  "coreScreensToLabel": "প্ৰাপক",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "মাচুল",
+  "txDetailsRefundNetworkFee": "ধন ঘূৰোৱাৰ নেটৱৰ্ক মাচুল",
+  "txDetailsOriginalFunding": "মূল পুঁজি",
+  "coreScreensReceiveAmountLabel": "গ্ৰহণ পৰিমাণ",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "নিশ্চিত কৰক",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "অব্যাহত ৰাখক",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "পুনৰ চেষ্টা কৰক"
 }

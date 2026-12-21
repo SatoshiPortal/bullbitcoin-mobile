@@ -246,11 +246,14 @@ export 'pages/move/payment_destination_content.dart'
     show PaymentDestinationContent;
 export 'pages/move/swap_confirm_page.dart'
     show
+        SwapConfirmAction,
         SwapConfirmDestination,
         SwapConfirmInternalReview,
         SwapConfirmPage,
-        SwapFeeDetails,
-        SwapFeeLine;
+        SwapFeeBreakdown,
+        SwapFeeItem,
+        SwapFeeLine,
+        SwapFeeLineKind;
 export 'pages/move/swap_rescue_page.dart'
     show
         SwapRescueDetails,

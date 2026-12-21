@@ -1027,5 +1027,39 @@
   "swapRescueRouteLabel": "Route",
   "swapRescueWalletLabel": "Wallet mein restore karo",
   "swapRescueWalletHint": "Ek wallet chuniye",
-  "swapRescueButton": "Restore Karo"
+  "swapRescueButton": "Restore Karo",
+  "swapConfirmTransferTitle": "Swap Confirm Karo",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "External Swap",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Internal Swap",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Apekshit jama",
+  "txDetailsFromWallet": "{wallet} se",
+  "coreScreensToLabel": "Ko",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Fees",
+  "txDetailsRefundNetworkFee": "Wapasi ki network fees",
+  "txDetailsOriginalFunding": "Mool funding",
+  "coreScreensReceiveAmountLabel": "Receive Amount",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Confirm",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Aage badhein",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Dobara Try Karo"
 }

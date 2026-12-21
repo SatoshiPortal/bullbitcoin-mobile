@@ -1010,5 +1010,39 @@
   "swapRescueRouteLabel": "Rota",
   "swapRescueWalletLabel": "Cüzdana geri yükle",
   "swapRescueWalletHint": "Bir cüzdan seçin",
-  "swapRescueButton": "Geri Yükle"
+  "swapRescueButton": "Geri Yükle",
+  "swapConfirmTransferTitle": "Takası Onayla",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Harici Takas",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "İç Takas",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Beklenen alacak",
+  "txDetailsFromWallet": "{wallet} cüzdanından",
+  "coreScreensToLabel": "To",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Ücretler",
+  "txDetailsRefundNetworkFee": "İade ağ ücreti",
+  "txDetailsOriginalFunding": "İlk fonlama",
+  "coreScreensReceiveAmountLabel": "Kabul Miktarı",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Onay Onay Onay Onaylandı",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Devam etmeye devam et",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Tekrar dene"
 }

@@ -404,5 +404,18 @@
   "swapRescueRouteLabel": "მარშრუტი",
   "swapRescueWalletLabel": "აღდგენა საფულეში",
   "swapRescueWalletHint": "აირჩიეთ საფულე",
-  "swapRescueButton": "აღდგენა"
+  "swapRescueButton": "აღდგენა",
+  "swapConfirmTransferTitle": "სვაპის დადასტურება",
+  "coreScreensExternalTransfer": "გარე სვაპი",
+  "coreScreensInternalTransfer": "შიდა სვაპი",
+  "txDetailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
+  "txDetailsFromWallet": "საფულიდან {wallet}",
+  "coreScreensToLabel": "სად",
+  "swapConfirmFees": "საკომისიოები",
+  "txDetailsRefundNetworkFee": "დაბრუნების ქსელის საკომისიო",
+  "txDetailsOriginalFunding": "თავდაპირველი დაფინანსება",
+  "coreScreensReceiveAmountLabel": "მიღების თანხა",
+  "coreScreensConfirmButton": "დადასტურება",
+  "swapContinueButton": "გაგრძელება",
+  "swapConfirmRetry": "ხელახლა ცდა"
 }

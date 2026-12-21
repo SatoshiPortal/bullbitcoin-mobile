@@ -389,5 +389,18 @@
   "swapRescueRouteLabel": "Njia",
   "swapRescueWalletLabel": "Rejesha kwenye pochi",
   "swapRescueWalletHint": "Chagua pochi",
-  "swapRescueButton": "Rejesha"
+  "swapRescueButton": "Rejesha",
+  "swapConfirmTransferTitle": "Thibitisha Swap",
+  "coreScreensExternalTransfer": "Swap ya Nje",
+  "coreScreensInternalTransfer": "Swap ya Ndani",
+  "txDetailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
+  "txDetailsFromWallet": "Kutoka {wallet}",
+  "coreScreensToLabel": "Kwenda",
+  "swapConfirmFees": "Ada",
+  "txDetailsRefundNetworkFee": "Ada ya mtandao ya kurejesha fedha",
+  "txDetailsOriginalFunding": "Fedha za awali",
+  "coreScreensReceiveAmountLabel": "Kiasi cha Kupokea",
+  "coreScreensConfirmButton": "Thibitisha",
+  "swapContinueButton": "Endelea",
+  "swapConfirmRetry": "Jaribu Tena"
 }

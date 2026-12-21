@@ -4815,6 +4815,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(_location(tester), '/transaction/swap/demo-btc-liquid');
+    // The app's own hand-off cannot be a generated link (its route is picked
+    // from a private Transactions target at run time), so the frame's explicit
+    // link is pinned here: the manifest path and the parameters the app sends.
+    final handOff = GoRouter.of(tester.element(find.byType(Scaffold).last))
+        .routerDelegate
+        .currentConfiguration
+        .uri;
+    expect(handOff.queryParameters['walletId'], 'btc');
+    expect(handOff.queryParameters['returnHome'], 'true');
     expect(find.byType(TransactionPaymentStatus), findsOneWidget);
     final status = tester.widget<TransactionPaymentStatus>(
       find.byType(TransactionPaymentStatus),
@@ -4899,14 +4908,16 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
-    expect(review.transferLabel, 'External Swap');
+    expect(review.external, isTrue);
+    expect(review.internalReview?.amountSats, 125521);
+    expect(find.text('−125,521'), findsOneWidget);
     expect(
       find.text(bullShortIdentifier(swapDemoLiquidAddress)),
       findsOneWidget,
     );
     expect(review.internalReview?.fees?.afterTotal.last, (
-      label: 'Receive Amount',
-      value: '125,000 sats',
+      kind: SwapFeeLineKind.receiveAmount,
+      sats: 125000,
     ));
   });
 
@@ -5352,9 +5363,14 @@ void main() {
     final reviewPage = find.byType(SwapConfirmPage);
     final maxReview = tester.widget<SwapConfirmPage>(reviewPage);
     expect(maxReview.amount, '274,500 sats');
-    expect(maxReview.internalReview?.fromLabel, 'From Instant payments');
-    expect(maxReview.internalReview?.debit, '−275,000 sats');
-    expect(maxReview.internalReview?.destination, 'Secure Bitcoin');
+    expect(maxReview.internalReview?.fromWalletName, 'Instant payments');
+    expect(maxReview.internalReview?.debitSats, 275000);
+    expect(maxReview.internalReview?.destinationWalletName, 'Secure Bitcoin');
+    // The page prints what the contract carries.
+    expect(maxReview.internalReview?.amountSats, 273301);
+    expect(find.text('+273,301'), findsOneWidget);
+    expect(find.text('−275,000 sats'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsWidgets);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
@@ -5395,8 +5411,10 @@ void main() {
     await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final exactReview = tester.widget<SwapConfirmPage>(reviewPage);
-    expect(exactReview.internalReview?.amount, '125,000');
-    expect(exactReview.internalReview?.debit, '−125,921 sats');
+    expect(exactReview.internalReview?.amountSats, 125000);
+    expect(exactReview.internalReview?.debitSats, 125921);
+    expect(find.text('+125,000'), findsOneWidget);
+    expect(find.text('−125,921 sats'), findsOneWidget);
     final extra = GoRouterState.of(tester.element(reviewPage)).extra;
     expect(
       extra,

@@ -1024,5 +1024,39 @@
   "swapRescueRouteLabel": "मार्ग",
   "swapRescueWalletLabel": "वॉलेट में रिस्टोर करें",
   "swapRescueWalletHint": "एक वॉलेट चुनें",
-  "swapRescueButton": "रिस्टोर करें"
+  "swapRescueButton": "रिस्टोर करें",
+  "swapConfirmTransferTitle": "स्वैप की पुष्टि करें",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "बाहरी स्वैप",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "आंतरिक स्वैप",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "अपेक्षित जमा",
+  "txDetailsFromWallet": "{wallet} से",
+  "coreScreensToLabel": "करने के लिए",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "शुल्क",
+  "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
+  "txDetailsOriginalFunding": "मूल फंडिंग",
+  "coreScreensReceiveAmountLabel": "राशि प्राप्त करना",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "पुष्टि",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "जारी",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "पुनः प्रयास करें"
 }

@@ -593,5 +593,22 @@
   "swapRescueRouteLabel": "Route",
   "swapRescueWalletLabel": "In diesem Wallet wiederherstellen",
   "swapRescueWalletHint": "Wallet auswählen",
-  "swapRescueButton": "Wiederherstellen"
+  "swapRescueButton": "Wiederherstellen",
+  "swapConfirmTransferTitle": "Swap bestätigen",
+  "coreScreensExternalTransfer": "Externer Swap",
+  "coreScreensInternalTransfer": "Interner Swap",
+  "txDetailsExpectedCredit": "Erwartete Gutschrift",
+  "txDetailsFromWallet": "Von {wallet}",
+  "coreScreensToLabel": "An",
+  "swapConfirmFees": "Gebühren",
+  "txDetailsRefundNetworkFee": "Netzwerkgebühr für die Erstattung",
+  "swapReviewQuoteAdjustment": "Anpassung des Angebots",
+  "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
+  "swapReviewTotalDebit": "Gesamtbelastung",
+  "coreScreensReceiveAmountLabel": "Empfangsbetrag",
+  "swapReviewShare": "Teilen",
+  "swapReviewViewInExplorer": "Im Explorer ansehen",
+  "coreScreensConfirmButton": "Bestätigen",
+  "swapContinueButton": "Fortfahren",
+  "swapConfirmRetry": "Wiederholen"
 }

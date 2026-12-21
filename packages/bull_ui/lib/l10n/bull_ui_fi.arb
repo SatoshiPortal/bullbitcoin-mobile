@@ -469,5 +469,18 @@
   "swapRescueRouteLabel": "Reitti",
   "swapRescueWalletLabel": "Palauta lompakkoon",
   "swapRescueWalletHint": "Valitse lompakko",
-  "swapRescueButton": "Palauta"
+  "swapRescueButton": "Palauta",
+  "swapConfirmTransferTitle": "Vahvista swap",
+  "coreScreensExternalTransfer": "Ulkoinen swap",
+  "coreScreensInternalTransfer": "Sisäinen swap",
+  "txDetailsExpectedCredit": "Odotettu hyvitys",
+  "txDetailsFromWallet": "Lompakosta {wallet}",
+  "coreScreensToLabel": "Kohde",
+  "swapConfirmFees": "Maksut",
+  "txDetailsRefundNetworkFee": "Palautuksen verkkomaksu",
+  "txDetailsOriginalFunding": "Alkuperäinen rahoitus",
+  "coreScreensReceiveAmountLabel": "Vastaanotettava määrä",
+  "coreScreensConfirmButton": "Vahvista",
+  "swapContinueButton": "Jatka",
+  "swapConfirmRetry": "Yritä uudelleen"
 }

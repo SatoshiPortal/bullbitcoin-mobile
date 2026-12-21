@@ -389,5 +389,18 @@
   "swapRescueRouteLabel": "Tuyến",
   "swapRescueWalletLabel": "Khôi phục vào ví",
   "swapRescueWalletHint": "Chọn một ví",
-  "swapRescueButton": "Khôi phục"
+  "swapRescueButton": "Khôi phục",
+  "swapConfirmTransferTitle": "Xác nhận swap",
+  "coreScreensExternalTransfer": "Swap ra ngoài",
+  "coreScreensInternalTransfer": "Swap nội bộ",
+  "txDetailsExpectedCredit": "Khoản dự kiến nhận",
+  "txDetailsFromWallet": "Từ {wallet}",
+  "coreScreensToLabel": "Đến",
+  "swapConfirmFees": "Phí",
+  "txDetailsRefundNetworkFee": "Phí mạng hoàn tiền",
+  "txDetailsOriginalFunding": "Tiền nạp ban đầu",
+  "coreScreensReceiveAmountLabel": "Số tiền nhận",
+  "coreScreensConfirmButton": "Xác nhận",
+  "swapContinueButton": "Tiếp tục",
+  "swapConfirmRetry": "Thử lại"
 }

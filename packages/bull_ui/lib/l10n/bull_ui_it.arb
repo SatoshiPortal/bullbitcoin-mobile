@@ -485,5 +485,18 @@
   "swapRescueRouteLabel": "Percorso",
   "swapRescueWalletLabel": "Ripristina nel portafoglio",
   "swapRescueWalletHint": "Seleziona un portafoglio",
-  "swapRescueButton": "Ripristina"
+  "swapRescueButton": "Ripristina",
+  "swapConfirmTransferTitle": "Conferma lo swap",
+  "coreScreensExternalTransfer": "Swap esterno",
+  "coreScreensInternalTransfer": "Swap interno",
+  "txDetailsExpectedCredit": "Accredito previsto",
+  "txDetailsFromWallet": "Da {wallet}",
+  "coreScreensToLabel": "A",
+  "swapConfirmFees": "Commissioni",
+  "txDetailsRefundNetworkFee": "Commissione di rete del rimborso",
+  "txDetailsOriginalFunding": "Fondi originali",
+  "coreScreensReceiveAmountLabel": "Ricevi l'importo",
+  "coreScreensConfirmButton": "Conferma",
+  "swapContinueButton": "Continua",
+  "swapConfirmRetry": "Riprova"
 }

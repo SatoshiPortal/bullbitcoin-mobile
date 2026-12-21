@@ -452,5 +452,18 @@
   "swapRescueRouteLabel": "Маршрут",
   "swapRescueWalletLabel": "Відновити в гаманець",
   "swapRescueWalletHint": "Виберіть гаманець",
-  "swapRescueButton": "Відновити"
+  "swapRescueButton": "Відновити",
+  "swapConfirmTransferTitle": "Підтвердьте обмін",
+  "coreScreensExternalTransfer": "Зовнішній обмін",
+  "coreScreensInternalTransfer": "Внутрішній обмін",
+  "txDetailsExpectedCredit": "Очікуване зарахування",
+  "txDetailsFromWallet": "З гаманця {wallet}",
+  "coreScreensToLabel": "До",
+  "swapConfirmFees": "Комісії",
+  "txDetailsRefundNetworkFee": "Мережева комісія за повернення",
+  "txDetailsOriginalFunding": "Початкове фінансування",
+  "coreScreensReceiveAmountLabel": "Отримувати Amount",
+  "coreScreensConfirmButton": "Підтвердження",
+  "swapContinueButton": "Продовжити",
+  "swapConfirmRetry": "Повторити"
 }

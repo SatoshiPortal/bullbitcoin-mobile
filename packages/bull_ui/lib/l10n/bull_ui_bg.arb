@@ -731,5 +731,24 @@
   "swapRescueRouteLabel": "Маршрут",
   "swapRescueWalletLabel": "Възстанови в портфейл",
   "swapRescueWalletHint": "Изберете портфейл",
-  "swapRescueButton": "Възстанови"
+  "swapRescueButton": "Възстанови",
+  "swapConfirmTransferTitle": "Потвърдете обмена",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Външен обмен",
+  "coreScreensInternalTransfer": "Вътрешен обмен",
+  "txDetailsExpectedCredit": "Очаквано постъпление",
+  "txDetailsFromWallet": "От {wallet}",
+  "coreScreensToLabel": "До",
+  "swapConfirmFees": "Такси",
+  "txDetailsRefundNetworkFee": "Мрежова такса за възстановяване",
+  "txDetailsOriginalFunding": "Първоначално финансиране",
+  "coreScreensReceiveAmountLabel": "Сума за получаване",
+  "coreScreensConfirmButton": "Потвърди",
+  "swapContinueButton": "Продължи",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Повтори"
 }

@@ -1014,5 +1014,39 @@
   "swapRescueRouteLabel": "Διαδρομή",
   "swapRescueWalletLabel": "Επαναφορά σε πορτοφόλι",
   "swapRescueWalletHint": "Επιλέξτε πορτοφόλι",
-  "swapRescueButton": "Επαναφορά"
+  "swapRescueButton": "Επαναφορά",
+  "swapConfirmTransferTitle": "Επιβεβαίωση ανταλλαγής",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Εξωτερική ανταλλαγή",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Εσωτερική ανταλλαγή",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Αναμενόμενη πίστωση",
+  "txDetailsFromWallet": "Από το {wallet}",
+  "coreScreensToLabel": "Για να",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Χρεώσεις",
+  "txDetailsRefundNetworkFee": "Χρέωση δικτύου επιστροφής",
+  "txDetailsOriginalFunding": "Αρχική χρηματοδότηση",
+  "coreScreensReceiveAmountLabel": "Αποδεχόμενο ποσό",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Επιβεβαίωση",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Συνεχίστε να συνεχίζετε",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Επανάληψη"
 }

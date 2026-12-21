@@ -479,5 +479,18 @@
   "swapRescueRouteLabel": "Маршрут",
   "swapRescueWalletLabel": "Восстановить в кошелек",
   "swapRescueWalletHint": "Выберите кошелек",
-  "swapRescueButton": "Восстановить"
+  "swapRescueButton": "Восстановить",
+  "swapConfirmTransferTitle": "Подтвердить своп",
+  "coreScreensExternalTransfer": "Внешний своп",
+  "coreScreensInternalTransfer": "Внутренний своп",
+  "txDetailsExpectedCredit": "Ожидаемое зачисление",
+  "txDetailsFromWallet": "Из кошелька {wallet}",
+  "coreScreensToLabel": "В",
+  "swapConfirmFees": "Комиссии",
+  "txDetailsRefundNetworkFee": "Сетевая комиссия за возврат",
+  "txDetailsOriginalFunding": "Первоначальное финансирование",
+  "coreScreensReceiveAmountLabel": "Получить сумму",
+  "coreScreensConfirmButton": "Подтверждение",
+  "swapContinueButton": "Продолжить",
+  "swapConfirmRetry": "Повторить"
 }

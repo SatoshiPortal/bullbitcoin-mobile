@@ -445,5 +445,18 @@
   "swapRescueRouteLabel": "路径",
   "swapRescueWalletLabel": "恢复到钱包",
   "swapRescueWalletHint": "选择一个钱包",
-  "swapRescueButton": "恢复"
+  "swapRescueButton": "恢复",
+  "swapConfirmTransferTitle": "确认 Swap",
+  "coreScreensExternalTransfer": "外部 Swap",
+  "coreScreensInternalTransfer": "内部 Swap",
+  "txDetailsExpectedCredit": "预计到账",
+  "txDetailsFromWallet": "来自 {wallet}",
+  "coreScreensToLabel": "致",
+  "swapConfirmFees": "手续费",
+  "txDetailsRefundNetworkFee": "退款网络费",
+  "txDetailsOriginalFunding": "初始资金",
+  "coreScreensReceiveAmountLabel": "收款情况",
+  "coreScreensConfirmButton": "执 行",
+  "swapContinueButton": "继续",
+  "swapConfirmRetry": "重试"
 }

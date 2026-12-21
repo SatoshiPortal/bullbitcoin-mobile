@@ -1021,5 +1021,39 @@
   "swapRescueRouteLabel": "Rota",
   "swapRescueWalletLabel": "Restaurar para a carteira",
   "swapRescueWalletHint": "Selecione uma carteira",
-  "swapRescueButton": "Restaurar"
+  "swapRescueButton": "Restaurar",
+  "swapConfirmTransferTitle": "Confirmar swap",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Swap externo",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Swap interno",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Crédito esperado",
+  "txDetailsFromWallet": "De {wallet}",
+  "coreScreensToLabel": "Para",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Taxas",
+  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
+  "txDetailsOriginalFunding": "Valor original",
+  "coreScreensReceiveAmountLabel": "Receber valor",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Confirmação",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Continue",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Tentar novamente"
 }

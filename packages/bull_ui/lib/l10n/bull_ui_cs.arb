@@ -881,5 +881,39 @@
   "swapRescueRouteLabel": "Trasa",
   "swapRescueWalletLabel": "Obnovit do peněženky",
   "swapRescueWalletHint": "Vyberte peněženku",
-  "swapRescueButton": "Obnovit"
+  "swapRescueButton": "Obnovit",
+  "swapConfirmTransferTitle": "Potvrdit swap",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Externí swap",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Interní swap",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Očekávané připsání",
+  "txDetailsFromWallet": "Z peněženky {wallet}",
+  "coreScreensToLabel": "V",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Poplatky",
+  "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
+  "txDetailsOriginalFunding": "Původní financování",
+  "coreScreensReceiveAmountLabel": "Přijmout částku",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Potvrdit",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Pokračovat",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Zkusit znovu"
 }

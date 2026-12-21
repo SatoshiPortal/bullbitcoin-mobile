@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart' show BullAmountSign, bullSignedAmount;
-import 'package:bull_ui/pages.dart' show SwapFeeLine;
+import 'package:bull_ui/pages.dart'
+    show SwapFeeItem, SwapFeeLine, SwapFeeLineKind;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 // Synthetic destinations with intentionally invalid checksums. Only the
@@ -72,6 +73,13 @@ final class SwapQuoteFixture {
   int get debit => lockupAmount + lockupFee(fromLiquid);
   int get credit => lockupAmount - _fixedFees - _providerFee(lockupAmount);
   int get totalFees => debit - credit;
+
+  List<SwapFeeItem> get feeItems => [
+    (kind: SwapFeeLineKind.lockupNetworkFee, sats: lockupFee(fromLiquid)),
+    (kind: SwapFeeLineKind.receiveNetworkFee, sats: claimFee),
+    (kind: SwapFeeLineKind.serverNetworkFees, sats: serverFee),
+    (kind: SwapFeeLineKind.transferFee, sats: _providerFee(lockupAmount)),
+  ];
 
   List<SwapFeeLine> get feeLines => [
     (label: 'Lockup network fee', value: swapDemoDebit(lockupFee(fromLiquid))),

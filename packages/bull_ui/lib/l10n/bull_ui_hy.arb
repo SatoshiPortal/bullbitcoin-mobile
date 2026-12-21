@@ -396,5 +396,18 @@
   "swapRescueRouteLabel": "Երթուղի",
   "swapRescueWalletLabel": "Վերականգնել դրամապանակում",
   "swapRescueWalletHint": "Ընտրեք դրամապանակ",
-  "swapRescueButton": "Վերականգնել"
+  "swapRescueButton": "Վերականգնել",
+  "swapConfirmTransferTitle": "Հաստատել փոխանակումը",
+  "coreScreensExternalTransfer": "Արտաքին փոխանակում",
+  "coreScreensInternalTransfer": "Ներքին փոխանակում",
+  "txDetailsExpectedCredit": "Ակնկալվող մուտք",
+  "txDetailsFromWallet": "{wallet} դրամապանակից",
+  "coreScreensToLabel": "Ում",
+  "swapConfirmFees": "Միջնորդավճարներ",
+  "txDetailsRefundNetworkFee": "Վերադարձի ցանցային վճար",
+  "txDetailsOriginalFunding": "Սկզբնական միջոցներ",
+  "coreScreensReceiveAmountLabel": "Ստացվող գումար",
+  "coreScreensConfirmButton": "Հաստատել",
+  "swapContinueButton": "Շարունակել",
+  "swapConfirmRetry": "Կրկին փորձել"
 }

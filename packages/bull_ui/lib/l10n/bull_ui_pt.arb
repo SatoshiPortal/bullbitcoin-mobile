@@ -476,5 +476,18 @@
   "swapRescueRouteLabel": "Rota",
   "swapRescueWalletLabel": "Restaurar para a carteira",
   "swapRescueWalletHint": "Selecione uma carteira",
-  "swapRescueButton": "Restaurar"
+  "swapRescueButton": "Restaurar",
+  "swapConfirmTransferTitle": "Confirmar swap",
+  "coreScreensExternalTransfer": "Swap externo",
+  "coreScreensInternalTransfer": "Swap interno",
+  "txDetailsExpectedCredit": "Crédito esperado",
+  "txDetailsFromWallet": "De {wallet}",
+  "coreScreensToLabel": "Para",
+  "swapConfirmFees": "Taxas",
+  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
+  "txDetailsOriginalFunding": "Financiamento original",
+  "coreScreensReceiveAmountLabel": "Receber valor",
+  "coreScreensConfirmButton": "Confirmação",
+  "swapContinueButton": "Continue",
+  "swapConfirmRetry": "Tentar novamente"
 }

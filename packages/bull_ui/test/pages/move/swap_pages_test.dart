@@ -16,7 +16,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 
 Widget _app(Widget page) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
@@ -30,46 +31,45 @@ Future<void> _checkActions(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
 
-SwapConfirmPage _internalReview({
+Widget _internalReview({
+  ({String currency, double rate})? fiat,
+  bool hideAmounts = false,
   bool confirming = false,
   VoidCallback? onConfirm,
-}) => SwapConfirmPage(
-  title: 'Confirm Swap',
-  transferLabel: 'Internal Swap',
-  amount: '100,000 sats',
-  confirming: confirming,
-  onBack: () {},
-  details: const SizedBox.shrink(),
-  actionLabel: 'Confirm',
-  onAction: onConfirm,
-  internalReview: const (
-    amount: '99,549',
-    unit: 'SATS',
-    amountsHidden: false,
-    fiat: null,
-    qualifier: 'Expected credit',
-    fromLabel: 'From Bitcoin Wallet',
-    debit: '−100,017 sats',
-    toLabel: 'To',
-    destination: 'Instant Payment Wallet',
-    idLabel: 'Swap ID',
-    id: 'demo-swap-id-0123456789',
-    copiedMessage: 'Copied to clipboard',
-    feesLabel: 'Fees',
-    fees: (
-      title: 'Fee details',
-      rows: [
-        (label: 'Lockup network fee', value: '−17 sats'),
-        (label: 'Receive network fee', value: '−23 sats'),
-        (label: 'Server network fees', value: '−178 sats'),
-        (label: 'Swap fee', value: '−250 sats'),
-      ],
-      total: (label: 'Total fees', value: '−468 sats'),
-      afterTotal: [(label: 'Expected credit', value: '+99,549 sats')],
-      explanation: 'Fee amounts shown are for this payment.',
+}) => BullAmountScope(
+  snapshot: BullAmountSnapshot(
+    unit: BitcoinUnit.sats,
+    hideAmounts: hideAmounts,
+    isReady: true,
+  ),
+  writeUnit: (_) async => true,
+  child: SwapConfirmPage(
+    external: false,
+    amount: '100,000 sats',
+    confirming: confirming,
+    onBack: () {},
+    details: const SizedBox.shrink(),
+    onAction: onConfirm,
+    internalReview: (
+      amountSats: 99549,
+      unit: BitcoinUnit.sats,
+      fiat: fiat,
+      fromWalletName: 'Bitcoin Wallet',
+      debitSats: 100017,
+      destinationWalletName: 'Instant Payment Wallet',
+      id: 'demo-swap-id-0123456789',
+      fees: (
+        rows: [
+          (kind: SwapFeeLineKind.lockupNetworkFee, sats: 17),
+          (kind: SwapFeeLineKind.receiveNetworkFee, sats: 23),
+          (kind: SwapFeeLineKind.serverNetworkFees, sats: 178),
+          (kind: SwapFeeLineKind.transferFee, sats: 250),
+        ],
+        totalSats: 468,
+        afterTotal: [(kind: SwapFeeLineKind.expectedCredit, sats: 99549)],
+      ),
+      warnings: [],
     ),
-    loadingLabel: 'Loading',
-    warnings: [],
   ),
 );
 
@@ -258,13 +258,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapConfirmPage(
-          title: 'Confirm Swap',
-          transferLabel: 'Internal Swap',
+          external: false,
           amount: '125,000 sats',
           conversion: '125.00 CAD at 14:32',
           onBack: () {},
           details: const Text('BTC → L-BTC'),
-          actionLabel: 'Confirm',
           onAction: () => confirmed = true,
         ),
       ),
@@ -308,7 +306,7 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
         isSemantics(isHeader: true),
       );
-      final id = find.bySemanticsLabel('Swap ID: demo-sw…3456789');
+      final id = find.bySemanticsLabel('Transfer ID: demo-sw…3456789');
       final fees = find.bySemanticsLabel('Fees: −468 sats');
       for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
         expect(
@@ -735,6 +733,33 @@ void main() {
     }
   });
 
+  testWidgets('confirmation fiat follows the raw rate and the hide setting', (
+    tester,
+  ) async {
+    const rate = 98765.43;
+    // The former app formatting: currency format of the converted amount.
+    final expected = FormatAmount.fiat(
+      ConvertAmount.satsToFiat(99549, rate),
+      'CAD',
+    );
+    await tester.pumpWidget(
+      _app(_internalReview(fiat: (currency: 'CAD', rate: rate))),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsOneWidget);
+    await tester.pumpWidget(
+      _app(
+        _internalReview(fiat: (currency: 'CAD', rate: rate), hideAmounts: true),
+      ),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+    await tester.pumpWidget(
+      _app(_internalReview(fiat: (currency: '', rate: rate))),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+    await tester.pumpWidget(_app(_internalReview()));
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+  });
+
   testWidgets('rescue masks lockups while amounts are hidden or unavailable', (
     tester,
   ) async {
@@ -771,5 +796,91 @@ void main() {
       expect(find.textContaining('118,000'), findsNothing);
       expect(find.textContaining('125,000'), findsNothing);
     }
+  });
+
+  for (final (locale, intlLocale) in const [
+    (Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'), 'en'),
+    (Locale('bn'), 'bn'),
+    (Locale('ar'), 'ar'),
+  ]) {
+    testWidgets('confirmation formats sats and fees in $locale like the app', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapConfirmPage(
+              external: false,
+              amount: '1,234,567 sats',
+              onBack: () {},
+              onAction: () {},
+              internalReview: const (
+                amountSats: 1234567,
+                unit: BitcoinUnit.sats,
+                fiat: null,
+                fromWalletName: 'Bitcoin Wallet',
+                debitSats: 1235500,
+                destinationWalletName: 'Instant Payment Wallet',
+                id: 'demo-swap-id-0123456789',
+                fees: (
+                  rows: [
+                    (kind: SwapFeeLineKind.lockupNetworkFee, sats: 100400),
+                  ],
+                  totalSats: 100933,
+                  afterTotal: [
+                    (kind: SwapFeeLineKind.expectedCredit, sats: 1234567),
+                  ],
+                ),
+                warnings: [],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapConfirmPage))),
+        locale,
+      );
+      final format = NumberFormat.decimalPattern(intlLocale);
+      // The app's own formatting, before the page owned it.
+      expect(find.textContaining(format.format(1234567)), findsWidgets);
+      expect(find.text('−${format.format(1235500)} sats'), findsOneWidget);
+      final fees = find.bySemanticsLabel(
+        RegExp('−${RegExp.escape(format.format(100933))} sats'),
+      );
+      expect(fees, findsWidgets);
+      await tester.tap(find.textContaining('−${format.format(100933)} sats'));
+      await tester.pumpAndSettle();
+      expect(find.text('−${format.format(100400)} sats'), findsOneWidget);
+      expect(find.text('+${format.format(1234567)} sats'), findsOneWidget);
+    });
+  }
+
+  testWidgets('confirmation hides sats and fees while amounts are hidden', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: _internalReview(hideAmounts: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('100,017'), findsNothing);
+    expect(find.textContaining('468'), findsNothing);
+    expect(find.textContaining('99,549'), findsNothing);
   });
 }

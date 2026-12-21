@@ -1017,5 +1017,39 @@
   "swapRescueRouteLabel": "المسار",
   "swapRescueWalletLabel": "استعادة إلى محفظة",
   "swapRescueWalletHint": "اختر محفظة",
-  "swapRescueButton": "استعادة"
+  "swapRescueButton": "استعادة",
+  "swapConfirmTransferTitle": "تأكيد المبادلة",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "مبادلة خارجية",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "مبادلة داخلية",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "مبلغ متوقع إضافته",
+  "txDetailsFromWallet": "من {wallet}",
+  "coreScreensToLabel": "إلى",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "الرسوم",
+  "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
+  "txDetailsOriginalFunding": "التمويل الأصلي",
+  "coreScreensReceiveAmountLabel": "المبلغ المستلم",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Confirm",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "استمر",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "إعادة المحاولة"
 }

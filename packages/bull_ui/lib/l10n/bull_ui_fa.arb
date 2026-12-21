@@ -1021,5 +1021,39 @@
   "swapRescueRouteLabel": "مسیر",
   "swapRescueWalletLabel": "بازیابی به کیف پول",
   "swapRescueWalletHint": "یک کیف پول را انتخاب کنید",
-  "swapRescueButton": "بازیابی"
+  "swapRescueButton": "بازیابی",
+  "swapConfirmTransferTitle": "تایید مبادله",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "مبادله خارجی",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "مبادله داخلی",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "واریز مورد انتظار",
+  "txDetailsFromWallet": "از {wallet}",
+  "coreScreensToLabel": "برای",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "کارمزدها",
+  "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
+  "txDetailsOriginalFunding": "وجه اولیه",
+  "coreScreensReceiveAmountLabel": "دریافت مبلغ",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "تایید",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "ادامه",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "تلاش مجدد"
 }

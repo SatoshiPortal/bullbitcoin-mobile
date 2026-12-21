@@ -1024,5 +1024,39 @@
   "swapRescueRouteLabel": "রুট",
   "swapRescueWalletLabel": "ওয়ালেটে পুনরুদ্ধার করুন",
   "swapRescueWalletHint": "একটি ওয়ালেট নির্বাচন করুন",
-  "swapRescueButton": "পুনরুদ্ধার করুন"
+  "swapRescueButton": "পুনরুদ্ধার করুন",
+  "swapConfirmTransferTitle": "সোয়াপ নিশ্চিত করুন",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "বহিরাগত সোয়াপ",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "অভ্যন্তরীণ সোয়াপ",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "প্রত্যাশিত জমা",
+  "txDetailsFromWallet": "{wallet} থেকে",
+  "coreScreensToLabel": "প্রাপক",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "ফি",
+  "txDetailsRefundNetworkFee": "ফেরতের নেটওয়ার্ক ফি",
+  "txDetailsOriginalFunding": "মূল তহবিল",
+  "coreScreensReceiveAmountLabel": "প্রাপ্ত পরিমাণ",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "নিশ্চিত করুন",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "চালিয়ে যান",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "পুনরায় চেষ্টা করুন"
 }

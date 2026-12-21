@@ -889,5 +889,31 @@
   "swapRescueRouteLabel": "경로",
   "swapRescueWalletLabel": "복구할 지갑",
   "swapRescueWalletHint": "지갑 선택",
-  "swapRescueButton": "복구"
+  "swapRescueButton": "복구",
+  "swapConfirmTransferTitle": "스왑 확인",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "외부 스왑",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "내부 스왑",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "예상 입금액",
+  "txDetailsFromWallet": "{wallet}에서",
+  "coreScreensToLabel": "으로",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "수수료",
+  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
+  "txDetailsOriginalFunding": "최초 자금",
+  "swapContinueButton": "계속하기",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "다시 시도"
 }

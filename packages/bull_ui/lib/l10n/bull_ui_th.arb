@@ -984,5 +984,39 @@
   "swapRescueRouteLabel": "เส้นทาง",
   "swapRescueWalletLabel": "กู้คืนไปยังกระเป๋าสตางค์",
   "swapRescueWalletHint": "เลือกกระเป๋าสตางค์",
-  "swapRescueButton": "กู้คืน"
+  "swapRescueButton": "กู้คืน",
+  "swapConfirmTransferTitle": "ยืนยัน Swap",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Swap ภายนอก",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Swap ภายใน",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
+  "txDetailsFromWallet": "จาก {wallet}",
+  "coreScreensToLabel": "ไปที่",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "ค่าธรรมเนียม",
+  "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
+  "txDetailsOriginalFunding": "เงินทุนเดิม",
+  "coreScreensReceiveAmountLabel": "จํานวนเงิน",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "ยืนยัน",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "อ่านต่อ",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "ลองอีกครั้ง"
 }

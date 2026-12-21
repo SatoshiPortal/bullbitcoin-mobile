@@ -2878,5 +2878,82 @@
   "swapRescueButton": "Restore",
   "@swapRescueButton": {
     "description": "Button that re-imports the swap and resumes it"
+  },
+  "swapConfirmTransferTitle": "Confirm Swap",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "External Swap",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Internal Swap",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Expected credit",
+  "@txDetailsExpectedCredit": {
+    "description": "Transaction details: Expected credit"
+  },
+  "txDetailsFromWallet": "From {wallet}",
+  "@txDetailsFromWallet": {
+    "description": "Transaction details: From {wallet}",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "coreScreensToLabel": "To",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapRescueAmountUnknown": "Unknown",
+  "@swapRescueAmountUnknown": {
+    "description": "Rescue details value when the swap amount is not known"
+  },
+  "swapConfirmFees": "Fees",
+  "@swapConfirmFees": {
+    "description": "Combined network and service fees on the swap confirmation screen"
+  },
+  "txDetailsRefundNetworkFee": "Refund network fee",
+  "@txDetailsRefundNetworkFee": {
+    "description": "Transaction details: Refund network fee"
+  },
+  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "@swapReviewQuoteAdjustment": {
+    "description": "Difference between the quoted transfer cost and the itemized fees"
+  },
+  "txDetailsOriginalFunding": "Original funding",
+  "@txDetailsOriginalFunding": {
+    "description": "Transaction details: Original funding"
+  },
+  "swapReviewTotalDebit": "Total debit",
+  "@swapReviewTotalDebit": {
+    "description": "Total debited from the source wallet"
+  },
+  "coreScreensReceiveAmountLabel": "Receive Amount",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "swapReviewShare": "Share",
+  "@swapReviewShare": {
+    "description": "Share transfer destination address"
+  },
+  "swapReviewViewInExplorer": "View in explorer",
+  "@swapReviewViewInExplorer": {
+    "description": "Open transfer destination address in its block explorer"
+  },
+  "coreScreensConfirmButton": "Confirm",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Continue",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Retry",
+  "@swapConfirmRetry": {
+    "description": "Button that retries a swap order whose payin was rejected"
   }
 }
