@@ -27,4 +27,5 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.openReceiveLightning: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "receive-lightning"),
   AtlasNavigationAction.openReceiveLiquid: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "receive-liquid"),
   AtlasNavigationAction.continueReceiveLightning: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "receive-lightning-qr"),
+  AtlasNavigationAction.openReceivePayjoinSettings: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "settings-payjoin"),
 };

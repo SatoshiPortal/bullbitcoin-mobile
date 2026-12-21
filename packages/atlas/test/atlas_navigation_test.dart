@@ -104,6 +104,14 @@ void host(BuildContext context) {
     ));
   });
 
+  test('the Payjoin settings link resolves a routeName enum constant', () {
+    expect(atlasNavigation[AtlasNavigationAction.openReceivePayjoinSettings], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'settings-payjoin',
+    ));
+  });
+
   test('navigation generation is deterministic and committed', () {
     final first = buildAtlasNavigation();
     expect(buildAtlasNavigation(), first);

@@ -25,6 +25,7 @@ enum AtlasNavigationAction {
   openReceiveLightning,
   openReceiveLiquid,
   continueReceiveLightning,
+  openReceivePayjoinSettings,
 }
 
 /// How the app moves to a route: [push] adds it, [replace] swaps the current
