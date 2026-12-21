@@ -336,5 +336,23 @@
   "merchantMapRetry": "ხელახლა ცდა",
   "merchantMapSearchHint": "ადგილების ძიება",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით"
+  "coinsTitle": "მონეტები",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR კოდი",
+  "silentShare": "გაზიარება",
+  "copyDialogButton": "კოპირება",
+  "silentIncomingPayment": "შემომავალი გადახდა",
+  "silentTransactionStatus": "სტატუსი",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "ტრანზაქციები იტვირთება...",
+  "transactionStatusPending": "მოლოდინში",
+  "transactionListToday": "დღეს",
+  "transactionListYesterday": "გუშინ",
+  "silentPaymentSourceSp": "ჩუმი გადახდა",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
+  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით",
+  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}"
 }

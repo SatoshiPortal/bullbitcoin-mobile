@@ -29,6 +29,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        BullUiLocalizations,
         BullAmountInput,
         BullAmountScope,
         BullButton,
@@ -142,13 +143,24 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final variants = <String, String>{};
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(theme),
         home: Scaffold(
-          body: Directory.current.absolute.path == atlasRepositoryRoot
-              ? DefaultAssetBundle(bundle: _AtlasFrameAssets(), child: frame)
-              : frame,
+          body: StatefulBuilder(
+            builder: (context, setState) => AtlasFixtureSelection(
+              values: Map.unmodifiable(variants),
+              onSelected: (entryId, value) =>
+                  setState(() => variants[entryId] = value),
+              child: Directory.current.absolute.path == atlasRepositoryRoot
+                  ? DefaultAssetBundle(
+                      bundle: _AtlasFrameAssets(),
+                      child: frame,
+                    )
+                  : frame,
+            ),
+          ),
         ),
       ),
     );
@@ -941,15 +953,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(id).path);
       if (id == 'tools-sp-coins') {
-        final page = tester.widget<SpCoinsPage>(find.byType(SpCoinsPage));
-        expect(page.coins.map((coin) => coin.amount), [
-          '16,000 sats',
-          '42,000 sats',
-        ]);
-        expect(page.coins.map((coin) => coin.subtitle), [
-          for (final payment in spDemoPayments)
-            '0000000000…${payment.id.substring(payment.id.length - 6)}:0 · Block ${payment.height}',
-        ]);
+        expect(find.text('16,000 sats'), findsOneWidget);
+        expect(find.text('42,000 sats'), findsOneWidget);
+        for (final payment in spDemoPayments) {
+          expect(
+            find.text(
+              '0000000000…${payment.id.substring(payment.id.length - 6)}:0 · Block ${payment.height}',
+            ),
+            findsOneWidget,
+          );
+        }
       }
 
       await tester.tap(find.byTooltip('Back'));
@@ -963,11 +976,22 @@ void main() {
   ) async {
     final wallet = entryOf('tools-sp-wallet-detail');
     await pumpFrame(tester, frameOf(wallet.id)(wallet));
-    await tester.tap(find.text('Scan behind'));
+    await tester.tap(find.text('Syncing headers'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/sp-header-validation');
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), wallet.path);
+
+    await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-scan');
     expect(find.byType(SpScanStartSection), findsNothing);
     expect(find.byType(SpScanStatusSection), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), wallet.path);
@@ -1042,11 +1066,13 @@ void main() {
         findsOneWidget,
       );
       await tap(find.byTooltip('Close'));
-      await tap(find.text('Scan behind'));
+      await tap(settings);
+      await tap(find.text('Scan'));
       expect(
-        tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScan?.isEnabled,
+        tester.widget<SpScanPage>(find.byType(SpScanPage)).autoScanEnabled,
         enabled,
       );
+      await tap(back);
       await tap(back);
     }
     await tap(settings);
@@ -1104,7 +1130,8 @@ void main() {
         (entry) => entry.value.any((row) => row.id == payment.id),
       );
       if (date == null) {
-        expect(history.dayLabel?.call(group.key), 'Verifying');
+        expect(group.key, history.verifyingGroupKey);
+        expect(find.text('VERIFYING'), findsOneWidget);
       } else {
         expect(group.key, DateUtils.dateOnly(date).millisecondsSinceEpoch);
       }
@@ -1122,26 +1149,24 @@ void main() {
       final detail = tester.widget<SpTransactionPage>(
         find.byType(SpTransactionPage),
       );
-      expect(
-        (detail.transactionId as SpTransactionIdentifier).value,
-        payment.id,
-      );
+      expect(detail.txId, payment.id);
       expect(detail.fiat, demoWalletQuote(payment.sats, demo.currency));
-      expect(
-        detail.rows
-            .whereType<SpTransactionTextRow>()
-            .singleWhere((row) => row.label == 'Block')
-            .value,
-        '${payment.height}',
-      );
-      final dateRows = detail.topRows.whereType<SpTransactionTextRow>();
+      expect(detail.blockHeight, payment.height);
+      expect(find.text('${payment.height}'), findsOneWidget);
       if (date == null) {
-        expect(dateRows, isEmpty);
+        expect(detail.timestamp, isNull);
+        expect(find.text('Date'), findsNothing);
       } else {
-        expect(dateRows.single.label, 'Date');
+        expect(detail.timestamp, date);
+        expect(find.text('Date'), findsOneWidget);
         expect(
-          dateRows.single.value,
-          bullDateAndTime(tester.element(find.byType(SpTransactionPage)), date),
+          find.text(
+            bullDateAndTime(
+              tester.element(find.byType(SpTransactionPage)),
+              date,
+            ),
+          ),
+          findsOneWidget,
         );
       }
       await tester.tap(find.byTooltip('Back'));
@@ -1163,12 +1188,11 @@ void main() {
     final page = tester.widget<SpHeaderValidationPage>(
       find.byType(SpHeaderValidationPage),
     );
-    final heights = RegExp(r'\d+')
-        .allMatches(page.progressLabel)
-        .map((match) => int.parse(match[0] ?? ''))
-        .toList();
-    expect(heights, hasLength(2));
-    final [current, tip] = heights;
+    final current = page.currentBlock;
+    final tip = page.totalBlock;
+    if (current == null || tip == null) {
+      fail('Expected header validation block bounds');
+    }
     const checkpoint = 969696;
     expect(current, greaterThan(checkpoint));
     expect(current, lessThan(tip));
@@ -1176,6 +1200,8 @@ void main() {
       page.progress,
       closeTo((current - checkpoint) / (tip - checkpoint), 0.0001),
     );
+    expect(find.text('Block $current / $tip'), findsOneWidget);
+    expect(find.text('${(page.progress * 100).round()}%'), findsOneWidget);
   });
 
   testWidgets('Silent Payments setup chooses the real success destination', (
@@ -1183,8 +1209,8 @@ void main() {
   ) async {
     final setup = entryOf('tools-sp-setup');
     await pumpFrame(tester, frameOf(setup.id)(setup));
-    await tester.ensureVisible(find.text('Create'));
-    await tester.tap(find.text('Create'));
+    await tester.ensureVisible(find.text('CREATE'));
+    await tester.tap(find.text('CREATE'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
     expect(
@@ -1202,28 +1228,39 @@ void main() {
     final existing = find.text('Import existing wallet');
     await tester.ensureVisible(existing);
     await tester.tap(existing);
-    await tester.ensureVisible(find.text('Create'));
-    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('CREATE'));
+    await tester.tap(find.text('CREATE'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-scan');
     final start = tester.widget<SpScanStartSection>(
       find.byType(SpScanStartSection),
     );
     expect(start.minBirthday, 709632);
-    expect(start.ticks, [
-      (label: 'Earliest', height: 709632),
-      (label: '1 year', height: start.tip - 365 * 144),
-      for (var months = 6; months >= 1; months--)
-        (
-          label: '$months ${months == 1 ? 'month' : 'months'}',
-          height: start.tip - months * 30 * 144,
+    expect(
+      spScanStartTicks(
+        loc: BullUiLocalizations.of(
+          tester.element(find.byType(SpScanStartSection)),
         ),
-      for (var weeks = 3; weeks >= 1; weeks--)
-        (
-          label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
-          height: start.tip - weeks * 7 * 144,
-        ),
-    ]);
+        tip: start.tip,
+        minBirthday: start.minBirthday,
+        blocksPerDay: start.blocksPerDay,
+      ),
+      [
+        (label: 'Earliest', height: 709632),
+        (label: '1 year', height: start.tip - 365 * 144),
+        for (var months = 6; months >= 1; months--)
+          (
+            label: '$months ${months == 1 ? 'month' : 'months'}',
+            height: start.tip - months * 30 * 144,
+          ),
+        for (var weeks = 3; weeks >= 1; weeks--)
+          (
+            label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
+            height: start.tip - weeks * 7 * 144,
+          ),
+      ],
+    );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/sp-wallet-detail');

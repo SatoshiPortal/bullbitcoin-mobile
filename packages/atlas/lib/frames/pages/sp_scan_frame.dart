@@ -17,28 +17,16 @@ class SpScanFrame extends StatelessWidget {
     builder: (context) {
       final demo = AtlasWalletScope.of(context);
       return SpScanPage(
-        title: 'Scan',
-        autoScan: (
-          isEnabled: demo.silentAutoScan,
-          label: demo.silentAutoScan
-              ? 'Automatic scanning is on'
-              : 'Automatic scanning is off, so you start each scan.',
-        ),
+        autoScanEnabled: demo.silentAutoScan,
         content: demo.silentHasScanned
-            ? SpScanStatusSection(
-                kind: SpScanStatusKind.resume,
-                title: '${spDemoTip - spDemoLastScanned} blocks behind',
-                detail: '~8 hours',
-                actionLabel: 'Start scan',
-                onAction: () {},
+            ? SpScanStatusSection.resume(
+                isInterrupted: false,
+                blocksBehind: spDemoBlocksBehind,
+                onScan: () {},
               )
             : SpScanStartSection(
                 minBirthday: spDemoMinBirthday,
                 tip: spDemoTip,
-                ticks: spDemoScanTicks,
-                prompt: 'Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.',
-                heightLabel: 'Block height',
-                startLabel: (height) => 'Start scan from $height',
                 // No real scanner in the fixture.
                 onStart: (_) {},
               ),

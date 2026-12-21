@@ -386,5 +386,23 @@
   },
   "merchantMapSearchHint": "Hae paikkoja",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan"
+  "coinsTitle": "Kolikot",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR-koodi",
+  "silentShare": "Jaa",
+  "copyDialogButton": "Kopioi",
+  "silentIncomingPayment": "Saapuva maksu",
+  "silentTransactionStatus": "Tila",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Ladataan transaktioita...",
+  "transactionStatusPending": "Odottaa",
+  "transactionListToday": "Tänään",
+  "transactionListYesterday": "Eilen",
+  "silentPaymentSourceSp": "Hiljainen maksu",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
+  "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
 }

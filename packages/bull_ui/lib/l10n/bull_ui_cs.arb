@@ -745,5 +745,36 @@
   "merchantMapTitle": "Mapa",
   "merchantMapSearchHint": "Hledat místa",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie"
+  "coinsTitle": "Mince",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR kód",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Sdílet",
+  "silentIncomingPayment": "Příchozí platba",
+  "silentTransactionStatus": "Stav",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Vkládání transakcí...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Dnes",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Včera",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "Tichá platba",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Výchozí fiat měna",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
+  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}"
 }

@@ -4,13 +4,15 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> _pump(WidgetTester tester, Widget page) async {
+Future<void> _pump(WidgetTester tester, Widget page, {Locale? locale}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: bullUiLocalizationsDelegates,
+      supportedLocales: BullUiLocalizations.supportedLocales,
       theme: ThemeData(extensions: testBullExtensions),
       home: page,
     ),
@@ -36,22 +38,19 @@ void main() {
     tester,
   ) async {
     var backs = 0;
-    var taps = 0;
+    const txId =
+        '000000000000000000000000000000000000000000000000000000000000dead';
     await _pump(
       tester,
       SpCoinsPage(
-        title: 'Coins',
-        emptyLabel: 'No coins yet',
-        coins: [
+        coins: const [
           (
-            amount: '42,000 sats',
-            subtitle: 'Demo outpoint · Block 900001',
-            badge: const Text('SP'),
-            statusIcon: Icons.check_circle,
-            statusColor: Colors.green,
-            statusLabel: 'Unspent',
-            onTap: () => taps++,
-            tapLabel: 'Inspect outpoint',
+            amountSat: 42000,
+            txId: txId,
+            vout: 0,
+            blockHeight: 900001,
+            source: SpCoinSourceDisplay.sp,
+            status: SpCoinStatusDisplay.unspent,
           ),
         ],
         onBack: () => backs++,
@@ -60,16 +59,20 @@ void main() {
     expect(find.text('42,000 sats'), findsOneWidget);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
-    final rowAction = find.bySemanticsLabel(RegExp('Inspect outpoint'));
+    final rowAction = find.bySemanticsLabel(RegExp('Tap to copy'));
     expect(
       tester.getSemantics(rowAction),
       isSemantics(isButton: true, hasTapAction: true),
     );
-    await tester.tap(find.text('Demo outpoint · Block 900001'));
-    expect(taps, 1);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.textContaining('· Block 900001'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullIdentifierSheet>(
+      find.byType(BullIdentifierSheet),
+    );
+    expect(sheet.value, '$txId:0');
   });
 
   _testSemantics('invalid chain warns and offers the server action', (
@@ -79,18 +82,19 @@ void main() {
     await _pump(
       tester,
       SpHeaderValidationPage(
-        title: 'Header validation',
-        status: 'Invalid chain',
-        tone: BullStatusTone.error,
-        progress: null,
-        progressLabel: 'Block 9 / 10',
-        percentLabel: '90%',
-        warning: (title: 'Wrong chain', body: 'Switch to another server'),
-        actionLabel: 'Server settings',
-        onAction: () => opened++,
+        status: SpHeaderValidationDisplay.invalidChain,
+        progress: 0.9,
+        currentBlock: 9,
+        totalBlock: 10,
+        onOpenSettings: () => opened++,
       ),
     );
-    expect(find.text('Switch to another server'), findsOneWidget);
+    expect(
+      find.text(
+        'This server does not follow the real Bitcoin chain. Switch to another Electrum server in the settings.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('90%'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Server settings'));
     expect(opened, 1);
@@ -103,24 +107,9 @@ void main() {
       await _pump(
         tester,
         SpReceivePage(
-          copy: const (
-            title: 'Receive',
-            reusableTab: 'Silent Payment',
-            taprootTab: 'Taproot',
-            reusableStatus: 'Manual scan required',
-            reusableInfo: 'This address is reusable.',
-            reusableUnavailable: 'Address unavailable',
-            taprootHeadline: 'A standard address',
-            taprootInfo: 'Standard Bitcoin address',
-            generate: 'Generate address',
-            generateNew: 'Generate new address',
-            qrLabel: 'QR Code',
-            shareLabel: 'Share',
-            copyLabel: 'Copy',
-            copiedMessage: 'Copied to clipboard',
-          ),
           reusableAddress: 'sp1qdemo-page-test-invalid',
           taprootAddress: '',
+          isAutoScanEnabled: false,
           isLoading: false,
           onGenerate: () => generated++,
         ),
@@ -152,24 +141,19 @@ void main() {
     await _pump(
       tester,
       SpScanPage(
-        title: 'Scan',
-        autoScan: (isEnabled: false, label: 'Automatic scanning is off'),
+        autoScanEnabled: false,
         content: SpScanStartSection(
-          minBirthday: 899000,
+          minBirthday: 895000,
           tip: 900000,
-          ticks: const [(height: 899500, label: 'Demo stop')],
-          prompt: 'Choose where to start scanning',
-          heightLabel: 'Block height',
-          startLabel: (height) => 'Start scan from $height',
           onStart: (selected) => height = selected,
         ),
       ),
     );
-    expect(find.bySemanticsLabel('Start scan from 899000'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Demo stop'));
+    expect(find.bySemanticsLabel('Start scan from 895000'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('1 week'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Start scan from 899500'));
-    expect(height, 899500);
+    await tester.tap(find.bySemanticsLabel('Start scan from 898992'));
+    expect(height, 898992);
   });
 
   _testSemantics('settings rows dispatch and a disabled delete stays inert', (
@@ -180,26 +164,10 @@ void main() {
     await _pump(
       tester,
       SpSettingsPage(
-        copy: const (
-          title: 'Silent Payments',
-          serversTitle: 'Server settings',
-          serversSubtitle: 'Blindbit and Electrum',
-          minScanTitle: 'Minimum scan amount',
-          autoScanTitle: 'Automatic scanning',
-          scanTitle: 'Scan',
-          headerValidationTitle: 'Header validation',
-          clearTitle: 'Clear scan state',
-          clearSubtitle: 'Keeps payments',
-          consoleTitle: 'Notifications',
-          deleteLabel: 'Delete wallet',
-        ),
-        minScanValue: '500 sats',
-        autoScan: (
-          subtitle: 'Off',
-          enabled: false,
-          onChanged: (value) => autoScan = value,
-        ),
-        headerValidation: (subtitle: 'Valid', tone: BullStatusTone.success),
+        minScanAmountSat: 500,
+        autoScanEnabled: false,
+        onAutoScanChanged: (value) => autoScan = value,
+        headerValidationStatus: SpHeaderValidationDisplay.valid,
         onBack: () {},
         onServers: () => opened.add('servers'),
         onMinScan: () => opened.add('min'),
@@ -217,7 +185,7 @@ void main() {
       'Scan',
       'Header validation',
       'Clear scan state',
-      'Notifications',
+      'Notifications (debug)',
     ]) {
       await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
@@ -225,9 +193,37 @@ void main() {
     expect(opened, ['servers', 'min', 'scan', 'headers', 'clear', 'console']);
     await tester.tap(find.byType(BullSwitch));
     expect(autoScan, isTrue);
-    await tester.ensureVisible(find.text('Delete wallet'));
-    await tester.tap(find.text('Delete wallet'), warnIfMissed: false);
+    await tester.ensureVisible(find.text('Delete Silent Payments wallet'));
+    await tester.tap(
+      find.text('Delete Silent Payments wallet'),
+      warnIfMissed: false,
+    );
     expect(opened, hasLength(6));
+  });
+
+  testWidgets('settings formats Hinglish minimum scan amount with localeName', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SpSettingsPage(
+        minScanAmountSat: 123456,
+        autoScanEnabled: false,
+        onAutoScanChanged: (_) {},
+        headerValidationStatus: SpHeaderValidationDisplay.valid,
+        onBack: () {},
+        onServers: () {},
+        onMinScan: () {},
+        onScan: () {},
+        onHeaderValidation: () {},
+        onClear: () {},
+        onConsole: () {},
+        onDelete: null,
+      ),
+      locale: const Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    );
+    expect(find.textContaining('1,23,456'), findsOneWidget);
+    expect(find.textContaining('123,456'), findsNothing);
   });
 
   _testSemantics('notifications sheet disables an empty clear', (tester) async {
@@ -253,25 +249,17 @@ void main() {
   _testSemantics('setup exposes wallet history selection and busy progress', (
     tester,
   ) async {
-    int? selected;
+    SpScanStartDisplay? selected;
     await _pump(
       tester,
       SpSetupPage(
-        title: 'Silent Payments',
-        headline: 'New Silent Payments wallet',
         isBusy: true,
-        scanStart: SpScanStartOptions(
-          label: 'Wallet history',
-          options: const [
-            (title: 'New wallet', subtitle: 'Start now'),
-            (title: 'Import existing wallet', subtitle: 'Choose a block'),
-          ],
-          selected: 0,
-          onChanged: (value) => selected = value,
-        ),
-        serversLabel: 'Server',
-        servers: const SizedBox.shrink(),
-        submit: BullButton.primary(label: 'Create', onPressed: () {}),
+        isCreating: false,
+        scanStart: SpScanStartDisplay.fromNow,
+        onScanStartChanged: (value) => selected = value,
+        servers: const [],
+        onEditServers: () {},
+        onCreate: () {},
       ),
     );
     expect(find.byType(BullLoader), findsOneWidget);
@@ -286,7 +274,7 @@ void main() {
       ),
     );
     await tester.tap(option);
-    expect(selected, 1);
+    expect(selected, SpScanStartDisplay.earlierBlock);
   });
 
   _testSemantics(
@@ -297,16 +285,11 @@ void main() {
       await _pump(
         tester,
         SpTransactionPage(
-          title: 'Transaction',
-          isIncoming: true,
-          status: 'Verifying',
-          isVerificationFailed: false,
-          amount: '42,000 sats',
-          rows: const [
-            BullDetailsTableItem(label: 'Direction', displayValue: 'Received'),
-          ],
-          transactionIdLabel: 'Transaction ID',
-          transactionId: const Text('Demo transaction'),
+          direction: SpTransactionDirectionDisplay.receive,
+          status: SpTransactionStatusDisplay.confirmedUnverified,
+          amountSat: 42000,
+          hideAmounts: false,
+          txId: '000000000000000000000000000000000000000000000000000000000000dead',
           onClose: () => closed++,
           onOpenValidation: () => validation++,
         ),
@@ -317,6 +300,26 @@ void main() {
       expect(closed, 1);
     },
   );
+
+  testWidgets('transaction formats Hinglish amounts with English grouping', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SpTransactionPage(
+        direction: SpTransactionDirectionDisplay.receive,
+        status: SpTransactionStatusDisplay.verified,
+        amountSat: 123456,
+        hideAmounts: false,
+        txId:
+            '000000000000000000000000000000000000000000000000000000000000dead',
+        onClose: () {},
+      ),
+      locale: const Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    );
+    expect(find.textContaining('123,456'), findsOneWidget);
+    expect(find.textContaining('1,23,456'), findsNothing);
+  });
 
   _testSemantics(
     'wallet detail dispatches its status, coins and named controls',
@@ -329,37 +332,27 @@ void main() {
       await _pump(
         tester,
         SpWalletDetailPage(
-          copy: const (
-            title: 'Silent Payment Wallet',
-            settings: 'Wallet settings',
-            coins: 'Coins',
-            receive: 'Receive',
-            send: 'Send',
-            empty: 'No activity',
-            loading: 'Loading',
-            pending: 'Pending',
-            today: 'Today',
-            yesterday: 'Yesterday',
-          ),
           balance: const Text('42,000 sats'),
           isLoading: false,
           historyByDay: const {},
-          status: (
-            label: 'Scan behind',
-            tone: BullStatusTone.warning,
-            onTap: () => scan++,
+          status: const SpWalletHeroScanStatus(
+            SpWalletScanStatusDisplay.behind,
           ),
           onRefresh: () async {},
           onBack: () {},
           onSettings: () => settings++,
           onCoins: () => coins++,
           onScan: () => scan++,
+          onHeaderValidation: () {},
           onReceive: () => received++,
           onSend: () => sent++,
         ),
       );
-      expect(find.text('No activity'), findsOneWidget);
-      await tester.tap(find.byTooltip('Wallet settings'));
+      expect(
+        find.text('Tap Scan to look for incoming silent payments'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
       await tester.tap(find.bySemanticsLabel('Scan behind'));
       await tester.tap(find.text('Coins'));
       await tester.tap(find.bySemanticsLabel('Receive'));

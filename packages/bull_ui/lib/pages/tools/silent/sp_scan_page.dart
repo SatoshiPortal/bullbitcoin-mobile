@@ -1,110 +1,291 @@
+import 'dart:async';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../overview/wallet_detail_history.dart';
 
+/// One labelled stop on the scan-start ruler.
+typedef SpScanHeightTick = ({int height, String label});
+
+enum _TickUnit { year, month, week }
+
+int _unitDays(_TickUnit unit) => switch (unit) {
+  _TickUnit.year => 365,
+  _TickUnit.month => 30,
+  _TickUnit.week => 7,
+};
+
+/// Builds the ruler stops for the first-scan start chooser, ordered leftmost
+/// (oldest) to rightmost (newest).
+List<SpScanHeightTick> spScanStartTicks({
+  required BullUiLocalizations loc,
+  required int tip,
+  required int minBirthday,
+  required int blocksPerDay,
+}) {
+  final offsets = <({_TickUnit unit, int count})>[
+    (unit: _TickUnit.year, count: 1),
+    for (var months = 6; months >= 1; months--)
+      (unit: _TickUnit.month, count: months),
+    for (var weeks = 3; weeks >= 1; weeks--)
+      (unit: _TickUnit.week, count: weeks),
+  ];
+
+  final ticks = <SpScanHeightTick>[
+    (label: loc.silentScanTickEarliest, height: minBirthday),
+  ];
+  final seen = <int>{minBirthday};
+  for (final o in offsets) {
+    final height = tip - o.count * _unitDays(o.unit) * blocksPerDay;
+    if (height <= minBirthday || height > tip || seen.contains(height)) {
+      continue;
+    }
+    seen.add(height);
+    final label = switch (o.unit) {
+      _TickUnit.year => loc.silentDurationYears(o.count),
+      _TickUnit.month => loc.silentDurationMonths(o.count),
+      _TickUnit.week => loc.silentDurationWeeks(o.count),
+    };
+    ticks.add((label: label, height: height));
+  }
+  return ticks;
+}
+
+/// Approximate a block count as a human-readable duration.
+String spBlocksToApproxDuration(
+  BullUiLocalizations loc,
+  int blocks, {
+  required int blocksPerDay,
+}) {
+  const hoursPerYear = 365 * 24;
+  const hoursPerMonth = 30 * 24;
+  var hours = blocks * 24 ~/ blocksPerDay;
+  final years = hours ~/ hoursPerYear;
+  hours %= hoursPerYear;
+  final months = hours ~/ hoursPerMonth;
+  hours %= hoursPerMonth;
+  final days = hours ~/ 24;
+  hours %= 24;
+
+  final units = <String>[
+    if (years > 0) loc.silentDurationYears(years),
+    if (months > 0) loc.silentDurationMonths(months),
+    if (days > 0) loc.silentDurationDays(days),
+    if (hours > 0) loc.silentDurationHours(hours),
+  ];
+  if (units.isEmpty) return loc.silentDurationLessThanHour;
+  return units.take(2).join(' ');
+}
+
+/// Compact human duration: "Xh Ym" / "Xm Ys" / "Xs".
+String spFormatDuration(BullUiLocalizations loc, int secs) {
+  final s = secs < 0 ? 0 : secs;
+  final hours = s ~/ 3600;
+  final mins = (s % 3600) ~/ 60;
+  final rem = s % 60;
+  if (hours > 0) return loc.silentDurationHoursMinutes('$hours', '$mins');
+  if (mins > 0) return loc.silentDurationMinutesSeconds('$mins', '$rem');
+  return loc.silentDurationSeconds('$rem');
+}
+
 /// Silent Payments scan (prototype `sp-scan`). Each section owns its bottom
 /// action, so the page leaves the scrolling and the footer to it.
 class SpScanPage extends StatelessWidget {
-  final String title;
   final Widget content;
-  final ({bool isEnabled, String label})? autoScan;
-  final Widget? warning;
+  final bool? autoScanEnabled;
+  final int? blindbitBlocksBehind;
   final VoidCallback? onBack;
 
   const SpScanPage({
     super.key,
-    required this.title,
     required this.content,
-    this.autoScan,
-    this.warning,
+    this.autoScanEnabled,
+    this.blindbitBlocksBehind,
     this.onBack,
   });
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: title,
-    onBack: onBack ?? () => Navigator.maybePop(context),
-    scrollable: false,
-    applyHorizontalPadding: false,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (autoScan case final status?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.page,
-              BullSpacing.xs,
-              BullSpacing.page,
-              0,
-            ),
-            child: Row(
-              children: [
-                BullStatusDot(
-                  tone: status.isEnabled
-                      ? BullStatusTone.success
-                      : BullStatusTone.neutral,
-                ),
-                const Gap(BullSpacing.xs),
-                Expanded(
-                  child: Text(
-                    status.label,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.textMuted,
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullPageShell(
+      title: loc.silentScan,
+      onBack: onBack ?? () => Navigator.maybePop(context),
+      scrollable: false,
+      applyHorizontalPadding: false,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (autoScanEnabled case final isEnabled?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.xs,
+                BullSpacing.page,
+                0,
+              ),
+              child: Row(
+                children: [
+                  BullStatusDot(
+                    tone: isEnabled
+                        ? BullStatusTone.success
+                        : BullStatusTone.neutral,
+                  ),
+                  const Gap(BullSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      isEnabled
+                          ? loc.silentScanAutoScanOn
+                          : loc.silentScanCaughtUpManualDetail,
+                      style: context.bullType.caption.copyWith(
+                        color: context.bull.textMuted,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        if (warning case final card?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.page,
-              BullSpacing.sm,
-              BullSpacing.page,
-              0,
+          if (blindbitBlocksBehind case final blocks?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                0,
+              ),
+              child: BullNotice(
+                body: loc.silentBlindbitBehindWarning(blocks),
+                tone: BullNoticeTone.warning,
+              ),
             ),
-            child: card,
-          ),
-        Expanded(child: content),
-      ],
-    ),
-  );
+          Expanded(child: content),
+        ],
+      ),
+    );
+  }
 }
 
 enum SpScanStatusKind { error, caughtUp, resume }
+
+enum SpScanPhaseDisplay { receiving, checkingSpends }
 
 /// A scan outcome or the scan waiting to run: the status as a display heading
 /// with its detail, and the action that follows from it.
 class SpScanStatusSection extends StatelessWidget {
   final SpScanStatusKind kind;
-  final String title;
-  final String? detail;
-  final String? duration;
-  final String? actionLabel;
+  final String? errorMessage;
+  final bool isTipUnavailable;
+  final bool isAutoScanEnabled;
+  final bool isInterrupted;
+  final int? blocksBehind;
+  final int blocksPerDay;
+  final int? lastDurationSecs;
   final VoidCallback? onAction;
-  final ({String label, VoidCallback onDismiss})? dismiss;
+  final VoidCallback? onDismiss;
 
-  const SpScanStatusSection({
+  const SpScanStatusSection.error({
     super.key,
-    required this.kind,
-    required this.title,
-    this.detail,
-    this.duration,
-    this.actionLabel,
-    this.onAction,
-    this.dismiss,
-  });
+    required String message,
+    required VoidCallback onRetry,
+  }) : kind = SpScanStatusKind.error,
+       errorMessage = message,
+       isTipUnavailable = false,
+       isAutoScanEnabled = false,
+       isInterrupted = false,
+       blocksBehind = null,
+       blocksPerDay = 144,
+       lastDurationSecs = null,
+       onAction = onRetry,
+       onDismiss = null;
+
+  const SpScanStatusSection.tipUnavailable({
+    super.key,
+    required VoidCallback onRetry,
+  }) : kind = SpScanStatusKind.error,
+       errorMessage = null,
+       isTipUnavailable = true,
+       isAutoScanEnabled = false,
+       isInterrupted = false,
+       blocksBehind = null,
+       blocksPerDay = 144,
+       lastDurationSecs = null,
+       onAction = onRetry,
+       onDismiss = null;
+
+  const SpScanStatusSection.caughtUp({
+    super.key,
+    required this.isAutoScanEnabled,
+    required this.lastDurationSecs,
+    required VoidCallback this.onDismiss,
+    required VoidCallback onScan,
+  }) : kind = SpScanStatusKind.caughtUp,
+       errorMessage = null,
+       isTipUnavailable = false,
+       isInterrupted = false,
+       blocksBehind = null,
+       blocksPerDay = 144,
+       onAction = onScan;
+
+  const SpScanStatusSection.resume({
+    super.key,
+    required this.isInterrupted,
+    required this.blocksBehind,
+    this.blocksPerDay = 144,
+    this.lastDurationSecs,
+    required VoidCallback onScan,
+  }) : kind = SpScanStatusKind.resume,
+       errorMessage = null,
+       isTipUnavailable = false,
+       isAutoScanEnabled = false,
+       onAction = onScan,
+       onDismiss = null;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
+    final loc = BullUiLocalizations.of(context);
     final tone = switch (kind) {
       SpScanStatusKind.error => BullStatusTone.error,
       SpScanStatusKind.caughtUp => BullStatusTone.success,
       SpScanStatusKind.resume => BullStatusTone.neutral,
+    };
+    final title = switch (kind) {
+      SpScanStatusKind.error =>
+        isTipUnavailable
+            ? loc.silentScanTipUnavailable
+            : (errorMessage ?? loc.oopsSomethingWentWrong),
+      SpScanStatusKind.caughtUp =>
+        isAutoScanEnabled
+            ? loc.silentScanSyncedAutoOn
+            : loc.silentScanSyncedManual,
+      SpScanStatusKind.resume =>
+        isInterrupted
+            ? loc.silentScanResumeInterrupted
+            : blocksBehind != null
+            ? loc.silentScanBlocksBehind(blocksBehind ?? 0)
+            : loc.silentWalletScanUnknown,
+    };
+    final detail = switch (kind) {
+      SpScanStatusKind.resume when !isInterrupted && blocksBehind != null =>
+        loc.silentScanApproxDuration(
+          spBlocksToApproxDuration(
+            loc,
+            blocksBehind ?? 0,
+            blocksPerDay: blocksPerDay,
+          ),
+        ),
+      _ => null,
+    };
+    final duration = lastDurationSecs == null
+        ? null
+        : loc.silentScanScannedIn(spFormatDuration(loc, lastDurationSecs ?? 0));
+    final actionLabel = switch (kind) {
+      SpScanStatusKind.error => loc.retry,
+      SpScanStatusKind.caughtUp =>
+        isAutoScanEnabled ? null : loc.silentScanStartButton,
+      SpScanStatusKind.resume =>
+        isInterrupted ? loc.silentScanResumeButton : loc.silentScanStartButton,
     };
     final muted = type.body.copyWith(color: colors.textMuted);
     final summary = SingleChildScrollView(
@@ -151,21 +332,22 @@ class SpScanStatusSection extends StatelessWidget {
         ],
       ),
     );
+    final dismiss = onDismiss;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: switch (dismiss) {
-            final action? => Semantics(
+            final callback? => Semantics(
               container: true,
               explicitChildNodes: true,
               button: true,
               enabled: true,
-              label: action.label,
-              onTap: action.onDismiss,
+              label: loc.silentScanDismissSummary,
+              onTap: callback,
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: (_) => action.onDismiss(),
+                onPointerDown: (_) => callback(),
                 child: summary,
               ),
             ),
@@ -179,27 +361,19 @@ class SpScanStatusSection extends StatelessWidget {
   }
 }
 
-typedef SpScanHeightTick = ({int height, String label});
-
 /// Where the first scan starts: a slider between the earliest birthday and the
 /// tip, quick picks, and the exact height.
 class SpScanStartSection extends StatefulWidget {
   final int minBirthday;
   final int tip;
-  final List<SpScanHeightTick> ticks;
-  final String prompt;
-  final String heightLabel;
-  final String Function(int) startLabel;
+  final int blocksPerDay;
   final ValueChanged<int> onStart;
 
   const SpScanStartSection({
     super.key,
     required this.minBirthday,
     required this.tip,
-    required this.ticks,
-    required this.prompt,
-    required this.heightLabel,
-    required this.startLabel,
+    this.blocksPerDay = 144,
     required this.onStart,
   });
 
@@ -226,6 +400,13 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
+    final ticks = spScanStartTicks(
+      loc: loc,
+      tip: widget.tip,
+      minBirthday: widget.minBirthday,
+      blocksPerDay: widget.blocksPerDay,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -241,7 +422,7 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  widget.prompt,
+                  loc.silentScanChooseStartMessage,
                   style: context.bullType.body.copyWith(
                     color: colors.textMuted,
                   ),
@@ -264,7 +445,7 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
                   spacing: BullSpacing.xs,
                   runSpacing: BullSpacing.xs,
                   children: [
-                    for (final tick in widget.ticks)
+                    for (final tick in ticks)
                       BullButton.secondary(
                         size: BullButtonSize.small,
                         compact: true,
@@ -276,7 +457,7 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
                 ),
                 const Gap(BullSpacing.lg),
                 BullSectionHeader(
-                  title: widget.heightLabel,
+                  title: loc.silentScanBlockHeightLabel,
                   padding: const EdgeInsetsDirectional.only(
                     bottom: BullSpacing.xs,
                   ),
@@ -295,7 +476,7 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
           ),
         ),
         _BottomAction(
-          label: widget.startLabel(_height),
+          label: loc.silentScanStartFromButton('$_height'),
           onPressed: () => widget.onStart(_height),
           primary: true,
         ),
@@ -307,24 +488,24 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
 /// A running scan (prototype `sp-scan`): the percentage as a display figure,
 /// the step and block, the bar, the elapsed and remaining times, and Stop.
 class SpScanProgressSection extends StatelessWidget {
-  final String? phase;
+  final SpScanPhaseDisplay? phase;
   final double progress;
-  final String percent;
-  final String count;
-  final Widget timing;
+  final int? currentBlock;
+  final int? targetBlock;
+  final DateTime? startTime;
+  final int? etaSecs;
   final String? error;
-  final String stopLabel;
   final VoidCallback onStop;
 
   const SpScanProgressSection({
     super.key,
-    this.phase,
+    required this.phase,
     required this.progress,
-    required this.percent,
-    required this.count,
-    required this.timing,
+    required this.currentBlock,
+    required this.targetBlock,
+    required this.startTime,
+    required this.etaSecs,
     this.error,
-    required this.stopLabel,
     required this.onStop,
   });
 
@@ -332,7 +513,27 @@ class SpScanProgressSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
-    final detail = [?phase, count].join(' · ');
+    final loc = BullUiLocalizations.of(context);
+    final phaseText = switch (phase) {
+      SpScanPhaseDisplay.receiving => loc.silentScanStep(
+        1,
+        2,
+        loc.silentScanPhaseReceiving,
+      ),
+      SpScanPhaseDisplay.checkingSpends => loc.silentScanStep(
+        2,
+        2,
+        loc.silentScanPhaseCheckingSpends,
+      ),
+      null => null,
+    };
+    final current = currentBlock;
+    final target = targetBlock;
+    final count = current != null && target != null
+        ? loc.silentScanBlockProgress('$current', '$target')
+        : loc.silentScanScanning;
+    final detail = [?phaseText, count].join(' · ');
+    final percent = loc.silentScanPercent('${(progress * 100).round()}');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -366,7 +567,7 @@ class SpScanProgressSection extends StatelessWidget {
                   ),
                 ),
                 const Gap(BullSpacing.lg),
-                timing,
+                _ScanTimings(startTime: startTime, etaSecs: etaSecs),
                 if (error case final message?) ...[
                   const Gap(BullSpacing.md),
                   BullText(
@@ -382,7 +583,65 @@ class SpScanProgressSection extends StatelessWidget {
             ),
           ),
         ),
-        _BottomAction(label: stopLabel, onPressed: onStop),
+        _BottomAction(label: loc.silentScanStopButton, onPressed: onStop),
+      ],
+    );
+  }
+}
+
+/// Live elapsed timer (ticks every second) plus the ETA, shown under the scan
+/// progress. It stops when the scan ends and this widget is disposed.
+class _ScanTimings extends StatefulWidget {
+  const _ScanTimings({required this.startTime, required this.etaSecs});
+  final DateTime? startTime;
+  final int? etaSecs;
+
+  @override
+  State<_ScanTimings> createState() => _ScanTimingsState();
+}
+
+class _ScanTimingsState extends State<_ScanTimings> {
+  static const _elapsedTick = Duration(seconds: 1);
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_elapsedTick, (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = widget.startTime;
+    final eta = widget.etaSecs;
+    final loc = BullUiLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (start != null)
+          BullSummaryRow.text(
+            label: loc.silentScanElapsedLabel,
+            value: spFormatDuration(
+              loc,
+              DateTime.now().difference(start).inSeconds,
+            ),
+            divider: eta != null,
+          ),
+        if (eta != null)
+          BullSummaryRow.text(
+            label: loc.silentScanRemainingLabel,
+            value: loc.silentScanApproxDuration(spFormatDuration(loc, eta)),
+            divider: false,
+          ),
       ],
     );
   }

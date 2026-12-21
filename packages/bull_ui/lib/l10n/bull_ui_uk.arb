@@ -365,5 +365,27 @@
   "merchantMapTitle": "Карта",
   "merchantMapSearchHint": "Пошук місць",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "Фільтрувати місця за категорією"
+  "coinsTitle": "Монети",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR-код",
+  "silentShare": "Поділитися",
+  "silentIncomingPayment": "Вхідний платіж",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Завантаження операцій.",
+  "transactionStatusPending": "Закінчення",
+  "transactionListToday": "Сьогодні",
+  "transactionListYesterday": "Погода",
+  "silentPaymentSourceSp": "Тихий платіж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Валюта за замовчуванням",
+  "silentScanBlocksBehind": "{count, plural, one{Відстає на {count} блок} few{Відстає на {count} блоки} many{Відстає на {count} блоків} other{Відстає на {count} блоку}}",
+  "silentDurationYears": "{count, plural, one{{count} рік} few{{count} роки} many{{count} років} other{{count} року}}",
+  "silentDurationMonths": "{count, plural, one{{count} місяць} few{{count} місяці} many{{count} місяців} other{{count} місяця}}",
+  "silentDurationWeeks": "{count, plural, one{{count} тиждень} few{{count} тижні} many{{count} тижнів} other{{count} тижня}}",
+  "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
+  "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
+  "merchantMapFilterTooltip": "Фільтрувати місця за категорією",
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
 }

@@ -4,37 +4,13 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "transactionStatusPending": "Pending",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
-  "transactionListLoadingTransactions": "Loading transactions…",
-  "@transactionListLoadingTransactions": {
-    "description": "Message displayed while loading transactions"
-  },
-  "transactionListToday": "Today",
-  "@transactionListToday": {
-    "description": "Date label for today's transactions"
-  },
-  "transactionListYesterday": "Yesterday",
-  "@transactionListYesterday": {
-    "description": "Date label for yesterday's transactions"
-  },
   "oopsSomethingWentWrong": "Oops! Something went wrong",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copyDialogButton": "Copy",
-  "@copyDialogButton": {
-    "description": "Button in modal dialog to copy value to clipboard"
-  },
   "amountLabel": "Amount",
   "@amountLabel": {
     "description": "Label for transaction amount display"
-  },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "cancel": "Cancel",
   "@cancel": {
@@ -52,10 +28,6 @@
   "@viewerTapToCopy": {
     "description": "Hint text in viewer detail dialogs"
   },
-  "viewerViewInExplorer": "View in explorer",
-  "@viewerViewInExplorer": {
-    "description": "Button to open address or transaction in block explorer"
-  },
   "viewerCopyLink": "Copy link",
   "@viewerCopyLink": {
     "description": "Button to copy the block explorer URL to clipboard"
@@ -63,10 +35,6 @@
   "transactionViewerTitle": "Transaction ID",
   "@transactionViewerTitle": {
     "description": "Title shown in the transaction viewer detail dialog"
-  },
-  "coinsTitle": "Coins",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
   },
   "silentFailureRequiresSuperuser": "Silent Payments requires superuser mode.",
   "@silentFailureRequiresSuperuser": {
@@ -120,373 +88,6 @@
   "@silentFailureAddressNetworkMismatch": {
     "description": "Silent Payments send failure: SP address network does not match the wallet"
   },
-  "silentReceive": "Receive",
-  "@silentReceive": {
-    "description": "Silent Payments: receive action label"
-  },
-  "silentSend": "Send",
-  "@silentSend": {
-    "description": "Silent Payments: send action label"
-  },
-  "silentScan": "Scan",
-  "@silentScan": {
-    "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
-  },
-  "silentBlockLabel": "Block {height}",
-  "@silentBlockLabel": {
-    "description": "Silent Payments: block height label",
-    "placeholders": {
-      "height": {
-        "type": "String"
-      }
-    }
-  },
-  "silentUnconfirmed": "Unconfirmed",
-  "@silentUnconfirmed": {
-    "description": "Silent Payments: unconfirmed status"
-  },
-  "silentConfirmed": "Confirmed",
-  "@silentConfirmed": {
-    "description": "Silent Payments: confirmed status"
-  },
-  "silentVerifying": "Verifying",
-  "@silentVerifying": {
-    "description": "Silent Payments: confirmed but still verifying status"
-  },
-  "silentVerificationFailed": "Verification failed",
-  "@silentVerificationFailed": {
-    "description": "Silent Payments: failed transaction verification status"
-  },
-  "silentHeaderValidationTitle": "Header validation",
-  "@silentHeaderValidationTitle": {
-    "description": "Silent Payments: header validation screen title"
-  },
-  "silentHeaderValidationDescription": "Bitcoin headers and transaction inclusion proofs are being verified. Payments remain in Verifying until this process completes.",
-  "@silentHeaderValidationDescription": {
-    "description": "Silent Payments: header validation process explanation"
-  },
-  "silentHeaderValidationReplay": "Checking saved headers",
-  "@silentHeaderValidationReplay": {
-    "description": "Silent Payments: header validation replay phase"
-  },
-  "silentHeaderValidationInitialSync": "Syncing headers",
-  "@silentHeaderValidationInitialSync": {
-    "description": "Silent Payments: header validation initial sync phase"
-  },
-  "silentHeaderValidationValid": "Headers are verified",
-  "@silentHeaderValidationValid": {
-    "description": "Silent Payments: header validation valid state"
-  },
-  "silentHeaderValidationFailed": "Header verification failed",
-  "@silentHeaderValidationFailed": {
-    "description": "Silent Payments: header validation failed state"
-  },
-  "silentHeaderValidationIdle": "Waiting for header validation",
-  "@silentHeaderValidationIdle": {
-    "description": "Silent Payments: header validation idle state"
-  },
-  "silentSent": "Sent",
-  "@silentSent": {
-    "description": "Silent Payments: sent status"
-  },
-  "silentReceived": "Received",
-  "@silentReceived": {
-    "description": "Silent Payments: received status"
-  },
-  "silentSelfSend": "Self-send",
-  "@silentSelfSend": {
-    "description": "Silent Payments: self-send status"
-  },
-  "silentWalletDetailTitle": "Silent Payment Wallet",
-  "@silentWalletDetailTitle": {
-    "description": "Silent Payments wallet detail screen title"
-  },
-  "silentScanBlockProgress": "Block {current} / {total}",
-  "@silentScanBlockProgress": {
-    "description": "Silent Payments: block progress during a scan or header validation",
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
-  "@silentActivityEmpty": {
-    "description": "Silent Payments: empty activity hint"
-  },
-  "silentReceiveTabTaproot": "Taproot",
-  "@silentReceiveTabTaproot": {
-    "description": "Silent Payments: receive tab for the taproot address"
-  },
-  "silentReceiveManualScanRequired": "Manual scan required",
-  "@silentReceiveManualScanRequired": {
-    "description": "Silent Payments: reusable address manual scan notice title"
-  },
-  "silentReceiveReusableInfo": "This address is reusable. Incoming payments appear after they confirm and are scanned.",
-  "@silentReceiveReusableInfo": {
-    "description": "Silent Payments: reusable address info"
-  },
-  "silentReceiveReusableUnavailable": "Reusable address unavailable. Pull to refresh or reopen the wallet.",
-  "@silentReceiveReusableUnavailable": {
-    "description": "Silent Payments: reusable address unavailable message"
-  },
-  "silentReceiveTaprootInfo": "Standard Bitcoin address. Funds appear immediately on-chain. Generate a new one for each payment to avoid address reuse.",
-  "@silentReceiveTaprootInfo": {
-    "description": "Silent Payments: taproot address info"
-  },
-  "silentReceiveGenerateNewAddress": "Generate new address",
-  "@silentReceiveGenerateNewAddress": {
-    "description": "Silent Payments: generate a new taproot address button"
-  },
-  "silentReceiveGenerateAddress": "Generate address",
-  "@silentReceiveGenerateAddress": {
-    "description": "Silent Payments: generate the first taproot address button"
-  },
-  "silentScanStopButton": "Stop",
-  "@silentScanStopButton": {
-    "description": "Silent Payments: stop scan button"
-  },
-  "silentScanScannedIn": "Scanned in {duration}",
-  "@silentScanScannedIn": {
-    "description": "Silent Payments: scan duration message",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanStartButton": "Start scan",
-  "silentScanDismissSummary": "Dismiss scan summary",
-  "@silentScanDismissSummary": {
-    "description": "Accessibility label for dismissing the duration of a completed Silent Payments scan."
-  },
-  "@silentScanStartButton": {
-    "description": "Silent Payments: start scan button"
-  },
-  "silentScanBlocksBehind": "{count, plural, =1{1 block behind} other{{count} blocks behind}}",
-  "@silentScanBlocksBehind": {
-    "description": "Silent Payments: how many blocks behind the chain tip",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentScanApproxDuration": "~{duration}",
-  "@silentScanApproxDuration": {
-    "description": "Silent Payments: approximate scan duration",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
-  "@silentScanChooseStartMessage": {
-    "description": "Silent Payments: start-height chooser message"
-  },
-  "silentScanBlockHeightLabel": "Block height",
-  "@silentScanBlockHeightLabel": {
-    "description": "Silent Payments: block height field label"
-  },
-  "silentScanStartFromButton": "Start scan from {height}",
-  "@silentScanStartFromButton": {
-    "description": "Silent Payments: start scan from a chosen height button",
-    "placeholders": {
-      "height": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanPhaseReceiving": "Receiving",
-  "@silentScanPhaseReceiving": {
-    "description": "Silent Payments: scan receive phase label"
-  },
-  "silentScanPhaseCheckingSpends": "Checking spends",
-  "@silentScanPhaseCheckingSpends": {
-    "description": "Silent Payments: scan spend phase label"
-  },
-  "silentScanStep": "Step {step} of {total}: {phase}",
-  "@silentScanStep": {
-    "description": "Silent Payments: two-step scan phase header",
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "phase": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanPercent": "{percent}%",
-  "@silentScanPercent": {
-    "description": "Silent Payments: percent progress during a scan or header validation",
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "silentScanScanning": "Scanning",
-  "@silentScanScanning": {
-    "description": "Silent Payments: scanning label when counts are unknown"
-  },
-  "silentScanTickEarliest": "Earliest",
-  "@silentScanTickEarliest": {
-    "description": "Silent Payments: earliest scan-start ruler stop"
-  },
-  "silentDurationYears": "{count, plural, =1{1 year} other{{count} years}}",
-  "@silentDurationYears": {
-    "description": "Silent Payments: duration in years",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentDurationMonths": "{count, plural, =1{1 month} other{{count} months}}",
-  "@silentDurationMonths": {
-    "description": "Silent Payments: duration in months",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentDurationWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
-  "@silentDurationWeeks": {
-    "description": "Silent Payments: duration in weeks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
-  "@silentDurationDays": {
-    "description": "Silent Payments: duration in days",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
-  "@silentDurationHours": {
-    "description": "Silent Payments: duration in hours",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentDurationLessThanHour": "less than an hour",
-  "@silentDurationLessThanHour": {
-    "description": "Silent Payments: duration under one hour"
-  },
-  "silentDurationHoursMinutes": "{hours}h {minutes}m",
-  "@silentDurationHoursMinutes": {
-    "description": "Silent Payments: compact hours and minutes",
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "silentDurationMinutesSeconds": "{minutes}m {seconds}s",
-  "@silentDurationMinutesSeconds": {
-    "description": "Silent Payments: compact minutes and seconds",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      },
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "silentDurationSeconds": "{seconds}s",
-  "@silentDurationSeconds": {
-    "description": "Silent Payments: compact seconds",
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "silentAddressTypeSilentPayment": "Silent Payment",
-  "@silentAddressTypeSilentPayment": {
-    "description": "Silent Payments: label for a silent payment address, on the badge and the receive tab"
-  },
-  "silentFeeLabel": "Fee",
-  "@silentFeeLabel": {
-    "description": "Silent Payments: fee label"
-  },
-  "silentCoinSourceSp": "SP",
-  "@silentCoinSourceSp": {
-    "description": "Silent Payments: coin source badge for silent payment coins"
-  },
-  "silentCoinSourceSegwit": "SW",
-  "@silentCoinSourceSegwit": {
-    "description": "Silent Payments: coin source badge for segwit coins"
-  },
-  "silentCoinSourceTaproot": "TR",
-  "@silentCoinSourceTaproot": {
-    "description": "Silent Payments: coin source badge for taproot coins"
-  },
-  "silentCoinSourceOther": "OTHER",
-  "@silentCoinSourceOther": {
-    "description": "Silent Payments: coin source badge for other coins"
-  },
-  "silentCoinsEmpty": "No coins yet",
-  "@silentCoinsEmpty": {
-    "description": "Silent Payments: empty coins message"
-  },
-  "silentCoinSubtitle": "{outpoint} · {status}",
-  "@silentCoinSubtitle": {
-    "description": "Silent Payments: coin list subtitle",
-    "placeholders": {
-      "outpoint": {
-        "type": "String"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "silentCoinStatusUnspent": "Unspent",
-  "@silentCoinStatusUnspent": {
-    "description": "Silent Payments: unspent coin status"
-  },
-  "silentCoinStatusSpent": "Spent",
-  "@silentCoinStatusSpent": {
-    "description": "Silent Payments: spent coin status"
-  },
-  "silentTransactionTitle": "Transaction",
-  "@silentTransactionTitle": {
-    "description": "Silent Payments: transaction details screen title"
-  },
-  "silentTransactionDateLabel": "Date",
-  "@silentTransactionDateLabel": {
-    "description": "Silent Payments: transaction date label"
-  },
-  "silentTransactionIdLabel": "Transaction ID",
-  "@silentTransactionIdLabel": {
-    "description": "Silent Payments: transaction id label"
-  },
-  "silentSettingsTitle": "Silent Payments Wallet Settings",
-  "@silentSettingsTitle": {
-    "description": "Silent Payments: settings screen title"
-  },
   "silentSettingsBackendConfig": "Server settings",
   "@silentSettingsBackendConfig": {
     "description": "Silent Payments: backend config section title"
@@ -518,29 +119,10 @@
   "silentSaveBackendConfigContent": "The wallet will reconnect using the selected servers. Scan progress and receive addresses are kept.",
   "silentMinScanAmount": "Minimum scan amount",
   "silentFailureBackendRollbackFailed": "Could not restore the previous wallet connection. Check the saved server settings before trying again.",
-  "silentMinScanAmountValue": "{amount} sats",
-  "@silentMinScanAmountValue": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "silentMinScanAmountTradeoff": "Lower amounts include smaller payments but can slow scanning. A higher minimum may miss payments below it.",
   "silentMinScanAmountRescan": "To look for earlier payments at a lower minimum, clear scan state and scan from before those payments.",
-  "silentScanTipUnavailable": "Couldn’t get the latest block from the scan server.",
-  "silentScanResumeInterrupted": "Scan unfinished",
-  "silentScanResumeButton": "Resume scan",
-  "silentWalletScanUpToDate": "Scan up to date",
-  "silentWalletScanBehind": "Scan behind",
-  "silentWalletScanRequired": "Scan needed",
-  "silentWalletScanUnknown": "Scan status unknown",
   "@silentSaveBackendConfigContent": {
     "description": "Silent Payments: save backend config dialog content"
-  },
-  "silentClearScanStateEntry": "Clear scan state",
-  "@silentClearScanStateEntry": {
-    "description": "Silent Payments: clear scan state settings entry"
   },
   "silentClearScanStateTitle": "Clear scan state?",
   "@silentClearScanStateTitle": {
@@ -553,10 +135,6 @@
   "silentClearScanStateSuccess": "Scan state cleared.",
   "@silentClearScanStateSuccess": {
     "description": "Silent Payments: clear scan state success message"
-  },
-  "silentDeleteWalletEntry": "Delete Silent Payments wallet",
-  "@silentDeleteWalletEntry": {
-    "description": "Silent Payments: delete wallet settings entry"
   },
   "silentDeleteWalletTitle": "Delete Silent Payments wallet?",
   "@silentDeleteWalletTitle": {
@@ -578,14 +156,6 @@
   "@silentNoNotifications": {
     "description": "Silent Payments: empty notifications console message"
   },
-  "silentSetupTitle": "New Silent Payments wallet",
-  "@silentSetupTitle": {
-    "description": "Silent Payments: headline of the create wallet screen"
-  },
-  "silentCreateButton": "Create",
-  "@silentCreateButton": {
-    "description": "Silent Payments: create wallet button"
-  },
   "silentTestButton": "Test",
   "@silentTestButton": {
     "description": "Silent Payments: test backend connection button"
@@ -602,170 +172,40 @@
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
   },
-  "silentBlockRowLabel": "Block",
-  "@silentBlockRowLabel": {
-    "description": "Silent Payments: block row label on the transaction details screen"
-  },
-  "silentSetupScanStartLabel": "Wallet history",
-  "@silentSetupScanStartLabel": {
-    "description": "Section label above the setup choice between a brand new SP wallet and importing one that already has history"
-  },
-  "silentSetupScanFromNowTitle": "New wallet",
-  "@silentSetupScanFromNowTitle": {
-    "description": "Setup option: create a fresh SP wallet with no history to scan"
-  },
-  "silentSetupScanFromNowSubtitle": "Starts watching from the current block. No scan needed.",
-  "@silentSetupScanFromNowSubtitle": {
-    "description": "Explains the new wallet setup option"
-  },
-  "silentSetupScanEarlierTitle": "Import existing wallet",
-  "@silentSetupScanEarlierTitle": {
-    "description": "Setup option: the SP wallet already received funds, so its history must be scanned"
-  },
-  "silentSetupScanEarlierSubtitle": "Choose where scanning starts on the next screen.",
-  "@silentSetupScanEarlierSubtitle": {
-    "description": "Explains the import setup option"
-  },
-  "silentHeaderValidationReconnecting": "Reconnecting",
-  "@silentHeaderValidationReconnecting": {
-    "description": "Shown while a dropped header sync connection is being retried, before it is treated as a real verification failure"
-  },
   "silentScanAutoScanOn": "Automatic scanning is on",
   "@silentScanAutoScanOn": {
     "description": "Shown on the scan screen when the wallet is caught up: further scanning happens on its own, no tap needed"
-  },
-  "silentAutoScanEntry": "Automatic scanning",
-  "@silentAutoScanEntry": {
-    "description": "Settings row with a switch that turns automatic Silent Payments scanning on or off"
-  },
-  "silentAutoScanOffSubtitle": "Off, you start every scan",
-  "@silentAutoScanOffSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is off"
-  },
-  "silentAutoScanOnSubtitle": "On, new blocks are scanned as they arrive",
-  "@silentAutoScanOnSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is on"
-  },
-  "silentScanCaughtUpManualDetail": "Automatic scanning is off, so you start each scan.",
-  "@silentScanCaughtUpManualDetail": {
-    "description": "Explains that scanning will not resume by itself because the user turned it off"
-  },
-  "silentScanSyncedAutoOn": "Auto scan enabled, synced",
-  "@silentScanSyncedAutoOn": {
-    "description": "Scan screen message when the wallet is up to date and scanning continues on its own"
-  },
-  "silentScanSyncedManual": "Synced, automatic scanning is off",
-  "@silentScanSyncedManual": {
-    "description": "Scan screen message when the wallet is up to date but the user starts each scan"
-  },
-  "silentLastScannedAgo": "Last scanned {ago}",
-  "@silentLastScannedAgo": {
-    "description": "Nudge label showing how long ago the SP wallet was scanned, next to a Scan button",
-    "placeholders": {
-      "ago": {
-        "type": "String"
-      }
-    }
   },
   "silentFailureInvalidAddress": "This is not a valid bitcoin or silent payment address.",
   "@silentFailureInvalidAddress": {
     "description": "Silent Payments send failure: the recipient address is not recognized"
   },
-  "transactionListPending": "Pending",
-  "@transactionListPending": {
-    "description": "Date label for the pending transactions group"
-  },
   "silentFailureBroadcastUncertain": "Your transaction may already have been sent. Check your transaction history before trying again.",
   "@silentFailureBroadcastUncertain": {
     "description": "Silent Payments send failure: the broadcast outcome is unknown, so the user must check before retrying"
-  },
-  "silentBlindbitBehindWarning": "The scan server is {count} blocks behind the chain, so recent payments may be missing until it catches up.",
-  "@silentBlindbitBehindWarning": {
-    "description": "Warning on the SP wallet and scan screens when the Blindbit server tip is behind the header chain tip",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "silentHeaderValidationInvalidChain": "Electrum server sends a wrong chain",
-  "@silentHeaderValidationInvalidChain": {
-    "description": "SP header card title when the Electrum server serves a chain that contradicts the built-in checkpoint"
-  },
-  "silentHeaderValidationInvalidChainDetail": "This server does not follow the real Bitcoin chain. Switch to another Electrum server in the settings.",
-  "@silentHeaderValidationInvalidChainDetail": {
-    "description": "SP header card detail when the Electrum server serves a chain that contradicts the built-in checkpoint; tells the user to change server"
-  },
-  "copiedToClipboard": "Copied to clipboard",
-  "@copiedToClipboard": {
-    "description": "Generic toast message after copying a value to the clipboard"
-  },
-  "silentIncomingPayment": "Incoming payment",
-  "@silentIncomingPayment": {
-    "description": "Transaction details: Incoming payment"
-  },
-  "silentShare": "Share",
-  "@silentShare": {
-    "description": "Transaction details: Share"
-  },
-  "silentTransactionStatus": "Status",
-  "@silentTransactionStatus": {
-    "description": "Transaction details: Status"
   },
   "silentNetworkName": "Silent Payments",
   "@silentNetworkName": {
     "description": "Transaction details: Silent Payments"
   },
-  "silentPaymentSourceSp": "Silent Payment",
-  "@silentPaymentSourceSp": {
-    "description": "Provenance of an activity row with a Silent Payment output."
-  },
-  "silentPaymentSourceTaproot": "Taproot",
-  "@silentPaymentSourceTaproot": {
-    "description": "Provenance of an activity row without a Silent Payment output: the Taproot address."
-  },
-  "silentServerSection": "Server",
-  "@silentServerSection": {
-    "description": "Silent Payments: section header above the Blindbit and Electrum server rows"
-  },
   "silentDoneButton": "Done",
   "@silentDoneButton": {
     "description": "Silent Payments: closes the server sheet during wallet setup"
-  },
-  "silentServerSettingsSubtitle": "Blindbit and Electrum",
-  "@silentServerSettingsSubtitle": {
-    "description": "Silent Payments settings: subtitle of the Server settings row"
-  },
-  "silentClearScanStateSubtitle": "Keeps payments; rescan from a block you choose",
-  "@silentClearScanStateSubtitle": {
-    "description": "Silent Payments settings: subtitle of the Clear scan state row"
-  },
-  "silentReceiveTaprootHeadline": "A standard address",
-  "@silentReceiveTaprootHeadline": {
-    "description": "Silent Payments receive, Taproot tab: heading before an address is generated"
-  },
-  "silentScanElapsedLabel": "Elapsed",
-  "@silentScanElapsedLabel": {
-    "description": "Silent Payments scan: label of the elapsed time row"
-  },
-  "silentScanRemainingLabel": "Remaining",
-  "@silentScanRemainingLabel": {
-    "description": "Silent Payments scan: label of the estimated remaining time row"
   },
   "silentSatsUnit": "sats",
   "@silentSatsUnit": {
     "description": "Silent Payments: unit shown beside the minimum scan amount field"
   },
-  "silentCoinInspectLabel": "View outpoint {outpoint}, {amount}",
-  "@silentCoinInspectLabel": {
-    "description": "Silent Payments: accessibility label for a coin row that opens its full outpoint",
-    "placeholders": {
-      "outpoint": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
+  "silentSettingsTitle": "Silent Payments Wallet Settings",
+  "@silentSettingsTitle": {
+    "description": "Silent Payments: settings screen title"
+  },
+  "silentSetupTitle": "New Silent Payments wallet",
+  "@silentSetupTitle": {
+    "description": "Silent Payments: headline of the create wallet screen"
+  },
+  "silentScan": "Scan",
+  "@silentScan": {
+    "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
   }
 }

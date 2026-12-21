@@ -91,6 +91,20 @@ abstract final class AtlasFixtureVariants {
       'unavailable': 'Unavailable',
     },
     'exchange-access': _exchangeSettings,
+    'tools-sp-header-validation': {
+      'syncing': 'Syncing headers',
+      'failed': 'Header verification failed',
+      'invalid-chain': 'Wrong chain',
+    },
+    'tools-sp-receive': {
+      'empty': 'Empty Taproot',
+      'first': 'First Taproot address',
+      'second': 'Second Taproot address',
+    },
+    'tools-sp-setup': {
+      'new-wallet': 'New wallet',
+      'import-existing': 'Import existing wallet',
+    },
   };
 
   static const _exchangeSettings = {

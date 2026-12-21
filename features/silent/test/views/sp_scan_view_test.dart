@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullTopBar;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullTopBar, BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 
@@ -22,7 +23,10 @@ import 'package:silent/src/domain/entities/sp_wallet_data.dart';
 
 Widget _buildPage(SpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    BullUiLocalizations.delegate,
+    ...SilentLocalizations.localizationsDelegates,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
   home: BlocProvider<SpCubit>.value(value: cubit, child: const SpScanView()),
 );

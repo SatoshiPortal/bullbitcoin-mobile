@@ -1,14 +1,15 @@
-import 'package:silent/src/presentation/scan_start_ticks.dart';
-import 'package:silent/localizations.dart';
+import 'package:bull_ui/bull_ui.dart' show lookupBullUiLocalizations;
+import 'package:bull_ui/pages.dart'
+    show spBlocksToApproxDuration, spScanStartTicks;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final loc = lookupSilentLocalizations(const Locale('en'));
+  final loc = lookupBullUiLocalizations(const Locale('en'));
 
   group('scanStartTicks', () {
     test('maps each offset to a height, ordered oldest to newest', () {
-      final ticks = scanStartTicks(
+      final ticks = spScanStartTicks(
         loc: loc,
         tip: 900000,
         minBirthday: 709632,
@@ -33,7 +34,7 @@ void main() {
     test(
       'drops offsets that fall at or below the birthday on a short chain',
       () {
-        final ticks = scanStartTicks(
+        final ticks = spScanStartTicks(
           loc: loc,
           tip: 709700,
           minBirthday: 709632,
@@ -47,7 +48,7 @@ void main() {
 
   group('blocksToApproxDuration', () {
     String d(int blocks) =>
-        blocksToApproxDuration(loc, blocks, blocksPerDay: 144);
+        spBlocksToApproxDuration(loc, blocks, blocksPerDay: 144);
 
     test('shows the two most-significant non-zero units', () {
       expect(d(144 * 365), '1 year');

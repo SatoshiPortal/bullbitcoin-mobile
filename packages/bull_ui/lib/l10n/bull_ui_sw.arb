@@ -327,5 +327,23 @@
   "merchantMapRetry": "Jaribu Tena",
   "merchantMapSearchHint": "Tafuta maeneo",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria"
+  "coinsTitle": "Sarafu",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Msimbo wa QR",
+  "silentShare": "Shiriki",
+  "copyDialogButton": "Nakili",
+  "silentIncomingPayment": "Malipo yanayoingia",
+  "silentTransactionStatus": "Hali",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Inapakia miamala...",
+  "transactionStatusPending": "Inasubiri",
+  "transactionListToday": "Leo",
+  "transactionListYesterday": "Jana",
+  "silentPaymentSourceSp": "Malipo kimya",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
+  "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria",
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}"
 }
