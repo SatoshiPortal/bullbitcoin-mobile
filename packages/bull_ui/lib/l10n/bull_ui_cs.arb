@@ -196,7 +196,7 @@
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
   },
-  "coinsSelectedCount": "{count, plural, one{1 vybraná} few{{count} vybrané} many{{count} vybrané} other{{count} vybraných}}",
+  "coinsSelectedCount": "{count, plural, one{{count} vybraná} few{{count} vybrané} many{{count} vybrané} other{{count} vybraných}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
