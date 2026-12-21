@@ -34,4 +34,38 @@ void main() {
     final notice = tester.widget<BullNotice>(find.byType(BullNotice));
     expect(notice.tone, BullNoticeTone.warning);
   });
+
+  testWidgets('COP amount field has an accessible name from its caption', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: const [
+          ...ExchangeLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
+        supportedLocales: ExchangeLocalizations.supportedLocales,
+        home: FundCopInputView(
+          institutions: [
+            FundingInstitution.create(code: '001', name: 'Test Bank'),
+          ],
+          senderName: 'Alice Example',
+          busy: false,
+          onEvent: (_) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final l10n = ExchangeLocalizations.of(
+      tester.element(find.byType(FundCopInputView)),
+    );
+    final named = find.bySemanticsLabel(l10n.fundExchangeCopAmount);
+    expect(named, findsOneWidget);
+    final data = tester.getSemantics(named).getSemanticsData();
+    expect(data.flagsCollection.isTextField, isTrue);
+    semantics.dispose();
+  });
 }

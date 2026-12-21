@@ -116,9 +116,8 @@ class _FundCopInputViewState extends State<FundCopInputView> {
               ],
             ),
             const Gap(24.0),
-            _label(context, context.loc.fundExchangeCopAmount),
-            const Gap(8.0),
             BullTextFormField(
+              labelText: context.loc.fundExchangeCopAmount,
               controller: _amountController,
               focusNode: _amountNode,
               keyboardType: TextInputType.number,
