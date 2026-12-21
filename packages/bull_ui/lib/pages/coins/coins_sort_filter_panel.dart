@@ -65,9 +65,12 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
         children: [
           // The sheet draws the grab handle.
           // Prototype `wa-coin-filter .h2`: the display face at 30.
-          Text(
-            copy.title,
-            style: context.bullType.sheetTitle.copyWith(color: colors.text),
+          Semantics(
+            header: true,
+            child: Text(
+              copy.title,
+              style: context.bullType.sheetTitle.copyWith(color: colors.text),
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -110,11 +113,30 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
               runSpacing: 8,
               children: [
                 for (final label in widget.allLabels)
-                  GestureDetector(
-                    onTap: () => setState(() {
-                      if (!_labels.remove(label)) _labels.add(label);
-                    }),
-                    child: _toggleChip(context, label, _labels.contains(label)),
+                  Semantics(
+                    button: true,
+                    selected: _labels.contains(label),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() {
+                        if (!_labels.remove(label)) _labels.add(label);
+                      }),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: BullSizes.touchTarget,
+                          minHeight: BullSizes.touchTarget,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: _toggleChip(
+                            context,
+                            label,
+                            _labels.contains(label),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
