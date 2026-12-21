@@ -40,7 +40,11 @@ final _quotedUri = RegExp(r'''['"]([^'"]+)['"]''');
 
 /// Extracts all URIs (primary and conditional) from `import`/`export`
 /// directives in [source] and returns boundary violations for [relativePosix].
-List<String> _checkPageDirectives(String relativePosix, String source) {
+List<String> _checkPageDirectives(
+  String relativePosix,
+  String source, {
+  bool ignoreAllowlists = false,
+}) {
   final offenders = <String>[];
   for (final stmt in _directiveStatement.allMatches(source)) {
     final body = stmt.group(1) ?? '';
@@ -81,8 +85,9 @@ List<String> _checkPageDirectives(String relativePosix, String source) {
             canonicalUri.startsWith('package:bull_ui/src/') ||
             canonicalUri == 'package:bull_ui/app_theme.dart';
         if (isInternal &&
-            !_fmInternalImportAllowlist.contains(relativePosix) &&
-            !_deferredUntilFmBarrelExport.contains(relativePosix)) {
+            (ignoreAllowlists ||
+                (!_fmInternalImportAllowlist.contains(relativePosix) &&
+                    !_deferredUntilFmBarrelExport.contains(relativePosix)))) {
           offenders.add('$relativePosix imports internal $canonicalUri');
         }
         continue;
@@ -102,7 +107,6 @@ const Set<String> _fmInternalImportAllowlist = {
   'lib/pages/onboarding/onboarding_physical_recovery_page.dart',
   'lib/pages/settings/log_settings_page.dart',
   'lib/pages/settings/network_settings_page.dart',
-  'lib/pages/settings/payjoin_settings_page.dart',
   'lib/pages/settings/settings_list_page.dart',
 };
 
@@ -113,7 +117,6 @@ const Set<String> _deferredUntilFmBarrelExport = {
   'lib/pages/coins/coins_page.dart',
   'lib/pages/exchange/exchange_dashboard_page.dart',
   'lib/pages/tools/price_chart_content.dart',
-  'lib/pages/transactions/transaction_history_page.dart',
 };
 
 void main() {
@@ -152,13 +155,37 @@ void main() {
     final pages = Directory(pagesRoot);
 
     final offenders = <String>[];
+    final allowlistedSeen = <String>{};
     for (final file in pages.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final relative = p
           .relative(file.path, from: packageRoot)
           .replaceAll(Platform.pathSeparator, '/');
-      offenders.addAll(_checkPageDirectives(relative, file.readAsStringSync()));
+      final source = file.readAsStringSync();
+      offenders.addAll(_checkPageDirectives(relative, source));
+      if (_fmInternalImportAllowlist.contains(relative) ||
+          _deferredUntilFmBarrelExport.contains(relative)) {
+        final rawOffenders = _checkPageDirectives(
+          relative,
+          source,
+          ignoreAllowlists: true,
+        );
+        if (rawOffenders.isNotEmpty) allowlistedSeen.add(relative);
+      }
     }
+
+    final staleAllowlist = {
+      ..._fmInternalImportAllowlist,
+      ..._deferredUntilFmBarrelExport,
+    }.difference(allowlistedSeen).toList()..sort();
+
+    expect(
+      staleAllowlist,
+      isEmpty,
+      reason:
+          'Remove allowlisted pages that no longer import bull_ui internals:\n'
+          '${staleAllowlist.join('\n')}',
+    );
 
     expect(
       offenders,
