@@ -611,5 +611,22 @@
   "coreScreensConfirmButton": "Bestätigen",
   "swapContinueButton": "Fortfahren",
   "swapConfirmRetry": "Wiederholen",
-  "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie."
+  "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Genauen Betrag erhalten",
+  "swapSubtractFeesLabel": "Gebühren vom Betrag abziehen",
+  "sendAdvancedOptions": "Erweiterte Optionen",
+  "sendReplaceByFeeActivated": "Gebührenerhöhung aktiviert",
+  "sendSelectCoinsManually": "Coins manuell auswählen",
+  "swapFromLabel": "Von",
+  "swapValidationSelectFromWallet": "Bitte wähle die Quell-Wallet für den Swap aus.",
+  "swapToLabel": "An",
+  "swapValidationSelectToWallet": "Bitte wähle die Ziel-Wallet für den Swap aus.",
+  "swapAvailableBalance": "Verfügbares Guthaben",
+  "swapMaxButton": "MAX",
+  "swapExternalAddressHint": "Externe Wallet-Adresse eingeben.",
+  "swapWalletLoadFailed": "Deine Wallets konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "swapInsufficientFunds": "Unzureichendes Guthaben",
+  "swapErrorAmountBelowMinimum": "Betrag liegt unter dem Mindest-Swap-Betrag: {min} Sats.",
+  "swapErrorAmountAboveMaximum": "Höchstbetrag: {max} sats."
 }

@@ -1059,5 +1059,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "পুনরায় চেষ্টা করুন",
-  "destinationExpectedType": "একটি বৈধ {type} লিখুন বা স্ক্যান করুন।"
+  "destinationExpectedType": "একটি বৈধ {type} লিখুন বা স্ক্যান করুন।",
+  "swapTransferTitle": "সোয়াপ",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "নির্দিষ্ট পরিমাণ গ্রহণ করুন",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "পরিমাণ থেকে ফি বাদ দিন",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "উন্নত বিকল্পসমূহ",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee সক্রিয় হয়েছে",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "কয়েন ম্যানুয়ালি নির্বাচন করুন",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "থেকে",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "অনুগ্রহ করে যে ওয়ালেট থেকে সোয়াপ করবেন তা নির্বাচন করুন",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "প্রাপক",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "অনুগ্রহ করে যে ওয়ালেটে সোয়াপ করবেন তা নির্বাচন করুন",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "উপলব্ধ ব্যালান্স",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "সর্বোচ্চ",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "বহিরাগত ওয়ালেট ঠিকানা লিখুন",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "আপনার ওয়ালেটগুলি লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "swapInsufficientFunds": "অপর্যাপ্ত তহবিল",
+  "swapErrorAmountBelowMinimum": "পরিমাণ ন্যূনতম সোয়াপ পরিমাণের নিচে: {min} sats",
+  "swapErrorAmountAboveMaximum": "পরিমাণ সর্বোচ্চ সোয়াপ পরিমাণ অতিক্রম করেছে: {max} sats"
 }

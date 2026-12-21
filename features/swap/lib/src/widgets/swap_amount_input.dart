@@ -1,4 +1,3 @@
-import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -15,14 +14,14 @@ class SwapAmountInput extends StatelessWidget {
     final state = context.watch<TransferBloc>().state;
     final limits = state.swapLimits;
     final max = state.maxAmountSat;
-    final error = switch (state.amountValidationError) {
+    final SwapAmountError? error = switch (state.amountValidationError) {
       AmountValidationError.minimum when limits != null =>
-        context.swapCopyForLocale.swapErrorAmountBelowMinimum('${limits.min}'),
+        SwapAmountBelowMinimum(limits.min),
       AmountValidationError.maximum when limits != null =>
-        context.swapCopyForLocale.swapErrorAmountAboveMaximum('${limits.max}'),
+        SwapAmountAboveMaximum(limits.max),
       _ =>
         state.isInsufficientBalance
-            ? context.swapCopyForLocale.swapInsufficientFunds
+            ? const SwapAmountInsufficientFunds()
             : null,
     };
     return SwapAmountField(

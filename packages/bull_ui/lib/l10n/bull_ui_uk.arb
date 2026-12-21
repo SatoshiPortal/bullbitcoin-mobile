@@ -466,5 +466,22 @@
   "coreScreensConfirmButton": "Підтвердження",
   "swapContinueButton": "Продовжити",
   "swapConfirmRetry": "Повторити",
-  "destinationExpectedType": "Введіть або відскануйте дійсний {type}."
+  "destinationExpectedType": "Введіть або відскануйте дійсний {type}.",
+  "swapTransferTitle": "Обмін",
+  "swapReceiveExactAmountLabel": "Отримати точний розмір",
+  "swapSubtractFeesLabel": "Відрахування платежів від суми",
+  "sendAdvancedOptions": "Додаткові параметри",
+  "sendReplaceByFeeActivated": "Замініть активоване",
+  "sendSelectCoinsManually": "Виберіть монети вручну",
+  "swapFromLabel": "З",
+  "swapValidationSelectFromWallet": "Виберіть гаманець, з якого обміняти",
+  "swapToLabel": "До",
+  "swapValidationSelectToWallet": "Виберіть гаманець, на який обміняти",
+  "swapAvailableBalance": "Доступний баланс",
+  "swapMaxButton": "МАКС",
+  "swapExternalAddressHint": "Введіть адресу зовнішнього гаманця",
+  "swapWalletLoadFailed": "Не вдалося завантажити ваші гаманці. Перевірте підключення та спробуйте ще раз.",
+  "swapInsufficientFunds": "Недостатньо коштів",
+  "swapErrorAmountBelowMinimum": "Сума нижче мінімальна сума затиску: {min} сати",
+  "swapErrorAmountAboveMaximum": "Сума перевищила максимальну кількість ковпачок: {max} сати"
 }

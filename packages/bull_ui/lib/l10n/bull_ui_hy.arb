@@ -410,5 +410,22 @@
   "coreScreensConfirmButton": "Հաստատել",
   "swapContinueButton": "Շարունակել",
   "swapConfirmRetry": "Կրկին փորձել",
-  "destinationExpectedType": "Մուտքագրեք կամ սկանավորեք վավեր {type}։"
+  "destinationExpectedType": "Մուտքագրեք կամ սկանավորեք վավեր {type}։",
+  "swapTransferTitle": "Փոխանակում",
+  "swapReceiveExactAmountLabel": "Ստանալ ճշգրիտ գումարը",
+  "swapSubtractFeesLabel": "Հանել վճարները գումարից",
+  "sendAdvancedOptions": "Ընդլայնված ընտրանքներ",
+  "sendReplaceByFeeActivated": "Replace-by-fee-ն ակտիվացված է",
+  "sendSelectCoinsManually": "Ընտրել մետաղադրամները ձեռքով",
+  "swapFromLabel": "Ումից",
+  "swapValidationSelectFromWallet": "Խնդրում ենք ընտրել դրամապանակ, որտեղից փոխանակել",
+  "swapToLabel": "Ում",
+  "swapValidationSelectToWallet": "Խնդրում ենք ընտրել դրամապանակ, ուր փոխանակել",
+  "swapAvailableBalance": "Հասանելի մնացորդ",
+  "swapMaxButton": "ԱՌԱՎԵԼԱԳՈՒՅՆ",
+  "swapExternalAddressHint": "Մուտքագրեք արտաքին դրամապանակի հասցեն",
+  "swapWalletLoadFailed": "Չհաջողվեց բեռնել ձեր դրամապանակները։ Ստուգեք կապը և կրկին փորձեք։",
+  "swapInsufficientFunds": "Անբավարար միջոցներ",
+  "swapErrorAmountBelowMinimum": "Գումարը փոխանակման նվազագույն գումարից պակաս է․ {min} sats",
+  "swapErrorAmountAboveMaximum": "Գումարը գերազանցում է փոխանակման առավելագույն գումարը․ {max} sats"
 }

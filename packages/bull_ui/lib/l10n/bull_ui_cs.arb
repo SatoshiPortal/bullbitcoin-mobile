@@ -916,5 +916,53 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "Zkusit znovu",
-  "destinationExpectedType": "Zadejte nebo naskenujte platnou hodnotu {type}."
+  "destinationExpectedType": "Zadejte nebo naskenujte platnou hodnotu {type}.",
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "Získejte přesné množství",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Poplatky za odečtení z částky",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Pokročilé možnosti",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Nahradit aktivovaný",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Vyberte mince ručně",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapValidationSelectFromWallet": "Vyberte prosím peněženku, ze které se má swap provést",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "V",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Vyberte prosím peněženku, do které se má swap provést",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "Dostupné vyvážení",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapExternalAddressHint": "Zadejte externí peněženku adresu",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Vaše peněženky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+  "swapInsufficientFunds": "Nedostatek prostředků",
+  "swapErrorAmountBelowMinimum": "Množství je pod minimálním množstvím swapu: {min} seděly",
+  "swapErrorAmountAboveMaximum": "Množství překračuje maximální vyměnitelnou částku: {max} sedí"
 }

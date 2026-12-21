@@ -19,6 +19,7 @@ import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:atlas/viewer/atlas_map_preview.dart';
+import 'package:atlas/viewer/atlas_payment_destination.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
@@ -138,11 +139,12 @@ void main() {
     WidgetTester tester,
     Widget frame, {
     AppThemeType theme = AppThemeType.light,
+    Map<String, String> initialVariants = const {},
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final variants = <String, String>{};
+    final variants = <String, String>{...initialVariants};
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(theme),
@@ -4882,24 +4884,27 @@ void main() {
       tester.getBottomLeft(address).dy,
       lessThan(tester.getTopLeft(find.byType(SwapAmountField)).dy),
     );
-    final field = find.descendant(
-      of: address,
-      matching: find.byType(EditableText),
-    );
-    Future<void> enterAddress(String text) async {
-      await tester.enterText(field, text);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-    }
-
-    await enterAddress('not-an-address');
-    expect(find.text('Please enter a valid Liquid address'), findsOneWidget);
+    final editor = tester.widget<PaymentDestinationContent>(address);
+    expect(editor.validAddress, isNull);
+    expect(find.textContaining('Enter or scan a valid'), findsNothing);
     expect(
-      tester.widget<PaymentDestinationContent>(address).validAddress,
-      isNull,
+      tester
+          .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+          .disabled,
+      isTrue,
     );
-    await enterAddress(swapDemoLiquidAddress);
-    expect(find.text('Please enter a valid Liquid address'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Internal'));
+    await tester.pumpAndSettle();
+    expect(address, findsNothing);
+    expect(find.byTooltip('Reverse direction'), findsOneWidget);
+  });
+
+  testWidgets('external transfer reviews a recognized Liquid address', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'move-swap', 'external-valid');
+    await tester.pumpAndSettle();
+    final address = find.byType(PaymentDestinationContent);
     expect(find.text('Liquid address'), findsOneWidget);
     expect(
       tester.widget<PaymentDestinationContent>(address).validAddress,
@@ -4943,8 +4948,8 @@ void main() {
       );
       expect(editor.kind, recognized ? 'Liquid address' : null);
       expect(
-        editor.error,
-        recognized ? null : 'Please enter a valid Liquid address',
+        find.text('Enter or scan a valid Liquid address.'),
+        recognized ? findsNothing : findsOneWidget,
       );
       expect(
         editor.validAddress,
@@ -5047,33 +5052,46 @@ void main() {
     }
     await tester.pumpAndSettle();
     final address = find.byType(PaymentDestinationContent);
-    final field = find.descendant(
-      of: address,
-      matching: find.byType(EditableText),
-    );
-    Future<void> enter(String value) async {
-      await tester.enterText(field, value);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-    }
-
-    await enter(
-      '${swapDemoBitcoinAddress.substring(0, swapDemoBitcoinAddress.length - 1)}p',
-    );
-    final unlisted = tester.widget<PaymentDestinationContent>(address);
-    expect(unlisted.validAddress, isNull);
-    expect(unlisted.error, 'Please enter a valid Bitcoin address');
-
-    await enter(swapDemoBitcoinAddress);
-    final listed = tester.widget<PaymentDestinationContent>(address);
-    expect(listed.validAddress, isA<ReceiveAddressText>());
-    expect(listed.kind, 'Bitcoin address');
-    expect(listed.error, isNull);
-    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
-    await tester.pumpAndSettle();
-    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
-    expect(review.reviewDestination?.address, swapDemoBitcoinAddress);
+    final empty = tester.widget<PaymentDestinationContent>(address);
+    expect(empty.validAddress, isNull);
+    expect(empty.kind, isNull);
+    expect(find.textContaining('Enter or scan a valid'), findsNothing);
   });
+
+  for (final (variant, recognized) in [
+    ('external-liquid-valid', true),
+    ('external-liquid-invalid', false),
+  ]) {
+    testWidgets('external Bitcoin swap shows the $variant address', (
+      tester,
+    ) async {
+      await pumpVariant(tester, 'move-swap', variant);
+      await tester.pumpAndSettle();
+      final editor = tester.widget<PaymentDestinationContent>(
+        find.byType(PaymentDestinationContent),
+      );
+      expect(editor.kind, recognized ? 'Bitcoin address' : null);
+      expect(
+        find.text('Enter or scan a valid Bitcoin address.'),
+        recognized ? findsNothing : findsOneWidget,
+      );
+      expect(
+        editor.validAddress,
+        recognized ? isA<ReceiveAddressText>() : isNull,
+      );
+      final button = tester.widget<BullButton>(
+        find.widgetWithText(BullButton, 'CONTINUE'),
+      );
+      expect(button.disabled, !recognized);
+      if (!recognized) return;
+      await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
+      await tester.pumpAndSettle();
+      final review = tester.widget<SwapConfirmPage>(
+        find.byType(SwapConfirmPage),
+      );
+      expect(review.reviewDestination?.address, swapDemoBitcoinAddress);
+    });
+  }
 
   testWidgets('wallet settings opens autoswap and Back pops it', (
     tester,
@@ -5289,46 +5307,123 @@ void main() {
     );
   });
 
-  testWidgets('swap supports valid changed amounts and blocks while quoting', (
-    tester,
-  ) async {
+  testWidgets('swap continues to confirm and status details', (tester) async {
     await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
     await tester.pumpAndSettle();
-    final amount = find.descendant(
-      of: find.byType(SwapAmountField),
-      matching: find.byType(EditableText),
-    );
     final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
-    await tester.enterText(amount, '0');
-    await tester.pump();
-    expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
-    await tester.enterText(amount, '340001');
-    await tester.pump();
-    expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
-    expect(
-      tester.widget<SwapAmountField>(find.byType(SwapAmountField)).error,
-      'Insufficient Funds',
-    );
-    await tester.enterText(amount, '24999');
-    await tester.pump();
-    expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
-    expect(
-      tester.widget<SwapAmountField>(find.byType(SwapAmountField)).error,
-      'Amount is below minimum swap amount: 25000 sats',
-    );
-    await tester.enterText(amount, '100000');
-    await tester.pump();
     expect(tester.widget<BullButton>(continueButton).disabled, isFalse);
     await tester.tap(continueButton);
-    await tester.pump();
-    expect(tester.widget<SwapPage>(find.byType(SwapPage)).loading, isTrue);
-    expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
-    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(
       tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage)).amount,
-      '100,000 sats',
+      '125,000 sats',
     );
+    await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final status = tester.widget<TransactionPaymentStatus>(
+      find.byType(TransactionPaymentStatus),
+    );
+    expect(status.data.amountSat, 124481);
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
+    await tester.pumpAndSettle();
+    final details = tester.widget<TransactionDetailsViewPage>(
+      find.byType(TransactionDetailsViewPage),
+    );
+    final fees = details.rows.whereType<TransactionDetailsFeeRow>().single;
+    expect(fees.total, (label: 'Estimated total fees', value: '−919 sats'));
+    expect(fees.afterTotal.first, (
+      label: 'Lockup amount',
+      value: '−125,000 sats',
+    ));
+  });
+
+  testWidgets('swap blocks continue for an empty amount', (tester) async {
+    await pumpVariant(tester, 'move-swap', 'internal-zero');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+          .disabled,
+      isTrue,
+    );
+    expect(
+      tester.widget<SwapAmountField>(find.byType(SwapAmountField)).error,
+      isNull,
+    );
+  });
+
+  for (final (variant, error, message) in [
+    (
+      'internal-insufficient',
+      isA<SwapAmountInsufficientFunds>(),
+      'Insufficient Funds',
+    ),
+    (
+      'internal-liquid-insufficient',
+      isA<SwapAmountInsufficientFunds>(),
+      'Insufficient Funds',
+    ),
+    (
+      'internal-minimum',
+      isA<SwapAmountBelowMinimum>(),
+      'Amount is below minimum swap amount: 25000 sats',
+    ),
+  ]) {
+    testWidgets('swap reports the $variant amount and blocks continue', (
+      tester,
+    ) async {
+      await pumpVariant(tester, 'move-swap', variant);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SwapAmountField>(find.byType(SwapAmountField)).error,
+        error,
+      );
+      expect(find.text(message), findsOneWidget);
+      expect(
+        tester
+            .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+            .disabled,
+        isTrue,
+      );
+    });
+  }
+
+  testWidgets('swap blocks continue and edits while quoting', (tester) async {
+    await pumpVariant(tester, 'move-swap', 'internal-quoting');
+    await tester.pump(const Duration(milliseconds: 100));
+    final page = tester.widget<SwapPage>(find.byType(SwapPage));
+    expect(page.loading, isTrue);
+    expect(
+      tester
+          .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+          .disabled,
+      isTrue,
+    );
+    expect(
+      tester.widget<SwapAmountField>(find.byType(SwapAmountField)).readOnly,
+      isTrue,
+    );
+  });
+
+  testWidgets('swap continues a changed amount to confirm and details', (
+    tester,
+  ) async {
+    await pumpVariant(tester, 'move-swap', 'internal-100k');
+    await tester.pumpAndSettle();
+    expect(find.text('Insufficient Funds'), findsNothing);
+    final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
+    expect(tester.widget<BullButton>(continueButton).disabled, isFalse);
+    expect(tester.widget<SwapPage>(find.byType(SwapPage)).loading, isFalse);
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
+    expect(review.amount, '100,000 sats');
+    // The review prints the quote of the amount that was typed.
+    expect(review.internalReview?.amountSats, 99544);
+    expect(find.text('+99,544'), findsOneWidget);
+    expect(review.internalReview?.debitSats, 100400);
+    expect(find.text('−100,400 sats'), findsOneWidget);
     await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -5346,9 +5441,247 @@ void main() {
     expect(fees.afterTotal, [(label: 'Lockup amount', value: '−100,000 sats')]);
   });
 
-  testWidgets('swap reviews MAX after reversing and exact credit without RBF', (
+  Finder swapAmountEditor() => find.descendant(
+    of: find.byType(SwapAmountField),
+    matching: find.byType(EditableText),
+  );
+
+  testWidgets('swap continues a typed amount to its own quote', (tester) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+    await tester.pumpAndSettle();
+    await tester.enterText(swapAmountEditor(), '100000');
+    await tester.pumpAndSettle();
+    final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
+    expect(tester.widget<BullButton>(continueButton).disabled, isFalse);
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
+    expect(review.amount, '100,000 sats');
+    expect(review.internalReview?.amountSats, 99544);
+    expect(find.text('+99,544'), findsOneWidget);
+    await tester.tap(find.widgetWithText(BullButton, 'CONFIRM'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      tester
+          .widget<TransactionPaymentStatus>(
+            find.byType(TransactionPaymentStatus),
+          )
+          .data
+          .amountSat,
+      99544,
+    );
+  });
+
+  testWidgets(
+    'swap keeps a progressive input and recognizes the registered one',
+    (tester) async {
+      await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+      await tester.pumpAndSettle();
+      final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
+      for (final text in ['1', '10', '100', '1000', '10000']) {
+        await tester.enterText(swapAmountEditor(), text);
+        await tester.pump();
+        final field = tester.widget<SwapAmountField>(
+          find.byType(SwapAmountField),
+        );
+        expect(field.inputText, text);
+        expect(field.error, isNull);
+        expect(
+          tester.widget<EditableText>(swapAmountEditor()).controller.text,
+          text,
+        );
+        expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
+        expect(find.text('Insufficient Funds'), findsNothing);
+        expect(find.textContaining('minimum'), findsNothing);
+      }
+      await tester.enterText(swapAmountEditor(), '100000');
+      await tester.pump();
+      expect(tester.widget<BullButton>(continueButton).disabled, isFalse);
+      await tester.enterText(swapAmountEditor(), '1000000');
+      await tester.pump();
+      expect(tester.widget<BullButton>(continueButton).disabled, isTrue);
+      expect(
+        tester.widget<SwapAmountField>(find.byType(SwapAmountField)).error,
+        isNull,
+      );
+    },
+  );
+
+  testWidgets('swap shows no error for an unrecognized amount', (tester) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+    await tester.pumpAndSettle();
+    await tester.enterText(swapAmountEditor(), '123456');
+    await tester.pump();
+    final field = tester.widget<SwapAmountField>(find.byType(SwapAmountField));
+    expect(field.inputText, '123456');
+    expect(field.error, isNull);
+    expect(
+      tester
+          .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+          .disabled,
+      isTrue,
+    );
+    // The registered errors still come from their own typed amounts.
+    await tester.enterText(swapAmountEditor(), '340001');
+    await tester.pump();
+    expect(find.text('Insufficient Funds'), findsOneWidget);
+    await tester.enterText(swapAmountEditor(), '24999');
+    await tester.pump();
+    expect(find.textContaining('below minimum'), findsOneWidget);
+    await tester.enterText(swapAmountEditor(), '0');
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullButton>(find.widgetWithText(BullButton, 'CONTINUE'))
+          .disabled,
+      isTrue,
+    );
+  });
+
+  // A typed amount keeps the transfer kind, the destination and the fee mode.
+  for (final start in const [
+    'internal',
+    'internal-exact',
+    'internal-max',
+    'internal-liquid',
+    'internal-liquid-exact',
+    'internal-liquid-max',
+    'external-empty',
+    'external-empty-fee',
+    'external-empty-max',
+    'external-valid',
+    'external-valid-fee',
+    'external-valid-max',
+    'external-invalid',
+    'external-invalid-fee',
+    'external-invalid-max',
+    'external-liquid-valid',
+    'external-liquid-valid-fee',
+    'external-liquid-valid-max',
+    'external-liquid-invalid',
+    'external-liquid-empty-fee',
+  ]) {
+    testWidgets('swap keeps the family of $start through typed amounts', (
+      tester,
+    ) async {
+      await pumpFrame(
+        tester,
+        frameOf('move-swap')(entryOf('move-swap')),
+        initialVariants: {'move-swap': start},
+      );
+      await tester.pumpAndSettle();
+      SwapPage page() => tester.widget<SwapPage>(find.byType(SwapPage));
+      String? destination() {
+        final finder = find.byType(AtlasPaymentDestination);
+        return finder.evaluate().isEmpty
+            ? null
+            : tester.widget<AtlasPaymentDestination>(finder).value;
+      }
+
+      final external = start.startsWith('external');
+      final max = start.endsWith('-max');
+      final transfer = page().transferMode.value;
+      final feeMode = page().feeMode?.value;
+      final before = destination();
+      expect(transfer, external);
+      final continueButton = find.widgetWithText(BullButton, 'CONTINUE');
+      // The amount a registered variant quotes needs a recognized destination.
+      final quotes = !max && (!external || start.contains('-valid'));
+      for (final (text, quoted) in [
+        ('1', false),
+        ('10', false),
+        ('123456', false),
+        ('100000', quotes),
+        ('1000000', false),
+      ]) {
+        await tester.enterText(swapAmountEditor(), text);
+        await tester.pump();
+        final field = tester.widget<SwapAmountField>(
+          find.byType(SwapAmountField),
+        );
+        expect(field.inputText, text, reason: '$start, $text');
+        expect(field.error, isNull, reason: '$start, $text');
+        expect(
+          tester.widget<EditableText>(swapAmountEditor()).controller.text,
+          text,
+        );
+        expect(page().transferMode.value, transfer, reason: '$start, $text');
+        expect(page().feeMode?.value, feeMode, reason: '$start, $text');
+        expect(destination(), before, reason: '$start, $text');
+        expect(
+          tester.widget<BullButton>(continueButton).disabled,
+          !quoted,
+          reason: '$start, $text',
+        );
+      }
+      if (!quotes) return;
+      // The recognized amount reviews its own quote, to the same destination.
+      await tester.enterText(swapAmountEditor(), '100000');
+      await tester.pump();
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+      final review = tester.widget<SwapConfirmPage>(
+        find.byType(SwapConfirmPage),
+      );
+      expect(review.external, external);
+      expect(review.amount, '100,000 sats');
+    });
+  }
+
+  testWidgets('swap keeps the external destination when 100000 is typed', (
     tester,
   ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap')(entryOf('move-swap')),
+      initialVariants: {'move-swap': 'external-valid'},
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(swapAmountEditor(), '100000');
+    await tester.pump();
+    expect(
+      tester
+          .widget<AtlasPaymentDestination>(find.byType(AtlasPaymentDestination))
+          .value,
+      swapDemoLiquidAddress,
+    );
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
+    await tester.pumpAndSettle();
+    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
+    expect(review.external, isTrue);
+    expect(review.reviewDestination, isNotNull);
+  });
+
+  testWidgets('swap keeps the typed amount when the fee mode changes', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap')(entryOf('move-swap')),
+      initialVariants: {'move-swap': 'internal-100k'},
+    );
+    await tester.pumpAndSettle();
+    SwapPage page() => tester.widget<SwapPage>(find.byType(SwapPage));
+    expect(page().feeMode?.value, isFalse);
+    page().feeMode?.onChanged?.call(true);
+    await tester.pumpAndSettle();
+    var field = tester.widget<SwapAmountField>(find.byType(SwapAmountField));
+    expect(field.inputText, '100000');
+    expect(page().feeMode?.value, isTrue);
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
+    await tester.pumpAndSettle();
+    final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
+    expect(review.amount, '100,000 sats');
+    // An exact credit of 100,000 sats.
+    expect(review.internalReview?.amountSats, 100000);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    field = tester.widget<SwapAmountField>(find.byType(SwapAmountField));
+    expect(field.inputText, '100000');
+  });
+
+  testWidgets('swap reviews MAX after reversing', (tester) async {
     await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Reverse direction'));
@@ -5381,11 +5714,10 @@ void main() {
     );
     expect(maxAfterReverse.isMax, isTrue);
     expect(maxAfterReverse.inputText, '339600');
-    final amount = find.descendant(
-      of: find.byType(SwapAmountField),
-      matching: find.byType(EditableText),
-    );
-    await tester.enterText(amount, '125000');
+  });
+
+  testWidgets('swap reviews the exact credit without RBF', (tester) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
     await tester.pumpAndSettle();
     final semantics = tester.ensureSemantics();
     try {
@@ -5410,6 +5742,7 @@ void main() {
     }
     await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
+    final reviewPage = find.byType(SwapConfirmPage);
     final exactReview = tester.widget<SwapConfirmPage>(reviewPage);
     expect(exactReview.internalReview?.amountSats, 125000);
     expect(exactReview.internalReview?.debitSats, 125921);
@@ -5419,6 +5752,83 @@ void main() {
     expect(
       extra,
       isA<SwapQuoteFixture>().having((quote) => quote.rbf, 'RBF', isFalse),
+    );
+  });
+
+  testWidgets('swap opens advanced options sheet', (tester) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Advanced Options'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapAdvancedOptionsContent), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SwapAdvancedOptionsContent), findsNothing);
+  });
+
+  testWidgets('swap picks the destination wallet like the app', (tester) async {
+    await pumpFrame(tester, frameOf('move-swap')(entryOf('move-swap')));
+    await tester.pumpAndSettle();
+    SwapWalletPairField<String> pair() =>
+        tester.widget(find.byType(SwapWalletPairField<String>));
+    expect((pair().selectedFrom, pair().selectedTo), ('btc', 'liquid'));
+    // The current destination again changes nothing.
+    pair().onToChanged?.call('liquid');
+    await tester.pumpAndSettle();
+    expect((pair().selectedFrom, pair().selectedTo), ('btc', 'liquid'));
+    // The source as the destination swaps the pair.
+    pair().onToChanged?.call('btc');
+    await tester.pumpAndSettle();
+    expect((pair().selectedFrom, pair().selectedTo), ('liquid', 'btc'));
+    // As does another wallet as the source, but not the current one.
+    pair().onFromChanged('liquid');
+    await tester.pumpAndSettle();
+    expect((pair().selectedFrom, pair().selectedTo), ('liquid', 'btc'));
+    pair().onFromChanged('btc');
+    await tester.pumpAndSettle();
+    expect((pair().selectedFrom, pair().selectedTo), ('btc', 'liquid'));
+  });
+
+  testWidgets('external swap keeps its address through MAX and the fee mode', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap')(entryOf('move-swap')),
+      initialVariants: {'move-swap': 'external-valid'},
+    );
+    await tester.pumpAndSettle();
+    PaymentDestinationContent editor() =>
+        tester.widget(find.byType(PaymentDestinationContent));
+    SwapPage page() => tester.widget(find.byType(SwapPage));
+    expect(editor().validAddress, isA<ReceiveAddressText>());
+    // The fee control is offered here too and moves the mode.
+    expect(page().feeMode?.value, isTrue);
+    page().feeMode?.onChanged?.call(false);
+    await tester.pumpAndSettle();
+    expect(page().feeMode?.value, isFalse);
+    expect(editor().validAddress, isA<ReceiveAddressText>());
+    await tester.tap(find.text('MAX'));
+    await tester.pumpAndSettle();
+    expect(editor().validAddress, isA<ReceiveAddressText>());
+    expect(page().feeMode?.onChanged, isNull);
+    expect(
+      tester.widget<SwapAmountField>(find.byType(SwapAmountField)).isMax,
+      isTrue,
+    );
+    await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
+    await tester.pumpAndSettle();
+    final review = find.byType(SwapConfirmPage);
+    expect(
+      tester.widget<SwapConfirmPage>(review).reviewDestination?.address,
+      swapDemoLiquidAddress,
+    );
+    final extra = GoRouterState.of(tester.element(review)).extra;
+    expect(
+      extra,
+      isA<SwapQuoteFixture>()
+          .having((quote) => quote.amount, 'amount', 339600)
+          .having((quote) => quote.externalAddress, 'address', isNotNull),
     );
   });
 

@@ -277,7 +277,11 @@ export 'pages/move/swap_server_editor_content.dart'
         SwapServerTestOutcome;
 export 'pages/move/swap_page.dart'
     show
+        SwapAmountAboveMaximum,
+        SwapAmountBelowMinimum,
+        SwapAmountError,
         SwapAmountField,
+        SwapAmountInsufficientFunds,
         SwapAvailableBalance,
         SwapCurrencyQuote,
         SwapFormErrorContent,

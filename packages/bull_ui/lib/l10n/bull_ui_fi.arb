@@ -483,5 +483,22 @@
   "coreScreensConfirmButton": "Vahvista",
   "swapContinueButton": "Jatka",
   "swapConfirmRetry": "Yritä uudelleen",
-  "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}."
+  "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Vastaanota tarkka määrä",
+  "swapSubtractFeesLabel": "Vähennä kulut määrästä",
+  "sendAdvancedOptions": "Lisäasetukset",
+  "sendReplaceByFeeActivated": "Replace-by-fee aktivoitu",
+  "sendSelectCoinsManually": "Valitse kolikot manuaalisesti",
+  "swapFromLabel": "Lähteestä",
+  "swapValidationSelectFromWallet": "Valitse lompakko, josta swap tehdään",
+  "swapToLabel": "Kohteeseen",
+  "swapValidationSelectToWallet": "Valitse lompakko, johon swap tehdään",
+  "swapAvailableBalance": "Käytettävissä oleva saldo",
+  "swapMaxButton": "Maksimi",
+  "swapExternalAddressHint": "Syötä ulkoinen lompakon osoite",
+  "swapWalletLoadFailed": "Lompakoitasi ei voitu ladata. Tarkista yhteytesi ja yritä uudelleen.",
+  "swapInsufficientFunds": "Riittämättömät varat",
+  "swapErrorAmountBelowMinimum": "Määrä on alle minimisiirtomäärän: {min} sats",
+  "swapErrorAmountAboveMaximum": "Määrä ylittää suurimman sallitun siirtomäärän: {max} sats"
 }

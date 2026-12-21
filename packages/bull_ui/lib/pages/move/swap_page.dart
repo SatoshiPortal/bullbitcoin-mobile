@@ -1,14 +1,19 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show FocusManager, Form, FormField, FormState, WrapAlignment;
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 
 typedef SwapWalletOption<T> = ({
   T value,
-  String label,
+  String name,
   BullWalletBadgeKind badge,
-  String? balance,
+  int? balanceSats,
 });
+
+String _swapBalanceText(BitcoinUnit unit, int sats) => unit == BitcoinUnit.sats
+    ? FormatAmount.sats(sats)
+    : FormatAmount.btc(ConvertAmount.satsToBtc(sats));
 
 class SwapFormErrorContent extends StatelessWidget {
   final String message;
@@ -48,9 +53,7 @@ class SwapPage extends StatelessWidget {
     bottom: BullSpacing.md,
   );
 
-  final String title;
   final VoidCallback? onBack;
-  final String doneLabel;
   final bool initializing;
   final bool loading;
   final GlobalKey<FormState>? formKey;
@@ -60,16 +63,13 @@ class SwapPage extends StatelessWidget {
   final Widget balance;
   final Widget? consolidation;
   final Widget? error;
-  final ({String label, bool value, ValueChanged<bool>? onChanged})? feeMode;
-  final String continueLabel;
+  final ({bool value, ValueChanged<bool>? onChanged})? feeMode;
   final VoidCallback? onContinue;
-  final ({String label, bool active, VoidCallback onPressed})? advanced;
+  final ({bool active, VoidCallback onPressed})? advanced;
 
   const SwapPage({
     super.key,
-    required this.title,
     this.onBack,
-    required this.doneLabel,
     this.initializing = false,
     this.loading = false,
     this.formKey,
@@ -80,13 +80,13 @@ class SwapPage extends StatelessWidget {
     this.consolidation,
     this.error,
     this.feeMode,
-    required this.continueLabel,
     this.onContinue,
     this.advanced,
   });
 
   @override
   Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
     final options = advanced;
 
     return BullScaffold(
@@ -97,10 +97,10 @@ class SwapPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BullTopBar(
-              title: title,
+              title: copy.swapTransferTitle,
               onBack: onBack ?? () => Navigator.maybePop(context),
               actionIcon: options != null ? BullIcons.tune : null,
-              actionTooltip: options?.label,
+              actionTooltip: options != null ? copy.sendAdvancedOptions : null,
               actionBadge: options?.active ?? false,
               onAction: options?.onPressed,
             ),
@@ -111,7 +111,7 @@ class SwapPage extends StatelessWidget {
                 excludeFromSemantics: true,
                 onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
                 child: BullKeyboardActions(
-                  doneText: doneLabel,
+                  doneText: copy.doneButton,
                   disableScroll: true,
                   child: Form(
                     key: formKey,
@@ -248,65 +248,62 @@ class SwapPage extends StatelessWidget {
     );
   }
 
-  Widget _footer(BuildContext context, {required bool pinned}) => Padding(
-    padding: pinned ? _pinnedFooterPadding : _inlineFooterPadding,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (feeMode case final mode?) ...[
-          _SwapToggle(
-            label: mode.label,
-            value: mode.value,
-            onChanged: mode.onChanged,
+  Widget _footer(BuildContext context, {required bool pinned}) {
+    final copy = BullUiLocalizations.of(context);
+    return Padding(
+      padding: pinned ? _pinnedFooterPadding : _inlineFooterPadding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (feeMode case final mode?) ...[
+            _SwapToggle(
+              label: mode.value
+                  ? copy.swapReceiveExactAmountLabel
+                  : copy.swapSubtractFeesLabel,
+              value: mode.value,
+              onChanged: mode.onChanged,
+            ),
+            const Gap(BullSpacing.sm),
+          ],
+          BullButton.primary(
+            label: copy.swapContinueButton,
+            uppercase: true,
+            onPressed: onContinue,
           ),
-          const Gap(BullSpacing.sm),
         ],
-        BullButton.primary(
-          label: continueLabel,
-          uppercase: true,
-          onPressed: onContinue,
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Interactive `FROM` / optional `TO` wallet pair card backed by
 /// [BullTransferPairCard] and [showBullPickerItemsSheet].
 class SwapWalletPairField<T> extends StatelessWidget {
-  final String? fromLabel;
+  final BitcoinUnit unit;
   final T? selectedFrom;
   final List<SwapWalletOption<T>> fromWallets;
-  final String fromRequiredMessage;
   final ValueChanged<T> onFromChanged;
 
   final bool showTo;
-  final String? toLabel;
   final T? selectedTo;
   final List<SwapWalletOption<T>> toWallets;
-  final String? toRequiredMessage;
   final ValueChanged<T>? onToChanged;
 
-  final String? switchTooltip;
   final VoidCallback? onSwitch;
   final bool loading;
   final Widget? attachedDestination;
 
   const SwapWalletPairField({
     super.key,
-    this.fromLabel,
+    required this.unit,
     required this.selectedFrom,
     required this.fromWallets,
-    required this.fromRequiredMessage,
     required this.onFromChanged,
     this.showTo = true,
-    this.toLabel,
     this.selectedTo,
     this.toWallets = const [],
-    this.toRequiredMessage,
     this.onToChanged,
-    this.switchTooltip,
     this.onSwitch,
     this.loading = false,
     this.attachedDestination,
@@ -335,8 +332,11 @@ class SwapWalletPairField<T> extends StatelessWidget {
         for (final wallet in options)
           BullPickerItem<T>(
             value: wallet.value,
-            label: wallet.label,
-            subtitle: wallet.balance,
+            label: wallet.name,
+            subtitle: switch (wallet.balanceSats) {
+              final sats? => _swapBalanceText(unit, sats),
+              null => null,
+            },
             leading: BullWalletBadge(kind: wallet.badge, size: 28),
           ),
       ],
@@ -348,10 +348,15 @@ class SwapWalletPairField<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = BullUiLocalizations.of(context);
-    final sourceLabel = fromLabel ?? copy.sendFrom;
+    final sourceLabel = copy.swapFromLabel;
     final fromOption = _find(fromWallets, selectedFrom);
-    final destinationLabel = showTo ? (toLabel ?? copy.sendTo) : null;
+    final destinationLabel = showTo ? copy.swapToLabel : null;
     final onDestinationChanged = onToChanged;
+    final fromRequiredMessage = copy.swapValidationSelectFromWallet;
+    final toRequiredMessage = showTo ? copy.swapValidationSelectToWallet : null;
+    final switchTooltip = onSwitch != null
+        ? copy.swapReverseDirectionTooltip
+        : null;
     final toOption = destinationLabel == null
         ? null
         : _find(toWallets, selectedTo);
@@ -378,8 +383,11 @@ class SwapWalletPairField<T> extends StatelessWidget {
           errorText: field.errorText,
           from: BullTransferParty(
             directionLabel: sourceLabel,
-            name: fromOption?.label,
-            balance: fromOption?.balance,
+            name: fromOption?.name,
+            balance: switch (fromOption?.balanceSats) {
+              final sats? => _swapBalanceText(unit, sats),
+              null => null,
+            },
             badge: fromOption?.badge,
             placeholder: fromRequiredMessage,
             onTap: fromWallets.isEmpty
@@ -396,8 +404,11 @@ class SwapWalletPairField<T> extends StatelessWidget {
               ? null
               : BullTransferParty(
                   directionLabel: destinationLabel,
-                  name: toOption?.label,
-                  balance: toOption?.balance,
+                  name: toOption?.name,
+                  balance: switch (toOption?.balanceSats) {
+                    final sats? => _swapBalanceText(unit, sats),
+                    null => null,
+                  },
                   badge: toOption?.badge,
                   placeholder: toRequiredMessage,
                   onTap: onDestinationChanged == null || toWallets.isEmpty
@@ -444,6 +455,27 @@ class SwapWalletPairField<T> extends StatelessWidget {
   }
 }
 
+/// Why the typed swap amount cannot continue.
+sealed class SwapAmountError {
+  const SwapAmountError();
+}
+
+final class SwapAmountInsufficientFunds extends SwapAmountError {
+  const SwapAmountInsufficientFunds();
+}
+
+final class SwapAmountBelowMinimum extends SwapAmountError {
+  final int minSats;
+
+  const SwapAmountBelowMinimum(this.minSats);
+}
+
+final class SwapAmountAboveMaximum extends SwapAmountError {
+  final int maxSats;
+
+  const SwapAmountAboveMaximum(this.maxSats);
+}
+
 class SwapAmountField extends StatefulWidget {
   final BitcoinUnit canonicalUnit;
   final String inputText;
@@ -457,7 +489,7 @@ class SwapAmountField extends StatefulWidget {
   final List<SwapCurrencyQuote> currencies;
   final bool quotesLoading;
   final ValueChanged<BullAmountInputValue> onEntryChanged;
-  final String? error;
+  final SwapAmountError? error;
 
   const SwapAmountField({
     super.key,
@@ -500,78 +532,93 @@ class _SwapAmountFieldState extends State<SwapAmountField> {
   }
 
   @override
-  Widget build(BuildContext context) => BullAmountInput(
-    hero: true,
-    canonicalUnit: widget.canonicalUnit,
-    amountController: _controller,
-    focusNode: widget.focusNode,
-    readOnly: widget.readOnly,
-    defaultCurrencyCode: widget.defaultCurrencyCode,
-    isLiquid: widget.isLiquid,
-    isMax: widget.isMax,
-    maxLoading: widget.maxLoading,
-    maxAmountSat: widget.maxAmountSat,
-    currencies: [
-      for (final quote in widget.currencies)
-        BullAmountCurrency(
-          code: quote.code,
-          decimals: quote.decimals,
-          price: quote.price,
-          priceAt: quote.priceAt,
-          loading: widget.quotesLoading,
-        ),
-    ],
-    onEntryChanged: widget.onEntryChanged,
-    error: widget.error,
-  );
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return BullAmountInput(
+      hero: true,
+      canonicalUnit: widget.canonicalUnit,
+      amountController: _controller,
+      focusNode: widget.focusNode,
+      readOnly: widget.readOnly,
+      defaultCurrencyCode: widget.defaultCurrencyCode,
+      isLiquid: widget.isLiquid,
+      isMax: widget.isMax,
+      maxLoading: widget.maxLoading,
+      maxAmountSat: widget.maxAmountSat,
+      currencies: [
+        for (final quote in widget.currencies)
+          BullAmountCurrency(
+            code: quote.code,
+            decimals: quote.decimals,
+            price: quote.price,
+            priceAt: quote.priceAt,
+            loading: widget.quotesLoading,
+          ),
+      ],
+      onEntryChanged: widget.onEntryChanged,
+      error: switch (widget.error) {
+        SwapAmountInsufficientFunds() => copy.swapInsufficientFunds,
+        SwapAmountBelowMinimum(:final minSats) =>
+          copy.swapErrorAmountBelowMinimum('$minSats'),
+        SwapAmountAboveMaximum(:final maxSats) =>
+          copy.swapErrorAmountAboveMaximum('$maxSats'),
+        null => null,
+      },
+    );
+  }
 }
 
 class SwapAvailableBalance extends StatelessWidget {
-  final String label;
-  final String balance;
-  final String? maxLabel;
+  final BitcoinUnit unit;
+  final int? sats;
+  final bool loading;
   final VoidCallback? onMax;
 
   const SwapAvailableBalance({
     super.key,
-    required this.label,
-    required this.balance,
-    this.maxLabel,
+    required this.unit,
+    required this.sats,
+    required this.loading,
     required this.onMax,
   });
 
   @override
   Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
     final colors = context.bull;
     final caption = context.bullType.caption;
     final muted = caption.copyWith(color: colors.textMuted);
-    final max = maxLabel;
 
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: BullSpacing.xxs,
       children: [
-        Text(label, style: muted),
+        Text(copy.swapAvailableBalance, style: muted),
         Text(
-          balance,
+          // "…" only while the wallets load; a balance still missing after
+          // that is a failure, said plainly rather than shown as a load that
+          // never ends.
+          switch (sats) {
+            final sats? => _swapBalanceText(unit, sats),
+            null when loading => '…',
+            null => copy.swapWalletLoadFailed,
+          },
           style: muted.copyWith(
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        if (max != null && max.isNotEmpty) ...[
-          ExcludeSemantics(child: Text('·', style: muted)),
-          BullInlineTextButton(
-            onPressed: onMax,
-            child: Text(
-              max,
-              style: caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: onMax == null ? colors.textMuted : colors.primaryText,
-              ),
+        ExcludeSemantics(child: Text('·', style: muted)),
+        BullInlineTextButton(
+          onPressed: onMax,
+          child: Text(
+            copy.swapMaxButton,
+            style: caption.copyWith(
+              fontWeight: FontWeight.w700,
+              color: onMax == null ? colors.textMuted : colors.primaryText,
             ),
           ),
-        ],
+        ),
       ],
     );
   }

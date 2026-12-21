@@ -740,5 +740,22 @@
   "coreScreensConfirmButton": "Confirmar",
   "swapContinueButton": "Continuar",
   "swapConfirmRetry": "Reintentar",
-  "destinationExpectedType": "Introduce o escanea un valor válido ({type})."
+  "destinationExpectedType": "Introduce o escanea un valor válido ({type}).",
+  "swapTransferTitle": "Intercambio",
+  "swapReceiveExactAmountLabel": "Recibir cantidad exacta",
+  "swapSubtractFeesLabel": "Restar comisiones de la cantidad",
+  "sendAdvancedOptions": "Opciones Avanzadas",
+  "sendReplaceByFeeActivated": "Reemplazar por comisión activado",
+  "sendSelectCoinsManually": "Seleccionar monedas manualmente",
+  "swapFromLabel": "De",
+  "swapValidationSelectFromWallet": "Por favor seleccione una billetera de origen para el intercambio",
+  "swapToLabel": "A",
+  "swapValidationSelectToWallet": "Por favor seleccione una billetera de destino para el intercambio",
+  "swapReverseDirectionTooltip": "Invertir el sentido",
+  "swapAvailableBalance": "Saldo disponible",
+  "swapMaxButton": "MÁX",
+  "swapExternalAddressHint": "Ingrese la dirección de la billetera externa",
+  "swapInsufficientFunds": "Fondos insuficientes",
+  "swapErrorAmountBelowMinimum": "La cantidad está por debajo de la cantidad mínima de intercambio: {min} sats",
+  "swapErrorAmountAboveMaximum": "La cantidad excede la cantidad máxima de intercambio: {max} sats"
 }

@@ -966,5 +966,52 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "পুনৰ চেষ্টা কৰক",
-  "destinationExpectedType": "এটা বৈধ {type} দিয়ক বা স্কেন কৰক।"
+  "destinationExpectedType": "এটা বৈধ {type} দিয়ক বা স্কেন কৰক।",
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "নিৰ্দিষ্ট পৰিমাণ গ্ৰহণ কৰক",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "পৰিমাণৰপৰা মাচুল বিয়োগ কৰক",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "উন্নত বিকল্পসমূহ",
+  "sendReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
+  "sendSelectCoinsManually": "Coin হাতেৰে বাছক",
+  "swapFromLabel": "এৰপৰা",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "অনুগ্ৰহ কৰি ইয়াৰ পৰা Swap কৰিবলৈ এটা ৱালেট বাছনি কৰক",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "ইয়ালৈ",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "অনুগ্ৰহ কৰি ইয়ালৈ Swap কৰিবলৈ এটা ৱালেট বাছনি কৰক",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "উপলব্ধ বেলেঞ্চ",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "সৰ্বোচ্চ",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "বাহ্যিক ৱালেটৰ ঠিকনা দিয়ক",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "আপোনাৰ ৱালেটসমূহ লʼড কৰিব পৰা নগʼল। আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
+  "swapInsufficientFunds": "অপৰ্যাপ্ত পুঁজি",
+  "swapErrorAmountBelowMinimum": "পৰিমাণ ন্যূনতম swap পৰিমাণতকৈ কম: {min} sats",
+  "swapErrorAmountAboveMaximum": "পৰিমাণ সৰ্বোচ্চ swap পৰিমাণ অতিক্ৰম কৰিছে: {max} sats"
 }

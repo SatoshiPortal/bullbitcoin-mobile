@@ -20,6 +20,8 @@ class AtlasWalletSession extends ChangeNotifier {
   bool _swapFallback = false;
   int _swapRouteOverride = 0;
   String _swapRescueWallet = 'liquid';
+  bool _swapRbf = true;
+  String _swapTypedAmount = '';
   SwapServerTestOutcome? _swapServerOutcome;
   bool _swapServerTesting = false;
   bool _swapServerEdited = false;
@@ -40,6 +42,7 @@ class AtlasWalletSession extends ChangeNotifier {
   bool get swapFallback => _swapFallback;
   int get swapRouteOverride => _swapRouteOverride;
   String get swapRescueWallet => _swapRescueWallet;
+  bool get swapRbf => _swapRbf;
   SwapServerTestOutcome? get swapServerOutcome => _swapServerOutcome;
   bool get swapServerTesting => _swapServerTesting;
 
@@ -93,6 +96,21 @@ class AtlasWalletSession extends ChangeNotifier {
     if (!_swapServerEdited && _swapServerOutcome == null) return;
     _swapServerEdited = false;
     _swapServerOutcome = null;
+    notifyListeners();
+  }
+
+  /// The amount typed in the swap form when no registered amount matches it.
+  String get swapTypedAmount => _swapTypedAmount;
+
+  set swapTypedAmount(String value) {
+    if (_swapTypedAmount == value) return;
+    _swapTypedAmount = value;
+    notifyListeners();
+  }
+
+  set swapRbf(bool value) {
+    if (_swapRbf == value) return;
+    _swapRbf = value;
     notifyListeners();
   }
 

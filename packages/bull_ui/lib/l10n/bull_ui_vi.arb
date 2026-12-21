@@ -403,5 +403,22 @@
   "coreScreensConfirmButton": "Xác nhận",
   "swapContinueButton": "Tiếp tục",
   "swapConfirmRetry": "Thử lại",
-  "destinationExpectedType": "Nhập hoặc quét {type} hợp lệ."
+  "destinationExpectedType": "Nhập hoặc quét {type} hợp lệ.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Nhận đúng số tiền",
+  "swapSubtractFeesLabel": "Trừ phí vào số tiền",
+  "sendAdvancedOptions": "Tùy chọn nâng cao",
+  "sendReplaceByFeeActivated": "Đã kích hoạt thay thế bằng phí (RBF)",
+  "sendSelectCoinsManually": "Chọn coin thủ công",
+  "swapFromLabel": "Từ",
+  "swapValidationSelectFromWallet": "Vui lòng chọn ví để swap từ",
+  "swapToLabel": "Đến",
+  "swapValidationSelectToWallet": "Vui lòng chọn ví để swap đến",
+  "swapAvailableBalance": "Số dư khả dụng",
+  "swapMaxButton": "TỐI ĐA",
+  "swapExternalAddressHint": "Nhập địa chỉ ví bên ngoài",
+  "swapWalletLoadFailed": "Không thể tải ví của bạn. Hãy kiểm tra kết nối và thử lại.",
+  "swapInsufficientFunds": "Không đủ tiền",
+  "swapErrorAmountBelowMinimum": "Số tiền thấp hơn số tiền swap tối thiểu: {min} sats",
+  "swapErrorAmountAboveMaximum": "Số tiền vượt quá số tiền swap tối đa: {max} sats"
 }

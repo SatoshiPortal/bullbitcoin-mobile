@@ -1,25 +1,22 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show EdgeInsetsDirectional, InkWell, Material, MaterialType;
+    show
+        EdgeInsetsDirectional,
+        InkWell,
+        Material,
+        MaterialLocalizations,
+        MaterialType;
 
 class SwapAdvancedOptionsContent extends StatelessWidget {
-  final String title;
-  final String closeTooltip;
-  final String rbfLabel;
   final bool rbfEnabled;
   final ValueChanged<bool> onRbfChanged;
-  final String selectCoinsLabel;
   final VoidCallback onSelectCoins;
   final VoidCallback onClose;
 
   const SwapAdvancedOptionsContent({
     super.key,
-    required this.title,
-    required this.closeTooltip,
-    required this.rbfLabel,
     required this.rbfEnabled,
     required this.onRbfChanged,
-    required this.selectCoinsLabel,
     required this.onSelectCoins,
     required this.onClose,
   });
@@ -31,6 +28,7 @@ class SwapAdvancedOptionsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
+    final copy = BullUiLocalizations.of(context);
 
     return SafeArea(
       top: false,
@@ -48,11 +46,14 @@ class SwapAdvancedOptionsContent extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: Text(title, style: type.sheetTitle),
+                    child: Text(
+                      copy.sendAdvancedOptions,
+                      style: type.sheetTitle,
+                    ),
                   ),
                 ),
                 BullInlineIconButton(
-                  tooltip: closeTooltip,
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: onClose,
                   icon: const BullGlyph(BullGlyphShape.close),
                 ),
@@ -66,7 +67,7 @@ class SwapAdvancedOptionsContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _OptionRow(
-                  label: rbfLabel,
+                  label: copy.sendReplaceByFeeActivated,
                   toggled: rbfEnabled,
                   onTap: () => onRbfChanged(!rbfEnabled),
                   trailing: BullSwitch(
@@ -75,7 +76,7 @@ class SwapAdvancedOptionsContent extends StatelessWidget {
                   ),
                 ),
                 _OptionRow(
-                  label: selectCoinsLabel,
+                  label: copy.sendSelectCoinsManually,
                   onTap: onSelectCoins,
                   trailing: BullIcon(
                     BullIcons.chevronRight,

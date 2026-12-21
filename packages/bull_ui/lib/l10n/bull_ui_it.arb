@@ -499,5 +499,22 @@
   "coreScreensConfirmButton": "Conferma",
   "swapContinueButton": "Continua",
   "swapConfirmRetry": "Riprova",
-  "destinationExpectedType": "Inserisci o scansiona un {type} valido."
+  "destinationExpectedType": "Inserisci o scansiona un {type} valido.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Ricevi la quantità esatta",
+  "swapSubtractFeesLabel": "Sottrarre commissioni da importo",
+  "sendAdvancedOptions": "Opzioni avanzate",
+  "sendReplaceByFeeActivated": "Replace-By-Fee (RBF) attivato",
+  "sendSelectCoinsManually": "Seleziona le monete manualmente",
+  "swapFromLabel": "Da",
+  "swapValidationSelectFromWallet": "Seleziona il portafoglio da cui eseguire lo swap",
+  "swapToLabel": "A",
+  "swapValidationSelectToWallet": "Seleziona il portafoglio verso cui eseguire lo swap",
+  "swapAvailableBalance": "Saldo disponibile",
+  "swapMaxButton": "MAX",
+  "swapExternalAddressHint": "Inserisci l'indirizzo del portafoglio esterno",
+  "swapWalletLoadFailed": "Non è stato possibile caricare i tuoi portafogli. Controlla la connessione e riprova.",
+  "swapInsufficientFunds": "Fondi insufficienti",
+  "swapErrorAmountBelowMinimum": "L'importo di swap è inferiore: {min} sats",
+  "swapErrorAmountAboveMaximum": "Importo superiore al massimo importo swap: {max} sats"
 }

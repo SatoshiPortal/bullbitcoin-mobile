@@ -2963,5 +2963,87 @@
         "type": "String"
       }
     }
+  },
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "Receive exact amount",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Subtract fees from amount",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Advanced Options",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee activated",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Select coins manually",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "From",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "Please select a wallet to swap from",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "To",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Please select a wallet to swap to",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapReverseDirectionTooltip": "Reverse direction",
+  "@swapReverseDirectionTooltip": {
+    "description": "Accessible name of the Swap button that exchanges the source and destination wallets"
+  },
+  "swapAvailableBalance": "Available balance",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "Enter external wallet address",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
+  "@swapWalletLoadFailed": {
+    "description": "Shown in place of the available balance in the swap form when the wallets could not be loaded."
+  },
+  "swapInsufficientFunds": "Insufficient Funds",
+  "@swapInsufficientFunds": {
+    "description": "Error shown when the amount exceeds the wallet balance during a swap"
+  },
+  "swapErrorAmountBelowMinimum": "Amount is below minimum swap amount: {min} sats",
+  "@swapErrorAmountBelowMinimum": {
+    "description": "Error shown when amount is below minimum",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "swapErrorAmountAboveMaximum": "Amount exceeds maximum swap amount: {max} sats",
+  "@swapErrorAmountAboveMaximum": {
+    "description": "Error shown when amount is above maximum",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
   }
 }

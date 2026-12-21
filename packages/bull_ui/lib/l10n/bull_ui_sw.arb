@@ -403,5 +403,22 @@
   "coreScreensConfirmButton": "Thibitisha",
   "swapContinueButton": "Endelea",
   "swapConfirmRetry": "Jaribu Tena",
-  "destinationExpectedType": "Weka au changanua {type} halali."
+  "destinationExpectedType": "Weka au changanua {type} halali.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Pokea kiasi kamili",
+  "swapSubtractFeesLabel": "Toa ada kutoka kwa kiasi",
+  "sendAdvancedOptions": "Chaguo za Kina",
+  "sendReplaceByFeeActivated": "Replace-by-fee imewashwa",
+  "sendSelectCoinsManually": "Chagua sarafu wewe mwenyewe",
+  "swapFromLabel": "Kutoka",
+  "swapValidationSelectFromWallet": "Tafadhali chagua pochi ya kufanyia swap kutoka",
+  "swapToLabel": "Kwenda",
+  "swapValidationSelectToWallet": "Tafadhali chagua pochi ya kufanyia swap kwenda",
+  "swapAvailableBalance": "Salio linalopatikana",
+  "swapMaxButton": "KIWANGO CHA JUU",
+  "swapExternalAddressHint": "Weka anwani ya pochi ya nje",
+  "swapWalletLoadFailed": "Pochi zako hazikuweza kupakiwa. Angalia muunganisho wako na ujaribu tena.",
+  "swapInsufficientFunds": "Fedha hazitoshi",
+  "swapErrorAmountBelowMinimum": "Kiasi kiko chini ya kiwango cha chini cha swap: sats {min}",
+  "swapErrorAmountAboveMaximum": "Kiasi kinazidi kiwango cha juu cha swap: sats {max}"
 }

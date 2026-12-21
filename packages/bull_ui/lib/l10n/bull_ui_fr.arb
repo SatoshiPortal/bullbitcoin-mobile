@@ -741,5 +741,22 @@
   "coreScreensConfirmButton": "Confirmer",
   "swapContinueButton": "Continuer",
   "swapConfirmRetry": "Réessayer",
-  "destinationExpectedType": "Saisissez ou scannez une adresse valide : {type}."
+  "destinationExpectedType": "Saisissez ou scannez une adresse valide : {type}.",
+  "swapTransferTitle": "Échange",
+  "swapReceiveExactAmountLabel": "Recevoir le montant exact",
+  "swapSubtractFeesLabel": "Soustraire les frais du montant",
+  "sendAdvancedOptions": "Options avancées",
+  "sendReplaceByFeeActivated": "Remplacement par frais activé",
+  "sendSelectCoinsManually": "Sélectionner les pièces manuellement",
+  "swapFromLabel": "De",
+  "swapValidationSelectFromWallet": "Veuillez sélectionner un portefeuille source",
+  "swapToLabel": "Vers",
+  "swapValidationSelectToWallet": "Veuillez sélectionner un portefeuille de destination",
+  "swapReverseDirectionTooltip": "Inverser le sens",
+  "swapAvailableBalance": "Solde disponible",
+  "swapMaxButton": "MAX",
+  "swapExternalAddressHint": "Entrez l'adresse du portefeuille externe",
+  "swapInsufficientFunds": "Fonds insuffisants",
+  "swapErrorAmountBelowMinimum": "Le montant est inférieur au montant minimum d'échange : {min} sats",
+  "swapErrorAmountAboveMaximum": "Le montant dépasse le montant maximum d'échange : {max} sats"
 }

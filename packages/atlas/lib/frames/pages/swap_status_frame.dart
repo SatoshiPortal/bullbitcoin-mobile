@@ -33,9 +33,7 @@ class _SwapStatusFrameState extends State<SwapStatusFrame> {
       builder: (context, refresh) {
         final location = GoRouterState.of(context);
         final extra = location.extra;
-        final quote = extra is SwapQuoteFixture
-            ? extra
-            : const SwapQuoteFixture();
+        final quote = extra is SwapQuoteFixture ? extra : swapDemoInternalQuote;
         final id = location.pathParameters['swapId'] ?? 'atlas-completed-swap';
         final returningHome =
             location.uri.queryParameters['returnHome'] == 'true';

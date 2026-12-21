@@ -493,5 +493,22 @@
   "coreScreensConfirmButton": "Подтверждение",
   "swapContinueButton": "Продолжить",
   "swapConfirmRetry": "Повторить",
-  "destinationExpectedType": "Введите или отсканируйте действительный {type}."
+  "destinationExpectedType": "Введите или отсканируйте действительный {type}.",
+  "swapTransferTitle": "Своп",
+  "swapReceiveExactAmountLabel": "Получить точную сумму",
+  "swapSubtractFeesLabel": "Вычитать сборы из суммы",
+  "sendAdvancedOptions": "Дополнительные параметры",
+  "sendReplaceByFeeActivated": "Замена по фе активирована",
+  "sendSelectCoinsManually": "Выбрать монеты вручную",
+  "swapFromLabel": "Из",
+  "swapValidationSelectFromWallet": "Выберите кошелёк, из которого выполнить своп",
+  "swapToLabel": "В",
+  "swapValidationSelectToWallet": "Выберите кошелёк, в который выполнить своп",
+  "swapAvailableBalance": "Имеющийся остаток",
+  "swapMaxButton": "MAX",
+  "swapExternalAddressHint": "Введите адрес внешнего кошелька",
+  "swapWalletLoadFailed": "Не удалось загрузить ваши кошельки. Проверьте подключение и попробуйте ещё раз.",
+  "swapInsufficientFunds": "Недостаточно средств",
+  "swapErrorAmountBelowMinimum": "Сумма ниже минимальной суммы свопа: {min}",
+  "swapErrorAmountAboveMaximum": "Сумма превышает максимальную сумму свопа: {max}"
 }

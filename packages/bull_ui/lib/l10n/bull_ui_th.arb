@@ -1019,5 +1019,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "ลองอีกครั้ง",
-  "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง"
+  "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง",
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "รับจํานวนเงิน",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "ค่าธรรมเนียม",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "ตัวเลือกขั้นสูง",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "เลือกเหรียญด้วยตนเอง",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "จาก",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "โปรดเลือกกระเป๋าเงินต้นทางที่จะSwap จาก",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "ไปที่",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "โปรดเลือกกระเป๋าเงินปลายทางที่จะSwap ไป",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "สมดุล",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "แม็กซ์",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "ใส่ข้อความภายนอก",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "ไม่สามารถโหลดกระเป๋าเงินของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
+  "swapInsufficientFunds": "เงินทุนไม่เพียงพอ",
+  "swapErrorAmountBelowMinimum": "ปริมาณขั้นต่ําขั้นต่ํา: {min} นอน",
+  "swapErrorAmountAboveMaximum": "จํานวนจํานวนเงินสูงสุด: {max} นั่ง"
 }

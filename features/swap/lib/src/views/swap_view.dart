@@ -60,8 +60,6 @@ class SwapPageState extends State<SwapView> {
               current.startError != previous.startError),
       listener: (context, state) => _revealError(),
       child: SwapPage(
-        title: copy.swapTransferTitle,
-        doneLabel: copy.doneButton,
         formKey: _formKey,
         initializing: state.isStarting,
         loading: state.isCreatingSwap,
@@ -104,9 +102,6 @@ class SwapPageState extends State<SwapView> {
               ),
         feeMode: state.shouldShowReceiveExactAmount
             ? (
-                label: state.receiveExactAmount
-                    ? copy.swapReceiveExactAmountLabel
-                    : copy.swapSubtractFeesLabel,
                 value: state.receiveExactAmount,
                 // Max drains the wallet; an exact receivable amount can't be honored.
                 onChanged: state.isMaxSelected
@@ -118,7 +113,6 @@ class SwapPageState extends State<SwapView> {
             : null,
         advanced: state.shouldShowAdvancedOptions
             ? (
-                label: copy.sendAdvancedOptions,
                 active: state.selectedUtxos.isNotEmpty || !state.replaceByFee,
                 onPressed: () => SwapAdvancedOptionsContent.show(
                   context,
@@ -129,7 +123,6 @@ class SwapPageState extends State<SwapView> {
                 ),
               )
             : null,
-        continueLabel: copy.swapContinueButton,
         onContinue: disabled
             ? null
             : () {

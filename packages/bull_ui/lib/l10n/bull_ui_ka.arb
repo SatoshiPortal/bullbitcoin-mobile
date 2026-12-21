@@ -418,5 +418,22 @@
   "coreScreensConfirmButton": "დადასტურება",
   "swapContinueButton": "გაგრძელება",
   "swapConfirmRetry": "ხელახლა ცდა",
-  "destinationExpectedType": "შეიყვანეთ ან დაასკანერეთ სწორი {type}."
+  "destinationExpectedType": "შეიყვანეთ ან დაასკანერეთ სწორი {type}.",
+  "swapTransferTitle": "სვაპი",
+  "swapReceiveExactAmountLabel": "ზუსტი თანხის მიღება",
+  "swapSubtractFeesLabel": "საკომისიოს გამოკლება თანხიდან",
+  "sendAdvancedOptions": "დამატებითი პარამეტრები",
+  "sendReplaceByFeeActivated": "Replace-by-fee გააქტიურებულია",
+  "sendSelectCoinsManually": "მონეტების ხელით არჩევა",
+  "swapFromLabel": "საიდან",
+  "swapValidationSelectFromWallet": "გთხოვთ, აირჩიოთ საფულე, საიდანაც გსურთ სვაპი",
+  "swapToLabel": "სად",
+  "swapValidationSelectToWallet": "გთხოვთ, აირჩიოთ საფულე, სადაც გსურთ სვაპი",
+  "swapAvailableBalance": "ხელმისაწვდომი ბალანსი",
+  "swapMaxButton": "მაქს.",
+  "swapExternalAddressHint": "შეიყვანეთ გარე საფულის მისამართი",
+  "swapWalletLoadFailed": "თქვენი საფულეების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.",
+  "swapInsufficientFunds": "არასაკმარისი სახსრები",
+  "swapErrorAmountBelowMinimum": "თანხა ნაკლებია სვაპის მინიმალურ ოდენობაზე: {min} sats",
+  "swapErrorAmountAboveMaximum": "თანხა აღემატება სვაპის მაქსიმალურ ოდენობას: {max} sats"
 }

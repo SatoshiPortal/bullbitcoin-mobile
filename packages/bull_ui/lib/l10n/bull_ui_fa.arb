@@ -1056,5 +1056,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "تلاش مجدد",
-  "destinationExpectedType": "یک {type} معتبر وارد یا اسکن کنید."
+  "destinationExpectedType": "یک {type} معتبر وارد یا اسکن کنید.",
+  "swapTransferTitle": "مبادله",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "دریافت مقدار دقیق",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "هزینه های تخفیف از مقدار",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "گزینه های پیشرفته",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "فعال شده توسط-fee فعال",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "انتخاب سکه های دستی",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "از",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "یک کیف پول برای مبادله از آن انتخاب کنید",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "برای",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "یک کیف پول برای مبادله به آن انتخاب کنید",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "تعادل موجود",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "آدرس کیف پول خارجی",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "کیف‌پول‌های شما بارگذاری نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+  "swapInsufficientFunds": "وجوه ناکافی",
+  "swapErrorAmountBelowMinimum": "مقدار کمتر از حداقل مقدار مبادله است: {min}",
+  "swapErrorAmountAboveMaximum": "مقدار بیش از حداکثر مقدار مبادله است: {max} ساتوشی"
 }

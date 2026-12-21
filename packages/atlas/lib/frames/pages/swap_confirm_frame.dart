@@ -18,9 +18,7 @@ class SwapConfirmFrame extends StatelessWidget {
     initialParentEntryId: 'move-swap',
     builder: (context) {
       final extra = GoRouterState.of(context).extra;
-      final quote = extra is SwapQuoteFixture
-          ? extra
-          : const SwapQuoteFixture();
+      final quote = extra is SwapQuoteFixture ? extra : swapDemoInternalQuote;
       final hero = quote.external ? quote.lockupAmount : quote.credit;
       return SwapConfirmPage(
         external: quote.external,

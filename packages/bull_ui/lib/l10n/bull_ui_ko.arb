@@ -916,5 +916,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "다시 시도",
-  "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요."
+  "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요.",
+  "swapTransferTitle": "스왑",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "정확한 금액",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "금액에서 수수료",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "고급 옵션",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee 활성화",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "동전을 수동으로",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "내 계정",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "스왑할 출처 지갑을 선택해 주세요",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "으로",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "스왑할 대상 지갑을 선택해 주세요",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "유효한 균형",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "최대",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "외부 지갑 주소를 입력하십시오",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
+  "swapInsufficientFunds": "잔액 부족",
+  "swapErrorAmountBelowMinimum": "금액은 최소 스왑 금액 이하입니다. {min} sats",
+  "swapErrorAmountAboveMaximum": "금액은 최대 스왑 금액을 초과합니다: {max} sats"
 }

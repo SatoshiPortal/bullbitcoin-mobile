@@ -1045,5 +1045,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "Tekrar dene",
-  "destinationExpectedType": "Geçerli bir {type} girin veya tarayın."
+  "destinationExpectedType": "Geçerli bir {type} girin veya tarayın.",
+  "swapTransferTitle": "Takas",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "Tam miktar alın",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Düşük ücretlerden",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Gelişmiş Seçenekler",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Değiştir-by-fee etkinleştirildi",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Paraları manuel olarak seçin",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "From",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "Lütfen takas yapılacak bir cüzdan seçin",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "To",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Lütfen takas edilecek bir cüzdan seçin",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "Mevcut denge dengesi",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "Dış cüzdan adresi girin",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Cüzdanlarınız yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "swapInsufficientFunds": "Yetersiz bakiye",
+  "swapErrorAmountBelowMinimum": "Para miktarı minimum takas miktarı altındadır: {min} sats",
+  "swapErrorAmountAboveMaximum": "Para maksimum takas miktarı aşıyor: {max} sats"
 }

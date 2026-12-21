@@ -102,15 +102,12 @@ void main() {
     var continued = false;
 
     Widget page(VoidCallback? onContinue) => SwapPage(
-      title: 'Swap',
-      doneLabel: 'Done',
       transferMode: const (value: false, onChanged: null),
       wallets: const Column(
         children: [Text('Bitcoin wallet'), Text('Liquid wallet')],
       ),
       amount: const Text('125,000 sats'),
       balance: const Text('340,000 sats available'),
-      continueLabel: 'Continue',
       onContinue: onContinue,
     );
 
@@ -133,14 +130,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         const SwapPage(
-          title: 'Swap',
-          doneLabel: 'Done',
           initializing: true,
           transferMode: (value: false, onChanged: null),
           wallets: SizedBox.shrink(),
           amount: Text('Price unavailable'),
           balance: Text('Available balance …'),
-          continueLabel: 'Continue',
         ),
       ),
     );
@@ -159,9 +153,9 @@ void main() {
             body: Form(
               key: formKey,
               child: SwapWalletPairField<String>(
+                unit: BitcoinUnit.sats,
                 selectedFrom: null,
                 fromWallets: const [],
-                fromRequiredMessage: 'Select a source wallet',
                 onFromChanged: (_) {},
                 showTo: false,
                 attachedDestination: const Text(
@@ -175,7 +169,7 @@ void main() {
       expect(formKey.currentState?.validate(), isFalse);
       await tester.pump();
       final destination = find.text('Attached external destination');
-      final error = find.text('Select a source wallet');
+      final error = find.text('Please select a wallet to swap from');
       expect(error, findsWidgets);
       final errorBelow = find.byWidgetPredicate(
         (widget) => widget is Semantics && widget.properties.liveRegion == true,
@@ -977,6 +971,45 @@ void main() {
     testWidgets('shows no message without an invalid kind', (tester) async {
       await tester.pumpWidget(content());
       expect(find.textContaining('Enter or scan'), findsNothing);
+    });
+  });
+
+  group('SwapAvailableBalance', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      required BitcoinUnit unit,
+      required int? sats,
+      bool loading = false,
+    }) => tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: SwapAvailableBalance(
+            unit: unit,
+            sats: sats,
+            loading: loading,
+            onMax: () {},
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('formats the raw balance through primitives', (tester) async {
+      await pump(tester, unit: BitcoinUnit.sats, sats: 1234567);
+      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
+    });
+
+    testWidgets('shows an ellipsis while loading', (tester) async {
+      await pump(tester, unit: BitcoinUnit.sats, sats: null, loading: true);
+      expect(find.text('…'), findsOneWidget);
+    });
+
+    testWidgets('says plainly when the balance failed to load', (tester) async {
+      await pump(tester, unit: BitcoinUnit.btc, sats: null);
+      expect(find.text('…'), findsNothing);
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapAvailableBalance)),
+      );
+      expect(find.text(copy.swapWalletLoadFailed), findsOneWidget);
     });
   });
 }

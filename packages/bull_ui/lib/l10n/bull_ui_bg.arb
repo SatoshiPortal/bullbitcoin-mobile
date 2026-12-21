@@ -751,5 +751,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "Повтори",
-  "destinationExpectedType": "Въведете или сканирайте валиден {type}."
+  "destinationExpectedType": "Въведете или сканирайте валиден {type}.",
+  "swapTransferTitle": "Обмен",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "Получете точната сума",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Извадете таксите от сумата",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Разширени настройки",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee е активирана",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Изберете монетите ръчно",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "От",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "Моля, изберете портфейл, от който да обменяте",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "До",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Моля, изберете портфейл, към който да обменяте",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "Наличен баланс",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "МАКС",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "Въведете адрес на външен портфейл",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Портфейлите ви не можаха да бъдат заредени. Проверете връзката си и опитайте отново.",
+  "swapInsufficientFunds": "Недостатъчни средства",
+  "swapErrorAmountBelowMinimum": "Сумата е под минималната сума за размяна: {min} сатове",
+  "swapErrorAmountAboveMaximum": "Сумата надвишава максималната сума за размяна: {max} сатове"
 }

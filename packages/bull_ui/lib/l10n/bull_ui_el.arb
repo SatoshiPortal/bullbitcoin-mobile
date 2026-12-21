@@ -1049,5 +1049,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "Επανάληψη",
-  "destinationExpectedType": "Εισαγάγετε ή σαρώστε ένα έγκυρο {type}."
+  "destinationExpectedType": "Εισαγάγετε ή σαρώστε ένα έγκυρο {type}.",
+  "swapTransferTitle": "Ανταλλαγή",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "Λήψη ακριβούς ποσότητας",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Υποχρεωτικά τέλη από το ποσό",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Προχωρημένες επιλογές",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee ενεργοποιημένη",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Επιλέξτε νομίσματα",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "Από",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "Επιλέξτε ένα πορτοφόλι για ανταλλαγή από",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "Για να",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Επιλέξτε ένα πορτοφόλι για ανταλλαγή προς",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "Διαθέσιμο ισοζύγιο",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "Εισάγετε εξωτερική διεύθυνση πορτοφόλι",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Δεν ήταν δυνατή η φόρτωση των πορτοφολιών σας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+  "swapInsufficientFunds": "Ανεπαρκή κεφάλαια",
+  "swapErrorAmountBelowMinimum": "Το ποσό είναι κάτω από το ελάχιστο ποσό ανταλλαγής: {min} sats",
+  "swapErrorAmountAboveMaximum": "Ποσό υπερβαίνει το μέγιστο ποσό ανταλλαγής: {max} sats"
 }

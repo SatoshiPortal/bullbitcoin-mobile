@@ -490,5 +490,22 @@
   "coreScreensConfirmButton": "Confirmação",
   "swapContinueButton": "Continue",
   "swapConfirmRetry": "Tentar novamente",
-  "destinationExpectedType": "Introduza ou digitalize um {type} válido."
+  "destinationExpectedType": "Introduza ou digitalize um {type} válido.",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "Receber quantidade exata",
+  "swapSubtractFeesLabel": "Subtrair taxas de montante",
+  "sendAdvancedOptions": "Opções avançadas",
+  "sendReplaceByFeeActivated": "Substitui-a-taxa activada",
+  "sendSelectCoinsManually": "Selecione moedas manualmente",
+  "swapFromLabel": "A partir de",
+  "swapValidationSelectFromWallet": "Selecione uma carteira de origem para o swap",
+  "swapToLabel": "Para",
+  "swapValidationSelectToWallet": "Selecione uma carteira de destino para o swap",
+  "swapAvailableBalance": "Balanço disponível",
+  "swapMaxButton": "MAX",
+  "swapExternalAddressHint": "Digite o endereço da carteira externa",
+  "swapWalletLoadFailed": "Não foi possível carregar as suas carteiras. Verifique a sua ligação e tente novamente.",
+  "swapInsufficientFunds": "Fundos insuficientes",
+  "swapErrorAmountBelowMinimum": "O valor está abaixo do valor mínimo de swap: {min} sats",
+  "swapErrorAmountAboveMaximum": "Montante excede o valor máximo de swap: {max} sats"
 }

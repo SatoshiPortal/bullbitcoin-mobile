@@ -1059,5 +1059,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "पुनः प्रयास करें",
-  "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।"
+  "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।",
+  "swapTransferTitle": "स्वैप",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "सटीक राशि प्राप्त करें",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "राशि से घटाना शुल्क",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "उन्नत विकल्प",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee सक्रिय",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "मुद्राएं मैन्युअल रूप से चुनें",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "से",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "कृपया वह वॉलेट चुनें जिससे स्वैप करना है",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "करने के लिए",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "कृपया वह वॉलेट चुनें जिसमें स्वैप करना है",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "उपलब्ध शेष",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "मैक्स",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "बाहरी वॉलेट पता दर्ज करें",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "आपके वॉलेट लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "swapInsufficientFunds": "अपर्याप्त धनराशि",
+  "swapErrorAmountBelowMinimum": "राशि न्यूनतम स्वैप राशि से कम है: {min}",
+  "swapErrorAmountAboveMaximum": "राशि अधिकतम स्वैप राशि से अधिक है: {max}"
 }

@@ -459,5 +459,22 @@
   "coreScreensConfirmButton": "执 行",
   "swapContinueButton": "继续",
   "swapConfirmRetry": "重试",
-  "destinationExpectedType": "请输入或扫描有效的{type}。"
+  "destinationExpectedType": "请输入或扫描有效的{type}。",
+  "swapTransferTitle": "Swap",
+  "swapReceiveExactAmountLabel": "收到确切数额",
+  "swapSubtractFeesLabel": "数额减去费用",
+  "sendAdvancedOptions": "A. 先进选择",
+  "sendReplaceByFeeActivated": "替换",
+  "sendSelectCoinsManually": "手工选编",
+  "swapFromLabel": "摘自",
+  "swapValidationSelectFromWallet": "请选择 Swap 的来源钱包",
+  "swapToLabel": "致",
+  "swapValidationSelectToWallet": "请选择 Swap 的目标钱包",
+  "swapAvailableBalance": "可用余额",
+  "swapMaxButton": "最大",
+  "swapExternalAddressHint": "输入外部钱包地址",
+  "swapWalletLoadFailed": "无法加载您的钱包。请检查网络连接后重试。",
+  "swapInsufficientFunds": "资金不足",
+  "swapErrorAmountBelowMinimum": "数额低于最低兑换额:{min}克拉",
+  "swapErrorAmountAboveMaximum": "数额超过最高点数:{max}克拉"
 }

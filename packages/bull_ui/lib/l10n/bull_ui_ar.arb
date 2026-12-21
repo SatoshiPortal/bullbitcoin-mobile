@@ -1052,5 +1052,61 @@
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "إعادة المحاولة",
-  "destinationExpectedType": "أدخل أو امسح {type} صالحًا."
+  "destinationExpectedType": "أدخل أو امسح {type} صالحًا.",
+  "swapTransferTitle": "مبادلة",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "swapReceiveExactAmountLabel": "المبلغ المستلم",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "رسوم العقود من المبلغ",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "الخيارات المتقدمة",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "الاستبدال بالتفريغ",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "بيع العملات اليدوية",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "من",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "يرجى اختيار محفظة للمبادلة منها",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "إلى",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "يرجى اختيار محفظة للمبادلة إليها",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "الرصيد المتاح",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "إدخال عنوان المحفظة الخارجية",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
+  "swapInsufficientFunds": "أموال غير كافية",
+  "swapErrorAmountBelowMinimum": "المبلغ أقل من الحد الأدنى للمبادلة: {min}",
+  "swapErrorAmountAboveMaximum": "المبلغ يتجاوز الحد الأقصى للمبادلة: {max}"
 }
