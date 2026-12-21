@@ -93,19 +93,25 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('has a themed focused border and a disabled state', (
+  testWidgets('has a themed disabled border and focused border', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(const BullTextFormField(labelText: 'Account', disabled: true)),
+      _host(
+        const BullTextFormField(
+          labelText: 'Account',
+          initialValue: 'Alice',
+          disabled: true,
+        ),
+      ),
     );
     var field = tester.widget<TextField>(find.byType(TextField));
     expect(field.enabled, isFalse);
     expect(
-      (field.decoration?.focusedBorder as OutlineInputBorder?)
+      (field.decoration?.disabledBorder as OutlineInputBorder?)
           ?.borderSide
           .color,
-      AppColors.dark.text,
+      AppColors.dark.border,
     );
 
     await tester.pumpWidget(
@@ -113,5 +119,11 @@ void main() {
     );
     field = tester.widget<TextField>(find.byType(TextField));
     expect(field.enabled, isTrue);
+    expect(
+      (field.decoration?.focusedBorder as OutlineInputBorder?)
+          ?.borderSide
+          .color,
+      AppColors.dark.text,
+    );
   });
 }

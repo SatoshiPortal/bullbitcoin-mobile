@@ -133,6 +133,7 @@ class BullTextFormField extends StatelessWidget {
               fillColor: colors.cardBackground,
               border: enabledBorder,
               enabledBorder: enabledBorder,
+              disabledBorder: enabledBorder,
               focusedBorder: focusedBorder,
               errorBorder: errorBorder,
               focusedErrorBorder: errorBorder,
