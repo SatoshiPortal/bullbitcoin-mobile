@@ -6,6 +6,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show Ok;
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:secrets/bip85.dart';
 
@@ -141,7 +142,10 @@ void main() {
               derivation: _FakeDerivation(status: Bip85Status.active, index: 2),
               entropy: fakeEntropy,
               canCopy: () => false,
-              onAliasChanged: (_, alias) async => savedAlias = alias,
+              onAliasChanged: (_, alias) async {
+                savedAlias = alias;
+                return const Ok(null);
+              },
               onDerivationRevoked: (_) async => revokedCount++,
             ),
           ),

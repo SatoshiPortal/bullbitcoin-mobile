@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:bip85/generated/l10n/bip85_localizations.dart';
+import 'package:bip85/src/domain/bip85_failure.dart';
 import 'package:bip85/src/presentation/bip85_clipboard.dart';
+import 'package:bip85/src/presentation/bip85_failure_l10n.dart';
 import 'package:bip85/src/presentation/bip85_l10n.dart';
+import 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
@@ -88,7 +91,8 @@ final class Bip85DerivationSheet extends StatefulWidget {
   final Bip85Derivation derivation;
   final String entropy;
   final bool Function() canCopy;
-  final Future<void> Function(Bip85Derivation, String)? onAliasChanged;
+  final Future<Result<void, Bip85Failure>> Function(Bip85Derivation, String)?
+  onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
 
@@ -107,7 +111,8 @@ final class Bip85DerivationSheet extends StatefulWidget {
     required Bip85Derivation derivation,
     required String entropy,
     required bool Function() canCopy,
-    Future<void> Function(Bip85Derivation, String)? onAliasChanged,
+    Future<Result<void, Bip85Failure>> Function(Bip85Derivation, String)?
+    onAliasChanged,
     Future<void> Function(Bip85Derivation)? onDerivationRevoked,
     Future<void> Function(Bip85Derivation)? onDerivationActivated,
   }) => BullBottomSheet.show<void>(
@@ -131,6 +136,7 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
     with PrivacyScreen {
   late Future<bool> _privacyFuture = enableScreenPrivacy();
   StreamSubscription<bool>? _privacySub;
+  bool _wasPermitted = false;
   bool _closing = false;
 
   bool _mayCopy() => widget.canCopy() && screenPrivacyPermitted;
@@ -138,8 +144,15 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
   @override
   void initState() {
     super.initState();
+    unawaited(
+      _privacyFuture.then((permitted) {
+        if (permitted) _wasPermitted = true;
+      }),
+    );
     _privacySub = screenPrivacyChanges.listen((permitted) {
-      if (!permitted && mounted && !_closing) {
+      if (permitted) {
+        _wasPermitted = true;
+      } else if (_wasPermitted && mounted && !_closing) {
         _closing = true;
         final navigator = Navigator.of(context);
         if (navigator.canPop()) navigator.pop();
@@ -205,7 +218,8 @@ final class _Bip85DerivationSheetBody extends StatefulWidget {
   final Bip85Derivation derivation;
   final String entropy;
   final bool Function() canCopy;
-  final Future<void> Function(Bip85Derivation, String)? onAliasChanged;
+  final Future<Result<void, Bip85Failure>> Function(Bip85Derivation, String)?
+  onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
 
@@ -272,12 +286,17 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
     final nextAlias = _aliasController.text.trim();
     setState(() => _isBusy = true);
     try {
-      await onChanged(widget.derivation, nextAlias);
+      final result = await onChanged(widget.derivation, nextAlias);
       if (!mounted) return;
-      setState(() {
-        _alias = nextAlias;
-        _isEditingAlias = false;
-      });
+      switch (result) {
+        case Ok():
+          setState(() {
+            _alias = nextAlias;
+            _isEditingAlias = false;
+          });
+        case Err(:final failure):
+          BullSnackBar.show(context, message: failure.toTranslated(context));
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

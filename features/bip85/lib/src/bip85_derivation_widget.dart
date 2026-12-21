@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:bip85/src/bip85_derivation_sheet.dart';
+import 'package:bip85/src/domain/bip85_failure.dart';
 import 'package:bip85/src/presentation/bip85_l10n.dart';
+import 'package:primitives/primitives.dart' show Result;
 import 'package:bull_ui/bull_ui.dart'
     show BullListRow, BullSpacing, BullTextLink, BullThemeX, Gap;
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +17,8 @@ class Bip85DerivationWidget extends StatelessWidget {
   /// clipboard, read again at the moment of the write rather than at the tap.
   final bool Function() canCopy;
 
-  final Future<void> Function(Bip85Derivation, String)? onAliasChanged;
+  final Future<Result<void, Bip85Failure>> Function(Bip85Derivation, String)?
+  onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
 
