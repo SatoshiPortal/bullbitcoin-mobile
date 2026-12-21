@@ -54,4 +54,45 @@ void main() {
       },
     );
   }
+
+  testWidgets('neutral renders both actions as secondary buttons', (
+    tester,
+  ) async {
+    late BuildContext hostContext;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Builder(
+          builder: (context) {
+            hostContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final future = BullConfirmDialog.show(
+      hostContext,
+      title: 'Warning',
+      message: 'Proceed carefully.',
+      cancelLabel: 'Cancel',
+      confirmLabel: 'Proceed',
+      neutral: true,
+    );
+    await tester.pumpAndSettle();
+
+    final confirmButton = find.ancestor(
+      of: find.text('PROCEED'),
+      matching: find.byType(BullButton),
+    );
+    final container = tester.widget<Container>(
+      find.descendant(of: confirmButton, matching: find.byType(Container)),
+    );
+    final decoration = container.decoration as BoxDecoration?;
+    expect(decoration?.color, Colors.transparent);
+    expect(decoration?.border, isNotNull);
+
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(await future, isFalse);
+  });
 }

@@ -75,6 +75,7 @@ Future<bool> confirmDeveloperNetwork(BuildContext context) {
     message: loc.settingsDevModeWarningMessage,
     cancelLabel: MaterialLocalizations.of(context).cancelButtonLabel,
     confirmLabel: loc.settingsDevModeUnderstandButton,
+    neutral: true,
   );
 }
 

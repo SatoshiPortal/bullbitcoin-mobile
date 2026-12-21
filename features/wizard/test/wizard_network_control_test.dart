@@ -535,6 +535,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BullConfirmDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<BullConfirmDialog>(find.byType(BullConfirmDialog))
+            .neutral,
+        isTrue,
+      );
       expect(find.byType(AlertDialog), findsNothing);
 
       final loc = SettingsLocalizations.of(hostContext);
@@ -566,6 +572,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BullConfirmDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<BullConfirmDialog>(find.byType(BullConfirmDialog))
+            .neutral,
+        isTrue,
+      );
       expect(find.byType(AlertDialog), findsNothing);
 
       final cancelLabel = MaterialLocalizations.of(hostContext)

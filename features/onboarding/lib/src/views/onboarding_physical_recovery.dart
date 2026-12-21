@@ -76,6 +76,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
             message: context.loc.onboardingScanUnavailableMessage,
             cancelLabel: context.loc.retry,
             confirmLabel: context.loc.onboardingContinueWithoutChecking,
+            neutral: true,
           ),
         );
         _dialogOpen = false;

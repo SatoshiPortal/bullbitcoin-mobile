@@ -307,6 +307,10 @@ void main() {
       ),
     );
     expect(find.byType(BullConfirmDialog), findsOneWidget);
+    expect(
+      tester.widget<BullConfirmDialog>(find.byType(BullConfirmDialog)).neutral,
+      isTrue,
+    );
     expect(find.byType(AlertDialog), findsNothing);
     await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();

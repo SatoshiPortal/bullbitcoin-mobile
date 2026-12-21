@@ -18,12 +18,17 @@ class BullConfirmDialog extends StatelessWidget {
     required this.message,
     required this.confirmLabel,
     required this.cancelLabel,
+    this.neutral = false,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
   final String cancelLabel;
+
+  /// When true, renders the confirmation button as [BullButton.secondary]
+  /// alongside the cancel button so neither choice is visually emphasised.
+  final bool neutral;
 
   /// Shows the dialog and completes with `true` only when the user confirms;
   /// cancelling or dismissing it completes with `false`. With [isDismissible]
@@ -34,6 +39,7 @@ class BullConfirmDialog extends StatelessWidget {
     required String message,
     required String confirmLabel,
     required String cancelLabel,
+    bool neutral = false,
     bool isDismissible = true,
   }) async {
     final confirmed = await BullDialog.show<bool>(
@@ -44,6 +50,7 @@ class BullConfirmDialog extends StatelessWidget {
         message: message,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
+        neutral: neutral,
       ),
     );
     return confirmed ?? false;
@@ -102,6 +109,20 @@ class BullConfirmDialog extends StatelessWidget {
                   measure(cancelLabel) <= availablePerButton &&
                   measure(confirmLabel) <= availablePerButton;
 
+              BullButton buildConfirmButton({bool wrapLabel = false}) => neutral
+                  ? BullButton.secondary(
+                      label: confirmLabel,
+                      uppercase: true,
+                      wrapLabel: wrapLabel,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    )
+                  : BullButton.primary(
+                      label: confirmLabel,
+                      uppercase: true,
+                      wrapLabel: wrapLabel,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    );
+
               if (fitsSideBySide) {
                 return Row(
                   children: [
@@ -113,13 +134,7 @@ class BullConfirmDialog extends StatelessWidget {
                       ),
                     ),
                     const Gap(gap),
-                    Expanded(
-                      child: BullButton.primary(
-                        label: confirmLabel,
-                        uppercase: true,
-                        onPressed: () => Navigator.of(context).pop(true),
-                      ),
-                    ),
+                    Expanded(child: buildConfirmButton()),
                   ],
                 );
               }
@@ -127,12 +142,7 @@ class BullConfirmDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  BullButton.primary(
-                    label: confirmLabel,
-                    uppercase: true,
-                    wrapLabel: true,
-                    onPressed: () => Navigator.of(context).pop(true),
-                  ),
+                  buildConfirmButton(wrapLabel: true),
                   const Gap(gap),
                   BullButton.secondary(
                     label: cancelLabel,
