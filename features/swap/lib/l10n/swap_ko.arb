@@ -150,10 +150,6 @@
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
   },
-  "coreScreensNetworkFeesLabel": "네트워크 수수료",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "coreScreensReceiveNetworkFeeLabel": "네트워크 수수료",
   "@coreScreensReceiveNetworkFeeLabel": {
     "description": "Label for receive network fee field"

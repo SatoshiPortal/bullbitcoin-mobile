@@ -170,10 +170,6 @@
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
   },
-  "coreScreensNetworkFeesLabel": "Network ücretleri",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "coreScreensReceiveAmountLabel": "Kabul Miktarı",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
@@ -221,10 +217,6 @@
   "payNetworkError": "Ağ hatası. Lütfen tekrar deneyin",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "Not",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "Sayı miktarı seçin",
   "@selectAmountTitle": {

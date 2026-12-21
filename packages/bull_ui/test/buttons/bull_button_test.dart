@@ -17,11 +17,10 @@ void main() {
             ?child,
             Align(
               alignment: Alignment.bottomCenter,
-              child: BullButton.small(
+              child: BullButton.primary(
+                size: BullButtonSize.small,
                 label: 'Notice',
                 onPressed: () => taps++,
-                bgColor: context.bull.primary,
-                textColor: context.bull.onPrimary,
               ),
             ),
           ],

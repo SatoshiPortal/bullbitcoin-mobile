@@ -100,19 +100,31 @@ m.Widget bullAdvancedOptionsLinkUseCase(m.BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(name: 'Legacy', type: BullButton)
-m.Widget bullButtonLegacyUseCase(m.BuildContext context) => _frame(
-  context,
-  BullButton.small(
-    label: context.knobs.string(label: 'label', initialValue: 'Legacy'),
-    onPressed: () {},
-    bgColor: context.bull.secondary,
-    textColor: context.bull.onSecondary,
-    outlined: context.knobs.boolean(label: 'outlined'),
-    compact: context.knobs.boolean(label: 'compact'),
-    disabled: context.knobs.boolean(label: 'disabled'),
-  ),
-);
+@widgetbook.UseCase(name: 'Secondary ink', type: BullButton)
+m.Widget bullButtonSecondaryInkUseCase(m.BuildContext context) {
+  final label = context.knobs.string(
+    label: 'label',
+    initialValue: 'Secondary ink',
+  );
+  final onPressed = context.knobs.boolean(label: 'disabled') ? null : () {};
+  final compact = context.knobs.boolean(label: 'compact');
+  return _frame(
+    context,
+    context.knobs.boolean(label: 'outlined')
+        ? BullButton.secondary(
+            size: BullButtonSize.small,
+            label: label,
+            onPressed: onPressed,
+            compact: compact,
+          )
+        : BullButton.ink(
+            size: BullButtonSize.small,
+            label: label,
+            onPressed: onPressed,
+            compact: compact,
+          ),
+  );
+}
 
 @widgetbook.UseCase(name: 'Default', type: BullViewerActionButton)
 m.Widget bullViewerActionButtonUseCase(m.BuildContext context) {
@@ -923,10 +935,8 @@ m.Widget bullSnackBarUseCase(m.BuildContext context) {
   );
   return _frame(
     context,
-    BullButton.big(
+    BullButton.secondary(
       label: 'Show snack bar',
-      bgColor: context.bull.secondary,
-      textColor: context.bull.onSecondary,
       onPressed: () {
         BullSnackBar.show(
           context,
@@ -987,12 +997,7 @@ m.Widget bullCarouselUseCase(m.BuildContext context) {
 @widgetbook.UseCase(name: 'Default', type: BullStackedPage)
 m.Widget bullStackedPageUseCase(m.BuildContext context) {
   return BullStackedPage(
-    bottomChild: BullButton.big(
-      label: 'Confirm',
-      bgColor: context.bull.primary,
-      textColor: context.bull.onPrimary,
-      onPressed: () {},
-    ),
+    bottomChild: BullButton.primary(label: 'Confirm', onPressed: () {}),
     child: m.Center(
       child: BullText('Scrolling content', style: context.bullType.body),
     ),
@@ -1124,10 +1129,9 @@ m.Widget bullDialogUseCase(m.BuildContext context) {
             color: context.bull.text,
           ),
           const Gap(12),
-          BullButton.small(
+          BullButton.primary(
+            size: BullButtonSize.small,
             label: 'OK',
-            bgColor: context.bull.primary,
-            textColor: context.bull.onPrimary,
             onPressed: () {},
           ),
         ],

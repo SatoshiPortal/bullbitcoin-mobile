@@ -5,7 +5,6 @@ app-colors-access	features/backups/lib/src/widgets/backup_warning_overlay.dart	7
 app-colors-access	features/bull_exchange/lib/src/buy/views/buy_done_view.dart	4
 app-colors-access	features/bull_exchange/lib/src/dashboard/announcement_banner.dart	3
 app-colors-access	features/bull_exchange/lib/src/default_wallets/default_wallets_editor.dart	3
-app-colors-access	features/bull_exchange/lib/src/funding/views/fund_cop_input_view.dart	3
 app-colors-access	features/bull_exchange/lib/src/funding/widgets/fund_consent_sheet.dart	2
 app-colors-access	features/bull_exchange/lib/src/payin/review_details.dart	2
 app-colors-access	features/bull_exchange/lib/src/payin/spend_options_section.dart	4
@@ -66,9 +65,6 @@ bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/network_settings_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/tools/price_chart_content.dart	1
-legacy-bull-button	packages/bull_ui/lib/src/buttons/bull_receive_send_buttons.dart	1
-legacy-bull-button	packages/bull_ui/lib/src/support/bull_support_button.dart	1
-legacy-bull-button	packages/bull_ui_catalogue/lib/use_cases/use_cases.dart	4
 raw-overlay	features/backup_metadata/lib/src/backup_metadata_flow.dart	1
 raw-overlay	features/bull_exchange/lib/src/funding/fund_flow_shell.dart	1
 raw-overlay	features/logs/lib/src/log_viewer_widget.dart	1
@@ -76,8 +72,6 @@ raw-overlay	features/onboarding/lib/src/views/onboarding_physical_recovery.dart	
 raw-overlay	features/settings/lib/src/widgets/exchange_testnet_basic_auth_dialog.dart	1
 raw-overlay	features/wizard/lib/src/widgets/wizard_network_control.dart	1
 raw-overlay	packages/atlas/lib/frames/atlas_notice.dart	1
-raw-text-form-field	features/bull_exchange/lib/src/funding/views/fund_cop_input_view.dart	2
-raw-text-form-field	features/bull_exchange/lib/src/recipients/widgets/bb_text_form_field.dart	1
 raw-text-form-field	features/fees/lib/src/custom_fee_list_item.dart	1
 raw-text-form-field	features/recoverbull/lib/src/views/password_input_view.dart	1
 raw-text-form-field	packages/bull_ui/lib/pages/backups/recoverbull_settings_page.dart	1

@@ -27,10 +27,6 @@
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
   },
-  "coreScreensNetworkFeesLabel": "네트워크 수수료",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "replaceByFeeFastestTitle": "빠른 속도",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
@@ -38,10 +34,6 @@
   "replaceByFeeOriginalTransactionTitle": "Original 거래",
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
-  },
-  "coreScreensFromLabel": "내 계정",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "예상 배송 ~ 10 분",
   "@replaceByFeeFastestDescription": {
@@ -58,10 +50,6 @@
   "continueButton": "계속하기",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "coreScreensToLabel": "으로",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
   },
   "broadcastSignedTxBroadcastError": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
   "broadcastSignedTxErrorInvalidTransaction": "유효한 서명된 거래가 아닌 것 같습니다. PSBT나 거래 전체를 붙여넣었는지 확인하세요.",
@@ -316,10 +304,6 @@
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
   },
-  "coreScreensFeePriorityLabel": "요금 우선",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "sendInvoicePaid": "청구서 지급",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
@@ -366,11 +350,9 @@
       }
     }
   },
-  "sendSelfTransfer": "자체 전송",
   "sendErrorInvoiceExpired": "이 인보이스는 만료되었습니다. 수취인에게 새 인보이스를 요청하세요.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "더 작은 금액을 결제하려면 Instant Payment Wallet에 자금을 충전하는 것을 고려해 보세요.",
   "sendErrorInsufficientBalanceFrozenHint": "사용 가능한 잔액이 부족합니다 — 동결된 금액: {amount}. 코인 관리에서 동결을 해제하여 사용하세요.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "주문 만료",
   "sendSwapExpiredMessage": "자금이 전송되기 전에 이 주문이 만료되었습니다. 지갑에서 아무것도 전송되지 않았습니다.",
   "sendErrorFeeBelowRelayFloor": "네트워크 수수료가 너무 낮습니다. 더 높은 수수료를 선택하세요.",

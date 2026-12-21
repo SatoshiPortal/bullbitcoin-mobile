@@ -39,10 +39,6 @@
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
   },
-  "coreScreensNetworkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "replaceByFeeFastestTitle": "รวดเร็ว",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
@@ -50,10 +46,6 @@
   "replaceByFeeOriginalTransactionTitle": "ธุรกรรมทั่วไป",
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
-  },
-  "coreScreensFromLabel": "จาก",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "ราคาโดยประมาณ ~ 10 นาที",
   "@replaceByFeeFastestDescription": {
@@ -74,10 +66,6 @@
   "continueButton": "อ่านต่อ",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "coreScreensToLabel": "ไปที่",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
   },
   "broadcastSignedTxBroadcastError": "เราไม่สามารถเผยแพร่ธุรกรรมของคุณได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
   "broadcastSignedTxErrorInvalidTransaction": "นี่ดูเหมือนจะไม่ใช่ธุรกรรมที่ลงนามแล้วที่ถูกต้อง กรุณาตรวจสอบว่าคุณวาง PSBT หรือธุรกรรมครบถ้วนแล้ว",
@@ -364,10 +352,6 @@
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
   },
-  "coreScreensFeePriorityLabel": "ค่าธรรมเนียม",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "sendSignWithLedger": "ลงชื่อเข้าใช้",
   "@sendSignWithLedger": {
     "description": "Button to sign transaction with Ledger hardware wallet"
@@ -426,11 +410,9 @@
       }
     }
   },
-  "sendSelfTransfer": "โอนให้ตัวเอง",
   "sendErrorInvoiceExpired": "ใบแจ้งหนี้นี้หมดอายุแล้ว กรุณาขอใบแจ้งหนี้ใหม่จากผู้รับ",
   "sendErrorAmountBelowSwapLimitsBitcoin": "ลองพิจารณาเติมเงินเข้า Instant Payments เพื่อทำการชำระเงินจำนวนน้อยลง",
   "sendErrorInsufficientBalanceFrozenHint": "ยอดคงเหลือที่ใช้ได้ไม่เพียงพอ — {amount} ถูกแช่แข็งไว้ ปลดการแช่แข็งเหรียญใน \"จัดการเหรียญ\" เพื่อใช้งาน",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "คำสั่งหมดอายุ",
   "sendSwapExpiredMessage": "คำสั่งนี้หมดอายุก่อนที่จะมีการส่งเงิน ไม่มีการส่งเงินออกจากกระเป๋าสตางค์ของคุณ",
   "sendErrorFeeBelowRelayFloor": "ค่าธรรมเนียมเครือข่ายต่ำเกินไป เลือกค่าธรรมเนียมที่สูงขึ้น",

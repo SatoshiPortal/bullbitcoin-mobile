@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "รวมกระเป๋าเงิน",
-  "coreScreensAmountLabel": "จํานวน",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "ยืนยัน",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "Swap ภายใน",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "จํานวนเงิน",
   "@coreScreensReceiveAmountLabel": {
@@ -221,10 +213,6 @@
   "payNetworkError": "สัญญาณเครือข่าย กรุณาลองอีกครั้ง",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "หมายเหตุ",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "เลือกจํานวน",
   "@selectAmountTitle": {

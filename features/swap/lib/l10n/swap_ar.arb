@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "دمج المحفظة",
-  "coreScreensAmountLabel": "المبلغ",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Confirm",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "مبادلة داخلية",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "رسوم الشبكة",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "المبلغ المستلم",
   "@coreScreensReceiveAmountLabel": {
@@ -225,10 +217,6 @@
   "payNetworkError": "خطأ الشبكة حاول مرة أخرى",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "ملاحظة",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "الكمية المختارة",
   "@selectAmountTitle": {

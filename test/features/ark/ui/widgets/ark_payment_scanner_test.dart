@@ -19,10 +19,8 @@ void main() {
           theme: ThemeData(extensions: testBullExtensions),
           home: Builder(
             builder: (context) => BullScaffold(
-              body: BullButton.big(
+              body: BullButton.primary(
                 label: 'Open fixture scanner',
-                bgColor: context.bull.primary,
-                textColor: context.bull.onPrimary,
                 onPressed: () async {
                   result.complete(
                     await scanArkPayment(

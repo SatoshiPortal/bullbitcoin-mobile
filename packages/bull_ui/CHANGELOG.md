@@ -2,8 +2,8 @@
 
 ## Unreleased
 
+- Remove unused widgets: `BullActionBar`, `BullActionBarItem`, `BullActionButtons`, `BullConfirmationHeader`, `BullLanguagePicker`, `BullOnchainSendInfoSection`, `BullOnchainSendLabels`, `BullPaymentPreparationView`, `BullPaymentViewSwitch`, `BullPaymentViews`, `BullPriceCard`, `BullReferenceNotice`, `BullStepBar`, `BullSwipeAction`, `BullSyncButton`, `BullTabMenuVerticalButton`, `BullToolButton`, `BullTransactionDetailsPage`, `BullTransactionDirectionBadge`, `BullTransactionListItem`, `BullTransactionListItemData` and `BullTransactionStatusRow`, none of them referenced outside the kit. `BullActionBarSurface`, taken from the deleted `bull_action_bar.dart`, stays exported.
 - `BullScreenPrivacyGate` takes `protectionGranted`, the capture permission as it stands when the gate is built, and `protectionChanges`, its live updates, so a secret is hidden when the OS protection is revoked after the gate allowed it — even when the revocation settles before the gate is first built — and a later confirmed permission draws it again. `protectionGranted` is required: the feed is a broadcast stream, so it cannot supply what settled before the gate listened.
-- Restyle `BullOnchainSendInfoSection` like the send review: values in regular `text`, the fiat equivalent muted and `border` dividers; the fee priority action keeps its accent.
 - Add `BullKeyboardActions.onDone`, run when Done on the iOS accessory bar is tapped, so a form can apply its value there: the iOS number pad has no check key.
 - Add `BullInputText.suffixStyle`, so a large amount can show its unit smaller and muted.
 - Add `BullDropdown.trailing`, a detail such as a wallet balance drawn between the label and the chevron of the closed field, and `BullAmountInput.showUnit`: false hides the unit after a compact amount and aligns the number to the end, for a list that shows the unit once in its header.
@@ -11,10 +11,10 @@
 - Restyle `BullPinPad` as medium-weight digits in rounded keys outlined in `text` across the full width, with no fill or keypad panel; scramble and backspace are bare icons in the bottom corners. A held digit key fills like a phone's passcode keys, scrambled or not; a reshuffle rebuilds the keys so the fill vanishes at once instead of fading over another digit. Every tap gives a light selection-click vibration. `BullKeyCap` gains `borderColor`, `pressedColor` and `BullKeyGlyph` a `weight`; the mnemonic keyboard is unchanged.
 - Add `BullPinDots`, the typed PIN as one small dot per digit in a box outlined in `text`, with a show/hide eye and an optional hint under it; it never suggests a PIN length, and the digits never reach the semantics tree.
 - Size `BullShortcutBar` from `BullShortcutBar.minHeight` (72). `BullShortcutBar.heightOf(context)` keeps the icon and label centred in it and grows the bar when a large text scale needs more room, so the label is never clipped. Replaces the `BullShortcutBar.height` constant.
-- Drop the background tint behind the selected row of the Bull menu (`BullDropdown`, `BullPickerMenu`, `BullPickerChip`, `BullLanguagePicker`): the selection now reads from its bold `primary` text alone.
-- Rebuild `BullDropdown` on one Bull menu and open every inline picker (`BullPickerMenu`, `BullPickerChip`, `BullLanguagePicker`) on the same one: a flat `surface` panel with a hairline `primary` outline and the `input` corner, anchored right under its trigger, the selected row tinted and in bold, read from the palette so light and dark mode both fit. `BullDropdown` now takes `BullPickerItem`s (with an optional `leading`) and a `String` hint, fires `onChanged` only on a pick (a null-valued item is a pick), and is disabled by a null `onChanged`; `BullPickerChip` reads in `primary` with a chevron. `DropdownMenuItem` is no longer re-exported.
+- Drop the background tint behind the selected row of the Bull menu (`BullDropdown`, `BullPickerMenu`, `BullPickerChip`): the selection now reads from its bold `primary` text alone.
+- Rebuild `BullDropdown` on one Bull menu and open every inline picker (`BullPickerMenu`, `BullPickerChip`) on the same one: a flat `surface` panel with a hairline `primary` outline and the `input` corner, anchored right under its trigger, the selected row tinted and in bold, read from the palette so light and dark mode both fit. `BullDropdown` now takes `BullPickerItem`s (with an optional `leading`) and a `String` hint, fires `onChanged` only on a pick (a null-valued item is a pick), and is disabled by a null `onChanged`; `BullPickerChip` reads in `primary` with a chevron. `DropdownMenuItem` is no longer re-exported.
 - Rework the shortcuts: `BullShortcut` is a round icon disc over a bold label with no box, and `BullShortcutBar` draws a strip of them as one card, hairline dividers between cells, icon over label with no disc, white on the light palette and black on the dark one, to straddle the bottom edge of a hero. `BullShortcutGrid` wraps free discs four to a row for the More sheet and the editor.
-- Size the text of `BullShortcut`, `BullToolButton`, `BullSwipeAction`, `BullBadge`, `BullLabelChip`, `BullStatTile`, `BullPriceCard`, `BullBitcoinAmountInput` and `LabeledInputFrame` from `BullTypography` roles instead of typed-in sizes; the former 600 weight, which Golos Text does not ship, becomes 700. These components now need `BullTypography` in `ThemeData.extensions`.
+- Size the text of `BullShortcut`, `BullBadge`, `BullLabelChip`, `BullStatTile`, `BullBitcoinAmountInput` and `LabeledInputFrame` from `BullTypography` roles instead of typed-in sizes; the former 600 weight, which Golos Text does not ship, becomes 700. These components now need `BullTypography` in `ThemeData.extensions`.
 - Add `BullTypography.brandFamily` (Bebas Neue) for the brand wordmark headings, replacing the app's `AppFonts.textTitleTheme`.
 - Add `BullTypography.toTextTheme()`, which projects the type scale onto the 15 Material `TextTheme` slots so widgets reading `Theme.of(context).textTheme` follow the same roles, and expose the family as `BullTypography.fontFamily`.
 - Restyle `BullSwitch` so its state reads at a glance: off is a hollow track ringed in `outline` around a grey thumb with a cross, on a `primary` track around a white thumb with a check. `BullSwitch.themeData` is the app's `switchTheme` too, so every Material `Switch` matches.
@@ -32,8 +32,6 @@
   (`context.bull.red→primary`, `btc→onTertiary`, `muted→textMuted`,
   `card→cardBackground`, radius/spacing → new scales). Tokens are fixed (not
   screen-scaled); responsiveness is a layout concern.
-- `BullSwipeAction` action panel wrapped in `FittedBox(scaleDown)` so the
-  icon+label never overflows a short row.
 
 - Expand `BullTheme` with `secondary`, `onSecondary`, `secondaryFixedDim`,
   `border`, `onSurface`, `onSurfaceVariant` and `scrim` (plus `copyWith`/`lerp`
@@ -43,9 +41,9 @@
   `BullSelectableList`, `BullDialPad`, `BullAmountInputFormatter`,
   `BullLowerCaseTextFormatter`, `BullCountdown`, `BullFadingLinearProgress`,
   `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`,
-  `BullOptionsTag`, `BullInfoCard`, `BullPriceCard`, `BullBackupOptionCard`,
-  `BullBorderedTile`, `BullTransactionDirectionBadge`, `BullSettingsEntryItem`,
-  `BullTabMenuVerticalButton`, `BullViewerActionButton`. See the README
+  `BullOptionsTag`, `BullInfoCard`, `BullBackupOptionCard`,
+  `BullBorderedTile`, `BullSettingsEntryItem`,
+  `BullViewerActionButton`. See the README
   "Components" / "Not yet migrated" tables.
 - Duplicate the remaining dependency-clean widgets: `BullDetailsTable` +
   `BullDetailsTableItem` (`DetailsTable` / `DetailsTableItem`),

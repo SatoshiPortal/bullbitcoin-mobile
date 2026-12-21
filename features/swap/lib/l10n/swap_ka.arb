@@ -48,14 +48,12 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "საფულის კონსოლიდაცია",
-  "coreScreensAmountLabel": "თანხა",
   "coreScreensConfirmButton": "დადასტურება",
   "coreScreensExternalTransfer": "გარე სვაპი",
   "coreScreensFeeDeductionExplanation": "ეს არის გაგზავნილი თანხიდან გამოქვითული ჯამური საკომისიო",
   "coreScreensFeePriorityLabel": "საკომისიოს პრიორიტეტი",
   "coreScreensFromLabel": "საიდან",
   "coreScreensInternalTransfer": "შიდა სვაპი",
-  "coreScreensNetworkFeesLabel": "ქსელის საკომისიო",
   "coreScreensReceiveAmountLabel": "მიღების თანხა",
   "coreScreensReceiveNetworkFeeLabel": "მიღების ქსელის საკომისიო",
   "coreScreensSendAmountLabel": "გაგზავნის თანხა",
@@ -68,10 +66,6 @@
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "globalDefaultLiquidWalletLabel": "მყისიერი გადახდები",
   "payNetworkError": "ქსელის შეცდომა. გთხოვთ, სცადოთ ხელახლა",
-  "receiveNote": "შენიშვნა",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "აირჩიეთ თანხა",
   "sendAdvancedOptions": "დამატებითი პარამეტრები",
   "sendErrorBuildFailed": "ამ გადახდის მომზადება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.",

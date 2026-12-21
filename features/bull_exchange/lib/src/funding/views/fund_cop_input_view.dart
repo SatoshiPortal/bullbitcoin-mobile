@@ -3,16 +3,18 @@ import 'package:bull_exchange/src/funding/presentation/fund_flow.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullCopyField,
         BullDropdown,
         BullFadingLinearProgress,
         BullNotice,
         BullNoticeTone,
         BullPageShell,
         BullPickerItem,
-        BullShapesX,
         BullText,
+        BullTextFormField,
         BullThemeX,
         BullTypographyX,
+        BullUiLocalizations,
         Gap;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
@@ -60,25 +62,6 @@ class _FundCopInputViewState extends State<FundCopInputView> {
     widget.onEvent(FundCopSubmitted(institution, amount));
   }
 
-  InputDecoration _decoration(BuildContext context, Widget suffix) =>
-      InputDecoration(
-        filled: true,
-        fillColor: context.appColors.onSecondary,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.input),
-          borderSide: BorderSide(color: context.appColors.secondaryFixedDim),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.input),
-          borderSide: BorderSide(color: context.appColors.secondaryFixedDim),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-          vertical: 14.0,
-        ),
-        suffixIcon: suffix,
-      );
-
   Widget _label(BuildContext context, String text) => BullText(
     text,
     style: context.bullType.caption,
@@ -113,17 +96,10 @@ class _FundCopInputViewState extends State<FundCopInputView> {
             const Gap(24.0),
             _label(context, context.loc.fundExchangeCopSenderName),
             const Gap(8.0),
-            TextFormField(
-              initialValue: widget.senderName,
-              readOnly: true,
-              decoration: _decoration(
-                context,
-                IconButton(
-                  onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: widget.senderName)),
-                  icon: const Icon(Icons.copy, size: 20),
-                ),
-              ),
+            BullCopyField(
+              text: widget.senderName,
+              copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
+              backgroundColor: context.bull.cardBackground,
             ),
             const Gap(24.0),
             _label(context, context.loc.fundExchangeCopIssuingBank),
@@ -140,28 +116,25 @@ class _FundCopInputViewState extends State<FundCopInputView> {
               ],
             ),
             const Gap(24.0),
-            _label(context, context.loc.fundExchangeCopAmount),
-            const Gap(8.0),
-            TextFormField(
+            BullTextFormField(
+              labelText: context.loc.fundExchangeCopAmount,
               controller: _amountController,
               focusNode: _amountNode,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: _decoration(
-                context,
-                IconButton(
-                  onPressed: () async {
-                    final data = await Clipboard.getData(Clipboard.kTextPlain);
-                    if (data?.text case final text?) {
-                      _amountController.text = text.replaceAll(
-                        RegExp(r'[^0-9]'),
-                        '',
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.content_paste, size: 20),
-                ),
+              suffix: IconButton(
+                tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
+                onPressed: () async {
+                  final data = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (data?.text case final text?) {
+                    _amountController.text = text.replaceAll(
+                      RegExp(r'[^0-9]'),
+                      '',
+                    );
+                  }
+                },
+                icon: const Icon(Icons.content_paste, size: 20),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {

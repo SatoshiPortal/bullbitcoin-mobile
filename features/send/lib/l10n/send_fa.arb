@@ -1,19 +1,7 @@
 {
-  "coreScreensFromLabel": "از",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
-  "coreScreensToLabel": "برای",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
-  },
   "coreScreensAmountLabel": "مبلغ",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "coreScreensNetworkFeesLabel": "هزینه های شبکه",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "replaceByFeeErrorNoFeeRateSelected": "لطفا نرخ هزینه را انتخاب کنید",
   "@replaceByFeeErrorNoFeeRateSelected": {
@@ -146,10 +134,6 @@
   "cancel": "لغو",
   "@cancel": {
     "description": "Generic cancel button label"
-  },
-  "coreScreensFeePriorityLabel": "اولویت هزینه",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
   },
   "swapMax": "MAX",
   "@swapMax": {
@@ -462,11 +446,9 @@
       }
     }
   },
-  "sendSelfTransfer": "انتقال به خود",
   "sendErrorInvoiceExpired": "این invoice منقضی شده است. از گیرنده یک invoice جدید بخواهید.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "برای انجام پرداخت‌های کوچک‌تر، واریز به کیف پول پرداخت فوری را در نظر بگیرید.",
   "sendErrorInsufficientBalanceFrozenHint": "موجودی قابل خرج کافی نیست — {amount} منجمد شده است. برای استفاده از آن، سکه‌ها را در «مدیریت سکه‌ها» از حالت انجماد خارج کنید.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "سفارش منقضی شد",
   "sendSwapExpiredMessage": "این سفارش پیش از ارسال هرگونه وجهی منقضی شد. هیچ مبلغی از کیف پول شما ارسال نشد.",
   "sendErrorFeeBelowRelayFloor": "کارمزد شبکه بسیار کم است. کارمزد بالاتری انتخاب کنید.",

@@ -1,5 +1,4 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -10,7 +9,7 @@ import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullLowerCaseTextFormatter, BullTypographyX, Gap;
+    show BullLowerCaseTextFormatter, BullTypographyX, Gap, BullTextFormField;
 
 class InteracEmailCadForm extends StatefulWidget {
   const InteracEmailCadForm({super.key, this.hookError});
@@ -82,7 +81,7 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldEmailAddress,
             hintText: context.loc.recipientsFieldEmailAddressHint,
             focusNode: _emailFocusNode,
@@ -105,7 +104,7 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldName,
             hintText: context.loc.recipientsFieldNameHint,
             focusNode: _nameFocusNode,
@@ -121,7 +120,7 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldSecurityQuestion,
             hintText: context.loc.recipientsFieldSecurityQuestionHint,
             focusNode: _securityQuestionFocusNode,
@@ -153,7 +152,7 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
               ),
             ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldSecurityAnswer,
             hintText: context.loc.recipientsFieldSecurityAnswerHint,
             focusNode: _securityAnswerFocusNode,
@@ -168,7 +167,7 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,

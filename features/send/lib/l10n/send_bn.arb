@@ -44,10 +44,6 @@
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
   },
-  "coreScreensNetworkFeesLabel": "নেটওয়ার্ক ফি",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "replaceByFeeFastestTitle": "সবচেয়ে দ্রুত",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
@@ -55,10 +51,6 @@
   "replaceByFeeOriginalTransactionTitle": "মূল ট্রান্স্যাকশন",
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
-  },
-  "coreScreensFromLabel": "থেকে",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "আনুমানিক পৌঁছানোর সময় ~ ১০ মিনিট",
   "@replaceByFeeFastestDescription": {
@@ -79,10 +71,6 @@
   "continueButton": "চালিয়ে যান",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "coreScreensToLabel": "প্রাপক",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
   },
   "broadcastSignedTxBroadcastError": "আমরা আপনার লেনদেন ব্রডকাস্ট করতে পারিনি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
   "broadcastSignedTxErrorInvalidTransaction": "এটি একটি বৈধ স্বাক্ষরিত লেনদেন বলে মনে হচ্ছে না। নিশ্চিত করুন যে আপনি সম্পূর্ণ PSBT বা লেনদেন পেস্ট করেছেন।",
@@ -389,10 +377,6 @@
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
   },
-  "coreScreensFeePriorityLabel": "শুল্কার অগ্রাধিকার",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "sendInvoicePaid": "চালান পরিশোধ হয়েছে",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
@@ -449,10 +433,6 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "sendSelfTransfer": "নিজের কাছে ট্রান্সফার",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
-  },
   "sendErrorAmountBelowSwapLimitsBitcoin": "ছোট পেমেন্ট করতে ইনস্ট্যান্ট পেমেন্টে ফান্ড করার কথা বিবেচনা করুন।",
   "@sendErrorAmountBelowSwapLimitsBitcoin": {
     "description": "Suggestion to fund Instant Payment wallet for smaller Lightning payments"
@@ -473,7 +453,6 @@
   },
   "sendErrorInvoiceExpired": "এই চালানের মেয়াদ শেষ হয়েছে। প্রাপকের কাছে নতুন একটি চালান চান।",
   "sendErrorInsufficientBalanceFrozenHint": "পর্যাপ্ত ব্যয়যোগ্য ব্যালান্স নেই — {amount} ফ্রোজেন আছে। এটি ব্যবহার করতে কয়েন পরিচালনা করুন-এ গিয়ে কয়েন আনফ্রিজ করুন।",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "অর্ডারের সময়সীমা শেষ",
   "sendSwapExpiredMessage": "কোনো তহবিল পাঠানোর আগেই এই অর্ডারের সময়সীমা শেষ হয়ে গেছে। আপনার ওয়ালেট থেকে কিছুই পাঠানো হয়নি।",
   "sendErrorFeeBelowRelayFloor": "নেটওয়ার্ক ফি খুব কম। উচ্চতর ফি বেছে নিন।",

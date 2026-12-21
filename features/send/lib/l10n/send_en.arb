@@ -162,21 +162,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "coreScreensFromLabel": "From",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
-  "coreScreensToLabel": "To",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
-  },
   "coreScreensAmountLabel": "Amount",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "coreScreensNetworkFeesLabel": "Network fees",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensResolvingInputs": "Resolving transaction inputs…",
   "@coreScreensResolvingInputs": {
@@ -440,10 +428,6 @@
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
   },
-  "sendSelfTransfer": "Self-transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
-  },
   "sendSending": "Sending",
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
@@ -637,10 +621,6 @@
   },
   "sendErrorSelectedCoinsUnavailable": "One or more selected coins are no longer available. Review your coin selection and try again.",
   "sendErrorSelectedCoinsInsufficient": "The selected coins do not cover the amount and fees. Select more coins or reduce the amount.",
-  "coreScreensFeePriorityLabel": "Fee Priority",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "bitcoinPriceExchangeRateUnavailable": "Exchange rate unavailable. Please try again later.",
   "@bitcoinPriceExchangeRateUnavailable": {
     "description": "Error shown when exchange rate cannot be fetched"
@@ -666,10 +646,6 @@
         "type": "int"
       }
     }
-  },
-  "sendPayjoinLabel": "Payjoin",
-  "@sendPayjoinLabel": {
-    "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
   },
   "sendUnconfidentialLiquidWarning": "Public amount",
   "@sendUnconfidentialLiquidWarning": {

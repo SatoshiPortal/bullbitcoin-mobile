@@ -320,11 +320,6 @@ final directories = <_widgetbook.WidgetbookNode>[
         name: 'BullButton',
         useCases: [
           _widgetbook.WidgetbookUseCase(
-            name: 'Legacy',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullButtonLegacyUseCase,
-          ),
-          _widgetbook.WidgetbookUseCase(
             name: 'Primary',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullButtonPrimaryUseCase,
@@ -333,6 +328,11 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Secondary',
             builder: _bull_ui_catalogue_use_cases_use_cases
                 .bullButtonSecondaryUseCase,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Secondary ink',
+            builder: _bull_ui_catalogue_use_cases_use_cases
+                .bullButtonSecondaryInkUseCase,
           ),
         ],
       ),

@@ -58,8 +58,7 @@ class BullNotice extends StatelessWidget {
   /// Visual and semantic tone.
   final BullNoticeTone tone;
 
-  /// Optional leading icon; defaults to a tone-appropriate icon when omitted
-  /// for warning/error/success, and none for neutral/ink.
+  /// Optional leading icon; shown only when provided.
   final IconData? icon;
 
   /// Optional embedded action control placed below [body].

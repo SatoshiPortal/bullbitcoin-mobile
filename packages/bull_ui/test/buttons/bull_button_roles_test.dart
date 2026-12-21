@@ -66,81 +66,59 @@ void main() {
     expect(taps, 1);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
-  testWidgets(
-    'legacy constructors preserve explicit appearance and disable taps',
-    (tester) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        wrapWithTheme(
-          Column(
-            children: [
-              BullButton.big(
-                label: 'Big',
-                bgColor: testBullTheme.error,
-                textColor: testBullTheme.onError,
-                onPressed: () => taps++,
-              ),
-              BullButton.small(
-                label: 'Small',
-                bgColor: testBullTheme.surface,
-                textColor: testBullTheme.text,
-                borderColor: testBullTheme.border,
-                outlined: true,
-                compact: true,
-                disabled: true,
-                onPressed: () => taps++,
-              ),
-            ],
-          ),
+  testWidgets('ink role uses action button colours and disables cleanly', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Column(
+          children: [
+            BullButton.ink(label: 'Copy invoice', onPressed: () => taps++),
+            const BullButton.ink(
+              label: 'Unavailable',
+              size: BullButtonSize.small,
+              compact: true,
+              onPressed: null,
+            ),
+          ],
         ),
-      );
-      final bigScope = find.widgetWithText(BullButton, 'Big');
-      final smallScope = find.widgetWithText(BullButton, 'Small');
-      BoxDecoration decoration(Finder scope) =>
-          tester
-                  .widget<Container>(
-                    find
-                        .descendant(of: scope, matching: find.byType(Container))
-                        .first,
-                  )
-                  .decoration
-              as BoxDecoration;
-      expect(decoration(bigScope).color, testBullTheme.error);
-      expect(
+      ),
+    );
+    final activeScope = find.widgetWithText(BullButton, 'Copy invoice');
+    final disabledScope = find.widgetWithText(BullButton, 'Unavailable');
+    BoxDecoration decoration(Finder scope) =>
         tester
-            .widget<BullText>(
-              find.descendant(of: bigScope, matching: find.byType(BullText)),
-            )
-            .color,
-        testBullTheme.onError,
-      );
-      expect(decoration(smallScope).color, testBullTheme.surface);
-      expect(
-        decoration(smallScope).border,
-        Border.all(color: testBullTheme.border),
-      );
-      expect(
-        tester
-            .getSize(
-              find.descendant(of: smallScope, matching: find.byType(InkWell)),
-            )
-            .height,
-        36,
-      );
-      expect(
-        tester
-            .widget<InkWell>(
-              find.descendant(of: smallScope, matching: find.byType(InkWell)),
-            )
-            .onTap,
-        isNull,
-      );
-      await tester.tap(find.text('Small'), warnIfMissed: false);
-      expect(taps, 0);
-      await tester.tap(find.text('Big'));
-      expect(taps, 1);
-    },
-  );
+                .widget<Container>(
+                  find
+                      .descendant(of: scope, matching: find.byType(Container))
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+    expect(decoration(activeScope).color, testBullTheme.actionButton);
+    expect(
+      tester
+          .widget<BullText>(
+            find.descendant(of: activeScope, matching: find.byType(BullText)),
+          )
+          .color,
+      testBullTheme.onActionButton,
+    );
+    expect(decoration(disabledScope).color, testBullTheme.surface);
+    expect(
+      tester
+          .widget<InkWell>(
+            find.descendant(of: disabledScope, matching: find.byType(InkWell)),
+          )
+          .onTap,
+      isNull,
+    );
+    await tester.tap(find.text('Unavailable'), warnIfMissed: false);
+    expect(taps, 0);
+    await tester.tap(find.text('Copy invoice'));
+    expect(taps, 1);
+  });
 
   for (final dark in [false, true]) {
     final colors = dark

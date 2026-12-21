@@ -25,12 +25,7 @@ void main() {
     testWidgets('BullButton with the button role', (tester) async {
       await tester.pumpWidget(
         wrapWithCustomShapes(
-          BullButton.big(
-            label: 'Send',
-            onPressed: () {},
-            bgColor: testBullTheme.primary,
-            textColor: testBullTheme.onPrimary,
-          ),
+          BullButton.primary(label: 'Send', onPressed: () {}),
         ),
       );
 
