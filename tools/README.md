@@ -115,8 +115,8 @@ Rules enforced per `(rule, relativePath)`:
 - `legacy-bull-button`: calling `BullButton.big` or `BullButton.small` (including prefixed calls) outside `bull_button.dart`.
 - `raw-text-form-field`: constructing `TextFormField` (including prefixed calls) outside `bull_ui` inputs.
 
-`tools/ui_consistency_baseline.tsv` acts as a **ceiling**: increases and unknown keys fail, while decreases print a `lower the baseline: <rule> <path> <old>→<new>` notice without failing so parallel PRs do not conflict.
+`tools/ui_consistency_baseline.tsv` acts as a **ceiling**: increases and unknown keys fail, while decreases print the exact TSV line to lower (or remove) without failing so parallel PRs do not conflict. Lowering the affected rows is still expected in the PR that reduces debt.
 
-To lower the baseline after paying down debt, run `fvm dart tools/ui_consistency_gate.dart --print-actual` and update the affected rows in `tools/ui_consistency_baseline.tsv` (removing rows that reach 0).
+To lower the baseline after paying down debt, run `fvm dart tools/ui_consistency_gate.dart --print-actual` and update the affected rows in `tools/ui_consistency_baseline.tsv` (removing rows that reach 0). When moving or renaming a file that carries baseline debt, update its path in `tools/ui_consistency_baseline.tsv` in the same PR; `--compare-ref` accepts a renamed key when the old key disappears with an equal or larger allowance.
 
-In CI on pull requests, `make bull-ui-check UI_GATE_ARGS="--compare-ref <merge-base>"` compares `tools/ui_consistency_baseline.tsv` against the PR merge base via `git show` and fails on any new key or any increased allowance (skipping with a notice if the TSV does not exist at `<merge-base>`). On push and manual runs, `--compare-ref` is skipped with a log notice.
+In CI on pull requests targeting `develop`, `make bull-ui-check UI_GATE_ARGS="--compare-ref <merge-base>"` compares `tools/ui_consistency_baseline.tsv` against the PR merge base via `git show` and fails on any new key or any increased allowance (skipping with a notice if the TSV does not exist at `<merge-base>`). On push and manual runs, `--compare-ref` is skipped with a log notice. Stacked PRs not targeting `develop` do not trigger the PR compare job and rely on the target PR's check once retargeted to `develop`.

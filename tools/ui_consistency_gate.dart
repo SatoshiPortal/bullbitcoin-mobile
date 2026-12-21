@@ -24,6 +24,8 @@ import 'package:path/path.dart' as p;
 ///   ignored unless `controller` is an import prefix for Material/Cupertino.
 /// - Local functions or instance methods named `showDialog` called unqualified
 ///   within a class/block are not scope-resolved and still count.
+/// - `part of` files have no import directives of their own, so prefixed calls
+///   (`m.showDialog`, `ui.BullButton.big`) inside them are not counted.
 /// - Re-exports, tear-offs (`final f = showDialog;`), and aliased local types
 ///   are not resolved across files.
 /// - `showSnackBar` matches by method name on any receiver.
@@ -159,7 +161,15 @@ UiConsistencyReport checkUiConsistency(
         'new-violation: ${key.$1}\t${key.$2} actual=$count > baseline=$expected',
       );
     } else if (count < expected) {
-      notices.add('lower the baseline: ${key.$1}\t${key.$2} $expected→$count');
+      if (count == 0) {
+        notices.add(
+          'lower the baseline: remove ${key.$1}\t${key.$2} (was $expected)',
+        );
+      } else {
+        notices.add(
+          'lower the baseline: ${key.$1}\t${key.$2}\t$count (was $expected)',
+        );
+      }
     }
   }
 
@@ -216,11 +226,26 @@ UiConsistencyReport checkUiConsistency(
     return (errors: errors, notices: notices);
   }
 
+  final renamedFrom = _detectRenamesFromGit(root, compareRef);
+
   for (final entry in _sortedEntries(currentBaseline)) {
     final key = entry.key;
     final currentVal = entry.value;
     final baseVal = baseBaseline[key];
     if (baseVal == null) {
+      final oldPath = renamedFrom[key.$2];
+      final oldKey = oldPath == null ? null : (key.$1, oldPath);
+      final oldBaseVal = oldKey == null ? null : baseBaseline[oldKey];
+      if (oldKey != null &&
+          oldBaseVal != null &&
+          !currentBaseline.containsKey(oldKey)) {
+        if (currentVal > oldBaseVal) {
+          errors.add(
+            'ratchet-increase: ${key.$1}\t${key.$2} (renamed from $oldPath) baseline increased $oldBaseVal→$currentVal',
+          );
+        }
+        continue;
+      }
       errors.add(
         'ratchet-new-key: ${key.$1}\t${key.$2} added to baseline (allowance=$currentVal)',
       );
@@ -232,6 +257,27 @@ UiConsistencyReport checkUiConsistency(
   }
 
   return (errors: errors, notices: notices);
+}
+
+Map<String, String> _detectRenamesFromGit(String root, String ref) {
+  final res = Process.runSync('git', [
+    '-C',
+    root,
+    'diff',
+    '--find-renames',
+    '--name-status',
+    ref,
+  ]);
+  if (res.exitCode != 0) return const {};
+  final renames = <String, String>{};
+  for (final line in (res.stdout as String).split('\n')) {
+    if (!line.startsWith('R')) continue;
+    final parts = line.split('\t');
+    if (parts.length == 3) {
+      renames[parts[2].trim()] = parts[1].trim();
+    }
+  }
+  return renames;
 }
 
 Map<UiRuleKey, int>? _loadTsvFromGitIfPresent(
@@ -312,7 +358,10 @@ Map<UiRuleKey, int> _parseTsv(String content, String sourceLabel) {
         'Duplicate key in $sourceLabel:$row: ${key.$1}\t${key.$2}',
       );
     }
-    final count = int.parse(parts[2]);
+    final count = int.tryParse(parts[2]);
+    if (count == null || count < 0) {
+      throw FormatException('Invalid count in $sourceLabel:$row: ${parts[2]}');
+    }
     map[key] = count;
   }
   return map;
