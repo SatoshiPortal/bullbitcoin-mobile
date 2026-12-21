@@ -2,7 +2,6 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,20 +25,10 @@ class SpTransactionDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = context.silentLoc;
-    final status = payment.status;
-    final incoming = payment.direction == SpPaymentDirection.receive;
-    final confirmed = status == SpPaymentStatus.verified;
-    final clickable =
-        status == SpPaymentStatus.confirmedUnverified ||
-        status == SpPaymentStatus.verifyFailed;
     final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
     final hidden =
         snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
     final sats = payment.amountSat.value.toInt();
-    final locale = bullDateLocale(context);
-    final amount = hidden
-        ? BullUiLocalizations.of(context).amountHidden
-        : NumberFormat.decimalPattern(locale).format(sats);
     final share = shareIdentifier;
     final identifier = payment.txid;
     final network = payment.network;
@@ -53,122 +42,61 @@ class SpTransactionDetailsView extends StatelessWidget {
     }
 
     return SpTransactionPage(
-      title: payment.direction == SpPaymentDirection.selfSend
-          ? loc.silentSelfSend
-          : confirmed
-          ? incoming
-                ? loc.silentReceived
-                : loc.silentSent
-          : incoming
-          ? loc.silentIncomingPayment
-          : loc.silentTransactionTitle,
-      isIncoming: incoming,
-      onClose: () => context.pop(),
-      showBackButton: true,
-      onOpenValidation: clickable
-          ? () => context.pushNamed(SpRoute.spHeaderValidation.name)
-          : null,
-      isVerificationFailed: status == SpPaymentStatus.verifyFailed,
-      statusLabel: loc.silentTransactionStatus,
-      status: switch (status) {
-        SpPaymentStatus.unconfirmed => loc.silentUnconfirmed,
-        SpPaymentStatus.confirmedUnverified => loc.silentVerifying,
-        SpPaymentStatus.verified => loc.silentConfirmed,
-        SpPaymentStatus.verifyFailed => loc.silentVerificationFailed,
+      direction: switch (payment.direction) {
+        SpPaymentDirection.receive => SpTransactionDirectionDisplay.receive,
+        SpPaymentDirection.send => SpTransactionDirectionDisplay.send,
+        SpPaymentDirection.selfSend => SpTransactionDirectionDisplay.selfSend,
       },
-      amount: amount,
-      unit: BitcoinUnit.sats.code.toUpperCase(),
+      status: switch (payment.status) {
+        SpPaymentStatus.unconfirmed => SpTransactionStatusDisplay.unconfirmed,
+        SpPaymentStatus.confirmedUnverified =>
+          SpTransactionStatusDisplay.confirmedUnverified,
+        SpPaymentStatus.verified => SpTransactionStatusDisplay.verified,
+        SpPaymentStatus.verifyFailed => SpTransactionStatusDisplay.verifyFailed,
+      },
+      amountSat: sats,
+      hideAmounts: hidden,
       fiat: hidden ? null : watchFiat?.call(context, sats),
-      hideSign: hidden || payment.direction == SpPaymentDirection.selfSend,
-      topRows: [
-        if (payment.timestamp case final timestamp?)
-          SpTransactionTextRow(
-            label: loc.silentTransactionDateLabel,
-            value: bullDateAndTime(
-              context,
-              DateTime.fromMillisecondsSinceEpoch(timestamp.toInt() * 1000),
+      timestamp: payment.timestamp == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              (payment.timestamp ?? BigInt.zero).toInt() * 1000,
             ),
-          ),
-      ],
-      rows: [
-        SpTransactionTextRow(
-          label: loc.silentNetworkLabel,
-          value: loc.silentNetworkName,
-          singleLineLabel: true,
-        ),
-        if (payment.height case final height?)
-          SpTransactionTextRow(
-            label: loc.silentBlockRowLabel,
-            value: '$height',
-            singleLineLabel: true,
-          ),
-        if (payment.feeSat case final fee? when fee.value > BigInt.zero)
-          BullDetailsTableItem(
-            label: loc.silentFeeLabel,
-            mutedLabel: true,
-            displayWidget: _fee(context, fee, hidden),
-          ),
-      ],
-      transactionIdLabel: loc.silentTransactionIdLabel,
-      transactionId: SpTransactionIdentifier(
-        title: loc.silentTransactionIdLabel,
-        value: identifier,
-        copyLabel: loc.copyDialogButton,
-        copiedMessage: loc.copiedToClipboard,
-        explorerLabel: hasExplorer ? loc.viewerViewInExplorer : null,
-        onExplorer: hasExplorer
-            ? () async {
-                try {
-                  final result = await context.read<MempoolLinks>().transaction(
-                    identifier,
-                    network: network,
-                  );
-                  if (result case Ok(:final value)) {
-                    if (await launchUrl(
-                      value,
-                      mode: LaunchMode.externalApplication,
-                    )) {
-                      return;
-                    }
+      txId: identifier,
+      blockHeight: payment.height,
+      feeSat: payment.feeSat?.value.toInt(),
+      onExplorer: hasExplorer
+          ? () async {
+              try {
+                final result = await context.read<MempoolLinks>().transaction(
+                  identifier,
+                  network: network,
+                );
+                if (result case Ok(:final value)) {
+                  if (await launchUrl(
+                    value,
+                    mode: LaunchMode.externalApplication,
+                  )) {
+                    return;
                   }
-                } on Exception {
-                  // The platform error can include the identifier.
                 }
+              } on Exception {
+                // The platform error can include the identifier.
+              }
+              showFailure();
+            }
+          : null,
+      onShare: share == null
+          ? null
+          : () async {
+              if (await share(context, identifier) case Err()) {
                 showFailure();
               }
-            : null,
-        shareLabel: share == null ? null : loc.silentShare,
-        onShare: share == null
-            ? null
-            : () async {
-                if (await share(context, identifier) case Err()) {
-                  showFailure();
-                }
-              },
-      ),
-    );
-  }
-
-  Widget _fee(BuildContext context, Sats fee, bool hidden) {
-    final label = context.silentLoc.silentFeeLabel;
-    final value = hidden
-        ? BullUiLocalizations.of(context).amountHidden
-        : bullSignedAmount(
-            FormatAmount.sats(fee.value.toInt()),
-            BullAmountSign.debit,
-          );
-    return BullTextLink(
-      text: value,
-      textAlign: TextAlign.end,
-      onTap: () => BullBottomSheet.show<void>(
-        context: context,
-        child: BullFeeSheet(
-          title: label,
-          rows: const [],
-          total: BullFeeLine(label: label, value: value),
-          explanation: '',
-        ),
-      ),
+            },
+      onOpenValidation: () =>
+          context.pushNamed(SpRoute.spHeaderValidation.name),
+      showBackButton: true,
+      onClose: () => context.pop(),
     );
   }
 }

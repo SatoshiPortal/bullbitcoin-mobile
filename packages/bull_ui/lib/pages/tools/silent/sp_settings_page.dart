@@ -1,18 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
-typedef SpSettingsCopy = ({
-  String title,
-  String serversTitle,
-  String serversSubtitle,
-  String minScanTitle,
-  String autoScanTitle,
-  String scanTitle,
-  String headerValidationTitle,
-  String clearTitle,
-  String clearSubtitle,
-  String consoleTitle,
-  String deleteLabel,
-});
+import 'sp_header_validation_page.dart';
 
 /// The read-only network in the server sheet: fixed once the wallet exists,
 /// since another network would be another wallet.
@@ -45,11 +34,10 @@ class SpSettingsNetwork extends StatelessWidget {
 /// Silent Payments settings (prototype `sp-settings`): one row per setting,
 /// each opening its sheet or dialog, and deletion at the foot.
 class SpSettingsPage extends StatelessWidget {
-  final SpSettingsCopy copy;
-  final String minScanValue;
-  final ({String subtitle, bool enabled, ValueChanged<bool>? onChanged})
-  autoScan;
-  final ({String subtitle, BullStatusTone tone}) headerValidation;
+  final int minScanAmountSat;
+  final bool autoScanEnabled;
+  final ValueChanged<bool>? onAutoScanChanged;
+  final SpHeaderValidationDisplay headerValidationStatus;
   final VoidCallback onBack;
   final VoidCallback? onServers;
   final VoidCallback? onMinScan;
@@ -63,10 +51,10 @@ class SpSettingsPage extends StatelessWidget {
 
   const SpSettingsPage({
     super.key,
-    required this.copy,
-    required this.minScanValue,
-    required this.autoScan,
-    required this.headerValidation,
+    required this.minScanAmountSat,
+    required this.autoScanEnabled,
+    required this.onAutoScanChanged,
+    required this.headerValidationStatus,
     required this.onBack,
     required this.onServers,
     required this.onMinScan,
@@ -82,9 +70,13 @@ class SpSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     final delete = onDelete;
+    final minScanValue = loc.silentMinScanAmountValue(
+      bullSatsMagnitude(minScanAmountSat, BitcoinUnit.sats, loc.localeName),
+    );
     return BullPageShell(
-      title: copy.title,
+      title: loc.silentNetworkName,
       onBack: onBack,
       progress: BullFadingLinearProgress(trigger: isBusy),
       body: Column(
@@ -93,8 +85,8 @@ class SpSettingsPage extends StatelessWidget {
           BullListGroup(
             children: [
               BullListRow(
-                title: copy.serversTitle,
-                subtitle: copy.serversSubtitle,
+                title: loc.silentSettingsBackendConfig,
+                subtitle: loc.silentServerSettingsSubtitle,
                 onTap: onServers,
                 enabled: onServers != null,
                 density: BullListRowDensity.standard,
@@ -105,7 +97,7 @@ class SpSettingsPage extends StatelessWidget {
                   button: true,
                   enabled: onMinScan != null,
                   child: BullListRow(
-                    title: copy.minScanTitle,
+                    title: loc.silentMinScanAmount,
                     // A short value as trailing text keeps the title on one line
                     // and the chevron in line with the other rows; `value` would
                     // take half the row.
@@ -123,31 +115,36 @@ class SpSettingsPage extends StatelessWidget {
                 ),
               ),
               BullListRow(
-                title: copy.autoScanTitle,
-                subtitle: autoScan.subtitle,
+                title: loc.silentAutoScanEntry,
+                subtitle: autoScanEnabled
+                    ? loc.silentAutoScanOnSubtitle
+                    : loc.silentAutoScanOffSubtitle,
                 trailing: BullSwitch(
-                  value: autoScan.enabled,
-                  onChanged: autoScan.onChanged,
-                  semanticLabel: copy.autoScanTitle,
+                  value: autoScanEnabled,
+                  onChanged: onAutoScanChanged,
+                  semanticLabel: loc.silentAutoScanEntry,
                 ),
               ),
               // The wallet's status line leads to header validation while that
               // is not valid, so the scanner keeps an entry of its own here.
-              BullListRow(title: copy.scanTitle, onTap: onScan),
+              BullListRow(title: loc.silentScan, onTap: onScan),
               BullListRow(
-                title: copy.headerValidationTitle,
-                subtitle: headerValidation.subtitle,
-                trailing: BullStatusDot(tone: headerValidation.tone),
+                title: loc.silentHeaderValidationTitle,
+                subtitle: headerValidationStatus.label(loc),
+                trailing: BullStatusDot(tone: headerValidationStatus.tone),
                 showChevron: true,
                 onTap: onHeaderValidation,
               ),
               BullListRow(
-                title: copy.clearTitle,
-                subtitle: copy.clearSubtitle,
+                title: loc.silentClearScanStateEntry,
+                subtitle: loc.silentClearScanStateSubtitle,
                 onTap: onClear,
                 enabled: onClear != null,
               ),
-              BullListRow(title: copy.consoleTitle, onTap: onConsole),
+              BullListRow(
+                title: loc.silentNotificationsDebug,
+                onTap: onConsole,
+              ),
             ],
           ),
           if (error case final message?) ...[
@@ -172,7 +169,7 @@ class SpSettingsPage extends StatelessWidget {
                 height: BullSizes.touchTarget,
                 child: Center(
                   child: Text(
-                    copy.deleteLabel,
+                    loc.silentDeleteWalletEntry,
                     style: context.bullType.label.copyWith(
                       fontWeight: FontWeight.w600,
                       color: colors.textMuted,
@@ -182,7 +179,7 @@ class SpSettingsPage extends StatelessWidget {
               ),
             )
           : BullTextLink(
-              text: copy.deleteLabel,
+              text: loc.silentDeleteWalletEntry,
               onTap: delete,
               tone: BullStatusTone.error,
               textAlign: TextAlign.center,

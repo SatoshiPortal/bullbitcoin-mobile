@@ -1,30 +1,15 @@
 import 'package:bull_ui/pages.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 const spDemoBlindbit = 'https://blindbit.example.invalid';
 const spDemoElectrum = 'ssl://electrum.example.invalid:50002';
 
-// Silent's mainnet activation minimum, and the same calendar offsets as
-// scan_start_ticks.dart (144 blocks per day).
+// Silent's mainnet activation minimum, and fixed heights for the Atlas.
 const spDemoMinBirthday = 709632;
 const spDemoTip = 970000;
-const spDemoLastScanned = spDemoTip - 48;
-const spDemoScanAge = Duration(minutes: (spDemoTip - spDemoLastScanned) * 10);
-const _blocksPerDay = 144;
-
-final List<SpScanHeightTick> spDemoScanTicks = List.unmodifiable([
-  (height: spDemoMinBirthday, label: 'Earliest'),
-  (height: spDemoTip - 365 * _blocksPerDay, label: '1 year'),
-  for (var months = 6; months >= 1; months--)
-    (
-      height: spDemoTip - months * 30 * _blocksPerDay,
-      label: '$months ${months == 1 ? 'month' : 'months'}',
-    ),
-  for (var weeks = 3; weeks >= 1; weeks--)
-    (
-      height: spDemoTip - weeks * 7 * _blocksPerDay,
-      label: '$weeks ${weeks == 1 ? 'week' : 'weeks'}',
-    ),
-]);
+const spDemoBlocksBehind = 48;
+const spDemoLastScanned = 969952;
+const spDemoScanAge = Duration(minutes: 480);
 
 // Public demo strings only, with intentionally invalid checksums.
 const spDemoReusableAddress =
@@ -47,16 +32,51 @@ const List<SpDemoPayment> spDemoPayments = [
     height: spDemoLastScanned,
     age: null,
   ),
-  (
-    id: spDemoTxId,
-    sats: 42000,
-    height: spDemoLastScanned - 12,
-    age: Duration(hours: 2),
-  ),
+  (id: spDemoTxId, sats: 42000, height: 969940, age: Duration(hours: 2)),
 ];
 
 List<SpDemoPayment> spDemoScannedPayments({required bool hasScanned}) =>
     hasScanned ? spDemoPayments : const [];
+
+List<SpCoinItem> spDemoCoins({required bool hasScanned}) => [
+  for (final payment in spDemoScannedPayments(hasScanned: hasScanned))
+    (
+      amountSat: payment.sats,
+      txId: payment.id,
+      vout: 0,
+      blockHeight: payment.height,
+      source: SpCoinSourceDisplay.sp,
+      status: SpCoinStatusDisplay.unspent,
+    ),
+];
+
+const spDemoVerifyingGroupKey = 8639999999999999;
+
+int spDemoBalance({required bool hasScanned}) => hasScanned ? 58000 : 0;
+
+Map<int, List<SpActivityItem>> spDemoHistoryByDay({
+  required bool hasScanned,
+  required DateTime clock,
+  required void Function(String id) onOpenPayment,
+}) {
+  final history = <int, List<SpActivityItem>>{};
+  for (final payment in spDemoScannedPayments(hasScanned: hasScanned)) {
+    final date = spDemoPaymentDate(payment, clock);
+    final day = date == null
+        ? spDemoVerifyingGroupKey
+        : DateUtils.dateOnly(date).millisecondsSinceEpoch;
+    (history[day] ??= []).add((
+      id: payment.id,
+      direction: SpTransactionDirectionDisplay.receive,
+      status: SpTransactionStatusDisplay.confirmedUnverified,
+      hasSpOutput: true,
+      amountSat: payment.sats,
+      timestamp: date,
+      onTap: () => onOpenPayment(payment.id),
+    ));
+  }
+  return history;
+}
 
 DateTime? spDemoPaymentDate(SpDemoPayment payment, DateTime clock) =>
     switch (payment.age) {
@@ -64,20 +84,21 @@ DateTime? spDemoPaymentDate(SpDemoPayment payment, DateTime clock) =>
       null => null,
     };
 
-// Mainnet checkpoint and initial-sync status from Silent's header validator.
+// Mainnet checkpoint and initial-sync progress from Silent's header validator.
 const spDemoHeaderCheckpoint = 969696;
 const spDemoHeaderCurrent = 969957;
-const spDemoHeaderProgress =
-    (spDemoHeaderCurrent - spDemoHeaderCheckpoint) /
-    (spDemoTip - spDemoHeaderCheckpoint);
-const spDemoHeaderStatus = 'Syncing headers';
-const spDemoHeaderProgressLabel = 'Block $spDemoHeaderCurrent / $spDemoTip';
-final spDemoHeaderPercent = '${(spDemoHeaderProgress * 100).round()}%';
+const spDemoHeaderProgress = 0.8585526315789473;
 
-/// A server as the Atlas shows it: its synthetic endpoint, already tested.
-SpServerRowData spDemoServerRow(String label, String url) => (
-  label: label,
-  url: url,
-  status: SpBackendTestDisplay.connected,
-  statusLabel: 'Connected',
-);
+/// The servers as the Atlas shows them: synthetic endpoints, already tested.
+const List<SpServerRowData> spDemoServers = [
+  (
+    kind: SpServerKind.blindbit,
+    url: spDemoBlindbit,
+    status: SpBackendTestDisplay.connected,
+  ),
+  (
+    kind: SpServerKind.electrum,
+    url: spDemoElectrum,
+    status: SpBackendTestDisplay.connected,
+  ),
+];

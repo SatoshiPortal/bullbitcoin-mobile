@@ -1,4 +1,5 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -13,56 +14,43 @@ class SpSetupFrame extends StatelessWidget {
   const SpSetupFrame({required this.entry, super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      AtlasNavigableFrame(entry: entry, builder: _setup);
-}
-
-Widget _setup(BuildContext context) {
-  var history = 0;
-  return StatefulBuilder(
-    builder: (context, setState) => SpSetupPage(
-      title: 'Silent Payments',
-      headline: 'New Silent Payments wallet',
-      isBusy: false,
-      scanStart: SpScanStartOptions(
-        label: 'Wallet history',
-        selected: history,
-        onChanged: (index) => setState(() => history = index),
-        options: const [
-          (
-            title: 'New wallet',
-            subtitle: 'Starts watching from the current block. No scan needed.',
-          ),
-          (
-            title: 'Import existing wallet',
-            subtitle: 'Choose where scanning starts on the next screen.',
-          ),
-        ],
-      ),
-      serversLabel: 'Server',
-      servers: SpServerRows(
-        servers: [
-          spDemoServerRow('Blindbit', spDemoBlindbit),
-          spDemoServerRow('Electrum', spDemoElectrum),
-        ],
-        editLabel: 'Edit servers',
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: entry,
+    builder: (context) {
+      final isImport =
+          AtlasFixtureVariants.of(context, entry.id) == 'import-existing';
+      return SpSetupPage(
+        isBusy: false,
+        isCreating: false,
+        scanStart: isImport
+            ? SpScanStartDisplay.earlierBlock
+            : SpScanStartDisplay.fromNow,
+        onScanStartChanged: (choice) => AtlasFixtureVariants.select(
+          context,
+          entry.id,
+          choice == SpScanStartDisplay.earlierBlock
+              ? 'import-existing'
+              : 'new-wallet',
+        ),
+        servers: spDemoServers,
         // The app's view opens the server sheet; a frame only mounts the page.
-        onTap: () {},
-      ),
-      submit: SpBackendSubmit(
-        label: 'Create',
+        onEditServers: () {},
         // Demonstrate the successful destination without creating a wallet.
-        onPressed: () {
+        // SpSetupView's `fromNow` branch calls `context.go(successRedirectPath)`
+        // (dynamic runtime argument, not statically resolvable by
+        // generate_navigation.dart); `earlierBlock` lands on the wallet then
+        // pushes Scan via the generated openSpScan link.
+        onCreate: () {
           final router = GoRouter.of(context);
-          AtlasWalletScope.of(context).silentHasScanned = history == 0;
-          if (history == 0) {
+          AtlasWalletScope.of(context).silentHasScanned = !isImport;
+          if (!isImport) {
             router.go(AtlasLink.locationOf('home-wallet'));
           } else {
             router.go(AtlasLink.locationOf('tools-sp-wallet-detail'));
-            router.push<void>(AtlasLink.locationOf('tools-sp-scan'));
+            AtlasLink.follow(context, AtlasNavigationAction.openSpScan);
           }
         },
-      ),
-    ),
+      );
+    },
   );
 }

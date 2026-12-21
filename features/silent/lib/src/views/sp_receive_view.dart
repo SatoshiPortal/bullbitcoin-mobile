@@ -24,6 +24,7 @@ class SpReceiveView extends StatelessWidget {
     return SpReceivePage(
       reusableAddress: state.spAddress,
       taprootAddress: state.taprootReceiveAddress,
+      isAutoScanEnabled: state.isAutoScanEnabled,
       isLoading: state.isLoading,
       onGenerate: state.isGeneratingAddress
           ? null
@@ -41,24 +42,6 @@ class SpReceiveView extends StatelessWidget {
                 }
               }),
             ),
-      copy: (
-        title: loc.silentReceive,
-        reusableTab: loc.silentAddressTypeSilentPayment,
-        taprootTab: loc.silentReceiveTabTaproot,
-        reusableStatus: state.isAutoScanEnabled
-            ? loc.silentScanAutoScanOn
-            : loc.silentReceiveManualScanRequired,
-        reusableInfo: loc.silentReceiveReusableInfo,
-        reusableUnavailable: loc.silentReceiveReusableUnavailable,
-        taprootHeadline: loc.silentReceiveTaprootHeadline,
-        taprootInfo: loc.silentReceiveTaprootInfo,
-        generate: loc.silentReceiveGenerateAddress,
-        generateNew: loc.silentReceiveGenerateNewAddress,
-        qrLabel: loc.receiveQRCode,
-        shareLabel: loc.silentShare,
-        copyLabel: loc.copyDialogButton,
-        copiedMessage: loc.copiedToClipboard,
-      ),
     );
   }
 }

@@ -874,5 +874,49 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Jagahein khojein",
-  "viewsPageTitle": "Views"
+  "viewsPageTitle": "Views",
+  "coinsTitle": "Coins",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR Code",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Share karein",
+  "copyDialogButton": "Copy Karo",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "Aane wala bhugtan",
+  "silentTransactionStatus": "Sthiti",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Transactions load ho rahe hain...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "Baaki Hai",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "Aaj",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Kal",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "Silent payment",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Default fiat currency",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} block peeche} other{{count} blocks peeche}}",
+  "silentDurationYears": "{count, plural, one{{count} saal} other{{count} saal}}",
+  "silentDurationMonths": "{count, plural, one{{count} mahina} other{{count} mahine}}",
+  "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
+  "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
+  "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}"
 }

@@ -362,5 +362,21 @@
   "bip329LabelsExportButton": "出口标签",
   "merchantMapTitle": "地图",
   "merchantMapSearchHint": "搜索地点",
-  "viewsPageTitle": "Views"
+  "viewsPageTitle": "Views",
+  "coinsTitle": "币",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR 法典",
+  "silentShare": "分享",
+  "silentIncomingPayment": "入账付款",
+  "silentTransactionStatus": "现况",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "D. 结算交易.",
+  "transactionStatusPending": "待决",
+  "transactionListToday": "今天",
+  "transactionListYesterday": "昨天",
+  "silentPaymentSourceSp": "静默支付",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币"
 }

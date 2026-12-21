@@ -400,5 +400,23 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Cerca luoghi",
-  "viewsPageTitle": "Views"
+  "viewsPageTitle": "Views",
+  "coinsTitle": "Monete",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Codice QR",
+  "silentShare": "Condividi",
+  "copyDialogButton": "Copia",
+  "silentIncomingPayment": "Pagamento in entrata",
+  "silentTransactionStatus": "Stato",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Caricamento delle transazioni...",
+  "transactionListPending": "In attesa",
+  "transactionStatusPending": "In attesa",
+  "transactionListToday": "Oggi",
+  "transactionListYesterday": "Ieri",
+  "silentPaymentSourceSp": "Pagamento silenzioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita"
 }

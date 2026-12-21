@@ -6,7 +6,7 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/views/sp_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullQrCode, BullShimmerBox, BullTabs;
+    show BullButton, BullQrCode, BullShimmerBox, BullTabs, BullUiLocalizations;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,14 +23,20 @@ class _MockSpCubit extends Mock implements SpCubit {}
 
 Widget _buildPage(SpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    BullUiLocalizations.delegate,
+    ...SilentLocalizations.localizationsDelegates,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
   home: BlocProvider<SpCubit>.value(value: cubit, child: const SpReceiveView()),
 );
 
 Widget _buildMockPage(_MockSpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    BullUiLocalizations.delegate,
+    ...SilentLocalizations.localizationsDelegates,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
   home: BlocProvider<SpCubit>.value(value: cubit, child: const SpReceiveView()),
 );
@@ -125,7 +131,7 @@ void main() {
 
     await tester.pumpWidget(_buildMockPage(mockCubit));
     await tester.pumpAndSettle();
-    final loc = SilentLocalizations.of(
+    final loc = BullUiLocalizations.of(
       tester.element(find.byType(SpReceiveView)),
     );
     final copyAction = _button(loc.copyDialogButton);

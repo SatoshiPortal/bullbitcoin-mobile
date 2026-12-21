@@ -88,7 +88,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
                   ? null
                   : demoWalletQuoteAmount(sats, display.currency),
               hideAmounts: display.hideAmounts,
-              tooltip: 'Default fiat currency',
               currency: display.currency,
               currencies: demoWalletCurrencies,
               onCurrencyChanged: (currency) => display.currency = currency,
