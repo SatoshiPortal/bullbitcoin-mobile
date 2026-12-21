@@ -4,6 +4,10 @@ import 'package:test/test.dart';
 
 import '../../tools/ui_consistency_gate.dart';
 
+// Built dynamically so test/package_import_boundary_test.dart does not mistake
+// fixture source strings for real cross-member imports.
+const _pkg = 'package:';
+
 void _write(Directory root, String relativePath, String content) {
   final file = File('${root.path}/$relativePath');
   file.parent.createSync(recursive: true);
@@ -21,10 +25,10 @@ void main() {
     if (tempRoot.existsSync()) tempRoot.deleteSync(recursive: true);
   });
 
-  test('detects all five consistency rules while honoring allowlists', () {
+  test('detects all six consistency rules while honoring allowlists', () {
     _write(tempRoot, 'features/sample/lib/bad.dart', '''
-import 'package:bull_ui/src/internal.dart';
-import 'package:bull_ui/app_theme.dart';
+import '${_pkg}bull_ui/src/internal.dart';
+import '${_pkg}bull_ui/app_theme.dart';
 
 void f(dynamic context) {
   final c = context.appColors.primary;
@@ -115,7 +119,7 @@ void f(dynamic m) {
     expect(
       lowered.notices,
       contains(
-        'lower the baseline: raw-text-form-field\tfeatures/sample/lib/a.dart 1→0',
+        'lower the baseline: remove raw-text-form-field\tfeatures/sample/lib/a.dart (was 1)',
       ),
     );
   });
@@ -125,8 +129,8 @@ void f(dynamic m) {
 import '../../src/theme/bull_theme.dart';
 import '../../bull_ui.dart';
 import '../../bull_ui.dart' if (dart.library.io) '../../app_theme.dart';
-import 'package:bull_ui/pages/../src/theme/bull_theme.dart';
-export 'package:bull_ui/bull_ui.dart' if (dart.library.io) 'package:bull_ui/./app_theme.dart';
+import '${_pkg}bull_ui/pages/../src/theme/bull_theme.dart';
+export '${_pkg}bull_ui/bull_ui.dart' if (dart.library.io) '${_pkg}bull_ui/./app_theme.dart';
 ''');
     final counts = scanUiConsistency(tempRoot.path);
     expect(
@@ -362,4 +366,99 @@ raw-text-form-field\tfeatures/sample/lib/a.dart\t2
       expect(emptyBase.errors, contains(startsWith('ratchet-new-key:')));
     },
   );
+
+  test(
+    'rejects non-integer or negative TSV counts with file:row diagnostic',
+    () {
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\tnotanumber\n',
+      );
+      expect(
+        () => checkUiConsistency(tempRoot.path),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('ui_consistency_baseline.tsv:1'),
+              contains('Invalid count'),
+            ),
+          ),
+        ),
+      );
+
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t-1\n',
+      );
+      expect(
+        () => checkUiConsistency(tempRoot.path),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('ui_consistency_baseline.tsv:1'),
+              contains('Invalid count'),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  test('compare-ref accepts renamed file when old key disappears with count >= new', () {
+    void git(List<String> args) {
+      final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
+      expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
+    }
+
+    git(['init']);
+    git(['config', 'user.name', 'Test']);
+    git(['config', 'user.email', 'test@example.com']);
+    git(['config', 'commit.gpgsign', 'false']);
+
+    _write(
+      tempRoot,
+      'features/sample/lib/old_name.dart',
+      'import \'package:flutter/material.dart\';\n'
+          'void f() { TextFormField(); TextFormField(); }\n',
+    );
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/old_name.dart\t2\n',
+    );
+    git(['add', '.']);
+    git(['commit', '-m', 'base']);
+
+    git([
+      'mv',
+      'features/sample/lib/old_name.dart',
+      'features/sample/lib/new_name.dart',
+    ]);
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/new_name.dart\t2\n',
+    );
+    expect(
+      checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+      isEmpty,
+    );
+
+    // Increasing allowance on a renamed file still fails.
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/new_name.dart\t3\n',
+    );
+    expect(
+      checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+      contains(startsWith('ratchet-increase:')),
+    );
+  });
 }
