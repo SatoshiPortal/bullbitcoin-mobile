@@ -9,7 +9,8 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/sp_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/views/sp_settings_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullDropdown;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullDropdown, BullUiLocalizations;
 import 'package:bull_ui/pages.dart' show SpServerSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +31,10 @@ Widget _buildPage({
   required SpSettingsCubit settingsCubit,
 }) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    BullUiLocalizations.delegate,
+    ...SilentLocalizations.localizationsDelegates,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
   home: MultiBlocProvider(
     providers: [
@@ -68,7 +72,10 @@ Widget _buildRouterPage({
   return MaterialApp.router(
     theme: ThemeData(extensions: testBullExtensions),
     routerConfig: router,
-    localizationsDelegates: SilentLocalizations.localizationsDelegates,
+    localizationsDelegates: const [
+      BullUiLocalizations.delegate,
+      ...SilentLocalizations.localizationsDelegates,
+    ],
     supportedLocales: SilentLocalizations.supportedLocales,
   );
 }

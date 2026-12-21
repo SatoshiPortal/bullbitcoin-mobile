@@ -1,14 +1,8 @@
 {
   "@@locale": "ru",
   "save": "Сохранить",
-  "copyDialogButton": "Копировать",
   "delete": "Удалить",
-  "transactionListLoadingTransactions": "Загрузка транзакций...",
-  "receiveQRCode": "Код QR",
   "cancel": "Отмена",
-  "transactionStatusPending": "Завершение",
-  "transactionListYesterday": "Вчера",
-  "transactionListToday": "Сегодня",
   "amountLabel": "Сумма",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "retry": "Retry",
@@ -16,19 +10,7 @@
     "description": "Generic retry button label"
   },
   "viewerTapToCopy": "Нажмите для копирования",
-  "viewerViewInExplorer": "Посмотреть в обозревателе",
   "transactionViewerTitle": "ID транзакции",
   "viewerCopyLink": "Копировать ссылку",
-  "coinsTitle": "Монеты",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "Скопировано в буфер обмена",
-  "silentIncomingPayment": "Входящий платёж",
-  "silentShare": "Поделиться",
-  "silentTransactionStatus": "Статус",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Тихий платёж",
-  "silentPaymentSourceTaproot": "Taproot",
-  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}"
+  "silentNetworkName": "Silent Payments"
 }

@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -17,7 +18,10 @@ import 'package:silent/src/domain/entities/sp_wallet_data.dart';
 
 Widget _buildPage(SpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
-  localizationsDelegates: SilentLocalizations.localizationsDelegates,
+  localizationsDelegates: const [
+    BullUiLocalizations.delegate,
+    ...SilentLocalizations.localizationsDelegates,
+  ],
   supportedLocales: SilentLocalizations.supportedLocales,
   home: BlocProvider<SpCubit>.value(value: cubit, child: const SpCoinsView()),
 );

@@ -1,5 +1,4 @@
 import 'package:bull_pricer/bull_pricer.dart';
-import 'package:bitcoin_price/src/l10n/bitcoin_price_localizations_x.dart';
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -55,7 +54,6 @@ class HomeFiatBalance extends StatelessWidget {
       formattedAmount: formatted,
       hideAmounts:
           forceHideAmounts || (priceState.amountDisplay?.hideAmounts ?? true),
-      tooltip: context.loc.currencySettingsDefaultFiatCurrencyLabel,
       currency: currentCurrency,
       currencies: [
         for (final code in currencies)

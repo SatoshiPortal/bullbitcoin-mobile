@@ -1,11 +1,11 @@
-import 'package:silent/src/presentation/scan_start_ticks.dart';
+import 'package:bull_ui/bull_ui.dart' show lookupBullUiLocalizations;
+import 'package:bull_ui/pages.dart' show spFormatDuration;
 import 'package:silent/src/presentation/sp_sync_estimator.dart';
-import 'package:silent/localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final loc = lookupSilentLocalizations(const Locale('en'));
+  final loc = lookupBullUiLocalizations(const Locale('en'));
 
   group('SpSyncEstimator', () {
     final base = DateTime(2026);
@@ -54,10 +54,10 @@ void main() {
 
   group('formatDuration', () {
     test('compact h/m/s', () {
-      expect(formatDuration(loc, 3), '3s');
-      expect(formatDuration(loc, 90), '1m 30s');
-      expect(formatDuration(loc, 3661), '1h 1m');
-      expect(formatDuration(loc, 0), '0s');
+      expect(spFormatDuration(loc, 3), '3s');
+      expect(spFormatDuration(loc, 90), '1m 30s');
+      expect(spFormatDuration(loc, 3661), '1h 1m');
+      expect(spFormatDuration(loc, 0), '0s');
     });
   });
 }

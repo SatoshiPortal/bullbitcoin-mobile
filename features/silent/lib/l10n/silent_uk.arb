@@ -1,27 +1,11 @@
 {
   "@@locale": "uk",
-  "transactionStatusPending": "Закінчення",
-  "transactionListToday": "Сьогодні",
-  "transactionListYesterday": "Погода",
-  "transactionListLoadingTransactions": "Завантаження операцій.",
   "save": "Зберегти",
   "delete": "Видалення",
-  "receiveQRCode": "QR-код",
   "amountLabel": "Сума",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "viewerTapToCopy": "Натисніть для копіювання",
-  "viewerViewInExplorer": "Переглянути в оглядачі",
   "transactionViewerTitle": "ID транзакції",
   "viewerCopyLink": "Копіювати посилання",
-  "coinsTitle": "Монети",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "Скопійовано в буфер обміну",
-  "silentIncomingPayment": "Вхідний платіж",
-  "silentShare": "Поділитися",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Тихий платіж",
-  "silentPaymentSourceTaproot": "Taproot",
-  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
+  "silentNetworkName": "Silent Payments"
 }

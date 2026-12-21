@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullStatusTone, bullTimeAgo;
-import 'package:silent/src/presentation/silent_l10n.dart';
-import 'package:silent/src/widgets/sp_blindbit_behind_card.dart';
-import 'package:silent/src/widgets/sp_tx_list_item.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
-import 'package:silent/src/presentation/sp_cubit.dart';
-import 'package:silent/src/presentation/sp_header_validation_l10n.dart';
-import 'package:silent/src/presentation/sp_state.dart';
-import 'package:silent/src/sp_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/domain/sp_scan_policy.dart';
+import 'package:silent/src/presentation/sp_cubit.dart';
+import 'package:silent/src/presentation/sp_state.dart';
+import 'package:silent/src/sp_router.dart';
 
 class SpWalletDetailView extends StatelessWidget {
   const SpWalletDetailView({
@@ -34,27 +31,12 @@ class SpWalletDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<SpCubit>();
     final state = context.watch<SpCubit>().state;
-
-    final loc = context.silentLoc;
     final lag = state.blindbitLag;
     final scannedHeight = state.lastScannedHeight;
     final tip = state.chainTip;
     final scanCurrent = state.scanCurrent ?? state.scanFrom;
     final scanTo = state.scanTo;
-    final hasScanRange = scanCurrent != null && scanTo != null;
     return SpWalletDetailPage(
-      copy: (
-        title: loc.silentWalletDetailTitle,
-        settings: loc.silentSettingsTitle,
-        coins: loc.coinsTitle,
-        receive: loc.silentReceive,
-        send: loc.silentSend,
-        empty: loc.silentActivityEmpty,
-        loading: loc.transactionListLoadingTransactions,
-        pending: loc.transactionListPending,
-        today: loc.transactionListToday,
-        yesterday: loc.transactionListYesterday,
-      ),
       balance: balanceBuilder(context, state.totalBalance.value.toInt()),
       isLoading: state.isLoading,
       onRefresh: cubit.pullToRefresh,
@@ -68,23 +50,18 @@ class SpWalletDetailView extends StatelessWidget {
       onSettings: () => context.pushNamed(SpRoute.spSettings.name),
       onCoins: () => context.pushNamed(SpRoute.spCoins.name),
       onScan: () => context.pushNamed(SpRoute.spScan.name),
+      onHeaderValidation: () =>
+          context.pushNamed(SpRoute.spHeaderValidation.name),
       onReceive: () => context.pushNamed(SpRoute.spReceive.name),
       onSend: onSend,
       scanProgress: state.isScanning
           ? (
-              actionLabel: loc.silentScan,
-              blockLabel: hasScanRange
-                  ? loc.silentScanBlockProgress('$scanCurrent', '$scanTo')
-                  : null,
-              percentLabel: hasScanRange
-                  ? loc.silentScanPercent(
-                      '${(state.scanProgress * 100).round()}',
-                    )
-                  : null,
-              fraction: hasScanRange ? state.scanProgress : null,
+              currentBlock: scanCurrent,
+              totalBlock: scanTo,
+              fraction: state.scanProgress,
             )
           : null,
-      status: _heroStatus(context, state),
+      status: _heroStatus(state),
       scanNudge:
           scannedHeight != null &&
               state.needsScanNudge &&
@@ -92,21 +69,48 @@ class SpWalletDetailView extends StatelessWidget {
               tip != null
           ? _SpScanNudgeCard(height: scannedHeight, chainTip: tip)
           : null,
-      scanWarning: lag != null && lag.isBehind
-          ? SpBlindbitBehindCard(blocksBehind: lag.blocksBehind)
+      blindbitBlocksBehind: lag != null && lag.isBehind
+          ? lag.blocksBehind
           : null,
+      verifyingGroupKey: spVerifyingGroupKey,
+      clock: DateTime.now(),
       historyByDay: {
         for (final group in state.historyByDay.entries)
           group.key: [
             for (final payment in group.value)
               (
                 id: payment.txid,
-                build: (context) => spPaymentListItem(context, payment),
+                direction: switch (payment.direction) {
+                  SpPaymentDirection.receive =>
+                    SpTransactionDirectionDisplay.receive,
+                  SpPaymentDirection.send => SpTransactionDirectionDisplay.send,
+                  SpPaymentDirection.selfSend =>
+                    SpTransactionDirectionDisplay.selfSend,
+                },
+                status: switch (payment.status) {
+                  SpPaymentStatus.unconfirmed =>
+                    SpTransactionStatusDisplay.unconfirmed,
+                  SpPaymentStatus.confirmedUnverified =>
+                    SpTransactionStatusDisplay.confirmedUnverified,
+                  SpPaymentStatus.verified =>
+                    SpTransactionStatusDisplay.verified,
+                  SpPaymentStatus.verifyFailed =>
+                    SpTransactionStatusDisplay.verifyFailed,
+                },
+                hasSpOutput: payment.hasSpOutput,
+                amountSat: payment.amountSat.value.toInt(),
+                timestamp: payment.timestamp == null
+                    ? null
+                    : DateTime.fromMillisecondsSinceEpoch(
+                        (payment.timestamp ?? BigInt.zero).toInt() * 1000,
+                      ),
+                onTap: () => context.pushNamed(
+                  SpRoute.spTransactionDetails.name,
+                  extra: payment,
+                ),
               ),
           ],
       },
-      dayLabel: (key) =>
-          key == spVerifyingGroupKey ? loc.silentVerifying : null,
     );
   }
 }
@@ -116,22 +120,28 @@ class SpWalletDetailView extends StatelessWidget {
 /// still has to start or resume comes next, so a long-running or failed header
 /// validation never hides it. Then header validation while it is not valid,
 /// since payments stay in Verifying until it ends, and last the scan status.
-SpWalletHeroStatus? _heroStatus(BuildContext context, SpState state) {
-  final loc = context.silentLoc;
-  void open(SpRoute route) => context.pushNamed(route.name);
-  SpWalletHeroStatus scan(String label, BullStatusTone tone) =>
-      (label: label, tone: tone, onTap: () => open(SpRoute.spScan));
-
+SpWalletHeroStatus? _heroStatus(SpState state) {
   final headerStatus = state.headerValidationStatus;
   final invalidChain = headerStatus == SpHeaderValidationStatus.invalidChain;
   final SpWalletHeroStatus? header = switch (headerStatus) {
     SpHeaderValidationStatus.idle || SpHeaderValidationStatus.valid => null,
-    _ => (
-      label: state.headerValidationLabel(context),
-      tone: state.headerValidationTone,
-      // A wrong chain is fixed by another server, so go where it is changed.
-      onTap: () =>
-          open(invalidChain ? SpRoute.spSettings : SpRoute.spHeaderValidation),
+    SpHeaderValidationStatus.validating => SpWalletHeroHeaderStatus(
+      switch (state.headerValidationPhase) {
+        SpHeaderValidationPhase.replay =>
+          SpHeaderValidationDisplay.checkingSavedHeaders,
+        SpHeaderValidationPhase.initialSync =>
+          SpHeaderValidationDisplay.syncingHeaders,
+        null => SpHeaderValidationDisplay.validatingIdle,
+      },
+    ),
+    SpHeaderValidationStatus.reconnecting => const SpWalletHeroHeaderStatus(
+      SpHeaderValidationDisplay.reconnecting,
+    ),
+    SpHeaderValidationStatus.failed => const SpWalletHeroHeaderStatus(
+      SpHeaderValidationDisplay.failed,
+    ),
+    SpHeaderValidationStatus.invalidChain => const SpWalletHeroHeaderStatus(
+      SpHeaderValidationDisplay.invalidChain,
     ),
   };
   if (invalidChain) return header;
@@ -139,22 +149,24 @@ SpWalletHeroStatus? _heroStatus(BuildContext context, SpState state) {
   final scanKnown =
       !state.isScanning && !state.isLoading && state.minBirthdayHeight != null;
   if (scanKnown && state.hasPendingScan) {
-    return scan(loc.silentScanResumeInterrupted, BullStatusTone.warning);
+    return const SpWalletHeroScanStatus(
+      SpWalletScanStatusDisplay.resumeInterrupted,
+    );
   }
   if (scanKnown && !state.hasScannedBefore) {
-    return scan(loc.silentWalletScanRequired, BullStatusTone.warning);
+    return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.scanRequired);
   }
   if (header != null) return header;
 
   if (state.isScanning) {
-    return scan(loc.silentScanScanning, BullStatusTone.neutral);
+    return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.scanning);
   }
   if (!scanKnown) return null;
   return state.isCaughtUp
-      ? scan(loc.silentWalletScanUpToDate, BullStatusTone.success)
+      ? const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.upToDate)
       : state.isChainTipReliable
-      ? scan(loc.silentWalletScanBehind, BullStatusTone.warning)
-      : scan(loc.silentWalletScanUnknown, BullStatusTone.neutral);
+      ? const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.behind)
+      : const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.unknown);
 }
 
 /// Asks the user to scan, with how long ago the wallet was last scanned. Shown
@@ -196,10 +208,10 @@ class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
       lastScannedHeight: widget.height,
       chainTip: widget.chainTip,
     ).lastScannedEstimate();
-    final ago = bullTimeAgo(context, estimate ?? DateTime.now());
+    final now = DateTime.now();
     return SpScanNudgeCard(
-      description: context.silentLoc.silentLastScannedAgo(ago),
-      scanLabel: context.silentLoc.silentScan,
+      lastScannedAt: estimate ?? now,
+      clock: now,
       onScan: () => context.read<SpCubit>().scan(),
     );
   }

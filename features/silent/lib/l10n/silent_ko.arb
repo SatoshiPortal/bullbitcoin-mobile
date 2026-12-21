@@ -1,35 +1,11 @@
 {
   "@@locale": "ko",
-  "transactionListLoadingTransactions": "로딩...",
-  "@transactionListLoadingTransactions": {
-    "description": "Message displayed while loading transactions"
-  },
-  "receiveQRCode": "QR 코드",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
-  "transactionListYesterday": "1 년 전",
-  "@transactionListYesterday": {
-    "description": "Date label for yesterday's transactions"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
   "viewerTapToCopy": "복사하려면 탭하세요",
-  "viewerViewInExplorer": "탐색기에서 보기",
   "transactionViewerTitle": "거래 ID",
   "viewerCopyLink": "링크 복사",
-  "coinsTitle": "코인",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "클립보드에 복사되었습니다",
-  "silentIncomingPayment": "받는 결제",
-  "silentShare": "공유",
-  "silentTransactionStatus": "주요연혁",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "사일런트 결제",
-  "silentPaymentSourceTaproot": "Taproot",
-  "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}"
+  "silentNetworkName": "Silent Payments"
 }

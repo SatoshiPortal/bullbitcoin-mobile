@@ -869,5 +869,50 @@
   },
   "merchantMapSearchHint": "Buscar locais",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "Filtrar locais por categoria"
+  "coinsTitle": "Moedas",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Código QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "Compartilhar",
+  "copyDialogButton": "Entendido",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "Pagamento de entrada",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Carregando transações...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "Pendente",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "Hoje",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Ontem",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "Pagamento silencioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Moeda de fiat padrão",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} bloco atrás} other{{count} blocos atrás}}",
+  "silentDurationYears": "{count, plural, one{{count} ano} other{{count} anos}}",
+  "silentDurationMonths": "{count, plural, one{{count} mês} other{{count} meses}}",
+  "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
+  "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
+  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
+  "merchantMapFilterTooltip": "Filtrar locais por categoria",
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
 }

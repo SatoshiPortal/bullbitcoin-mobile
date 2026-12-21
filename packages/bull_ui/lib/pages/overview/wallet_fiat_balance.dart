@@ -66,7 +66,6 @@ class WalletFiatBalance extends StatelessWidget {
     super.key,
     required this.formattedAmount,
     required this.hideAmounts,
-    required this.tooltip,
     required this.currency,
     required this.currencies,
     required this.onCurrencyChanged,
@@ -78,7 +77,6 @@ class WalletFiatBalance extends StatelessWidget {
 
   final String? formattedAmount;
   final bool hideAmounts;
-  final String tooltip;
   final String currency;
   final List<WalletFiatCurrency> currencies;
   final ValueChanged<String> onCurrencyChanged;
@@ -110,7 +108,8 @@ class WalletFiatBalance extends StatelessWidget {
       alignment: alignQuote
           ? AlignmentDirectional.topStart
           : AlignmentDirectional.center,
-      tooltip: tooltip,
+      tooltip: BullUiLocalizations.of(context)
+          .currencySettingsDefaultFiatCurrencyLabel,
       value: currency,
       items: [
         for (final item in currencies)

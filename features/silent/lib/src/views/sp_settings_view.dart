@@ -4,10 +4,10 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBottomSheet, BullConfirmDialog, BullSnackBar;
 import 'package:silent/src/presentation/silent_l10n.dart';
+import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_failure_l10n.dart';
-import 'package:silent/src/presentation/sp_header_validation_l10n.dart';
 import 'package:silent/src/presentation/sp_notification_console_text.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_state.dart';
@@ -58,7 +58,6 @@ class _SpSettingsViewState extends State<SpSettingsView> {
           unawaited(context.read<SpCubit>().reloadAfterBackendChange());
         },
         builder: (context, state) {
-          final loc = context.silentLoc;
           final spState = context.watch<SpCubit>().state;
           // A revoke tears down the session a save is recreating, so the
           // wallet actions are blocked while a save runs, not only while the
@@ -73,40 +72,33 @@ class _SpSettingsViewState extends State<SpSettingsView> {
                 context.go(widget.exitRedirectPath);
               }
             },
-            copy: (
-              title: loc.silentNetworkName,
-              serversTitle: loc.silentSettingsBackendConfig,
-              serversSubtitle: loc.silentServerSettingsSubtitle,
-              minScanTitle: loc.silentMinScanAmount,
-              autoScanTitle: loc.silentAutoScanEntry,
-              scanTitle: loc.silentScan,
-              headerValidationTitle: loc.silentHeaderValidationTitle,
-              clearTitle: loc.silentClearScanStateEntry,
-              clearSubtitle: loc.silentClearScanStateSubtitle,
-              consoleTitle: loc.silentNotificationsDebug,
-              deleteLabel: loc.silentDeleteWalletEntry,
-            ),
-            minScanValue: loc.silentMinScanAmountValue(
-              NumberFormat.decimalPattern(loc.localeName)
-                  .format(state.minScanAmountSat),
-            ),
-            autoScan: (
-              subtitle: spState.isAutoScanEnabled
-                  ? loc.silentAutoScanOnSubtitle
-                  : loc.silentAutoScanOffSubtitle,
-              enabled: spState.isAutoScanEnabled,
-              onChanged: disabled
-                  ? null
-                  : (value) => unawaited(
-                      context.read<SpCubit>().setAutoScanEnabled(
-                        isEnabled: value,
-                      ),
+            minScanAmountSat: state.minScanAmountSat,
+            autoScanEnabled: spState.isAutoScanEnabled,
+            onAutoScanChanged: disabled
+                ? null
+                : (value) => unawaited(
+                    context.read<SpCubit>().setAutoScanEnabled(
+                      isEnabled: value,
                     ),
-            ),
-            headerValidation: (
-              subtitle: spState.headerValidationLabel(context),
-              tone: spState.headerValidationTone,
-            ),
+                  ),
+            headerValidationStatus: switch (spState.headerValidationStatus) {
+              SpHeaderValidationStatus.idle => SpHeaderValidationDisplay.idle,
+              SpHeaderValidationStatus.validating =>
+                switch (spState.headerValidationPhase) {
+                  SpHeaderValidationPhase.replay =>
+                    SpHeaderValidationDisplay.checkingSavedHeaders,
+                  SpHeaderValidationPhase.initialSync =>
+                    SpHeaderValidationDisplay.syncingHeaders,
+                  null => SpHeaderValidationDisplay.validatingIdle,
+                },
+              SpHeaderValidationStatus.reconnecting =>
+                SpHeaderValidationDisplay.reconnecting,
+              SpHeaderValidationStatus.valid => SpHeaderValidationDisplay.valid,
+              SpHeaderValidationStatus.failed =>
+                SpHeaderValidationDisplay.failed,
+              SpHeaderValidationStatus.invalidChain =>
+                SpHeaderValidationDisplay.invalidChain,
+            },
             onServers: () => _openServers(context),
             onMinScan: disabled || !state.initialized
                 ? null

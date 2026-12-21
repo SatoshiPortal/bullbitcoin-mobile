@@ -764,5 +764,32 @@
   "merchantMapTitle": "지도",
   "merchantMapSearchHint": "장소 검색",
   "viewsPageTitle": "Views",
-  "merchantMapFilterTooltip": "카테고리별로 장소 필터링"
+  "coinsTitle": "코인",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR 코드",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "공유",
+  "silentIncomingPayment": "받는 결제",
+  "silentTransactionStatus": "주요연혁",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "로딩...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListYesterday": "1 년 전",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "사일런트 결제",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "기본 화폐",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "merchantMapFilterTooltip": "카테고리별로 장소 필터링",
+  "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}"
 }

@@ -18,11 +18,12 @@ class SpBackendSubmit extends StatelessWidget {
 
 enum SpBackendTestDisplay { untested, testing, connected, failed }
 
+enum SpServerKind { blindbit, electrum }
+
 typedef SpServerRowData = ({
-  String label,
+  SpServerKind kind,
   String url,
   SpBackendTestDisplay status,
-  String statusLabel,
 });
 
 /// The Blindbit and Electrum servers as read rows (prototype `sp-setup`
@@ -30,25 +31,36 @@ typedef SpServerRowData = ({
 /// pill. Tapping a row opens the server sheet where they are edited.
 class SpServerRows extends StatelessWidget {
   final List<SpServerRowData> servers;
-  final String editLabel;
   final VoidCallback? onTap;
 
-  const SpServerRows({
-    super.key,
-    required this.servers,
-    required this.editLabel,
-    required this.onTap,
-  });
+  const SpServerRows({super.key, required this.servers, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => BullListGroup(
-    children: [for (final server in servers) _row(context, server)],
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullListGroup(
+      children: [for (final server in servers) _row(context, loc, server)],
+    );
+  }
 
-  Widget _row(BuildContext context, SpServerRowData server) {
+  Widget _row(
+    BuildContext context,
+    BullUiLocalizations loc,
+    SpServerRowData server,
+  ) {
     final colors = context.bull;
     final type = context.bullType;
-    final pill = spServerStatusPill(context, server.status, server.statusLabel);
+    final label = switch (server.kind) {
+      SpServerKind.blindbit => loc.silentBlindbitUrlLabel,
+      SpServerKind.electrum => loc.silentElectrumUrlLabel,
+    };
+    final statusLabel = switch (server.status) {
+      SpBackendTestDisplay.untested => '',
+      SpBackendTestDisplay.testing => loc.silentTestingConnection,
+      SpBackendTestDisplay.connected => loc.silentConnected,
+      SpBackendTestDisplay.failed => loc.silentConnectionFailed,
+    };
+    final pill = spServerStatusPill(context, server.status, statusLabel);
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: BullSizes.row),
       child: Padding(
@@ -66,7 +78,7 @@ class SpServerRows extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        server.label,
+                        label,
                         style: type.caption.copyWith(color: colors.textMuted),
                       ),
                       ?pill,
@@ -97,11 +109,11 @@ class SpServerRows extends StatelessWidget {
       excludeSemantics: true,
       button: onTap != null,
       label: [
-        server.label,
+        label,
         server.url,
-        if (server.statusLabel.isNotEmpty) server.statusLabel,
+        if (statusLabel.isNotEmpty) statusLabel,
       ].join(', '),
-      hint: onTap == null ? null : editLabel,
+      hint: onTap == null ? null : loc.silentSettingsBackendConfig,
       onTap: onTap,
       child: Material(
         type: MaterialType.transparency,
