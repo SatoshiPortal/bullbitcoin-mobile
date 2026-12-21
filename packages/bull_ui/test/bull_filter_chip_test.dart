@@ -66,6 +66,35 @@ void main() {
     expect(find.byIcon(BullIcons.close), findsNothing);
   });
 
+  for (final isSelected in [false, true]) {
+    testWidgets('selectable chip is one named node (selected: $isSelected)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullFilterChip.selectable(
+            label: 'Info',
+            selected: isSelected,
+            onSelected: (_) {},
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Info')),
+        matchesSemantics(
+          label: 'Info',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: isSelected,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+  }
+
   testWidgets('selectable chip enforces a 48 dp minimum tap target', (
     tester,
   ) async {

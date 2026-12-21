@@ -81,10 +81,14 @@ class BullFilterChip extends StatelessWidget {
     final radius = BorderRadius.circular(context.bullShapes.dot);
     // The 48 dp box takes taps around the chip; the ripple stays on the chip.
     return Semantics(
+      label: label,
       button: true,
       selected: isSelected,
+      onTap: () => onSelect(!isSelected),
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: () => onSelect(!isSelected),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -104,6 +108,7 @@ class BullFilterChip extends StatelessWidget {
                 side: BorderSide(color: isSelected ? accent : colors.border),
               ),
               child: InkWell(
+                excludeFromSemantics: true,
                 onTap: () => onSelect(!isSelected),
                 borderRadius: radius,
                 child: Padding(
