@@ -243,14 +243,19 @@ class Rig {
   Widget app() => MaterialApp.router(
     theme: ThemeData(extensions: testBullExtensions),
     routerConfig: router,
-    builder: (context, child) => BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: BitcoinUnit.sats,
-        hideAmounts: false,
-        isReady: true,
+    // The loading bar animates until the owner is admitted; disabled
+    // animations let pumpAndSettle return while the page is still loading.
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: BullAmountScope(
+        snapshot: const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+        writeUnit: (_) async => false,
+        child: child ?? const SizedBox.shrink(),
       ),
-      writeUnit: (_) async => false,
-      child: child ?? const SizedBox.shrink(),
     ),
   );
 }
@@ -857,6 +862,10 @@ void main() {
       final a = account_test.controller(client);
       Widget display(ArkCubit owner) => MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: ArkSnapshotView(
           cubit: owner,
           builder: (_) => const Text('bound-observation'),

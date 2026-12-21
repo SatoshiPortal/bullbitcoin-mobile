@@ -39,8 +39,10 @@ final class Bip85EntropyCubit extends Cubit<Bip85EntropyState> {
 
   Future<void> deriveNextHex() => _update(_usecase.nextHex);
 
-  Future<void> aliasDerivation(Bip85Derivation derivation, String alias) =>
-      _update(() => _usecase.rename(derivation, alias));
+  Future<Result<void, Bip85Failure>> aliasDerivation(
+    Bip85Derivation derivation,
+    String alias,
+  ) => _update(() => _usecase.rename(derivation, alias));
 
   Future<void> revokeDerivation(Bip85Derivation derivation) =>
       _update(() => _usecase.setActive(derivation, active: false));
@@ -48,19 +50,23 @@ final class Bip85EntropyCubit extends Cubit<Bip85EntropyState> {
   Future<void> activateDerivation(Bip85Derivation derivation) =>
       _update(() => _usecase.setActive(derivation, active: true));
 
-  Future<void> _update<T>(
+  Future<Result<void, Bip85Failure>> _update<T>(
     Future<Result<T, Bip85Failure>> Function() command,
   ) async {
-    if (state.isLoading) return;
+    if (state.isLoading) return const Err(Bip85OperationFailure());
     emit(state.copyWith(isLoading: true, failure: null));
     final revocations = _revocations;
     final result = await command();
-    if (isClosed || revocations != _revocations) return;
+    if (isClosed || revocations != _revocations) {
+      return const Err(Bip85OperationFailure());
+    }
     switch (result) {
       case Err(:final failure):
         emit(state.copyWith(failure: failure, isLoading: false));
+        return Err(failure);
       case Ok():
         await _reload();
+        return const Ok(null);
     }
   }
 

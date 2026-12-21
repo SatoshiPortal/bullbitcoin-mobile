@@ -66,11 +66,7 @@ class ReplaceByFeePage extends StatelessWidget {
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          trigger: loading,
-          backgroundColor: context.bull.surface,
-          foregroundColor: context.bull.primary,
-        ),
+        child: BullFadingLinearProgress(trigger: loading),
       ),
     ),
     body: BullKeyboardActions(

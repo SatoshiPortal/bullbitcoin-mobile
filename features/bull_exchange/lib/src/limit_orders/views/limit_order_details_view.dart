@@ -4,7 +4,6 @@ import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart'
     show LimitWaitingStatus;
-import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_loading_bar.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
@@ -101,10 +100,7 @@ Widget limitDetailsPageFor(
   return BullPageShell(
     title: context.loc.detailsLimitOrder,
     onBack: () => onEvent(const DetailsBackPressed()),
-    progress: SizedBox(
-      height: 3,
-      child: busy ? const LimitOrdersLoadingBar() : null,
-    ),
+    progress: BullFadingLinearProgress(trigger: busy),
     scrollable: false,
     applyHorizontalPadding: false,
     body: body,

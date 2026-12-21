@@ -15,5 +15,22 @@
   "bip85EditAliasTooltip": "მეტსახელის რედაქტირება",
   "bip85SaveAliasTooltip": "მეტსახელის შენახვა",
   "bip85ShowEntropyTooltip": "წარმოებული ენტროპიის ჩვენება",
-  "bip85HideEntropyTooltip": "წარმოებული ენტროპიის დამალვა"
+  "bip85HideEntropyTooltip": "წარმოებული ენტროპიის დამალვა",
+  "bip85DetailsLink": "დეტალები",
+  "bip85DetailsTitle": "დერივაციის დეტალები",
+  "bip85AliasLabel": "მეტსახელი",
+  "bip85AliasHint": "შეიყვანეთ მეტსახელი",
+  "bip85NoAlias": "არცერთი",
+  "bip85PathLabel": "დერივაციის გზა",
+  "bip85TypeLabel": "ტიპი",
+  "bip85IndexLabel": "ინდექსი",
+  "bip85StatusLabel": "სტატუსი",
+  "bip85EntropyLabel": "წარმოებული ენტროპია",
+  "bip85StatusActive": "აქტიური",
+  "bip85StatusInactive": "არააქტიური",
+  "bip85StatusRevoked": "გაუქმებული",
+  "bip85ActivateButton": "ხელახლა გააქტიურება",
+  "bip85TypeDice": "კამათელი",
+  "bip85TypeBackupMoney": "საფულის სარეზერვო",
+  "bip85TypeBackupData": "მონაცემების სარეზერვო"
 }

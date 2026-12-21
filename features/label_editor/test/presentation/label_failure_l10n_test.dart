@@ -20,6 +20,7 @@ final _everyFailure = <LabelFailure>[
   const LabelsFileUnreadableFailure(_rawReason),
   const LabelsFileEmptyFailure(_rawReason),
   const LabelsFileReservedNameFailure(_rawReason),
+  const LabelsExportEmptyFailure(_rawReason),
   const LabelsExportFailure(_rawReason),
   const LabelUnexpectedFailure(_rawReason),
 ];
@@ -80,6 +81,21 @@ void main() {
 
       expect(messages, hasLength(4));
     });
+
+    testWidgets(
+      'empty export reads differently from failed export, empty import '
+      'and the catch-all',
+      (tester) async {
+        final messages = <String>{
+          await _translate(tester, const LabelsExportEmptyFailure()),
+          await _translate(tester, const LabelsExportFailure()),
+          await _translate(tester, const LabelsFileEmptyFailure()),
+          await _translate(tester, const LabelUnexpectedFailure()),
+        };
+
+        expect(messages, hasLength(4));
+      },
+    );
 
     testWidgets('a note failure names the limit and the character, so the '
         'user can fix it', (tester) async {

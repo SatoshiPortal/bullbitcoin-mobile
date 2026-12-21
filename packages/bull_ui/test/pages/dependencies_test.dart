@@ -106,7 +106,6 @@ List<String> _checkPageDirectives(
 const Set<String> _fmInternalImportAllowlist = {
   'lib/pages/onboarding/onboarding_physical_recovery_page.dart',
   'lib/pages/settings/log_settings_page.dart',
-  'lib/pages/settings/network_settings_page.dart',
   'lib/pages/settings/settings_list_page.dart',
 };
 

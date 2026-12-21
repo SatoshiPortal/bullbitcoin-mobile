@@ -17,5 +17,22 @@
   "bip85EditAliasTooltip": "แก้ไขนามแฝง",
   "bip85SaveAliasTooltip": "บันทึกนามแฝง",
   "bip85ShowEntropyTooltip": "แสดงเอนโทรปีที่สร้างขึ้น",
-  "bip85HideEntropyTooltip": "ซ่อนเอนโทรปีที่สร้างขึ้น"
+  "bip85HideEntropyTooltip": "ซ่อนเอนโทรปีที่สร้างขึ้น",
+  "bip85DetailsLink": "รายละเอียด",
+  "bip85DetailsTitle": "รายละเอียดการสร้าง",
+  "bip85AliasLabel": "ชื่อเรียก",
+  "bip85AliasHint": "กรอกชื่อเรียก",
+  "bip85NoAlias": "ไม่มี",
+  "bip85PathLabel": "เส้นทางการสร้าง",
+  "bip85TypeLabel": "ประเภท",
+  "bip85IndexLabel": "ดัชนี",
+  "bip85StatusLabel": "สถานะ",
+  "bip85EntropyLabel": "เอนโทรปีที่สร้างขึ้น",
+  "bip85StatusActive": "ใช้งานอยู่",
+  "bip85StatusInactive": "ไม่ได้ใช้งาน",
+  "bip85StatusRevoked": "ถูกเพิกถอน",
+  "bip85ActivateButton": "เปิดใช้งานอีกครั้ง",
+  "bip85TypeDice": "ลูกเต๋า",
+  "bip85TypeBackupMoney": "สำรองกระเป๋าเงิน",
+  "bip85TypeBackupData": "สำรองข้อมูล"
 }

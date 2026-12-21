@@ -4,7 +4,6 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/limit_orders/domain/entities/limit_order_amount_limits.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
-import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_loading_bar.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_accept_terms.dart';
@@ -51,10 +50,7 @@ class LimitPageFrame extends StatelessWidget {
             title: title ?? context.loc.limitOrdersTitle,
             onBack: canGoBack ? () => onEvent(const LimitBackPressed()) : null,
           ),
-          SizedBox(
-            height: 3,
-            child: busy ? const LimitOrdersLoadingBar() : null,
-          ),
+          BullFadingLinearProgress(trigger: busy),
           Expanded(
             child: BullKeyboardActions(
               doneText: context.loc.doneButton,

@@ -78,7 +78,8 @@ void main() {
             tester.getTopLeft(line).dy,
             tester.getBottomLeft(find.byType(AppBar)).dy,
           );
-          expect(_contrast(first, second), greaterThanOrEqualTo(4.5));
+          // WCAG 2.1 AA 1.4.11 non-text UI component contrast (>= 3:1).
+          expect(_contrast(first, second), greaterThanOrEqualTo(3.0));
           expect(opacity(), 1);
 
           final paint = find.descendant(

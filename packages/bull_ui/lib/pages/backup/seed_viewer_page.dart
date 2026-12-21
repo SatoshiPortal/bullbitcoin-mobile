@@ -55,23 +55,31 @@ class SeedViewerPage extends StatelessWidget {
 
   Widget _body(BuildContext context) {
     if (loadingMessage case final message?) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const BullLoader.large(),
-              const Gap(BullSpacing.md),
-              BullText(
-                message,
-                style: context.bullType.body,
-                color: context.bull.onSurface.withValues(alpha: 0.7),
-                textAlign: .center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const BullFadingLinearProgress(trigger: true),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(BullSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const BullMnemonicWordsShimmer(),
+                    const Gap(BullSpacing.md),
+                    BullText(
+                      message,
+                      style: context.bullType.body,
+                      color: context.bull.onSurface.withValues(alpha: 0.7),
+                      textAlign: .center,
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       );
     }
     if (fetchError case final message?) {

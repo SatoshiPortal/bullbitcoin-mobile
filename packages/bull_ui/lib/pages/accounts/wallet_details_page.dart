@@ -58,7 +58,6 @@ class WalletDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     return BullScaffold(
       appBar: SettingsPageBar(
         title: title,
@@ -72,13 +71,7 @@ class WalletDetailsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (deleting)
-              BullFadingLinearProgress(
-                height: 3,
-                trigger: true,
-                backgroundColor: colors.surface,
-                foregroundColor: colors.primary,
-              ),
+            if (deleting) const BullFadingLinearProgress(trigger: true),
             Expanded(child: _body(context)),
           ],
         ),
@@ -158,6 +151,9 @@ class WalletDetailsPage extends StatelessWidget {
           text: bullShortIdentifier(field.value),
           semanticsLabel: '${field.label}: ${field.value}',
           textAlign: TextAlign.end,
+          copyValue: field.value,
+          copiedMessage: copiedMessage,
+          onLongPressHint: copyLabel,
           onTap: () => BullIdentifierSheet.show(
             context,
             title: field.label,

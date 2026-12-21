@@ -21,5 +21,6 @@
   "labelsErrorExportFailed": "Ձեր պիտակները չհաջողվեց պահել։ Փորձեք կրկին։",
   "labelsErrorFileReservedName": "Այս ֆայլը օգտագործում է հավելվածի վերապահած պիտակի անուն։ Փոխեք այն ֆայլում և փորձեք կրկին։",
   "labelsErrorNoteForbiddenWhitespace": "Նշումը չի կարող պարունակել տողադարձ կամ ներդիր",
-  "labelsErrorFileInvalidEntry": "Այս ֆայլի որոշ գրառումներ չհաջողվեց կարդալ։ Ստուգեք ֆայլը և փորձեք կրկին։"
+  "labelsErrorFileInvalidEntry": "Այս ֆայլի որոշ գրառումներ չհաջողվեց կարդալ։ Ստուգեք ֆայլը և փորձեք կրկին։",
+  "labelsErrorExportEmpty": "Արտահանելու պիտակներ չկան։"
 }

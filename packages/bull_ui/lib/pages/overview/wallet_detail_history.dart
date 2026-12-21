@@ -1,7 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'wallet_detail_scaffold.dart';
 
 /// History embedded in the selected wallet's scrollable body.
 class WalletDetailHistory<T> extends StatelessWidget {
@@ -44,7 +41,7 @@ class WalletDetailHistory<T> extends StatelessWidget {
   );
 }
 
-/// The progress line painted across the balance card during history sync.
+/// The progress line painted below the balance hero during history sync.
 class WalletHistorySyncIndicator extends StatelessWidget {
   const WalletHistorySyncIndicator({
     super.key,
@@ -56,44 +53,8 @@ class WalletHistorySyncIndicator extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    if (!isSyncing) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        walletDetailInset,
-        12,
-        walletDetailInset,
-        0,
-      ),
-      child: Semantics(label: label, child: const WalletDetailProgressTrack()),
-    );
-  }
-}
-
-/// The Field Manual progress track. Callers supply the label or action.
-class WalletDetailProgressTrack extends StatelessWidget {
-  final double? value;
-
-  const WalletDetailProgressTrack({super.key, this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return ProgressIndicatorTheme(
-      data: const ProgressIndicatorThemeData(
-        trackGap: 0,
-        stopIndicatorRadius: 0,
-        borderRadius: BorderRadius.zero,
-      ),
-      child: BullFadingLinearProgress(
-        trigger: true,
-        value: value,
-        height: 6,
-        backgroundColor: colors.surfaceContainerHighest,
-        foregroundColor: Theme.of(context).brightness == Brightness.dark
-            ? colors.primaryText
-            : colors.primary,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    label: isSyncing ? label : null,
+    child: BullFadingLinearProgress(trigger: isSyncing),
+  );
 }

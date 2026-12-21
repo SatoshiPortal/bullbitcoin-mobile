@@ -156,6 +156,25 @@ void main() {
     await checkTargets(tester);
   });
 
+  testWidgets('syncing map shows the unified progress bar at the top edge', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MerchantMapPage(
+        onBack: () {},
+        map: const SizedBox.expand(),
+        syncing: true,
+        merchantList: const SizedBox.shrink(),
+        failure: null,
+        onFilter: () {},
+      ),
+    );
+    final progress = find.byType(BullFadingLinearProgress);
+    expect(progress, findsOneWidget);
+    expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
+  });
+
   testWidgets('price painter compares samples by value, not identity', (
     tester,
   ) async {

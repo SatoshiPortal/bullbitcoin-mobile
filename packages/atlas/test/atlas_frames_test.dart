@@ -33,6 +33,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountInput,
         BullAmountScope,
         BullButton,
+        BullMultiSegmented,
         BullConfirmDialog,
         BullDetailsTableItem,
         BullDropdown,
@@ -44,7 +45,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         BullListRow,
-        BullSegmented,
         BullSwitch,
         BullTextLink,
         BullThemeX,
@@ -362,11 +362,11 @@ void main() {
         tester.getTopLeft(line).dy,
         closeTo(refreshChromeBottom(tester), .01),
       );
-      expect(tester.getSize(line), const Size(390, 1.5));
+      expect(tester.getSize(line), const Size(390, 3));
       final bar = tester.widget<LinearProgressIndicator>(line);
       expect(bar.value, isNull);
-      expect(bar.color, isNull);
-      expect(bar.backgroundColor, isNull);
+      expect(bar.color, AppColors.light.primary);
+      expect(bar.backgroundColor, AppColors.light.surfaceContainerHighest);
       final paint = find.descendant(
         of: line,
         matching: find.byType(CustomPaint),
@@ -1390,7 +1390,7 @@ void main() {
     await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
     await tester.tap(find.text('Watch-only'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Scan QR'));
+    await tester.tap(find.text('SCAN'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
@@ -1668,7 +1668,8 @@ void main() {
     expect(tester.getTopLeft(coinsCard).dx, 0);
     expect(
       tester.getTopLeft(coinsCard).dy,
-      tester.getBottomLeft(balanceCard).dy,
+      tester.getBottomLeft(balanceCard).dy +
+          BullFadingLinearProgress.defaultHeight,
     );
     expect(
       tester.getTopLeft(historyRow).dy,
@@ -2756,9 +2757,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Receive'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Apply'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply'));
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('sample-pending')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('sample-receive')));
@@ -3202,13 +3201,10 @@ void main() {
     expect(sell, findsOneWidget);
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
-    expect(find.byType(BullSegmented), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Buy'));
+    expect(find.byType(BullMultiSegmented), findsAtLeastNWidgets(1));
+    await tester.tap(find.text('Buy').last);
     await tester.pumpAndSettle();
-    expect(sell, findsOneWidget);
-    await tester.ensureVisible(find.text('Apply'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply'));
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(sell, findsNothing);
     expect(buy, findsOneWidget);
@@ -3325,7 +3321,10 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(destination).path);
-      await tester.tap(find.byTooltip('Back'));
+      final dismissTooltip = destination == 'settings-shortcuts'
+          ? 'Close'
+          : 'Back';
+      await tester.tap(find.byTooltip(dismissTooltip));
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(parent).path);
     });

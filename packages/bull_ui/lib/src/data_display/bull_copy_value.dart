@@ -29,6 +29,8 @@ final class BullCopyValue extends StatelessWidget {
     tone: tone,
     semanticsLabel: semanticsLabel,
     textAlign: textAlign,
+    copyValue: value,
+    copiedMessage: copiedMessage,
     onTap: () => copyWithFeedback(context, value, copiedMessage),
   );
 }

@@ -21,5 +21,22 @@
   "bip85EditAliasTooltip": "ویرایش نام مستعار",
   "bip85SaveAliasTooltip": "ذخیره نام مستعار",
   "bip85ShowEntropyTooltip": "نمایش آنتروپی مشتق‌شده",
-  "bip85HideEntropyTooltip": "پنهان‌کردن آنتروپی مشتق‌شده"
+  "bip85HideEntropyTooltip": "پنهان‌کردن آنتروپی مشتق‌شده",
+  "bip85DetailsLink": "جزئیات",
+  "bip85DetailsTitle": "جزئیات اشتقاق",
+  "bip85AliasLabel": "نام مستعار",
+  "bip85AliasHint": "یک نام مستعار وارد کنید",
+  "bip85NoAlias": "هیچ‌کدام",
+  "bip85PathLabel": "مسیر اشتقاق",
+  "bip85TypeLabel": "نوع",
+  "bip85IndexLabel": "شاخص",
+  "bip85StatusLabel": "وضعیت",
+  "bip85EntropyLabel": "آنتروپی مشتق‌شده",
+  "bip85StatusActive": "فعال",
+  "bip85StatusInactive": "غیرفعال",
+  "bip85StatusRevoked": "لغو شده",
+  "bip85ActivateButton": "فعال‌سازی مجدد",
+  "bip85TypeDice": "تاس",
+  "bip85TypeBackupMoney": "پشتیبان کیف پول",
+  "bip85TypeBackupData": "پشتیبان داده"
 }

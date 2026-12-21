@@ -36,5 +36,6 @@
   "labelsErrorExportFailed": "Vos étiquettes n’ont pas pu être enregistrées. Veuillez réessayer.",
   "labelsErrorFileReservedName": "Ce fichier utilise un nom d’étiquette réservé par l’application. Renommez-le dans le fichier et réessayez.",
   "labelsErrorNoteForbiddenWhitespace": "La note ne peut pas contenir de sauts de ligne ni de tabulations",
-  "labelsErrorFileInvalidEntry": "Certaines entrées de ce fichier n’ont pas pu être lues. Vérifiez le fichier et réessayez."
+  "labelsErrorFileInvalidEntry": "Certaines entrées de ce fichier n’ont pas pu être lues. Vérifiez le fichier et réessayez.",
+  "labelsErrorExportEmpty": "Aucune étiquette à exporter."
 }

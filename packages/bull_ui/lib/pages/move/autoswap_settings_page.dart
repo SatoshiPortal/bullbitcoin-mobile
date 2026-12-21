@@ -187,12 +187,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     title: title,
     onBack: onBack,
-    progress: BullFadingLinearProgress(
-      height: 3,
-      trigger: loading,
-      backgroundColor: context.bull.surface,
-      foregroundColor: context.bull.primary,
-    ),
+    progress: BullFadingLinearProgress(trigger: loading),
     scrollable: false,
     body: BullKeyboardActions(
       doneText: doneLabel,

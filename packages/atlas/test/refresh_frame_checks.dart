@@ -116,7 +116,7 @@ Future<void> expectFrameRefresh(
     expect(lines, hasLength(1));
     final line = find.byElementPredicate((element) => element == lines.single);
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(tester.getSize(line), Size(width, 1.5));
+    expect(tester.getSize(line), Size(width, 3));
     expect(
       tester.getTopLeft(line).dy,
       closeTo(refreshChromeBottom(tester), .1),

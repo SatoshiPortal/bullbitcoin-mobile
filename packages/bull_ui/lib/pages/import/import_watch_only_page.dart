@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart' show Clipboard;
 import 'package:material_ui/material_ui.dart';
 
 enum ImportWatchOnlyIssue {
@@ -32,6 +31,8 @@ final class ImportWatchOnlyFact {
   final String? badge;
   final ({String caption, String value})? trailing;
   final ({String label, VoidCallback onTap})? link;
+  final String? linkCopyValue;
+  final String? linkCopiedMessage;
   final VoidCallback? onTap;
 
   const ImportWatchOnlyFact({
@@ -40,6 +41,8 @@ final class ImportWatchOnlyFact {
     this.badge,
     this.trailing,
     this.link,
+    this.linkCopyValue,
+    this.linkCopiedMessage,
     this.onTap,
   });
 }
@@ -72,10 +75,11 @@ class ImportWatchOnlyPage extends StatelessWidget {
   final ImportWatchOnlyIssue? issue;
   final ImportWatchOnlyDetails? details;
   final VoidCallback onBack;
+  final ValueChanged<String> onChanged;
   final VoidCallback onScan;
-  final ValueChanged<String> onPaste;
+  final VoidCallback onPaste;
 
-  /// Empties a filled field; null keeps a key the flow supplied.
+  /// Empties a filled field; null locks the field to a key the flow supplied.
   final VoidCallback? onClear;
   final VoidCallback? onSubmit;
 
@@ -83,6 +87,7 @@ class ImportWatchOnlyPage extends StatelessWidget {
     super.key,
     required this.input,
     required this.onBack,
+    required this.onChanged,
     required this.onScan,
     required this.onPaste,
     required this.onSubmit,
@@ -94,12 +99,10 @@ class ImportWatchOnlyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = BullUiLocalizations.of(context);
+    final clear = onClear;
     return BullPageShell(
       title: loc.importWalletWatchOnly,
       onBack: onBack,
-      onAction: onScan,
-      actionIcon: Icons.qr_code_scanner,
-      actionTooltip: loc.importWatchOnlyScanQR,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -107,24 +110,19 @@ class ImportWatchOnlyPage extends StatelessWidget {
             title: loc.importWatchOnlyInputTitle,
             padding: const EdgeInsetsDirectional.only(bottom: BullSpacing.xs),
           ),
-          _KeyField(
-            text: input,
+          BullPaymentDestinationInput(
+            value: input,
+            enabled: clear != null,
             hint: loc.importWatchOnlyPasteHint,
+            onChanged: onChanged,
+            pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
+            scanLabel: loc.silentScan,
+            clearLabel: loc.silentClearButton,
             onPaste: onPaste,
-            onClear: onClear,
+            onScan: onScan,
+            onClear: clear ?? _ignore,
+            error: issue?.message(context),
           ),
-          if (issue case final issue?) ...[
-            const Gap(BullSpacing.xs),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                issue.message(context),
-                style: context.bullType.label.copyWith(
-                  color: context.bull.error,
-                ),
-              ),
-            ),
-          ],
           if (details case final details?) ...[
             const Gap(BullSpacing.sm),
             BullListGroup(
@@ -162,77 +160,7 @@ class ImportWatchOnlyPage extends StatelessWidget {
   }
 }
 
-class _KeyField extends StatelessWidget {
-  final String text;
-  final String hint;
-  final ValueChanged<String> onPaste;
-  final VoidCallback? onClear;
-
-  const _KeyField({
-    required this.text,
-    required this.hint,
-    required this.onPaste,
-    required this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 96),
-      decoration: BoxDecoration(
-        color: colors.surfaceBright,
-        borderRadius: BorderRadius.circular(context.bullShapes.input),
-        border: Border.all(color: colors.outline),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                BullSpacing.sm,
-                BullSpacing.sm,
-                0,
-                BullSpacing.sm,
-              ),
-              child: text.isEmpty
-                  ? Text(
-                      hint,
-                      style: context.bullType.body.copyWith(
-                        color: colors.textMuted,
-                      ),
-                    )
-                  : Text(
-                      text,
-                      style: context.bullType.identifier.copyWith(
-                        color: colors.text,
-                      ),
-                    ),
-            ),
-          ),
-          // A filled field offers to empty it; pasting again starts there.
-          if (text.isEmpty)
-            BullFieldAction(
-              label: MaterialLocalizations.of(context).pasteButtonLabel,
-              icon: Icons.paste_sharp,
-              onPressed: () async {
-                final data = await Clipboard.getData(Clipboard.kTextPlain);
-                if (data != null) onPaste(data.text ?? '');
-              },
-            )
-          else if (onClear case final onClear?)
-            BullFieldAction(
-              label: MaterialLocalizations.of(context).clearButtonTooltip,
-              icon: Icons.close,
-              onPressed: onClear,
-            ),
-          const Gap(BullSpacing.xs),
-        ],
-      ),
-    );
-  }
-}
+void _ignore() {}
 
 class _FactRow extends StatelessWidget {
   final ImportWatchOnlyFact fact;
@@ -259,7 +187,12 @@ class _FactRow extends StatelessWidget {
             Flexible(child: Text(fact.caption, style: caption)),
             if (fact.link case final link?) ...[
               const Gap(BullSpacing.xs),
-              BullTextLink(text: link.label, onTap: link.onTap),
+              BullTextLink(
+                text: link.label,
+                onTap: link.onTap,
+                copyValue: fact.linkCopyValue,
+                copiedMessage: fact.linkCopiedMessage,
+              ),
             ],
           ],
         ),

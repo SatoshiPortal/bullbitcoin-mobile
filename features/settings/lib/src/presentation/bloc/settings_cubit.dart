@@ -155,14 +155,23 @@ class SettingsCubit extends Cubit<SettingsState> {
   /// on init, after a dev-mode toggle, and when the wallet-settings screen is
   /// (re)entered so its SP entry reflects the current state.
   Future<void> checkSpWalletSetup() async {
+    await refreshSpWalletSetup();
+  }
+
+  /// Re-checks whether the SP wallet is set up and returns the verified state,
+  /// or `null` when the read failed so callers never mistake a read error for
+  /// "not set up".
+  Future<bool?> refreshSpWalletSetup() async {
     switch (await _checkSpWalletSetupUsecase.execute()) {
       case Ok(:final value):
-        emit(state.copyWith(isSpWalletSetup: value));
+        if (!isClosed) emit(state.copyWith(isSpWalletSetup: value));
+        return value;
       case Err(:final failure):
         // Leave the current value alone: a failed read is not "not set up".
         log.warning(
           'SettingsCubit.checkSpWalletSetup failed: ${failure.logMessage}',
         );
+        return null;
     }
   }
 

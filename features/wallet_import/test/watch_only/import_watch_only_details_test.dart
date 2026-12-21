@@ -83,6 +83,7 @@ void main() {
       network: satoshifier.Network.bitcoinMainnet,
     );
 
+    expect(find.byTooltip('Scan QR'), findsNothing);
     expect(find.text('wpkh(test)'), findsOneWidget);
     expect(find.text('Descriptor'), findsOneWidget);
     expect(find.text('VALID'), findsOneWidget);
@@ -100,8 +101,11 @@ void main() {
     await tester.tap(find.text('Add wallet'));
     verify(() => cubit.import()).called(1);
 
-    await tester.tap(find.byTooltip('Clear text'));
+    await tester.tap(find.byTooltip('Clear'));
     verify(() => cubit.parsePastedInput('')).called(1);
+
+    await tester.enterText(find.byType(EditableText).first, 'zpub123');
+    verify(() => cubit.parsePastedInput('zpub123')).called(1);
   });
 
   testWidgets('the signing device opens a picker that reports the choice', (
@@ -138,8 +142,16 @@ void main() {
 
     expect(find.text('Unknown'), findsNothing);
     verifyNever(() => cubit.onSignerDeviceChanged(any()));
-    // The key came from the device too: it cannot be cleared either.
-    expect(find.byTooltip('Clear text'), findsNothing);
+    // The key came from the device too: editing, clearing, pasting and
+    // scanning are disabled.
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isFalse,
+    );
+    await tester.tap(find.byTooltip('Clear'), warnIfMissed: false);
+    await tester.tap(find.bySemanticsLabel('Paste'), warnIfMissed: false);
+    await tester.tap(find.bySemanticsLabel('Scan'), warnIfMissed: false);
+    verifyNever(() => cubit.parsePastedInput(any()));
   });
 
   testWidgets('Add wallet is disabled while an import runs', (tester) async {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullLoader;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullShimmerBox, BullShimmerLine;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,15 @@ class _FirstScanViewState extends State<_FirstScanView> {
     );
   }
 
-  static const _loading = Center(child: BullLoader.large());
+  static const _loading = Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      BullFadingLinearProgress(trigger: true),
+      BullShimmerBox(height: 120),
+      BullShimmerLine(),
+      BullShimmerLine(width: 180),
+    ],
+  );
 
   Widget _chooser(BuildContext context, int min, int tip) => SpScanStartSection(
     minBirthday: min,

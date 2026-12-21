@@ -66,6 +66,9 @@ class ArkInformationPage extends StatelessWidget {
                                   textAlign: TextAlign.end,
                                   semanticsLabel:
                                       '${row.label}: ${row.displayValue}',
+                                  copyValue: value,
+                                  copiedMessage: copy.copied,
+                                  onLongPressHint: copy.copyLabel,
                                   onTap: () => BullIdentifierSheet.show(
                                     context,
                                     title: row.label,

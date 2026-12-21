@@ -223,6 +223,9 @@ class SwapConfirmPage extends StatelessWidget {
       text: short,
       textAlign: .end,
       semanticsLabel: '${review.toLabel}: $short',
+      copyValue: destination.address,
+      copiedMessage: review.copiedMessage,
+      onLongPressHint: destination.copyLabel,
       onTap: () => BullIdentifierSheet.show(
         context,
         title: review.toLabel,
@@ -266,12 +269,7 @@ class SwapConfirmPage extends StatelessWidget {
       leading: onBack == null ? null : BackButton(onPressed: onBack),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          height: 3,
-          trigger: confirming,
-          backgroundColor: context.bull.onPrimary,
-          foregroundColor: context.bull.primary,
-        ),
+        child: BullFadingLinearProgress(trigger: confirming),
       ),
     ),
     body: SafeArea(

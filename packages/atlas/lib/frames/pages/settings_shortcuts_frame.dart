@@ -168,7 +168,7 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
       savingLabel: 'Saving…',
       resetLabel: 'Restore defaults',
       saving: false,
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+      onClose: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       onReset: () => _restore(context),
       editor: ShortcutsEditor(
         hint:

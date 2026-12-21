@@ -196,12 +196,36 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     emit(state.copyWith(transactions: refreshed));
   }
 
-  void setFilter(TransactionsFilter filter) {
-    if (filter == state.filter || !state.availableFilters.contains(filter)) {
+  void setFilters(Set<TransactionsFilter> filters) {
+    final available = state.availableFilters.toSet();
+    if (!filters.every(available.contains)) return;
+    final normalized =
+        filters.isEmpty || filters.contains(TransactionsFilter.all)
+        ? const <TransactionsFilter>{}
+        : Set<TransactionsFilter>.unmodifiable(filters);
+    if (_sameFilters(normalized, state.filters)) return;
+    emit(state.copyWith(filters: normalized));
+  }
+
+  void toggleFilter(TransactionsFilter filter) {
+    if (!state.availableFilters.contains(filter)) return;
+    if (filter == TransactionsFilter.all) {
+      resetFilters();
       return;
     }
-    emit(state.copyWith(filter: filter));
+    final next = Set<TransactionsFilter>.of(state.filters);
+    if (!next.add(filter)) {
+      next.remove(filter);
+    }
+    setFilters(next);
   }
+
+  void resetFilters() => setFilters(const {});
+
+  static bool _sameFilters(
+    Set<TransactionsFilter> a,
+    Set<TransactionsFilter> b,
+  ) => a.length == b.length && a.containsAll(b);
 
   void _scheduleReload({bool debounce = true}) {
     if (_closing) return;

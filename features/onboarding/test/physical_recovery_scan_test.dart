@@ -9,7 +9,10 @@ import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/views/onboarding_physical_recovery.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/bull_ui.dart'
-    show BullConfirmDialog, BullLoader, bullUiLocalizationsDelegates;
+    show
+        BullConfirmDialog,
+        BullFadingLinearProgress,
+        bullUiLocalizationsDelegates;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -377,10 +380,24 @@ void main() {
       language: bip39.Language.english,
     ));
     await tester.pump();
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
     pending.complete(const Err(OnboardingWalletScanFailure()));
     await tester.pump();
-    expect(find.byType(BullLoader), findsNothing);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isFalse,
+    );
     await tester.pumpWidget(const SizedBox());
     unawaited(bloc.close());
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

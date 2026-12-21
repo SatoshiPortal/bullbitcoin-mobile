@@ -105,15 +105,11 @@ class ArkBoardAmountPage extends StatelessWidget {
                 onBack: onBack,
               ),
             ),
-            if (data.busy)
-              Padding(
-                padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-                child: Semantics(
-                  label: copy.loadingLabel,
-                  liveRegion: true,
-                  child: const Center(child: BullLoader.small()),
-                ),
-              ),
+            Semantics(
+              label: data.busy ? copy.loadingLabel : null,
+              liveRegion: data.busy,
+              child: BullFadingLinearProgress(trigger: data.busy),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(

@@ -1,7 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import '../../overview/wallet_detail_history.dart';
-
 /// How header validation is shown wherever its status appears.
 enum SpHeaderValidationDisplay {
   idle,
@@ -115,7 +113,7 @@ class SpHeaderValidationPage extends StatelessWidget {
               label: progressLabel.isEmpty ? statusText : progressLabel,
               value: percentLabel,
               child: ExcludeSemantics(
-                child: WalletDetailProgressTrack(value: progress),
+                child: BullFadingLinearProgress(trigger: true, value: progress),
               ),
             ),
             const Gap(BullSpacing.xxs),

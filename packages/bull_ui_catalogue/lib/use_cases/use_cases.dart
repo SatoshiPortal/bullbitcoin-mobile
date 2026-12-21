@@ -876,16 +876,6 @@ m.Widget bullRefreshIndicatorUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Large', type: BullLoader)
-m.Widget bullLoaderLargeUseCase(m.BuildContext context) {
-  return _frame(context, const BullLoader.large());
-}
-
-@widgetbook.UseCase(name: 'Small', type: BullLoader)
-m.Widget bullLoaderSmallUseCase(m.BuildContext context) {
-  return _frame(context, const BullLoader.small());
-}
-
 @widgetbook.UseCase(name: 'Box', type: BullShimmerBox)
 m.Widget bullShimmerBoxUseCase(m.BuildContext context) {
   return _frame(

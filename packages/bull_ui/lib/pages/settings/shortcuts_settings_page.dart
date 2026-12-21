@@ -1,13 +1,22 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        Clip,
+        Material,
+        MaterialLocalizations,
+        ModalRoute,
+        PopupRoute,
+        RoundedRectangleBorder;
 
 class ShortcutsSettingsPage extends StatelessWidget {
   final String title;
   final String loadingLabel;
   final String savingLabel;
   final String resetLabel;
+  final String? closeLabel;
   final bool saving;
   final Widget? editor;
-  final VoidCallback onBack;
+  final VoidCallback onClose;
   final VoidCallback onReset;
 
   const ShortcutsSettingsPage({
@@ -16,30 +25,45 @@ class ShortcutsSettingsPage extends StatelessWidget {
     required this.loadingLabel,
     required this.savingLabel,
     required this.resetLabel,
+    this.closeLabel,
     required this.saving,
     required this.editor,
-    required this.onBack,
+    required this.onClose,
     required this.onReset,
   });
 
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required Widget child,
+  }) => BullBottomSheet.show<T>(context: context, child: child);
+
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    body: SafeArea(
-      child: Column(
-        children: [
-          BullTopBar(title: title, onBack: onBack),
-          Expanded(
-            child: editor ?? Center(child: BullText(loadingLabel, style: null)),
+  Widget build(BuildContext context) {
+    final content = editor;
+    final sheetContent = BullSheetContent(
+      title: title,
+      namesRoute: true,
+      close: BullSheetCloseAction(
+        tooltip:
+            closeLabel ?? MaterialLocalizations.of(context).closeButtonTooltip,
+        onPressed: onClose,
+      ),
+      body:
+          content ??
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: BullSpacing.lg),
+            child: Center(child: BullText(loadingLabel, style: null)),
           ),
-          if (editor != null)
-            Padding(
-              padding: const EdgeInsets.all(16),
+      footer: content == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: BullSpacing.sm),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    height: 24,
+                    height: BullSpacing.lg,
                     child: saving
                         ? Semantics(
                             liveRegion: true,
@@ -54,10 +78,42 @@ class ShortcutsSettingsPage extends StatelessWidget {
                 ],
               ),
             ),
-        ],
+    );
+    if (ModalRoute.of(context) is PopupRoute) {
+      final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: sheetContent,
+      );
+    }
+    final colors = context.bull;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(context.bullShapes.sheet),
       ),
-    ),
-  );
+      side: colors.sheetEdge.a == 0
+          ? BorderSide.none
+          : BorderSide(color: colors.sheetEdge),
+    );
+    return BullScaffold(
+      backgroundColor: colors.sheetScrim,
+      body: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: colors.sheetBackground,
+            clipBehavior: Clip.antiAlias,
+            shape: shape,
+            child: Padding(
+              padding: EdgeInsets.only(top: shape.side.width),
+              child: BullBottomSheet(child: sheetContent),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class ShortcutsEditor extends StatelessWidget {
@@ -85,24 +141,25 @@ class ShortcutsEditor extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context) => Padding(
     key: const ValueKey('shortcuts-list'),
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
     child: LayoutBuilder(
       builder: (context, constraints) {
-        const spacing = 8.0;
+        const spacing = BullSpacing.xs;
         final cell =
             (constraints.maxWidth - spacing * primarySlots) /
             (primarySlots + 1);
         final primaryTiles = primary(context, cell);
         Widget sized(Widget child) => SizedBox(width: cell, child: child);
         return Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             BullText(hint, style: null),
-            const SizedBox(height: 16),
+            const SizedBox(height: BullSpacing.md),
             Semantics(header: true, child: BullText(primaryTitle, style: null)),
-            const SizedBox(height: 8),
+            const SizedBox(height: BullSpacing.xs),
             primaryZone(
               Row(
                 children: [
@@ -114,7 +171,7 @@ class ShortcutsEditor extends StatelessWidget {
               ),
             ),
             if (emptyHint case final text?) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: BullSpacing.xs),
               BullText(text, style: null),
             ],
             Semantics(
@@ -122,12 +179,16 @@ class ShortcutsEditor extends StatelessWidget {
               container: true,
               header: true,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(height: 1, color: context.bull.border),
-                    const SizedBox(height: 12),
+                    Container(
+                      height: BullSizes.borderHairline,
+                      color: context.bull.border,
+                    ),
+                    const SizedBox(height: BullSpacing.sm),
                     BullText(moreTitle, style: null),
                   ],
                 ),

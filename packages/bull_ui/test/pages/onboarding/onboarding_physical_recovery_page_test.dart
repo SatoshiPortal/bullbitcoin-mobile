@@ -40,7 +40,14 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
     await pump(busy: true);
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
     expect(recover.hitTestable(), findsNothing);
 
     await pump(scene: const Text('Setting up'));

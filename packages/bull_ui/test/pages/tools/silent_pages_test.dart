@@ -264,7 +264,14 @@ void main() {
         onCreate: () {},
       ),
     );
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
     final option = find.bySemanticsLabel(RegExp('Import existing wallet'));
     expect(
       tester.getSemantics(option),

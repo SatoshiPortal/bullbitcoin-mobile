@@ -266,12 +266,20 @@ class AppRouter {
     GoRoute(
       name: SettingsRoute.shortcuts.routeName,
       path: SettingsRoute.shortcuts.path,
-      builder: (_, _) => ShortcutsCustomizationView(cubit: shortcuts()),
+      pageBuilder: (_, state) => ShortcutsCustomizationSheetPage(
+        key: state.pageKey,
+        name: SettingsRoute.shortcuts.routeName,
+        cubit: shortcuts(),
+      ),
     ),
     GoRoute(
       name: SettingsRoute.exchangeShortcuts.routeName,
       path: SettingsRoute.exchangeShortcuts.path,
-      builder: (_, _) => ShortcutsCustomizationView(cubit: exchangeShortcuts()),
+      pageBuilder: (_, state) => ShortcutsCustomizationSheetPage(
+        key: state.pageKey,
+        name: SettingsRoute.exchangeShortcuts.routeName,
+        cubit: exchangeShortcuts(),
+      ),
     ),
     ...exchangeSettingsRoutes,
     ...swapRecoveryRoutes,

@@ -27,12 +27,7 @@ class ImportMnemonicPage extends StatelessWidget {
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
-        child: BullFadingLinearProgress(
-          height: 3,
-          trigger: isLoading,
-          backgroundColor: context.bull.background,
-          foregroundColor: context.bull.primary,
-        ),
+        child: BullFadingLinearProgress(trigger: isLoading),
       ),
     ),
     body: Stack(

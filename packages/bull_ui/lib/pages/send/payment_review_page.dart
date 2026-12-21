@@ -176,13 +176,20 @@ Widget sendReviewText(
   emphasized: emphasized,
 );
 
-Widget sendReviewLink(String text, String semanticsLabel, VoidCallback onTap) =>
-    BullTextLink(
-      text: text,
-      semanticsLabel: semanticsLabel,
-      textAlign: .end,
-      onTap: onTap,
-    );
+Widget sendReviewLink(
+  String text,
+  String semanticsLabel,
+  VoidCallback onTap, {
+  String? copyValue,
+  String? copiedMessage,
+}) => BullTextLink(
+  text: text,
+  semanticsLabel: semanticsLabel,
+  textAlign: .end,
+  copyValue: copyValue,
+  copiedMessage: copiedMessage,
+  onTap: onTap,
+);
 
 BullFeeSheet sendReviewFeeSheet({
   required String title,
@@ -433,7 +440,13 @@ final class _PaymentReviewDisplay {
     final link = value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: .end)
         : switch (recipient?.onOpen) {
-            final open? => sendReviewLink(shortened, name, () => open(label)),
+            final open? => sendReviewLink(
+              shortened,
+              name,
+              () => open(label),
+              copyValue: value,
+              copiedMessage: copy.copiedToClipboard,
+            ),
             null => BullCopyValue(
               value: value,
               text: shortened,

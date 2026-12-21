@@ -1,7 +1,10 @@
 import 'package:backups/backups.dart';
+import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/views/encrypted_vault_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullListRow;
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullListRow, BullStatusDot, BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,20 +25,24 @@ void main() {
     (widget) => widget is BullListRow && widget.title == title,
   );
 
-  Future<void> pumpHub(WidgetTester tester, BackupSettingsState state) =>
-      tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: const [
-            BackupsFeature.localizationsDelegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          home: BlocProvider<BackupSettingsCubit>.value(
-            value: _BackupCubit(state),
-            child: const EncryptedVaultView(),
-          ),
-        ),
-      );
+  Future<void> pumpHub(
+    WidgetTester tester,
+    BackupSettingsState state, {
+    ThemeData? theme,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: [
+        BackupsFeature.localizationsDelegate,
+        ...RecoverBullFeature.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      home: BlocProvider<BackupSettingsCubit>.value(
+        value: _BackupCubit(state),
+        child: const EncryptedVaultView(),
+      ),
+    ),
+  );
 
   for (final state in [
     BackupSettingsState(status: BackupSettingsStatus.loading),
@@ -81,4 +88,69 @@ void main() {
       expect(centers, orderedEquals([...centers]..sort()));
     },
   );
+
+  Color? statusDotColor(WidgetTester tester) {
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(BullStatusDot),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    return switch (box.decoration) {
+      BoxDecoration(:final color) => color,
+      _ => null,
+    };
+  }
+
+  for (final themeType in AppThemeType.values) {
+    testWidgets(
+      'colors status dot and label for Tested, Not tested and Unknown in $themeType',
+      (tester) async {
+        final theme = AppTheme.themeData(themeType);
+        await pumpHub(
+          tester,
+          BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultEncryptedBackupTested: true,
+          ),
+          theme: theme,
+        );
+        final colors = tester.element(find.byType(EncryptedVaultView)).bull;
+        expect(statusDotColor(tester), colors.success);
+        expect(
+          tester.widget<Text>(find.text('Tested')).style?.color,
+          colors.success,
+        );
+
+        await pumpHub(
+          tester,
+          BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultEncryptedBackupTested: false,
+          ),
+          theme: theme,
+        );
+        expect(statusDotColor(tester), colors.error);
+        expect(
+          tester.widget<Text>(find.text('Not tested')).style?.color,
+          colors.error,
+        );
+
+        await pumpHub(
+          tester,
+          BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultEncryptedBackupTested: false,
+            isDefaultEncryptedBackupHistorical: true,
+          ),
+          theme: theme,
+        );
+        expect(statusDotColor(tester), colors.warning);
+        expect(
+          tester.widget<Text>(find.text('Unknown')).style?.color,
+          colors.warning,
+        );
+      },
+    );
+  }
 }

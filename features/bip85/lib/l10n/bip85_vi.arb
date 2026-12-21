@@ -15,5 +15,22 @@
   "bip85EditAliasTooltip": "Chỉnh sửa bí danh",
   "bip85SaveAliasTooltip": "Lưu bí danh",
   "bip85ShowEntropyTooltip": "Hiện entropy dẫn xuất",
-  "bip85HideEntropyTooltip": "Ẩn entropy dẫn xuất"
+  "bip85HideEntropyTooltip": "Ẩn entropy dẫn xuất",
+  "bip85DetailsLink": "Chi tiết",
+  "bip85DetailsTitle": "Chi tiết dẫn xuất",
+  "bip85AliasLabel": "Bí danh",
+  "bip85AliasHint": "Nhập bí danh",
+  "bip85NoAlias": "Không có",
+  "bip85PathLabel": "Đường dẫn dẫn xuất",
+  "bip85TypeLabel": "Loại",
+  "bip85IndexLabel": "Chỉ mục",
+  "bip85StatusLabel": "Trạng thái",
+  "bip85EntropyLabel": "Entropy dẫn xuất",
+  "bip85StatusActive": "Đang hoạt động",
+  "bip85StatusInactive": "Không hoạt động",
+  "bip85StatusRevoked": "Đã thu hồi",
+  "bip85ActivateButton": "Kích hoạt lại",
+  "bip85TypeDice": "Xúc xắc",
+  "bip85TypeBackupMoney": "Sao lưu ví",
+  "bip85TypeBackupData": "Sao lưu dữ liệu"
 }

@@ -368,8 +368,8 @@ void main() {
       );
       when(silentPreferences.watchDeveloperEnvironment)
           .thenAnswer((_) => const Stream.empty());
-      locator.registerSingleton(
-        await SilentFeature.mount(
+      final silentFeature = await tester.runAsync(
+        () => SilentFeature.mount(
           preferences: silentPreferences,
           secrets: Secrets(
             authority: unlockedSessionAuthority(),
@@ -382,6 +382,10 @@ void main() {
           openSend: (_) {},
           balanceBuilder: (_, _) => const SizedBox(),
         ),
+      );
+      if (silentFeature == null) throw StateError('Silent feature unavailable');
+      locator.registerSingleton(
+        silentFeature,
         dispose: (feature) async {
           await feature.close();
         },

@@ -58,12 +58,7 @@ class ExchangeAcceleratePage extends StatelessWidget {
     return BullPageShell(
       title: loc.buyAccelerateTitle,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: busy,
-        backgroundColor: colors.background,
-        foregroundColor: colors.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: busy),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

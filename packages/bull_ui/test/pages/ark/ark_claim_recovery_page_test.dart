@@ -61,7 +61,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(BullLoader), findsOneWidget);
+      expect(find.byType(BullFadingLinearProgress), findsOneWidget);
       final loader = tester
           .widgetList<Semantics>(find.byType(Semantics))
           .singleWhere((node) => node.properties.label == 'Loading Ark');

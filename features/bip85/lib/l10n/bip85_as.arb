@@ -18,5 +18,22 @@
   "bip85EditAliasTooltip": "উপনাম সম্পাদনা কৰক",
   "bip85SaveAliasTooltip": "উপনাম সংৰক্ষণ কৰক",
   "bip85ShowEntropyTooltip": "উদ্ভূত এণ্ট্ৰপি দেখুৱাওক",
-  "bip85HideEntropyTooltip": "উদ্ভূত এণ্ট্ৰপি লুকুৱাওক"
+  "bip85HideEntropyTooltip": "উদ্ভূত এণ্ট্ৰপি লুকুৱাওক",
+  "bip85DetailsLink": "সবিশেষ",
+  "bip85DetailsTitle": "উৎপত্তিৰ সবিশেষ",
+  "bip85AliasLabel": "উপনাম",
+  "bip85AliasHint": "এটা উপনাম লিখক",
+  "bip85NoAlias": "একো নাই",
+  "bip85PathLabel": "উৎপত্তিৰ পথ",
+  "bip85TypeLabel": "প্ৰকাৰ",
+  "bip85IndexLabel": "সূচক",
+  "bip85StatusLabel": "স্থিতি",
+  "bip85EntropyLabel": "উৎপন্ন এণ্ট্ৰপি",
+  "bip85StatusActive": "সক্ৰিয়",
+  "bip85StatusInactive": "নিষ্ক্ৰিয়",
+  "bip85StatusRevoked": "বাতিল",
+  "bip85ActivateButton": "পুনৰ সক্ৰিয় কৰক",
+  "bip85TypeDice": "পাশা",
+  "bip85TypeBackupMoney": "ৱালেট বেকআপ",
+  "bip85TypeBackupData": "ডাটা বেকআপ"
 }

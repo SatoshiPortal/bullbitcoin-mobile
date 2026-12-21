@@ -18,7 +18,7 @@ class ActivityExchangeFrame extends StatefulWidget {
 }
 
 class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
-  static const _filters = [
+  static const _filterLabels = [
     'All',
     'Sell',
     'Buy',
@@ -32,7 +32,7 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
     (id: 'atlas-buy', type: 'Buy', sats: 150000, hour: 15),
     (id: 'atlas-sell', type: 'Sell', sats: 200000, hour: 13),
   ];
-  String _filter = 'All';
+  Set<String> _filters = const {};
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
@@ -46,7 +46,7 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
           now.day,
         ).millisecondsSinceEpoch;
         final visible = _orders
-            .where((order) => _filter == 'All' || _filter == order.type)
+            .where((order) => _filters.isEmpty || _filters.contains(order.type))
             .toList();
         final rows = <WidgetBuilder>[
           for (final (index, order) in visible.indexed)
@@ -84,22 +84,22 @@ class _ActivityExchangeFrameState extends State<ActivityExchangeFrame> {
           emptyMessage: 'No transactions match this filter.',
           empty: atlasEmptyActivity(context),
           hasActivity: _orders.isNotEmpty,
-          isFilterActive: _filter != 'All',
+          isFilterActive: _filters.isNotEmpty,
           itemsByDay: {if (rows.isNotEmpty) day: rows},
           onBack: () => AtlasLink.back(context),
-          onFilter: () async {
-            final selected = await TransactionHistoryFilterSheet.show<String>(
-              context: context,
-              selection: _filter,
-              all: 'All',
-              walletTypes: const <String, String>{},
-              orderTypes: {for (final filter in _filters) filter: filter},
-              copy: atlasActivityFilterCopy,
-            );
-            if (selected != null && context.mounted) {
-              setPageState(() => _filter = selected);
-            }
-          },
+          onFilter: () => TransactionHistoryFilterSheet.show<String>(
+            context: context,
+            selected: _filters,
+            all: 'All',
+            walletTypes: const <String, String>{},
+            orderTypes: {for (final filter in _filterLabels) filter: filter},
+            copy: atlasActivityFilterCopy,
+            onChanged: (selected) {
+              if (context.mounted) {
+                setPageState(() => _filters = selected);
+              }
+            },
+          ),
           onRefresh: simulateAtlasRefresh,
         );
       },

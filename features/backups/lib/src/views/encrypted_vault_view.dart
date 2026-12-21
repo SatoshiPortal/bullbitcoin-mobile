@@ -1,6 +1,7 @@
 import 'package:backups/src/backups_l10n.dart';
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_ui/bull_ui.dart' show BullStatusTone;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +36,12 @@ class EncryptedVaultView extends StatelessWidget {
             (true, false, true) => copy.coreScreensUnknown,
             (true, false, false) => copy.backupSettingsNotTested,
           },
-          tested: tested,
+          statusTone: switch ((hasStatus, tested, historical)) {
+            (false, _, _) => null,
+            (true, true, _) => BullStatusTone.success,
+            (true, false, true) => BullStatusTone.warning,
+            (true, false, false) => BullStatusTone.error,
+          },
           startBackupLabel: copy.encryptedVaultCreateButton,
           testLabel: copy.encryptedVaultTestButton,
           vaultKeyLabel: copy.encryptedVaultShowKeyButton,

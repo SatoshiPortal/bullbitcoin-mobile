@@ -18,5 +18,22 @@
   "bip85EditAliasTooltip": "Editar alcunha",
   "bip85SaveAliasTooltip": "Guardar alcunha",
   "bip85ShowEntropyTooltip": "Mostrar entropia derivada",
-  "bip85HideEntropyTooltip": "Ocultar entropia derivada"
+  "bip85HideEntropyTooltip": "Ocultar entropia derivada",
+  "bip85DetailsLink": "Detalhes",
+  "bip85DetailsTitle": "Detalhes da derivação",
+  "bip85AliasLabel": "Alcunha",
+  "bip85AliasHint": "Introduza uma alcunha",
+  "bip85NoAlias": "Nenhuma",
+  "bip85PathLabel": "Caminho de derivação",
+  "bip85TypeLabel": "Tipo",
+  "bip85IndexLabel": "Índice",
+  "bip85StatusLabel": "Estado",
+  "bip85EntropyLabel": "Entropia derivada",
+  "bip85StatusActive": "Ativo",
+  "bip85StatusInactive": "Inativo",
+  "bip85StatusRevoked": "Revogado",
+  "bip85ActivateButton": "Reativar",
+  "bip85TypeDice": "Dados",
+  "bip85TypeBackupMoney": "Cópia da carteira",
+  "bip85TypeBackupData": "Cópia de dados"
 }

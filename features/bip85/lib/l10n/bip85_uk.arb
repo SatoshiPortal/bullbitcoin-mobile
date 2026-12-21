@@ -14,5 +14,22 @@
   "bip85EditAliasTooltip": "Редагувати псевдонім",
   "bip85SaveAliasTooltip": "Зберегти псевдонім",
   "bip85ShowEntropyTooltip": "Показати похідну ентропію",
-  "bip85HideEntropyTooltip": "Приховати похідну ентропію"
+  "bip85HideEntropyTooltip": "Приховати похідну ентропію",
+  "bip85DetailsLink": "Деталі",
+  "bip85DetailsTitle": "Деталі деривації",
+  "bip85AliasLabel": "Псевдонім",
+  "bip85AliasHint": "Введіть псевдонім",
+  "bip85NoAlias": "Немає",
+  "bip85PathLabel": "Шлях деривації",
+  "bip85TypeLabel": "Тип",
+  "bip85IndexLabel": "Індекс",
+  "bip85StatusLabel": "Статус",
+  "bip85EntropyLabel": "Похідна ентропія",
+  "bip85StatusActive": "Активна",
+  "bip85StatusInactive": "Неактивна",
+  "bip85StatusRevoked": "Відкликана",
+  "bip85ActivateButton": "Активувати знову",
+  "bip85TypeDice": "Кубики",
+  "bip85TypeBackupMoney": "Резервна копія гаманця",
+  "bip85TypeBackupData": "Резервна копія даних"
 }

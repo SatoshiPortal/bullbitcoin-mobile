@@ -8,11 +8,11 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullMnemonicWordsShimmer,
-        BullThemeX,
         BullSnackBar,
+        BullSpacing,
         BullText,
-        BullTypographyX,
-        Gap;
+        BullThemeX,
+        BullTypographyX;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:physical_backup_verification/physical_backup_verification.dart';
@@ -71,18 +71,24 @@ class VerifyMnemonicView extends StatelessWidget {
           body: switch (wallet) {
             null => switch (state.failure) {
               final failure? => Center(
-                child: BullText(failure.toTranslated(context)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.md,
+                  ),
+                  child: BullText(
+                    failure.toTranslated(context),
+                    textAlign: .center,
+                    style: context.bullType.body.copyWith(
+                      fontWeight: .w500,
+                      color: context.bull.error,
+                    ),
+                  ),
+                ),
               ),
-              null => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _loadingWords(context),
-              ),
+              null => _loadingWords(context),
             },
-            _ => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _SelectedChallenge(
-                key: ValueKey<String?>(wallet.fingerprint?.hex),
-              ),
+            _ => _SelectedChallenge(
+              key: ValueKey<String?>(wallet.fingerprint?.hex),
             ),
           },
         );
@@ -125,12 +131,17 @@ class _SelectedChallengeState extends State<_SelectedChallenge> {
           _ => null,
         };
         if (failure != null) {
-          return BullText(
-            failure.toTranslated(context),
-            textAlign: .center,
-            style: context.bullType.body.copyWith(
-              fontWeight: .w500,
-              color: context.bull.error,
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+              child: BullText(
+                failure.toTranslated(context),
+                textAlign: .center,
+                style: context.bullType.body.copyWith(
+                  fontWeight: .w500,
+                  color: context.bull.error,
+                ),
+              ),
             ),
           );
         }
@@ -167,30 +178,13 @@ class _SelectedChallengeState extends State<_SelectedChallenge> {
 }
 
 Widget _loadingWords(BuildContext context) => SingleChildScrollView(
-  child: Column(
-    crossAxisAlignment: .stretch,
-    children: [
-      BullText(
-        context.loc.testBackupTapWordsInOrder,
-        textAlign: .center,
-        maxLines: 2,
-        style: context.bullType.body.copyWith(
-          fontWeight: .w700,
-          letterSpacing: 0,
-        ),
-      ),
-      const Gap(20),
-      BullText(
-        context.loc.testBackupWhatIsWordNumber(1),
-        textAlign: .center,
-        style: context.bullType.caption.copyWith(
-          fontWeight: .w700,
-          color: context.bull.outline,
-          letterSpacing: 0,
-        ),
-      ),
-      const Gap(20),
-      const BullMnemonicWordsShimmer(itemHeight: 48, bottomSpacing: 13),
-    ],
+  padding: const EdgeInsets.only(bottom: BullSpacing.lg),
+  child: PhysicalBackupPage.instructions(
+    heading: context.loc.testBackupTapWordsInOrder,
+    warning: context.loc.testBackupWhatIsWordNumber(1),
+    sealedContent: const BullMnemonicWordsShimmer(
+      itemHeight: 40,
+      bottomSpacing: 8,
+    ),
   ),
 );

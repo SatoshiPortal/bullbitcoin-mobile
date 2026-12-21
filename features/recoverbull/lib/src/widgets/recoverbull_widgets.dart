@@ -32,7 +32,11 @@ class RecoverBullProgress extends StatelessWidget {
       child: Column(
         mainAxisAlignment: .center,
         children: [
-          if (isLoading) const Center(child: BullLoader.large()),
+          if (isLoading)
+            const SizedBox(
+              width: 160,
+              child: BullFadingLinearProgress(trigger: true),
+            ),
           if (title case final title?) ...[
             const Gap(16),
             BullText(
@@ -127,7 +131,10 @@ class KeyServerStatusWidget extends StatelessWidget {
         mainAxisAlignment: .center,
         children: [
           if (status == KeyServerStatus.connecting)
-            const BullLoader.small()
+            const SizedBox(
+              width: 48,
+              child: BullFadingLinearProgress(trigger: true),
+            )
           else
             RichText(
               text: TextSpan(

@@ -4,7 +4,8 @@ import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart' show BullIcons, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart'
+    show BullIcons, BullSnackBar, BullStatusTone;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';
@@ -69,6 +70,11 @@ class BackupSettingsView extends StatelessWidget {
                       (true, true) => copy.backupSettingsTested,
                       (true, false) => copy.backupSettingsNotTested,
                     },
+                    statusTone: switch ((hasStatus, physicalTested)) {
+                      (false, _) => null,
+                      (true, true) => BullStatusTone.success,
+                      (true, false) => BullStatusTone.error,
+                    },
                     onOpen: () async {
                       await BackupsNavigation.openPhysical(context);
                       if (context.mounted) {
@@ -85,6 +91,16 @@ class BackupSettingsView extends StatelessWidget {
                       (true, true, _) => copy.backupSettingsTested,
                       (true, false, true) => copy.coreScreensUnknown,
                       (true, false, false) => copy.backupSettingsNotTested,
+                    },
+                    statusTone: switch ((
+                      hasStatus,
+                      encryptedTested,
+                      historical,
+                    )) {
+                      (false, _, _) => null,
+                      (true, true, _) => BullStatusTone.success,
+                      (true, false, true) => BullStatusTone.warning,
+                      (true, false, false) => BullStatusTone.error,
                     },
                     onOpen: () async {
                       await BackupsNavigation.openEncryptedVault(context);

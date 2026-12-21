@@ -19,5 +19,22 @@
   "bip85EditAliasTooltip": "Alias bearbeiten",
   "bip85SaveAliasTooltip": "Alias speichern",
   "bip85ShowEntropyTooltip": "Abgeleitete Entropie anzeigen",
-  "bip85HideEntropyTooltip": "Abgeleitete Entropie verbergen"
+  "bip85HideEntropyTooltip": "Abgeleitete Entropie verbergen",
+  "bip85DetailsLink": "Details",
+  "bip85DetailsTitle": "Ableitungsdetails",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Gib einen Alias ein",
+  "bip85NoAlias": "Keiner",
+  "bip85PathLabel": "Ableitungspfad",
+  "bip85TypeLabel": "Typ",
+  "bip85IndexLabel": "Index",
+  "bip85StatusLabel": "Status",
+  "bip85EntropyLabel": "Abgeleitete Entropie",
+  "bip85StatusActive": "Aktiv",
+  "bip85StatusInactive": "Inaktiv",
+  "bip85StatusRevoked": "Widerrufen",
+  "bip85ActivateButton": "Wieder aktivieren",
+  "bip85TypeDice": "Würfel",
+  "bip85TypeBackupMoney": "Wallet-Backup",
+  "bip85TypeBackupData": "Daten-Backup"
 }

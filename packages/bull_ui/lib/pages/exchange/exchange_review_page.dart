@@ -50,12 +50,7 @@ class ExchangeReviewPage extends StatelessWidget {
     return BullPageShell(
       title: title,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: busy,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: busy),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -114,6 +114,7 @@ class ArkMovementDetailsView extends StatelessWidget {
               ArkMovementDetailRowData(
                 label: l10n.transactionId,
                 displayValue: bullShortIdentifier(txid),
+                copyValue: txid,
                 onTap: () => BullBottomSheet.show<void>(
                   context: context,
                   child: BullIdentifierSheet(
@@ -148,6 +149,7 @@ class ArkMovementDetailsView extends StatelessWidget {
               ArkMovementDetailRowData(
                 label: l10n.movementAddress,
                 displayValue: bullShortIdentifier(address),
+                copyValue: address,
                 onTap: () => _openDestination(context, address),
               ),
             if (movement.status != ArkMovementStatus.unknown)

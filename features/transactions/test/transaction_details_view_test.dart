@@ -1570,7 +1570,7 @@ void main() {
           final detailsPage = detailsBody;
           // Neither view shows before the preference: no flash of the scene
           // with animations off, and no loader for a frame or two.
-          expect(find.byType(BullLoader), findsNothing);
+          expect(find.byType(BullFadingLinearProgress), findsNothing);
           expect(scene, findsNothing);
           expect(detailsPage, findsNothing);
 
@@ -1647,7 +1647,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       final transition = find.byType(BullPaymentTransition);
       expect(transition, findsOneWidget);
-      expect(find.byType(BullLoader), findsNothing);
+      expect(find.byType(BullFadingLinearProgress), findsNothing);
       BullPaymentProgress? progress() =>
           tester.widget<BullPaymentTransition>(transition).progress;
       expect(progress()?.completed, 0);

@@ -230,10 +230,11 @@ void main() {
     await expectTargets(tester);
   });
 
-  testPage('watch-only shows paste, clear, facts, warning and label', (
+  testPage('watch-only shows paste, scan, clear, facts, warning and label', (
     tester,
   ) async {
     final taps = <String>[];
+    String? typed;
     String? label;
     ImportWatchOnlyPage page({
       ImportWatchOnlyIssue? issue,
@@ -244,15 +245,18 @@ void main() {
       issue: issue,
       details: details,
       onBack: () {},
+      onChanged: (value) => typed = value,
       onScan: () => taps.add('scan'),
-      onPaste: (_) {},
+      onPaste: () => taps.add('paste'),
       onClear: clearable ? () => taps.add('clear') : null,
       onSubmit: details == null ? null : () => taps.add('submit'),
     );
     await pumpPage(tester, page(issue: ImportWatchOnlyIssue.invalidFormat));
     expect(find.text('Paste xpub, ypub, zpub or descriptor'), findsOneWidget);
-    expect(find.byTooltip('Paste'), findsOneWidget);
-    expect(find.byTooltip('Clear text'), findsNothing);
+    expect(find.byTooltip('Scan QR'), findsNothing);
+    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+    expect(find.bySemanticsLabel('Scan'), findsOneWidget);
+    expect(find.bySemanticsLabel('Clear'), findsNothing);
     expect(
       find.text(
         "This doesn't look like a valid public key or descriptor. "
@@ -260,8 +264,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip('Scan QR'));
-    expect(taps, ['scan']);
+    await tester.tap(find.bySemanticsLabel('Paste'));
+    await tester.tap(find.bySemanticsLabel('Scan'));
+    expect(taps, ['paste', 'scan']);
+    await tester.enterText(find.byType(EditableText).first, 'xpub123');
+    expect(typed, 'xpub123');
     expect(
       tester.getSemantics(find.bySemanticsLabel('Add wallet')),
       matchesSemantics(
@@ -301,8 +308,9 @@ void main() {
       ),
     );
     expect(find.text('zpub6sample'), findsOneWidget);
-    expect(find.byTooltip('Paste'), findsNothing);
-    await tester.tap(find.byTooltip('Clear text'));
+    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+    expect(find.bySemanticsLabel('Scan'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Clear'));
     expect(taps, ['clear']);
     taps.clear();
     expect(find.text('VALID'), findsOneWidget);
@@ -321,13 +329,14 @@ void main() {
     );
     await tester.tap(find.bySemanticsLabel('Show as xpub'));
     await tester.tap(find.bySemanticsLabel('Signing device'));
-    await tester.enterText(find.byType(EditableText), 'Cold storage');
+    await tester.enterText(find.byType(EditableText).last, 'Cold storage');
     await tester.tap(find.bySemanticsLabel('Add wallet'));
     expect(taps, ['xpub', 'device', 'submit']);
     expect(label, 'Cold storage');
     await expectTargets(tester);
 
-    // A key the flow supplied offers neither clear nor paste.
+    // A key the flow supplied disables editing, clearing, pasting and scanning.
+    taps.clear();
     await pumpPage(
       tester,
       page(
@@ -343,8 +352,24 @@ void main() {
       ),
     );
     expect(find.text('zpub6sample'), findsOneWidget);
-    expect(find.byTooltip('Clear text'), findsNothing);
-    expect(find.byTooltip('Paste'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isFalse,
+    );
+    for (final action in ['Clear', 'Paste', 'Scan']) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(action)),
+        isSemantics(
+          label: action,
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel(action), warnIfMissed: false);
+    }
+    expect(taps, isEmpty);
+    await expectTargets(tester);
   });
 
   testPage('scanner names the device and offers its instructions', (

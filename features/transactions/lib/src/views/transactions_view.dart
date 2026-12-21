@@ -61,9 +61,9 @@ class _TransactionsViewState extends State<TransactionsView> {
       .reward => loc.transactionFilterReward,
       .refund => loc.transactionFilterRefund,
     };
-    final result = await TransactionHistoryFilterSheet.show<TransactionsFilter>(
+    await TransactionHistoryFilterSheet.show<TransactionsFilter>(
       context: context,
-      selection: state.filter,
+      selected: state.filters,
       all: TransactionsFilter.all,
       walletTypes: {
         if (!state.exchangeOnly)
@@ -81,10 +81,9 @@ class _TransactionsViewState extends State<TransactionsView> {
         walletActivity: loc.activityWallet,
         exchangeOrders: loc.activityOrders,
         reset: loc.activityReset,
-        apply: loc.activityApply,
       ),
+      onChanged: cubit.setFilters,
     );
-    if (result != null && context.mounted) cubit.setFilter(result);
   }
 
   @override
@@ -179,8 +178,7 @@ class _TransactionsViewState extends State<TransactionsView> {
     final ongoingSwaps = state.ongoingSwaps;
     // Transfers do not belong under unrelated filters such as Send or Buy.
     final showOngoingSwaps =
-        state.filter == TransactionsFilter.all ||
-        state.filter == TransactionsFilter.swap;
+        state.isAll || state.filters.contains(TransactionsFilter.swap);
 
     return TransactionHistoryPage(
       title: loc.activityTitle,
@@ -189,7 +187,7 @@ class _TransactionsViewState extends State<TransactionsView> {
       pendingLabel: loc.transactionListPending,
       todayLabel: loc.transactionListToday,
       yesterdayLabel: loc.transactionListYesterday,
-      emptyMessage: state.filter == TransactionsFilter.all
+      emptyMessage: state.isAll
           ? loc.transactionListNoTransactions
           : loc.activityNoMatches,
       empty: (
@@ -205,8 +203,8 @@ class _TransactionsViewState extends State<TransactionsView> {
           failure == null &&
           ((txsByDay?.isNotEmpty ?? false) ||
               (ongoingSwaps?.isNotEmpty ?? false) ||
-              (state.filter != TransactionsFilter.all && state.hasActivity)),
-      isFilterActive: state.filter != TransactionsFilter.all,
+              (state.isFilterActive && state.hasActivity)),
+      isFilterActive: state.isFilterActive,
       itemsByDay: failure != null
           ? const {}
           : txsByDay?.map(

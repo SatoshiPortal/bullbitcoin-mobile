@@ -101,6 +101,9 @@ final class TransactionDetailsIdentifierRow extends TransactionDetailsRowItem {
       text: short,
       textAlign: TextAlign.end,
       semanticsLabel: '$label: $short',
+      copyValue: value,
+      copiedMessage: copiedMessage,
+      onLongPressHint: copyLabel,
       onTap: () => BullIdentifierSheet.show(
         context,
         title: label,
@@ -461,12 +464,10 @@ class TransactionDetailsViewPage extends StatelessWidget {
     };
     final progress = busy
         ? const PreferredSize(
-            preferredSize: Size.fromHeight(4),
-            child: BullFadingLinearProgress(
-              trigger: true,
-              height: 4,
-              fadeIn: false,
+            preferredSize: Size.fromHeight(
+              BullFadingLinearProgress.defaultHeight,
             ),
+            child: BullFadingLinearProgress(trigger: true, fadeIn: false),
           )
         : null;
     final scaffold = Scaffold(
@@ -504,29 +505,25 @@ class TransactionDetailsViewPage extends StatelessWidget {
               ),
             ),
           ),
-          _ => ProgressIndicatorTheme(
-            data: ProgressIndicatorTheme.of(context)
-                .copyWith(color: context.bull.primaryText),
-            child: BullRefreshIndicator(
-              onRefresh: onRefresh,
-              fadeInProgress: false,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.page,
-                  BullSpacing.md,
-                  BullSpacing.page,
-                  BullSpacing.lg,
-                ),
-                children: [
-                  if (heroWidget != null) ...[
-                    heroWidget,
-                    const Gap(BullSpacing.lg),
-                  ],
-                  TransactionDetailsRowsList(items: rows),
-                  ...extras,
-                ],
+          _ => BullRefreshIndicator(
+            onRefresh: onRefresh,
+            fadeInProgress: false,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.md,
+                BullSpacing.page,
+                BullSpacing.lg,
               ),
+              children: [
+                if (heroWidget != null) ...[
+                  heroWidget,
+                  const Gap(BullSpacing.lg),
+                ],
+                TransactionDetailsRowsList(items: rows),
+                ...extras,
+              ],
             ),
           ),
         },

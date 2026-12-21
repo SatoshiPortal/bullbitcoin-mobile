@@ -18,5 +18,22 @@
   "bip85EditAliasTooltip": "Muokkaa aliasta",
   "bip85SaveAliasTooltip": "Tallenna alias",
   "bip85ShowEntropyTooltip": "Näytä johdettu entropia",
-  "bip85HideEntropyTooltip": "Piilota johdettu entropia"
+  "bip85HideEntropyTooltip": "Piilota johdettu entropia",
+  "bip85DetailsLink": "Tiedot",
+  "bip85DetailsTitle": "Johdannaisen tiedot",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Anna alias",
+  "bip85NoAlias": "Ei mitään",
+  "bip85PathLabel": "Johtamispolku",
+  "bip85TypeLabel": "Tyyppi",
+  "bip85IndexLabel": "Indeksi",
+  "bip85StatusLabel": "Tila",
+  "bip85EntropyLabel": "Johdettu entropia",
+  "bip85StatusActive": "Aktiivinen",
+  "bip85StatusInactive": "Passiivinen",
+  "bip85StatusRevoked": "Kumottu",
+  "bip85ActivateButton": "Aktivoi uudelleen",
+  "bip85TypeDice": "Noppa",
+  "bip85TypeBackupMoney": "Lompakon varmuuskopio",
+  "bip85TypeBackupData": "Datan varmuuskopio"
 }

@@ -97,8 +97,7 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 **Controls** — `BullSegmented`, `BullSwitch`.
 
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,
-`BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`, `BullLoader`
-(`.large()` on a progress screen, `.small()` inline; its GIF ships in this package's `assets/`),
+`BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`,
 `BullErrorState`, `BullGuidanceBlock` (decorative icon, heading and explanation).
 
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.

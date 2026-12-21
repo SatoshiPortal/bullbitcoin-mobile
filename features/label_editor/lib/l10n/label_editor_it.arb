@@ -35,5 +35,6 @@
   "labelsErrorExportFailed": "Non è stato possibile salvare le tue etichette. Riprova.",
   "labelsErrorFileReservedName": "Questo file usa un nome di etichetta riservato dall'app. Rinominalo nel file e riprova.",
   "labelsErrorNoteForbiddenWhitespace": "La nota non può contenere interruzioni di riga o tabulazioni",
-  "labelsErrorFileInvalidEntry": "Alcune voci di questo file non sono state lette. Controlla il file e riprova."
+  "labelsErrorFileInvalidEntry": "Alcune voci di questo file non sono state lette. Controlla il file e riprova.",
+  "labelsErrorExportEmpty": "Nessuna etichetta da esportare."
 }

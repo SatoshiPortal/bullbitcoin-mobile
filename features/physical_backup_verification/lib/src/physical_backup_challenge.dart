@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart' show PhysicalBackupPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:screen_privacy/screen_privacy.dart';
-import 'package:secrets/secrets.dart'
-    show MnemonicTile, Secret, SecretExtension;
+import 'package:secrets/secrets.dart' show Secret, SecretExtension;
 
 typedef PhysicalBackupLabels = ({
   String privacyUnavailable,
@@ -175,67 +175,60 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
       unavailableMessage: labels.privacyUnavailable,
       retryLabel: labels.retry,
       onRetry: () => setState(() => _protection = enableScreenPrivacy()),
-      builder: (context) =>
-          SingleChildScrollView(child: _content(context, labels)),
+      builder: (context) => SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: BullSpacing.lg),
+        child: _content(context, labels),
+      ),
     );
   }
 
-  Widget _content(BuildContext context, PhysicalBackupLabels labels) => Column(
-    crossAxisAlignment: .stretch,
-    children: [
-      BullText(
-        labels.instruction,
-        textAlign: .center,
-        maxLines: 2,
-        style: context.bullType.body.copyWith(
-          fontWeight: .w700,
-          letterSpacing: 0,
-        ),
-      ),
-      const Gap(20),
-      BullText(
-        _total == 0 || _placed < _total
-            ? labels.wordNumber(_placed + 1)
-            : labels.allWordsSelected,
-        textAlign: .center,
-        style: context.bullType.caption.copyWith(
-          fontWeight: .w700,
-          color: context.bull.outline,
-          letterSpacing: 0,
-        ),
-      ),
-      const Gap(20),
-      if (_needsPassphrase) ...[
-        BullText(labels.passphrasePrompt, style: context.bullType.body),
-        BullSecretTextInput(
-          key: ValueKey(_passphraseEpoch),
-          label: labels.passphraseLabel,
-          showLabel: labels.showPassphrase,
-          hideLabel: labels.hidePassphrase,
-          onChanged: (value) => setState(() => _candidate = value),
-        ),
-        if (_candidate != _candidate.trim())
-          BullText(labels.whitespaceWarning, style: context.bullType.body),
-        if (_failure case final failure?)
-          BullText(
-            switch (failure) {
-              _PassphraseFailure.incorrect => labels.incorrectPassphrase,
-              _PassphraseFailure.unavailable => labels.unavailable,
-            },
-            style: context.bullType.body,
-            color: context.bull.error,
-          ),
-        const Gap(16),
-        BullButton.primary(
-          size: BullButtonSize.small,
-          label: labels.continueLabel,
-          onPressed: _foreground && !_verifying && !_reported
-              ? _verifyPassphrase
-              : null,
-        ),
-      ] else if (_foreground)
-        _wordsChallenge(context, _challengeEpoch),
-    ],
+  Widget _content(
+    BuildContext context,
+    PhysicalBackupLabels labels,
+  ) => PhysicalBackupPage.instructions(
+    heading: labels.instruction,
+    warning: _total == 0 || _placed < _total
+        ? labels.wordNumber(_placed + 1)
+        : labels.allWordsSelected,
+    sealedContent: _needsPassphrase
+        ? Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              BullText(labels.passphrasePrompt, style: context.bullType.body),
+              BullSecretTextInput(
+                key: ValueKey(_passphraseEpoch),
+                label: labels.passphraseLabel,
+                showLabel: labels.showPassphrase,
+                hideLabel: labels.hidePassphrase,
+                onChanged: (value) => setState(() => _candidate = value),
+              ),
+              if (_candidate != _candidate.trim())
+                BullText(
+                  labels.whitespaceWarning,
+                  style: context.bullType.body,
+                ),
+              if (_failure case final failure?)
+                BullText(
+                  switch (failure) {
+                    _PassphraseFailure.incorrect => labels.incorrectPassphrase,
+                    _PassphraseFailure.unavailable => labels.unavailable,
+                  },
+                  style: context.bullType.body,
+                  color: context.bull.error,
+                ),
+              const Gap(16),
+              BullButton.primary(
+                size: BullButtonSize.small,
+                label: labels.continueLabel,
+                onPressed: _foreground && !_verifying && !_reported
+                    ? _verifyPassphrase
+                    : null,
+              ),
+            ],
+          )
+        : _foreground
+        ? _wordsChallenge(context, _challengeEpoch)
+        : const SizedBox.shrink(),
   );
 
   Widget _wordsChallenge(BuildContext context, int epoch) {
@@ -248,8 +241,8 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
           color: context.bull.secondary,
         ),
         placeholder: const BullMnemonicWordsShimmer(
-          itemHeight: 48,
-          bottomSpacing: 13,
+          itemHeight: 40,
+          bottomSpacing: 8,
         ),
         failureBuilder: (context, _, retry) => Column(
           mainAxisSize: .min,
@@ -280,7 +273,14 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
         onSolved: () => _wordsVerified(epoch),
         onMistake: () =>
             BullSnackBar.show(context, message: labels.incorrectOrder),
-        tileBuilder: (context, tile) => Expanded(child: _Tile(tile: tile)),
+        tileBuilder: (context, tile) => Expanded(
+          child: PhysicalBackupChallengeTile(
+            word: tile.word,
+            isPlaced: tile.isPlaced,
+            position: tile.position,
+            onTap: tile.onTap,
+          ),
+        ),
         layoutBuilder: (context, tiles) => Column(
           children: [
             for (var i = 0; i < (tiles.length + 1) ~/ 2; i++)
@@ -300,60 +300,91 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
   }
 }
 
-class _Tile extends StatelessWidget {
-  final MnemonicTile tile;
+@visibleForTesting
+class PhysicalBackupChallengeTile extends StatelessWidget {
+  final Widget word;
+  final bool isPlaced;
+  final int? position;
+  final VoidCallback? onTap;
 
-  const _Tile({required this.tile});
+  const PhysicalBackupChallengeTile({
+    super.key,
+    required this.word,
+    required this.isPlaced,
+    required this.position,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final color = tile.isPlaced ? context.bull.primary : context.bull.textMuted;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 13),
-      child: InkWell(
-        onTap: tile.onTap,
-        splashColor: context.bull.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: context.bull.cardBackground,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
-            border: Border.all(color: context.bull.border),
-          ),
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, animation) =>
-                    ScaleTransition(scale: animation, child: child),
-                child: Container(
-                  key: ValueKey(tile.isPlaced),
-                  width: 34.48,
-                  height: 34.48,
-                  decoration: BoxDecoration(
-                    color: color,
-                    border: Border.all(color: color, width: 0.82),
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.badge,
-                    ),
+    final colors = context.bull;
+    final positionText = position?.toString() ?? '—';
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: isPlaced,
+        enabled: onTap != null,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.xs),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Ink(
+              decoration: BoxDecoration(
+                color: isPlaced
+                    ? colors.primaryText.withValues(alpha: 0.08)
+                    : colors.transparent,
+                border: Border(
+                  bottom: BorderSide(
+                    color: isPlaced
+                        ? colors.primaryText
+                        : colors.outlineVariant,
+                    width: isPlaced ? 2 : BullSizes.borderHairline,
                   ),
-                  child: Center(
-                    child: BullText(
-                      tile.position?.toString() ?? '00',
-                      style: context.bullType.body.copyWith(
-                        fontWeight: .w700,
-                        letterSpacing: 0.15,
-                        color: context.bull.onPrimary,
-                      ),
+                ),
+              ),
+              child: InkWell(
+                onTap: onTap,
+                excludeFromSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: BullSizes.touchTarget,
+                    minWidth: BullSizes.touchTarget,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 28,
+                          child: AnimatedSwitcher(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(scale: animation, child: child),
+                            child: Align(
+                              key: ValueKey(position),
+                              alignment: AlignmentDirectional.centerStart,
+                              child: BullText(
+                                positionText,
+                                style: context.bullType.compactHeading.copyWith(
+                                  color: isPlaced
+                                      ? colors.primaryText
+                                      : colors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Gap(BullSpacing.xs),
+                        Expanded(child: word),
+                      ],
                     ),
                   ),
                 ),
               ),
-              const Gap(12),
-              tile.word,
-            ],
+            ),
           ),
         ),
       ),

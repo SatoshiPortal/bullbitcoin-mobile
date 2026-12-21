@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:bull_ui/bull_ui.dart' show BullStatusTone;
 import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,11 +27,13 @@ class BackupSettingsFrame extends StatelessWidget {
       phrase: (
         label: 'Recovery phrase',
         status: 'Tested',
+        statusTone: BullStatusTone.success,
         onOpen: () => AtlasLink.open(context, 'backup-options'),
       ),
       vault: (
         label: 'Encrypted vault',
         status: hasVault ? 'Not tested' : 'Not set up',
+        statusTone: BullStatusTone.error,
         onOpen: () => AtlasLink.open(context, 'backup-encrypted-vault'),
       ),
       testLabel: 'Test backup',
