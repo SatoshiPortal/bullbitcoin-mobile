@@ -119,7 +119,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('BullButton catalogue registers Secondary / ink instead of Legacy', () {
+  test('BullButton catalogue registers Secondary ink instead of Legacy', () {
     final useCaseNames = <String>[];
     void walk(List<dynamic> nodes) {
       for (final node in nodes) {
@@ -135,7 +135,7 @@ void main() {
     }
 
     walk(directories);
-    expect(useCaseNames, contains('Secondary / ink'));
+    expect(useCaseNames, contains('Secondary ink'));
     expect(useCaseNames, isNot(contains('Legacy')));
   });
 }

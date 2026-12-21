@@ -330,7 +330,7 @@ final directories = <_widgetbook.WidgetbookNode>[
                 .bullButtonSecondaryUseCase,
           ),
           _widgetbook.WidgetbookUseCase(
-            name: 'Secondary / ink',
+            name: 'Secondary ink',
             builder: _bull_ui_catalogue_use_cases_use_cases
                 .bullButtonSecondaryInkUseCase,
           ),

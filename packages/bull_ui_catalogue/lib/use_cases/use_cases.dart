@@ -100,11 +100,11 @@ m.Widget bullAdvancedOptionsLinkUseCase(m.BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(name: 'Secondary / ink', type: BullButton)
+@widgetbook.UseCase(name: 'Secondary ink', type: BullButton)
 m.Widget bullButtonSecondaryInkUseCase(m.BuildContext context) {
   final label = context.knobs.string(
     label: 'label',
-    initialValue: 'Secondary / ink',
+    initialValue: 'Secondary ink',
   );
   final onPressed = context.knobs.boolean(label: 'disabled') ? null : () {};
   final compact = context.knobs.boolean(label: 'compact');
