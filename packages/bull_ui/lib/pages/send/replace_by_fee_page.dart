@@ -225,7 +225,6 @@ class _FastestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    selected: data.fastestSelected,
     checked: data.fastestSelected,
     inMutuallyExclusiveGroup: true,
     child: InkWell(
@@ -240,7 +239,7 @@ class _FastestTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(context.bullShapes.card),
           side: BorderSide(
             color: data.fastestSelected
-                ? context.bull.primary
+                ? context.bull.primaryText
                 : context.bull.cardBorder,
             width: data.fastestSelected ? 1.5 : 1,
           ),
@@ -333,109 +332,111 @@ class _CustomFeeTileState extends State<_CustomFeeTile> {
       borderRadius: BorderRadius.circular(context.bullShapes.input),
       borderSide: BorderSide(color: context.bull.border),
     );
-    return InkWell(
-      radius: 2,
-      onTap: _selectAndValidate,
-      child: Material(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          side: BorderSide(
-            color: selected ? context.bull.primary : context.bull.cardBorder,
-            width: selected ? 1.5 : 1,
+    return Semantics(
+      button: true,
+      checked: selected,
+      inMutuallyExclusiveGroup: true,
+      child: InkWell(
+        radius: 2,
+        onTap: _selectAndValidate,
+        child: Material(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.bullShapes.card),
+            side: BorderSide(
+              color: selected
+                  ? context.bull.primaryText
+                  : context.bull.cardBorder,
+              width: selected ? 1.5 : 1,
+            ),
           ),
-        ),
-        color: context.bull.cardBackground,
-        clipBehavior: Clip.hardEdge,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          selected: selected,
-                          checked: selected,
-                          inMutuallyExclusiveGroup: true,
-                          child: BullText(
+          color: context.bull.cardBackground,
+          clipBehavior: Clip.hardEdge,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          BullText(
                             copy.sendCustomFee,
                             style: context.bullType.subtitle.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
-                        if (preview != null) ...[
-                          const Gap(2),
-                          BullText(
-                            '${preview.satPerVbyte} ${copy.sendSatsPerVB}',
-                            style: context.bullType.caption,
-                          ),
+                          if (preview != null) ...[
+                            const Gap(2),
+                            BullText(
+                              '${preview.satPerVbyte} ${copy.sendSatsPerVB}',
+                              style: context.bullType.caption,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const Gap(8),
-                  _RadioGlyph(selected: selected),
-                ],
-              ),
-              const Gap(8),
-              TextFormField(
-                controller: _controller,
-                focusNode: _focusNode,
-                textInputAction: TextInputAction.done,
-                inputFormatters: [
-                  BullAmountInputFormatter('sat/vByte', maxDecimals: 2),
-                ],
-                style: TextStyle(color: context.bull.onSurface),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: context.bull.surfaceContainer,
-                  border: border,
-                  enabledBorder: border,
-                  disabledBorder: border.copyWith(
-                    borderSide: BorderSide(
-                      color: context.bull.border.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  hintText: copy.sendEnterRelativeFee,
-                  hintStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                  suffixText: copy.sendSatsPerVB,
-                  suffixStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
+                    const Gap(8),
+                    _RadioGlyph(selected: selected),
+                  ],
                 ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onTap: _selectAndValidate,
-                onChanged: data.onChanged,
-              ),
-              if (preview?.warning case final warning?) ...[
                 const Gap(8),
-                BullText(
-                  switch (warning) {
-                    ReplaceByFeeRateWarning.belowFloor =>
-                      copy.sendBelowMinFeeRateError,
-                    ReplaceByFeeRateWarning.subSatoshi =>
-                      copy.sendSubSatVbyteWarning,
-                  },
-                  style: context.bullType.caption.copyWith(
-                    color: warning == ReplaceByFeeRateWarning.belowFloor
-                        ? context.bull.error
-                        : context.bull.warning,
+                TextFormField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    BullAmountInputFormatter('sat/vByte', maxDecimals: 2),
+                  ],
+                  style: TextStyle(color: context.bull.onSurface),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: context.bull.surfaceContainer,
+                    border: border,
+                    enabledBorder: border,
+                    disabledBorder: border.copyWith(
+                      borderSide: BorderSide(
+                        color: context.bull.border.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    hintText: copy.sendEnterRelativeFee,
+                    hintStyle: context.bullType.body.copyWith(
+                      color: context.bull.onSurface,
+                    ),
+                    suffixText: copy.sendSatsPerVB,
+                    suffixStyle: context.bullType.body.copyWith(
+                      color: context.bull.onSurface,
+                    ),
                   ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onTap: _selectAndValidate,
+                  onChanged: data.onChanged,
                 ),
+                if (preview?.warning case final warning?) ...[
+                  const Gap(8),
+                  BullText(
+                    switch (warning) {
+                      ReplaceByFeeRateWarning.belowFloor =>
+                        copy.sendBelowMinFeeRateError,
+                      ReplaceByFeeRateWarning.subSatoshi =>
+                        copy.sendSubSatVbyteWarning,
+                    },
+                    style: context.bullType.caption.copyWith(
+                      color: warning == ReplaceByFeeRateWarning.belowFloor
+                          ? context.bull.error
+                          : context.bull.warning,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

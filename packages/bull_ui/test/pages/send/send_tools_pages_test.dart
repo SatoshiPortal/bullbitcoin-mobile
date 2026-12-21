@@ -358,8 +358,6 @@ void main() {
         label:
             'Fastest\nEstimated delivery ~ 10 minutes\nFee Rate: 8.5 sat/vbyte',
         isButton: true,
-        isSelected: true,
-        hasSelectedState: true,
         hasCheckedState: true,
         isChecked: true,
         isInMutuallyExclusiveGroup: true,

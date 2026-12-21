@@ -245,24 +245,26 @@ void main() {
     (AppThemeType.light, AppColors.light),
     (AppThemeType.dark, AppColors.dark),
   ]) {
-    ReplaceByFeePage rbfPage({required bool fastestSelected}) =>
-        ReplaceByFeePage(
-          originalSatPerVbyte: 2,
-          loading: false,
-          onBack: () {},
-          options: (
-            fastestSatPerVbyte: 10,
-            fastestSelected: fastestSelected,
-            onSelectFastest: () {},
-            customFee: (
-              initialValue: '',
-              selected: false,
-              focusNode: null,
-              previewFor: (_) => null,
-              onChanged: (_) {},
-            ),
-          ),
-        );
+    ReplaceByFeePage rbfPage({
+      required bool fastestSelected,
+      bool customSelected = false,
+    }) => ReplaceByFeePage(
+      originalSatPerVbyte: 2,
+      loading: false,
+      onBack: () {},
+      options: (
+        fastestSatPerVbyte: 10,
+        fastestSelected: fastestSelected,
+        onSelectFastest: () {},
+        customFee: (
+          initialValue: '',
+          selected: customSelected,
+          focusNode: null,
+          previewFor: (_) => null,
+          onChanged: (_) {},
+        ),
+      ),
+    );
 
     testWidgets('ReplaceByFee idle choices show an empty radio with 3:1 '
         'contrast ($type)', (tester) async {
@@ -294,10 +296,52 @@ void main() {
       final data = tester
           .getSemantics(find.byType(InkWell).first)
           .getSemanticsData();
-      expect(data.flagsCollection.isSelected, Tristate.isTrue);
+      expect(data.flagsCollection.isSelected, Tristate.none);
       expect(data.flagsCollection.isChecked, CheckedState.isTrue);
       expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
       semantics.dispose();
+    });
+
+    testWidgets('ReplaceByFee custom tile exposes its state on the tile '
+        '($type)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        wrapTheme(type, rbfPage(fastestSelected: false, customSelected: true)),
+      );
+      final tile = tester.getSemantics(find.bySemanticsLabel(RegExp('Custom')));
+      final data = tile.getSemanticsData();
+      expect(data.flagsCollection.isChecked, CheckedState.isTrue);
+      expect(data.flagsCollection.isSelected, Tristate.none);
+      expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+      expect(data.flagsCollection.isButton, isTrue);
+      semantics.dispose();
+    });
+
+    testWidgets('ReplaceByFee selected tiles are outlined in the text colour '
+        '($type)', (tester) async {
+      for (final (fastest, custom) in [(true, false), (false, true)]) {
+        await tester.pumpWidget(
+          wrapTheme(
+            type,
+            rbfPage(fastestSelected: fastest, customSelected: custom),
+          ),
+        );
+        final sides = [
+          for (final m in tester.widgetList<Material>(
+            find.descendant(
+              of: find.byType(ReplaceByFeePage),
+              matching: find.byType(Material),
+            ),
+          ))
+            if (m.color == colors.cardBackground)
+              (m.shape as RoundedRectangleBorder).side,
+        ];
+        expect(sides, hasLength(3));
+        expect(
+          sides.where((side) => side.color == colors.primaryText),
+          hasLength(1),
+        );
+      }
     });
 
     testWidgets('ReplaceByFeePage uses flat cards ($type)', (tester) async {
@@ -308,17 +352,17 @@ void main() {
           matching: find.byType(Material),
         ),
       );
-      expect(
-        materials.any(
-          (m) =>
-              m.color == colors.cardBackground &&
-              m.elevation == 0 &&
-              (m.shape is RoundedRectangleBorder) &&
-              (m.shape as RoundedRectangleBorder?)?.side.color ==
-                  colors.cardBorder,
-        ),
-        isTrue,
-      );
+      final cards = materials
+          .where((m) => m.color == colors.cardBackground)
+          .toList();
+      expect(cards, hasLength(3));
+      for (final card in cards) {
+        expect(card.elevation, 0);
+        expect(
+          (card.shape as RoundedRectangleBorder).side.color,
+          colors.cardBorder,
+        );
+      }
     });
   }
 
