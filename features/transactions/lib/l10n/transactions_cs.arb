@@ -382,12 +382,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "Historie transakcí",
   "exportTransactionsDescription": "Exportujte všechny transakce své peněženky (Bitcoin, Liquid, Lightning a swapy) jako soubor CSV. Volitelně filtrujte podle časového rozsahu.",
-  "exportTransactionsStartDate": "Datum od",
-  "exportTransactionsEndDate": "Datum do",
-  "exportTransactionsAnyDate": "Jakékoli",
-  "exportTransactionsButton": "Exportovat CSV",
   "exportTransactionsSuccess": "Transakce byly úspěšně exportovány",
   "exportTransactionsEmpty": "Žádné transakce k exportu pro vybrané období",
   "exportTransactionsError": "Nepodařilo se exportovat transakce.",

@@ -973,5 +973,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "سجل المعاملات",
+  "exportTransactionsStartDate": "تاريخ البدء",
+  "exportTransactionsEndDate": "تاريخ الانتهاء",
+  "exportTransactionsAnyDate": "أي",
+  "exportTransactionsButton": "تصدير CSV"
 }

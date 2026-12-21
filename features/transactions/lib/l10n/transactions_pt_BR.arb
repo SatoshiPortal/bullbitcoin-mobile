@@ -567,12 +567,7 @@
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionHistoryTitle": "Histórico de transações",
   "exportTransactionsDescription": "Exporte todas as transações da sua carteira (Bitcoin, Liquid, Lightning e swaps) como arquivo CSV. Filtre opcionalmente por intervalo de datas.",
-  "exportTransactionsStartDate": "Data inicial",
-  "exportTransactionsEndDate": "Data final",
-  "exportTransactionsAnyDate": "Qualquer",
-  "exportTransactionsButton": "Exportar CSV",
   "exportTransactionsSuccess": "Transações exportadas com sucesso",
   "exportTransactionsEmpty": "Nenhuma transação para exportar no período selecionado",
   "exportTransactionsError": "Falha ao exportar as transações.",

@@ -866,5 +866,10 @@
   "coreSwapsStatusRefunded": "ঘূৰাই দিয়া হৈছে",
   "coreSwapsStatusFailed": "বিফল হৈছে",
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত হৈছে",
-  "transactionStatusInProgress": "চলি আছে"
+  "transactionStatusInProgress": "চলি আছে",
+  "transactionHistoryTitle": "লেনদেনৰ ইতিহাস",
+  "exportTransactionsStartDate": "আৰম্ভৰ তাৰিখ",
+  "exportTransactionsEndDate": "শেষৰ তাৰিখ",
+  "exportTransactionsAnyDate": "যিকোনো",
+  "exportTransactionsButton": "CSV এক্সপৰ্ট কৰক"
 }

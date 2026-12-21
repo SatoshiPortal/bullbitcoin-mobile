@@ -844,9 +844,10 @@ void main() {
           expect(find.byType(ExportTransactionsSheet), findsOneWidget);
           await tester.tap(find.text('Start date'));
           await tester.pumpAndSettle();
-          expect(find.byType(DatePickerDialog), findsOneWidget);
+          expect(find.byType(CalendarDatePicker), findsOneWidget);
           await tester.tap(find.text('OK'));
           await tester.pumpAndSettle();
+          expect(find.text('Jan 15, 2024'), findsOneWidget);
           expect(find.text('Any'), findsOneWidget);
           await tester.tap(
             find.byWidgetPredicate(
@@ -865,6 +866,116 @@ void main() {
       expect(_location(tester), entry.path);
     });
   }
+
+  for (final (variant, any, dates) in [
+    ('ready', 2, <String>[]),
+    ('start', 1, ['Jan 15, 2024']),
+    ('end', 1, ['Jun 30, 2024']),
+    ('range', 0, ['Jan 15, 2024', 'Jun 30, 2024']),
+  ]) {
+    testWidgets('the Activity export sheet shows the $variant date range', (
+      tester,
+    ) async {
+      await pumpVariant(tester, 'activity-export', variant);
+      await tester.pumpAndSettle();
+      expect(find.byType(ExportTransactionsSheet), findsOneWidget);
+      expect(find.text('Any'), findsNWidgets(any));
+      for (final date in dates) {
+        expect(find.text(date), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('the Activity export sheet clears a chosen range', (
+    tester,
+  ) async {
+    await pumpSelecting(tester, 'activity-export');
+    await tester.pumpAndSettle();
+    AtlasFixtureVariants.select(
+      tester.element(find.byType(ExportTransactionsSheet)),
+      'activity-export',
+      'range',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 15, 2024'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear text').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 15, 2024'), findsNothing);
+    expect(find.text('Jun 30, 2024'), findsOneWidget);
+    expect(find.text('Any'), findsOneWidget);
+  });
+
+  testWidgets('the history behind the export sheet reopens its filter sheet', (
+    tester,
+  ) async {
+    await pumpSelecting(tester, 'activity-export');
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Export CSV',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sell').last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    final sheet = tester
+        .widget<TransactionHistoryFilterSheet<TransactionHistoryFilterKind>>(
+          find.byType(
+            TransactionHistoryFilterSheet<TransactionHistoryFilterKind>,
+          ),
+        );
+    expect(sheet.selected, {
+      TransactionHistoryFilterKind.send,
+      TransactionHistoryFilterKind.sell,
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the history behind the export sheet filters like Activity', (
+    tester,
+  ) async {
+    await pumpSelecting(tester, 'activity-export');
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Export CSV',
+      ),
+    );
+    await tester.pumpAndSettle();
+    final sent = find.byKey(const ValueKey('sample-pending'));
+    final received = find.byKey(const ValueKey('sample-receive'));
+    expect(sent, findsOneWidget);
+    expect(received, findsOneWidget);
+    Future<void> toggle(String label) async {
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+
+    await toggle('Send');
+    expect(sent, findsOneWidget);
+    expect(received, findsNothing);
+    await toggle('Receive');
+    expect(sent, findsOneWidget);
+    expect(received, findsOneWidget);
+    await toggle('Send');
+    expect(sent, findsNothing);
+    expect(received, findsOneWidget);
+    await toggle('Buy');
+    expect(received, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the seed warning closes without revealing any content', (
     tester,
@@ -3278,7 +3389,11 @@ void main() {
         shown,
         reason: '$selected keeps its kinds in "$variant"',
       );
-      for (final id in ['activity-list', 'activity-exchange']) {
+      for (final id in [
+        'activity-list',
+        'activity-export-list',
+        'activity-exchange',
+      ]) {
         expect(
           AtlasFixtureVariants.isRegistered(id, variant),
           isTrue,

@@ -416,5 +416,10 @@
   "coreSwapsStatusRefunded": "已退款",
   "coreSwapsStatusFailed": "失败",
   "coreWalletTransactionStatusConfirmed": "1. 确认",
-  "transactionStatusInProgress": "A. 进展"
+  "transactionStatusInProgress": "A. 进展",
+  "transactionHistoryTitle": "交易记录",
+  "exportTransactionsStartDate": "开始日期",
+  "exportTransactionsEndDate": "结束日期",
+  "exportTransactionsAnyDate": "任意",
+  "exportTransactionsButton": "导出 CSV"
 }

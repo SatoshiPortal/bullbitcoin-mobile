@@ -381,5 +381,10 @@
   "coreSwapsStatusRefunded": "Đã hoàn tiền",
   "coreSwapsStatusFailed": "Thất bại",
   "coreWalletTransactionStatusConfirmed": "Đã xác nhận",
-  "transactionStatusInProgress": "Đang xử lý"
+  "transactionStatusInProgress": "Đang xử lý",
+  "transactionHistoryTitle": "Lịch sử giao dịch",
+  "exportTransactionsStartDate": "Ngày bắt đầu",
+  "exportTransactionsEndDate": "Ngày kết thúc",
+  "exportTransactionsAnyDate": "Bất kỳ",
+  "exportTransactionsButton": "Xuất CSV"
 }

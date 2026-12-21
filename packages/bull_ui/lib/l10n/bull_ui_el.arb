@@ -970,5 +970,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "Ιστορικό συναλλαγών",
+  "exportTransactionsStartDate": "Ημερομηνία έναρξης",
+  "exportTransactionsEndDate": "Ημερομηνία λήξης",
+  "exportTransactionsAnyDate": "Οποιαδήποτε",
+  "exportTransactionsButton": "Εξαγωγή CSV"
 }

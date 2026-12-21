@@ -980,5 +980,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "लेनदेन इतिहास",
+  "exportTransactionsStartDate": "प्रारंभ तिथि",
+  "exportTransactionsEndDate": "समाप्ति तिथि",
+  "exportTransactionsAnyDate": "कोई भी",
+  "exportTransactionsButton": "CSV निर्यात करें"
 }

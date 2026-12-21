@@ -57,6 +57,16 @@ abstract final class AtlasFixtureVariants {
       'empty': 'No activity yet',
       ..._activityWalletFilters,
     },
+    // The history behind the export sheet, reached once the sheet is closed.
+    // No entry carries this id: only the filter sheet selects its variants.
+    'activity-export-list': {'ready': 'Activity', ..._activityWalletFilters},
+    'activity-export': {
+      'ready': 'Any dates',
+      'start': 'Start date chosen',
+      'end': 'End date chosen',
+      'range': 'Date range chosen',
+      'loading': 'Exporting',
+    },
     'activity-exchange': {
       'ready': 'Orders',
       'sell': 'Sell filter',
@@ -120,7 +130,11 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
-  static const _filteredLists = {'activity-list', 'activity-exchange'};
+  static const _filteredLists = {
+    'activity-list',
+    'activity-export-list',
+    'activity-exchange',
+  };
 
   static const _activityWalletFilters = {
     'send': 'Send filter',

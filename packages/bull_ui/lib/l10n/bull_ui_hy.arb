@@ -388,5 +388,10 @@
   "coreSwapsStatusRefunded": "Վերադարձված",
   "coreSwapsStatusFailed": "Ձախողված",
   "coreWalletTransactionStatusConfirmed": "Հաստատված",
-  "transactionStatusInProgress": "Ընթացքի մեջ"
+  "transactionStatusInProgress": "Ընթացքի մեջ",
+  "transactionHistoryTitle": "Գործարքների պատմություն",
+  "exportTransactionsStartDate": "Սկսման ամսաթիվ",
+  "exportTransactionsEndDate": "Ավարտի ամսաթիվ",
+  "exportTransactionsAnyDate": "Ցանկացած",
+  "exportTransactionsButton": "Արտահանել CSV"
 }

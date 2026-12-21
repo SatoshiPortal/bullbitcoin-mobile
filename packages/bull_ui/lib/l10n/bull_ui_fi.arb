@@ -440,5 +440,10 @@
   "coreSwapsStatusRefunded": "Palautettu",
   "coreSwapsStatusFailed": "Epäonnistui",
   "coreWalletTransactionStatusConfirmed": "Vahvistettu",
-  "transactionStatusInProgress": "Käynnissä"
+  "transactionStatusInProgress": "Käynnissä",
+  "transactionHistoryTitle": "Tapahtumahistoria",
+  "exportTransactionsStartDate": "Alkupäivä",
+  "exportTransactionsEndDate": "Loppupäivä",
+  "exportTransactionsAnyDate": "Mikä tahansa",
+  "exportTransactionsButton": "Vie CSV"
 }

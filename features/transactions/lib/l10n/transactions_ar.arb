@@ -326,12 +326,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "سجل المعاملات",
   "exportTransactionsDescription": "صدّر جميع معاملات محفظتك (بيتكوين، ليكويد، لايتنينغ، والمبادلات) كملف CSV. يمكنك تصفية النطاق الزمني اختيارياً.",
-  "exportTransactionsStartDate": "تاريخ البدء",
-  "exportTransactionsEndDate": "تاريخ الانتهاء",
-  "exportTransactionsAnyDate": "أي",
-  "exportTransactionsButton": "تصدير CSV",
   "exportTransactionsSuccess": "تم تصدير المعاملات بنجاح",
   "exportTransactionsEmpty": "لا توجد معاملات للتصدير في الفترة المحددة",
   "exportTransactionsError": "Failed to export transactions",

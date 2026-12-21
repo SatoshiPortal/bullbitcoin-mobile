@@ -47,12 +47,6 @@ pages/activity_details_fixture.dart	explorerLabel	fixture-logic
 pages/activity_details_fixture.dart	label	fixture-logic
 pages/activity_details_fixture.dart	shareLabel	fixture-logic
 pages/activity_details_fixture.dart	title	fixture-logic
-pages/activity_export_frame.dart	StatefulBuilder	fixture-logic
-pages/activity_export_frame.dart	StatefulWidget	fixture-logic
-pages/activity_export_frame.dart	anyDateLabel	fixture-logic
-pages/activity_export_frame.dart	exportLabel	fixture-logic
-pages/activity_export_frame.dart	label	fixture-logic
-pages/activity_export_frame.dart	title	fixture-logic
 pages/activity_pending_frame.dart	StatefulBuilder	fixture-logic
 pages/activity_pending_frame.dart	StatefulWidget	fixture-logic
 pages/activity_pending_frame.dart	label	fixture-logic

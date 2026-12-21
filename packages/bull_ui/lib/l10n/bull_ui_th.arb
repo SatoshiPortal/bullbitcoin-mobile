@@ -936,5 +936,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "ประวัติธุรกรรม",
+  "exportTransactionsStartDate": "วันที่เริ่มต้น",
+  "exportTransactionsEndDate": "วันที่สิ้นสุด",
+  "exportTransactionsAnyDate": "ใดๆ",
+  "exportTransactionsButton": "ส่งออก CSV"
 }

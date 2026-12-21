@@ -980,5 +980,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "লেনদেনের ইতিহাস",
+  "exportTransactionsStartDate": "শুরুর তারিখ",
+  "exportTransactionsEndDate": "শেষ তারিখ",
+  "exportTransactionsAnyDate": "যেকোনো",
+  "exportTransactionsButton": "CSV এক্সপোর্ট করুন"
 }

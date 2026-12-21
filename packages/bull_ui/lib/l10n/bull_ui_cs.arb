@@ -833,5 +833,10 @@
   },
   "@transactionStatusInProgress": {
     "description": "Status label for transactions in progress"
-  }
+  },
+  "transactionHistoryTitle": "Historie transakcí",
+  "exportTransactionsStartDate": "Datum od",
+  "exportTransactionsEndDate": "Datum do",
+  "exportTransactionsAnyDate": "Jakékoli",
+  "exportTransactionsButton": "Exportovat CSV"
 }

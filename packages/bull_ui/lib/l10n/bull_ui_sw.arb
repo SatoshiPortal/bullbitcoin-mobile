@@ -381,5 +381,10 @@
   "coreSwapsStatusRefunded": "Imerejeshwa",
   "coreSwapsStatusFailed": "Imeshindwa",
   "coreWalletTransactionStatusConfirmed": "Imethibitishwa",
-  "transactionStatusInProgress": "Inaendelea"
+  "transactionStatusInProgress": "Inaendelea",
+  "transactionHistoryTitle": "Historia ya muamala",
+  "exportTransactionsStartDate": "Tarehe ya kuanza",
+  "exportTransactionsEndDate": "Tarehe ya mwisho",
+  "exportTransactionsAnyDate": "Yoyote",
+  "exportTransactionsButton": "Hamisha CSV"
 }

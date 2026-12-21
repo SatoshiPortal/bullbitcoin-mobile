@@ -977,5 +977,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "Histórico de transações",
+  "exportTransactionsStartDate": "Data inicial",
+  "exportTransactionsEndDate": "Data final",
+  "exportTransactionsAnyDate": "Qualquer",
+  "exportTransactionsButton": "Exportar CSV"
 }

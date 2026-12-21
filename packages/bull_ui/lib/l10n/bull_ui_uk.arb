@@ -422,5 +422,10 @@
   "coreSwapsStatusRefunded": "Повернення",
   "coreSwapsStatusFailed": "В'язниця",
   "coreWalletTransactionStatusConfirmed": "Підтвердження",
-  "transactionStatusInProgress": "Прогрес"
+  "transactionStatusInProgress": "Прогрес",
+  "transactionHistoryTitle": "Історія транзакцій",
+  "exportTransactionsStartDate": "Дата початку",
+  "exportTransactionsEndDate": "Дата завершення",
+  "exportTransactionsAnyDate": "Будь-яка",
+  "exportTransactionsButton": "Експорт CSV"
 }

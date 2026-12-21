@@ -386,12 +386,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "İşlem geçmişi",
   "exportTransactionsDescription": "Cüzdanınızın tüm işlemlerini (Bitcoin, Liquid, Lightning ve takasları) CSV dosyası olarak dışa aktarın. İsteğe bağlı olarak tarih aralığına göre filtreleyin.",
-  "exportTransactionsStartDate": "Başlangıç tarihi",
-  "exportTransactionsEndDate": "Bitiş tarihi",
-  "exportTransactionsAnyDate": "Herhangi",
-  "exportTransactionsButton": "CSV olarak dışa aktar",
   "exportTransactionsSuccess": "İşlemler başarıyla dışa aktarıldı",
   "exportTransactionsEmpty": "Seçilen dönem için dışa aktarılacak işlem yok",
   "exportTransactionsError": "İşlemler dışa aktarılamadı",

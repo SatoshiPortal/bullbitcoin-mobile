@@ -690,5 +690,10 @@
   },
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
-  }
+  },
+  "transactionHistoryTitle": "История на транзакциите",
+  "exportTransactionsStartDate": "Начална дата",
+  "exportTransactionsEndDate": "Крайна дата",
+  "exportTransactionsAnyDate": "Всяка",
+  "exportTransactionsButton": "Експортирай CSV"
 }

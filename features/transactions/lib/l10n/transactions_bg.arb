@@ -391,12 +391,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "История на транзакциите",
   "exportTransactionsDescription": "Експортирайте всички транзакции на вашия портфейл (Bitcoin, Liquid, Lightning и суапове) като CSV файл. По избор филтрирайте по период.",
-  "exportTransactionsStartDate": "Начална дата",
-  "exportTransactionsEndDate": "Крайна дата",
-  "exportTransactionsAnyDate": "Всяка",
-  "exportTransactionsButton": "Експортирай CSV",
   "exportTransactionsSuccess": "Транзакциите са експортирани успешно",
   "exportTransactionsEmpty": "Няма транзакции за експорт в избрания период",
   "exportTransactionsError": "Неуспешно експортиране на транзакциите",

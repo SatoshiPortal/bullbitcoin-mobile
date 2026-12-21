@@ -648,29 +648,9 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "transactionHistoryTitle": "Transaction History",
-  "@transactionHistoryTitle": {
-    "description": "Title for the transaction history page and settings entry"
-  },
   "exportTransactionsDescription": "Export all your wallet transactions (Bitcoin, Liquid, Lightning and swaps) as a CSV file. Optionally filter by date range.",
   "@exportTransactionsDescription": {
     "description": "Description of the CSV export functionality"
-  },
-  "exportTransactionsStartDate": "Start date",
-  "@exportTransactionsStartDate": {
-    "description": "Label for the export start date field"
-  },
-  "exportTransactionsEndDate": "End date",
-  "@exportTransactionsEndDate": {
-    "description": "Label for the export end date field"
-  },
-  "exportTransactionsAnyDate": "Any",
-  "@exportTransactionsAnyDate": {
-    "description": "Placeholder shown when no date filter is selected"
-  },
-  "exportTransactionsButton": "Export CSV",
-  "@exportTransactionsButton": {
-    "description": "Button text to export transactions as CSV"
   },
   "exportTransactionsSuccess": "Transactions exported successfully",
   "@exportTransactionsSuccess": {

@@ -456,5 +456,10 @@
   "coreSwapsStatusRefunded": "Rimborsato",
   "coreSwapsStatusFailed": "Non riuscito",
   "coreWalletTransactionStatusConfirmed": "Confermato",
-  "transactionStatusInProgress": "In corso"
+  "transactionStatusInProgress": "In corso",
+  "transactionHistoryTitle": "Cronologia transazioni",
+  "exportTransactionsStartDate": "Data inizio",
+  "exportTransactionsEndDate": "Data fine",
+  "exportTransactionsAnyDate": "Qualsiasi",
+  "exportTransactionsButton": "Esporta CSV"
 }

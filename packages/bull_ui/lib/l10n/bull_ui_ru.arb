@@ -450,5 +450,10 @@
   "coreSwapsStatusRefunded": "Возвращено",
   "coreSwapsStatusFailed": "Не удалось",
   "coreWalletTransactionStatusConfirmed": "Подтверждено",
-  "transactionStatusInProgress": "Прогресс"
+  "transactionStatusInProgress": "Прогресс",
+  "transactionHistoryTitle": "История транзакций",
+  "exportTransactionsStartDate": "Дата начала",
+  "exportTransactionsEndDate": "Дата окончания",
+  "exportTransactionsAnyDate": "Любая",
+  "exportTransactionsButton": "Экспорт CSV"
 }

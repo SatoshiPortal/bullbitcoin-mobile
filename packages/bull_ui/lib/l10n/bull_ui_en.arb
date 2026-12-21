@@ -2692,5 +2692,25 @@
   "transactionStatusInProgress": "In Progress",
   "@transactionStatusInProgress": {
     "description": "Status label for transactions in progress"
+  },
+  "transactionHistoryTitle": "Transaction History",
+  "@transactionHistoryTitle": {
+    "description": "Title for the transaction history page and settings entry"
+  },
+  "exportTransactionsStartDate": "Start date",
+  "@exportTransactionsStartDate": {
+    "description": "Label for the export start date field"
+  },
+  "exportTransactionsEndDate": "End date",
+  "@exportTransactionsEndDate": {
+    "description": "Label for the export end date field"
+  },
+  "exportTransactionsAnyDate": "Any",
+  "@exportTransactionsAnyDate": {
+    "description": "Placeholder shown when no date filter is selected"
+  },
+  "exportTransactionsButton": "Export CSV",
+  "@exportTransactionsButton": {
+    "description": "Button text to export transactions as CSV"
   }
 }

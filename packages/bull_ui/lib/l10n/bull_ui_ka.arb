@@ -393,5 +393,10 @@
   "transactionStatusInProgress": "მიმდინარეობს",
   "@transactionStatusInProgress": {
     "description": "Status label for transactions in progress"
-  }
+  },
+  "transactionHistoryTitle": "ტრანზაქციების ისტორია",
+  "exportTransactionsStartDate": "დაწყების თარიღი",
+  "exportTransactionsEndDate": "დასრულების თარიღი",
+  "exportTransactionsAnyDate": "ნებისმიერი",
+  "exportTransactionsButton": "CSV-ის ექსპორტი"
 }

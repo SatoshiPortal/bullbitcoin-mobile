@@ -834,5 +834,10 @@
   },
   "@transactionStatusInProgress": {
     "description": "Status label for transactions in progress"
-  }
+  },
+  "transactionHistoryTitle": "거래 내역",
+  "exportTransactionsStartDate": "시작일",
+  "exportTransactionsEndDate": "종료일",
+  "exportTransactionsAnyDate": "전체",
+  "exportTransactionsButton": "CSV 내보내기"
 }
