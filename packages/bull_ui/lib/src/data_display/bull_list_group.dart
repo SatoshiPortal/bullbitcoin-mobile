@@ -70,6 +70,7 @@ class BullListRow extends StatelessWidget {
     this.iconColor,
     this.titleColor,
     this.value,
+    this.valueColor,
     this.valueCaption,
     this.trailing,
     this.showChevron,
@@ -105,6 +106,9 @@ class BullListRow extends StatelessWidget {
 
   /// Optional right-aligned primary value.
   final String? value;
+
+  /// Colour override for [value]. Defaults to [BullTheme.text].
+  final Color? valueColor;
 
   /// Optional right-aligned caption below [value].
   final String? valueCaption;
@@ -182,7 +186,7 @@ class BullListRow extends StatelessWidget {
                   v,
                   textAlign: TextAlign.end,
                   style: typography.label.copyWith(
-                    color: colors.text,
+                    color: valueColor ?? colors.text,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

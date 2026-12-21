@@ -9,6 +9,7 @@ class SettingsListRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? status;
+  final Color? statusColor;
   final VoidCallback? onTap;
   final Widget? trailing;
   final Widget? leading;
@@ -23,6 +24,7 @@ class SettingsListRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.status,
+    this.statusColor,
     this.onTap,
     this.trailing,
     this.leading,
@@ -42,6 +44,7 @@ class SettingsListRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       value: external ? null : statusLabel,
+      valueColor: external ? null : statusColor,
       onTap: onTap,
       enabled: enabled,
       density:

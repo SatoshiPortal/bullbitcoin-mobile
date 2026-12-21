@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import '../settings/settings_list_page.dart';
 
@@ -17,7 +17,7 @@ class EncryptedVaultPage extends StatelessWidget {
     required this.onStartBackup,
     required this.onOpenSettings,
     this.status,
-    this.tested = false,
+    this.statusTone,
     this.testLabel,
     this.onTest,
     this.vaultKeyLabel,
@@ -28,7 +28,7 @@ class EncryptedVaultPage extends StatelessWidget {
   final String title;
   final String description;
   final String? status;
-  final bool tested;
+  final BullStatusTone? statusTone;
   final String startBackupLabel;
   final String settingsLabel;
   final String? testLabel;
@@ -44,6 +44,7 @@ class EncryptedVaultPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final statusLabel = status;
+    final tone = statusTone ?? BullStatusTone.error;
     final rows = <Widget>[
       SettingsListRow(
         icon: Icons.add_circle_outline,
@@ -83,23 +84,14 @@ class EncryptedVaultPage extends StatelessWidget {
               if (statusLabel != null) ...[
                 Row(
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: tested ? colors.success : colors.warning,
-                        borderRadius: BorderRadius.circular(
-                          context.bullShapes.dot,
-                        ),
-                      ),
-                    ),
+                    BullStatusDot(tone: tone),
                     const Gap(BullSpacing.xs),
                     Expanded(
                       child: BullText(
                         statusLabel,
                         style: context.bullType.caption.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: colors.text,
+                          color: tone.textColor(context),
                         ),
                       ),
                     ),
