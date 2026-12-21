@@ -21,6 +21,7 @@ class Bip85DerivationWidget extends StatelessWidget {
   onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
+  final Stream<void>? dismissOn;
 
   const Bip85DerivationWidget({
     super.key,
@@ -30,6 +31,7 @@ class Bip85DerivationWidget extends StatelessWidget {
     this.onAliasChanged,
     this.onDerivationRevoked,
     this.onDerivationActivated,
+    this.dismissOn,
   });
 
   void _openDetails(BuildContext context) {
@@ -42,6 +44,7 @@ class Bip85DerivationWidget extends StatelessWidget {
         onAliasChanged: onAliasChanged,
         onDerivationRevoked: onDerivationRevoked,
         onDerivationActivated: onDerivationActivated,
+        dismissOn: dismissOn,
       ),
     );
   }

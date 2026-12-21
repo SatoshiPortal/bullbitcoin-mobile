@@ -95,6 +95,7 @@ final class Bip85DerivationSheet extends StatefulWidget {
   onAliasChanged;
   final Future<void> Function(Bip85Derivation)? onDerivationRevoked;
   final Future<void> Function(Bip85Derivation)? onDerivationActivated;
+  final Stream<void>? dismissOn;
 
   const Bip85DerivationSheet({
     super.key,
@@ -104,6 +105,7 @@ final class Bip85DerivationSheet extends StatefulWidget {
     this.onAliasChanged,
     this.onDerivationRevoked,
     this.onDerivationActivated,
+    this.dismissOn,
   });
 
   static Future<void> show({
@@ -115,6 +117,7 @@ final class Bip85DerivationSheet extends StatefulWidget {
     onAliasChanged,
     Future<void> Function(Bip85Derivation)? onDerivationRevoked,
     Future<void> Function(Bip85Derivation)? onDerivationActivated,
+    Stream<void>? dismissOn,
   }) => BullBottomSheet.show<void>(
     context: context,
     avoidKeyboard: true,
@@ -125,6 +128,7 @@ final class Bip85DerivationSheet extends StatefulWidget {
       onAliasChanged: onAliasChanged,
       onDerivationRevoked: onDerivationRevoked,
       onDerivationActivated: onDerivationActivated,
+      dismissOn: dismissOn,
     ),
   );
 
@@ -136,6 +140,7 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
     with PrivacyScreen {
   late Future<bool> _privacyFuture = enableScreenPrivacy();
   StreamSubscription<bool>? _privacySub;
+  StreamSubscription<void>? _dismissSub;
   bool _wasPermitted = false;
   bool _closing = false;
 
@@ -166,11 +171,13 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
         _closeSheetRoute();
       }
     });
+    _dismissSub = widget.dismissOn?.listen((_) => _closeSheetRoute());
   }
 
   @override
   void dispose() {
     unawaited(_privacySub?.cancel());
+    unawaited(_dismissSub?.cancel());
     unawaited(disableScreenPrivacy());
     super.dispose();
   }

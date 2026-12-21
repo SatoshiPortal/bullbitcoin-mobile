@@ -162,14 +162,19 @@ void main() {
   }
 
   /// Mounts the page and waits for capture blocking to be confirmed.
-  Future<void> mount(WidgetTester tester) async {
+  Future<void> mount(WidgetTester tester, {Stream<bool>? lockChanges}) async {
     final usecase = ManageBip85Usecase(
       _Derivations(),
       _Inventory(),
       _Preferences(),
     );
     await tester.pumpWidget(
-      _app(() => Bip85EntropyCubit(usecase, const Stream<bool>.empty())),
+      _app(
+        () => Bip85EntropyCubit(
+          usecase,
+          lockChanges ?? const Stream<bool>.empty(),
+        ),
+      ),
     );
     await waitForWidget(
       tester,
@@ -362,4 +367,25 @@ void main() {
       expect(find.byType(Bip85DerivationSheet), findsNothing);
     },
   );
+
+  testWidgets('app lock closes an open derivation detail sheet', (
+    tester,
+  ) async {
+    final lockChanges = StreamController<bool>.broadcast();
+    addTearDown(lockChanges.close);
+    await mount(tester, lockChanges: lockChanges.stream);
+
+    await tester.tap(find.text(_detailsLinkText));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(Bip85DerivationSheet), findsOneWidget);
+
+    lockChanges.add(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(Bip85DerivationSheet), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 }
