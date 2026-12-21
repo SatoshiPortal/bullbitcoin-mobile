@@ -33,16 +33,19 @@ import 'package:bull_recoverbull/src/views/server_confirmation_view.dart';
 import 'package:bull_recoverbull/src/views/settings_view.dart';
 import 'package:bull_recoverbull/src/views/vault_setup_intro_view.dart';
 import 'package:bull_recoverbull/src/views/vault_provider_selection_view.dart';
+import 'package:bull_recoverbull/src/widgets/key_server_url_sheet.dart';
 import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullBottomSheet,
         BullButton,
         BullConnectionPose,
         BullConnectionRoute,
         BullConnectionStepState,
         BullIdentifierSheet,
-        BullRecoverBullConnection;
+        BullRecoverBullConnection,
+        BullTextFormField;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart'
     show RenderParagraph, RenderRepaintBoundary;
@@ -54,6 +57,7 @@ const _filtered = 'Connection appears filtered';
 void main() {
   late StreamController<TorConnectionState> tor;
   late _Sessions sessions;
+  late _Metadata metadata;
   late VaultFlowPresentation presentation;
   late int torSettingsOpened;
   var snowflakeAvailable = true;
@@ -64,7 +68,7 @@ void main() {
     tor = StreamController<TorConnectionState>.broadcast(sync: true);
     sessions = _Sessions();
     torSettingsOpened = 0;
-    final metadata = _Metadata(consent: consent);
+    metadata = _Metadata(consent: consent);
     final monitoring = _Monitoring();
     final complete = CompleteVaultUsecase(
       TestVaultUsecase(_Vaults(), _Wallets()),
@@ -925,14 +929,149 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('Change opens the key server change page', (tester) async {
-      await pumpIntro(tester, size: const Size(900, 900));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Change'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SettingsView), findsOneWidget);
-      await leave(tester);
-    });
+    testWidgets(
+      'Change opens the key server URL bottom sheet, saves, and resets to default',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpIntro(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Change'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(BullBottomSheet), findsOneWidget);
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+        expect(find.byType(SettingsView), findsNothing);
+        expect(find.text('Key Server URL'), findsOneWidget);
+        final sheet = find.byType(KeyServerUrlSheet);
+        final saveButton = find.descendant(
+          of: sheet,
+          matching: find.bySemanticsLabel('Save'),
+        );
+        final defaultButton = find.descendant(
+          of: sheet,
+          matching: find.bySemanticsLabel('Default'),
+        );
+        expect(saveButton, findsOneWidget);
+        expect(defaultButton, findsNothing);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+        const customUrl = 'http://customserver1234.onion';
+        expect(
+          find.descendant(of: sheet, matching: find.byType(BullTextFormField)),
+          findsOneWidget,
+        );
+        await tester.enterText(
+          find.descendant(of: sheet, matching: find.byType(EditableText)),
+          customUrl,
+        );
+        await tester.pump();
+        expect(defaultButton, findsOneWidget);
+
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(KeyServerUrlSheet), findsNothing);
+        expect(presentation.cubit.state.settings?.server.toString(), customUrl);
+        expect(find.text('Custom'), findsOneWidget);
+        expect(find.bySemanticsLabel('URL: customs…4.onion'), findsOneWidget);
+        expect(
+          find.text(
+            'You are using a custom RecoverBull server. Make sure you trust this server.',
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.bySemanticsLabel('Change'));
+        await tester.pumpAndSettle();
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+        expect(defaultButton, findsOneWidget);
+
+        await tester.tap(defaultButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(KeyServerUrlSheet), findsNothing);
+        expect(
+          presentation.cubit.state.settings?.server.toString(),
+          recoverBullDefaultServerUrl,
+        );
+        expect(find.text('Default'), findsOneWidget);
+        expect(find.bySemanticsLabel('URL: 5m7enm5…d.onion'), findsOneWidget);
+        handle.dispose();
+        await leave(tester);
+      },
+    );
+
+    testWidgets(
+      'key server URL sheet validates invalid input and stays open on failure',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpIntro(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Change'));
+        await tester.pumpAndSettle();
+
+        final sheet = find.byType(KeyServerUrlSheet);
+        final field = find.descendant(
+          of: sheet,
+          matching: find.byType(EditableText),
+        );
+        final saveButton = find.descendant(
+          of: sheet,
+          matching: find.bySemanticsLabel('Save'),
+        );
+
+        await tester.enterText(field, '   ');
+        await tester.tap(saveButton);
+        await tester.pump();
+        expect(find.text('URL is required'), findsOneWidget);
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+
+        await tester.enterText(field, 'https://custom.onion');
+        await tester.tap(saveButton);
+        await tester.pump();
+        expect(find.text('URL must be HTTP'), findsOneWidget);
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+
+        await tester.enterText(field, 'http://example.com');
+        await tester.tap(saveButton);
+        await tester.pump();
+        expect(find.text('URL must end with .onion'), findsOneWidget);
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+
+        await tester.enterText(field, 'http://custom.onion?bad=1');
+        await tester.tap(saveButton);
+        await tester.pump();
+        expect(find.text('URL is not valid'), findsOneWidget);
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+
+        metadata.changeFailure = const RecoverBullStorageFullFailure();
+        await tester.enterText(field, 'http://custom.onion');
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(KeyServerUrlSheet), findsOneWidget);
+        expect(
+          find.descendant(
+            of: sheet,
+            matching: find.textContaining('Your phone storage is full'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          presentation.cubit.state.settings?.server.toString(),
+          recoverBullDefaultServerUrl,
+        );
+
+        await tester.tap(
+          find.descendant(of: sheet, matching: find.byTooltip('Close')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(KeyServerUrlSheet), findsNothing);
+        handle.dispose();
+        await leave(tester);
+      },
+    );
 
     testWidgets('creating a vault shows one page before the connection', (
       tester,
@@ -1464,6 +1603,9 @@ final class _HangingServer extends Fake implements KeyServerRepository {
 
 final class _Metadata extends Fake implements BackupMetadataRepository {
   bool consent;
+  Uri server = Uri.parse(recoverBullDefaultServerUrl);
+  int generation = 1;
+  RecoverBullFailure? changeFailure;
 
   _Metadata({required this.consent});
 
@@ -1476,14 +1618,22 @@ final class _Metadata extends Fake implements BackupMetadataRepository {
   }
 
   @override
+  Future<Result<void, RecoverBullFailure>> changeServer(Uri newServer) async {
+    final failure = changeFailure;
+    if (failure != null) return Err(failure);
+    server = newServer;
+    consent = false;
+    generation++;
+    return const Ok(null);
+  }
+
+  @override
   Future<Result<BackupSettings, RecoverBullFailure>> settings() async => Ok(
     BackupSettings(
-      server: Uri.parse(
-        'http://5m7enm5y77tdgmaf3d5xuwa5c7fjma7v5ljtwxu4q5jtq6b5utspmpyd.onion',
-      ),
+      server: server,
       permissionGranted: consent,
       monitoringEnabled: false,
-      generation: 1,
+      generation: generation,
     ),
   );
 }
