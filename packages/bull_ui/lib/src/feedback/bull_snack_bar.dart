@@ -6,6 +6,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Toast utility shown at the top of the screen, below the status bar, with an
@@ -199,15 +200,34 @@ class _BullSnackBarContent extends StatelessWidget {
           ),
         ),
         if (hasAction) ...[
-          const SizedBox(width: 16),
-          GestureDetector(
-            onTap: onAction,
-            child: Text(
-              actionLabel!,
-              // Ink, as the message: bold sets it apart, not colour.
-              style: context.bullType.body
-                  .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(color: colors.text, fontWeight: FontWeight.w700),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onAction,
+              borderRadius: BorderRadius.circular(context.bullShapes.button),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: BullSizes.touchTarget,
+                  minHeight: BullSizes.touchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      actionLabel!,
+                      // Ink, as the message: bold sets it apart, not colour.
+                      style: context.bullType.body
+                          .copyWith(fontWeight: FontWeight.w500)
+                          .copyWith(
+                            color: colors.text,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],

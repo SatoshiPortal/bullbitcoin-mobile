@@ -39,6 +39,48 @@ void main() {
     expect(undone, 1);
   });
 
+  testWidgets('BullSnackBar action has button semantics and 48 dp tap target', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    try {
+      late BuildContext ctx;
+
+      await tester.pumpWidget(
+        wrapWithTheme(
+          Builder(
+            builder: (context) {
+              ctx = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      BullSnackBar.show(
+        ctx,
+        message: '2 coins unfrozen',
+        actionLabel: 'Undo',
+        onAction: () {},
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final action = find.bySemanticsLabel('Undo');
+      expect(action, findsOneWidget);
+      expect(tester.getSemantics(action), isSemantics(isButton: true));
+
+      final size = tester.getSize(action);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+
+      BullSnackBar.dismiss();
+      await tester.pumpAndSettle();
+    } finally {
+      handle.dispose();
+    }
+  });
+
   testWidgets('BullSnackBar wraps the message in a single live region', (
     tester,
   ) async {
@@ -99,7 +141,11 @@ void main() {
       await tester.pump();
 
       // Dispose the widget tree immediately without waiting for auto-dismiss.
+      // Do not pump past the 3s display duration: the test framework's
+      // post-test invariant (`!timersPending`) fails if the timer outlived
+      // widget disposal.
       await tester.pumpWidget(const SizedBox.shrink());
+      expect(find.text('Transient notice'), findsNothing);
     },
   );
 }
