@@ -903,5 +903,68 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele",
-  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "activityTitle": "Etkinlik",
+  "activityFilters": "Filtreler",
+  "transactionListNoTransactions": "Henüz işlem yok.",
+  "activityNoMatches": "Bu filtreye uyan işlem yok.",
+  "activityEmptyTitle": "Henüz etkinlik yok",
+  "activityEmptyBody": "Gönderdiğin ve aldığın ödemeler ile borsa emirlerin burada görünür.",
+  "activityReceive": "Al",
+  "activityEmptyBuy": "Bitcoin satın alın",
+  "activityWallet": "Cüzdan etkinliği",
+  "activityOrders": "Borsa emirleri",
+  "activityReset": "Sıfırla",
+  "transactionFilterAll": "Bütün Bütün Hepsi",
+  "transactionFilterSend": "Send Send Send Gönder",
+  "transactionFilterReceive": "Kabul Kabul Al",
+  "transactionFilterTransfer": "Takas",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Sat Satış Sat",
+  "transactionFilterBuy": "Satın Al Satın Al",
+  "transactionFilterWithdraw": "Çekim",
+  "transactionFilterPay": "Öde",
+  "transactionFilterFunding": "Fonlama",
+  "transactionFilterReward": "Ödül",
+  "transactionFilterRefund": "İade",
+  "txDetailsReceived": "Alındı",
+  "txDetailsSent": "Gönderildi",
+  "txDetailsBoughtBitcoin": "Bitcoin alındı",
+  "txDetailsSoldBitcoin": "Bitcoin satıldı",
+  "txDetailsLightningPayment": "Lightning ödemesi",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC",
+  "activityExchangeRail": "Borsa",
+  "coreSwapsStatusCompleted": "Tamamlandı",
+  "coreSwapsStatusRefunded": "İade Edildi",
+  "coreSwapsStatusFailed": "Başarısızlık",
+  "coreWalletTransactionStatusConfirmed": "Onaylandı",
+  "transactionStatusInProgress": "İlerleme",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  }
 }

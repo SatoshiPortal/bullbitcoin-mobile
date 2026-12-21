@@ -102,10 +102,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "transactionFilterBuy": "Koupit",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "transactionDetailLabelTransferStatus": "Stav převodu",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
@@ -138,17 +134,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "ID převodu",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "Vše",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "Množství přijaté",
   "@transactionDetailLabelAmountReceived": {
@@ -229,10 +217,6 @@
   "transactionDetailLabelExchangeRate": "Směnný kurz",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "Čeká na zpracování",
   "@coreSwapsStatusPending": {
@@ -450,10 +434,6 @@
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
   },
-  "transactionFilterSell": "Prodej",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
   "transactionSwapInfoChainDelay": "Swapy on-chain mohou kvůli době potvrzení blockchainu chvíli trvat.",
   "@transactionSwapInfoChainDelay": {
     "description": "Additional info about chain transfer delays"
@@ -543,10 +523,6 @@
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionFilterSend": "Odeslat",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "Swap je připraven k uplatnění.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
@@ -582,10 +558,6 @@
   "transactionDetailLabelPayjoinCompleted": "Hotovo",
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
-  },
-  "transactionStatusInProgress": "Zpracovávám",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
   },
   "transactionStatusSwapFailed": "Swap selhal.",
   "@transactionStatusSwapFailed": {
@@ -688,15 +660,5 @@
   "txDetailsLockupAmount": "Uzamčená částka",
   "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
   "txDetailsFeeAdjustment": "Úprava poplatků",
-  "activityTitle": "Aktivita",
-  "activityFilters": "Filtry",
-  "activityWallet": "Aktivita peněženky",
-  "activityOrders": "Příkazy na burze",
-  "activityEmptyTitle": "Zatím žádná aktivita",
-  "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
-  "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
-  "activityReset": "Obnovit",
-  "activityApply": "Použít",
-  "activityReceive": "Přijmout",
-  "activityExchangeRail": "Burza"
+  "activityApply": "Použít"
 }

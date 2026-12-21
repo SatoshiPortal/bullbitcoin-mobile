@@ -48,6 +48,28 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
     setState(() => _fallbacks = {..._fallbacks, entryId: value});
   }
 
+  Widget _variantMenu(String entryId, Map<String, String> options) {
+    final value =
+        _variants[entryId] ?? _fallbacks[entryId] ?? options.keys.first;
+    return DropdownButton<String>(
+      value: value,
+      itemHeight: 48,
+      items: [
+        for (final option in options.entries)
+          DropdownMenuItem(value: option.key, child: Text(option.value)),
+        // A filter selection beyond the named ones is a variant of its own.
+        if (!options.containsKey(value))
+          DropdownMenuItem(
+            value: value,
+            child: Text(AtlasFixtureVariants.labelOf(entryId, value)),
+          ),
+      ],
+      onChanged: (value) {
+        if (value != null) _select(entryId, value);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -96,26 +118,7 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                 AtlasStatusBadge(status: shown.status, compact: false),
               ],
             ),
-          if (shown != null && options != null)
-            DropdownButton<String>(
-              value:
-                  _variants[shown.id] ??
-                  _fallbacks[shown.id] ??
-                  options.keys.first,
-              itemHeight: 48,
-              items: [
-                for (final option in options.entries)
-                  DropdownMenuItem(
-                    value: option.key,
-                    child: Text(option.value),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  _select(shown.id, value);
-                }
-              },
-            ),
+          if (shown != null && options != null) _variantMenu(shown.id, options),
         ],
       ),
     );

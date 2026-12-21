@@ -46,10 +46,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "구매하기",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "transactionDetailLabelTransferStatus": "이체 상태",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
@@ -89,10 +85,6 @@
   "transactionDetailLabelTransferId": "이체 ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "모든 것",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "지불 방법",
   "@transactionDetailLabelAmountReceived": {
@@ -222,10 +214,6 @@
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionFilterPayjoin": "지불조인",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
   "coreSwapsLnSendCanCoop": "스왑은 순간적으로 완료됩니다.",
   "@coreSwapsLnSendCanCoop": {
     "description": "Status message for Lightning send swap that can complete cooperatively"
@@ -333,10 +321,6 @@
   "transactionDetailLabelSendNetworkFee": "네트워크 수수료",
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
-  },
-  "transactionStatusInProgress": "진행 중",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
   },
   "transactionOrderLabelOriginName": "근원 이름",
   "@transactionOrderLabelOriginName": {
@@ -598,15 +582,5 @@
   "txDetailsLockupAmount": "잠긴 금액",
   "txDetailsUnconfidentialAddress": "비기밀 주소",
   "txDetailsFeeAdjustment": "수수료 조정",
-  "activityTitle": "활동",
-  "activityFilters": "필터",
-  "activityWallet": "지갑 활동",
-  "activityOrders": "거래소 주문",
-  "activityEmptyTitle": "아직 활동이 없어요",
-  "activityEmptyBody": "보낸 결제와 받은 결제, 거래소 주문이 여기에 표시돼요.",
-  "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
-  "activityReset": "초기화",
-  "activityApply": "적용",
-  "activityReceive": "받기",
-  "activityExchangeRail": "거래소"
+  "activityApply": "적용"
 }

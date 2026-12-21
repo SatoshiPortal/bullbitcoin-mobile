@@ -627,5 +627,68 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Филтриране на места по категория",
-  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}",
+  "activityTitle": "Активност",
+  "activityFilters": "Филтри",
+  "transactionListNoTransactions": "Все още няма транзакции.",
+  "activityNoMatches": "Няма транзакции, които отговарят на този филтър.",
+  "activityEmptyTitle": "Все още няма активност",
+  "activityEmptyBody": "Тук ще се показват плащанията, които изпращаш и получаваш, както и поръчките ти за обмен.",
+  "activityReceive": "Получаване",
+  "activityEmptyBuy": "Купи Биткойн",
+  "activityWallet": "Активност на портфейла",
+  "activityOrders": "Поръчки за обмен",
+  "activityReset": "Нулиране",
+  "transactionFilterAll": "Всички",
+  "transactionFilterSend": "Изпрати",
+  "transactionFilterReceive": "Получаване",
+  "transactionFilterTransfer": "Обмен",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Продай",
+  "transactionFilterBuy": "Купи",
+  "transactionFilterWithdraw": "Тегления",
+  "transactionFilterPay": "Плащане",
+  "transactionFilterFunding": "Захранване",
+  "transactionFilterReward": "Награда",
+  "transactionFilterRefund": "Възстановяване",
+  "txDetailsReceived": "Получено",
+  "txDetailsSent": "Изпратено",
+  "txDetailsBoughtBitcoin": "Купен биткойн",
+  "txDetailsSoldBitcoin": "Продаден биткойн",
+  "txDetailsLightningPayment": "Плащане през Lightning",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "Борса",
+  "coreSwapsStatusCompleted": "Завършено",
+  "coreSwapsStatusRefunded": "Възстановено",
+  "coreSwapsStatusFailed": "Неуспешно",
+  "coreWalletTransactionStatusConfirmed": "Потвърдено",
+  "transactionStatusInProgress": "В процес",
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  }
 }

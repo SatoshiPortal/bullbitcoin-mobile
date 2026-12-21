@@ -59,10 +59,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "खरीदें",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "coreWalletTransactionStatusPending": "लंबित",
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
@@ -103,17 +99,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "ट्रांसफ़र आईडी",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "सभी",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "प्राप्त राशि",
   "@transactionDetailLabelAmountReceived": {
@@ -203,10 +191,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "प्राप्त करें",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Swap सफलतापूर्वक पूर्ण हो गया है।",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -222,10 +206,6 @@
   "transactionDetailLabelExchangeRate": "विनिमय दर",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "लंबित",
   "@coreSwapsStatusPending": {
@@ -286,10 +266,6 @@
   "transactionPayjoinSendWithout": "Payjoin के बिना भेजें",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "Swap अभी पूर्ण होगा।",
   "@coreSwapsLnSendCanCoop": {
@@ -403,10 +379,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "प्रगति में",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "मूल नाम",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -451,10 +423,6 @@
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
   },
-  "transactionStatusPending": "लंबित",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionLabelSendNetworkFees": "नेटवर्क भेजने का शुल्क",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
@@ -474,10 +442,6 @@
   "coreSwapsStatusFailed": "विफल",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "बेचें",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "ब्लॉकचेन पुष्टि के समय के कारण ऑन-चेन स्वैप को पूरा होने में कुछ समय लग सकता है।",
   "@transactionSwapInfoChainDelay": {
@@ -599,10 +563,6 @@
   "transactionDetailLabelOrderStatus": "ऑर्डर स्थिति",
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
-  },
-  "transactionFilterSend": "भेजें",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "coreSwapsLnSendClaimable": "Swap दावा करने के लिए तैयार है।",
   "@coreSwapsLnSendClaimable": {
@@ -736,15 +696,5 @@
   "txDetailsLockupAmount": "लॉक की गई राशि",
   "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
   "txDetailsFeeAdjustment": "शुल्क समायोजन",
-  "activityTitle": "गतिविधि",
-  "activityFilters": "फ़िल्टर",
-  "activityWallet": "वॉलेट की गतिविधि",
-  "activityOrders": "एक्सचेंज ऑर्डर",
-  "activityEmptyTitle": "अभी कोई गतिविधि नहीं है",
-  "activityEmptyBody": "आपके भेजे और प्राप्त किए गए भुगतान और आपके एक्सचेंज ऑर्डर यहाँ दिखेंगे।",
-  "activityNoMatches": "इस फ़िल्टर से कोई लेनदेन मेल नहीं खाता।",
-  "activityReset": "रीसेट करें",
-  "activityApply": "लागू करें",
-  "activityReceive": "प्राप्त करें",
-  "activityExchangeRail": "विनिमय"
+  "activityApply": "लागू करें"
 }

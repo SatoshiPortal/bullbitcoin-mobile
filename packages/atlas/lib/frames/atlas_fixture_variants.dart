@@ -1,3 +1,4 @@
+import 'package:atlas/frames/activity_filter_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Fixture controls belong to the viewer, outside the simulated phone.
@@ -50,7 +51,19 @@ abstract final class AtlasFixtureVariants {
       'external-valid': 'Recognized external address',
       'external-invalid': 'Invalid external address',
     },
-    'activity-list': {'ready': 'Activity', 'loading': 'Loading'},
+    'activity-list': {
+      'ready': 'Activity',
+      'loading': 'Loading',
+      'empty': 'No activity yet',
+      ..._activityWalletFilters,
+    },
+    'activity-exchange': {
+      'ready': 'Orders',
+      'sell': 'Sell filter',
+      'buy': 'Buy filter',
+      'sell-buy': 'Sell and Buy filters',
+      'no-match': 'No match',
+    },
     'activity-swap': {
       'pending': 'Sending lockup',
       'funded': 'Lockup sent',
@@ -107,6 +120,17 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
+  static const _filteredLists = {'activity-list', 'activity-exchange'};
+
+  static const _activityWalletFilters = {
+    'send': 'Send filter',
+    'receive': 'Receive filter',
+    'send-receive': 'Send and Receive filters',
+    'sell': 'Sell filter',
+    'buy': 'Buy filter',
+    'no-match': 'No match',
+  };
+
   static const _exchangeSettings = {
     'signed-in': 'Signed in',
     'signed-out': 'Signed out',
@@ -131,8 +155,31 @@ abstract final class AtlasFixtureVariants {
         '';
   }
 
+  /// Whether [value] is a variant [entryId] registers: one of its fixed
+  /// variants, or a filter selection on one of the filtered Activity lists.
+  static bool isRegistered(String entryId, String value) =>
+      labels[entryId]?.containsKey(value) == true ||
+      (_filteredLists.contains(entryId) &&
+          activityFilterSelection(value) != null);
+
+  /// What the viewer calls [value] among the variants of [entryId].
+  static String labelOf(String entryId, String value) {
+    final fixed = labels[entryId]?[value];
+    if (fixed != null) return fixed;
+    final kinds = activityFilterSelection(value);
+    return kinds == null || !_filteredLists.contains(entryId)
+        ? value
+        : 'Filters: ${kinds.map((kind) => kind.name).join(', ')}';
+  }
+
+  /// Selects a variant the entry registers; any other one is a mistake of the
+  /// frame, in release as in debug, and never reaches the viewer.
   static void select(BuildContext context, String entryId, String value) {
-    if (labels[entryId]?.containsKey(value) != true) return;
+    if (!isRegistered(entryId, value)) {
+      throw StateError(
+        'The variant "$value" is not registered for "$entryId".',
+      );
+    }
     context.getInheritedWidgetOfExactType<AtlasFixtureSelection>()?.onSelected(
       entryId,
       value,

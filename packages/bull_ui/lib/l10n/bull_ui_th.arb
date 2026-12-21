@@ -877,5 +877,64 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
-  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "activityTitle": "กิจกรรม",
+  "activityFilters": "ตัวกรอง",
+  "transactionListNoTransactions": "ไม่มีการทําธุรกรรม.",
+  "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
+  "activityEmptyTitle": "ยังไม่มีกิจกรรม",
+  "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
+  "activityReceive": "รับ",
+  "activityEmptyBuy": "ซื้อ Bitcoin",
+  "activityWallet": "กิจกรรมกระเป๋าเงิน",
+  "activityOrders": "คำสั่งแลกเปลี่ยน",
+  "activityReset": "รีเซ็ต",
+  "transactionFilterAll": "ทั้งหมด",
+  "transactionFilterSend": "ส่ง",
+  "transactionFilterTransfer": "Swap",
+  "transactionFilterPayjoin": "ชําระเงิน",
+  "transactionFilterSell": "ขาย",
+  "transactionFilterBuy": "ซื้อ",
+  "transactionFilterWithdraw": "ถอนเงิน",
+  "transactionFilterPay": "จ่ายเงิน",
+  "transactionFilterFunding": "เติมเงิน",
+  "transactionFilterReward": "รางวัล",
+  "transactionFilterRefund": "คืนเงิน",
+  "txDetailsReceived": "ได้รับแล้ว",
+  "txDetailsSent": "ส่งแล้ว",
+  "txDetailsBoughtBitcoin": "ซื้อบิตคอยน์แล้ว",
+  "txDetailsSoldBitcoin": "ขายบิตคอยน์แล้ว",
+  "txDetailsLightningPayment": "การชำระผ่าน Lightning",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "บริการซื้อขาย",
+  "coreSwapsStatusCompleted": "สมบูรณ์",
+  "coreSwapsStatusRefunded": "คืนเงินแล้ว",
+  "coreSwapsStatusFailed": "บ้าน",
+  "coreWalletTransactionStatusConfirmed": "ยืนยัน",
+  "transactionStatusInProgress": "ความคืบหน้า",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  }
 }

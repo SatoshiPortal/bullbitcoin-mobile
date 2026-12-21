@@ -917,5 +917,68 @@
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
   "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
-  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}"
+  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}",
+  "activityTitle": "गतिविधि",
+  "activityFilters": "फ़िल्टर",
+  "transactionListNoTransactions": "अभी तक कोई लेनदेन नहीं।",
+  "activityNoMatches": "इस फ़िल्टर से कोई लेनदेन मेल नहीं खाता।",
+  "activityEmptyTitle": "अभी कोई गतिविधि नहीं है",
+  "activityEmptyBody": "आपके भेजे और प्राप्त किए गए भुगतान और आपके एक्सचेंज ऑर्डर यहाँ दिखेंगे।",
+  "activityReceive": "प्राप्त करें",
+  "activityEmptyBuy": "Bitcoin खरीदें",
+  "activityWallet": "वॉलेट की गतिविधि",
+  "activityOrders": "एक्सचेंज ऑर्डर",
+  "activityReset": "रीसेट करें",
+  "transactionFilterAll": "सभी",
+  "transactionFilterSend": "भेजें",
+  "transactionFilterReceive": "प्राप्त करें",
+  "transactionFilterTransfer": "स्वैप",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "बेचें",
+  "transactionFilterBuy": "खरीदें",
+  "transactionFilterWithdraw": "निकासी",
+  "transactionFilterPay": "भुगतान",
+  "transactionFilterFunding": "फंडिंग",
+  "transactionFilterReward": "पुरस्कार",
+  "transactionFilterRefund": "वापसी",
+  "txDetailsReceived": "प्राप्त हुआ",
+  "txDetailsSent": "भेजा गया",
+  "txDetailsBoughtBitcoin": "बिटकॉइन खरीदा गया",
+  "txDetailsSoldBitcoin": "बिटकॉइन बेचा गया",
+  "txDetailsLightningPayment": "लाइटनिंग भुगतान",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "विनिमय",
+  "coreSwapsStatusCompleted": "पूर्ण",
+  "coreSwapsStatusRefunded": "वापस किया गया",
+  "coreSwapsStatusFailed": "विफल",
+  "coreWalletTransactionStatusConfirmed": "पुष्टि हो गई",
+  "transactionStatusInProgress": "प्रगति में",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  }
 }

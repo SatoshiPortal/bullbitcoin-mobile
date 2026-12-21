@@ -58,10 +58,6 @@
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
-  "transactionFilterBuy": "Comprar",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "coreSwapsLnSendExpired": "Swap Expirou",
   "@coreSwapsLnSendExpired": {
     "description": "Status message for expired Lightning send swap"
@@ -93,14 +89,6 @@
   "transactionSwapDescLnReceiveExpired": "Esta troca expirou. Quaisquer fundos enviados serão automaticamente devolvidos ao remetente.",
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionFilterAll": "Todos",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "Montante recebido",
   "@transactionDetailLabelAmountReceived": {
@@ -182,10 +170,6 @@
   "@transactionLabelSendAmount": {
     "description": "Label for send amount in swap details"
   },
-  "transactionFilterReceive": "Receber",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
@@ -229,10 +213,6 @@
   "transactionDetailLabelToWallet": "Para a carteira",
   "@transactionDetailLabelToWallet": {
     "description": "Label for destination wallet"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "transactionSwapDescChainRefundable": "O swap será reembolsado. Seus fundos serão devolvidos automaticamente à sua carteira.",
   "@transactionSwapDescChainRefundable": {
@@ -281,10 +261,6 @@
   "coreSwapsLnSendRefundable": "Swap está pronto para ser reembolsado.",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "Swap vai completar momentaneamente.",
   "@coreSwapsLnSendCanCoop": {
@@ -382,10 +358,6 @@
   "@transactionDetailLabelStatus": {
     "description": "Label for status"
   },
-  "transactionStatusPending": "Pendente",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "coreSwapsChainClaimable": "O swap está pronto para ser reivindicado.",
   "@coreSwapsChainClaimable": {
     "description": "Status message for claimable chain swap"
@@ -397,10 +369,6 @@
   "transactionLabelSendNetworkFees": "Enviar taxas de rede",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
-  },
-  "transactionStatusInProgress": "Em progresso",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
   },
   "transactionDetailLabelSendNetworkFee": "Enviar Taxa de rede",
   "@transactionDetailLabelSendNetworkFee": {
@@ -421,10 +389,6 @@
   "globalDefaultLiquidWalletLabel": "Pagamentos imediatos",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "transactionFilterSell": "Venda",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "sellTitle": "Venda de Bitcoin",
   "@sellTitle": {
@@ -570,10 +534,6 @@
   "transactionListOngoingTransfersDescription": "Estes swaps estão em andamento. Seus fundos estão seguros e estarão disponíveis quando o swap for concluído.",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
-  },
-  "transactionFilterSend": "Enviar",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "transactionDetailTitle": "Detalhes da transação",
   "@transactionDetailTitle": {
@@ -729,15 +689,5 @@
   "txDetailsLockupAmount": "Valor bloqueado",
   "txDetailsUnconfidentialAddress": "Endereço não confidencial",
   "txDetailsFeeAdjustment": "Ajuste de taxas",
-  "activityTitle": "Atividade",
-  "activityFilters": "Filtros",
-  "activityWallet": "Atividade da carteira",
-  "activityOrders": "Ordens de câmbio",
-  "activityEmptyTitle": "Ainda não há atividade",
-  "activityEmptyBody": "Os pagamentos que você envia e recebe e suas ordens de câmbio aparecem aqui.",
-  "activityNoMatches": "Nenhuma transação corresponde a este filtro.",
-  "activityReset": "Redefinir",
-  "activityApply": "Aplicar",
-  "activityReceive": "Receber",
-  "activityExchangeRail": "Troca"
+  "activityApply": "Aplicar"
 }

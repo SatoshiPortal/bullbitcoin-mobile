@@ -2548,5 +2548,149 @@
         "type": "String"
       }
     }
+  },
+  "activityTitle": "Activity",
+  "@activityTitle": {
+    "description": "Title of the Activity screen, which lists wallet transactions and exchange orders."
+  },
+  "activityFilters": "Filters",
+  "@activityFilters": {
+    "description": "Accessible label of the filter button and title of the Activity filter sheet."
+  },
+  "transactionListNoTransactions": "No transactions yet.",
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "activityNoMatches": "No transactions match this filter.",
+  "@activityNoMatches": {
+    "description": "Message when Activity exists but no transaction or order matches the selected filter."
+  },
+  "activityEmptyTitle": "No activity yet",
+  "@activityEmptyTitle": {
+    "description": "Heading on the Activity screen when there are no transactions or orders yet."
+  },
+  "activityEmptyBody": "Payments you send and receive, and your exchange orders, show here.",
+  "@activityEmptyBody": {
+    "description": "Explanation of what will appear on the Activity screen once the user makes a payment or places an exchange order."
+  },
+  "activityReceive": "Receive",
+  "@activityReceive": {
+    "description": "Button that opens the Receive payment flow from the empty Activity screen. Use a verb, not a noun for the recipient."
+  },
+  "activityEmptyBuy": "Buy Bitcoin",
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "activityWallet": "Wallet activity",
+  "@activityWallet": {
+    "description": "Heading for wallet transaction types in the Activity filter sheet."
+  },
+  "activityOrders": "Exchange orders",
+  "@activityOrders": {
+    "description": "Heading for exchange order types in the Activity filter sheet."
+  },
+  "activityReset": "Reset",
+  "@activityReset": {
+    "description": "Button in the Activity filter sheet that selects All in the draft without applying it yet."
+  },
+  "transactionFilterAll": "All",
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "transactionFilterSend": "Send",
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "transactionFilterReceive": "Receive",
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "transactionFilterTransfer": "Swap",
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "transactionFilterPayjoin": "Payjoin",
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "transactionFilterSell": "Sell",
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "transactionFilterBuy": "Buy",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "transactionFilterWithdraw": "Withdraw",
+  "@transactionFilterWithdraw": {
+    "description": "Filter option to show only withdraw orders"
+  },
+  "transactionFilterPay": "Pay",
+  "@transactionFilterPay": {
+    "description": "Filter option to show only fiat payment orders"
+  },
+  "transactionFilterFunding": "Funding",
+  "@transactionFilterFunding": {
+    "description": "Filter option to show only funding orders"
+  },
+  "transactionFilterReward": "Reward",
+  "@transactionFilterReward": {
+    "description": "Filter option to show only reward orders"
+  },
+  "transactionFilterRefund": "Refund",
+  "@transactionFilterRefund": {
+    "description": "Filter option to show only refund orders"
+  },
+  "txDetailsReceived": "Received",
+  "@txDetailsReceived": {
+    "description": "Transaction details: Received"
+  },
+  "txDetailsSent": "Sent",
+  "@txDetailsSent": {
+    "description": "Transaction details: Sent"
+  },
+  "txDetailsBoughtBitcoin": "Bought bitcoin",
+  "@txDetailsBoughtBitcoin": {
+    "description": "Transaction details: Bought bitcoin"
+  },
+  "txDetailsSoldBitcoin": "Sold bitcoin",
+  "@txDetailsSoldBitcoin": {
+    "description": "Transaction details: Sold bitcoin"
+  },
+  "txDetailsLightningPayment": "Lightning payment",
+  "@txDetailsLightningPayment": {
+    "description": "Transaction details: Lightning payment"
+  },
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "activityExchangeRail": "Exchange",
+  "@activityExchangeRail": {
+    "description": "Short tag in an Activity row that identifies the Exchange service, not an exchange rate or a currency conversion."
+  },
+  "coreSwapsStatusCompleted": "Completed",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "coreSwapsStatusRefunded": "Refunded",
+  "@coreSwapsStatusRefunded": {
+    "description": "Display name for refunded swap status (payment failed, funds returned)"
+  },
+  "coreSwapsStatusFailed": "Failed",
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "coreWalletTransactionStatusConfirmed": "Confirmed",
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "transactionStatusInProgress": "In Progress",
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
   }
 }

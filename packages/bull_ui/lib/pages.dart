@@ -623,6 +623,14 @@ export 'pages/transactions/transaction_history_page.dart'
         TransactionHistoryStatusData,
         TransactionHistoryPage;
 export 'pages/transactions/transaction_history_filter_sheet.dart'
-    show TransactionHistoryFilterCopy, TransactionHistoryFilterSheet;
+    show TransactionHistoryFilterKind, TransactionHistoryFilterSheet;
+export 'pages/transactions/transaction_history_entry_row.dart'
+    show
+        TransactionHistoryEntryRow,
+        TransactionHistoryEntryStatus,
+        TransactionHistoryNetwork,
+        TransactionHistoryState,
+        TransactionHistoryTitle,
+        TransactionHistoryTitleKind;
 export 'pages/views/views_page.dart'
     show ViewsBackgroundData, ViewsRowData, ViewsPage;

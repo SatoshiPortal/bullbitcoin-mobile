@@ -175,33 +175,9 @@
   "@transactionDetailAddNote": {
     "description": "Button label to add a note to a transaction"
   },
-  "transactionFilterAll": "Sab",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
-  },
-  "transactionFilterSend": "Bhejo",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
-  "transactionFilterReceive": "Prapt karo",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "transactionFilterTransfer": "Swap",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "transactionFilterSell": "Becho",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
-  "transactionFilterBuy": "Kharido",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "transactionFilterWithdraw": "Nikalo",
   "@transactionFilterWithdraw": {
@@ -234,22 +210,6 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
-  },
-  "transactionStatusInProgress": "Chal Raha Hai",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
-  "transactionStatusPending": "Baaki Hai",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
   },
   "transactionStatusTransferCompleted": "Swap Poora Hua",
   "@transactionStatusTransferCompleted": {
@@ -751,15 +711,5 @@
   "txDetailsLockupAmount": "Lock ki gayi rashi",
   "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
   "txDetailsFeeAdjustment": "Fees ka samayojan",
-  "activityTitle": "Gatividhi",
-  "activityFilters": "Filter",
-  "activityWallet": "Wallet ki gatividhi",
-  "activityOrders": "Exchange ke orders",
-  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
-  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
-  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
-  "activityReset": "Reset karo",
-  "activityApply": "Apply karo",
-  "activityReceive": "Prapt Karo",
-  "activityExchangeRail": "Exchange"
+  "activityApply": "Apply karo"
 }

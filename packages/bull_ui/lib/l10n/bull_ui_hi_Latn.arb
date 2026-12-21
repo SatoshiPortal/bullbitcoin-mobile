@@ -920,5 +920,68 @@
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
   "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
-  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "activityTitle": "Gatividhi",
+  "activityFilters": "Filter",
+  "transactionListNoTransactions": "Abhi koi transaction nahi hai.",
+  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
+  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
+  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
+  "activityReceive": "Prapt Karo",
+  "activityEmptyBuy": "Bitcoin Kharido",
+  "activityWallet": "Wallet ki gatividhi",
+  "activityOrders": "Exchange ke orders",
+  "activityReset": "Reset karo",
+  "transactionFilterAll": "Sab",
+  "transactionFilterSend": "Bhejo",
+  "transactionFilterReceive": "Prapt karo",
+  "transactionFilterTransfer": "Swap",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Becho",
+  "transactionFilterBuy": "Kharido",
+  "transactionFilterWithdraw": "Nikalo",
+  "transactionFilterPay": "Pay karo",
+  "transactionFilterFunding": "Funding",
+  "transactionFilterReward": "Inam",
+  "transactionFilterRefund": "Wapasi",
+  "txDetailsReceived": "Prapt hua",
+  "txDetailsSent": "Bheja gaya",
+  "txDetailsBoughtBitcoin": "Bitcoin kharida gaya",
+  "txDetailsSoldBitcoin": "Bitcoin becha gaya",
+  "txDetailsLightningPayment": "Lightning bhugtan",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "Exchange",
+  "coreSwapsStatusCompleted": "Poora Ho Gaya",
+  "coreSwapsStatusRefunded": "Refund Hua",
+  "coreSwapsStatusFailed": "Fail Ho Gaya",
+  "coreWalletTransactionStatusConfirmed": "Confirmed",
+  "transactionStatusInProgress": "Chal Raha Hai",
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  }
 }

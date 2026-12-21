@@ -58,10 +58,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "ซื้อ",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "coreWalletTransactionStatusPending": "สิ้นสุด",
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
@@ -102,17 +98,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "รหัสการโอน",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "ทั้งหมด",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "จํานวน",
   "@transactionDetailLabelAmountReceived": {
@@ -214,10 +202,6 @@
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
   },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
-  },
   "coreSwapsStatusPending": "สิ้นสุด",
   "@coreSwapsStatusPending": {
     "description": "Display name for pending swap status"
@@ -277,10 +261,6 @@
   "transactionPayjoinSendWithout": "ชําระเงิน",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionFilterPayjoin": "ชําระเงิน",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "สปินจะเสร็จสมบูรณ์.",
   "@coreSwapsLnSendCanCoop": {
@@ -390,10 +370,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "ความคืบหน้า",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "ชื่อ",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -438,10 +414,6 @@
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
   },
-  "transactionStatusPending": "สิ้นสุด",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionLabelSendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
@@ -461,10 +433,6 @@
   "coreSwapsStatusFailed": "บ้าน",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "ขาย",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "Swap ออนเชนอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์ เนื่องจากเวลาในการยืนยันของบล็อกเชน",
   "@transactionSwapInfoChainDelay": {
@@ -574,10 +542,6 @@
   "transactionDetailSwapProgress": "ความคืบหน้า",
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
-  },
-  "transactionFilterSend": "ส่ง",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "coreSwapsLnSendClaimable": "โค้ดพร้อมที่จะเรียกร้อง.",
   "@coreSwapsLnSendClaimable": {
@@ -705,15 +669,5 @@
   "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
   "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ",
   "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม",
-  "activityTitle": "กิจกรรม",
-  "activityFilters": "ตัวกรอง",
-  "activityWallet": "กิจกรรมกระเป๋าเงิน",
-  "activityOrders": "คำสั่งแลกเปลี่ยน",
-  "activityEmptyTitle": "ยังไม่มีกิจกรรม",
-  "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
-  "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
-  "activityReset": "รีเซ็ต",
-  "activityApply": "นำไปใช้",
-  "activityReceive": "รับ",
-  "activityExchangeRail": "บริการซื้อขาย"
+  "activityApply": "นำไปใช้"
 }

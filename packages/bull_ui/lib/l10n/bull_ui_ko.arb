@@ -794,5 +794,45 @@
   "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "activityTitle": "활동",
+  "activityFilters": "필터",
+  "transactionListNoTransactions": "아직 거래 없음.",
+  "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
+  "activityEmptyTitle": "아직 활동이 없어요",
+  "activityEmptyBody": "보낸 결제와 받은 결제, 거래소 주문이 여기에 표시돼요.",
+  "activityReceive": "받기",
+  "activityEmptyBuy": "Bitcoin 구매",
+  "activityWallet": "지갑 활동",
+  "activityOrders": "거래소 주문",
+  "activityReset": "초기화",
+  "transactionFilterAll": "모든 것",
+  "transactionFilterTransfer": "스왑",
+  "transactionFilterPayjoin": "지불조인",
+  "transactionFilterBuy": "구매하기",
+  "transactionFilterWithdraw": "출금",
+  "transactionFilterPay": "결제",
+  "transactionFilterFunding": "입금",
+  "transactionFilterReward": "보상",
+  "transactionFilterRefund": "환불",
+  "txDetailsReceived": "받음",
+  "txDetailsSent": "보냄",
+  "txDetailsBoughtBitcoin": "비트코인 구매 완료",
+  "txDetailsSoldBitcoin": "비트코인 판매 완료",
+  "txDetailsLightningPayment": "라이트닝 결제",
+  "activityExchangeRail": "거래소",
+  "coreSwapsStatusRefunded": "환불됨",
+  "transactionStatusInProgress": "진행 중",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  }
 }

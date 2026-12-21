@@ -58,10 +58,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "Satın Al Satın Al",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "coreWalletTransactionStatusPending": "Pending",
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
@@ -102,17 +98,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "Transfer kimliği",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "Bütün Bütün Hepsi",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "$ aldı",
   "@transactionDetailLabelAmountReceived": {
@@ -202,10 +190,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "Kabul Kabul Al",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Swap başarıyla tamamlandı.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -221,10 +205,6 @@
   "transactionDetailLabelExchangeRate": "Değişim oranı",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
@@ -285,10 +265,6 @@
   "transactionPayjoinSendWithout": "Ödeme yapmadan gönder",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "Swap şu anda tamamlanacak.",
   "@coreSwapsLnSendCanCoop": {
@@ -402,10 +378,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "İlerleme",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "Origin Name Name Name",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -450,10 +422,6 @@
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
   },
-  "transactionStatusPending": "Pending",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionLabelSendNetworkFees": "Ağ ücretleri gönder",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
@@ -473,10 +441,6 @@
   "coreSwapsStatusFailed": "Başarısızlık",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "Sat Satış Sat",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "Zincir üstü takasların tamamlanması, blokzinciri onay süreleri nedeniyle biraz zaman alabilir.",
   "@transactionSwapInfoChainDelay": {
@@ -598,10 +562,6 @@
   "transactionDetailLabelOrderStatus": "Sipariş Durumu",
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
-  },
-  "transactionFilterSend": "Send Send Send Gönder",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "coreSwapsLnSendClaimable": "Swap iddia edilmeye hazır.",
   "@coreSwapsLnSendClaimable": {
@@ -727,15 +687,5 @@
   "txDetailsLockupAmount": "Kilitlenen tutar",
   "txDetailsUnconfidentialAddress": "Gizli olmayan adres",
   "txDetailsFeeAdjustment": "Ücret düzeltmesi",
-  "activityTitle": "Etkinlik",
-  "activityFilters": "Filtreler",
-  "activityWallet": "Cüzdan etkinliği",
-  "activityOrders": "Borsa emirleri",
-  "activityEmptyTitle": "Henüz etkinlik yok",
-  "activityEmptyBody": "Gönderdiğin ve aldığın ödemeler ile borsa emirlerin burada görünür.",
-  "activityNoMatches": "Bu filtreye uyan işlem yok.",
-  "activityReset": "Sıfırla",
-  "activityApply": "Uygula",
-  "activityReceive": "Al",
-  "activityExchangeRail": "Borsa"
+  "activityApply": "Uygula"
 }

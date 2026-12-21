@@ -46,10 +46,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "خرید",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "coreWalletTransactionStatusPending": "امتناع",
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
@@ -70,17 +66,9 @@
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "شناسهٔ انتقال",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "همه چیز",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "مبلغ دریافت شده",
   "@transactionDetailLabelAmountReceived": {
@@ -142,10 +130,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "دریافت کننده",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "با موفقیت در حال تغییر است.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -153,10 +137,6 @@
   "transactionDetailLabelExchangeRate": "نرخ تبادل",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "بیت کوین L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "امتناع",
   "@coreSwapsStatusPending": {
@@ -201,10 +181,6 @@
   "transactionPayjoinSendWithout": "ارسال بدون Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "به طور کامل در حال تغییر است.",
   "@coreSwapsLnSendCanCoop": {
@@ -290,10 +266,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "پیشرفت در پیشرفت",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "نام اصلی",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -330,10 +302,6 @@
   "@transactionDetailLabelStatus": {
     "description": "Label for status"
   },
-  "transactionStatusPending": "امتناع",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "coreSwapsChainExpired": "مبادله منقضی شد",
   "@coreSwapsChainExpired": {
     "description": "Status message for expired chain swap"
@@ -345,10 +313,6 @@
   "coreSwapsStatusFailed": "شکست",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "فروش",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "sellTitle": "فروش Bitcoin",
   "@sellTitle": {
@@ -454,10 +418,6 @@
   "transactionDetailLabelOrderStatus": "سفارش وضعیت",
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
-  },
-  "transactionFilterSend": "ارسال",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "coreSwapsLnSendClaimable": "آماده تغییر است تا ادعا شود.",
   "@coreSwapsLnSendClaimable": {
@@ -729,15 +689,5 @@
   "txDetailsLockupAmount": "مبلغ قفل‌شده",
   "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
   "txDetailsFeeAdjustment": "تعدیل کارمزد",
-  "activityTitle": "فعالیت",
-  "activityFilters": "فیلترها",
-  "activityWallet": "فعالیت کیف پول",
-  "activityOrders": "سفارش‌های صرافی",
-  "activityEmptyTitle": "هنوز فعالیتی وجود ندارد",
-  "activityEmptyBody": "پرداخت‌هایی که ارسال و دریافت می‌کنید و سفارش‌های صرافی شما اینجا نمایش داده می‌شوند.",
-  "activityNoMatches": "هیچ تراکنشی با این فیلتر مطابقت ندارد.",
-  "activityReset": "بازنشانی",
-  "activityApply": "اعمال",
-  "activityReceive": "دریافت",
-  "activityExchangeRail": "صرافی"
+  "activityApply": "اعمال"
 }

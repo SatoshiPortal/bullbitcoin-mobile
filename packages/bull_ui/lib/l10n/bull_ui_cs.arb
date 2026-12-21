@@ -778,5 +778,60 @@
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
   "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "activityTitle": "Aktivita",
+  "activityFilters": "Filtry",
+  "transactionListNoTransactions": "Žádné transakce.",
+  "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
+  "activityEmptyTitle": "Zatím žádná aktivita",
+  "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
+  "activityReceive": "Přijmout",
+  "activityEmptyBuy": "Koupit Bitcoin",
+  "activityWallet": "Aktivita peněženky",
+  "activityOrders": "Příkazy na burze",
+  "activityReset": "Obnovit",
+  "transactionFilterAll": "Vše",
+  "transactionFilterSend": "Odeslat",
+  "transactionFilterTransfer": "Swap",
+  "transactionFilterSell": "Prodej",
+  "transactionFilterBuy": "Koupit",
+  "transactionFilterWithdraw": "Výběr",
+  "transactionFilterPay": "Platba",
+  "transactionFilterFunding": "Financování",
+  "transactionFilterReward": "Odměna",
+  "transactionFilterRefund": "Vrácení",
+  "txDetailsReceived": "Přijato",
+  "txDetailsSent": "Odesláno",
+  "txDetailsBoughtBitcoin": "Bitcoin zakoupen",
+  "txDetailsSoldBitcoin": "Bitcoin prodán",
+  "txDetailsLightningPayment": "Platba přes Lightning",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "Burza",
+  "coreSwapsStatusCompleted": "Hotovo",
+  "coreSwapsStatusRefunded": "Vráceno",
+  "coreSwapsStatusFailed": "Selhalo",
+  "coreWalletTransactionStatusConfirmed": "Potvrzení",
+  "transactionStatusInProgress": "Zpracovávám",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  }
 }

@@ -910,5 +910,68 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة",
-  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}"
+  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}",
+  "activityTitle": "النشاط",
+  "activityFilters": "عوامل التصفية",
+  "transactionListNoTransactions": "لا صفقات بعد.",
+  "activityNoMatches": "لا توجد معاملات تطابق عامل التصفية هذا.",
+  "activityEmptyTitle": "لا يوجد نشاط بعد",
+  "activityEmptyBody": "تظهر هنا المدفوعات التي ترسلها وتتلقاها، وكذلك طلبات التداول الخاصة بك.",
+  "activityReceive": "الاستلام",
+  "activityEmptyBuy": "شراء بيتكوين",
+  "activityWallet": "نشاط المحفظة",
+  "activityOrders": "طلبات التداول",
+  "activityReset": "إعادة تعيين",
+  "transactionFilterAll": "كل شيء",
+  "transactionFilterSend": "إرسال",
+  "transactionFilterReceive": "الاستلام",
+  "transactionFilterTransfer": "مبادلة",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Sell",
+  "transactionFilterBuy": "اشتري",
+  "transactionFilterWithdraw": "سحب",
+  "transactionFilterPay": "دفع",
+  "transactionFilterFunding": "تمويل",
+  "transactionFilterReward": "مكافأة",
+  "transactionFilterRefund": "استرداد",
+  "txDetailsReceived": "تم الاستلام",
+  "txDetailsSent": "تم الإرسال",
+  "txDetailsBoughtBitcoin": "تم شراء بيتكوين",
+  "txDetailsSoldBitcoin": "تم بيع بيتكوين",
+  "txDetailsLightningPayment": "دفعة عبر لايتننغ",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC - L-BTC",
+  "activityExchangeRail": "الصرف",
+  "coreSwapsStatusCompleted": "مكتملة",
+  "coreSwapsStatusRefunded": "مستردة",
+  "coreSwapsStatusFailed": "فشل",
+  "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
+  "transactionStatusInProgress": "التقدم المحرز",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  }
 }

@@ -5,6 +5,7 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/activity_filter_variant.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_frame.dart';
@@ -173,6 +174,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
   }
+
+  Future<void> pumpSelecting(WidgetTester tester, String id) =>
+      pumpFrame(tester, _VariantHost(child: frameOf(id)(entryOf(id))));
 
   Future<void> pumpVariant(WidgetTester tester, String id, String variant) =>
       pumpFrame(
@@ -1924,20 +1928,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
-    final byDay = tester
-        .widget<TransactionHistoryPage>(find.byType(TransactionHistoryPage))
-        .itemsByDay;
-    final context = tester.element(find.byType(TransactionHistoryPage));
-    final activityRow = byDay?.values
-        .expand((rows) => rows)
-        .map((build) => build(context))
-        .whereType<TransactionHistoryRow>()
-        .singleWhere((row) => row.key == walletRow.key)
-        .data;
-    expect(activityRow?.direction, walletRow.direction);
-    expect(activityRow?.networkLabel, walletRow.networkLabel);
-    expect(activityRow?.signedSats, walletRow.signedSats);
-    expect(activityRow?.status.label, walletRow.status.label);
+    final activityRow = tester.widget<TransactionHistoryEntryRow>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TransactionHistoryEntryRow &&
+            widget.rowKey == walletRow.key,
+      ),
+    );
+    expect(activityRow.direction, walletRow.direction);
+    expect(activityRow.network, TransactionHistoryNetwork.liquid);
+    expect(activityRow.signedSats, walletRow.signedSats);
+    expect(
+      activityRow.status
+          .resolve(tester.element(find.byType(TransactionHistoryPage)))
+          .label,
+      walletRow.status.label,
+    );
+    expect(find.textContaining('Liquid · '), findsOneWidget);
   });
 
   testWidgets('broadcast opens the NFC sheet separately from scanner routes', (
@@ -2728,7 +2735,7 @@ void main() {
     final entry = entryOf('activity-list');
     final build = atlasPageFrames[entry.id];
     if (build == null) fail('Activity has no page frame');
-    await pumpFrame(tester, build(entry));
+    await pumpFrame(tester, _VariantHost(child: build(entry)));
 
     final page = find.byType(TransactionHistoryPage);
     expect(page, findsOneWidget);
@@ -3186,18 +3193,223 @@ void main() {
     }
   });
 
+  testWidgets('Send and Receive together show both categories of Activity', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-list');
+    await pumpSelecting(tester, entry.id);
+    final sent = find.byKey(const ValueKey('sample-pending'));
+    final received = find.byKey(const ValueKey('sample-receive'));
+    expect(sent, findsOneWidget);
+    expect(received, findsOneWidget);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(sent, findsOneWidget);
+    expect(received, findsNothing);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Receive'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(sent, findsOneWidget);
+    expect(received, findsOneWidget);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(sent, findsNothing);
+    expect(received, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final kind in ['Buy', 'Sell']) {
+    testWidgets('$kind filters Activity to its own empty list', (tester) async {
+      final entry = entryOf('activity-list');
+      await pumpSelecting(tester, entry.id);
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(kind).last);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionHistoryRow), findsNothing);
+      expect(find.byType(TransactionHistoryPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Sell and Buy together show both orders', (tester) async {
+    final entry = entryOf('activity-exchange');
+    await pumpSelecting(tester, entry.id);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sell').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buy').last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('atlas-sell')), findsOneWidget);
+    expect(find.byKey(const ValueKey('atlas-buy')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('every selection of the filter sheet keeps its kinds in a variant', () {
+    const kinds = TransactionHistoryFilterKind.values;
+    for (var mask = 0; mask < 1 << kinds.length; mask++) {
+      final selected = {
+        for (var i = 0; i < kinds.length; i++)
+          if (mask & (1 << i) != 0) kinds[i],
+      };
+      // The sheet shows All as an empty selection.
+      final shown = selected.contains(TransactionHistoryFilterKind.all)
+          ? <TransactionHistoryFilterKind>{}
+          : selected;
+      final variant = activityFilterVariant(selected);
+      expect(
+        activityFilterSelection(variant),
+        shown,
+        reason: '$selected keeps its kinds in "$variant"',
+      );
+      for (final id in ['activity-list', 'activity-exchange']) {
+        expect(
+          AtlasFixtureVariants.isRegistered(id, variant),
+          isTrue,
+          reason: '"$variant" on $id',
+        );
+      }
+    }
+  });
+
+  test('a filter variant that stands for no selection is not registered', () {
+    for (final variant in [
+      'filter:',
+      'filter:all',
+      'filter:nope',
+      'filter:buy+send',
+      'filter:send',
+      'filter:send+send',
+    ]) {
+      expect(
+        AtlasFixtureVariants.isRegistered('activity-list', variant),
+        isFalse,
+        reason: variant,
+      );
+    }
+    expect(
+      AtlasFixtureVariants.isRegistered('home-wallet', 'filter:buy'),
+      isFalse,
+    );
+  });
+
+  /// What the filter sheet reopens on after choosing [labels] in it.
+  Future<Set<TransactionHistoryFilterKind>> reopenedWith(
+    WidgetTester tester,
+    String id,
+    List<String> labels,
+  ) async {
+    await pumpSelecting(tester, id);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    for (final label in labels) {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    final sheet = tester
+        .widget<TransactionHistoryFilterSheet<TransactionHistoryFilterKind>>(
+          find.byType(
+            TransactionHistoryFilterSheet<TransactionHistoryFilterKind>,
+          ),
+        );
+    expect(tester.takeException(), isNull);
+    return sheet.selected;
+  }
+
+  for (final (id, labels, expected) in [
+    (
+      'activity-list',
+      ['Send', 'Buy'],
+      {TransactionHistoryFilterKind.send, TransactionHistoryFilterKind.buy},
+    ),
+    ('activity-list', ['Payjoin'], {TransactionHistoryFilterKind.payjoin}),
+    ('activity-list', ['Swap'], {TransactionHistoryFilterKind.transfer}),
+    (
+      'activity-list',
+      ['Send', 'Receive'],
+      {TransactionHistoryFilterKind.send, TransactionHistoryFilterKind.receive},
+    ),
+    (
+      'activity-list',
+      ['Receive', 'Payjoin', 'Refund'],
+      {
+        TransactionHistoryFilterKind.receive,
+        TransactionHistoryFilterKind.payjoin,
+        TransactionHistoryFilterKind.refund,
+      },
+    ),
+    (
+      'activity-exchange',
+      ['Sell', 'Withdraw'],
+      {
+        TransactionHistoryFilterKind.sell,
+        TransactionHistoryFilterKind.withdraw,
+      },
+    ),
+    ('activity-exchange', ['Funding'], {TransactionHistoryFilterKind.funding}),
+  ]) {
+    testWidgets('$id reopens its filter sheet on $labels', (tester) async {
+      expect(await reopenedWith(tester, id, labels), expected);
+    });
+  }
+
+  testWidgets('selecting a variant the entry does not register fails', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      AtlasFixtureSelection(
+        values: const {},
+        onSelected: (_, _) {},
+        child: Builder(
+          builder: (inner) {
+            context = inner;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(
+      () => AtlasFixtureVariants.select(context, 'activity-list', 'nope'),
+      throwsStateError,
+    );
+    expect(
+      () => AtlasFixtureVariants.select(context, 'not-an-entry', 'ready'),
+      throwsStateError,
+    );
+    AtlasFixtureVariants.select(context, 'activity-list', 'buy');
+  });
+
   testWidgets('exchange history filters its orders without an export action', (
     tester,
   ) async {
     final entry = entryOf('activity-exchange');
-    await pumpFrame(tester, frameOf(entry.id)(entry));
-    Finder order(String type) => find.byWidgetPredicate(
-      (widget) =>
-          widget is TransactionHistoryRow &&
-          widget.key == ValueKey('exchange-$type'),
+    await pumpSelecting(tester, entry.id);
+    Finder order(String id) => find.byWidgetPredicate(
+      (widget) => widget is TransactionHistoryRow && widget.key == ValueKey(id),
     );
-    final sell = order('Sell');
-    final buy = order('Buy');
+    final sell = order('atlas-sell');
+    final buy = order('atlas-buy');
     expect(sell, findsOneWidget);
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
@@ -6230,3 +6442,25 @@ class _NavigatesAwayState extends State<_NavigatesAway> {
 Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is BullButton && widget.label == label,
 );
+
+/// Applies the variant a frame selects, as the viewer's variant control does.
+class _VariantHost extends StatefulWidget {
+  const _VariantHost({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_VariantHost> createState() => _VariantHostState();
+}
+
+class _VariantHostState extends State<_VariantHost> {
+  Map<String, String> _values = const {};
+
+  @override
+  Widget build(BuildContext context) => AtlasFixtureSelection(
+    values: _values,
+    onSelected: (id, value) =>
+        setState(() => _values = {..._values, id: value}),
+    child: widget.child,
+  );
+}

@@ -103,14 +103,6 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionStatusInProgress": "В процес",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
-  "transactionStatusPending": "В очакване",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionStatusSwapFailed": "Обмена се провали.",
   "@transactionStatusSwapFailed": {
     "description": "Status label for failed swaps"
@@ -171,10 +163,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionFilterBuy": "Купи",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "transactionDetailLabelTransferStatus": "Състояние на прехвърлянето",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
@@ -207,17 +195,9 @@
   "@transactionSwapDescLnSendExpired": {
     "description": "Description for expired Lightning send swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "Идентификатор на прехвърлянето",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "Всички",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "Получена сума",
   "@transactionDetailLabelAmountReceived": {
@@ -283,10 +263,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "Получаване",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Обмяната е успешно завършена.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -298,10 +274,6 @@
   "transactionDetailLabelExchangeRate": "Курс на обмен",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "transactionDetailLabelToWallet": "Към портфейла",
   "@transactionDetailLabelToWallet": {
@@ -338,10 +310,6 @@
   "transactionSwapDescChainCompleted": "Вашият обмен е успешно завършен! Средствата вече трябва да са налични във вашия портфейл.",
   "@transactionSwapDescChainCompleted": {
     "description": "Description for completed chain swap"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "retry": "Повтори",
   "@retry": {
@@ -475,10 +443,6 @@
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
   },
-  "transactionFilterSell": "Продай",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
   "transactionSwapInfoChainDelay": "Обмените по веригата може да отнемат известно време за завършване поради времето за потвърждение в блокчейна.",
   "@transactionSwapInfoChainDelay": {
     "description": "Additional info about chain transfer delays"
@@ -567,10 +531,6 @@
   "transactionDetailLabelOrderStatus": "Статус на поръчката",
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
-  },
-  "transactionFilterSend": "Изпрати",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
   },
   "transactionDetailTitle": "Детайли на транзакцията",
   "@transactionDetailTitle": {
@@ -696,15 +656,5 @@
   "txDetailsLockupAmount": "Заключена сума",
   "txDetailsUnconfidentialAddress": "Неконфиденциален адрес",
   "txDetailsFeeAdjustment": "Корекция на таксите",
-  "activityTitle": "Активност",
-  "activityFilters": "Филтри",
-  "activityWallet": "Активност на портфейла",
-  "activityOrders": "Поръчки за обмен",
-  "activityEmptyTitle": "Все още няма активност",
-  "activityEmptyBody": "Тук ще се показват плащанията, които изпращаш и получаваш, както и поръчките ти за обмен.",
-  "activityNoMatches": "Няма транзакции, които отговарят на този филтър.",
-  "activityReset": "Нулиране",
-  "activityApply": "Приложи",
-  "activityReceive": "Получаване",
-  "activityExchangeRail": "Борса"
+  "activityApply": "Приложи"
 }

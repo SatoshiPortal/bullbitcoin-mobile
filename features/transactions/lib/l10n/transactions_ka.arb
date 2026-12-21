@@ -43,10 +43,6 @@
   "@transactionDetailAddNote": {
     "description": "Button label to add a note to a transaction"
   },
-  "transactionStatusInProgress": "მიმდინარეობს",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionDetailLabelCompletedAt": "დასრულებულია",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -125,13 +121,7 @@
   "transactionDetailTitle": "ტრანზაქციის დეტალები",
   "transactionDetailTransferProgress": "სვაპის მიმდინარეობა",
   "transactionDetailSwapProgress": "სვაპის მიმდინარეობა",
-  "transactionFilterAll": "ყველა",
-  "transactionFilterSend": "გაგზავნა",
-  "transactionFilterReceive": "მიღება",
   "transactionFilterTransfer": "სვაპი",
-  "transactionFilterPayjoin": "Payjoin",
-  "transactionFilterSell": "გაყიდვა",
-  "transactionFilterBuy": "ყიდვა",
   "transactionFilterWithdraw": "გატანა",
   "transactionFilterPay": "გადახდა",
   "transactionFilterFunding": "შევსება",
@@ -140,9 +130,6 @@
   "transactionNetworkLightning": "Lightning",
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLiquid": "Liquid",
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "transactionStatusPending": "მოლოდინში",
   "transactionStatusTransferCompleted": "სვაპი დასრულებულია",
   "transactionStatusTransferInProgress": "სვაპი მიმდინარეობს",
   "transactionStatusTransferFailed": "სვაპი ვერ შესრულდა",
@@ -315,15 +302,5 @@
   "txDetailsLockupAmount": "დაბლოკილი თანხა",
   "txDetailsUnconfidentialAddress": "არაკონფიდენციალური მისამართი",
   "txDetailsFeeAdjustment": "საკომისიოს კორექტირება",
-  "activityTitle": "აქტივობა",
-  "activityFilters": "ფილტრები",
-  "activityWallet": "საფულის აქტივობა",
-  "activityOrders": "ბირჟის შეკვეთები",
-  "activityEmptyTitle": "აქტივობა ჯერ არ არის",
-  "activityEmptyBody": "აქ გამოჩნდება თქვენ მიერ გაგზავნილი და მიღებული გადახდები და ბირჟის შეკვეთები.",
-  "activityNoMatches": "ამ ფილტრს არცერთი ტრანზაქცია არ შეესაბამება.",
-  "activityReset": "გადატვირთვა",
-  "activityApply": "გამოყენება",
-  "activityReceive": "მიღება",
-  "activityExchangeRail": "გაცვლა"
+  "activityApply": "გამოყენება"
 }
