@@ -255,6 +255,7 @@ void main() {
   });
 
   testWidgets('export sheet mounts and dispatches CSV export', (tester) async {
+    final semantics = tester.ensureSemantics();
     final cubit = _ExportCubit();
     when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => cubit.state).thenReturn(const ExportTransactionsState.initial());
@@ -277,13 +278,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ExportTransactionsSheet), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+    await tester.tap(find.bySemanticsLabel('Export CSV'));
     verify(() => cubit.exportCsv(start: null, end: null)).called(1);
+    semantics.dispose();
   });
 
   testWidgets(
     'export date picker stays open when selecting a year and applies date on confirm',
     (tester) async {
+      final semantics = tester.ensureSemantics();
       final historyCubit = _HistoryCubit();
       final exportCubit = _ExportCubit();
       when(() => historyCubit.stream).thenAnswer((_) => const Stream.empty());
@@ -336,7 +339,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CalendarDatePicker), findsNothing);
-      await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+      await tester.tap(find.bySemanticsLabel('Export CSV'));
       final captured =
           verify(
                 () => exportCubit.exportCsv(
@@ -347,6 +350,7 @@ void main() {
               as DateTime?;
       expect(captured?.year, targetYear);
       expect(captured?.day, 15);
+      semantics.dispose();
     },
   );
 
