@@ -80,10 +80,10 @@ class WalletDetailPage extends StatelessWidget {
                   child: balanceCard(context),
                 ),
                 slivers: [
-                  if (!wallet.isLiquid)
-                    SliverToBoxAdapter(child: coinsEntry(context)),
                   if (syncingIndicator case final indicator?)
                     SliverToBoxAdapter(child: indicator),
+                  if (!wallet.isLiquid)
+                    SliverToBoxAdapter(child: coinsEntry(context)),
                   if (wallet.isLiquid) ...[
                     SliverToBoxAdapter(child: liquidDisclosure(context)),
                     SliverToBoxAdapter(child: consolidation(context)),

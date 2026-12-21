@@ -23,6 +23,7 @@ void main() {
     VoidCallback? onReceive,
     VoidCallback? onSend,
     Future<void> Function()? onRefresh,
+    Widget? syncingIndicator,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -92,13 +93,14 @@ void main() {
             sendLabel: 'Send',
             onReceive: onReceive ?? () {},
             onSend: onSend ?? () {},
+            syncingIndicator: syncingIndicator,
           ),
         ),
       ),
     );
     await tester.pump();
-    if (loading) {
-      // The route must finish opening, but the loading shimmer never settles.
+    if (loading || syncingIndicator != null) {
+      // The route must finish opening, but the loading shimmer/sync bar never settles.
       await tester.pump(const Duration(seconds: 1));
     } else {
       await tester.pumpAndSettle();
@@ -489,4 +491,29 @@ void main() {
       semantics.dispose();
     }
   });
+
+  testWidgets(
+    'Secure Bitcoin syncing bar sits beneath the hero and above coins',
+    (tester) async {
+      await mount(
+        tester,
+        syncingIndicator: const WalletHistorySyncIndicator(
+          isSyncing: true,
+          label: 'Syncing history',
+        ),
+      );
+      final hero = find.byType(WalletDetailBalanceCard);
+      final syncBar = find.byType(WalletHistorySyncIndicator);
+      final coins = find.byKey(const ValueKey('coins entry'));
+      expect(syncBar, findsOneWidget);
+      expect(
+        tester.getTopLeft(syncBar).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(hero).dy),
+      );
+      expect(
+        tester.getBottomLeft(syncBar).dy,
+        lessThanOrEqualTo(tester.getTopLeft(coins).dy),
+      );
+    },
+  );
 }
