@@ -456,13 +456,10 @@ pages/transaction_history_frame.dart	yesterdayLabel	fixture-logic
 pages/wallet_detail_frame.dart	+	fixture-logic
 pages/wallet_detail_frame.dart	StatefulWidget	fixture-logic
 pages/wallet_detail_frame.dart	ValueNotifier	fixture-logic
-pages/wallet_detail_frame.dart	body	fixture-logic
-pages/wallet_detail_frame.dart	closeLabel	fixture-logic
 pages/wallet_detail_frame.dart	identityLabel	fixture-logic
 pages/wallet_detail_frame.dart	label	fixture-logic
 pages/wallet_detail_frame.dart	pendingLabel	fixture-logic
 pages/wallet_detail_frame.dart	receiveLabel	fixture-logic
-pages/wallet_detail_frame.dart	semanticLabel	fixture-logic
 pages/wallet_detail_frame.dart	sendLabel	fixture-logic
 pages/wallet_detail_frame.dart	title	fixture-logic
 pages/wallet_detail_frame.dart	todayLabel	fixture-logic

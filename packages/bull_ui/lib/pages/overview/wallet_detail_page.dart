@@ -150,29 +150,22 @@ class WalletLiquidDisclosure extends StatelessWidget {
   const WalletLiquidDisclosure({
     super.key,
     required this.label,
-    required this.semanticLabel,
-    required this.title,
-    required this.body,
-    required this.closeLabel,
     required this.whyLabel,
   });
 
   final String label;
-  final String semanticLabel;
-  final String title;
-  final String body;
-  final String closeLabel;
   final String whyLabel;
 
   @override
   Widget build(BuildContext context) {
     final why = whyLabel;
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     void open() => BullDisclosureSheet.show(
       context,
-      title: title,
-      body: body,
-      closeLabel: closeLabel,
+      title: loc.liquidRiskDisclosureTitle,
+      body: loc.liquidRiskDisclosureBody,
+      closeLabel: loc.closeDialogButton,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -184,7 +177,7 @@ class WalletLiquidDisclosure extends StatelessWidget {
       child: Semantics(
         button: true,
         label: '$label $why',
-        hint: semanticLabel,
+        hint: loc.liquidRiskDisclosureSemanticLabel,
         onTap: open,
         excludeSemantics: true,
         child: InkWell(
