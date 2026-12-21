@@ -64,4 +64,30 @@ void main() {
     expect(selected, isTrue);
     expect(find.byIcon(BullIcons.close), findsNothing);
   });
+
+  testWidgets('selectable chip enforces a 48 dp minimum tap target', (
+    tester,
+  ) async {
+    bool? selected;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Center(
+          child: BullFilterChip.selectable(
+            label: 'Info',
+            selected: false,
+            onSelected: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+
+    final chip = find.byType(BullFilterChip);
+    final size = tester.getSize(chip);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+
+    final rect = tester.getRect(chip);
+    await tester.tapAt(Offset(rect.center.dx, rect.top + 1));
+    expect(selected, isTrue);
+  });
 }

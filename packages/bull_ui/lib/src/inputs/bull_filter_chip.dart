@@ -81,27 +81,37 @@ class BullFilterChip extends StatelessWidget {
       child: InkWell(
         onTap: () => onSelected!(!selected!),
         borderRadius: BorderRadius.circular(context.bullShapes.dot),
-        child: Container(
-          decoration: BoxDecoration(
-            color:
-                (selected!
-                        ? (selectionColor ?? colors.primary)
-                        : colors.surface)
-                    .withValues(alpha: selected! ? 0.2 : 1),
-            border: Border.all(
-              color: selected!
-                  ? (selectionColor ?? colors.primary)
-                  : colors.border,
-            ),
-            borderRadius: BorderRadius.circular(context.bullShapes.dot),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: kMinInteractiveDimension,
+            minHeight: kMinInteractiveDimension,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Text(
-            label,
-            style: context.bullType.label.copyWith(
-              color: selected!
-                  ? (selectionColor ?? colors.primary)
-                  : colors.onSurface,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Container(
+              decoration: BoxDecoration(
+                color:
+                    (selected!
+                            ? (selectionColor ?? colors.primary)
+                            : colors.surface)
+                        .withValues(alpha: selected! ? 0.2 : 1),
+                border: Border.all(
+                  color: selected!
+                      ? (selectionColor ?? colors.primary)
+                      : colors.border,
+                ),
+                borderRadius: BorderRadius.circular(context.bullShapes.dot),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                label,
+                style: context.bullType.label.copyWith(
+                  color: selected!
+                      ? (selectionColor ?? colors.primary)
+                      : colors.onSurface,
+                ),
+              ),
             ),
           ),
         ),
