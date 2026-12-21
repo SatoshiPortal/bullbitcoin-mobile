@@ -4499,6 +4499,9 @@ void main() {
   ) async {
     final entry = entryOf('receive-bitcoin');
     await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    // Tall enough for the Payjoin consent dialog to be fully reachable.
+    tester.view.physicalSize = const Size(390, 1400);
+    await tester.pumpAndSettle();
     ReceiveQrPage page() =>
         tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
     String noteField() => tester
