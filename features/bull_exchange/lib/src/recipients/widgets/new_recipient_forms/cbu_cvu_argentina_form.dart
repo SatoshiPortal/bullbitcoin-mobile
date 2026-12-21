@@ -1,11 +1,10 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap;
+import 'package:bull_ui/bull_ui.dart' show Gap, BullTextFormField;
 
 class BankAccountArgentinaForm extends StatefulWidget {
   const BankAccountArgentinaForm({super.key, this.hookError});
@@ -55,7 +54,7 @@ class BankAccountArgentinaFormState extends State<BankAccountArgentinaForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldCvuCbu,
             hintText: context.loc.recipientsFieldCvuCbuHint,
             focusNode: _cbuCvuFocusNode,
@@ -72,7 +71,7 @@ class BankAccountArgentinaFormState extends State<BankAccountArgentinaForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldName,
             hintText: context.loc.recipientsFieldNameHint,
             focusNode: _nameFocusNode,
@@ -88,7 +87,7 @@ class BankAccountArgentinaFormState extends State<BankAccountArgentinaForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,

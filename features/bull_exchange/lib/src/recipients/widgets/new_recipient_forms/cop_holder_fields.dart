@@ -1,13 +1,13 @@
 import 'package:bull_exchange/src/recipients/widgets/recipient_server_field_error.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullListRow,
         BullListRowDensity,
         BullSwitch,
         BullLowerCaseTextFormatter,
+        BullTextFormField,
         Gap;
 import 'package:exchange/exchange.dart' show RecipientField, emailLooksValid;
 import 'package:flutter/services.dart';
@@ -88,7 +88,7 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
         ),
         const Gap(4.0),
         if (_isCorporate)
-          BBTextFormField(
+          BullTextFormField(
             key: const ValueKey('copCorporateName'),
             labelText: context.loc.recipientsFieldCorporateName,
             errorText: context.recipientServerFieldError(
@@ -101,7 +101,7 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
             onChanged: (value) => _update(() => _corporateName = value),
           )
         else ...[
-          BBTextFormField(
+          BullTextFormField(
             key: const ValueKey('copFirstName'),
             labelText: context.loc.recipientsFieldFirstName,
             errorText: context.recipientServerFieldError(RecipientField.name),
@@ -112,7 +112,7 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
             onChanged: (value) => _update(() => _firstName = value),
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             key: const ValueKey('copLastName'),
             labelText: context.loc.recipientsFieldLastName,
             errorText: context.recipientServerFieldError(
@@ -127,7 +127,7 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
           ),
         ],
         const Gap(12.0),
-        BBTextFormField(
+        BullTextFormField(
           key: const ValueKey('copEmail'),
           labelText: context.loc.recipientsFieldEmailAddress,
           errorText: context.recipientServerFieldError(RecipientField.email),

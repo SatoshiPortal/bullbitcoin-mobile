@@ -1,6 +1,5 @@
 import 'package:bull_exchange/src/recipients/widgets/recipient_server_field_error.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -8,7 +7,7 @@ import 'package:bull_exchange/src/recipients/presentation/spei_problem_l10n.dart
 import 'package:exchange/exchange.dart' show RecipientField, speiPhoneProblem;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap;
+import 'package:bull_ui/bull_ui.dart' show Gap, BullTextFormField;
 
 class SpeiSmsMxnForm extends StatefulWidget {
   const SpeiSmsMxnForm({super.key, this.hookError});
@@ -61,7 +60,7 @@ class SpeiSmsMxnFormState extends State<SpeiSmsMxnForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldInstitutionCode,
             errorText: context.recipientServerFieldError(
               RecipientField.institutionCode,
@@ -81,7 +80,7 @@ class SpeiSmsMxnFormState extends State<SpeiSmsMxnForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldPhoneNumber,
             errorText: context.recipientServerFieldError(RecipientField.phone),
             hintText: context.loc.recipientsFieldPhoneNumberHint,
@@ -96,7 +95,7 @@ class SpeiSmsMxnFormState extends State<SpeiSmsMxnForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldName,
             errorText: context.recipientServerFieldError(RecipientField.name),
             hintText: context.loc.recipientsFieldNameHint,
@@ -113,7 +112,7 @@ class SpeiSmsMxnFormState extends State<SpeiSmsMxnForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             errorText: context.recipientServerFieldError(RecipientField.label),
             hintText: context.loc.recipientsLabelHint,

@@ -1,12 +1,11 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap;
+import 'package:bull_ui/bull_ui.dart' show Gap, BullTextFormField;
 
 class BankTransferCadForm extends StatefulWidget {
   const BankTransferCadForm({super.key, this.hookError});
@@ -82,7 +81,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldInstitutionNumber,
             hintText: context.loc.recipientsFieldInstitutionNumberHint,
             focusNode: _institutionNumberFocusNode,
@@ -99,7 +98,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldTransitNumber,
             hintText: context.loc.recipientsFieldTransitNumberHint,
             focusNode: _transitNumberFocusNode,
@@ -115,7 +114,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldAccountNumber,
             hintText: context.loc.recipientsFieldAccountNumberHint,
             focusNode: _accountNumberFocusNode,
@@ -131,7 +130,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldName,
             hintText: context.loc.recipientsFieldNameHint,
             focusNode: _nameFocusNode,
@@ -147,7 +146,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldDefaultComment,
             hintText: context.loc.recipientsFieldDefaultCommentHint,
             focusNode: _defaultCommentFocusNode,
@@ -161,7 +160,7 @@ class BankTransferCadFormState extends State<BankTransferCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,

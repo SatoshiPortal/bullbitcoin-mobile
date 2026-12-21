@@ -1,5 +1,4 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -7,7 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullListRow, BullListRowDensity, BullSwitch, BullTypographyX, Gap;
+    show
+        BullListRow,
+        BullListRowDensity,
+        BullSwitch,
+        BullTypographyX,
+        Gap,
+        BullTextFormField;
 
 class SepaEurForm extends StatefulWidget {
   const SepaEurForm({super.key, this.hookError, this.isConfidential = false});
@@ -109,7 +114,7 @@ class SepaEurFormState extends State<SepaEurForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldBankAccountIban,
             hintText: context.loc.recipientsFieldIbanHint,
             focusNode: _ibanFocusNode,
@@ -151,7 +156,7 @@ class SepaEurFormState extends State<SepaEurForm> {
             const _AccountOwnerNameField(),
             const Gap(12.0),
           ] else if (!_isCorporate) ...[
-            BBTextFormField(
+            BullTextFormField(
               labelText: context.loc.recipientsFieldFirstName,
               hintText: context.loc.recipientsFieldFirstNameHint,
               focusNode: _firstnameFocusNode,
@@ -167,7 +172,7 @@ class SepaEurFormState extends State<SepaEurForm> {
               },
             ),
             const Gap(12.0),
-            BBTextFormField(
+            BullTextFormField(
               labelText: context.loc.recipientsFieldLastName,
               hintText: context.loc.recipientsFieldLastNameHint,
               focusNode: _lastnameFocusNode,
@@ -185,7 +190,7 @@ class SepaEurFormState extends State<SepaEurForm> {
             const Gap(12.0),
           ],
           if (_isCorporate) ...[
-            BBTextFormField(
+            BullTextFormField(
               labelText: context.loc.recipientsFieldCorporateName,
               hintText: context.loc.recipientsFieldCorporateNameHint,
               focusNode: _corporateNameFocusNode,
@@ -202,7 +207,7 @@ class SepaEurFormState extends State<SepaEurForm> {
             ),
             const Gap(12.0),
           ],
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,
@@ -261,7 +266,7 @@ class _AccountOwnerNameFieldState extends State<_AccountOwnerNameField> {
       crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
-        BBTextFormField(
+        BullTextFormField(
           labelText: context.loc.recipientsVirtualIbanAccountOwnerName,
           controller: _controller,
           disabled: true,

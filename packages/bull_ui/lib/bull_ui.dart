@@ -204,6 +204,7 @@ export 'src/inputs/bull_search_bar.dart';
 export 'src/inputs/bull_pin_dots.dart';
 export 'src/inputs/bull_pin_pad.dart';
 export 'src/inputs/bull_secret_text_input.dart';
+export 'src/inputs/bull_text_form_field.dart';
 export 'src/inputs/bull_selectable_list.dart';
 export 'src/inputs/bull_seven_tap_action.dart';
 export 'src/inputs/bull_transfer_pair_card.dart';

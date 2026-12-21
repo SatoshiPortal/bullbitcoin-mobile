@@ -89,7 +89,8 @@ The public barrel groups components by role.
 **Buttons** — `BullButton`, `BullViewerActionButton`.
 
 **Inputs** — `BullCheckbox`, `BullFilterChip`, `BullInputText`,
-`BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `BullDropdown`,
+`BullTextFormField` (inside a `Form`, with a validator and a caption that names
+the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `BullDropdown`,
 `BullSelectableList` + `BullSelectableListItem`, `BullMnemonicKeyboard`, `BullPinPad`,
 `BullAmountInputFormatter`, `BullLowerCaseTextFormatter`, `BullKeyboardActions`.
 

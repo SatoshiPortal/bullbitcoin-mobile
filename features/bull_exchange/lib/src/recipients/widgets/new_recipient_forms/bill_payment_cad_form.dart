@@ -3,13 +3,13 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'dart:async';
 
 import 'package:exchange/exchange.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/cad_biller_view_model.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
-import 'package:bull_ui/bull_ui.dart' show Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show Gap, BullTypographyX, BullTextFormField;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -103,7 +103,7 @@ class BillPaymentCadFormState extends State<BillPaymentCadForm> {
             },
             fieldViewBuilder:
                 (context, controller, focusNode, onFieldSubmitted) {
-                  return BBTextFormField(
+                  return BullTextFormField(
                     prefix: const Icon(Icons.search),
                     labelText: context.loc.recipientsFieldBillerName,
                     hintText: context.loc.recipientsFieldBillerNameHint,
@@ -141,7 +141,7 @@ class BillPaymentCadFormState extends State<BillPaymentCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldPayeeAccountNumber,
             hintText: context.loc.recipientsFieldAccountNumberHint,
             focusNode: _accountNumberFocusNode,
@@ -157,7 +157,7 @@ class BillPaymentCadFormState extends State<BillPaymentCadForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,
