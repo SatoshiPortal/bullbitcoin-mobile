@@ -258,6 +258,14 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
     final anchorTransaction = anchor != null && anchorSeparator > 0
         ? anchor.substring(0, anchorSeparator)
         : null;
+    final onAnchorExplorer = anchorTransaction == null
+        ? null
+        : AddressIdentifierSheet.transactionExplorerAction(
+            context,
+            transactionId: anchorTransaction,
+            network: snapshot.account.network,
+            failureMessage: l10n.unavailable,
+          );
     final note = switch (kind) {
       // "Renewing" above says it all; the round needs nothing from the user.
       _ when renewing => null,
@@ -350,17 +358,10 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
               ),
               null => null,
             },
-            explorerLabel: anchorTransaction == null
+            explorerLabel: onAnchorExplorer == null
                 ? null
                 : l10n.detailsViewInExplorer,
-            onExplorer: anchorTransaction == null
-                ? null
-                : AddressIdentifierSheet.transactionExplorerAction(
-                    context,
-                    transactionId: anchorTransaction,
-                    network: snapshot.account.network,
-                    failureMessage: l10n.unavailable,
-                  ),
+            onExplorer: onAnchorExplorer,
           ),
         ],
       ),
