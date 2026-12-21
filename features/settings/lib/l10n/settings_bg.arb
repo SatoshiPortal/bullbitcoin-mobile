@@ -337,5 +337,7 @@
   "settingsWalletFeeEstimatesTitle": "Прогнозни такси",
   "settingsHubExchangeOn": "Включено",
   "settingsHubExchangeOff": "Изключено",
-  "settingsSearchFeeSourceKeywords": "източник на таксите"
+  "settingsSearchFeeSourceKeywords": "източник на таксите",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Показване на паролата",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скриване на паролата"
 }

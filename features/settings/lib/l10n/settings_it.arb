@@ -222,5 +222,7 @@
   "settingsWalletFeeEstimatesTitle": "Stime delle commissioni",
   "settingsHubExchangeOn": "Attivo",
   "settingsHubExchangeOff": "Disattivato",
-  "settingsSearchFeeSourceKeywords": "fonte delle commissioni"
+  "settingsSearchFeeSourceKeywords": "fonte delle commissioni",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostra password",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Nascondi password"
 }

@@ -202,5 +202,7 @@
   "settingsWalletFeeEstimatesTitle": "Оценки комиссий",
   "settingsHubExchangeOn": "Включено",
   "settingsHubExchangeOff": "Выключено",
-  "settingsSearchFeeSourceKeywords": "источник комиссий"
+  "settingsSearchFeeSourceKeywords": "источник комиссий",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Показать пароль",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скрыть пароль"
 }

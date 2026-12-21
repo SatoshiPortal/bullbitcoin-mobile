@@ -348,5 +348,7 @@
   "settingsWalletFeeEstimatesTitle": "تقديرات الرسوم",
   "settingsHubExchangeOn": "مفعّل",
   "settingsHubExchangeOff": "متوقف",
-  "settingsSearchFeeSourceKeywords": "مصدر الرسوم"
+  "settingsSearchFeeSourceKeywords": "مصدر الرسوم",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "إظهار كلمة المرور",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "إخفاء كلمة المرور"
 }

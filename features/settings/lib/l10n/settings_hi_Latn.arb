@@ -383,5 +383,7 @@
   "settingsWalletFeeEstimatesTitle": "Fee ka andaaza",
   "settingsHubExchangeOn": "Chalu",
   "settingsHubExchangeOff": "Band",
-  "settingsSearchFeeSourceKeywords": "fee ka source"
+  "settingsSearchFeeSourceKeywords": "fee ka source",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Password dikhayein",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Password chhupayein"
 }

@@ -352,5 +352,7 @@
   "settingsWalletFeeEstimatesTitle": "Εκτιμήσεις τελών",
   "settingsHubExchangeOn": "Ενεργό",
   "settingsHubExchangeOff": "Ανενεργό",
-  "settingsSearchFeeSourceKeywords": "πηγή τελών"
+  "settingsSearchFeeSourceKeywords": "πηγή τελών",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Εμφάνιση κωδικού πρόσβασης",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Απόκρυψη κωδικού πρόσβασης"
 }

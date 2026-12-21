@@ -288,5 +288,7 @@
   "settingsWalletFeeEstimatesTitle": "Odhady poplatků",
   "settingsHubExchangeOn": "Zapnuto",
   "settingsHubExchangeOff": "Vypnuto",
-  "settingsSearchFeeSourceKeywords": "zdroj poplatků"
+  "settingsSearchFeeSourceKeywords": "zdroj poplatků",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Zobrazit heslo",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Skrýt heslo"
 }

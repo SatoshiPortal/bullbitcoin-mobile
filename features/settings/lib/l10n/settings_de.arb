@@ -192,5 +192,7 @@
   "settingsWalletFeeEstimatesTitle": "Gebührenschätzungen",
   "settingsHubExchangeOn": "An",
   "settingsHubExchangeOff": "Aus",
-  "settingsSearchFeeSourceKeywords": "Gebührenquelle"
+  "settingsSearchFeeSourceKeywords": "Gebührenquelle",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Passwort anzeigen",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Passwort verbergen"
 }

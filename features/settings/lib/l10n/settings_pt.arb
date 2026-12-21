@@ -202,5 +202,7 @@
   "settingsWalletFeeEstimatesTitle": "Estimativas de taxas",
   "settingsHubExchangeOn": "Ativo",
   "settingsHubExchangeOff": "Inativo",
-  "settingsSearchFeeSourceKeywords": "fonte das comissões"
+  "settingsSearchFeeSourceKeywords": "fonte das comissões",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar palavra-passe",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar palavra-passe"
 }

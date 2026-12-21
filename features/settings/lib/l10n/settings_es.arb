@@ -236,5 +236,7 @@
   "settingsWalletFeeEstimatesTitle": "Estimaciones de comisiones",
   "settingsHubExchangeOn": "Activado",
   "settingsHubExchangeOff": "Desactivado",
-  "settingsSearchFeeSourceKeywords": "fuente de comisiones|Fuente de comisiones de Bitcoin"
+  "settingsSearchFeeSourceKeywords": "fuente de comisiones|Fuente de comisiones de Bitcoin",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar contraseña",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar contraseña"
 }

@@ -383,5 +383,7 @@
   "settingsWalletFeeEstimatesTitle": "शुल्क अनुमान",
   "settingsHubExchangeOn": "चालू",
   "settingsHubExchangeOff": "बंद",
-  "settingsSearchFeeSourceKeywords": "शुल्क का स्रोत"
+  "settingsSearchFeeSourceKeywords": "शुल्क का स्रोत",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "पासवर्ड दिखाएँ",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "पासवर्ड छिपाएँ"
 }

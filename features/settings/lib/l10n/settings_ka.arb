@@ -172,5 +172,7 @@
   "settingsWalletFeeEstimatesTitle": "საკომისიოს შეფასებები",
   "settingsHubExchangeOn": "ჩართულია",
   "settingsHubExchangeOff": "გამორთულია",
-  "settingsSearchFeeSourceKeywords": "საკომისიოს წყარო"
+  "settingsSearchFeeSourceKeywords": "საკომისიოს წყარო",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "პაროლის ჩვენება",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "პაროლის დამალვა"
 }

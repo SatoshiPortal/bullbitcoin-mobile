@@ -192,5 +192,7 @@
   "settingsWalletFeeEstimatesTitle": "Оцінки комісій",
   "settingsHubExchangeOn": "Увімкнено",
   "settingsHubExchangeOff": "Вимкнено",
-  "settingsSearchFeeSourceKeywords": "джерело комісій"
+  "settingsSearchFeeSourceKeywords": "джерело комісій",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Показати пароль",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Приховати пароль"
 }
