@@ -36,5 +36,6 @@
   "labelsErrorExportFailed": "Tunnisteitasi ei voitu tallentaa. Yritä uudelleen.",
   "labelsErrorFileReservedName": "Tiedosto käyttää sovelluksen varaamaa tunnisteen nimeä. Nimeä se uudelleen tiedostossa ja yritä uudelleen.",
   "labelsErrorNoteForbiddenWhitespace": "Muistiinpano ei voi sisältää rivinvaihtoja tai sarkaimia",
-  "labelsErrorFileInvalidEntry": "Joitakin tiedoston merkintöjä ei voitu lukea. Tarkista tiedosto ja yritä uudelleen."
+  "labelsErrorFileInvalidEntry": "Joitakin tiedoston merkintöjä ei voitu lukea. Tarkista tiedosto ja yritä uudelleen.",
+  "labelsErrorExportEmpty": "Ei vietäviä tunnisteita."
 }

@@ -70,5 +70,6 @@
   "labelsErrorExportFailed": "Não foi possível salvar suas etiquetas. Tente novamente.",
   "labelsErrorFileReservedName": "Esse arquivo usa um nome de etiqueta reservado pelo aplicativo. Renomeie-o no arquivo e tente novamente.",
   "labelsErrorNoteForbiddenWhitespace": "A nota não pode conter quebras de linha nem tabulações",
-  "labelsErrorFileInvalidEntry": "Não foi possível ler algumas entradas desse arquivo. Verifique o arquivo e tente novamente."
+  "labelsErrorFileInvalidEntry": "Não foi possível ler algumas entradas desse arquivo. Verifique o arquivo e tente novamente.",
+  "labelsErrorExportEmpty": "Nenhuma etiqueta para exportar."
 }

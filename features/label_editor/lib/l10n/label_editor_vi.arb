@@ -21,5 +21,6 @@
   "labelsErrorExportFailed": "Không thể lưu nhãn của bạn. Vui lòng thử lại.",
   "labelsErrorFileReservedName": "Tệp này dùng tên nhãn được ứng dụng dành riêng. Hãy đổi tên trong tệp và thử lại.",
   "labelsErrorNoteForbiddenWhitespace": "Ghi chú không được chứa ngắt dòng hoặc tab",
-  "labelsErrorFileInvalidEntry": "Không thể đọc một số mục trong tệp đó. Hãy kiểm tra tệp và thử lại."
+  "labelsErrorFileInvalidEntry": "Không thể đọc một số mục trong tệp đó. Hãy kiểm tra tệp và thử lại.",
+  "labelsErrorExportEmpty": "Không có nhãn nào để xuất."
 }

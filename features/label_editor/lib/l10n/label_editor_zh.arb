@@ -34,5 +34,6 @@
   "labelsErrorExportFailed": "无法保存您的标签。请重试。",
   "labelsErrorFileReservedName": "该文件使用了应用保留的标签名称。请在文件中重命名后重试。",
   "labelsErrorNoteForbiddenWhitespace": "备注不能包含换行符或制表符",
-  "labelsErrorFileInvalidEntry": "该文件中的某些条目无法读取。请检查文件后重试。"
+  "labelsErrorFileInvalidEntry": "该文件中的某些条目无法读取。请检查文件后重试。",
+  "labelsErrorExportEmpty": "没有可导出的标签。"
 }

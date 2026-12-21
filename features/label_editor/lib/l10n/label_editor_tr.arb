@@ -70,5 +70,6 @@
   "labelsErrorExportFailed": "Etiketleriniz kaydedilemedi. Lütfen tekrar deneyin.",
   "labelsErrorFileReservedName": "Bu dosya uygulamanın ayırdığı bir etiket adını kullanıyor. Dosyada adını değiştirip tekrar deneyin.",
   "labelsErrorNoteForbiddenWhitespace": "Not satır sonu veya sekme içeremez",
-  "labelsErrorFileInvalidEntry": "Bu dosyadaki bazı girdiler okunamadı. Dosyayı kontrol edip tekrar deneyin."
+  "labelsErrorFileInvalidEntry": "Bu dosyadaki bazı girdiler okunamadı. Dosyayı kontrol edip tekrar deneyin.",
+  "labelsErrorExportEmpty": "Dışa aktarılacak etiket yok."
 }

@@ -71,5 +71,6 @@
   "labelsErrorExportFailed": "Aapke label save nahin ho sake. Kripya phir se prayas karein.",
   "labelsErrorFileReservedName": "Yah file app dwara aarakshit label naam ka upyog karti hai. File mein iska naam badlein aur phir se prayas karein.",
   "labelsErrorNoteForbiddenWhitespace": "Note mein line break ya tab nahin ho sakte",
-  "labelsErrorFileInvalidEntry": "Us file ki kuch entries padhi nahin ja sakin. File janchein aur phir se prayas karein."
+  "labelsErrorFileInvalidEntry": "Us file ki kuch entries padhi nahin ja sakin. File janchein aur phir se prayas karein.",
+  "labelsErrorExportEmpty": "Export karne ke liye koi label nahin hai."
 }
