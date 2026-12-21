@@ -127,7 +127,7 @@ void main() {
         expect(open, findsOneWidget);
         await tester.tap(toggle);
         await tester.pumpAndSettle();
-        if (!isArk && configured) {
+        if (!isArk) {
           expect(button('Turn off'), findsOneWidget);
           await tester.tap(button('Cancel'));
           await tester.pumpAndSettle();
@@ -137,9 +137,6 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(button('Turn off'));
           await tester.pumpAndSettle();
-          verify(() => cubit.setSilentExperimental(false)).called(1);
-        } else if (!isArk) {
-          expect(button('Turn off'), findsNothing);
           verify(() => cubit.setSilentExperimental(false)).called(1);
         } else {
           verify(() => cubit.setArkExperimental(false)).called(1);
@@ -193,60 +190,58 @@ void main() {
     );
   }
 
-  testWidgets(
-    'turning Silent Payments on without a wallet opens setup and reverts off if cancelled',
-    (tester) async {
-      final silent = _Availability(showSwitch: true, initialEnabled: false);
-      addTearDown(silent.dispose);
-      final cubit = _Cubit();
-      when(() => cubit.state).thenReturn(_dangerZoneState());
-      when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
-      when(cubit.checkSpWalletSetup).thenAnswer((_) async {});
-      when(cubit.refreshSpWalletSetup).thenAnswer((_) async => false);
-      when(() => cubit.setSilentExperimental(true))
-          .thenAnswer((_) async => silent.setEnabled(true));
-      when(() => cubit.setSilentExperimental(false))
-          .thenAnswer((_) async => silent.setEnabled(false));
+  testWidgets('cancelling Silent Payments setup never revokes the account', (
+    tester,
+  ) async {
+    final silent = _Availability(showSwitch: true, initialEnabled: false);
+    addTearDown(silent.dispose);
+    final cubit = _Cubit();
+    when(() => cubit.state).thenReturn(_dangerZoneState());
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    when(cubit.checkSpWalletSetup).thenAnswer((_) async {});
+    when(cubit.refreshSpWalletSetup).thenAnswer((_) async => false);
+    when(() => cubit.setSilentExperimental(true))
+        .thenAnswer((_) async => silent.setEnabled(true));
+    when(() => cubit.setSilentExperimental(false))
+        .thenAnswer((_) async => silent.setEnabled(false));
 
-      await pumpSilentRouter(
-        tester,
-        cubit: cubit,
-        silent: silent,
-        setupBuilder: (context) => Scaffold(
-          body: Column(
-            children: [
-              const Text('SP Setup Stub'),
-              TextButton(
-                onPressed: () => context.pop(),
-                child: const Text('Cancel Setup'),
-              ),
-            ],
-          ),
+    await pumpSilentRouter(
+      tester,
+      cubit: cubit,
+      silent: silent,
+      setupBuilder: (context) => Scaffold(
+        body: Column(
+          children: [
+            const Text('SP Setup Stub'),
+            TextButton(
+              onPressed: () => context.pop(),
+              child: const Text('Cancel Setup'),
+            ),
+          ],
         ),
-      );
+      ),
+    );
 
-      final toggle = find.byWidgetPredicate(
-        (widget) =>
-            widget is BullSwitch && widget.semanticLabel == 'Silent Payments',
-      );
-      expect(tester.widget<BullSwitch>(toggle).value, false);
+    final toggle = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullSwitch && widget.semanticLabel == 'Silent Payments',
+    );
+    expect(tester.widget<BullSwitch>(toggle).value, false);
 
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
 
-      expect(find.text('SP Setup Stub'), findsOneWidget);
-      expect(silent.enabled, true);
-      verify(() => cubit.setSilentExperimental(true)).called(1);
+    expect(find.text('SP Setup Stub'), findsOneWidget);
+    expect(silent.enabled, true);
+    verify(() => cubit.setSilentExperimental(true)).called(1);
 
-      await tester.tap(find.text('Cancel Setup'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel Setup'));
+    await tester.pumpAndSettle();
 
-      verify(cubit.refreshSpWalletSetup).called(1);
-      verify(() => cubit.setSilentExperimental(false)).called(1);
-      expect(silent.enabled, false);
-      expect(tester.widget<BullSwitch>(toggle).value, false);
-    },
-  );
+    verify(cubit.refreshSpWalletSetup).called(1);
+    verifyNever(() => cubit.setSilentExperimental(false));
+    expect(silent.enabled, true);
+  });
 
   testWidgets(
     'turning Silent Payments on stays on when setup creates a wallet',

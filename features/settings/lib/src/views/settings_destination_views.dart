@@ -79,10 +79,10 @@ class _DangerZoneViewState extends State<DangerZoneView> {
       if (!context.mounted || silent.enabled != true) return;
       if (cubit.state.isSpWalletSetup) return;
       await SilentNavigation.openSetup(context);
-      final isSetUp = await cubit.refreshSpWalletSetup();
-      if (isSetUp == false) {
-        await cubit.setSilentExperimental(false);
-      }
+      // Never revoke here: revoking deletes the account directory and its
+      // backups, and a missing or unreadable config cannot prove that no
+      // account exists. Turning the switch off goes through the confirmation.
+      await cubit.refreshSpWalletSetup();
     } finally {
       if (mounted) setState(() => _togglingSilent = false);
     }
