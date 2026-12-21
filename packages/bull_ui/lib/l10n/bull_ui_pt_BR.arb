@@ -913,5 +913,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
   "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
   "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
-  "merchantMapFilterTooltip": "Filtrar locais por categoria"
+  "merchantMapFilterTooltip": "Filtrar locais por categoria",
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
 }

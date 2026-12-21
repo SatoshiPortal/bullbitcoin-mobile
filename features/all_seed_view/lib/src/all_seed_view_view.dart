@@ -16,7 +16,6 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullThemeX,
         BullButtonSize,
-        BullConfirmSheet,
         BullIcon,
         BullIcons,
         BullButton,
@@ -239,7 +238,7 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
   }
 
   Future<void> _showWarningDialog(BuildContext context) async {
-    final confirmed = await BullConfirmSheet.show(
+    final confirmed = await SeedViewerPage.showConfirmSheet(
       context: context,
       title: context.loc.allSeedViewSecurityWarningTitle,
       message: context.loc.allSeedViewSecurityWarningMessage,
@@ -255,7 +254,7 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     Secret seed,
   ) async {
-    final confirmed = await BullConfirmSheet.show(
+    final confirmed = await SeedViewerPage.showConfirmSheet(
       context: context,
       title: context.loc.allSeedViewDeleteWarningTitle,
       message: context.loc.allSeedViewDeleteWarningMessage,
@@ -271,7 +270,7 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
     BuildContext context,
     SwapMasterKeyInfo key,
   ) async {
-    final confirmed = await BullConfirmSheet.show(
+    final confirmed = await SeedViewerPage.showConfirmSheet(
       context: context,
       title: context.loc.allSeedViewDeleteSwapMnemonicTitle,
       message: context.loc.allSeedViewDeleteSwapMnemonicMessage,

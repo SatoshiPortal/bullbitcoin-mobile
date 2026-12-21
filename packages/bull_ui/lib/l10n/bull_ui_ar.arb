@@ -909,5 +909,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة"
+  "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة",
+  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}"
 }

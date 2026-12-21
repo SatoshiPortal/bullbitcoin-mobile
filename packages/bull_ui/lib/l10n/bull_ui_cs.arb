@@ -775,5 +775,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie"
+  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
+  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}"
 }

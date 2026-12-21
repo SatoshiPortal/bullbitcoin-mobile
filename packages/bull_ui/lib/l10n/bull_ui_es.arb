@@ -625,5 +625,6 @@
   "silentClearScanStateSubtitle": "Conserva los pagos; vuelve a escanear desde el bloque que elijas",
   "silentNotificationsDebug": "Notificaciones (depuración)",
   "silentDeleteWalletEntry": "Eliminar billetera Silent Payments",
-  "merchantMapFilterTooltip": "Filtrar lugares por categoría"
+  "merchantMapFilterTooltip": "Filtrar lugares por categoría",
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
 }

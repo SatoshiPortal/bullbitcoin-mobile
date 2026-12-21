@@ -637,5 +637,6 @@
   "silentClearScanStateSubtitle": "Conserve les paiements ; nouvelle analyse depuis le bloc de votre choix",
   "silentNotificationsDebug": "Notifications (débogage)",
   "silentDeleteWalletEntry": "Supprimer le portefeuille Silent Payments",
-  "merchantMapFilterTooltip": "Filtrer les lieux par catégorie"
+  "merchantMapFilterTooltip": "Filtrer les lieux par catégorie",
+  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}"
 }

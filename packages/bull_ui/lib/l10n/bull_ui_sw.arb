@@ -344,5 +344,6 @@
   "silentPaymentSourceSp": "Malipo kimya",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
-  "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria"
+  "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria",
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}"
 }

@@ -913,5 +913,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} هفته} other{{count} هفته}}",
   "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
   "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
-  "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی"
+  "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی",
+  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}"
 }

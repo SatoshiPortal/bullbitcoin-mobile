@@ -353,5 +353,6 @@
   "silentPaymentSourceSp": "ჩუმი გადახდა",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
-  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით"
+  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით",
+  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}"
 }

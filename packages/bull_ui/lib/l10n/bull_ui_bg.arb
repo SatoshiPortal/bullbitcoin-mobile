@@ -626,5 +626,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "Филтриране на места по категория"
+  "merchantMapFilterTooltip": "Филтриране на места по категория",
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}"
 }

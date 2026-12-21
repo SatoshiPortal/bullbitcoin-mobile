@@ -790,5 +790,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "카테고리별로 장소 필터링"
+  "merchantMapFilterTooltip": "카테고리별로 장소 필터링",
+  "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}"
 }

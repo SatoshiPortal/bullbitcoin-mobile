@@ -386,5 +386,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} тиждень} few{{count} тижні} many{{count} тижнів} other{{count} тижня}}",
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
-  "merchantMapFilterTooltip": "Фільтрувати місця за категорією"
+  "merchantMapFilterTooltip": "Фільтрувати місця за категорією",
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
 }

@@ -111,13 +111,15 @@ class SpCoinsPage extends StatelessWidget {
       ),
     };
     final outpoint = '${coin.txId}:${coin.vout}';
+    final truncatedOutpoint = StringFormatting.truncateMiddle(
+      outpoint,
+      head: 10,
+      tail: 8,
+      placeholder: '…',
+    );
+    final amount = FormatAmount.sats(coin.amountSat);
     final subtitle = loc.silentCoinSubtitle(
-      StringFormatting.truncateMiddle(
-        outpoint,
-        head: 10,
-        tail: 8,
-        placeholder: '…',
-      ),
+      truncatedOutpoint,
       coin.blockHeight != null
           ? loc.silentBlockLabel('${coin.blockHeight}')
           : loc.silentUnconfirmed,
@@ -125,9 +127,9 @@ class SpCoinsPage extends StatelessWidget {
     return BullListRow(
       leading: SpBadge(label: badgeLabel, color: badgeColor),
       title: subtitle,
-      value: FormatAmount.sats(coin.amountSat),
+      value: amount,
       showChevron: false,
-      tapLabel: loc.viewerTapToCopy,
+      tapLabel: loc.silentCoinInspectLabel(truncatedOutpoint, amount),
       onTap: () => BullIdentifierSheet.show(
         context,
         title: loc.coinsTitle,

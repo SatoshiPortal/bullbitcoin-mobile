@@ -419,5 +419,6 @@
   "silentPaymentSourceSp": "Pagamento silenzioso",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
-  "merchantMapFilterTooltip": "Filtra luoghi per categoria"
+  "merchantMapFilterTooltip": "Filtra luoghi per categoria",
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}"
 }

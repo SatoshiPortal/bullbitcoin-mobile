@@ -906,5 +906,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία"
+  "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία",
+  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}"
 }

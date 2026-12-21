@@ -2536,5 +2536,17 @@
   "merchantMapFilterTooltip": "Filter places by category",
   "@merchantMapFilterTooltip": {
     "description": "Tooltip for the merchant map filter button"
+  },
+  "silentCoinInspectLabel": "View outpoint {outpoint}, {amount}",
+  "@silentCoinInspectLabel": {
+    "description": "Silent Payments: accessibility label for a coin row that opens its full outpoint",
+    "placeholders": {
+      "outpoint": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

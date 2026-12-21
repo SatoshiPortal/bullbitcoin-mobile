@@ -379,5 +379,6 @@
   "silentPaymentSourceSp": "静默支付",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
-  "merchantMapFilterTooltip": "按类别筛选地点"
+  "merchantMapFilterTooltip": "按类别筛选地点",
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
 }

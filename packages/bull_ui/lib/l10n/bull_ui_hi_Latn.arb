@@ -919,5 +919,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
-  "merchantMapFilterTooltip": "Category ke hisaab se places filter karein"
+  "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
 }

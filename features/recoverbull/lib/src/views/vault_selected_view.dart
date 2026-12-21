@@ -77,8 +77,8 @@ class VaultSelectedView extends StatelessWidget {
                                 value: vault.id,
                                 copyLabel: MaterialLocalizations.of(context)
                                     .copyButtonLabel,
-                                copiedMessage: MaterialLocalizations.of(context)
-                                    .copyButtonLabel,
+                                copiedMessage: BullUiLocalizations.of(context)
+                                    .copiedToClipboard,
                               ),
                             ),
                           ),
@@ -272,27 +272,37 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
                       if (_files.isNotEmpty)
                         BullListGroup(
                           children: [
-                            for (final file in _files)
-                              BullListRow(
-                                title: file.name,
-                                subtitle: DateFormat('MMM dd, yyyy · HH:mm')
-                                    .format(file.createdTime.toLocal()),
-                                tapLabel: file.name,
-                                onTap: state.busy ? null : () => _select(file),
-                                showChevron: false,
-                                trailing: IconButton(
-                                  icon: const BullIcon(BullIcons.moreHoriz),
-                                  tooltip: context.loc.recoverbullMoreActions,
-                                  onPressed: state.busy
-                                      ? null
-                                      : () => _showActions(file),
-                                  style: IconButton.styleFrom(
-                                    minimumSize: const Size.square(
-                                      BullSizes.touchTarget,
+                            for (final file in _files) ...[
+                              Builder(
+                                builder: (context) {
+                                  final createdAt = DateFormat(
+                                    'MMM dd, yyyy · HH:mm',
+                                  ).format(file.createdTime.toLocal());
+                                  return BullListRow(
+                                    title: file.name,
+                                    subtitle: createdAt,
+                                    tapLabel: '${file.name}, $createdAt',
+                                    onTap: state.busy
+                                        ? null
+                                        : () => _select(file),
+                                    showChevron: false,
+                                    trailing: IconButton(
+                                      icon: const BullIcon(BullIcons.moreHoriz),
+                                      tooltip:
+                                          context.loc.recoverbullMoreActions,
+                                      onPressed: state.busy
+                                          ? null
+                                          : () => _showActions(file),
+                                      style: IconButton.styleFrom(
+                                        minimumSize: const Size.square(
+                                          BullSizes.touchTarget,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
+                            ],
                           ],
                         ),
                     ],

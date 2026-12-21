@@ -403,5 +403,6 @@
   "silentPaymentSourceSp": "Hiljainen maksu",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
-  "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan"
+  "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
 }

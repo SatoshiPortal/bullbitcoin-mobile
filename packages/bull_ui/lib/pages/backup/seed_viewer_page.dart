@@ -4,6 +4,22 @@ import 'package:material_ui/material_ui.dart';
 /// The locked-down presentation shell. Any revealed content and its privacy
 /// lifecycle are owned by the app and are not part of the preview.
 class SeedViewerPage extends StatelessWidget {
+  /// Presents a standardised confirmation sheet for seed viewer warnings and
+  /// destructive actions.
+  static Future<bool> showConfirmSheet({
+    required BuildContext context,
+    required String title,
+    required String message,
+    required String cancelLabel,
+    required String confirmLabel,
+  }) => BullConfirmSheet.show(
+    context: context,
+    title: title,
+    message: message,
+    cancelLabel: cancelLabel,
+    confirmLabel: confirmLabel,
+  );
+
   const SeedViewerPage({
     super.key,
     required this.title,

@@ -829,5 +829,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
   "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
-  "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক"
+  "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক",
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}"
 }

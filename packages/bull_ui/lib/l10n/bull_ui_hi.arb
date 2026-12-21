@@ -916,5 +916,6 @@
   "silentDurationWeeks": "{count, plural, one{{count} सप्ताह} other{{count} सप्ताह}}",
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
-  "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें"
+  "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
+  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}"
 }

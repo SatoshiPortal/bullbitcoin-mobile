@@ -876,5 +876,6 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
-  "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่"
+  "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
 }

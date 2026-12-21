@@ -344,5 +344,6 @@
   "silentPaymentSourceSp": "Thanh toán im lặng",
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
-  "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục"
+  "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục",
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}"
 }
