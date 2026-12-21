@@ -77,18 +77,19 @@ void f(dynamic m) {
 
     final counts = scanUiConsistency(tempRoot.path);
     expect(counts[('bull-ui-src-import', 'features/sample/lib/bad.dart')], 1);
-    expect(counts[('app-colors-access', 'features/sample/lib/bad.dart')], 2);
+    expect(counts[('app-theme-import', 'features/sample/lib/bad.dart')], 1);
+    expect(counts[('app-colors-access', 'features/sample/lib/bad.dart')], 1);
     expect(counts[('raw-overlay', 'features/sample/lib/bad.dart')], 2);
     expect(counts[('legacy-bull-button', 'features/sample/lib/bad.dart')], 2);
     expect(counts[('raw-text-form-field', 'features/sample/lib/bad.dart')], 1);
-    expect(counts.length, 5);
+    expect(counts.length, 6);
   });
 
-  test('enforces strict ratchet on baseline (exact pass, exceed, stale)', () {
+  test('treats baseline as ceiling (drops print notice, raises fail)', () {
     _write(
       tempRoot,
       'features/sample/lib/a.dart',
-      'void f() { TextFormField(); }\n',
+      'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
     );
     _write(
       tempRoot,
@@ -102,7 +103,7 @@ void f(dynamic m) {
     _write(
       tempRoot,
       'features/sample/lib/a.dart',
-      'void f() { TextFormField(); TextFormField(); }\n',
+      'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); TextFormField(); }\n',
     );
     expect(
       checkUiConsistency(tempRoot.path).errors,
@@ -110,11 +111,219 @@ void f(dynamic m) {
     );
 
     _write(tempRoot, 'features/sample/lib/a.dart', 'void f() {}\n');
+    final lowered = checkUiConsistency(tempRoot.path);
+    expect(lowered.errors, isEmpty);
     expect(
-      checkUiConsistency(tempRoot.path).errors,
-      contains(startsWith('stale-baseline:')),
+      lowered.notices,
+      contains(
+        'lower the baseline: raw-text-form-field\tfeatures/sample/lib/a.dart 1→0',
+      ),
     );
   });
+
+  test('resolves relative and conditional imports for bull_ui boundaries', () {
+    _write(tempRoot, 'packages/bull_ui/lib/pages/settings/rel_page.dart', '''
+import '../../src/theme/bull_theme.dart';
+import '../../bull_ui.dart';
+import '../../bull_ui.dart' if (dart.library.io) '../../app_theme.dart';
+''');
+    final counts = scanUiConsistency(tempRoot.path);
+    expect(
+      counts[(
+        'bull-ui-src-import',
+        'packages/bull_ui/lib/pages/settings/rel_page.dart',
+      )],
+      1,
+    );
+    expect(
+      counts[(
+        'app-theme-import',
+        'packages/bull_ui/lib/pages/settings/rel_page.dart',
+      )],
+      1,
+    );
+  });
+
+  test('honors import prefixes and ignores unrelated homonyms', () {
+    _write(tempRoot, 'features/sample/lib/prefixed.dart', '''
+import 'package:flutter/material.dart' as m;
+import 'package:bull_ui/bull_ui.dart' as ui;
+
+void f(dynamic context, dynamic controller) {
+  m.TextFormField();
+  ui.BullButton.big(label: 'a');
+  const ui.BullButton.small(label: 'b');
+  m.showDialog(context: context, builder: (_) => null);
+  controller.showDialog();
+}
+''');
+    _write(tempRoot, 'features/sample/lib/homonyms.dart', '''
+class TextFormField {}
+class BullButton {
+  const BullButton.big();
+}
+void showDialog() {}
+
+void f() {
+  TextFormField();
+  const BullButton.big();
+  showDialog();
+}
+''');
+    final counts = scanUiConsistency(tempRoot.path);
+    expect(
+      counts[('raw-text-form-field', 'features/sample/lib/prefixed.dart')],
+      1,
+    );
+    expect(
+      counts[('legacy-bull-button', 'features/sample/lib/prefixed.dart')],
+      2,
+    );
+    expect(counts[('raw-overlay', 'features/sample/lib/prefixed.dart')], 1);
+    expect(
+      counts.keys.where((k) => k.$2 == 'features/sample/lib/homonyms.dart'),
+      isEmpty,
+    );
+  });
+
+  test('counts root lib appColors access while allowing app_theme import', () {
+    _write(tempRoot, 'lib/app_shell.dart', '''
+import 'package:bull_ui/app_theme.dart';
+
+void f(dynamic context) {
+  final _ = context.appColors.primary;
+  final __ = AppColors.light;
+}
+''');
+    final counts = scanUiConsistency(tempRoot.path);
+    expect(counts[('app-theme-import', 'lib/app_shell.dart')], isNull);
+    expect(counts[('app-colors-access', 'lib/app_shell.dart')], 2);
+  });
+
+  test('applies directory exclusions only to repo-relative paths', () {
+    final nestedRoot = Directory('${tempRoot.path}/build/repo')
+      ..createSync(recursive: true);
+    _write(
+      nestedRoot,
+      'features/sample/lib/a.dart',
+      'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
+    );
+    _write(
+      nestedRoot,
+      'features/sample/lib/build/ignored.dart',
+      'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
+    );
+    final counts = scanUiConsistency(nestedRoot.path);
+    expect(counts[('raw-text-form-field', 'features/sample/lib/a.dart')], 1);
+    expect(
+      counts[('raw-text-form-field', 'features/sample/lib/build/ignored.dart')],
+      isNull,
+    );
+  });
+
+  test('rejects duplicate keys within one TSV with file:row diagnostic', () {
+    _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '''
+raw-text-form-field\tfeatures/sample/lib/a.dart\t1
+raw-text-form-field\tfeatures/sample/lib/a.dart\t2
+''');
+    _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
+    expect(
+      () => checkUiConsistency(tempRoot.path),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          allOf(
+            contains('ui_consistency_baseline.tsv:2'),
+            contains('Duplicate'),
+          ),
+        ),
+      ),
+    );
+  });
+
+  test('CLI exits 64 on --root without a value', () {
+    final res = Process.runSync('fvm', [
+      'dart',
+      'tools/ui_consistency_gate.dart',
+      '--root',
+    ]);
+    expect(res.exitCode, 64);
+  });
+
+  test(
+    'compare-ref rejects new keys, increases, and baseline->fm transfers',
+    () {
+      void git(List<String> args) {
+        final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
+        expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
+      }
+
+      git(['init']);
+      git(['config', 'user.name', 'Test']);
+      git(['config', 'user.email', 'test@example.com']);
+
+      _write(
+        tempRoot,
+        'features/sample/lib/a.dart',
+        'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
+      );
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n',
+      );
+      _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
+      git(['add', '.']);
+      git(['commit', '-m', 'base']);
+
+      // Lowering allowance is allowed.
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+      );
+      expect(
+        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+        isEmpty,
+      );
+
+      // Increasing allowance fails even if source matches.
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t3\n',
+      );
+      expect(
+        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+        contains(startsWith('ratchet-increase:')),
+      );
+
+      // Adding a new key fails.
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n'
+            'raw-overlay\tfeatures/sample/lib/a.dart\t1\n',
+      );
+      expect(
+        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+        contains(startsWith('ratchet-new-key:')),
+      );
+
+      // Moving a key from baseline into fm_deferrals fails.
+      _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
+      _write(
+        tempRoot,
+        'tools/ui_consistency_fm_deferrals.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n',
+      );
+      expect(
+        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+        contains(startsWith('ratchet-transfer:')),
+      );
+    },
+  );
 
   test(
     'treats fm_deferrals as ceiling-only (drops stay green, raises fail)',
