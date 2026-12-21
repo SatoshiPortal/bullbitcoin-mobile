@@ -340,4 +340,26 @@ void main() {
           'when it was requested',
     );
   });
+
+  testWidgets(
+    'revoking protection while revoke confirmation is open closes both sheets',
+    (tester) async {
+      await mount(tester);
+
+      await tester.tap(find.text(_detailsLinkText));
+      await tester.pumpAndSettle();
+      expect(find.byType(Bip85DerivationSheet), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Revoke'));
+      await tester.pumpAndSettle();
+      expect(find.text('Revoke this entry?'), findsOneWidget);
+
+      // Revoke screen protection while the confirmation sheet is on top.
+      expect(await publish(tester, permitted: false), isFalse);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Revoke this entry?'), findsNothing);
+      expect(find.byType(Bip85DerivationSheet), findsNothing);
+    },
+  );
 }

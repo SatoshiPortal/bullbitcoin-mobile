@@ -141,6 +141,16 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
 
   bool _mayCopy() => widget.canCopy() && screenPrivacyPermitted;
 
+  void _closeSheetRoute() {
+    if (!mounted || _closing) return;
+    final route = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
+    if (route == null || !route.isActive) return;
+    _closing = true;
+    navigator.popUntil((r) => identical(r, route));
+    if (navigator.canPop()) navigator.pop();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -152,10 +162,8 @@ class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
     _privacySub = screenPrivacyChanges.listen((permitted) {
       if (permitted) {
         _wasPermitted = true;
-      } else if (_wasPermitted && mounted && !_closing) {
-        _closing = true;
-        final navigator = Navigator.of(context);
-        if (navigator.canPop()) navigator.pop();
+      } else if (_wasPermitted) {
+        _closeSheetRoute();
       }
     });
   }
