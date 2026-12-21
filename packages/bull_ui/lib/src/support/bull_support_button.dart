@@ -259,7 +259,7 @@ class _CustomBigSupportButton extends StatelessWidget {
         color: textColor,
       ),
     );
-    return Semantics(
+    final accessibleButton = Semantics(
       button: true,
       enabled: !disabled,
       child: AnimatedOpacity(
@@ -298,6 +298,19 @@ class _CustomBigSupportButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Builder(
+      builder: (context) {
+        if (Overlay.maybeOf(context) == null || label.isEmpty) {
+          return accessibleButton;
+        }
+        return Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          waitDuration: const Duration(milliseconds: 500),
+          child: accessibleButton,
+        );
+      },
     );
   }
 }
