@@ -57,7 +57,6 @@ class DcaListTile extends StatelessWidget {
       message: context.loc.exchangeDcaCancelDialogMessage,
       confirmLabel: context.loc.exchangeDcaCancelDialogConfirmButton,
       cancelLabel: context.loc.exchangeDcaCancelDialogCancelButton,
-      destructive: true,
     );
     if (confirmed && context.mounted) {
       await onDeactivate();

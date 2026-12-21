@@ -776,5 +776,7 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
-  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
+  "importMnemonicSegwit": "Segwit",
+  "importMnemonicLegacy": "Legacy"
 }

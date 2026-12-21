@@ -1,3 +1,4 @@
+import 'package:bull_ui/generated/l10n/bull_ui_localizations.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/feedback/bull_shimmer.dart';
 import 'package:bull_ui/src/feedback/bull_snack_bar.dart';
@@ -66,7 +67,7 @@ class BullDetailsTableItem extends StatefulWidget {
     this.expandableChild,
     this.displayWidget,
     this.initiallyExpanded = false,
-    this.copiedMessage = 'Copied to clipboard',
+    this.copiedMessage,
     this.onCopied,
     this.onValueTap,
     this.emphasized = false,
@@ -100,8 +101,9 @@ class BullDetailsTableItem extends StatefulWidget {
   /// Whether [expandableChild] starts revealed.
   final bool initiallyExpanded;
 
-  /// Toast message shown after a successful copy.
-  final String copiedMessage;
+  /// Toast message shown after a successful copy. Falls back to the kit's
+  /// localized copied message when omitted.
+  final String? copiedMessage;
 
   /// Called after a successful copy instead of the default [BullSnackBar], for
   /// screens that confirm the copy their own way.
@@ -134,7 +136,10 @@ class _BullDetailsTableItemState extends State<BullDetailsTableItem> {
     if (onCopied != null) {
       onCopied();
     } else {
-      BullSnackBar.show(context, message: widget.copiedMessage);
+      final message =
+          widget.copiedMessage ??
+          BullUiLocalizations.of(context).copiedToClipboard;
+      BullSnackBar.show(context, message: message);
     }
   }
 

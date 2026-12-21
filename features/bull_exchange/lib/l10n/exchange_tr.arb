@@ -1278,5 +1278,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Destek ekibinin sorunu bulmasına yardımcı olur",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Dosya ekle",
-  "exchangeSupportChatAttachmentTooLarge": "Bu dosya çok büyük. Sınır 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "Bu dosya çok büyük. Sınır 10 MB.",
+  "exchangeLogOutBody": "Bu cihazda borsadan çıkış yapılacak. Mevcut emirler, AutoBuy ve yinelenen alımlar iptal edilmez."
 }

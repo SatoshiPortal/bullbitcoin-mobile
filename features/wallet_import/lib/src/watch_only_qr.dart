@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullBottomSheet, BullPickerSheet, BullUiLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -53,42 +54,37 @@ Future<Result<String?, ImportFailure>> _chooseDerivation(
     return const Err(InvalidWatchOnlyInputFailure());
   }
 
-  final options = [
-    for (final (key, label) in const [
-      ('bip84', 'Segwit (BIP84)'),
-      ('bip49', 'Nested Segwit (BIP49)'),
-      ('bip44', 'Legacy (BIP44)'),
-    ])
-      if (parsed[key] case final String descriptor)
-        (label: label, descriptor: descriptor),
+  final descriptors = [
+    for (final key in const ['bip84', 'bip49', 'bip44'])
+      if (parsed[key] case final String descriptor) (key, descriptor),
   ];
-  if (options.isEmpty) return const Err(InvalidWatchOnlyInputFailure());
-  if (options.length == 1) return Ok(options.single.descriptor);
+  if (descriptors.isEmpty) return const Err(InvalidWatchOnlyInputFailure());
+  if (descriptors.length == 1) return Ok(descriptors.single.$2);
 
-  final choice = await BullBottomSheet.show<String>(
-    context: context,
-    child: SafeArea(
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              context.loc.importWatchOnlySelectDerivation,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          for (final option in options)
-            ListTile(
-              title: Text(option.label),
-              onTap: () => Navigator.of(context).pop(option.descriptor),
-            ),
-          const SizedBox(height: 8),
-        ],
+  final loc = BullUiLocalizations.of(context);
+  final options = [
+    for (final (key, descriptor) in descriptors)
+      (
+        label: switch (key) {
+          'bip84' => '${loc.importMnemonicSegwit} (BIP84)',
+          'bip49' => '${loc.importMnemonicNestedSegwit} (BIP49)',
+          'bip44' => '${loc.importMnemonicLegacy} (BIP44)',
+          _ => throw StateError('Unsupported derivation key: $key'),
+        },
+        descriptor: descriptor,
       ),
-    ),
-  );
-  return Ok(choice);
+  ];
+  // The picker value is the labelled option, so two keys that carry the same
+  // descriptor keep their own labels.
+  final choice =
+      await BullBottomSheet.show<({String label, String descriptor})>(
+        context: context,
+        child: BullPickerSheet<({String label, String descriptor})>(
+          title: context.loc.importWatchOnlySelectDerivation,
+          options: options,
+          isSelected: (_) => false,
+          label: (option) => option.label,
+        ),
+      );
+  return Ok(choice?.descriptor);
 }

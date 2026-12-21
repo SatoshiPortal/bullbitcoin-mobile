@@ -23,14 +23,12 @@ Future<bool> confirmSettingsChange(
   required String message,
   required String confirmLabel,
   required String cancelLabel,
-  bool destructive = false,
 }) => BullConfirmDialog.show(
   context,
   title: title,
   message: message,
   confirmLabel: confirmLabel,
   cancelLabel: cancelLabel,
-  destructive: destructive,
 );
 
 Future<bool> confirmSettingsChangeInSheet(

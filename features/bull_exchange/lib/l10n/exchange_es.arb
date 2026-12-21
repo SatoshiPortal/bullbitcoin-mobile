@@ -928,5 +928,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Ayuda al soporte a encontrar el problema",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Adjuntar un archivo",
-  "exchangeSupportChatAttachmentTooLarge": "El archivo es demasiado grande. El límite es de 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "El archivo es demasiado grande. El límite es de 10 MB.",
+  "exchangeLogOutBody": "Se cerrará tu sesión en el exchange en este dispositivo. Las órdenes existentes, la compra automática y las compras recurrentes no se cancelan."
 }

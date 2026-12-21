@@ -100,6 +100,13 @@ void main() {
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.text('Log out of the Exchange?'), findsOneWidget);
+    expect(
+      find.text(
+        'You will be logged out of the Exchange on this device. '
+        'Existing orders, AutoBuy and recurring buys are not cancelled.',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(ExchangeDisableSheet),

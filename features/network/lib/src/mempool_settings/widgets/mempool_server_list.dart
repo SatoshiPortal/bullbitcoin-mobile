@@ -47,7 +47,6 @@ class MempoolServerList extends StatelessWidget {
       message: context.loc.mempoolCustomServerDeleteMessage,
       confirmLabel: context.loc.delete,
       cancelLabel: context.loc.cancel,
-      destructive: true,
     );
     if (confirmed && context.mounted) {
       await context.read<MempoolSettingsCubit>().deleteCustomServer();

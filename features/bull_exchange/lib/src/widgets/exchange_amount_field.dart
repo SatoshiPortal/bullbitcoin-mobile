@@ -103,6 +103,28 @@ class ExchangeAmountProblem extends StatelessWidget {
   );
 }
 
+/// A neutral status line under an amount, announced when it appears: work the
+/// user started is still running, so it reads as muted body text, never as an
+/// error.
+class ExchangeProgressNotice extends StatelessWidget {
+  const ExchangeProgressNotice(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: context.bullType.body.copyWith(color: context.bull.textMuted),
+      ),
+    ),
+  );
+}
+
 /// The coin of a bitcoin rail, beside a wallet or a rail in a picker, as in
 /// the Send wallet picker.
 class ExchangeRailIcon extends StatelessWidget {

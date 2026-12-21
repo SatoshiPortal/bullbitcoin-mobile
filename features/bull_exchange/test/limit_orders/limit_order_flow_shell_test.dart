@@ -2,7 +2,7 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
 import 'package:bull_exchange/src/limit_orders/limit_order_flow_shell.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -155,7 +155,21 @@ void main() {
       ),
     ]);
     final labels = await _pump(tester, verifying, []);
-    expect(find.text(labels.exchangeStepVerifying), findsOneWidget);
+    final status = find.text(labels.exchangeStepVerifying);
+    expect(status, findsOneWidget);
+    expect(
+      tester.widget<Text>(status).style?.color,
+      tester.element(status).bull.textMuted,
+    );
+    expect(
+      find.ancestor(
+        of: status,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(_buttonWidget(tester, labels.limitOrdersConfirm).disabled, isTrue);
   });
 

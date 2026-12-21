@@ -442,11 +442,12 @@ class _MessageInput extends StatelessWidget {
 
 String _shortenFileName(String fileName) {
   if (fileName.length <= 20) return fileName;
-  final extension = fileName.split('.').last;
-  final nameWithoutExt = fileName.substring(
-    0,
-    fileName.length - extension.length - 1,
-  );
+  final lastDot = fileName.lastIndexOf('.');
+  if (lastDot <= 0 || lastDot == fileName.length - 1) {
+    return '${fileName.substring(0, 15)}...${fileName.substring(fileName.length - 4)}';
+  }
+  final extension = fileName.substring(lastDot + 1);
+  final nameWithoutExt = fileName.substring(0, lastDot);
   if (nameWithoutExt.length <= 15) return fileName;
   return '${nameWithoutExt.substring(0, 15)}...$extension';
 }

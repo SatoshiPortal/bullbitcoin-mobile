@@ -448,5 +448,41 @@ void main() {
       expect(find.bySemanticsLabel('Réduire Frais'), findsOneWidget);
       semantics.dispose();
     });
+
+    testWidgets('uses localized copied message when copiedMessage is omitted', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          Builder(
+            builder: (context) => Localizations.override(
+              context: context,
+              locale: const Locale('fr'),
+              child: const Scaffold(
+                body: BullDetailsTableItem(
+                  label: 'Adresse',
+                  displayValue: 'bc1q',
+                  copyValue: 'bc1q',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Copier Adresse'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          BullUiLocalizations.of(
+            tester.element(find.byType(BullDetailsTableItem)),
+          ).copiedToClipboard,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Copied to clipboard'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+    });
   });
 }

@@ -45,20 +45,9 @@ class LogsFilterContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.bull.textMuted,
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
-          ),
-          const Gap(16),
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 0,
             children: [
               for (final severity in severities)
                 BullFilterChip.selectable(

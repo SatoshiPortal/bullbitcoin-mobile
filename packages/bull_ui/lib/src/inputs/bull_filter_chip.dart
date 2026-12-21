@@ -56,7 +56,8 @@ class BullFilterChip extends StatelessWidget {
         ],
       ),
     );
-    if (onSelected == null) {
+    final onSelect = onSelected;
+    if (onSelect == null) {
       return Tooltip(
         message: MaterialLocalizations.of(context).deleteButtonTooltip,
         child: Semantics(
@@ -75,33 +76,54 @@ class BullFilterChip extends StatelessWidget {
         ),
       );
     }
+    final isSelected = selected ?? false;
+    final accent = selectionColor ?? colors.primary;
+    final radius = BorderRadius.circular(context.bullShapes.dot);
+    // The 48 dp box takes taps around the chip; the ripple stays on the chip.
     return Semantics(
+      label: label,
       button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: () => onSelected!(!selected!),
-        borderRadius: BorderRadius.circular(context.bullShapes.dot),
-        child: Container(
-          decoration: BoxDecoration(
-            color:
-                (selected!
-                        ? (selectionColor ?? colors.primary)
-                        : colors.surface)
-                    .withValues(alpha: selected! ? 0.2 : 1),
-            border: Border.all(
-              color: selected!
-                  ? (selectionColor ?? colors.primary)
-                  : colors.border,
-            ),
-            borderRadius: BorderRadius.circular(context.bullShapes.dot),
+      selected: isSelected,
+      onTap: () => onSelect(!isSelected),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () => onSelect(!isSelected),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: kMinInteractiveDimension,
+            minHeight: kMinInteractiveDimension,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Text(
-            label,
-            style: context.bullType.label.copyWith(
-              color: selected!
-                  ? (selectionColor ?? colors.primary)
-                  : colors.onSurface,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Material(
+              color: (isSelected ? accent : colors.surface).withValues(
+                alpha: isSelected ? 0.2 : 1,
+              ),
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: radius,
+                side: BorderSide(color: isSelected ? accent : colors.border),
+              ),
+              child: InkWell(
+                excludeFromSemantics: true,
+                onTap: () => onSelect(!isSelected),
+                borderRadius: radius,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    label,
+                    style: context.bullType.label.copyWith(
+                      color: isSelected ? accent : colors.onSurface,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

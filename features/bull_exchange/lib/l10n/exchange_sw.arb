@@ -895,5 +895,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Husaidia timu ya usaidizi kupata tatizo",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Ambatisha faili",
-  "exchangeSupportChatAttachmentTooLarge": "Faili hili ni kubwa mno. Kikomo ni MB 10."
+  "exchangeSupportChatAttachmentTooLarge": "Faili hili ni kubwa mno. Kikomo ni MB 10.",
+  "exchangeLogOutBody": "Utatoka kwenye exchange kwenye kifaa hiki. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa."
 }

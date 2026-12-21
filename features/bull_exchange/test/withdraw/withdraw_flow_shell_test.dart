@@ -5,7 +5,8 @@ import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_amount_view.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
 import 'package:bull_exchange/src/withdraw/withdraw_flow_shell.dart';
-import 'package:bull_ui/bull_ui.dart' show BullActionStack, BullButton;
+import 'package:bull_ui/bull_ui.dart'
+    show BullActionStack, BullButton, BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
@@ -176,6 +177,30 @@ void main() {
           .primary
           .label,
       labels.withdrawConfirmCheckAgainButton,
+    );
+  });
+
+  testWidgets('verifying status renders as muted live text, not in error red', (
+    tester,
+  ) async {
+    final review = withdrawReviewState as WithdrawReview;
+    final labels = await _pump(
+      tester,
+      _confirming(ConfirmVerifying(review.target, 1)),
+    );
+    final statusFinder = find.text(labels.exchangeStepVerifying);
+    expect(statusFinder, findsOneWidget);
+    final text = tester.widget<Text>(statusFinder);
+    final colors = tester.element(statusFinder).bull;
+    expect(text.style?.color, colors.textMuted);
+    expect(
+      find.ancestor(
+        of: statusFinder,
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
     );
   });
 

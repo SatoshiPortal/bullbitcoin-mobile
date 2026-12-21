@@ -895,5 +895,6 @@
   "exchangeSupportChatAttachAppLogsHint": "ეხმარება მხარდაჭერას პრობლემის პოვნაში",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "ფაილის მიმაგრება",
-  "exchangeSupportChatAttachmentTooLarge": "ფაილი ძალიან დიდია. ლიმიტი 10 მბ-ია."
+  "exchangeSupportChatAttachmentTooLarge": "ფაილი ძალიან დიდია. ლიმიტი 10 მბ-ია.",
+  "exchangeLogOutBody": "ამ მოწყობილობაზე ბირჟიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება."
 }

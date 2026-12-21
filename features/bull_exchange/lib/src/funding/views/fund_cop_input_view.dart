@@ -108,7 +108,7 @@ class _FundCopInputViewState extends State<FundCopInputView> {
           children: [
             BullNotice(
               body: context.loc.fundExchangeCopDailyLimitWarning,
-              tone: BullNoticeTone.error,
+              tone: BullNoticeTone.warning,
             ),
             const Gap(24.0),
             _label(context, context.loc.fundExchangeCopSenderName),
