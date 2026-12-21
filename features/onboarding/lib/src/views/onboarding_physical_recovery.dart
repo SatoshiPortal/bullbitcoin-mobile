@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullButtonSize, BullDialog;
+import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog, BullDialog;
 import 'package:go_router/go_router.dart';
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:primitives/primitives.dart';
@@ -72,23 +71,11 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
         _dialogOpen = true;
         final proceed = await BullDialog.show<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(context.loc.onboardingScanUnavailableTitle),
-            content: Text(context.loc.onboardingScanUnavailableMessage),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.retry,
-                onPressed: () => Navigator.pop(context, false),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-              BullButton.secondary(
-                label: context.loc.onboardingContinueWithoutChecking,
-                onPressed: () => Navigator.pop(context, true),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-            ],
+          builder: (context) => BullConfirmDialog(
+            title: context.loc.onboardingScanUnavailableTitle,
+            message: context.loc.onboardingScanUnavailableMessage,
+            cancelLabel: context.loc.retry,
+            confirmLabel: context.loc.onboardingContinueWithoutChecking,
           ),
         );
         _dialogOpen = false;
@@ -101,25 +88,12 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
         _dialogOpen = true;
         final proceed = await BullDialog.show<bool>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(context.loc.emptyWalletTitle),
-            content: Text(
-              '${context.loc.emptyWalletMessage}\n\n${context.loc.emptyWalletBitcoinOnly}',
-            ),
-            actions: [
-              BullButton.secondary(
-                label: context.loc.correct,
-                onPressed: () => Navigator.pop(context, false),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-              BullButton.primary(
-                label: context.loc.continueButton,
-                onPressed: () => Navigator.pop(context, true),
-                size: BullButtonSize.small,
-                compact: true,
-              ),
-            ],
+          builder: (context) => BullConfirmDialog(
+            title: context.loc.emptyWalletTitle,
+            message:
+                '${context.loc.emptyWalletMessage}\n\n${context.loc.emptyWalletBitcoinOnly}',
+            cancelLabel: context.loc.correct,
+            confirmLabel: context.loc.continueButton,
           ),
         );
         _dialogOpen = false;
