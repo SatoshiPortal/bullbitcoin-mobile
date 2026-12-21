@@ -118,16 +118,6 @@ pages/ark_receive_frame.dart	qrLabel	fixture-logic
 pages/ark_receive_frame.dart	setState	fixture-logic
 pages/ark_receive_frame.dart	tryParse	fixture-logic
 pages/atlas_navigable_frame.dart	StatefulWidget	fixture-logic
-pages/autoswap_settings_frame.dart	*	fixture-logic
-pages/autoswap_settings_frame.dart	StatefulBuilder	fixture-logic
-pages/autoswap_settings_frame.dart	StatefulWidget	fixture-logic
-pages/autoswap_settings_frame.dart	description	fixture-logic
-pages/autoswap_settings_frame.dart	doneLabel	fixture-logic
-pages/autoswap_settings_frame.dart	error	fixture-logic
-pages/autoswap_settings_frame.dart	hint	fixture-logic
-pages/autoswap_settings_frame.dart	label	fixture-logic
-pages/autoswap_settings_frame.dart	title	fixture-logic
-pages/autoswap_settings_frame.dart	tryParse	fixture-logic
 pages/backup_data_frame.dart	createLabel	fixture-logic
 pages/backup_data_frame.dart	offTitle	fixture-logic
 pages/backup_data_frame.dart	restoreLabel	fixture-logic

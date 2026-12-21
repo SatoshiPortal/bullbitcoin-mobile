@@ -404,5 +404,40 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
   "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
-  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Automaattinen vaihto",
+  "autoswapTargetBalanceLabel": "Instant Wallet -tavoitesaldo",
+  "autoswapBaseBalanceInfoText": "Pikaisen maksulompakon saldo palaa tähän tavoitesaldoon automaattisen swapin jälkeen.",
+  "autoswapMaximumBalanceLabel": "Instant Wallet -enimmäissaldo",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap aktivoituu, kun saldosi ylittää tämän suurimman saldon.",
+  "autoswapMaxFeeLabel": "Swapin enimmäiskulu",
+  "autoswapMaxFeeInfoText": "Jos swapin kokonaiskulu ylittää asetetun prosenttiosuuden, automaattinen swap estetään",
+  "autoswapRecipientWalletLabel": "Vastaanottajan Bitcoin-lompakko",
+  "autoswapRecipientWalletPlaceholderRequired": "Valitse Bitcoin-lompakko *",
+  "autoswapRecipientWalletInfoText": "Valitse, mikä Bitcoin-lompakko vastaanottaa swapatut varat (pakollinen)",
+  "autoswapMinimumThresholdErrorBtc": "Minimisaldon raja on {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Minimisaldon raja on {amount} sat",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Maksimi-saldo on oltava vähintään kaksi kertaa tavoitesaldo.",
+  "autoswapMaximumFeeError": "Suurin kuluraja on {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

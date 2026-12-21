@@ -528,5 +528,40 @@
   "silentNotificationsDebug": "Benachrichtigungen (Debug)",
   "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen",
   "merchantMapFilterTooltip": "Orte nach Kategorie filtern",
-  "silentCoinInspectLabel": "Outpoint {outpoint} anzeigen, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} anzeigen, {amount}",
+  "swapSettingsAutoSwap": "Auto-Swap",
+  "autoswapTargetBalanceLabel": "Ziel-Guthaben Instant Wallet",
+  "autoswapBaseBalanceInfoText": "Das Guthaben deiner Sofortzahlungs-Wallet wird nach einem automatischen Swap auf diesen Zielguthaben zurückgesetzt.",
+  "autoswapMaximumBalanceLabel": "Maximales Guthaben Instant Wallet",
+  "autoswapTriggerAtBalanceInfoText": "Auto-Swap wird ausgelöst, wenn dein Guthaben diesen Höchstbetrag überschreitet.",
+  "autoswapMaxFeeLabel": "Maximale Swap-Gebühr",
+  "autoswapMaxFeeInfoText": "Wenn die gesamte Swap-Gebühr über dem festgelegten Prozentsatz liegt, wird der Auto-Swap blockiert.",
+  "autoswapRecipientWalletLabel": "Empfänger-Bitcoin-Wallet",
+  "autoswapRecipientWalletPlaceholderRequired": "Wähle eine Bitcoin-Wallet aus *",
+  "autoswapRecipientWalletInfoText": "Wähle aus, welche Bitcoin-Wallet das überwiesene Guthaben erhalten soll (erforderlich).",
+  "autoswapMinimumThresholdErrorBtc": "Mindestschwelle: {amount} BTC.",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Mindestschwelle: {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Das maximale Guthaben muss mindestens das Doppelte des Zielguthabens betragen.",
+  "autoswapMaximumFeeError": "Maximale Gebührenschwelle {threshold}%.",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

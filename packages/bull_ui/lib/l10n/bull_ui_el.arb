@@ -907,5 +907,67 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία",
-  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Αυτόματη ανταλλαγή",
+  "autoswapTargetBalanceLabel": "Στόχος υπολοίπου άμεσου πορτοφολιού",
+  "autoswapBaseBalanceInfoText": "Η άμεση ισορροπία του πορτοφόλι σας θα επιστρέψει σε αυτή την ισορροπία-στόχο μετά από ένα autoswap.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Μέγιστο υπόλοιπο άμεσου πορτοφολιού",
+  "autoswapTriggerAtBalanceInfoText": "Το Autoswap θα προκαλέσει όταν η ισορροπία σας υπερβαίνει αυτή τη μέγιστη ισορροπία.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Μέγιστο τέλος ανταλλαγής",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "Εάν το συνολικό τέλος ανταλλαγής είναι πάνω από το καθορισμένο ποσοστό, η αυτόματη ανταλλαγή θα αποκλειστεί",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Επιλέξτε ένα πορτοφόλι Bitcoin *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Επιλέξτε ποια πορτοφόλι Bitcoin θα λάβει τα μεταβιβασθέντα κεφάλαια (απαιτείται)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Το κατώτατο όριο ισορροπίας είναι {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Το κατώτατο όριο ισορροπίας είναι {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Η μέγιστη ισορροπία πρέπει να είναι τουλάχιστον 2x η ισορροπία στόχων",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "Μέγιστη αμοιβή είναι {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -626,5 +626,40 @@
   "silentNotificationsDebug": "Notificaciones (depuración)",
   "silentDeleteWalletEntry": "Eliminar billetera Silent Payments",
   "merchantMapFilterTooltip": "Filtrar lugares por categoría",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Intercambio automático",
+  "autoswapTargetBalanceLabel": "Saldo objetivo de la billetera instantánea",
+  "autoswapBaseBalanceInfoText": "El saldo de tu billetera de pagos instantáneos volverá a este saldo destino tras un auto-intercambio.",
+  "autoswapMaximumBalanceLabel": "Saldo máximo de la billetera instantánea",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap se activará cuando tu saldo supere este saldo máximo.",
+  "autoswapMaxFeeLabel": "Comisión Máxima de Intercambio",
+  "autoswapMaxFeeInfoText": "Si la comisión total de intercambio supera el porcentaje establecido, el intercambio automático será bloqueado",
+  "autoswapRecipientWalletLabel": "Billetera Bitcoin Receptora",
+  "autoswapRecipientWalletPlaceholderRequired": "Seleccione una billetera Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Elija cual billetera Bitcoin recibirá los fondos transferidos (requerido)",
+  "autoswapMinimumThresholdErrorBtc": "El umbral mínimo de saldo es {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "El umbral mínimo de saldo es {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "El saldo máximo debe ser al menos 2 veces el saldo objetivo",
+  "autoswapMaximumFeeError": "El umbral máximo de comisión es {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

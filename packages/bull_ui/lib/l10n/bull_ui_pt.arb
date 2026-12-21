@@ -411,5 +411,40 @@
   "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
   "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
   "merchantMapFilterTooltip": "Filtrar locais por categoria",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Swap automático",
+  "autoswapTargetBalanceLabel": "Saldo-alvo da carteira instantânea",
+  "autoswapBaseBalanceInfoText": "Seu saldo imediato da carteira de pagamento retornará a este equilíbrio após um autoswap.",
+  "autoswapMaximumBalanceLabel": "Saldo máximo da carteira instantânea",
+  "autoswapTriggerAtBalanceInfoText": "A troca automática será acionada quando o seu saldo ultrapassar este saldo máximo.",
+  "autoswapMaxFeeLabel": "Taxa máxima de swap",
+  "autoswapMaxFeeInfoText": "Se a taxa total do swap estiver acima da porcentagem definida, o swap automático será bloqueado",
+  "autoswapRecipientWalletLabel": "Carteira de Bitcoin",
+  "autoswapRecipientWalletPlaceholderRequired": "Selecione uma carteira Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Escolha qual carteira Bitcoin receberá os fundos transferidos (necessário)",
+  "autoswapMinimumThresholdErrorBtc": "Limite mínimo de equilíbrio é {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "O limiar mínimo de equilíbrio é {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "O equilíbrio do gatilho deve ser pelo menos 2x o equilíbrio base",
+  "autoswapMaximumFeeError": "Limite máximo de taxa é {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

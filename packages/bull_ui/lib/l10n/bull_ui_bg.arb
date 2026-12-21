@@ -627,5 +627,67 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Филтриране на места по категория",
-  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Автоматичен обмен",
+  "autoswapTargetBalanceLabel": "Целеви баланс на незабавния портфейл",
+  "autoswapBaseBalanceInfoText": "Балансът на вашия портфейл за мигновени плащания ще се върне към това целево ниво след авторазмяна.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Максимален баланс на незабавния портфейл",
+  "autoswapTriggerAtBalanceInfoText": "Авторазмяна ще се задейства, когато балансът ви надвиши този максимален баланс.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Максимална такса за обмен",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "Ако общата такса за обмен надвишава зададения процент, автоматичният обмен ще бъде блокиран",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Портфейл Bitcoin на получателя",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Изберете Bitcoin портфейл *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Изберете кой Bitcoin портфейл ще получи прехвърлените средства (задължително)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Минимален праг на баланса е {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Минимален праг на баланса е {amount} сатс",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Максималният баланс трябва да бъде поне 2 пъти целевият баланс",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "Максимален праг на таксата е {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

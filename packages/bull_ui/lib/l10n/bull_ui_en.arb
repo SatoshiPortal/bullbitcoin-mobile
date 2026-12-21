@@ -2548,5 +2548,76 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwap": "Auto swap",
+  "@swapSettingsAutoSwap": {
+    "description": "Auto swap section and switch label, also the editor title"
+  },
+  "autoswapTargetBalanceLabel": "Target Instant Wallet Balance",
+  "@autoswapTargetBalanceLabel": {
+    "description": "Label for the target instant wallet balance setting in autoswap"
+  },
+  "autoswapBaseBalanceInfoText": "Your instant payment wallet balance will return to this target balance after an autoswap.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Maximum Instant Wallet Balance",
+  "@autoswapMaximumBalanceLabel": {
+    "description": "Label for the maximum instant wallet balance setting in autoswap"
+  },
+  "autoswapTriggerAtBalanceInfoText": "Autoswap will trigger when your balance goes above this maximum balance.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Max Swap Fee",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "If total swap fee is above the set percentage, the auto-swap will be blocked",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Select a Bitcoin wallet *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Choose which Bitcoin wallet will receive the transferred funds (required)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Minimum balance threshold is {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Minimum balance threshold is {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Maximum balance must be at least 2x the target balance",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "Maximum fee threshold is {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
   }
 }

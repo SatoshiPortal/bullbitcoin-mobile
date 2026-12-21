@@ -638,5 +638,40 @@
   "silentNotificationsDebug": "Notifications (débogage)",
   "silentDeleteWalletEntry": "Supprimer le portefeuille Silent Payments",
   "merchantMapFilterTooltip": "Filtrer les lieux par catégorie",
-  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Échange automatique",
+  "autoswapTargetBalanceLabel": "Solde cible du portefeuille instantané",
+  "autoswapBaseBalanceInfoText": "Le solde de votre portefeuille de paiement instantané reviendra à ce solde cible après un échange automatique.",
+  "autoswapMaximumBalanceLabel": "Solde maximal du portefeuille instantané",
+  "autoswapTriggerAtBalanceInfoText": "L'échange automatique se déclenchera lorsque votre solde dépassera ce solde maximal.",
+  "autoswapMaxFeeLabel": "Frais d'Échange Maximum",
+  "autoswapMaxFeeInfoText": "Si les frais d'échange totaux dépassent le pourcentage défini, l'échange automatique sera bloqué",
+  "autoswapRecipientWalletLabel": "Portefeuille Bitcoin Destinataire",
+  "autoswapRecipientWalletPlaceholderRequired": "Sélectionnez un portefeuille Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Choisissez quel portefeuille Bitcoin recevra les fonds transférés (requis)",
+  "autoswapMinimumThresholdErrorBtc": "Le seuil de solde minimum est de {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Le seuil de solde minimum est de {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Le solde maximal doit être au moins égal à 2 fois le solde cible",
+  "autoswapMaximumFeeError": "Le seuil de frais maximum est de {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

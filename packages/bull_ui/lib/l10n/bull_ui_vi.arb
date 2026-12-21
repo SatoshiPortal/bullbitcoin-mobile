@@ -345,5 +345,19 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
   "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục",
-  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Hoán đổi tự động",
+  "autoswapTargetBalanceLabel": "Số dư Ví Tức thời mục tiêu",
+  "autoswapBaseBalanceInfoText": "Số dư ví thanh toán tức thời của bạn sẽ trở về số dư mục tiêu này sau khi autoswap.",
+  "autoswapMaximumBalanceLabel": "Số dư Ví Tức thời tối đa",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap sẽ được kích hoạt khi số dư của bạn vượt quá số dư tối đa này.",
+  "autoswapMaxFeeLabel": "Phí swap tối đa",
+  "autoswapMaxFeeInfoText": "Nếu tổng phí swap vượt quá phần trăm đã đặt, Auto Swap sẽ bị chặn",
+  "autoswapRecipientWalletLabel": "Ví Bitcoin nhận",
+  "autoswapRecipientWalletPlaceholderRequired": "Chọn một ví Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Chọn ví Bitcoin nào sẽ nhận số tiền được chuyển (bắt buộc)",
+  "autoswapMinimumThresholdErrorBtc": "Ngưỡng số dư tối thiểu là {amount} BTC",
+  "autoswapMinimumThresholdErrorSats": "Ngưỡng số dư tối thiểu là {amount} sats",
+  "autoswapTriggerBalanceError": "Số dư tối đa phải ít nhất gấp 2 lần số dư mục tiêu",
+  "autoswapMaximumFeeError": "Ngưỡng phí tối đa là {threshold}%"
 }

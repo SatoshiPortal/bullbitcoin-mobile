@@ -5078,13 +5078,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
     expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Show this amount in BTC').first);
-    await tester.pumpAndSettle();
     final autoswap = tester.widget<AutoSwapSettingsPage>(
       find.byType(AutoSwapSettingsPage),
     );
-    expect(autoswap.targetBalance.value, '0.0005');
-    expect(autoswap.triggerBalance.value, '0.0015');
+    expect(autoswap.targetBalance.value, '50000');
+    expect(autoswap.triggerBalance.value, '150000');
+    await tester.tap(find.bySemanticsLabel('Show this amount in BTC').first);
+    await tester.pumpAndSettle();
+    final inBtc = tester.widget<AutoSwapSettingsPage>(
+      find.byType(AutoSwapSettingsPage),
+    );
+    expect(inBtc.targetBalance.value, '0.0005');
+    expect(inBtc.triggerBalance.value, '0.0015');
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('move-swap-settings').path);
@@ -5443,75 +5448,307 @@ void main() {
     expect(tester.element(status), same(mounted));
   });
 
-  testWidgets('autoswap reports minimum and twice-target errors', (
+  testWidgets('autoswap fixture variants render sats, btc, and errors', (
     tester,
   ) async {
-    await pumpFrame(tester, frameOf('move-autoswap')(entryOf('move-autoswap')));
+    final entry = entryOf('move-autoswap');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'move-autoswap': 'btc'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    final btcPage = tester.widget<AutoSwapSettingsPage>(
+      find.byType(AutoSwapSettingsPage),
+    );
+    expect(btcPage.targetBalance.value, '0.0005');
+    expect(btcPage.triggerBalance.value, '0.0015');
+
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'move-autoswap': 'target-too-low'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(
+      find.text('Minimum balance threshold is 50000 sats'),
+      findsOneWidget,
+    );
+
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'move-autoswap': 'trigger-too-low'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(
+      find.text('Maximum balance must be at least 2x the target balance'),
+      findsOneWidget,
+    );
+
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'move-autoswap': 'fee-too-high'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(find.text('Maximum fee threshold is 10%'), findsOneWidget);
+  });
+
+  testWidgets('autoswap registered inputs select their own variant', (
+    tester,
+  ) async {
+    final entry = entryOf('move-autoswap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final page = find.byType(AutoSwapSettingsPage);
     final fields = find.descendant(
-      of: find.byType(AutoSwapSettingsPage),
+      of: page,
       matching: find.byType(EditableText),
     );
+    // Invalid registered inputs show their error.
     await tester.enterText(fields.at(0), '49999');
     await tester.pump();
     expect(
       find.text('Minimum balance threshold is 50000 sats'),
       findsOneWidget,
     );
-    await tester.enterText(fields.at(0), '50000');
     await tester.enterText(fields.at(1), '99999');
     await tester.pump();
-    expect(find.text('Minimum balance threshold is 50000 sats'), findsNothing);
     expect(
       find.text('Maximum balance must be at least 2x the target balance'),
       findsOneWidget,
     );
-    await tester.enterText(fields.at(1), '100000');
+    await tester.enterText(fields.at(2), '11');
     await tester.pump();
-    expect(
-      find.text('Maximum balance must be at least 2x the target balance'),
-      findsNothing,
-    );
+    expect(find.text('Maximum fee threshold is 10%'), findsOneWidget);
+    // Valid registered inputs show no error and keep their value.
+    await tester.enterText(fields.at(2), '5');
+    await tester.pump();
+    final valid = tester.widget<AutoSwapSettingsPage>(page);
+    expect(valid.maximumFee.value, '5');
+    expect(valid.maximumFee.maximumPercentError, isNull);
+    expect(find.text('Maximum fee threshold is 10%'), findsNothing);
+    expect(tester.widget<EditableText>(fields.at(2)).controller.text, '5');
+    await tester.enterText(fields.at(2), '1.5');
+    await tester.pump();
+    expect(tester.widget<AutoSwapSettingsPage>(page).maximumFee.value, '1.5');
   });
 
-  testWidgets('autoswap strips non-digits from the maximum fee input', (
+  testWidgets('autoswap keeps an unrecognized input without an error', (
     tester,
   ) async {
     final entry = entryOf('move-autoswap');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     final page = find.byType(AutoSwapSettingsPage);
-    final field = find
-        .descendant(of: page, matching: find.byType(EditableText))
-        .at(2);
-    await tester.enterText(field, 'a1.0%');
+    final fields = find.descendant(
+      of: page,
+      matching: find.byType(EditableText),
+    );
+    // Typing progressively never shows an arbitrary error.
+    for (final text in ['4', '49', '499', '4999']) {
+      await tester.enterText(fields.at(0), text);
+      await tester.pump();
+      final current = tester.widget<AutoSwapSettingsPage>(page);
+      expect(current.targetBalance.value, text);
+      expect(current.targetBalance.minimumSatsError, isNull);
+      expect(current.triggerBalance.tooLowError, isFalse);
+      expect(current.maximumFee.maximumPercentError, isNull);
+      expect(tester.widget<EditableText>(fields.at(0)).controller.text, text);
+    }
+    await tester.enterText(fields.at(2), '7.25');
     await tester.pump();
-    expect(tester.widget<AutoSwapSettingsPage>(page).maximumFee.value, '10');
-    expect(tester.widget<EditableText>(field).controller.text, '10');
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Maximum fee threshold is 10%'), findsNothing);
+    final fee = tester.widget<AutoSwapSettingsPage>(page);
+    expect(fee.maximumFee.value, '7.25');
+    expect(fee.maximumFee.maximumPercentError, isNull);
+    expect(find.textContaining('threshold'), findsNothing);
+    // A registered input afterwards selects its variant again.
+    await tester.enterText(fields.at(0), '49999');
+    await tester.pump();
+    expect(
+      find.text('Minimum balance threshold is 50000 sats'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('autoswap rejects a maximum fee above 10 percent after editing', (
+  // Every edit keeps the other fields, the unit and the recipient: the page
+  // shows what the edits so far left, whatever their order.
+  final autoswapEdits = <String, void Function(_AutoswapState state)>{
+    'fee 5%': (state) => state.ceiling = ('five', ''),
+    'fee 11%': (state) => state.ceiling = ('high', ''),
+    'fee 7.25%': (state) => state.ceiling = ('input', '7.25'),
+    'target below minimum': (state) => state.target = ('low', ''),
+    'target 60000': (state) => state.target = ('input', '60000'),
+    'trigger below 2x': (state) => state.trigger = ('low', ''),
+    'trigger 175000': (state) => state.trigger = ('input', '175000'),
+    'reserve recipient': (state) => state.reserve = true,
+    'unit toggle': (state) => state.btc = !state.btc,
+  };
+
+  Future<void> applyAutoswapEdit(
+    WidgetTester tester,
+    String edit,
+    _AutoswapState state,
+  ) async {
+    final page = find.byType(AutoSwapSettingsPage);
+    final fields = find.descendant(
+      of: page,
+      matching: find.byType(EditableText),
+    );
+    final current = tester.widget<AutoSwapSettingsPage>(page);
+    // The registered text of an entry depends on the unit shown right now.
+    final btc = state.btc;
+    switch (edit) {
+      case 'fee 5%':
+        await tester.enterText(fields.at(2), '5');
+      case 'fee 11%':
+        await tester.enterText(fields.at(2), '11');
+      case 'fee 7.25%':
+        await tester.enterText(fields.at(2), '7.25');
+      case 'target below minimum':
+        await tester.enterText(fields.at(0), btc ? '0.00049999' : '49999');
+      case 'target 60000':
+        await tester.enterText(fields.at(0), '60000');
+      case 'trigger below 2x':
+        await tester.enterText(fields.at(1), btc ? '0.00099999' : '99999');
+      case 'trigger 175000':
+        await tester.enterText(fields.at(1), '175000');
+      case 'reserve recipient':
+        current.wallet.onChanged.call('reserve');
+      case 'unit toggle':
+        current.onToggleUnit();
+    }
+    await tester.pump();
+    autoswapEdits[edit]?.call(state);
+  }
+
+  void expectAutoswap(WidgetTester tester, _AutoswapState state, String why) {
+    final page = tester.widget<AutoSwapSettingsPage>(
+      find.byType(AutoSwapSettingsPage),
+    );
+    final btc = state.btc;
+    expect(page.unit, btc ? BitcoinUnit.btc : BitcoinUnit.sats, reason: why);
+    expect(page.wallet.value, state.reserve ? 'reserve' : 'savings');
+    expect(page.targetBalance.value, switch (state.target) {
+      ('low', _) => btc ? '0.00049999' : '49999',
+      ('input', final text) => text,
+      _ => btc ? '0.0005' : '50000',
+    }, reason: why);
+    expect(
+      page.targetBalance.minimumSatsError,
+      state.target.$1 == 'low' ? 50000 : null,
+      reason: why,
+    );
+    expect(page.triggerBalance.value, switch (state.trigger) {
+      ('low', _) => btc ? '0.00099999' : '99999',
+      ('input', final text) => text,
+      _ => btc ? '0.0015' : '150000',
+    }, reason: why);
+    expect(page.triggerBalance.tooLowError, state.trigger.$1 == 'low');
+    expect(page.maximumFee.value, switch (state.ceiling) {
+      ('five', _) => '5',
+      ('high', _) => '11',
+      ('input', final text) => text,
+      _ => '1.5',
+    }, reason: why);
+    expect(
+      page.maximumFee.maximumPercentError,
+      state.ceiling.$1 == 'high' ? 10 : null,
+      reason: why,
+    );
+    final fields = find.descendant(
+      of: find.byType(AutoSwapSettingsPage),
+      matching: find.byType(EditableText),
+    );
+    expect(
+      tester.widget<EditableText>(fields.at(0)).controller.text,
+      page.targetBalance.value,
+    );
+    expect(
+      tester.widget<EditableText>(fields.at(2)).controller.text,
+      page.maximumFee.value,
+    );
+  }
+
+  testWidgets('autoswap keeps every earlier edit after any two edits', (
     tester,
   ) async {
-    final entry = entryOf('move-swap-settings');
+    final entry = entryOf('move-autoswap');
+    for (final first in autoswapEdits.keys) {
+      for (final second in autoswapEdits.keys) {
+        if (first == second) continue;
+        await pumpFrame(tester, frameOf(entry.id)(entry));
+        final state = _AutoswapState();
+        await applyAutoswapEdit(tester, first, state);
+        await applyAutoswapEdit(tester, second, state);
+        expectAutoswap(tester, state, '$first, then $second');
+      }
+    }
+  });
+
+  testWidgets('autoswap keeps a fee, a target, the recipient and the unit', (
+    tester,
+  ) async {
+    final entry = entryOf('move-autoswap');
+    final edits = [
+      'fee 5%',
+      'target 60000',
+      'reserve recipient',
+      'unit toggle',
+      'trigger 175000',
+    ];
+    void orders(List<String> chosen, List<List<String>> out) {
+      if (chosen.length == edits.length) {
+        out.add([...chosen]);
+        return;
+      }
+      for (final edit in edits) {
+        if (chosen.contains(edit)) continue;
+        orders([...chosen, edit], out);
+      }
+    }
+
+    final sequences = <List<String>>[];
+    orders([], sequences);
+    expect(sequences, hasLength(120));
+    for (final sequence in sequences) {
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      final state = _AutoswapState();
+      for (final edit in sequence) {
+        await applyAutoswapEdit(tester, edit, state);
+        expectAutoswap(tester, state, sequence.join(', '));
+      }
+    }
+  });
+
+  testWidgets('autoswap recipient wallet is chosen through the selector', (
+    tester,
+  ) async {
+    final entry = entryOf('move-autoswap');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    await tester.tap(find.text('Auto swap settings'));
-    await tester.pumpAndSettle();
     final page = find.byType(AutoSwapSettingsPage);
-    final field = find
-        .descendant(of: page, matching: find.byType(EditableText))
-        .at(2);
-    final error = find.text('Maximum fee threshold is 10%');
-    await tester.enterText(field, '11');
-    await tester.pump(const Duration(milliseconds: 499));
-    expect(error, findsNothing);
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(error, findsOneWidget);
-    await tester.enterText(field, '10');
-    await tester.pump();
-    expect(error, findsNothing);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(error, findsNothing);
+    expect(tester.widget<AutoSwapSettingsPage>(page).wallet.value, 'savings');
+    final selector = find.byType(BullDropdown<String>);
+    await tester.ensureVisible(selector);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitcoin Reserve').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AutoSwapSettingsPage>(page).wallet.value, 'reserve');
+    expect(find.text('Bitcoin Reserve'), findsWidgets);
+    await tester.ensureVisible(selector);
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Secure Bitcoin').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AutoSwapSettingsPage>(page).wallet.value, 'savings');
   });
 
   testWidgets('merged swaps settings hides only the editor when switched off', (
@@ -6230,3 +6467,12 @@ class _NavigatesAwayState extends State<_NavigatesAway> {
 Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is BullButton && widget.label == label,
 );
+
+/// What the autoswap page shows after the edits so far.
+final class _AutoswapState {
+  bool btc = false;
+  bool reserve = false;
+  (String, String) target = ('normal', '');
+  (String, String) trigger = ('normal', '');
+  (String, String) ceiling = ('normal', '');
+}

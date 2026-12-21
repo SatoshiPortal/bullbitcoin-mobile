@@ -13,6 +13,7 @@ class AtlasWalletSession extends ChangeNotifier {
   bool _silentAutoScan = true;
   bool _silentHasScanned = true;
   bool _electrumFees = false;
+  final Map<String, String> _autoswapTyped = {};
   final _frozen = <String, Set<String>>{
     demoBitcoinWalletId: {'sample-reserve'},
   };
@@ -23,7 +24,17 @@ class AtlasWalletSession extends ChangeNotifier {
   bool get silentAutoScan => _silentAutoScan;
   bool get silentHasScanned => _silentHasScanned;
   bool get electrumFees => _electrumFees;
+
+  /// The text last typed in each autoswap field, by field name.
+  Map<String, String> get autoswapTyped => Map.unmodifiable(_autoswapTyped);
   String get feeSourceLabel => _electrumFees ? 'Electrum' : 'Mempool';
+
+  /// Keeps the text typed in an autoswap field that no registered entry matches.
+  void typeAutoswap(String field, String text) {
+    if (_autoswapTyped[field] == text) return;
+    _autoswapTyped[field] = text;
+    notifyListeners();
+  }
 
   set electrumFees(bool value) {
     if (_electrumFees == value) return;

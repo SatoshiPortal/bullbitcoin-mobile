@@ -235,7 +235,13 @@ export 'pages/move/ark_swap_page.dart' show ArkSwapPage;
 export 'pages/move/swap_advanced_options_content.dart'
     show SwapAdvancedOptionsContent;
 export 'pages/move/autoswap_settings_page.dart'
-    show AutoSwapFieldData, AutoSwapSettingsPage, AutoSwapWalletFieldData;
+    show
+        AutoSwapMaxFeeFieldData,
+        AutoSwapSettingsPage,
+        AutoSwapTargetFieldData,
+        AutoSwapTriggerFieldData,
+        AutoSwapWalletFieldData,
+        AutoSwapWalletOption;
 export 'pages/move/payment_destination_content.dart'
     show PaymentDestinationContent;
 export 'pages/move/swap_confirm_page.dart'

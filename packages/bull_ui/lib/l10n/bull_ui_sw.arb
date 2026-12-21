@@ -345,5 +345,19 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
   "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria",
-  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Swap kiotomatiki",
+  "autoswapTargetBalanceLabel": "Salio Lengwa la Pochi ya Papo Hapo",
+  "autoswapBaseBalanceInfoText": "Salio la pochi yako ya malipo ya papo hapo litarudi kwenye salio hili lengwa baada ya autoswap.",
+  "autoswapMaximumBalanceLabel": "Salio la Juu Zaidi la Pochi ya Papo Hapo",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap itaanzishwa wakati salio lako linapozidi salio hili la juu zaidi.",
+  "autoswapMaxFeeLabel": "Ada ya Juu Zaidi ya Swap",
+  "autoswapMaxFeeInfoText": "Ikiwa jumla ya ada ya swap ni zaidi ya asilimia iliyowekwa, auto swap itazuiwa",
+  "autoswapRecipientWalletLabel": "Pochi ya Bitcoin ya Mpokeaji",
+  "autoswapRecipientWalletPlaceholderRequired": "Chagua pochi ya Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Chagua pochi gani ya Bitcoin itapokea fedha zilizohamishwa (inahitajika)",
+  "autoswapMinimumThresholdErrorBtc": "Kikomo cha chini cha salio ni BTC {amount}",
+  "autoswapMinimumThresholdErrorSats": "Kikomo cha chini cha salio ni sats {amount}",
+  "autoswapTriggerBalanceError": "Salio la juu zaidi lazima liwe angalau mara 2 ya salio lengwa",
+  "autoswapMaximumFeeError": "Kikomo cha juu cha ada ni {threshold}%"
 }

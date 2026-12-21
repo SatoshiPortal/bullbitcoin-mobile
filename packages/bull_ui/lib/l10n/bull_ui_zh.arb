@@ -380,5 +380,40 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
   "merchantMapFilterTooltip": "按类别筛选地点",
-  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}",
+  "swapSettingsAutoSwap": "自动兑换",
+  "autoswapTargetBalanceLabel": "目标即时钱包余额",
+  "autoswapBaseBalanceInfoText": "在自动换币后，您的即时支付钱包余额将恢复到该目标余额。",
+  "autoswapMaximumBalanceLabel": "最大即时钱包余额",
+  "autoswapTriggerAtBalanceInfoText": "当您的余额超过此最大余额时，自动换币将触发。",
+  "autoswapMaxFeeLabel": "最高 Swap 费用",
+  "autoswapMaxFeeInfoText": "如果 Swap 总费用高于设定的百分比，Auto Swap 将被阻止",
+  "autoswapRecipientWalletLabel": "Recipient Wallet",
+  "autoswapRecipientWalletPlaceholderRequired": "选择一个比特币钱包 *",
+  "autoswapRecipientWalletInfoText": "选择接收转账资金的比特币钱包（必选）",
+  "autoswapMinimumThresholdErrorBtc": "最低平衡门槛值为{amount}BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "最低平衡门槛值为{amount}克拉",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "最大余额必须至少为目标余额的两倍。",
+  "autoswapMaximumFeeError": "最高限额为{threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

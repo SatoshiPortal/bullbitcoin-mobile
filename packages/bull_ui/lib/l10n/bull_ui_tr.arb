@@ -903,5 +903,67 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele",
-  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "swapSettingsAutoSwap": "Otomatik takas",
+  "autoswapTargetBalanceLabel": "Hedef Anlık Cüzdan Bakiyesi",
+  "autoswapBaseBalanceInfoText": "Anında ödeme cüzdan bakiyeniz bu hedef dengesine bir otoswap sonra geri dönecektir.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Maksimum Anlık Cüzdan Bakiyesi",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap, bakiyenizin bu maksimum dengenin üzerinde gittiğinde tetiklenecektir.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Maks. Takas Ücreti",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "Toplam takas ücreti belirlenen yüzdenin üzerindeyse otomatik takas engellenecektir",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Güvenilir Bitcoin Cüzdanı",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Bir Bitcoin cüzdanı seçin *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Bitcoin cüzdanının transfer edilen fonları alacağını seçin (required)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Asgari denge eşi {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Asgari denge eşi {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Maksimum denge en az 2x hedef dengesi olmalıdır",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "En yüksek ücret eşi {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -917,5 +917,67 @@
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
   "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
-  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}"
+  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}",
+  "swapSettingsAutoSwap": "ऑटो स्वैप",
+  "autoswapTargetBalanceLabel": "लक्षित Instant Wallet बैलेंस",
+  "autoswapBaseBalanceInfoText": "आपका तत्काल भुगतान वॉलेट बैलेंस ऑटोस्वैप के बाद इस लक्ष्य संतुलन में वापस आ जाएगा।।",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "अधिकतम Instant Wallet बैलेंस",
+  "autoswapTriggerAtBalanceInfoText": "जब आपका शेष राशि इस अधिकतम शेष राशि से ऊपर हो जाता है तो ऑटोस्वैप ट्रिगर होगा।।",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "अधिकतम स्वैप शुल्क",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "यदि कुल स्वैप शुल्क निर्धारित प्रतिशत से अधिक है, तो ऑटो-स्वैप रोक दिया जाएगा",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Bitcoin Wallet",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "चुनें कि कौन से बिटकॉइन वॉलेट को हस्तांतरित फंड (आवश्यक) प्राप्त होंगे।",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "न्यूनतम शेष राशि है {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "न्यूनतम शेष राशि है {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "न्यूनतम शेष राशि न्यूनतम 2x होना चाहिए",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "अधिकतम सीमा शुल्क है {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -778,5 +778,67 @@
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
   "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "swapSettingsAutoSwap": "Automatický swap",
+  "autoswapTargetBalanceLabel": "Cílový zůstatek okamžité peněženky",
+  "autoswapBaseBalanceInfoText": "Po autoswapu se vrátí vaše okamžitý zůstatek platební peněženky.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Maximální zůstatek okamžité peněženky",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap spustí, když vaše zůstatek přesahuje tuto maximální rovnováhu.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Max. poplatek za swap",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "Pokud celkový poplatek za swap překročí nastavené procento, automatický swap bude zablokován",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Pomocné Bitcoin Peněženka",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Vyberte peněženku Bitcoin *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Vyberte, která Bitcoin peněženka obdrží převedené prostředky (vyžadováno)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Minimální prahová hodnota je {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Minimální prahová hodnota je {amount} sedí",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Maximální zůstatek musí být nejméně 2x cílová rovnováha",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "Maximální prahová hodnota je {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

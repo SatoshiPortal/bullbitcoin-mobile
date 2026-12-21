@@ -414,5 +414,40 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
   "merchantMapFilterTooltip": "Фильтровать места по категории",
-  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Автосвоп",
+  "autoswapTargetBalanceLabel": "Целевой баланс мгновенного кошелька",
+  "autoswapBaseBalanceInfoText": "Баланс вашего мгновенного платежного кошелька вернется к этому целевому балансу после автоматического обмена.",
+  "autoswapMaximumBalanceLabel": "Максимальный баланс мгновенного кошелька",
+  "autoswapTriggerAtBalanceInfoText": "Автообмен сработает, когда ваш баланс превысит этот максимальный баланс.",
+  "autoswapMaxFeeLabel": "Максимальная комиссия за своп",
+  "autoswapMaxFeeInfoText": "Если общая комиссия за своп превышает заданный процент, автосвоп будет заблокирован",
+  "autoswapRecipientWalletLabel": "Реципиент Bitcoin Wallet",
+  "autoswapRecipientWalletPlaceholderRequired": "Выберите биткойн-кошелек*",
+  "autoswapRecipientWalletInfoText": "Выберите, какой биткойн-кошелек получит переведенные средства (требуется)",
+  "autoswapMinimumThresholdErrorBtc": "Минимальный порог баланса {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Минимальный порог баланса - {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Максимальный баланс должен быть не менее чем в два раза больше целевого баланса.",
+  "autoswapMaximumFeeError": "Максимальный порог платы {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

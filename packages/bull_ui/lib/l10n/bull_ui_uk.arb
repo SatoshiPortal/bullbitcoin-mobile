@@ -387,5 +387,40 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
   "merchantMapFilterTooltip": "Фільтрувати місця за категорією",
-  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Автообмін",
+  "autoswapTargetBalanceLabel": "Цільовий баланс миттєвого гаманця",
+  "autoswapBaseBalanceInfoText": "==WEBLATE_PART==\nБаланс вашого гаманця миттєвих платежів повернеться до цього цільового балансу після автообміну.",
+  "autoswapMaximumBalanceLabel": "Максимальний баланс миттєвого гаманця",
+  "autoswapTriggerAtBalanceInfoText": "Автообмін ініціюватиметься, коли ваш баланс перевищить цей максимальний баланс.",
+  "autoswapMaxFeeLabel": "Макс. комісія обміну",
+  "autoswapMaxFeeInfoText": "Якщо загальна комісія обміну перевищує встановлений відсоток, автообмін буде заблоковано",
+  "autoswapRecipientWalletLabel": "Отримувач Bitcoin Wallet",
+  "autoswapRecipientWalletPlaceholderRequired": "Виберіть гаманець Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Виберіть який гаманець Bitcoin отримає передані кошти (обов'язково)",
+  "autoswapMinimumThresholdErrorBtc": "Мінімальний поріг балансу {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Мінімальний поріг балансу {amount} сати",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Максимальний баланс повинен бути щонайменше у 2 рази більшим за цільовий баланс.",
+  "autoswapMaximumFeeError": "Максимальний термін оплати {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

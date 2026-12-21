@@ -354,5 +354,19 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
   "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით",
-  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}"
+  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "ავტომატური სვაპი",
+  "autoswapTargetBalanceLabel": "მყისიერი საფულის სამიზნე ბალანსი",
+  "autoswapBaseBalanceInfoText": "თქვენი Instant Payments საფულის ბალანსი დაუბრუნდება ამ სამიზნე ბალანსს autoswap-ის შემდეგ.",
+  "autoswapMaximumBalanceLabel": "მყისიერი საფულის მაქსიმალური ბალანსი",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap ინიცირდება, როცა თქვენი ბალანსი გადააჭარბებს ამ მაქსიმალურ ბალანსს.",
+  "autoswapMaxFeeLabel": "სვაპის მაქსიმალური საკომისიო",
+  "autoswapMaxFeeInfoText": "თუ ჯამური სვაპის საკომისიო აღემატება დაყენებულ პროცენტს, ავტომატური სვაპი დაიბლოკება",
+  "autoswapRecipientWalletLabel": "მიმღები Bitcoin საფულე",
+  "autoswapRecipientWalletPlaceholderRequired": "აირჩიეთ Bitcoin საფულე *",
+  "autoswapRecipientWalletInfoText": "აირჩიეთ, რომელი Bitcoin საფულე მიიღებს გადარიცხულ თანხას (სავალდებულო)",
+  "autoswapMinimumThresholdErrorBtc": "მინიმალური ბალანსის ზღვარია {amount} BTC",
+  "autoswapMinimumThresholdErrorSats": "მინიმალური ბალანსის ზღვარია {amount} sats",
+  "autoswapTriggerBalanceError": "მაქსიმალური ბალანსი უნდა იყოს სამიზნე ბალანსზე მინიმუმ 2-ჯერ მეტი",
+  "autoswapMaximumFeeError": "მაქსიმალური საკომისიოს ზღვარია {threshold}%"
 }

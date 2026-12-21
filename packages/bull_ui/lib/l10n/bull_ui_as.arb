@@ -830,5 +830,67 @@
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
   "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক",
-  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}"
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}",
+  "swapSettingsAutoSwap": "স্বয়ংক্ৰিয় swap",
+  "autoswapTargetBalanceLabel": "লক্ষ্য Instant Wallet বেলেন্স",
+  "autoswapBaseBalanceInfoText": "এটা autoswap ৰ পিছত আপোনাৰ instant payment ৱালেটৰ বেলেঞ্চ এই লক্ষ্য বেলেঞ্চলৈ ঘূৰি আহিব।",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "সৰ্বাধিক Instant Wallet বেলেন্স",
+  "autoswapTriggerAtBalanceInfoText": "আপোনাৰ বেলেঞ্চ এই সৰ্বোচ্চ বেলেঞ্চৰ ওপৰলৈ গ'লে Autoswap সক্ৰিয় হ'ব।",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "সৰ্বাধিক Swap ফী",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "মুঠ Swap ফী নিৰ্ধাৰিত শতাংশতকৈ বেছি হ'লে স্বয়ংক্ৰিয় Swap অৱৰুদ্ধ কৰা হ'ব",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "প্ৰাপক Bitcoin ৱালেট",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "এটা Bitcoin ৱালেট বাছনি কৰক *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "কোনটো Bitcoin ৱালেটে স্থানান্তৰিত পুঁজি গ্ৰহণ কৰিব সেইটো বাছনি কৰক (প্ৰয়োজনীয়)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "ন্যূনতম বেলেঞ্চ সীমা হ'ল {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "ন্যূনতম বেলেঞ্চ সীমা হ'ল {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "সৰ্বোচ্চ বেলেঞ্চ লক্ষ্য বেলেঞ্চৰ কমেও ২গুণ হ'ব লাগিব",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "সৰ্বোচ্চ মাচুল সীমা হ'ল {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -420,5 +420,40 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
   "merchantMapFilterTooltip": "Filtra luoghi per categoria",
-  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}",
+  "swapSettingsAutoSwap": "Swap automatico",
+  "autoswapTargetBalanceLabel": "Saldo obiettivo del portafoglio istantaneo",
+  "autoswapBaseBalanceInfoText": "Dopo un trasferimento automatico, il saldo del tuo portafoglio Pagamenti istantanei tornerà a questo saldo obiettivo.",
+  "autoswapMaximumBalanceLabel": "Saldo massimo del portafoglio istantaneo",
+  "autoswapTriggerAtBalanceInfoText": "Il trasferimento automatico si attiva quando il tuo saldo supera questo saldo massimo.",
+  "autoswapMaxFeeLabel": "Commissione massima di swap",
+  "autoswapMaxFeeInfoText": "Se la commissione di swap totale è superiore alla percentuale impostata, lo swap automatico sarà bloccato",
+  "autoswapRecipientWalletLabel": "Portafoglio Bitcoin di destinazione",
+  "autoswapRecipientWalletPlaceholderRequired": "Seleziona un portafoglio Bitcoin *",
+  "autoswapRecipientWalletInfoText": "Scegliere quale portafoglio Bitcoin riceverà i fondi trasferiti (richiesto)",
+  "autoswapMinimumThresholdErrorBtc": "Il saldo minimo è {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Il saldo minimo è {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Il saldo massimo deve essere almeno il doppio del saldo obiettivo",
+  "autoswapMaximumFeeError": "La soglia massima della commissione è {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  }
 }
