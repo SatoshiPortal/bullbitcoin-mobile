@@ -36,6 +36,26 @@ final _directive = RegExp(
   multiLine: true,
 );
 
+/// Pages currently modified by active Field Manual PRs (#3889, #3891, #3890).
+/// Remove an entry once its owning PR cleans up its boundary import. This is
+/// a ceiling allowlist: removing an import early does not fail this test.
+const Set<String> _fmInternalImportAllowlist = {
+  'lib/pages/onboarding/onboarding_physical_recovery_page.dart',
+  'lib/pages/settings/log_settings_page.dart',
+  'lib/pages/settings/network_settings_page.dart',
+  'lib/pages/settings/payjoin_settings_page.dart',
+  'lib/pages/settings/settings_list_page.dart',
+};
+
+/// Non-FM pages temporarily keeping a single `src/` import because exporting
+/// `BullRefreshLineAnchor` / `picker_choice.dart` from `bull_ui.dart` triggers
+/// fatal `unnecessary_import` infos inside the 3 FM settings pages above.
+const Set<String> _deferredUntilFmBarrelExport = {
+  'lib/pages/coins/coins_page.dart',
+  'lib/pages/exchange/exchange_dashboard_page.dart',
+  'lib/pages/tools/price_chart_content.dart',
+};
+
 void main() {
   // The workspace can run this test from the app root or the member.
   final cwd = Directory.current.path;
@@ -85,7 +105,17 @@ void main() {
         }
         if (!uri.startsWith('package:')) continue;
         final name = uri.substring('package:'.length).split('/').first;
-        if (name == 'bull_ui') continue;
+        if (name == 'bull_ui') {
+          final isInternal =
+              uri.startsWith('package:bull_ui/src/') ||
+              uri == 'package:bull_ui/app_theme.dart';
+          if (isInternal &&
+              !_fmInternalImportAllowlist.contains(relative) &&
+              !_deferredUntilFmBarrelExport.contains(relative)) {
+            offenders.add('$relative imports internal $uri');
+          }
+          continue;
+        }
         if (!_allowedPackages.contains(name)) {
           offenders.add('$relative imports package:$name/...');
         }
