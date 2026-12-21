@@ -203,9 +203,9 @@ class _BullSnackBarContent extends StatelessWidget {
           const SizedBox(width: 8),
           Semantics(
             button: true,
-            child: InkWell(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: onAction,
-              borderRadius: BorderRadius.circular(context.bullShapes.button),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   minWidth: BullSizes.touchTarget,
