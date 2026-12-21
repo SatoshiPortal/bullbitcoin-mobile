@@ -37,6 +37,76 @@ List<Offset> _rib(double r, double from, double to, [int samples = 32]) => [
       : (math.pi - start - width, math.pi - start);
 }
 
+// Times are in seconds from the start of Ready.
+// The last 350 ms hold the finished pose before startup resumes.
+const _firstPair = .475;
+const _lastPair = .995;
+const _stoneRise = .14;
+const _pillarStart = _lastPair + _stoneRise;
+const _archFlash = _pillarStart + .32;
+const _pendulumFlash = _archFlash + .28;
+const _pendulumStop = _pendulumFlash - .025;
+const _pendulumPeak = _pendulumFlash + .12;
+const _pendulumEnd = _pendulumPeak + .38;
+const appSetupSuccessDuration = _pendulumEnd + .35;
+
+// Owners alternate from the feet toward the crown.
+// Reverse each side independently so each pair shares a beat.
+// In even rows, light the extra left stone between the last two pairs.
+double _stoneStart(int index, int count) {
+  final pairs = (count - 1) ~/ 2;
+  final side = index.isEven ? count ~/ 2 : pairs;
+  final rank = side - 1 - index ~/ 2;
+  if (pairs < 2) return rank == 0 ? _firstPair : _lastPair;
+  final last = pairs - 1;
+  final beat = side > pairs && rank == last ? last - .5 : math.min(rank, last);
+  return _lerp(_firstPair, _lastPair, beat / last);
+}
+
+// Continue the swing from whatever phase startup reached.
+// Aim for the nearest centre crossing and brake over the last 92 ms.
+double _finishingSwing(double time, double elapsed) {
+  if (elapsed >= _pendulumStop) return 0;
+  const speed = 2.6, ramp = .19, brake = .092;
+  final start = (time - elapsed) * speed;
+  final target = ((start + speed * _pendulumStop) / math.pi).round() * math.pi;
+  final rate =
+      (target - start - speed * ramp / 2) /
+      (_pendulumStop - (ramp + brake) / 2);
+  final remaining = _pendulumStop - elapsed;
+  final phase = elapsed < ramp
+      ? time * speed + (rate - speed) * elapsed * elapsed / (2 * ramp)
+      : remaining < brake
+      ? target - rate * remaining * remaining / (2 * brake)
+      : start + (speed - rate) * ramp / 2 + rate * elapsed;
+  return math.sin(phase);
+}
+
+void _setupGlow(
+  Canvas c,
+  Offset centre,
+  double radius,
+  Color color,
+  double strength,
+) {
+  if (strength <= 0) return;
+  c.drawCircle(
+    centre,
+    radius,
+    Paint()
+      ..shader = Gradient.radial(
+        centre,
+        radius,
+        [
+          _alpha(color, strength),
+          _alpha(color, strength * .45),
+          _alpha(color, 0),
+        ],
+        const [0, .4, 1],
+      ),
+  );
+}
+
 void _appSetup(
   Canvas c,
   BullPaymentPhase phase,
@@ -55,6 +125,15 @@ void _appSetup(
   final rowCount = n > 24 ? 2 : 1;
   final split = (n + 1) ~/ 2;
   final done = phase == BullPaymentPhase.success && !d.fault;
+  final completeRing = n > 0 && d.admitted == n;
+  final finishing = done && completeRing;
+  final pillarTop = n == 0 ? 322.0 : 323.4;
+  final fill = finishing ? _progress(e, _pillarStart, _archFlash) : 0.0;
+  final flash = finishing
+      ? _ease(_progress(e, _archFlash - .045, _archFlash)) *
+            (1 - _ease(_progress(e, _archFlash, _pendulumFlash)))
+      : 0.0;
+  final glow = flash > 0 ? Path() : null;
   final finalizing = d.phases.any(
     (phase) => phase.indeterminate && phase.state == BullSetupPhaseState.active,
   );
@@ -86,15 +165,20 @@ void _appSetup(
       [
         Offset(end, 440),
         Offset(end + 6, 434),
-        Offset(end + 6, 316),
-        Offset(end, 322),
+        Offset(end + 6, pillarTop - 6),
+        Offset(end, pillarTop),
       ],
       _alpha(p.gray, .45),
       1,
     );
     _line(
       c,
-      [Offset(x, 440), Offset(x, 322), Offset(end, 322), Offset(end, 440)],
+      [
+        Offset(x, 440),
+        Offset(x, pillarTop),
+        Offset(end, pillarTop),
+        Offset(end, 440),
+      ],
       structure,
       1.4,
     );
@@ -105,6 +189,22 @@ void _appSetup(
         _alpha(p.gray, .6),
         1,
       );
+    }
+    if (fill > 0) {
+      final depth = _lerp(fill, _ease(fill), .35);
+      final edge = _lerp(pillarTop - 4, 444, depth);
+      final pillar = Rect.fromLTRB(x, pillarTop, end, 440);
+      final paint = _fill(p.foreground);
+      if (fill < 1) {
+        paint.shader = Gradient.linear(
+          Offset(x, edge - 4),
+          Offset(x, edge + 4),
+          [p.foreground, _alpha(p.foreground, 0)],
+          const [.4, 1],
+        );
+      }
+      c.drawRect(pillar, paint);
+      glow?.addRect(pillar);
     }
   }
   // Built-in springers carry short manifests up to the narrower working span.
@@ -117,11 +217,19 @@ void _appSetup(
         ..._rib(inner, b, a),
         _archPoint(outer, a),
       ];
-      _face(c, outline, p.background);
+      _face(
+        c,
+        outline,
+        _mix(
+          p.background,
+          p.foreground,
+          finishing ? _ease(_progress(e, _lastPair, _pillarStart)) : 0,
+        ),
+      );
+      glow?.addPolygon(outline, true);
       _line(c, outline, structure, 1.4);
     }
   }
-  final completeRing = n > 0 && d.admitted == n;
   final newlyClosed =
       completeRing && prior != null && prior.admitted < n && moving;
   final fade = newlyClosed ? _ease(_progress(e, 0, .4)) : 1.0;
@@ -183,7 +291,7 @@ void _appSetup(
   }
   c.restore();
   c.save();
-  c.translate(3 * tilt, 0);
+  c.translate(3 * tilt * (done ? 1 - _out(e / .4) : 1), 0);
   for (var i = 0; i < n; i++) {
     final state = d.owners[i].state;
     if (state == BullSetupOwnerState.pending &&
@@ -206,7 +314,8 @@ void _appSetup(
         : second
         ? 132.0
         : 113.0;
-    final (left, right) = _stoneAngles(second ? i - split : i, count);
+    final index = second ? i - split : i;
+    final (left, right) = _stoneAngles(index, count);
     final gap = 1.55 / inner;
     final start = left + gap, end = right - gap, mid = (start + end) / 2;
     final samples = math.max(5, ((end - start) * 20).ceil());
@@ -233,7 +342,7 @@ void _appSetup(
         ? 5 * (1 - _out(e / .2))
         : 3 * decay;
     final outward = Offset(-math.cos(mid), -math.sin(mid));
-    final keystone = done && state.isAdmitted && i == n - 1;
+    final keystone = done && state.isAdmitted && index == count - 1;
     c.save();
     final lift = displacement + (keystone ? 9 * (1 - _out(e / .4)) : 0);
     c.translate(outward.dx * lift, outward.dy * lift);
@@ -248,16 +357,24 @@ void _appSetup(
         );
       }
     }
-    const tone = 0.0;
-    _face(
-      c,
-      edge,
-      _mix(
-        p.background,
+    var tone = 0.0;
+    if (keystone) {
+      tone = _ease(_progress(e, .14, .5));
+    } else if (finishing) {
+      final startAt = _stoneStart(index, count);
+      tone = _ease(_progress(e, startAt, startAt + _stoneRise));
+      final pulse =
+          tone * (1 - _ease(_progress(e, startAt + .12, startAt + .26)));
+      _setupGlow(
+        c,
+        _archPoint((inner + outer) / 2, mid),
+        27,
         p.foreground,
-        keystone ? _lerp(tone, 1, _ease(_progress(e, .14, .5))) : tone,
-      ),
-    );
+        .24 * pulse,
+      );
+    }
+    _face(c, edge, _mix(p.background, p.foreground, tone));
+    glow?.addPolygon(edge, true);
     final ink = failed
         ? p.failure
         : _alpha(p.foreground, active ? 0.45 : .92 + .08 * decay);
@@ -266,6 +383,13 @@ void _appSetup(
     c.restore();
   }
   c.restore();
+  if (glow != null) {
+    c.drawPath(
+      glow,
+      _fill(_alpha(p.foreground, .34 * flash))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
+  }
   if (finalizing ||
       done &&
           d.phases.any(
@@ -273,10 +397,11 @@ void _appSetup(
           )) {
     final top = centre.translate(0, -inner);
     final drop = moving && finalizing ? _out(e / .35) : 1.0;
+    const amplitude = 4.2 * math.pi / 180;
     final swing = moving && finalizing
-        ? 4.2 * math.pi / 180 * math.sin(time * 2.6)
+        ? amplitude * math.sin(time * 2.6)
         : done
-        ? 4.2 * math.pi / 180 * math.sin(time * 2.6) * (1 - _out(e / .28))
+        ? amplitude * _finishingSwing(time, e)
         : 0.0;
     if (!done) _dash(c, [top, centre], _alpha(p.gray, .4));
     c.save();
@@ -290,7 +415,13 @@ void _appSetup(
       Offset(0, y + 14),
       Offset(-4, y + 5),
     ];
-    _face(c, bob, p.background);
+    final white = done
+        ? _ease(_progress(e, _pendulumFlash, _pendulumPeak))
+        : 0.0;
+    final pulse =
+        white * (1 - _ease(_progress(e, _pendulumPeak, _pendulumEnd)));
+    _setupGlow(c, Offset(0, y + 6), 34, p.foreground, .52 * pulse);
+    _face(c, bob, _mix(p.background, p.foreground, white));
     _line(c, [...bob, bob.first], p.foreground, 1.4);
     c.restore();
   }
@@ -313,5 +444,4 @@ void _appSetup(
       width: 240,
     );
   }
-  if (done) _smallSuccess(c, const Offset(276, 198));
 }

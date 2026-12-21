@@ -107,7 +107,7 @@ void main() {
           await render(terminal, false, owner);
           if (terminal == BullPaymentPhase.success && owner == 'First') {
             expect(calls, 0);
-            await tester.pump(const Duration(milliseconds: 899));
+            await tester.pump(const Duration(milliseconds: 2584));
             expect(calls, 0);
             await tester.pump(const Duration(milliseconds: 1));
           }

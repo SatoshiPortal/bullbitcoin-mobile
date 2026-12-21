@@ -113,9 +113,9 @@
   "@inventoryUnreadableQuitButton": {
     "description": "Button that closes the app from the unreadable wallet storage screen"
   },
-  "setupStorage": "Storage",
+  "setupStorage": "Database",
   "@setupStorage": {
-    "description": "Startup progress: Storage."
+    "description": "Database step in the startup progress indicator."
   },
   "setupInventory": "Wallet inventory",
   "@setupInventory": {
@@ -125,9 +125,9 @@
   "@setupFinalizing": {
     "description": "Startup progress: Finalizing."
   },
-  "setupPreparing": "Preparing storage",
+  "setupPreparing": "Preparing your app...",
   "@setupPreparing": {
-    "description": "Startup progress: Preparing storage."
+    "description": "Startup progress message shown while the app prepares local storage."
   },
   "setupMigration": "Migration",
   "setupPreparingMigration": "Preparing migration",

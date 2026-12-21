@@ -536,7 +536,9 @@ void main() {
         expect(calls, 0);
         await tester.pumpWidget(scene(visible: true));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 299));
+        // 600 ms of foreground time has already elapsed.
+        final remaining = network == BullPaymentNetwork.appSetup ? 1985 : 300;
+        await tester.pump(Duration(milliseconds: remaining - 1));
         expect(calls, 0);
         await tester.pump(const Duration(milliseconds: 1));
         expect(calls, 1);

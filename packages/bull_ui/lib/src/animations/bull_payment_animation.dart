@@ -19,6 +19,7 @@ import 'payment_scenes.dart';
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
 
 const _settledSentElapsed = 2.0;
+const _settledElapsed = 3.0;
 
 /// Decorative payment scene. Only the caller decides the payment outcome.
 class BullPaymentAnimation extends StatefulWidget {
@@ -250,14 +251,19 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _impacted = true;
       widget.onImpact?.call();
     }
-    if (_frame.elapsed >= terminalAt + 0.5) _finish();
+    final finishAt =
+        widget.network == BullPaymentNetwork.appSetup &&
+            widget.phase == BullPaymentPhase.success
+        ? appSetupSuccessDuration
+        : terminalAt + .5;
+    if (_frame.elapsed >= finishAt) _finish();
   }
 
   void _finish() {
     _done = true;
     _updateActivity();
     if (widget.network.isSetup && widget.phase == BullPaymentPhase.success) {
-      _frame.elapsed = .9;
+      _frame.elapsed = _settledElapsed;
       _frame.repaint();
     }
     widget.onDone?.call();
@@ -372,13 +378,14 @@ class _PaymentPainter extends CustomPainter {
         reduced ||
         network.isSetup &&
             (phase == BullPaymentPhase.failed ||
-                phase == BullPaymentPhase.success && frame.elapsed >= .9);
+                phase == BullPaymentPhase.success &&
+                    frame.elapsed >= _settledElapsed);
     frame.scenes.paint(
       canvas,
       size,
       network: network,
       phase: phase,
-      elapsed: settled ? 3 : frame.elapsed,
+      elapsed: settled ? _settledElapsed : frame.elapsed,
       time: settled ? 0 : frame.time,
       roll: settled ? 0 : frame.roll,
       springRoll: settled ? 0 : frame.springRoll,

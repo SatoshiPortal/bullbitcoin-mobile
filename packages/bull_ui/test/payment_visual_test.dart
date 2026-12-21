@@ -3,34 +3,43 @@ import 'dart:typed_data';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/animations/payment_scenes.dart' show PaymentScenes;
+import 'package:bull_ui/src/animations/payment_scenes.dart'
+    show PaymentScenes, debugSetupGeometry;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<ByteData> raster(
   WidgetTester tester, {
   required BullPaymentNetwork network,
   bool framed = false,
+  BullAppSetupScene? setup,
+  BullPaymentPhase phase = BullPaymentPhase.sending,
+  double elapsed = 1,
 }) async {
   final recorder = ui.PictureRecorder();
   PaymentScenes().paint(
     ui.Canvas(recorder),
     const ui.Size(336, 696),
     network: network,
-    phase: BullPaymentPhase.sending,
-    elapsed: 1,
-    time: 1,
+    phase: phase,
+    elapsed: elapsed,
+    time: elapsed,
     roll: 0,
     springRoll: 0,
     palette: PaymentAnimationPalette.standard,
     framed: framed,
     setup: network == BullPaymentNetwork.appSetup
-        ? BullAppSetupScene(owners: const [], phases: const [])
+        ? setup ?? BullAppSetupScene(owners: const [], phases: const [])
         : null,
   );
   final picture = recorder.endRecording();
   final data = await tester.runAsync(() async {
     final image = await picture.toImage(336, 696);
-    return image.toByteData();
+    try {
+      return await image.toByteData();
+    } finally {
+      image.dispose();
+      picture.dispose();
+    }
   });
   return data!;
 }
@@ -41,6 +50,64 @@ int pixel(ByteData d, int x, int y) {
 }
 
 void main() {
+  testWidgets(
+    'Ready lights both sides from the crown and ends on a solid pendulum',
+    (tester) async {
+      final setup = BullAppSetupScene(
+        owners: [
+          for (var i = 0; i < 12; i++)
+            BullSetupOwner(
+              id: '$i',
+              label: '$i',
+              state: BullSetupOwnerState.admitted,
+            ),
+        ],
+        phases: const [
+          BullSetupPhase(
+            label: 'Finalizing',
+            state: BullSetupPhaseState.active,
+            indeterminate: true,
+          ),
+        ],
+      );
+      Future<ByteData> frame(double elapsed) => raster(
+        tester,
+        network: BullPaymentNetwork.appSetup,
+        setup: setup,
+        phase: BullPaymentPhase.success,
+        elapsed: elapsed,
+      );
+      // Sample inside the faces in the painter's 336 × 696 coordinate system.
+      int light(ByteData d, int x, int y) => pixel(d, x, y) & 0xff;
+      final crown = await frame(.60);
+      for (final x in [141, 168, 198]) {
+        expect(light(crown, x, 217), greaterThan(210));
+      }
+      for (final x in [117, 226]) {
+        expect(light(crown, x, 230), lessThan(45));
+      }
+      final pillars = await frame(1.295);
+      final settled = await frame(1.72);
+      for (final x in [59, 277]) {
+        expect(light(pillars, x, 308), greaterThan(220));
+        expect(light(pillars, x, 350), greaterThan(220));
+        expect(light(pillars, x, 413), lessThan(50));
+        expect(light(settled, x, 322), lessThan(110));
+        expect(light(settled, x, 413), greaterThan(220));
+      }
+      // The cord swings through the pillar fill, then centres before the pulse.
+      expect(light(pillars, 168, 300), lessThan(80));
+      expect(light(settled, 168, 300), greaterThan(100));
+      expect(light(settled, 168, 322), lessThan(40));
+      final peak = await frame(1.855);
+      final held = await frame(2.50);
+      expect(light(peak, 179, 322), greaterThan(light(held, 179, 322) + 25));
+      expect(light(held, 168, 322), greaterThan(220));
+      expect(debugSetupGeometry, isNotNull);
+      expect(debugSetupGeometry?.badge, isNull);
+    },
+  );
+
   test('palette uses the theme colours', () {
     const p = PaymentAnimationPalette.standard;
     expect(p.background, AppColors.dark.background);
@@ -118,7 +185,12 @@ void main() {
       final picture = recorder.endRecording();
       final d = (await tester.runAsync(() async {
         final image = await picture.toImage(336, 696);
-        return image.toByteData();
+        try {
+          return await image.toByteData();
+        } finally {
+          image.dispose();
+          picture.dispose();
+        }
       }))!;
       // The gauge spans x 160..290, y 190..450; the grid stays under 0x30.
       int brightest(int x0, int x1) {
