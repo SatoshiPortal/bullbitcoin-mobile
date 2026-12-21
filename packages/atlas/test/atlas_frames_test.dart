@@ -3,8 +3,11 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:atlas/atlas_app.dart';
 import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/atlas_navigation.dart';
+import 'package:atlas/atlas_navigation.g.dart';
 import 'package:atlas/frames/activity_filter_variant.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
@@ -786,11 +789,11 @@ void main() {
       expect(find.text('Pending in the mempool'), findsOneWidget);
       expect(find.text('Waiting for the transaction'), findsOneWidget);
 
-      await tester.tap(find.text('VIEW STATUS'));
+      await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
 
-      await tester.tap(find.text('VIEW DETAILS'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       expect(find.text('Secure Bitcoin'), findsOneWidget);
       expect(_location(tester), entry.path);
@@ -974,6 +977,278 @@ void main() {
     expect(received, findsOneWidget);
     await toggle('Buy');
     expect(received, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('the activity demo recipient cannot be a valid Bech32 address', () {
+    const alphabet = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+    for (final address in [
+      activitySampleAddress,
+      Uri.parse(activitySamplePayjoinUri).path,
+    ]) {
+      final data = address.substring(address.lastIndexOf('1') + 1);
+      expect(
+        data.split('').where((char) => !alphabet.contains(char)),
+        isNotEmpty,
+        reason: '$address uses only Bech32 characters',
+      );
+    }
+    expect(activitySamplePayjoinUri, contains(activitySampleAddress));
+  });
+
+  TransactionDetailsStatusSwitcher detailsSwitcher(WidgetTester tester) =>
+      tester.widget<TransactionDetailsStatusSwitcher>(
+        find.byType(TransactionDetailsStatusSwitcher),
+      );
+
+  TransactionDetailsViewPage detailsPage(WidgetTester tester) =>
+      detailsSwitcher(tester).details as TransactionDetailsViewPage;
+
+  ({bool status, String? unit, bool note}) detailsView(WidgetTester tester) {
+    final page = detailsPage(tester);
+    return (
+      status: detailsSwitcher(tester).showingStatus,
+      unit: page.hero?.unit,
+      note: page.extras.any((extra) => extra is TransactionDetailsNotes),
+    );
+  }
+
+  // The status scene animates for as long as it is shown.
+  Future<void> spinStatus(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+  }
+
+  Future<void> toggleUnit(WidgetTester tester) async {
+    final toggle = detailsPage(tester).hero?.onToggleUnit;
+    if (toggle == null) fail('The hero has no unit toggle');
+    toggle();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> addNote(WidgetTester tester) async {
+    await tester.tap(find.text('ADD NOTE'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'anything');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+  }
+
+  for (final id in const [
+    'activity-transaction',
+    'activity-order-swap',
+    'activity-payjoin',
+    'activity-payjoin-tx',
+  ]) {
+    testWidgets('$id keeps its unit, its note and its screen apart', (
+      tester,
+    ) async {
+      final entry = entryOf(id);
+      await pumpFrame(tester, _VariantHost(child: frameOf(id)(entry)));
+      await tester.pumpAndSettle();
+      final unit = detailsView(tester).unit;
+      expect(unit, isNotNull);
+      expect(detailsView(tester).note, isFalse);
+
+      // Changing the unit keeps the note.
+      await addNote(tester);
+      expect(detailsView(tester).note, isTrue);
+      await toggleUnit(tester);
+      var view = detailsView(tester);
+      expect(view.unit, isNot(unit));
+      expect(view.note, isTrue);
+
+      // Adding a note keeps the unit: remove it, then add it again.
+      await tester.scrollUntilVisible(
+        find.byTooltip('Delete'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(TransactionDetailsViewPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+      view = detailsView(tester);
+      expect(view.unit, isNot(unit));
+      expect(view.note, isFalse);
+      await addNote(tester);
+      view = detailsView(tester);
+      expect(view.unit, isNot(unit));
+      expect(view.note, isTrue);
+
+      // Coming back from the status keeps both.
+      if (id != 'activity-order-swap') {
+        await tester.tap(find.text('STATUS'));
+        await spinStatus(tester);
+        expect(detailsView(tester).status, isTrue);
+        expect(detailsView(tester).unit, isNot(unit));
+        expect(detailsView(tester).note, isTrue);
+        await tester.tap(find.text('DETAILS'));
+        await spinStatus(tester);
+        view = detailsView(tester);
+        expect(view.status, isFalse);
+        expect(view.unit, isNot(unit));
+        expect(view.note, isTrue);
+      }
+    });
+  }
+
+  testWidgets('the pending payment keeps its unit across its status', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-pending');
+    await pumpFrame(tester, _VariantHost(child: frameOf(entry.id)(entry)));
+    await tester.pumpAndSettle();
+    final unit = detailsView(tester).unit;
+    await toggleUnit(tester);
+    expect(detailsView(tester).unit, isNot(unit));
+    expect(find.text('ADD NOTE'), findsNothing);
+    await tester.tap(find.text('STATUS'));
+    await spinStatus(tester);
+    expect(detailsView(tester).status, isTrue);
+    await tester.tap(find.text('DETAILS'));
+    await spinStatus(tester);
+    expect(detailsView(tester).status, isFalse);
+    expect(detailsView(tester).unit, isNot(unit));
+  });
+
+  testWidgets('the funding order has no other unit and keeps its note', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-order');
+    await pumpFrame(tester, _VariantHost(child: frameOf(entry.id)(entry)));
+    await tester.pumpAndSettle();
+    expect(detailsPage(tester).hero?.onToggleUnit, isNull);
+    expect(AtlasFixtureVariants.labels[entry.id]?.keys, [
+      'details',
+      'details-note',
+    ]);
+  });
+
+  testWidgets('the Bitcoin orders keep their unit and note apart', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-exchange');
+    await pumpFrame(tester, _VariantHost(child: frameOf(entry.id)(entry)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('atlas-buy')));
+    await tester.pumpAndSettle();
+    final unit = detailsView(tester).unit;
+    expect(unit, isNotNull);
+    await addNote(tester);
+    await toggleUnit(tester);
+    var view = detailsView(tester);
+    expect(view.unit, isNot(unit));
+    expect(view.note, isTrue);
+    // The note sits below the fold of the tall page: its action is the same.
+    tester
+        .widget<TransactionDetailsNote>(find.byType(TransactionDetailsNote))
+        .onDelete();
+    await tester.pumpAndSettle();
+    view = detailsView(tester);
+    expect(view.unit, isNot(unit));
+    expect(view.note, isFalse);
+  });
+
+  for (final (id, variantId) in const [
+    ('activity-pending', 'activity-pending'),
+    ('activity-transaction', 'activity-transaction'),
+    ('activity-order', 'activity-order'),
+    ('activity-order-swap', 'activity-order-swap'),
+    ('activity-payjoin', 'activity-payjoin'),
+    ('activity-payjoin-tx', 'activity-payjoin-tx'),
+    ('activity-exchange', 'activity-order-bitcoin'),
+  ]) {
+    testWidgets('every $variantId variant changes what the details show', (
+      tester,
+    ) async {
+      final seen = <String, Object>{};
+      final variants = AtlasFixtureVariants.labels[variantId];
+      expect(variants, isNotNull);
+      for (final variant in variants?.keys ?? const <String>[]) {
+        final entry = entryOf(id);
+        await pumpFrame(
+          tester,
+          AtlasFixtureSelection(
+            values: {variantId: variant},
+            onSelected: (_, _) {},
+            child: frameOf(entry.id)(entry),
+          ),
+        );
+        await spinStatus(tester);
+        if (id == 'activity-exchange') {
+          await tester.tap(find.byKey(const ValueKey('atlas-buy')));
+          await spinStatus(tester);
+        }
+        final view = detailsView(tester);
+        final key = '${view.status}/${view.unit}/${view.note}';
+        expect(
+          seen[key],
+          isNull,
+          reason: '$variant looks like ${seen[key]} on $variantId',
+        );
+        seen[key] = variant;
+        await pumpFrame(tester, const SizedBox());
+      }
+    });
+  }
+
+  testWidgets('the viewer menu drives the Bitcoin order opened from the list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const AtlasApp(initialEntryId: 'activity-exchange'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('atlas-buy')));
+    await tester.pumpAndSettle();
+    expect(detailsPage(tester).hero?.onToggleUnit, isNotNull);
+    final before = detailsView(tester);
+    final menu = find.byType(DropdownButton<String>);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Details',
+      'Details in the other unit',
+      'Details with a note',
+      'Details in the other unit with a note',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+    await tester.tap(find.text('Details in the other unit with a note').last);
+    await tester.pumpAndSettle();
+    final after = detailsView(tester);
+    expect(after.unit, isNot(before.unit));
+    expect(after.note, isTrue);
+    expect(before.note, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ask about the order follows the generated support link', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-exchange');
+    await pumpFrame(tester, _VariantHost(child: frameOf(entry.id)(entry)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('atlas-buy')));
+    await tester.pumpAndSettle();
+    final ask = detailsPage(tester).actions.singleWhere(
+      (action) => action.kind == TransactionDetailsActionKind.askAboutOrder,
+    );
+    expect(
+      atlasNavigation[AtlasNavigationAction.askAboutOrder]?.status,
+      AtlasNavigationStatus.notFramed,
+    );
+    ask.onPressed?.call();
+    await tester.pumpAndSettle();
+    expect(find.text('Not available in this preview'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -2026,11 +2301,20 @@ void main() {
         .rows
         .whereType<TransactionDetailsIdentifierRow>();
     expect(
-      identifiers.singleWhere((row) => row.label == 'Transaction ID').value,
+      identifiers
+          .singleWhere(
+            (row) =>
+                row.label.resolve(tester.element(details)) == 'Transaction ID',
+          )
+          .value,
       tx.txId,
     );
     expect(
-      identifiers.singleWhere((row) => row.label == 'Address').value,
+      identifiers
+          .singleWhere(
+            (row) => row.label.resolve(tester.element(details)) == 'Address',
+          )
+          .value,
       tx.address,
     );
     await tester.tap(find.byTooltip('Close'));
@@ -2821,7 +3105,7 @@ void main() {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(find.text('Aborted'), findsOneWidget);
 
-      await tester.tap(find.text('VIEW STATUS'));
+      await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
       expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
@@ -2831,7 +3115,7 @@ void main() {
         greaterThanOrEqualTo(48),
       );
 
-      await tester.tap(find.text('VIEW DETAILS'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       expect(find.text('Aborted'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -5147,7 +5431,10 @@ void main() {
     final status = tester.widget<TransactionPaymentStatus>(
       find.byType(TransactionPaymentStatus),
     );
-    expect(status.data.status, 'Sending lockup');
+    expect(
+      status.data.status,
+      const TransactionPaymentText.text('Sending lockup'),
+    );
     expect(status.data.progress.completed, 0);
     expect(status.data.progress.steps, [
       'Sending lockup',
@@ -5421,8 +5708,13 @@ void main() {
   });
 
   for (final (fixture, label, completed, failedAt) in [
-    ('completed', 'Confirmed', 4, null),
-    ('failed', 'Failed', 1, 1),
+    ('completed', const TransactionPaymentText.text('Confirmed'), 4, null),
+    (
+      'failed',
+      const TransactionPaymentText.word(TransactionPaymentWord.failed),
+      1,
+      1,
+    ),
   ]) {
     testWidgets('swap Status preserves the $fixture terminal projection', (
       tester,
@@ -5599,8 +5891,12 @@ void main() {
       find.byType(TransactionDetailsViewPage),
     );
     final fees = details.rows.whereType<TransactionDetailsFeeRow>().single;
-    expect(fees.total, (label: 'Estimated total fees', value: '−856 sats'));
-    expect(fees.afterTotal, [(label: 'Lockup amount', value: '−100,000 sats')]);
+    final feeContext = tester.element(find.byType(TransactionDetailsViewPage));
+    expect(fees.estimate, isTrue);
+    expect(fees.total.resolve(feeContext), '−856 sats');
+    expect(_feeLines(feeContext, fees.afterTotal), [
+      (label: 'Lockup amount', value: '−100,000 sats'),
+    ]);
   });
 
   testWidgets('swap reviews MAX after reversing and exact credit without RBF', (
@@ -5729,15 +6025,19 @@ void main() {
         find.byType(TransactionDetailsViewPage),
       );
       final fee = page.rows.whereType<TransactionDetailsFeeRow>().single;
-      expect(fee.total, (label: totalLabel, value: total));
-      expect(fee.fees, [
+      final feeContext = tester.element(
+        find.byType(TransactionDetailsViewPage),
+      );
+      expect(fee.estimate, totalLabel == 'Estimated total fees');
+      expect(fee.total.resolve(feeContext), total);
+      expect(_feeLines(feeContext, fee.fees), [
         (label: 'Lockup network fee', value: '−400 sats'),
         (label: 'Receive network fee', value: '−23 sats'),
         (label: 'Server network fees', value: '−178 sats'),
         (label: 'Swap fee', value: '−318 sats'),
         if (adjustment != null) (label: 'Fee adjustment', value: adjustment),
       ]);
-      expect(fee.afterTotal, [
+      expect(_feeLines(feeContext, fee.afterTotal), [
         (label: 'Lockup amount', value: '−125,000 sats'),
         if (received != null) (label: 'Received', value: received),
       ]);
@@ -6579,3 +6879,11 @@ class _VariantHostState extends State<_VariantHost> {
     child: widget.child,
   );
 }
+
+List<({String label, String value})> _feeLines(
+  BuildContext context,
+  List<TransactionDetailsFeeLine> lines,
+) => [
+  for (final line in lines)
+    (label: line.label.resolve(context), value: line.amount.resolve(context)),
+];

@@ -38,6 +38,12 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
   final _phoneKey = GlobalKey();
   Map<String, String> _variants = const {};
   Map<String, String> _fallbacks = const {};
+  Map<String, String> _menus = const {};
+
+  void _reportMenu(String entryId, String variantsId) {
+    if (!mounted || _menus[entryId] == variantsId) return;
+    setState(() => _menus = {..._menus, entryId: variantsId});
+  }
 
   void _select(String entryId, String value) {
     setState(() => _variants = {..._variants, entryId: value});
@@ -75,7 +81,9 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
     final colors = context.appColors;
     final entry = widget.entry;
     final shown = widget.shown ?? entry;
-    final options = AtlasFixtureVariants.labels[shown?.id];
+    // A page can take the menu of the variants that drive what it shows.
+    final menuId = shown == null ? null : _menus[shown.id] ?? shown.id;
+    final options = AtlasFixtureVariants.labels[menuId];
     final header = Padding(
       padding: widget.fitWidth
           ? const EdgeInsets.fromLTRB(16, 12, 16, 8)
@@ -118,7 +126,8 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                 AtlasStatusBadge(status: shown.status, compact: false),
               ],
             ),
-          if (shown != null && options != null) _variantMenu(shown.id, options),
+          if (shown != null && options != null)
+            _variantMenu(menuId ?? shown.id, options),
         ],
       ),
     );
@@ -143,6 +152,7 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                       values: _variants,
                       onSelected: _select,
                       onFallback: _reportFallback,
+                      onMenu: _reportMenu,
                       child: _frameOf(entry),
                     ),
                   ),

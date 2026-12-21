@@ -839,5 +839,150 @@
   "exportTransactionsStartDate": "시작일",
   "exportTransactionsEndDate": "종료일",
   "exportTransactionsAnyDate": "전체",
-  "exportTransactionsButton": "CSV 내보내기"
+  "exportTransactionsButton": "CSV 내보내기",
+  "payViewReceipt": "영수증 보기",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin 거래 ID",
+  "transactionDetailLabelFromWallet": "지갑에서",
+  "transactionDetailLabelLiquidTxId": "액체 거래 ID",
+  "transactionDetailLabelOrderNumber": "주문 번호",
+  "transactionDetailLabelOrderType": "주문 유형",
+  "transactionDetailLabelPayinAmount": "Payin 금액",
+  "transactionDetailLabelPayinMethod": "Payin 방법",
+  "transactionDetailLabelPayinStatus": "Payin 상태",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin 수수료 기여분",
+  "transactionDetailLabelPayjoinStatus": "Payjoin 상태",
+  "transactionDetailLabelPaymentDescription": "결제 설명",
+  "transactionDetailLabelPayoutMethod": "Payout 방법",
+  "transactionDetailLabelPayoutStatus": "Payout 상태",
+  "transactionDetailLabelStatus": "주요연혁",
+  "transactionDetailLabelToWallet": "지갑에",
+  "transactionDetailTitle": "거래내역",
+  "transactionOrderLabelOriginCedula": "근원 Cedula",
+  "transactionOrderLabelOriginName": "근원 이름",
+  "transactionOrderLabelReferenceNumber": "참고 번호",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin은 개인정보 보호를 강화하기 위해 결제에 귀하의 코인 하나를 추가 입력으로 더합니다. 추가된 입력에 대한 채굴 수수료는 받는 금액에서 차감됩니다 (BIP78).",
+  "txDetailsAskAboutOrder": "이 주문에 대해 문의하기",
+  "txDetailsBitcoinBuyExpired": "비트코인 구매 만료",
+  "txDetailsBitcoinPayment": "비트코인 결제",
+  "txDetailsBitcoinPurchase": "비트코인 구매",
+  "txDetailsBitcoinSale": "비트코인 판매",
+  "txDetailsDate": "날짜",
+  "txDetailsDestinationQuote": "대상 지갑의 최초 견적",
+  "txDetailsEstimatedTotalFees": "예상 총 수수료",
+  "txDetailsExchangeOrder": "거래소 주문",
+  "txDetailsFeeAdjustment": "수수료 조정",
+  "txDetailsFees": "수수료",
+  "txDetailsFromWallet": "{wallet}에서",
+  "txDetailsIncomingPayment": "받는 결제",
+  "txDetailsLightningReceive": "Lightning 받기",
+  "txDetailsLiquidPayment": "리퀴드 결제",
+  "txDetailsLockupAmount": "잠긴 금액",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsOrderId": "주문 ID",
+  "txDetailsOriginalFunding": "최초 자금",
+  "txDetailsPayWith": "결제 수단",
+  "txDetailsPayjoinExpired": "Payjoin 요청 만료",
+  "txDetailsPayjoinPaused": "Payjoin 일시 중지",
+  "txDetailsPayjoinReceived": "Payjoin으로 받음",
+  "txDetailsPayjoinRequest": "Payjoin 요청",
+  "txDetailsPayjoinSent": "Payjoin으로 보냄",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "받는 사람의 금액",
+  "txDetailsRefund": "환불",
+  "txDetailsRefundCredit": "환불 입금액",
+  "txDetailsRefundFeeExplanation": "환불에는 잠금 및 환불 네트워크 수수료만 발생했습니다.",
+  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
+  "txDetailsRetryClaim": "수령 다시 시도",
+  "txDetailsRetryRefund": "환불 다시 시도",
+  "txDetailsSave": "저장",
+  "txDetailsSentViaLightning": "라이트닝으로 보냄",
+  "txDetailsStatusTitle": "거래 상태",
+  "txDetailsTotalDebit": "총 출금액",
+  "txDetailsTransfer": "이체 세부 정보",
+  "txDetailsTransferRefunded": "이체 환불됨",
+  "txDetailsUnconfidentialAddress": "비기밀 주소",
+  "transactionDetailsRetry": "다시 시도",
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "paymentTitleBuy": "구매하기",
+  "paymentTitlePay": "결제",
+  "paymentAmountExpectedCredit": "대상 지갑에 입금될 예상 금액",
+  "txDetailsDestinationQuoteRefundPending": "대상 지갑의 최초 견적 · 환불 대기 중",
+  "paymentAmountRequestedNotReceived": "요청 금액 · 미수신",
+  "txDetailsRequested": "요청 금액",
+  "txDetailsNotFundedExpired": "미입금 · 만료",
+  "paymentAmountUnfunded": "자금 미입금"
 }

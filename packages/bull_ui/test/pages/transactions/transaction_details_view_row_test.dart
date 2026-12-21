@@ -70,10 +70,8 @@ void main() {
           const TransactionDetailsRowsList(
             items: [
               TransactionDetailsIdentifierRow(
-                label: 'Transaction ID',
+                label: TransactionDetailsLabel.kind(.transactionId),
                 value: fullTxid,
-                copyLabel: 'Copy',
-                copiedMessage: 'Copied to clipboard',
                 transactionId: true,
               ),
             ],

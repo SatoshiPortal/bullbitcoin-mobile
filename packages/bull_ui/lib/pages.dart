@@ -30,6 +30,8 @@ export 'pages/activity/pending_transaction_page.dart'
         TransactionPaymentStatusData,
         TransactionPaymentStatus,
         transactionSwapProgress;
+export 'pages/activity/transaction_payment_text.dart'
+    show TransactionPaymentText, TransactionPaymentWord;
 export 'pages/ark/ark_account_page.dart'
     show ArkAccountCopy, ArkAccountData, ArkAccountPage, ArkFiatEquivalent;
 export 'pages/ark/ark_activity_page.dart'
@@ -596,10 +598,24 @@ export 'pages/transactions/transaction_details_table.dart'
         TransactionDetailsId,
         TransactionDetailsRow,
         TransactionDetailsRows;
+export 'pages/transactions/transaction_details_vocabulary.dart'
+    show
+        TransactionDetailsActionKind,
+        TransactionDetailsAmount,
+        TransactionDetailsFeeExplanation,
+        TransactionDetailsLabel,
+        TransactionDetailsLabelKind,
+        TransactionDetailsNoticeKind,
+        TransactionDetailsNoticeText,
+        TransactionDetailsTitle,
+        TransactionDetailsTitleKind;
 export 'pages/transactions/transaction_details_view_page.dart'
     show
         TransactionDetailsAction,
+        TransactionDetailsAmountRow,
         TransactionDetailsCopyRow,
+        TransactionDetailsDateRow,
+        TransactionDetailsFeeLine,
         TransactionDetailsFeeRow,
         TransactionDetailsIdentifierRow,
         TransactionDetailsNote,
@@ -613,7 +629,8 @@ export 'pages/transactions/transaction_details_view_page.dart'
         TransactionDetailsTopBar,
         TransactionDetailsViewPage,
         TransactionDetailsViewRow,
-        transactionDetailsBitcoinHero;
+        transactionDetailsBitcoinHero,
+        transactionDetailsCurrencyHero;
 export 'pages/transactions/transaction_history_page.dart'
     show
         TransactionHistoryDirection,

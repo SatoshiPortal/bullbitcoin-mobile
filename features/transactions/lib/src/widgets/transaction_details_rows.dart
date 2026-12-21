@@ -3,7 +3,6 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
@@ -33,43 +32,6 @@ BullAmountSign detailsAmountSign(DetailsSign sign) => switch (sign) {
   DetailsSign.debit => BullAmountSign.debit,
   DetailsSign.none => BullAmountSign.none,
 };
-
-String detailsSatsMagnitude(
-  BuildContext context,
-  int sats, {
-  BitcoinUnit unit = BitcoinUnit.sats,
-}) => bullSatsMagnitude(sats, unit, bullDateLocale(context));
-
-String detailsFiatMagnitude(BuildContext context, num value, String currency) =>
-    NumberFormat.currency(
-      locale: bullDateLocale(context),
-      name: currency,
-      symbol: '',
-      decimalDigits: 2,
-    ).format(value).trim();
-
-String detailsFiatAmount(BuildContext context, num value, String currency) =>
-    switch (currency) {
-      'CAD' || 'USD' => NumberFormat.currency(
-        locale: bullDateLocale(context),
-        name: currency,
-        symbol: currency == 'CAD' ? r'C$' : r'US$',
-        decimalDigits: 2,
-      ).format(value),
-      _ => NumberFormat.simpleCurrency(
-        locale: bullDateLocale(context),
-        name: currency,
-        decimalDigits: 2,
-      ).format(value),
-    };
-
-String _sats(
-  BuildContext context,
-  int value, [
-  BullAmountSign sign = BullAmountSign.none,
-]) => detailsAmountsHidden(context)
-    ? '${BullUiLocalizations.of(context).amountHidden} ${BitcoinUnit.sats.code}'
-    : '${bullSignedAmount(detailsSatsMagnitude(context, value.abs()), sign)} ${BitcoinUnit.sats.code}';
 
 class TransactionDetailsRowsBuilder {
   final TransactionDetailsModel model;
@@ -146,9 +108,11 @@ class TransactionDetailsRowsBuilder {
       _ => null,
     };
     final swapId = swap?.id ?? orderSwap?.orderId ?? orderSwap?.localId;
-    final swapIdLabel = tx?.isChainSwap == true
-        ? loc.transactionDetailLabelTransferId
-        : loc.transactionDetailLabelSwapId;
+    final swapIdLabel = TransactionDetailsLabel.text(
+      tx?.isChainSwap == true
+          ? loc.transactionDetailLabelTransferId
+          : loc.transactionDetailLabelSwapId,
+    );
     final confirmed = walletTx?.isConfirmed == true;
     final payjoinStatus = tx?.displayPayjoinStatus;
     final invoice = switch (swap) {
@@ -158,65 +122,64 @@ class TransactionDetailsRowsBuilder {
       _ => orderSwap?.order?.lightningInvoice,
     };
     final counterpartTxId = state.swapCounterpartTxId;
-    final statusLabel = loc.transactionDetailLabelStatus;
     final orderRef =
         order?.orderNumber.toString() ??
         orderSwap?.order?.orderNumber.toString();
-    final locale = bullDateLocale(context);
-    final formatter = DateFormat.yMMMd(locale).add_jm();
-    String date(DateTime time) {
-      final local = time.toLocal();
-      return Localizations.localeOf(context).languageCode == 'en'
-          ? '${DateFormat.yMMMd(locale).format(local)}, ${DateFormat.jm(locale).format(local)}'
-          : formatter.format(local);
-    }
-
     return <TransactionDetailsRowItem?>[
       if (model.date case final timestamp?)
-        _text(context, loc.txDetailsDate, date(timestamp), singleLine: true),
+        TransactionDetailsDateRow(time: timestamp),
       if (_present(txId))
         _identifier(
           context,
-          loc.transactionDetailLabelTransactionId,
+          const TransactionDetailsLabel.kind(.transactionId),
           txId,
           network: explorer,
           transactionId: true,
           unblindedUrl: txId == walletTx?.txId ? walletTx?.unblindedUrl : null,
         )
       else if (_present(orderRef))
-        _copy(context, loc.transactionDetailLabelOrderNumber, orderRef)
+        _copy(
+          context,
+          const TransactionDetailsLabel.kind(.orderNumber),
+          orderRef,
+        )
       else if (_present(swapId))
         _copy(context, swapIdLabel, swapId)
       else if (_present(payjoinUri))
-        _copy(context, loc.txDetailsPayjoinUri, payjoinUri),
+        _copy(
+          context,
+          const TransactionDetailsLabel.kind(.payjoinUri),
+          payjoinUri,
+        ),
       if (payment.isInternalTransfer || model.isRefund) ...[
         if (!model.isRefund)
           _text(
             context,
-            loc.transactionDetailLabelToWallet,
+            const TransactionDetailsLabel.kind(.toWallet),
             labelFor(targetId),
           ),
         if (payment.detailsSourceDebitSat case final debit?)
-          _text(
-            context,
-            source == null
-                ? loc.txDetailsOriginalFunding
-                : loc.txDetailsFromWallet(source),
-            _sats(context, debit, BullAmountSign.debit),
-            wideLabel: true,
+          TransactionDetailsAmountRow(
+            label: source == null
+                ? const TransactionDetailsLabel.kind(.originalFunding)
+                : TransactionDetailsLabel.fromNamedWallet(source),
+            amount: TransactionDetailsAmount.sats(
+              debit,
+              sign: BullAmountSign.debit,
+            ),
           )
         else
           _text(
             context,
-            loc.transactionDetailLabelFromWallet,
+            const TransactionDetailsLabel.kind(.fromWallet),
             labelFor(sourceId),
           ),
       ] else
         _text(
           context,
           tx?.isReceivingWallet(registeredWallet?.id) == true
-              ? loc.transactionDetailLabelToWallet
-              : loc.transactionDetailLabelFromWallet,
+              ? const TransactionDetailsLabel.kind(.toWallet)
+              : const TransactionDetailsLabel.kind(.fromWallet),
           registeredWallet == null
               ? pending?.fromWallet
               : _walletLabel(context, registeredWallet),
@@ -224,24 +187,28 @@ class TransactionDetailsRowsBuilder {
       _identifier(
         context,
         payment.isUnconfidentialRecipient(address)
-            ? loc.txDetailsUnconfidentialAddress
-            : loc.transactionDetailLabelAddress,
+            ? const TransactionDetailsLabel.kind(.unconfidentialAddress)
+            : const TransactionDetailsLabel.kind(.address),
         address,
         network: order == null ? addressNetwork : null,
       ),
       if (walletTx != null || pending != null)
         _text(
           context,
-          statusLabel,
+          const TransactionDetailsLabel.kind(.status),
           walletTx?.status.displayName(context) ??
               (pending?.txId.value == null
                   ? loc.transactionBroadcastWaiting
-                  : loc.paymentStatusPendingMempool),
+                  : TransactionPaymentWord.pendingMempool.resolve(context)),
           tone: confirmed ? BullStatusTone.success : BullStatusTone.warning,
         ),
       if (order != null) ...[
         if (_present(txId))
-          _copy(context, loc.transactionDetailLabelOrderNumber, orderRef),
+          _copy(
+            context,
+            const TransactionDetailsLabel.kind(.orderNumber),
+            orderRef,
+          ),
         ..._orderRows(context, order),
       ],
       if (_present(txId) && _present(swapId))
@@ -249,9 +216,11 @@ class TransactionDetailsRowsBuilder {
       if (swap != null)
         _text(
           context,
-          swap.isChainSwap
-              ? loc.transactionDetailLabelTransferStatus
-              : loc.transactionDetailLabelSwapStatus,
+          TransactionDetailsLabel.text(
+            swap.isChainSwap
+                ? loc.transactionDetailLabelTransferStatus
+                : loc.transactionDetailLabelSwapStatus,
+          ),
           model.isRefund
               ? loc.transactionDetailLabelRefunded
               : swap.status.displayName(context),
@@ -261,33 +230,43 @@ class TransactionDetailsRowsBuilder {
         ),
       if (orderSwap != null) ...[
         if (_present(txId) || !_present(orderRef))
-          _copy(context, loc.transactionDetailLabelOrderNumber, orderRef),
+          _copy(
+            context,
+            const TransactionDetailsLabel.kind(.orderNumber),
+            orderRef,
+          ),
         if (orderSwap.order case final exchangeOrder?) ...[
           _text(
             context,
-            tx?.isChainSwap == true
-                ? loc.transactionDetailLabelTransferStatus
-                : loc.transactionDetailLabelSwapStatus,
+            TransactionDetailsLabel.text(
+              tx?.isChainSwap == true
+                  ? loc.transactionDetailLabelTransferStatus
+                  : loc.transactionDetailLabelSwapStatus,
+            ),
             exchangeOrder.orderStatus.toTranslatedOrderStatus(context),
           ),
           _text(
             context,
-            loc.transactionDetailLabelPayinStatus,
+            const TransactionDetailsLabel.kind(.payinStatus),
             exchangeOrder.payinStatus.toTranslatedOrderStatus(context),
           ),
           _text(
             context,
-            loc.transactionDetailLabelPayoutStatus,
+            const TransactionDetailsLabel.kind(.payoutStatus),
             exchangeOrder.payoutStatus.toTranslatedOrderStatus(context),
           ),
         ],
       ],
       if (_present(txId) && _present(payjoinUri))
-        _copy(context, loc.txDetailsPayjoinUri, payjoinUri),
+        _copy(
+          context,
+          const TransactionDetailsLabel.kind(.payjoinUri),
+          payjoinUri,
+        ),
       if (payjoinStatus != null)
         _text(
           context,
-          loc.transactionDetailLabelPayjoinStatus,
+          const TransactionDetailsLabel.kind(.payjoinStatus),
           switch (payjoinStatus) {
             PayjoinStatus.expired => loc.transactionDetailLabelPayjoinExpired,
             PayjoinStatus.completed =>
@@ -306,8 +285,8 @@ class TransactionDetailsRowsBuilder {
         _identifier(
           context,
           counterpart?.network is LiquidNetwork
-              ? loc.transactionDetailLabelLiquidTxId
-              : loc.transactionDetailLabelBitcoinTxId,
+              ? const TransactionDetailsLabel.kind(.liquidTxId)
+              : const TransactionDetailsLabel.kind(.bitcoinTxId),
           counterpartTxId,
           network: counterpart?.network,
           transactionId: true,
@@ -316,23 +295,29 @@ class TransactionDetailsRowsBuilder {
         _identifier(
           context,
           switch (explorer) {
-            BitcoinNetwork() => loc.transactionDetailLabelBitcoinTxId,
-            LiquidNetwork() => loc.transactionDetailLabelLiquidTxId,
-            _ => loc.transactionDetailLabelTransactionId,
+            BitcoinNetwork() => const TransactionDetailsLabel.kind(
+              .bitcoinTxId,
+            ),
+            LiquidNetwork() => const TransactionDetailsLabel.kind(.liquidTxId),
+            _ => const TransactionDetailsLabel.kind(.transactionId),
           },
           swap?.sendTxId,
           network: explorer,
           transactionId: true,
         ),
-      _copy(context, loc.txDetailsLightningInvoice, invoice),
+      _copy(
+        context,
+        const TransactionDetailsLabel.kind(.lightningInvoice),
+        invoice,
+      ),
       if (swap case LnSendSwap(:final preimage?))
-        _copy(context, loc.transactionLabelPreimage, preimage),
+        _copy(context, const TransactionDetailsLabel.kind(.preimage), preimage),
       if (walletTx?.toAddressLabels case final addressLabels?
           when address == walletTx?.toAddress)
         for (final label in addressLabels)
           _copy(
             context,
-            loc.transactionDetailLabelAddressNotes,
+            const TransactionDetailsLabel.kind(.addressNotes),
             label.label,
             shorten: false,
           ),
@@ -363,84 +348,97 @@ class TransactionDetailsRowsBuilder {
       ) => (exchangeRateAmount, exchangeRateCurrency),
       _ => null,
     };
-    String price(num value, String currency) {
-      if (currency == 'BTC' || currency == 'LBTC') {
-        return _sats(context, ConvertAmount.btcToSats(value.toDouble()));
-      }
-      return detailsAmountsHidden(context)
-          ? '${BullUiLocalizations.of(context).amountHidden} $currency'
-          : '${detailsFiatMagnitude(context, value, currency)} $currency';
-    }
+    TransactionDetailsAmount price(num value, String currency) =>
+        currency == 'BTC' || currency == 'LBTC'
+        ? TransactionDetailsAmount.sats(
+            ConvertAmount.btcToSats(value.toDouble()),
+          )
+        : TransactionDetailsAmount.currency(value, currency);
 
     return [
       if (order is GenericOrder) ...[
         _text(
           context,
-          loc.transactionDetailLabelOrderType,
+          const TransactionDetailsLabel.kind(.orderType),
           order.orderTypeName,
         ),
-        _copy(context, loc.txDetailsOrderId, order.orderId),
+        _copy(
+          context,
+          const TransactionDetailsLabel.kind(.orderId),
+          order.orderId,
+        ),
       ],
       if (order.payinStatus != OrderPayinStatus.unknown &&
           payinStatus != status)
-        _text(context, loc.transactionDetailLabelPayinStatus, payinStatus),
+        _text(
+          context,
+          const TransactionDetailsLabel.kind(.payinStatus),
+          payinStatus,
+        ),
       if (order.payoutStatus != OrderPayoutStatus.unknown &&
           payoutStatus != status)
-        _text(context, loc.transactionDetailLabelPayoutStatus, payoutStatus),
+        _text(
+          context,
+          const TransactionDetailsLabel.kind(.payoutStatus),
+          payoutStatus,
+        ),
       if (order.payinMethod != OrderPaymentMethod.unknown)
         _text(
           context,
           model.isExpiredUnfundedBuy
-              ? loc.txDetailsPayWith
-              : loc.transactionDetailLabelPayinMethod,
+              ? const TransactionDetailsLabel.kind(.payWith)
+              : const TransactionDetailsLabel.kind(.payinMethod),
           order.payinMethod.toTranslated(context),
         ),
       if (order.payoutMethod != OrderPaymentMethod.unknown)
         _text(
           context,
-          loc.transactionDetailLabelPayoutMethod,
+          const TransactionDetailsLabel.kind(.payoutMethod),
           order.payoutMethod.toTranslated(context),
         ),
       if (model.orderHeroLeg == DetailsOrderLeg.payin)
-        _text(
-          context,
-          loc.txDetailsRecipientAmount,
-          price(order.payoutAmount, order.payoutCurrency),
+        TransactionDetailsAmountRow(
+          label: const TransactionDetailsLabel.kind(.recipientAmount),
+          amount: price(order.payoutAmount, order.payoutCurrency),
         )
       else if (order is! FiatPaymentOrder)
-        _text(
-          context,
-          loc.transactionDetailLabelPayinAmount,
-          price(order.payinAmount, order.payinCurrency),
+        TransactionDetailsAmountRow(
+          label: const TransactionDetailsLabel.kind(.payinAmount),
+          amount: price(order.payinAmount, order.payinCurrency),
         ),
       if (order case final FiatPaymentOrder payment) ...[
         _text(
           context,
-          loc.transactionDetailLabelPaymentDescription,
+          const TransactionDetailsLabel.kind(.paymentDescription),
           payment.paymentDescription,
         ),
         _text(
           context,
-          loc.transactionDetailLabelRecipient,
+          const TransactionDetailsLabel.kind(.recipient),
           payment.recipientToDisplay,
         ),
         _copy(
           context,
-          loc.transactionOrderLabelReferenceNumber,
+          const TransactionDetailsLabel.kind(.referenceNumber),
           payment.referenceNumber,
         ),
-        _text(context, loc.transactionOrderLabelOriginName, payment.originName),
+        _text(
+          context,
+          const TransactionDetailsLabel.kind(.originName),
+          payment.originName,
+        ),
         _copy(
           context,
-          loc.transactionOrderLabelOriginCedula,
+          const TransactionDetailsLabel.kind(.originCedula),
           payment.originCedula,
         ),
       ],
       if (rate case (final amount, final currency))
-        _text(
-          context,
-          loc.transactionDetailLabelExchangeRate,
-          price(amount, currency),
+        TransactionDetailsAmountRow(
+          label: TransactionDetailsLabel.text(
+            loc.transactionDetailLabelExchangeRate,
+          ),
+          amount: price(amount, currency),
         ),
     ];
   }
@@ -449,93 +447,96 @@ class TransactionDetailsRowsBuilder {
     BuildContext context,
     TransactionFeeSummary summary,
   ) {
-    final loc = context.loc;
     final payment = model.payment;
     final fees = summary.lines;
-    final formattedTotal = _sats(
-      context,
-      summary.totalSat,
-      summary.totalSat < 0 ? BullAmountSign.credit : BullAmountSign.debit,
+    TransactionDetailsAmount amount(int sats) => TransactionDetailsAmount.sats(
+      sats,
+      sign: sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
     );
     return TransactionDetailsFeeRow(
-      label: loc.txDetailsFees,
-      title: loc.txDetailsFeeDetails,
       fees: [
         for (final fee in fees)
-          (
-            label: _feeLabel(context, fee.fee),
-            value: _sats(
-              context,
-              fee.sats,
-              fee.sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
-            ),
-          ),
+          (label: _feeLabel(context, fee.fee), amount: amount(fee.sats)),
       ],
       afterTotal: [
         if (payment.sourceDebitSat case final source?)
           (
             label: model.transaction?.swap != null && !model.isRefund
-                ? loc.txDetailsLockupAmount
-                : loc.txDetailsOriginalFunding,
-            value: _sats(context, source, BullAmountSign.debit),
+                ? const TransactionDetailsLabel.kind(.lockupAmount)
+                : const TransactionDetailsLabel.kind(.originalFunding),
+            amount: TransactionDetailsAmount.sats(
+              source,
+              sign: BullAmountSign.debit,
+            ),
           ),
         if (payment.lightningSendWalletDebitSat case final debit?)
           (
-            label: loc.txDetailsTotalDebit,
-            value: _sats(context, debit, BullAmountSign.debit),
+            label: const TransactionDetailsLabel.kind(.totalDebit),
+            amount: TransactionDetailsAmount.sats(
+              debit,
+              sign: BullAmountSign.debit,
+            ),
           ),
         if (payment.originalDestinationQuoteSat case final quote?
             when model.isRefund)
-          (label: loc.txDetailsDestinationQuote, value: _sats(context, quote)),
+          (
+            label: const TransactionDetailsLabel.kind(.destinationQuote),
+            amount: TransactionDetailsAmount.sats(quote),
+          ),
         if (payment.lightningInvoiceSat case final value?)
           (
-            label: loc.transactionDetailLabelPayinAmount,
-            value: _sats(context, value),
+            label: const TransactionDetailsLabel.kind(.payinAmount),
+            amount: TransactionDetailsAmount.sats(value),
           ),
         if (payment.feeSettlementCreditSat case final credit?)
           (
-            label: loc.txDetailsReceived,
-            value: _sats(context, credit, BullAmountSign.credit),
+            label: const TransactionDetailsLabel.kind(.received),
+            amount: TransactionDetailsAmount.sats(
+              credit,
+              sign: BullAmountSign.credit,
+            ),
           ),
         if (model.refundTransaction case final refund? when model.isRefund)
           (
-            label: loc.txDetailsRefundCredit,
-            value: _sats(context, refund.amountSat, BullAmountSign.credit),
+            label: const TransactionDetailsLabel.kind(.refundCredit),
+            amount: TransactionDetailsAmount.sats(
+              refund.amountSat,
+              sign: BullAmountSign.credit,
+            ),
           ),
       ],
-      total: (
-        label: summary.isEstimate
-            ? loc.txDetailsEstimatedTotalFees
-            : loc.txDetailsTotalFees,
-        value: formattedTotal,
-      ),
+      estimate: summary.isEstimate,
+      total: amount(summary.totalSat),
       explanation: model.isRefund
-          ? loc.txDetailsRefundFeeExplanation
+          ? TransactionDetailsFeeExplanation.refund
           : fees.any((fee) => fee.fee == DetailsFee.payjoinContribution)
-          ? loc.transactionPayjoinFeeContributionExplanation
-          : loc.txDetailsFeeExplanation,
+          ? TransactionDetailsFeeExplanation.payjoinContribution
+          : TransactionDetailsFeeExplanation.payment,
     );
   }
 
-  String _feeLabel(BuildContext context, DetailsFee fee) {
-    final loc = context.loc;
-    return switch (fee) {
-      DetailsFee.transaction || DetailsFee.network => loc.txDetailsNetworkFee,
-      DetailsFee.lockup => loc.txDetailsLockupNetworkFee,
-      DetailsFee.claim => loc.transactionLabelReceiveNetworkFee,
-      DetailsFee.refund => loc.txDetailsRefundNetworkFee,
-      DetailsFee.server => loc.transactionLabelServerNetworkFees,
-      DetailsFee.service ||
-      DetailsFee.swap => loc.transactionDetailLabelTransferFee,
-      DetailsFee.payjoinContribution =>
-        loc.transactionDetailLabelPayjoinFeeContribution,
-      DetailsFee.adjustment => loc.txDetailsFeeAdjustment,
-    };
-  }
+  TransactionDetailsLabel _feeLabel(
+    BuildContext context,
+    DetailsFee fee,
+  ) => switch (fee) {
+    DetailsFee.transaction ||
+    DetailsFee.network => const TransactionDetailsLabel.kind(.networkFee),
+    DetailsFee.lockup => const TransactionDetailsLabel.kind(.lockupNetworkFee),
+    DetailsFee.claim => const TransactionDetailsLabel.kind(.receiveNetworkFee),
+    DetailsFee.refund => const TransactionDetailsLabel.kind(.refundNetworkFee),
+    DetailsFee.server => const TransactionDetailsLabel.kind(.serverNetworkFees),
+    DetailsFee.service || DetailsFee.swap => TransactionDetailsLabel.text(
+      context.loc.transactionDetailLabelTransferFee,
+    ),
+    DetailsFee.payjoinContribution => const TransactionDetailsLabel.kind(
+      .payjoinFeeContribution,
+    ),
+    DetailsFee.adjustment => const TransactionDetailsLabel.kind(.feeAdjustment),
+  };
 
   TransactionDetailsRowItem? _copy(
     BuildContext context,
-    String label,
+    TransactionDetailsLabel label,
     String? value, {
     bool shorten = true,
   }) {
@@ -544,13 +545,12 @@ class TransactionDetailsRowsBuilder {
       label: label,
       value: value,
       shorten: shorten,
-      copiedMessage: context.loc.copiedToClipboard,
     );
   }
 
   TransactionDetailsRowItem? _identifier(
     BuildContext context,
-    String label,
+    TransactionDetailsLabel label,
     String? value, {
     required Network? network,
     bool transactionId = false,
@@ -573,13 +573,7 @@ class TransactionDetailsRowsBuilder {
     return TransactionDetailsIdentifierRow(
       label: label,
       value: value,
-      copyLabel: loc.txDetailsCopy,
-      copiedMessage: loc.copiedToClipboard,
       transactionId: transactionId,
-      wideLabel:
-          label == loc.transactionDetailLabelLiquidTxId ||
-          label == loc.transactionDetailLabelBitcoinTxId,
-      explorerLabel: explorer == null ? null : loc.viewerViewInExplorer,
       onExplorer: explorer == null
           ? null
           : () async {
@@ -608,7 +602,6 @@ class TransactionDetailsRowsBuilder {
                 );
               }
             },
-      shareLabel: share == null ? null : loc.txDetailsShare,
       onShare: share == null
           ? null
           : () async {
@@ -624,20 +617,12 @@ class TransactionDetailsRowsBuilder {
 
   TransactionDetailsRowItem? _text(
     BuildContext context,
-    String label,
+    TransactionDetailsLabel label,
     String? value, {
     BullStatusTone? tone,
-    bool singleLine = false,
-    bool wideLabel = false,
   }) {
     if (value == null || value.trim().isEmpty) return null;
-    return TransactionDetailsTextRow(
-      label: label,
-      value: value,
-      tone: tone,
-      singleLine: singleLine,
-      wideLabel: wideLabel,
-    );
+    return TransactionDetailsTextRow(label: label, value: value, tone: tone);
   }
 
   static String _walletLabel(BuildContext context, WalletRegistration wallet) =>

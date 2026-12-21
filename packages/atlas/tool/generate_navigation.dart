@@ -142,6 +142,11 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: '_openOrderDetails',
     call: 'pushNamed',
   ),
+  AtlasNavigationAction.askAboutOrder: (
+    file: 'features/bull_exchange/lib/src/support_chat/exchange_support_chat_navigation.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
   AtlasNavigationAction.openReceive: (
     file: 'features/receive/lib/routes.dart',
     owner: 'open',
@@ -217,6 +222,10 @@ bool _appSource(String relative) {
       ].any(relative.endsWith);
 }
 
+/// The `static const` strings of the app, by `Owner.name`: a route named
+/// through one is as static as a literal.
+final _staticStrings = <String, String>{};
+
 final class _Calls extends RecursiveAstVisitor<void> {
   final String file;
   final CompilationUnit unit;
@@ -231,6 +240,20 @@ final class _Calls extends RecursiveAstVisitor<void> {
       for (final constant in node.body.constants) constant.name.lexeme,
     });
     super.visitEnumDeclaration(node);
+  }
+
+  @override
+  void visitFieldDeclaration(FieldDeclaration node) {
+    final owner = node.parent?.parent;
+    if (node.isStatic && node.fields.isConst && owner is ClassDeclaration) {
+      for (final variable in node.fields.variables) {
+        if (variable.initializer case StringLiteral(:final stringValue?)) {
+          _staticStrings['${owner.namePart.typeName.lexeme}.${variable.name.lexeme}'] =
+              stringValue;
+        }
+      }
+    }
+    super.visitFieldDeclaration(node);
   }
 
   @override
@@ -319,10 +342,22 @@ AtlasNavigationEdge resolveAtlasRouteTarget({
   return (kind: kind, status: AtlasNavigationStatus.resolved, target: entry.id);
 }
 
-String? _staticName(Expression? target, Map<String, List<Set<String>>> enums) {
+String? _staticName(
+  Expression? target,
+  Map<String, List<Set<String>>> enums,
+  List<String> owners,
+) {
   if (target is StringLiteral) return target.stringValue;
   final source = target?.toSource();
   if (source == null) return null;
+  if (target is Identifier) {
+    final named = _staticStrings[source];
+    if (named != null) return named;
+    for (final owner in owners) {
+      final inOwner = _staticStrings['$owner.$source'];
+      if (inOwner != null) return inOwner;
+    }
+  }
   final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.name$').firstMatch(source);
   if (match == null) return null;
   final candidates = enums[match[1]];
@@ -368,7 +403,7 @@ AtlasNavigationEdge _resolve(
   }
   if (!_routeMethods.contains(site.method)) return _notFramed;
   final named = site.method.endsWith('Named');
-  final target = _staticName(site.target, enums);
+  final target = _staticName(site.target, enums, site.owners);
   if (target == null) return _unresolved;
   return resolveAtlasRouteTarget(
     target: target,

@@ -982,5 +982,190 @@
   "exportTransactionsStartDate": "Data inicial",
   "exportTransactionsEndDate": "Data final",
   "exportTransactionsAnyDate": "Qualquer",
-  "exportTransactionsButton": "Exportar CSV"
+  "exportTransactionsButton": "Exportar CSV",
+  "payViewReceipt": "Ver recibo",
+  "transactionDetailAccelerate": "Acelerar",
+  "transactionDetailAddNote": "Adicionar nota",
+  "transactionDetailLabelAddress": "Endereço",
+  "transactionDetailLabelAddressNotes": "Notas de endereço",
+  "transactionDetailLabelBitcoinTxId": "ID de transação de Bitcoin",
+  "transactionDetailLabelFromWallet": "Da carteira",
+  "transactionDetailLabelLiquidTxId": "ID de transação líquida",
+  "transactionDetailLabelOrderNumber": "Número de ordem",
+  "transactionDetailLabelOrderType": "Tipo de ordem",
+  "transactionDetailLabelPayinAmount": "Quantidade de pagamento",
+  "transactionDetailLabelPayinMethod": "Método de pagamento",
+  "transactionDetailLabelPayinStatus": "Estado de Payin",
+  "transactionDetailLabelPayjoinFeeContribution": "Contribuição de taxa do Payjoin",
+  "transactionDetailLabelPayjoinStatus": "Estado de Payjoin",
+  "transactionDetailLabelPaymentDescription": "Descrição do pagamento",
+  "transactionDetailLabelPayoutMethod": "Método de pagamento",
+  "transactionDetailLabelPayoutStatus": "Status de pagamento",
+  "transactionDetailLabelStatus": "Estado",
+  "transactionDetailLabelToWallet": "Para a carteira",
+  "transactionDetailTitle": "Detalhes da transação",
+  "transactionLabelPreimage": "Preimagem",
+  "transactionNoteAddTitle": "Adicionar nota",
+  "transactionOrderLabelOriginCedula": "Origem Cedula",
+  "transactionOrderLabelOriginName": "Nome de origem",
+  "transactionOrderLabelReferenceNumber": "Número de referência",
+  "transactionPayjoinFeeContributionExplanation": "Um payjoin adiciona uma das suas moedas como entrada extra ao pagamento para melhorar a privacidade. A taxa de mineração dessa entrada adicional é deduzida do valor que você recebe (BIP78).",
+  "txDetailsAskAboutOrder": "Perguntar sobre esta ordem",
+  "txDetailsBitcoinBuyExpired": "Compra de bitcoin expirada",
+  "txDetailsBitcoinPayment": "Pagamento em bitcoin",
+  "txDetailsBitcoinPurchase": "Compra de bitcoin",
+  "txDetailsBitcoinSale": "Venda de bitcoin",
+  "txDetailsCopy": "Entendido",
+  "txDetailsDate": "Data",
+  "txDetailsDestinationQuote": "Cotação original do destino",
+  "txDetailsEstimatedTotalFees": "Taxas totais estimadas",
+  "txDetailsExchangeOrder": "Ordem na corretora",
+  "txDetailsFeeAdjustment": "Ajuste de taxas",
+  "txDetailsFees": "Taxas",
+  "txDetailsFromWallet": "De {wallet}",
+  "txDetailsIncomingPayment": "Pagamento de entrada",
+  "txDetailsLightningInvoice": "Fatura de relâmpago",
+  "txDetailsLightningReceive": "Recebimento Lightning",
+  "txDetailsLiquidPayment": "Pagamento em Liquid",
+  "txDetailsLockupAmount": "Valor bloqueado",
+  "txDetailsNetworkFee": "Taxas de rede",
+  "txDetailsOrderId": "ID da ordem",
+  "txDetailsOriginalFunding": "Valor original",
+  "txDetailsPayWith": "Pagar com",
+  "txDetailsPayjoinExpired": "Solicitação Payjoin expirada",
+  "txDetailsPayjoinPaused": "Payjoin pausado",
+  "txDetailsPayjoinReceived": "Recebido por Payjoin",
+  "txDetailsPayjoinRequest": "Solicitação Payjoin",
+  "txDetailsPayjoinSent": "Enviado por Payjoin",
+  "txDetailsPayjoinUri": "URI Payjoin",
+  "txDetailsRecipientAmount": "Valor do destinatário",
+  "txDetailsRefund": "Reembolso",
+  "txDetailsRefundCredit": "Valor reembolsado",
+  "txDetailsRefundFeeExplanation": "O reembolso gerou apenas as taxas de rede de bloqueio e de reembolso.",
+  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
+  "txDetailsRetryClaim": "Tentar resgatar novamente",
+  "txDetailsRetryRefund": "Tentar reembolsar novamente",
+  "txDetailsSave": "Salvar",
+  "txDetailsSentViaLightning": "Enviado por Lightning",
+  "txDetailsStatusTitle": "Status da transação",
+  "txDetailsTotalDebit": "Débito total",
+  "txDetailsTransfer": "Detalhes da transferência",
+  "txDetailsTransferRefunded": "Transferência reembolsada",
+  "txDetailsUnconfidentialAddress": "Endereço não confidencial",
+  "transactionDetailsRetry": "Tentar novamente",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Expirou",
+  "paymentTitleBuy": "Comprar",
+  "paymentTitleSell": "Venda",
+  "paymentTitlePay": "Pagamento",
+  "paymentAmountExpectedCredit": "Crédito previsto no destino",
+  "txDetailsDestinationQuoteRefundPending": "Cotação original do destino · Reembolso pendente",
+  "paymentAmountRequestedNotReceived": "Valor solicitado · não recebido",
+  "txDetailsRequested": "Valor solicitado",
+  "txDetailsNotFundedExpired": "Não financiado · Expirado",
+  "paymentAmountUnfunded": "Sem fundos recebidos",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

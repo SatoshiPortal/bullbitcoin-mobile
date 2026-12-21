@@ -1,14 +1,7 @@
 {
-  "paymentAmountExpectedCredit": "مبلغ مورد انتظار برای واریز به مقصد",
-  "paymentAmountRequestedNotReceived": "مبلغ درخواستی · دریافت نشده",
-  "paymentAmountUnfunded": "وجهی واریز نشده",
   "transactionDetailLabelTransactionFee": "هزینه معاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
-  },
-  "transactionNoteHint": "Note",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "coreSwapsChainCanCoop": "مبادله به‌زودی کامل می‌شود.",
   "@coreSwapsChainCanCoop": {
@@ -25,10 +18,6 @@
   "transactionStatusTransferFailed": "مبادله ناموفق بود",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
-  },
-  "transactionFilterTransfer": "مبادله",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
   },
   "transactionNetworkLightning": "رعد و برق",
   "@transactionNetworkLightning": {
@@ -78,10 +67,6 @@
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
   },
-  "transactionDetailAccelerate": "سرعت شتاب",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
-  },
   "transactionDetailLabelPayjoinExpired": "تایید شده",
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
@@ -109,10 +94,6 @@
   "transactionDetailLabelRefunded": "بودجه مجدد",
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
-  },
-  "transactionNoteAddTitle": "Add Note",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
   },
   "transactionDetailLabelPayjoinCompleted": "تکمیل شده",
   "@transactionDetailLabelPayjoinCompleted": {
@@ -237,10 +218,6 @@
   "coreSwapsChainFailed": "مبادله شکست خورده.",
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
-  },
-  "transactionDetailAddNote": "Add Note",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
   },
   "transactionDetailLabelPayinMethod": "روش Payin",
   "@transactionDetailLabelPayinMethod": {
@@ -418,10 +395,6 @@
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
   },
-  "transactionDetailTitle": "جزئیات معاملات",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailLabelCompletedAt": "تکمیل شده در",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -591,9 +564,7 @@
   "transactionViewerTitle": "شناسه تراکنش",
   "viewerCopyLink": "لینک را کپی کنید",
   "coreSwapsStatusRefunded": "بازپرداخت شده",
-  "payViewReceipt": "مشاهده رسید",
   "transactionFilterWithdraw": "برداشت",
-  "transactionFilterPay": "پرداخت",
   "transactionFilterFunding": "افزایش موجودی",
   "transactionFilterReward": "پاداش",
   "transactionFilterRefund": "بازپرداخت",
@@ -620,39 +591,6 @@
   "transactionLabelLimitReached": "حداکثر می‌توانید ۱۰ برچسب داشته باشید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
-  "paymentTitleBuy": "خرید",
-  "paymentTitleSell": "فروش",
-  "paymentTitlePay": "پرداخت",
-  "txDetailsTransfer": "جزئیات انتقال",
-  "txDetailsTransferRefunded": "انتقال بازپرداخت شد",
-  "txDetailsRefund": "بازپرداخت",
-  "txDetailsLightningReceive": "دریافت Lightning",
-  "txDetailsShare": "اشتراک‌گذاری",
-  "txDetailsCopy": "کپی رایت",
-  "txDetailsSave": "ذخیره",
-  "txDetailsLoading": "در حال بارگیری",
-  "txDetailsLightningInvoice": "کاهش فاکتور",
-  "txDetailsTotalFees": "مجموع هزینه ها",
-  "txDetailsStatusTitle": "وضعیت تراکنش",
-  "txDetailsDate": "تاریخ",
-  "txDetailsBitcoinPayment": "پرداخت بیت‌کوین",
-  "txDetailsLiquidPayment": "پرداخت از طریق لیکوئید",
-  "txDetailsIncomingPayment": "پرداخت ورودی",
-  "txDetailsSent": "ارسال شد",
-  "txDetailsReceived": "دریافت شد",
-  "txDetailsLightningPayment": "پرداخت لایتنینگ",
-  "txDetailsSentViaLightning": "از طریق لایتنینگ ارسال شد",
-  "txDetailsPayjoinRequest": "درخواست Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin متوقف شده است",
-  "txDetailsPayjoinExpired": "درخواست Payjoin منقضی شد",
-  "txDetailsPayjoinSent": "از طریق Payjoin ارسال شد",
-  "txDetailsPayjoinReceived": "از طریق Payjoin دریافت شد",
-  "txDetailsBitcoinPurchase": "خرید بیت‌کوین",
-  "txDetailsBitcoinBuyExpired": "خرید بیت‌کوین منقضی شد",
-  "txDetailsBoughtBitcoin": "بیت‌کوین خریداری شد",
-  "txDetailsBitcoinSale": "فروش بیت‌کوین",
-  "txDetailsSoldBitcoin": "بیت‌کوین فروخته شد",
-  "txDetailsExchangeOrder": "سفارش صرافی",
   "txDetailsExpectedCredit": "واریز مورد انتظار",
   "txDetailsDestinationCredit": "به مقصد واریز شد",
   "txDetailsDestinationQuoteRefundPending": "پیشنهاد اولیهٔ مقصد · بازپرداخت در انتظار",
@@ -662,27 +600,5 @@
   "txDetailsRequested": "مبلغ درخواستی",
   "txDetailsRequestExpired": "مبلغ درخواستی · منقضی شد و دریافت نشد",
   "txDetailsNotFundedExpired": "تأمین مالی نشد · منقضی شد",
-  "txDetailsPayWith": "پرداخت با",
-  "txDetailsRetryClaim": "تلاش دوباره برای دریافت",
-  "txDetailsRetryRefund": "تلاش دوباره برای بازپرداخت",
-  "txDetailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
-  "txDetailsPayjoinUri": "نشانی Payjoin",
-  "txDetailsOrderId": "شناسهٔ سفارش",
-  "txDetailsFeeDetails": "جزئیات کارمزد",
-  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
-  "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
-  "txDetailsRefundFeeExplanation": "برای بازپرداخت فقط کارمزد شبکهٔ قفل و بازپرداخت پرداخت شد.",
-  "txDetailsDestinationQuote": "پیشنهاد اولیهٔ مقصد",
-  "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
-  "txDetailsFromWallet": "از {wallet}",
-  "txDetailsOriginalFunding": "وجه اولیه",
-  "txDetailsRecipientAmount": "مبلغ گیرنده",
-  "txDetailsFees": "کارمزدها",
-  "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
-  "txDetailsTotalDebit": "مجموع برداشت",
-  "txDetailsNetworkFee": "هزینه های شبکه",
-  "txDetailsLockupAmount": "مبلغ قفل‌شده",
-  "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
-  "txDetailsFeeAdjustment": "تعدیل کارمزد",
   "activityApply": "اعمال"
 }

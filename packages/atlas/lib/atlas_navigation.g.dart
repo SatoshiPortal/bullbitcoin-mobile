@@ -25,6 +25,7 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.confirmViewDelete: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.openTransactionDetails: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "activity-transaction"),
   AtlasNavigationAction.openOrderDetails: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "activity-order"),
+  AtlasNavigationAction.askAboutOrder: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.openReceive: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.unresolved, target: null),
   AtlasNavigationAction.openBuy: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
 };

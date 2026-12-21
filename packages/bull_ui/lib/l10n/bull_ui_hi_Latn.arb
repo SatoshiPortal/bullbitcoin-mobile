@@ -988,5 +988,208 @@
   "exportTransactionsStartDate": "Shuru ki taarikh",
   "exportTransactionsEndDate": "Antim taarikh",
   "exportTransactionsAnyDate": "Koi bhi",
-  "exportTransactionsButton": "CSV export karein"
+  "exportTransactionsButton": "CSV export karein",
+  "payViewReceipt": "Receipt dekhein",
+  "transactionDetailAccelerate": "Tez Karo",
+  "transactionDetailAddNote": "Note jodo",
+  "transactionDetailLabelAddress": "Pata",
+  "transactionDetailLabelAddressNotes": "Pate ke notes",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin transaction ID",
+  "transactionDetailLabelFromWallet": "Wallet se",
+  "transactionDetailLabelLiquidTxId": "Liquid transaction ID",
+  "transactionDetailLabelOrderNumber": "Order number",
+  "transactionDetailLabelOrderType": "Order ka prakar",
+  "transactionDetailLabelPayinAmount": "Payin raashi",
+  "transactionDetailLabelPayinMethod": "Payin ka tarika",
+  "transactionDetailLabelPayinStatus": "Payin ki sthiti",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin Shulk Yogdaan",
+  "transactionDetailLabelPayjoinStatus": "Payjoin ki sthiti",
+  "transactionDetailLabelPaymentDescription": "Bhugtan vivaran",
+  "transactionDetailLabelPayoutMethod": "Payout ka tarika",
+  "transactionDetailLabelPayoutStatus": "Payout ki sthiti",
+  "transactionDetailLabelStatus": "Sthiti",
+  "transactionDetailLabelToWallet": "Wallet ko",
+  "transactionDetailTitle": "Transaction ki jaankari",
+  "transactionLabelPreimage": "Preimage",
+  "transactionNoteAddTitle": "Note jodo",
+  "transactionOrderLabelOriginCedula": "Bhejne wali ki Cedula",
+  "transactionOrderLabelOriginName": "Bhejne wale ka naam",
+  "transactionOrderLabelReferenceNumber": "Reference Number",
+  "transactionPayjoinFeeContributionExplanation": "Gopniyata behtar banane ke liye Payjoin bhugtaan mein aapka ek sikka atirikt input ke roop mein jodta hai. Us jode gaye input ka mining shulk aapko milne wali raashi se kaat liya jaata hai (BIP78).",
+  "txDetailsAskAboutOrder": "Is order ke baare mein poochhein",
+  "txDetailsBitcoinBuyExpired": "Bitcoin kharid ki samay seema khatam",
+  "txDetailsBitcoinPayment": "Bitcoin bhugtan",
+  "txDetailsBitcoinPurchase": "Bitcoin kharid",
+  "txDetailsBitcoinSale": "Bitcoin bikri",
+  "txDetailsCopy": "Copy Karo",
+  "txDetailsDate": "Tareekh",
+  "txDetailsDestinationQuote": "Manzil ka mool quote",
+  "txDetailsEstimatedTotalFees": "Anumaanit kul shulk",
+  "txDetailsExchangeOrder": "Exchange ka order",
+  "txDetailsFeeAdjustment": "Fees ka samayojan",
+  "txDetailsFees": "Fees",
+  "txDetailsFromWallet": "{wallet} se",
+  "txDetailsIncomingPayment": "Aane wala bhugtan",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsLightningReceive": "Lightning Receive",
+  "txDetailsLiquidPayment": "Liquid bhugtan",
+  "txDetailsLockupAmount": "Lock ki gayi rashi",
+  "txDetailsNetworkFee": "Network fees",
+  "txDetailsOrderId": "Order ki ID",
+  "txDetailsOriginalFunding": "Mool funding",
+  "txDetailsPayWith": "Isse bhugtan karein",
+  "txDetailsPayjoinExpired": "Payjoin anurodh ki samay seema khatam",
+  "txDetailsPayjoinPaused": "Payjoin ruka hua hai",
+  "txDetailsPayjoinReceived": "Payjoin se prapt hua",
+  "txDetailsPayjoinRequest": "Payjoin anurodh",
+  "txDetailsPayjoinSent": "Payjoin se bheja gaya",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "Prapt karta ki raqam",
+  "txDetailsRefund": "Wapasi",
+  "txDetailsRefundCredit": "Wapas mili raqam",
+  "txDetailsRefundFeeExplanation": "Wapasi par sirf lock aur wapasi ki network fees lagi.",
+  "txDetailsRefundNetworkFee": "Wapasi ki network fees",
+  "txDetailsRetryClaim": "Daava phir karein",
+  "txDetailsRetryRefund": "Wapasi ki phir koshish karein",
+  "txDetailsSave": "Save karein",
+  "txDetailsSentViaLightning": "Lightning se bheja gaya",
+  "txDetailsStatusTitle": "Len-den ki sthiti",
+  "txDetailsTotalDebit": "Kul debit",
+  "txDetailsTransfer": "Transfer ki Jaankari",
+  "txDetailsTransferRefunded": "Transfer Refund Ho Gaya",
+  "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
+  "transactionDetailsRetry": "Dobara Try Karo",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@transactionFilterWithdraw": {
+    "description": "Filter option to show only withdraw orders"
+  },
+  "@transactionFilterPay": {
+    "description": "Filter option to show only fiat payment orders"
+  },
+  "@transactionFilterFunding": {
+    "description": "Filter option to show only funding orders"
+  },
+  "@transactionFilterReward": {
+    "description": "Filter option to show only reward orders"
+  },
+  "@transactionFilterRefund": {
+    "description": "Filter option to show only refund orders"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Khatam Hua",
+  "paymentTitleBuy": "Kharido",
+  "paymentTitleSell": "Becho",
+  "paymentTitlePay": "Pay karo",
+  "paymentAmountExpectedCredit": "Destination par jama hone ki ummeed wali raqam",
+  "txDetailsDestinationQuoteRefundPending": "Manzil ka mool quote · Wapasi baaki",
+  "paymentAmountRequestedNotReceived": "Maangi gayi raqam · nahi mili",
+  "txDetailsRequested": "Maangi gayi raqam",
+  "txDetailsNotFundedExpired": "Funds nahi mile · Samay seema khatam",
+  "paymentAmountUnfunded": "Paisa jama nahi hua",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

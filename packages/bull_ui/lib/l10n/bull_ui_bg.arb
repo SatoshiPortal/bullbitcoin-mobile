@@ -695,5 +695,190 @@
   "exportTransactionsStartDate": "Начална дата",
   "exportTransactionsEndDate": "Крайна дата",
   "exportTransactionsAnyDate": "Всяка",
-  "exportTransactionsButton": "Експортирай CSV"
+  "exportTransactionsButton": "Експортирай CSV",
+  "payViewReceipt": "Виж разписката",
+  "transactionDetailAccelerate": "Ускоряване",
+  "transactionDetailAddNote": "Добави бележка",
+  "transactionDetailLabelAddress": "Адрес",
+  "transactionDetailLabelAddressNotes": "Бележки към адреса",
+  "transactionDetailLabelBitcoinTxId": "ID на биткойн транзакцията",
+  "transactionDetailLabelFromWallet": "От портфейла",
+  "transactionDetailLabelLiquidTxId": "ID на Liquid транзакцията",
+  "transactionDetailLabelOrderNumber": "Номер на поръчката",
+  "transactionDetailLabelOrderType": "Тип на поръчката",
+  "transactionDetailLabelPayinAmount": "Входяща сума",
+  "transactionDetailLabelPayinMethod": "Метод на плащане",
+  "transactionDetailLabelPayinStatus": "Статус на плащането",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin такса за принос",
+  "transactionDetailLabelPayjoinStatus": "Статус Payjoin",
+  "transactionDetailLabelPaymentDescription": "Описание на плащането",
+  "transactionDetailLabelPayoutMethod": "Метод за изплащане",
+  "transactionDetailLabelPayoutStatus": "Статус на изплащането",
+  "transactionDetailLabelStatus": "Статус",
+  "transactionDetailLabelToWallet": "Към портфейла",
+  "transactionDetailTitle": "Детайли на транзакцията",
+  "transactionLabelPreimage": "Предобраз",
+  "transactionNoteAddTitle": "Добави бележка",
+  "transactionOrderLabelOriginCedula": "Произходна лична карта",
+  "transactionOrderLabelOriginName": "Име на произход",
+  "transactionOrderLabelReferenceNumber": "Номер на справка",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin добавя една от вашите монети като допълнителен вход към плащането, за да подобри поверителността. Таксата за копаене за този допълнителен вход се приспада от сумата, която получавате (BIP78).",
+  "txDetailsAskAboutOrder": "Попитайте за тази поръчка",
+  "txDetailsBitcoinBuyExpired": "Срокът за покупката на биткойн изтече",
+  "txDetailsBitcoinPayment": "Плащане с биткойн",
+  "txDetailsBitcoinPurchase": "Покупка на биткойн",
+  "txDetailsBitcoinSale": "Продажба на биткойн",
+  "txDetailsCopy": "Копирай",
+  "txDetailsDate": "Дата",
+  "txDetailsDestinationQuote": "Първоначална оферта за получаване",
+  "txDetailsEstimatedTotalFees": "Прогнозни общи такси",
+  "txDetailsExchangeOrder": "Поръчка в борсата",
+  "txDetailsFeeAdjustment": "Корекция на таксите",
+  "txDetailsFees": "Такси",
+  "txDetailsFromWallet": "От {wallet}",
+  "txDetailsIncomingPayment": "Входящо плащане",
+  "txDetailsLightningInvoice": "Lightning фактура",
+  "txDetailsLightningReceive": "Получаване през Lightning",
+  "txDetailsLiquidPayment": "Плащане през Liquid",
+  "txDetailsLockupAmount": "Заключена сума",
+  "txDetailsNetworkFee": "Такси за мрежата",
+  "txDetailsOrderId": "Идентификатор на поръчка",
+  "txDetailsOriginalFunding": "Първоначално финансиране",
+  "txDetailsPayWith": "Плащане с",
+  "txDetailsPayjoinExpired": "Заявката за Payjoin изтече",
+  "txDetailsPayjoinPaused": "Payjoin е на пауза",
+  "txDetailsPayjoinReceived": "Получено с Payjoin",
+  "txDetailsPayjoinRequest": "Заявка за Payjoin",
+  "txDetailsPayjoinSent": "Изпратено с Payjoin",
+  "txDetailsPayjoinUri": "URI за Payjoin",
+  "txDetailsRecipientAmount": "Сума за получателя",
+  "txDetailsRefund": "Възстановяване",
+  "txDetailsRefundCredit": "Възстановена сума",
+  "txDetailsRefundFeeExplanation": "За възстановяването са платени само мрежовите такси за заключване и възстановяване.",
+  "txDetailsRefundNetworkFee": "Мрежова такса за възстановяване",
+  "txDetailsRetryClaim": "Повторен опит за получаване",
+  "txDetailsRetryRefund": "Повторен опит за възстановяване",
+  "txDetailsSave": "Запазване",
+  "txDetailsSentViaLightning": "Изпратено през Lightning",
+  "txDetailsStatusTitle": "Състояние на трансакцията",
+  "txDetailsTotalDebit": "Обща сума за дебитиране",
+  "txDetailsTransfer": "Подробности за прехвърлянето",
+  "txDetailsTransferRefunded": "Прехвърлянето е възстановено",
+  "txDetailsUnconfidentialAddress": "Неконфиденциален адрес",
+  "transactionDetailsRetry": "Повтори",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Изтекъл",
+  "paymentTitleBuy": "Купи",
+  "paymentTitleSell": "Продай",
+  "paymentTitlePay": "Плащане",
+  "paymentAmountExpectedCredit": "Очаквана сума по сметката получател",
+  "txDetailsDestinationQuoteRefundPending": "Първоначална оферта за получаване · Предстои възстановяване",
+  "paymentAmountRequestedNotReceived": "Поискана сума · не е получена",
+  "txDetailsRequested": "Заявена сума",
+  "txDetailsNotFundedExpired": "Нефинансирана · Срокът изтече",
+  "paymentAmountUnfunded": "Няма постъпили средства",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

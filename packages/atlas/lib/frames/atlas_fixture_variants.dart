@@ -74,6 +74,17 @@ abstract final class AtlasFixtureVariants {
       'sell-buy': 'Sell and Buy filters',
       'no-match': 'No match',
     },
+    'activity-pending': _activityPendingDetails,
+    'activity-transaction': _activityDetails,
+    // The funding order every entry opens on: its hero is in a currency, so
+    // only the note changes it.
+    'activity-order': {'details': 'Details', 'details-note': 'With a note'},
+    // The Bitcoin orders the exchange history opens. No entry carries this id:
+    // the order details select it once the order is a purchase or a sale.
+    'activity-order-bitcoin': _activityOrderDetails,
+    'activity-order-swap': _activityOrderDetails,
+    'activity-payjoin': _activityDetails,
+    'activity-payjoin-tx': _activityDetails,
     'activity-swap': {
       'pending': 'Sending lockup',
       'funded': 'Lockup sent',
@@ -145,6 +156,32 @@ abstract final class AtlasFixtureVariants {
     'no-match': 'No match',
   };
 
+  // The screen shown, the unit and the note are independent of each other.
+  static const _activityDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+    'status-note': 'Payment status with a note',
+    'status-btc-note': 'Payment status, other unit with a note',
+  };
+
+  static const _activityPendingDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+  };
+
+  static const _activityOrderDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+  };
+
   static const _exchangeSettings = {
     'signed-in': 'Signed in',
     'signed-out': 'Signed out',
@@ -154,13 +191,27 @@ abstract final class AtlasFixtureVariants {
     'sign-out-incomplete': 'Sign-out incomplete',
   };
 
-  static String of(BuildContext context, String entryId, {String? fallback}) {
+  /// The variant of [entryId] in use. [menuOf] names the entry whose variant
+  /// menu lists these variants when the frame is mounted for another entry's
+  /// page, so the viewer's menu drives what the reviewer is looking at.
+  static String of(
+    BuildContext context,
+    String entryId, {
+    String? fallback,
+    String? menuOf,
+  }) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<AtlasFixtureSelection>();
     final reportFallback = scope?.onFallback;
     if (fallback != null && reportFallback != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) reportFallback(entryId, fallback);
+      });
+    }
+    final reportMenu = scope?.onMenu;
+    if (menuOf != null && reportMenu != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) reportMenu(menuOf, entryId);
       });
     }
     return scope?.values[entryId] ??
@@ -206,10 +257,14 @@ final class AtlasFixtureSelection extends InheritedWidget {
   final void Function(String entryId, String value) onSelected;
   final void Function(String entryId, String value)? onFallback;
 
+  /// Reports which variants the menu of an entry lists: (entry, variants id).
+  final void Function(String entryId, String variantsId)? onMenu;
+
   const AtlasFixtureSelection({
     required this.values,
     required this.onSelected,
     this.onFallback,
+    this.onMenu,
     required super.child,
     super.key,
   });

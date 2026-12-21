@@ -975,5 +975,189 @@
   "exportTransactionsStartDate": "Ημερομηνία έναρξης",
   "exportTransactionsEndDate": "Ημερομηνία λήξης",
   "exportTransactionsAnyDate": "Οποιαδήποτε",
-  "exportTransactionsButton": "Εξαγωγή CSV"
+  "exportTransactionsButton": "Εξαγωγή CSV",
+  "payViewReceipt": "Προβολή απόδειξης",
+  "transactionDetailAccelerate": "Accelerate",
+  "transactionDetailAddNote": "Προσθήκη σημείωση",
+  "transactionDetailLabelAddress": "Διεύθυνση",
+  "transactionDetailLabelAddressNotes": "Αναφορά σημειώσεις",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin συναλλαγών ID",
+  "transactionDetailLabelFromWallet": "Από το πορτοφόλι",
+  "transactionDetailLabelLiquidTxId": "Liquid συναλλαγών ID",
+  "transactionDetailLabelOrderNumber": "Αριθμός αριθμών",
+  "transactionDetailLabelOrderType": "Τύπος",
+  "transactionDetailLabelPayinAmount": "Ποσό Payin",
+  "transactionDetailLabelPayinMethod": "Μέθοδος Payin",
+  "transactionDetailLabelPayinStatus": "Payin status",
+  "transactionDetailLabelPayjoinFeeContribution": "Συνεισφορά τέλους Payjoin",
+  "transactionDetailLabelPayjoinStatus": "Payjoin status",
+  "transactionDetailLabelPaymentDescription": "Περιγραφή πληρωμής",
+  "transactionDetailLabelPayoutMethod": "Μέθοδος πληρωμής",
+  "transactionDetailLabelPayoutStatus": "Payout status",
+  "transactionDetailLabelStatus": "Κατάσταση status status",
+  "transactionDetailLabelToWallet": "To πορτοφόλι",
+  "transactionDetailTitle": "Στοιχεία συναλλαγής",
+  "transactionLabelPreimage": "Προεπισκόπηση",
+  "transactionNoteAddTitle": "Προσθήκη σημείωση",
+  "transactionOrderLabelOriginCedula": "Προέλευση Cedula",
+  "transactionOrderLabelOriginName": "Όνομα προέλευσης",
+  "transactionOrderLabelReferenceNumber": "Αριθμός αναφοράς",
+  "transactionPayjoinFeeContributionExplanation": "Το Payjoin προσθέτει ένα από τα νομίσματά σας ως επιπλέον είσοδο στην πληρωμή για να βελτιώσει το απόρρητο. Η προμήθεια εξόρυξης για αυτήν την πρόσθετη είσοδο αφαιρείται από το ποσό που λαμβάνετε (BIP78).",
+  "txDetailsAskAboutOrder": "Ρωτήστε για αυτή την εντολή",
+  "txDetailsBitcoinBuyExpired": "Η αγορά Bitcoin έληξε",
+  "txDetailsBitcoinPayment": "Πληρωμή Bitcoin",
+  "txDetailsBitcoinPurchase": "Αγορά Bitcoin",
+  "txDetailsBitcoinSale": "Πώληση Bitcoin",
+  "txDetailsCopy": "Αντιγραφή",
+  "txDetailsDate": "Ημερομηνία",
+  "txDetailsDestinationQuote": "Αρχική προσφορά προορισμού",
+  "txDetailsEstimatedTotalFees": "Εκτιμώμενες συνολικές προμήθειες",
+  "txDetailsExchangeOrder": "Εντολή ανταλλακτηρίου",
+  "txDetailsFeeAdjustment": "Προσαρμογή χρεώσεων",
+  "txDetailsFees": "Χρεώσεις",
+  "txDetailsFromWallet": "Από το {wallet}",
+  "txDetailsIncomingPayment": "Εισερχόμενη πληρωμή",
+  "txDetailsLightningInvoice": "Lightning τιμολόγιο",
+  "txDetailsLightningReceive": "Λήψη Lightning",
+  "txDetailsLiquidPayment": "Πληρωμή μέσω Liquid",
+  "txDetailsLockupAmount": "Δεσμευμένο ποσό",
+  "txDetailsNetworkFee": "Network χρεώσεις",
+  "txDetailsOrderId": "Αναγνωριστικό εντολής",
+  "txDetailsOriginalFunding": "Αρχική χρηματοδότηση",
+  "txDetailsPayWith": "Πληρωμή με",
+  "txDetailsPayjoinExpired": "Το αίτημα Payjoin έληξε",
+  "txDetailsPayjoinPaused": "Το Payjoin τέθηκε σε παύση",
+  "txDetailsPayjoinReceived": "Ελήφθη μέσω Payjoin",
+  "txDetailsPayjoinRequest": "Αίτημα Payjoin",
+  "txDetailsPayjoinSent": "Απεστάλη μέσω Payjoin",
+  "txDetailsPayjoinUri": "URI Payjoin",
+  "txDetailsRecipientAmount": "Ποσό παραλήπτη",
+  "txDetailsRefund": "Επιστροφή",
+  "txDetailsRefundCredit": "Πίστωση επιστροφής",
+  "txDetailsRefundFeeExplanation": "Η επιστροφή επιβαρύνθηκε μόνο με τις χρεώσεις δικτύου για το κλείδωμα και την επιστροφή.",
+  "txDetailsRefundNetworkFee": "Χρέωση δικτύου επιστροφής",
+  "txDetailsRetryClaim": "Δοκιμή ανάληψης ξανά",
+  "txDetailsRetryRefund": "Δοκιμή επιστροφής ξανά",
+  "txDetailsSave": "Αποθήκευση",
+  "txDetailsSentViaLightning": "Απεστάλη μέσω Lightning",
+  "txDetailsStatusTitle": "Κατάσταση συναλλαγής",
+  "txDetailsTotalDebit": "Συνολική χρέωση",
+  "txDetailsTransfer": "Λεπτομέρειες μεταφοράς",
+  "txDetailsTransferRefunded": "Η μεταφορά επιστράφηκε",
+  "txDetailsUnconfidentialAddress": "Μη εμπιστευτική διεύθυνση",
+  "transactionDetailsRetry": "Επανάληψη",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Επεκτάθηκαν",
+  "paymentTitleSell": "Πώληση",
+  "paymentTitlePay": "Πληρωμή",
+  "paymentAmountExpectedCredit": "Αναμενόμενη πίστωση στον προορισμό",
+  "txDetailsDestinationQuoteRefundPending": "Αρχική προσφορά προορισμού · Εκκρεμεί επιστροφή",
+  "paymentAmountRequestedNotReceived": "Ζητούμενο ποσό · δεν ελήφθη",
+  "txDetailsRequested": "Ζητούμενο ποσό",
+  "txDetailsNotFundedExpired": "Δεν χρηματοδοτήθηκε · Έληξε",
+  "paymentAmountUnfunded": "Χωρίς χρηματοδότηση",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

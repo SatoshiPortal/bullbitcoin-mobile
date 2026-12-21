@@ -41,6 +41,8 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        // The exchange support chat is a placeholder entry, not framed.
+        AtlasNavigationAction.askAboutOrder,
         // The Activity empty state opens the receive route the wallet's
         // default network selects at run time, and the Buy route is not framed.
         AtlasNavigationAction.openReceive,

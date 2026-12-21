@@ -1,14 +1,7 @@
 {
-  "paymentAmountExpectedCredit": "المبلغ المتوقع إضافته إلى الوجهة",
-  "paymentAmountRequestedNotReceived": "المبلغ المطلوب · لم يُستلم",
-  "paymentAmountUnfunded": "لم يُموَّل",
   "transactionDetailLabelTransactionFee": "رسوم المعاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
-  },
-  "transactionNoteHint": "ملاحظة",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionLabelPreimage": "النسبة المئوية",
   "@transactionLabelPreimage": {
@@ -29,10 +22,6 @@
   "transactionStatusTransferFailed": "فشلت المبادلة",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
-  },
-  "transactionFilterTransfer": "مبادلة",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
   },
   "transactionNetworkLightning": "البرق",
   "@transactionNetworkLightning": {
@@ -86,10 +75,6 @@
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
   },
-  "transactionDetailAccelerate": "التعجيل",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
-  },
   "transactionDetailLabelPayjoinExpired": "Expired",
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
@@ -125,10 +110,6 @@
   "transactionDetailLabelRefunded": "مستردة",
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
-  },
-  "transactionNoteAddTitle": "إضافة",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
   },
   "transactionDetailLabelPayjoinCompleted": "مكتملة",
   "@transactionDetailLabelPayjoinCompleted": {
@@ -285,10 +266,6 @@
   "coreSwapsChainFailed": "فشلت المبادلة.",
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
-  },
-  "transactionDetailAddNote": "إضافة",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
   },
   "transactionDetailLabelPayinMethod": "طريقة الدفع",
   "@transactionDetailLabelPayinMethod": {
@@ -498,10 +475,6 @@
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
   },
-  "transactionDetailTitle": "تفاصيل المعاملات",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailLabelCompletedAt": "مكتملة",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -592,9 +565,7 @@
   "transactionViewerTitle": "معرف المعاملة",
   "viewerCopyLink": "انسخ الرابط",
   "coreSwapsStatusRefunded": "مستردة",
-  "payViewReceipt": "عرض الإيصال",
   "transactionFilterWithdraw": "سحب",
-  "transactionFilterPay": "دفع",
   "transactionFilterFunding": "تمويل",
   "transactionFilterReward": "مكافأة",
   "transactionFilterRefund": "استرداد",
@@ -620,38 +591,6 @@
   "transactionLabelLimitReached": "يمكنك إضافة 10 تسميات كحد أقصى.",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
   "transactionListExchangeOrdersUnavailable": "تعذّر تحميل أوامر البورصة.",
-  "paymentTitleBuy": "اشتري",
-  "paymentTitlePay": "دفع",
-  "txDetailsTransfer": "تفاصيل التحويل",
-  "txDetailsTransferRefunded": "تم استرداد التحويل",
-  "txDetailsRefund": "استرداد",
-  "txDetailsLightningReceive": "استلام عبر البرق",
-  "txDetailsShare": "مشاركة",
-  "txDetailsCopy": "نسخ",
-  "txDetailsSave": "حفظ",
-  "txDetailsLoading": "جارٍ التحميل",
-  "txDetailsLightningInvoice": "فاتورة البرق",
-  "txDetailsTotalFees": "مجموع الرسوم",
-  "txDetailsStatusTitle": "حالة المعاملة",
-  "txDetailsDate": "التاريخ",
-  "txDetailsBitcoinPayment": "دفعة بيتكوين",
-  "txDetailsLiquidPayment": "دفعة على ليكويد",
-  "txDetailsIncomingPayment": "دفعة واردة",
-  "txDetailsSent": "تم الإرسال",
-  "txDetailsReceived": "تم الاستلام",
-  "txDetailsLightningPayment": "دفعة عبر لايتننغ",
-  "txDetailsSentViaLightning": "أُرسلت عبر لايتننغ",
-  "txDetailsPayjoinRequest": "طلب Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin متوقف مؤقتًا",
-  "txDetailsPayjoinExpired": "انتهت صلاحية طلب Payjoin",
-  "txDetailsPayjoinSent": "أُرسل عبر Payjoin",
-  "txDetailsPayjoinReceived": "استُلم عبر Payjoin",
-  "txDetailsBitcoinPurchase": "شراء بيتكوين",
-  "txDetailsBitcoinBuyExpired": "انتهت صلاحية شراء بيتكوين",
-  "txDetailsBoughtBitcoin": "تم شراء بيتكوين",
-  "txDetailsBitcoinSale": "بيع بيتكوين",
-  "txDetailsSoldBitcoin": "تم بيع بيتكوين",
-  "txDetailsExchangeOrder": "طلب في البورصة",
   "txDetailsExpectedCredit": "مبلغ متوقع إضافته",
   "txDetailsDestinationCredit": "أُضيف إلى الوجهة",
   "txDetailsDestinationQuoteRefundPending": "عرض الوجهة الأصلي · الاسترداد معلق",
@@ -661,27 +600,5 @@
   "txDetailsRequested": "المبلغ المطلوب",
   "txDetailsRequestExpired": "المبلغ المطلوب · انتهت الصلاحية ولم يُستلم",
   "txDetailsNotFundedExpired": "لم يُموّل · انتهت الصلاحية",
-  "txDetailsPayWith": "الدفع باستخدام",
-  "txDetailsRetryClaim": "إعادة محاولة المطالبة",
-  "txDetailsRetryRefund": "إعادة محاولة الاسترداد",
-  "txDetailsAskAboutOrder": "اسأل عن هذا الطلب",
-  "txDetailsPayjoinUri": "عنوان URI لـ Payjoin",
-  "txDetailsOrderId": "معرّف الطلب",
-  "txDetailsFeeDetails": "تفاصيل الرسوم",
-  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
-  "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
-  "txDetailsRefundFeeExplanation": "لم تُفرض على الاسترداد سوى رسوم شبكة القفل والاسترداد.",
-  "txDetailsDestinationQuote": "عرض الوجهة الأصلي",
-  "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
-  "txDetailsFromWallet": "من {wallet}",
-  "txDetailsOriginalFunding": "التمويل الأصلي",
-  "txDetailsRecipientAmount": "مبلغ المستلم",
-  "txDetailsFees": "الرسوم",
-  "txDetailsEstimatedTotalFees": "إجمالي الرسوم المقدّر",
-  "txDetailsTotalDebit": "إجمالي الخصم",
-  "txDetailsNetworkFee": "رسوم الشبكة",
-  "txDetailsLockupAmount": "مبلغ القفل",
-  "txDetailsUnconfidentialAddress": "عنوان غير سري",
-  "txDetailsFeeAdjustment": "تسوية الرسوم",
   "activityApply": "تطبيق"
 }

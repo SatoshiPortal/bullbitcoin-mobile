@@ -982,5 +982,190 @@
   "exportTransactionsStartDate": "تاریخ شروع",
   "exportTransactionsEndDate": "تاریخ پایان",
   "exportTransactionsAnyDate": "هر تاریخ",
-  "exportTransactionsButton": "خروجی CSV"
+  "exportTransactionsButton": "خروجی CSV",
+  "payViewReceipt": "مشاهده رسید",
+  "transactionDetailAccelerate": "سرعت شتاب",
+  "transactionDetailAddNote": "Add Note",
+  "transactionDetailLabelAddress": "آدرس",
+  "transactionDetailLabelAddressNotes": "یادداشت های آدرس",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin تراکنش ID",
+  "transactionDetailLabelFromWallet": "کیف پول",
+  "transactionDetailLabelLiquidTxId": "تراکنش نقدینگی ID",
+  "transactionDetailLabelOrderNumber": "سفارش شماره شماره",
+  "transactionDetailLabelOrderType": "سفارش نوع",
+  "transactionDetailLabelPayinAmount": "پرداخت",
+  "transactionDetailLabelPayinMethod": "روش Payin",
+  "transactionDetailLabelPayinStatus": "وضعیت پرداخت",
+  "transactionDetailLabelPayjoinFeeContribution": "سهم کارمزد Payjoin",
+  "transactionDetailLabelPayjoinStatus": "وضعیت Payjoin",
+  "transactionDetailLabelPaymentDescription": "توضیحات پرداخت",
+  "transactionDetailLabelPayoutMethod": "روش پرداخت",
+  "transactionDetailLabelPayoutStatus": "وضعیت پرداخت",
+  "transactionDetailLabelStatus": "وضعیت",
+  "transactionDetailLabelToWallet": "کیف پول",
+  "transactionDetailTitle": "جزئیات معاملات",
+  "transactionLabelPreimage": "تصویر",
+  "transactionNoteAddTitle": "Add Note",
+  "transactionOrderLabelOriginCedula": "منشأ Cedula",
+  "transactionOrderLabelOriginName": "نام اصلی",
+  "transactionOrderLabelReferenceNumber": "شماره مرجع",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin یکی از سکه‌های شما را به عنوان ورودی اضافی به پرداخت اضافه می‌کند تا حریم خصوصی را بهبود بخشد. کارمزد استخراج برای آن ورودی اضافه‌شده از مبلغی که دریافت می‌کنید کسر می‌شود (BIP78).",
+  "txDetailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
+  "txDetailsBitcoinBuyExpired": "خرید بیت‌کوین منقضی شد",
+  "txDetailsBitcoinPayment": "پرداخت بیت‌کوین",
+  "txDetailsBitcoinPurchase": "خرید بیت‌کوین",
+  "txDetailsBitcoinSale": "فروش بیت‌کوین",
+  "txDetailsCopy": "کپی رایت",
+  "txDetailsDate": "تاریخ",
+  "txDetailsDestinationQuote": "پیشنهاد اولیهٔ مقصد",
+  "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
+  "txDetailsExchangeOrder": "سفارش صرافی",
+  "txDetailsFeeAdjustment": "تعدیل کارمزد",
+  "txDetailsFees": "کارمزدها",
+  "txDetailsFromWallet": "از {wallet}",
+  "txDetailsIncomingPayment": "پرداخت ورودی",
+  "txDetailsLightningInvoice": "کاهش فاکتور",
+  "txDetailsLightningReceive": "دریافت Lightning",
+  "txDetailsLiquidPayment": "پرداخت از طریق لیکوئید",
+  "txDetailsLockupAmount": "مبلغ قفل‌شده",
+  "txDetailsNetworkFee": "هزینه های شبکه",
+  "txDetailsOrderId": "شناسهٔ سفارش",
+  "txDetailsOriginalFunding": "وجه اولیه",
+  "txDetailsPayWith": "پرداخت با",
+  "txDetailsPayjoinExpired": "درخواست Payjoin منقضی شد",
+  "txDetailsPayjoinPaused": "Payjoin متوقف شده است",
+  "txDetailsPayjoinReceived": "از طریق Payjoin دریافت شد",
+  "txDetailsPayjoinRequest": "درخواست Payjoin",
+  "txDetailsPayjoinSent": "از طریق Payjoin ارسال شد",
+  "txDetailsPayjoinUri": "نشانی Payjoin",
+  "txDetailsRecipientAmount": "مبلغ گیرنده",
+  "txDetailsRefund": "بازپرداخت",
+  "txDetailsRefundCredit": "مبلغ بازپرداخت‌شده",
+  "txDetailsRefundFeeExplanation": "برای بازپرداخت فقط کارمزد شبکهٔ قفل و بازپرداخت پرداخت شد.",
+  "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
+  "txDetailsRetryClaim": "تلاش دوباره برای دریافت",
+  "txDetailsRetryRefund": "تلاش دوباره برای بازپرداخت",
+  "txDetailsSave": "ذخیره",
+  "txDetailsSentViaLightning": "از طریق لایتنینگ ارسال شد",
+  "txDetailsStatusTitle": "وضعیت تراکنش",
+  "txDetailsTotalDebit": "مجموع برداشت",
+  "txDetailsTransfer": "جزئیات انتقال",
+  "txDetailsTransferRefunded": "انتقال بازپرداخت شد",
+  "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
+  "transactionDetailsRetry": "تلاش مجدد",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "تایید شده",
+  "paymentTitleBuy": "خرید",
+  "paymentTitleSell": "فروش",
+  "paymentTitlePay": "پرداخت",
+  "paymentAmountExpectedCredit": "مبلغ مورد انتظار برای واریز به مقصد",
+  "txDetailsDestinationQuoteRefundPending": "پیشنهاد اولیهٔ مقصد · بازپرداخت در انتظار",
+  "paymentAmountRequestedNotReceived": "مبلغ درخواستی · دریافت نشده",
+  "txDetailsRequested": "مبلغ درخواستی",
+  "txDetailsNotFundedExpired": "تأمین مالی نشد · منقضی شد",
+  "paymentAmountUnfunded": "وجهی واریز نشده",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

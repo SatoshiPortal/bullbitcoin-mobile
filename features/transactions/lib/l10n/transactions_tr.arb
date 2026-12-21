@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Hedefe geçmesi beklenen tutar",
-  "paymentAmountRequestedNotReceived": "İstenen tutar · alınmadı",
-  "paymentAmountUnfunded": "Fon alınmadı",
   "transactionDetailLabelTransactionFee": "İşlem Ücreti",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
@@ -9,10 +6,6 @@
   "transactionSwapDescLnSendPending": "Değişiminiz başlatılmıştır. Paralarınızı kilitlemek için on zincir işlemi yayınlıyoruz.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
-  },
-  "transactionNoteHint": "Not",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionLabelPreimage": "Preimage",
   "@transactionLabelPreimage": {
@@ -37,10 +30,6 @@
   "transactionStatusTransferFailed": "Takas Başarısız Oldu",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
-  },
-  "transactionFilterTransfer": "Takas",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
   },
   "transactionNetworkLightning": "Lightning",
   "@transactionNetworkLightning": {
@@ -114,10 +103,6 @@
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
   },
-  "transactionDetailAccelerate": "Hızlanma",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
-  },
   "transactionDetailLabelPayjoinExpired": "Açıklama",
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
@@ -157,10 +142,6 @@
   "transactionDetailLabelRefunded": "Yeniden finanse edildi",
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
-  },
-  "transactionNoteAddTitle": "Add note",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
   },
   "transactionDetailLabelPayjoinCompleted": "Tamamlandı",
   "@transactionDetailLabelPayjoinCompleted": {
@@ -341,10 +322,6 @@
   "coreSwapsChainFailed": "Takas başarısız oldu.",
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
-  },
-  "transactionDetailAddNote": "Add note",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
   },
   "transactionDetailLabelPayinMethod": "Payin yöntemi",
   "@transactionDetailLabelPayinMethod": {
@@ -562,10 +539,6 @@
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
   },
-  "transactionDetailTitle": "İşlem detayları",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailLabelCompletedAt": "Tamamlandı",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -591,9 +564,7 @@
   "transactionViewerTitle": "İşlem kimliği",
   "viewerCopyLink": "Bağlantıyı kopyala",
   "coreSwapsStatusRefunded": "İade Edildi",
-  "payViewReceipt": "Makbuzu görüntüle",
   "transactionFilterWithdraw": "Çekim",
-  "transactionFilterPay": "Öde",
   "transactionFilterFunding": "Fonlama",
   "transactionFilterReward": "Ödül",
   "transactionFilterRefund": "İade",
@@ -620,37 +591,6 @@
   "transactionLabelLimitReached": "En fazla 10 etiketiniz olabilir.",
   "copiedToClipboard": "Panoya kopyalandı",
   "transactionListExchangeOrdersUnavailable": "Borsa emirleri yüklenemedi.",
-  "paymentTitlePay": "Öde",
-  "txDetailsTransfer": "Transfer Ayrıntıları",
-  "txDetailsTransferRefunded": "Transfer İade Edildi",
-  "txDetailsRefund": "İade",
-  "txDetailsLightningReceive": "Lightning Alımı",
-  "txDetailsShare": "Paylaş",
-  "txDetailsCopy": "Kopya kopya",
-  "txDetailsSave": "Kaydet",
-  "txDetailsLoading": "Yükleniyor",
-  "txDetailsLightningInvoice": "Lightning in bill",
-  "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
-  "txDetailsStatusTitle": "İşlem durumu",
-  "txDetailsDate": "Tarih",
-  "txDetailsBitcoinPayment": "Bitcoin ödemesi",
-  "txDetailsLiquidPayment": "Liquid ödemesi",
-  "txDetailsIncomingPayment": "Gelen ödeme",
-  "txDetailsSent": "Gönderildi",
-  "txDetailsReceived": "Alındı",
-  "txDetailsLightningPayment": "Lightning ödemesi",
-  "txDetailsSentViaLightning": "Lightning ile gönderildi",
-  "txDetailsPayjoinRequest": "Payjoin isteği",
-  "txDetailsPayjoinPaused": "Payjoin duraklatıldı",
-  "txDetailsPayjoinExpired": "Payjoin isteğinin süresi doldu",
-  "txDetailsPayjoinSent": "Payjoin ile gönderildi",
-  "txDetailsPayjoinReceived": "Payjoin ile alındı",
-  "txDetailsBitcoinPurchase": "Bitcoin alımı",
-  "txDetailsBitcoinBuyExpired": "Bitcoin alımının süresi doldu",
-  "txDetailsBoughtBitcoin": "Bitcoin alındı",
-  "txDetailsBitcoinSale": "Bitcoin satışı",
-  "txDetailsSoldBitcoin": "Bitcoin satıldı",
-  "txDetailsExchangeOrder": "Borsa emri",
   "txDetailsExpectedCredit": "Beklenen alacak",
   "txDetailsDestinationCredit": "Hedef cüzdana aktarıldı",
   "txDetailsDestinationQuoteRefundPending": "İlk hedef teklifi · İade bekleniyor",
@@ -660,27 +600,5 @@
   "txDetailsRequested": "İstenen tutar",
   "txDetailsRequestExpired": "İstenen tutar · Süresi doldu, alınmadı",
   "txDetailsNotFundedExpired": "Fonlanmadı · Süresi doldu",
-  "txDetailsPayWith": "Şununla öde",
-  "txDetailsRetryClaim": "Tahsil etmeyi yeniden dene",
-  "txDetailsRetryRefund": "İadeyi yeniden dene",
-  "txDetailsAskAboutOrder": "Bu emir hakkında soru sor",
-  "txDetailsPayjoinUri": "Payjoin URI'si",
-  "txDetailsOrderId": "Emir kimliği",
-  "txDetailsFeeDetails": "Ücret ayrıntıları",
-  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
-  "txDetailsRefundNetworkFee": "İade ağ ücreti",
-  "txDetailsRefundFeeExplanation": "İade için yalnızca kilitleme ve iade ağ ücretleri alındı.",
-  "txDetailsDestinationQuote": "İlk hedef teklifi",
-  "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
-  "txDetailsFromWallet": "{wallet} cüzdanından",
-  "txDetailsOriginalFunding": "İlk fonlama",
-  "txDetailsRecipientAmount": "Alıcı tutarı",
-  "txDetailsFees": "Ücretler",
-  "txDetailsEstimatedTotalFees": "Tahmini toplam ücret",
-  "txDetailsTotalDebit": "Toplam borç",
-  "txDetailsNetworkFee": "Network ücretleri",
-  "txDetailsLockupAmount": "Kilitlenen tutar",
-  "txDetailsUnconfidentialAddress": "Gizli olmayan adres",
-  "txDetailsFeeAdjustment": "Ücret düzeltmesi",
   "activityApply": "Uygula"
 }

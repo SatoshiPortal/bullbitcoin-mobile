@@ -941,5 +941,182 @@
   "exportTransactionsStartDate": "วันที่เริ่มต้น",
   "exportTransactionsEndDate": "วันที่สิ้นสุด",
   "exportTransactionsAnyDate": "ใดๆ",
-  "exportTransactionsButton": "ส่งออก CSV"
+  "exportTransactionsButton": "ส่งออก CSV",
+  "payViewReceipt": "ดูใบเสร็จ",
+  "transactionDetailAccelerate": "เร่ง",
+  "transactionDetailAddNote": "เพิ่มหมายเหตุ",
+  "transactionDetailLabelAddress": "ที่อยู่",
+  "transactionDetailLabelAddressNotes": "หมายเหตุที่อยู่",
+  "transactionDetailLabelBitcoinTxId": "รหัส Bitcoin",
+  "transactionDetailLabelFromWallet": "จากกระเป๋าเงิน",
+  "transactionDetailLabelOrderType": "ประเภทการสั่งซื้อ",
+  "transactionDetailLabelPayinAmount": "จํานวนเงิน",
+  "transactionDetailLabelPayinMethod": "วิธีการชําระเงิน",
+  "transactionDetailLabelPayinStatus": "สถานะการชําระเงิน",
+  "transactionDetailLabelPayjoinFeeContribution": "ค่าธรรมเนียมส่วนร่วม Payjoin",
+  "transactionDetailLabelPayjoinStatus": "ชําระเงิน",
+  "transactionDetailLabelPaymentDescription": "รายละเอียดการชำระเงิน",
+  "transactionDetailLabelPayoutMethod": "วิธีการชําระเงิน",
+  "transactionDetailLabelPayoutStatus": "สถานะการชําระเงิน",
+  "transactionDetailLabelStatus": "สถานะ",
+  "transactionDetailLabelToWallet": "ไปยังกระเป๋าสตางค์",
+  "transactionDetailTitle": "รายละเอียด",
+  "transactionLabelPreimage": "วัน",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
+  "transactionOrderLabelOriginCedula": "สถานที่กําเนิด",
+  "transactionOrderLabelOriginName": "ชื่อ",
+  "transactionOrderLabelReferenceNumber": "หมายเลขอ้างอิง",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin จะเพิ่มเหรียญของคุณหนึ่งเหรียญเป็นอินพุตเพิ่มเติมในการชำระเงินเพื่อเพิ่มความเป็นส่วนตัว ค่าธรรมเนียมการขุดสำหรับอินพุตที่เพิ่มเข้ามานั้นจะถูกหักออกจากจำนวนเงินที่คุณได้รับ (BIP78)",
+  "txDetailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
+  "txDetailsBitcoinBuyExpired": "คำสั่งซื้อบิตคอยน์หมดอายุ",
+  "txDetailsBitcoinPayment": "การชำระด้วยบิตคอยน์",
+  "txDetailsBitcoinPurchase": "ซื้อบิตคอยน์",
+  "txDetailsBitcoinSale": "ขายบิตคอยน์",
+  "txDetailsCopy": "คัดลอก",
+  "txDetailsDate": "วันที่",
+  "txDetailsDestinationQuote": "ยอดปลายทางที่เสนอเดิม",
+  "txDetailsEstimatedTotalFees": "ค่าธรรมเนียมรวมโดยประมาณ",
+  "txDetailsExchangeOrder": "คำสั่งแลกเปลี่ยน",
+  "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม",
+  "txDetailsFees": "ค่าธรรมเนียม",
+  "txDetailsFromWallet": "จาก {wallet}",
+  "txDetailsIncomingPayment": "การชำระเงินขาเข้า",
+  "txDetailsLightningInvoice": "ใบแจ้งหนี้",
+  "txDetailsLightningReceive": "รับผ่าน Lightning",
+  "txDetailsLiquidPayment": "การชำระผ่าน Liquid",
+  "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
+  "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "txDetailsOrderId": "รหัสคำสั่ง",
+  "txDetailsOriginalFunding": "เงินทุนเดิม",
+  "txDetailsPayWith": "ชำระด้วย",
+  "txDetailsPayjoinExpired": "คำขอ Payjoin หมดอายุ",
+  "txDetailsPayjoinPaused": "Payjoin หยุดชั่วคราว",
+  "txDetailsPayjoinReceived": "ได้รับผ่าน Payjoin แล้ว",
+  "txDetailsPayjoinRequest": "คำขอ Payjoin",
+  "txDetailsPayjoinSent": "ส่งผ่าน Payjoin แล้ว",
+  "txDetailsPayjoinUri": "URI ของ Payjoin",
+  "txDetailsRecipientAmount": "ยอดของผู้รับ",
+  "txDetailsRefund": "คืนเงิน",
+  "txDetailsRefundCredit": "ยอดเงินที่คืน",
+  "txDetailsRefundFeeExplanation": "การคืนเงินมีเพียงค่าธรรมเนียมเครือข่ายสำหรับการล็อกและการคืนเงินเท่านั้น",
+  "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
+  "txDetailsRetryClaim": "ลองรับเงินอีกครั้ง",
+  "txDetailsRetryRefund": "ลองคืนเงินอีกครั้ง",
+  "txDetailsSave": "บันทึก",
+  "txDetailsSentViaLightning": "ส่งผ่าน Lightning แล้ว",
+  "txDetailsStatusTitle": "สถานะธุรกรรม",
+  "txDetailsTotalDebit": "ยอดหักรวม",
+  "txDetailsTransfer": "รายละเอียดการโอน",
+  "txDetailsTransferRefunded": "คืนเงินการโอนแล้ว",
+  "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ",
+  "transactionDetailsRetry": "ลองอีกครั้ง",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "วันหมดอายุ",
+  "paymentTitleBuy": "ซื้อ",
+  "paymentTitleSell": "ขาย",
+  "paymentTitlePay": "จ่ายเงิน",
+  "paymentAmountExpectedCredit": "ยอดที่คาดว่าจะเข้ากระเป๋าปลายทาง",
+  "txDetailsDestinationQuoteRefundPending": "ยอดปลายทางที่เสนอเดิม · รอคืนเงิน",
+  "paymentAmountRequestedNotReceived": "จำนวนที่ขอ · ยังไม่ได้รับ",
+  "txDetailsRequested": "ยอดที่ขอ",
+  "txDetailsNotFundedExpired": "ยังไม่ได้เติมเงิน · หมดอายุ",
+  "paymentAmountUnfunded": "ยังไม่ได้รับเงิน",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

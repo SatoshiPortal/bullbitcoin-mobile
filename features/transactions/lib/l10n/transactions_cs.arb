@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Očekávaná částka k připsání",
-  "paymentAmountRequestedNotReceived": "Požadovaná částka · nepřijata",
-  "paymentAmountUnfunded": "Bez přijatých prostředků",
   "coreSwapsStatusInProgress": "Zpracovávám",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
@@ -62,10 +59,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "transactionNoteHint": "Poznámka",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "coreSwapsChainCanCoop": "Swap bude brzy dokončen.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
@@ -85,10 +78,6 @@
   "transactionStatusTransferFailed": "Swap selhal",
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
-  },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
   },
   "transactionNetworkLightning": "Blesk",
   "@transactionNetworkLightning": {
@@ -177,10 +166,6 @@
   "transactionDetailLabelRefunded": "Vracení peněz",
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
-  },
-  "transactionNoteAddTitle": "Přidat poznámku",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
   },
   "transactionDetailLabelCreatedAt": "Vytvořeno na",
   "@transactionDetailLabelCreatedAt": {
@@ -337,10 +322,6 @@
   "coreSwapsChainFailed": "Swap selhal.",
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
-  },
-  "transactionDetailAddNote": "Přidat poznámku",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
   },
   "transactionDetailLabelPayinMethod": "Payin metoda",
   "@transactionDetailLabelPayinMethod": {
@@ -522,10 +503,6 @@
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
   },
-  "transactionDetailTitle": "Detaily transakce",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailLabelCompletedAt": "Kompletní",
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
@@ -564,9 +541,7 @@
   "viewerCopyLink": "Kopírovat odkaz",
   "recipientsTypeInteracEmail": "Převod peněz e-mailem",
   "coreSwapsStatusRefunded": "Vráceno",
-  "payViewReceipt": "Zobrazit účtenku",
   "transactionFilterWithdraw": "Výběr",
-  "transactionFilterPay": "Platba",
   "transactionFilterFunding": "Financování",
   "transactionFilterReward": "Odměna",
   "transactionFilterRefund": "Vrácení",
@@ -592,38 +567,6 @@
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
-  "paymentTitleBuy": "Koupit",
-  "paymentTitleSell": "Prodej",
-  "paymentTitlePay": "Platba",
-  "txDetailsTransfer": "Podrobnosti převodu",
-  "txDetailsTransferRefunded": "Převod vrácen",
-  "txDetailsRefund": "Vrácení",
-  "txDetailsLightningReceive": "Příjem přes Lightning",
-  "txDetailsShare": "Sdílet",
-  "txDetailsSave": "Uložit",
-  "txDetailsLoading": "Načítání",
-  "txDetailsLightningInvoice": "Blesková faktura",
-  "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsStatusTitle": "Stav transakce",
-  "txDetailsDate": "Datum",
-  "txDetailsBitcoinPayment": "Platba bitcoinem",
-  "txDetailsLiquidPayment": "Platba v síti Liquid",
-  "txDetailsIncomingPayment": "Příchozí platba",
-  "txDetailsSent": "Odesláno",
-  "txDetailsReceived": "Přijato",
-  "txDetailsLightningPayment": "Platba přes Lightning",
-  "txDetailsSentViaLightning": "Odesláno přes Lightning",
-  "txDetailsPayjoinRequest": "Žádost o Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin pozastaven",
-  "txDetailsPayjoinExpired": "Platnost žádosti o Payjoin vypršela",
-  "txDetailsPayjoinSent": "Odesláno přes Payjoin",
-  "txDetailsPayjoinReceived": "Přijato přes Payjoin",
-  "txDetailsBitcoinPurchase": "Nákup bitcoinu",
-  "txDetailsBitcoinBuyExpired": "Platnost nákupu bitcoinu vypršela",
-  "txDetailsBoughtBitcoin": "Bitcoin zakoupen",
-  "txDetailsBitcoinSale": "Prodej bitcoinu",
-  "txDetailsSoldBitcoin": "Bitcoin prodán",
-  "txDetailsExchangeOrder": "Burzovní objednávka",
   "txDetailsExpectedCredit": "Očekávané připsání",
   "txDetailsDestinationCredit": "Připsáno do cílové peněženky",
   "txDetailsDestinationQuoteRefundPending": "Původní nabídka pro příjemce · Čeká se na vrácení",
@@ -633,27 +576,5 @@
   "txDetailsRequested": "Požadovaná částka",
   "txDetailsRequestExpired": "Požadovaná částka · Platnost vypršela, nepřijato",
   "txDetailsNotFundedExpired": "Nezaplaceno · Platnost vypršela",
-  "txDetailsPayWith": "Zaplatit pomocí",
-  "txDetailsRetryClaim": "Zkusit vyzvednout znovu",
-  "txDetailsRetryRefund": "Zkusit vrátit znovu",
-  "txDetailsAskAboutOrder": "Zeptat se na tuto objednávku",
-  "txDetailsPayjoinUri": "URI pro Payjoin",
-  "txDetailsOrderId": "ID objednávky",
-  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
-  "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
-  "txDetailsRefundFeeExplanation": "Za vrácení byly účtovány jen síťové poplatky za uzamčení a vrácení.",
-  "txDetailsDestinationQuote": "Původní nabídka pro příjemce",
-  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsFromWallet": "Z peněženky {wallet}",
-  "txDetailsOriginalFunding": "Původní financování",
-  "txDetailsRecipientAmount": "Částka pro příjemce",
-  "txDetailsFees": "Poplatky",
-  "txDetailsEstimatedTotalFees": "Odhad celkových poplatků",
-  "txDetailsTotalDebit": "Celková odepsaná částka",
-  "txDetailsNetworkFee": "Síťové poplatky",
-  "txDetailsLockupAmount": "Uzamčená částka",
-  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
-  "txDetailsFeeAdjustment": "Úprava poplatků",
   "activityApply": "Použít"
 }

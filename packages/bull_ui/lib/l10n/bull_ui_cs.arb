@@ -838,5 +838,177 @@
   "exportTransactionsStartDate": "Datum od",
   "exportTransactionsEndDate": "Datum do",
   "exportTransactionsAnyDate": "Jakékoli",
-  "exportTransactionsButton": "Exportovat CSV"
+  "exportTransactionsButton": "Exportovat CSV",
+  "payViewReceipt": "Zobrazit účtenku",
+  "transactionDetailAddNote": "Přidat poznámku",
+  "transactionDetailLabelAddressNotes": "Poznámky k adresám",
+  "transactionDetailLabelBitcoinTxId": "ID transakce Bitcoin",
+  "transactionDetailLabelFromWallet": "Od peněženky",
+  "transactionDetailLabelLiquidTxId": "ID Tekuté transakce",
+  "transactionDetailLabelOrderNumber": "Číslo objednávky",
+  "transactionDetailLabelOrderType": "Typ objednávky",
+  "transactionDetailLabelPayinAmount": "Payin částka",
+  "transactionDetailLabelPayinMethod": "Payin metoda",
+  "transactionDetailLabelPayinStatus": "Stav Payin",
+  "transactionDetailLabelPayjoinFeeContribution": "Příspěvek na poplatek Payjoin",
+  "transactionDetailLabelPayjoinStatus": "Stav Payjoin",
+  "transactionDetailLabelPaymentDescription": "Popis platby",
+  "transactionDetailLabelPayoutMethod": "Metoda výplaty",
+  "transactionDetailLabelPayoutStatus": "Stav výplaty",
+  "transactionDetailLabelStatus": "Stav",
+  "transactionDetailLabelToWallet": "Peněženka",
+  "transactionDetailTitle": "Detaily transakce",
+  "transactionNoteAddTitle": "Přidat poznámku",
+  "transactionOrderLabelOriginCedula": "Původ Cedula",
+  "transactionOrderLabelOriginName": "Název původu",
+  "transactionOrderLabelReferenceNumber": "Referenční číslo",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin přidá jednu z vašich mincí jako další vstup do platby, aby se zlepšilo soukromí. Těžební poplatek za tento přidaný vstup se odečte od částky, kterou obdržíte (BIP78).",
+  "txDetailsAskAboutOrder": "Zeptat se na tuto objednávku",
+  "txDetailsBitcoinBuyExpired": "Platnost nákupu bitcoinu vypršela",
+  "txDetailsBitcoinPayment": "Platba bitcoinem",
+  "txDetailsBitcoinPurchase": "Nákup bitcoinu",
+  "txDetailsBitcoinSale": "Prodej bitcoinu",
+  "txDetailsDate": "Datum",
+  "txDetailsDestinationQuote": "Původní nabídka pro příjemce",
+  "txDetailsEstimatedTotalFees": "Odhad celkových poplatků",
+  "txDetailsExchangeOrder": "Burzovní objednávka",
+  "txDetailsFeeAdjustment": "Úprava poplatků",
+  "txDetailsFees": "Poplatky",
+  "txDetailsFromWallet": "Z peněženky {wallet}",
+  "txDetailsIncomingPayment": "Příchozí platba",
+  "txDetailsLightningInvoice": "Blesková faktura",
+  "txDetailsLightningReceive": "Příjem přes Lightning",
+  "txDetailsLiquidPayment": "Platba v síti Liquid",
+  "txDetailsLockupAmount": "Uzamčená částka",
+  "txDetailsNetworkFee": "Síťové poplatky",
+  "txDetailsOrderId": "ID objednávky",
+  "txDetailsOriginalFunding": "Původní financování",
+  "txDetailsPayWith": "Zaplatit pomocí",
+  "txDetailsPayjoinExpired": "Platnost žádosti o Payjoin vypršela",
+  "txDetailsPayjoinPaused": "Payjoin pozastaven",
+  "txDetailsPayjoinReceived": "Přijato přes Payjoin",
+  "txDetailsPayjoinRequest": "Žádost o Payjoin",
+  "txDetailsPayjoinSent": "Odesláno přes Payjoin",
+  "txDetailsPayjoinUri": "URI pro Payjoin",
+  "txDetailsRecipientAmount": "Částka pro příjemce",
+  "txDetailsRefund": "Vrácení",
+  "txDetailsRefundCredit": "Vrácená částka",
+  "txDetailsRefundFeeExplanation": "Za vrácení byly účtovány jen síťové poplatky za uzamčení a vrácení.",
+  "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
+  "txDetailsRetryClaim": "Zkusit vyzvednout znovu",
+  "txDetailsRetryRefund": "Zkusit vrátit znovu",
+  "txDetailsSave": "Uložit",
+  "txDetailsSentViaLightning": "Odesláno přes Lightning",
+  "txDetailsStatusTitle": "Stav transakce",
+  "txDetailsTotalDebit": "Celková odepsaná částka",
+  "txDetailsTransfer": "Podrobnosti převodu",
+  "txDetailsTransferRefunded": "Převod vrácen",
+  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
+  "transactionDetailsRetry": "Zkusit znovu",
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Vypršelo",
+  "paymentTitleBuy": "Koupit",
+  "paymentTitleSell": "Prodej",
+  "paymentTitlePay": "Platba",
+  "paymentAmountExpectedCredit": "Očekávaná částka k připsání",
+  "txDetailsDestinationQuoteRefundPending": "Původní nabídka pro příjemce · Čeká se na vrácení",
+  "paymentAmountRequestedNotReceived": "Požadovaná částka · nepřijata",
+  "txDetailsRequested": "Požadovaná částka",
+  "txDetailsNotFundedExpired": "Nezaplaceno · Platnost vypršela",
+  "paymentAmountUnfunded": "Bez přijatých prostředků",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

@@ -978,5 +978,189 @@
   "exportTransactionsStartDate": "تاريخ البدء",
   "exportTransactionsEndDate": "تاريخ الانتهاء",
   "exportTransactionsAnyDate": "أي",
-  "exportTransactionsButton": "تصدير CSV"
+  "exportTransactionsButton": "تصدير CSV",
+  "payViewReceipt": "عرض الإيصال",
+  "transactionDetailAccelerate": "التعجيل",
+  "transactionDetailAddNote": "إضافة",
+  "transactionDetailLabelAddress": "العنوان",
+  "transactionDetailLabelAddressNotes": "ملاحظات",
+  "transactionDetailLabelBitcoinTxId": "شركة بيتكوين",
+  "transactionDetailLabelFromWallet": "من المحفظة",
+  "transactionDetailLabelLiquidTxId": "هوية المعاملات السائلة",
+  "transactionDetailLabelOrderNumber": "العدد",
+  "transactionDetailLabelOrderType": "النوع",
+  "transactionDetailLabelPayinAmount": "المبلغ المدفوع",
+  "transactionDetailLabelPayinMethod": "طريقة الدفع",
+  "transactionDetailLabelPayinStatus": "حالة الأجور",
+  "transactionDetailLabelPayjoinFeeContribution": "مساهمة رسوم Payjoin",
+  "transactionDetailLabelPayjoinStatus": "منح الجنسية",
+  "transactionDetailLabelPaymentDescription": "وصف الدفعة",
+  "transactionDetailLabelPayoutMethod": "طريقة الدفع",
+  "transactionDetailLabelPayoutStatus": "المرتب",
+  "transactionDetailLabelStatus": "الحالة",
+  "transactionDetailLabelToWallet": "إلى المحفظة",
+  "transactionDetailTitle": "تفاصيل المعاملات",
+  "transactionLabelPreimage": "النسبة المئوية",
+  "transactionNoteAddTitle": "إضافة",
+  "transactionOrderLabelOriginCedula": "Origin Cedula",
+  "transactionOrderLabelOriginName": "الاسم الأصلي",
+  "transactionOrderLabelReferenceNumber": "العدد المرجعي",
+  "transactionPayjoinFeeContributionExplanation": "يضيف Payjoin إحدى عملاتك كمدخل إضافي للدفعة لتحسين الخصوصية. تُخصم رسوم التعدين لهذا المدخل الإضافي من المبلغ الذي تستلمه (BIP78).",
+  "txDetailsAskAboutOrder": "اسأل عن هذا الطلب",
+  "txDetailsBitcoinBuyExpired": "انتهت صلاحية شراء بيتكوين",
+  "txDetailsBitcoinPayment": "دفعة بيتكوين",
+  "txDetailsBitcoinPurchase": "شراء بيتكوين",
+  "txDetailsBitcoinSale": "بيع بيتكوين",
+  "txDetailsCopy": "نسخ",
+  "txDetailsDate": "التاريخ",
+  "txDetailsDestinationQuote": "عرض الوجهة الأصلي",
+  "txDetailsEstimatedTotalFees": "إجمالي الرسوم المقدّر",
+  "txDetailsExchangeOrder": "طلب في البورصة",
+  "txDetailsFeeAdjustment": "تسوية الرسوم",
+  "txDetailsFees": "الرسوم",
+  "txDetailsFromWallet": "من {wallet}",
+  "txDetailsIncomingPayment": "دفعة واردة",
+  "txDetailsLightningInvoice": "فاتورة البرق",
+  "txDetailsLightningReceive": "استلام عبر البرق",
+  "txDetailsLiquidPayment": "دفعة على ليكويد",
+  "txDetailsLockupAmount": "مبلغ القفل",
+  "txDetailsNetworkFee": "رسوم الشبكة",
+  "txDetailsOrderId": "معرّف الطلب",
+  "txDetailsOriginalFunding": "التمويل الأصلي",
+  "txDetailsPayWith": "الدفع باستخدام",
+  "txDetailsPayjoinExpired": "انتهت صلاحية طلب Payjoin",
+  "txDetailsPayjoinPaused": "Payjoin متوقف مؤقتًا",
+  "txDetailsPayjoinReceived": "استُلم عبر Payjoin",
+  "txDetailsPayjoinRequest": "طلب Payjoin",
+  "txDetailsPayjoinSent": "أُرسل عبر Payjoin",
+  "txDetailsPayjoinUri": "عنوان URI لـ Payjoin",
+  "txDetailsRecipientAmount": "مبلغ المستلم",
+  "txDetailsRefund": "استرداد",
+  "txDetailsRefundCredit": "المبلغ المسترد",
+  "txDetailsRefundFeeExplanation": "لم تُفرض على الاسترداد سوى رسوم شبكة القفل والاسترداد.",
+  "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
+  "txDetailsRetryClaim": "إعادة محاولة المطالبة",
+  "txDetailsRetryRefund": "إعادة محاولة الاسترداد",
+  "txDetailsSave": "حفظ",
+  "txDetailsSentViaLightning": "أُرسلت عبر لايتننغ",
+  "txDetailsStatusTitle": "حالة المعاملة",
+  "txDetailsTotalDebit": "إجمالي الخصم",
+  "txDetailsTransfer": "تفاصيل التحويل",
+  "txDetailsTransferRefunded": "تم استرداد التحويل",
+  "txDetailsUnconfidentialAddress": "عنوان غير سري",
+  "transactionDetailsRetry": "إعادة المحاولة",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Expired",
+  "paymentTitleBuy": "اشتري",
+  "paymentTitlePay": "دفع",
+  "paymentAmountExpectedCredit": "المبلغ المتوقع إضافته إلى الوجهة",
+  "txDetailsDestinationQuoteRefundPending": "عرض الوجهة الأصلي · الاسترداد معلق",
+  "paymentAmountRequestedNotReceived": "المبلغ المطلوب · لم يُستلم",
+  "txDetailsRequested": "المبلغ المطلوب",
+  "txDetailsNotFundedExpired": "لم يُموّل · انتهت الصلاحية",
+  "paymentAmountUnfunded": "لم يُموَّل",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

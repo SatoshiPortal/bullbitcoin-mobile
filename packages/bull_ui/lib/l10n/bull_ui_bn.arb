@@ -985,5 +985,208 @@
   "exportTransactionsStartDate": "শুরুর তারিখ",
   "exportTransactionsEndDate": "শেষ তারিখ",
   "exportTransactionsAnyDate": "যেকোনো",
-  "exportTransactionsButton": "CSV এক্সপোর্ট করুন"
+  "exportTransactionsButton": "CSV এক্সপোর্ট করুন",
+  "payViewReceipt": "View receipt",
+  "transactionDetailAccelerate": "গতি বাড়ান",
+  "transactionDetailAddNote": "নোট যোগ করুন",
+  "transactionDetailLabelAddress": "ঠিকানা",
+  "transactionDetailLabelAddressNotes": "ঠিকানার নোট",
+  "transactionDetailLabelBitcoinTxId": "বিটকয়েন লেনদেন নম্বর",
+  "transactionDetailLabelFromWallet": "ওয়ালেট থেকে",
+  "transactionDetailLabelLiquidTxId": "Liquid লেনদেন নম্বর",
+  "transactionDetailLabelOrderNumber": "আদেশ নম্বর",
+  "transactionDetailLabelOrderType": "আদেশের ধরন",
+  "transactionDetailLabelPayinAmount": "পে-ইন পরিমাণ",
+  "transactionDetailLabelPayinMethod": "Payin পদ্ধতি",
+  "transactionDetailLabelPayinStatus": "Payin অবস্থা",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin ফি অবদান",
+  "transactionDetailLabelPayjoinStatus": "Payjoin অবস্থা",
+  "transactionDetailLabelPaymentDescription": "পেমেন্টের বিবরণ",
+  "transactionDetailLabelPayoutMethod": "পাওআউট পদ্ধতি",
+  "transactionDetailLabelPayoutStatus": "Payout অবস্থা",
+  "transactionDetailLabelStatus": "অবস্থা",
+  "transactionDetailLabelToWallet": "গন্তব্য ওয়ালেট",
+  "transactionDetailTitle": "লেনদেনের বিবরণ",
+  "transactionLabelPreimage": "পূর্বচিত্র",
+  "transactionNoteAddTitle": "নোট যোগ করুন",
+  "transactionOrderLabelOriginCedula": "উৎপত্তি পরিচয়পত্র",
+  "transactionOrderLabelOriginName": "উৎপত্তির নাম",
+  "transactionOrderLabelReferenceNumber": "রেফারেন্স নম্বর",
+  "transactionPayjoinFeeContributionExplanation": "গোপনীয়তা উন্নত করতে Payjoin পেমেন্টে আপনার একটি কয়েন অতিরিক্ত ইনপুট হিসেবে যোগ করে। সেই যোগ করা ইনপুটের মাইনিং ফি আপনার প্রাপ্ত পরিমাণ থেকে কাটা হয় (BIP78)।",
+  "txDetailsAskAboutOrder": "এই অর্ডার সম্পর্কে জিজ্ঞাসা করুন",
+  "txDetailsBitcoinBuyExpired": "বিটকয়েন কেনার মেয়াদ শেষ",
+  "txDetailsBitcoinPayment": "বিটকয়েন পেমেন্ট",
+  "txDetailsBitcoinPurchase": "বিটকয়েন কেনা",
+  "txDetailsBitcoinSale": "বিটকয়েন বিক্রি",
+  "txDetailsCopy": "কপি",
+  "txDetailsDate": "তারিখ",
+  "txDetailsDestinationQuote": "প্রাপ্য অঙ্কের মূল কোট",
+  "txDetailsEstimatedTotalFees": "আনুমানিক মোট ফি",
+  "txDetailsExchangeOrder": "এক্সচেঞ্জ অর্ডার",
+  "txDetailsFeeAdjustment": "ফি সমন্বয়",
+  "txDetailsFees": "ফি",
+  "txDetailsFromWallet": "{wallet} থেকে",
+  "txDetailsIncomingPayment": "আগত পেমেন্ট",
+  "txDetailsLightningInvoice": "Lightning ইনভয়েস",
+  "txDetailsLightningReceive": "লাইটনিং গ্রহণ",
+  "txDetailsLiquidPayment": "Liquid পেমেন্ট",
+  "txDetailsLockupAmount": "লকআপের পরিমাণ",
+  "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
+  "txDetailsOrderId": "অর্ডার আইডি",
+  "txDetailsOriginalFunding": "মূল তহবিল",
+  "txDetailsPayWith": "পেমেন্টের মাধ্যম",
+  "txDetailsPayjoinExpired": "Payjoin অনুরোধের মেয়াদ শেষ",
+  "txDetailsPayjoinPaused": "Payjoin স্থগিত",
+  "txDetailsPayjoinReceived": "Payjoin দিয়ে পাওয়া গেছে",
+  "txDetailsPayjoinRequest": "Payjoin অনুরোধ",
+  "txDetailsPayjoinSent": "Payjoin দিয়ে পাঠানো হয়েছে",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "প্রাপকের পরিমাণ",
+  "txDetailsRefund": "ফেরত",
+  "txDetailsRefundCredit": "ফেরত পাওয়া টাকা",
+  "txDetailsRefundFeeExplanation": "ফেরতের জন্য শুধু লক করা ও ফেরতের নেটওয়ার্ক ফি লেগেছে।",
+  "txDetailsRefundNetworkFee": "ফেরতের নেটওয়ার্ক ফি",
+  "txDetailsRetryClaim": "দাবি করতে আবার চেষ্টা করুন",
+  "txDetailsRetryRefund": "ফেরত দিতে আবার চেষ্টা করুন",
+  "txDetailsSave": "সংরক্ষণ করুন",
+  "txDetailsSentViaLightning": "লাইটনিং দিয়ে পাঠানো হয়েছে",
+  "txDetailsStatusTitle": "লেনদেনের অবস্থা",
+  "txDetailsTotalDebit": "মোট ডেবিট",
+  "txDetailsTransfer": "ট্রান্সফারের বিবরণ",
+  "txDetailsTransferRefunded": "ট্রান্সফার ফেরত দেওয়া হয়েছে",
+  "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা",
+  "transactionDetailsRetry": "পুনরায় চেষ্টা করুন",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@transactionFilterWithdraw": {
+    "description": "Filter option to show only withdraw orders"
+  },
+  "@transactionFilterPay": {
+    "description": "Filter option to show only fiat payment orders"
+  },
+  "@transactionFilterFunding": {
+    "description": "Filter option to show only funding orders"
+  },
+  "@transactionFilterReward": {
+    "description": "Filter option to show only reward orders"
+  },
+  "@transactionFilterRefund": {
+    "description": "Filter option to show only refund orders"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "মেয়াদোত্তীর্ণ",
+  "paymentTitleBuy": "ক্রয়",
+  "paymentTitleSell": "বিক্রি",
+  "paymentTitlePay": "পরিশোধ",
+  "paymentAmountExpectedCredit": "গন্তব্যে জমা হওয়ার প্রত্যাশিত পরিমাণ",
+  "txDetailsDestinationQuoteRefundPending": "প্রাপ্য অঙ্কের মূল কোট · ফেরত বাকি",
+  "paymentAmountRequestedNotReceived": "অনুরোধ করা পরিমাণ · পাওয়া যায়নি",
+  "txDetailsRequested": "অনুরোধ করা পরিমাণ",
+  "txDetailsNotFundedExpired": "তহবিল দেওয়া হয়নি · মেয়াদ শেষ",
+  "paymentAmountUnfunded": "তহবিল জমা হয়নি",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }

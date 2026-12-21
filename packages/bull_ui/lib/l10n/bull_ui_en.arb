@@ -2712,5 +2712,386 @@
   "exportTransactionsButton": "Export CSV",
   "@exportTransactionsButton": {
     "description": "Button text to export transactions as CSV"
+  },
+  "payViewReceipt": "View receipt",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "paymentStatusViewDetails": "Details",
+  "@paymentStatusViewDetails": {
+    "description": "Label of the switch showing the details of a payment"
+  },
+  "paymentStatusViewStatus": "Status",
+  "@paymentStatusViewStatus": {
+    "description": "Label of the switch showing the animated status of a payment"
+  },
+  "transactionDetailAccelerate": "Speed up",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "transactionDetailAddNote": "Add note",
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "transactionDetailLabelAddress": "Address",
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "transactionDetailLabelAddressNotes": "Address notes",
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "transactionDetailLabelBitcoinTxId": "Bitcoin transaction ID",
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "transactionDetailLabelFromWallet": "From wallet",
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "transactionDetailLabelLiquidTxId": "Liquid transaction ID",
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "transactionDetailLabelOrderNumber": "Order number",
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "transactionDetailLabelOrderType": "Order type",
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "transactionDetailLabelPayinAmount": "Pay-in amount",
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "transactionDetailLabelPayinMethod": "Pay-in method",
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "transactionDetailLabelPayinStatus": "Pay-in status",
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin fee contribution",
+  "@transactionDetailLabelPayjoinFeeContribution": {
+    "description": "Row label on transaction details (receive side of a completed payjoin) for the mining fee deducted from the received amount to pay for the input the receiver contributed."
+  },
+  "transactionDetailLabelPayjoinStatus": "Payjoin status",
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "transactionDetailLabelPaymentDescription": "Payment description",
+  "@transactionDetailLabelPaymentDescription": {
+    "description": "Label for the payment description on the order details screen"
+  },
+  "transactionDetailLabelPayoutMethod": "Payout method",
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "transactionDetailLabelPayoutStatus": "Payout status",
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "transactionDetailLabelRecipient": "Recipient",
+  "@transactionDetailLabelRecipient": {
+    "description": "Label for the recipient of a fiat payment order"
+  },
+  "transactionDetailLabelStatus": "Status",
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "transactionDetailLabelToWallet": "To wallet",
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "transactionDetailTitle": "Transaction details",
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "transactionLabelPreimage": "Preimage",
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "transactionNoteAddTitle": "Add note",
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "transactionOrderLabelOriginCedula": "Origin Cedula",
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "transactionOrderLabelOriginName": "Origin Name",
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "transactionOrderLabelReferenceNumber": "Reference Number",
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "transactionPayjoinFeeContributionExplanation": "A payjoin adds one of your coins as an extra input to the payment to improve privacy. The mining fee for that added input is deducted from the amount you receive (BIP78).",
+  "@transactionPayjoinFeeContributionExplanation": {
+    "description": "Expandable explanation under the payjoin fee contribution row on transaction details."
+  },
+  "txDetailsAskAboutOrder": "Ask about this order",
+  "@txDetailsAskAboutOrder": {
+    "description": "Transaction details: Ask about this order"
+  },
+  "txDetailsBitcoinBuyExpired": "Bitcoin buy expired",
+  "@txDetailsBitcoinBuyExpired": {
+    "description": "Transaction details: Bitcoin buy expired"
+  },
+  "txDetailsBitcoinPayment": "Bitcoin payment",
+  "@txDetailsBitcoinPayment": {
+    "description": "Transaction details: Bitcoin payment"
+  },
+  "txDetailsBitcoinPurchase": "Bitcoin purchase",
+  "@txDetailsBitcoinPurchase": {
+    "description": "Transaction details: Bitcoin purchase"
+  },
+  "txDetailsBitcoinSale": "Bitcoin sale",
+  "@txDetailsBitcoinSale": {
+    "description": "Transaction details: Bitcoin sale"
+  },
+  "txDetailsCopy": "Copy",
+  "@txDetailsCopy": {
+    "description": "Transaction details: Copy"
+  },
+  "txDetailsDate": "Date",
+  "@txDetailsDate": {
+    "description": "Transaction details: Date"
+  },
+  "txDetailsDestinationQuote": "Original destination quote",
+  "@txDetailsDestinationQuote": {
+    "description": "Transaction details: Original destination quote"
+  },
+  "txDetailsEstimatedTotalFees": "Estimated total fees",
+  "@txDetailsEstimatedTotalFees": {
+    "description": "Total of known fees when at least one component is estimated"
+  },
+  "txDetailsExchangeOrder": "Exchange order",
+  "@txDetailsExchangeOrder": {
+    "description": "Transaction details: Exchange order"
+  },
+  "txDetailsFeeAdjustment": "Fee adjustment",
+  "@txDetailsFeeAdjustment": {
+    "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
+  },
+  "txDetailsFees": "Fees",
+  "@txDetailsFees": {
+    "description": "Single row for the known fees of a transaction"
+  },
+  "txDetailsFromWallet": "From {wallet}",
+  "@txDetailsFromWallet": {
+    "description": "Transaction details: From {wallet}",
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "txDetailsIncomingPayment": "Incoming payment",
+  "@txDetailsIncomingPayment": {
+    "description": "Transaction details: Incoming payment"
+  },
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "@txDetailsLightningInvoice": {
+    "description": "Transaction details: Lightning invoice"
+  },
+  "txDetailsLightningReceive": "Lightning receive",
+  "@txDetailsLightningReceive": {
+    "description": "Transaction details: Lightning receive"
+  },
+  "txDetailsLiquidPayment": "Liquid payment",
+  "@txDetailsLiquidPayment": {
+    "description": "Transaction details: Liquid payment"
+  },
+  "txDetailsLockupAmount": "Lockup amount",
+  "@txDetailsLockupAmount": {
+    "description": "Amount locked in the swap, excluding the wallet mining fee"
+  },
+  "txDetailsNetworkFee": "Network fee",
+  "@txDetailsNetworkFee": {
+    "description": "Mining fee for the network transaction"
+  },
+  "txDetailsOrderId": "Order ID",
+  "@txDetailsOrderId": {
+    "description": "Transaction details: Order ID"
+  },
+  "txDetailsOriginalFunding": "Original funding",
+  "@txDetailsOriginalFunding": {
+    "description": "Transaction details: Original funding"
+  },
+  "txDetailsPayWith": "Pay with",
+  "@txDetailsPayWith": {
+    "description": "Transaction details: Pay with"
+  },
+  "txDetailsPayjoinExpired": "Payjoin request expired",
+  "@txDetailsPayjoinExpired": {
+    "description": "Transaction details: Payjoin request expired"
+  },
+  "txDetailsPayjoinPaused": "Payjoin paused",
+  "@txDetailsPayjoinPaused": {
+    "description": "Transaction details: Payjoin paused"
+  },
+  "txDetailsPayjoinReceived": "Payjoin received",
+  "@txDetailsPayjoinReceived": {
+    "description": "Transaction details: Payjoin received"
+  },
+  "txDetailsPayjoinRequest": "Payjoin request",
+  "@txDetailsPayjoinRequest": {
+    "description": "Transaction details: Payjoin request"
+  },
+  "txDetailsPayjoinSent": "Payjoin sent",
+  "@txDetailsPayjoinSent": {
+    "description": "Transaction details: Payjoin sent"
+  },
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "@txDetailsPayjoinUri": {
+    "description": "Transaction details: Payjoin URI"
+  },
+  "txDetailsRecipientAmount": "Recipient amount",
+  "@txDetailsRecipientAmount": {
+    "description": "Transaction details: Recipient amount"
+  },
+  "txDetailsRefund": "Refund",
+  "@txDetailsRefund": {
+    "description": "Transaction details: Refund"
+  },
+  "txDetailsRefundCredit": "Refund credit",
+  "@txDetailsRefundCredit": {
+    "description": "Transaction details: Refund credit"
+  },
+  "txDetailsRefundFeeExplanation": "The refund only incurred lockup and refund network fees.",
+  "@txDetailsRefundFeeExplanation": {
+    "description": "Transaction details: The refund only incurred lockup and refund network fees."
+  },
+  "txDetailsRefundNetworkFee": "Refund network fee",
+  "@txDetailsRefundNetworkFee": {
+    "description": "Transaction details: Refund network fee"
+  },
+  "txDetailsRetryClaim": "Retry claim",
+  "@txDetailsRetryClaim": {
+    "description": "Transaction details: Retry claim"
+  },
+  "txDetailsRetryRefund": "Retry refund",
+  "@txDetailsRetryRefund": {
+    "description": "Transaction details: Retry refund"
+  },
+  "txDetailsSave": "Save",
+  "@txDetailsSave": {
+    "description": "Transaction details: Save"
+  },
+  "txDetailsSentViaLightning": "Sent via Lightning",
+  "@txDetailsSentViaLightning": {
+    "description": "Transaction details: Sent via Lightning"
+  },
+  "txDetailsStatusTitle": "Transaction status",
+  "@txDetailsStatusTitle": {
+    "description": "Transaction details: Transaction status"
+  },
+  "txDetailsTotalDebit": "Total debit",
+  "@txDetailsTotalDebit": {
+    "description": "Total wallet debit including source network fees"
+  },
+  "txDetailsTransfer": "Transfer details",
+  "@txDetailsTransfer": {
+    "description": "Transaction details: Transfer details"
+  },
+  "txDetailsTransferRefunded": "Transfer refunded",
+  "@txDetailsTransferRefunded": {
+    "description": "Transaction details: Transfer refunded"
+  },
+  "txDetailsUnconfidentialAddress": "Unconfidential address",
+  "@txDetailsUnconfidentialAddress": {
+    "description": "Standard Liquid address recovered from the transaction when the confidential address is not known"
+  },
+  "transactionDetailsRetry": "Retry",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "transactionBroadcastWaiting": "Waiting for the transaction",
+  "@transactionBroadcastWaiting": {
+    "description": "Shown after a proven broadcast while the wallet is indexing the transaction."
+  },
+  "transactionBroadcastWaitExpired": "The transaction has been broadcast but is not yet available. Try again.",
+  "@transactionBroadcastWaitExpired": {
+    "description": "Shown when the bounded wait for a broadcast transaction expires."
+  },
+  "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
+  "@transactionPayjoinSentWithout": {
+    "description": "Explains an aborted Payjoin send: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead."
+  },
+  "paymentStatusRefunded": "Refunded",
+  "@paymentStatusRefunded": {
+    "description": "Payment status: refunded"
+  },
+  "paymentStatusRefundInProgress": "Refund in progress",
+  "@paymentStatusRefundInProgress": {
+    "description": "Payment status: the refund is in progress"
+  },
+  "paymentStatusFailed": "Failed",
+  "@paymentStatusFailed": {
+    "description": "Payment status: failed"
+  },
+  "paymentStatusPendingMempool": "Pending in the mempool",
+  "@paymentStatusPendingMempool": {
+    "description": "Status line while a broadcast transaction waits for its confirmation"
+  },
+  "paymentStatusExpired": "Expired",
+  "@paymentStatusExpired": {
+    "description": "Payment status: expired"
+  },
+  "coreSwapsStatusExpired": "Expired",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
+  "transactionPayjoinWithoutChip": "Without Payjoin",
+  "@transactionPayjoinWithoutChip": {
+    "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
+  },
+  "transactionPayjoinFallbackBroadcast": "The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.",
+  "@transactionPayjoinFallbackBroadcast": {
+    "description": "Status explanation for an outgoing aborted Payjoin after the original Bitcoin transaction was broadcast."
+  },
+  "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
+  "@transactionPayjoinReceiveFallbackStandard": {
+    "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
+  },
+  "paymentTitleBuy": "Buy",
+  "@paymentTitleBuy": {
+    "description": "Title of the payment status view of an Exchange buy order"
+  },
+  "paymentTitleSell": "Sell",
+  "@paymentTitleSell": {
+    "description": "Title of the payment status view of an Exchange sell order"
+  },
+  "paymentTitlePay": "Pay",
+  "@paymentTitlePay": {
+    "description": "Title of the payment status view of an Exchange pay order"
+  },
+  "paymentAmountExpectedCredit": "Expected destination credit",
+  "@paymentAmountExpectedCredit": {
+    "description": "Qualifies the estimated amount to be credited to the destination wallet before settlement is observed"
+  },
+  "txDetailsDestinationQuoteRefundPending": "Original destination quote · Refund pending",
+  "@txDetailsDestinationQuoteRefundPending": {
+    "description": "Transaction details: Original destination quote · Refund pending"
+  },
+  "paymentAmountRequestedNotReceived": "Requested amount · not received",
+  "@paymentAmountRequestedNotReceived": {
+    "description": "Qualifies a requested amount that never arrived in an expired Payjoin receiver session"
+  },
+  "txDetailsRequested": "Requested amount",
+  "@txDetailsRequested": {
+    "description": "Transaction details: Requested amount"
+  },
+  "txDetailsNotFundedExpired": "Not funded · Expired",
+  "@txDetailsNotFundedExpired": {
+    "description": "Transaction details: Not funded · Expired"
+  },
+  "paymentAmountUnfunded": "Not funded",
+  "@paymentAmountUnfunded": {
+    "description": "Qualifies the unsigned quote for a payment order whose funds have not been received"
   }
 }

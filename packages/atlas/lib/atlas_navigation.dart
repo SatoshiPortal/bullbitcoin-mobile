@@ -23,6 +23,7 @@ enum AtlasNavigationAction {
   confirmViewDelete,
   openTransactionDetails,
   openOrderDetails,
+  askAboutOrder,
   openReceive,
   openBuy,
 }

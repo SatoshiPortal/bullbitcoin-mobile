@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Crédito previsto no destino",
-  "paymentAmountRequestedNotReceived": "Valor solicitado · não recebido",
-  "paymentAmountUnfunded": "Sem fundos recebidos",
   "transactionDetailLabelTransactionFee": "Taxa de transação",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
@@ -33,10 +30,6 @@
   "transactionSwapDescChainPending": "Seu swap foi criado, mas ainda não foi iniciado.",
   "@transactionSwapDescChainPending": {
     "description": "Description for pending chain swap"
-  },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
   },
   "globalDefaultBitcoinWalletLabel": "Bitcoin seguro",
   "@globalDefaultBitcoinWalletLabel": {
@@ -101,10 +94,6 @@
   "transactionDetailLabelTransferId": "ID da transferência",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionDetailAccelerate": "Acelerar",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
   "transactionListNoTransactions": "Ainda não há transações.",
   "@transactionListNoTransactions": {
@@ -297,10 +286,6 @@
   "coreSwapsChainFailed": "Falha no swap.",
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
-  },
-  "transactionDetailAddNote": "Adicionar nota",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
   },
   "transactionFeesTotalDeducted": "Esta é a taxa total deduzida do montante enviado",
   "@transactionFeesTotalDeducted": {
@@ -535,10 +520,6 @@
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
   },
-  "transactionDetailTitle": "Detalhes da transação",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "coreSwapsLnSendClaimable": "Swap está pronto para ser reivindicado.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
@@ -547,17 +528,9 @@
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
   },
-  "transactionNoteHint": "Nota",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "transactionSwapStatusSwapStatus": "Estado do balanço",
   "@transactionSwapStatusSwapStatus": {
     "description": "Header for swap status section"
-  },
-  "transactionNoteAddTitle": "Adicionar nota",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
   },
   "transactionSwapDescLnReceivePending": "A tua troca foi iniciada. Estamos à espera de um pagamento a ser recebido na Rede Lightning.",
   "@transactionSwapDescLnReceivePending": {
@@ -592,9 +565,7 @@
   "viewerCopyLink": "Copiar link",
   "recipientsTypeInteracEmail": "Transferência de dinheiro por e-mail",
   "coreSwapsStatusRefunded": "Reembolsado",
-  "payViewReceipt": "Ver recibo",
   "transactionFilterWithdraw": "Retirada",
-  "transactionFilterPay": "Pagamento",
   "transactionFilterFunding": "Financiamento",
   "transactionFilterReward": "Recompensa",
   "transactionFilterRefund": "Reembolso",
@@ -620,39 +591,6 @@
   "transactionLabelLimitReached": "Você pode ter no máximo 10 etiquetas.",
   "copiedToClipboard": "Copiado para a área de transferência",
   "transactionListExchangeOrdersUnavailable": "Não foi possível carregar as ordens da exchange.",
-  "paymentTitleBuy": "Comprar",
-  "paymentTitleSell": "Venda",
-  "paymentTitlePay": "Pagamento",
-  "txDetailsTransfer": "Detalhes da transferência",
-  "txDetailsTransferRefunded": "Transferência reembolsada",
-  "txDetailsRefund": "Reembolso",
-  "txDetailsLightningReceive": "Recebimento Lightning",
-  "txDetailsShare": "Compartilhar",
-  "txDetailsCopy": "Entendido",
-  "txDetailsSave": "Salvar",
-  "txDetailsLoading": "Carregando",
-  "txDetailsLightningInvoice": "Fatura de relâmpago",
-  "txDetailsTotalFees": "Taxas totais",
-  "txDetailsStatusTitle": "Status da transação",
-  "txDetailsDate": "Data",
-  "txDetailsBitcoinPayment": "Pagamento em bitcoin",
-  "txDetailsLiquidPayment": "Pagamento em Liquid",
-  "txDetailsIncomingPayment": "Pagamento de entrada",
-  "txDetailsSent": "Enviado",
-  "txDetailsReceived": "Recebido",
-  "txDetailsLightningPayment": "Pagamento em Lightning",
-  "txDetailsSentViaLightning": "Enviado por Lightning",
-  "txDetailsPayjoinRequest": "Solicitação Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin pausado",
-  "txDetailsPayjoinExpired": "Solicitação Payjoin expirada",
-  "txDetailsPayjoinSent": "Enviado por Payjoin",
-  "txDetailsPayjoinReceived": "Recebido por Payjoin",
-  "txDetailsBitcoinPurchase": "Compra de bitcoin",
-  "txDetailsBitcoinBuyExpired": "Compra de bitcoin expirada",
-  "txDetailsBoughtBitcoin": "Bitcoin comprado",
-  "txDetailsBitcoinSale": "Venda de bitcoin",
-  "txDetailsSoldBitcoin": "Bitcoin vendido",
-  "txDetailsExchangeOrder": "Ordem na corretora",
   "txDetailsExpectedCredit": "Crédito esperado",
   "txDetailsDestinationCredit": "Creditado no destino",
   "txDetailsDestinationQuoteRefundPending": "Cotação original do destino · Reembolso pendente",
@@ -662,27 +600,5 @@
   "txDetailsRequested": "Valor solicitado",
   "txDetailsRequestExpired": "Valor solicitado · Expirado, não recebido",
   "txDetailsNotFundedExpired": "Não financiado · Expirado",
-  "txDetailsPayWith": "Pagar com",
-  "txDetailsRetryClaim": "Tentar resgatar novamente",
-  "txDetailsRetryRefund": "Tentar reembolsar novamente",
-  "txDetailsAskAboutOrder": "Perguntar sobre esta ordem",
-  "txDetailsPayjoinUri": "URI Payjoin",
-  "txDetailsOrderId": "ID da ordem",
-  "txDetailsFeeDetails": "Detalhes das taxas",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
-  "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
-  "txDetailsRefundFeeExplanation": "O reembolso gerou apenas as taxas de rede de bloqueio e de reembolso.",
-  "txDetailsDestinationQuote": "Cotação original do destino",
-  "txDetailsFeeExplanation": "As taxas exibidas são deste pagamento.",
-  "txDetailsFromWallet": "De {wallet}",
-  "txDetailsOriginalFunding": "Valor original",
-  "txDetailsRecipientAmount": "Valor do destinatário",
-  "txDetailsFees": "Taxas",
-  "txDetailsEstimatedTotalFees": "Taxas totais estimadas",
-  "txDetailsTotalDebit": "Débito total",
-  "txDetailsNetworkFee": "Taxas de rede",
-  "txDetailsLockupAmount": "Valor bloqueado",
-  "txDetailsUnconfidentialAddress": "Endereço não confidencial",
-  "txDetailsFeeAdjustment": "Ajuste de taxas",
   "activityApply": "Aplicar"
 }

@@ -985,5 +985,193 @@
   "exportTransactionsStartDate": "प्रारंभ तिथि",
   "exportTransactionsEndDate": "समाप्ति तिथि",
   "exportTransactionsAnyDate": "कोई भी",
-  "exportTransactionsButton": "CSV निर्यात करें"
+  "exportTransactionsButton": "CSV निर्यात करें",
+  "payViewReceipt": "View receipt",
+  "transactionDetailAccelerate": "त्वरित करें",
+  "transactionDetailAddNote": "नोट जोड़ें",
+  "transactionDetailLabelAddress": "पता",
+  "transactionDetailLabelAddressNotes": "पते की टिप्पणियां",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin लेनदेन ID",
+  "transactionDetailLabelFromWallet": "Wallet से",
+  "transactionDetailLabelLiquidTxId": "Liquid लेनदेन ID",
+  "transactionDetailLabelOrderNumber": "ऑर्डर संख्या",
+  "transactionDetailLabelOrderType": "ऑर्डर प्रकार",
+  "transactionDetailLabelPayinAmount": "Payin राशि",
+  "transactionDetailLabelPayinMethod": "Payin विधि",
+  "transactionDetailLabelPayinStatus": "Payin स्थिति",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin शुल्क योगदान",
+  "transactionDetailLabelPayjoinStatus": "Payjoin स्थिति",
+  "transactionDetailLabelPaymentDescription": "भुगतान विवरण",
+  "transactionDetailLabelPayoutMethod": "Payout विधि",
+  "transactionDetailLabelPayoutStatus": "Payout स्थिति",
+  "transactionDetailLabelStatus": "स्थिति",
+  "transactionDetailLabelToWallet": "Wallet को",
+  "transactionDetailTitle": "लेनदेन विवरण",
+  "transactionLabelPreimage": "Preimage",
+  "transactionNoteAddTitle": "नोट जोड़ें",
+  "transactionOrderLabelOriginCedula": "मूल Cedula",
+  "transactionOrderLabelOriginName": "मूल नाम",
+  "transactionOrderLabelReferenceNumber": "संदर्भ संख्या",
+  "transactionPayjoinFeeContributionExplanation": "गोपनीयता बेहतर बनाने के लिए Payjoin भुगतान में आपका एक सिक्का अतिरिक्त इनपुट के रूप में जोड़ता है। उस जोड़े गए इनपुट का माइनिंग शुल्क आपको मिलने वाली राशि से काट लिया जाता है (BIP78)।",
+  "txDetailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
+  "txDetailsBitcoinBuyExpired": "बिटकॉइन खरीद की समयसीमा समाप्त",
+  "txDetailsBitcoinPayment": "बिटकॉइन भुगतान",
+  "txDetailsBitcoinPurchase": "बिटकॉइन खरीद",
+  "txDetailsBitcoinSale": "बिटकॉइन बिक्री",
+  "txDetailsCopy": "कॉपी",
+  "txDetailsDate": "दिनांक",
+  "txDetailsDestinationQuote": "गंतव्य का मूल कोट",
+  "txDetailsEstimatedTotalFees": "अनुमानित कुल शुल्क",
+  "txDetailsExchangeOrder": "एक्सचेंज ऑर्डर",
+  "txDetailsFeeAdjustment": "शुल्क समायोजन",
+  "txDetailsFees": "शुल्क",
+  "txDetailsFromWallet": "{wallet} से",
+  "txDetailsIncomingPayment": "आने वाला भुगतान",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsLightningReceive": "Lightning प्राप्त करें",
+  "txDetailsLiquidPayment": "लिक्विड भुगतान",
+  "txDetailsLockupAmount": "लॉक की गई राशि",
+  "txDetailsNetworkFee": "नेटवर्क शुल्क",
+  "txDetailsOrderId": "ऑर्डर आईडी",
+  "txDetailsOriginalFunding": "मूल फंडिंग",
+  "txDetailsPayWith": "इससे भुगतान करें",
+  "txDetailsPayjoinExpired": "Payjoin अनुरोध की समयसीमा समाप्त",
+  "txDetailsPayjoinPaused": "Payjoin रुका हुआ है",
+  "txDetailsPayjoinReceived": "Payjoin से प्राप्त हुआ",
+  "txDetailsPayjoinRequest": "Payjoin अनुरोध",
+  "txDetailsPayjoinSent": "Payjoin से भेजा गया",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "प्राप्तकर्ता की राशि",
+  "txDetailsRefund": "वापसी",
+  "txDetailsRefundCredit": "वापस मिली राशि",
+  "txDetailsRefundFeeExplanation": "वापसी पर केवल लॉक और वापसी के नेटवर्क शुल्क लगे।",
+  "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
+  "txDetailsRetryClaim": "दावा दोबारा करें",
+  "txDetailsRetryRefund": "वापसी की फिर कोशिश करें",
+  "txDetailsSave": "सहेजें",
+  "txDetailsSentViaLightning": "लाइटनिंग से भेजा गया",
+  "txDetailsStatusTitle": "लेन-देन की स्थिति",
+  "txDetailsTotalDebit": "कुल डेबिट",
+  "txDetailsTransfer": "ट्रांसफ़र विवरण",
+  "txDetailsTransferRefunded": "ट्रांसफ़र रिफंड हो गया",
+  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
+  "transactionDetailsRetry": "पुनः प्रयास करें",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "समयसीमा समाप्त",
+  "paymentTitleBuy": "खरीदें",
+  "paymentTitleSell": "बेचें",
+  "paymentTitlePay": "भुगतान",
+  "paymentAmountExpectedCredit": "गंतव्य पर जमा होने की अपेक्षित राशि",
+  "txDetailsDestinationQuoteRefundPending": "गंतव्य का मूल कोट · वापसी बाकी",
+  "paymentAmountRequestedNotReceived": "अनुरोधित राशि · प्राप्त नहीं हुई",
+  "txDetailsRequested": "अनुरोधित राशि",
+  "txDetailsNotFundedExpired": "फंड नहीं मिले · समयसीमा समाप्त",
+  "paymentAmountUnfunded": "धन जमा नहीं हुआ",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  }
 }
