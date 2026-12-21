@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullDetailsTable,
         BullDetailsTableItem,
+        BullIdentifierSheet,
         BullTextLink,
         BullAmountScope,
         BullAmountSnapshot,
@@ -124,6 +125,14 @@ void main() {
         .firstWhere((row) => row.label == 'Server public key');
     final publicKeyLink = pubkeyRow.displayWidget as BullTextLink;
     expect(publicKeyLink.text, 'public…er-key');
+    await tester.tap(find.text('public…er-key'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
+      'public-server-key',
+    );
     expect(details(tester), containsPair('Minimum board amount', '1,200 sats'));
     expect(
       details(tester),

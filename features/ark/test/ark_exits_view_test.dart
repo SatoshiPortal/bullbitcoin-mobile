@@ -564,6 +564,14 @@ void main() {
     );
     expect(sheet.value, txid);
     expect(sheet.splitTransactionId, isTrue);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Copy',
+      ),
+    );
+    await tester.pump();
+    expect(clipboard, [txid]);
+    await tester.pump(const Duration(seconds: 4));
   });
   testWidgets('an unrolled exit waits out its delay, counting blocks', (
     tester,

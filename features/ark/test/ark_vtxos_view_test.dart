@@ -351,6 +351,26 @@ void main() {
     },
   );
 
+  testWidgets('a Regtest anchor sheet has no explorer action', (tester) async {
+    const id = 'anchored';
+    const transactionId =
+        'a3f9c2e800000000000000000000000000000000000000000000000071e0';
+    const anchor = '$transactionId:1';
+    await paint(tester, view(values: [coin(id, anchor: anchor)]), []);
+
+    await open(tester, id);
+    await tester.tap(find.text('a3f9c2e8…71e0:1'));
+    await tester.pumpAndSettle();
+
+    final sheet = tester.widget<BullIdentifierSheet>(
+      find.byType(BullIdentifierSheet),
+    );
+    expect(sheet.value, anchor);
+    expect(sheet.onExplorer, isNull);
+    expect(sheet.explorerLabel, isNull);
+    expect(find.text('View in explorer'), findsNothing);
+  });
+
   testWidgets('spent VTXOs are never listed or counted', (tester) async {
     await paint(
       tester,

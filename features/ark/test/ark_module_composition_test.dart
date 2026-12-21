@@ -259,14 +259,12 @@ Future<void> frame(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-BullButton button(WidgetTester tester, String label) {
-  final translated = find.widgetWithText(BullButton, label);
-  return tester.widget<BullButton>(
-    translated.evaluate().isEmpty
-        ? find.widgetWithText(BullButton, label.toUpperCase())
-        : translated,
-  );
-}
+BullButton button(WidgetTester tester, String label) =>
+    tester.widget<BullButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
+      ),
+    );
 
 void openAccount(WidgetTester tester) => tester
     .widget<BullListRow>(find.widgetWithText(BullListRow, 'Ark wallet'))
@@ -640,7 +638,7 @@ void main() {
       expect(r.client.calls.where((c) => c == 'quote'), isEmpty);
       final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.quoteReply = quote;
-      button(tester, 'RENEW').onPressed();
+      button(tester, 'Renew').onPressed();
       await tester.pump();
       expect(find.byType(ArkRenewSheet), findsOneWidget);
       expect(find.byType(ArkOperationReviewView), findsNothing);
@@ -673,7 +671,7 @@ void main() {
     await openDetails(tester, r);
     final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
     r.client.quoteReply = quote;
-    button(tester, 'RENEW').onPressed();
+    button(tester, 'Renew').onPressed();
     await tester.pump();
     quote.complete(Ok(renewalOf('v')));
     await frame(tester);
@@ -695,7 +693,7 @@ void main() {
     await openDetails(tester, r);
     final quote = Completer<Result<ArkQuote, ArkWalletFailure>>();
     r.client.quoteReply = quote;
-    button(tester, 'RENEW').onPressed();
+    button(tester, 'Renew').onPressed();
     await tester.pump();
     quote.complete(Ok(renewalOf('other')));
     await frame(tester);
@@ -712,7 +710,7 @@ void main() {
       await openDetails(tester, r);
       final reply = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.quoteReply = reply;
-      button(tester, 'RENEW').onPressed();
+      button(tester, 'Renew').onPressed();
       await tester.pump();
       final owner = page<ArkRenewSheet>(tester).cubit;
       r.feature.invalidate();

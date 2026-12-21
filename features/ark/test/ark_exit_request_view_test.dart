@@ -160,14 +160,12 @@ ArkExitRequestView exitScreen(
   savedDestination: savedDestination,
 );
 
-BullButton action(WidgetTester tester, String label) {
-  final translated = find.widgetWithText(BullButton, label);
-  return tester.widget<BullButton>(
-    translated.evaluate().isEmpty
-        ? find.widgetWithText(BullButton, label.toUpperCase())
-        : translated,
-  );
-}
+BullButton action(WidgetTester tester, String label) =>
+    tester.widget<BullButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
+      ),
+    );
 
 BullButton review(WidgetTester tester) => action(tester, 'Review exit');
 BullButton reviewClaim(WidgetTester tester) => action(tester, 'Review claim');
