@@ -2606,6 +2606,28 @@
   "@receiveRecipientMessage": {},
   "receiveRecipientMessageHint": "Optional, visible to the payer",
   "@receiveRecipientMessageHint": {},
+  "receiveNoteErrorTooLong": "Note must be {max} characters or fewer",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "Note cannot contain the character {character}",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "Note cannot contain line breaks or tabs",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
   "receiveNewAddress": "New address",
   "@receiveNewAddress": {
     "description": "Button label for generating a new receive address"

@@ -241,7 +241,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
   final bool showPayjoin;
   final VoidCallback onOpenPayjoinSettings;
   final String note;
-  final String? noteError;
+  final ReceiveNoteError? noteError;
 
   @override
   Widget build(BuildContext context) {
@@ -295,10 +295,6 @@ const _requestedSats = 1000;
 
 /// One character over the 50 a note may hold.
 final _rejectedNote = List.filled(51, 'a').join();
-
-/// The text of the note validator, which belongs to the label editor and is
-/// resolved there from its own catalogue; the atlas has no dependency on it.
-const _noteErrorText = 'Note must be 50 characters or fewer';
 
 class ReceiveOnchainFixture extends StatelessWidget {
   const ReceiveOnchainFixture({super.key, required this.liquid});
@@ -462,7 +458,7 @@ class ReceiveOnchainFixture extends StatelessWidget {
           address: address,
           addressIndex: second ? 2 : 1,
           note: note,
-          noteError: noteError ? _noteErrorText : null,
+          noteError: noteError ? const ReceiveNoteTooLong(maxLength: 50) : null,
           onNewAddress: newAddress,
           showPayjoin: allowsPayjoin,
           onOpenPayjoinSettings: () => AtlasLink.follow(

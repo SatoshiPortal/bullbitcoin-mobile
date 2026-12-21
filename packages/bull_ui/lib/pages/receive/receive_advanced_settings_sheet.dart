@@ -43,6 +43,26 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
   }
 }
 
+/// Why the note typed for the payer is not acceptable. The page words it in
+/// every locale, so the caller passes the rule that was broken, not a text.
+sealed class ReceiveNoteError {
+  const ReceiveNoteError();
+}
+
+/// The trimmed note holds more than [maxLength] characters.
+final class ReceiveNoteTooLong extends ReceiveNoteError {
+  final int maxLength;
+
+  const ReceiveNoteTooLong({required this.maxLength});
+}
+
+/// The note holds [character], which cannot travel in a payment request.
+final class ReceiveNoteForbiddenCharacter extends ReceiveNoteError {
+  final String character;
+
+  const ReceiveNoteForbiddenCharacter(this.character);
+}
+
 class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   static Future<void> show(BuildContext context, {required Widget child}) =>
       BullBottomSheet.show<void>(
@@ -56,7 +76,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   final TextEditingController message;
   final FocusNode messageFocus;
   final bool messageReadOnly;
-  final String? messageError;
+  final ReceiveNoteError? messageError;
   final ValueChanged<String> onMessageChanged;
   final Iterable<String> suggestions;
   final Widget? payjoin;
@@ -114,10 +134,20 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
           hint: inline ? '$messageLabel · $messageHint' : messageHint,
         ),
         if (messageError case final error?)
-          Text(
-            error,
-            style: context.bullType.label.copyWith(color: context.bull.error),
-          ),
+          Text(switch (error) {
+            ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
+              maxLength,
+            ),
+            // Tabs, line breaks and the like draw nothing, so they are named.
+            ReceiveNoteForbiddenCharacter(:final character)
+                when character.trim().isEmpty ||
+                    character.codeUnits.every(
+                      (unit) => unit < 0x20 || unit == 0x7F,
+                    ) =>
+              loc.receiveNoteErrorForbiddenWhitespace,
+            ReceiveNoteForbiddenCharacter(:final character) =>
+              loc.receiveNoteErrorForbiddenCharacter(character),
+          }, style: context.bullType.label.copyWith(color: context.bull.error)),
         // Earlier notes, as chips that fill the field.
         if (!messageReadOnly && suggestions.isNotEmpty)
           Padding(

@@ -312,6 +312,9 @@ export 'pages/receive/receive_advanced_settings_sheet.dart'
     show
         ReceiveAdvancedSettingsTile,
         ReceiveAdvancedSettingsSheet,
+        ReceiveNoteError,
+        ReceiveNoteForbiddenCharacter,
+        ReceiveNoteTooLong,
         ReceiveWalletChoice,
         ReceiveNewAddressTile,
         ReceivePayjoinSubtitle,

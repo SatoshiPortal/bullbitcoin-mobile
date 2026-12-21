@@ -845,5 +845,27 @@
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
   "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "receiveNoteErrorTooLong": "Poznámka nesmí být delší než {max} znaků",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "Poznámka nesmí obsahovat znak {character}",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "Poznámka nesmí obsahovat konce řádků ani tabulátory",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  }
 }

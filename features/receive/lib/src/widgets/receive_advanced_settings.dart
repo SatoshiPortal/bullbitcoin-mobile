@@ -1,7 +1,8 @@
 import 'package:bull_ui/pages.dart';
 import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
-import 'package:label_editor/label_editor.dart';
+import 'package:labels/labels.dart'
+    show NoteForbiddenCharacter, NoteTooLong, NoteValidator;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_address_verification.dart';
 import 'package:receive/src/widgets/receive_payjoin_toggle_button.dart';
@@ -80,7 +81,7 @@ class ReceiveAdvancedSettings extends StatefulWidget {
 class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
   late final TextEditingController _message;
   Set<String> _suggestions = {};
-  String? _messageError;
+  ReceiveNoteError? _messageError;
   final _messageFocus = FocusNode();
 
   @override
@@ -105,8 +106,15 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     super.dispose();
   }
 
-  String? _validate(String? value) =>
-      LabelEditor.validateNote(context, value ?? '');
+  ReceiveNoteError? _validate(String value) => switch (NoteValidator.validate(
+    value,
+  )) {
+    NoteTooLong(:final maxLength) => ReceiveNoteTooLong(maxLength: maxLength),
+    NoteForbiddenCharacter(:final character) => ReceiveNoteForbiddenCharacter(
+      character,
+    ),
+    null => null,
+  };
 
   void _changeMessage(String value) {
     setState(() => _messageError = _validate(value));
