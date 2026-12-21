@@ -105,4 +105,30 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
   });
+
+  testWidgets('renders long dotless attachment names without crashing', (
+    tester,
+  ) async {
+    await pumpChat(
+      tester,
+      messages: [
+        SupportChatMessage(
+          messageId: '3',
+          text: 'File attached',
+          isAdmin: false,
+          createdAt: DateTime.now(),
+          attachments: const [
+            SupportChatMessageAttachment(
+              attachmentId: 'a1',
+              fileName: 'attachment_without_extension_longer_than_twenty',
+              fileType: 'application/octet-stream',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('attachment_with...'), findsOneWidget);
+  });
 }
