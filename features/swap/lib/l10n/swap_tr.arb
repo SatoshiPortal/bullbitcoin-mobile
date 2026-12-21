@@ -170,10 +170,6 @@
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
   },
-  "coreScreensNetworkFeesLabel": "Network ücretleri",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "coreScreensReceiveAmountLabel": "Kabul Miktarı",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
@@ -222,10 +218,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "Not",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "Sayı miktarı seçin",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -246,7 +238,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Değiştir-by-fee etkinleştirildi",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -259,7 +250,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Kendine transfer",
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"

@@ -28,7 +28,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:bull_ui/pages.dart' show SettingsListRow;
-import 'package:bull_ui/bull_ui.dart' show BullListRowDensity;
+import 'package:bull_ui/bull_ui.dart' show BullIcons, BullListRowDensity;
 
 import 'settings_menu.dart';
 
@@ -133,9 +133,9 @@ class SettingsItem {
     breadcrumbs: path,
     homeStatus: homeStatus,
     icon: switch (id) {
-      SettingsItemId.backup => Icons.shield_outlined,
-      SettingsItemId.walletSettings => Icons.account_balance_wallet_outlined,
-      SettingsItemId.servicesStatus => Icons.monitor_heart_outlined,
+      SettingsItemId.backup => BullIcons.privacy,
+      SettingsItemId.walletSettings => BullIcons.walletOutlined,
+      SettingsItemId.servicesStatus => BullIcons.monitorHeart,
       _ => icon,
     },
     open: open,
@@ -346,7 +346,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.root,
       title: appSection,
       path: path(SettingsItemSection.root, appSection),
-      icon: Icons.app_settings_alt,
+      icon: BullIcons.device,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchAppSettingsKeywords,
@@ -359,7 +359,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.root,
       title: backupSection,
       path: path(SettingsItemSection.root, backupSection),
-      icon: Icons.backup_outlined,
+      icon: BullIcons.backup,
       open: BackupsNavigation.open,
       keywords: _keywords(
         localization.settingsSearchBackupKeywords,
@@ -375,7 +375,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.moneyBackup,
         localization.settingsRecoveryPhraseTitle,
       ),
-      icon: Icons.save_as,
+      icon: BullIcons.editOutlined,
       open: BackupsNavigation.openPhysical,
       keywords: _keywords(
         localization.settingsSearchStartBackupKeywords,
@@ -391,7 +391,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.moneyBackup,
         localization.settingsEncryptedVaultTitle,
       ),
-      icon: Icons.cloud_circle,
+      icon: BullIcons.cloudSync,
       open: BackupsNavigation.open,
       keywords: _keywords(
         localization.settingsSearchRecoverbullKeywords,
@@ -405,7 +405,7 @@ List<SettingsItem> buildSettingsItems({
         section: SettingsItemSection.dataBackup,
         title: dataBackupLabels.metadata,
         path: path(SettingsItemSection.dataBackup, dataBackupLabels.metadata),
-        icon: Icons.cloud_sync_outlined,
+        icon: BullIcons.cloudSync,
         open: BackupsNavigation.openDataBackup,
         keywords: [
           'metadata',
@@ -421,7 +421,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.dataBackup,
         localization.backupSettingsLabelsButton,
       ),
-      icon: Icons.sell,
+      icon: BullIcons.sell,
       open: LabelEditor.open,
       keywords: _keywords(
         localization.settingsSearchLabelsKeywords,
@@ -434,7 +434,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.dataBackup,
       title: dataBackupLabels.transactions,
       path: path(SettingsItemSection.dataBackup, dataBackupLabels.transactions),
-      icon: Icons.file_download,
+      icon: BullIcons.arrowDownward,
       open: (context) => TransactionsNavigation.openExport(context),
       keywords: _keywords(
         localization.settingsSearchTransactionHistoryKeywords,
@@ -451,7 +451,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.root,
       title: walletSection,
       path: path(SettingsItemSection.root, walletSection),
-      icon: Icons.currency_bitcoin,
+      icon: BullIcons.currencyBitcoin,
       open: (context) =>
           context.pushNamed(SettingsRoute.walletSettings.routeName),
       keywords: _keywords(
@@ -465,7 +465,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.root,
       title: localization.settingsExchangeTitle,
       path: path(SettingsItemSection.root, localization.settingsExchangeTitle),
-      icon: Icons.currency_exchange,
+      icon: BullIcons.swapHoriz,
       open: ExchangeAccessSettingsNavigation.open,
       keywords: _keywords(
         localization.settingsSearchExchangeKeywords,
@@ -485,7 +485,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.about,
         localization.settingsTermsOfServiceTitle,
       ),
-      icon: Icons.description_outlined,
+      icon: BullIcons.description,
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.termsAndConditionsLink),
         mode: LaunchMode.inAppBrowserView,
@@ -504,7 +504,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.root,
         localization.settingsServiceStatusTitle,
       ),
-      icon: Icons.monitor_heart,
+      icon: BullIcons.monitorHeart,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.status),
       keywords: _keywords(
@@ -518,7 +518,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.status,
       title: localization.logSettingsLogsTitle,
       path: path(SettingsItemSection.status, localization.logSettingsLogsTitle),
-      icon: Icons.article,
+      icon: BullIcons.receiptLong,
       open: (context) => context.pushNamed('logs'),
       keywords: _keywords(
         localization.settingsSearchLogsKeywords,
@@ -534,7 +534,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.about,
         localization.settingsSourceCodeTitle,
       ),
-      icon: Icons.code,
+      icon: BullIcons.code,
       open: (_) => launchUrl(
         Uri.parse(SettingsLinks.githubSupportLink),
         mode: LaunchMode.externalApplication,
@@ -550,7 +550,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.root,
       title: localization.settingsAboutTitle,
       path: path(SettingsItemSection.root, localization.settingsAboutTitle),
-      icon: Icons.info_outline,
+      icon: BullIcons.infoOutline,
       open: (context) => context.pushNamed(SettingsRoute.about.routeName),
     ),
     if (isSuperuser)
@@ -562,7 +562,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.root,
           localization.settingsDangerZoneTitle,
         ),
-        icon: Icons.warning_amber_rounded,
+        icon: BullIcons.warningAmber,
         open: (context) =>
             context.pushNamed(SettingsRoute.experimental.routeName),
         isSuperuser: true,
@@ -575,7 +575,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.wallet,
         localization.walletSettingsImportWalletTitle,
       ),
-      icon: Icons.add_card,
+      icon: BullIcons.addCircleOutline,
       open: (context) => ImportNavigation.open(context),
       keywords: _keywords(
         localization.settingsSearchImportWalletKeywords,
@@ -591,7 +591,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.wallet,
         localization.bitcoinSettingsBroadcastTransactionTitle,
       ),
-      icon: Icons.satellite_alt,
+      icon: BullIcons.broadcast,
       open: (context) =>
           context.pushNamed(BroadcastSignedTxRoute.broadcastHome.name),
       keywords: _keywords(
@@ -608,7 +608,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.payments,
         localization.bitcoinSettingsPayjoinTitle,
       ),
-      icon: Icons.compare_arrows,
+      icon: BullIcons.callMerge,
       open: (context) =>
           context.pushNamed(SettingsRoute.payjoinSettings.routeName),
       keywords: _keywords(
@@ -625,7 +625,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.payments,
         SwapNavigation.settingsTitle(localization.localeName),
       ),
-      icon: Icons.swap_horiz,
+      icon: BullIcons.swapHoriz,
       open: SwapNavigation.openSettings,
       keywords: _keywords(
         localization.settingsSearchSwapsKeywords,
@@ -662,7 +662,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.servers,
         localization.bitcoinSettingsElectrumServerTitle,
       ),
-      icon: Icons.hub_outlined,
+      icon: BullIcons.accountTree,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.electrum),
       keywords: _keywords(
@@ -679,7 +679,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.servers,
         localization.bitcoinSettingsMempoolServerTitle,
       ),
-      icon: Icons.memory,
+      icon: BullIcons.memory,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.mempool),
       keywords: _keywords(
@@ -693,7 +693,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.payments,
       title: feeSourceTitle,
       path: path(SettingsItemSection.payments, feeSourceTitle),
-      icon: Icons.tune,
+      icon: BullIcons.tune,
       open: FeesNavigation.openSettings,
       keywords: _keywords(
         localization.settingsSearchFeeSourceKeywords,
@@ -715,7 +715,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.secretTools,
           localization.allSeedViewTitle,
         ),
-        icon: Icons.vpn_key_outlined,
+        icon: BullIcons.vpnKeyOutlined,
         open: (context) =>
             context.pushNamed<void>(AllSeedViewRoute.allSeedView.name),
         keywords: _keywords(
@@ -734,7 +734,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.secretTools,
           localization.bitcoinSettingsBip85EntropiesTitle,
         ),
-        icon: Icons.science,
+        icon: BullIcons.scienceOutlined,
         open: const Bip85Route().push,
         keywords: _keywords(
           localization.settingsSearchBip85Keywords,
@@ -750,7 +750,7 @@ List<SettingsItem> buildSettingsItems({
         section: SettingsItemSection.experimental,
         title: arkTitle,
         path: path(SettingsItemSection.experimental, arkTitle),
-        icon: Icons.account_balance_wallet_outlined,
+        icon: BullIcons.walletOutlined,
         open: ArkNavigation.open,
         isSuperuser: true,
       ),
@@ -767,7 +767,7 @@ List<SettingsItem> buildSettingsItems({
           localization.settingsSilentPaymentsTitle,
         ),
         keywords: [silent.silentSettingsTitle, silent.silentSetupTitle],
-        icon: Icons.visibility_off_outlined,
+        icon: BullIcons.visibilityOff,
         open: (context) async {
           await SilentNavigation.openFromSettings(
             context,
@@ -787,7 +787,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.general,
         localization.settingsLanguageTitle,
       ),
-      icon: Icons.language,
+      icon: BullIcons.language,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchLanguageKeywords,
@@ -804,7 +804,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.general,
         localization.settingsCurrencyTitle,
       ),
-      icon: Icons.attach_money,
+      icon: BullIcons.payments,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchCurrencyKeywords,
@@ -821,7 +821,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.general,
         localization.settingsBitcoinUnitTitle,
       ),
-      icon: Icons.currency_bitcoin,
+      icon: BullIcons.currencyBitcoin,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: ['BTC', 'sats', english.settingsBitcoinUnitTitle],
       isInlineControl: true,
@@ -831,7 +831,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.general,
       title: localization.amountInputTitle,
       path: path(SettingsItemSection.general, localization.amountInputTitle),
-      icon: Icons.calculate_outlined,
+      icon: BullIcons.calculateOutlined,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: [english.amountInputTitle, 'Default amount input'],
       isInlineControl: true,
@@ -844,7 +844,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.general,
         localization.quickActionsSettingsTitle,
       ),
-      icon: Icons.tune,
+      icon: BullIcons.tune,
       open: (context) => context.pushNamed(SettingsRoute.shortcuts.routeName),
       keywords: _keywords(
         localization.settingsSearchShortcutsKeywords,
@@ -860,7 +860,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.security,
         localization.settingsSecurityPinTitle,
       ),
-      icon: Icons.pin_outlined,
+      icon: BullIcons.pinOutlined,
       open: (context) => const PinSettingsRouteData().push(context),
       keywords: _keywords(
         localization.settingsSearchSecurityPinKeywords,
@@ -873,7 +873,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.security,
       title: localization.torSettingsTitle,
       path: path(SettingsItemSection.security, localization.torSettingsTitle),
-      icon: Icons.vpn_lock,
+      icon: BullIcons.vpnLock,
       open: (context) =>
           NetworkNavigation.open(context, section: NetworkSection.tor),
       keywords: _keywords(
@@ -890,7 +890,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.appearance,
         localization.settingsDarkModeTitle,
       ),
-      icon: Icons.palette_outlined,
+      icon: BullIcons.paletteOutlined,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchThemeKeywords,
@@ -911,7 +911,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.security,
         localization.settingsScreenPrivacyTitle,
       ),
-      icon: Icons.screenshot_monitor,
+      icon: BullIcons.screenshotMonitor,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchScreenPrivacyKeywords,
@@ -928,7 +928,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.appearance,
         localization.settingsPaymentAnimationsTitle,
       ),
-      icon: Icons.animation,
+      icon: BullIcons.swipe,
       open: (context) => context.pushNamed(SettingsRoute.appSettings.routeName),
       keywords: _keywords(
         localization.settingsSearchPaymentAnimationsKeywords,
@@ -945,7 +945,7 @@ List<SettingsItem> buildSettingsItems({
         SettingsItemSection.permissions,
         localization.errorReportingConsentTitle,
       ),
-      icon: Icons.bug_report_outlined,
+      icon: BullIcons.bugReportOutlined,
       open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchErrorReportingKeywords,
@@ -961,7 +961,7 @@ List<SettingsItem> buildSettingsItems({
       section: SettingsItemSection.security,
       title: localization.permissionsTitle,
       path: path(SettingsItemSection.security, localization.permissionsTitle),
-      icon: Icons.verified_user_outlined,
+      icon: BullIcons.verifiedOutlined,
       open: (context) => context.pushNamed(SettingsRoute.permissions.routeName),
       keywords: _keywords(
         localization.settingsSearchPermissionsKeywords,
@@ -978,7 +978,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.experimental,
           localization.appSettingsDevModeTitle,
         ),
-        icon: Icons.science_outlined,
+        icon: BullIcons.scienceOutlined,
         open: (context) =>
             context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
@@ -998,7 +998,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.experimental,
           localization.settingsDataBackupTitle,
         ),
-        icon: Icons.cloud_sync_outlined,
+        icon: BullIcons.cloudSync,
         open: (context) =>
             context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: ['metadata', english.settingsDataBackupTitle],
@@ -1014,7 +1014,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.developerNetwork,
           localization.networkSelectorTitle,
         ),
-        icon: Icons.hub_outlined,
+        icon: BullIcons.accountTree,
         open: (context) =>
             context.pushNamed(SettingsRoute.experimental.routeName),
         keywords: _keywords(
@@ -1034,7 +1034,7 @@ List<SettingsItem> buildSettingsItems({
           SettingsItemSection.experimental,
           localization.exchangeTestnetBasicAuthTitle,
         ),
-        icon: Icons.lock_outline,
+        icon: BullIcons.lockOutlined,
         open: showExchangeTestnetBasicAuthDialog,
         isSuperuser: true,
         keywords: _keywords(

@@ -431,7 +431,6 @@
   "serverEncrypted": "Criptografado",
   "serverUnencrypted": "Não criptografado",
   "torSettingsOptions": "Configurações",
-  "torSettingsAdvanced": "Avançado",
   "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
   "torSettingsProxySelected": "Selecionado",
   "torSettingsProxyNotSelected": "Não selecionado",

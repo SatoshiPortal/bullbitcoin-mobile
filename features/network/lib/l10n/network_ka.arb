@@ -134,7 +134,6 @@
   "serverEncrypted": "დაშიფრული",
   "serverUnencrypted": "დაუშიფრავი",
   "torSettingsOptions": "პარამეტრები",
-  "torSettingsAdvanced": "დამატებითი პარამეტრები",
   "torSettingsExternalProxyTitle": "გარე პროქსი (Orbot)",
   "torSettingsProxySelected": "არჩეულია",
   "torSettingsProxyNotSelected": "არ არის არჩეული",

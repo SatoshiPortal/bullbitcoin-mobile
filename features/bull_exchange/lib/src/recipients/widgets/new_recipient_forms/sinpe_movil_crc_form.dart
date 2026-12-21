@@ -3,14 +3,13 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'dart:async';
 
 import 'package:exchange/exchange.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, Gap, BullTypographyX;
+    show BullFadingLinearProgress, Gap, BullTypographyX, BullTextFormField;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -107,7 +106,7 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
         crossAxisAlignment: .start,
         mainAxisSize: .min,
         children: [
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldPhoneNumber,
             hintText: context.loc.recipientsFieldSinpePhoneNumberHint,
             focusNode: _phoneNumberFocusNode,
@@ -158,7 +157,7 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  BBTextFormField(
+                  BullTextFormField(
                     labelText: context.loc.recipientsFieldOwnerName,
                     hintText: context.loc.recipientsFieldOwnerNameSinpeHint,
                     controller: _ownerNameController,
@@ -185,7 +184,7 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
             },
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             hintText: context.loc.recipientsLabelHint,
             focusNode: _labelFocusNode,

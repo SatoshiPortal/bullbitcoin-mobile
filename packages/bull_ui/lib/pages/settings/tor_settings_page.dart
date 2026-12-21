@@ -1,12 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        Form,
-        FormState,
-        InputDecoration,
-        LinearProgressIndicator,
-        TextFormField;
+    show AlignmentDirectional, Form, FormState, InputDecoration, TextFormField;
 
 /// Uses the same modal chrome for both Tor settings sheets.
 Future<T?> showTorSettingsSheet<T>(BuildContext context, Widget content) =>
@@ -122,7 +117,6 @@ typedef TorStatusData = ({
   String? description,
   TorStatusActionData? action,
   bool showProgress,
-  double? progress,
 });
 
 typedef TorRowData = ({String title, String? subtitle, VoidCallback onTap});
@@ -141,7 +135,7 @@ final class TorSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BullPageShell(
-    collapsingTitle: title,
+    title: title,
     onBack: onBack,
     resizeToAvoidBottomInset: false,
     body: panel,
@@ -184,13 +178,13 @@ final class TorSettingsContent extends StatelessWidget {
         children: [
           BullListRow(
             title: proxy.title,
-            subtitle: proxy.subtitle,
+            value: proxy.subtitle,
             onTap: proxy.onTap,
           ),
           if (advanced case final row?)
             BullListRow(
               title: row.title,
-              subtitle: row.subtitle,
+              value: row.subtitle,
               onTap: row.onTap,
             ),
         ],
@@ -216,15 +210,13 @@ final class TorConnectionStatus extends StatelessWidget {
     title: data.title,
     description: data.description,
     progress: data.showProgress
-        ? LinearProgressIndicator(
-            value: data.progress,
-            minHeight: BullSizes.borderHairline,
-            backgroundColor: context.bull.surface,
-            color: context.bull.warning,
+        ? const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: BullLoader.small(),
           )
         : null,
     action: switch (data.action) {
-      final action? => BullButton.secondary(
+      final action? => BullButton.primary(
         label: action.label,
         uppercase: true,
         onPressed: action.onPressed,
@@ -324,19 +316,21 @@ final class _TorProxySheetState extends State<TorProxySheet> {
         ),
         BullListRow(
           title: widget.portTitle,
-          subtitle: widget.portSubtitle,
+          value: widget.portSubtitle,
           onTap: widget.onEditPort,
         ),
-        BullSectionHeader(
-          title: widget.helpTitle,
-          actionLabel: widget.learnAboutOrbotLabel,
-          onAction: widget.onLearnAboutOrbot,
-        ),
+        BullSectionHeader(title: widget.helpTitle),
         Text(
           widget.orbotVpnNote,
           style: context.bullType.caption.copyWith(
             color: context.bull.textMuted,
           ),
+        ),
+        const Gap(BullSpacing.xs),
+        BullTextLink(
+          text: widget.learnAboutOrbotLabel,
+          bold: true,
+          onTap: widget.onLearnAboutOrbot,
         ),
         const Gap(BullSpacing.md),
       ],

@@ -61,6 +61,7 @@ void main() {
             intro: 'Choose what to exit',
             count: 'Count',
             value: 'Value',
+            loadingLabel: 'Loading Ark…',
           ),
           onBack: () {},
           onContinue: () {},

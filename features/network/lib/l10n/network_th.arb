@@ -419,7 +419,6 @@
   "serverEncrypted": "เข้ารหัสแล้ว",
   "serverUnencrypted": "ไม่ได้เข้ารหัส",
   "torSettingsOptions": "การตั้งค่า",
-  "torSettingsAdvanced": "ขั้นสูง",
   "torSettingsExternalProxyTitle": "พร็อกซีภายนอก (Orbot)",
   "torSettingsProxySelected": "เลือกแล้ว",
   "torSettingsProxyNotSelected": "ยังไม่ได้เลือก",

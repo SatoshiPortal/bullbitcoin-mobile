@@ -254,7 +254,7 @@ void main() {
       }
       expect(grants, isEmpty);
 
-      await tester.tap(find.text(loc.appUnlockButton));
+      await tester.tap(find.text(loc.appUnlockButton.toUpperCase()));
       await waitFor(tester, () => grants.isNotEmpty);
       expect(grants, hasLength(1));
     } finally {
@@ -384,10 +384,13 @@ void main() {
     final loc = AccessLocalizations.of(
       tester.element(find.byType(PinCodeSettingFlow)),
     );
-    await tester.tap(find.text(loc.backupSettingsStartBackup));
+    await tester.tap(find.text(loc.backupSettingsStartBackup.toUpperCase()));
     await tester.pumpAndSettle();
     expect(fixture.backup.reads, 2);
-    expect(find.text(loc.backupSettingsStartBackup), findsNothing);
+    expect(
+      find.text(loc.backupSettingsStartBackup.toUpperCase()),
+      findsNothing,
+    );
     router.pop();
     await tester.pumpAndSettle();
     await navigation;

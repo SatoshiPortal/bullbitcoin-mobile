@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons, SliverToBoxAdapter;
+import 'package:material_ui/material_ui.dart' show SliverToBoxAdapter;
 
 /// The facts surface for an observed exit, separate from its animated status.
 class ArkExitDetailsPage extends StatelessWidget {
@@ -13,7 +13,6 @@ class ArkExitDetailsPage extends StatelessWidget {
   final String? statusLabel;
   final VoidCallback? onStatus;
   final VoidCallback onBack;
-  final String refreshLabel;
   final Future<void> Function()? onRefresh;
   final GlobalKey<BullRefreshIndicatorState>? refreshKey;
 
@@ -29,7 +28,6 @@ class ArkExitDetailsPage extends StatelessWidget {
     this.statusLabel,
     this.onStatus,
     required this.onBack,
-    required this.refreshLabel,
     required this.onRefresh,
     this.refreshKey,
   });
@@ -63,11 +61,6 @@ class ArkExitDetailsPage extends StatelessWidget {
     return BullPageShell(
       title: title,
       onBack: onBack,
-      onAction: refresh == null
-          ? null
-          : () => key?.currentState?.requestRefresh(),
-      actionIcon: refresh == null ? null : Icons.refresh,
-      actionTooltip: refresh == null ? null : refreshLabel,
       scrollable: refresh == null,
       applyHorizontalPadding: refresh == null,
       body: refresh == null

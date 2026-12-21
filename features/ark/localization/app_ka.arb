@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "ჯამური საკომისიო",
   "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
   "txDetailsNetworkFee": "ქსელის საკომისიო",
-  "txDetailsFees": "საკომისიოები"
+  "txDetailsFees": "საკომისიოები",
+  "vtxosFilter": "ფილტრი"
 }

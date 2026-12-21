@@ -91,7 +91,12 @@ class BullDialog extends StatelessWidget {
         horizontal: BullSpacing.page,
         vertical: BullSpacing.lg,
       ),
-      shape: RoundedRectangleBorder(borderRadius: radius),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: colors.sheetEdge.a == 0
+            ? BorderSide.none
+            : BorderSide(color: colors.sheetEdge),
+      ),
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
         decoration: BoxDecoration(

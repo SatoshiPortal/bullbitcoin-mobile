@@ -17,10 +17,10 @@ void _noop() {}
 
 void main() {
   for (final theme in AppThemeType.values) {
-    for (final (name, build, assets) in [
-      ('onboarding splash', _splash, [_lightLogo]),
-      ('wallet app bar', _wallet, [_mark]),
-      ('backup options', _backup, [_encrypted, _physical]),
+    for (final (name, build, renderedAssets, packagedAssets) in [
+      ('onboarding splash', _splash, [_lightLogo], [_lightLogo]),
+      ('wallet app bar', _wallet, [_mark], [_mark]),
+      ('backup options', _backup, const <String>[], [_encrypted, _physical]),
     ]) {
       testWidgets('$name owns and loads its brand in $theme', (tester) async {
         tester.view.devicePixelRatio = 1;
@@ -30,7 +30,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(theme: AppTheme.themeData(theme), home: build()),
         );
-        for (final asset in assets) {
+        for (final asset in renderedAssets) {
           final images = tester.widgetList<Image>(find.byType(Image));
           final provider = images
               .map((image) => image.image)
@@ -42,6 +42,8 @@ void main() {
             hasLength(1),
             reason: '$name must render $asset from bull_ui',
           );
+        }
+        for (final asset in packagedAssets) {
           await tester.runAsync(() async {
             final bytes = await rootBundle.load('packages/bull_ui/$asset');
             expect(bytes.lengthInBytes, greaterThan(0));

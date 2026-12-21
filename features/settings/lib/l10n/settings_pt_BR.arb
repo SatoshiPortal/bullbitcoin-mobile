@@ -352,5 +352,7 @@
   "settingsWalletFeeEstimatesTitle": "Estimativas de taxas",
   "settingsHubExchangeOn": "Ativo",
   "settingsHubExchangeOff": "Inativo",
-  "settingsSearchFeeSourceKeywords": "fonte das taxas"
+  "settingsSearchFeeSourceKeywords": "fonte das taxas",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar senha",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar senha"
 }

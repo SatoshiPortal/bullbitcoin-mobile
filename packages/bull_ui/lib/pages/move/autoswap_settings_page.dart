@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show Image, ImageProvider, ScrollViewKeyboardDismissBehavior;
@@ -63,9 +62,9 @@ class AutoSwapSettingsPage extends StatelessWidget {
     final unitBadge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: context.appColors.surface,
+        color: context.bull.surface,
         borderRadius: BorderRadius.circular(context.bullShapes.badge),
-        border: Border.all(color: context.appColors.border),
+        border: Border.all(color: context.bull.border),
       ),
       child: BullText(data.unit, style: context.bullType.body),
     );
@@ -76,7 +75,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
           data.label,
           style: context.bullType.body
               .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.text),
+              .copyWith(color: context.bull.text),
         ),
         const Gap(8),
         Row(
@@ -115,14 +114,14 @@ class AutoSwapSettingsPage extends StatelessWidget {
             message,
             style: context.bullType.label
                 .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.appColors.error),
+                .copyWith(color: context.bull.error),
           ),
         ],
         const Gap(4),
         BullText(
           data.description,
           style: context.bullType.caption.copyWith(
-            color: context.appColors.textMuted,
+            color: context.bull.textMuted,
           ),
         ),
       ],
@@ -139,7 +138,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 data.label,
                 style: context.bullType.body
                     .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.appColors.text),
+                    .copyWith(color: context.bull.text),
               ),
               if (data.requiredLabel case final requiredText?) ...[
                 const Gap(4),
@@ -147,7 +146,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
                   requiredText,
                   style: context.bullType.body
                       .copyWith(fontWeight: FontWeight.w500)
-                      .copyWith(color: context.appColors.error),
+                      .copyWith(color: context.bull.error),
                 ),
               ],
             ],
@@ -177,8 +176,8 @@ class AutoSwapSettingsPage extends StatelessWidget {
             data.description,
             style: context.bullType.caption.copyWith(
               color: data.descriptionIsError
-                  ? context.appColors.error
-                  : context.appColors.textMuted,
+                  ? context.bull.error
+                  : context.bull.textMuted,
             ),
           ),
         ],

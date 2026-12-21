@@ -296,5 +296,6 @@
   "recoverbullChooseAnotherFolderCopy": "Elegir otra copia",
   "recoverbullFolderRestoringData": "Restaurando datos desde esta carpeta…",
   "recoverbullChangeFolderVault": "Cambiar",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} etiquetas}} y {walletNames, plural, one{{walletNames} nombre de billetera} other{{walletNames} nombres de billetera}}, de la última copia en {location}.",
+  "recoverbullMoreActions": "Más acciones"
 }

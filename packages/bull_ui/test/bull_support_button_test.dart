@@ -163,7 +163,7 @@ void main() {
           ),
         ),
       );
-      final scope = find.byType(BullButton);
+      final scope = find.byType(BullSupportButton);
       final fill =
           tester
                   .widget<Container>(
@@ -225,7 +225,7 @@ void main() {
         scoped(const BullSupportButton.big(label: 'Contact support')),
       );
 
-      final scope = find.byType(BullButton);
+      final scope = find.byType(BullSupportButton);
       final fill =
           tester
                   .widget<Container>(
@@ -240,6 +240,18 @@ void main() {
       );
       expect(fill.color, testBullTheme.secondary);
       expect(text.color, testBullTheme.onSecondary);
+    });
+
+    testWidgets('.big exposes a visual-only tooltip for custom colours', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        scoped(const BullSupportButton.big(label: 'Contact support')),
+      );
+
+      final tooltip = tester.widget<Tooltip>(find.byType(Tooltip));
+      expect(tooltip.message, 'Contact support');
+      expect(tooltip.excludeFromSemantics, isTrue);
     });
   });
 }

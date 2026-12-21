@@ -135,6 +135,7 @@ class ArkInformationView extends StatelessWidget {
       copy: ArkInformationCopy(
         arkInfo: l10n.arkInfo,
         backgroundNotice: l10n.backgroundNotice,
+        copyLabel: l10n.copy,
         copied: l10n.copied,
       ),
       onBack: () => Navigator.pop(context),

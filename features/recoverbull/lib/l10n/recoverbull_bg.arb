@@ -487,5 +487,6 @@
   "recoverbullChooseAnotherFolderCopy": "Избери друго копие",
   "recoverbullFolderRestoringData": "Данните се възстановяват от тази папка…",
   "recoverbullChangeFolderVault": "Промени",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикет} other{{labels} етикета}} и {walletNames, plural, one{{walletNames} име на портфейла} other{{walletNames} имена на портфейли}} от последното копие в {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} етикет} other{{labels} етикета}} и {walletNames, plural, one{{walletNames} име на портфейла} other{{walletNames} имена на портфейли}} от последното копие в {location}.",
+  "recoverbullMoreActions": "Още действия"
 }

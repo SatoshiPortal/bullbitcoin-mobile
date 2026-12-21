@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +41,7 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           );
     final badge = networkBadge;
     return AppBar(
-      backgroundColor: context.appColors.transparent,
+      backgroundColor: context.bull.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,

@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Tổng phí",
   "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
   "txDetailsNetworkFee": "Phí mạng",
-  "txDetailsFees": "Phí"
+  "txDetailsFees": "Phí",
+  "vtxosFilter": "Lọc"
 }

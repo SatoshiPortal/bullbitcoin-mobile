@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "कुल शुल्क",
   "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
   "txDetailsNetworkFee": "नेटवर्क शुल्क",
-  "txDetailsFees": "शुल्क"
+  "txDetailsFees": "शुल्क",
+  "vtxosFilter": "फ़िल्टर करें"
 }

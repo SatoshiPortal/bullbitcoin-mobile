@@ -352,5 +352,7 @@
   "settingsWalletFeeEstimatesTitle": "Ücret tahminleri",
   "settingsHubExchangeOn": "Açık",
   "settingsHubExchangeOff": "Kapalı",
-  "settingsSearchFeeSourceKeywords": "ücret kaynağı"
+  "settingsSearchFeeSourceKeywords": "ücret kaynağı",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Parolayı göster",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Parolayı gizle"
 }

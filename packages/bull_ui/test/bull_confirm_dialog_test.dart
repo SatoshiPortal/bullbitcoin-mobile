@@ -9,7 +9,6 @@ void main() {
   group('BullConfirmDialog', () {
     Future<Future<bool>> open(
       WidgetTester tester, {
-      bool destructive = false,
       String message = 'The server will be removed.',
     }) async {
       late BuildContext ctx;
@@ -29,7 +28,6 @@ void main() {
         message: message,
         confirmLabel: 'Delete',
         cancelLabel: 'Cancel',
-        destructive: destructive,
       );
       await tester.pumpAndSettle();
       return result;
@@ -123,45 +121,44 @@ void main() {
       expect(await result, isFalse);
     });
 
-    testWidgets(
-      'paints a destructive confirmation with primary and cancel with secondary',
-      (tester) async {
-        await open(tester, destructive: true);
+    testWidgets('confirms with the primary role and cancels with secondary', (
+      tester,
+    ) async {
+      await open(tester);
 
-        final confirm = button(tester, 'Delete');
-        final fill =
-            tester
-                    .widget<Container>(
-                      find
-                          .descendant(
-                            of: find.widgetWithText(BullButton, 'DELETE'),
-                            matching: find.byType(Container),
-                          )
-                          .first,
-                    )
-                    .decoration
-                as BoxDecoration;
-        expect(fill.color, testBullTheme.primary);
-        expect(confirm.outlined, isFalse);
-        final cancelFill =
-            tester
-                    .widget<Container>(
-                      find
-                          .descendant(
-                            of: find.widgetWithText(BullButton, 'CANCEL'),
-                            matching: find.byType(Container),
-                          )
-                          .first,
-                    )
-                    .decoration
-                as BoxDecoration;
-        expect(cancelFill.color, testBullTheme.transparent);
-        expect(
-          cancelFill.border,
-          Border.all(color: testBullTheme.text, width: 1.5),
-        );
-      },
-    );
+      final confirm = button(tester, 'Delete');
+      final fill =
+          tester
+                  .widget<Container>(
+                    find
+                        .descendant(
+                          of: find.widgetWithText(BullButton, 'DELETE'),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(fill.color, testBullTheme.primary);
+      expect(confirm.outlined, isFalse);
+      final cancelFill =
+          tester
+                  .widget<Container>(
+                    find
+                        .descendant(
+                          of: find.widgetWithText(BullButton, 'CANCEL'),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(cancelFill.color, testBullTheme.transparent);
+      expect(
+        cancelFill.border,
+        Border.all(color: testBullTheme.text, width: 1.5),
+      );
+    });
 
     testWidgets('paints a plain confirmation with the theme primary', (
       tester,

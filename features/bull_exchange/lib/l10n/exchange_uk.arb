@@ -868,5 +868,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Допоможе підтримці знайти проблему",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикріпити файл",
-  "exchangeSupportChatAttachmentTooLarge": "Файл завеликий. Максимум 10 МБ."
+  "exchangeSupportChatAttachmentTooLarge": "Файл завеликий. Максимум 10 МБ.",
+  "exchangeLogOutBody": "Ви вийдете з біржі на цьому пристрої. Наявні замовлення, AutoBuy і регулярні покупки не скасовуються."
 }

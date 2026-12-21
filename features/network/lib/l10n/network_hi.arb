@@ -441,7 +441,6 @@
   "serverEncrypted": "एन्क्रिप्टेड",
   "serverUnencrypted": "एन्क्रिप्टेड नहीं",
   "torSettingsOptions": "सेटिंग्स",
-  "torSettingsAdvanced": "उन्नत",
   "torSettingsExternalProxyTitle": "बाहरी प्रॉक्सी (Orbot)",
   "torSettingsProxySelected": "चुना गया",
   "torSettingsProxyNotSelected": "नहीं चुना गया",

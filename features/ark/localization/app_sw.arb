@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Jumla ya ada",
   "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
   "txDetailsNetworkFee": "Ada za mtandao",
-  "txDetailsFees": "Ada"
+  "txDetailsFees": "Ada",
+  "vtxosFilter": "Chuja"
 }

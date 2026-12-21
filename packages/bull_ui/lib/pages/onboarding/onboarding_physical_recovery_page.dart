@@ -1,5 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress, BullTopBar;
+import 'package:bull_ui/bull_ui.dart' show BullLoader, BullSpacing, BullTopBar;
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingPhysicalRecoveryPage extends StatelessWidget {
@@ -34,12 +34,11 @@ class OnboardingPhysicalRecoveryPage extends StatelessWidget {
           ),
           body: Column(
             children: [
-              BullFadingLinearProgress(
-                trigger: busy,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                foregroundColor: Theme.of(context).colorScheme.primary,
-                height: 2.0,
-              ),
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
+                  child: BullLoader.small(),
+                ),
               Expanded(
                 child: SafeArea(
                   // The caller's form owns its own scroll and keyboard.

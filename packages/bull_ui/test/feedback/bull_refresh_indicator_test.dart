@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction, SemanticsRole;
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, PointerScrollEvent;
 import 'package:flutter_test/flutter_test.dart';

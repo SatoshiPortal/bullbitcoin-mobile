@@ -59,10 +59,6 @@ class ArkClaimRecoveryPage extends StatelessWidget {
       title: copy.signedClaimRecovery,
       onBack: onBack,
       scrollable: !showSkeleton,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: data.loading && !showSkeleton,
-      ),
       body: showSkeleton
           ? BullDetailsSkeleton(loadingLabel: copy.loadingLabel, actionCount: 1)
           : Column(
@@ -88,16 +84,31 @@ class ArkClaimRecoveryPage extends StatelessWidget {
                   ),
               ],
             ),
-      footer: confirm != null
-          ? BullActionStack(
-              primary: BullStackAction(
-                label: copy.reannounceSignedClaim,
-                onPressed: data.loading ? null : confirm,
-              ),
-              secondary: [if (refresh) refreshAction],
+      footer: (data.loading && !showSkeleton) || confirm != null || refresh
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (data.loading && !showSkeleton) ...[
+                  Semantics(
+                    label: copy.loadingLabel,
+                    liveRegion: true,
+                    child: const Center(child: BullLoader.small()),
+                  ),
+                  const Gap(BullSpacing.sm),
+                ],
+                if (confirm != null)
+                  BullActionStack(
+                    primary: BullStackAction(
+                      label: copy.reannounceSignedClaim,
+                      onPressed: data.loading ? null : confirm,
+                    ),
+                    secondary: [if (refresh) refreshAction],
+                  )
+                else if (refresh)
+                  BullActionStack(primary: refreshAction),
+              ],
             )
-          : refresh
-          ? BullActionStack(primary: refreshAction)
           : null,
     );
   }

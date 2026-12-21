@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "মোট ফি",
   "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
   "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
-  "txDetailsFees": "ফি"
+  "txDetailsFees": "ফি",
+  "vtxosFilter": "ফিল্টার"
 }

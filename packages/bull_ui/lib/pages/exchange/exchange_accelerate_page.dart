@@ -165,7 +165,7 @@ class ExchangeSuccessIcon extends StatelessWidget {
         color: context.bull.success,
         shape: BoxShape.circle,
       ),
-      child: BullIcon(icon, size: 36, color: context.bull.onPrimaryFixed),
+      child: BullIcon(icon, size: 36, color: context.bull.onSuccess),
     ),
   );
 }

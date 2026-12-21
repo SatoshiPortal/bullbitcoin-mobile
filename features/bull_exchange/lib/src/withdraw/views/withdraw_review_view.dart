@@ -47,15 +47,19 @@ class WithdrawReviewView extends StatelessWidget {
       ConfirmSessionEnded() ||
       ConfirmLeft() => false,
     };
+    final notice = switch (confirm) {
+      ConfirmVerifying() => context.loc.exchangeStepVerifying,
+      _ => null,
+    };
     final problem = switch (confirm) {
       ConfirmWriteRefused(:final refusal) => refusal.toTranslated(context),
       ConfirmFailed(:final problem) => problem.toTranslated(context),
       ConfirmUnverified(:final problem) =>
         '${context.loc.withdrawConfirmOutcomeUnknownError}\n'
             '${problem.toTranslated(context)}',
-      ConfirmVerifying() => context.loc.exchangeStepVerifying,
       null ||
       ConfirmConfirming() ||
+      ConfirmVerifying() ||
       ConfirmConfirmed() ||
       ConfirmSessionEnded() ||
       ConfirmLeft() => null,
@@ -101,7 +105,10 @@ class WithdrawReviewView extends StatelessWidget {
           mutedLabel: true,
         ),
       ],
-      below: [?problem == null ? null : ExchangeAmountProblem(problem)],
+      below: [
+        if (notice != null) ExchangeProgressNotice(notice),
+        if (problem != null) ExchangeAmountProblem(problem),
+      ],
       action: BullStackAction(
         label: switch (confirm) {
           ConfirmUnverified() || ConfirmVerifying() => label,

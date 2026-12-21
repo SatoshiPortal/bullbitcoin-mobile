@@ -64,6 +64,7 @@ final class BullConfirmSheet extends StatelessWidget {
     final colors = context.bull;
     return BullSheetContent(
       title: title,
+      namesRoute: true,
       body: Padding(
         padding: const EdgeInsets.only(bottom: BullSpacing.lg),
         child: Text(

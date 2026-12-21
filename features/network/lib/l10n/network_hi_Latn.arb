@@ -495,7 +495,6 @@
   "serverEncrypted": "Encrypted",
   "serverUnencrypted": "Encrypted nahi",
   "torSettingsOptions": "Judaav ke vikalp",
-  "torSettingsAdvanced": "Atirikt vikalp",
   "torSettingsExternalProxyTitle": "Baahari proxy (Orbot)",
   "torSettingsProxySelected": "Chuna gaya",
   "torSettingsProxyNotSelected": "Nahin chuna gaya",

@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullIcons;
 import 'package:primitives/primitives.dart' show BitcoinUnit, NetworkEnv;
 import 'package:settings/testing.dart';
 import 'package:preferences/preferences.dart';
@@ -104,5 +105,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Import wallet destination'), findsOneWidget);
+  });
+
+  test('registry items use BullIcons glyphs', () {
+    final items = buildSettingsItems(
+      environment: NetworkEnv.mainnet,
+      localization: SettingsLocalizationsEn(),
+    );
+    expect(items.byId(SettingsItemId.appSettings).icon, BullIcons.device);
+    expect(items.byId(SettingsItemId.backup).icon, BullIcons.backup);
+    expect(
+      items.byId(SettingsItemId.walletSettings).hubEntry().icon,
+      BullIcons.walletOutlined,
+    );
+    expect(
+      items.byId(SettingsItemId.servicesStatus).icon,
+      BullIcons.monitorHeart,
+    );
+    expect(
+      items.byId(SettingsItemId.termsOfService).icon,
+      BullIcons.description,
+    );
+    expect(items.byId(SettingsItemId.sourceCode).icon, BullIcons.code);
+    expect(
+      items.byId(SettingsItemId.broadcastTransaction).icon,
+      BullIcons.broadcast,
+    );
+    expect(items.byId(SettingsItemId.payjoin).icon, BullIcons.callMerge);
+    expect(items.byId(SettingsItemId.mempool).icon, BullIcons.memory);
   });
 }

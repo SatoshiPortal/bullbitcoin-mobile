@@ -85,7 +85,7 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
       final confirmed = await ExchangeDisableSheet.show(
         context,
         title: loc.exchangeLogOutTitle,
-        message: loc.exchangeAccessDisableBody,
+        message: loc.exchangeLogOutBody,
         cancel: loc.cancel,
         turnOff: loc.exchangeLogOut,
       );

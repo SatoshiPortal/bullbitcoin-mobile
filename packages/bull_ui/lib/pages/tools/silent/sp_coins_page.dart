@@ -39,14 +39,13 @@ class SpCoinsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = BullUiLocalizations.of(context);
-    return Scaffold(
+    return BullScaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: onBack),
-        title: Text(
-          loc.coinsTitle,
-          style: context.bullType.subtitle.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(
+          title: loc.coinsTitle,
+          onBack: onBack ?? () => Navigator.maybePop(context),
         ),
       ),
       body: SafeArea(
@@ -59,8 +58,17 @@ class SpCoinsPage extends StatelessWidget {
                   ),
                 ),
               )
-            : ListView.builder(
+            : ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.sm,
+                ),
                 itemCount: coins.length,
+                separatorBuilder: (context, _) => Divider(
+                  height: BullSizes.borderHairline,
+                  thickness: BullSizes.borderHairline,
+                  color: context.bull.outlineVariant,
+                ),
                 itemBuilder: (context, index) =>
                     _row(context, loc, coins[index]),
               ),
@@ -87,44 +95,51 @@ class SpCoinsPage extends StatelessWidget {
     };
     final (icon, iconColor, statusLabel) = switch (coin.status) {
       SpCoinStatusDisplay.unconfirmed => (
-        Icons.schedule,
+        BullIcons.schedule,
         colors.textMuted,
         loc.silentUnconfirmed,
       ),
       SpCoinStatusDisplay.unspent => (
-        Icons.check_circle,
+        BullIcons.checkCircle,
         colors.success,
         loc.silentCoinStatusUnspent,
       ),
       SpCoinStatusDisplay.spent => (
-        Icons.remove_circle,
+        BullIcons.removeCircleOutline,
         colors.textMuted,
         loc.silentCoinStatusSpent,
       ),
     };
+    final outpoint = '${coin.txId}:${coin.vout}';
+    final truncatedOutpoint = StringFormatting.truncateMiddle(
+      outpoint,
+      head: 10,
+      tail: 8,
+      placeholder: '…',
+    );
+    final amount = FormatAmount.sats(coin.amountSat);
     final subtitle = loc.silentCoinSubtitle(
-      StringFormatting.truncateMiddle(
-        '${coin.txId}:${coin.vout}',
-        head: 10,
-        tail: 8,
-        placeholder: '…',
-      ),
+      truncatedOutpoint,
       coin.blockHeight != null
           ? loc.silentBlockLabel('${coin.blockHeight}')
           : loc.silentUnconfirmed,
     );
-    return ListTile(
+    return BullListRow(
       leading: SpBadge(label: badgeLabel, color: badgeColor),
-      title: Text(FormatAmount.sats(coin.amountSat)),
-      subtitle: Text(
-        subtitle,
-        style: context.bullType.label
-            .copyWith(fontWeight: FontWeight.w400)
-            .copyWith(color: colors.textMuted),
+      title: subtitle,
+      value: amount,
+      showChevron: false,
+      tapLabel: loc.silentCoinInspectLabel(truncatedOutpoint, amount),
+      onTap: () => BullIdentifierSheet.show(
+        context,
+        title: loc.coinsTitle,
+        value: outpoint,
+        copyLabel: loc.copyDialogButton,
+        copiedMessage: loc.copiedToClipboard,
       ),
       trailing: Tooltip(
         message: statusLabel,
-        child: Icon(icon, color: iconColor),
+        child: BullIcon(icon, size: 20, color: iconColor),
       ),
     );
   }

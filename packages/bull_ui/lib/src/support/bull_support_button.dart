@@ -1,3 +1,5 @@
+import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/buttons/bull_button.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
@@ -41,7 +43,7 @@ class BullSupportButton extends StatelessWidget {
        unreadCount = 0,
        _variant = _BullSupportButtonVariant.secondary;
 
-  /// Full-width [BullButton.big]. Defaults to the secondary colours.
+  /// Full-width support button. Defaults to the secondary colours.
   const BullSupportButton.big({
     super.key,
     required this.label,
@@ -137,13 +139,21 @@ class BullSupportButton extends StatelessWidget {
           onPressed: onTap,
         );
       case _BullSupportButtonVariant.big:
-        return BullButton.big(
+        final colors = context.bull;
+        if (bgColor == colors.primary &&
+            (textColor == null || textColor == colors.onPrimary)) {
+          return BullButton.primary(
+            label: label,
+            iconData: icon,
+            onPressed: onTap,
+          );
+        }
+        return _CustomBigSupportButton(
           label: label,
           iconData: icon,
-          bgColor: bgColor ?? context.bull.secondary,
-          textColor: textColor ?? context.bull.onSecondary,
-          onPressed: onTap ?? () {},
-          disabled: onTap == null,
+          bgColor: bgColor ?? colors.secondary,
+          textColor: textColor ?? colors.onSecondary,
+          onPressed: onTap,
         );
       case _BullSupportButtonVariant.icon:
         final button = IconButton(
@@ -214,5 +224,93 @@ class BullSupportButton extends StatelessWidget {
   }) {
     if (enabled) return child;
     return Opacity(opacity: _disabledOpacity, child: child);
+  }
+}
+
+class _CustomBigSupportButton extends StatelessWidget {
+  const _CustomBigSupportButton({
+    required this.label,
+    required this.bgColor,
+    required this.textColor,
+    required this.onPressed,
+    this.iconData,
+  });
+
+  final String label;
+  final IconData? iconData;
+  final Color bgColor;
+  final Color textColor;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null;
+    final radius = BorderRadius.circular(context.bullShapes.button);
+    final labelStyle = context.bullType.label.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: BullSizes.buttonTracking,
+    );
+    final labelText = Flexible(
+      child: BullText(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: labelStyle,
+        color: textColor,
+      ),
+    );
+    final accessibleButton = Semantics(
+      button: true,
+      enabled: !disabled,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: disabled ? BullSupportButton._disabledOpacity : 1,
+        child: IgnorePointer(
+          ignoring: disabled,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: radius,
+              child: Container(
+                height: BullSizes.button,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(color: bgColor, borderRadius: radius),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    labelText,
+                    if (iconData != null) ...[
+                      const Gap(BullSpacing.xs),
+                      Icon(
+                        iconData,
+                        size: BullSizes.buttonIcon,
+                        color: textColor,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Builder(
+      builder: (context) {
+        if (Overlay.maybeOf(context) == null || label.isEmpty) {
+          return accessibleButton;
+        }
+        return Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          waitDuration: const Duration(milliseconds: 500),
+          child: accessibleButton,
+        );
+      },
+    );
   }
 }

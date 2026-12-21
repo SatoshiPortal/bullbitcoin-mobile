@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "รวมกระเป๋าเงิน",
-  "coreScreensAmountLabel": "จํานวน",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "ยืนยัน",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "Swap ภายใน",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "ค่าธรรมเนียมเครือข่าย",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "จํานวนเงิน",
   "@coreScreensReceiveAmountLabel": {
@@ -222,10 +214,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "หมายเหตุ",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "เลือกจํานวน",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -246,7 +234,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -259,7 +246,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "โอนให้ตัวเอง",
   "swapAmountLabel": "จํานวน",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

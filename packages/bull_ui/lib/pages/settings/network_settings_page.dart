@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'settings_list_page.dart';
 
 /// Shared chrome for the Electrum and Mempool server lists and service status:
-/// the Field Manual top bar with a refresh action and, while [busy], a 3 px
-/// progress line on its bottom edge.
+/// the Field Manual top bar with pull-to-refresh scope and, while [busy], a
+/// small [BullLoader] on its bottom edge.
 class NetworkSettingsPage extends StatelessWidget {
   final String title;
-  final String refreshLabel;
-  final VoidCallback? onRefresh;
   final bool? busy;
   final Widget body;
   final Widget? bottom;
@@ -19,8 +17,6 @@ class NetworkSettingsPage extends StatelessWidget {
   const NetworkSettingsPage({
     super.key,
     required this.title,
-    required this.refreshLabel,
-    required this.onRefresh,
     required this.body,
     this.busy,
     this.bottom,
@@ -31,13 +27,7 @@ class NetworkSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullRefreshScope.share(
     child: BullScaffold(
       appBar: _NetworkSettingsBar(
-        bar: SettingsPageBar(
-          title: title,
-          onBack: onBack,
-          onAction: onRefresh,
-          actionIcon: Icons.refresh,
-          actionTooltip: refreshLabel,
-        ),
+        bar: SettingsPageBar(title: title, onBack: onBack),
         busy: busy,
       ),
       body: body,
@@ -48,8 +38,6 @@ class NetworkSettingsPage extends StatelessWidget {
 
 class _NetworkSettingsBar extends StatelessWidget
     implements PreferredSizeWidget {
-  static const double _progressHeight = 3;
-
   final SettingsPageBar bar;
   final bool? busy;
 
@@ -61,19 +49,15 @@ class _NetworkSettingsBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     if (busy != true) return bar;
-    // The line lies over the bar's bottom gap: the body keeps its place and a
-    // pull-to-refresh line lands on the same edge.
     return Stack(
       fit: StackFit.expand,
       children: [
         bar,
-        Align(
+        const Align(
           alignment: Alignment.bottomCenter,
-          child: BullFadingLinearProgress(
-            height: _progressHeight,
-            trigger: true,
-            backgroundColor: context.bull.surface,
-            foregroundColor: context.bull.primary,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: BullSpacing.xxs),
+            child: BullLoader.small(),
           ),
         ),
       ],
@@ -123,21 +107,23 @@ class ServiceStatusBody extends StatelessWidget {
         sliver: SliverList.list(
           children: [
             if (error case final message?) ...[
-              BullText(
-                message,
-                style: context.bullType.body,
-                color: context.bull.error,
+              BullNotice(
+                body: message,
+                tone: BullNoticeTone.error,
+                tinted: true,
               ),
-              const SizedBox(height: 16),
+              const Gap(BullSpacing.md),
             ],
-            for (final item in items) ...[
-              ServiceStatusRow(
-                label: item.label,
-                status: item.status,
-                indicator: item.indicator,
-              ),
-              const Gap(BullSpacing.sm),
-            ],
+            BullListGroup(
+              children: [
+                for (final item in items)
+                  ServiceStatusRow(
+                    label: item.label,
+                    status: item.status,
+                    indicator: item.indicator,
+                  ),
+              ],
+            ),
             const Gap(BullSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -191,35 +177,17 @@ class ServiceStatusRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(
-          shape: .circle,
-          color: switch (indicator) {
-            ServiceIndicator.online => context.bull.success,
-            ServiceIndicator.offline => context.bull.error,
-            ServiceIndicator.muted => context.bull.textMuted,
-          },
-        ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: BullText(
-          label,
-          style: context.bullType.body,
-          color: context.bull.onSurface,
-        ),
-      ),
-      const SizedBox(width: 12),
-      BullText(
-        status,
-        style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-        color: context.bull.onSurfaceVariant,
-      ),
-    ],
+  Widget build(BuildContext context) => BullListRow(
+    leading: BullStatusDot(
+      tone: switch (indicator) {
+        ServiceIndicator.online => BullStatusTone.success,
+        ServiceIndicator.offline => BullStatusTone.error,
+        ServiceIndicator.muted => BullStatusTone.neutral,
+      },
+    ),
+    title: label,
+    value: status,
+    density: BullListRowDensity.compact,
   );
 }
 

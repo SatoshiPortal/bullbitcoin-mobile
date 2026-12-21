@@ -63,7 +63,6 @@ class DraggableServerList extends StatelessWidget {
                 ].join('\n\n'),
                 confirmLabel: context.loc.electrumDelete,
                 cancelLabel: context.loc.electrumCancel,
-                destructive: true,
               );
               if (isConfirmed && context.mounted) {
                 context.read<ElectrumSettingsBloc>().add(

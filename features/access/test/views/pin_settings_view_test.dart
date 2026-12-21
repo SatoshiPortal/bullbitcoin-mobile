@@ -6,7 +6,7 @@ import '../test_theme.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';
 import 'package:access/src/views/pin_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullInfoCard, bullUiLocalizationsDelegate;
+    show BullButton, BullNotice, bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,7 +57,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Change PIN'));
+    await tester.tap(find.text('CHANGE PIN'));
     await tester.pumpAndSettle();
 
     expect(bloc.state.status, PinCodeSettingStatus.choose);
@@ -94,13 +94,13 @@ void main() {
       ),
     );
 
-    expect(find.byType(BullInfoCard), findsOneWidget);
+    expect(find.byType(BullNotice), findsOneWidget);
     final create = tester.widget<BullButton>(
-      find.widgetWithText(BullButton, 'Create PIN'),
+      find.widgetWithText(BullButton, 'CREATE PIN'),
     );
     expect(create.disabled, isTrue);
 
-    await tester.tap(find.text('Start Backup'));
+    await tester.tap(find.text('START BACKUP'));
     expect(backUpOpened, isTrue);
   });
 }

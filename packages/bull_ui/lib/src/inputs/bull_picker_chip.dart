@@ -78,7 +78,7 @@ class BullPickerMenu<T> extends StatelessWidget {
   }
 }
 
-/// The selected choice as [BullTheme.primary] text with a chevron, opening a
+/// The selected choice as [BullTheme.primaryText] text with a chevron, opening a
 /// [BullPickerMenu]: the inline picker of a settings row, flush with its
 /// trailing edge.
 class BullPickerChip<T> extends StatelessWidget {
@@ -109,7 +109,7 @@ class BullPickerChip<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final textStyle = context.bullType.body.copyWith(color: colors.primary);
+    final textStyle = context.bullType.body.copyWith(color: colors.primaryText);
     final selected = items.where((item) => item.value == value).firstOrNull;
     return BullPickerMenu<T>(
       items: items,
@@ -126,7 +126,7 @@ class BullPickerChip<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon case final glyph?) ...[
-              Icon(glyph, size: 18, color: colors.primary),
+              Icon(glyph, size: 18, color: colors.primaryText),
               const SizedBox(width: BullSpacing.xs),
             ],
             ConstrainedBox(
@@ -141,7 +141,7 @@ class BullPickerChip<T> extends StatelessWidget {
               ),
             ),
             const SizedBox(width: BullSpacing.xxs),
-            Icon(Icons.expand_more, size: 20, color: colors.primary),
+            Icon(Icons.expand_more, size: 20, color: colors.primaryText),
           ],
         ),
       ),

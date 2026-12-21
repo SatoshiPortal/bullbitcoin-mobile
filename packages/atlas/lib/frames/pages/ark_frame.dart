@@ -8,6 +8,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
+void _inert() {}
+
 /// The Ark routes render from deterministic observations, never a native Ark
 /// client or a real payment. Only fixture editing and navigation live here.
 class ArkFrame extends StatelessWidget {
@@ -263,6 +265,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             satsUnit: 'sats',
             maxAmount: 'Max',
             nativeUnavailable: 'This Ark action is unavailable in this build.',
+            loadingLabel: 'Loading Ark…',
           ),
           fiat: _enteredSats <= 0
               ? null
@@ -348,6 +351,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             'Choose whether to exit all eligible VTXOs or only specific ones.',
         count: _selectedOnly ? 'Selected VTXOs' : 'Available VTXOs',
         value: _selectedOnly ? 'Selected value' : 'Available value',
+        loadingLabel: 'Loading Ark…',
       ),
       onBack: () => AtlasLink.back(context),
       // Starting an emergency exit opens a native-quote-backed sheet in the
@@ -399,6 +403,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       exitSendOnChain: 'Send on-chain',
       exitDone: 'Done',
       claimTxid: 'Claim transaction',
+      copyLabel: 'Copy',
       copied: _copied,
       steps: _exitCopy,
     ),
@@ -448,7 +453,6 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     ),
     doneLabel: 'Done',
     onBack: () => setState(() => _exitDetails = false),
-    refreshLabel: 'Refresh',
     onRefresh: simulateAtlasRefresh,
     refreshKey: _exitRefresh,
   );
@@ -527,6 +531,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     copy: const ArkInformationCopy(
       arkInfo: 'Ark info',
       backgroundNotice: 'Open Ark from time to time so your VTXOs are renewed before they expire.',
+      copyLabel: 'Copy',
       copied: 'Copied to clipboard',
     ),
     onBack: () => AtlasLink.back(context),
@@ -756,6 +761,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       vtxosEmptyBody: 'Bitcoin you receive shows up here.',
       vtxosBoardToArk: 'Board to Ark',
       vtxos: 'VTXOs',
+      filterTooltip: 'Filter',
     ),
     details: _vtxoDetails
         ? ArkVtxoDetailsPage(
@@ -783,12 +789,20 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
                   displayValue: _vtxoDisplay,
                   copyValue: _vtxo,
                   copiedMessage: 'VTXO ID copied',
+                  copyLabel: 'Copy',
+                  shareLabel: 'Share',
+                  onShare: _inert,
                 ),
                 ArkVtxoDetailRowData(
                   label: 'Anchor point',
                   displayValue: _vtxoDisplay,
                   copyValue: _vtxo,
                   copiedMessage: 'Anchor point copied',
+                  copyLabel: 'Copy',
+                  shareLabel: 'Share',
+                  onShare: _inert,
+                  explorerLabel: 'View in explorer',
+                  onExplorer: _inert,
                 ),
               ],
             ),
@@ -802,7 +816,25 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         : null,
     onBack: () => AtlasLink.back(context),
     onBoard: () => AtlasLink.open(context, 'ark-board'),
-    onFilter: (index) => setState(() => _filter = index),
+    onOpenFilters: () => ArkVtxosFilterSheet.show(
+      context,
+      title: 'Filter',
+      filters: [
+        for (final (index, label) in const [
+          'All 1',
+          'Active 0',
+          'Expiring 1',
+          'Expired 0',
+          'Locked 0',
+        ].indexed)
+          ArkVtxoFilterData(
+            index: index,
+            label: label,
+            selected: index == _filter,
+          ),
+      ],
+      onSelected: (index) => setState(() => _filter = index),
+    ),
     onOpen: (_) => setState(() => _vtxoDetails = true),
   );
 }

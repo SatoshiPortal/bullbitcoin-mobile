@@ -232,5 +232,7 @@
   "settingsWalletFeeEstimatesTitle": "মাচুলৰ অনুমান",
   "settingsHubExchangeOn": "চালু",
   "settingsHubExchangeOff": "বন্ধ",
-  "settingsSearchFeeSourceKeywords": "মাচুলৰ উৎস"
+  "settingsSearchFeeSourceKeywords": "মাচুলৰ উৎস",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "পাছৱৰ্ড দেখুৱাওক",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "পাছৱৰ্ড লুকুৱাওক"
 }

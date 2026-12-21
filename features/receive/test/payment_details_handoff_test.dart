@@ -238,7 +238,6 @@ void main() {
       expect(find.text('transaction details'), findsOneWidget);
       expect(find.text('View Details', skipOffstage: false), findsNothing);
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.byType(BullPaymentViewSwitch), findsNothing);
     });
   }
 

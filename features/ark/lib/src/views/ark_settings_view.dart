@@ -273,29 +273,16 @@ class _ConsentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     final fallback = config.fallbackEsploraUrl;
-    return SafeArea(
-      top: false,
-      child: Padding(
+    return Semantics(
+      namesRoute: true,
+      label: l10n.settingsConsentTitle,
+      child: BullSheetContent(
         key: const ValueKey('ark-consent'),
-        padding: const EdgeInsets.fromLTRB(
-          BullSpacing.lg,
-          BullSpacing.lg,
-          BullSpacing.lg,
-          BullSpacing.md,
-        ),
-        child: Column(
+        title: l10n.settingsConsentTitle,
+        body: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(
-              header: true,
-              namesRoute: true,
-              child: BullText(
-                l10n.settingsConsentTitle,
-                role: BullTextRole.title,
-              ),
-            ),
-            const Gap(BullSpacing.sm),
             BullText(
               l10n.settingsConsentBody,
               role: BullTextRole.body,
@@ -303,6 +290,7 @@ class _ConsentSheet extends StatelessWidget {
             ),
             const Gap(BullSpacing.md),
             BullDetailsTable(
+              framed: false,
               items: [
                 BullDetailsTableItem(
                   label: l10n.arkServer,
@@ -319,15 +307,23 @@ class _ConsentSheet extends StatelessWidget {
                   ),
               ],
             ),
-            const Gap(BullSpacing.lg),
-            BullButton.primary(
-              label: l10n.acceptPrivacy,
-              onPressed: () => Navigator.pop(context, true),
+          ],
+        ),
+        footer: Row(
+          children: [
+            Expanded(
+              child: BullButton.secondary(
+                label: l10n.cancel,
+                onPressed: () => Navigator.pop(context, false),
+              ),
             ),
-            const Gap(BullSpacing.xs),
-            BullButton.secondary(
-              label: l10n.cancel,
-              onPressed: () => Navigator.pop(context, false),
+            const Gap(BullSpacing.sm),
+            Expanded(
+              child: BullButton.primary(
+                label: l10n.acceptPrivacy,
+                uppercase: true,
+                onPressed: () => Navigator.pop(context, true),
+              ),
             ),
           ],
         ),

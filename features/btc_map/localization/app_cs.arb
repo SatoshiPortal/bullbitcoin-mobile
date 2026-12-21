@@ -40,5 +40,6 @@
   "merchantMapWebsite": "Web",
   "merchantMapZoomInForMore": "Zobrazeno nejbližších {shown} z {total}. Přibližte mapu, abyste viděli zbytek.",
   "merchantMapZoomInToSeeNearby": "Přibližte mapu, abyste viděli místa v okolí",
-  "merchantMapLinkFailed": "Tento odkaz nelze otevřít"
+  "merchantMapLinkFailed": "Tento odkaz nelze otevřít",
+  "merchantMapFilterTitle": "Filtrovat místa"
 }

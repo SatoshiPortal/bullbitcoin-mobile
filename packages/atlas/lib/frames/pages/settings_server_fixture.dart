@@ -261,7 +261,6 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
           : 'Are you sure you want to delete this custom mempool server? The default server will be used instead.',
       confirmLabel: 'Delete',
       cancelLabel: 'Cancel',
-      destructive: true,
     );
     if (!mounted || !confirmed) return;
     setState(() {
@@ -323,8 +322,6 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     final custom = _customForChain;
     return NetworkSettingsPage(
       title: electrum ? 'Electrum Server' : 'Mempool Server',
-      refreshLabel: 'Refresh servers',
-      onRefresh: busy ? null : () => _indicator.currentState?.requestRefresh(),
       busy: busy,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       bottom: !electrum && custom.isNotEmpty

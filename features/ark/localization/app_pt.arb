@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Taxas totais",
   "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
   "txDetailsNetworkFee": "Taxas de rede",
-  "txDetailsFees": "Taxas"
+  "txDetailsFees": "Taxas",
+  "vtxosFilter": "Filtrar"
 }

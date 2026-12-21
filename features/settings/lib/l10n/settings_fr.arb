@@ -238,5 +238,7 @@
   "settingsWalletFeeEstimatesTitle": "Estimations de frais",
   "settingsHubExchangeOn": "Activé",
   "settingsHubExchangeOff": "Désactivé",
-  "settingsSearchFeeSourceKeywords": "source des frais|Source des frais Bitcoin"
+  "settingsSearchFeeSourceKeywords": "source des frais|Source des frais Bitcoin",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Afficher le mot de passe",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Masquer le mot de passe"
 }

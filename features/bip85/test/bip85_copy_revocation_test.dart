@@ -144,7 +144,7 @@ void main() {
   Future<void> waitForCopyButton(WidgetTester tester) async {
     for (var i = 0; i < 20; i++) {
       await tester.pump();
-      if (find.byIcon(Icons.copy).evaluate().isNotEmpty) return;
+      if (find.text('Copy').evaluate().isNotEmpty) return;
     }
     fail('the BIP85 child never reached the screen');
   }
@@ -196,7 +196,7 @@ void main() {
     await mount(tester);
 
     // A copy made while the permission holds writes the secret and says so.
-    await tester.tap(find.byIcon(Icons.copy));
+    await tester.tap(find.text('Copy'));
     await settle(tester);
     expect(writes, [_entropy]);
     expect(find.text(_copiedMessage), findsOneWidget);
@@ -208,16 +208,14 @@ void main() {
     expect(find.text(_copiedMessage), findsNothing);
 
     // The finger goes down while the screen is protected.
-    final down = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.copy)),
-    );
+    final down = await tester.startGesture(tester.getCenter(find.text('Copy')));
 
     // A later pass reports that capture is no longer blocked. The gate is told
     // at once, but the frame that would hide the button is deferred until the
     // finger is up, so the release still reaches the button.
     expect(await publish(tester, permitted: false, pump: false), isFalse);
     expect(
-      find.byIcon(Icons.copy),
+      find.text('Copy'),
       findsOneWidget,
       reason: 'no frame has hidden the button the finger is already on',
     );
@@ -238,7 +236,7 @@ void main() {
       reason: 'a copy that was not made must not claim success',
     );
     expect(
-      find.byIcon(Icons.copy),
+      find.text('Copy'),
       findsNothing,
       reason: 'the next frame hides the button',
     );
@@ -255,13 +253,13 @@ void main() {
 
     // The first copy holds the queue: its write has started but not returned.
     holdWrite = Completer<void>();
-    await tester.tap(find.byIcon(Icons.copy));
+    await tester.tap(find.text('Copy'));
     await settle(tester);
     expect(writes, [_entropy]);
 
     // The second tap is accepted while the screen is still protected, then
     // waits for the first operation to finish before writing.
-    await tester.tap(find.byIcon(Icons.copy));
+    await tester.tap(find.text('Copy'));
     await settle(tester);
     expect(writes, [_entropy], reason: 'the second copy waits its turn');
 

@@ -121,15 +121,27 @@ void main() {
       addTearDown(f.cubit.close);
       await tester.pumpWidget(f.app());
       await tester.pumpAndSettle();
-      expect(find.text('Ark is off'), findsOneWidget);
+      expect(find.text('ARK IS OFF'), findsOneWidget);
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ark-consent')), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byKey(const ValueKey('ark-consent')),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.namesRoute == true &&
+                widget.properties.label == 'Direct connection',
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('https://ark.example'), findsOneWidget);
       expect(find.textContaining('https://chain.example'), findsOneWidget);
       expect(find.textContaining('https://fallback.example'), findsOneWidget);
       expect(f.walletCalls, isEmpty);
-      await tester.tap(find.text('I understand'));
+      await tester.tap(find.text('I UNDERSTAND'));
       await tester.pumpAndSettle();
       expect(f.walletCalls, ['create']);
       expect(f.cubit.state.settings?.enabled, true);
@@ -175,7 +187,7 @@ void main() {
         await tester.pumpAndSettle();
         f.selection.current = next;
         await f.cubit.load();
-        await tester.tap(find.text('I understand'));
+        await tester.tap(find.text('I UNDERSTAND'));
         await tester.pumpAndSettle();
         expect(f.walletCalls, isEmpty);
         expect(f.preferences.writes, isEmpty);
@@ -306,7 +318,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('I understand'));
+      await tester.tap(find.text('I UNDERSTAND'));
       await tester.pump();
       await tester.pump();
       expect(

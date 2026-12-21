@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "আন এটা কপি বাছক",
   "recoverbullFolderRestoringData": "এই ফ’ল্ডাৰৰ পৰা ডেটা পুনৰুদ্ধাৰ কৰি থকা হৈছে…",
   "recoverbullChangeFolderVault": "সলনি কৰক",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, {location} ৰ শেহতীয়া কপিৰ পৰা।"
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} লেবেল} other{{labels} টা লেবেল}} আৰু {walletNames, plural, one{{walletNames}টা মানিবেগৰ নাম} other{{walletNames} টা ৱালেটৰ নাম}}, {location} ৰ শেহতীয়া কপিৰ পৰা।",
+  "recoverbullMoreActions": "অধিক কাৰ্য"
 }

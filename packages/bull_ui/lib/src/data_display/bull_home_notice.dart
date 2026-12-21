@@ -32,10 +32,12 @@ class BullHomeNotice extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       child: Material(
-        elevation: 2,
-        shadowColor: colors.onSurface.withValues(alpha: 0.5),
-        color: colors.background,
-        borderRadius: radius,
+        elevation: 0,
+        color: colors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: colors.cardBorder),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,

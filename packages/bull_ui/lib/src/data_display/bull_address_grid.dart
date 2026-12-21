@@ -68,10 +68,12 @@ class BullAddressGrid extends StatelessWidget {
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.6);
           final painter = TextPainter(
             text: TextSpan(text: 'WWWW', style: base),
             textDirection: TextDirection.ltr,
-            textScaler: MediaQuery.textScalerOf(context),
+            textScaler: scaler,
           )..layout();
           final groupWidth = painter.width;
           painter.dispose();
@@ -105,7 +107,7 @@ class BullAddressGrid extends StatelessWidget {
                           parts[index],
                           // Characters of an address never reflow.
                           softWrap: false,
-                          textScaler: TextScaler.noScaling,
+                          textScaler: scaler,
                           style: index == 0 || index == parts.length - 1
                               ? accent
                               : base,
@@ -120,10 +122,7 @@ class BullAddressGrid extends StatelessWidget {
             alignment: alignment == CrossAxisAlignment.start
                 ? AlignmentDirectional.centerStart
                 : Alignment.center,
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.6,
-              child: block,
-            ),
+            child: block,
           );
         },
       ),

@@ -34,7 +34,9 @@ void main() {
             .onChanged('${available + 1}');
         await tester.pump();
         final action = tester.widget<BullButton>(
-          find.widgetWithText(BullButton, 'Continue'),
+          find.byWidgetPredicate(
+            (widget) => widget is BullButton && widget.label == 'Continue',
+          ),
         );
         expect(action.disabled, isTrue);
         action.onPressed();
@@ -67,12 +69,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('184,250 sats'), findsOneWidget);
     final maximum = tester.widget<BullButton>(
-      find.widgetWithText(BullButton, 'Max'),
+      find.widgetWithText(BullButton, 'MAX'),
     );
     expect(maximum.disabled, true);
     maximum.onPressed();
     expect(requested, isEmpty);
-    final action = find.widgetWithText(BullButton, 'Continue');
+    final action = find.byWidgetPredicate(
+      (widget) => widget is BullButton && widget.label == 'Continue',
+    );
     expect(tester.getBottomRight(action).dy, greaterThan(780));
     expect(tester.widget<BullButton>(action).disabled, true);
     tester.widget<BullInputText>(find.byType(BullInputText)).onChanged('60000');

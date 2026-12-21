@@ -9,11 +9,13 @@ final class ArkInformationData {
 final class ArkInformationCopy {
   final String arkInfo;
   final String backgroundNotice;
+  final String copyLabel;
   final String copied;
 
   const ArkInformationCopy({
     required this.arkInfo,
     required this.backgroundNotice,
+    required this.copyLabel,
     required this.copied,
   });
 }
@@ -42,9 +44,9 @@ class ArkInformationPage extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.md,
+                  BullSpacing.page,
                   BullSpacing.zero,
-                  BullSpacing.md,
+                  BullSpacing.page,
                   BullSpacing.lg,
                 ),
                 child: Column(
@@ -56,12 +58,28 @@ class ArkInformationPage extends StatelessWidget {
                         footer: section.footer,
                         items: [
                           for (final row in section.rows)
-                            BullDetailsTableItem(
-                              label: row.label,
-                              displayValue: row.displayValue,
-                              copyValue: row.copyValue,
-                              copiedMessage: copy.copied,
-                            ),
+                            if (row.copyValue case final value?)
+                              BullDetailsTableItem(
+                                label: row.label,
+                                displayWidget: BullTextLink(
+                                  text: row.displayValue,
+                                  textAlign: TextAlign.end,
+                                  semanticsLabel:
+                                      '${row.label}: ${row.displayValue}',
+                                  onTap: () => BullIdentifierSheet.show(
+                                    context,
+                                    title: row.label,
+                                    value: value,
+                                    copyLabel: copy.copyLabel,
+                                    copiedMessage: copy.copied,
+                                  ),
+                                ),
+                              )
+                            else
+                              BullDetailsTableItem(
+                                label: row.label,
+                                displayValue: row.displayValue,
+                              ),
                         ],
                       ),
                     const Gap(BullSpacing.md),
@@ -112,20 +130,8 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.md,
-      BullSpacing.md,
-      BullSpacing.md,
-      BullSpacing.xs,
-    ),
-    child: Semantics(
-      header: true,
-      child: BullText(
-        title.toUpperCase(),
-        role: BullTextRole.label,
-        color: context.bull.textMuted,
-      ),
-    ),
+    padding: const EdgeInsets.only(top: BullSpacing.md, bottom: BullSpacing.xs),
+    child: BullSectionHeader(title: title),
   );
 }
 
@@ -141,7 +147,7 @@ class _Section extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _SectionTitle(title),
-      BullDetailsTable(items: items),
+      BullDetailsTable(framed: false, items: items),
       if (footer case final text?)
         Padding(
           padding: const EdgeInsets.fromLTRB(

@@ -27,7 +27,11 @@ class BackupPage extends StatelessWidget {
       child: Column(
         children: [
           BullTopBar(title: title, onBack: onBack),
-          BullFadingLinearProgress(trigger: loading),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: BullSpacing.sm),
+              child: BullLoader.small(),
+            ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(BullSpacing.md),

@@ -57,7 +57,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byType(BullLoader), findsOneWidget);
-    expect(find.text('Try again'), findsNothing);
+    expect(find.bySemanticsLabel('Try again'), findsNothing);
     expect(find.textContaining('busy'), findsNothing);
     // Still busy on the next try: still just loading.
     await tester.pump(const Duration(seconds: 2));
@@ -94,7 +94,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Couldn’t load Ark'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.bySemanticsLabel('Try again'), findsOneWidget);
   });
 
   testWidgets('a refresh that finds Ark busy keeps the page on screen', (

@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Ընդհանուր վճարներ",
   "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
   "txDetailsNetworkFee": "Ցանցի վճարներ",
-  "txDetailsFees": "Միջնորդավճարներ"
+  "txDetailsFees": "Միջնորդավճարներ",
+  "vtxosFilter": "Ֆիլտրել"
 }

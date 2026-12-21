@@ -35,7 +35,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.arkBlue,
     required this.actionButton,
     required this.onActionButton,
+    required this.banner,
+    required this.onBanner,
+    required this.bannerBorder,
     required this.cardBorder,
+    required this.homeHeaderBackground,
     required this.background,
     required this.surface,
     required this.surfaceContainer,
@@ -56,6 +60,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     required this.onError,
     required this.errorContainer,
     required this.success,
+    required this.onSuccess,
     required this.successContainer,
     required this.warning,
     required this.warningContainer,
@@ -114,8 +119,16 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color actionButton;
   final Color onActionButton;
 
+  // Banner: a card that asks for attention (e.g. the backup reminder)
+  final Color banner;
+  final Color onBanner;
+  final Color bannerBorder;
+
   // Outline of a card that sits on the page, such as the shortcuts bar
   final Color cardBorder;
+
+  // Behind the home header, seen when the page is pulled down
+  final Color homeHeaderBackground;
 
   // Surface colours.
   final Color background;
@@ -144,6 +157,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
   final Color onError;
   final Color errorContainer;
   final Color success;
+  final Color onSuccess;
   final Color successContainer;
   final Color warning;
   final Color warningContainer;
@@ -187,7 +201,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? arkBlue,
     Color? actionButton,
     Color? onActionButton,
+    Color? banner,
+    Color? onBanner,
+    Color? bannerBorder,
     Color? cardBorder,
+    Color? homeHeaderBackground,
     Color? background,
     Color? surface,
     Color? surfaceContainer,
@@ -208,6 +226,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
     Color? onError,
     Color? errorContainer,
     Color? success,
+    Color? onSuccess,
     Color? successContainer,
     Color? warning,
     Color? warningContainer,
@@ -244,7 +263,11 @@ class BullTheme extends ThemeExtension<BullTheme> {
       arkBlue: arkBlue ?? this.arkBlue,
       actionButton: actionButton ?? this.actionButton,
       onActionButton: onActionButton ?? this.onActionButton,
+      banner: banner ?? this.banner,
+      onBanner: onBanner ?? this.onBanner,
+      bannerBorder: bannerBorder ?? this.bannerBorder,
       cardBorder: cardBorder ?? this.cardBorder,
+      homeHeaderBackground: homeHeaderBackground ?? this.homeHeaderBackground,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       surfaceContainer: surfaceContainer ?? this.surfaceContainer,
@@ -266,6 +289,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onError: onError ?? this.onError,
       errorContainer: errorContainer ?? this.errorContainer,
       success: success ?? this.success,
+      onSuccess: onSuccess ?? this.onSuccess,
       successContainer: successContainer ?? this.successContainer,
       warning: warning ?? this.warning,
       warningContainer: warningContainer ?? this.warningContainer,
@@ -319,7 +343,14 @@ class BullTheme extends ThemeExtension<BullTheme> {
       arkBlue: Color.lerp(arkBlue, other.arkBlue, t) ?? arkBlue,
       actionButton: Color.lerp(actionButton, other.actionButton, t)!,
       onActionButton: Color.lerp(onActionButton, other.onActionButton, t)!,
+      banner: Color.lerp(banner, other.banner, t) ?? banner,
+      onBanner: Color.lerp(onBanner, other.onBanner, t) ?? onBanner,
+      bannerBorder:
+          Color.lerp(bannerBorder, other.bannerBorder, t) ?? bannerBorder,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
+      homeHeaderBackground:
+          Color.lerp(homeHeaderBackground, other.homeHeaderBackground, t) ??
+          homeHeaderBackground,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceContainer: Color.lerp(
@@ -356,6 +387,7 @@ class BullTheme extends ThemeExtension<BullTheme> {
       onError: Color.lerp(onError, other.onError, t)!,
       errorContainer: Color.lerp(errorContainer, other.errorContainer, t)!,
       success: Color.lerp(success, other.success, t)!,
+      onSuccess: Color.lerp(onSuccess, other.onSuccess, t) ?? onSuccess,
       successContainer: Color.lerp(
         successContainer,
         other.successContainer,

@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// Yes/no confirmation in the kit's [BullDialog] shell: a title, a message and
 /// a secondary cancel button and a primary confirmation button.
-/// [destructive] remains accepted for compatibility during migration.
 ///
 /// The kit has no localisation, so every label comes translated from the
 /// caller.
@@ -19,14 +18,17 @@ class BullConfirmDialog extends StatelessWidget {
     required this.message,
     required this.confirmLabel,
     required this.cancelLabel,
-    this.destructive = false,
+    this.neutral = false,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
   final String cancelLabel;
-  final bool destructive;
+
+  /// When true, renders the confirmation button as [BullButton.secondary]
+  /// alongside the cancel button so neither choice is visually emphasised.
+  final bool neutral;
 
   /// Shows the dialog and completes with `true` only when the user confirms;
   /// cancelling or dismissing it completes with `false`. With [isDismissible]
@@ -37,7 +39,7 @@ class BullConfirmDialog extends StatelessWidget {
     required String message,
     required String confirmLabel,
     required String cancelLabel,
-    bool destructive = false,
+    bool neutral = false,
     bool isDismissible = true,
   }) async {
     final confirmed = await BullDialog.show<bool>(
@@ -48,7 +50,7 @@ class BullConfirmDialog extends StatelessWidget {
         message: message,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
-        destructive: destructive,
+        neutral: neutral,
       ),
     );
     return confirmed ?? false;
@@ -79,24 +81,78 @@ class BullConfirmDialog extends StatelessWidget {
           const Gap(BullSpacing.sm),
           Text(message, style: type.body.copyWith(color: colors.textSecondary)),
           const Gap(20),
-          Row(
-            children: [
-              Expanded(
-                child: BullButton.secondary(
-                  label: cancelLabel,
-                  uppercase: true,
-                  onPressed: () => Navigator.of(context).pop(false),
-                ),
-              ),
-              const Gap(10),
-              Expanded(
-                child: BullButton.primary(
-                  label: confirmLabel,
-                  uppercase: true,
-                  onPressed: () => Navigator.of(context).pop(true),
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final labelStyle = type.label.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: BullSizes.buttonTracking,
+              );
+              final textScaler = MediaQuery.textScalerOf(context);
+              final textDirection = Directionality.of(context);
+              double measure(String label) {
+                final painter = TextPainter(
+                  text: TextSpan(text: label.toUpperCase(), style: labelStyle),
+                  maxLines: 1,
+                  textDirection: textDirection,
+                  textScaler: textScaler,
+                )..layout();
+                return painter.width;
+              }
+
+              const gap = 10.0;
+              // Horizontal padding (16 * 2) plus border/rounding margin.
+              const buttonChromeWidth = 36.0;
+              final availablePerButton =
+                  (constraints.maxWidth - gap) / 2 - buttonChromeWidth;
+              final fitsSideBySide =
+                  availablePerButton > 0 &&
+                  measure(cancelLabel) <= availablePerButton &&
+                  measure(confirmLabel) <= availablePerButton;
+
+              BullButton buildConfirmButton({bool wrapLabel = false}) => neutral
+                  ? BullButton.secondary(
+                      label: confirmLabel,
+                      uppercase: true,
+                      wrapLabel: wrapLabel,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    )
+                  : BullButton.primary(
+                      label: confirmLabel,
+                      uppercase: true,
+                      wrapLabel: wrapLabel,
+                      onPressed: () => Navigator.of(context).pop(true),
+                    );
+
+              if (fitsSideBySide) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: BullButton.secondary(
+                        label: cancelLabel,
+                        uppercase: true,
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                    ),
+                    const Gap(gap),
+                    Expanded(child: buildConfirmButton()),
+                  ],
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  buildConfirmButton(wrapLabel: true),
+                  const Gap(gap),
+                  BullButton.secondary(
+                    label: cancelLabel,
+                    uppercase: true,
+                    wrapLabel: true,
+                    onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

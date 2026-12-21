@@ -84,21 +84,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "coreScreensFromLabel": "Se",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
-  "coreScreensToLabel": "Ko",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
-  },
   "coreScreensAmountLabel": "Amount",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "coreScreensNetworkFeesLabel": "Network fees",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "broadcastSignedTxNfcButton": "NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Signed transaction NFC se receive karne ke liye apna Coldcard tap karo",
@@ -291,10 +279,6 @@
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
   },
-  "sendSelfTransfer": "Khud ko transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
-  },
   "sendSending": "Bheja Ja Raha Hai",
   "@sendSending": {
     "description": "Title shown while transaction is being sent"
@@ -455,10 +439,6 @@
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "coreScreensFeePriorityLabel": "Fee Priority",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "bitcoinPriceExchangeRateUnavailable": "Vinimay dar anuplabdh hai. Kripya baad mein punah prayas karein.",
   "sendEstimatedDeliveryHours": "ghante",
   "@sendEstimatedDeliveryHours": {
@@ -476,7 +456,6 @@
   "sendErrorHardwareWalletCannotSwap": "Hardware wallets ko swaps ke liye use nahi kiya ja sakta.",
   "sendErrorInvoiceExpired": "Ye invoice khatam ho gaya. Praaptakarta se nayi invoice maango.",
   "sendErrorInsufficientBalanceFrozenHint": "Itna spendable balance nahi hai — {amount} frozen hai. Ise use karne ke liye Coins manage karein mein coins unfreeze karo.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Order Khatam Ho Gaya",
   "sendSwapExpiredMessage": "Koi bhi rashi bheje jaane se pehle hi yeh order khatam ho gaya. Aapke wallet se kuch bhi nahi bheja gaya.",
   "sendErrorFeeBelowRelayFloor": "Network fee bahut kam hai. Zyada fee chunein.",

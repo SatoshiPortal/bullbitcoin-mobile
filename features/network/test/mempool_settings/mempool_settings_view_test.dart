@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullRefreshIndicator, BullRefreshIndicatorState;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,7 +92,10 @@ void main() {
     FlutterError.onError = reports.add;
     try {
       await runZonedGuarded(() async {
-        await tester.tap(find.byTooltip('Refresh servers'));
+        final indicator = tester.state<BullRefreshIndicatorState>(
+          find.byType(BullRefreshIndicator),
+        );
+        indicator.requestRefresh();
         await tester.pumpAndSettle();
       }, (error, _) => uncaught.add(error));
     } finally {
@@ -121,9 +126,10 @@ void main() {
         ),
       );
 
-      final action = find.byTooltip('Refresh servers');
-      expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
-      await tester.tap(action);
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      indicator.requestRefresh();
       await tester.pumpAndSettle();
 
       verify(cubit.refresh).called(1);

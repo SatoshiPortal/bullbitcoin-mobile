@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 
@@ -37,7 +36,7 @@ class ReceiveAmountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = BullUiLocalizations.of(context);
     final muted = context.bullType.caption.copyWith(
-      color: context.appColors.textMuted,
+      color: context.bull.textMuted,
     );
     final warningText = switch ((limitWarning, limits)) {
       (ReceiveAmountLimitWarning.belowMinimum, final bounds?) =>
@@ -86,7 +85,7 @@ class ReceiveAmountPage extends StatelessWidget {
                         child: Text(
                           loc.receiveAmountPrompt.toUpperCase(),
                           style: context.bullType.sectionLabel.copyWith(
-                            color: context.appColors.textMuted,
+                            color: context.bull.textMuted,
                           ),
                         ),
                       ),
@@ -109,7 +108,7 @@ class ReceiveAmountPage extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: muted.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: context.appColors.primaryText,
+                                  color: context.bull.primaryText,
                                 ),
                               ),
                             ),
@@ -139,7 +138,7 @@ class ReceiveAmountPage extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   style: context.bullType.body.copyWith(
                                     fontWeight: FontWeight.w500,
-                                    color: context.appColors.error,
+                                    color: context.bull.error,
                                   ),
                                 ),
                               ),

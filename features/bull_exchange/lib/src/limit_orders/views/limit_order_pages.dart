@@ -689,7 +689,7 @@ class LimitReviewView extends StatelessWidget {
         null,
         _act(context.loc.limitOrdersConfirm, null),
       ),
-      ConfirmVerifying() => (true, context.loc.exchangeStepVerifying, null),
+      ConfirmVerifying() => (true, null, null),
       ConfirmWriteRefused(:final refusal) => (
         false,
         refusal.toTranslated(context),
@@ -795,6 +795,8 @@ class LimitReviewView extends StatelessWidget {
               body: context.loc.limitOrdersOverBalanceWarning,
               tone: BullNoticeTone.error,
             ),
+          if (confirm is ConfirmVerifying)
+            ExchangeProgressNotice(context.loc.exchangeStepVerifying),
           if (message != null) ExchangeAmountProblem(message),
         ],
         action: action ?? _act(context.loc.limitOrdersConfirm, null),

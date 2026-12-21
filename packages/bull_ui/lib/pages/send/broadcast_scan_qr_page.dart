@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +33,7 @@ class BroadcastScanQrPage extends StatelessWidget {
               onPressed: onClose,
               icon: Icon(
                 CupertinoIcons.xmark_circle,
-                color: context.appColors.onPrimary,
+                color: context.bull.onPrimary,
                 size: 64,
               ),
             ),
@@ -49,7 +48,7 @@ class BroadcastScanQrPage extends StatelessWidget {
               child: BullText(
                 '$received / $total',
                 style: context.bullType.caption,
-                color: context.appColors.onPrimary,
+                color: context.bull.onPrimary,
               ),
             ),
           ),

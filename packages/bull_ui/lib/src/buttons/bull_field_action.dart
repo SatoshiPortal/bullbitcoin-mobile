@@ -88,7 +88,7 @@ class BullFieldAction extends StatelessWidget {
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1,
                                     color: enabled
-                                        ? context.bull.primary
+                                        ? context.bull.primaryText
                                         : context.bull.textMuted,
                                   ),
                                 ),

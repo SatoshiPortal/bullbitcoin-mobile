@@ -172,5 +172,7 @@
   "settingsWalletFeeEstimatesTitle": "Միջնորդավճարների գնահատումներ",
   "settingsHubExchangeOn": "Միացված",
   "settingsHubExchangeOff": "Անջատված",
-  "settingsSearchFeeSourceKeywords": "միջնորդավճարի աղբյուր"
+  "settingsSearchFeeSourceKeywords": "միջնորդավճարի աղբյուր",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Ցուցադրել գաղտնաբառը",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Թաքցնել գաղտնաբառը"
 }

@@ -33,7 +33,7 @@ class ReceiveScaffoldPage extends StatelessWidget {
             preferredSize: const Size.fromHeight(3),
             child: BullFadingLinearProgress(
               trigger: loading,
-              backgroundColor: context.bull.onPrimary,
+              backgroundColor: context.bull.transparent,
               foregroundColor: context.bull.primary,
             ),
           ),

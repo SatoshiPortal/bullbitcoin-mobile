@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Consolidar a carteira",
-  "coreScreensAmountLabel": "Montante",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Confirmação",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "Swap interno",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "Taxas de rede",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "Receber valor",
   "@coreScreensReceiveAmountLabel": {
@@ -226,10 +218,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "Nota",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "Selecione o valor",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -250,7 +238,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Substitui-a-taxa activada",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -263,7 +250,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Transferência própria",
   "swapAmountLabel": "Montante",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

@@ -128,7 +128,6 @@
   "serverEncrypted": "Đã mã hóa",
   "serverUnencrypted": "Chưa mã hóa",
   "torSettingsOptions": "Cài đặt",
-  "torSettingsAdvanced": "Nâng cao",
   "torSettingsExternalProxyTitle": "Proxy bên ngoài (Orbot)",
   "torSettingsProxySelected": "Đã chọn",
   "torSettingsProxyNotSelected": "Chưa chọn",

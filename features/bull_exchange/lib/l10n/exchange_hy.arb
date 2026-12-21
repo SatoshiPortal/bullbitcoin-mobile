@@ -895,5 +895,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Օգնում է աջակցությանը գտնել խնդիրը",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Կցել ֆայլ",
-  "exchangeSupportChatAttachmentTooLarge": "Ֆայլը չափազանց մեծ է։ Առավելագույնը 10 ՄԲ է։"
+  "exchangeSupportChatAttachmentTooLarge": "Ֆայլը չափազանց մեծ է։ Առավելագույնը 10 ՄԲ է։",
+  "exchangeLogOutBody": "Այս սարքում դուք դուրս կգաք բորսայից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։"
 }

@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,13 +27,13 @@ class SendAddressPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = BullUiLocalizations.of(context);
     return Scaffold(
-      backgroundColor: context.appColors.background,
+      backgroundColor: context.bull.background,
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
         flexibleSpace: BullTopBar(
           title: isSweep ? copy.coinsSweepTitle : copy.sendTitle,
-          color: context.appColors.background,
+          color: context.bull.background,
           onBack: onBack,
         ),
       ),
@@ -44,8 +43,8 @@ class SendAddressPage extends StatelessWidget {
             BullFadingLinearProgress(
               height: 3,
               trigger: loading,
-              backgroundColor: context.appColors.onSecondary,
-              foregroundColor: context.appColors.primary,
+              backgroundColor: context.bull.onSecondary,
+              foregroundColor: context.bull.primary,
             ),
             Expanded(
               child: SingleChildScrollView(

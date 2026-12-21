@@ -1,8 +1,14 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:backups/src/backups_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullIcon, BullShapesX, BullSizes, BullText, BullTextRole, Gap;
+    show
+        BullIcon,
+        BullShapesX,
+        BullSizes,
+        BullText,
+        BullTextRole,
+        BullThemeX,
+        Gap;
 
 class BackupCard extends StatelessWidget {
   const BackupCard({super.key, required this.icon, required this.onTap});
@@ -12,7 +18,7 @@ class BackupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
+    final colors = context.bull;
     return Semantics(
       button: true,
       child: InkWell(

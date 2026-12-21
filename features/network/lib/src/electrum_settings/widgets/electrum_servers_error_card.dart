@@ -1,7 +1,7 @@
 import '../domain/electrum_settings_failure.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullButton, BullButtonSize;
+    show BullButton, BullButtonSize, BullNotice, BullNoticeTone;
 
 import '../../network_l10n.dart';
 
@@ -10,7 +10,6 @@ import '../../tor_settings/tor_settings_router.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInfoCard, Gap;
 
 class ElectrumServersErrorCard extends StatelessWidget {
   const ElectrumServersErrorCard({required this.failure, super.key});
@@ -18,23 +17,18 @@ class ElectrumServersErrorCard extends StatelessWidget {
   final ElectrumServersFailure failure;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      BullInfoCard(
-        description: failure.toTranslated(context),
-        tagColor: context.bull.error,
-        bgColor: context.bull.errorContainer,
-      ),
-      if (failure is ElectrumServersExternalTorProxyUnavailableFailure) ...[
-        const Gap(4),
-        BullButton.secondary(
-          label: context.loc.electrumOpenTorSettings,
-          onPressed: () => context.pushNamed(TorSettingsRoute.torSettings.name),
-          size: BullButtonSize.small,
-          compact: true,
-        ),
-      ],
-    ],
+  Widget build(BuildContext context) => BullNotice(
+    body: failure.toTranslated(context),
+    tone: BullNoticeTone.error,
+    tinted: true,
+    action: failure is ElectrumServersExternalTorProxyUnavailableFailure
+        ? BullButton.secondary(
+            label: context.loc.electrumOpenTorSettings,
+            onPressed: () =>
+                context.pushNamed(TorSettingsRoute.torSettings.name),
+            size: BullButtonSize.small,
+            compact: true,
+          )
+        : null,
   );
 }

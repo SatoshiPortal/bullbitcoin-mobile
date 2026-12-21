@@ -320,11 +320,6 @@ final directories = <_widgetbook.WidgetbookNode>[
         name: 'BullButton',
         useCases: [
           _widgetbook.WidgetbookUseCase(
-            name: 'Legacy',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullButtonLegacyUseCase,
-          ),
-          _widgetbook.WidgetbookUseCase(
             name: 'Primary',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullButtonPrimaryUseCase,
@@ -334,35 +329,10 @@ final directories = <_widgetbook.WidgetbookNode>[
             builder: _bull_ui_catalogue_use_cases_use_cases
                 .bullButtonSecondaryUseCase,
           ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullSyncButton',
-        useCases: [
           _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullSyncButtonUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullTabMenuVerticalButton',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
+            name: 'Secondary ink',
             builder: _bull_ui_catalogue_use_cases_use_cases
-                .bullTabMenuVerticalButtonUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullToolButton',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullToolButtonUseCase,
+                .bullButtonSecondaryInkUseCase,
           ),
         ],
       ),
@@ -446,16 +416,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'With disabled item',
             builder: _bull_ui_catalogue_use_cases_use_cases
                 .bullSegmentedDisabledUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullSwipeAction',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullSwipeActionUseCase,
           ),
         ],
       ),
@@ -575,16 +535,6 @@ final directories = <_widgetbook.WidgetbookNode>[
         ],
       ),
       _widgetbook.WidgetbookComponent(
-        name: 'BullPriceCard',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullPriceCardUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
         name: 'BullServerTile',
         useCases: [
           _widgetbook.WidgetbookUseCase(
@@ -619,21 +569,6 @@ final directories = <_widgetbook.WidgetbookNode>[
           _widgetbook.WidgetbookUseCase(
             name: 'Type scale',
             builder: _bull_ui_catalogue_use_cases_use_cases.bullTextUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullTransactionDirectionBadge',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Incoming',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullTxDirIncomingUseCase,
-          ),
-          _widgetbook.WidgetbookUseCase(
-            name: 'Outgoing',
-            builder:
-                _bull_ui_catalogue_use_cases_use_cases.bullTxDirOutgoingUseCase,
           ),
         ],
       ),
@@ -709,16 +644,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Default',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullPullableBodyUseCase,
-          ),
-        ],
-      ),
-      _widgetbook.WidgetbookComponent(
-        name: 'BullReferenceNotice',
-        useCases: [
-          _widgetbook.WidgetbookUseCase(
-            name: 'Default',
-            builder: _bull_ui_catalogue_use_cases_use_cases
-                .bullReferenceNoticeUseCase,
           ),
         ],
       ),

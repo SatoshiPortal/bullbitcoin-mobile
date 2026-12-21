@@ -22,7 +22,7 @@ void main() {
         variant: variant,
       );
       expect(find.byType(ViewsPage), findsOneWidget);
-      expect(find.text(loc.viewsPageAdd), findsOneWidget);
+      expect(find.bySemanticsLabel(loc.viewsPageAdd), findsOneWidget);
       expect(find.text(loc.viewsPageActive), findsOneWidget);
       expect(find.text(loc.viewsPageProtected), findsOneWidget);
       expect(find.text(loc.viewsPageUnprotected), findsOneWidget);

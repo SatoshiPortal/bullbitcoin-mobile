@@ -41,6 +41,7 @@ class SettingsListRow extends StatelessWidget {
       iconColor: iconColor,
       title: title,
       subtitle: subtitle,
+      value: external ? null : statusLabel,
       onTap: onTap,
       enabled: enabled,
       density:
@@ -54,15 +55,8 @@ class SettingsListRow extends StatelessWidget {
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
       trailing: external
-          ? Icon(Icons.open_in_new, size: 20, color: context.bull.textMuted)
-          : statusLabel == null
-          ? trailing
-          : ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width / 3,
-              ),
-              child: SettingsInlineLabel(statusLabel),
-            ),
+          ? Icon(BullIcons.openInNew, size: 20, color: context.bull.textMuted)
+          : trailing,
       showChevron: !external && onTap != null,
     );
     return external

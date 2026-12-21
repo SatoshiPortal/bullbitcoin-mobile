@@ -3,5 +3,17 @@
   "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
   "bip85NoDefaultWalletError": "Hakuna mkoba wa Bitcoin wa msingi uliopatikana. Tafadhali weka mkoba wa msingi na ujaribu tena.",
   "retry": "Jaribu Tena",
-  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili"
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "bip85RevokeTitle": "Batilisha ingizo hili?",
+  "bip85RevokeMessage": "Litawekwa alama kuwa limebatilishwa katika orodha hii. Unaweza kuliwasha tena baadaye.",
+  "bip85RevokeButton": "Batilisha",
+  "bip85CancelButton": "Ghairi",
+  "bip85CopyButton": "Nakili",
+  "bip85CopySemanticLabel": "Nakili entropia iliyotolewa",
+  "bip85ActivateTooltip": "Washa mnyambuliko",
+  "bip85RevokeTooltip": "Batilisha mnyambuliko",
+  "bip85EditAliasTooltip": "Hariri lakabu",
+  "bip85SaveAliasTooltip": "Hifadhi lakabu",
+  "bip85ShowEntropyTooltip": "Onyesha entropia iliyotolewa",
+  "bip85HideEntropyTooltip": "Ficha entropia iliyotolewa"
 }

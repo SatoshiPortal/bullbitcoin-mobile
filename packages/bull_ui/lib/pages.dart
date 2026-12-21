@@ -113,6 +113,7 @@ export 'pages/ark/ark_vtxos_page.dart'
         ArkVtxoTone,
         ArkVtxosCopy,
         ArkVtxosData,
+        ArkVtxosFilterSheet,
         ArkVtxosPage;
 export 'pages/backup/backup_settings_page.dart' show BackupSettingsPage;
 export 'pages/backup/encrypted_vault_page.dart' show EncryptedVaultPage;

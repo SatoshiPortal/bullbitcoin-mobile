@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullInfoCard, BullRefreshIndicatorState, Gap;
+    show BullNotice, BullNoticeTone, BullRefreshIndicatorState, Gap;
 
 class MempoolSettingsView extends StatefulWidget {
   const MempoolSettingsView({super.key});
@@ -42,10 +42,6 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
-      refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isBusy
-          ? null
-          : () => _indicator.currentState?.requestRefresh(),
       busy: isBusy,
       bottom: BlocSelector<MempoolSettingsCubit, MempoolSettingsState, bool>(
         selector: (state) => !state.hasCustomServer,
@@ -77,10 +73,10 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
               Semantics(
                 label: context.loc.networkDismissError,
                 button: true,
-                child: BullInfoCard(
-                  description: failure.toTranslated(context),
-                  tagColor: context.bull.error,
-                  bgColor: context.bull.errorContainer,
+                child: BullNotice(
+                  body: failure.toTranslated(context),
+                  tone: BullNoticeTone.error,
+                  tinted: true,
                   onTap: () {
                     context.read<MempoolSettingsCubit>().clearError();
                   },

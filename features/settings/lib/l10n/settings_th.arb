@@ -340,5 +340,7 @@
   "settingsWalletFeeEstimatesTitle": "ค่าธรรมเนียมโดยประมาณ",
   "settingsHubExchangeOn": "เปิด",
   "settingsHubExchangeOff": "ปิด",
-  "settingsSearchFeeSourceKeywords": "แหล่งข้อมูลค่าธรรมเนียม"
+  "settingsSearchFeeSourceKeywords": "แหล่งข้อมูลค่าธรรมเนียม",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "แสดงรหัสผ่าน",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "ซ่อนรหัสผ่าน"
 }

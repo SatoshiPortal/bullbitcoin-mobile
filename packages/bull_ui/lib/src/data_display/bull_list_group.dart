@@ -242,6 +242,7 @@ class BullListRow extends StatelessWidget {
               Flexible(
                 child: Align(
                   alignment: AlignmentDirectional.centerEnd,
+                  heightFactor: 1,
                   child: valueBlock,
                 ),
               ),

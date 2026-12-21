@@ -31,6 +31,14 @@ void main() {
     final context = tester.element(warning);
     noticeRoute = ModalRoute.of(context);
     final loc = SettingsLocalizations.of(context);
+    final handles = find.byWidgetPredicate(
+      (widget) =>
+          widget is Container &&
+          widget.constraints?.maxHeight == 4 &&
+          ((widget.constraints?.maxWidth ?? 0) >= 35 &&
+              (widget.constraints?.maxWidth ?? 0) <= 45),
+    );
+    expect(handles, findsOneWidget);
     expect(
       find.ancestor(
         of: find.text(loc.translationWarningTitle),

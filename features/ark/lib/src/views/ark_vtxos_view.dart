@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -252,6 +253,19 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       _VtxoKind.expiring => l10n.vtxosExpiring,
       _ => _rowStatus(l10n, vtxo),
     };
+    final anchor = vtxo.anchor;
+    final anchorSeparator = anchor?.lastIndexOf(':') ?? -1;
+    final anchorTransaction = anchor != null && anchorSeparator > 0
+        ? anchor.substring(0, anchorSeparator)
+        : null;
+    final onAnchorExplorer = anchorTransaction == null
+        ? null
+        : AddressIdentifierSheet.transactionExplorerAction(
+            context,
+            transactionId: anchorTransaction,
+            network: snapshot.account.network,
+            failureMessage: l10n.unavailable,
+          );
     final note = switch (kind) {
       // "Renewing" above says it all; the round needs nothing from the user.
       _ when renewing => null,
@@ -318,6 +332,13 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
             displayValue: _short(vtxo.id),
             copyValue: vtxo.id,
             copiedMessage: l10n.vtxosIdCopied,
+            copyLabel: l10n.copy,
+            shareLabel: l10n.detailsShare,
+            onShare: AddressIdentifierSheet.shareAction(
+              context,
+              address: vtxo.id,
+              failureMessage: l10n.unavailable,
+            ),
           ),
           ArkVtxoDetailRowData(
             label: l10n.vtxosAnchorPoint,
@@ -327,6 +348,20 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
             },
             copyValue: vtxo.anchor,
             copiedMessage: l10n.vtxosAnchorCopied,
+            copyLabel: l10n.copy,
+            shareLabel: l10n.detailsShare,
+            onShare: switch (vtxo.anchor) {
+              final value? => AddressIdentifierSheet.shareAction(
+                context,
+                address: value,
+                failureMessage: l10n.unavailable,
+              ),
+              null => null,
+            },
+            explorerLabel: onAnchorExplorer == null
+                ? null
+                : l10n.detailsViewInExplorer,
+            onExplorer: onAnchorExplorer,
           ),
         ],
       ),
@@ -381,6 +416,18 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       );
     }
 
+    final filters = [
+      for (final filter in _VtxoFilter.values)
+        ArkVtxoFilterData(
+          index: filter.index,
+          label: l10n.vtxosFilterCount(
+            _filterLabel(l10n, filter),
+            shown.where((v) => _matches(v, filter)).length,
+          ),
+          selected: _filter == filter,
+        ),
+    ];
+
     return PopScope<Object?>(
       canPop: details == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -395,17 +442,7 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
                     : _noneLabel(l10n))
               : null,
           noneLabel: _noneLabel(l10n),
-          filters: [
-            for (final filter in _VtxoFilter.values)
-              ArkVtxoFilterData(
-                index: filter.index,
-                label: l10n.vtxosFilterCount(
-                  _filterLabel(l10n, filter),
-                  shown.where((v) => _matches(v, filter)).length,
-                ),
-                selected: _filter == filter,
-              ),
-          ],
+          filters: filters,
           summary: shown.isEmpty
               ? null
               : ArkVtxoSummaryData(
@@ -429,12 +466,18 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
           vtxosEmptyBody: l10n.vtxosEmptyBody,
           vtxosBoardToArk: l10n.vtxosBoardToArk,
           vtxos: l10n.vtxos,
+          filterTooltip: l10n.vtxosFilter,
         ),
         details: details == null ? null : _details(l10n, details),
         onBack: () => Navigator.maybePop(context),
         onBoard: widget.onBoard,
-        onFilter: (index) =>
-            setState(() => _filter = _VtxoFilter.values[index]),
+        onOpenFilters: () => ArkVtxosFilterSheet.show(
+          context,
+          title: l10n.vtxosFilter,
+          filters: filters,
+          onSelected: (index) =>
+              setState(() => _filter = _VtxoFilter.values[index]),
+        ),
         onOpen: (id) => _openDetails(snapshot.account, id),
       ),
     );

@@ -296,5 +296,7 @@
   "settingsWalletFeeEstimatesTitle": "예상 수수료",
   "settingsHubExchangeOn": "켜짐",
   "settingsHubExchangeOff": "꺼짐",
-  "settingsSearchFeeSourceKeywords": "수수료 출처"
+  "settingsSearchFeeSourceKeywords": "수수료 출처",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "비밀번호 표시",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "비밀번호 숨기기"
 }

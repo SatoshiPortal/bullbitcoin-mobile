@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Σύνολο τελών",
   "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
   "txDetailsNetworkFee": "Network χρεώσεις",
-  "txDetailsFees": "Χρεώσεις"
+  "txDetailsFees": "Χρεώσεις",
+  "vtxosFilter": "Φιλτράρισμα"
 }

@@ -1259,5 +1259,9 @@
   "txDetailsFees": "Fees",
   "@txDetailsFees": {
     "description": "Single row for the known fees of an Ark payment"
+  },
+  "vtxosFilter": "Filter",
+  "@vtxosFilter": {
+    "description": "VTXOs list top-bar filter action tooltip and filter bottom sheet title"
   }
 }

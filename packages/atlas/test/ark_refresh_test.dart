@@ -74,7 +74,7 @@ void main() {
     final row = find.text('25,000 sats');
     await expectFrameRefresh(
       tester,
-      first: find.text('For emergency use only'),
+      first: find.text('FOR EMERGENCY USE ONLY'),
     );
     await tester.tap(row);
     await tester.pumpAndSettle();

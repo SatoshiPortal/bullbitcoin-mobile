@@ -905,5 +905,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Поможет поддержке найти проблему",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикрепить файл",
-  "exchangeSupportChatAttachmentTooLarge": "Файл слишком большой. Максимум 10 МБ."
+  "exchangeSupportChatAttachmentTooLarge": "Файл слишком большой. Максимум 10 МБ.",
+  "exchangeLogOutBody": "Вы выйдете из биржи на этом устройстве. Существующие заказы, AutoBuy и регулярные покупки не отменяются."
 }

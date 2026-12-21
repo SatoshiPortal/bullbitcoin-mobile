@@ -65,9 +65,12 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
         children: [
           // The sheet draws the grab handle.
           // Prototype `wa-coin-filter .h2`: the display face at 30.
-          Text(
-            copy.title,
-            style: context.bullType.sheetTitle.copyWith(color: colors.text),
+          Semantics(
+            header: true,
+            child: Text(
+              copy.title,
+              style: context.bullType.sheetTitle.copyWith(color: colors.text),
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -107,14 +110,33 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
             _sectionLabel(context, copy.labels),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: 0,
               children: [
                 for (final label in widget.allLabels)
-                  GestureDetector(
-                    onTap: () => setState(() {
-                      if (!_labels.remove(label)) _labels.add(label);
-                    }),
-                    child: _toggleChip(context, label, _labels.contains(label)),
+                  Semantics(
+                    button: true,
+                    selected: _labels.contains(label),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() {
+                        if (!_labels.remove(label)) _labels.add(label);
+                      }),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: BullSizes.touchTarget,
+                          minHeight: BullSizes.touchTarget,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: _toggleChip(
+                            context,
+                            label,
+                            _labels.contains(label),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -187,14 +209,14 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
           BullIcon(
             BullIcons.sell,
             size: 12,
-            color: active ? colors.primary : colors.textMuted,
+            color: active ? colors.primaryText : colors.textMuted,
           ),
           const SizedBox(width: 5),
           Text(
             label,
             style: context.bullType.caption.copyWith(
               fontWeight: FontWeight.w500,
-              color: active ? colors.primary : colors.text,
+              color: active ? colors.primaryText : colors.text,
             ),
           ),
         ],

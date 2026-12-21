@@ -198,5 +198,7 @@
   "settingsWalletFeeEstimatesTitle": "手续费估算",
   "settingsHubExchangeOn": "已开启",
   "settingsHubExchangeOff": "已关闭",
-  "settingsSearchFeeSourceKeywords": "手续费来源"
+  "settingsSearchFeeSourceKeywords": "手续费来源",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "显示密码",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "隐藏密码"
 }

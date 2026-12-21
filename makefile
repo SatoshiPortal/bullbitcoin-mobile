@@ -68,6 +68,8 @@ bull-ui-check: typography-check
 	@if grep -rnE "fontSize: *$$" lib features packages --include='*.dart' | grep -v "/test/"; then echo "Keep a fontSize on one line so the typed-in size check can read it"; exit 1; fi
 	@echo "🧱 keypad colours (BullKeypadColors, never a typed-in colour)"
 	@if grep -n "Color(0x" $(BULL_KEYPAD_FILES); then echo "Read a keypad colour from context.bullKeypad.<role>; the values live only in BullKeypadColors"; exit 1; fi
+	@echo "🧱 UI consistency ratchet"
+	@fvm dart tools/ui_consistency_gate.dart $(UI_GATE_ARGS)
 
 # Resolved-symbol custody policy, available locally with the pinned Dart SDK.
 # Named exceptions cover exported swap child keys and public-only xpub decoding.

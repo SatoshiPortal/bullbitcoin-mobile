@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart' show BullLoader;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,10 +115,7 @@ class _FirstScanViewState extends State<_FirstScanView> {
     );
   }
 
-  static const _loading = Align(
-    alignment: Alignment.topCenter,
-    child: BullFadingLinearProgress(trigger: true),
-  );
+  static const _loading = Center(child: BullLoader.large());
 
   Widget _chooser(BuildContext context, int min, int tip) => SpScanStartSection(
     minBirthday: min,

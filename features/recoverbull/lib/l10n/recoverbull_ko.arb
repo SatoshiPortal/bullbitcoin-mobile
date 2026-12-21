@@ -461,5 +461,6 @@
   "recoverbullChooseAnotherFolderCopy": "다른 복사본 선택",
   "recoverbullFolderRestoringData": "이 폴더의 데이터를 복원하는 중…",
   "recoverbullChangeFolderVault": "변경",
-  "recoverbullRestoreCounts": "{location}의 최신 사본에서 가져온 {labels, plural, one{라벨 {labels}개} other{라벨 {labels}개}} 및 {walletNames, plural, one{지갑 이름 {walletNames}개} other{{walletNames}개의 지갑 이름}}"
+  "recoverbullRestoreCounts": "{location}의 최신 사본에서 가져온 {labels, plural, one{라벨 {labels}개} other{라벨 {labels}개}} 및 {walletNames, plural, one{지갑 이름 {walletNames}개} other{{walletNames}개의 지갑 이름}}",
+  "recoverbullMoreActions": "추가 작업"
 }

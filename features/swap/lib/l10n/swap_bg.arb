@@ -140,14 +140,12 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Консолидиране на портфейла",
-  "coreScreensAmountLabel": "Сума",
   "coreScreensConfirmButton": "Потвърди",
   "coreScreensExternalTransfer": "Външен обмен",
   "coreScreensFeeDeductionExplanation": "Това е общата такса, приспадната от изпратената сума",
   "coreScreensFeePriorityLabel": "Приоритет на таксата",
   "coreScreensFromLabel": "От",
   "coreScreensInternalTransfer": "Вътрешен обмен",
-  "coreScreensNetworkFeesLabel": "Мрежови такси",
   "coreScreensReceiveAmountLabel": "Сума за получаване",
   "coreScreensReceiveNetworkFeeLabel": "Мрежова такса за получаване",
   "coreScreensSendAmountLabel": "Сума за изпращане",
@@ -172,10 +170,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "Бележка",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "Изберете сума",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -196,7 +190,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee е активирана",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -209,7 +202,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Прехвърляне към себе си",
   "swapAmountLabel": "Сума",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

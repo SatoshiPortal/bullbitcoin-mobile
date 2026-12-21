@@ -172,5 +172,7 @@
   "settingsWalletFeeEstimatesTitle": "Ước tính phí",
   "settingsHubExchangeOn": "Bật",
   "settingsHubExchangeOff": "Tắt",
-  "settingsSearchFeeSourceKeywords": "nguồn phí"
+  "settingsSearchFeeSourceKeywords": "nguồn phí",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Hiển thị mật khẩu",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ẩn mật khẩu"
 }

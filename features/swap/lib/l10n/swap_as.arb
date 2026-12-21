@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "ৱালেট একত্ৰিত কৰক",
-  "coreScreensAmountLabel": "পৰিমাণ",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "নিশ্চিত কৰক",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "অভ্যন্তৰীণ Swap",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "নেটৱৰ্ক মাচুল",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "গ্ৰহণ পৰিমাণ",
   "@coreScreensReceiveAmountLabel": {
@@ -220,7 +212,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "টোকা",
   "selectAmountTitle": "পৰিমাণ নিৰ্বাচন কৰক",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -238,14 +229,9 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
   "sendSelectCoinsManually": "Coin হাতেৰে বাছক",
   "sendSelectedUtxosInsufficient": "বাছনি কৰা UTXO-সমূহে প্ৰয়োজনীয় পৰিমাণ পূৰণ কৰিবলৈ অপৰ্যাপ্ত",
-  "sendSelfTransfer": "নিজলৈ Transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
-  },
   "swapAmountLabel": "পৰিমাণ",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

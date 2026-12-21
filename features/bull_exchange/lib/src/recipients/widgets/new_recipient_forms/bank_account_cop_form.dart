@@ -1,7 +1,6 @@
 import 'package:exchange/exchange.dart' show RecipientField;
 import 'package:bull_exchange/src/recipients/widgets/recipient_server_field_error.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/recipients/widgets/bb_text_form_field.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/cop_document_type_label.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/cop_holder_fields.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
@@ -12,7 +11,8 @@ import 'package:bull_exchange/src/recipients/presentation/models/cop_document_ty
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullPickerItem, Gap;
+import 'package:bull_ui/bull_ui.dart'
+    show BullDropdown, BullPickerItem, Gap, BullTextFormField;
 
 class BankAccountCopForm extends StatefulWidget {
   const BankAccountCopForm({super.key, this.hookError});
@@ -132,7 +132,7 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
             ],
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsFieldBankAccountNumber,
             errorText: context.recipientServerFieldError(
               RecipientField.bankAccount,
@@ -170,7 +170,7 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
             ],
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: copDocumentTypeRecipientNumberLabel(
               context,
               _documentType,
@@ -200,7 +200,7 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
             onDone: _labelFocusNode.requestFocus,
           ),
           const Gap(12.0),
-          BBTextFormField(
+          BullTextFormField(
             labelText: context.loc.recipientsLabelOptional,
             errorText: context.recipientServerFieldError(RecipientField.label),
             hintText: context.loc.recipientsLabelHint,

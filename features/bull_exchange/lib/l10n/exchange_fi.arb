@@ -905,5 +905,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Auttaa tukea löytämään ongelman",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Liitä tiedosto",
-  "exchangeSupportChatAttachmentTooLarge": "Tiedosto on liian suuri. Enimmäiskoko on 10 Mt."
+  "exchangeSupportChatAttachmentTooLarge": "Tiedosto on liian suuri. Enimmäiskoko on 10 Mt.",
+  "exchangeLogOutBody": "Sinut kirjataan ulos pörssistä tällä laitteella. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta."
 }

@@ -25,6 +25,7 @@ class SettingsSearchFrame extends StatelessWidget {
       final metadataAvailable =
           superuser && experimental && query['dataBackupAvailable'] == 'true';
       return SettingsSearchPage(
+        title: settingsCatalogue.first.path.first,
         hint: 'Search settings',
         startTyping: 'Start typing to see results.',
         noResults: 'No settings found.',

@@ -72,11 +72,20 @@ void main() {
       ),
     );
 
-    final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
-    expect(buttons, hasLength(2));
-    for (final button in buttons) {
-      expect(button.bgColor, fill);
-      expect(button.textColor, label);
+    for (final text in ['Receive', 'Send']) {
+      final scope = find.widgetWithText(BullButton, text);
+      final container = tester.widget<Container>(
+        find.descendant(of: scope, matching: find.byType(Container)).first,
+      );
+      expect((container.decoration as BoxDecoration).color, fill);
+      expect(
+        tester
+            .widget<BullText>(
+              find.descendant(of: scope, matching: find.byType(BullText)),
+            )
+            .color,
+        label,
+      );
     }
   });
 }

@@ -138,10 +138,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Konsolidovat peněženku",
-  "coreScreensAmountLabel": "Množství",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Potvrdit",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -161,10 +157,6 @@
   "coreScreensInternalTransfer": "Interní swap",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "Síťové poplatky",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "Přijmout částku",
   "@coreScreensReceiveAmountLabel": {
@@ -210,10 +202,6 @@
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
   },
-  "receiveNote": "Poznámka",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "Vyberte částku",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
@@ -234,7 +222,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Nahradit aktivovaný",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -247,7 +234,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Vlastní převod",
   "swapAmountLabel": "Množství",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

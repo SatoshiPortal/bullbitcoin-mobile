@@ -1,6 +1,7 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui_catalogue/main.dart';
+import 'package:bull_ui_catalogue/main.directories.g.dart';
 // Inspect the effective theme of Widgetbook's legacy Material shell.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart'
@@ -116,5 +117,25 @@ void main() {
       AppColors.dark.primaryText,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  test('BullButton catalogue registers Secondary ink instead of Legacy', () {
+    final useCaseNames = <String>[];
+    void walk(List<dynamic> nodes) {
+      for (final node in nodes) {
+        if (node.name == 'BullButton') {
+          for (final useCase in node.useCases as List<dynamic>) {
+            useCaseNames.add(useCase.name as String);
+          }
+        }
+        if (node.children case final List<dynamic> children) {
+          walk(children);
+        }
+      }
+    }
+
+    walk(directories);
+    expect(useCaseNames, contains('Secondary ink'));
+    expect(useCaseNames, isNot(contains('Legacy')));
   });
 }

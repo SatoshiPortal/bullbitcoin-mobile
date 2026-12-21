@@ -1176,5 +1176,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Помага на поддръжката да открие проблема",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикачване на файл",
-  "exchangeSupportChatAttachmentTooLarge": "Файлът е твърде голям. Максимумът е 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "Файлът е твърде голям. Максимумът е 10 MB.",
+  "exchangeLogOutBody": "Ще излезеш от борсата на това устройство. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени."
 }

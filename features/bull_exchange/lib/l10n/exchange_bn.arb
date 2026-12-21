@@ -1281,5 +1281,6 @@
   "exchangeSupportChatAttachAppLogsHint": "সাপোর্টকে সমস্যাটি খুঁজে পেতে সাহায্য করে",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "ফাইল সংযুক্ত করুন",
-  "exchangeSupportChatAttachmentTooLarge": "ফাইলটি খুব বড়। সর্বোচ্চ 10 MB।"
+  "exchangeSupportChatAttachmentTooLarge": "ফাইলটি খুব বড়। সর্বোচ্চ 10 MB।",
+  "exchangeLogOutBody": "এই ডিভাইসে আপনাকে এক্সচেঞ্জ থেকে লগ আউট করা হবে। বিদ্যমান অর্ডার, AutoBuy ও পুনরাবৃত্ত ক্রয় বাতিল হবে না।"
 }

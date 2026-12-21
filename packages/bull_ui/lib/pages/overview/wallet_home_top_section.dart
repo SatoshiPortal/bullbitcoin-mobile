@@ -1,6 +1,5 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullShortcutBar, BullShimmerBox, BullSpacing, Gap;
+    show BullShortcutBar, BullShimmerBox, BullSpacing, BullThemeX, Gap;
 import 'package:material_ui/material_ui.dart';
 
 import 'home_hero_backdrop.dart';
@@ -112,7 +111,7 @@ class WalletHomeTopSection extends StatelessWidget {
                       tooltip: closeChartLabel,
                       icon: Icon(
                         Icons.arrow_back,
-                        color: context.appColors.onPrimary,
+                        color: context.bull.onPrimary,
                       ),
                       onPressed: onCloseChart,
                     ),

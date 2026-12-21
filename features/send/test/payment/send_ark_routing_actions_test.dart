@@ -165,7 +165,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Send from Ark (00112233)'));
+      await tester.tap(find.text('SEND FROM ARK (00112233)'));
       await tester.pumpAndSettle();
       expect(captured?.account, account);
       expect(captured?.destination, address);

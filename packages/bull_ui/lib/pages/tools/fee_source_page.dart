@@ -48,7 +48,7 @@ class FeeSourcePage extends StatelessWidget {
     return BullPageShell(
       title: loc.feeSourceTitle,
       onBack: onBack,
-      progress: BullFadingLinearProgress(trigger: busy),
+      progress: busy ? const Center(child: BullLoader.small()) : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

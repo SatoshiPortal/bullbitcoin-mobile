@@ -27,12 +27,11 @@ class LabelsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .stretch,
           children: [
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: loading,
-              backgroundColor: colors.transparent,
-              foregroundColor: colors.primary,
-            ),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
+                child: Center(child: BullLoader.small()),
+              ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(

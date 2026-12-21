@@ -39,10 +39,6 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
-      refreshLabel: context.loc.networkRefreshServers,
-      onRefresh: isLoading
-          ? null
-          : () => _indicator.currentState?.requestRefresh(),
       busy: isLoading,
       bottom: const NetworkServerBottomBar(button: AddCustomServerButton()),
       body: NetworkServerBody(

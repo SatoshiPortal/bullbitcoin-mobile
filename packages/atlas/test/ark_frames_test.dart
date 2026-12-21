@@ -1,5 +1,6 @@
 import 'package:atlas/frames/ark_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullFeeSheet;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullFeeSheet, BullIdentifierSheet;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -218,6 +219,8 @@ void main() {
       list().filters.map((item) => item.label),
       containsAll(['Active 0', 'Expiring 1']),
     );
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Expiring 1'));
     await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
@@ -264,11 +267,21 @@ void main() {
       );
       expect(anchor.displayValue, id.displayValue);
       expect(anchor.copyValue, id.copyValue);
-      final copyAnchor = find.byTooltip('Copy Anchor point');
+      final copyAnchor = find.bySemanticsLabel(
+        'Anchor point: ${anchor.displayValue}',
+      );
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, id.copyValue);
+      expect(sheet.onShare, isNotNull);
+      expect(sheet.onExplorer, isNotNull);
+      await tester.tap(_button('Copy'));
       expect(clipboard(), id.copyValue);
+      await tester.pump();
       expect(find.text('Anchor point copied'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();

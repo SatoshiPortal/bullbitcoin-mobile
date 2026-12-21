@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
@@ -44,8 +43,8 @@ class ConsolidationPage extends StatelessWidget {
           BullFadingLinearProgress(
             height: 3,
             trigger: status == ConsolidationPageStatus.broadcasting,
-            backgroundColor: context.appColors.background,
-            foregroundColor: context.appColors.primary,
+            backgroundColor: context.bull.background,
+            foregroundColor: context.bull.primary,
           ),
           Expanded(
             child: switch (status) {
@@ -98,7 +97,7 @@ class ConsolidationPage extends StatelessWidget {
             child: BullText(
               copy.consolidationScreenDescription,
               style: context.bullType.body,
-              color: context.appColors.onSurfaceVariant,
+              color: context.bull.onSurfaceVariant,
               textAlign: TextAlign.center,
               maxLines: 5,
             ),
@@ -122,7 +121,7 @@ class ConsolidationPage extends StatelessWidget {
                             Icon(
                               Icons.arrow_forward,
                               size: 16,
-                              color: context.appColors.onSurfaceVariant,
+                              color: context.bull.onSurfaceVariant,
                             ),
                             const Gap(8),
                             _valueText(context, '$after'),
@@ -166,12 +165,12 @@ class ConsolidationPage extends StatelessWidget {
   Widget _valueText(BuildContext context, String value) => BullText(
     value,
     style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-    color: context.appColors.secondary,
+    color: context.bull.secondary,
     textAlign: TextAlign.end,
   );
 
   Widget _divider(BuildContext context) =>
-      Container(height: 1, color: context.appColors.secondaryFixedDim);
+      Container(height: 1, color: context.bull.secondaryFixedDim);
 
   Widget _header(
     BuildContext context,
@@ -184,22 +183,22 @@ class ConsolidationPage extends StatelessWidget {
         height: 72,
         width: 72,
         decoration: BoxDecoration(
-          color: context.appColors.secondaryFixedDim,
+          color: context.bull.secondaryFixedDim,
           shape: BoxShape.circle,
         ),
-        child: Icon(Icons.sync, size: 32, color: context.appColors.secondary),
+        child: Icon(Icons.sync, size: 32, color: context.bull.secondary),
       ),
       const Gap(16),
       BullText(
         copy.consolidationScreenTitle,
         style: context.bullType.body,
-        color: context.appColors.secondary,
+        color: context.bull.secondary,
       ),
       const Gap(4),
       BullText(
         amount,
         style: context.bullType.headline,
-        color: context.appColors.secondary,
+        color: context.bull.secondary,
       ),
     ],
   );
@@ -214,7 +213,7 @@ class ConsolidationPage extends StatelessWidget {
               style: context.bullType.subtitle.copyWith(
                 fontWeight: FontWeight.w700,
               ),
-              color: context.appColors.secondary,
+              color: context.bull.secondary,
             ),
           ],
         ),
@@ -231,14 +230,14 @@ class ConsolidationPage extends StatelessWidget {
             style: context.bullType.subtitle.copyWith(
               fontWeight: FontWeight.w700,
             ),
-            color: context.appColors.secondary,
+            color: context.bull.secondary,
             textAlign: TextAlign.center,
           ),
           const Gap(8),
           BullText(
             copy.consolidationSuccessBody,
             style: context.bullType.body,
-            color: context.appColors.onSurfaceVariant,
+            color: context.bull.onSurfaceVariant,
             textAlign: TextAlign.center,
             maxLines: 4,
           ),
@@ -268,7 +267,7 @@ class _InfoRow extends StatelessWidget {
         BullText(
           title,
           style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.appColors.onSurfaceVariant,
+          color: context.bull.onSurfaceVariant,
         ),
         const Gap(24),
         Expanded(child: details),

@@ -114,10 +114,10 @@ class ServerConfirmationView extends StatelessWidget {
                 ),
                 const Gap(24),
                 if (!isDefault) ...[
-                  BullInfoCard(
-                    description: context.loc.recoverbullServerCustomWarning,
-                    tagColor: context.bull.error,
-                    bgColor: context.bull.errorContainer,
+                  BullNotice(
+                    tone: BullNoticeTone.error,
+                    tinted: true,
+                    body: context.loc.recoverbullServerCustomWarning,
                   ),
                   const Gap(24),
                 ],
@@ -141,6 +141,7 @@ class ServerConfirmationView extends StatelessWidget {
                 const Spacer(),
                 BullButton.primary(
                   label: context.loc.recoverbullContinue,
+                  uppercase: true,
                   onPressed: (state.busy || state.settings == null)
                       ? null
                       : () => _accept(context),
