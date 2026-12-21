@@ -33,6 +33,7 @@ final class ArkBoardAmountCopy {
   final String satsUnit;
   final String maxAmount;
   final String nativeUnavailable;
+  final String loadingLabel;
 
   const ArkBoardAmountCopy({
     required this.continueAction,
@@ -43,6 +44,7 @@ final class ArkBoardAmountCopy {
     required this.satsUnit,
     required this.maxAmount,
     required this.nativeUnavailable,
+    required this.loadingLabel,
   });
 }
 
@@ -104,9 +106,13 @@ class ArkBoardAmountPage extends StatelessWidget {
               ),
             ),
             if (data.busy)
-              const Padding(
-                padding: EdgeInsets.only(bottom: BullSpacing.xs),
-                child: Center(child: BullLoader.small()),
+              Padding(
+                padding: const EdgeInsets.only(bottom: BullSpacing.xs),
+                child: Semantics(
+                  label: copy.loadingLabel,
+                  liveRegion: true,
+                  child: const Center(child: BullLoader.small()),
+                ),
               ),
             Expanded(
               child: SingleChildScrollView(

@@ -265,6 +265,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             satsUnit: 'sats',
             maxAmount: 'Max',
             nativeUnavailable: 'This Ark action is unavailable in this build.',
+            loadingLabel: 'Loading Ark…',
           ),
           fiat: _enteredSats <= 0
               ? null
@@ -350,6 +351,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
             'Choose whether to exit all eligible VTXOs or only specific ones.',
         count: _selectedOnly ? 'Selected VTXOs' : 'Available VTXOs',
         value: _selectedOnly ? 'Selected value' : 'Available value',
+        loadingLabel: 'Loading Ark…',
       ),
       onBack: () => AtlasLink.back(context),
       // Starting an emergency exit opens a native-quote-backed sheet in the

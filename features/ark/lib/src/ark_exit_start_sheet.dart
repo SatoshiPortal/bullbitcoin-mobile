@@ -383,7 +383,12 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                       ),
                     ),
                     const Gap(BullSpacing.sm),
-                    if (loading) const Center(child: BullLoader.small()),
+                    if (loading)
+                      Semantics(
+                        label: l10n.loading,
+                        liveRegion: true,
+                        child: const Center(child: BullLoader.small()),
+                      ),
                     const Gap(BullSpacing.xs),
                     ArkSummaryBox(
                       rows: [

@@ -337,6 +337,7 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
             ? l10n.exitSelected
             : l10n.exitAvailableVtxos,
         value: _selectedOnly ? l10n.exitSelectedValue : l10n.exitAvailableValue,
+        loadingLabel: l10n.loading,
       ),
       onBack: () => Navigator.pop(context),
       onContinue: () => claim

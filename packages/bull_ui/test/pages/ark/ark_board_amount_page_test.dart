@@ -31,6 +31,7 @@ void main() {
           satsUnit: 'sats',
           maxAmount: 'Max',
           nativeUnavailable: 'Unavailable',
+          loadingLabel: 'Loading Ark…',
         ),
         fiat: null,
         onBack: () {},

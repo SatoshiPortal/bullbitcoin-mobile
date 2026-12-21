@@ -51,6 +51,7 @@ final class ArkExitRequestCopy {
   final String intro;
   final String count;
   final String value;
+  final String loadingLabel;
 
   const ArkExitRequestCopy({
     required this.exitChooseAtLeastOne,
@@ -77,6 +78,7 @@ final class ArkExitRequestCopy {
     required this.intro,
     required this.count,
     required this.value,
+    required this.loadingLabel,
   });
 }
 
@@ -403,7 +405,11 @@ class ArkExitRequestPage extends StatelessWidget {
             ),
           if (fees.loading) ...[
             const Gap(BullSpacing.xs),
-            const Center(child: BullLoader.small()),
+            Semantics(
+              label: copy.loadingLabel,
+              liveRegion: true,
+              child: const Center(child: BullLoader.small()),
+            ),
           ],
           if (fees.failure case final failure?) ...[
             const Gap(BullSpacing.xs),
