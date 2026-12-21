@@ -26,6 +26,9 @@ final class BullSheetContent extends StatelessWidget {
   final Widget body;
   final Widget? footer;
 
+  /// Whether the title names the enclosing route for assistive technology.
+  final bool namesRoute;
+
   /// Whether to grow the standard bottom gap to fit the system safe area.
   /// Disable only for sheets with an existing bottom layout.
   final bool respectBottomSafeArea;
@@ -43,6 +46,7 @@ final class BullSheetContent extends StatelessWidget {
     this.footer,
     this.close,
     this.headerAction,
+    this.namesRoute = false,
     this.respectBottomSafeArea = true,
   });
 
@@ -65,6 +69,7 @@ final class BullSheetContent extends StatelessWidget {
                 Expanded(
                   child: Semantics(
                     header: true,
+                    namesRoute: namesRoute,
                     child: Text(
                       title,
                       style: context.bullType.sheetTitle.copyWith(

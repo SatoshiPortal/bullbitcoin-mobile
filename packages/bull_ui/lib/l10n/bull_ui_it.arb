@@ -418,5 +418,6 @@
   "transactionListYesterday": "Ieri",
   "silentPaymentSourceSp": "Pagamento silenzioso",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita"
+  "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
+  "merchantMapFilterTooltip": "Filtra luoghi per categoria"
 }

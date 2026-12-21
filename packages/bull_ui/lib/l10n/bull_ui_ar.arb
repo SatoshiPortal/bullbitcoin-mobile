@@ -908,5 +908,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "العملة الافتراضية",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة"
 }

@@ -27,63 +27,71 @@ class Bip85Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = BullUiLocalizations.of(context);
-    return Scaffold(
+    return BullScaffold(
       appBar: AppBar(
-        leading: BackButton(onPressed: onBack),
-        title: Text(loc.bip85Title),
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(onBack: onBack, title: loc.bip85Title),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+      body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullFadingLinearProgress(trigger: loading),
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: context.bull.warning.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(context.bullShapes.card),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
+                child: Center(child: BullLoader.small()),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.warning, color: context.bull.warning),
-                  const Gap(8),
-                  Expanded(
-                    child: Text(
-                      loc.bip85ExperimentalWarning,
-                      style: TextStyle(color: context.bull.warning),
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                BullSpacing.md,
+              ),
+              child: BullNotice(
+                body: loc.bip85ExperimentalWarning,
+                tone: BullNoticeTone.warning,
               ),
             ),
-            const Gap(16),
-            if (derivationCount > 0)
-              Expanded(
-                child: ListView.builder(
-                  itemCount: derivationCount,
-                  itemBuilder: (context, index) => Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: derivationBuilder(context, index),
-                  ),
-                ),
-              ),
-            const Gap(16),
+            Expanded(
+              child: derivationCount > 0
+                  ? ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: BullSpacing.page,
+                      ),
+                      itemCount: derivationCount,
+                      separatorBuilder: (context, _) => Divider(
+                        height: BullSizes.borderHairline,
+                        thickness: BullSizes.borderHairline,
+                        color: context.bull.outlineVariant,
+                      ),
+                      itemBuilder: derivationBuilder,
+                    )
+                  : const SizedBox.shrink(),
+            ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                BullSpacing.lg,
+              ),
               child: Row(
                 children: [
-                  Expanded(
-                    child: BullButton.secondary(
-                      onPressed: onDeriveMnemonic,
-                      label: loc.bip85NextMnemonic,
-                    ),
-                  ),
-                  Gap(MediaQuery.sizeOf(context).width * 0.01),
                   Expanded(
                     child: BullButton.secondary(
                       onPressed: onDeriveHex,
                       label: loc.bip85NextHex,
+                      uppercase: true,
+                    ),
+                  ),
+                  const Gap(BullSpacing.sm),
+                  Expanded(
+                    child: BullButton.primary(
+                      onPressed: onDeriveMnemonic,
+                      label: loc.bip85NextMnemonic,
+                      uppercase: true,
                     ),
                   ),
                 ],

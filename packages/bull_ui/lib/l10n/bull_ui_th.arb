@@ -875,5 +875,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "เปลี่ยนสกุลเงิน",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่"
 }

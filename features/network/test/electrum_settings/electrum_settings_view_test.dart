@@ -3,6 +3,8 @@ import 'dart:async';
 import '../fixtures.dart';
 
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullRefreshIndicator, BullRefreshIndicatorState;
 import 'package:bull_ui/pages.dart';
 import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
@@ -139,10 +141,10 @@ void main() {
       final updates = StreamController<ElectrumSettingsState>.broadcast();
       addTearDown(updates.close);
       final bloc = await _pumpScreen(tester, updates: updates.stream);
-      final action = find.byTooltip('Refresh servers');
-      expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
-
-      await tester.tap(action);
+      final indicator = tester.state<BullRefreshIndicatorState>(
+        find.byType(BullRefreshIndicator),
+      );
+      indicator.requestRefresh();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 

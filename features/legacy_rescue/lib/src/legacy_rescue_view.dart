@@ -347,11 +347,10 @@ class _PinGateViewState extends State<_PinGateView> {
     final state = widget.state;
     final failure = state.pinFailure;
     return BullScaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(title: loc.rescuePinTitle),
+      backgroundColor: colors.background,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(BullSizes.topBar),
+        child: BullTopBar(title: loc.rescuePinTitle),
       ),
       body: SafeArea(
         bottom: false,
@@ -360,16 +359,19 @@ class _PinGateViewState extends State<_PinGateView> {
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.page,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Gap(30),
+                      const Gap(BullSpacing.md),
                       BullText(
                         loc.rescuePinMessage,
-                        role: BullTextRole.subtitle,
-                        fontWeight: FontWeight.w500,
-                        textAlign: TextAlign.center,
+                        style: context.bullType.body.copyWith(
+                          color: colors.textMuted,
+                        ),
+                        textAlign: TextAlign.start,
                       ),
                       const Gap(30),
                       Builder(
@@ -529,7 +531,7 @@ class _BackupViewState extends State<_BackupView> {
                 const Gap(12),
                 BullSupportButton.big(
                   label: loc.rescueContactSupport,
-                  icon: Icons.open_in_new,
+                  icon: BullIcons.openInNew,
                   bgColor: colors.primary,
                   textColor: colors.onPrimary,
                 ),
@@ -910,7 +912,7 @@ class _TerminalView extends StatelessWidget {
               const Gap(24),
               BullSupportButton.big(
                 label: loc.rescueContactSupport,
-                icon: Icons.open_in_new,
+                icon: BullIcons.openInNew,
                 bgColor: colors.primary,
                 textColor: colors.onPrimary,
               ),

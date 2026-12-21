@@ -67,7 +67,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.copy));
+    final loc = Bip85Localizations.of(
+      tester.element(find.byType(Bip85DerivationWidget)),
+    );
+    await tester.tap(find.bySemanticsLabel(loc.bip85CopySemanticLabel));
     await tester.pump();
     expect(clipboard, 'test-only-value');
     await tester.pumpWidget(const SizedBox.shrink());

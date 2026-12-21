@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.visibility_off_outlined));
     expect(toggles, 1);
 
-    await tester.tap(find.text('Unlock'));
+    await tester.tap(find.bySemanticsLabel('Unlock'));
     expect(submits, 1);
   });
 
@@ -96,7 +96,7 @@ void main() {
     );
 
     await tester.tap(find.text('5'));
-    await tester.tap(find.text('Unlock'));
+    await tester.tap(find.bySemanticsLabel('Unlock'));
     expect((digits, submits), (0, 0));
   });
 

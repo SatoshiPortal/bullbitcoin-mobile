@@ -44,5 +44,6 @@
   "merchantMapWebsite": "Verkkosivusto",
   "merchantMapZoomInForMore": "Näytetään lähimmät {shown}/{total}. Lähennä nähdäksesi loput.",
   "merchantMapZoomInToSeeNearby": "Lähennä karttaa nähdäksesi lähellä olevat paikat",
-  "merchantMapLinkFailed": "Linkkiä ei voitu avata"
+  "merchantMapLinkFailed": "Linkkiä ei voitu avata",
+  "merchantMapFilterTitle": "Suodata paikkoja"
 }

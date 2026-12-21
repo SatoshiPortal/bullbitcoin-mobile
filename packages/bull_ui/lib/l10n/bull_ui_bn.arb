@@ -915,5 +915,6 @@
   "silentDurationMonths": "{count, plural, one{{count} মাস} other{{count} মাস}}",
   "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
-  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}"
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
+  "merchantMapFilterTooltip": "বিভাগ অনুযায়ী স্থান ফিল্টার করুন"
 }

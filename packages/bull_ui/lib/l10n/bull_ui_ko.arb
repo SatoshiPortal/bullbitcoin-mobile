@@ -789,5 +789,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "기본 화폐",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "카테고리별로 장소 필터링"
 }

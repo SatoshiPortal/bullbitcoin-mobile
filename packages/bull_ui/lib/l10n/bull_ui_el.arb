@@ -905,5 +905,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Προεπιλεγμένο νόμισμα fiat",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία"
 }

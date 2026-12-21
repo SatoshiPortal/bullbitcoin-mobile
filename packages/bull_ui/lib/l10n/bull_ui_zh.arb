@@ -378,5 +378,6 @@
   "transactionListYesterday": "昨天",
   "silentPaymentSourceSp": "静默支付",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币"
+  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
+  "merchantMapFilterTooltip": "按类别筛选地点"
 }

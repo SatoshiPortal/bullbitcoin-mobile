@@ -2532,5 +2532,9 @@
   "silentDeleteWalletEntry": "Delete Silent Payments wallet",
   "@silentDeleteWalletEntry": {
     "description": "Silent Payments: delete wallet settings entry"
+  },
+  "merchantMapFilterTooltip": "Filter places by category",
+  "@merchantMapFilterTooltip": {
+    "description": "Tooltip for the merchant map filter button"
   }
 }

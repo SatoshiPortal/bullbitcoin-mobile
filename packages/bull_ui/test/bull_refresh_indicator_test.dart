@@ -67,8 +67,6 @@ void main() {
         wrapWithTheme(
           NetworkSettingsPage(
             title: 'Servers',
-            refreshLabel: 'Refresh servers',
-            onRefresh: null,
             busy: true,
             body: BullPullableBody(
               onRefresh: () => work.future,
@@ -86,7 +84,8 @@ void main() {
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
         return fade == null || fade.opacity.value > 0;
       });
-      expect(visibleLines(), hasLength(2));
+      expect(visibleLines(), hasLength(1));
+      expect(find.byType(BullLoader), findsOneWidget);
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
       );
@@ -117,7 +116,8 @@ void main() {
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(visibleLines(), hasLength(2));
+      expect(visibleLines(), hasLength(1));
+      expect(find.byType(BullLoader), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

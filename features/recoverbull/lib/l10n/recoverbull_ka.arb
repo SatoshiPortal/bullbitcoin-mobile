@@ -240,5 +240,6 @@
   "recoverbullChooseAnotherFolderCopy": "სხვა ასლის არჩევა",
   "recoverbullFolderRestoringData": "მონაცემები ამ საქაღალდიდან აღდგება…",
   "recoverbullChangeFolderVault": "შეცვლა",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ეტიკეტი} other{{labels} ეტიკეტი}} და {walletNames, plural, one{{walletNames} საფულის სახელი} other{{walletNames} საფულის სახელი}}, {location}-ის უახლესი ასლიდან."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ეტიკეტი} other{{labels} ეტიკეტი}} და {walletNames, plural, one{{walletNames} საფულის სახელი} other{{walletNames} საფულის სახელი}}, {location}-ის უახლესი ასლიდან.",
+  "recoverbullMoreActions": "მეტი მოქმედება"
 }

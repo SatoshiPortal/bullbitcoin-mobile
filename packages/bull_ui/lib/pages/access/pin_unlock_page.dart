@@ -91,29 +91,34 @@ class PinUnlockPage extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: BullSpacing.page,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Gap(30),
+                        const Gap(BullSpacing.xl),
                         Text(
                           prompt,
                           textAlign: TextAlign.center,
-                          style: styles.subtitle
-                              .copyWith(fontWeight: FontWeight.w500)
-                              .copyWith(color: colors.onSurface),
+                          style: styles.pageTitle.copyWith(
+                            color: colors.onSurface,
+                          ),
                           maxLines: 3,
                         ),
-                        const Gap(30),
+                        const Gap(BullSpacing.xl),
                         pinField,
-                        const Gap(2),
+                        const Gap(BullSpacing.sm),
                         if (error == null)
                           const SizedBox.shrink()
                         else
                           Text(
                             error,
-                            textAlign: TextAlign.start,
-                            style: styles.caption.copyWith(color: colors.error),
+                            textAlign: TextAlign.center,
+                            style: styles.caption.copyWith(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                       ],
                     ),
@@ -127,9 +132,7 @@ class PinUnlockPage extends StatelessWidget {
                 ),
                 child: BullButton.primary(
                   label: submitLabel,
-                  textStyle: styles.subtitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  uppercase: true,
                   onPressed: canSubmit ? onSubmit : null,
                 ),
               ),

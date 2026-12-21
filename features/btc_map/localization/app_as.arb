@@ -43,5 +43,6 @@
   "merchantMapWebsite": "ৱেবছাইট",
   "merchantMapZoomInForMore": "{total}ৰ ভিতৰত ওচৰৰ {shown} দেখুওৱা হৈছে। বাকীবোৰ চাবলৈ জুম ইন কৰক।",
   "merchantMapZoomInToSeeNearby": "ওচৰৰ ঠাইবোৰ চাবলৈ মেপখন জুম ইন কৰক",
-  "merchantMapLinkFailed": "এই লিংকটো খুলিব পৰা নগ'ল"
+  "merchantMapLinkFailed": "এই লিংকটো খুলিব পৰা নগ'ল",
+  "merchantMapFilterTitle": "স্থানসমূহ ফিল্টাৰ কৰক"
 }

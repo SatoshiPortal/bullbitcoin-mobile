@@ -223,7 +223,6 @@
   "serverEncrypted": "Salattu",
   "serverUnencrypted": "Salaamaton",
   "torSettingsOptions": "Asetukset",
-  "torSettingsAdvanced": "Lisäasetukset",
   "torSettingsExternalProxyTitle": "Ulkoinen välityspalvelin (Orbot)",
   "torSettingsProxySelected": "Valittu",
   "torSettingsProxyNotSelected": "Ei valittu",

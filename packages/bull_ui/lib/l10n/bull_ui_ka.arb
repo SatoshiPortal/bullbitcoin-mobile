@@ -352,5 +352,6 @@
   "transactionListYesterday": "გუშინ",
   "silentPaymentSourceSp": "ჩუმი გადახდა",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა"
+  "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
+  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით"
 }

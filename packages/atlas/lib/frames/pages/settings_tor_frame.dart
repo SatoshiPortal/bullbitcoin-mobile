@@ -141,7 +141,7 @@ final class _AtlasTorPanelState extends State<AtlasTorPanel> {
               title: 'Proxy not checked',
               description: 'Orbot · Port: $_port',
               showProgress: false,
-              progress: null,
+              progressLabel: null,
               action: (
                 label: 'Verify',
                 onPressed: () => showAtlasNotice(
@@ -156,7 +156,7 @@ final class _AtlasTorPanelState extends State<AtlasTorPanel> {
               title: 'Tor is ready',
               description: 'Active transport: $_activeTransport',
               showProgress: false,
-              progress: null,
+              progressLabel: null,
               action: null,
             ),
     ),

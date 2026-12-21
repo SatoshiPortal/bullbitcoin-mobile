@@ -142,7 +142,7 @@ void main() {
     expect(find.text(l10n.torSettingsStatusUnknown), findsNothing);
     expect(find.text(l10n.torSettingsStatusConnected), findsNothing);
     expect(find.text(l10n.torSettingsEmbeddedTitle), findsNothing);
-    expect(find.text(l10n.torSettingsAdvanced), findsNothing);
+    expect(find.text(l10n.torSettingsTransportMode), findsNothing);
     expect(find.text(l10n.torSettingsExternalProxyTitle), findsOneWidget);
     expect(find.text(l10n.torSettingsExternalProxyReachable), findsOneWidget);
     expect(find.text('RETRY'), findsNothing);
@@ -215,7 +215,7 @@ void main() {
     expect(find.byType(TorConnectionStatus), findsOneWidget);
     expect(find.text('Active transport: Direct'), findsOneWidget);
     expect(find.text(l10n.torSettingsExternalProxyReachable), findsNothing);
-    expect(find.text(l10n.torSettingsAdvanced), findsOneWidget);
+    expect(find.text(l10n.torSettingsTransportMode), findsOneWidget);
     expect(
       find.textContaining(l10n.torSettingsPortDisplay(9050)),
       findsOneWidget,
@@ -345,7 +345,7 @@ void main() {
   ) async {
     final cubit = await pumpWidgetWithState(tester, const TorSettingsState());
     final loc = await NetworkLocalizations.delegate.load(const Locale('en'));
-    await tester.tap(find.text(loc.torSettingsAdvanced));
+    await tester.tap(find.text(loc.torSettingsTransportMode));
     await tester.pumpAndSettle();
     for (final text in [
       loc.torSettingsModeRecommended,

@@ -343,5 +343,6 @@
   "transactionListYesterday": "Jana",
   "silentPaymentSourceSp": "Malipo kimya",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi"
+  "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
+  "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria"
 }

@@ -39,5 +39,6 @@
   "merchantMapWebsite": "网站",
   "merchantMapZoomInForMore": "显示 {total} 个中最近的 {shown} 个。放大以查看其余地点。",
   "merchantMapZoomInToSeeNearby": "放大地图以查看附近地点",
-  "merchantMapLinkFailed": "无法打开此链接"
+  "merchantMapLinkFailed": "无法打开此链接",
+  "merchantMapFilterTitle": "筛选地点"
 }

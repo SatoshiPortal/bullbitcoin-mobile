@@ -270,7 +270,7 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
                   color: context.bull.secondary,
                 ),
                 wordBuilder: (context, number, word) =>
-                    _RecoveryPhraseWord(number: number, word: word),
+                    RecoveryPhraseWord(number: number, word: word),
                 // Two columns, numbered down each: the widgets come back
                 // in order and carry no word this layer can read.
                 layoutBuilder: (context, words) => Column(
@@ -429,8 +429,13 @@ class _WarningItem extends StatelessWidget {
   );
 }
 
-class _RecoveryPhraseWord extends StatelessWidget {
-  const _RecoveryPhraseWord({required this.number, required this.word});
+@visibleForTesting
+class RecoveryPhraseWord extends StatelessWidget {
+  const RecoveryPhraseWord({
+    super.key,
+    required this.number,
+    required this.word,
+  });
 
   final int number;
 
@@ -440,52 +445,28 @@ class _RecoveryPhraseWord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.bull;
     return Expanded(
       child: Container(
-        margin: const EdgeInsets.fromLTRB(8, 0, 8, 20),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: context.bull.surface,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: Border.all(color: context.bull.border, width: 0.69),
-          boxShadow: [
-            BoxShadow(
-              color: context.bull.border.withValues(alpha: 0.3),
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border(bottom: BorderSide(color: colors.outlineVariant)),
         ),
-        height: 41,
         child: Row(
           mainAxisSize: .min,
           children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                width: 34.48,
-                height: 34.48,
-                decoration: BoxDecoration(
-                  color: context.bull.secondary,
-                  border: Border.all(
-                    color: context.bull.secondary,
-                    width: 0.82,
-                  ),
-                  borderRadius: BorderRadius.circular(context.bullShapes.badge),
-                ),
-                child: Center(
-                  child: BullText(
-                    number < 10 ? '0$number' : '$number',
-                    style: context.bullType.body.copyWith(
-                      fontWeight: .w700,
-                      letterSpacing: 0.15,
-                      color: context.bull.onSecondary,
-                    ),
-                  ),
+            SizedBox(
+              width: 28,
+              child: BullText(
+                '$number',
+                style: context.bullType.compactHeading.copyWith(
+                  color: colors.primaryText,
                 ),
               ),
             ),
-            const Gap(12),
-            Expanded(flex: 6, child: word),
+            const Gap(8),
+            Expanded(child: word),
           ],
         ),
       ),

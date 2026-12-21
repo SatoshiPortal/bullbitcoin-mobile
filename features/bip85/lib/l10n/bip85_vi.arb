@@ -3,5 +3,17 @@
   "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
   "bip85NoDefaultWalletError": "Không tìm thấy ví Bitcoin mặc định. Vui lòng đặt ví mặc định và thử lại.",
   "retry": "Thử lại",
-  "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm"
+  "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
+  "bip85RevokeTitle": "Thu hồi mục này?",
+  "bip85RevokeMessage": "Mục này sẽ được đánh dấu là đã thu hồi trong danh sách. Bạn có thể kích hoạt lại sau.",
+  "bip85RevokeButton": "Thu hồi",
+  "bip85CancelButton": "Hủy",
+  "bip85CopyButton": "Sao chép",
+  "bip85CopySemanticLabel": "Sao chép entropy dẫn xuất",
+  "bip85ActivateTooltip": "Kích hoạt dẫn xuất",
+  "bip85RevokeTooltip": "Thu hồi dẫn xuất",
+  "bip85EditAliasTooltip": "Chỉnh sửa bí danh",
+  "bip85SaveAliasTooltip": "Lưu bí danh",
+  "bip85ShowEntropyTooltip": "Hiện entropy dẫn xuất",
+  "bip85HideEntropyTooltip": "Ẩn entropy dẫn xuất"
 }

@@ -774,5 +774,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Výchozí fiat měna",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "Filtrovat místa podle kategorie"
 }

@@ -901,5 +901,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Varsayılan olarak",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele"
 }

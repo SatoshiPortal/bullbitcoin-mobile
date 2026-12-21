@@ -367,7 +367,6 @@
   "serverEncrypted": "암호화됨",
   "serverUnencrypted": "암호화되지 않음",
   "torSettingsOptions": "설정",
-  "torSettingsAdvanced": "고급",
   "torSettingsExternalProxyTitle": "외부 프록시 (Orbot)",
   "torSettingsProxySelected": "선택됨",
   "torSettingsProxyNotSelected": "선택되지 않음",

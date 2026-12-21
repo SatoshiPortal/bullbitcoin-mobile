@@ -343,5 +343,6 @@
   "transactionListYesterday": "Hôm qua",
   "silentPaymentSourceSp": "Thanh toán im lặng",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định"
+  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
+  "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục"
 }

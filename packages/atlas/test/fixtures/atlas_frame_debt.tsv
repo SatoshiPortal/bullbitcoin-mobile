@@ -344,6 +344,7 @@ pages/settings_permissions_frame.dart	notificationsTitle	fixture-logic
 pages/settings_permissions_frame.dart	openSettingsLabel	fixture-logic
 pages/settings_permissions_frame.dart	title	fixture-logic
 pages/settings_search_frame.dart	hint	fixture-logic
+pages/settings_search_frame.dart	title	fixture-logic
 pages/settings_server_fixture.dart	-	fixture-logic
 pages/settings_server_fixture.dart	StatefulBuilder	fixture-logic
 pages/settings_server_fixture.dart	StatefulWidget	fixture-logic
@@ -364,7 +365,6 @@ pages/settings_server_fixture.dart	label	fixture-logic
 pages/settings_server_fixture.dart	message	fixture-logic
 pages/settings_server_fixture.dart	originLabel	fixture-logic
 pages/settings_server_fixture.dart	parse	fixture-logic
-pages/settings_server_fixture.dart	refreshLabel	fixture-logic
 pages/settings_server_fixture.dart	reorderLabel	fixture-logic
 pages/settings_server_fixture.dart	semanticLabel	fixture-logic
 pages/settings_server_fixture.dart	setState	fixture-logic
@@ -374,7 +374,6 @@ pages/settings_server_fixture.dart	tryParse	fixture-logic
 pages/settings_server_fixture.dart	validate	fixture-logic
 pages/settings_service_status_frame.dart	StatefulBuilder	fixture-logic
 pages/settings_service_status_frame.dart	StatefulWidget	fixture-logic
-pages/settings_service_status_frame.dart	refreshLabel	fixture-logic
 pages/settings_service_status_frame.dart	title	fixture-logic
 pages/settings_shortcuts_frame.dart	+	fixture-logic
 pages/settings_shortcuts_frame.dart	-	fixture-logic

@@ -5,5 +5,17 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว"
+  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+  "bip85RevokeTitle": "เพิกถอนรายการนี้หรือไม่?",
+  "bip85RevokeMessage": "รายการนี้จะถูกทำเครื่องหมายว่าเพิกถอนในรายการ คุณสามารถเปิดใช้งานใหม่ได้ในภายหลัง",
+  "bip85RevokeButton": "เพิกถอน",
+  "bip85CancelButton": "ยกเลิก",
+  "bip85CopyButton": "คัดลอก",
+  "bip85CopySemanticLabel": "คัดลอกเอนโทรปีที่สร้างขึ้น",
+  "bip85ActivateTooltip": "เปิดใช้งานการสร้างคีย์",
+  "bip85RevokeTooltip": "เพิกถอนการสร้างคีย์",
+  "bip85EditAliasTooltip": "แก้ไขนามแฝง",
+  "bip85SaveAliasTooltip": "บันทึกนามแฝง",
+  "bip85ShowEntropyTooltip": "แสดงเอนโทรปีที่สร้างขึ้น",
+  "bip85HideEntropyTooltip": "ซ่อนเอนโทรปีที่สร้างขึ้น"
 }

@@ -625,5 +625,6 @@
   "currencySettingsDefaultFiatCurrencyLabel": "По подразбиране фиатна валута",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "merchantMapFilterTooltip": "Филтриране на места по категория"
 }

@@ -44,5 +44,6 @@
   "merchantMapWebsite": "Site web",
   "merchantMapZoomInForMore": "Les {shown} plus proches sur {total} affichés. Zoomez pour voir les autres.",
   "merchantMapZoomInToSeeNearby": "Zoomez sur la carte pour voir les lieux à proximité",
-  "merchantMapLinkFailed": "Impossible d'ouvrir ce lien"
+  "merchantMapLinkFailed": "Impossible d'ouvrir ce lien",
+  "merchantMapFilterTitle": "Filtrer les lieux"
 }

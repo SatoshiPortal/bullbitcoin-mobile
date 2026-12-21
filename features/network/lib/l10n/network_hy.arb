@@ -128,7 +128,6 @@
   "serverEncrypted": "Գաղտնագրված",
   "serverUnencrypted": "Չգաղտնագրված",
   "torSettingsOptions": "Կարգավորումներ",
-  "torSettingsAdvanced": "Ընդլայնված",
   "torSettingsExternalProxyTitle": "Արտաքին պրոքսի (Orbot)",
   "torSettingsProxySelected": "Ընտրված է",
   "torSettingsProxyNotSelected": "Ընտրված չէ",

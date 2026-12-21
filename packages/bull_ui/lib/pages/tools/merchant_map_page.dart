@@ -11,6 +11,8 @@ class MerchantMapPage extends StatelessWidget {
     required this.syncing,
     required this.merchantList,
     required this.failure,
+    this.onFilter,
+    this.filterActive = false,
   });
 
   final VoidCallback onBack;
@@ -24,6 +26,8 @@ class MerchantMapPage extends StatelessWidget {
 
   /// The translated message of a failure that leaves nothing to show.
   final MerchantMapFailureData? failure;
+  final VoidCallback? onFilter;
+  final bool filterActive;
 
   @override
   Widget build(BuildContext context) {
@@ -32,40 +36,45 @@ class MerchantMapPage extends StatelessWidget {
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(title: loc.merchantMapTitle, onBack: onBack),
+        flexibleSpace: BullTopBar(
+          title: loc.merchantMapTitle,
+          onBack: onBack,
+          trailing: syncing && onFilter == null
+              ? const BullLoader.small()
+              : null,
+          onAction: onFilter,
+          actionIcon: onFilter == null ? null : BullIcons.tune,
+          actionTooltip: onFilter == null ? null : loc.merchantMapFilterTooltip,
+          actionBadge: filterActive,
+        ),
       ),
       body: Stack(
         children: [
           map,
-          Align(
-            alignment: Alignment.topCenter,
-            child: BullFadingLinearProgress(
-              trigger: syncing,
-              backgroundColor: context.bull.surface,
-              foregroundColor: context.bull.primary,
+          if (syncing && onFilter != null)
+            const Positioned(
+              top: BullSpacing.xs,
+              left: 0,
+              right: 0,
+              child: Center(child: BullLoader.small()),
             ),
-          ),
           if (failure case final blocking?)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BullInfoCard(
-                      description: blocking.message,
-                      tagColor: context.bull.error,
-                      bgColor: context.bull.errorContainer,
-                    ),
-                    const Gap(16),
-                    BullButton.primary(
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(BullSpacing.page),
+                  child: BullNotice(
+                    body: blocking.message,
+                    tone: BullNoticeTone.ink,
+                    action: BullButton.primary(
                       size: BullButtonSize.small,
+                      uppercase: true,
                       key: const ValueKey('merchant-map-retry'),
                       label: loc.merchantMapRetry,
                       onPressed: blocking.onRetry,
                     ),
-                  ],
+                  ),
                 ),
               ),
             )

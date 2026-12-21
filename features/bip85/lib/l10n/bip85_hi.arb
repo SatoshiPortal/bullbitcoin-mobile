@@ -9,5 +9,17 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया"
+  "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
+  "bip85RevokeTitle": "क्या इस प्रविष्टि को रद्द करें?",
+  "bip85RevokeMessage": "इसे इस सूची में रद्द के रूप में चिह्नित किया जाएगा। आप इसे बाद में फिर से सक्रिय कर सकते हैं।",
+  "bip85RevokeButton": "रद्द करें",
+  "bip85CancelButton": "कैंसल",
+  "bip85CopyButton": "कॉपी करें",
+  "bip85CopySemanticLabel": "व्युत्पन्न एन्ट्रॉपी कॉपी करें",
+  "bip85ActivateTooltip": "व्युत्पत्ति सक्रिय करें",
+  "bip85RevokeTooltip": "व्युत्पत्ति रद्द करें",
+  "bip85EditAliasTooltip": "उपनाम संपादित करें",
+  "bip85SaveAliasTooltip": "उपनाम सहेजें",
+  "bip85ShowEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी दिखाएं",
+  "bip85HideEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी छिपाएं"
 }

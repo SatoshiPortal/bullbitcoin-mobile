@@ -350,5 +350,6 @@
   "silentDurationMonths": "{count, plural, one{{count} ամիս} other{{count} ամիս}}",
   "silentDurationWeeks": "{count, plural, one{{count} շաբաթ} other{{count} շաբաթ}}",
   "silentDurationDays": "{count, plural, one{{count} օր} other{{count} օր}}",
-  "silentDurationHours": "{count, plural, one{{count} ժամ} other{{count} ժամ}}"
+  "silentDurationHours": "{count, plural, one{{count} ժամ} other{{count} ժամ}}",
+  "merchantMapFilterTooltip": "Զտել վայրերն ըստ կատեգորիայի"
 }

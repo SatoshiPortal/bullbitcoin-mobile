@@ -6,5 +6,17 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "copiedToClipboard": "Копирано в клипборда"
+  "copiedToClipboard": "Копирано в клипборда",
+  "bip85RevokeTitle": "Отмяна на този запис?",
+  "bip85RevokeMessage": "Ще бъде отбелязан като отменен в този списък. Можете да го активирате отново по-късно.",
+  "bip85RevokeButton": "Отмени записа",
+  "bip85CancelButton": "Отказ",
+  "bip85CopyButton": "Копирай",
+  "bip85CopySemanticLabel": "Копиране на производната ентропия",
+  "bip85ActivateTooltip": "Активиране на деривация",
+  "bip85RevokeTooltip": "Отмяна на деривация",
+  "bip85EditAliasTooltip": "Редактиране на псевдоним",
+  "bip85SaveAliasTooltip": "Запазване на псевдоним",
+  "bip85ShowEntropyTooltip": "Показване на производната ентропия",
+  "bip85HideEntropyTooltip": "Скриване на производната ентропия"
 }

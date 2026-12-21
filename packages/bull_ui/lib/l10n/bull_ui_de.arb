@@ -526,5 +526,6 @@
   "silentClearScanStateEntry": "Scanstatus löschen",
   "silentClearScanStateSubtitle": "Behält die Zahlungen; scannt ab einem Block deiner Wahl neu",
   "silentNotificationsDebug": "Benachrichtigungen (Debug)",
-  "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen"
+  "silentDeleteWalletEntry": "Silent-Payments-Wallet löschen",
+  "merchantMapFilterTooltip": "Orte nach Kategorie filtern"
 }

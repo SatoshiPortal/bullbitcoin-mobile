@@ -218,7 +218,6 @@
   "serverEncrypted": "已加密",
   "serverUnencrypted": "未加密",
   "torSettingsOptions": "设置",
-  "torSettingsAdvanced": "高级",
   "torSettingsExternalProxyTitle": "外部代理 (Orbot)",
   "torSettingsProxySelected": "已选择",
   "torSettingsProxyNotSelected": "未选择",

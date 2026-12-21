@@ -402,5 +402,6 @@
   "transactionListYesterday": "Eilen",
   "silentPaymentSourceSp": "Hiljainen maksu",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta"
+  "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
+  "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan"
 }

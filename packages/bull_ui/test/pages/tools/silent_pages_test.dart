@@ -38,13 +38,15 @@ void main() {
     tester,
   ) async {
     var backs = 0;
+    const txId =
+        '000000000000000000000000000000000000000000000000000000000000dead';
     await _pump(
       tester,
       SpCoinsPage(
         coins: const [
           (
             amountSat: 42000,
-            txId: '000000000000000000000000000000000000000000000000000000000000dead',
+            txId: txId,
             vout: 0,
             blockHeight: 900001,
             source: SpCoinSourceDisplay.sp,
@@ -57,9 +59,20 @@ void main() {
     expect(find.text('42,000 sats'), findsOneWidget);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
+    final rowAction = find.bySemanticsLabel(RegExp('Tap to copy'));
+    expect(
+      tester.getSemantics(rowAction),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.textContaining('· Block 900001'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullIdentifierSheet>(
+      find.byType(BullIdentifierSheet),
+    );
+    expect(sheet.value, '$txId:0');
   });
 
   _testSemantics('invalid chain warns and offers the server action', (
@@ -249,7 +262,7 @@ void main() {
         onCreate: () {},
       ),
     );
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(BullLoader), findsOneWidget);
     final option = find.bySemanticsLabel(RegExp('Import existing wallet'));
     expect(
       tester.getSemantics(option),

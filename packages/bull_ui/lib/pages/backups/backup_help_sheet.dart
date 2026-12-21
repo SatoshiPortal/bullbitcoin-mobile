@@ -39,108 +39,68 @@ class BackupHelpSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return FractionallySizedBox(
       heightFactor: 0.75,
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.bull.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(context.bullShapes.sheet),
-          ),
+      child: BullSheetContent(
+        title: copy.title,
+        close: BullSheetCloseAction(
+          tooltip: copy.closeLabel,
+          onPressed: () => Navigator.pop(context),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+            BullText(
+              copy.losePhysical,
+              style: context.bullType.label.copyWith(height: 1.5),
+              maxLines: 8,
+            ),
+            const Gap(32),
+            BullText(
+              copy.encryptedVault,
+              style: context.bullType.label.copyWith(height: 1.5),
+              maxLines: 16,
+            ),
+            const Gap(12),
+            RichText(
+              text: TextSpan(
+                style: context.bullType.body,
                 children: [
-                  const SizedBox(width: 48),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: BullText(
-                        copy.title,
-                        style: context.bullType.subtitle.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                  TextSpan(
+                    text: copy.physicalRecommendation,
+                    style: context.bullType.caption.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  IconButton(
-                    tooltip: copy.closeLabel,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                  TextSpan(
+                    text: copy.physicalRecommendationText,
+                    style: context.bullType.caption,
                   ),
                 ],
               ),
             ),
-            const Gap(32),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullText(
-                        copy.losePhysical,
-                        style: context.bullType.label.copyWith(height: 1.5),
-                        maxLines: 8,
-                      ),
-                      const Gap(32),
-                      BullText(
-                        copy.encryptedVault,
-                        style: context.bullType.label.copyWith(height: 1.5),
-                        maxLines: 16,
-                      ),
-                      const Gap(12),
-                      RichText(
-                        text: TextSpan(
-                          style: context.bullType.body,
-                          children: [
-                            TextSpan(
-                              text: copy.physicalRecommendation,
-                              style: context.bullType.caption.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            TextSpan(
-                              text: copy.physicalRecommendationText,
-                              style: context.bullType.caption,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Gap(12),
-                      RichText(
-                        text: TextSpan(
-                          style: context.bullType.body,
-                          children: [
-                            TextSpan(
-                              text: copy.encryptedRecommendation,
-                              style: context.bullType.caption.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            TextSpan(
-                              text: copy.encryptedRecommendationText,
-                              style: context.bullType.caption,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Gap(12),
-                      BullText(
-                        copy.moreInfo,
-                        style: context.bullType.label.copyWith(height: 1.5),
-                      ),
-                      const Gap(20),
-                    ],
+            const Gap(12),
+            RichText(
+              text: TextSpan(
+                style: context.bullType.body,
+                children: [
+                  TextSpan(
+                    text: copy.encryptedRecommendation,
+                    style: context.bullType.caption.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
+                  TextSpan(
+                    text: copy.encryptedRecommendationText,
+                    style: context.bullType.caption,
+                  ),
+                ],
               ),
             ),
+            const Gap(12),
+            BullText(
+              copy.moreInfo,
+              style: context.bullType.label.copyWith(height: 1.5),
+            ),
+            const Gap(20),
           ],
         ),
       ),

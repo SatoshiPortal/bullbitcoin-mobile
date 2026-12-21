@@ -316,15 +316,9 @@ class _Tile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: context.bull.surface,
+            color: context.bull.cardBackground,
             borderRadius: BorderRadius.circular(context.bullShapes.card),
-            border: Border.all(color: context.bull.border, width: 0.69),
-            boxShadow: [
-              BoxShadow(
-                color: context.bull.border.withValues(alpha: 0.3),
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: context.bull.border),
           ),
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           child: Row(

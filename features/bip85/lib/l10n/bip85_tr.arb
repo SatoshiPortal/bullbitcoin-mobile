@@ -9,5 +9,17 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "Panoya kopyalandı"
+  "copiedToClipboard": "Panoya kopyalandı",
+  "bip85RevokeTitle": "Bu giriş iptal edilsin mi?",
+  "bip85RevokeMessage": "Bu listede iptal edildi olarak işaretlenecek. Daha sonra yeniden etkinleştirebilirsiniz.",
+  "bip85RevokeButton": "İptal et",
+  "bip85CancelButton": "Vazgeç",
+  "bip85CopyButton": "Kopyala",
+  "bip85CopySemanticLabel": "Türetilmiş entropiyi kopyala",
+  "bip85ActivateTooltip": "Türetmeyi etkinleştir",
+  "bip85RevokeTooltip": "Türetmeyi iptal et",
+  "bip85EditAliasTooltip": "Takma adı düzenle",
+  "bip85SaveAliasTooltip": "Takma adı kaydet",
+  "bip85ShowEntropyTooltip": "Türetilmiş entropiyi göster",
+  "bip85HideEntropyTooltip": "Türetilmiş entropiyi gizle"
 }

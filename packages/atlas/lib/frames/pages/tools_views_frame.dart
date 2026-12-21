@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 class ToolsViewsFrame extends StatelessWidget {
   final AtlasEntry entry;
 
-  const ToolsViewsFrame({required this.entry, super.key});
+  const ToolsViewsFrame({super.key, required this.entry});
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
