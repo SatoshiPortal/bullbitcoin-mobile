@@ -59,6 +59,9 @@ BullDetailsTableItem reviewAddressRow(
       text: shortened,
       semanticsLabel: '$label: $shortened',
       textAlign: TextAlign.end,
+      copyValue: address,
+      copiedMessage: loc.copiedToClipboard,
+      onLongPressHint: loc.copyDialogButton,
       onTap: () => AddressIdentifierSheet.show(
         context,
         title: label,

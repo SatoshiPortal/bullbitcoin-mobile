@@ -1,12 +1,26 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets(
     'wallet details shows caller values, the two enabled actions and the identifier sheet',
     (tester) async {
+      final writes = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String value}
+            when call.method == 'Clipboard.setData') {
+          writes.add(value);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
       final semantics = tester.ensureSemantics();
       final taps = <String>[];
       await tester.pumpWidget(
@@ -48,6 +62,9 @@ void main() {
           isButton: true,
           isEnabled: true,
           hasTapAction: true,
+          hasLongPressAction: true,
+          onLongPressHint: 'Copy',
+          customActions: const [CustomSemanticsAction(label: 'Copy')],
         ),
       );
       final addresses = find.bySemanticsLabel('Addresses');
@@ -58,6 +75,14 @@ void main() {
       await tester.tap(find.byTooltip('Delete wallet?'));
       await tester.tap(addresses);
       expect(taps, ['delete', 'addresses']);
+
+      await tester.longPress(descriptor);
+      await tester.pump();
+      expect(writes, ['DEMO_DESCRIPTOR_NOT_VALID']);
+      expect(find.text('Copied'), findsOneWidget);
+      expect(find.byType(BullIdentifierSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
 
       await tester.tap(descriptor);
       await tester.pumpAndSettle();

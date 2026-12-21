@@ -113,6 +113,9 @@ class ArkReviewAddressRow extends StatelessWidget {
         text: text,
         textAlign: TextAlign.end,
         semanticsLabel: '$label: $text',
+        copyValue: address,
+        copiedMessage: copiedMessage,
+        onLongPressHint: copyLabel,
         onTap: () => BullIdentifierSheet.show(
           context,
           title: label,

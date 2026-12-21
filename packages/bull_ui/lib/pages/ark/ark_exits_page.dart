@@ -213,6 +213,9 @@ class ArkExitsPage extends StatelessWidget {
                 text: txid.short,
                 semanticsLabel: '${copy.claimTxid}: ${txid.short}',
                 textAlign: TextAlign.end,
+                copyValue: txid.full,
+                copiedMessage: copy.copied,
+                onLongPressHint: copy.copyLabel,
                 onTap: () => BullIdentifierSheet.show(
                   context,
                   title: copy.claimTxid,
