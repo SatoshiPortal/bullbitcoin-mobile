@@ -9,6 +9,7 @@ class SpCoinsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SpCoinsPage(
+    onBack: () => Navigator.of(context).maybePop(),
     coins: [
       for (final coin in context.watch<SpCubit>().state.coins)
         (
