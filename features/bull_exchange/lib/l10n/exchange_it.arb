@@ -929,5 +929,5 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Allega un file",
   "exchangeSupportChatAttachmentTooLarge": "Il file è troppo grande. Il limite è 10 MB.",
-  "exchangeLogOutBody": "Verrai disconnesso dall’exchange su questo dispositivo. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati."
+  "exchangeLogOutBody": "Verrai disconnesso dall'exchange su questo dispositivo. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati."
 }
