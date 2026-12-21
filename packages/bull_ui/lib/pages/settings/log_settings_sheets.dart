@@ -47,7 +47,7 @@ class LogsFilterContent extends StatelessWidget {
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 0,
             children: [
               for (final severity in severities)
                 BullFilterChip.selectable(

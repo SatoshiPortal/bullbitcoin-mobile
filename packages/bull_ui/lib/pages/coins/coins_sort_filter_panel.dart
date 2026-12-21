@@ -110,7 +110,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
             _sectionLabel(context, copy.labels),
             Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: 0,
               children: [
                 for (final label in widget.allLabels)
                   Semantics(
