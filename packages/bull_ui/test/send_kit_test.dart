@@ -42,52 +42,6 @@ void main() {
     },
   );
 
-  testWidgets('step markers expose their progress and support large text', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(
-      wrapWithTheme(
-        MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: BullStepBar(
-            labels: const ['Recipient', 'Amount', 'Confirm'],
-            currentStep: 1,
-            semanticLabel: (index, label) => 'Step ${index + 1} of 3: $label',
-          ),
-        ),
-      ),
-    );
-    expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    expect(find.bySemanticsLabel('Step 2 of 3: Amount'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    semantics.dispose();
-  });
-
-  testWidgets('step bar wraps long labels at normal text scale', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      wrapWithTheme(
-        BullStepBar(
-          labels: const ['Payment recipient', 'Payment amount', 'Confirmation'],
-          currentStep: 0,
-          semanticLabel: (index, label) => label,
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Payment recipient'), findsOneWidget);
-  });
-
   testWidgets('picker chip opens the picker sheet with its choice selected', (
     tester,
   ) async {

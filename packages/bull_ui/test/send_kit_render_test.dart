@@ -78,13 +78,6 @@ void main() {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const BullTopBar(title: 'Send'),
-                    for (var step = 0; step < 3; step++)
-                      BullStepBar(
-                        labels: const ['Recipient', 'Amount', 'Confirm'],
-                        currentStep: step,
-                        semanticLabel: (index, label) =>
-                            'Step ${index + 1}: $label',
-                      ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(

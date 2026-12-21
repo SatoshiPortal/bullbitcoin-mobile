@@ -86,15 +86,14 @@ Everything under `lib/pages/` must compile for the browser, because the atlas re
 
 The public barrel groups components by role.
 
-**Buttons** — `BullButton`, `BullToolButton`, `BullTabMenuVerticalButton`,
-`BullViewerActionButton`.
+**Buttons** — `BullButton`, `BullViewerActionButton`.
 
 **Inputs** — `BullCheckbox`, `BullFilterChip`, `BullInputText`,
 `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `BullDropdown`,
 `BullSelectableList` + `BullSelectableListItem`, `BullMnemonicKeyboard`, `BullPinPad`,
 `BullAmountInputFormatter`, `BullLowerCaseTextFormatter`, `BullKeyboardActions`.
 
-**Controls** — `BullSegmented`, `BullSwipeAction`, `BullSwitch`.
+**Controls** — `BullSegmented`, `BullSwitch`.
 
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,
 `BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`, `BullLoader`
@@ -105,9 +104,8 @@ The public barrel groups components by role.
 
 **Data display** — `BullAddressText`, `BullBadge`, `BullInfoBar`,
 `BullLabelChip`, `BullStatTile`, `BullText`, `BullOptionsTag`,
-`BullInfoCard`, `BullAlertCard`, `BullPriceCard`,
-`BullBackupOptionCard`, `BullBorderedTile`, `BullTransactionDirectionBadge`,
-`BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, `BullConfirmationHeader`, and `BullConfirmationRow`.
+`BullInfoCard`, `BullAlertCard`, `BullBackupOptionCard`, `BullBorderedTile`,
+`BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, and `BullConfirmationRow`.
 
 **Overlays** — `BullBottomSheet`, `BullDialog`, `BullConfirmDialog`,
 `BullPickerSheet`, `BullInstructionsSheet`, `BullDisclosureLink`, and `BullDisclosureSheet`. Use `BullSheetContent` inside `BullBottomSheet.show` for a close action, non-scrollable body content the kit can scroll, and an optional pinned footer. `BullSheetContent` already handles the keyboard inset, so leave `avoidKeyboard` off on the route.

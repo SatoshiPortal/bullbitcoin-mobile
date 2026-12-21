@@ -114,32 +114,6 @@ m.Widget bullButtonLegacyUseCase(m.BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(name: 'Default', type: BullToolButton)
-m.Widget bullToolButtonUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullToolButton(
-      label: context.knobs.string(label: 'label', initialValue: 'Freeze'),
-      icon: BullIcons.acUnit,
-      onPressed: () {},
-      primary: context.knobs.boolean(label: 'primary'),
-      disabled: context.knobs.boolean(label: 'disabled'),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullSyncButton)
-m.Widget bullSyncButtonUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullSyncButton(
-      label: context.knobs.string(label: 'label', initialValue: 'Sync'),
-      syncing: context.knobs.boolean(label: 'syncing', initialValue: true),
-      onPressed: () {},
-    ),
-  );
-}
-
 @widgetbook.UseCase(name: 'Default', type: BullViewerActionButton)
 m.Widget bullViewerActionButtonUseCase(m.BuildContext context) {
   return _frame(
@@ -193,18 +167,6 @@ m.Widget bullSupportButtonUseCase(m.BuildContext context) {
   return _frame(
     context,
     BullSupportScope(onContactSupport: (context, {message}) {}, child: button),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullTabMenuVerticalButton)
-m.Widget bullTabMenuVerticalButtonUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullTabMenuVerticalButton(
-      icon: BullIcon(BullIcons.accountBalanceWallet, color: context.bull.text),
-      title: context.knobs.string(label: 'title', initialValue: 'Wallet'),
-      onTap: () {},
-    ),
   );
 }
 
@@ -275,12 +237,20 @@ m.Widget bullSelectionActionBarUseCase(m.BuildContext context) {
           initialValue: '2 selected',
         ),
         actions: [
-          BullToolButton(
+          BullButton.secondary(
             label: 'Freeze',
-            icon: BullIcons.acUnit,
+            size: BullButtonSize.small,
+            iconData: BullIcons.acUnit,
+            iconFirst: true,
             onPressed: () {},
           ),
-          BullToolButton(label: 'Tag', icon: BullIcons.sell, onPressed: () {}),
+          BullButton.secondary(
+            label: 'Tag',
+            size: BullButtonSize.small,
+            iconData: BullIcons.sell,
+            iconFirst: true,
+            onPressed: () {},
+          ),
         ],
       ),
     ),
@@ -317,45 +287,6 @@ m.Widget bullSegmentedDisabledUseCase(m.BuildContext context) {
         initialValue: 'Bitcoin',
         disabledItems: const {'Liquid'},
         onSelected: (_) {},
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullSwipeAction)
-m.Widget bullSwipeActionUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullSwipeAction(
-        actionLabel: 'Freeze',
-        actionIcon: BullIcons.acUnit,
-        actionColor: context.bull.info,
-        onAction: () {},
-        enabled: context.knobs.boolean(label: 'enabled', initialValue: true),
-        child: BullBorderedTile(
-          child: m.Column(
-            crossAxisAlignment: m.CrossAxisAlignment.start,
-            mainAxisSize: m.MainAxisSize.min,
-            children: [
-              BullText(
-                'Swipe me left',
-                style: context.bullType.body.copyWith(
-                  fontWeight: m.FontWeight.w500,
-                ),
-              ),
-              const Gap(BullSpacing.xxs),
-              BullText(
-                'to reveal the Freeze action',
-                style: context.bullType.label.copyWith(
-                  fontWeight: m.FontWeight.w400,
-                ),
-                color: context.bull.textMuted,
-              ),
-            ],
-          ),
-        ),
       ),
     ),
   );
@@ -804,33 +735,6 @@ m.Widget bullCopyFieldUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullReferenceNotice)
-m.Widget bullReferenceNoticeUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullReferenceNotice(
-        message: context.knobs.string(
-          label: 'message',
-          initialValue:
-              'Payment sent. The exchange reports that the payment deadline '
-              'for this order expired. Keep the transaction ID below and '
-              'contact support if the order is not updated.',
-        ),
-        reference:
-            '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b',
-        copiedMessage: 'Copied to clipboard',
-        actionLabel: context.knobs.string(
-          label: 'action label',
-          initialValue: 'Leave',
-        ),
-        onAction: () {},
-      ),
-    ),
-  );
-}
-
 @widgetbook.UseCase(name: 'Default', type: BullLabelChip)
 m.Widget bullLabelChipUseCase(m.BuildContext context) {
   return _frame(
@@ -851,19 +755,6 @@ m.Widget bullOptionsTagUseCase(m.BuildContext context) {
     context,
     BullOptionsTag(
       text: context.knobs.string(label: 'text', initialValue: 'NEW'),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullPriceCard)
-m.Widget bullPriceCardUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullPriceCard(
-      text: context.knobs.string(
-        label: 'text',
-        initialValue: '1 BTC = \$98,420',
-      ),
     ),
   );
 }
@@ -897,25 +788,6 @@ m.Widget bullStatTileUseCase(m.BuildContext context) {
       sub: '\$53,210',
       accent: context.bull.success,
     ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Incoming', type: BullTransactionDirectionBadge)
-m.Widget bullTxDirIncomingUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullTransactionDirectionBadge(
-      isIncoming: true,
-      isSwap: context.knobs.boolean(label: 'is swap'),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Outgoing', type: BullTransactionDirectionBadge)
-m.Widget bullTxDirOutgoingUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    const BullTransactionDirectionBadge(isIncoming: false),
   );
 }
 
