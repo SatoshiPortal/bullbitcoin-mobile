@@ -69,6 +69,11 @@ class VaultSelectedView extends StatelessWidget {
                       children: [
                         BullTextLink(
                           text: vault.id,
+                          copyValue: vault.id,
+                          copiedMessage: BullUiLocalizations.of(context)
+                              .copiedToClipboard,
+                          onLongPressHint: MaterialLocalizations.of(context)
+                              .copyButtonLabel,
                           onTap: () => unawaited(
                             BullBottomSheet.show<void>(
                               context: context,
@@ -251,11 +256,7 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
         ),
         body: Column(
           children: [
-            if (state.busy)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: BullSpacing.sm),
-                child: BullLoader.small(),
-              ),
+            BullFadingLinearProgress(trigger: state.busy),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -135,12 +135,15 @@ class _Loading extends StatelessWidget {
                 onBack: () => Navigator.maybePop(context),
               ),
             ),
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [const BullLoader.large()],
-                ),
+            const BullFadingLinearProgress(trigger: true),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BullShimmerBox(height: 120),
+                  BullShimmerLine(),
+                  BullShimmerLine(width: 180),
+                ],
               ),
             ),
           ],

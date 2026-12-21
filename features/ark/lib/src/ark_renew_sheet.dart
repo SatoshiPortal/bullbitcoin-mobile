@@ -189,12 +189,11 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
               color: context.bull.textMuted,
             ),
             const Gap(BullSpacing.md),
-            if (busy)
-              Semantics(
-                label: l10n.loading,
-                liveRegion: true,
-                child: const Center(child: BullLoader.small()),
-              ),
+            Semantics(
+              label: busy ? l10n.loading : null,
+              liveRegion: busy,
+              child: BullFadingLinearProgress(trigger: busy),
+            ),
             const Gap(BullSpacing.md),
             if (state case final ArkOperationFailed failed) ...[
               // Refused: why, in red, as the app shows it.

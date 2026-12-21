@@ -37,7 +37,7 @@ void main() {
       );
       expect(find.text(loc.pinCodeSecurityPinTitle), findsOneWidget);
       expect(find.byType(BullPinEntryShimmer), findsOneWidget);
-      expect(find.byType(BullLoader), findsNothing);
+      expect(find.byType(BullFadingLinearProgress), findsNothing);
       expect(find.byType(BullButton), findsNothing);
     });
 
@@ -46,11 +46,13 @@ void main() {
         tester,
         theme,
         initialState: _initial.copyWith(status: PinCodeSettingStatus.success),
+        settle: false,
       );
       expect(find.text(loc.pinCodeProcessing), findsOneWidget);
       expect(find.text(loc.pinCodeSettingUp), findsOneWidget);
-      final loader = find.byType(BullLoader);
-      expect(tester.getSize(loader), const Size.square(BullLoader.largeSize));
+      final progress = find.byType(BullFadingLinearProgress);
+      expect(progress, findsOneWidget);
+      expect(tester.widget<BullFadingLinearProgress>(progress).trigger, isTrue);
       expect(find.byType(BullButton), findsNothing);
     });
   }
@@ -86,6 +88,7 @@ Future<AccessLocalizations> _showProgress(
   Brightness theme, {
   required PinCodeSettingState initialState,
   Stream<PinCodeSettingState> states = const Stream.empty(),
+  bool settle = true,
 }) async {
   final bloc = _PinSetting();
   whenListen(bloc, states, initialState: initialState);
@@ -134,7 +137,12 @@ Future<AccessLocalizations> _showProgress(
   );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open PIN settings'));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
   return AccessLocalizations.of(
     tester.element(find.byType(PinCodeSettingFlow)),
   );

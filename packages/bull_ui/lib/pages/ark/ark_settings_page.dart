@@ -257,16 +257,24 @@ class _LoadingOrRetry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (loading) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullFadingLinearProgress(trigger: true),
+          BullShimmerLine(),
+          BullShimmerLine(width: 200),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.all(BullSpacing.xl),
       child: Center(
-        child: loading
-            ? const BullLoader.small()
-            : BullErrorState(
-                message: unavailable,
-                retryLabel: retry,
-                onRetry: onRetry,
-              ),
+        child: BullErrorState(
+          message: unavailable,
+          retryLabel: retry,
+          onRetry: onRetry,
+        ),
       ),
     );
   }

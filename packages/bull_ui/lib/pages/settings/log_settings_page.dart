@@ -79,12 +79,8 @@ class LogsLoadProgress extends StatelessWidget {
   const LogsLoadProgress({super.key, required this.loading});
 
   @override
-  Widget build(BuildContext context) => loading
-      ? const Padding(
-          padding: EdgeInsets.only(top: BullSpacing.xs),
-          child: Center(child: BullLoader.small()),
-        )
-      : const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      BullFadingLinearProgress(trigger: loading);
 }
 
 typedef LogLineData = ({

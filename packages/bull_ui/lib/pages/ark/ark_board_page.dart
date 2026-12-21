@@ -34,6 +34,13 @@ class ArkBoardPage extends StatelessWidget {
     return BullPageShell(
       title: data.title,
       onBack: onBack,
+      progress: review == null
+          ? null
+          : Semantics(
+              label: data.busy ? data.loadingLabel : null,
+              liveRegion: data.busy,
+              child: BullFadingLinearProgress(trigger: data.busy),
+            ),
       scrollable: review != null,
       body: review == null
           ? BullDetailsSkeleton(loadingLabel: data.loadingLabel, actionCount: 1)
@@ -61,25 +68,11 @@ class ArkBoardPage extends StatelessWidget {
             ),
       footer: review == null
           ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (data.busy) ...[
-                  Semantics(
-                    label: data.loadingLabel,
-                    liveRegion: true,
-                    child: const Center(child: BullLoader.small()),
-                  ),
-                  const Gap(BullSpacing.sm),
-                ],
-                BullActionStack(
-                  primary: BullStackAction(
-                    label: review.confirm,
-                    onPressed: data.busy ? null : onConfirm,
-                  ),
-                ),
-              ],
+          : BullActionStack(
+              primary: BullStackAction(
+                label: review.confirm,
+                onPressed: data.busy ? null : onConfirm,
+              ),
             ),
     );
   }

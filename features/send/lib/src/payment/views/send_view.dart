@@ -87,7 +87,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX,
         BullDropdown,
         BullFadingLinearProgress,
-        BullLoader,
         BullNotice,
         BullNoticeTone,
         BullStackAction,
@@ -1389,12 +1388,9 @@ class _SendAmountViewState extends State<SendAmountView> {
       body: Column(
         children: [
           BullFadingLinearProgress(
-            height: 3,
             trigger: context.select(
               (SendCubit cubit) => cubit.state.creatingSwap,
             ),
-            backgroundColor: context.appColors.background,
-            foregroundColor: context.appColors.primary,
           ),
           Expanded(
             child: BullKeyboardActions(
@@ -2266,7 +2262,10 @@ class SendSendingView extends StatelessWidget {
           child: Column(
             children: [
               const Gap(192),
-              const BullLoader.large(),
+              const SizedBox(
+                width: 160,
+                child: BullFadingLinearProgress(trigger: true),
+              ),
               const Gap(8),
               BullText(
                 context.loc.sendSending,

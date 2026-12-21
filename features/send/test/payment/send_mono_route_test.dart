@@ -1472,7 +1472,7 @@ void main() {
     // No sending page with the loader: the review holds the payment until
     // the transaction details take over with the payment animation.
     expect(find.byType(SendSendingView), findsNothing);
-    expect(find.byType(BullLoader), findsNothing);
+    expect(find.byType(BullFadingLinearProgress), findsNothing);
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
 
@@ -1495,7 +1495,7 @@ void main() {
     );
 
     expect(find.byType(SendSendingView), findsOneWidget);
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
   });
 
   testWidgets('mono Confirm starts one confirmation for repeated taps', (
@@ -2106,7 +2106,7 @@ void main() {
 
       // Its progress, retry and countdown live on the transaction details.
       expect(find.byType(SendSendingView), findsNothing);
-      expect(find.byType(BullLoader), findsNothing);
+      expect(find.byType(BullFadingLinearProgress), findsNothing);
       expect(
         tester.widget<BullButton>(find.byType(BullButton)).disabled,
         isTrue,
