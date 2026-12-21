@@ -1278,5 +1278,6 @@
   "exchangeSupportChatAttachAppLogsHint": "به پشتیبانی کمک می‌کند مشکل را پیدا کند",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "پیوست فایل",
-  "exchangeSupportChatAttachmentTooLarge": "این فایل خیلی بزرگ است. حداکثر ۱۰ مگابایت."
+  "exchangeSupportChatAttachmentTooLarge": "این فایل خیلی بزرگ است. حداکثر ۱۰ مگابایت.",
+  "exchangeLogOutBody": "در این دستگاه از صرافی خارج خواهید شد. سفارش‌های موجود، AutoBuy و خریدهای دوره‌ای لغو نمی‌شوند."
 }

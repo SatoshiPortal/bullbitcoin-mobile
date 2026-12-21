@@ -1239,5 +1239,6 @@
   "exchangeSupportChatAttachAppLogsHint": "ช่วยให้ฝ่ายสนับสนุนค้นหาปัญหาได้",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "แนบไฟล์",
-  "exchangeSupportChatAttachmentTooLarge": "ไฟล์นี้ใหญ่เกินไป จำกัดไม่เกิน 10 MB"
+  "exchangeSupportChatAttachmentTooLarge": "ไฟล์นี้ใหญ่เกินไป จำกัดไม่เกิน 10 MB",
+  "exchangeLogOutBody": "คุณจะออกจากระบบ exchange บนอุปกรณ์นี้ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก"
 }

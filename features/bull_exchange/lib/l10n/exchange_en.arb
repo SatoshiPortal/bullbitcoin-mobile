@@ -3890,5 +3890,9 @@
   "exchangeSupportChatAttachmentTooLarge": "This file is too large. The limit is 10 MB.",
   "@exchangeSupportChatAttachmentTooLarge": {
     "description": "Support chat: the picked file is over the 10 MB attachment limit"
+  },
+  "exchangeLogOutBody": "You will be logged out of the Exchange on this device. Existing orders, AutoBuy and recurring buys are not cancelled.",
+  "@exchangeLogOutBody": {
+    "description": "Exchange account: log out confirmation body"
   }
 }

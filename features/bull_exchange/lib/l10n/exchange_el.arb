@@ -1278,5 +1278,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Βοηθά την υποστήριξη να βρει το πρόβλημα",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Επισύναψη αρχείου",
-  "exchangeSupportChatAttachmentTooLarge": "Το αρχείο είναι πολύ μεγάλο. Μέγιστο 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "Το αρχείο είναι πολύ μεγάλο. Μέγιστο 10 MB.",
+  "exchangeLogOutBody": "Θα αποσυνδεθείς από το ανταλλακτήριο σε αυτή τη συσκευή. Οι υπάρχουσες εντολές, το AutoBuy και οι επαναλαμβανόμενες αγορές δεν ακυρώνονται."
 }

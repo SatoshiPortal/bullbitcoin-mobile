@@ -1170,5 +1170,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Pomůže podpoře najít problém",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Připojit soubor",
-  "exchangeSupportChatAttachmentTooLarge": "Soubor je příliš velký. Maximum je 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "Soubor je příliš velký. Maximum je 10 MB.",
+  "exchangeLogOutBody": "Na tomto zařízení budeš odhlášen/a z burzy. Stávající objednávky, AutoBuy a opakované nákupy se nezruší."
 }

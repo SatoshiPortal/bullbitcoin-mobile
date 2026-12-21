@@ -1148,5 +1148,6 @@
   "exchangeSupportChatAttachAppLogsHint": "지원팀이 문제를 찾는 데 도움이 됩니다",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "파일 첨부",
-  "exchangeSupportChatAttachmentTooLarge": "파일이 너무 큽니다. 최대 10MB까지 첨부할 수 있습니다."
+  "exchangeSupportChatAttachmentTooLarge": "파일이 너무 큽니다. 최대 10MB까지 첨부할 수 있습니다.",
+  "exchangeLogOutBody": "이 기기에서 거래소에서 로그아웃됩니다. 기존 주문, AutoBuy 및 반복 구매는 취소되지 않습니다."
 }

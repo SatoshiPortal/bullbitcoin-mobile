@@ -1281,5 +1281,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Support ko problem dhoondhne mein madad karta hai",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "File attach karein",
-  "exchangeSupportChatAttachmentTooLarge": "Yeh file bahut badi hai. Limit 10 MB hai."
+  "exchangeSupportChatAttachmentTooLarge": "Yeh file bahut badi hai. Limit 10 MB hai.",
+  "exchangeLogOutBody": "Is device par aap exchange se log out ho jayenge. Maujooda orders, AutoBuy aur recurring buys cancel nahi honge."
 }

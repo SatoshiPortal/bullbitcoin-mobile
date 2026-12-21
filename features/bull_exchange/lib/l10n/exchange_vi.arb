@@ -895,5 +895,6 @@
   "exchangeSupportChatAttachAppLogsHint": "Giúp bộ phận hỗ trợ tìm ra sự cố",
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Đính kèm tệp",
-  "exchangeSupportChatAttachmentTooLarge": "Tệp này quá lớn. Giới hạn là 10 MB."
+  "exchangeSupportChatAttachmentTooLarge": "Tệp này quá lớn. Giới hạn là 10 MB.",
+  "exchangeLogOutBody": "Bạn sẽ được đăng xuất khỏi sàn trên thiết bị này. Các lệnh hiện có, AutoBuy và giao dịch mua định kỳ sẽ không bị hủy."
 }
