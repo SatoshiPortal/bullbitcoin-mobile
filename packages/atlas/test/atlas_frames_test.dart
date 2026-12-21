@@ -5380,7 +5380,7 @@ void main() {
       find.byType(SwapAmountField),
     );
     expect(maxAfterReverse.isMax, isTrue);
-    expect(maxAfterReverse.amountController.text, '339600');
+    expect(maxAfterReverse.inputText, '339600');
     final amount = find.descendant(
       of: find.byType(SwapAmountField),
       matching: find.byType(EditableText),

@@ -3,6 +3,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountCurrency,
+        BullAmountInputValue,
         BullAmountScope,
         BullAmountSnapshot,
         BullAmountInput,
@@ -882,5 +883,51 @@ void main() {
     expect(find.textContaining('100,017'), findsNothing);
     expect(find.textContaining('468'), findsNothing);
     expect(find.textContaining('99,549'), findsNothing);
+  });
+
+  group('SwapAmountField', () {
+    Future<void> pump(
+      WidgetTester tester,
+      String inputText,
+      List<BullAmountInputValue> entries,
+    ) => tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: SwapAmountField(
+            canonicalUnit: BitcoinUnit.sats,
+            inputText: inputText,
+            readOnly: false,
+            defaultCurrencyCode: null,
+            isLiquid: false,
+            isMax: false,
+            maxLoading: false,
+            maxAmountSat: null,
+            currencies: const [],
+            onEntryChanged: entries.add,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('owns its controller and follows the supplied text', (
+      tester,
+    ) async {
+      final entries = <BullAmountInputValue>[];
+      await pump(tester, '1000', entries);
+      await tester.pump();
+      final field = find.byType(EditableText);
+      await tester.enterText(field, '2500');
+      await tester.pump();
+      expect(entries.last.isEdit, isTrue);
+      expect(entries.last.sats, BigInt.from(2500));
+      // The parent echoes what it was told: the typed text is kept.
+      await pump(tester, '2500', entries);
+      await tester.pump();
+      expect(tester.widget<EditableText>(field).controller.text, '2500');
+      // A change that did not come from typing replaces the field's text.
+      await pump(tester, '700', entries);
+      await tester.pump();
+      expect(tester.widget<EditableText>(field).controller.text, '700');
+    });
   });
 }

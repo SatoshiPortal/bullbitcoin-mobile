@@ -249,7 +249,7 @@ class _SwapFrameState extends State<SwapFrame> {
           ),
           amount: SwapAmountField(
             canonicalUnit: BitcoinUnit.sats,
-            amountController: _amount,
+            inputText: _amount.text,
             readOnly: _busy,
             defaultCurrencyCode: 'CAD',
             isLiquid: liquid,
@@ -267,6 +267,8 @@ class _SwapFrameState extends State<SwapFrame> {
             ],
             error: amountError,
             onEntryChanged: (entry) {
+              // The field owns its controller; the frame keeps the canonical sats.
+              if (entry.isEdit) _amount.text = entry.sats?.toString() ?? '';
               if (_busy || (!entry.isEdit && _amountValid == entry.isValid)) {
                 return;
               }

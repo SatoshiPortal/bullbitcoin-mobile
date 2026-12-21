@@ -6,13 +6,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SwapAmountInput extends StatelessWidget {
-  const SwapAmountInput({
-    super.key,
-    required this.amountController,
-    required this.focusNode,
-  });
+  const SwapAmountInput({super.key, required this.focusNode});
 
-  final TextEditingController amountController;
   final FocusNode focusNode;
 
   @override
@@ -32,7 +27,7 @@ class SwapAmountInput extends StatelessWidget {
     };
     return SwapAmountField(
       canonicalUnit: state.bitcoinUnit,
-      amountController: amountController,
+      inputText: state.amount,
       focusNode: focusNode,
       readOnly: state.continueClicked || state.isCreatingSwap,
       defaultCurrencyCode: state.fiatCurrencyCode,

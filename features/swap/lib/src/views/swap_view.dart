@@ -26,18 +26,10 @@ class SwapView extends StatefulWidget {
 class SwapPageState extends State<SwapView> {
   final _formKey = GlobalKey<FormState>();
   final _errorKey = GlobalKey();
-  final _amountController = TextEditingController();
   final _amountNode = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    _amountController.text = context.read<TransferBloc>().state.amount;
-  }
-
-  @override
   void dispose() {
-    _amountController.dispose();
     _amountNode.dispose();
     super.dispose();
   }
@@ -57,29 +49,16 @@ class SwapPageState extends State<SwapView> {
     final swapFailure = state.swapFailure ?? state.startError;
     final creationError = state.swapCreationException;
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<TransferBloc, TransferState>(
-          listenWhen: (previous, current) => previous.amount != current.amount,
-          listener: (context, state) {
-            if (state.amount != _amountController.text) {
-              _amountController.text = state.amount;
-            }
-          },
-        ),
-        BlocListener<TransferBloc, TransferState>(
-          // Continue is pinned, so a failure below the fold would go unseen.
-          listenWhen: (previous, current) =>
-              (current.swapCreationException != null ||
-                  current.swapFailure != null ||
-                  current.startError != null) &&
-              (current.swapCreationException !=
-                      previous.swapCreationException ||
-                  current.swapFailure != previous.swapFailure ||
-                  current.startError != previous.startError),
-          listener: (context, state) => _revealError(),
-        ),
-      ],
+    return BlocListener<TransferBloc, TransferState>(
+      // Continue is pinned, so a failure below the fold would go unseen.
+      listenWhen: (previous, current) =>
+          (current.swapCreationException != null ||
+              current.swapFailure != null ||
+              current.startError != null) &&
+          (current.swapCreationException != previous.swapCreationException ||
+              current.swapFailure != previous.swapFailure ||
+              current.startError != previous.startError),
+      listener: (context, state) => _revealError(),
       child: SwapPage(
         title: copy.swapTransferTitle,
         doneLabel: copy.doneButton,
@@ -96,10 +75,7 @@ class SwapPageState extends State<SwapView> {
               ? const SwapExternalAddressInput()
               : null,
         ),
-        amount: SwapAmountInput(
-          amountController: _amountController,
-          focusNode: _amountNode,
-        ),
+        amount: SwapAmountInput(focusNode: _amountNode),
         balance: const SwapBalanceRow(),
         consolidation: state.consolidationRequired
             ? BullNotice(
@@ -159,7 +135,7 @@ class SwapPageState extends State<SwapView> {
             : () {
                 final form = _formKey.currentState;
                 if (form == null || !form.validate()) return;
-                bloc.add(TransferEvent.swapCreated(_amountController.text));
+                bloc.add(TransferEvent.swapCreated(state.amount));
               },
       ),
     );

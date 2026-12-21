@@ -444,9 +444,9 @@ class SwapWalletPairField<T> extends StatelessWidget {
   }
 }
 
-class SwapAmountField extends StatelessWidget {
+class SwapAmountField extends StatefulWidget {
   final BitcoinUnit canonicalUnit;
-  final TextEditingController amountController;
+  final String inputText;
   final FocusNode? focusNode;
   final bool readOnly;
   final String? defaultCurrencyCode;
@@ -462,7 +462,7 @@ class SwapAmountField extends StatelessWidget {
   const SwapAmountField({
     super.key,
     required this.canonicalUnit,
-    required this.amountController,
+    required this.inputText,
     this.focusNode,
     required this.readOnly,
     required this.defaultCurrencyCode,
@@ -477,29 +477,52 @@ class SwapAmountField extends StatelessWidget {
   });
 
   @override
+  State<SwapAmountField> createState() => _SwapAmountFieldState();
+}
+
+class _SwapAmountFieldState extends State<SwapAmountField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.inputText,
+  );
+
+  @override
+  void didUpdateWidget(SwapAmountField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.inputText != _controller.text) {
+      _controller.text = widget.inputText;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => BullAmountInput(
     hero: true,
-    canonicalUnit: canonicalUnit,
-    amountController: amountController,
-    focusNode: focusNode,
-    readOnly: readOnly,
-    defaultCurrencyCode: defaultCurrencyCode,
-    isLiquid: isLiquid,
-    isMax: isMax,
-    maxLoading: maxLoading,
-    maxAmountSat: maxAmountSat,
+    canonicalUnit: widget.canonicalUnit,
+    amountController: _controller,
+    focusNode: widget.focusNode,
+    readOnly: widget.readOnly,
+    defaultCurrencyCode: widget.defaultCurrencyCode,
+    isLiquid: widget.isLiquid,
+    isMax: widget.isMax,
+    maxLoading: widget.maxLoading,
+    maxAmountSat: widget.maxAmountSat,
     currencies: [
-      for (final quote in currencies)
+      for (final quote in widget.currencies)
         BullAmountCurrency(
           code: quote.code,
           decimals: quote.decimals,
           price: quote.price,
           priceAt: quote.priceAt,
-          loading: quotesLoading,
+          loading: widget.quotesLoading,
         ),
     ],
-    onEntryChanged: onEntryChanged,
-    error: error,
+    onEntryChanged: widget.onEntryChanged,
+    error: widget.error,
   );
 }
 
