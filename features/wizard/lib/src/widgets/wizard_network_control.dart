@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullDialog,
+        BullConfirmDialog,
         BullListGroup,
         BullPickerChip,
         BullPickerItem,
@@ -67,26 +67,15 @@ class WizardNetworkControl extends StatelessWidget {
 }
 
 /// Asks before leaving mainnet; true when the user accepts the risk.
-Future<bool> confirmDeveloperNetwork(BuildContext context) async {
+Future<bool> confirmDeveloperNetwork(BuildContext context) {
   final loc = SettingsLocalizations.of(context);
-  final accepted = await BullDialog.show<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(loc.settingsDevModeWarningTitle),
-      content: Text(loc.settingsDevModeWarningMessage),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(loc.settingsDevModeUnderstandButton),
-        ),
-      ],
-    ),
+  return BullConfirmDialog.show(
+    context,
+    title: loc.settingsDevModeWarningTitle,
+    message: loc.settingsDevModeWarningMessage,
+    cancelLabel: MaterialLocalizations.of(context).cancelButtonLabel,
+    confirmLabel: loc.settingsDevModeUnderstandButton,
   );
-  return accepted == true;
 }
 
 /// The Screen Privacy and Network section appended to the settings step once
