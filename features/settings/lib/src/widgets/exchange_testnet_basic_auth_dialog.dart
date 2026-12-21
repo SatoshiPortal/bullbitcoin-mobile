@@ -3,7 +3,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullButtonSize,
         BullDialog,
+        BullSpacing,
         BullTextFormField,
+        BullThemeX,
         BullTypographyX,
         Gap;
 import 'package:settings/src/l10n.dart';
@@ -39,6 +41,7 @@ class _ExchangeTestnetBasicAuthDialogState
     extends State<_ExchangeTestnetBasicAuthDialog> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -66,61 +69,104 @@ class _ExchangeTestnetBasicAuthDialogState
         state.storedSettings?.activeNetwork != NetworkEnv.testnet) {
       return const SizedBox.shrink();
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.loc.exchangeTestnetBasicAuthTitle,
-          style: context.bullType.subtitle,
-        ),
-        const Gap(12),
-        Text(context.loc.exchangeTestnetBasicAuthDescription),
-        const Gap(16),
-        BullTextFormField(
-          labelText: context.loc.exchangeTestnetBasicAuthUsernameLabel,
-          controller: _usernameController,
-          autocorrect: false,
-          enableSuggestions: false,
-        ),
-        const Gap(12),
-        BullTextFormField(
-          labelText: context.loc.exchangeTestnetBasicAuthPasswordLabel,
-          controller: _passwordController,
-          autocorrect: false,
-          enableSuggestions: false,
-        ),
-        const Gap(16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            BullButton.secondary(
-              label: context.loc.exchangeTestnetBasicAuthClearButton,
-              onPressed: () async {
-                await context
-                    .read<SettingsCubit>()
-                    .setExchangeTestnetBasicAuth();
-                if (context.mounted) Navigator.of(context).pop();
-              },
-              size: BullButtonSize.small,
-              compact: true,
+    final colors = context.bull;
+    return Semantics(
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            namesRoute: true,
+            header: true,
+            child: Text(
+              context.loc.exchangeTestnetBasicAuthTitle,
+              style: context.bullType.subtitle,
             ),
-            const Gap(8),
-            BullButton.primary(
-              label: context.loc.exchangeTestnetBasicAuthSaveButton,
-              onPressed: () async {
-                await context.read<SettingsCubit>().setExchangeTestnetBasicAuth(
-                  username: _usernameController.text,
-                  password: _passwordController.text,
-                );
-                if (context.mounted) Navigator.of(context).pop();
-              },
-              size: BullButtonSize.small,
-              compact: true,
+          ),
+          const Gap(12),
+          Text(context.loc.exchangeTestnetBasicAuthDescription),
+          const Gap(16),
+          ExcludeSemantics(
+            child: Text(
+              context.loc.exchangeTestnetBasicAuthUsernameLabel,
+              style: context.bullType.caption.copyWith(color: colors.textMuted),
             ),
-          ],
-        ),
-      ],
+          ),
+          const Gap(BullSpacing.xs),
+          Semantics(
+            label: context.loc.exchangeTestnetBasicAuthUsernameLabel,
+            child: BullTextFormField(
+              controller: _usernameController,
+              autocorrect: false,
+              enableSuggestions: false,
+            ),
+          ),
+          const Gap(12),
+          ExcludeSemantics(
+            child: Text(
+              context.loc.exchangeTestnetBasicAuthPasswordLabel,
+              style: context.bullType.caption.copyWith(color: colors.textMuted),
+            ),
+          ),
+          const Gap(BullSpacing.xs),
+          Semantics(
+            label: context.loc.exchangeTestnetBasicAuthPasswordLabel,
+            child: BullTextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              suffix: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                tooltip: _obscurePassword
+                    ? context.loc.exchangeTestnetBasicAuthShowPasswordTooltip
+                    : context.loc.exchangeTestnetBasicAuthHidePasswordTooltip,
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+              ),
+            ),
+          ),
+          const Gap(16),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: BullSpacing.sm,
+            overflowSpacing: BullSpacing.sm,
+            children: [
+              BullButton.secondary(
+                label: context.loc.exchangeTestnetBasicAuthClearButton,
+                onPressed: () async {
+                  await context
+                      .read<SettingsCubit>()
+                      .setExchangeTestnetBasicAuth();
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+                size: BullButtonSize.small,
+                compact: true,
+              ),
+              BullButton.primary(
+                label: context.loc.exchangeTestnetBasicAuthSaveButton,
+                onPressed: () async {
+                  await context
+                      .read<SettingsCubit>()
+                      .setExchangeTestnetBasicAuth(
+                        username: _usernameController.text,
+                        password: _passwordController.text,
+                      );
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+                size: BullButtonSize.small,
+                compact: true,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

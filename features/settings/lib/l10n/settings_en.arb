@@ -840,5 +840,13 @@
   "settingsSearchFeeSourceKeywords": "fee source|Bitcoin fee source",
   "@settingsSearchFeeSourceKeywords": {
     "description": "Search aliases for the fee source, separated by |; retain former localized settings titles"
+  },
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Show password",
+  "@exchangeTestnetBasicAuthShowPasswordTooltip": {
+    "description": "Tooltip for the button that reveals the password in the testnet exchange credentials dialog"
+  },
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Hide password",
+  "@exchangeTestnetBasicAuthHidePasswordTooltip": {
+    "description": "Tooltip for the button that hides the password in the testnet exchange credentials dialog"
   }
 }
