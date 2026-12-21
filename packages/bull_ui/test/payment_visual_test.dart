@@ -5,6 +5,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/animations/payment_scenes.dart'
     show PaymentScenes, debugSetupGeometry;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<ByteData> raster(
@@ -64,6 +65,27 @@ void main() {
     final preparing = await frame(BullPaymentPhase.sending);
     final failed = await frame(BullPaymentPhase.failed);
     final ready = await frame(BullPaymentPhase.success);
+    final complete = await raster(
+      tester,
+      network: BullPaymentNetwork.appSetup,
+      phase: BullPaymentPhase.success,
+      elapsed: 3,
+      setup: BullAppSetupScene(
+        owners: [
+          for (var i = 0; i < 12; i++)
+            BullSetupOwner(
+              id: '$i',
+              label: '$i',
+              state: BullSetupOwnerState.admitted,
+            ),
+        ],
+        phases: const [],
+      ),
+    );
+    expect(
+      listEquals(ready.buffer.asUint8List(), complete.buffer.asUint8List()),
+      isTrue,
+    );
     for (final (x, y) in [(168, 217), (59, 413), (277, 413)]) {
       expect(pixel(preparing, x, y) & 0xff, lessThan(90));
       expect(pixel(failed, x, y) & 0xff, lessThan(90));

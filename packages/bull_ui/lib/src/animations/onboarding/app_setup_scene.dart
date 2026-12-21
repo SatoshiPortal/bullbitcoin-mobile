@@ -120,18 +120,19 @@ void _appSetup(
   BullSetupScene? previous,
 ) {
   const centre = Offset(168, 322);
-  final n = d.owners.length;
-  final inner = n < 5 ? 82.0 : 96.0;
+  final done = phase == BullPaymentPhase.success && !d.fault;
+  // Already-open stores can reach Ready without any owner events.
+  // Size the decorative arch before laying out its pillars and guides.
+  final decorative = done && d.owners.isEmpty;
+  final n = decorative ? 12 : d.owners.length;
+  final short = n > 0 && n <= 4;
+  final inner = short ? 82.0 : 96.0;
   final outer = n > 24 ? 132.0 : 122.0;
   final rowCount = n > 24 ? 2 : 1;
   final split = (n + 1) ~/ 2;
-  final done = phase == BullPaymentPhase.success && !d.fault;
-  final completeRing = n > 0 && d.admitted == n;
-  // Already-open stores can reach Ready without any owner events.
-  // Draw a decorative arch only on success, leaving the observed steps alone.
-  final stones = done && n == 0 ? 12 : n;
-  final finishing = done && (n == 0 || completeRing);
-  final pillarTop = stones == 0 ? 322.0 : 323.4;
+  final completeRing = decorative || n > 0 && d.admitted == n;
+  final finishing = done && completeRing;
+  final pillarTop = n == 0 ? 322.0 : 323.4;
   final fill = finishing ? _progress(e, _pillarStart, _archFlash) : 0.0;
   final flash = finishing
       ? _ease(_progress(e, _archFlash - .045, _archFlash)) *
@@ -212,7 +213,7 @@ void _appSetup(
     }
   }
   // Built-in springers carry short manifests up to the narrower working span.
-  if (n > 0 && n <= 4) {
+  if (short) {
     final left = _stoneAngles(0, n).$1;
     final right = n == 2 ? _stoneAngles(1, n).$2 : math.pi - left;
     for (final (a, b) in [(0.0, left), (right, math.pi)]) {
@@ -296,8 +297,8 @@ void _appSetup(
   c.restore();
   c.save();
   c.translate(3 * tilt * (done ? 1 - _out(e / .4) : 1), 0);
-  for (var i = 0; i < stones; i++) {
-    final owner = n == 0 ? null : d.owners[i];
+  for (var i = 0; i < n; i++) {
+    final owner = decorative ? null : d.owners[i];
     final state = owner?.state;
     final admitted = owner == null || owner.state.isAdmitted;
     if (state == BullSetupOwnerState.pending &&
@@ -306,13 +307,13 @@ void _appSetup(
     }
     final second = rowCount > 1 && i >= split;
     final count = rowCount == 1
-        ? stones
+        ? n
         : second
         ? n - split
         : split;
     final inner = second
         ? 116.0
-        : n < 5
+        : short
         ? 82.0
         : 96.0;
     final outer = rowCount == 1
