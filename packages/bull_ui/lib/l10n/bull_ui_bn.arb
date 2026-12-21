@@ -909,5 +909,11 @@
   "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট ফিয়াট মুদ্রা",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count}টি ব্লক পিছিয়ে} other{{count}টি ব্লক পিছিয়ে}}",
+  "silentDurationYears": "{count, plural, one{{count} বছর} other{{count} বছর}}",
+  "silentDurationMonths": "{count, plural, one{{count} মাস} other{{count} মাস}}",
+  "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+  "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}"
 }

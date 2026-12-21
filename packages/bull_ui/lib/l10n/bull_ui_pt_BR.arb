@@ -906,5 +906,11 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Moeda de fiat padrão",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} bloco atrás} other{{count} blocos atrás}}",
+  "silentDurationYears": "{count, plural, one{{count} ano} other{{count} anos}}",
+  "silentDurationMonths": "{count, plural, one{{count} mês} other{{count} meses}}",
+  "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
+  "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
+  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}"
 }

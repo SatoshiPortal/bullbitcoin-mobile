@@ -822,5 +822,11 @@
   "transactionListYesterday": "কালি",
   "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
   "silentPaymentSourceTaproot": "Taproot",
-  "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট fiat মুদ্ৰা"
+  "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট fiat মুদ্ৰা",
+  "silentScanBlocksBehind": "{count, plural, one{{count}টা ব্লক পিছত} other{{count}টা ব্লক পিছত}}",
+  "silentDurationYears": "{count, plural, one{{count} বছৰ} other{{count} বছৰ}}",
+  "silentDurationMonths": "{count, plural, one{{count} মাহ} other{{count} মাহ}}",
+  "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+  "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}"
 }

@@ -906,5 +906,11 @@
   "currencySettingsDefaultFiatCurrencyLabel": "پول نقد",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} بلاک عقب‌تر} other{{count} بلاک عقب‌تر}}",
+  "silentDurationYears": "{count, plural, one{{count} سال} other{{count} سال}}",
+  "silentDurationMonths": "{count, plural, one{{count} ماه} other{{count} ماه}}",
+  "silentDurationWeeks": "{count, plural, one{{count} هفته} other{{count} هفته}}",
+  "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
+  "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}"
 }

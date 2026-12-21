@@ -912,5 +912,11 @@
   "currencySettingsDefaultFiatCurrencyLabel": "Default fiat currency",
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
-  }
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} block peeche} other{{count} blocks peeche}}",
+  "silentDurationYears": "{count, plural, one{{count} saal} other{{count} saal}}",
+  "silentDurationMonths": "{count, plural, one{{count} mahina} other{{count} mahine}}",
+  "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
+  "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
+  "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}"
 }
