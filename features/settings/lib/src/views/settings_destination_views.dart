@@ -60,21 +60,17 @@ class _DangerZoneViewState extends State<DangerZoneView> {
     try {
       final cubit = context.read<SettingsCubit>();
       if (!enabled) {
-        final isSetUp = await cubit.refreshSpWalletSetup();
-        if (!context.mounted) return;
-        if (isSetUp != false) {
-          final loc = context.loc;
-          if (!await confirmSettingsChangeInSheet(
-            context,
-            title: loc.settingsSilentExperimentalOffTitle,
-            message: loc.settingsSilentExperimentalOffMessage,
-            confirmLabel: loc.settingsExperimentalTurnOff,
-            cancelLabel: loc.errorReportingCancelButton,
-          )) {
-            return;
-          }
-          if (!context.mounted) return;
+        final loc = context.loc;
+        if (!await confirmSettingsChangeInSheet(
+          context,
+          title: loc.settingsSilentExperimentalOffTitle,
+          message: loc.settingsSilentExperimentalOffMessage,
+          confirmLabel: loc.settingsExperimentalTurnOff,
+          cancelLabel: loc.errorReportingCancelButton,
+        )) {
+          return;
         }
+        if (!context.mounted) return;
         await cubit.setSilentExperimental(false);
         return;
       }
