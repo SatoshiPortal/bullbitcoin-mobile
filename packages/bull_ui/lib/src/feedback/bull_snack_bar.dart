@@ -15,7 +15,6 @@ class BullSnackBar {
   BullSnackBar._();
 
   static OverlayEntry? _entry;
-  static Timer? _timer;
   static _BullSnackBarWidgetState? _activeState;
 
   static const Duration _displayDuration = Duration(seconds: 3);
@@ -90,8 +89,6 @@ class BullSnackBar {
     );
     return () {
       if (!identical(_entry, entry)) return;
-      _timer?.cancel();
-      _timer = null;
       if (overlay.mounted) {
         _disposeEntryImmediate();
       } else {
@@ -112,7 +109,8 @@ class BullSnackBar {
     bool ignorePointer = false,
   }) {
     _disposeEntryImmediate();
-    final entry = OverlayEntry(
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (_) => Positioned(
         top: 0,
         left: 16,
@@ -127,7 +125,7 @@ class BullSnackBar {
             // the far edge of a forced full-width bar.
             child: Align(
               alignment: Alignment.topCenter,
-              child: _BullSnackBarWidget(content: content),
+              child: _BullSnackBarWidget(entry: entry, content: content),
             ),
           ),
         ),
@@ -135,7 +133,6 @@ class BullSnackBar {
     );
     _entry = entry;
     overlay.insert(entry);
-    _scheduleAutoDismiss();
     return entry;
   }
 
@@ -149,24 +146,16 @@ class BullSnackBar {
     }
   }
 
-  static void _completeDismiss() => _disposeEntryImmediate();
+  static void _completeDismiss(OverlayEntry entry) {
+    if (identical(_entry, entry)) {
+      _disposeEntryImmediate();
+    }
+  }
 
   static void _disposeEntryImmediate() {
-    _timer?.cancel();
-    _timer = null;
     final entry = _entry;
     if (entry != null && entry.mounted) entry.remove();
     _entry = null;
-  }
-
-  static void _scheduleAutoDismiss() {
-    _timer?.cancel();
-    _timer = Timer(_displayDuration, dismiss);
-  }
-
-  static void _pauseAutoDismiss() {
-    _timer?.cancel();
-    _timer = null;
   }
 }
 
@@ -195,14 +184,18 @@ class _BullSnackBarContent extends StatelessWidget {
           const SizedBox(width: 12),
         ],
         Flexible(
-          child: Text(
-            message,
-            // Centred in the pill, so a wrapped message stays balanced; with an
-            // action the message keeps to the start, next to it.
-            textAlign: hasAction ? TextAlign.start : TextAlign.center,
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: colors.text),
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              message,
+              // Centred in the pill, so a wrapped message stays balanced; with an
+              // action the message keeps to the start, next to it.
+              textAlign: hasAction ? TextAlign.start : TextAlign.center,
+              style: context.bullType.label
+                  .copyWith(fontWeight: FontWeight.w400)
+                  .copyWith(color: colors.text),
+            ),
           ),
         ),
         if (hasAction) ...[
@@ -224,8 +217,9 @@ class _BullSnackBarContent extends StatelessWidget {
 }
 
 class _BullSnackBarWidget extends StatefulWidget {
-  const _BullSnackBarWidget({required this.content});
+  const _BullSnackBarWidget({required this.entry, required this.content});
 
+  final OverlayEntry entry;
   final Widget content;
 
   @override
@@ -240,6 +234,7 @@ class _BullSnackBarWidgetState extends State<_BullSnackBarWidget>
   double _opacity = 0;
   bool _dismissing = false;
   late AnimationController _controller;
+  Timer? _autoDismissTimer;
 
   @override
   void initState() {
@@ -255,15 +250,33 @@ class _BullSnackBarWidgetState extends State<_BullSnackBarWidget>
       curve: Curves.easeOutCubic,
       duration: const Duration(milliseconds: 250),
     );
+    _scheduleAutoDismiss();
   }
 
   @override
   void dispose() {
+    _pauseAutoDismiss();
     if (BullSnackBar._activeState == this) {
       BullSnackBar._activeState = null;
     }
+    if (identical(BullSnackBar._entry, widget.entry)) {
+      BullSnackBar._entry = null;
+    }
     _controller.dispose();
     super.dispose();
+  }
+
+  void _scheduleAutoDismiss() {
+    _autoDismissTimer?.cancel();
+    _autoDismissTimer = Timer(BullSnackBar._displayDuration, () {
+      if (!mounted) return;
+      _beginDismiss(direction: const Offset(0, -1));
+    });
+  }
+
+  void _pauseAutoDismiss() {
+    _autoDismissTimer?.cancel();
+    _autoDismissTimer = null;
   }
 
   void _runAnim({
@@ -300,6 +313,7 @@ class _BullSnackBarWidgetState extends State<_BullSnackBarWidget>
   void _beginDismiss({required Offset direction}) {
     if (_dismissing) return;
     _dismissing = true;
+    _pauseAutoDismiss();
     final screen = MediaQuery.sizeOf(context);
     final target = Offset(
       direction.dx == 0
@@ -314,7 +328,7 @@ class _BullSnackBarWidgetState extends State<_BullSnackBarWidget>
       toOpacity: 0,
       curve: Curves.easeIn,
       duration: const Duration(milliseconds: 220),
-      onComplete: BullSnackBar._completeDismiss,
+      onComplete: () => BullSnackBar._completeDismiss(widget.entry),
     );
   }
 
@@ -325,13 +339,13 @@ class _BullSnackBarWidgetState extends State<_BullSnackBarWidget>
       curve: Curves.easeOutCubic,
       duration: const Duration(milliseconds: 220),
     );
-    BullSnackBar._scheduleAutoDismiss();
+    _scheduleAutoDismiss();
   }
 
   void _onDragStart() {
     if (_dismissing) return;
     _controller.stop(canceled: true);
-    BullSnackBar._pauseAutoDismiss();
+    _pauseAutoDismiss();
   }
 
   @override
