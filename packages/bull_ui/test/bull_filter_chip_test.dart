@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Center, InkWell;
 
 import 'test_app.dart';
 
@@ -89,5 +90,27 @@ void main() {
     final rect = tester.getRect(chip);
     await tester.tapAt(Offset(rect.center.dx, rect.top + 1));
     expect(selected, isTrue);
+  });
+
+  testWidgets('the ripple stays on the visible chip and a tap counts once', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      wrapWithTheme(
+        Center(
+          child: BullFilterChip.selectable(
+            label: 'Info',
+            selected: false,
+            onSelected: (_) => taps++,
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(InkWell)).height, lessThan(48));
+    expect(tester.getSize(find.byType(BullFilterChip)).height, 48);
+    await tester.tap(find.text('Info'));
+    expect(taps, 1);
   });
 }
