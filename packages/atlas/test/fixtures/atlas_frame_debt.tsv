@@ -458,12 +458,6 @@ pages/swap_restore_frame.dart	completedLabel	fixture-logic
 pages/swap_restore_frame.dart	emptyLabel	fixture-logic
 pages/swap_restore_frame.dart	recoverableTitle	fixture-logic
 pages/swap_restore_frame.dart	title	fixture-logic
-pages/swap_settings_frame.dart	StatefulBuilder	fixture-logic
-pages/swap_settings_frame.dart	hint	fixture-logic
-pages/swap_settings_frame.dart	label	fixture-logic
-pages/swap_settings_frame.dart	resetLabel	fixture-logic
-pages/swap_settings_frame.dart	saveLabel	fixture-logic
-pages/swap_settings_frame.dart	title	fixture-logic
 pages/swap_status_frame.dart	*	fixture-logic
 pages/swap_status_frame.dart	+	fixture-logic
 pages/swap_status_frame.dart	-	fixture-logic

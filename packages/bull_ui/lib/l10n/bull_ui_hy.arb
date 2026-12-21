@@ -366,5 +366,14 @@
   "autoswapMinimumThresholdErrorBtc": "Նվազագույն մնացորդի շեմը {amount} BTC է",
   "autoswapMinimumThresholdErrorSats": "Նվազագույն մնացորդի շեմը {amount} sats է",
   "autoswapTriggerBalanceError": "Առավելագույն մնացորդը պետք է լինի թիրախային մնացորդի առնվազն 2 անգամ չափով",
-  "autoswapMaximumFeeError": "Առավելագույն վճարի շեմը {threshold}% է"
+  "autoswapMaximumFeeError": "Առավելագույն վճարի շեմը {threshold}% է",
+  "swapSettingsAutoSwapDescription": "Մնացորդի աճի դեպքում միջոցները տեղափոխիր Instant-ից (Liquid) դեպի Bitcoin",
+  "autoswapSettingsTitle": "Ինքնաշխատ փոխանակման կարգավորումներ",
+  "swapSettingsAutoSwapSummary": "{trigger}-ից բարձր → պահել {target} · առավելագույնը {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Ընտրեք Bitcoin դրամապանակ",
+  "swapSettingsRouting": "Երթուղավորում",
+  "swapSettingsProviderOverride": "Մատակարարի ընտրություն",
+  "swapSettingsRecovery": "Վերականգնում",
+  "swapSettingsRecover": "Վերականգնել փոխանակումը",
+  "save": "Պահպանել"
 }

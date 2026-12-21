@@ -368,5 +368,17 @@
   "autoswapMinimumThresholdErrorBtc": "მინიმალური ბალანსის ზღვარია {amount} BTC",
   "autoswapMinimumThresholdErrorSats": "მინიმალური ბალანსის ზღვარია {amount} sats",
   "autoswapTriggerBalanceError": "მაქსიმალური ბალანსი უნდა იყოს სამიზნე ბალანსზე მინიმუმ 2-ჯერ მეტი",
-  "autoswapMaximumFeeError": "მაქსიმალური საკომისიოს ზღვარია {threshold}%"
+  "autoswapMaximumFeeError": "მაქსიმალური საკომისიოს ზღვარია {threshold}%",
+  "swapSettingsAutoSwapDescription": "ნაშთის გაზრდისას გადაიტანე თანხა Instant-იდან (Liquid) ბიტკოინში",
+  "autoswapSettingsTitle": "ავტომატური სვაპის პარამეტრები",
+  "swapSettingsAutoSwapSummary": "{trigger}-ზე მეტი → დატოვე {target} · მაქს. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "აირჩიეთ Bitcoin საფულე",
+  "swapSettingsRouting": "მარშრუტიზაცია",
+  "swapSettingsProviderOverride": "პროვაიდერის არჩევა",
+  "swapSettingsRecovery": "აღდგენა",
+  "swapSettingsRecover": "სვაპის აღდგენა",
+  "save": "შენახვა",
+  "@save": {
+    "description": "Generic save button label"
+  }
 }

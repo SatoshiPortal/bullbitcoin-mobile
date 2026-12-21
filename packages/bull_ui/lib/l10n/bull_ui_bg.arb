@@ -689,5 +689,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Премества средства от Instant (Liquid) към Bitcoin при висок баланс",
+  "autoswapSettingsTitle": "Настройки за автоматичен обмен",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "Над {trigger} → остават {target} · макс. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Изберете Bitcoin портфейл",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Маршрутизиране",
+  "swapSettingsProviderOverride": "Избор на доставчик",
+  "swapSettingsRecovery": "Възстановяване",
+  "swapSettingsRecover": "Възстановяване на обмен",
+  "save": "Запази"
 }

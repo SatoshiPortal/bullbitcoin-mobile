@@ -972,5 +972,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "انقل الأموال من المحفظة الفورية (Liquid) إلى بيتكوين عندما يرتفع الرصيد",
+  "autoswapSettingsTitle": "إعدادات المبادلة التلقائية",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "فوق {trigger} ← احتفظ بـ {target} · الحد الأقصى {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "اختيار محفظة بيتكوين",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "التوجيه",
+  "swapSettingsProviderOverride": "تحديد المزوّد",
+  "swapSettingsRecovery": "الاسترداد",
+  "swapSettingsRecover": "استرداد مبادلة",
+  "save": "أنقذ",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

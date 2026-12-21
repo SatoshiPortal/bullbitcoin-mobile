@@ -13,7 +13,8 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 Widget _app(Widget page) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
@@ -349,18 +350,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapsSettingsPage(
-          title: 'Swaps',
           onBack: () {},
-          autoSwapHeading: 'Auto swap',
-          routingHeading: 'Routing',
-          fallback: (
-            title: 'Fallback swap provider',
-            detail: 'Use another provider if Boltz is unavailable.',
-            value: false,
-            onChanged: (value) => changed = value,
-          ),
-          recoveryHeading: 'Recovery',
-          recovery: (title: 'Recover a swap', detail: null, onTap: () {}),
+          fallback: (value: false, onChanged: (value) => changed = value),
+          onRecover: () {},
         ),
       ),
     );
@@ -553,4 +545,60 @@ void main() {
     expect(wentBack, isTrue);
     await _checkActions(tester);
   });
+
+  for (final locale in const [
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    Locale('bn'),
+    Locale('ar'),
+  ]) {
+    testWidgets('settings summary keeps the app amount format in $locale', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: SwapsSettingsPage(
+            onBack: () {},
+            fallback: (value: false, onChanged: (_) {}),
+            autoSwap: (value: true, onChanged: (_) {}),
+            autoSwapEditor: (
+              triggerBalanceSats: 1234567,
+              targetBalanceSats: 100000,
+              feePercent: 1.5,
+              walletName: 'Secure Bitcoin',
+              onTap: () {},
+            ),
+            onRecover: () {},
+          ),
+        ),
+      );
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapsSettingsPage)),
+      );
+      final resolved = Localizations.localeOf(
+        tester.element(find.byType(SwapsSettingsPage)),
+      );
+      expect(resolved, locale);
+      expect(copy.localeName, locale.toString());
+      // The app's own call before the page owned the formatting.
+      final percent = (NumberFormat.percentPattern(
+        copy.localeName,
+      )..maximumFractionDigits = 2).format(0.015);
+      expect(
+        find.text(
+          copy.swapSettingsAutoSwapSummary(
+            FormatAmount.sats(1234567),
+            FormatAmount.sats(100000),
+            percent,
+            'Secure Bitcoin',
+          ),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 }

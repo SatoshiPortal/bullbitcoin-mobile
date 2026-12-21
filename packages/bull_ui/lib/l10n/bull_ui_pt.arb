@@ -446,5 +446,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Transfere fundos de Instant (Liquid) para Bitcoin quando o saldo for elevado",
+  "autoswapSettingsTitle": "Configurações de swap automático",
+  "swapSettingsAutoSwapSummary": "Acima de {trigger} → manter {target} · máx. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Selecione uma carteira Bitcoin",
+  "swapSettingsRouting": "Encaminhamento",
+  "swapSettingsProviderOverride": "Forçar fornecedor",
+  "swapSettingsRecovery": "Recuperação",
+  "swapSettingsRecover": "Recuperar um swap",
+  "save": "Salvar"
 }

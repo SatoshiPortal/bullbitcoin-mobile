@@ -856,5 +856,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "잔액이 커지면 Instant(Liquid)에서 비트코인으로 자금을 옮깁니다",
+  "autoswapSettingsTitle": "자동 스왑 설정",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} 초과 → {target} 유지 · 최대 {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Bitcoin 지갑 선택",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "경로 설정",
+  "swapSettingsProviderOverride": "제공업체 지정",
+  "swapSettingsRecovery": "복구",
+  "swapSettingsRecover": "스왑 복구"
 }

@@ -359,5 +359,14 @@
   "autoswapMinimumThresholdErrorBtc": "Ngưỡng số dư tối thiểu là {amount} BTC",
   "autoswapMinimumThresholdErrorSats": "Ngưỡng số dư tối thiểu là {amount} sats",
   "autoswapTriggerBalanceError": "Số dư tối đa phải ít nhất gấp 2 lần số dư mục tiêu",
-  "autoswapMaximumFeeError": "Ngưỡng phí tối đa là {threshold}%"
+  "autoswapMaximumFeeError": "Ngưỡng phí tối đa là {threshold}%",
+  "swapSettingsAutoSwapDescription": "Chuyển tiền từ Instant (Liquid) sang Bitcoin khi số dư tăng cao",
+  "autoswapSettingsTitle": "Cài đặt Auto Swap",
+  "swapSettingsAutoSwapSummary": "Trên {trigger} → giữ lại {target} · tối đa {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Chọn một ví Bitcoin",
+  "swapSettingsRouting": "Định tuyến",
+  "swapSettingsProviderOverride": "Chỉ định nhà cung cấp",
+  "swapSettingsRecovery": "Khôi phục",
+  "swapSettingsRecover": "Khôi phục một giao dịch hoán đổi",
+  "save": "Lưu"
 }

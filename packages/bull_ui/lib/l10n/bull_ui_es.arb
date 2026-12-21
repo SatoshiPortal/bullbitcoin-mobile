@@ -661,5 +661,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsTitle": "Intercambios",
+  "swapSettingsAutoSwapDescription": "Mueve fondos de Instant (Liquid) a Bitcoin cuando el saldo sea alto",
+  "autoswapSettingsTitle": "Configuración de intercambio automático",
+  "swapSettingsAutoSwapSummary": "Por encima de {trigger} → conserva {target} · máx. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Seleccione una billetera Bitcoin",
+  "swapSettingsRouting": "Enrutamiento",
+  "swapSettingsExchangeFallbackLabel": "Proveedor de intercambio de respaldo",
+  "swapSettingsExchangeFallbackDescription": "Los intercambios se realizan a través de Boltz. Cuando no se puede conectar con Boltz o no acepta el monto, un proveedor de confianza realiza el intercambio y retiene los fondos hasta que se complete.",
+  "swapSettingsProviderOverride": "Forzar proveedor",
+  "swapSettingsRouteOverrideAuto": "Automático",
+  "swapSettingsRouteOverrideBoltzOnly": "Solo Boltz",
+  "swapSettingsRouteOverrideExchangeOnly": "Solo de confianza",
+  "swapServerTitle": "Servidor de intercambios",
+  "swapServerDefault": "Predeterminado",
+  "swapSettingsRecovery": "Recuperación",
+  "swapSettingsRecover": "Recuperar un intercambio",
+  "swapServerSubtitle": "El servidor de Boltz que se usa para los intercambios sin confianza en esta red. Déjalo vacío para usar el predeterminado.",
+  "swapServerInvalid": "Introduce una dirección de servidor válida (p. ej., api.boltz.exchange/v2)",
+  "swapServerBasicAuthSubtitle": "Si el servidor pide autenticación HTTP básica, introdúcela aquí. Si no, deja ambos campos vacíos.",
+  "swapServerBasicAuthUsernameHint": "Usuario",
+  "swapServerBasicAuthPasswordHint": "Contraseña",
+  "save": "Guardar",
+  "swapServerReset": "Restablecer el predeterminado",
+  "swapServerTest": "Probar conexión",
+  "swapServerTesting": "Probando…",
+  "swapServerTestOkTitle": "Conectado",
+  "swapServerTestOk": "El servidor de swaps aceptó la solicitud. Los swaps pueden usarlo.",
+  "swapServerTestRejectedTitle": "Rechazado por el servidor",
+  "swapServerTestRejected": "El servidor de swaps rechazó la solicitud. Revisa el usuario y la contraseña.",
+  "swapServerTestUnreachableTitle": "Sin respuesta",
+  "swapServerTestUnreachable": "No se pudo conectar con el servidor de swaps. Revisa la dirección y tu conexión."
 }

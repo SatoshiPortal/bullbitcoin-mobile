@@ -965,5 +965,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "Bakiye yükseldiğinde varlıkları Instant (Liquid) cüzdanından Bitcoin’e aktar",
+  "autoswapSettingsTitle": "Otomatik Takas Ayarları",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} üzeri → {target} kalsın · en fazla {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Bir Bitcoin cüzdanı seçin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Yönlendirme",
+  "swapSettingsProviderOverride": "Sağlayıcıyı sabitle",
+  "swapSettingsRecovery": "Kurtarma",
+  "swapSettingsRecover": "Takas kurtar",
+  "save": "Kaydet",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

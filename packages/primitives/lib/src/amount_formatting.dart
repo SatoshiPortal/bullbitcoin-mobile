@@ -13,6 +13,12 @@ class FormatAmount {
     return currencyFormatter.format(satsAmount);
   }
 
+  /// A percentage of up to two decimals in [locale], as swap settings show it.
+  static String percent(double percent, {required String locale}) =>
+      (NumberFormat.percentPattern(
+        locale,
+      )..maximumFractionDigits = 2).format(percent / 100);
+
   /// Unsigned magnitude for a review, with no unit or trailing BTC zeros.
   ///
   /// A null visibility preference means the preferences are unavailable.

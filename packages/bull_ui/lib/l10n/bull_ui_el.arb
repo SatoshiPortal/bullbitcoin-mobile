@@ -969,5 +969,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "Μεταφορά χρημάτων από το Instant (Liquid) στο Bitcoin όταν αυξηθεί το υπόλοιπο",
+  "autoswapSettingsTitle": "Ρυθμίσεις αυτόματης ανταλλαγής",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "Πάνω από {trigger} → κράτησε {target} · μέγ. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Επιλέξτε ένα πορτοφόλι Bitcoin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Δρομολόγηση",
+  "swapSettingsProviderOverride": "Επιβολή παρόχου",
+  "swapSettingsRecovery": "Ανάκτηση",
+  "swapSettingsRecover": "Ανάκτηση ανταλλαγής",
+  "save": "Εξοικονομήστε",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

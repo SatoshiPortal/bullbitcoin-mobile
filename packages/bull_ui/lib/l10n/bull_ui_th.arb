@@ -939,5 +939,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "ย้ายเงินจาก Instant (Liquid) ไปยัง Bitcoin เมื่อยอดคงเหลือสูง",
+  "autoswapSettingsTitle": "การตั้งค่า Auto Swap",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "เกิน {trigger} → คงเหลือ {target} · สูงสุด {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "เลือกกระเป๋าสตางค์ Bitcoin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "การกำหนดเส้นทาง",
+  "swapSettingsProviderOverride": "ระบุผู้ให้บริการ",
+  "swapSettingsRecovery": "การกู้คืน",
+  "swapSettingsRecover": "กู้คืนสวอป",
+  "save": "บันทึก",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

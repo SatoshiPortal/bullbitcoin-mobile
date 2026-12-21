@@ -976,5 +976,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "Move fundos da Instant (Liquid) para Bitcoin quando o saldo aumenta",
+  "autoswapSettingsTitle": "Configurações do Auto Swap",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "Acima de {trigger} → manter {target} · máx. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Selecione uma carteira Bitcoin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Roteamento",
+  "swapSettingsProviderOverride": "Forçar provedor",
+  "swapSettingsRecovery": "Recuperação",
+  "swapSettingsRecover": "Recuperar um swap",
+  "save": "Salvar",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

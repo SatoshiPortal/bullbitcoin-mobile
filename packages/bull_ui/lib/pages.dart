@@ -257,12 +257,17 @@ export 'pages/move/swap_restore_page.dart'
     show SwapRestoreRowData, SwapRestorePage;
 export 'pages/move/swaps_settings_page.dart'
     show
-        SwapSettingAction,
-        SwapSettingChoice,
-        SwapSettingToggle,
+        SwapAutoSwapEditorData,
+        SwapProviderOverrideData,
+        SwapServerSettingData,
+        SwapSettingToggleData,
         SwapsSettingsPage;
 export 'pages/move/swap_server_editor_content.dart'
-    show SwapServerEditorContent, SwapServerEditorField, SwapServerTestContent;
+    show
+        SwapServerEditorContent,
+        SwapServerEditorField,
+        SwapServerTestContent,
+        SwapServerTestOutcome;
 export 'pages/move/swap_page.dart'
     show
         SwapAmountField,

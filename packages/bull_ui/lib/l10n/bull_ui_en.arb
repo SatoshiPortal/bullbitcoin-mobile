@@ -2619,5 +2619,143 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsTitle": "Swaps",
+  "@swapSettingsTitle": {
+    "description": "Title of the swap settings page and its row in wallet settings"
+  },
+  "swapSettingsAutoSwapDescription": "Move funds from Instant (Liquid) to Bitcoin when the balance gets large",
+  "@swapSettingsAutoSwapDescription": {
+    "description": "Explains the automatic Liquid to Bitcoin transfer"
+  },
+  "autoswapSettingsTitle": "Auto swap settings",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "Above {trigger} → keep {target} · max {fee} · {wallet}",
+  "@swapSettingsAutoSwapSummary": {
+    "description": "Published automatic swap thresholds, fee limit and recipient",
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      },
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapRecipientWalletPlaceholder": "Select a Bitcoin wallet",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Routing",
+  "@swapSettingsRouting": {
+    "description": "Heading for swap routing settings"
+  },
+  "swapSettingsExchangeFallbackLabel": "Fallback swap provider",
+  "@swapSettingsExchangeFallbackLabel": {
+    "description": "Switch label: use a trusted provider when Boltz cannot take the swap"
+  },
+  "swapSettingsExchangeFallbackDescription": "Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.",
+  "@swapSettingsExchangeFallbackDescription": {
+    "description": "Explains the fallback provider switch on the swap settings page"
+  },
+  "swapSettingsProviderOverride": "Provider override",
+  "@swapSettingsProviderOverride": {
+    "description": "Developer-only picker that pins swap routing to a provider"
+  },
+  "swapSettingsRouteOverrideAuto": "Auto",
+  "@swapSettingsRouteOverrideAuto": {
+    "description": "Swap provider option: Boltz first, trusted provider per the fallback setting"
+  },
+  "swapSettingsRouteOverrideBoltzOnly": "Boltz only",
+  "@swapSettingsRouteOverrideBoltzOnly": {
+    "description": "Swap provider option: always Boltz"
+  },
+  "swapSettingsRouteOverrideExchangeOnly": "Trusted only",
+  "@swapSettingsRouteOverrideExchangeOnly": {
+    "description": "Swap provider option: always the trusted provider"
+  },
+  "swapServerTitle": "Swap server",
+  "@swapServerTitle": {
+    "description": "Row and editor title for the Boltz server used by swaps"
+  },
+  "swapServerDefault": "Default",
+  "@swapServerDefault": {
+    "description": "Shown as the swap server value when the default Boltz server is used"
+  },
+  "swapSettingsRecovery": "Recovery",
+  "@swapSettingsRecovery": {
+    "description": "Heading for swap recovery"
+  },
+  "swapSettingsRecover": "Recover a swap",
+  "@swapSettingsRecover": {
+    "description": "Link to the swap recovery screen"
+  },
+  "swapServerSubtitle": "The Boltz server used for trustless swaps on this network. Leave empty for the default.",
+  "@swapServerSubtitle": {
+    "description": "Explains the swap server editor"
+  },
+  "swapServerInvalid": "Enter a valid server address (e.g. api.boltz.exchange/v2)",
+  "@swapServerInvalid": {
+    "description": "Error under the swap server input"
+  },
+  "swapServerBasicAuthSubtitle": "If the server asks for HTTP basic authentication, enter it here. Leave both empty otherwise.",
+  "@swapServerBasicAuthSubtitle": {
+    "description": "Explains the optional basic authentication fields of the swap server editor"
+  },
+  "swapServerBasicAuthUsernameHint": "Username",
+  "@swapServerBasicAuthUsernameHint": {
+    "description": "Hint of the swap server basic authentication username input"
+  },
+  "swapServerBasicAuthPasswordHint": "Password",
+  "@swapServerBasicAuthPasswordHint": {
+    "description": "Hint of the swap server basic authentication password input"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "swapServerReset": "Reset to default",
+  "@swapServerReset": {
+    "description": "Button that restores the default swap server"
+  },
+  "swapServerTest": "Test connection",
+  "@swapServerTest": {
+    "description": "Button that checks the swap server answers with the stored address and credentials"
+  },
+  "swapServerTesting": "Testing…",
+  "@swapServerTesting": {
+    "description": "Label of the swap server test button while the test runs"
+  },
+  "swapServerTestOkTitle": "Connected",
+  "@swapServerTestOkTitle": {
+    "description": "Title shown when the swap server test succeeded"
+  },
+  "swapServerTestOk": "The swap server accepted the request. Swaps can use it.",
+  "@swapServerTestOk": {
+    "description": "Detail shown when the swap server test succeeded"
+  },
+  "swapServerTestRejectedTitle": "Refused by the server",
+  "@swapServerTestRejectedTitle": {
+    "description": "Title shown when the swap server refused the test request, for example for wrong credentials"
+  },
+  "swapServerTestRejected": "The swap server rejected the request. Check the username and password.",
+  "@swapServerTestRejected": {
+    "description": "Detail shown when the swap server refused the test request"
+  },
+  "swapServerTestUnreachableTitle": "No answer",
+  "@swapServerTestUnreachableTitle": {
+    "description": "Title shown when the swap server test got no usable answer"
+  },
+  "swapServerTestUnreachable": "The swap server could not be reached. Check the address and your connection.",
+  "@swapServerTestUnreachable": {
+    "description": "Detail shown when the swap server test got no usable answer"
   }
 }

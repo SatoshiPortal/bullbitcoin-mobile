@@ -449,5 +449,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Переводит средства из Instant (Liquid) в Биткоин при высоком балансе",
+  "autoswapSettingsTitle": "Настройки автосвопа",
+  "swapSettingsAutoSwapSummary": "Выше {trigger} → оставить {target} · макс. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Выберите биткойн-кошелек",
+  "swapSettingsRouting": "Маршрутизация",
+  "swapSettingsProviderOverride": "Выбор провайдера",
+  "swapSettingsRecovery": "Восстановление",
+  "swapSettingsRecover": "Восстановить своп",
+  "save": "Сохранить"
 }

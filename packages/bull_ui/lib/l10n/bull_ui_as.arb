@@ -892,5 +892,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "বেলেঞ্চ বাঢ়িলে Instant (Liquid)ৰ পৰা Bitcoinলৈ ধন স্থানান্তৰ কৰক",
+  "autoswapSettingsTitle": "স্বয়ংক্ৰিয় Swap ছেটিংছ",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger}ৰ ওপৰত → {target} ৰাখক · সৰ্বাধিক {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "এটা Bitcoin ৱালেট বাছনি কৰক",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "ৰাউটিং",
+  "swapSettingsProviderOverride": "প্ৰদানকাৰী বাছনি",
+  "swapSettingsRecovery": "পুনৰুদ্ধাৰ",
+  "swapSettingsRecover": "এটা swap পুনৰুদ্ধাৰ কৰক",
+  "save": "সংৰক্ষণ কৰক",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

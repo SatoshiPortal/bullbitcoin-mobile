@@ -976,5 +976,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "وقتی موجودی زیاد شد، وجوه را از Instant (Liquid) به بیت‌کوین منتقل کن",
+  "autoswapSettingsTitle": "تنظیمات مبادله خودکار",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "بیش از {trigger} ← نگه‌داشتن {target} · حداکثر {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "کیف پول Bitcoin را انتخاب کنید",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "مسیریابی",
+  "swapSettingsProviderOverride": "انتخاب اجباری ارائه‌دهنده",
+  "swapSettingsRecovery": "بازیابی",
+  "swapSettingsRecover": "بازیابی مبادله",
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

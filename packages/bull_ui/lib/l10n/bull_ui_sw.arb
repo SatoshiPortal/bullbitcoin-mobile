@@ -359,5 +359,14 @@
   "autoswapMinimumThresholdErrorBtc": "Kikomo cha chini cha salio ni BTC {amount}",
   "autoswapMinimumThresholdErrorSats": "Kikomo cha chini cha salio ni sats {amount}",
   "autoswapTriggerBalanceError": "Salio la juu zaidi lazima liwe angalau mara 2 ya salio lengwa",
-  "autoswapMaximumFeeError": "Kikomo cha juu cha ada ni {threshold}%"
+  "autoswapMaximumFeeError": "Kikomo cha juu cha ada ni {threshold}%",
+  "swapSettingsAutoSwapDescription": "Hamisha fedha kutoka Instant (Liquid) hadi Bitcoin salio linapokuwa kubwa",
+  "autoswapSettingsTitle": "Mipangilio ya Auto Swap",
+  "swapSettingsAutoSwapSummary": "Zaidi ya {trigger} → baki na {target} · juu ya yote {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Chagua pochi ya Bitcoin",
+  "swapSettingsRouting": "Uelekezaji",
+  "swapSettingsProviderOverride": "Chagua mtoa huduma",
+  "swapSettingsRecovery": "Urejeshaji",
+  "swapSettingsRecover": "Rejesha swap",
+  "save": "Hifadhi"
 }

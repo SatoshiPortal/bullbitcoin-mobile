@@ -840,5 +840,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Při vyšším zůstatku přesune prostředky z Instant (Liquid) do Bitcoinu",
+  "autoswapSettingsTitle": "Nastavení automatického swapu",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "Nad {trigger} → ponechat {target} · max. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Vyberte peněženku Bitcoin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Směrování",
+  "swapSettingsProviderOverride": "Vynutit poskytovatele",
+  "swapSettingsRecovery": "Obnovení",
+  "swapSettingsRecover": "Obnovit swap"
 }

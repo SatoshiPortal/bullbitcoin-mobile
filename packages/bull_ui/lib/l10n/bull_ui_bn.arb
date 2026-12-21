@@ -979,5 +979,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "ব্যালেন্স বেড়ে গেলে Instant (Liquid) থেকে বিটকয়েনে তহবিল সরান",
+  "autoswapSettingsTitle": "স্বয়ংক্রিয় সোয়াপ সেটিংস",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} ছাড়ালে → রাখুন {target} · সর্বোচ্চ {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "একটি বিটকয়েন ওয়ালেট নির্বাচন করুন",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "রাউটিং",
+  "swapSettingsProviderOverride": "প্রদানকারী নির্বাচন",
+  "swapSettingsRecovery": "পুনরুদ্ধার",
+  "swapSettingsRecover": "একটি সোয়াপ পুনরুদ্ধার করুন",
+  "save": "সংরক্ষণ করুন",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

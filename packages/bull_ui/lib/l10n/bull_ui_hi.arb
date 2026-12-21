@@ -979,5 +979,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "बैलेंस बढ़ने पर Instant (Liquid) से बिटकॉइन में फ़ंड भेजें",
+  "autoswapSettingsTitle": "ऑटो स्वैप सेटिंग्स",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} से ऊपर → {target} रखें · अधिकतम {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "बिटकॉइन वॉलेट चुनें",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "रूटिंग",
+  "swapSettingsProviderOverride": "प्रदाता तय करें",
+  "swapSettingsRecovery": "रिकवरी",
+  "swapSettingsRecover": "स्वैप रिकवर करें",
+  "save": "सहेजें",
+  "@save": {
+    "description": "Generic save button label"
   }
 }

@@ -415,5 +415,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "余额较高时将资金从即时钱包（Liquid）转入比特币钱包",
+  "autoswapSettingsTitle": "Auto Swap 设置",
+  "swapSettingsAutoSwapSummary": "超过 {trigger} → 保留 {target} · 最高 {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "选择一个比特币钱包",
+  "swapSettingsRouting": "路由",
+  "swapSettingsProviderOverride": "指定服务商",
+  "swapSettingsRecovery": "恢复",
+  "swapSettingsRecover": "恢复兑换",
+  "save": "Save"
 }

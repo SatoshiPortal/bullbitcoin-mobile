@@ -422,5 +422,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Переміщує кошти з Instant (Liquid) у біткоїн, коли баланс зростає",
+  "autoswapSettingsTitle": "Налаштування автообміну",
+  "swapSettingsAutoSwapSummary": "Понад {trigger} → залишити {target} · макс. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Виберіть гаманець Bitcoin",
+  "swapSettingsRouting": "Маршрутизація",
+  "swapSettingsProviderOverride": "Вибір провайдера",
+  "swapSettingsRecovery": "Відновлення",
+  "swapSettingsRecover": "Відновити обмін",
+  "save": "Зберегти"
 }

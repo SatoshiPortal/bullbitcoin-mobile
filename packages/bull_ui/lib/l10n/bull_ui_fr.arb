@@ -673,5 +673,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsTitle": "Swaps",
+  "swapSettingsAutoSwapDescription": "Transfère des fonds d’Instant (Liquid) vers Bitcoin quand le solde devient élevé",
+  "autoswapSettingsTitle": "Paramètres d'Échange Automatique",
+  "swapSettingsAutoSwapSummary": "Au-delà de {trigger} → conserver {target} · max. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Sélectionnez un portefeuille Bitcoin",
+  "swapSettingsRouting": "Routage",
+  "swapSettingsExchangeFallbackLabel": "Fournisseur de swaps de secours",
+  "swapSettingsExchangeFallbackDescription": "Les swaps passent par Boltz. Si Boltz est inaccessible ou n’accepte pas le montant, un fournisseur de confiance effectue le swap à la place et conserve les fonds jusqu’à ce qu’il soit terminé.",
+  "swapSettingsProviderOverride": "Imposer un fournisseur",
+  "swapSettingsRouteOverrideAuto": "Automatique",
+  "swapSettingsRouteOverrideBoltzOnly": "Boltz uniquement",
+  "swapSettingsRouteOverrideExchangeOnly": "Confiance uniquement",
+  "swapServerTitle": "Serveur de swaps",
+  "swapServerDefault": "Par défaut",
+  "swapSettingsRecovery": "Récupération",
+  "swapSettingsRecover": "Récupérer un échange",
+  "swapServerSubtitle": "Serveur Boltz utilisé pour les swaps sans tiers de confiance sur ce réseau. Laissez ce champ vide pour utiliser le serveur par défaut.",
+  "swapServerInvalid": "Saisissez une adresse de serveur valide (p. ex. api.boltz.exchange/v2)",
+  "save": "Sauvegarder",
+  "swapServerReset": "Rétablir la valeur par défaut"
 }

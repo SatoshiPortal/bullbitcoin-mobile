@@ -1,5 +1,7 @@
+import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
+import 'package:bull_ui/pages.dart' show SwapServerTestOutcome;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
@@ -14,6 +16,12 @@ class AtlasWalletSession extends ChangeNotifier {
   bool _silentHasScanned = true;
   bool _electrumFees = false;
   final Map<String, String> _autoswapTyped = {};
+  bool _swapAutoSwap = true;
+  bool _swapFallback = false;
+  int _swapRouteOverride = 0;
+  SwapServerTestOutcome? _swapServerOutcome;
+  bool _swapServerTesting = false;
+  bool _swapServerEdited = false;
   final _frozen = <String, Set<String>>{
     demoBitcoinWalletId: {'sample-reserve'},
   };
@@ -27,12 +35,68 @@ class AtlasWalletSession extends ChangeNotifier {
 
   /// The text last typed in each autoswap field, by field name.
   Map<String, String> get autoswapTyped => Map.unmodifiable(_autoswapTyped);
+  bool get swapAutoSwap => _swapAutoSwap;
+  bool get swapFallback => _swapFallback;
+  int get swapRouteOverride => _swapRouteOverride;
+  SwapServerTestOutcome? get swapServerOutcome => _swapServerOutcome;
+  bool get swapServerTesting => _swapServerTesting;
+
+  /// The editor's fields changed after a test, so the test no longer applies.
+  bool get swapServerEdited => _swapServerEdited;
   String get feeSourceLabel => _electrumFees ? 'Electrum' : 'Mempool';
 
   /// Keeps the text typed in an autoswap field that no registered entry matches.
   void typeAutoswap(String field, String text) {
     if (_autoswapTyped[field] == text) return;
     _autoswapTyped[field] = text;
+    notifyListeners();
+  }
+
+  set swapAutoSwap(bool value) {
+    if (_swapAutoSwap == value) return;
+    _swapAutoSwap = value;
+    notifyListeners();
+  }
+
+  set swapFallback(bool value) {
+    if (_swapFallback == value) return;
+    _swapFallback = value;
+    notifyListeners();
+  }
+
+  set swapRouteOverride(int value) {
+    if (_swapRouteOverride == value) return;
+    _swapRouteOverride = value;
+    notifyListeners();
+  }
+
+  Future<void> testSwapServer() async {
+    _swapServerTesting = true;
+    _swapServerOutcome = null;
+    notifyListeners();
+    await simulateAtlasRefresh();
+    _swapServerTesting = false;
+    _swapServerOutcome = SwapServerTestOutcome.answered;
+    notifyListeners();
+  }
+
+  void editSwapServer() {
+    if (_swapServerEdited) return;
+    _swapServerEdited = true;
+    notifyListeners();
+  }
+
+  /// Back to the default server: the editor has no edit left to test.
+  void resetSwapServer() {
+    if (!_swapServerEdited && _swapServerOutcome == null) return;
+    _swapServerEdited = false;
+    _swapServerOutcome = null;
+    notifyListeners();
+  }
+
+  set swapServerOutcome(SwapServerTestOutcome? value) {
+    if (_swapServerOutcome == value) return;
+    _swapServerOutcome = value;
     notifyListeners();
   }
 

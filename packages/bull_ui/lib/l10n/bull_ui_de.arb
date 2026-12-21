@@ -563,5 +563,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapSettingsAutoSwapDescription": "Verschiebe Guthaben von Instant (Liquid) zu Bitcoin, wenn dein Guthaben steigt",
+  "autoswapSettingsTitle": "Auto-Swap-Einstellungen",
+  "swapSettingsAutoSwapSummary": "Über {trigger} → {target} behalten · max. {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Wähle eine Bitcoin-Wallet",
+  "swapSettingsRouting": "Routing",
+  "swapSettingsProviderOverride": "Anbieter festlegen",
+  "swapSettingsRecovery": "Wiederherstellung",
+  "swapSettingsRecover": "Einen Swap wiederherstellen",
+  "save": "Speichern"
 }

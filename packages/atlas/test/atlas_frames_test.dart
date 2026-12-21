@@ -19,7 +19,6 @@ import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:atlas/viewer/atlas_map_preview.dart';
-import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
@@ -5180,6 +5179,7 @@ void main() {
     await tester.pumpAndSettle();
     final editor = find.byType(SwapServerEditorContent);
     expect(editor, findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
     final test = find.text('Test connection');
     await tester.ensureVisible(test);
     await tester.tap(test);
@@ -5187,7 +5187,7 @@ void main() {
     final progress = tester.widget<SwapServerTestContent>(
       find.byType(SwapServerTestContent),
     );
-    expect(progress.label, 'Testing…');
+    expect(find.text('Testing…'), findsOneWidget);
     expect(progress.testing, isTrue);
     expect(progress.onTest, isNull);
     expect(progress.outcome, isNull);
@@ -5222,6 +5222,60 @@ void main() {
     await tester.tap(reset);
     await tester.pumpAndSettle();
     expect(find.byType(SwapServerEditorContent), findsNothing);
+
+    // Back on the default server the connection can be tested again.
+    await tester.ensureVisible(server);
+    await tester.tap(server);
+    await tester.pumpAndSettle();
+    expect(find.text('Connected'), findsNothing);
+    expect(
+      tester
+          .widget<SwapServerTestContent>(find.byType(SwapServerTestContent))
+          .onTest,
+      isNotNull,
+    );
+    await tester.tap(find.text('Test connection'));
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(find.text('Connected'), findsOneWidget);
+  });
+
+  testWidgets('swap server edit is dropped when the editor is reopened', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    final server = find.text('Swap server');
+    await tester.ensureVisible(server);
+    await tester.tap(server);
+    await tester.pumpAndSettle();
+    final editor = find.byType(SwapServerEditorContent);
+    await tester.enterText(
+      find.descendant(of: editor, matching: find.byType(TextField)).first,
+      'other.example',
+    );
+    await tester.pump();
+    expect(
+      tester
+          .widget<SwapServerTestContent>(find.byType(SwapServerTestContent))
+          .onTest,
+      isNull,
+    );
+    // Save closes the sheet; the next editor starts from the saved default.
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(editor, findsNothing);
+    await tester.ensureVisible(server);
+    await tester.tap(server);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SwapServerTestContent>(find.byType(SwapServerTestContent))
+          .onTest,
+      isNotNull,
+    );
   });
 
   testWidgets('swap supports valid changed amounts and blocks while quoting', (
@@ -5754,10 +5808,8 @@ void main() {
   testWidgets('merged swaps settings hides only the editor when switched off', (
     tester,
   ) async {
-    await pumpFrame(
-      tester,
-      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
-    );
+    final entry = entryOf('move-swap-settings');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
     final editor = find.text('Auto swap settings');
     expect(editor, findsOneWidget);
     await tester.tap(
@@ -5772,16 +5824,14 @@ void main() {
   });
 
   testWidgets('developer frame lets a provider be pinned', (tester) async {
-    await pumpFrame(
-      tester,
-      SwapSettingsFrame(entry: entryOf('move-swap-settings'), devMode: true),
-    );
+    await pumpVariant(tester, 'move-swap-settings', 'dev-mode');
     await tester.tap(find.text('Provider override'));
     await tester.pumpAndSettle();
     expect(find.text('Boltz only'), findsOneWidget);
     await tester.tap(find.text('Trusted only'));
     await tester.pumpAndSettle();
     expect(find.text('Trusted only'), findsOneWidget);
+    expect(find.text('Boltz only'), findsNothing);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (

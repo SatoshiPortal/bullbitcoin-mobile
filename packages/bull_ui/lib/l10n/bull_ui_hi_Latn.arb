@@ -982,5 +982,23 @@
         "type": "String"
       }
     }
+  },
+  "swapSettingsAutoSwapDescription": "Balance badhne par Instant (Liquid) se Bitcoin mein funds bhejein",
+  "autoswapSettingsTitle": "Auto Swap Settings",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} se upar → {target} rakhein · adhiktam {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Bitcoin wallet chuniye",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Routing",
+  "swapSettingsProviderOverride": "Provider tay karein",
+  "swapSettingsRecovery": "Recovery",
+  "swapSettingsRecover": "Swap recover karein",
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
   }
 }
