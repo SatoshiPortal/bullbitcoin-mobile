@@ -20,6 +20,8 @@ export 'src/animations/bull_payment_animation.dart';
 export 'src/animations/bull_payment_progress.dart';
 export 'src/animations/bull_payment_step_rail.dart';
 export 'src/animations/bull_payment_transition.dart';
+export 'src/animations/bull_refresh_mark.dart'
+    show BullRefreshInk, BullRefreshMark;
 export 'src/animations/recoverbull/bull_recoverbull_connection.dart';
 export 'src/animations/recoverbull/bull_recoverbull_vault.dart';
 
@@ -219,6 +221,7 @@ export 'src/feedback/bull_async_status.dart';
 export 'src/feedback/bull_fading_linear_progress.dart';
 export 'src/feedback/bull_refresh_indicator.dart'
     show BullPullableBody, BullRefreshIndicator, BullRefreshIndicatorState;
+export 'src/feedback/nfc_polling_animation.dart';
 export 'src/feedback/bull_shimmer.dart';
 export 'src/feedback/bull_loader.dart';
 export 'src/feedback/bull_success_animation.dart';

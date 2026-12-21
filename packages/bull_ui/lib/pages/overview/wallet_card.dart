@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
@@ -166,7 +165,7 @@ class WalletCard extends StatelessWidget {
                 right: 0,
                 child: BullFadingLinearProgress(
                   trigger: isSyncing,
-                  backgroundColor: context.appColors.transparent,
+                  backgroundColor: context.bull.transparent,
                   foregroundColor: colors.primary,
                   height: 2.5,
                 ),

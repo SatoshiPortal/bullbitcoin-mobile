@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 /// The receive amount step, shared by the Lightning entry and amount routes
@@ -32,7 +31,7 @@ class ReceiveAmountPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = context.bullType.caption.copyWith(
-      color: context.appColors.textMuted,
+      color: context.bull.textMuted,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,7 +57,7 @@ class ReceiveAmountPage extends StatelessWidget {
                         child: Text(
                           amountLabel.toUpperCase(),
                           style: context.bullType.sectionLabel.copyWith(
-                            color: context.appColors.textMuted,
+                            color: context.bull.textMuted,
                           ),
                         ),
                       ),
@@ -81,7 +80,7 @@ class ReceiveAmountPage extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: muted.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: context.appColors.primaryText,
+                                  color: context.bull.primaryText,
                                 ),
                               ),
                             ),
@@ -111,7 +110,7 @@ class ReceiveAmountPage extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   style: context.bullType.body.copyWith(
                                     fontWeight: FontWeight.w500,
-                                    color: context.appColors.error,
+                                    color: context.bull.error,
                                   ),
                                 ),
                               ),

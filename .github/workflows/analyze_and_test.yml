@@ -314,6 +314,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       # The gates below reference steps.setup.outcome — if this `id` is ever
       # renamed, the expression silently evaluates to '' and every check
@@ -336,9 +338,17 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
-      - name: bull_ui import boundary (coins/ui imports only package:bull_ui)
+      - name: bull_ui import boundary and UI consistency ratchet
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make bull-ui-check
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_REF="$(git merge-base HEAD "${{ github.event.pull_request.base.sha }}")"
+            echo "Comparing UI consistency ratchet against merge-base $BASE_REF"
+            make bull-ui-check UI_GATE_ARGS="--compare-ref $BASE_REF"
+          else
+            echo "Skipping UI consistency ratchet --compare-ref on ${{ github.event_name }} event"
+            make bull-ui-check
+          fi
 
       - name: dart fix should have nothing to suggest
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

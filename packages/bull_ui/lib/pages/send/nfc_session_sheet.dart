@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/feedback/nfc_polling_animation.dart';
 
 enum ColdcardImportModel {
   q('Coldcard Q'),

@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show AppBar, BackButton, Divider, PreferredSize, Scaffold, Size;
@@ -270,8 +269,8 @@ class SwapConfirmPage extends StatelessWidget {
         child: BullFadingLinearProgress(
           height: 3,
           trigger: confirming,
-          backgroundColor: context.appColors.onPrimary,
-          foregroundColor: context.appColors.primary,
+          backgroundColor: context.bull.onPrimary,
+          foregroundColor: context.bull.primary,
         ),
       ),
     ),
@@ -287,7 +286,7 @@ class SwapConfirmPage extends StatelessWidget {
                 transferLabel,
                 textAlign: .center,
                 style: context.bullType.body.copyWith(
-                  color: context.appColors.textMuted,
+                  color: context.bull.textMuted,
                 ),
               ),
               const Gap(4),
@@ -295,13 +294,13 @@ class SwapConfirmPage extends StatelessWidget {
                 amount,
                 textAlign: .center,
                 style: context.bullType.headline,
-                color: context.appColors.text,
+                color: context.bull.text,
               ),
               if (conversion case final conversion?)
                 Text(
                   conversion,
                   style: context.bullType.label.copyWith(
-                    color: context.appColors.textMuted,
+                    color: context.bull.textMuted,
                   ),
                   textAlign: .center,
                 ),
@@ -318,7 +317,7 @@ class SwapConfirmPage extends StatelessWidget {
                         style: context.bullType.body.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
-                        color: context.appColors.error,
+                        color: context.bull.error,
                         maxLines: 5,
                         textAlign: .center,
                       ),
@@ -326,7 +325,7 @@ class SwapConfirmPage extends StatelessWidget {
                       BullText(
                         error.message,
                         style: context.bullType.body,
-                        color: context.appColors.error,
+                        color: context.bull.error,
                         maxLines: 5,
                         textAlign: .center,
                       ),

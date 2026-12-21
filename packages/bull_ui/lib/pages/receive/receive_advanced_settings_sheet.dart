@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 class ReceiveAdvancedSettingsTile extends StatelessWidget {
@@ -107,9 +106,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
         if (messageError case final error?)
           Text(
             error,
-            style: context.bullType.label.copyWith(
-              color: context.appColors.error,
-            ),
+            style: context.bullType.label.copyWith(color: context.bull.error),
           ),
         // Earlier notes, as chips that fill the field.
         if (!messageReadOnly && suggestions.isNotEmpty)
@@ -169,7 +166,7 @@ class ReceiveWalletChoice extends StatelessWidget {
       if (label case final walletLabel?)
         BullBorderedTile(
           padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-          backgroundColor: context.appColors.surface,
+          backgroundColor: context.bull.surface,
           onTap: onPick,
           child: Row(
             children: [
@@ -177,8 +174,8 @@ class ReceiveWalletChoice extends StatelessWidget {
                 width: 4,
                 height: 48,
                 color: signsLocally
-                    ? context.appColors.onTertiary
-                    : context.appColors.secondary,
+                    ? context.bull.onTertiary
+                    : context.bull.secondary,
               ),
               const Gap(12),
               Expanded(child: Text(walletLabel, style: context.bullType.body)),
@@ -297,7 +294,7 @@ class ReceiveWalletField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
+    final colors = context.bull;
     return Semantics(
       button: true,
       label: caption,
@@ -376,7 +373,7 @@ class ReceiveAddressNumberRow extends StatelessWidget {
                   style: BullAddressGrid.style(
                     context,
                     compact: true,
-                  ).copyWith(height: 1.4, color: context.appColors.textMuted),
+                  ).copyWith(height: 1.4, color: context.bull.textMuted),
                 ),
             ],
           ),

@@ -3,7 +3,6 @@ import 'dart:ui' show SemanticsRole;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../src/animations/bull_refresh_mark.dart';
 import '../overview/wallet_refresh_body.dart';
 
 enum TransactionHistoryDirection { incoming, outgoing, transfer, exchange }

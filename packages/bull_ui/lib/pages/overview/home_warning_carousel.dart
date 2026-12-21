@@ -1,6 +1,5 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullCarousel, BullInfoCard, BullSizes;
+    show BullCarousel, BullInfoCard, BullSizes, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
 enum HomeWarningDestination { electrum, tor, swap }
@@ -66,8 +65,8 @@ class HomeWarningCarousel extends StatelessWidget {
     BullInfoCard(
       title: copy.title,
       description: copy.description,
-      tagColor: context.appColors.error,
-      bgColor: context.appColors.errorContainer,
+      tagColor: context.bull.error,
+      bgColor: context.bull.errorContainer,
       onTap: destination == null ? null : () => onOpen(destination),
     ),
   );
