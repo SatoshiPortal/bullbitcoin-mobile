@@ -101,3 +101,22 @@ The generator is isolated in `tools/app_icons` because its `cli_util ^0.4.1` con
 `make typography-check` rejects Material typography slot reads and the legacy `font` / `bullText` accessors in production Dart sources under `lib/`, `features/` and `packages/`. It parses Dart syntax, so multiline accesses and aliases cannot bypass the slot check; comments and strings do not trigger it. This is a syntax policy, not type resolution: any property with a Material slot name is rejected, including a similarly named non-UI property. Whole-theme reads through `TextTheme.of` are also rejected. Theme construction and `BullTypography.toTextTheme()` remain the Material integration boundary. Tests and generated outputs are excluded.
 
 The same tool contains the deterministic migration: `fvm dart tools/typography_roles.dart --write packages/bull_ui/lib` followed by `fvm dart tools/typography_roles.dart --write lib features packages/bull_ui_catalogue`. It derives all fifteen slot mappings from `BullTypography.toTextTheme()`, preserves weight overrides, adds the typography import and removes null-aware access on the non-null roles. It recognizes direct theme reads and local theme/style aliases; unknown receivers fail rather than guessing. Run `fvm dart fix --apply`, format changed files, and inspect the diff afterward. Normalize the theme first: the resolved projection test must pass before treating this migration as visually neutral.
+
+## UI consistency ratchet
+
+`make bull-ui-check` runs `tools/ui_consistency_gate.dart` over production Dart sources under `lib/`, `packages/*/lib/`, and `features/*/lib/` (excluding generated files and `build/`, `.dart_tool/`, `generated/`, `vendor/`, `target/` relative directories).
+
+Rules enforced per `(rule, relativePath)`:
+
+- `bull-ui-src-import`: importing or exporting `package:bull_ui/src/...` (including resolved relative and conditional URIs) outside `bull_ui` internals and barrels.
+- `app-theme-import`: importing or exporting `package:bull_ui/app_theme.dart` outside root `lib/` and allowed `bull_ui` theme/transition files.
+- `app-colors-access`: reading `.appColors` or `AppColors.<member>` outside allowed `bull_ui` theme/transition files (root `lib/` is not exempt).
+- `raw-overlay`: calling `showDialog` or `showSnackBar` outside `bull_ui` overlays/feedback (prefix-aware; ignores unrelated method receivers like `controller.showDialog()` and local homonyms).
+- `legacy-bull-button`: calling `BullButton.big` or `BullButton.small` (including prefixed calls) outside `bull_button.dart`.
+- `raw-text-form-field`: constructing `TextFormField` (including prefixed calls) outside `bull_ui` inputs.
+
+Both `tools/ui_consistency_baseline.tsv` and `tools/ui_consistency_fm_deferrals.tsv` act as **ceilings**: increases and unknown keys fail, while decreases print a `lower the baseline: <rule> <path> <old>→<new>` notice without failing so parallel PRs do not conflict. `ui_consistency_fm_deferrals.tsv` holds temporary ceilings for files owned by active Field Manual PRs.
+
+To lower the baseline after paying down debt, run `fvm dart tools/ui_consistency_gate.dart --print-actual` and update the affected rows in `tools/ui_consistency_baseline.tsv` (removing rows that reach 0).
+
+In CI on pull requests, `make bull-ui-check UI_GATE_ARGS="--compare-ref <merge-base>"` compares both TSVs against the PR merge base via `git show` and fails on any new key, any increased allowance, or any key moved from `baseline` into `fm_deferrals`. On push events, `--compare-ref` is skipped with a log notice.
