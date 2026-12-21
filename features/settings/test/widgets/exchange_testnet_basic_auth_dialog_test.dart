@@ -133,11 +133,43 @@ void main() {
         );
         expect(usernameField, findsOneWidget);
         expect(passwordField, findsOneWidget);
+
+        expect(
+          tester.getSemantics(usernameField),
+          isSemantics(isTextField: true, label: 'Username', value: 'alice'),
+        );
+        expect(
+          tester.getSemantics(passwordField),
+          isSemantics(isTextField: true, isObscured: true, label: 'Password'),
+        );
       } finally {
         handle.dispose();
       }
     },
   );
+
+  testWidgets('pops the dialog when testnet or superuser turns off', (
+    tester,
+  ) async {
+    await openDialog(tester);
+    expect(find.byType(Dialog), findsOneWidget);
+
+    const mainnetState = SettingsState(
+      storedSettings: SettingsEntity(
+        environment: Environment.mainnet,
+        bitcoinUnit: BitcoinUnit.btc,
+        language: Language.unitedStatesEnglish,
+        currencyCode: 'CAD',
+        hideAmounts: false,
+        isSuperuser: true,
+      ),
+    );
+    when(() => cubit.state).thenReturn(mainnetState);
+    states.add(mainnetState);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsNothing);
+  });
 
   testWidgets('does not overflow at textScaler 2.0 on a 320 dp wide screen', (
     tester,
