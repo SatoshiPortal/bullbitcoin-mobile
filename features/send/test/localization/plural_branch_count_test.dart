@@ -56,24 +56,6 @@ const _exemptions = <(String, String?, int)>{
   ('coinsSelectedCount', 'ar', 0),
   ('coinsSelectedCount', 'ar', 1),
   ('coinsSelectedCount', 'ar', 2),
-  // Known gap of the same family as the hard-coded branches: `gen-l10n` folds
-  // an explicit `=1` branch into the CLDR `one` category, which also covers
-  // zero in these locales, so a count of 0 renders the wording written for 1
-  // (`1 sélectionnée`). Closing it means replacing those `=1{1 …}` branches
-  // with `one{{count} …}`; it is tracked outside this guard, which still
-  // covers every other count and every other locale.
-  ('coinsSelectedCount', 'fa', 0),
-  ('coinsSelectedCount', 'fr', 0),
-  ('coinsSelectedCount', 'hi', 0),
-  ('coinsSelectedCount', 'hy', 0),
-  ('coinsSelectedCount', 'pt', 0),
-  ('coinsSelectedCount', 'pt_BR', 0),
-  ('silentScanBlocksBehind', 'fr', 0),
-  ('silentDurationYears', 'fr', 0),
-  ('silentDurationMonths', 'fr', 0),
-  ('silentDurationWeeks', 'fr', 0),
-  ('silentDurationDays', 'fr', 0),
-  ('silentDurationHours', 'fr', 0),
 };
 
 final _plural = RegExp(r'\{[^,{}]+,\s*plural\s*,');
@@ -125,22 +107,22 @@ void _expectCount({
   required Map<String, String Function(int)> messages,
 }) {
   final localeName = Intl.canonicalizedLocale(locale.toString());
+  final violations = <String>[];
   for (final entry in messages.entries) {
     for (final count in _counts) {
       if (_isExempt(entry.key, localeName, count)) continue;
       final text = entry.value(count);
       final expected = {count.toString(), _formatted(count, localeName)};
-      expect(
-        _digitRuns(text).any(expected.contains),
-        isTrue,
-        reason:
-            '$localeName ${entry.key}($count) renders "$text", which carries '
-            'no number equal to $count (${expected.join(' or ')}). A plural '
-            'branch that shows the count must render it from {count} instead '
-            'of a literal, because the same branch covers other counts.',
+      if (_digitRuns(text).any(expected.contains)) continue;
+      violations.add(
+        '${entry.key}($count) renders "$text", which carries no number equal '
+        'to $count (${expected.join(' or ')}); a plural branch that shows the '
+        'count must render it from {count} instead of a literal, because the '
+        'same branch covers other counts',
       );
     }
   }
+  expect(violations, isEmpty, reason: '$localeName plural branches:');
 }
 
 void main() {
