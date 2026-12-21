@@ -21,5 +21,22 @@
   "bip85EditAliasTooltip": "Επεξεργασία ψευδωνύμου",
   "bip85SaveAliasTooltip": "Αποθήκευση ψευδωνύμου",
   "bip85ShowEntropyTooltip": "Εμφάνιση παραγόμενης εντροπίας",
-  "bip85HideEntropyTooltip": "Απόκρυψη παραγόμενης εντροπίας"
+  "bip85HideEntropyTooltip": "Απόκρυψη παραγόμενης εντροπίας",
+  "bip85DetailsLink": "Λεπτομέρειες",
+  "bip85DetailsTitle": "Λεπτομέρειες παραγωγής",
+  "bip85AliasLabel": "Ψευδώνυμο",
+  "bip85AliasHint": "Εισαγάγετε ένα ψευδώνυμο",
+  "bip85NoAlias": "Κανένα",
+  "bip85PathLabel": "Διαδρομή παραγωγής",
+  "bip85TypeLabel": "Τύπος",
+  "bip85IndexLabel": "Δείκτης",
+  "bip85StatusLabel": "Κατάσταση",
+  "bip85EntropyLabel": "Παραγόμενη εντροπία",
+  "bip85StatusActive": "Ενεργό",
+  "bip85StatusInactive": "Ανενεργό",
+  "bip85StatusRevoked": "Ανακλημένο",
+  "bip85ActivateButton": "Επανενεργοποίηση",
+  "bip85TypeDice": "Ζάρια",
+  "bip85TypeBackupMoney": "Αντίγραφο πορτοφολιού",
+  "bip85TypeBackupData": "Αντίγραφο δεδομένων"
 }

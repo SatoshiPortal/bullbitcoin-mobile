@@ -21,5 +21,22 @@
   "bip85EditAliasTooltip": "उपनाम संपादित करें",
   "bip85SaveAliasTooltip": "उपनाम सहेजें",
   "bip85ShowEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी दिखाएं",
-  "bip85HideEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी छिपाएं"
+  "bip85HideEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी छिपाएं",
+  "bip85DetailsLink": "विवरण",
+  "bip85DetailsTitle": "व्युत्पत्ति विवरण",
+  "bip85AliasLabel": "उपनाम",
+  "bip85AliasHint": "एक उपनाम दर्ज करें",
+  "bip85NoAlias": "कोई नहीं",
+  "bip85PathLabel": "व्युत्पत्ति पथ",
+  "bip85TypeLabel": "प्रकार",
+  "bip85IndexLabel": "अनुक्रमणिका",
+  "bip85StatusLabel": "स्थिति",
+  "bip85EntropyLabel": "व्युत्पन्न एन्ट्रॉपी",
+  "bip85StatusActive": "सक्रिय",
+  "bip85StatusInactive": "निष्क्रिय",
+  "bip85StatusRevoked": "निरस्त",
+  "bip85ActivateButton": "पुनः सक्रिय करें",
+  "bip85TypeDice": "पासा",
+  "bip85TypeBackupMoney": "वॉलेट बैकअप",
+  "bip85TypeBackupData": "डेटा बैकअप"
 }

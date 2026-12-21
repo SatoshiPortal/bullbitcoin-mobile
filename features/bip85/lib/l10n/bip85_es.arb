@@ -19,5 +19,22 @@
   "bip85EditAliasTooltip": "Editar alias",
   "bip85SaveAliasTooltip": "Guardar alias",
   "bip85ShowEntropyTooltip": "Mostrar entropía derivada",
-  "bip85HideEntropyTooltip": "Ocultar entropía derivada"
+  "bip85HideEntropyTooltip": "Ocultar entropía derivada",
+  "bip85DetailsLink": "Detalles",
+  "bip85DetailsTitle": "Detalles de derivación",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Introduce un alias",
+  "bip85NoAlias": "Ninguno",
+  "bip85PathLabel": "Ruta de derivación",
+  "bip85TypeLabel": "Tipo",
+  "bip85IndexLabel": "Índice",
+  "bip85StatusLabel": "Estado",
+  "bip85EntropyLabel": "Entropía derivada",
+  "bip85StatusActive": "Activo",
+  "bip85StatusInactive": "Inactivo",
+  "bip85StatusRevoked": "Revocado",
+  "bip85ActivateButton": "Reactivar",
+  "bip85TypeDice": "Dados",
+  "bip85TypeBackupMoney": "Copia de cartera",
+  "bip85TypeBackupData": "Copia de datos"
 }

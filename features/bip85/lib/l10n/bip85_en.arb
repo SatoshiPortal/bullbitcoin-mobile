@@ -67,5 +67,73 @@
   "bip85HideEntropyTooltip": "Hide derived entropy",
   "@bip85HideEntropyTooltip": {
     "description": "Tooltip for the button that hides the derived BIP85 entropy"
+  },
+  "bip85DetailsLink": "Details",
+  "@bip85DetailsLink": {
+    "description": "Hyperlink label on a BIP85 list row to open the derivation detail sheet"
+  },
+  "bip85DetailsTitle": "Derivation details",
+  "@bip85DetailsTitle": {
+    "description": "Fallback title of the BIP85 derivation detail bottom sheet when no alias is set"
+  },
+  "bip85AliasLabel": "Alias",
+  "@bip85AliasLabel": {
+    "description": "Label for the alias row and input field on the BIP85 detail sheet"
+  },
+  "bip85AliasHint": "Enter an alias",
+  "@bip85AliasHint": {
+    "description": "Placeholder hint for the BIP85 derivation alias text input"
+  },
+  "bip85NoAlias": "None",
+  "@bip85NoAlias": {
+    "description": "Placeholder shown when a BIP85 derivation has no alias"
+  },
+  "bip85PathLabel": "Derivation path",
+  "@bip85PathLabel": {
+    "description": "Label for the BIP85 derivation path row in the detail table"
+  },
+  "bip85TypeLabel": "Type",
+  "@bip85TypeLabel": {
+    "description": "Label for the BIP85 application type row in the detail table"
+  },
+  "bip85IndexLabel": "Index",
+  "@bip85IndexLabel": {
+    "description": "Label for the BIP85 derivation index row in the detail table"
+  },
+  "bip85StatusLabel": "Status",
+  "@bip85StatusLabel": {
+    "description": "Label for the BIP85 derivation status row in the detail table"
+  },
+  "bip85EntropyLabel": "Derived entropy",
+  "@bip85EntropyLabel": {
+    "description": "Label for the derived entropy section on the BIP85 detail sheet"
+  },
+  "bip85StatusActive": "Active",
+  "@bip85StatusActive": {
+    "description": "Status badge label for an active BIP85 derivation"
+  },
+  "bip85StatusInactive": "Inactive",
+  "@bip85StatusInactive": {
+    "description": "Status badge label for an inactive BIP85 derivation"
+  },
+  "bip85StatusRevoked": "Revoked",
+  "@bip85StatusRevoked": {
+    "description": "Status badge label for a revoked BIP85 derivation"
+  },
+  "bip85ActivateButton": "Reactivate",
+  "@bip85ActivateButton": {
+    "description": "Primary action button label to reactivate a revoked BIP85 derivation"
+  },
+  "bip85TypeDice": "Dice",
+  "@bip85TypeDice": {
+    "description": "Human-readable label for a BIP85 dice derivation application"
+  },
+  "bip85TypeBackupMoney": "Wallet backup",
+  "@bip85TypeBackupMoney": {
+    "description": "Human-readable label for a BIP85 wallet backup derivation application"
+  },
+  "bip85TypeBackupData": "Data backup",
+  "@bip85TypeBackupData": {
+    "description": "Human-readable label for a BIP85 data backup derivation application"
   }
 }

@@ -14,5 +14,22 @@
   "bip85EditAliasTooltip": "编辑别名",
   "bip85SaveAliasTooltip": "保存别名",
   "bip85ShowEntropyTooltip": "显示派生的熵",
-  "bip85HideEntropyTooltip": "隐藏派生的熵"
+  "bip85HideEntropyTooltip": "隐藏派生的熵",
+  "bip85DetailsLink": "详情",
+  "bip85DetailsTitle": "派生详情",
+  "bip85AliasLabel": "别名",
+  "bip85AliasHint": "输入别名",
+  "bip85NoAlias": "无",
+  "bip85PathLabel": "派生路径",
+  "bip85TypeLabel": "类型",
+  "bip85IndexLabel": "索引",
+  "bip85StatusLabel": "状态",
+  "bip85EntropyLabel": "派生熵",
+  "bip85StatusActive": "已启用",
+  "bip85StatusInactive": "未启用",
+  "bip85StatusRevoked": "已撤销",
+  "bip85ActivateButton": "重新启用",
+  "bip85TypeDice": "骰子",
+  "bip85TypeBackupMoney": "钱包备份",
+  "bip85TypeBackupData": "数据备份"
 }

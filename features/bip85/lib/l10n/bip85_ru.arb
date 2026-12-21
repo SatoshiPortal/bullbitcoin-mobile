@@ -18,5 +18,22 @@
   "bip85EditAliasTooltip": "Изменить псевдоним",
   "bip85SaveAliasTooltip": "Сохранить псевдоним",
   "bip85ShowEntropyTooltip": "Показать производную энтропию",
-  "bip85HideEntropyTooltip": "Скрыть производную энтропию"
+  "bip85HideEntropyTooltip": "Скрыть производную энтропию",
+  "bip85DetailsLink": "Подробнее",
+  "bip85DetailsTitle": "Детали деривации",
+  "bip85AliasLabel": "Псевдоним",
+  "bip85AliasHint": "Введите псевдоним",
+  "bip85NoAlias": "Нет",
+  "bip85PathLabel": "Путь деривации",
+  "bip85TypeLabel": "Тип",
+  "bip85IndexLabel": "Индекс",
+  "bip85StatusLabel": "Статус",
+  "bip85EntropyLabel": "Производная энтропия",
+  "bip85StatusActive": "Активна",
+  "bip85StatusInactive": "Неактивна",
+  "bip85StatusRevoked": "Отозвана",
+  "bip85ActivateButton": "Активировать снова",
+  "bip85TypeDice": "Кости",
+  "bip85TypeBackupMoney": "Резервная копия кошелька",
+  "bip85TypeBackupData": "Резервная копия данных"
 }
