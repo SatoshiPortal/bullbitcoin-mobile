@@ -1,14 +1,8 @@
 {
   "@@locale": "it",
   "save": "Salva",
-  "copyDialogButton": "Copia",
   "delete": "Elimina",
-  "transactionListLoadingTransactions": "Caricamento delle transazioni...",
-  "receiveQRCode": "Codice QR",
   "cancel": "Annulla",
-  "transactionStatusPending": "In attesa",
-  "transactionListYesterday": "Ieri",
-  "transactionListToday": "Oggi",
   "amountLabel": "Importo",
   "oopsSomethingWentWrong": "Ops! Qualcosa non va",
   "retry": "Riprova",
@@ -16,19 +10,7 @@
     "description": "Generic retry button label"
   },
   "viewerTapToCopy": "Tocca per copiare",
-  "viewerViewInExplorer": "Visualizza nell'explorer",
   "transactionViewerTitle": "ID transazione",
   "viewerCopyLink": "Copiare link",
-  "coinsTitle": "Monete",
-  "@coinsTitle": {
-    "description": "Title of the Coins (UTXO) screen"
-  },
-  "copiedToClipboard": "Copiato negli appunti",
-  "transactionListPending": "In attesa",
-  "silentIncomingPayment": "Pagamento in entrata",
-  "silentShare": "Condividi",
-  "silentTransactionStatus": "Stato",
-  "silentNetworkName": "Silent Payments",
-  "silentPaymentSourceSp": "Pagamento silenzioso",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentNetworkName": "Silent Payments"
 }

@@ -869,5 +869,49 @@
   },
   "merchantMapSearchHint": "جستجوی مکان‌ها",
   "viewsPageTitle": "Views",
+  "coinsTitle": "سکه‌ها",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "کد QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "اشتراک‌گذاری",
+  "copyDialogButton": "کپی رایت",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "پرداخت ورودی",
+  "silentTransactionStatus": "وضعیت",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "بارگذاری معاملات ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "امتناع",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "امروز",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "دیروز",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "پرداخت خاموش",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "پول نقد",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count} بلاک عقب‌تر} other{{count} بلاک عقب‌تر}}",
+  "silentDurationYears": "{count, plural, one{{count} سال} other{{count} سال}}",
+  "silentDurationMonths": "{count, plural, one{{count} ماه} other{{count} ماه}}",
+  "silentDurationWeeks": "{count, plural, one{{count} هفته} other{{count} هفته}}",
+  "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
+  "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
   "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی"
 }

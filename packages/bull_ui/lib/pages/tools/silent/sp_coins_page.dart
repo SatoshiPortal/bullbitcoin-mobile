@@ -1,15 +1,18 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
 
-typedef SpCoinRowData = ({
-  String amount,
-  String subtitle,
-  Widget badge,
-  IconData statusIcon,
-  Color statusColor,
-  String statusLabel,
-  VoidCallback? onTap,
-  String? tapLabel,
+enum SpCoinSourceDisplay { sp, segwit, taproot, other }
+
+enum SpCoinStatusDisplay { unconfirmed, unspent, spent }
+
+typedef SpCoinItem = ({
+  int amountSat,
+  String txId,
+  int vout,
+  int? blockHeight,
+  SpCoinSourceDisplay source,
+  SpCoinStatusDisplay status,
 });
 
 class SpBadge extends StatelessWidget {
@@ -28,67 +31,114 @@ class SpBadge extends StatelessWidget {
 }
 
 class SpCoinsPage extends StatelessWidget {
-  final String title;
-  final String emptyLabel;
-  final List<SpCoinRowData> coins;
+  final List<SpCoinItem> coins;
   final VoidCallback? onBack;
 
-  const SpCoinsPage({
-    super.key,
-    required this.title,
-    required this.emptyLabel,
-    required this.coins,
-    this.onBack,
-  });
+  const SpCoinsPage({super.key, required this.coins, this.onBack});
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    appBar: AppBar(
-      forceMaterialTransparency: true,
-      automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(title: title, onBack: onBack),
-    ),
-    body: SafeArea(
-      child: coins.isEmpty
-          ? Center(
-              child: Text(
-                emptyLabel,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.textMuted,
-                ),
-              ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BullSpacing.page,
-                vertical: BullSpacing.sm,
-              ),
-              itemCount: coins.length,
-              separatorBuilder: (context, _) => Divider(
-                height: BullSizes.borderHairline,
-                thickness: BullSizes.borderHairline,
-                color: context.bull.outlineVariant,
-              ),
-              itemBuilder: (context, index) {
-                final coin = coins[index];
-                return BullListRow(
-                  leading: coin.badge,
-                  title: coin.subtitle,
-                  value: coin.amount,
-                  showChevron: false,
-                  onTap: coin.onTap,
-                  tapLabel: coin.tapLabel,
-                  trailing: Tooltip(
-                    message: coin.statusLabel,
-                    child: BullIcon(
-                      coin.statusIcon,
-                      size: 20,
-                      color: coin.statusColor,
-                    ),
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullScaffold(
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        automaticallyImplyLeading: false,
+        flexibleSpace: BullTopBar(
+          title: loc.coinsTitle,
+          onBack: onBack ?? () => Navigator.maybePop(context),
+        ),
+      ),
+      body: SafeArea(
+        child: coins.isEmpty
+            ? Center(
+                child: Text(
+                  loc.silentCoinsEmpty,
+                  style: context.bullType.body.copyWith(
+                    color: context.bull.textMuted,
                   ),
-                );
-              },
-            ),
-    ),
-  );
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.sm,
+                ),
+                itemCount: coins.length,
+                separatorBuilder: (context, _) => Divider(
+                  height: BullSizes.borderHairline,
+                  thickness: BullSizes.borderHairline,
+                  color: context.bull.outlineVariant,
+                ),
+                itemBuilder: (context, index) =>
+                    _row(context, loc, coins[index]),
+              ),
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, BullUiLocalizations loc, SpCoinItem coin) {
+    final colors = context.bull;
+    final (badgeLabel, badgeColor) = switch (coin.source) {
+      SpCoinSourceDisplay.sp => (loc.silentCoinSourceSp, colors.success),
+      SpCoinSourceDisplay.segwit => (
+        loc.silentCoinSourceSegwit,
+        colors.primary,
+      ),
+      SpCoinSourceDisplay.taproot => (
+        loc.silentCoinSourceTaproot,
+        colors.tertiary,
+      ),
+      SpCoinSourceDisplay.other => (
+        loc.silentCoinSourceOther,
+        colors.textMuted,
+      ),
+    };
+    final (icon, iconColor, statusLabel) = switch (coin.status) {
+      SpCoinStatusDisplay.unconfirmed => (
+        BullIcons.schedule,
+        colors.textMuted,
+        loc.silentUnconfirmed,
+      ),
+      SpCoinStatusDisplay.unspent => (
+        BullIcons.checkCircle,
+        colors.success,
+        loc.silentCoinStatusUnspent,
+      ),
+      SpCoinStatusDisplay.spent => (
+        BullIcons.removeCircleOutline,
+        colors.textMuted,
+        loc.silentCoinStatusSpent,
+      ),
+    };
+    final outpoint = '${coin.txId}:${coin.vout}';
+    final subtitle = loc.silentCoinSubtitle(
+      StringFormatting.truncateMiddle(
+        outpoint,
+        head: 10,
+        tail: 8,
+        placeholder: '…',
+      ),
+      coin.blockHeight != null
+          ? loc.silentBlockLabel('${coin.blockHeight}')
+          : loc.silentUnconfirmed,
+    );
+    return BullListRow(
+      leading: SpBadge(label: badgeLabel, color: badgeColor),
+      title: subtitle,
+      value: FormatAmount.sats(coin.amountSat),
+      showChevron: false,
+      tapLabel: loc.viewerTapToCopy,
+      onTap: () => BullIdentifierSheet.show(
+        context,
+        title: loc.coinsTitle,
+        value: outpoint,
+        copyLabel: loc.copyDialogButton,
+        copiedMessage: loc.copiedToClipboard,
+      ),
+      trailing: Tooltip(
+        message: statusLabel,
+        child: BullIcon(icon, size: 20, color: iconColor),
+      ),
+    );
+  }
 }

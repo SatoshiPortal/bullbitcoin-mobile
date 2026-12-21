@@ -800,5 +800,34 @@
   "merchantMapRetry": "পুনৰ চেষ্টা কৰক",
   "merchantMapSearchHint": "ঠাই বিচাৰক",
   "viewsPageTitle": "Views",
+  "coinsTitle": "কইন",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR কোড",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "শ্বেয়াৰ কৰক",
+  "copyDialogButton": "কপি কৰক",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "অহা পৰিশোধ",
+  "silentTransactionStatus": "স্থিতি",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "লেনদেন লোড হৈ আছে...",
+  "transactionStatusPending": "অপেক্ষাৰত",
+  "transactionListToday": "আজি",
+  "transactionListYesterday": "কালি",
+  "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট fiat মুদ্ৰা",
+  "silentScanBlocksBehind": "{count, plural, one{{count}টা ব্লক পিছত} other{{count}টা ব্লক পিছত}}",
+  "silentDurationYears": "{count, plural, one{{count} বছৰ} other{{count} বছৰ}}",
+  "silentDurationMonths": "{count, plural, one{{count} মাহ} other{{count} মাহ}}",
+  "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+  "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক"
 }

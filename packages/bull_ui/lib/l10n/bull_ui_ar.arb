@@ -871,5 +871,43 @@
   },
   "merchantMapSearchHint": "ابحث عن أماكن",
   "viewsPageTitle": "Views",
+  "coinsTitle": "العملات",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR Code",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "مشاركة",
+  "copyDialogButton": "نسخ",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "دفعة واردة",
+  "silentTransactionStatus": "الحالة",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "صفقات النقل.",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "معلقة",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "اليوم",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "أمس",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "دفعة صامتة",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "العملة الافتراضية",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
   "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة"
 }

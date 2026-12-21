@@ -838,5 +838,43 @@
   "merchantMapTitle": "แผนที่",
   "merchantMapSearchHint": "ค้นหาสถานที่",
   "viewsPageTitle": "Views",
+  "coinsTitle": "เหรียญ",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "รหัส QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "แชร์",
+  "copyDialogButton": "คัดลอก",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "การชำระเงินขาเข้า",
+  "silentTransactionStatus": "สถานะ",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "โหลดการทําธุรกรรม ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "สิ้นสุด",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "วันนี้",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "สุดท้าย",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "เปลี่ยนสกุลเงิน",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่"
 }

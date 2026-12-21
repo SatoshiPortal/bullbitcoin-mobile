@@ -1,6 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'sp_backend_form_section.dart';
+
+enum SpScanStartDisplay { fromNow, earlierBlock }
+
 /// The read-only network of a Silent Payments wallet, shown in its server
 /// sheet: the network is fixed by the active app network.
 class SpSetupNetwork extends StatelessWidget {
@@ -17,73 +21,99 @@ class SpSetupNetwork extends StatelessWidget {
 /// New Silent Payments wallet (prototype `sp-setup`): how the wallet history
 /// starts, the servers it uses and the Create action.
 class SpSetupPage extends StatelessWidget {
-  final String title;
-  final String headline;
   final bool isBusy;
-  final Widget scanStart;
-  final String serversLabel;
-  final Widget servers;
+  final bool isCreating;
+  final SpScanStartDisplay scanStart;
+  final ValueChanged<SpScanStartDisplay>? onScanStartChanged;
+  final List<SpServerRowData> servers;
+  final VoidCallback? onEditServers;
+  final VoidCallback? onCreate;
   final String? error;
-  final Widget submit;
   final VoidCallback? onBack;
 
   const SpSetupPage({
     super.key,
-    required this.title,
-    required this.headline,
     required this.isBusy,
+    required this.isCreating,
     required this.scanStart,
-    required this.serversLabel,
+    required this.onScanStartChanged,
     required this.servers,
-    required this.submit,
+    required this.onEditServers,
+    required this.onCreate,
     this.error,
     this.onBack,
   });
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: title,
-    onBack: onBack ?? () => Navigator.maybePop(context),
-    progress: isBusy ? const Center(child: BullLoader.small()) : null,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Gap(BullSpacing.xs),
-        Semantics(
-          header: true,
-          child: Text(
-            headline,
-            style: context.bullType.pageTitle.copyWith(
-              color: context.bull.text,
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullPageShell(
+      title: loc.silentNetworkName,
+      onBack: onBack ?? () => Navigator.maybePop(context),
+      progress: isBusy ? const Center(child: BullLoader.small()) : null,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Gap(BullSpacing.xs),
+          Semantics(
+            header: true,
+            child: Text(
+              loc.silentSetupTitle,
+              style: context.bullType.pageTitle.copyWith(
+                color: context.bull.text,
+              ),
             ),
           ),
-        ),
-        const Gap(BullSpacing.xs),
-        scanStart,
-        BullSectionHeader(
-          title: serversLabel,
-          padding: const EdgeInsetsDirectional.only(
-            top: BullSpacing.lg,
-            bottom: BullSpacing.xxs,
+          const Gap(BullSpacing.xs),
+          SpScanStartOptions(
+            label: loc.silentSetupScanStartLabel,
+            selected: scanStart.index,
+            onChanged: onScanStartChanged == null
+                ? null
+                : (index) => onScanStartChanged?.call(
+                    SpScanStartDisplay.values[index],
+                  ),
+            options: [
+              (
+                title: loc.silentSetupScanFromNowTitle,
+                subtitle: loc.silentSetupScanFromNowSubtitle,
+              ),
+              (
+                title: loc.silentSetupScanEarlierTitle,
+                subtitle: loc.silentSetupScanEarlierSubtitle,
+              ),
+            ],
           ),
-        ),
-        servers,
-        if (error case final message?) ...[
-          const Gap(BullSpacing.md),
-          BullText(
-            message,
-            role: BullTextRole.body,
-            fontWeight: FontWeight.w500,
-            color: context.bull.error,
-            textAlign: TextAlign.center,
-            maxLines: 5,
+          BullSectionHeader(
+            title: loc.silentServerSection,
+            padding: const EdgeInsetsDirectional.only(
+              top: BullSpacing.lg,
+              bottom: BullSpacing.xxs,
+            ),
           ),
+          SpServerRows(servers: servers, onTap: onEditServers),
+          if (error case final message?) ...[
+            const Gap(BullSpacing.md),
+            BullText(
+              message,
+              role: BullTextRole.body,
+              fontWeight: FontWeight.w500,
+              color: context.bull.error,
+              textAlign: TextAlign.center,
+              maxLines: 5,
+            ),
+          ],
+          const Gap(BullSpacing.lg),
         ],
-        const Gap(BullSpacing.lg),
-      ],
-    ),
-    footer: submit,
-  );
+      ),
+      footer: BullButton.primary(
+        label: loc.silentCreateButton,
+        uppercase: true,
+        loading: isCreating,
+        onPressed: onCreate,
+      ),
+    );
+  }
 }
 
 /// The wallet history choice (prototype `sp-setup` "Wallet history"): one row

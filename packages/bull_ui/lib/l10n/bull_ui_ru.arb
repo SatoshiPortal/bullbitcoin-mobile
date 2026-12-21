@@ -390,5 +390,28 @@
   },
   "merchantMapSearchHint": "Поиск мест",
   "viewsPageTitle": "Views",
+  "coinsTitle": "Монеты",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Код QR",
+  "silentShare": "Поделиться",
+  "copyDialogButton": "Копировать",
+  "silentIncomingPayment": "Входящий платёж",
+  "silentTransactionStatus": "Статус",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Загрузка транзакций...",
+  "transactionStatusPending": "Завершение",
+  "transactionListToday": "Сегодня",
+  "transactionListYesterday": "Вчера",
+  "silentPaymentSourceSp": "Тихий платёж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "По умолчанию фиатная валюта",
+  "silentScanBlocksBehind": "{count, plural, one{Отстаёт на {count} блок} few{Отстаёт на {count} блока} many{Отстаёт на {count} блоков} other{Отстаёт на {count} блока}}",
+  "silentDurationYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} года}}",
+  "silentDurationMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "silentDurationWeeks": "{count, plural, one{{count} неделю} few{{count} недели} many{{count} недель} other{{count} недели}}",
+  "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
   "merchantMapFilterTooltip": "Фильтровать места по категории"
 }

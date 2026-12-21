@@ -327,5 +327,22 @@
   "merchantMapRetry": "Thử lại",
   "merchantMapSearchHint": "Tìm địa điểm",
   "viewsPageTitle": "Views",
+  "coinsTitle": "Đồng coin",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Mã QR",
+  "silentShare": "Chia sẻ",
+  "copyDialogButton": "Sao chép",
+  "silentIncomingPayment": "Khoản thanh toán đến",
+  "silentTransactionStatus": "Trạng thái",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Đang tải giao dịch...",
+  "transactionStatusPending": "Đang chờ",
+  "transactionListToday": "Hôm nay",
+  "transactionListYesterday": "Hôm qua",
+  "silentPaymentSourceSp": "Thanh toán im lặng",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
   "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục"
 }

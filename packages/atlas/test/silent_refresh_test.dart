@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/bull_ui.dart' show BullLoader, BullStatusTone;
+import 'package:bull_ui/bull_ui.dart' show BullLoader, BullUiLocalizations;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,25 +24,15 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: refreshFrameTheme(),
+        localizationsDelegates: const [
+          BullUiLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         home: SpWalletDetailPage(
-          copy: const (
-            title: 'Silent wallet',
-            settings: 'Settings',
-            coins: 'Coins',
-            receive: 'Receive',
-            send: 'Send',
-            empty: 'Empty',
-            loading: 'Loading',
-            pending: 'Pending',
-            today: 'Today',
-            yesterday: 'Yesterday',
-          ),
           balance: const SizedBox(key: balance, height: 185),
           isLoading: true,
-          status: (
-            label: 'Scan behind',
-            tone: BullStatusTone.warning,
-            onTap: null,
+          status: const SpWalletHeroScanStatus(
+            SpWalletScanStatusDisplay.behind,
           ),
           historyByDay: const {},
           onRefresh: simulateAtlasRefresh,
@@ -50,6 +40,7 @@ void main() {
           onSettings: () {},
           onCoins: () {},
           onScan: () {},
+          onHeaderValidation: () {},
           onReceive: () {},
           onSend: () {},
         ),

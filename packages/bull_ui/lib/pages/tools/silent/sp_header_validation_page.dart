@@ -2,34 +2,63 @@ import 'package:bull_ui/bull_ui.dart';
 
 import '../../overview/wallet_detail_history.dart';
 
+/// How header validation is shown wherever its status appears.
+enum SpHeaderValidationDisplay {
+  idle,
+  validatingIdle,
+  checkingSavedHeaders,
+  syncingHeaders,
+  reconnecting,
+  valid,
+  failed,
+  invalidChain;
+
+  String label(BullUiLocalizations loc) => switch (this) {
+    idle || validatingIdle => loc.silentHeaderValidationIdle,
+    checkingSavedHeaders => loc.silentHeaderValidationReplay,
+    syncingHeaders => loc.silentHeaderValidationInitialSync,
+    reconnecting => loc.silentHeaderValidationReconnecting,
+    valid => loc.silentHeaderValidationValid,
+    failed => loc.silentHeaderValidationFailed,
+    invalidChain => loc.silentHeaderValidationInvalidChain,
+  };
+
+  BullStatusTone get tone => switch (this) {
+    valid => BullStatusTone.success,
+    validatingIdle ||
+    checkingSavedHeaders ||
+    syncingHeaders ||
+    reconnecting => BullStatusTone.warning,
+    failed || invalidChain => BullStatusTone.error,
+    idle => BullStatusTone.neutral,
+  };
+
+  bool get isValidating =>
+      this == validatingIdle ||
+      this == checkingSavedHeaders ||
+      this == syncingHeaders;
+
+  bool get offersServers => this == invalidChain || this == failed;
+}
+
 /// Header validation (prototype `sp-headers`): its status beside a dot, what
 /// it means for payments, the block progress, and the wrong-chain warning
 /// with the way to another server.
 class SpHeaderValidationPage extends StatelessWidget {
-  final String title;
-  final String status;
-  final BullStatusTone tone;
-  final String? description;
-  final ({String title, String body})? warning;
-  final double? progress;
-  final String progressLabel;
-  final String percentLabel;
-  final String? actionLabel;
-  final VoidCallback? onAction;
+  final SpHeaderValidationDisplay status;
+  final double progress;
+  final int? currentBlock;
+  final int? totalBlock;
+  final VoidCallback onOpenSettings;
   final VoidCallback? onBack;
 
   const SpHeaderValidationPage({
     super.key,
-    required this.title,
     required this.status,
-    required this.tone,
     required this.progress,
-    required this.progressLabel,
-    required this.percentLabel,
-    this.description,
-    this.warning,
-    this.actionLabel,
-    this.onAction,
+    required this.currentBlock,
+    required this.totalBlock,
+    required this.onOpenSettings,
     this.onBack,
   });
 
@@ -37,9 +66,19 @@ class SpHeaderValidationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final type = context.bullType;
-    final action = actionLabel;
+    final loc = BullUiLocalizations.of(context);
+    final statusText = status.label(loc);
+    final invalidChain = status == SpHeaderValidationDisplay.invalidChain;
+    final offerServers = status.offersServers;
+    final action = offerServers ? loc.silentSettingsBackendConfig : null;
+    final current = currentBlock;
+    final total = totalBlock;
+    final progressLabel = current != null && total != null
+        ? loc.silentScanBlockProgress('$current', '$total')
+        : '';
+    final percentLabel = loc.silentScanPercent('${(progress * 100).round()}');
     return BullPageShell(
-      title: title,
+      title: loc.silentHeaderValidationTitle,
       onBack: onBack ?? () => Navigator.maybePop(context),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,11 +88,11 @@ class SpHeaderValidationPage extends StatelessWidget {
             header: true,
             child: Row(
               children: [
-                BullStatusDot(tone: tone),
+                BullStatusDot(tone: status.tone),
                 const Gap(BullSpacing.xs),
                 Expanded(
                   child: Text(
-                    status,
+                    statusText,
                     style: type.label.copyWith(
                       color: colors.text,
                       fontWeight: FontWeight.w600,
@@ -63,17 +102,20 @@ class SpHeaderValidationPage extends StatelessWidget {
               ],
             ),
           ),
-          if (description case final text?) ...[
+          if (status.isValidating) ...[
             const Gap(BullSpacing.xs),
-            Text(text, style: type.body.copyWith(color: colors.textMuted)),
+            Text(
+              loc.silentHeaderValidationDescription,
+              style: type.body.copyWith(color: colors.textMuted),
+            ),
           ],
-          if (progress case final value?) ...[
+          if (!invalidChain) ...[
             const Gap(BullSpacing.md),
             Semantics(
-              label: progressLabel.isEmpty ? status : progressLabel,
+              label: progressLabel.isEmpty ? statusText : progressLabel,
               value: percentLabel,
               child: ExcludeSemantics(
-                child: WalletDetailProgressTrack(value: value),
+                child: WalletDetailProgressTrack(value: progress),
               ),
             ),
             const Gap(BullSpacing.xxs),
@@ -94,14 +136,14 @@ class SpHeaderValidationPage extends StatelessWidget {
               ),
             ),
           ],
-          if (warning case final notice?) ...[
+          if (invalidChain) ...[
             const Gap(BullSpacing.md),
             BullNotice(
-              title: notice.title,
-              body: notice.body,
+              title: loc.silentHeaderValidationInvalidChain,
+              body: loc.silentHeaderValidationInvalidChainDetail,
               tone: BullNoticeTone.warning,
               icon: BullIcons.warningAmber,
-              onTap: onAction,
+              onTap: onOpenSettings,
               actionHint: action,
             ),
           ],
@@ -113,7 +155,7 @@ class SpHeaderValidationPage extends StatelessWidget {
           : BullButton.secondary(
               label: action,
               uppercase: true,
-              onPressed: onAction,
+              onPressed: onOpenSettings,
             ),
     );
   }

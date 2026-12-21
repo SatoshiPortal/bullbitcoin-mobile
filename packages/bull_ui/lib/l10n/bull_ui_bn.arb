@@ -872,5 +872,49 @@
   },
   "merchantMapSearchHint": "স্থান খুঁজুন",
   "viewsPageTitle": "Views",
+  "coinsTitle": "কয়েন",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR কোড",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentShare": "শেয়ার করুন",
+  "copyDialogButton": "কপি",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "silentIncomingPayment": "আগত পেমেন্ট",
+  "silentTransactionStatus": "অবস্থা",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "লেনদেনগুলো লোড হচ্ছে।",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionStatusPending": "প্রক্রিয়াধীন",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "transactionListToday": "আজ",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "গতকাল",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "silentPaymentSourceSp": "নীরব পেমেন্ট",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "ডিফল্ট ফিয়াট মুদ্রা",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "silentScanBlocksBehind": "{count, plural, one{{count}টি ব্লক পিছিয়ে} other{{count}টি ব্লক পিছিয়ে}}",
+  "silentDurationYears": "{count, plural, one{{count} বছর} other{{count} বছর}}",
+  "silentDurationMonths": "{count, plural, one{{count} মাস} other{{count} মাস}}",
+  "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+  "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "বিভাগ অনুযায়ী স্থান ফিল্টার করুন"
 }

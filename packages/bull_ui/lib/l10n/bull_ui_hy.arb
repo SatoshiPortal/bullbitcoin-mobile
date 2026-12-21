@@ -328,5 +328,28 @@
   "merchantMapRetry": "Կրկին փորձել",
   "merchantMapSearchHint": "Որոնել վայրեր",
   "viewsPageTitle": "Views",
+  "coinsTitle": "Մետաղադրամներ",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "QR կոդ",
+  "silentShare": "Կիսվել",
+  "copyDialogButton": "Պատճենել",
+  "silentIncomingPayment": "Մուտքային վճարում",
+  "silentTransactionStatus": "Կարգավիճակ",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Գործարքները բեռնվում են...",
+  "transactionStatusPending": "Սպասման մեջ",
+  "transactionListToday": "Այսօր",
+  "transactionListYesterday": "Երեկ",
+  "silentPaymentSourceSp": "Լուռ վճարում",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Լռելյայն ֆիատ արժույթ",
+  "silentScanBlocksBehind": "{count, plural, one{{count} բլոկ հետ} other{{count} բլոկ հետ}}",
+  "silentDurationYears": "{count, plural, one{{count} տարի} other{{count} տարի}}",
+  "silentDurationMonths": "{count, plural, one{{count} ամիս} other{{count} ամիս}}",
+  "silentDurationWeeks": "{count, plural, one{{count} շաբաթ} other{{count} շաբաթ}}",
+  "silentDurationDays": "{count, plural, one{{count} օր} other{{count} օր}}",
+  "silentDurationHours": "{count, plural, one{{count} ժամ} other{{count} ժամ}}",
   "merchantMapFilterTooltip": "Զտել վայրերն ըստ կատեգորիայի"
 }

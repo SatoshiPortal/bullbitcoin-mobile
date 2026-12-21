@@ -72,7 +72,6 @@ void main() {
                 fieldManual: true,
                 formattedAmount: '21.00',
                 hideAmounts: hidden,
-                tooltip: 'Default currency',
                 currency: 'USD',
                 currencies: const [(code: 'USD', label: 'USD')],
                 onCurrencyChanged: (_) {},

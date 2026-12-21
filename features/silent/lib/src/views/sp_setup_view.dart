@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullButton;
+import 'package:bull_ui/bull_ui.dart' show BullBottomSheet;
 import 'package:bull_ui/pages.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:silent/src/presentation/silent_l10n.dart';
+import 'package:silent/src/presentation/sp_connection_status.dart';
 import 'package:silent/src/presentation/sp_failure_l10n.dart';
 import 'package:silent/src/presentation/sp_setup_cubit.dart';
 import 'package:silent/src/presentation/sp_setup_state.dart';
 import 'package:silent/src/sp_router.dart';
 import 'package:silent/src/widgets/sp_backend_config_form.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class SpSetupView extends StatelessWidget {
   const SpSetupView({super.key, required this.successRedirectPath});
@@ -37,44 +38,46 @@ class SpSetupView extends StatelessWidget {
       },
       builder: (context, state) {
         final cubit = context.read<SpSetupCubit>();
-        final loc = context.silentLoc;
         return SpSetupPage(
-          title: loc.silentNetworkName,
-          headline: loc.silentSetupTitle,
           isBusy: state.isCreating || state.isFetchingDefaults,
-          scanStart: SpScanStartOptions(
-            label: loc.silentSetupScanStartLabel,
-            selected: state.scanStart.index,
-            onChanged: state.isCreating
-                ? null
-                : (index) => cubit.setScanStart(SpScanStart.values[index]),
-            options: [
-              (
-                title: loc.silentSetupScanFromNowTitle,
-                subtitle: loc.silentSetupScanFromNowSubtitle,
-              ),
-              (
-                title: loc.silentSetupScanEarlierTitle,
-                subtitle: loc.silentSetupScanEarlierSubtitle,
-              ),
-            ],
-          ),
-          serversLabel: loc.silentServerSection,
+          isCreating: state.isCreating,
+          scanStart: switch (state.scanStart) {
+            SpScanStart.fromNow => SpScanStartDisplay.fromNow,
+            SpScanStart.earlierBlock => SpScanStartDisplay.earlierBlock,
+          },
+          onScanStartChanged: state.isCreating
+              ? null
+              : (choice) => cubit.setScanStart(switch (choice) {
+                  SpScanStartDisplay.fromNow => SpScanStart.fromNow,
+                  SpScanStartDisplay.earlierBlock => SpScanStart.earlierBlock,
+                }),
+          servers: [
+            (
+              kind: SpServerKind.blindbit,
+              url: state.blindbitUrl,
+              status: _statusDisplay(state.blindbitStatus),
+            ),
+            (
+              kind: SpServerKind.electrum,
+              url: state.electrumUrl,
+              status: _statusDisplay(state.electrumStatus),
+            ),
+          ],
+          onEditServers: state.isCreating ? null : () => _openServers(context),
+          onCreate: state.canCreate ? cubit.create : null,
           error: state.error?.toTranslated(context),
-          servers: SpServerSummary<SpSetupState>(
-            state: state,
-            onTap: state.isCreating ? null : () => _openServers(context),
-          ),
-          submit: BullButton.primary(
-            label: loc.silentCreateButton,
-            uppercase: true,
-            loading: state.isCreating,
-            onPressed: state.canCreate ? cubit.create : null,
-          ),
         );
       },
     );
   }
+
+  SpBackendTestDisplay _statusDisplay(SpConnectionStatus status) =>
+      switch (status) {
+        SpConnectionStatus.untested => SpBackendTestDisplay.untested,
+        SpConnectionStatus.testing => SpBackendTestDisplay.testing,
+        SpConnectionStatus.ok => SpBackendTestDisplay.connected,
+        SpConnectionStatus.failed => SpBackendTestDisplay.failed,
+      };
 
   Future<void> _openServers(BuildContext context) {
     final cubit = context.read<SpSetupCubit>();

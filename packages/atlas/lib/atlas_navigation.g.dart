@@ -16,6 +16,11 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.finishSend: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "home-wallet"),
   AtlasNavigationAction.readImportColdcardNfc: (kind: AtlasNavigationKind.overlay, status: AtlasNavigationStatus.resolved, target: "NfcSessionSheet"),
   AtlasNavigationAction.finishImport: (kind: AtlasNavigationKind.replace, status: AtlasNavigationStatus.resolved, target: "home-wallet"),
+  AtlasNavigationAction.openSpSettings: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-settings"),
+  AtlasNavigationAction.openSpCoins: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-coins"),
+  AtlasNavigationAction.openSpScan: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-scan"),
+  AtlasNavigationAction.openSpHeaderValidation: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-header-validation"),
+  AtlasNavigationAction.openSpReceive: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-receive"),
   AtlasNavigationAction.nameView: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.confirmViewDelete: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
 };

@@ -387,5 +387,28 @@
   },
   "merchantMapSearchHint": "Pesquisar locais",
   "viewsPageTitle": "Views",
+  "coinsTitle": "Moedas",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "receiveQRCode": "Código QR",
+  "silentShare": "Partilhar",
+  "copyDialogButton": "Entendido",
+  "silentIncomingPayment": "Pagamento recebido",
+  "silentTransactionStatus": "Estado",
+  "silentNetworkName": "Silent Payments",
+  "transactionListLoadingTransactions": "Carregando transações...",
+  "transactionStatusPending": "Pendente",
+  "transactionListToday": "Hoje",
+  "transactionListYesterday": "Ontem",
+  "silentPaymentSourceSp": "Pagamento silencioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "currencySettingsDefaultFiatCurrencyLabel": "Moeda de fiat padrão",
+  "silentScanBlocksBehind": "{count, plural, one{{count} bloco atrás} other{{count} blocos atrás}}",
+  "silentDurationYears": "{count, plural, one{{count} ano} other{{count} anos}}",
+  "silentDurationMonths": "{count, plural, one{{count} mês} other{{count} meses}}",
+  "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
+  "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
+  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
   "merchantMapFilterTooltip": "Filtrar locais por categoria"
 }
