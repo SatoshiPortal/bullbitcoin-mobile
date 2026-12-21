@@ -6,7 +6,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../widgets/exchange_amount_field.dart'
@@ -125,14 +124,8 @@ class _EditorContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<DefaultWalletsBloc>().state;
     return switch (state) {
-      WalletsLoading() => Column(
-        children: [
-          LinearProgressIndicator(
-            backgroundColor: context.appColors.surface,
-            color: context.appColors.primary,
-          ),
-          const Spacer(),
-        ],
+      WalletsLoading() => const Column(
+        children: [BullFadingLinearProgress(trigger: true), Spacer()],
       ),
       WalletsLoadFailed() => _Message(
         text: context.loc.exchangeBitcoinWalletsLoadFailed,

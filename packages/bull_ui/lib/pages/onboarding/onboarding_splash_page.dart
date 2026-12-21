@@ -120,7 +120,6 @@ class _BusyLine extends StatelessWidget {
       child: Center(
         child: BullFadingLinearProgress(
           trigger: true,
-          height: 3,
           backgroundColor: colors.onPrimaryFixed.withValues(alpha: 0.2),
           foregroundColor: colors.onPrimaryFixed,
         ),

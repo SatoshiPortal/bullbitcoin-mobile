@@ -16,7 +16,7 @@ part 'bull_pullable_body.dart';
 
 enum _RefreshPresentation { gap, line, none }
 
-const _refreshLineHeight = 1.5;
+const _refreshLineHeight = BullFadingLinearProgress.defaultHeight;
 
 /// Anchors a descendant indicator's line to the bottom of its separate chrome.
 class BullRefreshLineAnchor extends StatefulWidget {

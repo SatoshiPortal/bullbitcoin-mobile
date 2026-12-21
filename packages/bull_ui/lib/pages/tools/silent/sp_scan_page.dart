@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../overview/wallet_detail_history.dart';
-
 /// One labelled stop on the scan-start ruler.
 typedef SpScanHeightTick = ({int height, String label});
 
@@ -562,7 +560,8 @@ class SpScanProgressSection extends StatelessWidget {
                 ),
                 const Gap(BullSpacing.lg),
                 ExcludeSemantics(
-                  child: WalletDetailProgressTrack(
+                  child: BullFadingLinearProgress(
+                    trigger: true,
                     value: progress > 0 ? progress : null,
                   ),
                 ),

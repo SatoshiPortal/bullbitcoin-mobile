@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show MediaQuery, MediaQueryData, TextStyle;
+    show LinearProgressIndicator, MediaQuery, MediaQueryData, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
@@ -25,11 +25,17 @@ void main() {
         expect(find.text('Sending payment'), findsOneWidget);
         expect(find.byType(BullShimmerLine), findsNothing);
         if (!reducedMotion) {
-          final indicator = tester.widget<BullFadingLinearProgress>(
-            find.byType(BullFadingLinearProgress),
+          final indicator = tester.widget<LinearProgressIndicator>(
+            find.descendant(
+              of: find.byType(BullFadingLinearProgress),
+              matching: find.byType(LinearProgressIndicator),
+            ),
           );
-          expect(indicator.foregroundColor, testBullTheme.primary);
-          expect(indicator.backgroundColor, testBullTheme.transparent);
+          expect(indicator.color, testBullTheme.primary);
+          expect(
+            indicator.backgroundColor,
+            testBullTheme.surfaceContainerHighest,
+          );
         }
         expect(
           find.byType(BullFadingLinearProgress),

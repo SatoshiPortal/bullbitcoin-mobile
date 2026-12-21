@@ -68,11 +68,7 @@ class ExchangeAppSettingsPage extends StatelessWidget {
     return BullPageShell(
       title: settingsAppSettingsTitle,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        trigger: loading,
-        backgroundColor: colors.surface,
-        foregroundColor: colors.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: loading),
       body: showEditor ? _editor(context) : _loadProblem(context),
       footer: showEditor
           ? Column(

@@ -82,12 +82,7 @@ class _ShowAnimatedQrViewState extends State<_ShowAnimatedQrView> {
             ),
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: BullFadingLinearProgress(
-                trigger: true,
-                height: 3,
-                backgroundColor: context.bull.cardBackground,
-                foregroundColor: context.bull.primary,
-              ),
+              child: const BullFadingLinearProgress(trigger: true),
             ),
           );
         }

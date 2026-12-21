@@ -40,12 +40,7 @@ class SendAddressPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: loading,
-              backgroundColor: context.bull.onSecondary,
-              foregroundColor: context.bull.primary,
-            ),
+            BullFadingLinearProgress(trigger: loading),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(

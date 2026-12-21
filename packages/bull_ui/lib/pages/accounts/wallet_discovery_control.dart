@@ -25,11 +25,7 @@ class WalletDiscoveryControl extends StatelessWidget {
         onPressed: running ? null : onScan,
       ),
       const Gap(BullSpacing.xs),
-      BullFadingLinearProgress(
-        trigger: running,
-        backgroundColor: context.bull.surface,
-        foregroundColor: context.bull.primary,
-      ),
+      BullFadingLinearProgress(trigger: running),
       if (message case final status?) ...[
         const Gap(BullSpacing.xs),
         BullText(

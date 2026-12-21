@@ -164,11 +164,7 @@ class ExchangeDefaultWalletEditPage extends StatelessWidget {
     return BullPageShell(
       title: title,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        trigger: busy,
-        backgroundColor: context.bull.surface,
-        foregroundColor: context.bull.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: busy),
       body: Padding(
         padding: const EdgeInsets.only(top: BullSpacing.sm),
         child: field,

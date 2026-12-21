@@ -166,8 +166,6 @@ class WalletCard extends StatelessWidget {
                 child: BullFadingLinearProgress(
                   trigger: isSyncing,
                   backgroundColor: context.bull.transparent,
-                  foregroundColor: colors.primary,
-                  height: 2.5,
                 ),
               ),
             ],

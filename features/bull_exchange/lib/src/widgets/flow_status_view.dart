@@ -65,12 +65,7 @@ class FlowStatusView extends StatelessWidget {
     return BullPageShell(
       title: title,
       onBack: onBack,
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: busy,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: busy),
       body: Padding(
         padding: const EdgeInsets.only(top: BullSpacing.xl),
         child: Column(

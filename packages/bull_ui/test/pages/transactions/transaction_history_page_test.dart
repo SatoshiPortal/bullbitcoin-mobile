@@ -5,7 +5,7 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show CustomPaint, MaterialApp, Size, WidgetBuilder;
+    show CustomPaint, LinearProgressIndicator, MaterialApp, Size, WidgetBuilder;
 
 TransactionHistoryPage _page({
   Map<int, List<WidgetBuilder>>? itemsByDay,
@@ -64,9 +64,17 @@ void main() {
         );
         expect(find.bySemanticsLabel('Loading transactions…'), findsOneWidget);
         expect(find.text('No activity yet'), findsNothing);
+        final indicator = tester.widget<LinearProgressIndicator>(
+          find.descendant(
+            of: progress,
+            matching: find.byType(LinearProgressIndicator),
+          ),
+        );
+        final bull = tester.element(progress).bull;
+        expect(indicator.backgroundColor, bull.surfaceContainerHighest);
         expect(
-          tester.widget<BullFadingLinearProgress>(progress).backgroundColor,
-          tester.element(progress).bull.surfaceContainer,
+          indicator.color,
+          theme == AppThemeType.dark ? bull.primaryText : bull.primary,
         );
         semantics.dispose();
       },

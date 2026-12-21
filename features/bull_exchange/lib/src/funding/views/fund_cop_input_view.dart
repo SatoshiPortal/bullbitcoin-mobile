@@ -75,12 +75,7 @@ class _FundCopInputViewState extends State<FundCopInputView> {
       child: BullPageShell(
         title: context.loc.fundExchangeBankTransfer,
         onBack: () => widget.onEvent(const FundBackPressed()),
-        progress: BullFadingLinearProgress(
-          height: 3,
-          trigger: widget.busy,
-          backgroundColor: context.bull.background,
-          foregroundColor: context.bull.primary,
-        ),
+        progress: BullFadingLinearProgress(trigger: widget.busy),
         footer: BullButton.primary(
           label: context.loc.fundExchangeCopGeneratePaymentLink,
           uppercase: true,

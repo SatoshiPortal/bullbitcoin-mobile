@@ -15,7 +15,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullPageShell,
         BullSectionHeader,
         BullSpacing,
-        BullThemeX,
         Gap;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
@@ -73,12 +72,7 @@ class FundMethodsView extends StatelessWidget {
     return BullPageShell(
       title: context.loc.exchangeDepositTitle,
       onBack: () => onEvent(const FundBackPressed()),
-      progress: BullFadingLinearProgress(
-        height: 3,
-        trigger: busy,
-        backgroundColor: context.bull.background,
-        foregroundColor: context.bull.primary,
-      ),
+      progress: BullFadingLinearProgress(trigger: busy),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: switch (view) {

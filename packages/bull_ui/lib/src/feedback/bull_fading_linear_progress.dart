@@ -1,12 +1,16 @@
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
+import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A thin [LinearProgressIndicator] that fades in/out on [trigger].
 class BullFadingLinearProgress extends StatelessWidget {
+  /// Default thickness of the unified progress track.
+  static const double defaultHeight = 3.0;
+
   const BullFadingLinearProgress({
     super.key,
     required this.trigger,
-    this.height = 1.5,
+    this.height = defaultHeight,
     this.backgroundColor,
     this.foregroundColor,
     this.value,
@@ -21,10 +25,10 @@ class BullFadingLinearProgress extends StatelessWidget {
   /// Bar thickness.
   final double height;
 
-  /// Track colour (defaults to the ambient theme).
+  /// Track colour (defaults to `context.bull.surfaceContainerHighest`).
   final Color? backgroundColor;
 
-  /// Progress colour (defaults to the ambient theme).
+  /// Progress colour (defaults to `primaryText` in dark mode, `primary` in light mode).
   final Color? foregroundColor;
 
   /// The filled proportion, or `null` for indeterminate motion.
@@ -75,6 +79,14 @@ class _FadingLineState extends State<_FadingLine> {
   @override
   Widget build(BuildContext context) {
     final progress = widget.progress;
+    final theme = Theme.of(context);
+    final colors = theme.extension<BullTheme>();
+    final dark = theme.brightness == Brightness.dark;
+    final foregroundColor =
+        progress.foregroundColor ??
+        (colors == null ? null : (dark ? colors.primaryText : colors.primary));
+    final backgroundColor =
+        progress.backgroundColor ?? colors?.surfaceContainerHighest;
     return SizedBox(
       height: progress.height,
       child: AnimatedOpacity(
@@ -90,10 +102,19 @@ class _FadingLineState extends State<_FadingLine> {
         },
         child: TickerMode(
           enabled: _tickerEnabled,
-          child: LinearProgressIndicator(
-            value: progress.value,
-            backgroundColor: progress.backgroundColor,
-            color: progress.foregroundColor,
+          child: ProgressIndicatorTheme(
+            data: ProgressIndicatorTheme.of(context).copyWith(
+              color: foregroundColor,
+              linearTrackColor: backgroundColor,
+              borderRadius: BorderRadius.zero,
+              stopIndicatorRadius: 0,
+              trackGap: 0,
+            ),
+            child: LinearProgressIndicator(
+              value: progress.value,
+              backgroundColor: backgroundColor,
+              color: foregroundColor,
+            ),
           ),
         ),
       ),

@@ -37,7 +37,6 @@ typedef SwapCurrencyQuote = ({
 class SwapPage extends StatelessWidget {
   static const _internalSegment = 'internal';
   static const _externalSegment = 'external';
-  static const _progressHeight = 3.0;
   static const _pinnedFooterPadding = EdgeInsets.fromLTRB(
     BullSpacing.page,
     BullSpacing.xs,
@@ -105,12 +104,7 @@ class SwapPage extends StatelessWidget {
               actionBadge: options?.active ?? false,
               onAction: options?.onPressed,
             ),
-            BullFadingLinearProgress(
-              height: _progressHeight,
-              trigger: loading && !initializing,
-              backgroundColor: context.bull.transparent,
-              foregroundColor: context.bull.primary,
-            ),
+            BullFadingLinearProgress(trigger: loading && !initializing),
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,

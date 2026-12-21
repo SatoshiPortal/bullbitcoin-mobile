@@ -1,5 +1,4 @@
 import 'package:bull_ui/src/feedback/bull_fading_linear_progress.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum BullAsyncStatusState { hidden, inProgress, succeeded, fallback }
@@ -55,15 +54,10 @@ class BullAsyncStatus extends StatelessWidget {
             ),
             if (!MediaQuery.disableAnimationsOf(context)) ...[
               const SizedBox(height: 8),
-              ExcludeSemantics(
+              const ExcludeSemantics(
                 child: SizedBox(
                   width: 160,
-                  child: BullFadingLinearProgress(
-                    trigger: true,
-                    height: 4,
-                    foregroundColor: context.bull.primary,
-                    backgroundColor: context.bull.transparent,
-                  ),
+                  child: BullFadingLinearProgress(trigger: true),
                 ),
               ),
             ],
