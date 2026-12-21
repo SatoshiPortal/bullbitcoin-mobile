@@ -324,7 +324,7 @@ class ReceiveOnchainFixture extends StatelessWidget {
       queryParameters: {
         if (requested) 'amount': '0.00001',
         if (note.isNotEmpty) 'message': note,
-        if (requested && liquid) 'assetid': AssetConstants.lbtcMainnet,
+        if (liquid) 'assetid': AssetConstants.lbtcMainnet,
         if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
       },
     ).toString();

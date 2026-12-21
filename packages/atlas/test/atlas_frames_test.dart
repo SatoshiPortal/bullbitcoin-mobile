@@ -58,7 +58,8 @@ import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
+import 'package:primitives/primitives.dart'
+    show AssetConstants, BitcoinUnit, SendRouteArgs;
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/atlas_paths.dart';
@@ -4551,6 +4552,30 @@ void main() {
     expect(page().qrPayload, receiveBitcoinAddresses.first);
     await selectVariant(tester, 'First address');
     expect(find.text('Note must be 50 characters or fewer'), findsNothing);
+  });
+
+  testWidgets('a Liquid note carries the asset in the request, as the app', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-liquid');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    ReceiveQrPage page() =>
+        tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
+    await selectVariant(tester, 'Note in request');
+    final request = Uri.parse(page().qrPayload);
+    expect(request.scheme, 'liquidnetwork');
+    expect(request.path, receiveLiquidAddresses.first);
+    expect(request.queryParameters, {
+      'message': 'Lunch',
+      'assetid': AssetConstants.lbtcMainnet,
+    });
+    // A note the field rejects leaves the bare address, as before.
+    await selectVariant(tester, 'Note rejected');
+    expect(page().qrPayload, receiveLiquidAddresses.first);
+    expect(find.text('Note must be 50 characters or fewer'), findsNothing);
+    await tester.tap(find.text('MORE OPTIONS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note must be 50 characters or fewer'), findsOneWidget);
   });
 
   testWidgets('the Payjoin tile opens the Payjoin settings', (tester) async {
