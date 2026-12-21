@@ -41,8 +41,8 @@ class BullStackedPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  colors.onSecondary.withValues(alpha: 0.0),
-                  colors.onSecondary,
+                  colors.background.withValues(alpha: 0.0),
+                  colors.background,
                 ],
                 stops: const [0.0, 0.3],
               ),

@@ -77,7 +77,7 @@ class _ShowAnimatedQrViewState extends State<_ShowAnimatedQrView> {
             height: 300,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: context.bull.surfaceFixed,
+              color: context.bull.cardBackground,
               borderRadius: BorderRadius.circular(context.bullShapes.card),
             ),
             child: Align(
@@ -85,7 +85,7 @@ class _ShowAnimatedQrViewState extends State<_ShowAnimatedQrView> {
               child: BullFadingLinearProgress(
                 trigger: true,
                 height: 3,
-                backgroundColor: context.bull.surfaceFixed,
+                backgroundColor: context.bull.cardBackground,
                 foregroundColor: context.bull.primary,
               ),
             ),
@@ -97,7 +97,7 @@ class _ShowAnimatedQrViewState extends State<_ShowAnimatedQrView> {
             width: 300,
             height: 300,
             decoration: BoxDecoration(
-              color: context.bull.surfaceFixed,
+              color: context.bull.cardBackground,
               borderRadius: BorderRadius.circular(context.bullShapes.card),
             ),
             child: Center(

@@ -106,7 +106,7 @@ class BullDropdownRow<T> extends StatelessWidget {
       color: !item.enabled
           ? colors.textMuted
           : selected
-          ? colors.primary
+          ? colors.primaryText
           : colors.text,
       fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
     );
@@ -129,7 +129,7 @@ class BullDropdownRow<T> extends StatelessWidget {
                   ? Icon(
                       Icons.check,
                       size: BullSpacing.md,
-                      color: colors.primary,
+                      color: colors.primaryText,
                     )
                   : null,
             ),

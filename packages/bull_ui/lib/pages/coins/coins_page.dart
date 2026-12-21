@@ -270,7 +270,7 @@ class _SubHeader extends StatelessWidget {
                       BullIcon(
                         BullIcons.tune,
                         size: 16,
-                        color: filtered ? colors.primary : colors.text,
+                        color: filtered ? colors.primaryText : colors.text,
                       ),
                       const SizedBox(width: 6),
                       // Prototype `.chip`: tracked uppercase.
@@ -278,7 +278,7 @@ class _SubHeader extends StatelessWidget {
                         view.copy.sortFilter.toUpperCase(),
                         style: context.bullType.caption.copyWith(
                           letterSpacing: 1,
-                          color: filtered ? colors.primary : colors.text,
+                          color: filtered ? colors.primaryText : colors.text,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -526,7 +526,7 @@ class _FilteredEmptyState extends StatelessWidget {
                   view.copy.clearFilters,
                   style: context.bullType.label.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: colors.primary,
+                    color: colors.primaryText,
                   ),
                 ),
               ),
