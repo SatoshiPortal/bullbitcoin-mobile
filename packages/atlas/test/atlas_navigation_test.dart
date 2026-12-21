@@ -41,6 +41,10 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        // The Activity empty state opens the receive route the wallet's
+        // default network selects at run time, and the Buy route is not framed.
+        AtlasNavigationAction.openReceive,
+        AtlasNavigationAction.openBuy,
       ],
     );
     // The Views sheets are real app call sites the atlas does not frame.
@@ -83,6 +87,19 @@ void host(BuildContext context) {
       atlasNavigation[AtlasNavigationAction.finishImport]?.kind,
       AtlasNavigationKind.replace,
     );
+  });
+
+  test('Activity links resolve to the transaction and order details', () {
+    expect(atlasNavigation[AtlasNavigationAction.openTransactionDetails], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'activity-transaction',
+    ));
+    expect(atlasNavigation[AtlasNavigationAction.openOrderDetails], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'activity-order',
+    ));
   });
 
   test('navigation generation is deterministic and committed', () {

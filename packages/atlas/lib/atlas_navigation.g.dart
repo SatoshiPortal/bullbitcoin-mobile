@@ -23,4 +23,8 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.openSpReceive: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-receive"),
   AtlasNavigationAction.nameView: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.confirmViewDelete: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
+  AtlasNavigationAction.openTransactionDetails: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "activity-transaction"),
+  AtlasNavigationAction.openOrderDetails: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "activity-order"),
+  AtlasNavigationAction.openReceive: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.unresolved, target: null),
+  AtlasNavigationAction.openBuy: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
 };

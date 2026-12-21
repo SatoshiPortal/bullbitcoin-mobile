@@ -21,6 +21,8 @@ const _broadcastView =
     '$_sendRoot/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
+const _transactionsNavigation =
+    'features/transactions/lib/src/transactions_navigation.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -129,6 +131,26 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     file: _viewsView,
     owner: '_confirmDelete',
     call: 'show',
+  ),
+  AtlasNavigationAction.openTransactionDetails: (
+    file: _transactionsNavigation,
+    owner: '_openWalletDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openOrderDetails: (
+    file: _transactionsNavigation,
+    owner: '_openOrderDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceive: (
+    file: 'features/receive/lib/routes.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openBuy: (
+    file: 'lib/locator.dart',
+    owner: 'openBuy',
+    call: 'pushNamed',
   ),
 };
 

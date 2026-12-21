@@ -21,6 +21,10 @@ enum AtlasNavigationAction {
   openSpReceive,
   nameView,
   confirmViewDelete,
+  openTransactionDetails,
+  openOrderDetails,
+  openReceive,
+  openBuy,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }
