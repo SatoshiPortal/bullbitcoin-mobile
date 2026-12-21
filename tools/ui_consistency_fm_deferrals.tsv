@@ -1,0 +1,11 @@
+# Ceiling-only deferrals for files modified by active Field Manual PRs (#3889, #3891, #3890).
+# Drops below the ceiling remain green so FM rebases do not break CI; increases fail.
+app-colors-access	features/legacy_rescue/lib/src/legacy_rescue_view.dart	1
+app-colors-access	packages/bull_ui/lib/pages/onboarding/onboarding_physical_recovery_page.dart	2
+app-colors-access	packages/bull_ui/lib/pages/settings/payjoin_settings_page.dart	2
+bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
+bull-ui-src-import	packages/bull_ui/lib/pages/settings/network_settings_page.dart	1
+bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
+legacy-bull-button	packages/bull_ui/lib/pages/ark/ark_exits_page.dart	3
+raw-text-form-field	packages/bull_ui/lib/pages/settings/network_server_sheet.dart	1
+raw-text-form-field	packages/bull_ui/lib/pages/settings/tor_settings_page.dart	1
