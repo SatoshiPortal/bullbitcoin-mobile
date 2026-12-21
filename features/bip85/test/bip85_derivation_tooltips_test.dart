@@ -104,7 +104,7 @@ void main() {
 
       final gatedLink = tester.widget<BullTextLink>(find.byType(BullTextLink));
       expect(gatedLink.onLongPress, isNull);
-      expect(gatedLink.onLongPressHint, isNull);
+      expect(gatedLink.copyValue, "128169'/16'/3'");
 
       await tester.pumpWidget(
         wrap(
@@ -119,8 +119,8 @@ void main() {
       expect(find.text("m/83696968'/39'/0'/12'/0'"), findsOneWidget);
       expect(find.text('BIP39 · #0'), findsOneWidget);
       final copyLink = tester.widget<BullTextLink>(find.byType(BullTextLink));
-      expect(copyLink.onLongPress, isNotNull);
-      expect(copyLink.onLongPressHint, 'Copy derived entropy');
+      expect(copyLink.onLongPress, isNull);
+      expect(copyLink.copyValue, "m/83696968'/39'/0'/12'/0'");
 
       await disposeTree(tester);
     },
@@ -232,7 +232,7 @@ void main() {
     expect(find.text('Revoked'), findsOneWidget);
     final link = tester.widget<BullTextLink>(find.byType(BullTextLink));
     expect(link.onLongPress, isNull);
-    expect(link.onLongPressHint, isNull);
+    expect(link.copyValue, "m/83696968'/39'/0'/12'/0'");
 
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();

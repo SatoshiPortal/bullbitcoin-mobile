@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:bip85/src/bip85_derivation_sheet.dart';
-import 'package:bip85/src/presentation/bip85_clipboard.dart';
 import 'package:bip85/src/presentation/bip85_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullListRow, BullSnackBar, BullSpacing, BullTextLink, BullThemeX, Gap;
+    show BullListRow, BullSpacing, BullTextLink, BullThemeX, Gap;
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/bip85.dart';
 
@@ -29,13 +28,6 @@ class Bip85DerivationWidget extends StatelessWidget {
     this.onDerivationRevoked,
     this.onDerivationActivated,
   });
-
-  Future<void> _copyEntropy(BuildContext context) async {
-    final copied = await Bip85Clipboard.copy(entropy, mayCopy: canCopy);
-    // A refused copy must not claim the secret reached the clipboard.
-    if (!copied || !context.mounted) return;
-    BullSnackBar.show(context, message: context.bip85Loc.copiedToClipboard);
-  }
 
   void _openDetails(BuildContext context) {
     unawaited(
@@ -62,7 +54,6 @@ class Bip85DerivationWidget extends StatelessWidget {
     final subtitle = hasAlias
         ? '$typeLabel · ${derivation.path}'
         : '$typeLabel · #${derivation.index}';
-    final allowQuickCopy = !isRevoked && canCopy();
 
     return BullListRow(
       title: title,
@@ -79,10 +70,8 @@ class Bip85DerivationWidget extends StatelessWidget {
             text: loc.bip85DetailsLink,
             semanticsLabel: loc.bip85DetailsLink,
             onTap: () => _openDetails(context),
-            onLongPress: allowQuickCopy
-                ? () => unawaited(_copyEntropy(context))
-                : null,
-            onLongPressHint: allowQuickCopy ? loc.bip85CopySemanticLabel : null,
+            copyValue: derivation.path,
+            copiedMessage: loc.copiedToClipboard,
           ),
         ],
       ),

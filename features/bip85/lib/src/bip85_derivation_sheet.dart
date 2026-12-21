@@ -293,7 +293,9 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
     setState(() => _isBusy = true);
     try {
       await onRevoked(widget.derivation);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        Navigator.of(context).pop();
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -305,7 +307,9 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
     setState(() => _isBusy = true);
     try {
       await onActivated(widget.derivation);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        Navigator.of(context).pop();
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

@@ -210,17 +210,17 @@ void main() {
       'blocking holds', (tester) async {
     await mount(tester);
 
-    // Long-pressing the row hyperlink copies while capture blocking holds.
+    // Long-pressing the row hyperlink copies only the non-secret path, never
+    // secret entropy.
     await tester.longPress(find.text(_detailsLinkText));
     await settle(tester);
-    expect(writes, [_entropy]);
+    expect(writes, ["128169'/16'/0'"]);
+    expect(writes, isNot(contains(_entropy)));
     expect(find.text(_copiedMessage), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text(_copiedMessage), findsNothing);
-    await drainCopies(tester);
-    expect(clipboard, isEmpty);
     writes.clear();
 
     // Tapping Details opens the privacy-gated detail bottom sheet.

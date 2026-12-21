@@ -87,11 +87,15 @@ class _FadingLineState extends State<_FadingLine> {
         (colors == null ? null : (dark ? colors.primaryText : colors.primary));
     final backgroundColor =
         progress.backgroundColor ?? colors?.surfaceContainerHighest;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final effectiveValue = disableAnimations && progress.value == null
+        ? 1.0
+        : progress.value;
     return SizedBox(
       height: progress.height,
       child: AnimatedOpacity(
         opacity: progress.trigger ? 1.0 : 0.0,
-        duration: progress.trigger && !progress.fadeIn
+        duration: disableAnimations || (progress.trigger && !progress.fadeIn)
             ? Duration.zero
             : progress.duration,
         onEnd: () {
@@ -101,7 +105,7 @@ class _FadingLineState extends State<_FadingLine> {
           }
         },
         child: TickerMode(
-          enabled: _tickerEnabled,
+          enabled: _tickerEnabled && !disableAnimations,
           child: ProgressIndicatorTheme(
             data: ProgressIndicatorTheme.of(context).copyWith(
               color: foregroundColor,
@@ -111,7 +115,7 @@ class _FadingLineState extends State<_FadingLine> {
               trackGap: 0,
             ),
             child: LinearProgressIndicator(
-              value: progress.value,
+              value: effectiveValue,
               backgroundColor: backgroundColor,
               color: foregroundColor,
             ),

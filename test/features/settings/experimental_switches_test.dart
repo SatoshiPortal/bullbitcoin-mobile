@@ -77,6 +77,7 @@ void main() {
       );
       when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
       when(cubit.checkSpWalletSetup).thenAnswer((_) async {});
+      when(cubit.refreshSpWalletSetup).thenAnswer((_) async => configured);
       when(() => cubit.setArkExperimental(false))
           .thenAnswer((_) async => ark.setEnabled(false));
       when(() => cubit.setSilentExperimental(false))

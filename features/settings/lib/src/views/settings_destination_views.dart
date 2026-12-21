@@ -60,7 +60,9 @@ class _DangerZoneViewState extends State<DangerZoneView> {
     try {
       final cubit = context.read<SettingsCubit>();
       if (!enabled) {
-        if (cubit.state.isSpWalletSetup) {
+        final isSetUp = await cubit.refreshSpWalletSetup();
+        if (!context.mounted) return;
+        if (isSetUp != false) {
           final loc = context.loc;
           if (!await confirmSettingsChangeInSheet(
             context,

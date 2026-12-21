@@ -58,8 +58,12 @@ class _TransactionHistoryFilterSheetState<T extends Object>
 
   bool get _isAll => _selected.isEmpty;
 
-  Set<T> _normalize(Set<T> values) =>
-      values.contains(widget.all) ? <T>{} : Set<T>.of(values);
+  Set<T> _normalize(Set<T> values) {
+    if (values.contains(widget.all)) return <T>{};
+    final available = <T>{...widget.walletTypes.keys, ...widget.orderTypes.keys}
+      ..remove(widget.all);
+    return values.where(available.contains).toSet();
+  }
 
   bool _isSelected(T value) =>
       value == widget.all ? _isAll : _selected.contains(value);
