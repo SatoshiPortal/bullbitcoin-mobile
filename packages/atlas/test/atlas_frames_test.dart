@@ -5914,6 +5914,52 @@ void main() {
     });
   }
 
+  testWidgets('swap Details switches its amount between sats and BTC', (
+    tester,
+  ) async {
+    final entry = entryOf('activity-swap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0.00124481'), findsNothing);
+    await tester.tap(find.byTooltip('BTC'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0.00124481'), findsWidgets);
+    await tester.tap(find.byTooltip('sats'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('0.00124481'), findsNothing);
+  });
+
+  testWidgets(
+    'swap Details hides its formatted rows while amounts are hidden',
+    (tester) async {
+      final entry = entryOf('activity-swap');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
+      await tester.pumpAndSettle();
+      final session = AtlasWalletScope.of(
+        tester.element(find.byType(TransactionDetailsViewPage)),
+      );
+      final shown = ['−125,400 sats', '−919 sats'];
+      for (final text in shown) {
+        expect(find.textContaining(text), findsWidgets, reason: text);
+      }
+      expect(find.textContaining('CAD'), findsWidgets);
+      session.hideAmounts = true;
+      await tester.pumpAndSettle();
+      for (final text in shown) {
+        expect(find.textContaining(text), findsNothing, reason: text);
+      }
+      expect(find.textContaining('CAD'), findsNothing);
+      expect(find.textContaining('••••'), findsWidgets);
+      session.hideAmounts = false;
+      await tester.pumpAndSettle();
+      expect(find.textContaining('−125,400 sats'), findsWidgets);
+    },
+  );
+
   testWidgets('swap Details keeps the original Status animation mounted', (
     tester,
   ) async {

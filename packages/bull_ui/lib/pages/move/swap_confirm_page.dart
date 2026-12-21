@@ -25,8 +25,6 @@ enum SwapFeeLineKind {
   expectedCredit,
 }
 
-typedef SwapFeeLine = ({String label, String value});
-
 /// One fee line in sats; the page formats it and chooses the sign.
 typedef SwapFeeItem = ({SwapFeeLineKind kind, int sats});
 

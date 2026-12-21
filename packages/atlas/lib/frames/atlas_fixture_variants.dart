@@ -452,6 +452,11 @@ abstract final class AtlasFixtureVariants {
       'completed': 'Confirmed',
       'completed-adjusted': 'Confirmed with adjusted fees',
       'failed': 'Failed',
+      'pending-btc': 'Sending lockup, in BTC',
+      'funded-btc': 'Lockup sent, in BTC',
+      'completed-btc': 'Confirmed, in BTC',
+      'completed-adjusted-btc': 'Confirmed with adjusted fees, in BTC',
+      'failed-btc': 'Failed, in BTC',
     },
     'receive-lightning-qr': {
       'standard': 'Standard fees',

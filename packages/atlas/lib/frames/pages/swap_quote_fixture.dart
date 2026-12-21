@@ -5,7 +5,6 @@ import 'package:bull_ui/pages.dart'
         SwapAmountError,
         SwapAmountInsufficientFunds,
         SwapFeeItem,
-        SwapFeeLine,
         SwapFeeLineKind;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
@@ -42,6 +41,8 @@ final class SwapQuoteFixture {
     required this.debit,
     required this.credit,
     required this.totalFees,
+    required this.adjustedCredit,
+    required this.adjustedTotalFees,
     this.rbf = true,
     this.externalAddress,
     this.conversion,
@@ -60,6 +61,8 @@ final class SwapQuoteFixture {
   final int debit;
   final int credit;
   final int totalFees;
+  final int adjustedCredit;
+  final int adjustedTotalFees;
 
   static int balance(bool liquid) => liquid ? 275000 : 340000;
   static int lockupFee(bool liquid) => liquid ? 500 : 400;
@@ -85,6 +88,8 @@ final class SwapQuoteFixture {
     debit: debit,
     credit: credit,
     totalFees: totalFees,
+    adjustedCredit: adjustedCredit,
+    adjustedTotalFees: adjustedTotalFees,
     rbf: value,
     externalAddress: externalAddress,
     conversion: conversion,
@@ -101,6 +106,8 @@ final class SwapQuoteFixture {
     debit: debit,
     credit: credit,
     totalFees: totalFees,
+    adjustedCredit: adjustedCredit,
+    adjustedTotalFees: adjustedTotalFees,
     rbf: rbf,
     externalAddress: address,
     conversion: conversion,
@@ -111,13 +118,6 @@ final class SwapQuoteFixture {
     (kind: SwapFeeLineKind.receiveNetworkFee, sats: claimFee),
     (kind: SwapFeeLineKind.serverNetworkFees, sats: serverFee),
     (kind: SwapFeeLineKind.transferFee, sats: providerFee),
-  ];
-
-  List<SwapFeeLine> get feeLines => [
-    (label: 'Lockup network fee', value: swapDemoDebit(lockupFee(fromLiquid))),
-    (label: 'Receive network fee', value: swapDemoDebit(claimFee)),
-    (label: 'Server network fees', value: swapDemoDebit(serverFee)),
-    (label: 'Swap fee', value: swapDemoDebit(providerFee)),
   ];
 }
 
@@ -154,6 +154,8 @@ const swapDemoInternalQuote = SwapQuoteFixture(
   debit: 125400,
   credit: 124481,
   totalFees: 919,
+  adjustedCredit: 124464,
+  adjustedTotalFees: 936,
 );
 const _internalExact = SwapQuoteFixture(
   amount: 125000,
@@ -166,6 +168,8 @@ const _internalExact = SwapQuoteFixture(
   debit: 125921,
   credit: 125000,
   totalFees: 921,
+  adjustedCredit: 124983,
+  adjustedTotalFees: 938,
 );
 const _internalMax = SwapQuoteFixture(
   amount: 339600,
@@ -178,6 +182,8 @@ const _internalMax = SwapQuoteFixture(
   debit: 340000,
   credit: 338535,
   totalFees: 1465,
+  adjustedCredit: 338518,
+  adjustedTotalFees: 1482,
 );
 const _internal100k = SwapQuoteFixture(
   amount: 100000,
@@ -190,6 +196,8 @@ const _internal100k = SwapQuoteFixture(
   debit: 100400,
   credit: 99544,
   totalFees: 856,
+  adjustedCredit: 99527,
+  adjustedTotalFees: 873,
 );
 const _liquid100k = SwapQuoteFixture(
   amount: 100000,
@@ -202,6 +210,8 @@ const _liquid100k = SwapQuoteFixture(
   debit: 100500,
   credit: 99245,
   totalFees: 1255,
+  adjustedCredit: 99228,
+  adjustedTotalFees: 1272,
 );
 const _internalExact100k = SwapQuoteFixture(
   amount: 100000,
@@ -214,6 +224,8 @@ const _internalExact100k = SwapQuoteFixture(
   debit: 100858,
   credit: 100000,
   totalFees: 858,
+  adjustedCredit: 99983,
+  adjustedTotalFees: 875,
 );
 const _liquidExact100k = SwapQuoteFixture(
   amount: 100000,
@@ -226,6 +238,8 @@ const _liquidExact100k = SwapQuoteFixture(
   debit: 101257,
   credit: 100000,
   totalFees: 1257,
+  adjustedCredit: 99983,
+  adjustedTotalFees: 1274,
 );
 const _liquid = SwapQuoteFixture(
   amount: 125000,
@@ -238,6 +252,8 @@ const _liquid = SwapQuoteFixture(
   debit: 125500,
   credit: 124182,
   totalFees: 1318,
+  adjustedCredit: 124165,
+  adjustedTotalFees: 1335,
 );
 const _liquidExact = SwapQuoteFixture(
   amount: 125000,
@@ -250,6 +266,8 @@ const _liquidExact = SwapQuoteFixture(
   debit: 126321,
   credit: 125000,
   totalFees: 1321,
+  adjustedCredit: 124983,
+  adjustedTotalFees: 1338,
 );
 const _liquidMax = SwapQuoteFixture(
   amount: 274500,
@@ -262,6 +280,8 @@ const _liquidMax = SwapQuoteFixture(
   debit: 275000,
   credit: 273301,
   totalFees: 1699,
+  adjustedCredit: 273284,
+  adjustedTotalFees: 1716,
 );
 const _externalBitcoinToLiquid = SwapQuoteFixture(
   amount: 125000,
@@ -274,6 +294,8 @@ const _externalBitcoinToLiquid = SwapQuoteFixture(
   debit: 125921,
   credit: 125000,
   totalFees: 921,
+  adjustedCredit: 124983,
+  adjustedTotalFees: 938,
   externalAddress: swapDemoLiquidAddress,
 );
 const _externalLiquidToBitcoin = SwapQuoteFixture(
@@ -287,6 +309,8 @@ const _externalLiquidToBitcoin = SwapQuoteFixture(
   debit: 126321,
   credit: 125000,
   totalFees: 1321,
+  adjustedCredit: 124983,
+  adjustedTotalFees: 1338,
   externalAddress: swapDemoBitcoinAddress,
 );
 
@@ -301,6 +325,8 @@ const _externalBitcoinFee = SwapQuoteFixture(
   debit: 125400,
   credit: 124481,
   totalFees: 919,
+  adjustedCredit: 124464,
+  adjustedTotalFees: 936,
   externalAddress: swapDemoLiquidAddress,
 );
 const _externalBitcoinMax = SwapQuoteFixture(
@@ -314,6 +340,8 @@ const _externalBitcoinMax = SwapQuoteFixture(
   debit: 340000,
   credit: 338535,
   totalFees: 1465,
+  adjustedCredit: 338518,
+  adjustedTotalFees: 1482,
   externalAddress: swapDemoLiquidAddress,
 );
 const _externalLiquidFee = SwapQuoteFixture(
@@ -327,6 +355,8 @@ const _externalLiquidFee = SwapQuoteFixture(
   debit: 125500,
   credit: 124182,
   totalFees: 1318,
+  adjustedCredit: 124165,
+  adjustedTotalFees: 1335,
   externalAddress: swapDemoBitcoinAddress,
 );
 const _externalLiquidMax = SwapQuoteFixture(
@@ -340,6 +370,8 @@ const _externalLiquidMax = SwapQuoteFixture(
   debit: 275000,
   credit: 273301,
   totalFees: 1699,
+  adjustedCredit: 273284,
+  adjustedTotalFees: 1716,
   externalAddress: swapDemoBitcoinAddress,
 );
 

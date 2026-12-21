@@ -252,7 +252,6 @@ export 'pages/move/swap_confirm_page.dart'
         SwapConfirmPage,
         SwapFeeBreakdown,
         SwapFeeItem,
-        SwapFeeLine,
         SwapFeeLineKind;
 export 'pages/move/swap_rescue_page.dart'
     show
