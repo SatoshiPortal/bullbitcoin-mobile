@@ -126,7 +126,10 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                     enabled: silentEnabled,
                     onOpen: () => silent.open(context),
                     onChanged: (enabled) async {
+                      final silentConfigured =
+                          silent.id == 'tools-sp-wallet-detail';
                       if (!enabled &&
+                          silentConfigured &&
                           !await confirmSettingsChangeInSheet(
                             context,
                             title: 'Turn off Silent Payments?',
@@ -136,7 +139,11 @@ class _SettingsDangerZoneFrameState extends State<SettingsDangerZoneFrame> {
                           )) {
                         return;
                       }
-                      if (mounted) setPageState(() => silentEnabled = enabled);
+                      if (!mounted) return;
+                      setPageState(() => silentEnabled = enabled);
+                      if (enabled && !silentConfigured && context.mounted) {
+                        silent.open(context);
+                      }
                     },
                   ),
                 if (experimental)

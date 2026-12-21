@@ -3,6 +3,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ark/ark_ui.dart' show arkLocalizationsOf;
+import 'package:silent/silent.dart' show SilentAvailability, SilentNavigation;
 
 import '../developer_switches.dart';
 import '../l10n.dart';
@@ -40,11 +41,53 @@ class DangerZoneView extends StatefulWidget {
 }
 
 class _DangerZoneViewState extends State<DangerZoneView> {
+  bool _togglingSilent = false;
+
   @override
   void initState() {
     super.initState();
     final cubit = context.read<SettingsCubit>();
     if (cubit.state.isSuperuser == true) cubit.checkSpWalletSetup();
+  }
+
+  Future<void> _onSilentToggled(
+    BuildContext context,
+    SilentAvailability silent,
+    bool enabled,
+  ) async {
+    if (_togglingSilent) return;
+    setState(() => _togglingSilent = true);
+    try {
+      final cubit = context.read<SettingsCubit>();
+      if (!enabled) {
+        if (cubit.state.isSpWalletSetup) {
+          final loc = context.loc;
+          if (!await confirmSettingsChangeInSheet(
+            context,
+            title: loc.settingsSilentExperimentalOffTitle,
+            message: loc.settingsSilentExperimentalOffMessage,
+            confirmLabel: loc.settingsExperimentalTurnOff,
+            cancelLabel: loc.errorReportingCancelButton,
+          )) {
+            return;
+          }
+          if (!context.mounted) return;
+        }
+        await cubit.setSilentExperimental(false);
+        return;
+      }
+
+      await cubit.setSilentExperimental(true);
+      if (!context.mounted || silent.enabled != true) return;
+      if (cubit.state.isSpWalletSetup) return;
+      await SilentNavigation.openSetup(context);
+      final isSetUp = await cubit.refreshSpWalletSetup();
+      if (isSetUp == false) {
+        await cubit.setSilentExperimental(false);
+      }
+    } finally {
+      if (mounted) setState(() => _togglingSilent = false);
+    }
   }
 
   @override
@@ -116,27 +159,10 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                       ),
                       enabled: silent.enabled == true,
                       onOpen: openFeature(SettingsItemId.sp),
-                      onChanged: silent.busy
+                      onChanged: silent.busy || _togglingSilent
                           ? null
-                          : (enabled) async {
-                              if (!enabled &&
-                                  !await confirmSettingsChangeInSheet(
-                                    context,
-                                    title:
-                                        loc.settingsSilentExperimentalOffTitle,
-                                    message: loc
-                                        .settingsSilentExperimentalOffMessage,
-                                    confirmLabel:
-                                        loc.settingsExperimentalTurnOff,
-                                    cancelLabel: loc.errorReportingCancelButton,
-                                  )) {
-                                return;
-                              }
-                              if (!context.mounted) return;
-                              await context
-                                  .read<SettingsCubit>()
-                                  .setSilentExperimental(enabled);
-                            },
+                          : (enabled) =>
+                                _onSilentToggled(context, silent, enabled),
                     ),
                   for (final build
                       in switches?.switches ?? const <WidgetBuilder>[])

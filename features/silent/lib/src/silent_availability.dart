@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'domain/silent_failure.dart';
 import 'domain/usecases/revoke_sp_wallet_usecase.dart';
 
-/// Silent owns its global opt-out independently of whether a wallet exists.
+/// Silent owns its global experimental opt-in/opt-out independently of whether
+/// a wallet exists.
 abstract interface class SilentAvailability implements Listenable {
   bool get showSwitch;
   bool? get enabled;
@@ -48,6 +49,7 @@ final class SilentExperimental extends ChangeNotifier
     Preferences preferences, {
     required RevokeSpWalletUsecase revoke,
     SharedPreferencesAsync? store,
+    Future<bool> Function()? hasExistingWallet,
   }) async {
     final value = SilentExperimental._(
       store ?? SharedPreferencesAsync(),
@@ -58,7 +60,10 @@ final class SilentExperimental extends ChangeNotifier
       (_) => null,
     );
     try {
-      value._enabled = await value._flags.getBool(_key) ?? true;
+      final stored = await value._flags.getBool(_key);
+      value._enabled =
+          stored ??
+          (hasExistingWallet == null ? false : await hasExistingWallet());
     } on Exception {
       // An unreadable store isn't a missing preference. Fail closed.
     }
