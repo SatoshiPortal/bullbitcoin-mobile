@@ -115,8 +115,8 @@ Rules enforced per `(rule, relativePath)`:
 - `legacy-bull-button`: calling `BullButton.big` or `BullButton.small` (including prefixed calls) outside `bull_button.dart`.
 - `raw-text-form-field`: constructing `TextFormField` (including prefixed calls) outside `bull_ui` inputs.
 
-Both `tools/ui_consistency_baseline.tsv` and `tools/ui_consistency_fm_deferrals.tsv` act as **ceilings**: increases and unknown keys fail, while decreases print a `lower the baseline: <rule> <path> <old>→<new>` notice without failing so parallel PRs do not conflict. `ui_consistency_fm_deferrals.tsv` holds temporary ceilings for files owned by active Field Manual PRs.
+`tools/ui_consistency_baseline.tsv` acts as a **ceiling**: increases and unknown keys fail, while decreases print a `lower the baseline: <rule> <path> <old>→<new>` notice without failing so parallel PRs do not conflict.
 
 To lower the baseline after paying down debt, run `fvm dart tools/ui_consistency_gate.dart --print-actual` and update the affected rows in `tools/ui_consistency_baseline.tsv` (removing rows that reach 0).
 
-In CI on pull requests, `make bull-ui-check UI_GATE_ARGS="--compare-ref <merge-base>"` compares both TSVs against the PR merge base via `git show` and fails on any new key, any increased allowance, or any key moved from `baseline` into `fm_deferrals`. On push events, `--compare-ref` is skipped with a log notice.
+In CI on pull requests, `make bull-ui-check UI_GATE_ARGS="--compare-ref <merge-base>"` compares `tools/ui_consistency_baseline.tsv` against the PR merge base via `git show` and fails on any new key or any increased allowance (skipping with a notice if the TSV does not exist at `<merge-base>`). On push and manual runs, `--compare-ref` is skipped with a log notice.

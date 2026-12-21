@@ -1,8 +1,0 @@
-# Ceiling-only deferrals for files modified by the open Field Manual Ark PR (#3890).
-# Drops below the ceiling remain green so its rebases do not break CI; increases fail.
-legacy-bull-button	features/ark/lib/src/ark_exit_start_sheet.dart	2
-legacy-bull-button	features/ark/lib/src/ark_send_entry_button.dart	1
-legacy-bull-button	features/ark/lib/src/views/ark_snapshot_view.dart	1
-legacy-bull-button	packages/bull_ui/lib/pages/ark/ark_board_amount_page.dart	1
-legacy-bull-button	packages/bull_ui/lib/pages/ark/ark_exit_request_page.dart	2
-legacy-bull-button	packages/bull_ui/lib/pages/ark/ark_exits_page.dart	3

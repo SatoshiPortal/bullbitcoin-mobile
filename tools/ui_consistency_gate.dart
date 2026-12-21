@@ -9,16 +9,13 @@ import 'package:path/path.dart' as p;
 /// `packages/*/lib/`, and `features/*/lib/`.
 ///
 /// Counts violations per `(rule, relativePath)` (no line numbers):
-/// - `tools/ui_consistency_baseline.tsv`: **ceiling-only** allowlist for
-///   non-FM files. Increases and unknown keys fail; decreases print a
-///   `lower the baseline:` notice without failing so parallel PRs do not
-///   conflict on the TSV.
-/// - `tools/ui_consistency_fm_deferrals.tsv`: **ceiling-only** allowlist for
-///   files modified by active Field Manual PRs. Increases fail; decreases
-///   print a notice without failing.
-/// - `--compare-ref <git-ref>`: compares both TSVs against `<git-ref>` via
-///   `git show` and fails on any new key, any increased allowance, or any key
-///   moved from `baseline` into `fm_deferrals`.
+/// - `tools/ui_consistency_baseline.tsv`: **ceiling-only** allowlist. Increases
+///   and unknown keys fail; decreases print a `lower the baseline:` notice
+///   without failing so parallel PRs do not conflict on the TSV.
+/// - `--compare-ref <git-ref>`: compares `tools/ui_consistency_baseline.tsv`
+///   against `<git-ref>` via `git show` and fails on any new key or any
+///   increased allowance. Skips with a notice when the TSV does not exist at
+///   `<git-ref>`.
 ///
 /// Limits (syntax-only AST via `parseString`, not full type resolution):
 /// - Import prefixes (`m.TextFormField()`, `ui.BullButton.big()`) and local
@@ -141,7 +138,6 @@ Map<UiRuleKey, int> scanUiConsistency(String rootPath) =>
 UiConsistencyReport checkUiConsistency(
   String rootPath, {
   String baselineFile = 'tools/ui_consistency_baseline.tsv',
-  String fmDeferralsFile = 'tools/ui_consistency_fm_deferrals.tsv',
   String? compareRef,
 }) {
   final root = Directory(rootPath).resolveSymbolicLinksSync();
@@ -149,36 +145,14 @@ UiConsistencyReport checkUiConsistency(
   final actual = scan.counts;
 
   final baseline = _loadTsv('$root/$baselineFile', baselineFile);
-  final fmDeferrals = _loadTsv('$root/$fmDeferralsFile', fmDeferralsFile);
   final errors = <String>[];
   final notices = <String>[];
 
-  final overlap = baseline.keys.toSet().intersection(fmDeferrals.keys.toSet());
-  for (final key in overlap.toList()..sort(_compareKeys)) {
-    errors.add(
-      'duplicate-entry: ${key.$1}\t${key.$2} appears in both baseline and fm_deferrals',
-    );
-  }
-
-  final allKeys = <UiRuleKey>{
-    ...actual.keys,
-    ...baseline.keys,
-    ...fmDeferrals.keys,
-  }.toList()..sort(_compareKeys);
+  final allKeys = <UiRuleKey>{...actual.keys, ...baseline.keys}.toList()
+    ..sort(_compareKeys);
 
   for (final key in allKeys) {
     final count = actual[key] ?? 0;
-    final fmCap = fmDeferrals[key];
-    if (fmCap != null) {
-      if (count > fmCap) {
-        errors.add(
-          'fm-deferral-exceeded: ${key.$1}\t${key.$2} actual=$count > ceiling=$fmCap',
-        );
-      } else if (count < fmCap) {
-        notices.add('lower the baseline: ${key.$1}\t${key.$2} $fmCap→$count');
-      }
-      continue;
-    }
     final expected = baseline[key] ?? 0;
     if (count > expected) {
       errors.add(
@@ -194,9 +168,7 @@ UiConsistencyReport checkUiConsistency(
       root: root,
       compareRef: compareRef,
       baselineFile: baselineFile,
-      fmDeferralsFile: fmDeferralsFile,
       currentBaseline: baseline,
-      currentFmDeferrals: fmDeferrals,
     );
     errors.addAll(compareResult.errors);
     notices.addAll(compareResult.notices);
@@ -215,9 +187,7 @@ UiConsistencyReport checkUiConsistency(
   required String root,
   required String compareRef,
   required String baselineFile,
-  required String fmDeferralsFile,
   required Map<UiRuleKey, int> currentBaseline,
-  required Map<UiRuleKey, int> currentFmDeferrals,
 }) {
   final verify = Process.runSync('git', [
     '-C',
@@ -236,11 +206,6 @@ UiConsistencyReport checkUiConsistency(
   }
 
   final baseBaseline = _loadTsvFromGitIfPresent(root, compareRef, baselineFile);
-  final baseFmDeferrals = _loadTsvFromGitIfPresent(
-    root,
-    compareRef,
-    fmDeferralsFile,
-  );
   final errors = <String>[];
   final notices = <String>[];
 
@@ -248,58 +213,21 @@ UiConsistencyReport checkUiConsistency(
     notices.add(
       'compare-ref: $baselineFile does not exist at $compareRef; skipping baseline ratchet comparison',
     );
-  }
-  if (baseFmDeferrals == null) {
-    notices.add(
-      'compare-ref: $fmDeferralsFile does not exist at $compareRef; skipping fm_deferrals ratchet comparison',
-    );
+    return (errors: errors, notices: notices);
   }
 
-  final movedKeys = <UiRuleKey>{};
-  if (baseBaseline != null && baseFmDeferrals != null) {
-    for (final entry in _sortedEntries(currentFmDeferrals)) {
-      final key = entry.key;
-      if (baseBaseline.containsKey(key) && !baseFmDeferrals.containsKey(key)) {
-        movedKeys.add(key);
-        errors.add(
-          'ratchet-transfer: ${key.$1}\t${key.$2} moved from baseline into fm_deferrals',
-        );
-      }
-    }
-  }
-
-  if (baseBaseline != null) {
-    for (final entry in _sortedEntries(currentBaseline)) {
-      final key = entry.key;
-      final currentVal = entry.value;
-      final baseVal = baseBaseline[key];
-      if (baseVal == null) {
-        errors.add(
-          'ratchet-new-key: ${key.$1}\t${key.$2} added to baseline (allowance=$currentVal)',
-        );
-      } else if (currentVal > baseVal) {
-        errors.add(
-          'ratchet-increase: ${key.$1}\t${key.$2} baseline increased $baseVal→$currentVal',
-        );
-      }
-    }
-  }
-
-  if (baseFmDeferrals != null) {
-    for (final entry in _sortedEntries(currentFmDeferrals)) {
-      final key = entry.key;
-      if (movedKeys.contains(key)) continue;
-      final currentVal = entry.value;
-      final baseVal = baseFmDeferrals[key];
-      if (baseVal == null) {
-        errors.add(
-          'ratchet-new-key: ${key.$1}\t${key.$2} added to fm_deferrals (allowance=$currentVal)',
-        );
-      } else if (currentVal > baseVal) {
-        errors.add(
-          'ratchet-increase: ${key.$1}\t${key.$2} fm_deferrals increased $baseVal→$currentVal',
-        );
-      }
+  for (final entry in _sortedEntries(currentBaseline)) {
+    final key = entry.key;
+    final currentVal = entry.value;
+    final baseVal = baseBaseline[key];
+    if (baseVal == null) {
+      errors.add(
+        'ratchet-new-key: ${key.$1}\t${key.$2} added to baseline (allowance=$currentVal)',
+      );
+    } else if (currentVal > baseVal) {
+      errors.add(
+        'ratchet-increase: ${key.$1}\t${key.$2} baseline increased $baseVal→$currentVal',
+      );
     }
   }
 

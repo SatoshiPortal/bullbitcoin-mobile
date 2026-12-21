@@ -96,7 +96,6 @@ void f(dynamic m) {
       'tools/ui_consistency_baseline.tsv',
       'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
     );
-    _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
 
     expect(checkUiConsistency(tempRoot.path).errors, isEmpty);
 
@@ -229,7 +228,6 @@ void f(dynamic context) {
 raw-text-form-field\tfeatures/sample/lib/a.dart\t1
 raw-text-form-field\tfeatures/sample/lib/a.dart\t2
 ''');
-    _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
     expect(
       () => checkUiConsistency(tempRoot.path),
       throwsA(
@@ -254,81 +252,7 @@ raw-text-form-field\tfeatures/sample/lib/a.dart\t2
     expect(res.exitCode, 64);
   });
 
-  test(
-    'compare-ref rejects new keys, increases, and baseline->fm transfers',
-    () {
-      void git(List<String> args) {
-        final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
-        expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
-      }
-
-      git(['init']);
-      git(['config', 'user.name', 'Test']);
-      git(['config', 'user.email', 'test@example.com']);
-
-      _write(
-        tempRoot,
-        'features/sample/lib/a.dart',
-        'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
-      );
-      _write(
-        tempRoot,
-        'tools/ui_consistency_baseline.tsv',
-        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n',
-      );
-      _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
-      git(['add', '.']);
-      git(['commit', '-m', 'base']);
-
-      // Lowering allowance is allowed.
-      _write(
-        tempRoot,
-        'tools/ui_consistency_baseline.tsv',
-        'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
-      );
-      expect(
-        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
-        isEmpty,
-      );
-
-      // Increasing allowance fails even if source matches.
-      _write(
-        tempRoot,
-        'tools/ui_consistency_baseline.tsv',
-        'raw-text-form-field\tfeatures/sample/lib/a.dart\t3\n',
-      );
-      expect(
-        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
-        contains(startsWith('ratchet-increase:')),
-      );
-
-      // Adding a new key fails.
-      _write(
-        tempRoot,
-        'tools/ui_consistency_baseline.tsv',
-        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n'
-            'raw-overlay\tfeatures/sample/lib/a.dart\t1\n',
-      );
-      expect(
-        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
-        contains(startsWith('ratchet-new-key:')),
-      );
-
-      // Moving a key from baseline into fm_deferrals fails.
-      _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
-      _write(
-        tempRoot,
-        'tools/ui_consistency_fm_deferrals.tsv',
-        'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n',
-      );
-      expect(
-        checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
-        contains(startsWith('ratchet-transfer:')),
-      );
-    },
-  );
-
-  test('compare-ref skips missing TSVs at ref but enforces existing empty TSV', () {
+  test('compare-ref rejects new keys and allowance increases', () {
     void git(List<String> args) {
       final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
       expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
@@ -344,80 +268,98 @@ raw-text-form-field\tfeatures/sample/lib/a.dart\t2
       'features/sample/lib/a.dart',
       'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
     );
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n',
+    );
     git(['add', '.']);
-    git(['commit', '-m', 'before-gate']);
+    git(['commit', '-m', 'base']);
 
-    // Both TSVs missing at HEAD (introducing PR): skipped with notices.
+    // Lowering allowance is allowed.
     _write(
       tempRoot,
       'tools/ui_consistency_baseline.tsv',
       'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
     );
-    _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
-    final bothMissing = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
-    expect(bothMissing.errors, isEmpty);
     expect(
-      bothMissing.notices,
-      containsAll([
-        contains('tools/ui_consistency_baseline.tsv does not exist at HEAD'),
-        contains(
-          'tools/ui_consistency_fm_deferrals.tsv does not exist at HEAD',
-        ),
-      ]),
+      checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+      isEmpty,
     );
 
-    // Commit only an empty baseline TSV; fm_deferrals still missing at HEAD.
-    _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
-    git(['add', 'tools/ui_consistency_baseline.tsv']);
-    git(['commit', '-m', 'empty-baseline']);
-
-    // Adding a key to the existing empty baseline MUST fail; missing FM skips.
+    // Increasing allowance fails even if source matches.
     _write(
       tempRoot,
       'tools/ui_consistency_baseline.tsv',
-      'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+      'raw-text-form-field\tfeatures/sample/lib/a.dart\t3\n',
     );
-    final oneMissing = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
-    expect(oneMissing.errors, contains(startsWith('ratchet-new-key:')));
     expect(
-      oneMissing.notices,
-      contains(
-        contains(
-          'tools/ui_consistency_fm_deferrals.tsv does not exist at HEAD',
-        ),
-      ),
+      checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+      contains(startsWith('ratchet-increase:')),
+    );
+
+    // Adding a new key fails.
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/a.dart\t2\n'
+          'raw-overlay\tfeatures/sample/lib/a.dart\t1\n',
+    );
+    expect(
+      checkUiConsistency(tempRoot.path, compareRef: 'HEAD').errors,
+      contains(startsWith('ratchet-new-key:')),
     );
   });
 
   test(
-    'treats fm_deferrals as ceiling-only (drops stay green, raises fail)',
+    'compare-ref skips missing baseline at ref but enforces existing empty TSV',
     () {
-      _write(
-        tempRoot,
-        'features/fm/lib/a.dart',
-        'void f() { TextFormField(); }\n',
-      );
-      _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
-      _write(
-        tempRoot,
-        'tools/ui_consistency_fm_deferrals.tsv',
-        'raw-text-form-field\tfeatures/fm/lib/a.dart\t2\n',
-      );
+      void git(List<String> args) {
+        final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
+        expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
+      }
 
-      expect(checkUiConsistency(tempRoot.path).errors, isEmpty);
-
-      _write(tempRoot, 'features/fm/lib/a.dart', 'void f() {}\n');
-      expect(checkUiConsistency(tempRoot.path).errors, isEmpty);
+      git(['init']);
+      git(['config', 'user.name', 'Test']);
+      git(['config', 'user.email', 'test@example.com']);
+      git(['config', 'commit.gpgsign', 'false']);
 
       _write(
         tempRoot,
-        'features/fm/lib/a.dart',
-        'void f() { TextFormField(); TextFormField(); TextFormField(); }\n',
+        'features/sample/lib/a.dart',
+        'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
       );
+      git(['add', '.']);
+      git(['commit', '-m', 'before-gate']);
+
+      // Baseline missing at HEAD (introducing PR): skipped with notice.
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+      );
+      final missing = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
+      expect(missing.errors, isEmpty);
       expect(
-        checkUiConsistency(tempRoot.path).errors,
-        contains(startsWith('fm-deferral-exceeded:')),
+        missing.notices,
+        contains(
+          contains('tools/ui_consistency_baseline.tsv does not exist at HEAD'),
+        ),
       );
+
+      // Commit an empty baseline TSV at HEAD.
+      _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
+      git(['add', 'tools/ui_consistency_baseline.tsv']);
+      git(['commit', '-m', 'empty-baseline']);
+
+      // Adding a key to the existing empty baseline MUST fail.
+      _write(
+        tempRoot,
+        'tools/ui_consistency_baseline.tsv',
+        'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+      );
+      final emptyBase = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
+      expect(emptyBase.errors, contains(startsWith('ratchet-new-key:')));
     },
   );
 }

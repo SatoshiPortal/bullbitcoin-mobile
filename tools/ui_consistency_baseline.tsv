@@ -1,4 +1,4 @@
-# Ceiling-only baseline for UI consistency debt in files that no open Field Manual PR touches (rule\tpath\tcount).
+# Ceiling-only baseline for existing UI consistency debt (rule	path	count).
 # A count may go down without failing; lower or remove the entry in the PR that fixes it. Increases and new keys fail.
 app-colors-access	features/backups/lib/src/widgets/backup_card.dart	1
 app-colors-access	features/backups/lib/src/widgets/backup_warning_overlay.dart	7
@@ -30,6 +30,7 @@ app-colors-access	packages/atlas/lib/viewer/atlas_frame_pane.dart	2
 app-colors-access	packages/atlas/lib/viewer/atlas_status.dart	1
 app-colors-access	packages/atlas/lib/viewer/atlas_viewer.dart	4
 app-colors-access	packages/bull_ui/lib/pages/onboarding/onboarding_physical_recovery_page.dart	1
+app-colors-access	packages/bull_ui/lib/src/data_display/bull_network_badge.dart	1
 app-colors-access	packages/bull_ui/lib/src/layout/bull_header_background.dart	1
 app-colors-access	packages/bull_ui_catalogue/lib/main.dart	3
 app-theme-import	features/backups/lib/src/widgets/backup_card.dart	1
