@@ -124,7 +124,7 @@ Use stable, unique, nonempty IDs. Duplicate or empty IDs trigger programmer asse
 
 The canvas is excluded from semantics. Supply a localized, actionable announcement through `status`; the rail announces its own step summary. Failure actions remain owned by the caller and can use the `bottom` slot.
 
-On app setup success, the arch fills outward from the keystone, both pillars fill together and the pendulum settles, glows and stays white. Wallet setup retains its success badge. Each scene stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately. The caller controls any additional hold.
+On app setup success, the arch fills outward from the keystone, both pillars fill together and the pendulum settles, glows and stays white. If storage was already ready and no owner events arrived, the painter draws a decorative arch on success without changing the observed progress. Wallet setup retains its success badge. Each scene stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately. The caller controls any additional hold.
 
 The animation palette is the same in light and dark themes.
 
@@ -143,3 +143,5 @@ The animations live in `lib/src/animations/`, one file per scene:
 The scenes are parts of `payment_scenes.dart`, which chooses the scene for a network and keeps the drawing helpers several scenes use. To redraw a scene with the same states, change only its file and keep its function name and signature. A new network, new steps or a longer finale also touch the dispatch, the step labels, `payment_node_layout.dart` geometry or the timing in `bull_payment_animation.dart`. The library shares one reduced-motion flag and the setup caches, so a scene is not a pure function.
 
 To see every state of a scene without a backend, open the `[Animations]` folders of `bull_ui_catalogue`: they play the real widgets, freeze any instant and lay out key frames. They paint through `package:bull_ui/preview.dart`, a library for catalogues and tests only that is not exported by `bull_ui.dart`.
+
+When changing a setup finale, keep the ticker and frozen frames on the shared `setupSettled` rule. Check the live and scrubbed poses in `test/preview_test.dart` and include the relevant instants in the catalogue storyboard.

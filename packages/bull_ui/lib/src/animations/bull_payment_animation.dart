@@ -19,7 +19,6 @@ import 'payment_scenes.dart';
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
 
 const _settledSentElapsed = 2.0;
-const _settledElapsed = 3.0;
 
 /// Decorative payment scene. Only the caller decides the payment outcome.
 class BullPaymentAnimation extends StatefulWidget {
@@ -97,7 +96,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup,
       BullPaymentPhase.success,
     ) =>
-      .4,
+      setupImpactAt,
     (BullPaymentNetwork.exchange, BullPaymentPhase.success) => 1.1,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
@@ -251,19 +250,17 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _impacted = true;
       widget.onImpact?.call();
     }
-    final finishAt =
-        widget.network == BullPaymentNetwork.appSetup &&
-            widget.phase == BullPaymentPhase.success
-        ? appSetupSuccessDuration
-        : terminalAt + .5;
-    if (_frame.elapsed >= finishAt) _finish();
+    final finished = widget.network.isSetup
+        ? setupSettled(widget.network, widget.phase, _frame.elapsed)
+        : _frame.elapsed >= terminalAt + .5;
+    if (finished) _finish();
   }
 
   void _finish() {
     _done = true;
     _updateActivity();
     if (widget.network.isSetup && widget.phase == BullPaymentPhase.success) {
-      _frame.elapsed = _settledElapsed;
+      _frame.elapsed = settledSceneElapsed;
       _frame.repaint();
     }
     widget.onDone?.call();
@@ -374,18 +371,13 @@ class _PaymentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final settled =
-        reduced ||
-        network.isSetup &&
-            (phase == BullPaymentPhase.failed ||
-                phase == BullPaymentPhase.success &&
-                    frame.elapsed >= _settledElapsed);
+    final settled = reduced || setupSettled(network, phase, frame.elapsed);
     frame.scenes.paint(
       canvas,
       size,
       network: network,
       phase: phase,
-      elapsed: settled ? _settledElapsed : frame.elapsed,
+      elapsed: settled ? settledSceneElapsed : frame.elapsed,
       time: settled ? 0 : frame.time,
       roll: settled ? 0 : frame.roll,
       springRoll: settled ? 0 : frame.springRoll,

@@ -48,7 +48,8 @@ const _pendulumFlash = _archFlash + .28;
 const _pendulumStop = _pendulumFlash - .025;
 const _pendulumPeak = _pendulumFlash + .12;
 const _pendulumEnd = _pendulumPeak + .38;
-const appSetupSuccessDuration = _pendulumEnd + .35;
+const _appSetupSuccessDuration = _pendulumEnd + .35;
+const _swingSpeed = 2.6;
 
 // Owners alternate from the feet toward the crown.
 // Reverse each side independently so each pair shares a beat.
@@ -67,7 +68,7 @@ double _stoneStart(int index, int count) {
 // Aim for the nearest centre crossing and brake over the last 92 ms.
 double _finishingSwing(double time, double elapsed) {
   if (elapsed >= _pendulumStop) return 0;
-  const speed = 2.6, ramp = .19, brake = .092;
+  const speed = _swingSpeed, ramp = .19, brake = .092;
   final start = (time - elapsed) * speed;
   final target = ((start + speed * _pendulumStop) / math.pi).round() * math.pi;
   final rate =
@@ -126,8 +127,11 @@ void _appSetup(
   final split = (n + 1) ~/ 2;
   final done = phase == BullPaymentPhase.success && !d.fault;
   final completeRing = n > 0 && d.admitted == n;
-  final finishing = done && completeRing;
-  final pillarTop = n == 0 ? 322.0 : 323.4;
+  // Already-open stores can reach Ready without any owner events.
+  // Draw a decorative arch only on success, leaving the observed steps alone.
+  final stones = done && n == 0 ? 12 : n;
+  final finishing = done && (n == 0 || completeRing);
+  final pillarTop = stones == 0 ? 322.0 : 323.4;
   final fill = finishing ? _progress(e, _pillarStart, _archFlash) : 0.0;
   final flash = finishing
       ? _ease(_progress(e, _archFlash - .045, _archFlash)) *
@@ -292,15 +296,17 @@ void _appSetup(
   c.restore();
   c.save();
   c.translate(3 * tilt * (done ? 1 - _out(e / .4) : 1), 0);
-  for (var i = 0; i < n; i++) {
-    final state = d.owners[i].state;
+  for (var i = 0; i < stones; i++) {
+    final owner = n == 0 ? null : d.owners[i];
+    final state = owner?.state;
+    final admitted = owner == null || owner.state.isAdmitted;
     if (state == BullSetupOwnerState.pending &&
         !(d.failure == BullSetupArchFailure.crown && i == n - 1)) {
       continue;
     }
     final second = rowCount > 1 && i >= split;
     final count = rowCount == 1
-        ? n
+        ? stones
         : second
         ? n - split
         : split;
@@ -325,15 +331,14 @@ void _appSetup(
       _archPoint(outer, start),
     ];
     final old = prior?.owners
-        .where((o) => o.id == d.owners[i].id)
+        .where((o) => o.id == owner?.id)
         .firstOrNull
         ?.state;
     final failed =
             state == BullSetupOwnerState.failed ||
             d.failure == BullSetupArchFailure.crown && i == n - 1,
         active = state == BullSetupOwnerState.inFlight;
-    final decay =
-        moving && old == BullSetupOwnerState.inFlight && state.isAdmitted
+    final decay = moving && old == BullSetupOwnerState.inFlight && admitted
         ? 1 - _out(e / .28)
         : 0.0;
     final displacement = failed
@@ -342,11 +347,12 @@ void _appSetup(
         ? 5 * (1 - _out(e / .2))
         : 3 * decay;
     final outward = Offset(-math.cos(mid), -math.sin(mid));
-    final keystone = done && state.isAdmitted && index == count - 1;
+    final keystone = done && admitted && index == count - 1;
     c.save();
-    final lift = displacement + (keystone ? 9 * (1 - _out(e / .4)) : 0);
+    final lift =
+        displacement + (keystone ? 9 * (1 - _out(e / setupImpactAt)) : 0);
     c.translate(outward.dx * lift, outward.dy * lift);
-    if (state.isAdmitted) {
+    if (admitted) {
       for (final r in [inner, outer]) {
         final arc = _rib(r, start, end, samples);
         _line(
@@ -399,7 +405,7 @@ void _appSetup(
     final drop = moving && finalizing ? _out(e / .35) : 1.0;
     const amplitude = 4.2 * math.pi / 180;
     final swing = moving && finalizing
-        ? amplitude * math.sin(time * 2.6)
+        ? amplitude * math.sin(time * _swingSpeed)
         : done
         ? amplitude * _finishingSwing(time, e)
         : 0.0;

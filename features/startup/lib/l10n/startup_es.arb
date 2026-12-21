@@ -66,7 +66,7 @@
   "setupMigration": "Migración",
   "setupPreparingMigration": "Preparando la migración",
   "setupMigrationPaused": "Migración en pausa",
-  "setupStoragePaused": "Almacenamiento en pausa",
+  "setupStoragePaused": "Base de datos en pausa",
   "setupInventoryPaused": "Inventario de la cartera en pausa",
   "setupReady": "Listo",
   "setupOwnerOther": "Componente de almacenamiento",

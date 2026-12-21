@@ -147,13 +147,26 @@ void main() {
     controller.close();
   });
 
-  test('preparing remains mounted on the fast path', () {
+  testWidgets('mounted fast path finishes without inventing owner events', (
+    tester,
+  ) async {
     final mounts = <Widget>[];
     final controller = StartupProgressController(mount: mounts.add);
     controller.showPreparing();
     controller.inventoryOpened();
     expect(mounts, hasLength(1));
     expect(controller.inventoryOpen, isTrue);
+    await tester.pumpWidget(mounts.single);
+    await tester.pump();
+    var finished = false;
+    controller.finish().then((_) => finished = true);
+    await tester.pump();
+    expect(find.text('READY'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2585));
+    expect(finished, isTrue);
+    expect(controller.owners, isEmpty);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
     controller.close();
   });
 
@@ -261,6 +274,8 @@ void main() {
       find.byType(BullPaymentTransition),
     );
     expect(transition.phase, BullPaymentPhase.failed);
+    expect(transition.status, 'Database paused');
+    expect(find.text('DATABASE'), findsOneWidget);
     expect(
       (transition.progress?.setup as BullAppSetupScene).owners.single.state,
       BullSetupOwnerState.failed,

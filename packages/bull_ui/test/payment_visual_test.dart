@@ -50,6 +50,28 @@ int pixel(ByteData d, int x, int y) {
 }
 
 void main() {
+  testWidgets('an empty setup shows the decorative arch only on success', (
+    tester,
+  ) async {
+    final setup = BullAppSetupScene(owners: const [], phases: const []);
+    Future<ByteData> frame(BullPaymentPhase phase) => raster(
+      tester,
+      network: BullPaymentNetwork.appSetup,
+      setup: setup,
+      phase: phase,
+      elapsed: 3,
+    );
+    final preparing = await frame(BullPaymentPhase.sending);
+    final failed = await frame(BullPaymentPhase.failed);
+    final ready = await frame(BullPaymentPhase.success);
+    for (final (x, y) in [(168, 217), (59, 413), (277, 413)]) {
+      expect(pixel(preparing, x, y) & 0xff, lessThan(90));
+      expect(pixel(failed, x, y) & 0xff, lessThan(90));
+      expect(pixel(ready, x, y) & 0xff, greaterThan(220));
+    }
+    expect(setup.owners, isEmpty);
+  });
+
   testWidgets(
     'Ready lights both sides from the crown and ends on a solid pendulum',
     (tester) async {

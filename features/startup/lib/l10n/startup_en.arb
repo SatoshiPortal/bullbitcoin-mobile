@@ -132,7 +132,7 @@
   "setupMigration": "Migration",
   "setupPreparingMigration": "Preparing migration",
   "setupMigrationPaused": "Migration paused",
-  "setupStoragePaused": "Storage paused",
+  "setupStoragePaused": "Database paused",
   "setupInventoryPaused": "Wallet inventory paused",
   "setupReady": "Ready",
   "setupOwnerOther": "Storage component",
