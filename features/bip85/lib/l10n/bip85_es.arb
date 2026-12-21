@@ -2,14 +2,22 @@
   "@@locale": "es",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "bip85NoDefaultWalletError": "No se encontró ninguna cartera Bitcoin predeterminada. Por favor, establezca una cartera predeterminada e intente de nuevo.",
-  "bip85Title": "Entropías determinísticas BIP85",
-  "bip85ExperimentalWarning": "Experimental \nRespalde sus rutas de derivación manualmente",
-  "bip85NextMnemonic": "Siguiente mnemónica",
-  "bip85NextHex": "Siguiente HEX",
   "retry": "Reintentar",
   "@retry": {
     "description": "Generic retry button label"
   },
   "copiedToClipboard": "Copiado al portapapeles",
-  "screenPrivacyUnavailable": "No se pudo activar la protección de pantalla, así que este secreto permanece oculto."
+  "screenPrivacyUnavailable": "No se pudo activar la protección de pantalla, así que este secreto permanece oculto.",
+  "bip85RevokeTitle": "¿Revocar esta entrada?",
+  "bip85RevokeMessage": "Se marcará como revocada en esta lista. Podrás activarla de nuevo más tarde.",
+  "bip85RevokeButton": "Revocar",
+  "bip85CancelButton": "Cancelar",
+  "bip85CopyButton": "Copiar",
+  "bip85CopySemanticLabel": "Copiar entropía derivada",
+  "bip85ActivateTooltip": "Activar derivación",
+  "bip85RevokeTooltip": "Revocar derivación",
+  "bip85EditAliasTooltip": "Editar alias",
+  "bip85SaveAliasTooltip": "Guardar alias",
+  "bip85ShowEntropyTooltip": "Mostrar entropía derivada",
+  "bip85HideEntropyTooltip": "Ocultar entropía derivada"
 }

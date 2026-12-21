@@ -8,6 +8,7 @@ import 'package:btc_map/src/presentation/map_localizations_x.dart';
 import 'package:btc_map/src/presentation/map_cubit.dart';
 import 'package:btc_map/src/presentation/map_failure_l10n.dart';
 import 'package:btc_map/src/presentation/map_state.dart';
+import 'package:btc_map/src/merchant_display_x.dart';
 import 'package:btc_map/src/widgets/merchant_details_sheet.dart';
 import 'package:btc_map/src/widgets/merchant_list_sheet.dart';
 
@@ -36,8 +37,9 @@ class _MapViewState extends State<MapView> {
         onAction: () => context.read<MapCubit>().refresh(),
       ),
       builder: (context, state) => MerchantMapPage(
-        title: context.btcMapLoc.merchantMapTitle,
         onBack: () => context.pop(),
+        filterActive: state.category != null,
+        onFilter: () => _showFilterSheet(context, state),
         map: BullMapView(
           merchants: state.mapMerchants,
           controller: _mapController,
@@ -51,11 +53,13 @@ class _MapViewState extends State<MapView> {
           onViewportChanged: context.read<MapCubit>().viewportChanged,
         ),
         syncing: state.isSyncing || _isPreparingPins,
-        blockingFailure: state.isBlockingFailure
-            ? state.failure?.toTranslated(context)
-            : null,
-        retryLabel: context.btcMapLoc.retry,
-        onRetry: context.read<MapCubit>().refresh,
+        failure: switch ((state.isBlockingFailure, state.failure)) {
+          (true, final failure?) => (
+            message: failure.toTranslated(context),
+            onRetry: context.read<MapCubit>().refresh,
+          ),
+          _ => null,
+        },
         merchantList: MerchantListSheet(
           // Keyed so the failure card coming and going does not
           // rebuild the sheet and lose its position.
@@ -74,5 +78,32 @@ class _MapViewState extends State<MapView> {
   Future<void> _showMerchant(Merchant merchant) async {
     if (!mounted) return;
     await showMerchantDetailsSheet(context, merchant);
+  }
+
+  bool _showsCategory(MapState state, MerchantCategory? category) =>
+      category == null ||
+      category == state.category ||
+      state.listing.isZoomedOut ||
+      state.listing.categories.contains(category);
+
+  Future<void> _showFilterSheet(BuildContext context, MapState state) async {
+    final cubit = context.read<MapCubit>();
+    final categories = <MerchantCategory?>[
+      null,
+      ...MerchantCategory.values,
+    ].where((c) => _showsCategory(state, c)).toList();
+    await BullBottomSheet.show<void>(
+      context: context,
+      child: BullPickerSheet<MerchantCategory?>(
+        title: context.btcMapLoc.merchantMapFilterTitle,
+        options: categories,
+        isSelected: (category) => state.category == category,
+        label: (category) => category.label(context),
+        onSelected: (sheetContext, category) {
+          cubit.selectCategory(category);
+          Navigator.of(sheetContext).pop();
+        },
+      ),
+    );
   }
 }

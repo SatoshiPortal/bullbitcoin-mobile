@@ -36,15 +36,19 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('value sits flush against the trailing chevron', (tester) async {
+  testWidgets('value and chevron stay flush against the LTR outer edge', (
+    tester,
+  ) async {
     setViewport(tester);
     await tester.pumpWidget(
       wrap(BullListRow(title: 'Exchange', value: 'On', onTap: () {})),
     );
 
+    final rowRect = tester.getRect(find.byType(BullListRow));
     final valueRect = tester.getRect(find.text('On'));
     final chevronRect = tester.getRect(find.byType(BullGlyph));
 
+    expect(chevronRect.right, closeTo(rowRect.right, 1.0));
     expect(chevronRect.left - valueRect.right, closeTo(BullSpacing.xs, 1.0));
   });
 
@@ -92,7 +96,82 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('narrow 320dp viewport and RTL do not overflow', (tester) async {
+  testWidgets('row height stays intrinsic under a bounded parent', (
+    tester,
+  ) async {
+    setViewport(tester);
+    await tester.pumpWidget(
+      wrap(
+        Align(
+          alignment: Alignment.topLeft,
+          child: Container(
+            constraints: const BoxConstraints(maxHeight: 180),
+            child: const BullListRow(title: 'Price', value: '95,000 USD'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byType(BullListRow)).height,
+      closeTo(BullSizes.row, 1.0),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'value is separated from a trailing control by the standard gap',
+    (tester) async {
+      setViewport(tester);
+      await tester.pumpWidget(
+        wrap(
+          BullListRow(
+            title: 'Export transactions',
+            leading: Container(width: 24, height: 24),
+            value: 'CSV',
+            trailing: IconButton(
+              key: const Key('trailing'),
+              onPressed: () {},
+              icon: const BullGlyph(BullGlyphShape.close),
+            ),
+          ),
+        ),
+      );
+
+      final rowRect = tester.getRect(find.byType(BullListRow));
+      final valueRect = tester.getRect(find.text('CSV'));
+      final trailingRect = tester.getRect(find.byKey(const Key('trailing')));
+
+      expect(trailingRect.right, closeTo(rowRect.right, 1.0));
+      expect(trailingRect.left - valueRect.right, closeTo(BullSpacing.sm, 1.0));
+    },
+  );
+
+  testWidgets('value touches the outer edge when the chevron is hidden', (
+    tester,
+  ) async {
+    setViewport(tester);
+    await tester.pumpWidget(
+      wrap(
+        BullListRow(
+          title: 'Exchange statistics',
+          value: '12',
+          showChevron: false,
+          onTap: () {},
+        ),
+      ),
+    );
+
+    final rowRect = tester.getRect(find.byType(BullListRow));
+    final valueRect = tester.getRect(find.text('12'));
+
+    expect(find.byType(BullGlyph), findsNothing);
+    expect(valueRect.right, closeTo(rowRect.right, 1.0));
+  });
+
+  testWidgets('value and chevron stay flush against the RTL outer edge', (
+    tester,
+  ) async {
     setViewport(tester, width: 320);
     await tester.pumpWidget(
       wrap(
@@ -105,6 +184,12 @@ void main() {
       ),
     );
 
+    final rowRect = tester.getRect(find.byType(BullListRow));
+    final valueRect = tester.getRect(find.text('Mempool'));
+    final chevronRect = tester.getRect(find.byType(BullGlyph));
+
+    expect(chevronRect.left, closeTo(rowRect.left, 1.0));
+    expect(valueRect.left - chevronRect.right, closeTo(BullSpacing.xs, 1.0));
     expect(tester.takeException(), isNull);
   });
 }

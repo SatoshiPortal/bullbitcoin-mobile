@@ -86,7 +86,7 @@ class SpSettingsPage extends StatelessWidget {
     return BullPageShell(
       title: copy.title,
       onBack: onBack,
-      progress: BullFadingLinearProgress(trigger: isBusy),
+      progress: isBusy ? const Center(child: BullLoader.small()) : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

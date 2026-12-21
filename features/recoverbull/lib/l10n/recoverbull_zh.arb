@@ -292,5 +292,6 @@
   "recoverbullChooseAnotherFolderCopy": "选择其他副本",
   "recoverbullFolderRestoringData": "正在从此文件夹恢复数据…",
   "recoverbullChangeFolderVault": "更改",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 {location} 中的最新副本。"
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} 个标签} other{{labels} 个标签}} 和 {walletNames, plural, one{{walletNames}个钱包名称} other{{walletNames}个钱包名称}}，来自 {location} 中的最新副本。",
+  "recoverbullMoreActions": "更多操作"
 }

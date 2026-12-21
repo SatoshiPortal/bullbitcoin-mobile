@@ -369,5 +369,26 @@
   "importHardwareDescription": "Ваши ключи остаются на устройстве. Bull следит за балансом и готовит транзакции, которые подписывает устройство.",
   "importWatchOnlyInputTitle": "Публичный ключ или дескриптор",
   "importWatchOnlyAddWallet": "Добавить кошелёк",
-  "importWatchOnlyImport": "Импорт"
+  "importWatchOnlyImport": "Импорт",
+  "bip85Title": "Детерминированные энтропии BIP85",
+  "bip85ExperimentalWarning": "Экспериментальный\nЗаверните свои пути вывода вручную",
+  "bip85NextMnemonic": "Следующий Mnemonic",
+  "bip85NextHex": "Следующий HEX",
+  "feeSourceTitle": "Источник оценки комиссии",
+  "feeSourceCaption": "Только для биткоина. Комиссии Liquid фиксированы; Regtest всегда использует Electrum.",
+  "feeSourceElectrumDescription": "Оценка комиссии с вашего сервера Electrum.",
+  "feeSourceMempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool (Кошелёк › Серверы).",
+  "feeSourceRetry": "Retry",
+  "bip329LabelsTitle": "BIP329",
+  "bip329LabelsDescription": "Импорт или экспортные этикетки кошельков с использованием стандартного формата BIP329.",
+  "bip329LabelsImportButton": "Импорт этикеток",
+  "bip329LabelsExportButton": "Экспортные этикетки",
+  "merchantMapTitle": "Карта",
+  "merchantMapRetry": "Retry",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Поиск мест",
+  "viewsPageTitle": "Views",
+  "merchantMapFilterTooltip": "Фильтровать места по категории"
 }

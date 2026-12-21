@@ -297,9 +297,6 @@ final class AtlasSourceReport {
   /// at another line. Line numbers are advisory, so these never fail the
   /// check; each one names the constructor's current location.
   final List<String> warnings;
-
-  /// Whether the cited files and their constructors agree with the manifest.
-  bool get isResolved => problems.isEmpty;
 }
 
 /// Checks that every record's `source` still designates what the record
@@ -308,9 +305,11 @@ final class AtlasSourceReport {
 /// A record cites the `file:line` of the constructor it describes. The file is
 /// what the pointer is checked against: a route is matched to the constructors
 /// the scan found in that file by kind, name and normalized path, a shell by
-/// file and order of appearance. A file that is gone, or that no longer
-/// declares the record's constructor, is a problem — that is the code having
-/// moved, which the empty-handed loading of a reviewer cannot recover from.
+/// its file and its exact line, falling back to the shells no other record
+/// claims, in file order, when no shell sits on the cited line. A file that is
+/// gone, or that no longer declares the record's constructor, is a problem —
+/// that is the code having moved, which the empty-handed loading of a reviewer
+/// cannot recover from.
 /// A line that has merely shifted is a warning: it sends a reader to the wrong
 /// line but names the same file, the comparison matches records by name and
 /// path rather than by line, and failing on it would make every unrelated edit
@@ -360,7 +359,51 @@ AtlasSourceReport compareManifestSources({
       'does not fail the check; refresh the source when you next edit the '
       'manifest.';
 
-  final shellOrdinals = <String, int>{};
+  // Pair every manifest shell with a scanned shell of its file, one to one. A
+  // cited line that holds a shell is direct evidence, so exact matches are
+  // resolved first, and only the pointers left over take the unassigned shells
+  // in file order. Pairing them all by position would let an earlier record
+  // consume the shell a later record cites, leaving two records pointing at the
+  // same line while one of them is wrong.
+  final shellPairs = <AtlasManifestEntry, AtlasRouteEntry>{};
+  final shellEntriesByFile = <String, List<AtlasManifestEntry>>{};
+  for (final entry in manifest.entries) {
+    if (entry.kind != 'shell') continue;
+    shellEntriesByFile.putIfAbsent(_fileOf(entry.source), () => []).add(entry);
+  }
+  for (final MapEntry(key: file, value: entries)
+      in shellEntriesByFile.entries) {
+    final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
+    final assigned = <int>{};
+    final pending = <AtlasManifestEntry>[];
+    for (final entry in entries) {
+      final index = shells.indexWhere((shell) => shell.source == entry.source);
+      if (index < 0 || assigned.contains(index)) {
+        pending.add(entry);
+        continue;
+      }
+      assigned.add(index);
+      shellPairs[entry] = shells[index];
+    }
+    var previous = -1;
+    for (final entry in pending) {
+      var index = -1;
+      for (
+        var candidate = previous + 1;
+        candidate < shells.length;
+        candidate++
+      ) {
+        if (assigned.contains(candidate)) continue;
+        index = candidate;
+        break;
+      }
+      if (index < 0) continue;
+      assigned.add(index);
+      previous = index;
+      shellPairs[entry] = shells[index];
+    }
+  }
+
   for (final entry in manifest.entries) {
     final file = _fileOf(entry.source);
     if (!File(p.join(root, file)).existsSync()) {
@@ -373,23 +416,18 @@ AtlasSourceReport compareManifestSources({
       continue;
     }
     if (entry.kind == 'shell') {
-      final ordinal = shellOrdinals.update(
-        file,
-        (value) => value + 1,
-        ifAbsent: () => 0,
-      );
-      final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
-      if (ordinal >= shells.length) {
+      final shell = shellPairs[entry];
+      if (shell == null) {
+        final shells = shellsByFile[file] ?? const <AtlasRouteEntry>[];
         problems.add(
           '$manifestPath shell entry `${entry.id}` cites `${entry.source}`, '
           'which holds ${shells.length} ShellRoute'
           '${shells.length == 1 ? '' : 's'}, not the one this record '
-          'describes: a shell is matched by its file and order of '
-          'appearance.',
+          'describes: a shell is matched by its file and its line, or by '
+          'order of appearance when no other record owns that shell.',
         );
         continue;
       }
-      final shell = shells[ordinal];
       if (shell.source != entry.source) {
         warnings.add(drift(entry, shell.source, 'ShellRoute'));
       }
@@ -404,7 +442,20 @@ AtlasSourceReport compareManifestSources({
           route,
     ];
     if (matches.isEmpty) {
+      // The cited file declares this name and path under another kind:
+      // `compareRouteTable` already reports that precise mismatch, and a second
+      // line claiming the file "does not declare this record" would contradict
+      // it. A constructor of the right kind in another file is still worth
+      // naming, so the suppression only applies when there is nothing to point
+      // the reader at.
+      final otherKind = here.any(
+        (route) =>
+            route.kind != entry.kind &&
+            (route.name ?? '') == (entry.name ?? '') &&
+            declaredPaths.matches(entry.path, route.path),
+      );
       final elsewhere = describing(entry);
+      if (otherKind && elsewhere.isEmpty) continue;
       final hint = elsewhere.isEmpty
           ? 'The code does not declare ${_describe(entry.name, entry.path)} at '
                 'all.'
@@ -550,15 +601,30 @@ void _checkOrder(
   String manifestPath,
   List<String> problems,
 ) {
-  String sortKey(AtlasManifestEntry entry) =>
-      '${atlasFlows.indexOf(entry.flow).toString().padLeft(2, '0')}\u0000'
-      '${entry.path ?? entry.source}';
+  // Routes sort by path within their flow; shells have no path, so they sort by
+  // their cited source compared as `file:line`, not as text: ordering the raw
+  // strings would put `…:111` before `…:99` and make the order this check
+  // demands disagree with the file.
+  int compare(AtlasManifestEntry a, AtlasManifestEntry b) {
+    final byFlow = atlasFlows
+        .indexOf(a.flow)
+        .compareTo(atlasFlows.indexOf(b.flow));
+    if (byFlow != 0) return byFlow;
+    final aPath = a.path;
+    final bPath = b.path;
+    if (aPath == null && bPath == null) {
+      return _compareSources(a.source, b.source);
+    }
+    return (aPath ?? a.source).compareTo(bPath ?? b.source);
+  }
+
   for (var index = 1; index < entries.length; index++) {
     final previous = entries[index - 1];
     final current = entries[index];
-    if (sortKey(previous).compareTo(sortKey(current)) > 0) {
+    if (compare(previous, current) > 0) {
       problems.add(
-        '$manifestPath must be ordered by flow then path: `${current.id}` '
+        '$manifestPath must be ordered by flow then path, and shells by source '
+        'line: `${current.id}` '
         '(${current.flow} ${current.path ?? current.source}) comes after '
         '`${previous.id}` (${previous.flow} '
         '${previous.path ?? previous.source}).',

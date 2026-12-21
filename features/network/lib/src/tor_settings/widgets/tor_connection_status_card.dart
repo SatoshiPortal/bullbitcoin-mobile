@@ -134,11 +134,6 @@ final class TorConnectionStatusCard extends StatelessWidget {
       _VisualStatus.online => (loc.torSettingsRetryOrbot, onRetryOrbot),
       _VisualStatus.connecting => (null, null),
     };
-    final progress = switch (connection) {
-      TorConnecting(:final progress?) when progress > 0 =>
-        progress.clamp(0.0, 1.0).toDouble(),
-      _ => null,
-    };
     final hasDiagnostic = switch (_cause) {
       _FixedCause(
         reason: _Reason.censored ||
@@ -173,7 +168,6 @@ final class TorConnectionStatusCard extends StatelessWidget {
         description: details.isEmpty ? null : details.join('\n'),
         showProgress:
             status == _VisualStatus.connecting || proxyAttemptChecking,
-        progress: progress,
         action: label != null && callback != null
             ? (label: label, onPressed: callback)
             : null,

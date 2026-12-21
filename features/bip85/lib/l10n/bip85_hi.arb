@@ -1,29 +1,25 @@
 {
   "@@locale": "hi",
-  "bip85NextMnemonic": "अगला Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85ExperimentalWarning": "प्रायोगिक\nअपने विचलन पथ को मैन्युअल रूप से बैकअप करें",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
   "retry": "पुनः प्रयास करें",
   "@retry": {
     "description": "Generic retry button label"
-  },
-  "bip85Title": "BIP85 निर्धारक एन्ट्रॉपी",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85NextHex": "आगामी HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
   },
   "oopsSomethingWentWrong": "ओप! कुछ गलत हो गया",
   "bip85NoDefaultWalletError": "कोई डिफ़ॉल्ट Bitcoin वॉलेट नहीं मिला। कृपया एक डिफ़ॉल्ट वॉलेट सेट करें और पुनः प्रयास करें।",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया"
+  "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
+  "bip85RevokeTitle": "क्या इस प्रविष्टि को रद्द करें?",
+  "bip85RevokeMessage": "इसे इस सूची में रद्द के रूप में चिह्नित किया जाएगा। आप इसे बाद में फिर से सक्रिय कर सकते हैं।",
+  "bip85RevokeButton": "रद्द करें",
+  "bip85CancelButton": "कैंसल",
+  "bip85CopyButton": "कॉपी करें",
+  "bip85CopySemanticLabel": "व्युत्पन्न एन्ट्रॉपी कॉपी करें",
+  "bip85ActivateTooltip": "व्युत्पत्ति सक्रिय करें",
+  "bip85RevokeTooltip": "व्युत्पत्ति रद्द करें",
+  "bip85EditAliasTooltip": "उपनाम संपादित करें",
+  "bip85SaveAliasTooltip": "उपनाम सहेजें",
+  "bip85ShowEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी दिखाएं",
+  "bip85HideEntropyTooltip": "व्युत्पन्न एन्ट्रॉपी छिपाएं"
 }

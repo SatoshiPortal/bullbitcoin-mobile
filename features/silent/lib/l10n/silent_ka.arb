@@ -29,5 +29,6 @@
   "silentTransactionStatus": "სტატუსი",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "ჩუმი გადახდა",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}"
 }

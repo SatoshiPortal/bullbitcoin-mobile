@@ -26,5 +26,6 @@
   "silentTransactionStatus": "Hali",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Malipo kimya",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}"
 }

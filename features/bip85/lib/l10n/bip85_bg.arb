@@ -2,25 +2,21 @@
   "@@locale": "bg",
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
   "bip85NoDefaultWalletError": "Не е намерен портфейл по подразбиране за Bitcoin. Моля, задайте портфейл по подразбиране и опитайте отново.",
-  "bip85NextMnemonic": "Създайте ръчно резервно копие на вашите деривационни пътища.",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85ExperimentalWarning": "Експериментално",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
   "retry": "Повтори",
   "@retry": {
     "description": "Generic retry button label"
   },
-  "bip85Title": "BIP85 Детерминирани ентропии",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85NextHex": "Следваща мнемонична фраза",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
-  "copiedToClipboard": "Копирано в клипборда"
+  "copiedToClipboard": "Копирано в клипборда",
+  "bip85RevokeTitle": "Отмяна на този запис?",
+  "bip85RevokeMessage": "Ще бъде отбелязан като отменен в този списък. Можете да го активирате отново по-късно.",
+  "bip85RevokeButton": "Отмени записа",
+  "bip85CancelButton": "Отказ",
+  "bip85CopyButton": "Копирай",
+  "bip85CopySemanticLabel": "Копиране на производната ентропия",
+  "bip85ActivateTooltip": "Активиране на деривация",
+  "bip85RevokeTooltip": "Отмяна на деривация",
+  "bip85EditAliasTooltip": "Редактиране на псевдоним",
+  "bip85SaveAliasTooltip": "Запазване на псевдоним",
+  "bip85ShowEntropyTooltip": "Показване на производната ентропия",
+  "bip85HideEntropyTooltip": "Скриване на производната ентропия"
 }

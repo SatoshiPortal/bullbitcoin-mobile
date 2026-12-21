@@ -66,48 +66,38 @@ class BackupOptionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final help = this.help;
-    return Scaffold(
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(onBack: onBack, title: title),
+    final colors = context.bull;
+    return BullScaffold(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(BullSizes.topBar),
+        child: BullTopBar(onBack: onBack, title: title),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
           children: [
-            const Gap(20),
+            const Gap(BullSpacing.sm),
             BullText(
               importanceWarning,
-              textAlign: TextAlign.center,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+              style: context.bullType.body.copyWith(color: colors.textMuted),
               maxLines: 5,
             ),
-            const Gap(16),
-            _OptionCard(
-              option: encrypted,
-              illustration: BullBrandAssets.encryptedVault,
+            const Gap(BullSpacing.lg),
+            BullListGroup(
+              children: [
+                _OptionListRow(option: encrypted),
+                _OptionListRow(option: physical),
+              ],
             ),
-            const Gap(16),
-            _OptionCard(
-              option: physical,
-              illustration: BullBrandAssets.physicalBackup,
-            ),
-            const Gap(16),
+            const Gap(BullSpacing.md),
             if (help != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: () =>
+                child: BullTextLink(
+                  text: helpLabel,
+                  bold: true,
+                  onTap: () =>
                       BullBottomSheet.show(context: context, child: help),
-                  child: BullText(
-                    helpLabel,
-                    style: context.bullType.subtitle
-                        .copyWith(fontWeight: FontWeight.w700)
-                        .copyWith(color: context.bull.primary),
-                  ),
                 ),
               ),
           ],
@@ -117,27 +107,33 @@ class BackupOptionsPage extends StatelessWidget {
   }
 }
 
-/// A card as the single named button it is: the card already exposes its
-/// title, description and tag, so the wrapper only adds the button role the
-/// surrounding list needs.
-class _OptionCard extends StatelessWidget {
-  final BackupOptionData option;
-  final AssetImage illustration;
+class _OptionListRow extends StatelessWidget {
+  const _OptionListRow({required this.option});
 
-  const _OptionCard({required this.option, required this.illustration});
+  final BackupOptionData option;
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: BullBackupOptionCard(
-          icon: Image(image: illustration, fit: BoxFit.contain),
-          title: option.title,
-          description: option.description,
-          tag: option.tag,
-          onTap: option.onTap,
-        ),
+    final colors = context.bull;
+    return Semantics(
+      button: true,
+      label: [option.title, option.description, ?option.tag].join('\n'),
+      excludeSemantics: true,
+      onTap: option.onTap,
+      child: BullListRow(
+        title: option.title,
+        subtitle: option.description,
+        trailing: switch (option.tag) {
+          final tag? => BullBadge(
+            label: tag,
+            background: colors.successContainer,
+            foreground: colors.success,
+            uppercase: true,
+          ),
+          null => null,
+        },
+        showChevron: true,
+        onTap: option.onTap,
       ),
     );
   }

@@ -367,7 +367,6 @@
   "serverEncrypted": "Šifrováno",
   "serverUnencrypted": "Nešifrováno",
   "torSettingsOptions": "Nastavení",
-  "torSettingsAdvanced": "Pokročilé",
   "torSettingsExternalProxyTitle": "Externí proxy (Orbot)",
   "torSettingsProxySelected": "Vybráno",
   "torSettingsProxyNotSelected": "Nevybráno",

@@ -323,8 +323,6 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     final custom = _customForChain;
     return NetworkSettingsPage(
       title: electrum ? 'Electrum Server' : 'Mempool Server',
-      refreshLabel: 'Refresh servers',
-      onRefresh: busy ? null : () => _indicator.currentState?.requestRefresh(),
       busy: busy,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       bottom: !electrum && custom.isNotEmpty

@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "Başka bir kopya seç",
   "recoverbullFolderRestoringData": "Bu klasörden veriler geri yükleniyor…",
   "recoverbullChangeFolderVault": "Değiştir",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, {location} konumundaki en son kopyadan."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiket} other{{labels} etiket}} ve {walletNames, plural, one{{walletNames} cüzdan adı} other{{walletNames} cüzdan adı}}, {location} konumundaki en son kopyadan.",
+  "recoverbullMoreActions": "Diğer işlemler"
 }

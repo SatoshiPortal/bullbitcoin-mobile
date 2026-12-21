@@ -204,10 +204,22 @@ class FlutterSecureStorageDatasource {
   /// Read with the [_ReadBudget.settled] budget: a plain read, where absence is exceptional, so a genuine miss costs the full backoff and there is no fast path for it. See [_settle] and doc/design.md, § Absence.
   ///
   /// [KeystoreLockedException] passes through untouched: a sealed keystore is not an absence, and retrying cannot unseal it.
-  Future<SecretModel?> fetchSecret(Fingerprint id) async {
+  Future<SecretModel?> fetchSecret(Fingerprint id) =>
+      _fetchSecret(id, budget: _ReadBudget.settled);
+
+  /// Reads one secret for an import preflight lookup (`Secrets.find` / `Secrets.contains`).
+  ///
+  /// Uses [_ReadBudget.lookup]: two reads 300 ms apart through [_settle], preserving sticky `""`, corrupt-entry and exception semantics while avoiding the ~4.5 s miss delay on expected-absent imports. A `null` return is indicative and never proves a known wallet is missing; `storeSecret` decides atomically under the lock.
+  Future<SecretModel?> fetchSecretForLookup(Fingerprint id) =>
+      _fetchSecret(id, budget: _ReadBudget.lookup);
+
+  Future<SecretModel?> _fetchSecret(
+    Fingerprint id, {
+    required _ReadBudget budget,
+  }) async {
     return switch (await _settle(
       keyForSecret(id),
-      budget: _ReadBudget.settled,
+      budget: budget,
       label: 'secret $id',
     )) {
       _Found(:final value) => SecretModel.fromJson(decodeJson(value)),
@@ -373,7 +385,7 @@ class FlutterSecureStorageDatasource {
   /// - a clean `null` on the read allowed to settle, with no `""` before it, is [_Absent];
   /// - a last read that threw rethrows, logged: a keystore that keeps failing is a read failure, never an absence.
   ///
-  /// [KeystoreLockedException] passes through at once: a sealed keystore is not an absence, and retrying cannot unseal it. Only [Exception]s are retried; an [Error] propagates (AGENTS.md, rule 11). See doc/design.md, § Absence, for the two budgets.
+  /// [KeystoreLockedException] passes through at once: a sealed keystore is not an absence, and retrying cannot unseal it. Only [Exception]s are retried; an [Error] propagates (AGENTS.md, rule 11). See doc/design.md, § Absence, for the budgets.
   Future<_Settled> _settle(
     String key, {
     required _ReadBudget budget,
@@ -541,13 +553,16 @@ StoredListing _parseAll(Map<String, String> entries) {
 
 /// How long [FlutterSecureStorageDatasource._settle] may insist before a null counts as an absence.
 ///
-/// Two budgets, one mechanism. A re-read only costs when the answer is "absent", so the budget follows where absence is the normal outcome. See doc/design.md, § Absence.
+/// Three budgets, one mechanism. A re-read only costs when the answer is "absent", so the budget follows where absence is the normal outcome. See doc/design.md, § Absence.
 enum _ReadBudget {
   /// Plain reads, outside the lock, where absence is exceptional: five reads, 300 ms doubling, ~4.5 s at worst — paid only by a genuine miss.
   settled(attempts: 5, doubling: true),
 
   /// Reads inside a composed write, under the lock, where absence is the normal outcome of a first store: two reads 300 ms apart. The full budget would add ~4.5 s to every new secret and hold every other composed operation behind it.
-  underLock(attempts: 2, doubling: false);
+  underLock(attempts: 2, doubling: false),
+
+  /// Import preflight lookups (`Secrets.find` / `Secrets.contains`), outside the lock, where absence is the normal outcome of a new secret: two reads 300 ms apart. Distinct from [underLock] so `RETRY_RESCUE` logs stay attributable and never imply the lock is held.
+  lookup(attempts: 2, doubling: false);
 
   const _ReadBudget({required this.attempts, required this.doubling});
 

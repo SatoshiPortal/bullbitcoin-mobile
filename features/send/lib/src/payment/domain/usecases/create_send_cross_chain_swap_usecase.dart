@@ -103,7 +103,7 @@ class CreateSendCrossChainSwapUsecase {
     } catch (error, st) {
       log.severe(
         message: 'Failed to create the send cross-chain swap',
-        error: error.runtimeType,
+        error: error,
         trace: st,
       );
       return Err(SendSwapCreationFailure(error.runtimeType.toString()));

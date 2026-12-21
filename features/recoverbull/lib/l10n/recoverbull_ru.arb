@@ -296,5 +296,6 @@
   "recoverbullChooseAnotherFolderCopy": "Выбрать другую копию",
   "recoverbullFolderRestoringData": "Восстановление данных из этой папки…",
   "recoverbullChangeFolderVault": "Изменить",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} этикетка} other{{labels} этикетки}} и {walletNames, plural, one{{walletNames} имя кошелька} other{{walletNames} имени кошелька}} из последней копии в {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} этикетка} other{{labels} этикетки}} и {walletNames, plural, one{{walletNames} имя кошелька} other{{walletNames} имени кошелька}} из последней копии в {location}.",
+  "recoverbullMoreActions": "Другие действия"
 }

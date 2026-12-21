@@ -1,21 +1,21 @@
 {
   "@@locale": "ko",
-  "bip85NextMnemonic": "다음 Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85Title": "BIP85 신생 동물",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85NextHex": "다음 HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "bip85NoDefaultWalletError": "기본 Bitcoin 지갑을 찾을 수 없습니다. 기본 지갑을 설정하고 다시 시도해 주세요.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "클립보드에 복사되었습니다"
+  "copiedToClipboard": "클립보드에 복사되었습니다",
+  "bip85RevokeTitle": "이 항목을 취소하시겠습니까?",
+  "bip85RevokeMessage": "이 목록에서 취소됨으로 표시됩니다. 나중에 다시 활성화할 수 있습니다.",
+  "bip85RevokeButton": "취소 실행",
+  "bip85CancelButton": "취소",
+  "bip85CopyButton": "복사",
+  "bip85CopySemanticLabel": "파생된 엔트로피 복사",
+  "bip85ActivateTooltip": "파생 활성화",
+  "bip85RevokeTooltip": "파생 취소",
+  "bip85EditAliasTooltip": "별칭 편집",
+  "bip85SaveAliasTooltip": "별칭 저장",
+  "bip85ShowEntropyTooltip": "파생된 엔트로피 표시",
+  "bip85HideEntropyTooltip": "파생된 엔트로피 숨기기"
 }

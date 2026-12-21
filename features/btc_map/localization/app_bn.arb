@@ -38,7 +38,6 @@
   "merchantMapSearchClear": "অনুসন্ধান মুছুন",
   "merchantMapSearchHint": "স্থান খুঁজুন",
   "merchantMapShowingSavedData": "বিক্রেতা আপডেট করা যায়নি। সংরক্ষিত ডেটা দেখানো হচ্ছে।",
-  "merchantMapTitle": "মানচিত্র",
   "merchantMapUnnamed": "নামহীন স্থান",
   "merchantMapVerificationOutdated": "সর্বশেষ যাচাই {date} তারিখে",
   "merchantMapVerified": "যাচাইকৃত",
@@ -48,5 +47,6 @@
   "merchantMapWebsite": "ওয়েবসাইট",
   "merchantMapZoomInForMore": "{total}টির মধ্যে নিকটতম {shown}টি দেখানো হচ্ছে। বাকিগুলো দেখতে জুম ইন করুন।",
   "merchantMapZoomInToSeeNearby": "কাছাকাছি স্থান দেখতে ম্যাপে জুম ইন করুন",
-  "merchantMapLinkFailed": "এই লিংকটি খোলা যায়নি"
+  "merchantMapLinkFailed": "এই লিংকটি খোলা যায়নি",
+  "merchantMapFilterTitle": "স্থান ফিল্টার করুন"
 }

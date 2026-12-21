@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "انتخاب نسخه‌ای دیگر",
   "recoverbullFolderRestoringData": "در حال بازیابی داده‌ها از این پوشه…",
   "recoverbullChangeFolderVault": "تغییر",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} برچسب} other{{labels} برچسب}} و {walletNames, plural, one{{walletNames} نام کیف پول} other{{walletNames} نام کیف پول}}، از آخرین نسخه در {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} برچسب} other{{labels} برچسب}} و {walletNames, plural, one{{walletNames} نام کیف پول} other{{walletNames} نام کیف پول}}، از آخرین نسخه در {location}.",
+  "recoverbullMoreActions": "اقدامات بیشتر"
 }

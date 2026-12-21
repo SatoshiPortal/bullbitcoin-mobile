@@ -33,18 +33,12 @@ class MerchantDetailsSheet extends StatelessWidget {
     final requiredAppUrl = merchant.requiredAppUrl;
     final btcMapUrl = merchant.btcMapUrl;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-      child: Column(
+    return BullSheetContent(
+      title: merchant.name ?? context.btcMapLoc.merchantMapUnnamed,
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BullText(
-            merchant.name ?? context.btcMapLoc.merchantMapUnnamed,
-            style: textTheme.title,
-            color: colors.onSurface,
-          ),
-          const Gap(8),
           _VerificationRow(merchant: merchant),
           if (description != null) ...[
             const Gap(12),

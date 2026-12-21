@@ -26,5 +26,6 @@
   "silentTransactionStatus": "Trạng thái",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Thanh toán im lặng",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}"
 }

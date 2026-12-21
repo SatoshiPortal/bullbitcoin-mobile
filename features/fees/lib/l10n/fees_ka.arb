@@ -1,5 +1,4 @@
 {
-  "retry": "ხელახლა ცდა",
   "doneButton": "დასრულდა",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "აბსოლუტური საკომისიო",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "აირჩიეთ ქსელის საკომისიო",
   "sendSubSatVbyteWarning": "1 sat/vB-ზე ნაკლები ტრანზაქციების დადასტურებას მეტი დრო შეიძლება დასჭირდეს და შესაძლოა ყველა კვანძამდე არ გავრცელდეს.",
-  "electrumDescription": "საკომისიოს შეფასება თქვენი Electrum სერვერიდან.",
-  "mempoolDescription": "საკომისიოს მიმდინარე განაკვეთები თქვენი Mempool სერვერიდან (საფულე › სერვერები).",
-  "feeSourceCaption": "მხოლოდ ბიტკოინისთვის. Liquid-ის საკომისიოები ფიქსირებულია; Regtest ყოველთვის Electrum-ს იყენებს.",
   "settingsTitle": "საკომისიოს შეფასების წყარო"
 }

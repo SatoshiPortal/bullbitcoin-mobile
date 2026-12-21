@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "Επιλογή άλλου αντιγράφου",
   "recoverbullFolderRestoringData": "Επαναφορά δεδομένων από αυτόν τον φάκελο…",
   "recoverbullChangeFolderVault": "Αλλαγή",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο {location}.",
+  "recoverbullMoreActions": "Περισσότερες ενέργειες"
 }

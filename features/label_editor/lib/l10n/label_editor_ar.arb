@@ -41,10 +41,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "علامات استيراد",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "Payjoin",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -57,25 +53,13 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "BIP329 Labels",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "! شيء ما حدث",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsExportButton": "علامات التصدير",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "خلاصة",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "(ب) بطاقات محفظة الاستيراد أو التصدير باستخدام النموذج المعياري BIP329.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "ستكون هذه الملاحظة مرئية لمستلم رمز QR أو الفاتورة الخاصة بك.",
   "labelsErrorNoteTooLong": "يجب ألا تزيد الملاحظة عن {max} حرفًا",

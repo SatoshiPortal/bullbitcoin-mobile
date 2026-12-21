@@ -30,5 +30,6 @@
   "silentTransactionStatus": "주요연혁",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "사일런트 결제",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}"
 }

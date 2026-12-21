@@ -1,25 +1,21 @@
 {
   "@@locale": "cs",
-  "bip85NextMnemonic": "Další Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85ExperimentalWarning": "Experimentální\nZálohování vašich derivačních cest ručně",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
-  "bip85Title": "BIP85 determinační entropies",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85NextHex": "Další HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "bip85NoDefaultWalletError": "Nebyla nalezena výchozí peněženka Bitcoin. Nastavte prosím výchozí peněženku a zkuste to znovu.",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "copiedToClipboard": "Zkopírováno do schránky"
+  "copiedToClipboard": "Zkopírováno do schránky",
+  "bip85RevokeTitle": "Odvolat tuto položku?",
+  "bip85RevokeMessage": "V tomto seznamu bude označena jako odvolaná. Později ji můžete znovu aktivovat.",
+  "bip85RevokeButton": "Odvolat",
+  "bip85CancelButton": "Zrušit",
+  "bip85CopyButton": "Kopírovat",
+  "bip85CopySemanticLabel": "Kopírovat odvozenou entropii",
+  "bip85ActivateTooltip": "Aktivovat derivaci",
+  "bip85RevokeTooltip": "Odvolat derivaci",
+  "bip85EditAliasTooltip": "Upravit alias",
+  "bip85SaveAliasTooltip": "Uložit alias",
+  "bip85ShowEntropyTooltip": "Zobrazit odvozenou entropii",
+  "bip85HideEntropyTooltip": "Skrýt odvozenou entropii"
 }

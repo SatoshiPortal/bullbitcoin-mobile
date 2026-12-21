@@ -57,25 +57,9 @@
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
   },
-  "bip329LabelsImportButton": "Etiquetas de importação",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
-  "bip329LabelsTitle": "BIP329 Labels",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "bip329LabelsExportButton": "Etiquetas de exportação",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
-  "bip329LabelsDescription": "Importar ou exportar etiquetas de carteira usando o formato padrão BIP329.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "Esta nota ficará visível para o destinatário do seu QR ou fatura.",
   "labelsErrorNoteTooLong": "A nota não pode ter mais de {max} caracteres",

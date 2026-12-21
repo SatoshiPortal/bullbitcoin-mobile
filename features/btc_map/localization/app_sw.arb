@@ -31,7 +31,6 @@
   "merchantMapSearchClear": "Futa utafutaji",
   "merchantMapSearchHint": "Tafuta maeneo",
   "merchantMapShowingSavedData": "Imeshindwa kusasisha wafanyabiashara. Inaonyesha data iliyohifadhiwa.",
-  "merchantMapTitle": "Ramani",
   "merchantMapUnnamed": "Mahali pasipo na jina",
   "merchantMapVerificationOutdated": "Ilithibitishwa mara ya mwisho {date}",
   "merchantMapVerified": "Imethibitishwa",
@@ -41,5 +40,6 @@
   "merchantMapWebsite": "Tovuti",
   "merchantMapZoomInForMore": "Inaonyesha {shown} ya karibu zaidi kati ya {total}. Kuza ili kuona mengine.",
   "merchantMapZoomInToSeeNearby": "Kuza ramani ili kuona maeneo ya karibu",
-  "merchantMapLinkFailed": "Imeshindwa kufungua kiungo hiki"
+  "merchantMapLinkFailed": "Imeshindwa kufungua kiungo hiki",
+  "merchantMapFilterTitle": "Chuja maeneo"
 }

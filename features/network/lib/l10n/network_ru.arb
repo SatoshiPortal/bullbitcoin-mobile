@@ -222,7 +222,6 @@
   "serverEncrypted": "Зашифровано",
   "serverUnencrypted": "Не зашифровано",
   "torSettingsOptions": "Настройки",
-  "torSettingsAdvanced": "Дополнительно",
   "torSettingsExternalProxyTitle": "Внешний прокси (Orbot)",
   "torSettingsProxySelected": "Выбран",
   "torSettingsProxyNotSelected": "Не выбран",

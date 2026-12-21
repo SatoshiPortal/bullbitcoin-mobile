@@ -431,7 +431,6 @@
   "serverEncrypted": "مشفّر",
   "serverUnencrypted": "غير مشفّر",
   "torSettingsOptions": "الإعدادات",
-  "torSettingsAdvanced": "متقدم",
   "torSettingsExternalProxyTitle": "وكيل خارجي (Orbot)",
   "torSettingsProxySelected": "محدد",
   "torSettingsProxyNotSelected": "غير محدد",

@@ -22,14 +22,10 @@
       }
     }
   },
-  "bip329LabelsImportButton": "Імпорт етикеток",
   "systemLabelPayjoin": "Офіціант",
   "bip329LabelsExportSuccess": "Мітки успішно експортовано",
-  "bip329LabelsTitle": "BIP329 етикетки",
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
-  "bip329LabelsExportButton": "Експорт етикеток",
   "systemLabelSelfSpend": "Самопоширення",
-  "bip329LabelsDescription": "Імпорт або експорт етикеток гаманця за допомогою стандартного формату BIP329.",
   "noteVisibleToSenderNotice": "Ця примітка буде видима отримувачу вашого QR-коду або рахунку.",
   "labelsErrorNoteTooLong": "Примітка має містити не більше {max} символів",
   "labelsErrorNoteForbiddenCharacter": "Примітка не може містити символ {character}",

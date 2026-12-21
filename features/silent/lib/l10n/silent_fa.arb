@@ -62,5 +62,6 @@
   "silentTransactionStatus": "وضعیت",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "پرداخت خاموش",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}"
 }

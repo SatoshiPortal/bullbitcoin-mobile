@@ -58,5 +58,6 @@
   "silentTransactionStatus": "สถานะ",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
 }

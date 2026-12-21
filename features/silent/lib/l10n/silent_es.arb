@@ -173,5 +173,6 @@
   "silentReceiveTaprootHeadline": "Una dirección estándar",
   "silentScanElapsedLabel": "Transcurrido",
   "silentScanRemainingLabel": "Restante",
-  "silentSatsUnit": "sats"
+  "silentSatsUnit": "sats",
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
 }

@@ -1,14 +1,22 @@
 {
   "@@locale": "ru",
-  "bip85NextMnemonic": "Следующий Mnemonic",
-  "bip85ExperimentalWarning": "Экспериментальный\nЗаверните свои пути вывода вручную",
-  "bip85Title": "Детерминированные энтропии BIP85",
-  "bip85NextHex": "Следующий HEX",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "bip85NoDefaultWalletError": "Кошелёк Bitcoin по умолчанию не найден. Пожалуйста, установите кошелёк по умолчанию и попробуйте снова.",
   "retry": "Retry",
   "@retry": {
     "description": "Generic retry button label"
   },
-  "copiedToClipboard": "Скопировано в буфер обмена"
+  "copiedToClipboard": "Скопировано в буфер обмена",
+  "bip85RevokeTitle": "Отозвать эту запись?",
+  "bip85RevokeMessage": "Она будет отмечена как отозванная в этом списке. Вы сможете активировать её позже.",
+  "bip85RevokeButton": "Отозвать",
+  "bip85CancelButton": "Отмена",
+  "bip85CopyButton": "Копировать",
+  "bip85CopySemanticLabel": "Копировать производную энтропию",
+  "bip85ActivateTooltip": "Активировать деривацию",
+  "bip85RevokeTooltip": "Отозвать деривацию",
+  "bip85EditAliasTooltip": "Изменить псевдоним",
+  "bip85SaveAliasTooltip": "Сохранить псевдоним",
+  "bip85ShowEntropyTooltip": "Показать производную энтропию",
+  "bip85HideEntropyTooltip": "Скрыть производную энтропию"
 }

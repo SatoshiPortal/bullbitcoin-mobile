@@ -47,5 +47,6 @@
   "silentTransactionStatus": "স্থিতি",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}"
 }

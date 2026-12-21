@@ -1,4 +1,5 @@
 import 'package:btc_map/src/map_types.dart';
+import 'package:bull_ui/bull_ui.dart' show BullFilterChip;
 import 'package:bull_ui/testing.dart';
 import 'package:btc_map/src/domain/usecases/load_cached_merchants_usecase.dart';
 import 'package:btc_map/src/domain/usecases/sync_merchants_usecase.dart';
@@ -85,7 +86,7 @@ void main() {
     return cubit;
   }
 
-  testWidgets('shows the count, the categories in view and the places', (
+  testWidgets('shows the count and the places without inline category chips', (
     tester,
   ) async {
     final cubit = await pump(tester, (_) {});
@@ -93,7 +94,6 @@ void main() {
 
     // Collapsed, only the search field is in view.
     expect(find.byKey(const ValueKey('merchant-search-field')), findsOne);
-    expect(find.text('All').hitTestable(), findsNothing);
     expect(find.text('Bean There'), findsNothing);
 
     // Pull the sheet up to see the list.
@@ -103,19 +103,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Places nearby: 2'), findsOne);
-    expect(find.text('All').hitTestable(), findsOne);
-    expect(find.text('Coffee'), findsOne);
-    expect(find.text('Hotels'), findsOne);
-    // No place in view is a restaurant, so its chip is left out.
-    expect(find.text('Restaurants'), findsNothing);
+    expect(find.byType(BullFilterChip), findsNothing);
     expect(find.text('Bean There'), findsOne);
     expect(find.text('Verified'), findsOne);
     expect(find.text('Not verified'), findsOne);
   });
 
-  testWidgets('zoomed out, asks to zoom in and still offers every category', (
-    tester,
-  ) async {
+  testWidgets('zoomed out, asks to zoom in', (tester) async {
     final cubit = await pump(tester, (_) {});
     addTearDown(cubit.close);
 
@@ -127,21 +121,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Zoom in on the map to see places nearby'), findsOne);
-    expect(find.text('Restaurants'), findsOne);
     expect(find.text('Bean There'), findsNothing);
   });
 
-  testWidgets('a category chip narrows the list', (tester) async {
+  testWidgets('selecting a category narrows the list', (tester) async {
     final cubit = await pump(tester, (_) {});
     addTearDown(cubit.close);
-    // The chips sit just below the collapsed sheet.
     await tester.drag(
       find.byKey(const ValueKey('merchant-list-handle')),
       const Offset(0, -500),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Hotels'));
+    cubit.selectCategory(MerchantCategory.hotels);
     await tester.pumpAndSettle();
 
     expect(cubit.state.category, MerchantCategory.hotels);

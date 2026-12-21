@@ -28,7 +28,6 @@
   "merchantMapSearchClear": "Очистити пошук",
   "merchantMapSearchHint": "Пошук місць",
   "merchantMapShowingSavedData": "Не вдалося оновити продавців. Показано збережені дані.",
-  "merchantMapTitle": "Карта",
   "merchantMapUnnamed": "Місце без назви",
   "merchantMapVerificationOutdated": "Остання перевірка {date}",
   "merchantMapVerified": "Перевірено",
@@ -38,5 +37,6 @@
   "merchantMapWebsite": "Вебсайт",
   "merchantMapZoomInForMore": "Показано найближчі {shown} з {total}. Наблизьте мапу, щоб побачити решту.",
   "merchantMapZoomInToSeeNearby": "Наблизьте мапу, щоб побачити місця поруч",
-  "merchantMapLinkFailed": "Не вдалося відкрити посилання"
+  "merchantMapLinkFailed": "Не вдалося відкрити посилання",
+  "merchantMapFilterTitle": "Фільтр місць"
 }

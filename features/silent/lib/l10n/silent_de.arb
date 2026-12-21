@@ -173,5 +173,6 @@
   "silentWalletScanUpToDate": "Scan aktuell",
   "silentWalletScanBehind": "Scan im Rückstand",
   "silentWalletScanRequired": "Scan erforderlich",
-  "silentWalletScanUnknown": "Scan-Status unbekannt"
+  "silentWalletScanUnknown": "Scan-Status unbekannt",
+  "silentCoinInspectLabel": "Outpoint {outpoint} anzeigen, {amount}"
 }

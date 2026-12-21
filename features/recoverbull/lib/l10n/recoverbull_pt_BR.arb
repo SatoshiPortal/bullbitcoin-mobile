@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "Escolher outra cópia",
   "recoverbullFolderRestoringData": "Restaurando os dados desta pasta…",
   "recoverbullChangeFolderVault": "Alterar",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia em {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} etiqueta} other{{labels} rótulos}} e {walletNames, plural, one{{walletNames} nome de carteira} other{{walletNames} nomes de carteira}}, da última cópia em {location}.",
+  "recoverbullMoreActions": "Mais ações"
 }

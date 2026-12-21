@@ -37,7 +37,6 @@
   "merchantMapSearchClear": "مسح البحث",
   "merchantMapSearchHint": "ابحث عن أماكن",
   "merchantMapShowingSavedData": "تعذّر تحديث التجار. يتم عرض البيانات المحفوظة.",
-  "merchantMapTitle": "خريطة",
   "merchantMapUnnamed": "مكان بلا اسم",
   "merchantMapVerificationOutdated": "آخر تحقق في {date}",
   "merchantMapVerified": "موثّق",
@@ -47,5 +46,6 @@
   "merchantMapWebsite": "الموقع الإلكتروني",
   "merchantMapZoomInForMore": "عرض أقرب {shown} من {total}. كبّر الخريطة لرؤية البقية.",
   "merchantMapZoomInToSeeNearby": "كبّر الخريطة لرؤية الأماكن القريبة",
-  "merchantMapLinkFailed": "تعذّر فتح هذا الرابط"
+  "merchantMapLinkFailed": "تعذّر فتح هذا الرابط",
+  "merchantMapFilterTitle": "تصفية الأماكن"
 }

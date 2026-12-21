@@ -493,5 +493,6 @@
   "recoverbullChooseAnotherFolderCopy": "Doosri copy chunein",
   "recoverbullFolderRestoringData": "Is folder se data restore ho raha hai…",
   "recoverbullChangeFolderVault": "Badlein",
-  "recoverbullRestoreCounts": "{location} ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}."
+  "recoverbullRestoreCounts": "{location} ki sabse nayi copy se {labels, plural, one{{labels} label} other{{labels} labels}} aur {walletNames, plural, one{{walletNames} wallet ka naam} other{{walletNames} wallets ke naam}}.",
+  "recoverbullMoreActions": "Aur kriyayein"
 }

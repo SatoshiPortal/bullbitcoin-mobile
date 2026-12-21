@@ -18,6 +18,7 @@ import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
+import 'package:atlas/viewer/atlas_map_preview.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
@@ -752,9 +753,9 @@ void main() {
   const backupToolFixtures = {
     'backup-settings': 'MONEY BACKUP',
     'backup-encrypted-vault': 'Create Vault',
-    'backup-seed-viewer': 'Show Seeds',
+    'backup-seed-viewer': 'SHOW SEEDS',
     'backup-physical-test': 'Store it somewhere safe.',
-    'tools-bip85': 'Next HEX',
+    'tools-bip85': 'NEXT HEX',
     'tools-fee-source': 'Mempool',
     'tools-labels': 'Import labels',
     'tools-map': 'Search places',
@@ -791,6 +792,16 @@ void main() {
     });
   }
 
+  testWidgets('the map frame mounts the page with platform stand-ins', (
+    tester,
+  ) async {
+    const id = 'tools-map';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(MerchantMapPage), findsOneWidget);
+    expect(find.byType(AtlasMapPreview), findsOneWidget);
+    expect(find.byType(AtlasMerchantSheetPreview), findsOneWidget);
+  });
+
   const backupSettingsLinks = {
     'Recovery phrase': 'backup-options',
     'Encrypted vault': 'backup-encrypted-vault',
@@ -821,7 +832,11 @@ void main() {
           await tester.tap(find.text('OK'));
           await tester.pumpAndSettle();
           expect(find.text('Any'), findsOneWidget);
-          await tester.tap(find.widgetWithText(BullButton, 'Export CSV'));
+          await tester.tap(
+            find.byWidgetPredicate(
+              (w) => w is BullButton && w.label == 'Export CSV',
+            ),
+          );
           await tester.pumpAndSettle();
           expect(find.byTooltip('Export CSV'), findsNothing);
         }
@@ -892,8 +907,8 @@ void main() {
           .widget<FeeSourcePage>(find.byType(FeeSourcePage))
           .options
           .singleWhere((option) => option.selected)
-          .label,
-      'Electrum',
+          .option,
+      FeeSourceOption.electrum,
     );
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -3185,7 +3200,7 @@ void main() {
       await tester.tap(find.text(digit));
       await tester.pump();
     }
-    await tester.tap(find.text('Unlock'));
+    await tester.tap(find.text('UNLOCK'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');
   });
@@ -3316,6 +3331,10 @@ void main() {
     );
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(disclaimer, findsNothing);
+
+    await tester.tap(find.text('Payjoin disclaimer'));
+    await tester.pumpAndSettle();
     expect(disclaimer, findsOneWidget);
 
     final ok = find.text('OK');
@@ -3337,7 +3356,7 @@ void main() {
       of: find
           .ancestor(
             of: find.text('Receive'),
-            matching: find.byType(MergeSemantics),
+            matching: find.byType(BullListRow),
           )
           .first,
       matching: find.byType(Switch),
@@ -4027,7 +4046,7 @@ void main() {
     (
       'settings-tor',
       [
-        'Tor Settings',
+        'TOR SETTINGS',
         'CONNECTION',
         'Tor is ready',
         'Active transport: Direct',
@@ -4609,10 +4628,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PayjoinSettingsPage), findsOneWidget);
     final receive = find
-        .ancestor(
-          of: find.text('Receive'),
-          matching: find.byType(MergeSemantics),
-        )
+        .ancestor(of: find.text('Receive'), matching: find.byType(BullListRow))
         .first;
     final receiveSwitch = find.descendant(
       of: receive,

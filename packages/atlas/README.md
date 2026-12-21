@@ -48,15 +48,17 @@ surfacing dead route definitions.
 | `kind` | `route` (has `builder`/`pageBuilder`), `redirect_only` (redirect only), `shell`. |
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
 | `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
-| `source` | `file:line` of the constructor. Matching uses `name`/`path` (routes) or file and order (shells). The check requires the cited **file** to exist and to declare the record's constructor; the line is advisory — when it has drifted, the check prints a warning naming the constructor's current line instead of failing, so moving code above a constructor never forces a manifest edit. |
+| `source` | `file:line` of the constructor. Matching uses `name`/`path` (routes) or the cited line, then file order (shells). The check requires the cited **file** to exist and to declare the record's constructor; the line is advisory — when it has drifted, the check prints a warning naming the constructor's current line instead of failing, so moving code above a constructor never forces a manifest edit. |
 | `status` | `covered` (a screen with a frame or linked preview), `placeholder` (an entry not yet presented, such as a flow shell), `excluded` (cannot be presented; a `note` is then required). |
 | `note` | The limits of a preview, why an entry is a placeholder or excluded, or what a shell hosts. |
 
-Entries are ordered by `flow` (in the order above), then by `path`. The check
+Entries are ordered by `flow` (in the order above), then by `path`; shells in
+the same file are ordered by their source line, compared as a number. The check
 enforces it.
 
-Shells declare no `name` and no `path`; their `note` says what they host. They
-are matched by file and order of appearance within that file, because a
+Shells declare no `name` and no `path`; their `note` says what they host. Each
+shell record is paired with exactly one `ShellRoute` in its file: first the one
+at the cited line, then the remaining ones in file order, because a
 `ShellRoute` has no other identity.
 
 ## Adding a route

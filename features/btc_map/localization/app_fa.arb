@@ -37,7 +37,6 @@
   "merchantMapSearchClear": "پاک کردن جستجو",
   "merchantMapSearchHint": "جستجوی مکان‌ها",
   "merchantMapShowingSavedData": "به‌روزرسانی فروشندگان ممکن نشد. داده‌های ذخیره‌شده نمایش داده می‌شوند.",
-  "merchantMapTitle": "نقشه",
   "merchantMapUnnamed": "مکان بی‌نام",
   "merchantMapVerificationOutdated": "آخرین تأیید در {date}",
   "merchantMapVerified": "تأییدشده",
@@ -47,5 +46,6 @@
   "merchantMapWebsite": "وب‌سایت",
   "merchantMapZoomInForMore": "نمایش {shown} مکان نزدیک‌تر از {total}. برای دیدن بقیه بزرگ‌نمایی کنید.",
   "merchantMapZoomInToSeeNearby": "برای دیدن مکان‌های نزدیک، نقشه را بزرگ‌نمایی کنید",
-  "merchantMapLinkFailed": "این پیوند باز نشد"
+  "merchantMapLinkFailed": "این پیوند باز نشد",
+  "merchantMapFilterTitle": "فیلتر مکان‌ها"
 }

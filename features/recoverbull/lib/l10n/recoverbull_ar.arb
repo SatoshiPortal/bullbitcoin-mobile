@@ -489,5 +489,6 @@
   "recoverbullChooseAnotherFolderCopy": "اختر نسخة أخرى",
   "recoverbullFolderRestoringData": "جارٍ استعادة البيانات من هذا المجلد…",
   "recoverbullChangeFolderVault": "تغيير",
-  "recoverbullRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في {location}."
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في {location}.",
+  "recoverbullMoreActions": "المزيد من الإجراءات"
 }

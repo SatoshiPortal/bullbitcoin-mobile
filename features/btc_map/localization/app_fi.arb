@@ -35,7 +35,6 @@
   "merchantMapSearchClear": "Tyhjennä haku",
   "merchantMapSearchHint": "Hae paikkoja",
   "merchantMapShowingSavedData": "Kauppiaiden päivitys epäonnistui. Näytetään tallennetut tiedot.",
-  "merchantMapTitle": "Kartta",
   "merchantMapUnnamed": "Nimetön paikka",
   "merchantMapVerificationOutdated": "Viimeksi vahvistettu {date}",
   "merchantMapVerified": "Vahvistettu",
@@ -45,5 +44,6 @@
   "merchantMapWebsite": "Verkkosivusto",
   "merchantMapZoomInForMore": "Näytetään lähimmät {shown}/{total}. Lähennä nähdäksesi loput.",
   "merchantMapZoomInToSeeNearby": "Lähennä karttaa nähdäksesi lähellä olevat paikat",
-  "merchantMapLinkFailed": "Linkkiä ei voitu avata"
+  "merchantMapLinkFailed": "Linkkiä ei voitu avata",
+  "merchantMapFilterTitle": "Suodata paikkoja"
 }

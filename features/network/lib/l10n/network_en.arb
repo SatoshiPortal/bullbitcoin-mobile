@@ -699,26 +699,20 @@
   "@serverUnencrypted": {
     "description": "Badge on a server row: the connection to the server is not encrypted"
   },
-  "statusCheckRefresh": "Refresh service status",
   "networkSslAutoDetected": "(Auto-detected)",
   "networkDismissError": "Dismiss error",
   "networkServerUrl": "Server URL",
-  "statusCheckInternetConnection": "Internet connection",
-  "statusCheckBitcoinElectrum": "Bitcoin Electrum",
-  "statusCheckLiquidElectrum": "Liquid Electrum",
+  "statusCheckInternetConnection": "Internet",
+  "statusCheckBitcoinElectrum": "Bitcoin",
+  "statusCheckLiquidElectrum": "Liquid",
   "statusCheckPayjoin": "Payjoin",
   "statusCheckPricer": "Exchange rates",
   "statusCheckMempool": "Mempool",
   "statusCheckTor": "Tor",
   "statusCheckRecoverBull": "RecoverBull",
-  "networkRefreshServers": "Refresh servers",
   "torSettingsOptions": "Settings",
   "@torSettingsOptions": {
     "description": "Section heading for the Tor configuration rows"
-  },
-  "torSettingsAdvanced": "Advanced",
-  "@torSettingsAdvanced": {
-    "description": "Row opening embedded Tor transport options"
   },
   "torSettingsExternalProxyTitle": "External proxy (Orbot)",
   "@torSettingsExternalProxyTitle": {

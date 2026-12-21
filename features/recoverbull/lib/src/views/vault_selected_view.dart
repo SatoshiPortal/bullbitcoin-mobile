@@ -67,10 +67,20 @@ class VaultSelectedView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        BullText(
-                          vault.id,
-                          style: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w500,
+                        BullTextLink(
+                          text: vault.id,
+                          onTap: () => unawaited(
+                            BullBottomSheet.show<void>(
+                              context: context,
+                              child: BullIdentifierSheet(
+                                title: context.loc.recoverbullVaultSelected,
+                                value: vault.id,
+                                copyLabel: MaterialLocalizations.of(context)
+                                    .copyButtonLabel,
+                                copiedMessage: BullUiLocalizations.of(context)
+                                    .copiedToClipboard,
+                              ),
+                            ),
                           ),
                         ),
                         const Gap(16),
@@ -102,6 +112,7 @@ class VaultSelectedView extends StatelessWidget {
                   ),
                   child: BullButton.primary(
                     label: context.loc.recoverbullDecryptVault,
+                    uppercase: true,
                     onPressed: (vault == null || state.busy)
                         ? null
                         : () => Navigator.of(context).push(
@@ -121,7 +132,7 @@ class VaultSelectedView extends StatelessWidget {
   }
 }
 
-/// Every vault found on Google Drive; tap to choose, long-press to export or delete.
+/// Every vault found on Google Drive; tap to choose, or open the menu to export or delete.
 class DriveVaultsListView extends StatefulWidget {
   const DriveVaultsListView({super.key});
 
@@ -173,78 +184,29 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
     unawaited(
       BullBottomSheet.show<void>(
         context: context,
-        child: _SheetFrame(
-          heightFactor: 0.4,
-          child: Row(
-            mainAxisAlignment: .spaceEvenly,
-            children: [
-              Builder(
-                builder: (sheet) => BullButton.secondary(
+        child: Builder(
+          builder: (sheet) => BullSheetContent(
+            title: file.name,
+            body: Row(
+              mainAxisAlignment: .spaceEvenly,
+              children: [
+                BullButton.secondary(
                   size: BullButtonSize.small,
+                  uppercase: true,
                   label: sheet.loc.recoverbullGoogleDriveExportButton,
                   onPressed: () {
                     Navigator.of(sheet).pop();
                     unawaited(cubit.export(file));
                   },
                 ),
-              ),
-              Builder(
-                builder: (sheet) => BullButton.primary(
+                BullButton.primary(
                   size: BullButtonSize.small,
+                  uppercase: true,
                   label: sheet.loc.recoverbullGoogleDriveDeleteButton,
                   onPressed: () {
                     Navigator.of(sheet).pop();
-                    _confirmDelete(file);
+                    unawaited(_confirmDelete(file));
                   },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _confirmDelete(DriveFileMetadata file) {
-    unawaited(
-      BullBottomSheet.show<void>(
-        context: context,
-        child: Builder(
-          builder: (sheet) => _SheetFrame(
-            heightFactor: 0.5,
-            child: Column(
-              mainAxisSize: .min,
-              children: [
-                BullText(
-                  sheet.loc.recoverbullGoogleDriveDeleteVaultTitle,
-                  style: sheet.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Gap(16),
-                BullText(
-                  sheet.loc.recoverbullGoogleDriveDeleteConfirmation,
-                  style: sheet.bullType.body,
-                  textAlign: .center,
-                ),
-                const Gap(24),
-                Row(
-                  mainAxisAlignment: .spaceEvenly,
-                  children: [
-                    BullButton.secondary(
-                      size: BullButtonSize.small,
-                      label: sheet.loc.recoverbullGoogleDriveCancelButton,
-                      onPressed: () => Navigator.of(sheet).pop(),
-                    ),
-                    BullButton.primary(
-                      size: BullButtonSize.small,
-                      label: sheet.loc.recoverbullGoogleDriveDeleteButton,
-                      onPressed: () {
-                        Navigator.of(sheet).pop();
-                        unawaited(_delete(file));
-                      },
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -252,6 +214,20 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDelete(DriveFileMetadata file) async {
+    final loc = context.loc;
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
+      title: loc.recoverbullGoogleDriveDeleteVaultTitle,
+      message: loc.recoverbullGoogleDriveDeleteConfirmation,
+      cancelLabel: loc.recoverbullGoogleDriveCancelButton,
+      confirmLabel: loc.recoverbullGoogleDriveDeleteButton,
+    );
+    if (confirmed && mounted) {
+      await _delete(file);
+    }
   }
 
   @override
@@ -275,12 +251,11 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
         ),
         body: Column(
           children: [
-            BullFadingLinearProgress(
-              trigger: state.busy,
-              backgroundColor: context.bull.surface,
-              foregroundColor: context.bull.primary,
-              height: 2,
-            ),
+            if (state.busy)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: BullSpacing.sm),
+                child: BullLoader.small(),
+              ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -294,22 +269,41 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
                             style: context.bullType.body,
                           ),
                         ),
-                      for (final file in _files)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: ListTile(
-                            title: BullText(
-                              '${DateFormat('MMM dd, yyyy • HH:mm').format(file.createdTime.toLocal())} • ${file.name}',
-                              style: context.bullType.body.copyWith(
-                                fontWeight: FontWeight.w500,
+                      if (_files.isNotEmpty)
+                        BullListGroup(
+                          children: [
+                            for (final file in _files) ...[
+                              Builder(
+                                builder: (context) {
+                                  final createdAt = DateFormat(
+                                    'MMM dd, yyyy · HH:mm',
+                                  ).format(file.createdTime.toLocal());
+                                  return BullListRow(
+                                    title: file.name,
+                                    subtitle: createdAt,
+                                    tapLabel: '${file.name}, $createdAt',
+                                    onTap: state.busy
+                                        ? null
+                                        : () => _select(file),
+                                    showChevron: false,
+                                    trailing: IconButton(
+                                      icon: const BullIcon(BullIcons.moreHoriz),
+                                      tooltip:
+                                          context.loc.recoverbullMoreActions,
+                                      onPressed: state.busy
+                                          ? null
+                                          : () => _showActions(file),
+                                      style: IconButton.styleFrom(
+                                        minimumSize: const Size.square(
+                                          BullSizes.touchTarget,
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
-                              maxLines: 2,
-                              overflow: .ellipsis,
-                            ),
-                            onTap: () => _select(file),
-                            onLongPress: () => _showActions(file),
-                            enabled: !state.busy,
-                          ),
+                            ],
+                          ],
                         ),
                     ],
                   ),
@@ -318,32 +312,6 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SheetFrame extends StatelessWidget {
-  final double heightFactor;
-  final Widget child;
-
-  const _SheetFrame({required this.heightFactor, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * heightFactor,
-      ),
-      decoration: BoxDecoration(
-        color: context.bull.onSecondary,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.bullShapes.sheet),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: child,
       ),
     );
   }

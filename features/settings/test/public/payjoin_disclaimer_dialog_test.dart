@@ -39,15 +39,43 @@ void main() {
       findsOneWidget,
     );
 
+    // Barrier dismiss returns false (not accepted).
     await tester.tapAt(const Offset(1, 1));
     await tester.pumpAndSettle();
-    expect(find.text('Payjoin disclaimer'), findsOneWidget);
+    expect(find.text('Payjoin disclaimer'), findsNothing);
+    expect(accepted, isFalse);
 
-    await tester.binding.handlePopRoute();
+    // System back returns false (not accepted).
+    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Payjoin disclaimer'), findsOneWidget);
-    expect(accepted, isNull);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsNothing);
+    expect(accepted, isFalse);
 
+    // Close X button returns false (not accepted).
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsNothing);
+    expect(accepted, isFalse);
+
+    // Cancel button returns false (not accepted).
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsOneWidget);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsNothing);
+    expect(accepted, isFalse);
+
+    // Explicit OK returns true.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payjoin disclaimer'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(accepted, isTrue);

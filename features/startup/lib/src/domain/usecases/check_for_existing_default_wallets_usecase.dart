@@ -29,7 +29,7 @@ class CheckForExistingDefaultWalletsUsecase {
     } on Object catch (error, trace) {
       log.severe(
         message: 'Default wallet check failed at startup',
-        error: error.runtimeType,
+        error: error,
         trace: trace,
       );
       return const Err(AppStartupWalletCheckFailure());

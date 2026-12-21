@@ -30,7 +30,6 @@
   "merchantMapSearchClear": "清除搜索",
   "merchantMapSearchHint": "搜索地点",
   "merchantMapShowingSavedData": "无法更新商家。正在显示已保存的数据。",
-  "merchantMapTitle": "地图",
   "merchantMapUnnamed": "未命名地点",
   "merchantMapVerificationOutdated": "最后验证于 {date}",
   "merchantMapVerified": "已验证",
@@ -40,5 +39,6 @@
   "merchantMapWebsite": "网站",
   "merchantMapZoomInForMore": "显示 {total} 个中最近的 {shown} 个。放大以查看其余地点。",
   "merchantMapZoomInToSeeNearby": "放大地图以查看附近地点",
-  "merchantMapLinkFailed": "无法打开此链接"
+  "merchantMapLinkFailed": "无法打开此链接",
+  "merchantMapFilterTitle": "筛选地点"
 }

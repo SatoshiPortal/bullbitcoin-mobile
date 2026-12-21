@@ -201,7 +201,7 @@ class _ScannerState extends State<QrScannerWidget> {
     } catch (e) {
       log.severe(
         message: 'UR processing failed',
-        error: e.runtimeType,
+        error: e,
         trace: StackTrace.current,
       );
       _urReader.reset();

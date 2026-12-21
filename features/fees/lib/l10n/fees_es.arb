@@ -2,11 +2,8 @@
   "settingsTitle": "Fuente de estimación de comisiones",
   "electrumLabel": "Electrum",
   "mempoolLabel": "Mempool",
-  "electrumDescription": "Estimación de la comisión de tu servidor Electrum.",
-  "mempoolDescription": "Tasas de comisión en tiempo real de tu servidor Mempool (Cartera › Servidores).",
   "loadError": "No se pudo cargar la fuente de comisiones.",
   "saveError": "No se pudo guardar esta opción. La fuente anterior sigue activa.",
-  "retry": "Reintentar",
   "doneButton": "Hecho",
   "feePrioritySlow": "Lenta",
   "sendAbsoluteFees": "Comisiones absolutas",
@@ -25,6 +22,5 @@
   "sendSats": "satoshis",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Seleccionar comisión de red",
-  "sendSubSatVbyteWarning": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse y podrían no propagarse a todos los nodos.",
-  "feeSourceCaption": "Solo para Bitcoin. Las comisiones de Liquid son fijas; Regtest siempre usa Electrum."
+  "sendSubSatVbyteWarning": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse y podrían no propagarse a todos los nodos."
 }

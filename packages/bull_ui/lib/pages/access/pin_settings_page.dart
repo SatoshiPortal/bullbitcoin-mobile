@@ -33,7 +33,9 @@ class PinSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warning = backupWarning;
-    return Scaffold(
+    final colors = context.bull;
+    final type = context.bullType;
+    return BullScaffold(
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
@@ -41,60 +43,65 @@ class PinSettingsPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Padding(
+              child: ListView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 24,
+                  horizontal: BullSpacing.page,
+                  vertical: BullSpacing.md,
                 ),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        heading,
-                        style: context.bullType.subtitle
-                            .copyWith(fontWeight: FontWeight.w500)
-                            .copyWith(color: context.bull.onSurface),
-                      ),
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      heading,
+                      style: type.pageTitle.copyWith(color: colors.onSurface),
                     ),
-                    const Gap(16),
-                    Text(
-                      description,
-                      style: context.bullType.body.copyWith(
-                        color: context.bull.textMuted,
-                      ),
-                    ),
-                    if (warning != null) ...[
-                      const Gap(24),
-                      BullInfoCard(
-                        description: warning,
-                        tagColor: context.bull.warning,
-                        bgColor: context.bull.warningContainer,
-                      ),
-                    ],
+                  ),
+                  const Gap(BullSpacing.xs),
+                  Text(
+                    description,
+                    style: type.body.copyWith(color: colors.textMuted),
+                  ),
+                  if (warning != null) ...[
+                    const Gap(BullSpacing.lg),
+                    BullNotice(body: warning, tone: BullNoticeTone.warning),
                   ],
-                ),
+                ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                BullSpacing.sm,
+                BullSpacing.page,
+                BullSpacing.lg,
+              ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (warning != null) ...[
-                    BullButton.secondary(
+                    BullButton.primary(
                       label: backupLabel,
+                      uppercase: true,
                       onPressed: onBackUp,
                     ),
-                    const Gap(16),
+                    const Gap(BullSpacing.sm),
                   ],
-                  BullButton.secondary(label: editLabel, onPressed: onEdit),
-                  const Gap(16),
-                  if (onRemove != null)
-                    BullButton.primary(label: removeLabel, onPressed: onRemove),
-                  const Gap(24),
+                  BullButton.secondary(
+                    label: editLabel,
+                    uppercase: true,
+                    onPressed: onEdit,
+                  ),
+                  if (onRemove != null) ...[
+                    const Gap(BullSpacing.sm),
+                    BullButton.primary(
+                      label: removeLabel,
+                      uppercase: true,
+                      onPressed: onRemove,
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -62,5 +62,6 @@
   "silentTransactionStatus": "Sthiti",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Silent payment",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
 }

@@ -22,5 +22,6 @@
   "silentShare": "Поділитися",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Тихий платіж",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
 }

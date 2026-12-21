@@ -1,4 +1,3 @@
-import 'package:btc_map/src/map_types.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,17 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:btc_map/src/presentation/map_localizations_x.dart';
 import 'package:btc_map/src/presentation/map_cubit.dart';
 import 'package:btc_map/src/presentation/map_state.dart';
-import 'package:btc_map/src/merchant_display_x.dart';
 
 /// The top of the list sheet: drag handle and search bar, then, once the sheet
-/// is pulled up, the category chips and how many places the list holds.
+/// is pulled up, how many places the list holds.
 class MerchantListHeader extends StatelessWidget {
   const MerchantListHeader({
     super.key,
     required this.state,
     required this.searchFocus,
     required this.isOpen,
-    required this.onCategorySelected,
   });
 
   final MapState state;
@@ -25,7 +22,6 @@ class MerchantListHeader extends StatelessWidget {
   /// Collapsed, only the search field shows; the space under it (above the
   /// home indicator) stays empty.
   final bool isOpen;
-  final ValueChanged<MerchantCategory?> onCategorySelected;
 
   @override
   Widget build(BuildContext context) {
@@ -77,32 +73,6 @@ class MerchantListHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Gap(16),
-                  SizedBox(
-                    height: 32,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        for (final category in [
-                          null,
-                          ...MerchantCategory.values,
-                        ])
-                          if (_showsChip(category))
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: BullFilterChip.selectable(
-                                key: ValueKey(
-                                  'merchant-category-${category?.name}',
-                                ),
-                                label: category.label(context),
-                                selected: state.category == category,
-                                onSelected: (_) => onCategorySelected(category),
-                              ),
-                            ),
-                      ],
-                    ),
-                  ),
                   const Gap(12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -123,14 +93,6 @@ class MerchantListHeader extends StatelessWidget {
       ),
     );
   }
-
-  /// Zoomed out every category stays offered, since it still filters the
-  /// pins; zoomed in, only those with places in view.
-  bool _showsChip(MerchantCategory? category) =>
-      category == null ||
-      category == state.category ||
-      state.listing.isZoomedOut ||
-      state.listing.categories.contains(category);
 
   String _countLine(BuildContext context) {
     final listing = state.listing;

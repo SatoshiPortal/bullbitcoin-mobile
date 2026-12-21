@@ -431,7 +431,6 @@
   "serverEncrypted": "Κρυπτογραφημένο",
   "serverUnencrypted": "Μη κρυπτογραφημένο",
   "torSettingsOptions": "Ρυθμίσεις",
-  "torSettingsAdvanced": "Για προχωρημένους",
   "torSettingsExternalProxyTitle": "Εξωτερικός διακομιστής μεσολάβησης (Orbot)",
   "torSettingsProxySelected": "Επιλεγμένο",
   "torSettingsProxyNotSelected": "Μη επιλεγμένο",

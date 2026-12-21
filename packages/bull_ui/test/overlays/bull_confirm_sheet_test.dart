@@ -88,6 +88,19 @@ void main() {
     expect(await resultFuture, isFalse);
   });
 
+  testWidgets('swipe-down fling returns false', (tester) async {
+    final resultFuture = await openSheet(tester);
+
+    await tester.fling(
+      find.byType(BullConfirmSheet),
+      const Offset(0, 400),
+      1200,
+    );
+    await tester.pumpAndSettle();
+
+    expect(await resultFuture, isFalse);
+  });
+
   testWidgets('scrim tap does not close when isDismissible is false', (
     tester,
   ) async {
@@ -102,6 +115,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await resultFuture, isFalse);
+  });
+
+  testWidgets('announces itself as a route named by its title', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await openSheet(tester);
+
+      final title = find.semantics.byPredicate(
+        (node) =>
+            node.label == 'Delete server?' && node.flagsCollection.namesRoute,
+      );
+      expect(title, findsOne);
+      expect(
+        find.semantics.ancestor(
+          of: title,
+          matching: find.semantics.byPredicate(
+            (node) => node.flagsCollection.scopesRoute,
+          ),
+        ),
+        findsAtLeast(1),
+      );
+    } finally {
+      handle.dispose();
+    }
   });
 
   testWidgets('exposes semantics labels for title, close, and actions', (

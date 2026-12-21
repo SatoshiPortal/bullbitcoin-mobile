@@ -142,7 +142,7 @@ class CreateReceiveOrderSwapUsecase {
     } catch (error) {
       log.severe(
         message: '[ReceiveOrderSwap] failed (${error.runtimeType})',
-        error: error.runtimeType,
+        error: error,
         trace: StackTrace.current,
       );
       return Err(ReceiveUnexpectedFailure(error.toString()));

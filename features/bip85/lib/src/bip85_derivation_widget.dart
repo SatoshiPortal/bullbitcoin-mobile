@@ -4,7 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bip85/src/presentation/bip85_clipboard.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, BullShapesX, BullSnackBar;
+    show
+        BullConfirmSheet,
+        BullIcon,
+        BullIcons,
+        BullShapesX,
+        BullSnackBar,
+        BullTextLink,
+        BullThemeX;
 
 class Bip85DerivationWidget extends StatefulWidget {
   final Bip85Derivation derivation;
@@ -77,7 +84,16 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
 
   Future<void> _revokeDerivation() async {
     final onRevoked = widget.onDerivationRevoked;
-    if (onRevoked != null) {
+    if (onRevoked == null) return;
+    final loc = context.bip85Loc;
+    final confirmed = await BullConfirmSheet.show(
+      context: context,
+      title: loc.bip85RevokeTitle,
+      message: loc.bip85RevokeMessage,
+      cancelLabel: loc.bip85CancelButton,
+      confirmLabel: loc.bip85RevokeButton,
+    );
+    if (confirmed && mounted) {
       await onRevoked(widget.derivation);
     }
   }
@@ -121,12 +137,17 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
               ),
               if (isRevoked && widget.onDerivationActivated != null)
                 IconButton(
-                  icon: Icon(Icons.replay, color: context.bull.success),
+                  tooltip: context.bip85Loc.bip85ActivateTooltip,
+                  icon: BullIcon(BullIcons.sync, color: context.bull.success),
                   onPressed: _activateDerivation,
                 )
               else if (widget.onDerivationRevoked != null && !isRevoked)
                 IconButton(
-                  icon: Icon(Icons.block, color: context.bull.error),
+                  tooltip: context.bip85Loc.bip85RevokeTooltip,
+                  icon: BullIcon(
+                    BullIcons.removeCircleOutline,
+                    color: context.bull.error,
+                  ),
                   onPressed: _revokeDerivation,
                 ),
             ],
@@ -156,12 +177,20 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
                 if (widget.onAliasChanged != null)
                   if (_isEditingAlias)
                     IconButton(
-                      icon: Icon(Icons.check, color: context.bull.onSurface),
+                      tooltip: context.bip85Loc.bip85SaveAliasTooltip,
+                      icon: BullIcon(
+                        BullIcons.check,
+                        color: context.bull.onSurface,
+                      ),
                       onPressed: _saveAlias,
                     )
                   else
                     IconButton(
-                      icon: Icon(Icons.edit, color: context.bull.onSurface),
+                      tooltip: context.bip85Loc.bip85EditAliasTooltip,
+                      icon: BullIcon(
+                        BullIcons.editOutlined,
+                        color: context.bull.onSurface,
+                      ),
                       onPressed: () => setState(() => _isEditingAlias = true),
                     ),
               ],
@@ -182,15 +211,21 @@ class _Bip85DerivationWidgetState extends State<Bip85DerivationWidget> {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(
-                    _isObscured ? Icons.visibility : Icons.visibility_off,
+                  tooltip: _isObscured
+                      ? context.bip85Loc.bip85ShowEntropyTooltip
+                      : context.bip85Loc.bip85HideEntropyTooltip,
+                  icon: BullIcon(
+                    _isObscured
+                        ? BullIcons.visibility
+                        : BullIcons.visibilityOff,
                     color: context.bull.onSurface,
                   ),
                   onPressed: () => setState(() => _isObscured = !_isObscured),
                 ),
-                IconButton(
-                  icon: Icon(Icons.copy, color: context.bull.onSurface),
-                  onPressed: () async {
+                BullTextLink(
+                  text: context.bip85Loc.bip85CopyButton,
+                  semanticsLabel: context.bip85Loc.bip85CopySemanticLabel,
+                  onTap: () async {
                     final copied = await Bip85Clipboard.copy(
                       widget.entropy,
                       mayCopy: widget.canCopy,

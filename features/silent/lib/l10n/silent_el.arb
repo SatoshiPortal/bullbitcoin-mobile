@@ -62,5 +62,6 @@
   "silentTransactionStatus": "Κατάσταση status status",
   "silentNetworkName": "Silent Payments",
   "silentPaymentSourceSp": "Αθόρυβη πληρωμή",
-  "silentPaymentSourceTaproot": "Taproot"
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}"
 }

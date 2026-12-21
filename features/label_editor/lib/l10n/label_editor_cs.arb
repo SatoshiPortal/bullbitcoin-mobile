@@ -37,33 +37,17 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "Importní štítky",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "bip329LabelsExportSuccess": "Štítky úspěšně exportovány",
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
-  },
-  "bip329LabelsTitle": "BIP329 Štítky",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
   },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsExportButton": "Export štítků",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "Vlastní špendlík",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "Import nebo export peněženky pomocí standardu BIP329.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "Tato poznámka bude viditelná příjemci vašeho QR kódu nebo faktury.",
   "labelsErrorNoteTooLong": "Poznámka nesmí být delší než {max} znaků",

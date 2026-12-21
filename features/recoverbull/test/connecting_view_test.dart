@@ -1012,7 +1012,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(ServerConfirmationView), findsOneWidget);
-      await tester.tap(find.widgetWithText(BullButton, 'Continue'));
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is BullButton && w.label == 'Continue'),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(VaultProviderSelectionView), findsOneWidget);
       expect(find.byType(ConnectingView), findsNothing);

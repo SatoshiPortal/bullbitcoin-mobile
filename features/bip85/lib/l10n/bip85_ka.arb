@@ -3,9 +3,17 @@
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
   "bip85NoDefaultWalletError": "ნაგულისხმევი Bitcoin საფულე ვერ მოიძებნა. გთხოვთ, დაადგინოთ ნაგულისხმევი საფულე და სცადოთ ისევ.",
   "retry": "ხელახლა ცდა",
-  "bip85Title": "BIP85 დეტერმინისტული ენტროპიები",
-  "bip85ExperimentalWarning": "ექსპერიმენტული \nსარეზერვო ასლი გააკეთეთ თქვენი დერივაციის გზების ხელით",
-  "bip85NextMnemonic": "შემდეგი მნემონიკი",
-  "bip85NextHex": "შემდეგი HEX",
-  "copiedToClipboard": "დაკოპირდა ბუფერში"
+  "copiedToClipboard": "დაკოპირდა ბუფერში",
+  "bip85RevokeTitle": "გავაუქმოთ ეს ჩანაწერი?",
+  "bip85RevokeMessage": "ის ამ სიაში გაუქმებულად მოინიშნება. მოგვიანებით შეგიძლიათ კვლავ გაააქტიუროთ.",
+  "bip85RevokeButton": "გაუქმება",
+  "bip85CancelButton": "უარი",
+  "bip85CopyButton": "კოპირება",
+  "bip85CopySemanticLabel": "წარმოებული ენტროპიის კოპირება",
+  "bip85ActivateTooltip": "დერივაციის გააქტიურება",
+  "bip85RevokeTooltip": "დერივაციის გაუქმება",
+  "bip85EditAliasTooltip": "მეტსახელის რედაქტირება",
+  "bip85SaveAliasTooltip": "მეტსახელის შენახვა",
+  "bip85ShowEntropyTooltip": "წარმოებული ენტროპიის ჩვენება",
+  "bip85HideEntropyTooltip": "წარმოებული ენტროპიის დამალვა"
 }

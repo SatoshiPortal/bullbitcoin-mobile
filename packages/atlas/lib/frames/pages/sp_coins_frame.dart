@@ -1,10 +1,10 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
 
 class SpCoinsFrame extends StatelessWidget {
@@ -22,6 +22,7 @@ class SpCoinsFrame extends StatelessWidget {
       return SpCoinsPage(
         title: 'Coins',
         emptyLabel: 'No coins yet',
+        onBack: () => AtlasLink.back(context),
         coins: [
           for (final payment in spDemoScannedPayments(
             hasScanned: demo.silentHasScanned,
@@ -31,9 +32,11 @@ class SpCoinsFrame extends StatelessWidget {
               subtitle:
                   '${StringFormatting.truncateMiddle('${payment.id}:0', head: 10, tail: 8, placeholder: '…')} · Block ${payment.height}',
               badge: SpBadge(label: 'SP', color: accent),
-              statusIcon: Icons.check_circle,
+              statusIcon: BullIcons.checkCircle,
               statusColor: accent,
               statusLabel: 'Unspent',
+              onTap: () {},
+              tapLabel: null,
             ),
         ],
       );
