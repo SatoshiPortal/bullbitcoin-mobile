@@ -1,5 +1,6 @@
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A thin [LinearProgressIndicator] that fades in/out on [trigger].
@@ -88,20 +89,25 @@ class _FadingLineState extends State<_FadingLine> {
     final backgroundColor =
         progress.backgroundColor ?? colors?.surfaceContainerHighest;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final effectiveValue = disableAnimations && progress.value == null
-        ? 1.0
-        : progress.value;
     return SizedBox(
       height: progress.height,
       child: AnimatedOpacity(
         opacity: progress.trigger ? 1.0 : 0.0,
-        duration: disableAnimations || (progress.trigger && !progress.fadeIn)
+        duration: progress.trigger && !progress.fadeIn
             ? Duration.zero
             : progress.duration,
         onEnd: () {
-          if (!widget.progress.trigger && _tickerEnabled) {
+          void finish() {
+            if (!mounted || widget.progress.trigger || !_tickerEnabled) return;
             setState(() => _tickerEnabled = false);
             widget.progress.onHidden?.call();
+          }
+
+          if (SchedulerBinding.instance.schedulerPhase ==
+              SchedulerPhase.persistentCallbacks) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => finish());
+          } else {
+            finish();
           }
         },
         child: TickerMode(
@@ -115,7 +121,7 @@ class _FadingLineState extends State<_FadingLine> {
               trackGap: 0,
             ),
             child: LinearProgressIndicator(
-              value: effectiveValue,
+              value: progress.value,
               backgroundColor: backgroundColor,
               color: foregroundColor,
             ),
