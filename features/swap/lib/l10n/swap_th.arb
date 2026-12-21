@@ -246,7 +246,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -259,7 +258,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "โอนให้ตัวเอง",
   "swapAmountLabel": "จํานวน",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

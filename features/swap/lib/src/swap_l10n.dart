@@ -1,7 +1,6 @@
 import 'domain/entities/swap_wallet.dart';
 
 import 'package:flutter/widgets.dart';
-import 'package:bull_ui/bull_ui.dart' show BullOnchainSendLabels;
 
 import '../generated/l10n/swap_localizations.dart';
 
@@ -26,19 +25,6 @@ extension SwapCopyContext on BuildContext {
 
   SwapLocalizations get swapCopyForLocale =>
       swapCopy(Localizations.localeOf(this).toLanguageTag());
-}
-
-extension OnchainSendLabelsL10n on SwapLocalizations {
-  BullOnchainSendLabels get onchainSendLabels => (
-    from: coreScreensFromLabel,
-    to: coreScreensToLabel,
-    selfTransfer: sendSelfTransfer,
-    payjoin: sendPayjoinLabel,
-    note: receiveNote,
-    amount: coreScreensAmountLabel,
-    networkFee: coreScreensNetworkFeesLabel,
-    feePriority: coreScreensFeePriorityLabel,
-  );
 }
 
 extension SwapWalletLabel on SwapWallet {

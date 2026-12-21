@@ -210,7 +210,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee 활성화",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -223,7 +222,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "자체 전송",
   "swapAvailableBalance": "유효한 균형",
   "@swapAvailableBalance": {
     "description": "Available balance label"

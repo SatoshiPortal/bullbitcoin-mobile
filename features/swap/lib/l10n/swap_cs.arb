@@ -234,7 +234,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Nahradit aktivovaný",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -247,7 +246,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Vlastní převod",
   "swapAmountLabel": "Množství",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

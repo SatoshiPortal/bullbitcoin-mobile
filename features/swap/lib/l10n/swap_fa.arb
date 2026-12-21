@@ -250,7 +250,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "فعال شده توسط-fee فعال",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -263,7 +262,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "انتقال به خود",
   "swapAmountLabel": "مبلغ",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

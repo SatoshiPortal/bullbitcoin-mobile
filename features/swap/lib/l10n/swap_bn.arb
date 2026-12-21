@@ -250,7 +250,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee সক্রিয় হয়েছে",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -262,10 +261,6 @@
   "sendSelectedUtxosInsufficient": "নির্বাচিত UTXO প্রয়োজনীয় পরিমাণ কভার করে না",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
-  },
-  "sendSelfTransfer": "নিজের কাছে ট্রান্সফার",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
   },
   "swapAmountLabel": "পরিমাণ",
   "@swapAmountLabel": {
