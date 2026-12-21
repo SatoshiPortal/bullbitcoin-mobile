@@ -1,5 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart';
 
 class ReceiveAdvancedSettingsTile extends StatelessWidget {
   final String? walletLabel;
@@ -17,7 +18,7 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
     this.payjoinOn = false,
     this.hasMessage = false,
     required this.onPressed,
-    this.link = false,
+    required this.link,
   });
 
   @override
@@ -245,8 +246,11 @@ class ReceiveNewAddressTile extends StatelessWidget {
     contentPadding: EdgeInsets.zero,
     title: BullUiLocalizations.of(context).receiveNewAddress,
     trailing: const SizedBox.shrink(),
-    subtitle: address,
-    onTap: onTap,
+    subtitle: StringFormatting.truncateMiddle(address),
+    onTap: () {
+      onTap();
+      _announceNewAddress(context);
+    },
   );
 }
 
@@ -406,10 +410,19 @@ class ReceiveAddressNumberRow extends StatelessWidget {
             compact: true,
             size: BullButtonSize.small,
             uppercase: true,
-            onPressed: onNewAddress,
+            onPressed: () {
+              onNewAddress();
+              _announceNewAddress(context);
+            },
           ),
         ],
       ),
     );
   }
 }
+
+/// The message that follows a new address, from the tile and the row alike.
+void _announceNewAddress(BuildContext context) => BullSnackBar.show(
+  context,
+  message: BullUiLocalizations.of(context).receiveNewAddress,
+);

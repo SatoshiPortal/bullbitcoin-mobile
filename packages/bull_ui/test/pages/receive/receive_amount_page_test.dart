@@ -113,6 +113,7 @@ Future<void> _pumpAmount(
           failure: failure,
           advancedSettings: ReceiveAdvancedSettingsTile(
             walletLabel: 'Instant Payments Wallet',
+            link: false,
             onPressed: () {},
           ),
           action: action,

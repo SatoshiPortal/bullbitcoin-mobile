@@ -2,6 +2,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:primitives/primitives.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _address = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
@@ -52,6 +54,8 @@ void _testSemantics(
   });
 }
 
+void _noop() {}
+
 void main() {
   _testSemantics('receive actions announce their names, values and state', (
     tester,
@@ -79,15 +83,11 @@ void main() {
         child: ReceiveQrPage(
           isLightning: false,
           qrPayload: _uri,
-          qrLabel: 'QR code',
-          addressLabel: 'Address',
           addressText: _address,
-          copyAddressLabel: 'Copy',
           address: const Text('bc1qar0s…mdq'),
           onOpenAddress: () => opened++,
           onCopyAddress: () => copied++,
-          openAddressLabel: 'Show address',
-          amountLabel: 'Amount',
+          optionsInitiallyExpanded: true,
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: amount,
@@ -141,7 +141,7 @@ void main() {
         isButton: true,
         hasTapAction: true,
         hasLongPressAction: true,
-        onTapHint: 'Show address',
+        onTapHint: 'Address',
         onLongPressHint: 'Copy',
       ),
     );
@@ -166,10 +166,7 @@ void main() {
         body: ReceiveQrPage(
           isLightning: false,
           qrPayload: '',
-          qrLabel: 'QR code',
-          addressLabel: 'Address',
           addressText: '',
-          copyAddressLabel: 'Copy',
           address: const SizedBox.shrink(),
           onOpenAddress: () {},
           onCopyAddress: () {},
@@ -198,28 +195,18 @@ void main() {
         child: ReceiveQrPage(
           isLightning: true,
           qrPayload: 'lnbc-demo-invoice-not-payable',
-          qrLabel: 'QR code',
-          addressLabel: 'Invoice',
           addressText: 'lnbc-demo-invoice-not-payable',
-          copyAddressLabel: 'Copy',
           address: const Text('lnbc-demo…not-payable'),
           onOpenAddress: () {},
           onCopyAddress: () {},
           invoice: const ReceiveInvoiceData(
-            amount: (sats: 25000, fiat: '25.00 USD'),
-            amountLabel: 'Amount',
-            fees: (sats: 225, fiat: '0.22 USD'),
-            feesLabel: 'Fees',
-            net: (sats: 24775, fiat: '24.78 USD'),
-            netLabel: 'You receive',
-            editLabel: 'Edit amount',
-            feeDetailsLabel: 'Fee details',
-            noteLabel: 'Message',
+            amount: (sats: 25000, fiat: 25.0, fiatCurrencyCode: 'USD'),
+            fees: (sats: 225, fiat: 0.22, fiatCurrencyCode: 'USD'),
+            net: (sats: 24775, fiat: 24.78, fiatCurrencyCode: 'USD'),
             note: 'Lunch',
           ),
           onEditAmount: () => edited++,
           onShowFees: () => feeDetails++,
-          copyAddressButtonLabel: 'Copy invoice',
         ),
       ),
       showAmounts: true,
@@ -258,14 +245,11 @@ void main() {
         child: ReceiveQrPage(
           isLightning: false,
           qrPayload: address,
-          qrLabel: 'QR code',
-          addressLabel: 'Address',
           addressText: address,
-          copyAddressLabel: 'Copy',
           address: const Text(address),
           onOpenAddress: () {},
           onCopyAddress: () {},
-          amountLabel: 'Amount',
+          optionsInitiallyExpanded: true,
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: amount,
@@ -316,18 +300,14 @@ void main() {
           builder: (_, id, _) => ReceiveQrPage(
             isLightning: true,
             qrPayload: 'lightning fixture',
-            qrLabel: 'QR code',
-            addressLabel: 'Invoice',
             addressText: 'lightning fixture',
-            copyAddressLabel: 'Copy',
             address: const Text('lightning fixture'),
             onOpenAddress: () {},
             onCopyAddress: () {},
             warningId: id,
             warnings: const [
-              (title: 'High fee', description: 'The fee exceeds 10%.'),
+              (kind: ReceiveFeeWarningKind.highTotalFee, percent: 10),
             ],
-            showInvoiceAnywayLabel: 'Show invoice anyway',
           ),
         ),
       ),
@@ -336,7 +316,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Show invoice anyway'));
     await tester.pump();
     expect(find.byType(BullQrCode), findsOneWidget);
-    expect(find.text('High fee'), findsOneWidget);
+    expect(find.text('High fee warning'), findsOneWidget);
 
     requestId.value = 'second';
     await tester.pump();
@@ -355,16 +335,10 @@ void main() {
         body: ReceiveQrPage(
           isLightning: false,
           qrPayload: _uri,
-          qrLabel: 'QR code',
-          addressLabel: 'Address',
           addressText: _address,
-          copyAddressLabel: 'Copy',
           address: const SizedBox.shrink(),
           onOpenAddress: () {},
           onCopyAddress: () {},
-          moreOptionsLabel: 'More options',
-          fewerOptionsLabel: 'Fewer options',
-          amountLabel: 'Amount',
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: amount,
@@ -390,4 +364,111 @@ void main() {
     expect(find.text('Optional'), findsNothing);
     expect(find.text('MORE OPTIONS'), findsOneWidget);
   });
+
+  testWidgets('the new address tile truncates the raw address itself', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Material(
+        child: ReceiveNewAddressTile(address: _address, onTap: _noop),
+      ),
+    );
+    expect(
+      find.text(StringFormatting.truncateMiddle(_address)),
+      findsOneWidget,
+    );
+    expect(find.text(_address), findsNothing);
+  });
+
+  _testSemantics('a new address is announced by the tile and the row alike', (
+    tester,
+  ) async {
+    var requested = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: Column(
+          children: [
+            ReceiveNewAddressTile(address: _address, onTap: () => requested++),
+            ReceiveAddressNumberRow(
+              addressIndex: 3,
+              path: "m/84'/0'/0'/0/3",
+              onNewAddress: () => requested++,
+            ),
+          ],
+        ),
+      ),
+    );
+    // The row's button already carries that name; the message adds one more.
+    final named = find.bySemanticsLabel(RegExp(r'^New address$'));
+    final resting = named.evaluate().length;
+    await tester.tap(find.text('New address').first);
+    await tester.pump();
+    expect(requested, 1);
+    expect(find.text('New address'), findsNWidgets(2));
+    // The message reaches the semantics tree, which is what assistive
+    // technology reads.
+    // Once it has faded in.
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(named.evaluate().length, resting + 1);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(named.evaluate().length, resting);
+    await tester.tap(find.text('NEW ADDRESS'));
+    await tester.pump();
+    expect(requested, 2);
+    expect(find.text('New address'), findsNWidgets(2));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(named.evaluate().length, resting + 1);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  for (final locale in ['en', 'bn', 'ar', 'hi_Latn']) {
+    testWidgets('the invoice formats a large fiat value in $locale', (
+      tester,
+    ) async {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = locale;
+      await _pump(
+        tester,
+        ReceiveScaffoldPage(
+          onBack: () {},
+          loading: false,
+          networkSelection: const SizedBox.shrink(),
+          child: ReceiveQrPage(
+            isLightning: true,
+            qrPayload: 'lnbc-demo-invoice-not-payable',
+            addressText: 'lnbc-demo-invoice-not-payable',
+            address: const Text('lnbc-demo…not-payable'),
+            onOpenAddress: () {},
+            onCopyAddress: () {},
+            invoice: const ReceiveInvoiceData(
+              amount: (
+                sats: 250000,
+                fiat: 1234567.891,
+                fiatCurrencyCode: 'USD',
+              ),
+              fees: null,
+              net: (sats: 250000, fiat: 1234567.891, fiatCurrencyCode: 'USD'),
+              note: '',
+            ),
+            onEditAmount: () {},
+            onShowFees: () {},
+          ),
+        ),
+        showAmounts: true,
+      );
+      expect(find.text('~${_largeFiat[locale]}'), findsOneWidget);
+    });
+  }
 }
+
+const _largeFiat = {
+  'en': '1,234,567.89 USD',
+  'bn': '১,২৩৪,৫৬৭.৮৯ USD',
+  'ar': '1,234,567.89 USD',
+  'hi_Latn': '1,234,567.89 USD',
+};

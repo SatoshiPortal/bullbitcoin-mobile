@@ -2,7 +2,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:label_editor/label_editor.dart';
-import 'package:primitives/primitives.dart' show StringFormatting;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_address_verification.dart';
 import 'package:receive/src/widgets/receive_payjoin_toggle_button.dart';
@@ -119,10 +118,8 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
   Future<void> _pickWallet(ReceiveState state) =>
       pickReceiveWallet(context, state);
 
-  void _newAddress() {
-    context.read<ReceiveBloc>().add(const ReceiveNewAddressGenerated());
-    BullSnackBar.show(context, message: context.loc.receiveNewAddress);
-  }
+  void _newAddress() =>
+      context.read<ReceiveBloc>().add(const ReceiveNewAddressGenerated());
 
   Widget _addressRow(ReceiveState state) {
     final address = state.shownAddress;
@@ -179,9 +176,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
             : inline
             ? _addressRow(state)
             : ReceiveNewAddressTile(
-                address: StringFormatting.truncateMiddle(
-                  state.addressOrInvoiceOnly,
-                ),
+                address: state.addressOrInvoiceOnly,
                 onTap: _newAddress,
               ),
         verification:

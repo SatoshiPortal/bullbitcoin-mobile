@@ -336,8 +336,11 @@ export 'pages/receive/receive_controls.dart'
 export 'pages/receive/receive_qr_page.dart'
     show
         ReceiveAmountData,
-        ReceiveFeeData,
-        ReceiveFeeWarningData,
+        ReceiveFeeItem,
+        ReceiveFeeKind,
+        ReceiveFeeReferenceKind,
+        ReceiveFeeWarning,
+        ReceiveFeeWarningKind,
         ReceiveFeesSection,
         ReceiveInvoiceData,
         ReceiveQrPage;
