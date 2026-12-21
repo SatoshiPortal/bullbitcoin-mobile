@@ -21,9 +21,15 @@ enum AtlasNavigationAction {
   openSpReceive,
   nameView,
   confirmViewDelete,
+  openReceiveBitcoin,
+  openReceiveLightning,
+  openReceiveLiquid,
+  continueReceiveLightning,
 }
 
-enum AtlasNavigationKind { push, replace, overlay, unavailable }
+/// How the app moves to a route: [push] adds it, [replace] swaps the current
+/// page for it in place, and [go] rebuilds the stack from its location.
+enum AtlasNavigationKind { push, replace, overlay, unavailable, go }
 
 enum AtlasNavigationStatus { resolved, unresolved, ambiguous, notFramed }
 

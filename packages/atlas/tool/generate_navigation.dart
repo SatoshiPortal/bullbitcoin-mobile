@@ -21,6 +21,8 @@ const _broadcastView =
     '$_sendRoot/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
+const _receiveNetworkSelection =
+    'features/receive/lib/src/widgets/receive_network_selection.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -129,6 +131,26 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     file: _viewsView,
     owner: '_confirmDelete',
     call: 'show',
+  ),
+  AtlasNavigationAction.openReceiveBitcoin: (
+    file: _receiveNetworkSelection,
+    owner: '_openBitcoin',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLightning: (
+    file: _receiveNetworkSelection,
+    owner: '_openLightning',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLiquid: (
+    file: _receiveNetworkSelection,
+    owner: '_openLiquid',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.continueReceiveLightning: (
+    file: 'features/receive/lib/src/receive_router.dart',
+    owner: 'onContinueNavigation',
+    call: 'pushNamed',
   ),
 };
 
@@ -351,9 +373,13 @@ AtlasNavigationEdge _resolve(
   return resolveAtlasRouteTarget(
     target: target,
     named: named,
-    kind: site.method.startsWith('push') && !site.method.contains('Replacement')
-        ? AtlasNavigationKind.push
-        : AtlasNavigationKind.replace,
+    kind: switch (site.method) {
+      'go' || 'goNamed' => AtlasNavigationKind.go,
+      final method
+          when method.startsWith('push') && !method.contains('Replacement') =>
+        AtlasNavigationKind.push,
+      _ => AtlasNavigationKind.replace,
+    },
     routes: routes,
     entries: entries,
   );

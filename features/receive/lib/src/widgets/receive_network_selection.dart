@@ -28,22 +28,26 @@ class ReceiveNetworkSelection extends StatelessWidget {
     return ReceiveNetworkPage(
       methods: {for (final type in availableNetworks) _method(type)},
       selected: _method(defaultNetwork),
-      onSelected: (method) {
-        // Replace the receive page in place: `go` would rebuild the stack
-        // from this location alone and drop the hub under the receiver, so
-        // the next system back would leave the app instead of returning home.
-        context.replaceNamed(_route(method).name, extra: wallet);
+      onSelected: (method) => switch (method) {
+        ReceiveNetworkMethod.bitcoin => _openBitcoin(context, wallet),
+        ReceiveNetworkMethod.lightning => _openLightning(context, wallet),
+        ReceiveNetworkMethod.liquid => _openLiquid(context, wallet),
       },
     );
   }
 
-  static ReceiveRoute _route(ReceiveNetworkMethod method) {
-    return switch (method) {
-      ReceiveNetworkMethod.bitcoin => ReceiveRoute.receiveBitcoin,
-      ReceiveNetworkMethod.lightning => ReceiveRoute.receiveLightning,
-      ReceiveNetworkMethod.liquid => ReceiveRoute.receiveLiquid,
-    };
-  }
+  // Replace the receive page in place: `go` would rebuild the stack from this
+  // location alone and drop the hub under the receiver, so the next system
+  // back would leave the app instead of returning home. Each network has its
+  // own call so the atlas can bind its link to a single route.
+  static void _openBitcoin(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveBitcoin.name, extra: wallet);
+
+  static void _openLightning(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveLightning.name, extra: wallet);
+
+  static void _openLiquid(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveLiquid.name, extra: wallet);
 
   static ReceiveNetworkMethod _method(ReceiveNetworkType type) {
     return switch (type) {
