@@ -135,9 +135,12 @@ class _SwapRow extends StatelessWidget {
       SwapRestoreKind.crossChain => copy.swapRestoreKindCrossChain,
     };
     final day = FormatDate.day(data.date);
-    final detail = data.amountSat > 0
-        ? '${FormatAmount.sats(data.amountSat)} · $day'
-        : day;
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    final amountText =
+        preferences == null || !preferences.isReady || preferences.hideAmounts
+        ? copy.amountHidden
+        : FormatAmount.sats(data.amountSat);
+    final detail = data.amountSat > 0 ? '$amountText · $day' : day;
     final completedLabel = copy.coreSwapsStatusCompleted;
     final name = [
       kindLabel,

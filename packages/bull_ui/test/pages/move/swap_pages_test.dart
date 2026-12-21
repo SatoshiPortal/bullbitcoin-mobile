@@ -73,6 +73,16 @@ SwapConfirmPage _internalReview({
   ),
 );
 
+Widget _shownAmounts(Widget child) => BullAmountScope(
+  snapshot: const BullAmountSnapshot(
+    unit: BitcoinUnit.sats,
+    hideAmounts: false,
+    isReady: true,
+  ),
+  writeUnit: (_) async => true,
+  child: child,
+);
+
 void main() {
   void testPage(String name, Future<void> Function(WidgetTester) body) {
     testWidgets(name, (tester) async {
@@ -374,26 +384,28 @@ void main() {
     var opened = false;
     await tester.pumpWidget(
       _app(
-        SwapRestorePage(
-          onBack: () {},
-          actionableCount: 1,
-          recoverable: [
-            SwapRestoreRowData(
-              kind: SwapRestoreKind.crossChain,
-              shortId: 'demo-chain',
-              amountSat: 124081,
-              date: DateTime(2026, 12, 1),
-              onRescue: () => opened = true,
-            ),
-          ],
-          others: [
-            SwapRestoreRowData(
-              kind: SwapRestoreKind.lightningReceive,
-              shortId: 'demo-ln',
-              amountSat: 40000,
-              date: DateTime(2026, 11, 29),
-            ),
-          ],
+        _shownAmounts(
+          SwapRestorePage(
+            onBack: () {},
+            actionableCount: 1,
+            recoverable: [
+              SwapRestoreRowData(
+                kind: SwapRestoreKind.crossChain,
+                shortId: 'demo-chain',
+                amountSat: 124081,
+                date: DateTime(2026, 12, 1),
+                onRescue: () => opened = true,
+              ),
+            ],
+            others: [
+              SwapRestoreRowData(
+                kind: SwapRestoreKind.lightningReceive,
+                shortId: 'demo-ln',
+                amountSat: 40000,
+                date: DateTime(2026, 11, 29),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -642,18 +654,26 @@ void main() {
           locale: locale,
           localizationsDelegates: bullUiLocalizationsDelegates,
           supportedLocales: BullUiLocalizations.supportedLocales,
-          home: SwapRestorePage(
-            onBack: () {},
-            actionableCount: 1,
-            recoverable: [
-              SwapRestoreRowData(
-                kind: SwapRestoreKind.crossChain,
-                shortId: 'demo-chain',
-                amountSat: 1234567,
-                date: DateTime(2026, 12, 1),
-                onRescue: () {},
-              ),
-            ],
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRestorePage(
+              onBack: () {},
+              actionableCount: 1,
+              recoverable: [
+                SwapRestoreRowData(
+                  kind: SwapRestoreKind.crossChain,
+                  shortId: 'demo-chain',
+                  amountSat: 1234567,
+                  date: DateTime(2026, 12, 1),
+                  onRescue: () {},
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -667,6 +687,53 @@ void main() {
       );
     });
   }
+
+  testWidgets('restore masks row amounts while hidden or unavailable', (
+    tester,
+  ) async {
+    for (final (hide, ready) in [(true, true), (false, false), (false, true)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hide,
+              isReady: ready,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRestorePage(
+              onBack: () {},
+              actionableCount: 1,
+              recoverable: [
+                SwapRestoreRowData(
+                  kind: SwapRestoreKind.crossChain,
+                  shortId: 'demo-chain',
+                  amountSat: 1234567,
+                  date: DateTime(2026, 12, 1),
+                  onRescue: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapRestorePage)),
+      );
+      final visible = !hide && ready;
+      expect(
+        find.text('${FormatAmount.sats(1234567)} · 2026-12-01'),
+        visible ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('${copy.amountHidden} · 2026-12-01'),
+        visible ? findsNothing : findsOneWidget,
+      );
+    }
+  });
 
   testWidgets('rescue masks lockups while amounts are hidden or unavailable', (
     tester,
