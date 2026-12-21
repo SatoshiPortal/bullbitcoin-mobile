@@ -1,5 +1,4 @@
-import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAmountLocalUnitScope;
+import 'package:bull_ui/bull_ui.dart' show BullAmountLocalUnitScope, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_refresh_body.dart';
@@ -56,7 +55,7 @@ class WalletHomePage extends StatelessWidget {
               left: 0,
               right: 0,
               child: ColoredBox(
-                color: context.appColors.homeHeaderBackground,
+                color: context.bull.homeHeaderBackground,
                 child: SizedBox(height: headerBackgroundHeight(context)),
               ),
             ),
