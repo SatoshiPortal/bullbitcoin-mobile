@@ -74,24 +74,75 @@ class BullConfirmDialog extends StatelessWidget {
           const Gap(BullSpacing.sm),
           Text(message, style: type.body.copyWith(color: colors.textSecondary)),
           const Gap(20),
-          Row(
-            children: [
-              Expanded(
-                child: BullButton.secondary(
-                  label: cancelLabel,
-                  uppercase: true,
-                  onPressed: () => Navigator.of(context).pop(false),
-                ),
-              ),
-              const Gap(10),
-              Expanded(
-                child: BullButton.primary(
-                  label: confirmLabel,
-                  uppercase: true,
-                  onPressed: () => Navigator.of(context).pop(true),
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final labelStyle = type.label.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: BullSizes.buttonTracking,
+              );
+              final textScaler = MediaQuery.textScalerOf(context);
+              final textDirection = Directionality.of(context);
+              double measure(String label) {
+                final painter = TextPainter(
+                  text: TextSpan(text: label.toUpperCase(), style: labelStyle),
+                  maxLines: 1,
+                  textDirection: textDirection,
+                  textScaler: textScaler,
+                )..layout();
+                return painter.width;
+              }
+
+              const gap = 10.0;
+              // Horizontal padding (16 * 2) plus border/rounding margin.
+              const buttonChromeWidth = 36.0;
+              final availablePerButton =
+                  (constraints.maxWidth - gap) / 2 - buttonChromeWidth;
+              final fitsSideBySide =
+                  availablePerButton > 0 &&
+                  measure(cancelLabel) <= availablePerButton &&
+                  measure(confirmLabel) <= availablePerButton;
+
+              if (fitsSideBySide) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: BullButton.secondary(
+                        label: cancelLabel,
+                        uppercase: true,
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                    ),
+                    const Gap(gap),
+                    Expanded(
+                      child: BullButton.primary(
+                        label: confirmLabel,
+                        uppercase: true,
+                        onPressed: () => Navigator.of(context).pop(true),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BullButton.primary(
+                    label: confirmLabel,
+                    uppercase: true,
+                    wrapLabel: true,
+                    onPressed: () => Navigator.of(context).pop(true),
+                  ),
+                  const Gap(gap),
+                  BullButton.secondary(
+                    label: cancelLabel,
+                    uppercase: true,
+                    wrapLabel: true,
+                    onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
