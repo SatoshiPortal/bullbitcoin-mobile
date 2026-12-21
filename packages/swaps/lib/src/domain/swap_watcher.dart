@@ -118,7 +118,9 @@ class SwapWatcher {
       for (final resolver in _resolvers.values) {
         if (_stopped) return;
         if (await resolver.verifyCompletions() case Err(:final failure)) {
-          swapsLog.warning('SWAPS: completions not verified: $failure');
+          swapsLog.warning(
+            'SWAPS: completions not verified errorType=${failure.runtimeType}',
+          );
         }
       }
       await _runSweep();
@@ -226,7 +228,10 @@ class SwapWatcher {
         if (ids.isEmpty) continue;
         resolver.listen(ids);
         if (await resolver.reconcile(ids) case Err(:final failure)) {
-          swapsLog.warning('SWAPS: reconcile failed, driving stored: $failure');
+          swapsLog.warning(
+            'SWAPS: reconcile failed, driving stored '
+            'errorType=${failure.runtimeType}',
+          );
         }
       }
     } catch (error) {
@@ -244,17 +249,16 @@ class SwapWatcher {
         case Ok(:final value):
           before = value;
         case Err(:final failure):
-          swapsLog.warning('SWAPS: ongoing swaps unreadable: $failure');
+          swapsLog.warning(
+            'SWAPS: ongoing swaps unreadable errorType=${failure.runtimeType}',
+          );
           return;
       }
       if (before.isEmpty) {
         swapsLog.fine('SWAPS: no ongoing swaps to drive');
         return;
       }
-      swapsLog.fine(
-        'SWAPS: driving ${before.length} ongoing swap(s): '
-        '${before.map((s) => s.id).join(',')}',
-      );
+      swapsLog.fine('SWAPS: driving ${before.length} ongoing swap(s)');
       if (_stopped) return;
       if (reconcile) _reconcileProviders(before);
       // Reconcile may have moved statuses — act on the fresh rows.
@@ -280,7 +284,7 @@ class SwapWatcher {
     final resolver = _resolvers[swap.provider];
     if (resolver == null) return;
     if (_inFlight.containsKey(swap.id)) {
-      swapsLog.fine('SWAPS: ${swap.id} action already in flight — coalesced');
+      swapsLog.fine('SWAPS: action already in flight — coalesced');
       return;
     }
     final action = _resolve(swap, resolver.resolve);
@@ -327,14 +331,14 @@ class SwapWatcher {
           nextAttemptAt: DateTime.now().add(_timelockRetryDelay),
         );
         swapsLog.fine(
-          'SWAPS: ${swap.id} refund waits for its timelock; '
+          'SWAPS: refund waits for its timelock; '
           'next try after $_timelockRetryDelay',
         );
       case Err(:final failure):
         _recordFailure(swap.id);
         swapsLog.warning(
-          'SWAPS: action failed for ${swap.id} (${swap.status.name}): '
-          '$failure',
+          'SWAPS: action failed status=${swap.status.name} '
+          'errorType=${failure.runtimeType}',
         );
     }
   }
@@ -352,9 +356,7 @@ class SwapWatcher {
       attempts: attempts,
       nextAttemptAt: DateTime.now().add(clamped),
     );
-    swapsLog.fine(
-      'SWAPS: $swapId attempt $attempts failed; next after $clamped',
-    );
+    swapsLog.fine('SWAPS: swap attempt $attempts failed; next after $clamped');
   }
 
   void _clearRetries(String swapId) => _retrySchedule.remove(swapId);
