@@ -70,14 +70,12 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Консолидировать кошелёк",
-  "coreScreensAmountLabel": "Сумма",
   "coreScreensConfirmButton": "Подтверждение",
   "coreScreensExternalTransfer": "Внешний своп",
   "coreScreensFeeDeductionExplanation": "Это общая плата, вычтенная из суммы, отправленной",
   "coreScreensFeePriorityLabel": "Очередность",
   "coreScreensFromLabel": "Из",
   "coreScreensInternalTransfer": "Внутренний своп",
-  "coreScreensNetworkFeesLabel": "Сетевые сборы",
   "coreScreensReceiveAmountLabel": "Получить сумму",
   "coreScreensReceiveNetworkFeeLabel": "Получение сетевой платы",
   "coreScreensSendAmountLabel": "Отправить",
@@ -90,10 +88,6 @@
   "globalDefaultBitcoinWalletLabel": "Безопасный биткойн",
   "globalDefaultLiquidWalletLabel": "Мгновенные платежи",
   "payNetworkError": "Сетевая ошибка. Пожалуйста, попробуйте еще раз",
-  "receiveNote": "Заметка",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
-  },
   "selectAmountTitle": "Выберите сумму",
   "sendAdvancedOptions": "Дополнительные параметры",
   "sendErrorBuildFailed": "Не удалось подготовить этот платёж. Пожалуйста, попробуйте снова.",

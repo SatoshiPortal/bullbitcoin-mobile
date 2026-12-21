@@ -47,17 +47,9 @@
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
   },
-  "coreScreensNetworkFeesLabel": "Taxas de rede",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "replaceByFeeFastestTitle": "Mais rápido",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
-  },
-  "coreScreensFromLabel": "A partir de",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "Entrega estimada ~ 10 minutos",
   "@replaceByFeeFastestDescription": {
@@ -83,10 +75,6 @@
   "broadcastSignedTxBroadcastError": "Não foi possível transmitir sua transação. Verifique sua conexão com a internet e tente novamente.",
   "broadcastSignedTxErrorInvalidTransaction": "Isto não parece uma transação assinada válida. Verifique se você colou o PSBT ou a transação completos.",
   "broadcastSignedTxErrorInvalidPushTx": "Não foi possível ler uma transação desta etiqueta. Tente escanear novamente.",
-  "coreScreensToLabel": "Para",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
-  },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -408,10 +396,6 @@
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "coreScreensFeePriorityLabel": "Prioridade de Taxas",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "sendErrorAmountBelowSwapLimits": "O valor está abaixo dos limites de swap",
   "@sendErrorAmountBelowSwapLimits": {
     "description": "Error when amount is below minimum swap limit"
@@ -462,11 +446,9 @@
       }
     }
   },
-  "sendSelfTransfer": "Transferência própria",
   "sendErrorInvoiceExpired": "Esta fatura expirou. Peça ao destinatário uma nova fatura.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Considere financiar a Carteira de Pagamento Instantânea para fazer pagamentos menores.",
   "sendErrorInsufficientBalanceFrozenHint": "Saldo disponível insuficiente — {amount} está congelado. Descongele as moedas em Gerenciar moedas para usá-lo.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Ordem expirada",
   "sendSwapExpiredMessage": "Esta ordem expirou antes de qualquer fundo ser enviado. Nada foi enviado da sua carteira.",
   "sendErrorFeeBelowRelayFloor": "Taxa de rede muito baixa. Escolha uma taxa mais alta.",

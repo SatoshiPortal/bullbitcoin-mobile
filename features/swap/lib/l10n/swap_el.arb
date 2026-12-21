@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Ενοποίηση πορτοφολιού",
-  "coreScreensAmountLabel": "Ποσο Ποσό Ποσο",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Επιβεβαίωση",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "Εσωτερική ανταλλαγή",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "Network χρεώσεις",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "Αποδεχόμενο ποσό",
   "@coreScreensReceiveAmountLabel": {
@@ -225,10 +217,6 @@
   "payNetworkError": "Σφάλμα δικτύου. Παρακαλώ δοκιμάστε ξανά",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "Σημείωση",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "Επιλέξτε ποσό",
   "@selectAmountTitle": {

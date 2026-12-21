@@ -146,10 +146,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "वॉलेट समेकित करें",
-  "coreScreensAmountLabel": "राशि",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "पुष्टि",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -173,10 +169,6 @@
   "coreScreensInternalTransfer": "आंतरिक स्वैप",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "नेटवर्क शुल्क",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "राशि प्राप्त करना",
   "@coreScreensReceiveAmountLabel": {
@@ -225,10 +217,6 @@
   "payNetworkError": "नेटवर्क त्रुटि। फिर से प्रयास करें",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "नोट",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "राशि चुनें",
   "@selectAmountTitle": {

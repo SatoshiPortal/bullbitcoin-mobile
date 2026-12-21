@@ -138,10 +138,6 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Konsolidovat peněženku",
-  "coreScreensAmountLabel": "Množství",
-  "@coreScreensAmountLabel": {
-    "description": "Label for amount field"
-  },
   "coreScreensConfirmButton": "Potvrdit",
   "@coreScreensConfirmButton": {
     "description": "Text for confirm button"
@@ -161,10 +157,6 @@
   "coreScreensInternalTransfer": "Interní swap",
   "@coreScreensInternalTransfer": {
     "description": "Title for internal transfer action"
-  },
-  "coreScreensNetworkFeesLabel": "Síťové poplatky",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensReceiveAmountLabel": "Přijmout částku",
   "@coreScreensReceiveAmountLabel": {
@@ -209,10 +201,6 @@
   "payNetworkError": "Chyba sítě. Prosím, zkuste to znovu",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "Poznámka",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "Vyberte částku",
   "@selectAmountTitle": {

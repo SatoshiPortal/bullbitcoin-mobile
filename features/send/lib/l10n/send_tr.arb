@@ -39,10 +39,6 @@
   "@replaceByFeeBroadcastButton": {
     "description": "Button to broadcast the replacement transaction"
   },
-  "coreScreensNetworkFeesLabel": "Network ücretleri",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
-  },
   "replaceByFeeFastestTitle": "En hızlı",
   "@replaceByFeeFastestTitle": {
     "description": "Title for fastest fee option"
@@ -50,10 +46,6 @@
   "replaceByFeeOriginalTransactionTitle": "Orijinal işlem",
   "@replaceByFeeOriginalTransactionTitle": {
     "description": "Title for original transaction section"
-  },
-  "coreScreensFromLabel": "From",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
   },
   "replaceByFeeFastestDescription": "Tahmin edilen teslimat - 10 dakika",
   "@replaceByFeeFastestDescription": {
@@ -74,10 +66,6 @@
   "continueButton": "Devam etmeye devam et",
   "@continueButton": {
     "description": "Default button text for success state"
-  },
-  "coreScreensToLabel": "To",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
   },
   "broadcastSignedTxBroadcastError": "İşleminizi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "broadcastSignedTxErrorInvalidTransaction": "Bu, geçerli bir imzalı işlem gibi görünmüyor. PSBT'nin ya da işlemin tamamını yapıştırdığınızdan emin olun.",
@@ -384,10 +372,6 @@
   "@sendErrorConfirmationFailed": {
     "description": "Error title when transaction confirmation fails"
   },
-  "coreScreensFeePriorityLabel": "Ücret Önceliği",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "sendInvoicePaid": "Fatura Ücretli",
   "@sendInvoicePaid": {
     "description": "Title when Lightning invoice payment succeeds"
@@ -454,11 +438,9 @@
       }
     }
   },
-  "sendSelfTransfer": "Kendine transfer",
   "sendErrorInvoiceExpired": "Bu faturanın süresi doldu. Alıcıdan yeni bir fatura isteyin.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Daha küçük ödemeler yapmak için Anında Ödemeleri fonlamayı düşünün.",
   "sendErrorInsufficientBalanceFrozenHint": "Yeterli harcanabilir bakiye yok — {amount} donduruldu. Kullanmak için Coin'leri yönet bölümünden dondurmayı kaldırın.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Sipariş Süresi Doldu",
   "sendSwapExpiredMessage": "Bu siparişin süresi, herhangi bir fon gönderilmeden önce doldu. Cüzdanınızdan hiçbir şey gönderilmedi.",
   "sendErrorFeeBelowRelayFloor": "Ağ ücreti çok düşük. Daha yüksek bir ücret seçin.",

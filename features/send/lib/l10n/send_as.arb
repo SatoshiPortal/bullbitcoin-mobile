@@ -77,21 +77,9 @@
   "@broadcastSignedTxNfcTitle": {
     "description": "Title for NFC scanning page"
   },
-  "coreScreensFromLabel": "প্ৰেৰক",
-  "@coreScreensFromLabel": {
-    "description": "Label for source/sender field"
-  },
-  "coreScreensToLabel": "প্ৰাপক",
-  "@coreScreensToLabel": {
-    "description": "Label for destination/receiver field"
-  },
   "coreScreensAmountLabel": "পৰিমাণ",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "coreScreensNetworkFeesLabel": "নেটৱৰ্ক মাচুল",
-  "@coreScreensNetworkFeesLabel": {
-    "description": "Label for network fees field"
   },
   "coreScreensResolvingInputs": "লেনদেনৰ ইনপুট সমাধান কৰা হৈছে...",
   "coreScreensFeeRateLabel": "Fee rate",
@@ -183,10 +171,6 @@
   "sendTransferFee": "Swap ফী",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "sendSelfTransfer": "নিজলৈ Transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
   },
   "sendSending": "পঠিওৱা হৈছে",
   "@sendSending": {
@@ -343,10 +327,6 @@
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "coreScreensFeePriorityLabel": "মাচুলৰ অগ্ৰাধিকাৰ",
-  "@coreScreensFeePriorityLabel": {
-    "description": "Label for fee priority field"
-  },
   "bitcoinPriceExchangeRateUnavailable": "বিনিময় হাৰ উপলব্ধ নহয়। অনুগ্ৰহ কৰি পাছত পুনৰাই চেষ্টা কৰক।",
   "sendEstimatedDeliveryHours": "ঘণ্টা",
   "coinsSelectedCount": "{count, plural, one{১ টা বাছনি কৰা হৈছে} other{{count} টা বাছনি কৰা হৈছে}}",
@@ -361,7 +341,6 @@
   "sendErrorHardwareWalletCannotSwap": "Hardware wallet swap ৰ বাবে ব্যৱহাৰ কৰিব নোৱাৰি।",
   "sendErrorInvoiceExpired": "এই invoice ৰ মেয়াদ উত্তীৰ্ণ হৈছে। প্ৰাপকৰ পৰা এটা নতুন invoice বিচাৰক।",
   "sendErrorInsufficientBalanceFrozenHint": "পৰ্যাপ্ত খৰচযোগ্য বেলেঞ্চ নাই — {amount} ফ্ৰীজ কৰা আছে। ইয়াক ব্যৱহাৰ কৰিবলৈ 'কইন পৰিচালনা কৰক' ত কইনবোৰ মুকলি কৰক।",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "অৰ্ডাৰৰ ম্যাদ উত্তীৰ্ণ হৈছে",
   "sendSwapExpiredMessage": "কোনো ধন পঠোৱাৰ আগতেই এই অৰ্ডাৰৰ ম্যাদ উত্তীৰ্ণ হৈছে। আপোনাৰ wallet ৰ পৰা কিছুও পঠোৱা হোৱা নাই।",
   "sendErrorFeeBelowRelayFloor": "নেটৱৰ্ক মাচুল বহুত কম। অধিক মাচুল বাছনি কৰক।",

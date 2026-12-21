@@ -140,14 +140,12 @@
     "description": "Keychain filter / badge: receive (external) keychain"
   },
   "consolidationRequiredTitle": "Консолидиране на портфейла",
-  "coreScreensAmountLabel": "Сума",
   "coreScreensConfirmButton": "Потвърди",
   "coreScreensExternalTransfer": "Външен обмен",
   "coreScreensFeeDeductionExplanation": "Това е общата такса, приспадната от изпратената сума",
   "coreScreensFeePriorityLabel": "Приоритет на таксата",
   "coreScreensFromLabel": "От",
   "coreScreensInternalTransfer": "Вътрешен обмен",
-  "coreScreensNetworkFeesLabel": "Мрежови такси",
   "coreScreensReceiveAmountLabel": "Сума за получаване",
   "coreScreensReceiveNetworkFeeLabel": "Мрежова такса за получаване",
   "coreScreensSendAmountLabel": "Сума за изпращане",
@@ -171,10 +169,6 @@
   "payNetworkError": "Грешка в мрежата. Моля, опитайте отново.",
   "@payNetworkError": {
     "description": "Error message for network connectivity issues during payment"
-  },
-  "receiveNote": "Бележка",
-  "@receiveNote": {
-    "description": "Label for adding a note to a receive transaction"
   },
   "selectAmountTitle": "Изберете сума",
   "@selectAmountTitle": {

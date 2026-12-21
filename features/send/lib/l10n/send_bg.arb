@@ -66,10 +66,7 @@
   "broadcastSignedTxColdcardNfcSheetTitle": "Докоснете вашия Coldcard, за да получите подписаната транзакция през NFC",
   "broadcastSignedTxDoneButton": "Готово",
   "broadcastSignedTxNfcTitle": "NFC",
-  "coreScreensFromLabel": "От",
-  "coreScreensToLabel": "До",
   "coreScreensAmountLabel": "Сума",
-  "coreScreensNetworkFeesLabel": "Мрежови такси",
   "consolidationDone": "Готово",
   "consolidationFailedBody": "Възникна неочаквана грешка. Средствата ви са в безопасност: не беше излъчена транзакция. Моля, опитайте отново.",
   "consolidationFailedTitle": "Консолидацията е неуспешна",
@@ -395,7 +392,6 @@
       }
     }
   },
-  "sendSelfTransfer": "Прехвърляне към себе си",
   "sendErrorInvoiceExpired": "Тази фактура е изтекла. Помолете получателя за нова фактура.",
   "sendErrorAmountBelowSwapLimitsBitcoin": "Помислете за захранване на Instant Payments за по-малки плащания.",
   "addressViewBalance": "Баланс",
@@ -404,9 +400,7 @@
   "exchangeDcaAddressLabelLightning": "Lightning адрес",
   "exchangeDcaAddressLabelLiquid": "Liquid адрес",
   "cancel": "Отказ",
-  "coreScreensFeePriorityLabel": "Приоритет на таксата",
   "sendErrorInsufficientBalanceFrozenHint": "Няма достатъчно наличен баланс — {amount} е замразен. Размразете монетите в „Управление на монетите“, за да го използвате.",
-  "sendPayjoinLabel": "Payjoin",
   "sendSwapExpiredTitle": "Поръчката изтече",
   "sendSwapExpiredMessage": "Тази поръчка изтече, преди да бъдат изпратени средства. От портфейла ви не е изпратено нищо.",
   "sendErrorFeeBelowRelayFloor": "Мрежовата такса е твърде ниска. Изберете по-висока такса.",
