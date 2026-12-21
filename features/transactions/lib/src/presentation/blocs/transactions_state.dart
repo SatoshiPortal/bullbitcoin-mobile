@@ -24,7 +24,7 @@ abstract class TransactionsState with _$TransactionsState {
     String? walletId,
     List<Transaction>? transactions,
     @Default(false) bool isSyncing,
-    @Default(TransactionsFilter.all) TransactionsFilter filter,
+    @Default({}) Set<TransactionsFilter> filters,
     @Default(false) bool exchangeOnly,
     TransactionFailure? failure,
 
@@ -36,6 +36,10 @@ abstract class TransactionsState with _$TransactionsState {
   List<TransactionsFilter> get availableFilters => exchangeOnly
       ? [TransactionsFilter.all, ...TransactionsFilter.orderTypes]
       : TransactionsFilter.values;
+
+  bool get isAll => filters.isEmpty || filters.contains(TransactionsFilter.all);
+
+  bool get isFilterActive => !isAll;
 
   /// Extracts ongoing swaps from transactions
   List<Transaction>? get ongoingSwaps {
@@ -101,18 +105,20 @@ abstract class TransactionsState with _$TransactionsState {
   }
 
   Map<int, List<Transaction>>? get filteredTransactionsByDay =>
-      _transactionsByFilter(filter);
+      _transactionsByFilters(filters);
 
   bool get hasActivity =>
-      (_transactionsByFilter(TransactionsFilter.all)?.isNotEmpty ?? false) ||
+      (_transactionsByFilters(const {})?.isNotEmpty ?? false) ||
       (ongoingSwaps?.isNotEmpty ?? false);
 
-  Map<int, List<Transaction>>? _transactionsByFilter(
-    TransactionsFilter filter,
+  Map<int, List<Transaction>>? _transactionsByFilters(
+    Set<TransactionsFilter> activeFilters,
   ) {
     final txByDay = transactionsByDay;
     if (txByDay == null) return null;
 
+    final showAll =
+        activeFilters.isEmpty || activeFilters.contains(TransactionsFilter.all);
     final filtered = <int, List<Transaction>>{};
 
     for (final entry in txByDay.entries) {
@@ -161,6 +167,10 @@ abstract class TransactionsState with _$TransactionsState {
           return false;
         }
 
+        if (showAll) {
+          return exchangeOnly ? tx.isOrder : true;
+        }
+
         // Swap includes both chain and Lightning swaps. Internal chain swaps
         // are deduped upstream and move funds between the user's own wallets,
         // so only they are excluded from Send and Receive among swaps.
@@ -169,22 +179,13 @@ abstract class TransactionsState with _$TransactionsState {
             (tx.swap?.isChainSwapInternal == true ||
                 tx.orderSwap?.destinationWalletId != null);
 
-        return switch (filter) {
-          TransactionsFilter.all => exchangeOnly ? tx.isOrder : true,
-          TransactionsFilter.send =>
-            !tx.isOrder && tx.isOutgoing && !isInternalChainSwap,
-          TransactionsFilter.receive =>
-            !tx.isOrder && tx.isIncoming && !isInternalChainSwap,
-          TransactionsFilter.swap => tx.isSwap && !tx.isPayjoin,
-          TransactionsFilter.payjoin => tx.isPayjoin && !tx.isSwap,
-          TransactionsFilter.sell => tx.isSellOrder,
-          TransactionsFilter.buy => tx.isBuyOrder,
-          TransactionsFilter.withdraw => tx.isWithdrawOrder,
-          TransactionsFilter.pay => tx.isPayOrder,
-          TransactionsFilter.funding => tx.isFundingOrder,
-          TransactionsFilter.reward => tx.isRewardOrder,
-          TransactionsFilter.refund => tx.isRefundOrder,
-        };
+        return activeFilters.any(
+          (filter) => _matchesFilter(
+            tx,
+            filter,
+            isInternalChainSwap: isInternalChainSwap,
+          ),
+        );
       }).toList();
 
       if (filteredTxs.isNotEmpty) {
@@ -194,6 +195,27 @@ abstract class TransactionsState with _$TransactionsState {
 
     return filtered;
   }
+
+  bool _matchesFilter(
+    Transaction tx,
+    TransactionsFilter filter, {
+    required bool isInternalChainSwap,
+  }) => switch (filter) {
+    TransactionsFilter.all => exchangeOnly ? tx.isOrder : true,
+    TransactionsFilter.send =>
+      !tx.isOrder && tx.isOutgoing && !isInternalChainSwap,
+    TransactionsFilter.receive =>
+      !tx.isOrder && tx.isIncoming && !isInternalChainSwap,
+    TransactionsFilter.swap => tx.isSwap && !tx.isPayjoin,
+    TransactionsFilter.payjoin => tx.isPayjoin && !tx.isSwap,
+    TransactionsFilter.sell => tx.isSellOrder,
+    TransactionsFilter.buy => tx.isBuyOrder,
+    TransactionsFilter.withdraw => tx.isWithdrawOrder,
+    TransactionsFilter.pay => tx.isPayOrder,
+    TransactionsFilter.funding => tx.isFundingOrder,
+    TransactionsFilter.reward => tx.isRewardOrder,
+    TransactionsFilter.refund => tx.isRefundOrder,
+  };
 }
 
 /*

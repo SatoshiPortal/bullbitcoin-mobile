@@ -405,3 +405,262 @@ class _BullSegmentedState extends State<BullSegmented> {
     );
   }
 }
+
+/// Full-width multi-select segmented control matching [BullSegmented]'s visual
+/// grammar, allowing zero, one, or multiple segments to be active at once.
+class BullMultiSegmented extends StatelessWidget {
+  const BullMultiSegmented({
+    super.key,
+    required this.items,
+    required this.selectedValues,
+    required this.onToggled,
+    this.labelBuilder,
+    this.semanticLabelBuilder,
+    this.disabledItems = const {},
+    this.fitLabels = false,
+    this.outlined = false,
+    this.labelStyle,
+    this.height = BullSizes.touchTarget,
+  }) : assert(
+         items.length > 0,
+         'BullMultiSegmented requires at least one item',
+       );
+
+  /// The ordered set of segment values, displayed as labels by default.
+  final Set<String> items;
+
+  /// The currently selected values.
+  final Set<String> selectedValues;
+
+  /// Fired with the tapped segment value so the caller can toggle or normalize
+  /// selection across one or more rows.
+  final ValueChanged<String> onToggled;
+
+  /// Resolves a display label without changing the identity of the segment.
+  final String Function(String)? labelBuilder;
+
+  /// Resolves an accessible label for a segment without changing its text.
+  final String Function(String)? semanticLabelBuilder;
+
+  /// Values that cannot be toggled.
+  final Set<String> disabledItems;
+
+  /// Minimum segment height (defaults to [BullSizes.touchTarget], 48 dp).
+  final double height;
+
+  /// Grows the control to fit translated labels at the current text scale.
+  final bool fitLabels;
+
+  /// A hairline frame with an ink-filled selection and uppercase labels,
+  /// matching [BullSegmented.outlined].
+  final bool outlined;
+
+  /// Optional typography for the standard style.
+  final TextStyle? labelStyle;
+
+  static const _innerPadding = BullSpacing.xxs;
+  static const _outlinedInnerPadding = 3.0;
+  static const _segmentGap = BullSpacing.xxs;
+  static const _segmentPadding = BullSpacing.xs;
+  static const _outlinedSegmentPadding = BullSpacing.xxs;
+  static const _outlinedRadius = 2.0;
+  static const _outlinedThumbRadius = 3.0;
+
+  String _labelFor(String item) => labelBuilder?.call(item) ?? item;
+
+  String? _semanticLabelFor(String item) => semanticLabelBuilder?.call(item);
+
+  TextStyle _resolvedLabelStyle(BuildContext context) =>
+      labelStyle ?? context.bullType.label;
+
+  Color _trackColor(BullTheme colors, bool dark) =>
+      dark ? colors.surfaceContainer : colors.textMuted.withValues(alpha: 0.1);
+
+  TextStyle _styleFor(
+    BuildContext context,
+    BullTheme colors,
+    String item, {
+    required bool selected,
+    required bool disabled,
+  }) {
+    if (outlined) {
+      return context.bullType.sectionLabel.copyWith(
+        letterSpacing: 1,
+        color: selected
+            ? colors.onActionButton
+            : disabled
+            ? colors.outline.withValues(alpha: 0.5)
+            : colors.textMuted,
+      );
+    }
+    final style = _resolvedLabelStyle(context);
+    if (selected) {
+      return style.copyWith(color: colors.primaryText);
+    }
+    if (disabled) {
+      return style.copyWith(
+        fontWeight: FontWeight.w400,
+        color: colors.outline.withValues(alpha: 0.5),
+      );
+    }
+    return style.copyWith(fontWeight: FontWeight.w400, color: colors.secondary);
+  }
+
+  String _shown(String item) =>
+      outlined ? _labelFor(item).toUpperCase() : _labelFor(item);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final itemsList = items.toList(growable: false);
+    final innerPadding = outlined ? _outlinedInnerPadding : _innerPadding;
+    final segmentPadding = outlined ? _outlinedSegmentPadding : _segmentPadding;
+    final radius = BorderRadius.circular(
+      outlined ? _outlinedRadius : context.bullShapes.button,
+    );
+    final thumbRadius = BorderRadius.circular(
+      outlined ? _outlinedThumbRadius : context.bullShapes.button,
+    );
+    final minSegmentHeight = math.max(BullSizes.touchTarget, height);
+
+    Widget buildControl(double segmentHeight) => KnownIntrinsicHeight(
+      height: segmentHeight + 2 * innerPadding + (outlined ? 2 : 0),
+      child: DecoratedBox(
+        decoration: outlined
+            ? BoxDecoration(
+                color: colors.transparent,
+                border: Border.all(color: colors.outline),
+                borderRadius: radius,
+              )
+            : BoxDecoration(
+                color: _trackColor(colors, dark),
+                borderRadius: radius,
+              ),
+        child: Padding(
+          padding: EdgeInsets.all(innerPadding),
+          child: Row(
+            children: [
+              for (var i = 0; i < itemsList.length; i++) ...[
+                if (i > 0) const SizedBox(width: _segmentGap),
+                Expanded(
+                  child: _buildSegment(
+                    context,
+                    colors,
+                    itemsList[i],
+                    segmentHeight: segmentHeight,
+                    segmentPadding: segmentPadding,
+                    thumbRadius: thumbRadius,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!fitLabels) return buildControl(minSegmentHeight);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedWidth) return buildControl(minSegmentHeight);
+        final totalGaps = (itemsList.length - 1) * _segmentGap;
+        final labelWidth = math.max(
+          1.0,
+          (constraints.maxWidth -
+                      2 * innerPadding -
+                      (outlined ? 2 : 0) -
+                      totalGaps) /
+                  itemsList.length -
+              2 * segmentPadding,
+        );
+        var segmentHeight = minSegmentHeight;
+        final baseStyle = _resolvedLabelStyle(context);
+        final textDirection = Directionality.of(context);
+        final textScaler = MediaQuery.textScalerOf(context);
+        for (final item in itemsList) {
+          final label = _shown(item);
+          final styles = outlined
+              ? [
+                  _styleFor(
+                    context,
+                    colors,
+                    item,
+                    selected: selectedValues.contains(item),
+                    disabled: disabledItems.contains(item),
+                  ),
+                ]
+              : [baseStyle, baseStyle.copyWith(fontWeight: FontWeight.w400)];
+          for (final style in styles) {
+            final painter = TextPainter(
+              text: TextSpan(text: label, style: style),
+              textDirection: textDirection,
+              textScaler: textScaler,
+            )..layout(maxWidth: labelWidth);
+            segmentHeight = math.max(segmentHeight, painter.height + 16);
+            painter.dispose();
+          }
+        }
+        return buildControl(segmentHeight);
+      },
+    );
+  }
+
+  Widget _buildSegment(
+    BuildContext context,
+    BullTheme colors,
+    String item, {
+    required double segmentHeight,
+    required double segmentPadding,
+    required BorderRadius thumbRadius,
+  }) {
+    final selected = selectedValues.contains(item);
+    final disabled = disabledItems.contains(item);
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !disabled,
+      selected: selected,
+      // Uppercase is drawn only: the spoken name stays as written.
+      label: outlined ? (_semanticLabelFor(item) ?? _labelFor(item)) : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        height: segmentHeight,
+        decoration: BoxDecoration(
+          color: selected
+              ? (outlined ? colors.actionButton : colors.background)
+              : colors.transparent,
+          borderRadius: thumbRadius,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: thumbRadius,
+            onTap: disabled ? null : () => onToggled(item),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: segmentPadding),
+                child: ExcludeSemantics(
+                  excluding: outlined,
+                  child: Text(
+                    _shown(item),
+                    semanticsLabel: outlined ? null : _semanticLabelFor(item),
+                    textAlign: TextAlign.center,
+                    style: _styleFor(
+                      context,
+                      colors,
+                      item,
+                      selected: selected,
+                      disabled: disabled,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

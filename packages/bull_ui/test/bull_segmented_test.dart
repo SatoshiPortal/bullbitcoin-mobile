@@ -425,4 +425,229 @@ void main() {
       );
     }
   });
+
+  group('BullMultiSegmented', () {
+    testWidgets(
+      'selects multiple segments simultaneously without mutually exclusive semantics',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          final toggled = <String>[];
+          await tester.pumpWidget(
+            wrapWithTheme(
+              BullMultiSegmented(
+                items: const {'Send', 'Receive', 'Transfer', 'Payjoin'},
+                selectedValues: const {'Send', 'Transfer'},
+                onToggled: toggled.add,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            tester.widget<Text>(find.text('Send')).style?.color,
+            testBullTheme.primaryText,
+          );
+          expect(
+            tester.widget<Text>(find.text('Transfer')).style?.color,
+            testBullTheme.primaryText,
+          );
+          expect(
+            tester.widget<Text>(find.text('Receive')).style?.color,
+            testBullTheme.secondary,
+          );
+
+          expect(
+            tester.getSemantics(find.bySemanticsLabel('Send')),
+            isSemantics(
+              label: 'Send',
+              isButton: true,
+              hasSelectedState: true,
+              isSelected: true,
+              isInMutuallyExclusiveGroup: false,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+          expect(
+            tester.getSemantics(find.bySemanticsLabel('Transfer')),
+            isSemantics(
+              label: 'Transfer',
+              isButton: true,
+              hasSelectedState: true,
+              isSelected: true,
+              isInMutuallyExclusiveGroup: false,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+          expect(
+            tester.getSemantics(find.bySemanticsLabel('Receive')),
+            isSemantics(
+              label: 'Receive',
+              isButton: true,
+              hasSelectedState: true,
+              isSelected: false,
+              isInMutuallyExclusiveGroup: false,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+
+          await tester.tap(find.text('Receive'));
+          await tester.tap(find.text('Send'));
+          expect(toggled, ['Receive', 'Send']);
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets('ignores taps on disabled segments and dims their label', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        String? toggled;
+        await tester.pumpWidget(
+          wrapWithTheme(
+            BullMultiSegmented(
+              items: const {'Send', 'Receive'},
+              selectedValues: const {},
+              disabledItems: const {'Receive'},
+              onToggled: (value) => toggled = value,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<Text>(find.text('Receive')).style?.color,
+          testBullTheme.outline.withValues(alpha: 0.5),
+        );
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Receive')),
+          isSemantics(
+            label: 'Receive',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: false,
+            isInMutuallyExclusiveGroup: false,
+            hasEnabledState: true,
+            isEnabled: false,
+          ),
+        );
+
+        await tester.tap(find.text('Receive'));
+        expect(toggled, isNull);
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets(
+      'meets tap target and label guidelines in light and dark themes',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          for (final (type, colors) in [
+            (AppThemeType.light, AppColors.light),
+            (AppThemeType.dark, AppColors.dark),
+          ]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: AppTheme.themeData(type),
+                localizationsDelegates: bullUiLocalizationsDelegates,
+                supportedLocales: BullUiLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: BullMultiSegmented(
+                      items: const {'sell', 'buy', 'withdraw', 'pay'},
+                      selectedValues: const {'sell', 'buy'},
+                      labelBuilder: (value) => switch (value) {
+                        'sell' => 'Sell',
+                        'buy' => 'Buy',
+                        'withdraw' => 'Withdraw',
+                        'pay' => 'Pay',
+                        _ => value,
+                      },
+                      fitLabels: true,
+                      onToggled: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(
+              tester.widget<Text>(find.text('Sell')).style?.color,
+              colors.primaryText,
+              reason: '$type',
+            );
+            expect(
+              tester.widget<Text>(find.text('Buy')).style?.color,
+              colors.primaryText,
+              reason: '$type',
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+          }
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'outlined mode uppercases visible text while preserving semantics',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          await tester.pumpWidget(
+            wrapWithTheme(
+              BullMultiSegmented(
+                outlined: true,
+                items: const {'send', 'buy'},
+                selectedValues: const {'send'},
+                labelBuilder: (value) => value == 'send' ? 'Send' : 'Buy',
+                onToggled: (_) {},
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('SEND'), findsOneWidget);
+          expect(find.text('BUY'), findsOneWidget);
+          expect(find.bySemanticsLabel('Send'), findsOneWidget);
+          expect(find.bySemanticsLabel('Buy'), findsOneWidget);
+          expect(
+            tester.getSemantics(find.bySemanticsLabel('Send')),
+            isSemantics(
+              label: 'Send',
+              isButton: true,
+              hasSelectedState: true,
+              isSelected: true,
+              isInMutuallyExclusiveGroup: false,
+              hasEnabledState: true,
+              isEnabled: true,
+              hasTapAction: true,
+            ),
+          );
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  });
 }

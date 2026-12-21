@@ -409,10 +409,13 @@ void main() {
 
   test('shows an ongoing Exchange payin in the ongoing section', () {
     final transaction = Transaction(orderSwap: _orderSwap());
-    for (final filter in [TransactionsFilter.all, TransactionsFilter.swap]) {
+    for (final filters in [
+      const <TransactionsFilter>{},
+      const {TransactionsFilter.swap},
+    ]) {
       final state = TransactionsState(
         transactions: [transaction],
-        filter: filter,
+        filters: filters,
       );
       expect(state.ongoingSwaps, [transaction]);
       expect(state.filteredTransactionsByDay, isEmpty);
@@ -441,7 +444,7 @@ void main() {
     );
     final state = TransactionsState(
       transactions: [transaction],
-      filter: TransactionsFilter.swap,
+      filters: const {TransactionsFilter.swap},
     );
 
     expect(state.filteredTransactionsByDay!.values.expand((items) => items), [
@@ -478,7 +481,7 @@ Iterable<Transaction> _filteredRows(
 }) =>
     TransactionsState(
       transactions: transactions,
-      filter: filter,
+      filters: filter == TransactionsFilter.all ? const {} : {filter},
     ).filteredTransactionsByDay?.values.expand((items) => items) ??
     const [];
 

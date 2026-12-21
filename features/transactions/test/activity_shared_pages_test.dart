@@ -18,7 +18,7 @@ class _HistoryCubit extends Mock implements TransactionsCubit {}
 class _ExportCubit extends Mock implements ExportTransactionsCubit {}
 
 void main() {
-  setUpAll(() => registerFallbackValue(TransactionsFilter.all));
+  setUpAll(() => registerFallbackValue(const <TransactionsFilter>{}));
   Widget app(Widget home) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
     localizationsDelegates: [
@@ -84,10 +84,18 @@ void main() {
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
     expect(find.byType(BullBottomSheet), findsOneWidget);
+    expect(find.text('Apply'), findsNothing);
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
+    verify(() => cubit.setFilters(const {TransactionsFilter.send})).called(1);
     await tester.tap(find.text('Buy'));
     await tester.pumpAndSettle();
+    verify(
+      () => cubit.setFilters(const {
+        TransactionsFilter.send,
+        TransactionsFilter.buy,
+      }),
+    ).called(1);
     expect(
       tester
           .getSemantics(find.text('Buy'))
@@ -102,13 +110,14 @@ void main() {
           .flagsCollection
           .isSelected
           .toBoolOrNull(),
-      isFalse,
+      isTrue,
     );
-    verifyNever(() => cubit.setFilter(any()));
     await tester.ensureVisible(find.text('Reset'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
+    verify(() => cubit.setFilters(const {})).called(1);
+    expect(find.byType(BullBottomSheet), findsOneWidget);
     await tester.ensureVisible(find.text('All'));
     await tester.pumpAndSettle();
     expect(
@@ -119,14 +128,22 @@ void main() {
           .toBoolOrNull(),
       isTrue,
     );
-    verifyNever(() => cubit.setFilter(any()));
-    await tester.tap(find.text('Send'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Apply'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply'));
-    await tester.pumpAndSettle();
-    verify(() => cubit.setFilter(TransactionsFilter.send)).called(1);
+    expect(
+      tester
+          .getSemantics(find.text('Send'))
+          .flagsCollection
+          .isSelected
+          .toBoolOrNull(),
+      isFalse,
+    );
+    expect(
+      tester
+          .getSemantics(find.text('Buy'))
+          .flagsCollection
+          .isSelected
+          .toBoolOrNull(),
+      isFalse,
+    );
   });
 
   testWidgets('empty activity disables filters and opens both destinations', (
