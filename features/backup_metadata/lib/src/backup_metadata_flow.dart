@@ -4,7 +4,7 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
-import 'package:material_ui/material_ui.dart' show StatefulBuilder, showDialog;
+import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 
 import '../generated/l10n/backup_metadata_localizations.dart';
 import 'domain/backup_metadata_failure.dart';
@@ -691,7 +691,7 @@ class _BackupMetadataFlowState extends State<BackupMetadataFlow> {
     String? accountName,
   ) async {
     var deleteFiles = false;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await BullDialog.show<bool>(
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (dialog, setDialog) => BackupMetadataTurnOffDialog(

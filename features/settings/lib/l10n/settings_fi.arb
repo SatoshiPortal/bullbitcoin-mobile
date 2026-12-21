@@ -203,5 +203,7 @@
   "settingsWalletFeeEstimatesTitle": "Kuluarviot",
   "settingsHubExchangeOn": "Käytössä",
   "settingsHubExchangeOff": "Ei käytössä",
-  "settingsSearchFeeSourceKeywords": "kulujen lähde"
+  "settingsSearchFeeSourceKeywords": "kulujen lähde",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Näytä salasana",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Piilota salasana"
 }

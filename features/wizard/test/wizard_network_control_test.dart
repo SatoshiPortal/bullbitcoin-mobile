@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullBrandAssets,
         BullButton,
+        BullConfirmDialog,
         BullPickerChip,
         BullSevenTapAction,
         BullSwitch;
@@ -217,7 +218,8 @@ void main() {
     // Cancelling keeps mainnet.
     await tester.tap(
       find.text(
-        MaterialLocalizations.of(tester.element(chip)).cancelButtonLabel,
+        MaterialLocalizations.of(tester.element(chip)).cancelButtonLabel
+            .toUpperCase(),
       ),
     );
     await tester.pumpAndSettle();
@@ -228,7 +230,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Testnet'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.settingsDevModeUnderstandButton));
+    await tester.tap(
+      find.text(loc.settingsDevModeUnderstandButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Testnet'), findsOneWidget);
 
@@ -311,7 +315,8 @@ void main() {
     await tester.tap(
       find.text(
         SettingsLocalizations.of(tester.element(find.text('Network')))
-            .settingsDevModeUnderstandButton,
+            .settingsDevModeUnderstandButton
+            .toUpperCase(),
       ),
     );
     await tester.pumpAndSettle();
@@ -347,7 +352,8 @@ void main() {
       await tester.tap(
         find.text(
           SettingsLocalizations.of(tester.element(find.text('Network')))
-              .settingsDevModeUnderstandButton,
+              .settingsDevModeUnderstandButton
+              .toUpperCase(),
         ),
       );
       await tester.pumpAndSettle();
@@ -505,6 +511,82 @@ void main() {
         staged?.touched ?? const <WizardField>{},
         isNot(contains(WizardField.dataBackup)),
       );
+    });
+  });
+
+  group('confirmDeveloperNetwork', () {
+    testWidgets('uses BullConfirmDialog and returns true on confirm', (
+      tester,
+    ) async {
+      late BuildContext hostContext;
+      await pumpWizard(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      final resultFuture = confirmDeveloperNetwork(hostContext);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BullConfirmDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<BullConfirmDialog>(find.byType(BullConfirmDialog))
+            .neutral,
+        isTrue,
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+
+      final loc = SettingsLocalizations.of(hostContext);
+      await tester.tap(
+        find.text(loc.settingsDevModeUnderstandButton.toUpperCase()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await resultFuture, isTrue);
+    });
+
+    testWidgets('uses BullConfirmDialog and returns false on cancel', (
+      tester,
+    ) async {
+      late BuildContext hostContext;
+      await pumpWizard(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      final resultFuture = confirmDeveloperNetwork(hostContext);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BullConfirmDialog), findsOneWidget);
+      expect(
+        tester
+            .widget<BullConfirmDialog>(find.byType(BullConfirmDialog))
+            .neutral,
+        isTrue,
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+
+      final cancelLabel = MaterialLocalizations.of(hostContext)
+          .cancelButtonLabel
+          .toUpperCase();
+      await tester.tap(find.text(cancelLabel));
+      await tester.pumpAndSettle();
+
+      expect(await resultFuture, isFalse);
     });
   });
 }

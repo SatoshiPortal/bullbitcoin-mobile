@@ -9,7 +9,7 @@ import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/views/onboarding_physical_recovery.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/bull_ui.dart'
-    show BullLoader, bullUiLocalizationsDelegates;
+    show BullConfirmDialog, BullLoader, bullUiLocalizationsDelegates;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -152,7 +152,9 @@ void main() {
         passphrase: any(named: 'passphrase'),
       ),
     );
-    await tester.tap(find.text('Correct'));
+    expect(find.byType(BullConfirmDialog), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('CORRECT'));
     await tester.pumpAndSettle();
     verifyNever(
       () => recover.execute(
@@ -168,7 +170,8 @@ void main() {
       language: bip39.Language.english,
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    expect(find.byType(BullConfirmDialog), findsOneWidget);
+    await tester.tap(find.text('CONTINUE'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     verify(
@@ -303,7 +306,13 @@ void main() {
         passphrase: any(named: 'passphrase'),
       ),
     );
-    await tester.tap(find.text('Retry'));
+    expect(find.byType(BullConfirmDialog), findsOneWidget);
+    expect(
+      tester.widget<BullConfirmDialog>(find.byType(BullConfirmDialog)).neutral,
+      isTrue,
+    );
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
     verify(
       () => scan.execute(
@@ -312,7 +321,8 @@ void main() {
         passphrase: ' pass ',
       ),
     ).called(2);
-    await tester.tap(find.text('Continue without checking'));
+    expect(find.byType(BullConfirmDialog), findsOneWidget);
+    await tester.tap(find.text('CONTINUE WITHOUT CHECKING'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     verify(

@@ -204,7 +204,9 @@ void main() {
     await tester.tap(find.text('Testnet').last);
     await tester.pumpAndSettle();
     final loc = SettingsLocalizations.of(tester.element(find.text('Network')));
-    await tester.tap(find.text(loc.settingsDevModeUnderstandButton));
+    await tester.tap(
+      find.text(loc.settingsDevModeUnderstandButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Testnet'), findsOneWidget);
     // The rows stay when the user goes back and comes again.

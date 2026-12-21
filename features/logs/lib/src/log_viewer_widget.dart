@@ -210,10 +210,9 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
 Future<void> _copyLogLine(BuildContext context, LogEntry entry) async {
   await Clipboard.setData(ClipboardData(text: entry.rawLine));
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(LogsLocalizations.of(context).copiedToClipboardMessage),
-      ),
+    BullSnackBar.show(
+      context,
+      message: LogsLocalizations.of(context).copiedToClipboardMessage,
     );
   }
 }

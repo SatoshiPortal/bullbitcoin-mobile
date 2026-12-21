@@ -65,12 +65,6 @@ bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/network_settings_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/tools/price_chart_content.dart	1
-raw-overlay	features/backup_metadata/lib/src/backup_metadata_flow.dart	1
-raw-overlay	features/bull_exchange/lib/src/funding/fund_flow_shell.dart	1
-raw-overlay	features/logs/lib/src/log_viewer_widget.dart	1
-raw-overlay	features/onboarding/lib/src/views/onboarding_physical_recovery.dart	2
-raw-overlay	features/settings/lib/src/widgets/exchange_testnet_basic_auth_dialog.dart	1
-raw-overlay	features/wizard/lib/src/widgets/wizard_network_control.dart	1
 raw-overlay	packages/atlas/lib/frames/atlas_notice.dart	1
 raw-text-form-field	features/fees/lib/src/custom_fee_list_item.dart	1
 raw-text-form-field	features/recoverbull/lib/src/views/password_input_view.dart	1

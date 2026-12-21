@@ -175,5 +175,7 @@
   "settingsWalletFeeEstimatesTitle": "Makadirio ya ada",
   "settingsHubExchangeOn": "Imewashwa",
   "settingsHubExchangeOff": "Imezimwa",
-  "settingsSearchFeeSourceKeywords": "chanzo cha ada"
+  "settingsSearchFeeSourceKeywords": "chanzo cha ada",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "Onyesha nenosiri",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ficha nenosiri"
 }

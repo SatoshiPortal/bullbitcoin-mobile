@@ -352,5 +352,7 @@
   "settingsWalletFeeEstimatesTitle": "برآورد کارمزدها",
   "settingsHubExchangeOn": "روشن",
   "settingsHubExchangeOff": "خاموش",
-  "settingsSearchFeeSourceKeywords": "منبع کارمزد"
+  "settingsSearchFeeSourceKeywords": "منبع کارمزد",
+  "exchangeTestnetBasicAuthShowPasswordTooltip": "نمایش گذرواژه",
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "پنهان کردن گذرواژه"
 }

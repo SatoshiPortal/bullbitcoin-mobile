@@ -141,85 +141,81 @@ class BackupMetadataTurnOffDialog extends StatelessWidget {
     final l10n = BackupMetadataLocalizations.of(context);
     final colors = context.bull;
     final place = backupPlaceLabel(l10n, destination, accountName);
-    return BullDialog(
-      child: Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              namesRoute: true,
-              header: true,
-              child: Text(l10n.turnOffTitle, style: context.bullType.subtitle),
-            ),
-            const Gap(BullSpacing.sm),
-            Text(
-              deleteFiles
-                  ? l10n.turnOffDeleted(place)
-                  : l10n.turnOffKept(place),
-              style: context.bullType.label.copyWith(color: colors.textMuted),
-            ),
-            const Gap(BullSpacing.md),
-            MergeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onDeleteFilesChanged(!deleteFiles),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      BullCheckbox(
-                        checked: deleteFiles,
-                        onChanged: onDeleteFilesChanged,
+    return Semantics(
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            namesRoute: true,
+            header: true,
+            child: Text(l10n.turnOffTitle, style: context.bullType.subtitle),
+          ),
+          const Gap(BullSpacing.sm),
+          Text(
+            deleteFiles ? l10n.turnOffDeleted(place) : l10n.turnOffKept(place),
+            style: context.bullType.label.copyWith(color: colors.textMuted),
+          ),
+          const Gap(BullSpacing.md),
+          MergeSemantics(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onDeleteFilesChanged(!deleteFiles),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    BullCheckbox(
+                      checked: deleteFiles,
+                      onChanged: onDeleteFilesChanged,
+                    ),
+                    const Gap(BullSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.alsoDeleteFiles,
+                        style: context.bullType.label,
                       ),
-                      const Gap(BullSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.alsoDeleteFiles,
-                          style: context.bullType.label,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const Gap(BullSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    size: BullButtonSize.small,
-                    label: l10n.cancel,
-                    onPressed: onCancel,
-                  ),
+          ),
+          const Gap(BullSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: BullButton.secondary(
+                  size: BullButtonSize.small,
+                  label: l10n.cancel,
+                  onPressed: onCancel,
                 ),
-                const Gap(BullSpacing.sm),
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      backgroundColor: colors.error,
-                      foregroundColor: colors.onError,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          context.bullShapes.button,
-                        ),
-                      ),
-                      textStyle: context.bullType.subtitle.copyWith(
-                        fontWeight: FontWeight.w700,
+              ),
+              const Gap(BullSpacing.sm),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    backgroundColor: colors.error,
+                    foregroundColor: colors.onError,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        context.bullShapes.button,
                       ),
                     ),
-                    onPressed: onTurnOff,
-                    child: Text(l10n.turnOff),
+                    textStyle: context.bullType.subtitle.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                  onPressed: onTurnOff,
+                  child: Text(l10n.turnOff),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
