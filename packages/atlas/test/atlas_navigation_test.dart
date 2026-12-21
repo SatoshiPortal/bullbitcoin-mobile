@@ -85,6 +85,21 @@ void host(BuildContext context) {
     );
   });
 
+  test('Swap links resolve route names held by constants', () {
+    for (final (action, target) in [
+      (AtlasNavigationAction.openSwapRestore, 'move-swap-restore'),
+      (AtlasNavigationAction.openSwapRescue, 'move-swap-rescue'),
+      (AtlasNavigationAction.openAutoSwapEditor, 'move-autoswap'),
+      (AtlasNavigationAction.confirmSwap, 'move-swap-confirm'),
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.push,
+        status: AtlasNavigationStatus.resolved,
+        target: target,
+      ), reason: action.name);
+    }
+  });
+
   test('navigation generation is deterministic and committed', () {
     final first = buildAtlasNavigation();
     expect(buildAtlasNavigation(), first);

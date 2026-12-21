@@ -21,6 +21,10 @@ enum AtlasNavigationAction {
   openSpReceive,
   nameView,
   confirmViewDelete,
+  openSwapRestore,
+  openSwapRescue,
+  openAutoSwapEditor,
+  confirmSwap,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

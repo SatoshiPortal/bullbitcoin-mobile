@@ -23,4 +23,8 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.openSpReceive: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-receive"),
   AtlasNavigationAction.nameView: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.confirmViewDelete: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
+  AtlasNavigationAction.openSwapRestore: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "move-swap-restore"),
+  AtlasNavigationAction.openSwapRescue: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "move-swap-rescue"),
+  AtlasNavigationAction.openAutoSwapEditor: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "move-autoswap"),
+  AtlasNavigationAction.confirmSwap: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "move-swap-confirm"),
 };
