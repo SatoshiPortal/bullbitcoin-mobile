@@ -5883,6 +5883,36 @@ void main() {
     expect(_location(tester), entryOf('settings-wallet').path);
   });
 
+  testWidgets('rescue short-lockup variant shows lockup amounts in order', (
+    tester,
+  ) async {
+    final entry = entryOf('move-swap-rescue');
+    await pumpFrame(
+      tester,
+      AtlasFixtureSelection(
+        values: const {'move-swap-rescue': 'short-lockup'},
+        onSelected: (_, _) {},
+        child: frameOf(entry.id)(entry),
+      ),
+    );
+    expect(find.text('Amount is lower than expected'), findsOneWidget);
+    final details = [
+      'Created',
+      'Transfer ID',
+      'Type',
+      'Transfer status',
+      'Locked for you',
+      'You locked',
+      'Route',
+    ];
+    for (var i = 1; i < details.length; i++) {
+      expect(
+        tester.getTopLeft(find.text(details[i - 1])).dy,
+        lessThan(tester.getTopLeft(find.text(details[i])).dy),
+      );
+    }
+  });
+
   testWidgets('direct rescue entry backs through restore to swaps settings', (
     tester,
   ) async {

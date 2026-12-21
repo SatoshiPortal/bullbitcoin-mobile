@@ -997,5 +997,32 @@
   "save": "সংরক্ষণ করুন",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "সোয়াপ পুনরুদ্ধার",
+  "swapRestoreNoSwaps": "পুনরুদ্ধারের জন্য কোনো সোয়াপ পাওয়া যায়নি",
+  "swapRestoreActionable": "{count, plural, =0{পুনরুদ্ধারের জন্য কোনো সোয়াপ নেই} one{আপনি ১টি সোয়াপ পুনরুদ্ধারের চেষ্টা করতে পারেন। এটি হয়তো ইতিমধ্যে একটি চূড়ান্ত অবস্থায় থাকতে পারে।} other{আপনি {count}টি সোয়াপ পুনরুদ্ধারের চেষ্টা করতে পারেন। মনে রাখবেন, এদের মধ্যে কিছু হয়তো ইতিমধ্যে চূড়ান্ত অবস্থায় থাকতে পারে।}}",
+  "swapRestoreRecoverableSection": "পুনরুদ্ধারযোগ্য",
+  "swapRestoreAllSection": "সব সোয়াপ",
+  "swapRestoreKindLightningSend": "লাইটনিং পাঠানো",
+  "swapRestoreKindLightningReceive": "লাইটনিং গ্রহণ",
+  "swapRestoreKindCrossChain": "ক্রস-চেইন",
+  "coreSwapsStatusCompleted": "সম্পন্ন",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "সোয়াপ উদ্ধার",
+  "swapRescueCreatedLabel": "তৈরি হয়েছে",
+  "swapRescueTransferId": "স্থানান্তরের আইডি",
+  "swapRescueIdLabel": "বদল আইডি",
+  "swapRescueTypeLabel": "ধরন",
+  "swapRescueTransferStatus": "স্থানান্তরের অবস্থা",
+  "swapRescueStatusLabel": "অবস্থা",
+  "coreSwapsStatusPending": "মুলতুবি",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "রুট",
+  "swapRescueWalletLabel": "ওয়ালেটে পুনরুদ্ধার করুন",
+  "swapRescueWalletHint": "একটি ওয়ালেট নির্বাচন করুন",
+  "swapRescueButton": "পুনরুদ্ধার করুন"
 }

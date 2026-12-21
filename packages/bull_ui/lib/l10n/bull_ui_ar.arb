@@ -990,5 +990,32 @@
   "save": "أنقذ",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "استعادة المبادلات",
+  "swapRestoreNoSwaps": "لم يُعثر على مبادلات لاستعادتها",
+  "swapRestoreActionable": "{count, plural, =0{لا توجد مبادلات لاستعادتها} =1{يمكنك محاولة استعادة مبادلة واحدة. قد تكون بالفعل في حالة نهائية.} other{يمكنك محاولة استعادة {count} مبادلات. لاحظ أن بعضها قد يكون بالفعل في حالة نهائية.}}",
+  "swapRestoreRecoverableSection": "قابلة للاستعادة",
+  "swapRestoreAllSection": "جميع المبادلات",
+  "swapRestoreKindLightningSend": "إرسال عبر البرق",
+  "swapRestoreKindLightningReceive": "استلام عبر البرق",
+  "swapRestoreKindCrossChain": "عبر السلاسل",
+  "coreSwapsStatusCompleted": "مكتملة",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "إنقاذ المبادلة",
+  "swapRescueCreatedLabel": "تاريخ الإنشاء",
+  "swapRescueTransferId": "معرّف التحويل",
+  "swapRescueIdLabel": "معرّف المبادلة",
+  "swapRescueTypeLabel": "النوع",
+  "swapRescueTransferStatus": "حالة التحويل",
+  "swapRescueStatusLabel": "الحالة",
+  "coreSwapsStatusPending": "معلقة",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "المسار",
+  "swapRescueWalletLabel": "استعادة إلى محفظة",
+  "swapRescueWalletHint": "اختر محفظة",
+  "swapRescueButton": "استعادة"
 }

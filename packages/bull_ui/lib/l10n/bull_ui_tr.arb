@@ -983,5 +983,32 @@
   "save": "Kaydet",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Takas Kurtarma",
+  "swapRestoreNoSwaps": "Kurtarılacak takas bulunamadı",
+  "swapRestoreActionable": "{count, plural, =0{Kurtarılacak takas yok} =1{1 takası kurtarmayı deneyebilirsiniz. Zaten sonlanmış bir durumda olabilir.} other{{count} takası kurtarmayı deneyebilirsiniz. Bazılarının zaten sonlanmış bir durumda olabileceğini unutmayın.}}",
+  "swapRestoreRecoverableSection": "Kurtarılabilir",
+  "swapRestoreAllSection": "Tüm takaslar",
+  "swapRestoreKindLightningSend": "Lightning Gönderimi",
+  "swapRestoreKindLightningReceive": "Lightning Alımı",
+  "swapRestoreKindCrossChain": "Zincirler Arası",
+  "coreSwapsStatusCompleted": "Tamamlandı",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Takası Kurtar",
+  "swapRescueCreatedLabel": "Oluşturulma",
+  "swapRescueTransferId": "Transfer kimliği",
+  "swapRescueIdLabel": "Takas ID",
+  "swapRescueTypeLabel": "Tür",
+  "swapRescueTransferStatus": "Transfer durumu",
+  "swapRescueStatusLabel": "Durum",
+  "coreSwapsStatusPending": "Pending",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Rota",
+  "swapRescueWalletLabel": "Cüzdana geri yükle",
+  "swapRescueWalletHint": "Bir cüzdan seçin",
+  "swapRescueButton": "Geri Yükle"
 }

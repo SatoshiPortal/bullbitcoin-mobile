@@ -19,6 +19,7 @@ class AtlasWalletSession extends ChangeNotifier {
   bool _swapAutoSwap = true;
   bool _swapFallback = false;
   int _swapRouteOverride = 0;
+  String _swapRescueWallet = 'liquid';
   SwapServerTestOutcome? _swapServerOutcome;
   bool _swapServerTesting = false;
   bool _swapServerEdited = false;
@@ -38,6 +39,7 @@ class AtlasWalletSession extends ChangeNotifier {
   bool get swapAutoSwap => _swapAutoSwap;
   bool get swapFallback => _swapFallback;
   int get swapRouteOverride => _swapRouteOverride;
+  String get swapRescueWallet => _swapRescueWallet;
   SwapServerTestOutcome? get swapServerOutcome => _swapServerOutcome;
   bool get swapServerTesting => _swapServerTesting;
 
@@ -91,6 +93,12 @@ class AtlasWalletSession extends ChangeNotifier {
     if (!_swapServerEdited && _swapServerOutcome == null) return;
     _swapServerEdited = false;
     _swapServerOutcome = null;
+    notifyListeners();
+  }
+
+  set swapRescueWallet(String value) {
+    if (_swapRescueWallet == value) return;
+    _swapRescueWallet = value;
     notifyListeners();
   }
 

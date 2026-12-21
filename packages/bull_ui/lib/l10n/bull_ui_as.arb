@@ -910,5 +910,26 @@
   "save": "সংৰক্ষণ কৰক",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Swap পুনৰুদ্ধাৰ",
+  "swapRestoreNoSwaps": "পুনৰুদ্ধাৰ কৰিবলৈ কোনো swap পোৱা নগ'ল",
+  "swapRestoreActionable": "{count, plural, =0{পুনৰুদ্ধাৰ কৰিবলগীয়া কোনো swap নাই} =1{আপুনি 1টা swap পুনৰুদ্ধাৰ কৰাৰ চেষ্টা কৰিব পাৰে। ই ইতিমধ্যে এটা টাৰ্মিনেল স্থিতিত থাকিব পাৰে।} other{আপুনি {count}টা swap পুনৰুদ্ধাৰ কৰাৰ চেষ্টা কৰিব পাৰে। মন কৰিব, সেইবোৰৰ কিছুমান ইতিমধ্যে এটা টাৰ্মিনেল স্থিতিত থাকিব পাৰে।}}",
+  "swapRestoreRecoverableSection": "পুনৰুদ্ধাৰযোগ্য",
+  "swapRestoreAllSection": "সকলো swap",
+  "swapRestoreKindLightningSend": "Lightning প্ৰেৰণ",
+  "swapRestoreKindLightningReceive": "Lightning গ্ৰহণ",
+  "swapRestoreKindCrossChain": "Cross Chain",
+  "coreSwapsStatusCompleted": "সম্পন্ন হৈছে",
+  "swapRescueTitle": "Swap ৰক্ষা কৰক",
+  "swapRescueCreatedLabel": "তৈয়াৰ হৈছে",
+  "swapRescueTransferId": "স্থানান্তৰৰ আইডি",
+  "swapRescueIdLabel": "Swap আইডি",
+  "swapRescueTypeLabel": "ধৰণ",
+  "swapRescueTransferStatus": "স্থানান্তৰৰ স্থিতি",
+  "swapRescueStatusLabel": "স্থিতি",
+  "coreSwapsStatusPending": "অপেক্ষাৰত",
+  "swapRescueRouteLabel": "ৰুট",
+  "swapRescueWalletLabel": "wallet লৈ পুনৰুদ্ধাৰ কৰক",
+  "swapRescueWalletHint": "এটা wallet বাছনি কৰক",
+  "swapRescueButton": "পুনৰুদ্ধাৰ কৰক"
 }

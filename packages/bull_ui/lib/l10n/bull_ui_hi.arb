@@ -997,5 +997,32 @@
   "save": "सहेजें",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Swap रिस्टोर",
+  "swapRestoreNoSwaps": "रिस्टोर करने के लिए कोई Swap नहीं मिला",
+  "swapRestoreActionable": "{count, plural, =0{रिकवर करने के लिए कोई Swap नहीं} =1{आप 1 Swap रिकवर करने का प्रयास कर सकते हैं। यह पहले से ही अंतिम स्थिति में हो सकता है।} other{आप {count} Swaps रिकवर करने का प्रयास कर सकते हैं। ध्यान दें, इनमें से कुछ पहले से ही अंतिम स्थिति में हो सकते हैं।}}",
+  "swapRestoreRecoverableSection": "रिकवर करने योग्य",
+  "swapRestoreAllSection": "सभी Swaps",
+  "swapRestoreKindLightningSend": "Lightning भेजें",
+  "swapRestoreKindLightningReceive": "Lightning प्राप्त करें",
+  "swapRestoreKindCrossChain": "क्रॉस-चेन",
+  "coreSwapsStatusCompleted": "पूर्ण",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Swap बचाव",
+  "swapRescueCreatedLabel": "बनाया गया",
+  "swapRescueTransferId": "ट्रांसफ़र आईडी",
+  "swapRescueIdLabel": "Swap ID",
+  "swapRescueTypeLabel": "प्रकार",
+  "swapRescueTransferStatus": "ट्रांसफ़र की स्थिति",
+  "swapRescueStatusLabel": "स्थिति",
+  "coreSwapsStatusPending": "लंबित",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "मार्ग",
+  "swapRescueWalletLabel": "वॉलेट में रिस्टोर करें",
+  "swapRescueWalletHint": "एक वॉलेट चुनें",
+  "swapRescueButton": "रिस्टोर करें"
 }

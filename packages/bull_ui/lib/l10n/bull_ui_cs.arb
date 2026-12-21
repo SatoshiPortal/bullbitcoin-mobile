@@ -854,5 +854,32 @@
   "swapSettingsRouting": "Směrování",
   "swapSettingsProviderOverride": "Vynutit poskytovatele",
   "swapSettingsRecovery": "Obnovení",
-  "swapSettingsRecover": "Obnovit swap"
+  "swapSettingsRecover": "Obnovit swap",
+  "swapRestoreTitle": "Obnovení swapu",
+  "swapRestoreNoSwaps": "Nebyly nalezeny žádné swapy k obnovení",
+  "swapRestoreActionable": "{count, plural, =0{Žádné swapy k obnovení} =1{Můžete se pokusit obnovit 1 swap. Možná je již v konečném stavu.} other{Můžete se pokusit obnovit {count} swapů. Upozorňujeme, že některé z nich již mohou být v konečném stavu.}}",
+  "swapRestoreRecoverableSection": "Obnovitelné",
+  "swapRestoreAllSection": "Všechny swapy",
+  "swapRestoreKindLightningSend": "Odeslání přes Lightning",
+  "swapRestoreKindLightningReceive": "Příjem přes Lightning",
+  "swapRestoreKindCrossChain": "Mezi řetězci",
+  "coreSwapsStatusCompleted": "Hotovo",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Záchrana swapu",
+  "swapRescueCreatedLabel": "Vytvořeno",
+  "swapRescueTransferId": "ID převodu",
+  "swapRescueIdLabel": "ID swapu",
+  "swapRescueTypeLabel": "Typ",
+  "swapRescueTransferStatus": "Stav převodu",
+  "swapRescueStatusLabel": "Stav",
+  "coreSwapsStatusPending": "Čeká na zpracování",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Trasa",
+  "swapRescueWalletLabel": "Obnovit do peněženky",
+  "swapRescueWalletHint": "Vyberte peněženku",
+  "swapRescueButton": "Obnovit"
 }

@@ -987,5 +987,32 @@
   "save": "Εξοικονομήστε",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Επαναφορά ανταλλαγών",
+  "swapRestoreNoSwaps": "Δεν βρέθηκαν ανταλλαγές για επαναφορά",
+  "swapRestoreActionable": "{count, plural, =0{Δεν υπάρχουν ανταλλαγές προς ανάκτηση} =1{Μπορείτε να επιχειρήσετε να ανακτήσετε 1 ανταλλαγή. Ενδέχεται να βρίσκεται ήδη σε τελική κατάσταση.} other{Μπορείτε να επιχειρήσετε να ανακτήσετε {count} ανταλλαγές. Σημειώστε ότι ορισμένες από αυτές ενδέχεται να βρίσκονται ήδη σε τελική κατάσταση.}}",
+  "swapRestoreRecoverableSection": "Ανακτήσιμα",
+  "swapRestoreAllSection": "Όλες οι ανταλλαγές",
+  "swapRestoreKindLightningSend": "Αποστολή Lightning",
+  "swapRestoreKindLightningReceive": "Λήψη Lightning",
+  "swapRestoreKindCrossChain": "Μεταξύ αλυσίδων",
+  "coreSwapsStatusCompleted": "Πλήρης",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Διάσωση ανταλλαγής",
+  "swapRescueCreatedLabel": "Δημιουργήθηκε",
+  "swapRescueTransferId": "Αναγνωριστικό μεταφοράς",
+  "swapRescueIdLabel": "Swap ID",
+  "swapRescueTypeLabel": "Τύπος",
+  "swapRescueTransferStatus": "Κατάσταση μεταφοράς",
+  "swapRescueStatusLabel": "Κατάσταση",
+  "coreSwapsStatusPending": "Pending",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Διαδρομή",
+  "swapRescueWalletLabel": "Επαναφορά σε πορτοφόλι",
+  "swapRescueWalletHint": "Επιλέξτε πορτοφόλι",
+  "swapRescueButton": "Επαναφορά"
 }

@@ -994,5 +994,32 @@
   "save": "Salvar",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Restaurar swap",
+  "swapRestoreNoSwaps": "Nenhum swap encontrado para restaurar",
+  "swapRestoreActionable": "{count, plural, =0{Nenhum swap para recuperar} =1{Você pode tentar recuperar 1 swap. Ele já pode estar em um status final.} other{Você pode tentar recuperar {count} swaps. Observe que alguns deles já podem estar em um status final.}}",
+  "swapRestoreRecoverableSection": "Recuperáveis",
+  "swapRestoreAllSection": "Todos os swaps",
+  "swapRestoreKindLightningSend": "Envio Lightning",
+  "swapRestoreKindLightningReceive": "Recebimento Lightning",
+  "swapRestoreKindCrossChain": "Entre Cadeias",
+  "coreSwapsStatusCompleted": "Completada",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Resgatar swap",
+  "swapRescueCreatedLabel": "Criado em",
+  "swapRescueTransferId": "ID da transferência",
+  "swapRescueIdLabel": "ID do swap",
+  "swapRescueTypeLabel": "Tipo",
+  "swapRescueTransferStatus": "Status da transferência",
+  "swapRescueStatusLabel": "Estado",
+  "coreSwapsStatusPending": "Pendente",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Rota",
+  "swapRescueWalletLabel": "Restaurar para a carteira",
+  "swapRescueWalletHint": "Selecione uma carteira",
+  "swapRescueButton": "Restaurar"
 }

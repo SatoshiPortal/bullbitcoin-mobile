@@ -3,6 +3,8 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountCurrency,
+        BullAmountScope,
+        BullAmountSnapshot,
         BullAmountInput,
         BullBrandAssets,
         BullDetailsSkeleton,
@@ -373,37 +375,33 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapRestorePage(
-          title: 'Swap Restore',
           onBack: () {},
-          emptyLabel: 'No swaps',
-          actionableLabel: '1 swap to recover',
-          recoverableTitle: 'Recoverable',
-          allTitle: 'All swaps',
+          actionableCount: 1,
           recoverable: [
             SwapRestoreRowData(
-              kind: 'Cross Chain',
+              kind: SwapRestoreKind.crossChain,
               shortId: 'demo-chain',
-              detail: '124,081 sats',
-              completedLabel: 'Completed',
+              amountSat: 124081,
+              date: DateTime(2026, 12, 1),
               onRescue: () => opened = true,
             ),
           ],
-          others: const [
+          others: [
             SwapRestoreRowData(
-              kind: 'Lightning Receive',
+              kind: SwapRestoreKind.lightningReceive,
               shortId: 'demo-ln',
-              detail: '40,000 sats',
-              completedLabel: 'Completed',
+              amountSat: 40000,
+              date: DateTime(2026, 11, 29),
             ),
           ],
         ),
       ),
     );
     final actionable = find.bySemanticsLabel(
-      'Cross Chain, demo-chain, 124,081 sats',
+      'Cross-chain, demo-chain, 124,081 sats · 2026-12-01',
     );
     final completed = find.bySemanticsLabel(
-      'Lightning Receive, demo-ln, 40,000 sats, Completed',
+      'Lightning Receive, demo-ln, 40,000 sats · 2026-11-29, Completed',
     );
     expect(
       tester.getSemantics(actionable),
@@ -429,35 +427,21 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapRescuePage(
-          title: 'Rescue swap',
           onBack: () {},
-          details: const (
-            created: (label: 'Created', value: '2026-12-01 14:32'),
-            identifier: (
-              label: 'Transfer ID',
-              value: 'sample-id',
-              copiedMessage: 'Copied to clipboard',
-            ),
-            type: (label: 'Type', value: 'Cross-chain'),
-            status: (label: 'Transfer status', value: 'Pending'),
-            providerLockup: null,
-            ownLockup: null,
-            route: (label: 'Route', value: 'BTC → L-BTC'),
+          details: (
+            createdAt: DateTime(2026, 12, 1, 14, 32),
+            id: 'sample-id',
+            kind: SwapRestoreKind.crossChain,
+            isRescuable: true,
+            providerLockupSats: null,
+            ownLockupSats: null,
+            route: 'BTC → L-BTC',
           ),
-          warning: (
-            title: 'Amount could not be checked',
-            description: 'Verify the amounts before restoring.',
-          ),
-          walletLabel: 'Restore to wallet',
-          walletHint: 'Select a wallet',
-          wallets: const [(value: 'liquid', label: 'Liquid wallet')],
+          warning: SwapRescueWarningKind.unverifiedLockup,
+          wallets: const [(value: 'liquid', name: 'Liquid wallet')],
           wallet: 'liquid',
           onWalletChanged: (_) {},
-          retry: (
-            label: 'Check the amount again',
-            onPressed: () => retried = true,
-          ),
-          rescueLabel: 'Restore anyway',
+          onRetry: () => retried = true,
         ),
       ),
     );
@@ -601,4 +585,124 @@ void main() {
       );
     });
   }
+
+  for (final locale in const [
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    Locale('bn'),
+    Locale('ar'),
+  ]) {
+    testWidgets('rescue lockups and dates keep the app format in $locale', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRescuePage(
+              onBack: () {},
+              details: (
+                createdAt: DateTime(2026, 12, 1, 4, 5),
+                id: 'sample-id',
+                kind: SwapRestoreKind.crossChain,
+                isRescuable: true,
+                providerLockupSats: 1234567,
+                ownLockupSats: 100000,
+                route: 'BTC → L-BTC',
+              ),
+              wallets: const [(value: 'liquid', name: 'Liquid wallet')],
+              wallet: 'liquid',
+              onWalletChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapRescuePage))),
+        locale,
+      );
+      // The former view called these directly, whatever the language.
+      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
+      expect(find.text(FormatAmount.sats(100000)), findsOneWidget);
+      expect(find.text('2026-12-01 04:05'), findsOneWidget);
+    });
+
+    testWidgets('restore rows keep the app format in $locale', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: SwapRestorePage(
+            onBack: () {},
+            actionableCount: 1,
+            recoverable: [
+              SwapRestoreRowData(
+                kind: SwapRestoreKind.crossChain,
+                shortId: 'demo-chain',
+                amountSat: 1234567,
+                date: DateTime(2026, 12, 1),
+                onRescue: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapRestorePage))),
+        locale,
+      );
+      expect(
+        find.text('${FormatAmount.sats(1234567)} · 2026-12-01'),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('rescue masks lockups while amounts are hidden or unavailable', (
+    tester,
+  ) async {
+    for (final (hide, ready) in [(true, true), (false, false)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hide,
+              isReady: ready,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRescuePage(
+              onBack: () {},
+              details: (
+                createdAt: DateTime(2026, 12, 1, 14, 32),
+                id: 'sample-id',
+                kind: SwapRestoreKind.crossChain,
+                isRescuable: true,
+                providerLockupSats: 118000,
+                ownLockupSats: 125000,
+                route: 'BTC → L-BTC',
+              ),
+              wallets: const [],
+              onWalletChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('118,000'), findsNothing);
+      expect(find.textContaining('125,000'), findsNothing);
+    }
+  });
 }

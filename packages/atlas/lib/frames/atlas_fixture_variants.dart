@@ -255,6 +255,10 @@ abstract final class AtlasFixtureVariants {
       'btc-wallet-reserve-target-input-trigger-input-fee-input': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
     },
     'move-swap-settings': {'default': 'Default', 'dev-mode': 'Developer mode'},
+    'move-swap-rescue': {
+      'unverified': 'Amount unverified',
+      'short-lockup': 'Amount lower than expected',
+    },
     'activity-list': {'ready': 'Activity', 'loading': 'Loading'},
     'activity-swap': {
       'pending': 'Sending lockup',

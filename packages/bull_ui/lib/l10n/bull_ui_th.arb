@@ -957,5 +957,32 @@
   "save": "บันทึก",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "กู้คืน Swap",
+  "swapRestoreNoSwaps": "ไม่พบ Swap ที่สามารถกู้คืนได้",
+  "swapRestoreActionable": "{count, plural, =0{ไม่มี Swap ที่สามารถกู้คืนได้} =1{คุณสามารถลองกู้คืน Swap ได้ 1 รายการ ซึ่งอาจอยู่ในสถานะสุดท้ายแล้วก็ได้} other{คุณสามารถลองกู้คืน Swap ได้ {count} รายการ โปรดทราบว่าบางรายการอาจอยู่ในสถานะสุดท้ายแล้ว}}",
+  "swapRestoreRecoverableSection": "กู้คืนได้",
+  "swapRestoreAllSection": "Swap ทั้งหมด",
+  "swapRestoreKindLightningSend": "ส่งผ่าน Lightning",
+  "swapRestoreKindLightningReceive": "รับผ่าน Lightning",
+  "swapRestoreKindCrossChain": "ข้ามเชน (Cross Chain)",
+  "coreSwapsStatusCompleted": "สมบูรณ์",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "กู้ Swap",
+  "swapRescueCreatedLabel": "สร้างเมื่อ",
+  "swapRescueTransferId": "รหัสการโอน",
+  "swapRescueIdLabel": "รหัส Swap",
+  "swapRescueTypeLabel": "ประเภท",
+  "swapRescueTransferStatus": "สถานะการโอน",
+  "swapRescueStatusLabel": "สถานะ",
+  "coreSwapsStatusPending": "สิ้นสุด",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "เส้นทาง",
+  "swapRescueWalletLabel": "กู้คืนไปยังกระเป๋าสตางค์",
+  "swapRescueWalletHint": "เลือกกระเป๋าสตางค์",
+  "swapRescueButton": "กู้คืน"
 }

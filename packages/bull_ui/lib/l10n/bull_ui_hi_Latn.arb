@@ -1000,5 +1000,32 @@
   "save": "Save",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "Swap Restore",
+  "swapRestoreNoSwaps": "Restore karne ke liye koi swap nahi mila",
+  "swapRestoreActionable": "{count, plural, =0{Recover karne ke liye koi swap nahi} =1{Aap 1 swap recover karne ki koshish kar sakte ho. Ho sakta hai ye pehle se hi terminal status mein ho.} other{Aap {count} swaps recover karne ki koshish kar sakte ho. Dhyan rahe, inme se kuch pehle se hi terminal status mein ho sakte hain.}}",
+  "swapRestoreRecoverableSection": "Recoverable",
+  "swapRestoreAllSection": "Sabhi swaps",
+  "swapRestoreKindLightningSend": "Lightning Send",
+  "swapRestoreKindLightningReceive": "Lightning Receive",
+  "swapRestoreKindCrossChain": "Cross Chain",
+  "coreSwapsStatusCompleted": "Poora Ho Gaya",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "Swap Rescue",
+  "swapRescueCreatedLabel": "Banaya Gaya",
+  "swapRescueTransferId": "Transfer ID",
+  "swapRescueIdLabel": "Swap ID",
+  "swapRescueTypeLabel": "Type",
+  "swapRescueTransferStatus": "Transfer ki sthiti",
+  "swapRescueStatusLabel": "Status",
+  "coreSwapsStatusPending": "Baaki Hai",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Route",
+  "swapRescueWalletLabel": "Wallet mein restore karo",
+  "swapRescueWalletHint": "Ek wallet chuniye",
+  "swapRescueButton": "Restore Karo"
 }

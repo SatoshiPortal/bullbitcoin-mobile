@@ -994,5 +994,32 @@
   "save": "Save",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "بازیابی مبادله",
+  "swapRestoreNoSwaps": "هیچ مبادله‌ای برای بازیابی پیدا نشد",
+  "swapRestoreActionable": "{count, plural, =0{هیچ مبادله‌ای برای بازیابی وجود ندارد} =1{می‌توانید بازیابی ۱ مبادله را امتحان کنید. ممکن است این مبادله از قبل در وضعیت نهایی باشد.} other{می‌توانید بازیابی {count} مبادله را امتحان کنید. توجه داشته باشید که برخی از آن‌ها ممکن است از قبل در وضعیت نهایی باشند.}}",
+  "swapRestoreRecoverableSection": "قابل بازیابی",
+  "swapRestoreAllSection": "همه مبادله‌ها",
+  "swapRestoreKindLightningSend": "ارسال Lightning",
+  "swapRestoreKindLightningReceive": "دریافت Lightning",
+  "swapRestoreKindCrossChain": "میان‌زنجیره‌ای",
+  "coreSwapsStatusCompleted": "تکمیل شده",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "نجات مبادله",
+  "swapRescueCreatedLabel": "تاریخ ایجاد",
+  "swapRescueTransferId": "شناسهٔ انتقال",
+  "swapRescueIdLabel": "شناسه مبادله",
+  "swapRescueTypeLabel": "نوع",
+  "swapRescueTransferStatus": "وضعیت انتقال",
+  "swapRescueStatusLabel": "وضعیت",
+  "coreSwapsStatusPending": "امتناع",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "مسیر",
+  "swapRescueWalletLabel": "بازیابی به کیف پول",
+  "swapRescueWalletHint": "یک کیف پول را انتخاب کنید",
+  "swapRescueButton": "بازیابی"
 }

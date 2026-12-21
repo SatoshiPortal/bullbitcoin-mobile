@@ -252,9 +252,13 @@ export 'pages/move/swap_confirm_page.dart'
         SwapFeeDetails,
         SwapFeeLine;
 export 'pages/move/swap_rescue_page.dart'
-    show SwapRescueDetails, SwapRescuePage;
+    show
+        SwapRescueDetails,
+        SwapRescuePage,
+        SwapRescueWalletOption,
+        SwapRescueWarningKind;
 export 'pages/move/swap_restore_page.dart'
-    show SwapRestoreRowData, SwapRestorePage;
+    show SwapRestoreKind, SwapRestorePage, SwapRestoreRowData;
 export 'pages/move/swaps_settings_page.dart'
     show
         SwapAutoSwapEditorData,

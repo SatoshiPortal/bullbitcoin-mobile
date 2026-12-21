@@ -380,5 +380,29 @@
   "save": "შენახვა",
   "@save": {
     "description": "Generic save button label"
-  }
+  },
+  "swapRestoreTitle": "სვაპის აღდგენა",
+  "swapRestoreNoSwaps": "აღსადგენი სვაპები ვერ მოიძებნა",
+  "swapRestoreActionable": "{count, plural, =0{აღსადგენი სვაპები არ არის} =1{შეგიძლიათ სცადოთ 1 სვაპის აღდგენა. შესაძლოა უკვე საბოლოო სტატუსში იყოს.} other{შეგიძლიათ სცადოთ {count} სვაპის აღდგენა. გაითვალისწინეთ, რომ ზოგიერთი მათგანი შესაძლოა უკვე საბოლოო სტატუსში იყოს.}}",
+  "swapRestoreRecoverableSection": "აღსადგენი",
+  "swapRestoreAllSection": "ყველა სვაპი",
+  "swapRestoreKindLightningSend": "Lightning გაგზავნა",
+  "swapRestoreKindLightningReceive": "Lightning მიღება",
+  "swapRestoreKindCrossChain": "ჯაჭვთაშორისი",
+  "coreSwapsStatusCompleted": "დასრულებულია",
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "swapRescueTitle": "სვაპის გადარჩენა",
+  "swapRescueCreatedLabel": "შექმნილია",
+  "swapRescueTransferId": "გადარიცხვის ID",
+  "swapRescueIdLabel": "სვაპის ID",
+  "swapRescueTypeLabel": "ტიპი",
+  "swapRescueTransferStatus": "გადარიცხვის სტატუსი",
+  "swapRescueStatusLabel": "სტატუსი",
+  "coreSwapsStatusPending": "მოლოდინში",
+  "swapRescueRouteLabel": "მარშრუტი",
+  "swapRescueWalletLabel": "აღდგენა საფულეში",
+  "swapRescueWalletHint": "აირჩიეთ საფულე",
+  "swapRescueButton": "აღდგენა"
 }

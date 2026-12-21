@@ -1,61 +1,59 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount, FormatDate;
+
+enum SwapRestoreKind { lightningSend, lightningReceive, crossChain }
 
 class SwapRestoreRowData {
-  final String kind;
+  final SwapRestoreKind kind;
   final String shortId;
-  final String detail;
-  final String completedLabel;
+  final int amountSat;
+  final DateTime date;
   final VoidCallback? onRescue;
 
   const SwapRestoreRowData({
     required this.kind,
     required this.shortId,
-    required this.detail,
-    required this.completedLabel,
+    required this.amountSat,
+    required this.date,
     this.onRescue,
   });
 }
 
 class SwapRestorePage extends StatelessWidget {
-  final String title;
   final VoidCallback onBack;
   final bool loading;
   final String? error;
-  final String emptyLabel;
-  final String actionableLabel;
-  final String recoverableTitle;
-  final String allTitle;
+  final int actionableCount;
   final List<SwapRestoreRowData> recoverable;
   final List<SwapRestoreRowData> others;
 
   const SwapRestorePage({
     super.key,
-    required this.title,
     required this.onBack,
     this.loading = false,
     this.error,
-    required this.emptyLabel,
-    required this.actionableLabel,
-    required this.recoverableTitle,
-    required this.allTitle,
+    required this.actionableCount,
     this.recoverable = const [],
     this.others = const [],
   });
 
   @override
-  Widget build(BuildContext context) => BullScaffold(
-    body: SafeArea(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          BullTopBar(title: title, onBack: onBack),
-          Expanded(child: _body(context)),
-        ],
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return BullScaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            BullTopBar(title: copy.swapRestoreTitle, onBack: onBack),
+            Expanded(child: _body(context, copy)),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, BullUiLocalizations copy) {
     if (loading) {
       return ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -79,7 +77,7 @@ class SwapRestorePage extends StatelessWidget {
     if (recoverable.isEmpty && others.isEmpty) {
       return Center(
         child: BullText(
-          emptyLabel,
+          copy.swapRestoreNoSwaps,
           style: context.bullType.body,
           color: context.bull.textMuted,
         ),
@@ -91,17 +89,18 @@ class SwapRestorePage extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: BullText(
-            actionableLabel,
+            copy.swapRestoreActionable(actionableCount),
             style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
             color: context.bull.textMuted,
           ),
         ),
         if (recoverable.isNotEmpty) ...[
-          _section(context, recoverableTitle),
+          _section(context, copy.swapRestoreRecoverableSection),
           for (final row in recoverable) _SwapRow(row),
         ],
         if (others.isNotEmpty) ...[
-          if (recoverable.isNotEmpty) _section(context, allTitle),
+          if (recoverable.isNotEmpty)
+            _section(context, copy.swapRestoreAllSection),
           for (final row in others) _SwapRow(row),
         ],
       ],
@@ -128,12 +127,23 @@ class _SwapRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
     final open = data.onRescue;
+    final kindLabel = switch (data.kind) {
+      SwapRestoreKind.lightningSend => copy.swapRestoreKindLightningSend,
+      SwapRestoreKind.lightningReceive => copy.swapRestoreKindLightningReceive,
+      SwapRestoreKind.crossChain => copy.swapRestoreKindCrossChain,
+    };
+    final day = FormatDate.day(data.date);
+    final detail = data.amountSat > 0
+        ? '${FormatAmount.sats(data.amountSat)} · $day'
+        : day;
+    final completedLabel = copy.coreSwapsStatusCompleted;
     final name = [
-      data.kind,
+      kindLabel,
       data.shortId,
-      data.detail,
-      if (open == null) data.completedLabel,
+      detail,
+      if (open == null) completedLabel,
     ].join(', ');
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -144,7 +154,7 @@ class _SwapRow extends StatelessWidget {
               crossAxisAlignment: .start,
               children: [
                 BullText(
-                  data.kind,
+                  kindLabel,
                   style: context.bullType.body,
                   color: context.bull.text,
                 ),
@@ -155,7 +165,7 @@ class _SwapRow extends StatelessWidget {
                 ),
                 const Gap(2),
                 BullText(
-                  data.detail,
+                  detail,
                   style: context.bullType.caption,
                   color: context.bull.textMuted,
                 ),
@@ -165,7 +175,7 @@ class _SwapRow extends StatelessWidget {
           const Gap(8),
           if (open == null)
             BullBadge(
-              label: data.completedLabel,
+              label: completedLabel,
               background: context.bull.success.withValues(alpha: 0.15),
               foreground: context.bull.success,
             )
