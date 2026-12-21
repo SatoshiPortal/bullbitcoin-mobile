@@ -383,11 +383,12 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                       ),
                     ),
                     const Gap(BullSpacing.sm),
-                    BullFadingLinearProgress(
-                      height: 3,
-                      trigger: loading,
-                      backgroundColor: colors.background,
-                    ),
+                    if (loading)
+                      Semantics(
+                        label: l10n.loading,
+                        liveRegion: true,
+                        child: const Center(child: BullLoader.small()),
+                      ),
                     const Gap(BullSpacing.xs),
                     ArkSummaryBox(
                       rows: [
@@ -497,16 +498,15 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
             ),
             const Gap(BullSpacing.md),
             if (state is ArkOperationFailed)
-              BullButton.big(
+              BullButton.primary(
                 label: l10n.retry,
+                uppercase: true,
                 onPressed: () {
                   final cubit = _cubit;
                   if (cubit != null && !cubit.isClosed) {
                     unawaited(cubit.load());
                   }
                 },
-                bgColor: colors.inverseSurface,
-                textColor: colors.surface,
               )
             else
               ArkHoldButton(
@@ -519,14 +519,10 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                     : () => unawaited(_start()),
               ),
             const Gap(BullSpacing.xs),
-            BullButton.big(
+            BullButton.primary(
               label: l10n.exitCancel,
-              onPressed: () => _close(null),
-              disabled: _busy,
-              bgColor: colors.surface,
-              textColor: colors.text,
-              outlined: true,
-              borderColor: colors.border,
+              uppercase: true,
+              onPressed: _busy ? null : () => _close(null),
             ),
           ],
         ),

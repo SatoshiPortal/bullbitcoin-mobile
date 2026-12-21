@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:bull_ui/pages.dart' show ArkExitSteps, ArkExitStepState;
+import 'package:bull_ui/pages.dart'
+    show ArkExitSteps, ArkExitStepState, ArkExitsPage;
 import 'package:bull_ark/src/views/ark_exits_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -9,7 +10,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
-        BullBadge,
         BullIdentifierSheet,
         BullPaymentPhase,
         BullPaymentTransition,
@@ -19,6 +19,7 @@ import 'package:bull_ui/bull_ui.dart'
         ValueKey,
         VoidCallback,
         bullShortIdentifier;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CustomScrollView, Offset;
 import 'package:primitives/primitives.dart';
@@ -141,7 +142,7 @@ void main() {
       ),
     );
     await openDetail(tester);
-    expect(find.byTooltip('Refresh'), findsOneWidget);
+    expect(find.byTooltip('Refresh'), findsNothing);
     final body = find.byType(BullPullableBody);
     expect(body, findsOneWidget);
     final pull = tester.widget<BullPullableBody>(body);
@@ -149,9 +150,6 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
     await tester.pumpAndSettle();
     expect(refreshes, 1);
-    await tester.tap(find.byTooltip('Refresh'));
-    await tester.pumpAndSettle();
-    expect(refreshes, 2);
   });
 
   testWidgets('exit rows open a detail view without advancing anything', (
@@ -253,7 +251,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pump();
     expect(find.text('DONE'), findsNothing);
-    expect(find.text('Start emergency exit'), findsOneWidget);
+    expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
     expect(h.untouched, true);
   });
 
@@ -534,6 +532,18 @@ void main() {
   ) async {
     const txid =
         '9f2c4b7a1e0d3c5b8a6f4e2d1c0b9a8f7e6d5c4b3a291807f6e5d4c3b2a19087';
+    final clipboard = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.arguments case {'text': final String value}
+          when call.method == 'Clipboard.setData') {
+        clipboard.add(value);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     await tester.pumpWidget(
       app(
         Harness(
@@ -554,6 +564,14 @@ void main() {
     );
     expect(sheet.value, txid);
     expect(sheet.splitTransactionId, isTrue);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Copy',
+      ),
+    );
+    await tester.pump();
+    expect(clipboard, [txid]);
+    await tester.pump(const Duration(seconds: 4));
   });
   testWidgets('an unrolled exit waits out its delay, counting blocks', (
     tester,
@@ -869,7 +887,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
 
       await openDetail(tester);
       await tester.tap(find.text('DETAILS'));
@@ -877,7 +895,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(ArkExitSteps), findsNothing);
-      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
       // Reopened, the exit opens on its status again.
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
@@ -958,8 +976,10 @@ void main() {
           app(Harness(view(rows: rows)).screen, language: language),
         );
         final statuses = tester
-            .widgetList<BullBadge>(find.byType(BullBadge))
-            .map((badge) => badge.label)
+            .widget<ArkExitsPage>(find.byType(ArkExitsPage))
+            .data
+            .rows
+            .map((row) => row.status)
             .toSet();
         expect(
           statuses,
@@ -983,6 +1003,9 @@ void main() {
                   'Échec',
                 },
         );
+        for (final status in statuses) {
+          expect(find.text(status), findsOneWidget);
+        }
       }
     },
   );

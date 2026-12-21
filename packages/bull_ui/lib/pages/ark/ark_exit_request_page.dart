@@ -51,6 +51,7 @@ final class ArkExitRequestCopy {
   final String intro;
   final String count;
   final String value;
+  final String loadingLabel;
 
   const ArkExitRequestCopy({
     required this.exitChooseAtLeastOne,
@@ -77,6 +78,7 @@ final class ArkExitRequestCopy {
     required this.intro,
     required this.count,
     required this.value,
+    required this.loadingLabel,
   });
 }
 
@@ -121,12 +123,10 @@ class ArkExitRequestPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              BullButton.big(
+              BullButton.primary(
                 label: copy.confirm,
-                disabled: !data.ready,
-                onPressed: onContinue,
-                bgColor: context.bull.inverseSurface,
-                textColor: context.bull.surface,
+                uppercase: true,
+                onPressed: data.ready ? onContinue : null,
               ),
               if (!data.claim && data.ids.isEmpty) ...[
                 const Gap(BullSpacing.xs),
@@ -291,12 +291,13 @@ class ArkExitRequestPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                BullButton.small(
+                BullButton.primary(
                   label: allSelected ? copy.exitClearAll : copy.exitSelectAll,
-                  disabled: data.consumed || eligible.isEmpty,
-                  onPressed: () => onSelectAll(!allSelected),
-                  bgColor: context.bull.surface,
-                  textColor: context.bull.primary,
+                  size: BullButtonSize.small,
+                  uppercase: true,
+                  onPressed: data.consumed || eligible.isEmpty
+                      ? null
+                      : () => onSelectAll(!allSelected),
                   compact: true,
                   height: BullSpacing.xxl,
                 ),
@@ -402,11 +403,14 @@ class ArkExitRequestPage extends StatelessWidget {
               role: BullTextRole.title,
               fontWeight: FontWeight.w700,
             ),
-          BullFadingLinearProgress(
-            height: 2,
-            trigger: fees.loading,
-            backgroundColor: colors.surface,
-          ),
+          if (fees.loading) ...[
+            const Gap(BullSpacing.xs),
+            Semantics(
+              label: copy.loadingLabel,
+              liveRegion: true,
+              child: const Center(child: BullLoader.small()),
+            ),
+          ],
           if (fees.failure case final failure?) ...[
             const Gap(BullSpacing.xs),
             // Refused: why, in red, as the app shows it.

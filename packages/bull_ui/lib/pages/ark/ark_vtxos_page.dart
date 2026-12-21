@@ -23,12 +23,14 @@ final class ArkVtxosCopy {
   final String vtxosEmptyBody;
   final String vtxosBoardToArk;
   final String vtxos;
+  final String filterTooltip;
 
   const ArkVtxosCopy({
     required this.vtxosTotalInArk,
     required this.vtxosEmptyBody,
     required this.vtxosBoardToArk,
     required this.vtxos,
+    required this.filterTooltip,
   });
 }
 
@@ -38,7 +40,7 @@ class ArkVtxosPage extends StatelessWidget {
   final Widget? details;
   final VoidCallback onBack;
   final VoidCallback? onBoard;
-  final ValueChanged<int> onFilter;
+  final VoidCallback onOpenFilters;
   final ValueChanged<String> onOpen;
 
   const ArkVtxosPage({
@@ -48,7 +50,7 @@ class ArkVtxosPage extends StatelessWidget {
     required this.details,
     required this.onBack,
     required this.onBoard,
-    required this.onFilter,
+    required this.onOpenFilters,
     required this.onOpen,
   });
 
@@ -70,62 +72,24 @@ class ArkVtxosPage extends StatelessWidget {
       const Gap(BullSpacing.sm),
     ],
   ];
-  Widget _filters() => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final filter in data.filters)
-          Padding(
-            padding: const EdgeInsets.only(right: BullSpacing.xs),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Center(
-                heightFactor: 1,
-                child: _FilterChip(
-                  label: filter.label,
-                  selected: filter.selected,
-                  onTap: () => onFilter(filter.index),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 
   Widget _summary(BuildContext context, ArkVtxoSummaryData summary) {
-    return Container(
-      padding: const EdgeInsets.all(BullSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Semantics(
-        container: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BullText(
-              copy.vtxosTotalInArk,
-              role: BullTextRole.label,
-              color: context.bull.textMuted,
-            ),
-            const Gap(BullSpacing.xxs),
-            BullText(
-              summary.total,
-              role: BullTextRole.headline,
-              fontWeight: FontWeight.w700,
-            ),
-            if (summary.detail case final detail?) ...[
-              const Gap(BullSpacing.xxs),
-              BullText(
-                detail,
-                role: BullTextRole.label,
-                color: context.bull.textMuted,
-              ),
-            ],
-          ],
-        ),
+    final detail = summary.detail;
+    return Semantics(
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BullText(summary.total, role: BullTextRole.display),
+          const Gap(BullSpacing.xxs),
+          BullText(
+            detail == null
+                ? copy.vtxosTotalInArk
+                : '${copy.vtxosTotalInArk} · $detail',
+            role: BullTextRole.body,
+            color: context.bull.textMuted,
+          ),
+        ],
       ),
     );
   }
@@ -149,12 +113,7 @@ class ArkVtxosPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.sm,
-              BullSpacing.sm,
-              BullSpacing.sm,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
             child: Row(
               children: [
                 Expanded(
@@ -219,20 +178,14 @@ class ArkVtxosPage extends StatelessWidget {
         ),
       );
     }
-    return Container(
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
-      ),
-      child: Column(
-        children: [
-          for (final (index, vtxo) in values.indexed) ...[
-            if (index > 0)
-              Container(height: 1, color: context.bull.outlineVariant),
-            _row(context, vtxo),
-          ],
+    return Column(
+      children: [
+        for (final (index, vtxo) in values.indexed) ...[
+          if (index > 0)
+            Container(height: 1, color: context.bull.outlineVariant),
+          _row(context, vtxo),
         ],
-      ),
+      ],
     );
   }
 
@@ -289,21 +242,31 @@ class ArkVtxosPage extends StatelessWidget {
   );
 
   Widget _listView(BuildContext context) {
+    final showFilter = data.filters.isNotEmpty;
+    final hasActiveFilter =
+        showFilter && data.filters.any((f) => f.selected && f.index != 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullTopBar(title: copy.vtxos, onBack: onBack),
+        BullTopBar(
+          title: copy.vtxos,
+          onBack: onBack,
+          onAction: showFilter ? onOpenFilters : null,
+          actionIcon: showFilter ? BullIcons.tune : null,
+          actionTooltip: showFilter ? copy.filterTooltip : null,
+          actionBadge: hasActiveFilter,
+        ),
         if (data.emptyLabel != null) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
+              BullSpacing.page,
               BullSpacing.xxs,
-              BullSpacing.md,
+              BullSpacing.page,
               BullSpacing.zero,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [..._warning(context), _filters()],
+              children: [..._warning(context)],
             ),
           ),
           // The empty state sits in the middle of the space left under the
@@ -322,9 +285,9 @@ class ArkVtxosPage extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
-                BullSpacing.md,
+                BullSpacing.page,
                 BullSpacing.xxs,
-                BullSpacing.md,
+                BullSpacing.page,
                 BullSpacing.xl,
               ),
               child: Column(
@@ -333,9 +296,7 @@ class ArkVtxosPage extends StatelessWidget {
                   ..._warning(context),
                   if (data.summary case final summary?) ...[
                     _summary(context, summary),
-                    const Gap(BullSpacing.xs),
-                    _filters(),
-                    const Gap(BullSpacing.xs),
+                    const Gap(BullSpacing.md),
                     _list(context),
                   ],
                 ],
@@ -384,53 +345,67 @@ final class ArkVtxoRowData {
 
 enum ArkVtxoTone { normal, expiring, expired, locked }
 
-/// A filter as the Coins sort and filter sheet draws its options: square
-/// corners, and a light red fill with a red border once selected.
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+/// Shared filter sheet for the VTXOs inventory, used by both the feature view
+/// and the atlas frame.
+class ArkVtxosFilterSheet extends StatelessWidget {
+  final String title;
+  final List<ArkVtxoFilterData> filters;
+  final ValueChanged<int> onSelected;
 
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
+  const ArkVtxosFilterSheet({
+    super.key,
+    required this.title,
+    required this.filters,
+    required this.onSelected,
   });
+
+  static Future<void> show(
+    BuildContext context, {
+    required String title,
+    required List<ArkVtxoFilterData> filters,
+    required ValueChanged<int> onSelected,
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: ArkVtxosFilterSheet(
+      title: title,
+      filters: filters,
+      onSelected: onSelected,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        // The whole row height is the tap target, not only the drawn chip.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Center(heightFactor: 1, child: _chip(context, colors)),
-        ),
+    void select(int index) {
+      onSelected(index);
+      Navigator.pop(context);
+    }
+
+    return BullSheetContent(
+      title: title,
+      body: BullListGroup(
+        children: [
+          for (final filter in filters)
+            Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: filter.label,
+              button: true,
+              enabled: true,
+              focusable: true,
+              selected: filter.selected,
+              inMutuallyExclusiveGroup: true,
+              onTap: () => select(filter.index),
+              child: BullListRow(
+                title: filter.label,
+                showChevron: false,
+                onTap: () => select(filter.index),
+                trailing: filter.selected
+                    ? const BullIcon(BullIcons.check, size: 20)
+                    : null,
+              ),
+            ),
+        ],
       ),
     );
   }
-
-  Widget _chip(BuildContext context, BullTheme colors) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-    decoration: BoxDecoration(
-      color: selected ? colors.primary.withValues(alpha: 0.08) : colors.surface,
-      borderRadius: BorderRadius.circular(context.bullShapes.button),
-      border: Border.all(
-        color: selected ? colors.primary : colors.outlineVariant,
-        width: selected ? 1.5 : 1,
-      ),
-    ),
-    child: Text(
-      label,
-      style: context.bullType.caption.copyWith(
-        color: selected ? colors.primary : colors.text,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-    ),
-  );
 }

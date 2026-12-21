@@ -172,11 +172,10 @@ class _Failed extends StatelessWidget {
             BullSpacing.md,
             BullSpacing.lg,
           ),
-          child: BullButton.big(
+          child: BullButton.primary(
             label: l10n.tryAgain,
+            uppercase: true,
             onPressed: onRetry,
-            bgColor: colors.inverseSurface,
-            textColor: colors.surface,
           ),
         ),
       ),

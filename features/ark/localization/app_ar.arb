@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "مجموع الرسوم",
   "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
   "txDetailsNetworkFee": "رسوم الشبكة",
-  "txDetailsFees": "الرسوم"
+  "txDetailsFees": "الرسوم",
+  "vtxosFilter": "تصفية"
 }

@@ -52,6 +52,37 @@ abstract final class AddressIdentifierSheet {
     }
   };
 
+  static VoidCallback? transactionExplorerAction(
+    BuildContext context, {
+    required String transactionId,
+    required Network? network,
+    required String failureMessage,
+  }) {
+    if (network == null ||
+        !NetworkCapabilities.supports(
+          network,
+          NetworkCapability.publicExplorer,
+        )) {
+      return null;
+    }
+    return () async {
+      final link = await context.read<MempoolLinks>().transaction(
+        transactionId,
+        network: network,
+      );
+      if (link case Ok(:final value)) {
+        try {
+          if (await launchUrl(value, mode: LaunchMode.externalApplication)) {
+            return;
+          }
+        } on Exception {
+          // A platform exception must not disclose the transaction id.
+        }
+      }
+      if (context.mounted) BullSnackBar.show(context, message: failureMessage);
+    };
+  }
+
   static VoidCallback? explorerAction(
     BuildContext context, {
     required String address,

@@ -27,12 +27,13 @@ import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_snapshot_view.dart';
 import 'package:bull_ark/src/views/ark_unavailable_view.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
+import 'package:bull_ui/pages.dart' show ArkVtxosPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullAmountScope,
         BullAmountSnapshot,
-        BullSettingsEntryItem,
+        BullListRow,
         BullSwitch;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -259,11 +260,14 @@ Future<void> frame(WidgetTester tester) async {
 }
 
 BullButton button(WidgetTester tester, String label) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+    tester.widget<BullButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
+      ),
+    );
+
 void openAccount(WidgetTester tester) => tester
-    .widget<BullSettingsEntryItem>(
-      find.widgetWithText(BullSettingsEntryItem, 'Ark wallet'),
-    )
+    .widget<BullListRow>(find.widgetWithText(BullListRow, 'Ark wallet'))
     .onTap
     ?.call();
 T page<T extends Widget>(WidgetTester tester) =>
@@ -590,7 +594,7 @@ void main() {
       expect(protective.enabled, false);
       protective.onVtxos();
       await frame(tester);
-      expect(find.text('Total in Ark'), findsOneWidget);
+      expect(find.byType(ArkVtxosPage), findsOneWidget);
       expect(r.client.calls.where((c) => c != 'read'), isEmpty);
     },
   );
@@ -919,7 +923,7 @@ void main() {
       await tester.tap(find.byType(BullSwitch));
       await frame(tester);
       expect(r.client.calls, isEmpty);
-      await tester.tap(find.text('I understand'));
+      await tester.tap(find.text('I UNDERSTAND'));
       await frame(tester);
       expect(r.client.calls, ['create']);
       expect(r.preferences.enabled, true);

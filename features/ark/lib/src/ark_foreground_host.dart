@@ -18,7 +18,7 @@ import 'package:bull_ark/bull_ark.dart'
         ArkServiceUnavailableFailure,
         ArkTransferFacade;
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
+import 'package:bull_ui/bull_ui.dart' show BullLoader;
 import 'package:get_it/get_it.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:go_router/go_router.dart';
@@ -477,12 +477,7 @@ class _ArkHostViewState extends State<_ArkHostView> {
           switch (snapshot.data) {
             case null:
               return const Scaffold(
-                body: SafeArea(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: BullFadingLinearProgress(trigger: true),
-                  ),
-                ),
+                body: SafeArea(child: Center(child: BullLoader.large())),
               );
             case Err(:final failure):
               log.warning('Ark runtime unavailable: ${failure.runtimeType}');

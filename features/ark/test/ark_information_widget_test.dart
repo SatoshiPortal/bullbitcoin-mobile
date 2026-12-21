@@ -7,6 +7,8 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullDetailsTable,
         BullDetailsTableItem,
+        BullIdentifierSheet,
+        BullTextLink,
         BullAmountScope,
         BullAmountSnapshot,
         bullUiLocalizationsDelegate;
@@ -59,7 +61,10 @@ Map<String, String?> details(WidgetTester tester) => {
     find.byType(BullDetailsTable),
   ))
     for (final row in table.items.whereType<BullDetailsTableItem>())
-      row.label: row.displayValue,
+      row.label: switch (row.displayWidget) {
+        final BullTextLink link => link.text,
+        _ => row.displayValue,
+      },
 };
 
 void main() {
@@ -115,11 +120,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(details(tester), containsPair('Ark server', 'ark.example.com'));
     expect(details(tester), containsPair('Server public key', 'public…er-key'));
+    final pubkeyRow = tester
+        .widgetList<BullDetailsTableItem>(find.byType(BullDetailsTableItem))
+        .firstWhere((row) => row.label == 'Server public key');
+    final publicKeyLink = pubkeyRow.displayWidget as BullTextLink;
+    expect(publicKeyLink.text, 'public…er-key');
+    await tester.tap(find.text('public…er-key'));
+    await tester.pumpAndSettle();
     expect(
       tester
-          .widgetList<BullDetailsTableItem>(find.byType(BullDetailsTableItem))
-          .firstWhere((row) => row.label == 'Server public key')
-          .copyValue,
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
       'public-server-key',
     );
     expect(details(tester), containsPair('Minimum board amount', '1,200 sats'));

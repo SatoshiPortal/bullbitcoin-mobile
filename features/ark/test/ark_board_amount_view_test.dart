@@ -18,8 +18,11 @@ import 'ark_operations_test.dart' show account;
 
 BuildContext context(WidgetTester tester) =>
     tester.element(find.byType(ArkBoardAmountView));
-BullButton review(WidgetTester tester) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, 'Continue'));
+BullButton review(WidgetTester tester) => tester.widget<BullButton>(
+  find.byWidgetPredicate(
+    (widget) => widget is BullButton && widget.label == 'Continue',
+  ),
+);
 BullInputText input(WidgetTester tester) =>
     tester.widget<BullInputText>(find.byType(BullInputText));
 Future<void> edit(WidgetTester tester, String raw) async {

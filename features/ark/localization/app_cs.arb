@@ -12,5 +12,6 @@
   "txDetailsTotalFees": "Celkové poplatky",
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
   "txDetailsNetworkFee": "Síťové poplatky",
-  "txDetailsFees": "Poplatky"
+  "txDetailsFees": "Poplatky",
+  "vtxosFilter": "Filtrovat"
 }

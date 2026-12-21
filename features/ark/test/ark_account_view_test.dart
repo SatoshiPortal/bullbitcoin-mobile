@@ -326,7 +326,7 @@ void main() {
       expect(find.byType(BullNotice), findsNothing);
       // No snapshot of its own: the app's error state, with a retry.
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
-      expect(find.widgetWithText(BullButton, 'Try again'), findsOneWidget);
+      expect(find.bySemanticsLabel('Try again'), findsOneWidget);
     });
   }
   for (final sameAccount in [false, true]) {

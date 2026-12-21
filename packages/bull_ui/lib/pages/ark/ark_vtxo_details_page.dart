@@ -49,37 +49,12 @@ class ArkVtxoDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final (icon, iconColor, iconBackground, statusColor) = switch (data.tone) {
-      ArkVtxoDetailTone.expired => (
-        BullIcons.close,
-        colors.error,
-        colors.errorContainer,
-        colors.error,
-      ),
-      ArkVtxoDetailTone.expiring => (
-        BullIcons.schedule,
-        colors.warning,
-        colors.warningContainer,
-        colors.warning,
-      ),
-      ArkVtxoDetailTone.locked => (
-        BullIcons.sync,
-        colors.textMuted,
-        colors.surfaceContainer,
-        colors.textMuted,
-      ),
-      ArkVtxoDetailTone.active => (
-        BullIcons.schedule,
-        colors.textMuted,
-        colors.surfaceContainer,
-        colors.text,
-      ),
-      ArkVtxoDetailTone.other => (
-        BullIcons.schedule,
-        colors.textMuted,
-        colors.surfaceContainer,
-        colors.textMuted,
-      ),
+    final statusColor = switch (data.tone) {
+      ArkVtxoDetailTone.expired => colors.error,
+      ArkVtxoDetailTone.expiring => colors.warning,
+      ArkVtxoDetailTone.locked => colors.textMuted,
+      ArkVtxoDetailTone.active => colors.text,
+      ArkVtxoDetailTone.other => colors.textMuted,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,9 +63,9 @@ class ArkVtxoDetailsPage extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
+              BullSpacing.page,
               BullSpacing.xxs,
-              BullSpacing.md,
+              BullSpacing.page,
               BullSpacing.xl,
             ),
             child: Column(
@@ -105,53 +80,56 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                   const Gap(BullSpacing.sm),
                 ],
 
-                const Gap(BullSpacing.md),
-                Center(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: BullIcon(icon, size: 28, color: iconColor),
-                    ),
-                  ),
-                ),
                 const Gap(BullSpacing.sm),
-                BullText(
-                  data.amount,
-                  role: BullTextRole.headline,
-                  textAlign: TextAlign.center,
-                  fontWeight: FontWeight.w700,
-                ),
+                BullText(data.amount, role: BullTextRole.display),
                 const Gap(BullSpacing.xxs),
                 BullText(
                   data.headline,
                   role: BullTextRole.body,
-                  textAlign: TextAlign.center,
                   color: statusColor,
                 ),
                 const Gap(BullSpacing.lg),
                 BullDetailsTable(
+                  framed: false,
                   items: [
                     for (final row in data.rows)
-                      BullDetailsTableItem(
-                        label: row.label,
-                        displayValue: row.displayValue,
-                        copyValue: row.copyValue,
-                        copiedMessage: row.copiedMessage,
-                      ),
+                      switch ((row.copyValue, row.copyLabel)) {
+                        (final String value, final String copyLabel) =>
+                          BullDetailsTableItem(
+                            label: row.label,
+                            displayWidget: BullTextLink(
+                              text: row.displayValue,
+                              textAlign: TextAlign.end,
+                              semanticsLabel:
+                                  '${row.label}: ${row.displayValue}',
+                              onTap: () => BullIdentifierSheet.show(
+                                context,
+                                title: row.label,
+                                value: value,
+                                copyLabel: copyLabel,
+                                copiedMessage: row.copiedMessage,
+                                shareLabel: row.shareLabel,
+                                onShare: row.onShare,
+                                explorerLabel: row.explorerLabel,
+                                onExplorer: row.onExplorer,
+                              ),
+                            ),
+                          ),
+                        _ => BullDetailsTableItem(
+                          label: row.label,
+                          displayValue: row.displayValue,
+                        ),
+                      },
                   ],
                 ),
                 if (data.note case final note?) ...[
                   const Gap(BullSpacing.md),
                   if (data.noteWarning)
-                    BullInfoCard(
-                      description: note,
-                      tagColor: context.bull.tertiary,
-                      bgColor: context.bull.warningContainer,
+                    BullNotice(
+                      body: note,
+                      tone: data.tone == ArkVtxoDetailTone.expired
+                          ? BullNoticeTone.error
+                          : BullNoticeTone.warning,
                     )
                   else
                     BullText(
@@ -166,9 +144,15 @@ class ArkVtxoDetailsPage extends StatelessWidget {
         ),
         if (data.canRenew)
           Padding(
-            padding: const EdgeInsets.all(BullSpacing.md),
+            padding: const EdgeInsets.fromLTRB(
+              BullSpacing.page,
+              BullSpacing.sm,
+              BullSpacing.page,
+              BullSpacing.md,
+            ),
             child: BullButton.primary(
               label: copy.vtxosRenew,
+              uppercase: true,
               onPressed: onRenew,
             ),
           ),
@@ -184,11 +168,21 @@ final class ArkVtxoDetailRowData {
   final String displayValue;
   final String? copyValue;
   final String copiedMessage;
+  final String? copyLabel;
+  final String? shareLabel;
+  final VoidCallback? onShare;
+  final String? explorerLabel;
+  final VoidCallback? onExplorer;
 
   const ArkVtxoDetailRowData({
     required this.label,
     required this.displayValue,
     this.copyValue,
     this.copiedMessage = '',
+    this.copyLabel,
+    this.shareLabel,
+    this.onShare,
+    this.explorerLabel,
+    this.onExplorer,
   });
 }

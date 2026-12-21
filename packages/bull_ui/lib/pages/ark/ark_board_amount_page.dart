@@ -33,6 +33,7 @@ final class ArkBoardAmountCopy {
   final String satsUnit;
   final String maxAmount;
   final String nativeUnavailable;
+  final String loadingLabel;
 
   const ArkBoardAmountCopy({
     required this.continueAction,
@@ -43,6 +44,7 @@ final class ArkBoardAmountCopy {
     required this.satsUnit,
     required this.maxAmount,
     required this.nativeUnavailable,
+    required this.loadingLabel,
   });
 }
 
@@ -79,6 +81,7 @@ class ArkBoardAmountPage extends StatelessWidget {
           ),
           child: BullButton.primary(
             label: copy.continueAction,
+            uppercase: true,
             height: 56,
             onPressed: onContinue,
           ),
@@ -102,12 +105,15 @@ class ArkBoardAmountPage extends StatelessWidget {
                 onBack: onBack,
               ),
             ),
-            BullFadingLinearProgress(
-              height: 3,
-              trigger: data.busy,
-              backgroundColor: context.bull.background,
-              foregroundColor: context.bull.primary,
-            ),
+            if (data.busy)
+              Padding(
+                padding: const EdgeInsets.only(bottom: BullSpacing.xs),
+                child: Semantics(
+                  label: copy.loadingLabel,
+                  liveRegion: true,
+                  child: const Center(child: BullLoader.small()),
+                ),
+              ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
@@ -168,15 +174,14 @@ class ArkBoardAmountPage extends StatelessWidget {
                       disabled: data.inputDisabled,
                       rightIcon: Padding(
                         padding: const EdgeInsets.all(BullSpacing.xxs),
-                        child: BullButton.small(
+                        child: BullButton.primary(
                           label: copy.maxAmount,
+                          size: BullButtonSize.small,
+                          uppercase: true,
                           compact: true,
                           height: 40,
                           width: 64,
-                          disabled: true,
-                          onPressed: () {},
-                          bgColor: context.bull.surfaceContainerHighest,
-                          textColor: context.bull.textMuted,
+                          onPressed: null,
                         ),
                       ),
                       onChanged: onEdit,

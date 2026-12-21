@@ -195,6 +195,7 @@ class _ArkBoardAmountViewState extends State<ArkBoardAmountView> {
         satsUnit: l10n.satsUnit,
         maxAmount: l10n.maxAmount,
         nativeUnavailable: l10n.nativeUnavailable,
+        loadingLabel: l10n.loading,
       ),
       fiat: amount == null
           ? null
