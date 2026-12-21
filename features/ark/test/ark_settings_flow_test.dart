@@ -130,7 +130,9 @@ void main() {
           of: find.byKey(const ValueKey('ark-consent')),
           matching: find.byWidgetPredicate(
             (widget) =>
-                widget is Semantics && widget.properties.namesRoute == true,
+                widget is Semantics &&
+                widget.properties.namesRoute == true &&
+                widget.properties.label == 'Direct connection',
           ),
         ),
         findsOneWidget,

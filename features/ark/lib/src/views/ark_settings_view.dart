@@ -275,6 +275,7 @@ class _ConsentSheet extends StatelessWidget {
     final fallback = config.fallbackEsploraUrl;
     return Semantics(
       namesRoute: true,
+      label: l10n.settingsConsentTitle,
       child: BullSheetContent(
         key: const ValueKey('ark-consent'),
         title: l10n.settingsConsentTitle,
