@@ -110,31 +110,28 @@ class ImportWatchOnlyCubit extends Cubit<ImportWatchOnlyState> {
 
   Future<void> parsePastedInput(String input) async {
     final trimmed = input.trim();
-    emit(state.copyWith(input: trimmed));
-    if (trimmed.length >= 111) {
-      final network = await _readNetworkUsecase.execute();
-      if (isClosed || state.input != trimmed) return;
-      final NetworkEnv environment;
-      switch (network) {
-        case Ok(:final value):
-          environment = value;
-        case Err(:final failure):
-          emit(state.copyWith(watchOnlyWallet: null, failure: failure));
-          return;
-      }
-      final result = await _parseWatchOnlyInputUsecase.execute(
-        trimmed,
-        environment: environment,
-      );
-      if (isClosed || state.input != trimmed) return;
-      switch (result) {
-        case Ok(:final value):
-          emit(state.copyWith(watchOnlyWallet: value, failure: null));
-        case Err(:final failure):
-          emit(state.copyWith(watchOnlyWallet: null, failure: failure));
-      }
-    } else {
-      emit(state.copyWith(watchOnlyWallet: null, failure: null));
+    emit(state.copyWith(input: trimmed, watchOnlyWallet: null, failure: null));
+    if (trimmed.length < 111) return;
+    final network = await _readNetworkUsecase.execute();
+    if (isClosed || state.input != trimmed) return;
+    final NetworkEnv environment;
+    switch (network) {
+      case Ok(:final value):
+        environment = value;
+      case Err(:final failure):
+        emit(state.copyWith(watchOnlyWallet: null, failure: failure));
+        return;
+    }
+    final result = await _parseWatchOnlyInputUsecase.execute(
+      trimmed,
+      environment: environment,
+    );
+    if (isClosed || state.input != trimmed) return;
+    switch (result) {
+      case Ok(:final value):
+        emit(state.copyWith(watchOnlyWallet: value, failure: null));
+      case Err(:final failure):
+        emit(state.copyWith(watchOnlyWallet: null, failure: failure));
     }
   }
 

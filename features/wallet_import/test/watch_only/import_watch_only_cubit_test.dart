@@ -149,4 +149,38 @@ void main() {
     verify(() => importDescriptor.execute(watchOnlyDescriptor: wallet))
         .called(1);
   });
+
+  test('editing a parsed key clears the previous wallet immediately', () async {
+    const vpub =
+        'vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc';
+    final settings = _MockActiveEnvironmentReader();
+    final release = Completer<void>();
+    var reads = 0;
+    when(() => settings.readActiveEnvironment()).thenAnswer((_) async {
+      reads++;
+      if (reads > 1) await release.future;
+      return Ok(Environment.testnet);
+    });
+    final cubit = ImportWatchOnlyCubit(
+      importWatchOnlyDescriptorUsecase: _MockImportWatchOnlyDescriptorUsecase(),
+      importWatchOnlyXpubUsecase: _MockImportWatchOnlyXpubUsecase(),
+      parseWatchOnlyInputUsecase: ParseWatchOnlyInputUsecase(),
+      readNetworkUsecase: ReadWatchOnlyNetworkUsecase(settings),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.parsePastedInput(vpub);
+    expect(cubit.state.watchOnlyWallet, isA<WatchOnlyXpubEntity>());
+
+    final edited = '${vpub}x';
+    final reparsing = cubit.parsePastedInput(edited);
+    expect(cubit.state.input, edited);
+    expect(cubit.state.watchOnlyWallet, isNull);
+    expect(cubit.state.failure, isNull);
+
+    release.complete();
+    await reparsing;
+    expect(cubit.state.watchOnlyWallet, isNull);
+    expect(cubit.state.failure, isA<InvalidFormatFailure>());
+  });
 }
