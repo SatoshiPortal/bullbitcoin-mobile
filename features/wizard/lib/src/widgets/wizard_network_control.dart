@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullDialog,
         BullListGroup,
         BullPickerChip,
         BullPickerItem,
@@ -68,7 +69,7 @@ class WizardNetworkControl extends StatelessWidget {
 /// Asks before leaving mainnet; true when the user accepts the risk.
 Future<bool> confirmDeveloperNetwork(BuildContext context) async {
   final loc = SettingsLocalizations.of(context);
-  final accepted = await showDialog<bool>(
+  final accepted = await BullDialog.show<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(loc.settingsDevModeWarningTitle),

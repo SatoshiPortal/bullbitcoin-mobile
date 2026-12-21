@@ -12,7 +12,13 @@ import 'package:bull_exchange/src/funding/views/fund_methods_view.dart';
 import 'package:bull_exchange/src/funding/widgets/fund_consent_sheet.dart';
 import 'package:bull_exchange/src/recipients/views/virtual_iban_funding_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullNotice, BullNoticeTone, BullPageShell, BullThemeX;
+    show
+        BullButton,
+        BullNotice,
+        BullNoticeTone,
+        BullPageShell,
+        BullSnackBar,
+        BullThemeX;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
 import 'package:exchange/steps.dart';
@@ -86,8 +92,7 @@ class FundFlowShell extends StatelessWidget {
     ).execute(OpenFundingPaymentLinkCommand(paymentLink: link.toString()));
     if (!context.mounted) return;
     if (result case Err(:final failure)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(failure.toTranslated(context))));
+      BullSnackBar.show(context, message: failure.toTranslated(context));
     }
   }
 }

@@ -1,7 +1,13 @@
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullButtonSize;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullButton,
+        BullButtonSize,
+        BullDialog,
+        BullTextFormField,
+        BullTypographyX,
+        Gap;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
-import 'package:bull_ui/bull_ui.dart' show BullShapesX;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
@@ -12,7 +18,7 @@ Future<void> showExchangeTestnetBasicAuthDialog(BuildContext context) {
       cubit.state.storedSettings?.activeNetwork != NetworkEnv.testnet) {
     return Future.value();
   }
-  return showDialog<void>(
+  return BullDialog.show<void>(
     context: context,
     builder: (_) => BlocProvider.value(
       value: cubit,
@@ -60,55 +66,59 @@ class _ExchangeTestnetBasicAuthDialogState
         state.storedSettings?.activeNetwork != NetworkEnv.testnet) {
       return const SizedBox.shrink();
     }
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.bullShapes.sheet),
-      ),
-      title: Text(context.loc.exchangeTestnetBasicAuthTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(context.loc.exchangeTestnetBasicAuthDescription),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _usernameController,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(
-              labelText: context.loc.exchangeTestnetBasicAuthUsernameLabel,
-            ),
-          ),
-          TextField(
-            controller: _passwordController,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: InputDecoration(
-              labelText: context.loc.exchangeTestnetBasicAuthPasswordLabel,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        BullButton.secondary(
-          label: context.loc.exchangeTestnetBasicAuthClearButton,
-          onPressed: () async {
-            await context.read<SettingsCubit>().setExchangeTestnetBasicAuth();
-            if (context.mounted) Navigator.of(context).pop();
-          },
-          size: BullButtonSize.small,
-          compact: true,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.loc.exchangeTestnetBasicAuthTitle,
+          style: context.bullType.subtitle,
         ),
-        BullButton.primary(
-          label: context.loc.exchangeTestnetBasicAuthSaveButton,
-          onPressed: () async {
-            await context.read<SettingsCubit>().setExchangeTestnetBasicAuth(
-              username: _usernameController.text,
-              password: _passwordController.text,
-            );
-            if (context.mounted) Navigator.of(context).pop();
-          },
-          size: BullButtonSize.small,
-          compact: true,
+        const Gap(12),
+        Text(context.loc.exchangeTestnetBasicAuthDescription),
+        const Gap(16),
+        BullTextFormField(
+          labelText: context.loc.exchangeTestnetBasicAuthUsernameLabel,
+          controller: _usernameController,
+          autocorrect: false,
+          enableSuggestions: false,
+        ),
+        const Gap(12),
+        BullTextFormField(
+          labelText: context.loc.exchangeTestnetBasicAuthPasswordLabel,
+          controller: _passwordController,
+          autocorrect: false,
+          enableSuggestions: false,
+        ),
+        const Gap(16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            BullButton.secondary(
+              label: context.loc.exchangeTestnetBasicAuthClearButton,
+              onPressed: () async {
+                await context
+                    .read<SettingsCubit>()
+                    .setExchangeTestnetBasicAuth();
+                if (context.mounted) Navigator.of(context).pop();
+              },
+              size: BullButtonSize.small,
+              compact: true,
+            ),
+            const Gap(8),
+            BullButton.primary(
+              label: context.loc.exchangeTestnetBasicAuthSaveButton,
+              onPressed: () async {
+                await context.read<SettingsCubit>().setExchangeTestnetBasicAuth(
+                  username: _usernameController.text,
+                  password: _passwordController.text,
+                );
+                if (context.mounted) Navigator.of(context).pop();
+              },
+              size: BullButtonSize.small,
+              compact: true,
+            ),
+          ],
         ),
       ],
     );

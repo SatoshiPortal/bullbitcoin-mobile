@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullButtonSize;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullButtonSize, BullDialog;
 import 'package:go_router/go_router.dart';
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:primitives/primitives.dart';
@@ -69,7 +70,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
       setState(() => _scanning = false);
       if (scan is Err) {
         _dialogOpen = true;
-        final proceed = await showDialog<bool>(
+        final proceed = await BullDialog.show<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(context.loc.onboardingScanUnavailableTitle),
@@ -98,7 +99,7 @@ class _OnboardingPhysicalRecoveryState extends State<OnboardingPhysicalRecovery>
       final hasHistory = (scan as Ok<bool, OnboardingFailure>).value;
       if (!hasHistory) {
         _dialogOpen = true;
-        final proceed = await showDialog<bool>(
+        final proceed = await BullDialog.show<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(context.loc.emptyWalletTitle),
