@@ -33,6 +33,7 @@ void main() {
           exitSendOnChain: 'Send on-chain',
           exitDone: 'Done',
           claimTxid: 'Claim transaction ID',
+          copyLabel: 'Copy',
           copied: 'Copied',
           steps: ArkExitStepsCopy(
             exitStepDoneSemantics: 'Done',
@@ -52,7 +53,7 @@ void main() {
     expect(find.text('Server online'), findsOneWidget);
     expectOneRefreshAction(tester);
     expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
-    await tester.tap(find.text('Start emergency exit'));
+    await tester.tap(find.bySemanticsLabel('Start emergency exit'));
     expect(actions, 1);
   });
 }

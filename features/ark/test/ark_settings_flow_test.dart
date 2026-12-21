@@ -125,6 +125,16 @@ void main() {
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ark-consent')), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byKey(const ValueKey('ark-consent')),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics && widget.properties.namesRoute == true,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('https://ark.example'), findsOneWidget);
       expect(find.textContaining('https://chain.example'), findsOneWidget);
       expect(find.textContaining('https://fallback.example'), findsOneWidget);

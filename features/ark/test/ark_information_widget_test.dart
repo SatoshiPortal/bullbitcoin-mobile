@@ -5,9 +5,9 @@ import 'package:bull_ark/src/views/ark_information_view.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullCopyValue,
         BullDetailsTable,
         BullDetailsTableItem,
+        BullTextLink,
         BullAmountScope,
         BullAmountSnapshot,
         bullUiLocalizationsDelegate;
@@ -61,7 +61,7 @@ Map<String, String?> details(WidgetTester tester) => {
   ))
     for (final row in table.items.whereType<BullDetailsTableItem>())
       row.label: switch (row.displayWidget) {
-        final BullCopyValue copy => copy.text,
+        final BullTextLink link => link.text,
         _ => row.displayValue,
       },
 };
@@ -122,10 +122,8 @@ void main() {
     final pubkeyRow = tester
         .widgetList<BullDetailsTableItem>(find.byType(BullDetailsTableItem))
         .firstWhere((row) => row.label == 'Server public key');
-    expect(
-      (pubkeyRow.displayWidget as BullCopyValue).value,
-      'public-server-key',
-    );
+    final publicKeyLink = pubkeyRow.displayWidget as BullTextLink;
+    expect(publicKeyLink.text, 'public…er-key');
     expect(details(tester), containsPair('Minimum board amount', '1,200 sats'));
     expect(
       details(tester),

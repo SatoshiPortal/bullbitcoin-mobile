@@ -27,6 +27,7 @@ import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_snapshot_view.dart';
 import 'package:bull_ark/src/views/ark_unavailable_view.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
+import 'package:bull_ui/pages.dart' show ArkVtxosPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
@@ -258,8 +259,15 @@ Future<void> frame(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-BullButton button(WidgetTester tester, String label) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+BullButton button(WidgetTester tester, String label) {
+  final translated = find.widgetWithText(BullButton, label);
+  return tester.widget<BullButton>(
+    translated.evaluate().isEmpty
+        ? find.widgetWithText(BullButton, label.toUpperCase())
+        : translated,
+  );
+}
+
 void openAccount(WidgetTester tester) => tester
     .widget<BullListRow>(find.widgetWithText(BullListRow, 'Ark wallet'))
     .onTap
@@ -588,7 +596,7 @@ void main() {
       expect(protective.enabled, false);
       protective.onVtxos();
       await frame(tester);
-      expect(find.text('VTXOS'), findsOneWidget);
+      expect(find.byType(ArkVtxosPage), findsOneWidget);
       expect(r.client.calls.where((c) => c != 'read'), isEmpty);
     },
   );

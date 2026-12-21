@@ -160,10 +160,17 @@ ArkExitRequestView exitScreen(
   savedDestination: savedDestination,
 );
 
-BullButton review(WidgetTester tester) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, 'Review exit'));
-BullButton reviewClaim(WidgetTester tester) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, 'Review claim'));
+BullButton action(WidgetTester tester, String label) {
+  final translated = find.widgetWithText(BullButton, label);
+  return tester.widget<BullButton>(
+    translated.evaluate().isEmpty
+        ? find.widgetWithText(BullButton, label.toUpperCase())
+        : translated,
+  );
+}
+
+BullButton review(WidgetTester tester) => action(tester, 'Review exit');
+BullButton reviewClaim(WidgetTester tester) => action(tester, 'Review claim');
 
 ArkHoldButton holdButton(WidgetTester tester) =>
     tester.widget<ArkHoldButton>(find.byType(ArkHoldButton));
@@ -385,7 +392,7 @@ void main() {
       await tester.pumpWidget(app(exitScreen(client, started: started)));
       await tester.pumpAndSettle();
       await openSheet(tester);
-      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
       expect(find.text('All eligible · 1 VTXO'), findsOneWidget);
       expect(find.text('bcrt1qse…ress9'), findsOneWidget);
       final request = client.requests.last;
@@ -508,7 +515,7 @@ void main() {
     await hold(tester, release: const Duration(milliseconds: 500));
     expect(client.submits, isEmpty);
     expect(find.text('Keep holding until the bar fills.'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
     expect(find.byType(ArkExitStartSheet), findsNothing);
     expect(client.submits, isEmpty);
@@ -609,9 +616,9 @@ void main() {
     await tester.pump();
     expect(find.text('Choose at least one VTXO.'), findsOneWidget);
     expect(find.text('Expires in 100 blocks'), findsOneWidget);
-    await tester.tap(find.text('Select all'));
+    await tester.tap(find.bySemanticsLabel('Select all'));
     await tester.pump();
     expect(find.text('Choose at least one VTXO.'), findsNothing);
-    expect(find.text('Clear all'), findsOneWidget);
+    expect(find.bySemanticsLabel('Clear all'), findsOneWidget);
   });
 }

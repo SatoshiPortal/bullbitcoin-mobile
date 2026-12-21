@@ -30,7 +30,7 @@ final class ArkVtxosCopy {
     required this.vtxosEmptyBody,
     required this.vtxosBoardToArk,
     required this.vtxos,
-    this.filterTooltip = '',
+    required this.filterTooltip,
   });
 }
 
@@ -40,8 +40,7 @@ class ArkVtxosPage extends StatelessWidget {
   final Widget? details;
   final VoidCallback onBack;
   final VoidCallback? onBoard;
-  final ValueChanged<int> onFilter;
-  final VoidCallback? onOpenFilters;
+  final VoidCallback onOpenFilters;
   final ValueChanged<String> onOpen;
 
   const ArkVtxosPage({
@@ -51,8 +50,7 @@ class ArkVtxosPage extends StatelessWidget {
     required this.details,
     required this.onBack,
     required this.onBoard,
-    required this.onFilter,
-    this.onOpenFilters,
+    required this.onOpenFilters,
     required this.onOpen,
   });
 
@@ -82,7 +80,7 @@ class ArkVtxosPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BullText(summary.total.toUpperCase(), role: BullTextRole.display),
+          BullText(summary.total, role: BullTextRole.display),
           const Gap(BullSpacing.xxs),
           BullText(
             detail == null
@@ -244,10 +242,7 @@ class ArkVtxosPage extends StatelessWidget {
   );
 
   Widget _listView(BuildContext context) {
-    final showFilter =
-        data.filters.isNotEmpty &&
-        onOpenFilters != null &&
-        copy.filterTooltip.isNotEmpty;
+    final showFilter = data.filters.isNotEmpty;
     final hasActiveFilter =
         showFilter && data.filters.any((f) => f.selected && f.index != 0);
     return Column(
@@ -380,23 +375,36 @@ class ArkVtxosFilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = filters.firstWhere(
-      (f) => f.selected,
-      orElse: () => filters.first,
-    );
+    void select(int index) {
+      onSelected(index);
+      Navigator.pop(context);
+    }
+
     return BullSheetContent(
       title: title,
-      body: BullSegmented(
-        items: {for (final f in filters) f.label},
-        initialValue: current.label,
-        onSelected: (label) {
-          final match = filters.firstWhere(
-            (f) => f.label == label,
-            orElse: () => current,
-          );
-          onSelected(match.index);
-          Navigator.pop(context);
-        },
+      body: BullListGroup(
+        children: [
+          for (final filter in filters)
+            Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: filter.label,
+              button: true,
+              enabled: true,
+              focusable: true,
+              selected: filter.selected,
+              inMutuallyExclusiveGroup: true,
+              onTap: () => select(filter.index),
+              child: BullListRow(
+                title: filter.label,
+                showChevron: false,
+                onTap: () => select(filter.index),
+                trailing: filter.selected
+                    ? const BullIcon(BullIcons.check, size: 20)
+                    : null,
+              ),
+            ),
+        ],
       ),
     );
   }

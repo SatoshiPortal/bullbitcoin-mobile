@@ -9,11 +9,13 @@ final class ArkInformationData {
 final class ArkInformationCopy {
   final String arkInfo;
   final String backgroundNotice;
+  final String copyLabel;
   final String copied;
 
   const ArkInformationCopy({
     required this.arkInfo,
     required this.backgroundNotice,
+    required this.copyLabel,
     required this.copied,
   });
 }
@@ -56,16 +58,21 @@ class ArkInformationPage extends StatelessWidget {
                         footer: section.footer,
                         items: [
                           for (final row in section.rows)
-                            if (row.copyValue case final copyVal?)
+                            if (row.copyValue case final value?)
                               BullDetailsTableItem(
                                 label: row.label,
-                                displayWidget: BullCopyValue(
-                                  value: copyVal,
+                                displayWidget: BullTextLink(
                                   text: row.displayValue,
                                   textAlign: TextAlign.end,
                                   semanticsLabel:
                                       '${row.label}: ${row.displayValue}',
-                                  copiedMessage: copy.copied,
+                                  onTap: () => BullIdentifierSheet.show(
+                                    context,
+                                    title: row.label,
+                                    value: value,
+                                    copyLabel: copy.copyLabel,
+                                    copiedMessage: copy.copied,
+                                  ),
                                 ),
                               )
                             else

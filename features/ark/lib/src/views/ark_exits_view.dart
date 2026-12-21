@@ -397,6 +397,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         exitSendOnChain: l10n.exitSendOnChain,
         exitDone: l10n.exitDone,
         claimTxid: l10n.claimTxid,
+        copyLabel: l10n.copy,
         copied: l10n.copied,
         steps: ArkExitStepsCopy(
           exitStepDoneSemantics: l10n.exitStepDoneSemantics,
@@ -487,7 +488,6 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       statusLabel: offerStatus ? loc.exitViewStatus : null,
       onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
       onBack: _closeDetails,
-      refreshLabel: loc.refresh,
       onRefresh: widget.onRefresh == null
           ? null
           : () async => _refresh(account),

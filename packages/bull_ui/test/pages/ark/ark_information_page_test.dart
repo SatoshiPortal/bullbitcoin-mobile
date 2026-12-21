@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,7 @@ void main() {
         copy: const ArkInformationCopy(
           arkInfo: 'Ark info',
           backgroundNotice: 'Background notice',
+          copyLabel: 'Copy',
           copied: 'Copied',
         ),
         onBack: () {},
@@ -48,8 +50,15 @@ void main() {
     expect(find.text('ark.example'), findsOneWidget);
     expect(find.bySemanticsLabel('Ark server: ark.example'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Ark server: ark.example'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Copy',
+      ),
+    );
     expect(clipboard, ['https://ark.example']);
+    await tester.pump();
     expect(find.text('Copied'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
   });

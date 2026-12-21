@@ -90,7 +90,11 @@ class ArkClaimRecoveryPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (data.loading && !showSkeleton) ...[
-                  const Center(child: BullLoader.small()),
+                  Semantics(
+                    label: copy.loadingLabel,
+                    liveRegion: true,
+                    child: const Center(child: BullLoader.small()),
+                  ),
                   const Gap(BullSpacing.sm),
                 ],
                 if (confirm != null)

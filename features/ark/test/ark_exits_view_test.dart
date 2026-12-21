@@ -19,6 +19,7 @@ import 'package:bull_ui/bull_ui.dart'
         ValueKey,
         VoidCallback,
         bullShortIdentifier;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CustomScrollView, Offset;
 import 'package:primitives/primitives.dart';
@@ -250,7 +251,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pump();
     expect(find.text('DONE'), findsNothing);
-    expect(find.text('Start emergency exit'), findsOneWidget);
+    expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
     expect(h.untouched, true);
   });
 
@@ -531,6 +532,18 @@ void main() {
   ) async {
     const txid =
         '9f2c4b7a1e0d3c5b8a6f4e2d1c0b9a8f7e6d5c4b3a291807f6e5d4c3b2a19087';
+    final clipboard = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.arguments case {'text': final String value}
+          when call.method == 'Clipboard.setData') {
+        clipboard.add(value);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     await tester.pumpWidget(
       app(
         Harness(
@@ -866,7 +879,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
 
       await openDetail(tester);
       await tester.tap(find.text('DETAILS'));
@@ -874,7 +887,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(ArkExitSteps), findsNothing);
-      expect(find.text('Start emergency exit'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start emergency exit'), findsOneWidget);
       // Reopened, the exit opens on its status again.
       await openDetail(tester);
       expect(find.byType(BullPaymentTransition), findsOneWidget);
@@ -982,6 +995,9 @@ void main() {
                   'Échec',
                 },
         );
+        for (final status in statuses) {
+          expect(find.text(status), findsOneWidget);
+        }
       }
     },
   );

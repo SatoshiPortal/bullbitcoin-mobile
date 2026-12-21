@@ -91,6 +91,7 @@ pages/ark_frame.dart	copyLabel	fixture-logic
 pages/ark_frame.dart	countLabel	fixture-logic
 pages/ark_frame.dart	doneLabel	fixture-logic
 pages/ark_frame.dart	emergencyOnlyTitle	fixture-logic
+pages/ark_frame.dart	explorerLabel	fixture-logic
 pages/ark_frame.dart	exitFeesTitle	fixture-logic
 pages/ark_frame.dart	exitListTitle	fixture-logic
 pages/ark_frame.dart	hint	fixture-logic
@@ -98,7 +99,6 @@ pages/ark_frame.dart	label	fixture-logic
 pages/ark_frame.dart	loadingLabel	fixture-logic
 pages/ark_frame.dart	message	fixture-logic
 pages/ark_frame.dart	movementDetailsTitle	fixture-logic
-pages/ark_frame.dart	refreshLabel	fixture-logic
 pages/ark_frame.dart	setState	fixture-logic
 pages/ark_frame.dart	settingsOffTitle	fixture-logic
 pages/ark_frame.dart	shareLabel	fixture-logic

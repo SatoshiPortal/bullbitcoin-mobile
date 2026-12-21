@@ -41,7 +41,7 @@ void main() {
     expect(find.text('200,000 sats'), findsOneWidget);
     expect(find.text('Minimum: 1,000 sats'), findsOneWidget);
     expect(find.bySemanticsLabel('Continue'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.bySemanticsLabel('Continue'));
     expect(actions, 1);
   });
 }

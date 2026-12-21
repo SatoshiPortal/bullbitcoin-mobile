@@ -35,6 +35,7 @@ final class ArkExitsCopy {
   final String exitSendOnChain;
   final String exitDone;
   final String claimTxid;
+  final String copyLabel;
   final String copied;
   final ArkExitStepsCopy steps;
 
@@ -52,6 +53,7 @@ final class ArkExitsCopy {
     required this.exitSendOnChain,
     required this.exitDone,
     required this.claimTxid,
+    required this.copyLabel,
     required this.copied,
     required this.steps,
   });
@@ -88,17 +90,22 @@ class ArkExitsPage extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
+            BullSpacing.page,
             BullSpacing.xs,
-            BullSpacing.md,
+            BullSpacing.page,
             BullSpacing.lg,
           ),
           child: detail == null
               ? BullButton.primary(
                   label: copy.startEmergencyExit,
+                  uppercase: true,
                   onPressed: data.available ? onNewExit : null,
                 )
-              : BullButton.primary(label: copy.exitDone, onPressed: onBack),
+              : BullButton.primary(
+                  label: copy.exitDone,
+                  uppercase: true,
+                  onPressed: onBack,
+                ),
         ),
       ),
       body: SafeArea(
@@ -198,19 +205,22 @@ class ArkExitsPage extends StatelessWidget {
       if (detail.claimTxid case final txid?) ...[
         const Gap(BullSpacing.md),
         BullDetailsTable(
+          framed: false,
           items: [
             BullDetailsTableItem(
               label: copy.claimTxid,
-              displayValue: txid.full,
-              copyValue: txid.full,
-              copiedMessage: copy.copied,
-              displayWidget: BullText(
-                txid.short,
-                role: BullTextRole.body,
-                fontWeight: FontWeight.w500,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              displayWidget: BullTextLink(
+                text: txid.short,
+                semanticsLabel: '${copy.claimTxid}: ${txid.short}',
                 textAlign: TextAlign.end,
+                onTap: () => BullIdentifierSheet.show(
+                  context,
+                  title: copy.claimTxid,
+                  value: txid.full,
+                  copyLabel: copy.copyLabel,
+                  copiedMessage: copy.copied,
+                  splitTransactionId: true,
+                ),
               ),
             ),
           ],

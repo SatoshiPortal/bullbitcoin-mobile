@@ -8,6 +8,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
+void _inert() {}
+
 /// The Ark routes render from deterministic observations, never a native Ark
 /// client or a real payment. Only fixture editing and navigation live here.
 class ArkFrame extends StatelessWidget {
@@ -399,6 +401,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
       exitSendOnChain: 'Send on-chain',
       exitDone: 'Done',
       claimTxid: 'Claim transaction',
+      copyLabel: 'Copy',
       copied: _copied,
       steps: _exitCopy,
     ),
@@ -448,7 +451,6 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     ),
     doneLabel: 'Done',
     onBack: () => setState(() => _exitDetails = false),
-    refreshLabel: 'Refresh',
     onRefresh: simulateAtlasRefresh,
     refreshKey: _exitRefresh,
   );
@@ -527,6 +529,7 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
     copy: const ArkInformationCopy(
       arkInfo: 'Ark info',
       backgroundNotice: 'Open Ark from time to time so your VTXOs are renewed before they expire.',
+      copyLabel: 'Copy',
       copied: 'Copied to clipboard',
     ),
     onBack: () => AtlasLink.back(context),
@@ -784,12 +787,20 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
                   displayValue: _vtxoDisplay,
                   copyValue: _vtxo,
                   copiedMessage: 'VTXO ID copied',
+                  copyLabel: 'Copy',
+                  shareLabel: 'Share',
+                  onShare: _inert,
                 ),
                 ArkVtxoDetailRowData(
                   label: 'Anchor point',
                   displayValue: _vtxoDisplay,
                   copyValue: _vtxo,
                   copiedMessage: 'Anchor point copied',
+                  copyLabel: 'Copy',
+                  shareLabel: 'Share',
+                  onShare: _inert,
+                  explorerLabel: 'View in explorer',
+                  onExplorer: _inert,
                 ),
               ],
             ),
@@ -803,7 +814,6 @@ class _ArkRouteFixtureState extends State<ArkRouteFixture> {
         : null,
     onBack: () => AtlasLink.back(context),
     onBoard: () => AtlasLink.open(context, 'ark-board'),
-    onFilter: (index) => setState(() => _filter = index),
     onOpenFilters: () => ArkVtxosFilterSheet.show(
       context,
       title: 'Filter',

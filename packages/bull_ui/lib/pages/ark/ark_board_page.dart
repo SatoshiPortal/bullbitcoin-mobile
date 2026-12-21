@@ -66,7 +66,11 @@ class ArkBoardPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (data.busy) ...[
-                  const Center(child: BullLoader.small()),
+                  Semantics(
+                    label: data.loadingLabel,
+                    liveRegion: true,
+                    child: const Center(child: BullLoader.small()),
+                  ),
                   const Gap(BullSpacing.sm),
                 ],
                 BullActionStack(

@@ -3,8 +3,9 @@ import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullCopyValue,
         BullDetailsTable,
+        BullIdentifierSheet,
+        BullTextLink,
         BullDetailsTableItem,
         BullInfoBar,
         BullTopBar,
@@ -14,6 +15,7 @@ import 'package:bull_ui/bull_ui.dart'
         Navigator,
         ValueKey,
         VoidCallback;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigatorState;
 import 'package:primitives/primitives.dart';
@@ -131,7 +133,7 @@ void main() {
     );
     expect(find.textContaining('Total in Ark'), findsOneWidget);
     // The expired VTXO is not counted as funds in Ark.
-    expect(find.text('3,300 SATS'), findsOneWidget);
+    expect(find.text('3,300 sats'), findsOneWidget);
     expect(
       find.textContaining('3 VTXOs · Next expiry in ~3 days'),
       findsOneWidget,
@@ -157,8 +159,7 @@ void main() {
       ),
       [],
     );
-    expect(find.text('2,000 SATS'), findsOneWidget);
-    expect(find.text('2,000 sats'), findsOneWidget);
+    expect(find.text('2,000 sats'), findsNWidgets(2));
     expect(find.text('19,670 sats'), findsNothing);
     expect(
       find.textContaining('1 VTXO · Next expiry in ~13 days'),
@@ -205,7 +206,7 @@ void main() {
       ),
       [],
     );
-    expect(find.text('UNAVAILABLE'), findsOneWidget);
+    expect(find.text('Unavailable'), findsOneWidget);
     expect(find.text('1,234 sats'), findsNWidgets(2));
   });
 
@@ -296,7 +297,7 @@ void main() {
           ),
         )
         .singleWhere((item) => item.label == 'VTXO ID');
-    expect((idRow.displayWidget as BullCopyValue).value, id);
+    expect((idRow.displayWidget as BullTextLink).text, 'a3f9c2e8…71e0:1');
     expect(
       find.text(
         'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
@@ -311,6 +312,44 @@ void main() {
     ]);
     expect(() => calls.single.add('not-selected'), throwsUnsupportedError);
   });
+
+  testWidgets(
+    'a VTXO ID opens a sheet that copies the exact production value',
+    (tester) async {
+      const id =
+          'a3f9c2e800000000000000000000000000000000000000000000000071e0:1';
+      final clipboard = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String value}
+            when call.method == 'Clipboard.setData') {
+          clipboard.add(value);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await paint(tester, view(values: [coin(id)]), []);
+
+      await open(tester, id);
+      await tester.tap(find.bySemanticsLabel('VTXO ID: a3f9c2e8…71e0:1'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, id);
+      expect(sheet.copyLabel, 'Copy');
+      expect(sheet.onShare, isNotNull);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == 'Copy',
+        ),
+      );
+      expect(clipboard, [id]);
+      await tester.pump(const Duration(seconds: 4));
+    },
+  );
 
   testWidgets('spent VTXOs are never listed or counted', (tester) async {
     await paint(
@@ -602,7 +641,7 @@ void main() {
     expect(find.text('Unavailable'), findsNothing);
     expect(find.byType(BullInfoBar), findsNothing);
     expect(find.text('Locked'), findsOneWidget);
-    expect(find.text('2,468 SATS'), findsOneWidget);
+    expect(find.text('2,468 sats'), findsOneWidget);
   });
 
   testWidgets('the empty state sits in the middle of the space under filters', (

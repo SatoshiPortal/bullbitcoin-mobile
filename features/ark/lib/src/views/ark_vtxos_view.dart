@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
@@ -252,6 +253,11 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       _VtxoKind.expiring => l10n.vtxosExpiring,
       _ => _rowStatus(l10n, vtxo),
     };
+    final anchor = vtxo.anchor;
+    final anchorSeparator = anchor?.lastIndexOf(':') ?? -1;
+    final anchorTransaction = anchor != null && anchorSeparator > 0
+        ? anchor.substring(0, anchorSeparator)
+        : null;
     final note = switch (kind) {
       // "Renewing" above says it all; the round needs nothing from the user.
       _ when renewing => null,
@@ -318,6 +324,13 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
             displayValue: _short(vtxo.id),
             copyValue: vtxo.id,
             copiedMessage: l10n.vtxosIdCopied,
+            copyLabel: l10n.copy,
+            shareLabel: l10n.detailsShare,
+            onShare: AddressIdentifierSheet.shareAction(
+              context,
+              address: vtxo.id,
+              failureMessage: l10n.unavailable,
+            ),
           ),
           ArkVtxoDetailRowData(
             label: l10n.vtxosAnchorPoint,
@@ -327,6 +340,27 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
             },
             copyValue: vtxo.anchor,
             copiedMessage: l10n.vtxosAnchorCopied,
+            copyLabel: l10n.copy,
+            shareLabel: l10n.detailsShare,
+            onShare: switch (vtxo.anchor) {
+              final value? => AddressIdentifierSheet.shareAction(
+                context,
+                address: value,
+                failureMessage: l10n.unavailable,
+              ),
+              null => null,
+            },
+            explorerLabel: anchorTransaction == null
+                ? null
+                : l10n.detailsViewInExplorer,
+            onExplorer: anchorTransaction == null
+                ? null
+                : AddressIdentifierSheet.transactionExplorerAction(
+                    context,
+                    transactionId: anchorTransaction,
+                    network: snapshot.account.network,
+                    failureMessage: l10n.unavailable,
+                  ),
           ),
         ],
       ),
@@ -436,8 +470,6 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         details: details == null ? null : _details(l10n, details),
         onBack: () => Navigator.maybePop(context),
         onBoard: widget.onBoard,
-        onFilter: (index) =>
-            setState(() => _filter = _VtxoFilter.values[index]),
         onOpenFilters: () => ArkVtxosFilterSheet.show(
           context,
           title: l10n.vtxosFilter,

@@ -23,12 +23,7 @@ void main() {
           failure: null,
           outcome: null,
         ),
-        copy: const ArkClaimRecoveryCopy(
-          signedClaimRecovery: 'Signed claim recovery',
-          reannounceSignedClaim: 'Reannounce claim',
-          refresh: 'Refresh',
-          loadingLabel: 'Loading Ark',
-        ),
+        copy: _copy,
         onBack: () {},
         onRefresh: () {},
         onConfirm: () => actions++,
@@ -39,4 +34,53 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Reannounce claim'));
     expect(actions, 1);
   });
+
+  for (final (description, confirm, refresh) in [
+    ('with confirm and refresh', true, true),
+    ('with refresh only', false, true),
+    ('without confirm or refresh', false, false),
+  ]) {
+    testWidgets('the loading footer stays labelled $description', (
+      tester,
+    ) async {
+      await mountArk(
+        tester,
+        ArkClaimRecoveryPage(
+          data: ArkClaimRecoveryData(
+            rows: const [
+              BullDetailsTableItem(label: 'Claim txid', displayValue: 'claim'),
+            ],
+            loading: true,
+            failure: null,
+            outcome: refresh ? 'Completed' : null,
+          ),
+          copy: _copy,
+          onBack: () {},
+          onRefresh: () {},
+          onConfirm: confirm ? () {} : null,
+        ),
+      );
+
+      expect(find.byType(BullLoader), findsOneWidget);
+      final loader = tester
+          .widgetList<Semantics>(find.byType(Semantics))
+          .singleWhere((node) => node.properties.label == 'Loading Ark');
+      expect(loader.properties.liveRegion, isTrue);
+      expect(
+        find.bySemanticsLabel('Reannounce claim'),
+        confirm ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel('Refresh'),
+        refresh ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 }
+
+const _copy = ArkClaimRecoveryCopy(
+  signedClaimRecovery: 'Signed claim recovery',
+  reannounceSignedClaim: 'Reannounce claim',
+  refresh: 'Refresh',
+  loadingLabel: 'Loading Ark',
+);

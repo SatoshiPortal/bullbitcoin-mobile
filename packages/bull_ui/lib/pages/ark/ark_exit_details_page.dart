@@ -13,7 +13,6 @@ class ArkExitDetailsPage extends StatelessWidget {
   final String? statusLabel;
   final VoidCallback? onStatus;
   final VoidCallback onBack;
-  final String refreshLabel;
   final Future<void> Function()? onRefresh;
   final GlobalKey<BullRefreshIndicatorState>? refreshKey;
 
@@ -29,7 +28,6 @@ class ArkExitDetailsPage extends StatelessWidget {
     this.statusLabel,
     this.onStatus,
     required this.onBack,
-    required this.refreshLabel,
     required this.onRefresh,
     this.refreshKey,
   });

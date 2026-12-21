@@ -21,11 +21,10 @@ class ArkSendEntryButton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BullText(account.serverIdentity, style: null),
-          BullButton.big(
+          BullButton.primary(
             label: l10n.sendFromArkAccount(account.parent.hex),
+            uppercase: true,
             onPressed: onPressed,
-            bgColor: context.bull.primary,
-            textColor: context.bull.onPrimary,
           ),
         ],
       ),

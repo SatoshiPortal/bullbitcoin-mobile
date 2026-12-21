@@ -93,72 +93,33 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                   framed: false,
                   items: [
                     for (final row in data.rows)
-                      if (row.copyValue case final copyVal?
-                          when row.copiedMessage.isNotEmpty)
-                        if (row.copyLabel case final copyLbl?)
-                          if (row.shareLabel case final shareLbl?)
-                            if (row.onShare case final shareFn?)
-                              BullDetailsTableItem(
-                                label: row.label,
-                                displayWidget: BullTextLink(
-                                  text: row.displayValue,
-                                  textAlign: TextAlign.end,
-                                  semanticsLabel:
-                                      '${row.label}: ${row.displayValue}',
-                                  onTap: () => BullIdentifierSheet.show(
-                                    context,
-                                    title: row.label,
-                                    value: copyVal,
-                                    copyLabel: copyLbl,
-                                    copiedMessage: row.copiedMessage,
-                                    shareLabel: shareLbl,
-                                    onShare: shareFn,
-                                    explorerLabel: row.explorerLabel,
-                                    onExplorer: row.onExplorer,
-                                  ),
-                                ),
-                              )
-                            else
-                              BullDetailsTableItem(
-                                label: row.label,
-                                displayWidget: BullCopyValue(
-                                  value: copyVal,
-                                  text: row.displayValue,
-                                  textAlign: TextAlign.end,
-                                  semanticsLabel:
-                                      '${row.label}: ${row.displayValue}',
-                                  copiedMessage: row.copiedMessage,
-                                ),
-                              )
-                          else
-                            BullDetailsTableItem(
-                              label: row.label,
-                              displayWidget: BullCopyValue(
-                                value: copyVal,
-                                text: row.displayValue,
-                                textAlign: TextAlign.end,
-                                semanticsLabel:
-                                    '${row.label}: ${row.displayValue}',
-                                copiedMessage: row.copiedMessage,
-                              ),
-                            )
-                        else
+                      switch ((row.copyValue, row.copyLabel)) {
+                        (final String value, final String copyLabel) =>
                           BullDetailsTableItem(
                             label: row.label,
-                            displayWidget: BullCopyValue(
-                              value: copyVal,
+                            displayWidget: BullTextLink(
                               text: row.displayValue,
                               textAlign: TextAlign.end,
                               semanticsLabel:
                                   '${row.label}: ${row.displayValue}',
-                              copiedMessage: row.copiedMessage,
+                              onTap: () => BullIdentifierSheet.show(
+                                context,
+                                title: row.label,
+                                value: value,
+                                copyLabel: copyLabel,
+                                copiedMessage: row.copiedMessage,
+                                shareLabel: row.shareLabel,
+                                onShare: row.onShare,
+                                explorerLabel: row.explorerLabel,
+                                onExplorer: row.onExplorer,
+                              ),
                             ),
-                          )
-                      else
-                        BullDetailsTableItem(
+                          ),
+                        _ => BullDetailsTableItem(
                           label: row.label,
                           displayValue: row.displayValue,
                         ),
+                      },
                   ],
                 ),
                 if (data.note case final note?) ...[

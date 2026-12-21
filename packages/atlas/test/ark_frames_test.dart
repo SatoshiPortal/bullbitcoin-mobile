@@ -1,5 +1,6 @@
 import 'package:atlas/frames/ark_demo.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullFeeSheet;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullFeeSheet, BullIdentifierSheet;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -272,7 +273,15 @@ void main() {
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
+      final sheet = tester.widget<BullIdentifierSheet>(
+        find.byType(BullIdentifierSheet),
+      );
+      expect(sheet.value, id.copyValue);
+      expect(sheet.onShare, isNotNull);
+      expect(sheet.onExplorer, isNotNull);
+      await tester.tap(_button('Copy'));
       expect(clipboard(), id.copyValue);
+      await tester.pump();
       expect(find.text('Anchor point copied'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
