@@ -11,9 +11,16 @@ typedef SwapWalletOption<T> = ({
   int? balanceSats,
 });
 
-String _swapBalanceText(BitcoinUnit unit, int sats) => unit == BitcoinUnit.sats
-    ? FormatAmount.sats(sats)
-    : FormatAmount.btc(ConvertAmount.satsToBtc(sats));
+/// A wallet balance, kept private while amounts are hidden or unavailable.
+String _swapBalanceText(BuildContext context, BitcoinUnit unit, int sats) {
+  final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+  if (preferences == null || !preferences.isReady || preferences.hideAmounts) {
+    return BullUiLocalizations.of(context).amountHidden;
+  }
+  return unit == BitcoinUnit.sats
+      ? FormatAmount.sats(sats)
+      : FormatAmount.btc(ConvertAmount.satsToBtc(sats));
+}
 
 class SwapFormErrorContent extends StatelessWidget {
   final String message;
@@ -334,7 +341,7 @@ class SwapWalletPairField<T> extends StatelessWidget {
             value: wallet.value,
             label: wallet.name,
             subtitle: switch (wallet.balanceSats) {
-              final sats? => _swapBalanceText(unit, sats),
+              final sats? => _swapBalanceText(context, unit, sats),
               null => null,
             },
             leading: BullWalletBadge(kind: wallet.badge, size: 28),
@@ -385,7 +392,7 @@ class SwapWalletPairField<T> extends StatelessWidget {
             directionLabel: sourceLabel,
             name: fromOption?.name,
             balance: switch (fromOption?.balanceSats) {
-              final sats? => _swapBalanceText(unit, sats),
+              final sats? => _swapBalanceText(context, unit, sats),
               null => null,
             },
             badge: fromOption?.badge,
@@ -406,7 +413,7 @@ class SwapWalletPairField<T> extends StatelessWidget {
                   directionLabel: destinationLabel,
                   name: toOption?.name,
                   balance: switch (toOption?.balanceSats) {
-                    final sats? => _swapBalanceText(unit, sats),
+                    final sats? => _swapBalanceText(context, unit, sats),
                     null => null,
                   },
                   badge: toOption?.badge,
@@ -600,7 +607,7 @@ class SwapAvailableBalance extends StatelessWidget {
           // that is a failure, said plainly rather than shown as a load that
           // never ends.
           switch (sats) {
-            final sats? => _swapBalanceText(unit, sats),
+            final sats? => _swapBalanceText(context, unit, sats),
             null when loading => '…',
             null => copy.swapWalletLoadFailed,
           },

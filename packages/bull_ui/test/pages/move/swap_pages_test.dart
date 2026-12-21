@@ -12,6 +12,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullSwapAmountShimmer,
         BullUiLocalizations,
+        BullWalletBadgeKind,
         bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -982,12 +983,14 @@ void main() {
       bool loading = false,
     }) => tester.pumpWidget(
       _app(
-        Scaffold(
-          body: SwapAvailableBalance(
-            unit: unit,
-            sats: sats,
-            loading: loading,
-            onMax: () {},
+        _shownAmounts(
+          Scaffold(
+            body: SwapAvailableBalance(
+              unit: unit,
+              sats: sats,
+              loading: loading,
+              onMax: () {},
+            ),
           ),
         ),
       ),
@@ -1011,5 +1014,78 @@ void main() {
       );
       expect(find.text(copy.swapWalletLoadFailed), findsOneWidget);
     });
+  });
+
+  group('swap form balances follow the hide setting', () {
+    for (final (hide, ready, visible) in [
+      (false, true, true),
+      (true, true, false),
+      (false, false, false),
+    ]) {
+      testWidgets('hidden=$hide ready=$ready shows the balances: $visible', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _app(
+            BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: BitcoinUnit.sats,
+                hideAmounts: hide,
+                isReady: ready,
+              ),
+              writeUnit: (_) async => true,
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    SwapWalletPairField<String>(
+                      unit: BitcoinUnit.sats,
+                      selectedFrom: 'btc',
+                      fromWallets: const [
+                        (
+                          value: 'btc',
+                          name: 'Secure Bitcoin',
+                          badge: BullWalletBadgeKind.bitcoin,
+                          balanceSats: 340000,
+                        ),
+                      ],
+                      onFromChanged: (_) {},
+                      selectedTo: 'liquid',
+                      toWallets: const [
+                        (
+                          value: 'liquid',
+                          name: 'Instant payments',
+                          badge: BullWalletBadgeKind.liquid,
+                          balanceSats: 275000,
+                        ),
+                      ],
+                      onToChanged: (_) {},
+                    ),
+                    SwapAvailableBalance(
+                      unit: BitcoinUnit.sats,
+                      sats: 340000,
+                      loading: false,
+                      onMax: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        for (final sats in [340000, 275000]) {
+          expect(
+            find.text(FormatAmount.sats(sats)),
+            visible ? findsWidgets : findsNothing,
+          );
+        }
+        final copy = BullUiLocalizations.of(
+          tester.element(find.byType(SwapAvailableBalance)),
+        );
+        expect(
+          find.text(copy.amountHidden),
+          visible ? findsNothing : findsWidgets,
+        );
+      });
+    }
   });
 }
