@@ -30,11 +30,62 @@ const Set<String> _platformOnlyLibraries = {
   'dart:mirrors',
 };
 
-/// `import`/`export` directives with their URI, one match per directive.
-final _directive = RegExp(
-  r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
-  multiLine: true,
+/// `import`/`export` directives up to their terminating semicolon, including
+/// any conditional configuration clauses (`if (...) '...'`).
+final _directiveStatement = RegExp(
+  r'''(?:^|\n)\s*(?:import|export)\s+([^;]+);''',
 );
+
+final _quotedUri = RegExp(r'''['"]([^'"]+)['"]''');
+
+/// Extracts all URIs (primary and conditional) from `import`/`export`
+/// directives in [source] and returns boundary violations for [relativePosix].
+List<String> _checkPageDirectives(String relativePosix, String source) {
+  final offenders = <String>[];
+  for (final stmt in _directiveStatement.allMatches(source)) {
+    final body = stmt.group(1) ?? '';
+    for (final uriMatch in _quotedUri.allMatches(body)) {
+      final rawUri = uriMatch.group(1) ?? '';
+      if (rawUri.startsWith('dart:')) {
+        if (_platformOnlyLibraries.contains(rawUri)) {
+          offenders.add('$relativePosix imports $rawUri');
+        }
+        continue;
+      }
+
+      final String canonicalUri;
+      if (rawUri.startsWith('package:')) {
+        canonicalUri = rawUri;
+      } else {
+        final resolved = p.posix.normalize(
+          p.posix.join(p.posix.dirname(relativePosix), rawUri),
+        );
+        if (resolved.startsWith('lib/')) {
+          canonicalUri = 'package:bull_ui/${resolved.substring('lib/'.length)}';
+        } else {
+          continue;
+        }
+      }
+
+      final name = canonicalUri.substring('package:'.length).split('/').first;
+      if (name == 'bull_ui') {
+        final isInternal =
+            canonicalUri.startsWith('package:bull_ui/src/') ||
+            canonicalUri == 'package:bull_ui/app_theme.dart';
+        if (isInternal &&
+            !_fmInternalImportAllowlist.contains(relativePosix) &&
+            !_deferredUntilFmBarrelExport.contains(relativePosix)) {
+          offenders.add('$relativePosix imports internal $canonicalUri');
+        }
+        continue;
+      }
+      if (!_allowedPackages.contains(name)) {
+        offenders.add('$relativePosix imports package:$name/...');
+      }
+    }
+  }
+  return offenders;
+}
 
 /// Pages currently modified by active Field Manual PRs (#3889, #3891, #3890).
 /// Remove an entry once its owning PR cleans up its boundary import. This is
@@ -54,6 +105,7 @@ const Set<String> _deferredUntilFmBarrelExport = {
   'lib/pages/coins/coins_page.dart',
   'lib/pages/exchange/exchange_dashboard_page.dart',
   'lib/pages/tools/price_chart_content.dart',
+  'lib/pages/transactions/transaction_history_page.dart',
 };
 
 void main() {
@@ -94,32 +146,10 @@ void main() {
     final offenders = <String>[];
     for (final file in pages.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
-      final relative = p.relative(file.path, from: packageRoot);
-      for (final match in _directive.allMatches(file.readAsStringSync())) {
-        final uri = match.group(1) ?? '';
-        if (uri.startsWith('dart:')) {
-          if (_platformOnlyLibraries.contains(uri)) {
-            offenders.add('$relative imports $uri');
-          }
-          continue;
-        }
-        if (!uri.startsWith('package:')) continue;
-        final name = uri.substring('package:'.length).split('/').first;
-        if (name == 'bull_ui') {
-          final isInternal =
-              uri.startsWith('package:bull_ui/src/') ||
-              uri == 'package:bull_ui/app_theme.dart';
-          if (isInternal &&
-              !_fmInternalImportAllowlist.contains(relative) &&
-              !_deferredUntilFmBarrelExport.contains(relative)) {
-            offenders.add('$relative imports internal $uri');
-          }
-          continue;
-        }
-        if (!_allowedPackages.contains(name)) {
-          offenders.add('$relative imports package:$name/...');
-        }
-      }
+      final relative = p
+          .relative(file.path, from: packageRoot)
+          .replaceAll(Platform.pathSeparator, '/');
+      offenders.addAll(_checkPageDirectives(relative, file.readAsStringSync()));
     }
 
     expect(
@@ -132,4 +162,34 @@ void main() {
           'pass its result in:\n${offenders.join('\n')}',
     );
   });
+
+  test(
+    'resolves relative and conditional imports while allowing public barrel',
+    () {
+      const page = 'lib/pages/settings/sample_page.dart';
+      expect(
+        _checkPageDirectives(
+          page,
+          "import '../../src/theme/bull_theme.dart';\n",
+        ),
+        contains(
+          '$page imports internal package:bull_ui/src/theme/bull_theme.dart',
+        ),
+      );
+      expect(
+        _checkPageDirectives(
+          page,
+          "import '../../bull_ui.dart' if (dart.library.io) '../../app_theme.dart';\n",
+        ),
+        contains('$page imports internal package:bull_ui/app_theme.dart'),
+      );
+      expect(
+        _checkPageDirectives(
+          page,
+          "import '../../bull_ui.dart';\nimport 'package:bull_ui/bull_ui.dart';\n",
+        ),
+        isEmpty,
+      );
+    },
+  );
 }
