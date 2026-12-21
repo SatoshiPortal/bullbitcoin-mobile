@@ -242,4 +242,73 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'reduced motion keeps indeterminate semantics and zero transient callbacks',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          wrapWithTheme(
+            const MediaQuery(
+              data: MediaQueryData(disableAnimations: true),
+              child: BullFadingLinearProgress(
+                key: key,
+                trigger: true,
+                duration: duration,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final barFinder = find.descendant(
+          of: find.byKey(key),
+          matching: find.byType(LinearProgressIndicator),
+        );
+        final bar = tester.widget<LinearProgressIndicator>(barFinder);
+        expect(bar.value, isNull);
+        expect(tester.getSemantics(barFinder).value, isEmpty);
+        expect(tester.binding.transientCallbackCount, 0);
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'defers onHidden when duration is zero so ancestor setState is safe',
+    (tester) async {
+      var hiddenCount = 0;
+      late StateSetter setParentState;
+      var trigger = true;
+
+      await tester.pumpWidget(
+        wrapWithTheme(
+          StatefulBuilder(
+            builder: (context, setState) {
+              setParentState = setState;
+              return BullFadingLinearProgress(
+                key: key,
+                trigger: trigger,
+                duration: Duration.zero,
+                onHidden: () {
+                  hiddenCount++;
+                  setState(() {});
+                },
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+
+      setParentState(() => trigger = false);
+      await tester.pump();
+      await tester.pump();
+
+      expect(hiddenCount, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
