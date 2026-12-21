@@ -1,4 +1,3 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
@@ -123,7 +122,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.error_outline,
-                      color: context.appColors.error,
+                      color: context.bull.error,
                       size: 20,
                     ),
                     const Gap(BullSpacing.xs),
@@ -143,7 +142,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
   Widget _errorText(BuildContext context, String message) => BullText(
     message,
     style: context.bullType.body,
-    color: context.appColors.error,
+    color: context.bull.error,
   );
 
   /// Prototype `st-broadcast` footer: three borderless sources in one row

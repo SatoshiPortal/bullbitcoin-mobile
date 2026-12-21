@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 void showSettingsFeedback(BuildContext context, {required String message}) =>
@@ -132,7 +131,7 @@ class _ErrorReportingConsent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 24),
-            Icon(Icons.bug_report, size: 48, color: context.appColors.primary),
+            Icon(Icons.bug_report, size: 48, color: context.bull.primary),
             const SizedBox(height: 16),
             Semantics(
               header: true,
@@ -150,7 +149,7 @@ class _ErrorReportingConsent extends StatelessWidget {
               Text(
                 paragraph.text,
                 style: context.bullType.body.copyWith(
-                  color: context.appColors.secondary.withValues(alpha: 0.7),
+                  color: context.bull.secondary.withValues(alpha: 0.7),
                   fontWeight: paragraph.emphasized ? FontWeight.bold : null,
                 ),
                 textAlign: TextAlign.justify,

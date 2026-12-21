@@ -219,6 +219,7 @@ export 'src/feedback/bull_async_status.dart';
 export 'src/feedback/bull_fading_linear_progress.dart';
 export 'src/feedback/bull_refresh_indicator.dart'
     show BullPullableBody, BullRefreshIndicator, BullRefreshIndicatorState;
+export 'src/feedback/nfc_polling_animation.dart';
 export 'src/feedback/bull_shimmer.dart';
 export 'src/feedback/bull_loader.dart';
 export 'src/feedback/bull_success_animation.dart';
