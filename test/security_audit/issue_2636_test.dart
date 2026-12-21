@@ -21,7 +21,7 @@ void main() {
 
       final qr = File('features/wallet_import/lib/src/watch_only_qr.dart')
           .readAsStringSync();
-      expect(qr, contains('return Ok(choice);'));
+      expect(qr, contains('return Ok(choice?.descriptor);'));
       expect(
         qr,
         contains(
