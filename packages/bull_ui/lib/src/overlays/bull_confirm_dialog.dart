@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// Yes/no confirmation in the kit's [BullDialog] shell: a title, a message and
 /// a secondary cancel button and a primary confirmation button.
-/// [destructive] remains accepted for compatibility during migration.
 ///
 /// The kit has no localisation, so every label comes translated from the
 /// caller.
@@ -19,14 +18,12 @@ class BullConfirmDialog extends StatelessWidget {
     required this.message,
     required this.confirmLabel,
     required this.cancelLabel,
-    this.destructive = false,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
   final String cancelLabel;
-  final bool destructive;
 
   /// Shows the dialog and completes with `true` only when the user confirms;
   /// cancelling or dismissing it completes with `false`. With [isDismissible]
@@ -37,7 +34,6 @@ class BullConfirmDialog extends StatelessWidget {
     required String message,
     required String confirmLabel,
     required String cancelLabel,
-    bool destructive = false,
     bool isDismissible = true,
   }) async {
     final confirmed = await BullDialog.show<bool>(
@@ -48,7 +44,6 @@ class BullConfirmDialog extends StatelessWidget {
         message: message,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
-        destructive: destructive,
       ),
     );
     return confirmed ?? false;

@@ -261,7 +261,6 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
           : 'Are you sure you want to delete this custom mempool server? The default server will be used instead.',
       confirmLabel: 'Delete',
       cancelLabel: 'Cancel',
-      destructive: true,
     );
     if (!mounted || !confirmed) return;
     setState(() {

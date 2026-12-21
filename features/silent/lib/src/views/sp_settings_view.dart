@@ -247,7 +247,6 @@ Future<void> _deleteWallet(
     title: context.silentLoc.silentDeleteWalletTitle,
     content: context.silentLoc.silentDeleteWalletContent,
     confirmLabel: context.silentLoc.delete,
-    destructive: true,
   );
   if (!confirmed || !context.mounted) return;
   final deleted = await context.read<SpCubit>().revokeWallet();
@@ -290,12 +289,10 @@ Future<bool> _confirm(
   required String title,
   required String content,
   required String confirmLabel,
-  bool destructive = false,
 }) => BullConfirmDialog.show(
   context,
   title: title,
   message: content,
   confirmLabel: confirmLabel,
   cancelLabel: context.silentLoc.cancel,
-  destructive: destructive,
 );
