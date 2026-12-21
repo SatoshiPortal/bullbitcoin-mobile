@@ -1,9 +1,9 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:scanning/scanning.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullThemeX, BullTypographyX;
 
 /// Callback for the raw text detected from a QR code.
 typedef OnScannedPaymentRequestCallback = void Function(String raw);
@@ -33,7 +33,7 @@ class _FullScreenScannerState extends State<FullScreenScannerView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: context.appColors.secondaryFixedDim,
+      backgroundColor: context.bull.onSurfaceFixed,
       body: Stack(
         fit: .expand,
         children: [
@@ -59,10 +59,11 @@ class _FullScreenScannerState extends State<FullScreenScannerView> {
             right: 0,
             child: Center(
               child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: context.mounted ? () => context.pop() : null,
                 icon: Icon(
                   CupertinoIcons.xmark_circle,
-                  color: context.appColors.onPrimary,
+                  color: context.bull.onPrimaryFixed,
                   size: 64,
                 ),
               ),

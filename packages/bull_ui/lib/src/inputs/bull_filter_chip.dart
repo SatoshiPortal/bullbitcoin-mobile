@@ -77,7 +77,9 @@ class BullFilterChip extends StatelessWidget {
       );
     }
     final isSelected = selected ?? false;
-    final accent = selectionColor ?? colors.primary;
+    final fill = selectionColor ?? colors.primary;
+    // Border and label read on the surface, so they use the text-safe red.
+    final accent = selectionColor ?? colors.primaryText;
     final radius = BorderRadius.circular(context.bullShapes.dot);
     // The 48 dp box takes taps around the chip; the ripple stays on the chip.
     return Semantics(
@@ -99,7 +101,7 @@ class BullFilterChip extends StatelessWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: Material(
-              color: (isSelected ? accent : colors.surface).withValues(
+              color: (isSelected ? fill : colors.surface).withValues(
                 alpha: isSelected ? 0.2 : 1,
               ),
               clipBehavior: Clip.antiAlias,

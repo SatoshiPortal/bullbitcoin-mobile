@@ -114,7 +114,7 @@ class ScanWatchOnlyPage extends StatelessWidget {
               bottom: MediaQuery.sizeOf(context).height * 0.25,
               left: BullSpacing.lg,
               right: BullSpacing.lg,
-              child: BullButton.secondary(
+              child: BullButton.onDark(
                 iconData: Icons.copy,
                 textStyle: context.bullType.caption,
                 onPressed: onCopy,

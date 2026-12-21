@@ -209,14 +209,14 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
           BullIcon(
             BullIcons.sell,
             size: 12,
-            color: active ? colors.primary : colors.textMuted,
+            color: active ? colors.primaryText : colors.textMuted,
           ),
           const SizedBox(width: 5),
           Text(
             label,
             style: context.bullType.caption.copyWith(
               fontWeight: FontWeight.w500,
-              color: active ? colors.primary : colors.text,
+              color: active ? colors.primaryText : colors.text,
             ),
           ),
         ],

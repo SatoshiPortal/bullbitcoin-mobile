@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/bull_theme.dart';
 import '../theme/bull_header_style.dart';
 
 /// The patterned backdrop of a balance header: [image] from its bottom edge, treated as the theme's [BullHeaderStyle] says (in Bull, its middle, darkened, under a fade from the top).
@@ -14,7 +14,7 @@ class BullHeaderBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shade = context.appColors.homeHeaderBackground;
+    final shade = context.bull.homeHeaderBackground;
     final style = context.bullHeaderStyle;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Stack(

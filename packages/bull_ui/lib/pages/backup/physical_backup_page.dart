@@ -6,22 +6,18 @@ class PhysicalBackupPage extends StatelessWidget {
     super.key,
     required this.appBar,
     required this.body,
-    this.verifying = false,
     this.nextLabel,
     this.onNext,
   });
 
   final PreferredSizeWidget appBar;
   final Widget body;
-  final bool verifying;
   final String? nextLabel;
   final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: verifying
-        ? context.bull.onSecondary
-        : context.bull.background,
+    backgroundColor: context.bull.background,
     appBar: appBar,
     body: switch (nextLabel) {
       final label? => Column(
