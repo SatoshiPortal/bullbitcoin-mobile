@@ -112,7 +112,7 @@ class CatalogueColors {
     outline: Color(0xFF3E4048),
     outlineVariant: Color(0xFF26282F),
     error: Color(0xFFFF5A4E),
-    onError: Color(0xFF000000),
+    onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFF3A1212),
     success: Color(0xFF4CC27A),
     onSuccess: Color(0xFF000000),
