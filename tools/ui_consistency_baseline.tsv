@@ -65,9 +65,6 @@ bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/network_settings_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/tools/price_chart_content.dart	1
-legacy-bull-button	packages/bull_ui/lib/src/buttons/bull_receive_send_buttons.dart	1
-legacy-bull-button	packages/bull_ui/lib/src/support/bull_support_button.dart	1
-legacy-bull-button	packages/bull_ui_catalogue/lib/use_cases/use_cases.dart	4
 raw-overlay	features/backup_metadata/lib/src/backup_metadata_flow.dart	1
 raw-overlay	features/bull_exchange/lib/src/funding/fund_flow_shell.dart	1
 raw-overlay	features/logs/lib/src/log_viewer_widget.dart	1

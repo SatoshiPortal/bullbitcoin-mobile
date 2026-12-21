@@ -38,7 +38,7 @@ Pass `onPressed: null` to disable a role button. `size: BullButtonSize.small` an
 
 `BullAdvancedOptionsLink` is reserved for advanced options: an underlined primary-colored label with a minimum 48 dp target. Labels and tooltips come translated from the consumer.
 
-The legacy `BullButton.big`/`.small` constructors and their appearance parameters remain during the Ark migration. Their `bgColor`/`textColor` properties represent explicit legacy colors; role buttons resolve their colors at build time and leave these properties null. The `onPressed` getter remains non-null for existing consumers; use `disabled` to inspect availability.
+The `onPressed` getter remains non-null for existing consumers; use `disabled` to inspect availability.
 
 ### Transaction details and status
 

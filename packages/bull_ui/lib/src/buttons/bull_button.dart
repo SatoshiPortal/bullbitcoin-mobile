@@ -17,9 +17,8 @@ enum BullButtonSize {
 
 enum _BullButtonRole { primary, secondary, ghost, onDark, ink }
 
-/// Themed action button. Prefer [BullButton.primary], [BullButton.secondary],
-/// [BullButton.ghost] and [BullButton.onDark].
-/// Legacy colour-based constructors remain available during the Ark migration.
+/// Themed action button. Use [BullButton.primary], [BullButton.secondary],
+/// [BullButton.ink], [BullButton.ghost], or [BullButton.onDark].
 class BullButton extends StatelessWidget {
   const BullButton.primary({
     super.key,
@@ -38,10 +37,7 @@ class BullButton extends StatelessWidget {
   }) : _role = _BullButtonRole.primary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
-       bgColor = null,
-       textColor = null,
-       outlined = false,
-       borderColor = null;
+       outlined = false;
 
   /// Outlined secondary action button: transparent fill, a 1.5 px ink border
   /// and ink foreground so one primary filled CTA stays dominant.
@@ -62,10 +58,7 @@ class BullButton extends StatelessWidget {
   }) : _role = _BullButtonRole.secondary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
-       bgColor = null,
-       textColor = null,
-       outlined = true,
-       borderColor = null;
+       outlined = true;
 
   /// Filled ink action button (prototype `.btn.ink`): the main action of a
   /// screen that already shows the payment, such as Copy invoice or Done.
@@ -86,10 +79,7 @@ class BullButton extends StatelessWidget {
   }) : _role = _BullButtonRole.ink,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
-       bgColor = null,
-       textColor = null,
-       outlined = false,
-       borderColor = null;
+       outlined = false;
 
   /// Borderless, transparent tertiary action button with ink foreground.
   const BullButton.ghost({
@@ -109,10 +99,7 @@ class BullButton extends StatelessWidget {
   }) : _role = _BullButtonRole.ghost,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
-       bgColor = null,
-       textColor = null,
-       outlined = false,
-       borderColor = null;
+       outlined = false;
 
   /// Outlined button designed to sit over dark or red patterned launch surfaces.
   const BullButton.onDark({
@@ -132,64 +119,13 @@ class BullButton extends StatelessWidget {
   }) : _role = _BullButtonRole.onDark,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
-       bgColor = null,
-       textColor = null,
-       outlined = true,
-       borderColor = null;
-
-  const BullButton.big({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    required Color this.bgColor,
-    required Color this.textColor,
-    this.iconData,
-    this.iconFirst = false,
-    this.outlined = false,
-    this.borderColor,
-    this.disabled = false,
-    this.height,
-    this.width,
-    this.textStyle,
-    this.compact = false,
-  }) : size = BullButtonSize.large,
-       loading = false,
-       wrapLabel = false,
-       uppercase = false,
-       _role = null;
-
-  const BullButton.small({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    required Color this.bgColor,
-    required Color this.textColor,
-    this.iconData,
-    this.iconFirst = false,
-    this.outlined = false,
-    this.borderColor,
-    this.disabled = false,
-    this.height,
-    this.width,
-    this.textStyle,
-    this.compact = false,
-  }) : size = BullButtonSize.small,
-       loading = false,
-       wrapLabel = false,
-       uppercase = false,
-       _role = null;
+       outlined = true;
 
   /// Optional leading/trailing icon glyph.
   final IconData? iconData;
 
   /// Button label (kept intact for semantics and tooltips even when [uppercase] is true).
   final String label;
-
-  /// Explicit legacy fill; role constructors resolve it from the theme.
-  final Color? bgColor;
-
-  /// Explicit legacy foreground; null for theme-resolved role constructors.
-  final Color? textColor;
 
   /// When true, the icon precedes the label.
   final bool iconFirst;
@@ -203,9 +139,6 @@ class BullButton extends StatelessWidget {
 
   /// Size variant.
   final BullButtonSize size;
-
-  /// Border colour when [outlined]; defaults to theme outline or [textColor].
-  final Color? borderColor;
 
   /// When true, dims the button and ignores taps.
   final bool disabled;
@@ -234,7 +167,7 @@ class BullButton extends StatelessWidget {
   /// original [label] in semantics and tooltips.
   final bool uppercase;
 
-  final _BullButtonRole? _role;
+  final _BullButtonRole _role;
 
   static void _ignorePress() {}
 
@@ -252,7 +185,6 @@ class BullButton extends StatelessWidget {
       _BullButtonRole.ghost => colors.transparent,
       _BullButtonRole.onDark => colors.transparent,
       _BullButtonRole.ink => off ? colors.surface : colors.actionButton,
-      null => bgColor,
     };
     final foreground = switch (_role) {
       _BullButtonRole.primary => off ? colors.textMuted : colors.onPrimary,
@@ -260,17 +192,13 @@ class BullButton extends StatelessWidget {
       _BullButtonRole.ghost => colors.text,
       _BullButtonRole.onDark => colors.onPrimaryFixed,
       _BullButtonRole.ink => off ? colors.textMuted : colors.onActionButton,
-      null => textColor,
     };
     // Field Manual line buttons (prototype `.btn.line`): a 1.5 px ink ring.
     final resolvedBorderColor = switch (_role) {
       _BullButtonRole.secondary => colors.text,
       _BullButtonRole.onDark => colors.onPrimaryFixed.withValues(alpha: 0.85),
-      _ => borderColor ?? foreground ?? colors.text,
+      _ => foreground,
     };
-    final borderWidth = _role == null
-        ? BullSizes.borderHairline
-        : BullSizes.outlinedButtonBorder;
     final radius = BorderRadius.circular(context.bullShapes.button);
 
     final image = iconData != null
@@ -290,7 +218,7 @@ class BullButton extends StatelessWidget {
             textAlign: TextAlign.center,
             style: labelStyle.copyWith(color: foreground),
           )
-        : compact && _role != null
+        : compact
         // Dialog actions measure intrinsic widths before laying out.
         ? Text(
             displayLabel,
@@ -323,24 +251,20 @@ class BullButton extends StatelessWidget {
             child: Container(
               height: wrapLabel
                   ? null
-                  : _role == null
-                  ? height ?? (compact ? 36 : BullSizes.button)
                   : (height ??
                             (compact
                                 ? BullSizes.touchTarget
                                 : BullSizes.button))
                         .clamp(BullSizes.touchTarget, double.infinity),
-              constraints: _role == null
-                  ? null
-                  : BoxConstraints(
-                      minWidth: BullSizes.touchTarget,
-                      minHeight: wrapLabel
-                          ? (height ?? BullSizes.button).clamp(
-                              BullSizes.touchTarget,
-                              double.infinity,
-                            )
-                          : 0,
-                    ),
+              constraints: BoxConstraints(
+                minWidth: BullSizes.touchTarget,
+                minHeight: wrapLabel
+                    ? (height ?? BullSizes.button).clamp(
+                        BullSizes.touchTarget,
+                        double.infinity,
+                      )
+                    : 0,
+              ),
               width:
                   width ??
                   (size == BullButtonSize.large || compact ? null : 160),
@@ -357,7 +281,10 @@ class BullButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 border: outlined
-                    ? Border.all(color: resolvedBorderColor, width: borderWidth)
+                    ? Border.all(
+                        color: resolvedBorderColor,
+                        width: BullSizes.outlinedButtonBorder,
+                      )
                     : null,
                 borderRadius: radius,
               ),
@@ -405,7 +332,7 @@ class BullButton extends StatelessWidget {
                     bottom: 0,
                     child: LinearProgressIndicator(
                       minHeight: 3,
-                      color: foreground ?? colors.primary,
+                      color: foreground,
                       backgroundColor: Colors.transparent,
                     ),
                   ),

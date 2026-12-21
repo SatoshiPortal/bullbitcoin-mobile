@@ -163,7 +163,7 @@ void main() {
           ),
         ),
       );
-      final scope = find.byType(BullButton);
+      final scope = find.byType(BullSupportButton);
       final fill =
           tester
                   .widget<Container>(
@@ -225,7 +225,7 @@ void main() {
         scoped(const BullSupportButton.big(label: 'Contact support')),
       );
 
-      final scope = find.byType(BullButton);
+      final scope = find.byType(BullSupportButton);
       final fill =
           tester
                   .widget<Container>(

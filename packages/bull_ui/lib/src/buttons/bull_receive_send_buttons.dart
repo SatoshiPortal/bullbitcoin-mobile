@@ -1,6 +1,5 @@
 import 'package:bull_ui/src/buttons/bull_button.dart';
 import 'package:bull_ui/src/layout/gap.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,15 +62,11 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
-    return BullButton.big(
+    return BullButton.ink(
       iconData: iconData,
       label: label,
       iconFirst: true,
-      onPressed: onPressed ?? () {},
-      disabled: onPressed == null,
-      bgColor: colors.actionButton,
-      textColor: colors.onActionButton,
+      onPressed: onPressed,
     );
   }
 }
