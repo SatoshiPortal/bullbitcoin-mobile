@@ -5,13 +5,7 @@ import '../generated/l10n/settings_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBottomSheet,
-        BullButton,
-        BullShapesX,
-        BullText,
-        BullTextRole,
-        BullTypographyX;
+    show BullBottomSheet, BullButton, BullText, BullTextRole, BullTypographyX;
 
 class TranslationWarningBottomSheet extends StatelessWidget {
   const TranslationWarningBottomSheet({super.key});
@@ -42,7 +36,6 @@ class TranslationWarningBottomSheet extends StatelessWidget {
     final gapL = Device.screen.height * 0.03;
     final gapM = Device.screen.height * 0.02;
     final gapS = Device.screen.height * 0.01;
-    final grabWidth = Device.screen.width * 0.10;
     final iconSize = Device.screen.height * 0.06;
     return SafeArea(
       child: Padding(
@@ -50,15 +43,6 @@ class TranslationWarningBottomSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: grabWidth,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appColors.outline.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(context.bullShapes.dot),
-              ),
-            ),
-            SizedBox(height: gapL),
             Icon(
               Icons.translate,
               size: iconSize,
