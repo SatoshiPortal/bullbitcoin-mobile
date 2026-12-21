@@ -39,9 +39,6 @@ class MerchantMapPage extends StatelessWidget {
         flexibleSpace: BullTopBar(
           title: loc.merchantMapTitle,
           onBack: onBack,
-          trailing: syncing && onFilter == null
-              ? const BullLoader.small()
-              : null,
           onAction: onFilter,
           actionIcon: onFilter == null ? null : BullIcons.tune,
           actionTooltip: onFilter == null ? null : loc.merchantMapFilterTooltip,
@@ -51,13 +48,12 @@ class MerchantMapPage extends StatelessWidget {
       body: Stack(
         children: [
           map,
-          if (syncing && onFilter != null)
-            const Positioned(
-              top: BullSpacing.xs,
-              left: 0,
-              right: 0,
-              child: Center(child: BullLoader.small()),
-            ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: BullFadingLinearProgress(trigger: syncing),
+          ),
           if (failure case final blocking?)
             Align(
               alignment: Alignment.bottomCenter,
