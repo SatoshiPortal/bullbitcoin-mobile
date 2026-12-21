@@ -505,7 +505,7 @@ entries:
     kind: 'route'
     name: 'exchangeQuickActions'
     path: '/settings/exchange-quick-actions'
-    source: 'lib/router.dart:271'
+    source: 'lib/router.dart:275'
     status: 'covered'
   - id: 'settings-danger-zone'
     flow: 'settings'
@@ -1180,6 +1180,6 @@ entries:
     kind: 'shell'
     name: null
     path: null
-    source: 'lib/router.dart:482'
+    source: 'lib/router.dart:490'
     status: 'placeholder'
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.'

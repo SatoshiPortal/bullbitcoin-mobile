@@ -14,7 +14,12 @@ import 'package:bull_exchange/bull_exchange.dart';
 import 'package:shortcuts/shortcuts.dart';
 import 'package:shortcuts/setup.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullBottomSheet,
+        BullSheetContent,
+        BullTopBar,
+        bullUiLocalizationsDelegate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -324,6 +329,13 @@ void main() {
     );
     expect(screen.cubit, same(actions));
     expect(resolutions, greaterThanOrEqualTo(1));
+    expect(find.byType(BullBottomSheet), findsOneWidget);
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    expect(find.byType(BullTopBar), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(ShortcutsCustomizationView))),
+      isA<ModalBottomSheetRoute<void>>(),
+    );
     expect(
       GoRouterState.of(tester.element(find.byType(ShortcutsCustomizationView)))
           .uri
@@ -332,6 +344,7 @@ void main() {
     );
     router.pop();
     await tester.pumpAndSettle();
+    expect(find.byType(ShortcutsCustomizationView), findsNothing);
     expect(find.text('Swap'), findsOneWidget);
     expect(storage.reads, [
       'quick_actions',

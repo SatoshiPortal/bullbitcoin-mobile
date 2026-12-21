@@ -2,9 +2,112 @@ import 'dart:async';
 
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        BorderRadiusGeometry,
+        BorderStyle,
+        Canvas,
+        Clip,
+        MaterialLocalizations,
+        ModalBottomSheetRoute,
+        Page,
+        Rect,
+        Route,
+        RoundedRectangleBorder,
+        ShapeBorder;
 
 import '../public/shortcuts.dart';
 import 'shortcut_presentation.dart';
+
+/// Presents the shortcuts customization editor as a modal bottom sheet.
+abstract final class ShortcutsCustomizationSheet {
+  static Future<void> show(
+    BuildContext context, {
+    required ShortcutsCubit cubit,
+  }) => ShortcutsSettingsPage.show<void>(
+    context: context,
+    child: ShortcutsCustomizationView(cubit: cubit),
+  );
+}
+
+/// GoRouter [Page] presenting [ShortcutsCustomizationView] as a modal bottom
+/// sheet matching [BullBottomSheet.show] chrome.
+final class ShortcutsCustomizationSheetPage extends Page<void> {
+  final ShortcutsCubit cubit;
+
+  const ShortcutsCustomizationSheetPage({
+    super.key,
+    super.name,
+    required this.cubit,
+  });
+
+  @override
+  Route<void> createRoute(BuildContext context) {
+    final colors = context.bull;
+    final localizations = MaterialLocalizations.of(context);
+    final shape = _SheetBorder(
+      radius: context.bullShapes.sheet,
+      edge: colors.sheetEdge,
+    );
+    return ModalBottomSheetRoute<void>(
+      settings: this,
+      isScrollControlled: true,
+      useSafeArea: true,
+      isDismissible: true,
+      enableDrag: true,
+      barrierLabel: localizations.scrimLabel,
+      barrierOnTapHint: localizations.scrimOnTapHint(
+        localizations.bottomSheetLabel,
+      ),
+      backgroundColor: colors.sheetBackground,
+      modalBarrierColor: colors.sheetScrim,
+      constraints: const BoxConstraints(minWidth: double.infinity),
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: shape,
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(top: shape.side.width),
+        child: BullBottomSheet(child: ShortcutsCustomizationView(cubit: cubit)),
+      ),
+    );
+  }
+}
+
+final class _SheetBorder extends RoundedRectangleBorder {
+  _SheetBorder({required double radius, required Color edge})
+    : super(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        side: edge.a == 0 ? BorderSide.none : BorderSide(color: edge),
+      );
+
+  const _SheetBorder._({required super.borderRadius, required super.side});
+
+  @override
+  _SheetBorder copyWith({
+    BorderSide? side,
+    BorderRadiusGeometry? borderRadius,
+  }) => _SheetBorder._(
+    borderRadius: borderRadius ?? this.borderRadius,
+    side: side ?? this.side,
+  );
+
+  @override
+  ShapeBorder scale(double t) =>
+      copyWith(side: side.scale(t), borderRadius: borderRadius * t);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none) return;
+    canvas.save();
+    canvas.clipRect(rect);
+    super.paint(
+      canvas,
+      Rect.fromLTRB(rect.left, rect.top, rect.right, rect.bottom + side.width),
+      textDirection: textDirection,
+    );
+    canvas.restore();
+  }
+}
 
 class ShortcutsCustomizationView extends StatefulWidget {
   const ShortcutsCustomizationView({super.key, required this.cubit});
@@ -118,9 +221,10 @@ class _ShortcutsCustomizationViewState
       loadingLabel: l10n.loading,
       savingLabel: l10n.saving,
       resetLabel: l10n.reset,
+      closeLabel: l10n.close,
       saving: saving,
       editor: current == null ? null : _editor(context, current),
-      onBack: () => Navigator.pop(context),
+      onClose: () => Navigator.pop(context),
       onReset: _restoreDefaults,
     );
   }
