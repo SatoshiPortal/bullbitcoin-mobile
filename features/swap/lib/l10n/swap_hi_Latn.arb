@@ -250,7 +250,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee activated",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -262,10 +261,6 @@
   "sendSelectedUtxosInsufficient": "Chunne hue UTXOs zaruri rashi ke liye kaafi nahi hain",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
-  },
-  "sendSelfTransfer": "Khud ko transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
   },
   "swapAmountLabel": "Amount",
   "@swapAmountLabel": {

@@ -246,7 +246,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Değiştir-by-fee etkinleştirildi",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -259,7 +258,6 @@
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "sendSelfTransfer": "Kendine transfer",
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
     "description": "Placeholder for amount input fields"

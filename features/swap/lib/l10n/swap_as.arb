@@ -238,14 +238,9 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
   "sendReplaceByFeeActivated": "Replace-by-fee সক্ৰিয় কৰা হৈছে",
   "sendSelectCoinsManually": "Coin হাতেৰে বাছক",
   "sendSelectedUtxosInsufficient": "বাছনি কৰা UTXO-সমূহে প্ৰয়োজনীয় পৰিমাণ পূৰণ কৰিবলৈ অপৰ্যাপ্ত",
-  "sendSelfTransfer": "নিজলৈ Transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
-  },
   "swapAmountLabel": "পৰিমাণ",
   "@swapAmountLabel": {
     "description": "Label for amount input section"

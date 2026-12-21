@@ -387,10 +387,6 @@
   "@sendFastFee": {
     "description": "Highest fee tier"
   },
-  "sendPayjoinLabel": "Payjoin",
-  "@sendPayjoinLabel": {
-    "description": "Row title on the send confirmation details showing (with a tick) that this send will attempt a payjoin."
-  },
   "sendReplaceByFeeActivated": "Replace-by-fee activated",
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
@@ -402,10 +398,6 @@
   "sendSelectedUtxosInsufficient": "Selected utxos does not cover required amount",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
-  },
-  "sendSelfTransfer": "Self-transfer",
-  "@sendSelfTransfer": {
-    "description": "Label shown when the transaction is sending to the same wallet"
   },
   "settingsPayjoinSatsUnit": "sats",
   "@settingsPayjoinSatsUnit": {
