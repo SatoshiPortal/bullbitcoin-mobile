@@ -1018,5 +1018,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "ลองอีกครั้ง"
+  "swapConfirmRetry": "ลองอีกครั้ง",
+  "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง"
 }

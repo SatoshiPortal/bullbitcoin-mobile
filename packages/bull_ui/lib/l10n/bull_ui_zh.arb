@@ -458,5 +458,6 @@
   "coreScreensReceiveAmountLabel": "收款情况",
   "coreScreensConfirmButton": "执 行",
   "swapContinueButton": "继续",
-  "swapConfirmRetry": "重试"
+  "swapConfirmRetry": "重试",
+  "destinationExpectedType": "请输入或扫描有效的{type}。"
 }

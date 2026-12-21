@@ -740,5 +740,6 @@
   "swapReviewViewInExplorer": "Voir dans l’explorateur",
   "coreScreensConfirmButton": "Confirmer",
   "swapContinueButton": "Continuer",
-  "swapConfirmRetry": "Réessayer"
+  "swapConfirmRetry": "Réessayer",
+  "destinationExpectedType": "Saisissez ou scannez une adresse valide : {type}."
 }

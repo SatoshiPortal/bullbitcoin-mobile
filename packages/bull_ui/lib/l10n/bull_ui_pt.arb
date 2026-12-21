@@ -489,5 +489,6 @@
   "coreScreensReceiveAmountLabel": "Receber valor",
   "coreScreensConfirmButton": "Confirmação",
   "swapContinueButton": "Continue",
-  "swapConfirmRetry": "Tentar novamente"
+  "swapConfirmRetry": "Tentar novamente",
+  "destinationExpectedType": "Introduza ou digitalize um {type} válido."
 }

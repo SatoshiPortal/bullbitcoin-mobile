@@ -19,6 +19,7 @@ class PaymentDestinationContent extends StatelessWidget {
   final VoidCallback onClear;
   final Widget? validAddress;
   final String? kind;
+  final String? invalidKind;
   final String? error;
 
   const PaymentDestinationContent({
@@ -39,32 +40,38 @@ class PaymentDestinationContent extends StatelessWidget {
     required this.onClear,
     this.validAddress,
     this.kind,
+    this.invalidKind,
     this.error,
   });
 
   @override
-  Widget build(BuildContext context) => BullPaymentDestinationInput(
-    value: value,
-    label: label,
-    inlineLabel:
-        inlineLabel ??
-        (attachTop && label == null
-            ? BullUiLocalizations.of(context).sendTo
-            : null),
-    attachTop: attachTop,
-    hint: hint,
-    enabled: enabled,
-    keyboardType: keyboardType,
-    onChanged: onChanged,
-    onCommitted: onChanged,
-    pasteLabel: pasteLabel,
-    scanLabel: scanLabel,
-    clearLabel: clearLabel,
-    onPaste: onPaste,
-    onScan: onScan,
-    onClear: onClear,
-    validAddress: validAddress,
-    kind: kind,
-    error: error,
-  );
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return BullPaymentDestinationInput(
+      value: value,
+      label: label,
+      inlineLabel:
+          inlineLabel ?? (attachTop && label == null ? copy.sendTo : null),
+      attachTop: attachTop,
+      hint: hint,
+      enabled: enabled,
+      keyboardType: keyboardType,
+      onChanged: onChanged,
+      onCommitted: onChanged,
+      pasteLabel: pasteLabel,
+      scanLabel: scanLabel,
+      clearLabel: clearLabel,
+      onPaste: onPaste,
+      onScan: onScan,
+      onClear: onClear,
+      validAddress: validAddress,
+      kind: kind,
+      error:
+          error ??
+          switch (invalidKind) {
+            final kind? => copy.destinationExpectedType(kind),
+            null => null,
+          },
+    );
+  }
 }

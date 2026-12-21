@@ -1055,5 +1055,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "تلاش مجدد"
+  "swapConfirmRetry": "تلاش مجدد",
+  "destinationExpectedType": "یک {type} معتبر وارد یا اسکن کنید."
 }

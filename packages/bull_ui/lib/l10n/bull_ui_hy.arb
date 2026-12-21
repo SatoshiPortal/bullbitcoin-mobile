@@ -409,5 +409,6 @@
   "coreScreensReceiveAmountLabel": "Ստացվող գումար",
   "coreScreensConfirmButton": "Հաստատել",
   "swapContinueButton": "Շարունակել",
-  "swapConfirmRetry": "Կրկին փորձել"
+  "swapConfirmRetry": "Կրկին փորձել",
+  "destinationExpectedType": "Մուտքագրեք կամ սկանավորեք վավեր {type}։"
 }

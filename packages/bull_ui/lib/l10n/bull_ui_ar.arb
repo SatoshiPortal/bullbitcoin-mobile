@@ -1051,5 +1051,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "إعادة المحاولة"
+  "swapConfirmRetry": "إعادة المحاولة",
+  "destinationExpectedType": "أدخل أو امسح {type} صالحًا."
 }

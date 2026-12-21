@@ -1061,5 +1061,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Dobara Try Karo"
+  "swapConfirmRetry": "Dobara Try Karo",
+  "destinationExpectedType": "Ek valid {type} enter ya scan karein."
 }

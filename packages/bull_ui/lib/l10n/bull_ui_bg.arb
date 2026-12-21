@@ -750,5 +750,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Повтори"
+  "swapConfirmRetry": "Повтори",
+  "destinationExpectedType": "Въведете или сканирайте валиден {type}."
 }

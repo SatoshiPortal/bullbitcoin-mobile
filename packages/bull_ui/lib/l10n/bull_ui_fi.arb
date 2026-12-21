@@ -482,5 +482,6 @@
   "coreScreensReceiveAmountLabel": "Vastaanotettava määrä",
   "coreScreensConfirmButton": "Vahvista",
   "swapContinueButton": "Jatka",
-  "swapConfirmRetry": "Yritä uudelleen"
+  "swapConfirmRetry": "Yritä uudelleen",
+  "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}."
 }

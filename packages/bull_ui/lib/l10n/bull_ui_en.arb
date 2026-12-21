@@ -2955,5 +2955,13 @@
   "swapConfirmRetry": "Retry",
   "@swapConfirmRetry": {
     "description": "Button that retries a swap order whose payin was rejected"
+  },
+  "destinationExpectedType": "Enter or scan a valid {type}.",
+  "@destinationExpectedType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
   }
 }

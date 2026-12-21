@@ -417,5 +417,6 @@
   "coreScreensReceiveAmountLabel": "მიღების თანხა",
   "coreScreensConfirmButton": "დადასტურება",
   "swapContinueButton": "გაგრძელება",
-  "swapConfirmRetry": "ხელახლა ცდა"
+  "swapConfirmRetry": "ხელახლა ცდა",
+  "destinationExpectedType": "შეიყვანეთ ან დაასკანერეთ სწორი {type}."
 }

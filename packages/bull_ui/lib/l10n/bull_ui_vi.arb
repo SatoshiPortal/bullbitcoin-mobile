@@ -402,5 +402,6 @@
   "coreScreensReceiveAmountLabel": "Số tiền nhận",
   "coreScreensConfirmButton": "Xác nhận",
   "swapContinueButton": "Tiếp tục",
-  "swapConfirmRetry": "Thử lại"
+  "swapConfirmRetry": "Thử lại",
+  "destinationExpectedType": "Nhập hoặc quét {type} hợp lệ."
 }

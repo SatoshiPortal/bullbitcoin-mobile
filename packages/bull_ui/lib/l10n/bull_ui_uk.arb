@@ -465,5 +465,6 @@
   "coreScreensReceiveAmountLabel": "Отримувати Amount",
   "coreScreensConfirmButton": "Підтвердження",
   "swapContinueButton": "Продовжити",
-  "swapConfirmRetry": "Повторити"
+  "swapConfirmRetry": "Повторити",
+  "destinationExpectedType": "Введіть або відскануйте дійсний {type}."
 }

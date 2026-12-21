@@ -610,5 +610,6 @@
   "swapReviewViewInExplorer": "Im Explorer ansehen",
   "coreScreensConfirmButton": "Bestätigen",
   "swapContinueButton": "Fortfahren",
-  "swapConfirmRetry": "Wiederholen"
+  "swapConfirmRetry": "Wiederholen",
+  "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie."
 }

@@ -915,5 +915,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Zkusit znovu"
+  "swapConfirmRetry": "Zkusit znovu",
+  "destinationExpectedType": "Zadejte nebo naskenujte platnou hodnotu {type}."
 }

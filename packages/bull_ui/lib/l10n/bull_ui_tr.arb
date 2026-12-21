@@ -1044,5 +1044,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Tekrar dene"
+  "swapConfirmRetry": "Tekrar dene",
+  "destinationExpectedType": "Geçerli bir {type} girin veya tarayın."
 }

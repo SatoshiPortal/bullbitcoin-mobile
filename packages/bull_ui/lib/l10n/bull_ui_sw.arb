@@ -402,5 +402,6 @@
   "coreScreensReceiveAmountLabel": "Kiasi cha Kupokea",
   "coreScreensConfirmButton": "Thibitisha",
   "swapContinueButton": "Endelea",
-  "swapConfirmRetry": "Jaribu Tena"
+  "swapConfirmRetry": "Jaribu Tena",
+  "destinationExpectedType": "Weka au changanua {type} halali."
 }

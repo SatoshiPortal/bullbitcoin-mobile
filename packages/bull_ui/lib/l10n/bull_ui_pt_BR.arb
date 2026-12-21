@@ -1055,5 +1055,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Tentar novamente"
+  "swapConfirmRetry": "Tentar novamente",
+  "destinationExpectedType": "Digite ou escaneie um {type} válido."
 }

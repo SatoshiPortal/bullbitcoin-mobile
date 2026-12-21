@@ -498,5 +498,6 @@
   "coreScreensReceiveAmountLabel": "Ricevi l'importo",
   "coreScreensConfirmButton": "Conferma",
   "swapContinueButton": "Continua",
-  "swapConfirmRetry": "Riprova"
+  "swapConfirmRetry": "Riprova",
+  "destinationExpectedType": "Inserisci o scansiona un {type} valido."
 }

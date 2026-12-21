@@ -930,4 +930,53 @@ void main() {
       expect(tester.widget<EditableText>(field).controller.text, '700');
     });
   });
+
+  group('PaymentDestinationContent', () {
+    Widget content({String? invalidKind, String? error}) => _app(
+      Scaffold(
+        body: PaymentDestinationContent(
+          value: 'not-an-address',
+          label: null,
+          hint: 'Enter address',
+          enabled: true,
+          keyboardType: TextInputType.text,
+          onChanged: (_) {},
+          pasteLabel: 'Paste',
+          scanLabel: 'Scan',
+          clearLabel: 'Clear',
+          onPaste: () {},
+          onScan: () {},
+          onClear: () {},
+          invalidKind: invalidKind,
+          error: error,
+        ),
+      ),
+    );
+
+    testWidgets('says which kind of address the field expects', (tester) async {
+      await tester.pumpWidget(content(invalidKind: 'Bitcoin address'));
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(PaymentDestinationContent)),
+      );
+      expect(
+        find.text(copy.destinationExpectedType('Bitcoin address')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('keeps an explicit error over the expected kind', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        content(invalidKind: 'Bitcoin address', error: 'Declined'),
+      );
+      expect(find.text('Declined'), findsOneWidget);
+      expect(find.textContaining('Enter or scan'), findsNothing);
+    });
+
+    testWidgets('shows no message without an invalid kind', (tester) async {
+      await tester.pumpWidget(content());
+      expect(find.textContaining('Enter or scan'), findsNothing);
+    });
+  });
 }

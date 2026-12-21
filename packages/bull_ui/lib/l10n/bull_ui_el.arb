@@ -1048,5 +1048,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "Επανάληψη"
+  "swapConfirmRetry": "Επανάληψη",
+  "destinationExpectedType": "Εισαγάγετε ή σαρώστε ένα έγκυρο {type}."
 }

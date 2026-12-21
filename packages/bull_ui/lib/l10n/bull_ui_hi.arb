@@ -1058,5 +1058,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "पुनः प्रयास करें"
+  "swapConfirmRetry": "पुनः प्रयास करें",
+  "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।"
 }

@@ -965,5 +965,6 @@
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
-  "swapConfirmRetry": "পুনৰ চেষ্টা কৰক"
+  "swapConfirmRetry": "পুনৰ চেষ্টা কৰক",
+  "destinationExpectedType": "এটা বৈধ {type} দিয়ক বা স্কেন কৰক।"
 }

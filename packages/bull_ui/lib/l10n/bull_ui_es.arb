@@ -739,5 +739,6 @@
   "swapReviewViewInExplorer": "Ver en el explorador",
   "coreScreensConfirmButton": "Confirmar",
   "swapContinueButton": "Continuar",
-  "swapConfirmRetry": "Reintentar"
+  "swapConfirmRetry": "Reintentar",
+  "destinationExpectedType": "Introduce o escanea un valor válido ({type})."
 }
