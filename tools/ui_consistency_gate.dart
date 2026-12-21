@@ -23,8 +23,10 @@ import 'package:path/path.dart' as p;
 /// Limits (syntax-only AST via `parseString`, not full type resolution):
 /// - Import prefixes (`m.TextFormField()`, `ui.BullButton.big()`) and local
 ///   top-level homonyms (`class TextFormField {}`, `void showDialog() {}`) are
-///   handled, and `controller.showDialog()` is ignored unless `controller` is
-///   an import prefix for Material/Cupertino.
+///   handled, and `controller.showDialog()` / `controller..showDialog()` are
+///   ignored unless `controller` is an import prefix for Material/Cupertino.
+/// - Local functions or instance methods named `showDialog` called unqualified
+///   within a class/block are not scope-resolved and still count.
 /// - Re-exports, tear-offs (`final f = showDialog;`), and aliased local types
 ///   are not resolved across files.
 /// - `showSnackBar` matches by method name on any receiver.
@@ -188,16 +190,16 @@ UiConsistencyReport checkUiConsistency(
   }
 
   if (compareRef != null) {
-    errors.addAll(
-      _compareAgainstRef(
-        root: root,
-        compareRef: compareRef,
-        baselineFile: baselineFile,
-        fmDeferralsFile: fmDeferralsFile,
-        currentBaseline: baseline,
-        currentFmDeferrals: fmDeferrals,
-      ),
+    final compareResult = _compareAgainstRef(
+      root: root,
+      compareRef: compareRef,
+      baselineFile: baselineFile,
+      fmDeferralsFile: fmDeferralsFile,
+      currentBaseline: baseline,
+      currentFmDeferrals: fmDeferrals,
     );
+    errors.addAll(compareResult.errors);
+    notices.addAll(compareResult.notices);
   }
 
   final totalActual = actual.values.fold<int>(0, (a, b) => a + b);
@@ -209,7 +211,7 @@ UiConsistencyReport checkUiConsistency(
   );
 }
 
-List<String> _compareAgainstRef({
+({List<String> errors, List<String> notices}) _compareAgainstRef({
   required String root,
   required String compareRef,
   required String baselineFile,
@@ -225,62 +227,110 @@ List<String> _compareAgainstRef({
     '$compareRef^{commit}',
   ]);
   if (verify.exitCode != 0) {
-    return [
-      'compare-ref-error: cannot resolve git ref "$compareRef": ${(verify.stderr as String).trim()}',
-    ];
+    return (
+      errors: [
+        'compare-ref-error: cannot resolve git ref "$compareRef": ${(verify.stderr as String).trim()}',
+      ],
+      notices: const [],
+    );
   }
 
-  final baseBaseline = _loadTsvFromGit(root, compareRef, baselineFile);
-  final baseFmDeferrals = _loadTsvFromGit(root, compareRef, fmDeferralsFile);
+  final baseBaseline = _loadTsvFromGitIfPresent(root, compareRef, baselineFile);
+  final baseFmDeferrals = _loadTsvFromGitIfPresent(
+    root,
+    compareRef,
+    fmDeferralsFile,
+  );
   final errors = <String>[];
+  final notices = <String>[];
+
+  if (baseBaseline == null) {
+    notices.add(
+      'compare-ref: $baselineFile does not exist at $compareRef; skipping baseline ratchet comparison',
+    );
+  }
+  if (baseFmDeferrals == null) {
+    notices.add(
+      'compare-ref: $fmDeferralsFile does not exist at $compareRef; skipping fm_deferrals ratchet comparison',
+    );
+  }
 
   final movedKeys = <UiRuleKey>{};
-  for (final key in currentFmDeferrals.keys.toList()..sort(_compareKeys)) {
-    if (baseBaseline.containsKey(key) && !baseFmDeferrals.containsKey(key)) {
-      movedKeys.add(key);
-      errors.add(
-        'ratchet-transfer: ${key.$1}\t${key.$2} moved from baseline into fm_deferrals',
-      );
+  if (baseBaseline != null && baseFmDeferrals != null) {
+    for (final entry in _sortedEntries(currentFmDeferrals)) {
+      final key = entry.key;
+      if (baseBaseline.containsKey(key) && !baseFmDeferrals.containsKey(key)) {
+        movedKeys.add(key);
+        errors.add(
+          'ratchet-transfer: ${key.$1}\t${key.$2} moved from baseline into fm_deferrals',
+        );
+      }
     }
   }
 
-  for (final key in currentBaseline.keys.toList()..sort(_compareKeys)) {
-    final currentVal = currentBaseline[key]!;
-    final baseVal = baseBaseline[key];
-    if (baseVal == null) {
-      errors.add(
-        'ratchet-new-key: ${key.$1}\t${key.$2} added to baseline (allowance=$currentVal)',
-      );
-    } else if (currentVal > baseVal) {
-      errors.add(
-        'ratchet-increase: ${key.$1}\t${key.$2} baseline increased $baseVal→$currentVal',
-      );
+  if (baseBaseline != null) {
+    for (final entry in _sortedEntries(currentBaseline)) {
+      final key = entry.key;
+      final currentVal = entry.value;
+      final baseVal = baseBaseline[key];
+      if (baseVal == null) {
+        errors.add(
+          'ratchet-new-key: ${key.$1}\t${key.$2} added to baseline (allowance=$currentVal)',
+        );
+      } else if (currentVal > baseVal) {
+        errors.add(
+          'ratchet-increase: ${key.$1}\t${key.$2} baseline increased $baseVal→$currentVal',
+        );
+      }
     }
   }
 
-  for (final key in currentFmDeferrals.keys.toList()..sort(_compareKeys)) {
-    if (movedKeys.contains(key)) continue;
-    final currentVal = currentFmDeferrals[key]!;
-    final baseVal = baseFmDeferrals[key];
-    if (baseVal == null) {
-      errors.add(
-        'ratchet-new-key: ${key.$1}\t${key.$2} added to fm_deferrals (allowance=$currentVal)',
-      );
-    } else if (currentVal > baseVal) {
-      errors.add(
-        'ratchet-increase: ${key.$1}\t${key.$2} fm_deferrals increased $baseVal→$currentVal',
-      );
+  if (baseFmDeferrals != null) {
+    for (final entry in _sortedEntries(currentFmDeferrals)) {
+      final key = entry.key;
+      if (movedKeys.contains(key)) continue;
+      final currentVal = entry.value;
+      final baseVal = baseFmDeferrals[key];
+      if (baseVal == null) {
+        errors.add(
+          'ratchet-new-key: ${key.$1}\t${key.$2} added to fm_deferrals (allowance=$currentVal)',
+        );
+      } else if (currentVal > baseVal) {
+        errors.add(
+          'ratchet-increase: ${key.$1}\t${key.$2} fm_deferrals increased $baseVal→$currentVal',
+        );
+      }
     }
   }
 
-  return errors;
+  return (errors: errors, notices: notices);
 }
 
-Map<UiRuleKey, int> _loadTsvFromGit(
+Map<UiRuleKey, int>? _loadTsvFromGitIfPresent(
   String root,
   String ref,
   String relativePath,
 ) {
+  final lsTree = Process.runSync('git', [
+    '-C',
+    root,
+    'ls-tree',
+    '--name-only',
+    ref,
+    '--',
+    relativePath,
+  ]);
+  if (lsTree.exitCode != 0) {
+    throw ProcessException(
+      'git',
+      ['-C', root, 'ls-tree', '--name-only', ref, '--', relativePath],
+      (lsTree.stderr as String).trim(),
+      lsTree.exitCode,
+    );
+  }
+  if ((lsTree.stdout as String).trim().isEmpty) {
+    return null;
+  }
   final res = Process.runSync('git', [
     '-C',
     root,
@@ -288,15 +338,10 @@ Map<UiRuleKey, int> _loadTsvFromGit(
     '$ref:$relativePath',
   ]);
   if (res.exitCode != 0) {
-    final stderrText = (res.stderr as String).trim();
-    if (stderrText.contains('exists on disk, but not in') ||
-        stderrText.contains('does not exist in')) {
-      return {};
-    }
     throw ProcessException(
       'git',
       ['-C', root, 'show', '$ref:$relativePath'],
-      stderrText,
+      (res.stderr as String).trim(),
       res.exitCode,
     );
   }
@@ -381,8 +426,16 @@ List<String> _productionDartFiles(String root) {
 }
 
 String _resolveUri(String relativePath, String rawUri) {
-  if (rawUri.startsWith('package:') || rawUri.startsWith('dart:')) {
+  if (rawUri.startsWith('dart:')) {
     return rawUri;
+  }
+  if (rawUri.startsWith('package:')) {
+    final rest = rawUri.substring('package:'.length);
+    final slash = rest.indexOf('/');
+    if (slash < 0) return rawUri;
+    final pkg = rest.substring(0, slash);
+    final inner = p.posix.normalize(rest.substring(slash + 1));
+    return 'package:$pkg/$inner';
   }
   final resolved = p.posix.normalize(
     p.posix.join(p.posix.dirname(relativePath), rawUri),
@@ -522,8 +575,7 @@ class _UiConsistencyVisitor extends RecursiveAstVisitor<void> {
     if (!_allowAppColorsAccess) {
       if (node.propertyName.name == 'appColors') {
         _record('app-colors-access');
-      } else if (node.target is PrefixedIdentifier) {
-        final target = node.target! as PrefixedIdentifier;
+      } else if (node.realTarget case final PrefixedIdentifier target) {
         if (_appThemePrefixes.contains(target.prefix.name) &&
             target.identifier.name == 'AppColors') {
           _record('app-colors-access');
@@ -549,7 +601,7 @@ class _UiConsistencyVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final name = node.methodName.name;
-    final target = node.target;
+    final target = node.realTarget;
 
     if (!_allowRawOverlay) {
       if (name == 'showSnackBar') {

@@ -55,7 +55,15 @@ List<String> _checkPageDirectives(String relativePosix, String source) {
 
       final String canonicalUri;
       if (rawUri.startsWith('package:')) {
-        canonicalUri = rawUri;
+        final rest = rawUri.substring('package:'.length);
+        final slash = rest.indexOf('/');
+        if (slash < 0) {
+          canonicalUri = rawUri;
+        } else {
+          final pkg = rest.substring(0, slash);
+          final inner = p.posix.normalize(rest.substring(slash + 1));
+          canonicalUri = 'package:$pkg/$inner';
+        }
       } else {
         final resolved = p.posix.normalize(
           p.posix.join(p.posix.dirname(relativePosix), rawUri),
@@ -189,6 +197,17 @@ void main() {
           "import '../../bull_ui.dart';\nimport 'package:bull_ui/bull_ui.dart';\n",
         ),
         isEmpty,
+      );
+      expect(
+        _checkPageDirectives(
+          page,
+          "import 'package:bull_ui/pages/../src/theme/bull_theme.dart';\n"
+          "export 'package:bull_ui/bull_ui.dart' if (dart.library.io) 'package:bull_ui/./app_theme.dart';\n",
+        ),
+        containsAll([
+          '$page imports internal package:bull_ui/src/theme/bull_theme.dart',
+          '$page imports internal package:bull_ui/app_theme.dart',
+        ]),
       );
     },
   );

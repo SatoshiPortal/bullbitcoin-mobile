@@ -126,6 +126,8 @@ void f(dynamic m) {
 import '../../src/theme/bull_theme.dart';
 import '../../bull_ui.dart';
 import '../../bull_ui.dart' if (dart.library.io) '../../app_theme.dart';
+import 'package:bull_ui/pages/../src/theme/bull_theme.dart';
+export 'package:bull_ui/bull_ui.dart' if (dart.library.io) 'package:bull_ui/./app_theme.dart';
 ''');
     final counts = scanUiConsistency(tempRoot.path);
     expect(
@@ -133,14 +135,14 @@ import '../../bull_ui.dart' if (dart.library.io) '../../app_theme.dart';
         'bull-ui-src-import',
         'packages/bull_ui/lib/pages/settings/rel_page.dart',
       )],
-      1,
+      2,
     );
     expect(
       counts[(
         'app-theme-import',
         'packages/bull_ui/lib/pages/settings/rel_page.dart',
       )],
-      1,
+      2,
     );
   });
 
@@ -155,6 +157,7 @@ void f(dynamic context, dynamic controller) {
   const ui.BullButton.small(label: 'b');
   m.showDialog(context: context, builder: (_) => null);
   controller.showDialog();
+  controller..showDialog();
 }
 ''');
     _write(tempRoot, 'features/sample/lib/homonyms.dart', '''
@@ -324,6 +327,67 @@ raw-text-form-field\tfeatures/sample/lib/a.dart\t2
       );
     },
   );
+
+  test('compare-ref skips missing TSVs at ref but enforces existing empty TSV', () {
+    void git(List<String> args) {
+      final res = Process.runSync('git', ['-C', tempRoot.path, ...args]);
+      expect(res.exitCode, 0, reason: 'git $args failed: ${res.stderr}');
+    }
+
+    git(['init']);
+    git(['config', 'user.name', 'Test']);
+    git(['config', 'user.email', 'test@example.com']);
+    git(['config', 'commit.gpgsign', 'false']);
+
+    _write(
+      tempRoot,
+      'features/sample/lib/a.dart',
+      'import \'package:flutter/material.dart\';\nvoid f() { TextFormField(); }\n',
+    );
+    git(['add', '.']);
+    git(['commit', '-m', 'before-gate']);
+
+    // Both TSVs missing at HEAD (introducing PR): skipped with notices.
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+    );
+    _write(tempRoot, 'tools/ui_consistency_fm_deferrals.tsv', '');
+    final bothMissing = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
+    expect(bothMissing.errors, isEmpty);
+    expect(
+      bothMissing.notices,
+      containsAll([
+        contains('tools/ui_consistency_baseline.tsv does not exist at HEAD'),
+        contains(
+          'tools/ui_consistency_fm_deferrals.tsv does not exist at HEAD',
+        ),
+      ]),
+    );
+
+    // Commit only an empty baseline TSV; fm_deferrals still missing at HEAD.
+    _write(tempRoot, 'tools/ui_consistency_baseline.tsv', '');
+    git(['add', 'tools/ui_consistency_baseline.tsv']);
+    git(['commit', '-m', 'empty-baseline']);
+
+    // Adding a key to the existing empty baseline MUST fail; missing FM skips.
+    _write(
+      tempRoot,
+      'tools/ui_consistency_baseline.tsv',
+      'raw-text-form-field\tfeatures/sample/lib/a.dart\t1\n',
+    );
+    final oneMissing = checkUiConsistency(tempRoot.path, compareRef: 'HEAD');
+    expect(oneMissing.errors, contains(startsWith('ratchet-new-key:')));
+    expect(
+      oneMissing.notices,
+      contains(
+        contains(
+          'tools/ui_consistency_fm_deferrals.tsv does not exist at HEAD',
+        ),
+      ),
+    );
+  });
 
   test(
     'treats fm_deferrals as ceiling-only (drops stay green, raises fail)',
