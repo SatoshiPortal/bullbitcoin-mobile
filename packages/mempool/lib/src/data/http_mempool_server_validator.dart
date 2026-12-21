@@ -189,7 +189,7 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     } catch (e, st) {
       log.severe(
         message: 'Validation failed with unexpected exception',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return const Err(

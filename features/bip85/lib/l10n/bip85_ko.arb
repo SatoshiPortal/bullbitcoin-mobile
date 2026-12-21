@@ -1,17 +1,5 @@
 {
   "@@locale": "ko",
-  "bip85NextMnemonic": "다음 Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85Title": "BIP85 신생 동물",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85NextHex": "다음 HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "bip85NoDefaultWalletError": "기본 Bitcoin 지갑을 찾을 수 없습니다. 기본 지갑을 설정하고 다시 시도해 주세요.",
   "@oopsSomethingWentWrong": {

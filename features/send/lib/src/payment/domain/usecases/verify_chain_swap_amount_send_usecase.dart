@@ -37,7 +37,7 @@ class VerifyChainSwapAmountSendUsecase {
       log.severe(
         // The issue is an enum, so its name is safe; `logMessage` is not.
         message: 'Failed to verify swap amount (${issue.name})',
-        error: error.runtimeType,
+        error: error,
         trace: StackTrace.current,
       );
       throw error;

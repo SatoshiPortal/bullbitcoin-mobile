@@ -34,7 +34,6 @@
   "merchantMapSearchClear": "Cancella ricerca",
   "merchantMapSearchHint": "Cerca luoghi",
   "merchantMapShowingSavedData": "Impossibile aggiornare gli esercenti. Vengono mostrati i dati salvati.",
-  "merchantMapTitle": "Mappa esercenti",
   "merchantMapUnnamed": "Luogo senza nome",
   "merchantMapVerificationOutdated": "Ultima verifica il {date}",
   "merchantMapVerified": "Verificato",
@@ -45,6 +44,5 @@
   "merchantMapZoomInForMore": "Mostrati i {shown} più vicini di {total}. Aumenta lo zoom per vedere gli altri.",
   "merchantMapZoomInToSeeNearby": "Aumenta lo zoom sulla mappa per vedere i luoghi vicini",
   "merchantMapLinkFailed": "Impossibile aprire questo link",
-  "merchantMapFilterTitle": "Filtra luoghi",
-  "merchantMapFilterTooltip": "Filtra luoghi per categoria"
+  "merchantMapFilterTitle": "Filtra luoghi"
 }

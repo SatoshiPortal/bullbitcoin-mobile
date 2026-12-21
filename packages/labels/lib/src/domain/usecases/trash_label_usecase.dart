@@ -17,11 +17,7 @@ class TrashLabelUsecase {
     } catch (e, st) {
       // Keep the technical reason in the logs; the failure carries only the
       // logged-only reason and the UI maps it to a generic message.
-      log.severe(
-        message: 'Failed to trash label $id',
-        error: e.runtimeType,
-        trace: st,
-      );
+      log.severe(message: 'Failed to trash label $id', error: e, trace: st);
       return Err(LabelUnexpectedFailure('${e.runtimeType}'));
     }
   }

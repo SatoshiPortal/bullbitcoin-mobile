@@ -543,5 +543,50 @@
   "importHardwareDescription": "Ключовете ви остават на устройството. Bull следи баланса и подготвя транзакциите, които то подписва.",
   "importWatchOnlyInputTitle": "Публичен ключ или дескриптор",
   "importWatchOnlyAddWallet": "Добави портфейл",
-  "importWatchOnlyImport": "Импортирай"
+  "importWatchOnlyImport": "Импортирай",
+  "bip85Title": "BIP85 Детерминирани ентропии",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "Експериментално",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "Създайте ръчно резервно копие на вашите деривационни пътища.",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "Следваща мнемонична фраза",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "Източник за оценка на таксите",
+  "feeSourceCaption": "Само за биткойн. Таксите на Liquid са фиксирани; Regtest винаги използва Electrum.",
+  "feeSourceElectrumDescription": "Прогноза за таксата от вашия сървър Electrum.",
+  "feeSourceMempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Портфейл › Сървъри).",
+  "feeSourceRetry": "Повтори",
+  "bip329LabelsTitle": "Индекс: [X7X]",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "Импорт/Експорт на етикети BIP329",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "Импортиране на етикети",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "Експортиране на етикети",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "Карта",
+  "merchantMapRetry": "Повтори",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "Търсене на места",
+  "viewsPageTitle": "Views",
+  "merchantMapFilterTooltip": "Филтриране на места по категория"
 }

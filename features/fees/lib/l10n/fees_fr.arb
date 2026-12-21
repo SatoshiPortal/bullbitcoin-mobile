@@ -2,11 +2,8 @@
   "settingsTitle": "Source des estimations de frais",
   "electrumLabel": "Electrum",
   "mempoolLabel": "Mempool",
-  "electrumDescription": "Estimation des frais fournie par votre serveur Electrum.",
-  "mempoolDescription": "Taux de frais en temps réel fournis par votre serveur Mempool (Portefeuille › Serveurs).",
   "loadError": "Impossible de charger la source des frais.",
   "saveError": "Impossible d’enregistrer ce choix. La source précédente est toujours active.",
-  "retry": "Réessayer",
   "doneButton": "Terminé",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Frais absolus",
@@ -25,6 +22,5 @@
   "sendSats": "sats",
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Sélectionnez les frais de réseau",
-  "sendSubSatVbyteWarning": "Les transactions à moins de 1 sat/vo peuvent prendre plus de temps à se confirmer et ne pas se propager à tous les nœuds.",
-  "feeSourceCaption": "Uniquement pour Bitcoin. Les frais Liquid sont fixes ; Regtest utilise toujours Electrum."
+  "sendSubSatVbyteWarning": "Les transactions à moins de 1 sat/vo peuvent prendre plus de temps à se confirmer et ne pas se propager à tous les nœuds."
 }

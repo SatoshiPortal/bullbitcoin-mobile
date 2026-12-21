@@ -176,7 +176,7 @@ void main() {
       final lines = await log.readLogs();
       expect(lines.join('\n'), isNot(contains('sentinel-platform-secret')));
       expect(lines.join('\n'), contains('PlatformException'));
-      expect(reporter.exceptions, [PlatformException]);
+      expect(reporter.exceptions, [isA<PlatformException>()]);
       expect(reporter.messages, [
         'screen_privacy: failed to enable capture blocking',
       ]);

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 typedef ViewsRowData = ({
   String id,
   String name,
-  String protectionLabel,
+  bool protected,
   bool active,
   VoidCallback? onActivate,
   VoidCallback? onRename,
@@ -13,18 +13,7 @@ typedef ViewsRowData = ({
 
 typedef ViewsBackgroundData = ({bool enabled, ValueChanged<bool>? onChanged});
 
-typedef ViewsCopy = ({
-  String title,
-  String addLabel,
-  String renameLabel,
-  String deleteLabel,
-  String activeLabel,
-  String backgroundTitle,
-  String backgroundDescription,
-});
-
 final class ViewsPage extends StatelessWidget {
-  final ViewsCopy copy;
   final List<ViewsRowData> views;
   final String? failureMessage;
   final ViewsBackgroundData? background;
@@ -32,22 +21,22 @@ final class ViewsPage extends StatelessWidget {
   final VoidCallback? onAdd;
 
   const ViewsPage({
-    required this.copy,
     required this.views,
     required this.onBack,
     required this.onAdd,
-    this.failureMessage,
-    this.background,
+    required this.failureMessage,
+    required this.background,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     return BullScaffold(
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(title: copy.title, onBack: onBack),
+        flexibleSpace: BullTopBar(title: loc.viewsPageTitle, onBack: onBack),
       ),
       body: SafeArea(
         child: ListView(
@@ -61,19 +50,17 @@ final class ViewsPage extends StatelessWidget {
               const Gap(BullSpacing.md),
             ],
             BullListGroup(
-              children: [
-                for (final view in views) _ViewTile(view: view, copy: copy),
-              ],
+              children: [for (final view in views) _ViewTile(view: view)],
             ),
             const Gap(BullSpacing.lg),
             BullButton.primary(
-              label: copy.addLabel,
+              label: loc.viewsPageAdd,
               uppercase: true,
               onPressed: onAdd,
             ),
             if (background case final data?) ...[
               const Gap(BullSpacing.xl),
-              _BackgroundBlock(data: data, copy: copy),
+              _BackgroundBlock(data: data),
             ],
           ],
         ),
@@ -84,20 +71,22 @@ final class ViewsPage extends StatelessWidget {
 
 final class _ViewTile extends StatelessWidget {
   final ViewsRowData view;
-  final ViewsCopy copy;
 
-  const _ViewTile({required this.view, required this.copy});
+  const _ViewTile({required this.view});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = BullUiLocalizations.of(context);
     return Semantics(
       container: true,
       selected: view.active,
       button: view.onActivate != null,
       child: BullListRow(
         title: view.name,
-        subtitle: view.protectionLabel,
+        subtitle: view.protected
+            ? loc.viewsPageProtected
+            : loc.viewsPageUnprotected,
         onTap: view.onActivate,
         showChevron: false,
         trailing: Row(
@@ -105,7 +94,7 @@ final class _ViewTile extends StatelessWidget {
           children: [
             if (view.active) ...[
               BullBadge(
-                label: copy.activeLabel,
+                label: loc.viewsPageActive,
                 background: colors.primary,
                 foreground: colors.onPrimary,
               ),
@@ -113,14 +102,14 @@ final class _ViewTile extends StatelessWidget {
             ],
             IconButton(
               key: ValueKey('view-rename-${view.id}'),
-              tooltip: copy.renameLabel,
+              tooltip: loc.viewsPageRename,
               icon: BullIcon(BullIcons.edit, size: 20, color: colors.textMuted),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: view.onRename,
             ),
             IconButton(
               key: ValueKey('view-delete-${view.id}'),
-              tooltip: copy.deleteLabel,
+              tooltip: loc.viewsPageDelete,
               icon: BullIcon(
                 BullIcons.deleteOutline,
                 size: 20,
@@ -138,12 +127,12 @@ final class _ViewTile extends StatelessWidget {
 
 final class _BackgroundBlock extends StatelessWidget {
   final ViewsBackgroundData data;
-  final ViewsCopy copy;
 
-  const _BackgroundBlock({required this.data, required this.copy});
+  const _BackgroundBlock({required this.data});
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     return MergeSemantics(
       child: Row(
         children: [
@@ -151,10 +140,13 @@ final class _BackgroundBlock extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(copy.backgroundTitle, style: context.bullType.body),
+                Text(
+                  loc.viewsPageBackgroundTitle,
+                  style: context.bullType.body,
+                ),
                 const SizedBox(height: 4),
                 Text(
-                  copy.backgroundDescription,
+                  loc.viewsPageBackgroundBody,
                   style: context.bullType.caption.copyWith(
                     color: context.bull.textMuted,
                   ),

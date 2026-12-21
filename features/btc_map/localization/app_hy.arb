@@ -31,7 +31,6 @@
   "merchantMapSearchClear": "Մաքրել որոնումը",
   "merchantMapSearchHint": "Որոնել վայրեր",
   "merchantMapShowingSavedData": "Չհաջողվեց թարմացնել վաճառողներին։ Ցուցադրվում են պահված տվյալները։",
-  "merchantMapTitle": "Քարտեզ",
   "merchantMapUnnamed": "Անանուն վայր",
   "merchantMapVerificationOutdated": "Վերջին ստուգումը՝ {date}",
   "merchantMapVerified": "Ստուգված",
@@ -42,6 +41,5 @@
   "merchantMapZoomInForMore": "Ցուցադրված են ամենամոտ {shown}-ը {total}-ից։ Մեծացրեք՝ մնացածը տեսնելու համար։",
   "merchantMapZoomInToSeeNearby": "Մեծացրեք քարտեզը՝ մոտակա վայրերը տեսնելու համար",
   "merchantMapLinkFailed": "Չհաջողվեց բացել այս հղումը",
-  "merchantMapFilterTitle": "Զտել վայրերը",
-  "merchantMapFilterTooltip": "Զտել վայրերն ըստ կատեգորիայի"
+  "merchantMapFilterTitle": "Զտել վայրերը"
 }

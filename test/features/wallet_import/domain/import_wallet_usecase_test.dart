@@ -458,5 +458,58 @@ void main() {
         );
       },
     );
+
+    test('a missed lookup preflight still rejects a referenced duplicate under lock', () async {
+      final realUsecase = usecaseWith(
+        CheckDuplicateMnemonicUsecase(
+          inventory: fixture.inventory,
+          settings: settingsRepository,
+          secrets: secrets,
+        ),
+      );
+      expect(
+        await realUsecase.execute(
+          mnemonicWords: words,
+          language: bip39.Language.english,
+        ),
+        isA<Ok<void, ImportMnemonicFailure>>(),
+      );
+      final before = Map<String, String>.of(storage.entries);
+      storage.scripted.addAll([null, null]);
+
+      final result = await realUsecase.execute(
+        mnemonicWords: words,
+        language: bip39.Language.english,
+      );
+
+      expect((result as Err).failure, isA<ImportMnemonicDuplicateFailure>());
+      expect(native.creates, 1);
+      expect(storage.entries, before);
+    });
+
+    test('a missed lookup preflight still resumes an orphan secret', () async {
+      final realUsecase = usecaseWith(
+        CheckDuplicateMnemonicUsecase(
+          inventory: fixture.inventory,
+          settings: settingsRepository,
+          secrets: secrets,
+        ),
+      );
+      expect(
+        await secrets.import(words: words, language: bip39.Language.english),
+        isA<Ok<Secret, SecretFailure>>(),
+      );
+      final before = Map<String, String>.of(storage.entries);
+      storage.scripted.addAll([null, null]);
+
+      final result = await realUsecase.execute(
+        mnemonicWords: words,
+        language: bip39.Language.english,
+      );
+
+      expect(result, isA<Ok<void, ImportMnemonicFailure>>());
+      expect(native.creates, 1);
+      expect(storage.entries, before);
+    });
   });
 }

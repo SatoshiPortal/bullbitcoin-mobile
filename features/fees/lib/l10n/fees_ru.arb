@@ -1,5 +1,4 @@
 {
-  "retry": "Retry",
   "doneButton": "Дон",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Абсолютные сборы",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Выберите сетевой сбор",
   "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети.",
-  "electrumDescription": "Оценка комиссии с вашего сервера Electrum.",
-  "mempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool (Кошелёк › Серверы).",
-  "feeSourceCaption": "Только для биткоина. Комиссии Liquid фиксированы; Regtest всегда использует Electrum.",
   "settingsTitle": "Источник оценки комиссии"
 }

@@ -154,10 +154,6 @@
   "@merchantMapShowingSavedData": {
     "description": "Snackbar: the update failed but merchants saved earlier are shown"
   },
-  "merchantMapTitle": "Map",
-  "@merchantMapTitle": {
-    "description": "Title of the merchant map screen"
-  },
   "merchantMapUnnamed": "Unnamed place",
   "@merchantMapUnnamed": {
     "description": "Name shown for a merchant without a name"
@@ -225,9 +221,5 @@
   "merchantMapFilterTitle": "Filter places",
   "@merchantMapFilterTitle": {
     "description": "Title of the merchant category filter sheet"
-  },
-  "merchantMapFilterTooltip": "Filter places by category",
-  "@merchantMapFilterTooltip": {
-    "description": "Tooltip for the merchant map filter button"
   }
 }

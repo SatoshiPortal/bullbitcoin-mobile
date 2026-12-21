@@ -31,7 +31,6 @@
   "merchantMapSearchClear": "ძიების გასუფთავება",
   "merchantMapSearchHint": "ადგილების ძიება",
   "merchantMapShowingSavedData": "მოვაჭრეების განახლება ვერ მოხერხდა. ნაჩვენებია შენახული მონაცემები.",
-  "merchantMapTitle": "რუკა",
   "merchantMapUnnamed": "უსახელო ადგილი",
   "merchantMapVerificationOutdated": "ბოლოს დადასტურდა {date}",
   "merchantMapVerified": "დადასტურებული",
@@ -42,6 +41,5 @@
   "merchantMapZoomInForMore": "ნაჩვენებია უახლოესი {shown} / {total}. დანარჩენის სანახავად გაადიდეთ.",
   "merchantMapZoomInToSeeNearby": "ახლომდებარე ადგილების სანახავად გაადიდეთ რუკა",
   "merchantMapLinkFailed": "ამ ბმულის გახსნა ვერ მოხერხდა",
-  "merchantMapFilterTitle": "ადგილების ფილტრი",
-  "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით"
+  "merchantMapFilterTitle": "ადგილების ფილტრი"
 }

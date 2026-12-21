@@ -31,11 +31,7 @@ class BitBoxDeviceRepositoryImpl implements BitBoxDeviceRepository {
       if (isCleanup) {
         log.warning('BitBox cleanup failed', error: e.runtimeType, trace: st);
       } else {
-        log.severe(
-          message: 'BitBox operation failed',
-          error: e.runtimeType,
-          trace: st,
-        );
+        log.severe(message: 'BitBox operation failed', error: e, trace: st);
       }
       return Err(BitBoxUnexpectedFailure(e.runtimeType.toString()));
     }

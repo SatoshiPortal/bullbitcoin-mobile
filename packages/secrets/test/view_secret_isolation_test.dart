@@ -1,8 +1,10 @@
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/storage.dart';
 
+import 'fake_secure_storage_platform.dart';
 import 'support/view_fixture.dart';
 
 /// A seed is one entry of the keystore, not of a view. What a view may find,
@@ -98,4 +100,55 @@ void _suite() {
     expect(found?.id, imported.id);
     expect(ok(await secrets.fetch(imported.id)).id, imported.id);
   });
+
+  test('a single-glitch rescued find still admits the secret', () async {
+    final storage =
+        FlutterSecureStoragePlatform.instance as FakeSecureStoragePlatform;
+    final words = List<String>.filled(11, 'zoo') + ['wrong'];
+    final imported = ok(
+      await secrets.import(words: words, language: Language.english),
+    );
+    authority.grant('all');
+    expect(await secrets.fetch(imported.id), isA<Err>());
+    storage.scripted.add(null);
+    final found = ok(
+      await secrets.find(words: words, language: Language.english),
+    );
+    expect(found?.id, imported.id);
+    expect(ok(await secrets.fetch(imported.id)).id, imported.id);
+  });
+
+  test(
+    'a missed find in a restricted view fails closed on duplicate import',
+    () async {
+      final storage =
+          FlutterSecureStoragePlatform.instance as FakeSecureStoragePlatform;
+      final words = List<String>.filled(11, 'zoo') + ['wrong'];
+      final imported = ok(
+        await secrets.import(words: words, language: Language.english),
+      );
+      authority.grant('all');
+      final before = Map<String, String>.of(storage.entries);
+      storage.scripted.addAll([null, null]);
+
+      expect(
+        ok(await secrets.find(words: words, language: Language.english)),
+        isNull,
+      );
+      final importResult = await secrets.import(
+        words: words,
+        language: Language.english,
+      );
+      expect(
+        (importResult as Err<Secret, SecretFailure>).failure,
+        isA<SecretAlreadyExistsFailure>(),
+      );
+      final fetchResult = await secrets.fetch(imported.id);
+      expect(
+        (fetchResult as Err<Secret, SecretFailure>).failure,
+        isA<SecretNotFoundFailure>(),
+      );
+      expect(storage.entries, before);
+    },
+  );
 }

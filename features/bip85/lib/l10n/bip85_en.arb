@@ -12,22 +12,6 @@
   "@bip85NoDefaultWalletError": {
     "description": "Error shown when BIP85 derivation fails because no default wallet is configured"
   },
-  "bip85Title": "BIP85 Deterministic Entropies",
-  "@bip85Title": {
-    "description": "AppBar title for BIP85 entropy derivation screen"
-  },
-  "bip85ExperimentalWarning": "Experimental \nBackup your derivation paths manually",
-  "@bip85ExperimentalWarning": {
-    "description": "Warning message about experimental feature"
-  },
-  "bip85NextMnemonic": "Next Mnemonic",
-  "@bip85NextMnemonic": {
-    "description": "Button to derive next mnemonic entropy"
-  },
-  "bip85NextHex": "Next HEX",
-  "@bip85NextHex": {
-    "description": "Button to derive next hex entropy"
-  },
   "copiedToClipboard": "Copied to clipboard",
   "@copiedToClipboard": {
     "description": "Generic toast message after copying a value to the clipboard"

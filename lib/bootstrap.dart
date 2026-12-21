@@ -19,7 +19,7 @@ import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullSupportScope;
 import 'package:exchange/exchange.dart'
     show ExchangeAvailability, ExchangePlatform;
 import 'package:flutter/foundation.dart'
-    show debugPrint, defaultTargetPlatform, visibleForTesting;
+    show debugPrint, defaultTargetPlatform, kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:legacy_storage/legacy_storage.dart' show LegacyImportFailure;
 import 'package:material_ui/material_ui.dart';
@@ -83,9 +83,11 @@ Future<void> startAppWith({
           trace: stackTrace,
         );
       } catch (_) {
-        debugPrint(
-          'Global Unhandled Error (logger failed): $error\n$stackTrace',
-        );
+        if (kDebugMode) {
+          debugPrint(
+            'Global Unhandled Error (logger failed): $error\n$stackTrace',
+          );
+        }
       } finally {
         // Best-effort: push the just-queued severe write to disk before
         // a potential subsequent crash takes the isolate down. The

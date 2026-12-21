@@ -827,5 +827,50 @@
   "importHardwareDescription": "আপনার কীগুলো ডিভাইসেই থাকে। Bull ব্যালেন্স দেখে এবং ডিভাইসের স্বাক্ষরের জন্য লেনদেন প্রস্তুত করে।",
   "importWatchOnlyInputTitle": "পাবলিক কী বা ডেসক্রিপ্টর",
   "importWatchOnlyAddWallet": "ওয়ালেট যোগ করুন",
-  "importWatchOnlyImport": "আমদানি করুন"
+  "importWatchOnlyImport": "আমদানি করুন",
+  "bip85Title": "BIP85 নির্ধারণবাদী এনট্রপি",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "পরীক্ষামূলক \nআপনার ডেরিভেশন পাথগুলি ম্যানুয়ালি ব্যাকআপ করুন",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "পরবর্তী মনেমনিক",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "পরবর্তী HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "ফি অনুমানের উৎস",
+  "feeSourceCaption": "শুধু বিটকয়েনের জন্য। Liquid-এর ফি নির্দিষ্ট; Regtest সবসময় Electrum ব্যবহার করে।",
+  "feeSourceElectrumDescription": "আপনার Electrum সার্ভার থেকে ফির আনুমানিক হিসাব।",
+  "feeSourceMempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার। (ওয়ালেট › সার্ভার).",
+  "feeSourceRetry": "পুনরায় চেষ্টা করুন",
+  "bip329LabelsTitle": "BIP329 লেবেল",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 স্ট্যান্ডার্ড ফরম্যাট ব্যবহার করে ওয়ালেট লেবেল আমদানি বা রপ্তানি করুন।",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "লেবেল আমদানি করুন",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "লেবেল রপ্তানি করুন",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "মানচিত্র",
+  "merchantMapRetry": "পুনরায় চেষ্টা করুন",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "স্থান খুঁজুন",
+  "viewsPageTitle": "Views",
+  "merchantMapFilterTooltip": "বিভাগ অনুযায়ী স্থান ফিল্টার করুন"
 }

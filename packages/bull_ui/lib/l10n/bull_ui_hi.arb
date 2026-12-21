@@ -827,5 +827,50 @@
   "importHardwareDescription": "आपकी कुंजियाँ डिवाइस पर ही रहती हैं। Bull बैलेंस देखता है और डिवाइस के हस्ताक्षर के लिए लेन-देन तैयार करता है।",
   "importWatchOnlyInputTitle": "सार्वजनिक कुंजी या डिस्क्रिप्टर",
   "importWatchOnlyAddWallet": "वॉलेट जोड़ें",
-  "importWatchOnlyImport": "आयात"
+  "importWatchOnlyImport": "आयात",
+  "bip85Title": "BIP85 निर्धारक एन्ट्रॉपी",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "bip85ExperimentalWarning": "प्रायोगिक\nअपने विचलन पथ को मैन्युअल रूप से बैकअप करें",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextMnemonic": "अगला Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85NextHex": "आगामी HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "feeSourceTitle": "शुल्क अनुमान का स्रोत",
+  "feeSourceCaption": "केवल बिटकॉइन के लिए। Liquid के शुल्क निश्चित हैं; Regtest हमेशा Electrum इस्तेमाल करता है।",
+  "feeSourceElectrumDescription": "आपके Electrum सर्वर से शुल्क का अनुमान।",
+  "feeSourceMempoolDescription": "आपके Mempool सर्वर से शुल्क की मौजूदा दरें। (वॉलेट › सर्वर).",
+  "feeSourceRetry": "पुनः प्रयास करें",
+  "bip329LabelsTitle": "BIP329 लेबल",
+  "@bip329LabelsTitle": {
+    "description": "Title for BIP329 labels page"
+  },
+  "bip329LabelsDescription": "BIP329 मानक प्रारूप का उपयोग करके वॉलेट लेबल आयात या निर्यात करें।।",
+  "@bip329LabelsDescription": {
+    "description": "Description of BIP329 labels functionality"
+  },
+  "bip329LabelsImportButton": "आयात लेबल",
+  "@bip329LabelsImportButton": {
+    "description": "Button text to import labels"
+  },
+  "bip329LabelsExportButton": "निर्यात लेबल",
+  "@bip329LabelsExportButton": {
+    "description": "Button text to export labels"
+  },
+  "merchantMapTitle": "मानचित्र",
+  "merchantMapRetry": "पुनः प्रयास करें",
+  "@merchantMapRetry": {
+    "description": "Generic retry button label"
+  },
+  "merchantMapSearchHint": "जगहें खोजें",
+  "viewsPageTitle": "Views",
+  "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें"
 }

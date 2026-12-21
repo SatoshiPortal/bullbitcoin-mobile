@@ -33,7 +33,7 @@ class GetTransactionOrderUsecase {
       case Err(failure: final e):
         log.severe(
           message: 'Failed to load the order of a transaction',
-          error: e.runtimeType,
+          error: e,
           trace: StackTrace.current,
         );
         return Err(

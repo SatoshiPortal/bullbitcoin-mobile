@@ -44,7 +44,7 @@ class CheckServiceStatusUsecase {
     } on Exception catch (e, st) {
       log.severe(
         message: 'Failed to check service status',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return const Err(NetworkUnexpectedFailure());

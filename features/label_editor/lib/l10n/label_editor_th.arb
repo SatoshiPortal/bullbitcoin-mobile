@@ -37,10 +37,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "ป้าย",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "ชําระเงิน",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -53,21 +49,9 @@
   "@receiveSave": {
     "description": "Button label for saving receive details"
   },
-  "bip329LabelsTitle": "BIP329 ป้าย",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
-  },
-  "bip329LabelsExportButton": "ป้ายส่งออก",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
-  "bip329LabelsDescription": "การนําเข้าหรือฉลากส่งออกโดยใช้รูปแบบ BIP329.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "หมายเหตุนี้จะแสดงให้ผู้รับ QR หรือใบแจ้งหนี้ของคุณเห็น",
   "labelsErrorNoteTooLong": "หมายเหตุต้องมีความยาวไม่เกิน {max} ตัวอักษร",

@@ -1,5 +1,4 @@
 {
-  "retry": "Կրկին փորձել",
   "doneButton": "Պատրաստ է",
   "feePrioritySlow": "Slow",
   "sendAbsoluteFees": "Բացարձակ վճարներ",
@@ -19,8 +18,5 @@
   "sendSatsPerVB": "sat/vB",
   "sendSelectNetworkFee": "Ընտրեք ցանցի վճարը",
   "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։",
-  "electrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
-  "mempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Դրամապանակ › Սերվերներ).",
-  "feeSourceCaption": "Միայն բիթքոինի համար։ Liquid-ի վճարները հաստատուն են, իսկ Regtest-ը միշտ օգտագործում է Electrum։",
   "settingsTitle": "Վճարի գնահատման աղբյուր"
 }

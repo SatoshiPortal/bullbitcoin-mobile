@@ -37,10 +37,6 @@
   "@receiveEnterHere": {
     "description": "Placeholder text for input fields in receive"
   },
-  "bip329LabelsImportButton": "수입 라벨",
-  "@bip329LabelsImportButton": {
-    "description": "Button text to import labels"
-  },
   "systemLabelPayjoin": "지불조인",
   "@systemLabelPayjoin": {
     "description": "System label for payjoin transactions"
@@ -49,25 +45,13 @@
   "@bip329LabelsExportSuccess": {
     "description": "Success message after exporting labels"
   },
-  "bip329LabelsTitle": "BIP329 라벨",
-  "@bip329LabelsTitle": {
-    "description": "Title for BIP329 labels page"
-  },
   "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "bip329LabelsExportButton": "수출 상표",
-  "@bip329LabelsExportButton": {
-    "description": "Button text to export labels"
-  },
   "systemLabelSelfSpend": "공유하기",
   "@systemLabelSelfSpend": {
     "description": "System label for self-spend transactions"
-  },
-  "bip329LabelsDescription": "BIP329 표준 형식을 사용하여 수입 또는 수출 지갑 라벨.",
-  "@bip329LabelsDescription": {
-    "description": "Description of BIP329 labels functionality"
   },
   "noteVisibleToSenderNotice": "이 메모는 QR 코드 또는 인보이스를 받는 상대방에게 표시됩니다.",
   "labelsErrorNoteTooLong": "메모는 {max}자 이하여야 합니다",

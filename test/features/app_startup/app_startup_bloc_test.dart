@@ -330,7 +330,7 @@ void main() {
     final loc = AccessLocalizations.of(
       tester.element(find.byType(PinCodeUnlockInputView)),
     );
-    await tester.tap(find.text(loc.appUnlockButton));
+    await tester.tap(find.bySemanticsLabel(loc.appUnlockButton));
     await pumpUntilInventoryReady(tester, () => unlocks == 1);
     expect(homeBuilds, 0);
     verifyNever(() => checkDefaultWallets.execute());

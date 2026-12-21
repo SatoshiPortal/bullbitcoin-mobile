@@ -38,7 +38,7 @@ class SyncExchangeCurrencyUsecase {
     } catch (e, st) {
       log.severe(
         message: 'Failed to read settings before syncing the exchange currency',
-        error: e.runtimeType,
+        error: e,
         trace: st,
       );
       return const Err(SettingsExchangeSyncFailure('settings fetch failed'));
