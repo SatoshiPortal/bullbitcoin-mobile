@@ -20,6 +20,8 @@ export 'src/animations/bull_payment_animation.dart';
 export 'src/animations/bull_payment_progress.dart';
 export 'src/animations/bull_payment_step_rail.dart';
 export 'src/animations/bull_payment_transition.dart';
+export 'src/animations/bull_refresh_mark.dart'
+    show BullRefreshInk, BullRefreshMark;
 export 'src/animations/recoverbull/bull_recoverbull_connection.dart';
 export 'src/animations/recoverbull/bull_recoverbull_vault.dart';
 
