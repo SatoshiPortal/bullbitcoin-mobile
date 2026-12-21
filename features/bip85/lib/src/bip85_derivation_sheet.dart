@@ -130,11 +130,26 @@ final class Bip85DerivationSheet extends StatefulWidget {
 class _Bip85DerivationSheetState extends State<Bip85DerivationSheet>
     with PrivacyScreen {
   late Future<bool> _privacyFuture = enableScreenPrivacy();
+  StreamSubscription<bool>? _privacySub;
+  bool _closing = false;
 
   bool _mayCopy() => widget.canCopy() && screenPrivacyPermitted;
 
   @override
+  void initState() {
+    super.initState();
+    _privacySub = screenPrivacyChanges.listen((permitted) {
+      if (!permitted && mounted && !_closing) {
+        _closing = true;
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) navigator.pop();
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    unawaited(_privacySub?.cancel());
     unawaited(disableScreenPrivacy());
     super.dispose();
   }

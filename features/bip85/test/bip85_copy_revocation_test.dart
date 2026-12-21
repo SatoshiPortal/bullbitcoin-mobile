@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bip85/bip85.dart' show Bip85Localizations;
+import 'package:bip85/src/bip85_derivation_sheet.dart';
 import 'package:bip85/src/bip85_home_view.dart';
 import 'package:bip85/src/domain/manage_bip85_usecase.dart';
 import 'package:bip85/src/presentation/bip85_cubit.dart';
@@ -278,6 +279,10 @@ void main() {
       findsNothing,
       reason: 'the next frame hides the detail sheet behind the privacy gate',
     );
+    // The detail sheet closes when protection is revoked so stale entropy and
+    // callbacks from a disposed Cubit cannot outlive revocation.
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(Bip85DerivationSheet), findsNothing);
     expect(find.text(_privacyUnavailableMessage), findsWidgets);
 
     // The secret copied while the screen was protected still expires: the
@@ -285,13 +290,21 @@ void main() {
     await drainCopies(tester);
     expect(clipboard, isEmpty);
 
-    // A confirmed pass brings the sheet back for the queued case.
+    // A confirmed pass lets the user reopen the detail sheet from fresh state.
     expect(await publish(tester, permitted: true), isTrue);
     await waitForWidget(
       tester,
-      copyButton,
-      'the BIP85 detail sheet never recovered after permission returned',
+      find.text(_detailsLinkText),
+      'the BIP85 list never recovered after permission returned',
     );
+    await tester.tap(find.text(_detailsLinkText));
+    await settle(tester);
+    await waitForWidget(
+      tester,
+      copyButton,
+      'the reopened BIP85 detail sheet never showed the copy button',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
     writes.clear();
 
     // The first copy holds the queue: its write has started but not returned.
