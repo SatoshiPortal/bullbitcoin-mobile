@@ -20,7 +20,10 @@ class PinSettingProgressPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(40, 0, 40, 30),
             child: Column(
               children: [
-                const BullLoader.large(),
+                const SizedBox(
+                  width: 160,
+                  child: BullFadingLinearProgress(trigger: true),
+                ),
                 const Gap(BullSpacing.md),
                 Semantics(
                   header: true,

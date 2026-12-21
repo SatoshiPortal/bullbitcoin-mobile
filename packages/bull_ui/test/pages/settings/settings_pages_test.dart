@@ -370,6 +370,7 @@ void main() {
     tester,
   ) async {
     var reset = false;
+    var closed = false;
     Future<void> pump({required bool saving}) async => _pump(
       tester,
       ShortcutsSettingsPage(
@@ -377,9 +378,10 @@ void main() {
         loadingLabel: 'Loading',
         savingLabel: 'Saving…',
         resetLabel: 'Restore defaults',
+        closeLabel: 'Close',
         saving: saving,
         editor: const Text('On Home'),
-        onBack: () {},
+        onClose: () => closed = true,
         onReset: () => reset = true,
       ),
     );
@@ -395,10 +397,52 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('Saving…'), findsOneWidget);
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    expect(find.byType(BullTopBar), findsNothing);
     await pump(saving: false);
     await _checkTargets(tester);
     await tester.tap(button);
     expect(reset, isTrue);
+    await tester.tap(find.byTooltip('Close'));
+    expect(closed, isTrue);
+  });
+
+  _settingsTest('shortcuts opens as a modal bottom sheet via show', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      BullScaffold(
+        body: Builder(
+          builder: (context) => BullButton.primary(
+            label: 'Open',
+            onPressed: () => ShortcutsSettingsPage.show<void>(
+              context: context,
+              child: ShortcutsSettingsPage(
+                title: 'Shortcuts',
+                loadingLabel: 'Loading',
+                savingLabel: 'Saving…',
+                resetLabel: 'Restore defaults',
+                closeLabel: 'Close',
+                saving: false,
+                editor: const Text('On Home'),
+                onClose: () => Navigator.pop(context),
+                onReset: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullBottomSheet), findsOneWidget);
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    expect(find.text('On Home'), findsOneWidget);
+    await _checkTargets(tester);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullBottomSheet), findsNothing);
   });
 
   for (final themeType in AppThemeType.values) {

@@ -1,12 +1,11 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'settings_list_page.dart';
 
 /// Shared chrome for the Electrum and Mempool server lists and service status:
 /// the Field Manual top bar with pull-to-refresh scope and, while [busy], a
-/// small [BullLoader] on its bottom edge.
+/// 3 px progress line on its bottom edge.
 class NetworkSettingsPage extends StatelessWidget {
   final String title;
   final bool? busy;
@@ -24,7 +23,7 @@ class NetworkSettingsPage extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BullRefreshScope.share(
+  Widget build(BuildContext context) => BullRefreshIndicator.shareProgress(
     child: BullScaffold(
       appBar: _NetworkSettingsBar(
         bar: SettingsPageBar(title: title, onBack: onBack),
@@ -48,17 +47,16 @@ class _NetworkSettingsBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    if (busy != true) return bar;
+    if (busy == null) return bar;
+    // The line lies over the bar's bottom edge: the body keeps its place and a
+    // pull-to-refresh line lands on the same edge.
     return Stack(
       fit: StackFit.expand,
       children: [
         bar,
-        const Align(
+        Align(
           alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: BullSpacing.xxs),
-            child: BullLoader.small(),
-          ),
+          child: BullFadingLinearProgress(trigger: busy ?? false),
         ),
       ],
     );

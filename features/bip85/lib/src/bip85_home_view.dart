@@ -55,6 +55,7 @@ class _Bip85HomePageView extends StatelessWidget {
               onAliasChanged: cubit.aliasDerivation,
               onDerivationRevoked: cubit.revokeDerivation,
               onDerivationActivated: cubit.activateDerivation,
+              dismissOn: cubit.stream.where((s) => s.derivations.isEmpty),
             );
           },
         );

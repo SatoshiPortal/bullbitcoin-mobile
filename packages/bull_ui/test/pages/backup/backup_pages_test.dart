@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -16,14 +17,18 @@ void _semanticsTest(String description, WidgetTesterCallback run) {
 }
 
 void main() {
-  Future<void> pump(WidgetTester tester, Widget page) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget page, {
+    ThemeData? theme,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: bullUiLocalizationsDelegates,
-        theme: ThemeData(extensions: testBullExtensions),
+        theme: theme ?? ThemeData(extensions: testBullExtensions),
         home: page,
       ),
     );
@@ -47,11 +52,13 @@ void main() {
         phrase: (
           label: 'Recovery phrase',
           status: 'Tested',
+          statusTone: BullStatusTone.success,
           onOpen: () => actions.add('start'),
         ),
         vault: (
           label: 'Encrypted vault',
           status: 'Unknown',
+          statusTone: BullStatusTone.warning,
           onOpen: () => actions.add('vault'),
         ),
         testLabel: 'Test Backup',
@@ -158,6 +165,7 @@ void main() {
         title: 'Encrypted vault',
         description: 'Anonymous backup with strong encryption.',
         status: 'Not tested',
+        statusTone: BullStatusTone.error,
         startBackupLabel: 'Create Vault',
         testLabel: 'Test Vault',
         vaultKeyLabel: 'Show Vault Key',
@@ -184,4 +192,150 @@ void main() {
     expect(actions, ['create', 'test', 'key', 'server', 'back']);
     await checkTargets(tester);
   });
+
+  Color? statusDotColor(WidgetTester tester) {
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(BullStatusDot),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    return switch (box.decoration) {
+      BoxDecoration(:final color) => color,
+      _ => null,
+    };
+  }
+
+  for (final themeType in AppThemeType.values) {
+    testWidgets(
+      'backup settings colors Tested, Not tested, Unknown and default statuses in $themeType',
+      (tester) async {
+        final theme = AppTheme.themeData(themeType);
+        await pump(
+          tester,
+          BackupSettingsPage(
+            title: 'Backup',
+            moneySection: 'Money backup',
+            dataSection: 'Data backup',
+            phrase: (
+              label: 'Recovery phrase',
+              status: 'Tested',
+              statusTone: BullStatusTone.success,
+              onOpen: () {},
+            ),
+            vault: (
+              label: 'Encrypted vault',
+              status: 'Not tested',
+              statusTone: BullStatusTone.error,
+              onOpen: () {},
+            ),
+            testLabel: 'Test Backup',
+            vaultKeyLabel: 'View Vault Key',
+            labelsLabel: 'Labels',
+            transactionsLabel: 'Transactions',
+            onBack: () {},
+            onLabels: () {},
+            onTransactions: () {},
+            metadata: SettingsListRow(
+              icon: Icons.cloud_sync_outlined,
+              title: 'Metadata',
+              status: 'On',
+              onTap: () {},
+            ),
+          ),
+          theme: theme,
+        );
+
+        final colors = tester.element(find.byType(BackupSettingsPage)).bull;
+        expect(
+          tester.widget<Text>(find.text('Tested')).style?.color,
+          colors.success,
+        );
+        expect(
+          tester.widget<Text>(find.text('Not tested')).style?.color,
+          colors.error,
+        );
+        expect(tester.widget<Text>(find.text('On')).style?.color, colors.text);
+
+        await pump(
+          tester,
+          BackupSettingsPage(
+            title: 'Backup',
+            moneySection: 'Money backup',
+            dataSection: 'Data backup',
+            phrase: (
+              label: 'Recovery phrase',
+              status: 'Not tested',
+              statusTone: BullStatusTone.error,
+              onOpen: () {},
+            ),
+            vault: (
+              label: 'Encrypted vault',
+              status: 'Unknown',
+              statusTone: BullStatusTone.warning,
+              onOpen: () {},
+            ),
+            testLabel: 'Test Backup',
+            vaultKeyLabel: 'View Vault Key',
+            labelsLabel: 'Labels',
+            transactionsLabel: 'Transactions',
+            onBack: () {},
+            onLabels: () {},
+            onTransactions: () {},
+          ),
+          theme: theme,
+        );
+
+        expect(
+          tester.widget<Text>(find.text('Not tested')).style?.color,
+          colors.error,
+        );
+        expect(
+          tester.widget<Text>(find.text('Unknown')).style?.color,
+          colors.warning,
+        );
+        expect(colors.warning, isNot(colors.success));
+        expect(colors.warning, isNot(colors.error));
+      },
+    );
+
+    testWidgets(
+      'encrypted vault colors status dot and text for Tested, Not tested and Unknown in $themeType',
+      (tester) async {
+        final theme = AppTheme.themeData(themeType);
+        final cases = <(String, BullStatusTone, Color Function(BullTheme))>[
+          ('Tested', BullStatusTone.success, (c) => c.success),
+          ('Not tested', BullStatusTone.error, (c) => c.error),
+          ('Unknown', BullStatusTone.warning, (c) => c.warning),
+        ];
+
+        for (final (label, tone, expectedColor) in cases) {
+          await pump(
+            tester,
+            EncryptedVaultPage(
+              title: 'Encrypted vault',
+              description: 'Anonymous backup with strong encryption.',
+              status: label,
+              statusTone: tone,
+              startBackupLabel: 'Create Vault',
+              settingsLabel: 'Key Server',
+              onBack: () {},
+              onStartBackup: () {},
+              onOpenSettings: () {},
+            ),
+            theme: theme,
+          );
+
+          final colors = tester.element(find.byType(EncryptedVaultPage)).bull;
+          final expected = expectedColor(colors);
+          expect(statusDotColor(tester), expected, reason: label);
+          expect(
+            tester.widget<Text>(find.text(label)).style?.color,
+            expected,
+            reason: label,
+          );
+        }
+      },
+    );
+  }
 }

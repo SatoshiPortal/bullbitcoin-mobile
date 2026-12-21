@@ -64,22 +64,25 @@ void main() {
         watchFinishedWalletSyncsUsecase: const Stream.empty(),
       );
       addTearDown(exchange.close);
-      final changes = <TransactionsFilter>[];
-      exchange.stream.listen((state) => changes.add(state.filter));
-      exchange.setFilter(TransactionsFilter.receive);
-      exchange.setFilter(TransactionsFilter.buy);
-      exchange.setFilter(TransactionsFilter.buy);
-      exchange.setFilter(TransactionsFilter.send);
-      exchange.setFilter(TransactionsFilter.all);
+      final changes = <Set<TransactionsFilter>>[];
+      exchange.stream.listen((state) => changes.add(state.filters));
+      exchange.setFilters({TransactionsFilter.receive});
+      exchange.setFilters({TransactionsFilter.buy});
+      exchange.setFilters({TransactionsFilter.buy});
+      exchange.setFilters({TransactionsFilter.send});
+      exchange.resetFilters();
       await pumpEventQueue();
-      expect(changes, [TransactionsFilter.buy, TransactionsFilter.all]);
+      expect(changes, [
+        {TransactionsFilter.buy},
+        <TransactionsFilter>{},
+      ]);
     },
   );
 
   test('a filter with no matching rows still has activity', () {
     final filtered = TransactionsState(
       transactions: [_transaction()],
-      filter: TransactionsFilter.send,
+      filters: const {TransactionsFilter.send},
     );
     expect(filtered.filteredTransactionsByDay, isEmpty);
     expect(filtered.hasActivity, isTrue);

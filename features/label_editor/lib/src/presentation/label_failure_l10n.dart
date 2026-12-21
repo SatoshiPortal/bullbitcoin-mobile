@@ -24,6 +24,7 @@ extension LabelFailureL10n on LabelFailure {
       context.labelLoc.labelsErrorFileInvalidEntry,
     LabelsFileReservedNameFailure() =>
       context.labelLoc.labelsErrorFileReservedName,
+    LabelsExportEmptyFailure() => context.labelLoc.labelsErrorExportEmpty,
     LabelsExportFailure() => context.labelLoc.labelsErrorExportFailed,
     LabelBackupRevokedFailure() ||
     LabelBackupStalePlanFailure() ||

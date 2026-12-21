@@ -22,6 +22,9 @@ class ExportLabelsToFileUsecase {
       case Err(:final failure):
         return Err(failure);
     }
+    if (content.trim().isEmpty) {
+      return const Err(LabelsExportEmptyFailure());
+    }
     final extension = switch (format) {
       LabelFormat.bip329 => 'jsonl',
     };

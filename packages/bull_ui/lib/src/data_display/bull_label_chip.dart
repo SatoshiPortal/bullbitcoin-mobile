@@ -108,16 +108,11 @@ class BullLabelChip extends StatelessWidget {
             child: Stack(
               children: [
                 pill,
-                Positioned(
+                const Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: BullFadingLinearProgress(
-                    trigger: true,
-                    height: 2,
-                    backgroundColor: colors.surfaceContainerHighest,
-                    foregroundColor: colors.primary,
-                  ),
+                  child: BullFadingLinearProgress(trigger: true, height: 2),
                 ),
               ],
             ),

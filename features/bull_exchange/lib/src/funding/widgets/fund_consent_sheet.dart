@@ -66,12 +66,7 @@ class _FundConsentSheetState extends State<FundConsentSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BullFadingLinearProgress(
-            height: 3,
-            trigger: busy,
-            backgroundColor: context.appColors.surface,
-            foregroundColor: context.appColors.primary,
-          ),
+          BullFadingLinearProgress(trigger: busy),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 0.0),

@@ -188,11 +188,18 @@ final class _OnionStatusSheet extends StatelessWidget {
               title: title,
               description: description,
               progress: connecting
-                  ? Row(
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const BullLoader.small(),
+                        BullFadingLinearProgress(
+                          trigger: true,
+                          value: switch (status.progress) {
+                            final p? when p > 0 => p.clamp(0.0, 1.0),
+                            _ => null,
+                          },
+                        ),
                         if (status.progress case final p? when p > 0) ...[
-                          const Gap(BullSpacing.sm),
+                          const Gap(BullSpacing.xs),
                           Text(
                             loc.torSettingsBootstrapProgress(
                               (p.clamp(0.0, 1.0) * 100).round(),

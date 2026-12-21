@@ -21,5 +21,22 @@
   "bip85EditAliasTooltip": "Alias edit karein",
   "bip85SaveAliasTooltip": "Alias save karein",
   "bip85ShowEntropyTooltip": "Derived entropy dikhayein",
-  "bip85HideEntropyTooltip": "Derived entropy chhupayein"
+  "bip85HideEntropyTooltip": "Derived entropy chhupayein",
+  "bip85DetailsLink": "Details",
+  "bip85DetailsTitle": "Derivation details",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Alias daalein",
+  "bip85NoAlias": "Koi nahi",
+  "bip85PathLabel": "Derivation path",
+  "bip85TypeLabel": "Prakaar",
+  "bip85IndexLabel": "Index",
+  "bip85StatusLabel": "Sthiti",
+  "bip85EntropyLabel": "Derived entropy",
+  "bip85StatusActive": "Active",
+  "bip85StatusInactive": "Inactive",
+  "bip85StatusRevoked": "Revoked",
+  "bip85ActivateButton": "Phir se chalu karein",
+  "bip85TypeDice": "Dice",
+  "bip85TypeBackupMoney": "Wallet backup",
+  "bip85TypeBackupData": "Data backup"
 }

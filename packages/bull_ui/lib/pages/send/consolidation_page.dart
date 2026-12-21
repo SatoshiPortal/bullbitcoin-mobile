@@ -41,10 +41,7 @@ class ConsolidationPage extends StatelessWidget {
       body: Column(
         children: [
           BullFadingLinearProgress(
-            height: 3,
             trigger: status == ConsolidationPageStatus.broadcasting,
-            backgroundColor: context.bull.background,
-            foregroundColor: context.bull.primary,
           ),
           Expanded(
             child: switch (status) {

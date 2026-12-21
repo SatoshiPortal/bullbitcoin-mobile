@@ -20,6 +20,10 @@ class _Derivation extends Fake implements Bip85Derivation {
   final Bip85Status status;
   @override
   final Bip85Application application;
+  @override
+  int get index => 0;
+  @override
+  String get parentFingerprint => '0a1b2c3d';
 
   _Derivation({
     required this.path,
@@ -33,6 +37,19 @@ void main() {
   testWidgets('leaving the derivation screen still clears its copied value', (
     tester,
   ) async {
+    const privacyChannel = MethodChannel(
+      'com.flutterplaza.no_screenshot_methods',
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      privacyChannel,
+      (_) async => true,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        privacyChannel,
+        null,
+      ),
+    );
     String? clipboard;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -70,6 +87,8 @@ void main() {
     final loc = Bip85Localizations.of(
       tester.element(find.byType(Bip85DerivationWidget)),
     );
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(loc.bip85CopySemanticLabel));
     await tester.pump();
     expect(clipboard, 'test-only-value');

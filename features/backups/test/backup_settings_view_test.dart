@@ -1,8 +1,10 @@
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/views/backup_settings_view.dart';
 import 'package:backups/backups.dart';
+import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullGlyph, BullGlyphShape, BullListRow;
+    show BullGlyph, BullGlyphShape, BullListRow, BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,6 +31,7 @@ void main() {
     WidgetTester tester, {
     VoidCallback? open,
     Locale? locale,
+    ThemeData? theme,
     ValueListenable<bool>? available,
     BackupSettingsState? state,
     ({String status, String? detail})? Function(BuildContext)? summary,
@@ -36,9 +39,10 @@ void main() {
     MaterialApp(
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('es'), Locale('de')],
-      theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: const [
+      theme: theme ?? ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: [
         BackupsFeature.localizationsDelegate,
+        ...RecoverBullFeature.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       home: BlocProvider<BackupSettingsCubit>.value(
@@ -256,13 +260,25 @@ void main() {
       );
       final firstStatus = statusOf(statuses.first);
       final statusRight = tester.getTopRight(firstStatus).dx;
-      final style = tester.widget<Text>(firstStatus).style;
-      for (final row in statuses) {
+      final colors = tester.element(firstStatus).bull;
+      final styleWithoutColor = tester
+          .widget<Text>(firstStatus)
+          .style
+          ?.copyWith(color: colors.text);
+      final expectedColors = [colors.error, colors.success, colors.text];
+      for (var i = 0; i < statuses.length; i++) {
+        final row = statuses[i];
         final status = statusOf(row);
         expect(tester.getTopRight(status).dx, statusRight, reason: row.$1);
         expect(tester.getTopLeft(status).dx, greaterThan(firstTitle));
         expect(statusRight, lessThan(chevronRight(row.$1)));
-        expect(tester.widget<Text>(status).style, style);
+        final actualStyle = tester.widget<Text>(status).style;
+        expect(
+          actualStyle?.copyWith(color: colors.text),
+          styleWithoutColor,
+          reason: row.$1,
+        );
+        expect(actualStyle?.color, expectedColors[i], reason: row.$1);
       }
     },
   );
@@ -311,5 +327,73 @@ void main() {
       expect(entryWithTitle(title), findsOneWidget);
       expect(entryWithTitle('Metadata'), findsNothing);
     });
+  }
+
+  for (final themeType in AppThemeType.values) {
+    testWidgets(
+      'backup row status colors use theme success, error and warning in $themeType',
+      (tester) async {
+        final theme = AppTheme.themeData(themeType);
+        await pumpScreen(
+          tester,
+          theme: theme,
+          state: BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultPhysicalBackupTested: true,
+            isDefaultEncryptedBackupTested: false,
+          ),
+        );
+
+        final colors = tester.element(entryWithTitle('Recovery phrase')).bull;
+        final phraseTested = find.descendant(
+          of: entryWithTitle('Recovery phrase'),
+          matching: find.text('Tested'),
+        );
+        final vaultNotTested = find.descendant(
+          of: entryWithTitle('Encrypted vault'),
+          matching: find.text('Not tested'),
+        );
+        expect(tester.widget<Text>(phraseTested).style?.color, colors.success);
+        expect(tester.widget<Text>(vaultNotTested).style?.color, colors.error);
+
+        await pumpScreen(
+          tester,
+          theme: theme,
+          state: BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultPhysicalBackupTested: false,
+            isDefaultEncryptedBackupTested: true,
+          ),
+        );
+
+        final phraseNotTested = find.descendant(
+          of: entryWithTitle('Recovery phrase'),
+          matching: find.text('Not tested'),
+        );
+        final vaultTested = find.descendant(
+          of: entryWithTitle('Encrypted vault'),
+          matching: find.text('Tested'),
+        );
+        expect(tester.widget<Text>(phraseNotTested).style?.color, colors.error);
+        expect(tester.widget<Text>(vaultTested).style?.color, colors.success);
+
+        await pumpScreen(
+          tester,
+          theme: theme,
+          state: BackupSettingsState(
+            status: BackupSettingsStatus.success,
+            isDefaultPhysicalBackupTested: false,
+            isDefaultEncryptedBackupTested: false,
+            isDefaultEncryptedBackupHistorical: true,
+          ),
+        );
+
+        final vaultUnknown = find.descendant(
+          of: entryWithTitle('Encrypted vault'),
+          matching: find.text('Unknown'),
+        );
+        expect(tester.widget<Text>(vaultUnknown).style?.color, colors.warning);
+      },
+    );
   }
 }

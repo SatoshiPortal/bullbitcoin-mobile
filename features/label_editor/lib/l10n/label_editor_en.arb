@@ -116,5 +116,9 @@
   "labelsErrorFileInvalidEntry": "Some entries in that file could not be read. Check the file and try again.",
   "@labelsErrorFileInvalidEntry": {
     "description": "Shown when an imported labels file is structurally valid BIP-329 but an entry carries an invalid reference (txid, outpoint or xpub)."
+  },
+  "labelsErrorExportEmpty": "No labels to export.",
+  "@labelsErrorExportEmpty": {
+    "description": "Shown when the user tries to export labels and there are no labels to export."
   }
 }

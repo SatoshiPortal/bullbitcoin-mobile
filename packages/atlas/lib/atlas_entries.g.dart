@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '5bfc57320aad501f226a428444104bfa7bb3bfeddb02284bed23f2624f8479da';
+    '29c1f93211206d00dd794870b6a9c3828a69fed39834432a3e66837799058574';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -630,7 +630,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'exchangeQuickActions',
     path: '/settings/exchange-quick-actions',
-    source: 'lib/router.dart:271',
+    source: 'lib/router.dart:275',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1439,7 +1439,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     flow: 'shell',
     title: 'Root tab shell',
     kind: 'shell',
-    source: 'lib/router.dart:482',
+    source: 'lib/router.dart:490',
     status: 'placeholder',
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.',
   ),

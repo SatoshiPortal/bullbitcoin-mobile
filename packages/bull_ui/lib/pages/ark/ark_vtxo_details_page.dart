@@ -102,6 +102,9 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                               textAlign: TextAlign.end,
                               semanticsLabel:
                                   '${row.label}: ${row.displayValue}',
+                              copyValue: value,
+                              copiedMessage: row.copiedMessage,
+                              onLongPressHint: copyLabel,
                               onTap: () => BullIdentifierSheet.show(
                                 context,
                                 title: row.label,

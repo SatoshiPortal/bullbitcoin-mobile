@@ -24,8 +24,6 @@ export 'src/exchange_landing_navigation.dart' show BullExchangeNavigation;
 export 'src/funding/fund_exchange_router.dart' show FundExchangeRoute;
 export 'src/limit_orders/limit_orders_navigation.dart'
     show LimitOrdersNavigation;
-export 'src/limit_orders/widgets/limit_orders_loading_bar.dart'
-    show LimitOrdersLoadingBar;
 export 'src/recipients/presentation/recipient_type_l10n.dart';
 export 'src/recipients/public/recipient_filter_criteria.dart'
     show RecipientFilterCriteria;

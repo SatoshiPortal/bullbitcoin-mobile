@@ -2,7 +2,6 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../coins/coins_entry_card.dart';
-import '../../overview/wallet_detail_history.dart';
 import '../../overview/wallet_detail_page.dart';
 import '../../overview/wallet_detail_scaffold.dart';
 import '../../transactions/transaction_history_page.dart';
@@ -169,10 +168,7 @@ class SpWalletDetailPage extends StatelessWidget {
             slivers: [
               if (isLoading)
                 const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
-                    child: Center(child: BullLoader.small()),
-                  ),
+                  child: BullFadingLinearProgress(trigger: true),
                 ),
               SliverToBoxAdapter(
                 child: CoinsEntryCard(
@@ -414,7 +410,10 @@ class SpWalletDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              WalletDetailProgressTrack(value: hasRange ? fraction : null),
+              BullFadingLinearProgress(
+                trigger: true,
+                value: hasRange ? fraction : null,
+              ),
               if (blockLabel != null) ...[
                 const Gap(6),
                 BullText(

@@ -11,6 +11,8 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:silent/src/data/bwk_sp_account_repository.dart';
+import 'package:silent/src/domain/ports/sp_account_files_port.dart';
+import 'package:silent/src/domain/usecases/check_sp_wallet_setup_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
 import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/retire_sp_session_usecase.dart';
@@ -75,6 +77,10 @@ final class SilentFeature {
     final availability = await SilentExperimental.open(
       preferences,
       revoke: services<RevokeSpWalletUsecase>(),
+      hasExistingWallet: () => _hasExistingWallet(
+        services<CheckSpWalletSetupUsecase>(),
+        services<SpAccountFilesPort>(),
+      ),
     );
     services.registerSingleton(availability);
     final feature = SilentFeature._(
@@ -101,6 +107,22 @@ final class SilentFeature {
     availability.addListener(feature._availabilityChanged);
     if (startForegroundWatchers) feature.startForegroundWatchers();
     return feature;
+  }
+
+  static Future<bool> _hasExistingWallet(
+    CheckSpWalletSetupUsecase checkSetup,
+    SpAccountFilesPort files,
+  ) async {
+    if (await checkSetup.execute() case Ok(value: true)) return true;
+    final hasDir = switch (await files.accountDirExists()) {
+      Ok(:final value) => value,
+      Err() => false,
+    };
+    if (!hasDir) return false;
+    return switch (await files.hasRevokedSentinel()) {
+      Ok(value: false) => true,
+      _ => false,
+    };
   }
 
   @visibleForTesting

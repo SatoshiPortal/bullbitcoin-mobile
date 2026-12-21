@@ -4,8 +4,7 @@ app-colors-access	features/backups/lib/src/widgets/backup_card.dart	1
 app-colors-access	features/backups/lib/src/widgets/backup_warning_overlay.dart	7
 app-colors-access	features/bull_exchange/lib/src/buy/views/buy_done_view.dart	4
 app-colors-access	features/bull_exchange/lib/src/dashboard/announcement_banner.dart	3
-app-colors-access	features/bull_exchange/lib/src/default_wallets/default_wallets_editor.dart	3
-app-colors-access	features/bull_exchange/lib/src/funding/widgets/fund_consent_sheet.dart	2
+app-colors-access	features/bull_exchange/lib/src/default_wallets/default_wallets_editor.dart	1
 app-colors-access	features/bull_exchange/lib/src/payin/review_details.dart	2
 app-colors-access	features/bull_exchange/lib/src/payin/spend_options_section.dart	4
 app-colors-access	features/bull_exchange/lib/src/recipients/widgets/new_recipient_forms/bill_payment_cad_form.dart	1
@@ -14,7 +13,7 @@ app-colors-access	features/bull_exchange/lib/src/recipients/widgets/new_recipien
 app-colors-access	features/bull_exchange/lib/src/recipients/widgets/new_recipient_forms/sinpe_movil_crc_form.dart	3
 app-colors-access	features/bull_exchange/lib/src/recipients/widgets/recipient_form_continue_button.dart	2
 app-colors-access	features/receive/lib/src/widgets/receive_address_verification.dart	1
-app-colors-access	features/send/lib/src/payment/views/send_view.dart	24
+app-colors-access	features/send/lib/src/payment/views/send_view.dart	22
 app-colors-access	features/send/lib/src/payment/widgets/recipient_fields.dart	4
 app-colors-access	features/settings/lib/src/translation_warning_bottom_sheet.dart	2
 app-colors-access	features/startup/lib/src/app_startup_widget.dart	7
@@ -62,7 +61,6 @@ app-theme-import	packages/bull_ui_catalogue/lib/main.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/coins/coins_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/exchange/exchange_dashboard_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
-bull-ui-src-import	packages/bull_ui/lib/pages/settings/network_settings_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/tools/price_chart_content.dart	1
 raw-overlay	packages/atlas/lib/frames/atlas_notice.dart	1

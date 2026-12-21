@@ -229,5 +229,22 @@ void main() {
         );
       },
     );
+
+    test(
+      'forwards LabelsExportEmptyFailure when there are no labels to export',
+      () async {
+        when(() => export.execute(any()))
+            .thenAnswer((_) async => const Err(LabelsExportEmptyFailure()));
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        await cubit.exportLabels(LabelFormat.bip329);
+
+        expect(
+          (cubit.state as Bip329LabelsFailureState).failure,
+          isA<LabelsExportEmptyFailure>(),
+        );
+      },
+    );
   });
 }

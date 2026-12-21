@@ -42,7 +42,6 @@ class AddressesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     return BullScaffold(
       appBar: SettingsPageBar(
         title: title,
@@ -53,12 +52,7 @@ class AddressesPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullFadingLinearProgress(
-              trigger: loading && itemCount > 0,
-              height: 3,
-              backgroundColor: colors.surface,
-              foregroundColor: colors.primary,
-            ),
+            BullFadingLinearProgress(trigger: loading && itemCount > 0),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 BullSpacing.page,

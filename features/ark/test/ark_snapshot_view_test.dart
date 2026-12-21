@@ -4,7 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/views/ark_snapshot_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullLoader, Text;
+import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
@@ -56,13 +56,13 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
     expect(find.bySemanticsLabel('Try again'), findsNothing);
     expect(find.textContaining('busy'), findsNothing);
     // Still busy on the next try: still just loading.
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
     // Ark is free again: the page shows what it read, unprompted.
     client.snapshot = Ok(
       ArkSnapshot(
@@ -121,7 +121,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('observed'), findsOneWidget);
-    expect(find.byType(BullLoader), findsNothing);
+    expect(find.byType(BullFadingLinearProgress), findsNothing);
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(find.text('observed'), findsOneWidget);

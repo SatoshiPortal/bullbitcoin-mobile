@@ -248,7 +248,11 @@ class _LoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BullScaffold(
       backgroundColor: context.bull.background,
-      body: const SafeArea(child: Center(child: BullLoader.large())),
+      body: const SafeArea(
+        child: Column(
+          children: [BullFadingLinearProgress(trigger: true), Spacer()],
+        ),
+      ),
     );
   }
 }

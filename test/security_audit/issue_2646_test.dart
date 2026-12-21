@@ -13,7 +13,7 @@ void main() {
     () {
       final cubit = File('features/bip85/lib/src/presentation/bip85_cubit.dart')
           .readAsStringSync();
-      expect(cubit, contains('if (state.isLoading) return;'));
+      expect(cubit, contains('if (state.isLoading) return'));
 
       final registry = File(
         'packages/secrets/lib/src/data/derivation_repository.dart',

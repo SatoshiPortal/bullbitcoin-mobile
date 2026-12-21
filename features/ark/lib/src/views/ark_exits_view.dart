@@ -454,6 +454,9 @@ class _ArkExitsViewState extends State<ArkExitsView> {
             displayWidget: BullTextLink(
               text: bullShortIdentifier(txid),
               textAlign: TextAlign.end,
+              copyValue: txid,
+              copiedMessage: loc.copied,
+              onLongPressHint: loc.copy,
               onTap: () => BullBottomSheet.show<void>(
                 context: context,
                 child: BullIdentifierSheet(

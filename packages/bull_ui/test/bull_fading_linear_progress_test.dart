@@ -1,3 +1,4 @@
+import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -192,4 +193,122 @@ void main() {
     );
     expect(tester.binding.transientCallbackCount, greaterThan(0));
   });
+
+  for (final (themeType, expectedForeground, expectedBackground) in [
+    (
+      AppThemeType.light,
+      AppColors.light.primary,
+      AppColors.light.surfaceContainerHighest,
+    ),
+    (
+      AppThemeType.dark,
+      AppColors.dark.primaryText,
+      AppColors.dark.surfaceContainerHighest,
+    ),
+  ]) {
+    testWidgets(
+      'uses unified 3dp sharp track and themed defaults in ${themeType.name}',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.themeData(themeType),
+            home: const Scaffold(
+              body: BullFadingLinearProgress(
+                key: key,
+                trigger: true,
+                value: 0.4,
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester.getSize(find.byKey(key)).height,
+          BullFadingLinearProgress.defaultHeight,
+        );
+        final barFinder = find.descendant(
+          of: find.byKey(key),
+          matching: find.byType(LinearProgressIndicator),
+        );
+        final bar = tester.widget<LinearProgressIndicator>(barFinder);
+        expect(bar.value, 0.4);
+        expect(bar.color, expectedForeground);
+        expect(bar.backgroundColor, expectedBackground);
+        final indicatorTheme = ProgressIndicatorTheme.of(
+          tester.element(barFinder),
+        );
+        expect(indicatorTheme.borderRadius, BorderRadius.zero);
+        expect(indicatorTheme.stopIndicatorRadius, 0);
+        expect(indicatorTheme.trackGap, 0);
+      },
+    );
+  }
+
+  testWidgets(
+    'reduced motion keeps indeterminate semantics and zero transient callbacks',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          wrapWithTheme(
+            const MediaQuery(
+              data: MediaQueryData(disableAnimations: true),
+              child: BullFadingLinearProgress(
+                key: key,
+                trigger: true,
+                duration: duration,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final barFinder = find.descendant(
+          of: find.byKey(key),
+          matching: find.byType(LinearProgressIndicator),
+        );
+        final bar = tester.widget<LinearProgressIndicator>(barFinder);
+        expect(bar.value, isNull);
+        expect(tester.getSemantics(barFinder).value, isEmpty);
+        expect(tester.binding.transientCallbackCount, 0);
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'defers onHidden when duration is zero so ancestor setState is safe',
+    (tester) async {
+      var hiddenCount = 0;
+      late StateSetter setParentState;
+      var trigger = true;
+
+      await tester.pumpWidget(
+        wrapWithTheme(
+          StatefulBuilder(
+            builder: (context, setState) {
+              setParentState = setState;
+              return BullFadingLinearProgress(
+                key: key,
+                trigger: trigger,
+                duration: Duration.zero,
+                onHidden: () {
+                  hiddenCount++;
+                  setState(() {});
+                },
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+
+      setParentState(() => trigger = false);
+      await tester.pump();
+      await tester.pump();
+
+      expect(hiddenCount, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

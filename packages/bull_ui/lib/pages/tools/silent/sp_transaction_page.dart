@@ -169,6 +169,9 @@ class SpTransactionPage extends StatelessWidget {
       BullTextLink(
         text: bullShortIdentifier(txId),
         textAlign: TextAlign.end,
+        copyValue: txId,
+        copiedMessage: loc.copiedToClipboard,
+        onLongPressHint: loc.copyDialogButton,
         onTap: () => BullBottomSheet.show<void>(
           context: context,
           child: BullIdentifierSheet(

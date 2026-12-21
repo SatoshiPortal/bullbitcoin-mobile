@@ -408,7 +408,7 @@ class ArkExitRequestPage extends StatelessWidget {
             Semantics(
               label: copy.loadingLabel,
               liveRegion: true,
-              child: const Center(child: BullLoader.small()),
+              child: const BullFadingLinearProgress(trigger: true),
             ),
           ],
           if (fees.failure case final failure?) ...[

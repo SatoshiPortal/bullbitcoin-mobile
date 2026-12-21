@@ -27,11 +27,11 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullDetailsSkeleton,
+        BullFadingLinearProgress,
         BullFeeSheet,
         BullIcons,
         BullInfoBar,
         BullInputText,
-        BullLoader,
         BullPaymentTransition,
         BullSuccessScreen,
         BullTopBar,
@@ -520,7 +520,14 @@ void main() {
       '1000',
     );
     expect(button(tester, 'Continue').disabled, true);
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byType(ArkBoardPage), findsOneWidget);
@@ -607,7 +614,14 @@ void main() {
     await tester.pump();
     expect(find.byType(ArkBoardPage), findsOneWidget);
     expect(button(tester, 'Confirm').disabled, true);
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(
+      tester
+          .widget<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .trigger,
+      isTrue,
+    );
     gate.complete();
     await tester.pumpAndSettle();
   });

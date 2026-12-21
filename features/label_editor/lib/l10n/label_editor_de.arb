@@ -35,5 +35,6 @@
   "labelsErrorExportFailed": "Deine Etiketten konnten nicht gespeichert werden. Bitte versuche es erneut.",
   "labelsErrorFileReservedName": "Diese Datei verwendet einen von der App reservierten Etikettennamen. Benenne ihn in der Datei um und versuche es erneut.",
   "labelsErrorNoteForbiddenWhitespace": "Die Notiz darf keine Zeilenumbrüche oder Tabulatoren enthalten",
-  "labelsErrorFileInvalidEntry": "Einige Einträge in dieser Datei konnten nicht gelesen werden. Prüfe die Datei und versuche es erneut."
+  "labelsErrorFileInvalidEntry": "Einige Einträge in dieser Datei konnten nicht gelesen werden. Prüfe die Datei und versuche es erneut.",
+  "labelsErrorExportEmpty": "Keine Etiketten zum Exportieren."
 }

@@ -50,7 +50,7 @@ class SpSetupPage extends StatelessWidget {
     return BullPageShell(
       title: loc.silentNetworkName,
       onBack: onBack ?? () => Navigator.maybePop(context),
-      progress: isBusy ? const Center(child: BullLoader.small()) : null,
+      progress: BullFadingLinearProgress(trigger: isBusy),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

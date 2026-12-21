@@ -11,6 +11,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:wallet_import/wallet_import.dart' show ImportLocalizations;
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -99,4 +100,58 @@ void main() {
       },
     );
   }
+
+  testWidgets('paste reads the clipboard and typing/clearing edits the key', (
+    tester,
+  ) async {
+    const vpub =
+        'vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc';
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': vpub};
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    final settings = _Settings();
+    when(settings.readActiveEnvironment)
+        .thenAnswer((_) async => Ok(Environment.testnet));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: const [
+          ...ImportLocalizations.localizationsDelegates,
+          bullUiLocalizationsDelegate,
+        ],
+        supportedLocales: ImportLocalizations.supportedLocales,
+        home: ImportWatchOnlyView(
+          createCubit: () => ImportWatchOnlyCubit(
+            importWatchOnlyXpubUsecase: _Xpub(),
+            importWatchOnlyDescriptorUsecase: _Descriptor(),
+            parseWatchOnlyInputUsecase: ParseWatchOnlyInputUsecase(),
+            readNetworkUsecase: ReadWatchOnlyNetworkUsecase(settings),
+          ),
+          onImported: (_) => fail('unexpected import'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Scan QR'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Paste'));
+    await tester.pumpAndSettle();
+    expect(find.text(vpub), findsOneWidget);
+    expect(find.text('VALID'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('VALID'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, vpub);
+    await tester.pumpAndSettle();
+    expect(find.text('VALID'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

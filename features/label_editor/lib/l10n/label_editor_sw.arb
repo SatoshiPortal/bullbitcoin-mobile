@@ -21,5 +21,6 @@
   "labelsErrorExportFailed": "Lebo zako hazikuweza kuhifadhiwa. Tafadhali jaribu tena.",
   "labelsErrorFileReservedName": "Faili hii inatumia jina la lebo lililohifadhiwa na programu. Libadilishe jina kwenye faili kisha ujaribu tena.",
   "labelsErrorNoteForbiddenWhitespace": "Kumbukumbu haiwezi kuwa na mistari mipya au vichupo",
-  "labelsErrorFileInvalidEntry": "Baadhi ya vipengele katika faili hiyo havikuweza kusomwa. Angalia faili kisha ujaribu tena."
+  "labelsErrorFileInvalidEntry": "Baadhi ya vipengele katika faili hiyo havikuweza kusomwa. Angalia faili kisha ujaribu tena.",
+  "labelsErrorExportEmpty": "Hakuna lebo za kuhamisha."
 }

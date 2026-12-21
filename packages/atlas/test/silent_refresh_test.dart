@@ -1,5 +1,6 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/bull_ui.dart' show BullLoader, BullUiLocalizations;
+import 'package:bull_ui/bull_ui.dart'
+    show BullFadingLinearProgress, BullUiLocalizations;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,15 +49,18 @@ void main() {
     );
     // The loading indicator stays in place through a pull without adding
     // a refresh line of its own.
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
     await expectFrameRefresh(
       tester,
       first: find.text('Coins'),
       slow: find.byKey(balance),
-      pageProgress: find.byType(BullLoader),
+      pageProgress: find.descendant(
+        of: find.byType(BullFadingLinearProgress),
+        matching: find.byType(LinearProgressIndicator),
+      ),
       refreshLine: false,
       settle: false,
     );
-    expect(find.byType(BullLoader), findsOneWidget);
+    expect(find.byType(BullFadingLinearProgress), findsOneWidget);
   });
 }

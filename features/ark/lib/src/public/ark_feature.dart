@@ -892,9 +892,12 @@ class _ArkViewState extends State<_ArkView> {
         cubit: owner,
         builder: (snapshot) => _observed(owner, snapshot),
       ),
-      // Bull's loading cubes while Ark opens, as elsewhere in the app.
       _ when _loading => const BullScaffold(
-        body: Center(child: BullLoader.large()),
+        body: SafeArea(
+          child: Column(
+            children: [BullFadingLinearProgress(trigger: true), Spacer()],
+          ),
+        ),
       ),
       _ => const ArkUnavailableView(),
     };

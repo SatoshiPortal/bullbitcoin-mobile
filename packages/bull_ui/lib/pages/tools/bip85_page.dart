@@ -37,11 +37,7 @@ class Bip85Page extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: BullSpacing.xs),
-                child: Center(child: BullLoader.small()),
-              ),
+            BullFadingLinearProgress(trigger: loading),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 BullSpacing.page,
@@ -56,18 +52,19 @@ class Bip85Page extends StatelessWidget {
             ),
             Expanded(
               child: derivationCount > 0
-                  ? ListView.separated(
+                  ? SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
                         horizontal: BullSpacing.page,
                       ),
-                      itemCount: derivationCount,
-                      separatorBuilder: (context, _) => Divider(
-                        height: BullSizes.borderHairline,
-                        thickness: BullSizes.borderHairline,
-                        color: context.bull.outlineVariant,
+                      child: BullListGroup(
+                        children: [
+                          for (var i = 0; i < derivationCount; i++)
+                            derivationBuilder(context, i),
+                        ],
                       ),
-                      itemBuilder: derivationBuilder,
                     )
+                  : loading
+                  ? _Bip85ListSkeleton(loadingLabel: loc.txDetailsLoading)
                   : const SizedBox.shrink(),
             ),
             Padding(
@@ -98,6 +95,68 @@ class Bip85Page extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bip85ListSkeleton extends StatelessWidget {
+  const _Bip85ListSkeleton({required this.loadingLabel});
+
+  final String loadingLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      label: loadingLabel,
+      child: ExcludeSemantics(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+          child: BullListGroup(
+            children: [
+              for (var i = 0; i < 4; i++)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: BullSizes.row),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: BullSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              BullShimmerLine(
+                                width: i.isEven ? 140 : 112,
+                                height: 14,
+                                padding: EdgeInsets.zero,
+                              ),
+                              const Gap(BullSpacing.xs),
+                              BullShimmerLine(
+                                width: i.isEven ? 180 : 156,
+                                height: 12,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Gap(BullSpacing.sm),
+                        const BullShimmerLine(
+                          width: 64,
+                          height: 14,
+                          padding: EdgeInsets.zero,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

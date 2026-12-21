@@ -27,8 +27,20 @@ class BackupSettingsPage extends StatelessWidget {
   final String title;
   final String moneySection;
   final String dataSection;
-  final ({String label, String? status, VoidCallback onOpen}) phrase;
-  final ({String label, String? status, VoidCallback onOpen}) vault;
+  final ({
+    String label,
+    String? status,
+    BullStatusTone? statusTone,
+    VoidCallback onOpen,
+  })
+  phrase;
+  final ({
+    String label,
+    String? status,
+    BullStatusTone? statusTone,
+    VoidCallback onOpen,
+  })
+  vault;
   final String testLabel;
   final String vaultKeyLabel;
   final String labelsLabel;
@@ -53,12 +65,14 @@ class BackupSettingsPage extends StatelessWidget {
             icon: Icons.edit_note,
             title: phrase.label,
             status: phrase.status,
+            statusColor: phrase.statusTone?.textColor(context),
             onTap: phrase.onOpen,
           ),
           SettingsListRow(
             icon: Icons.lock_outline,
             title: vault.label,
             status: vault.status,
+            statusColor: vault.statusTone?.textColor(context),
             onTap: vault.onOpen,
           ),
           ?historicalWarning,

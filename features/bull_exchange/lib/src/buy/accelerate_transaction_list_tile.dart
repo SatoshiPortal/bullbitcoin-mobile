@@ -13,15 +13,21 @@ class AccelerateTransactionListTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => BullListGroup(
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BullListRow(
-        leading: const BullLoader.small(),
-        trailing: const Icon(Icons.fast_forward_outlined),
-        title: context.loc.buyAccelerateTransaction,
-        subtitle: context.loc.buyGetConfirmedFaster,
-        onTap: onTap,
+      BullListGroup(
+        children: [
+          BullListRow(
+            trailing: const Icon(Icons.fast_forward_outlined),
+            title: context.loc.buyAccelerateTransaction,
+            subtitle: context.loc.buyGetConfirmedFaster,
+            onTap: onTap,
+          ),
+        ],
       ),
+      const BullFadingLinearProgress(trigger: true),
     ],
   );
 }

@@ -49,7 +49,7 @@ void main() {
           tester
               .getSize(find.byKey(const ValueKey('bull-refresh-progress')))
               .height,
-          1.5,
+          3.0,
         );
         work.complete();
         await tester.pumpAndSettle();
@@ -117,7 +117,7 @@ void main() {
 
         expectNoDisplacement();
         final line = find.byKey(lineKey);
-        expect(tester.getSize(line).height, 1.5);
+        expect(tester.getSize(line).height, 3.0);
         expect(tester.getTopLeft(line).dy, 0);
         work.complete();
         await shown;

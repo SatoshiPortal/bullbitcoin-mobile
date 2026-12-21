@@ -15,5 +15,22 @@
   "bip85EditAliasTooltip": "Hariri lakabu",
   "bip85SaveAliasTooltip": "Hifadhi lakabu",
   "bip85ShowEntropyTooltip": "Onyesha entropia iliyotolewa",
-  "bip85HideEntropyTooltip": "Ficha entropia iliyotolewa"
+  "bip85HideEntropyTooltip": "Ficha entropia iliyotolewa",
+  "bip85DetailsLink": "Maelezo",
+  "bip85DetailsTitle": "Maelezo ya mnyambuliko",
+  "bip85AliasLabel": "Jina la utani",
+  "bip85AliasHint": "Weka jina la utani",
+  "bip85NoAlias": "Hakuna",
+  "bip85PathLabel": "Njia ya mnyambuliko",
+  "bip85TypeLabel": "Aina",
+  "bip85IndexLabel": "Kielezo",
+  "bip85StatusLabel": "Hali",
+  "bip85EntropyLabel": "Entropia iliyonyambuliwa",
+  "bip85StatusActive": "Hai",
+  "bip85StatusInactive": "Haifanyi kazi",
+  "bip85StatusRevoked": "Imebatilishwa",
+  "bip85ActivateButton": "Washa tena",
+  "bip85TypeDice": "Kete",
+  "bip85TypeBackupMoney": "Hifadhi ya pochi",
+  "bip85TypeBackupData": "Hifadhi ya data"
 }

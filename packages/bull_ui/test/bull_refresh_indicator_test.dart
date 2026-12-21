@@ -84,8 +84,7 @@ void main() {
         final fade = element.findAncestorWidgetOfExactType<FadeTransition>();
         return fade == null || fade.opacity.value > 0;
       });
-      expect(visibleLines(), hasLength(1));
-      expect(find.byType(BullLoader), findsOneWidget);
+      expect(visibleLines(), hasLength(2));
       final indicator = tester.state<BullRefreshIndicatorState>(
         find.byType(BullRefreshIndicator),
       );
@@ -116,8 +115,7 @@ void main() {
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(visibleLines(), hasLength(1));
-      expect(find.byType(BullLoader), findsOneWidget);
+      expect(visibleLines(), hasLength(2));
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

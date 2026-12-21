@@ -72,7 +72,6 @@ class PriceChartWidget extends StatelessWidget {
                     width: 120,
                     child: BullFadingLinearProgress(
                       trigger: true,
-                      height: 3,
                       backgroundColor: foreground.withValues(alpha: 0.2),
                       foregroundColor: foreground,
                     ),

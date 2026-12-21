@@ -358,11 +358,17 @@ void main() {
         findsOneWidget,
       );
       expect(body.pinSlowPlane, isFalse);
+      // The syncing bar sits beneath the hero, above the coins card.
       expect(
-        (body.slivers[scenario == 'liquid-watch' ? 0 : 1] as SliverToBoxAdapter)
-            .child,
+        (body.slivers.first as SliverToBoxAdapter).child,
         isA<TxsSyncingIndicator>(),
       );
+      if (scenario != 'liquid-watch') {
+        expect(
+          (body.slivers[1] as SliverToBoxAdapter).child,
+          isA<CoinsEntry>(),
+        );
+      }
       expect(body.slivers.last, isA<WalletDetailTxsList>());
       expect(find.text(context.loc.walletButtonReceive), findsOneWidget);
       expect(find.text(context.loc.walletButtonSend), findsOneWidget);

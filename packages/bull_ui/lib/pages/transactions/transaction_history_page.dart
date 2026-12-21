@@ -302,14 +302,7 @@ class TransactionHistoryPage extends StatelessWidget {
             liveRegion: loading,
             role: loading ? SemanticsRole.loadingSpinner : null,
             excludeSemantics: true,
-            child: BullFadingLinearProgress(
-              trigger: loading || isSyncing,
-              height: 3,
-              backgroundColor: colors.surfaceContainer,
-              foregroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? colors.primaryText
-                  : colors.primary,
-            ),
+            child: BullFadingLinearProgress(trigger: loading || isSyncing),
           ),
         ),
         if (failure != null)

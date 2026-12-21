@@ -3,7 +3,15 @@ import 'dart:convert';
 
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullShortcut, BullShapes, BullSnackBar, BullTypography;
+    show
+        BullBottomSheet,
+        BullButton,
+        BullSheetContent,
+        BullShortcut,
+        BullShapes,
+        BullSnackBar,
+        BullTopBar,
+        BullTypography;
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
@@ -56,11 +64,8 @@ Future<void> openEditor(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ShortcutsCustomizationView(cubit: facade),
-              ),
-            ),
+            onPressed: () =>
+                ShortcutsCustomizationSheet.show(context, cubit: facade),
             child: const Text('Open editor'),
           ),
         ),
@@ -100,7 +105,10 @@ Future<void> semanticMove(
       await tester.pumpAndSettle();
     }
     final viewport = tester.getRect(
-      find.byKey(const ValueKey('shortcuts-list')),
+      find.ancestor(
+        of: find.byKey(const ValueKey('shortcuts-list')),
+        matching: find.byType(Scrollable),
+      ),
     );
     final bounds = tester.getRect(row);
     if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
@@ -604,6 +612,36 @@ void main() {
       120,
     );
     expect(find.byKey(const ValueKey('toggleAmounts')), findsOneWidget);
+  });
+
+  testWidgets('editor opens in a bottom sheet and closes via Close or scrim', (
+    tester,
+  ) async {
+    final facade = createShortcutsCubit(
+      storage: MemoryStorage(),
+      warning: (_) {},
+      exchangeVisible: Stream.value(true),
+    );
+    addTearDown(facade.close);
+    await openEditor(tester, facade);
+    final l10n = localizations(tester);
+    expect(find.byType(BullBottomSheet), findsOneWidget);
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    expect(find.byType(BullTopBar), findsNothing);
+    expect(
+      ModalRoute.of(tester.element(find.byType(ShortcutsCustomizationView))),
+      isA<ModalBottomSheetRoute<void>>(),
+    );
+    await tester.tap(find.byTooltip(l10n.close));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShortcutsCustomizationView), findsNothing);
+
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShortcutsCustomizationView), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShortcutsCustomizationView), findsNothing);
   });
 }
 

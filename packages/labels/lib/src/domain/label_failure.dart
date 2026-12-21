@@ -59,6 +59,11 @@ final class LabelsFileReservedNameFailure extends LabelFailure {
   const LabelsFileReservedNameFailure([super.logMessage]);
 }
 
+/// There are no labels to export.
+final class LabelsExportEmptyFailure extends LabelFailure {
+  const LabelsExportEmptyFailure([super.logMessage]);
+}
+
 /// Writing the export file failed. Distinct from the user cancelling the save
 /// dialog, which is not a failure at all and is not reported.
 final class LabelsExportFailure extends LabelFailure {

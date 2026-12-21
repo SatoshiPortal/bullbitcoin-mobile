@@ -82,6 +82,8 @@ class ArkMovementDetailsPage extends StatelessWidget {
                     (final tap?, _) => BullTextLink(
                       text: row.displayValue,
                       onTap: tap,
+                      copyValue: row.copyValue,
+                      copiedMessage: copy.copied,
                       textAlign: TextAlign.end,
                     ),
                     (_, final value?) => BullCopyValue(

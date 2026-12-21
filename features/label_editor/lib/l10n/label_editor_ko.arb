@@ -62,5 +62,6 @@
   "labelsErrorExportFailed": "라벨을 저장할 수 없습니다. 다시 시도해 주세요.",
   "labelsErrorFileReservedName": "이 파일은 앱이 예약한 라벨 이름을 사용합니다. 파일에서 이름을 바꾼 후 다시 시도하세요.",
   "labelsErrorNoteForbiddenWhitespace": "메모에는 줄바꿈이나 탭을 사용할 수 없습니다",
-  "labelsErrorFileInvalidEntry": "이 파일의 일부 항목을 읽을 수 없습니다. 파일을 확인한 후 다시 시도하세요."
+  "labelsErrorFileInvalidEntry": "이 파일의 일부 항목을 읽을 수 없습니다. 파일을 확인한 후 다시 시도하세요.",
+  "labelsErrorExportEmpty": "내보낼 라벨이 없습니다."
 }

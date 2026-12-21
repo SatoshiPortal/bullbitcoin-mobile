@@ -22,7 +22,6 @@ const atlasActivityFilterCopy = (
   walletActivity: 'Wallet activity',
   exchangeOrders: 'Exchange orders',
   reset: 'Reset',
-  apply: 'Apply',
 );
 
 TransactionHistoryEmptyData atlasEmptyActivity(BuildContext context) => (
@@ -51,7 +50,7 @@ class TransactionHistoryFrame extends StatefulWidget {
 }
 
 class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
-  static const _filters = [
+  static const _filterLabels = [
     'All',
     'Send',
     'Receive',
@@ -65,7 +64,7 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
     'Reward',
     'Refund',
   ];
-  int _filter = 0;
+  Set<int> _filters = const {};
   bool _openedExport = false;
 
   @override
@@ -85,7 +84,7 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
             AtlasFixtureVariants.of(context, widget.entry.id) == 'loading';
         final byDay = groupDemoTransactions(
           session.transactions.where(
-            (tx) => _filter == 0 || _filter == (tx.sats < 0 ? 1 : 2),
+            (tx) => _filters.isEmpty || _filters.contains(tx.sats < 0 ? 1 : 2),
           ),
           session.clock,
         );
@@ -99,7 +98,7 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
           emptyMessage: 'No transactions match this filter.',
           empty: atlasEmptyActivity(context),
           hasActivity: !loading && session.transactions.isNotEmpty,
-          isFilterActive: !loading && _filter != 0,
+          isFilterActive: !loading && _filters.isNotEmpty,
           itemsByDay: loading
               ? null
               : {
@@ -135,21 +134,22 @@ class _TransactionHistoryFrameState extends State<TransactionHistoryFrame> {
               ? () => context.go('/wallet')
               : () =>
                     AtlasLink.back(context, fallbackEntryId: 'backup-settings'),
-          onFilter: () async {
-            final selected = await TransactionHistoryFilterSheet.show<int>(
-              context: context,
-              selection: _filter,
-              all: 0,
-              walletTypes: {for (var i = 0; i < 5; i++) i: _filters[i]},
-              orderTypes: {
-                for (var i = 5; i < _filters.length; i++) i: _filters[i],
-              },
-              copy: atlasActivityFilterCopy,
-            );
-            if (selected != null && context.mounted) {
-              setPageState(() => _filter = selected);
-            }
-          },
+          onFilter: () => TransactionHistoryFilterSheet.show<int>(
+            context: context,
+            selected: _filters,
+            all: 0,
+            walletTypes: {for (var i = 0; i < 5; i++) i: _filterLabels[i]},
+            orderTypes: {
+              for (var i = 5; i < _filterLabels.length; i++)
+                i: _filterLabels[i],
+            },
+            copy: atlasActivityFilterCopy,
+            onChanged: (selected) {
+              if (context.mounted) {
+                setPageState(() => _filters = selected);
+              }
+            },
+          ),
           onRefresh: simulateAtlasRefresh,
         );
       },

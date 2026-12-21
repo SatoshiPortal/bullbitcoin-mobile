@@ -4,8 +4,8 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullDropdown,
+        BullFadingLinearProgress,
         BullLabeledTextInput,
-        BullLoader,
         BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:primitives/primitives.dart';
@@ -161,8 +161,15 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      // The page's own loader; the Create button shows its own loading state.
-      expect(find.byType(BullLoader), findsAtLeastNWidgets(1));
+      // The page's own progress bar; the Create button shows its own loading state.
+      expect(
+        tester
+            .widget<BullFadingLinearProgress>(
+              find.byType(BullFadingLinearProgress),
+            )
+            .trigger,
+        isTrue,
+      );
     });
 
     testWidgets('shows progress indicator when isFetchingDefaults', (
@@ -179,7 +186,14 @@ void main() {
 
       await tester.pumpWidget(_buildPage(cubit));
 
-      expect(find.byType(BullLoader), findsOneWidget);
+      expect(
+        tester
+            .widget<BullFadingLinearProgress>(
+              find.byType(BullFadingLinearProgress),
+            )
+            .trigger,
+        isTrue,
+      );
     });
 
     testWidgets('shows error banner when error is non-null', (tester) async {

@@ -19,6 +19,11 @@ abstract final class SilentNavigation {
     );
   }
 
+  /// Opens the Silent Payments wallet setup flow directly.
+  static Future<void> openSetup(BuildContext context) async {
+    await context.pushNamed<void>(SpSetupRoute.spSetup.name);
+  }
+
   /// The Settings entry: it offers to create the wallet until there is one,
   /// then opens the wallet, whose gear leads to its settings.
   static Future<void> openFromSettings(

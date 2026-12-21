@@ -232,12 +232,7 @@ class _SignerStatus extends StatelessWidget {
               const Gap(BullSpacing.xs),
               ExcludeSemantics(
                 excluding: !busy,
-                child: BullFadingLinearProgress(
-                  height: 4,
-                  trigger: busy,
-                  backgroundColor: colors.outlineVariant,
-                  foregroundColor: colors.primary,
-                ),
+                child: BullFadingLinearProgress(trigger: busy),
               ),
             ],
           ),

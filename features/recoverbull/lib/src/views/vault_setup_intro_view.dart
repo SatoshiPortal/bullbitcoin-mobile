@@ -11,9 +11,9 @@ import '../l10n/context_localizations.dart';
 import '../presentation/recoverbull_failure_l10n.dart';
 import '../presentation/vault_flow_cubit.dart';
 import '../recoverbull_flow_navigator.dart';
+import '../widgets/key_server_url_sheet.dart';
 import 'connecting_view.dart';
 import 'server_confirmation_view.dart';
-import 'settings_view.dart';
 
 /// The only page before the destination when a vault is first set up: what the
 /// vault is, which key server it uses, and the consent to reach it.
@@ -34,9 +34,7 @@ class VaultSetupIntroView extends StatelessWidget {
     );
   }
 
-  Future<void> _change(BuildContext context) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const SettingsView()));
+  Future<void> _change(BuildContext context) => KeyServerUrlSheet.show(context);
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +53,7 @@ class VaultSetupIntroView extends StatelessWidget {
         final server =
             state.settings?.server.toString() ?? recoverBullDefaultServerUrl;
         final isDefault = server == recoverBullDefaultServerUrl;
+        final canEdit = state.settings?.serverEditable ?? false;
         final failure = state.failure;
         final scope = RecoverBullFlowScope.of(context);
         return BullPageShell(
@@ -92,8 +91,8 @@ class VaultSetupIntroView extends StatelessWidget {
               const Gap(BullSpacing.xs),
               BullSectionHeader(
                 title: loc.recoverbullKeyServerSection,
-                actionLabel: loc.recoverbullKeyServerChange,
-                onAction: () => unawaited(_change(context)),
+                actionLabel: canEdit ? loc.recoverbullKeyServerChange : null,
+                onAction: canEdit ? () => unawaited(_change(context)) : null,
               ),
               TransactionDetailsViewRow(
                 label: loc.recoverbullServerStep,
@@ -114,6 +113,10 @@ class VaultSetupIntroView extends StatelessWidget {
                   textAlign: TextAlign.end,
                   semanticsLabel:
                       '${loc.recoverbullServerUrlRow}: ${_shortHost(server)}',
+                  copyValue: server,
+                  copiedMessage: scope.copiedMessage,
+                  onLongPressHint: MaterialLocalizations.of(context)
+                      .copyButtonLabel,
                   onTap: () => unawaited(
                     BullIdentifierSheet.show(
                       context,

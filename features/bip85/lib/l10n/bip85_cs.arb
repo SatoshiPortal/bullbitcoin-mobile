@@ -17,5 +17,22 @@
   "bip85EditAliasTooltip": "Upravit alias",
   "bip85SaveAliasTooltip": "Uložit alias",
   "bip85ShowEntropyTooltip": "Zobrazit odvozenou entropii",
-  "bip85HideEntropyTooltip": "Skrýt odvozenou entropii"
+  "bip85HideEntropyTooltip": "Skrýt odvozenou entropii",
+  "bip85DetailsLink": "Podrobnosti",
+  "bip85DetailsTitle": "Podrobnosti derivace",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Zadejte alias",
+  "bip85NoAlias": "Žádný",
+  "bip85PathLabel": "Derivační cesta",
+  "bip85TypeLabel": "Typ",
+  "bip85IndexLabel": "Index",
+  "bip85StatusLabel": "Stav",
+  "bip85EntropyLabel": "Odvozená entropie",
+  "bip85StatusActive": "Aktivní",
+  "bip85StatusInactive": "Neaktivní",
+  "bip85StatusRevoked": "Odvoláno",
+  "bip85ActivateButton": "Znovu aktivovat",
+  "bip85TypeDice": "Kostky",
+  "bip85TypeBackupMoney": "Záloha peněženky",
+  "bip85TypeBackupData": "Záloha dat"
 }

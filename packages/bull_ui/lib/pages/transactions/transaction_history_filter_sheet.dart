@@ -5,40 +5,45 @@ typedef TransactionHistoryFilterCopy = ({
   String walletActivity,
   String exchangeOrders,
   String reset,
-  String apply,
 });
 
-/// A draft of one exclusive activity type. Only Apply returns a selection.
+/// Multi-select activity filters that apply immediately on tap.
+///
+/// An empty selection (or one containing [all]) represents "All" active.
 class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
-  final T selection;
+  final Set<T> selected;
   final T all;
   final Map<T, String> walletTypes;
   final Map<T, String> orderTypes;
   final TransactionHistoryFilterCopy copy;
+  final ValueChanged<Set<T>> onChanged;
 
   const TransactionHistoryFilterSheet._({
-    required this.selection,
+    required this.selected,
     required this.all,
     required this.walletTypes,
     required this.orderTypes,
     required this.copy,
+    required this.onChanged,
   });
 
-  static Future<T?> show<T extends Object>({
+  static Future<void> show<T extends Object>({
     required BuildContext context,
-    required T selection,
+    required Set<T> selected,
     required T all,
     required Map<T, String> walletTypes,
     required Map<T, String> orderTypes,
     required TransactionHistoryFilterCopy copy,
-  }) => BullBottomSheet.show<T>(
+    required ValueChanged<Set<T>> onChanged,
+  }) => BullBottomSheet.show<void>(
     context: context,
     child: TransactionHistoryFilterSheet<T>._(
-      selection: selection,
+      selected: selected,
       all: all,
       walletTypes: walletTypes,
       orderTypes: orderTypes,
       copy: copy,
+      onChanged: onChanged,
     ),
   );
 
@@ -49,9 +54,40 @@ class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
 
 class _TransactionHistoryFilterSheetState<T extends Object>
     extends State<TransactionHistoryFilterSheet<T>> {
-  late T _draft = widget.selection;
+  late Set<T> _selected = _normalize(widget.selected);
 
-  void _select(T value) => setState(() => _draft = value);
+  bool get _isAll => _selected.isEmpty;
+
+  Set<T> _normalize(Set<T> values) {
+    if (values.contains(widget.all)) return <T>{};
+    final available = <T>{...widget.walletTypes.keys, ...widget.orderTypes.keys}
+      ..remove(widget.all);
+    return values.where(available.contains).toSet();
+  }
+
+  bool _isSelected(T value) =>
+      value == widget.all ? _isAll : _selected.contains(value);
+
+  void _toggle(T value) {
+    final Set<T> next;
+    if (value == widget.all) {
+      if (_selected.isEmpty) return;
+      next = <T>{};
+    } else {
+      next = Set<T>.of(_selected);
+      if (!next.add(value)) {
+        next.remove(value);
+      }
+    }
+    setState(() => _selected = next);
+    widget.onChanged(Set<T>.unmodifiable(next));
+  }
+
+  void _reset() {
+    if (_selected.isEmpty) return;
+    setState(() => _selected = <T>{});
+    widget.onChanged(const {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +95,12 @@ class _TransactionHistoryFilterSheetState<T extends Object>
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          BullSpacing.md,
+          BullSpacing.sm,
+          BullSpacing.md,
+          BullSpacing.md,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,31 +112,18 @@ class _TransactionHistoryFilterSheetState<T extends Object>
             ),
             if (widget.walletTypes.isNotEmpty) ...[
               BullSectionHeader(title: copy.walletActivity),
-              _walletOptions(context),
+              _segmentedOptions(context, widget.walletTypes),
             ],
-            BullSectionHeader(title: copy.exchangeOrders),
-            for (final option in widget.orderTypes.entries) _picker(option),
-            const Gap(16),
-            Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    label: copy.reset,
-                    onPressed: () => _select(widget.all),
-                    height: 48,
-                    wrapLabel: true,
-                  ),
-                ),
-                const Gap(12),
-                Expanded(
-                  child: BullButton.primary(
-                    label: copy.apply,
-                    onPressed: () => Navigator.pop(context, _draft),
-                    height: 48,
-                    wrapLabel: true,
-                  ),
-                ),
-              ],
+            if (widget.orderTypes.isNotEmpty) ...[
+              BullSectionHeader(title: copy.exchangeOrders),
+              _segmentedOptions(context, widget.orderTypes),
+            ],
+            const Gap(BullSpacing.md),
+            BullButton.secondary(
+              label: copy.reset,
+              onPressed: _isAll ? null : _reset,
+              height: BullSizes.touchTarget,
+              wrapLabel: true,
             ),
           ],
         ),
@@ -103,39 +131,46 @@ class _TransactionHistoryFilterSheetState<T extends Object>
     );
   }
 
-  Widget _picker(MapEntry<T, String> option) => BullPickerRow(
-    label: option.value,
-    selected: _draft == option.key,
-    onPressed: () => _select(option.key),
-  );
+  Widget _segmentedOptions(BuildContext context, Map<T, String> map) {
+    final labelStyle = context.bullType.caption.copyWith(
+      fontWeight: FontWeight.w500,
+    );
+    final options = map.entries.toList(growable: false);
 
-  Widget _walletOptions(BuildContext context) {
-    final labelStyle = context.bullType.caption.copyWith(fontWeight: .w500);
-    final options = widget.walletTypes.entries.toList(growable: false);
-    final selected = options.indexWhere((entry) => entry.key == _draft);
-    Widget track(int start, int end) => BullSegmented(
+    Widget track(int start, int end) => BullMultiSegmented(
       items: {for (var i = start; i < end; i++) '$i'},
-      initialValue: selected >= start && selected < end ? '$selected' : null,
-      onSelected: (id) => _select(options[int.parse(id)].key),
+      selectedValues: {
+        for (var i = start; i < end; i++)
+          if (_isSelected(options[i].key)) '$i',
+      },
+      onToggled: (id) => _toggle(options[int.parse(id)].key),
       labelBuilder: (id) => options[int.parse(id)].value,
       labelStyle: labelStyle,
-      controlled: true,
-      allowEmptySelection: true,
-      height: 48,
+      height: BullSizes.touchTarget,
       fitLabels: true,
     );
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 400 || options.length <= 3) {
+        final maxPerRow = constraints.maxWidth >= 360 ? 4 : 3;
+        if (options.length <= maxPerRow) {
           return track(0, options.length);
         }
-        final split = (options.length + 1) ~/ 2;
+        final rowCount = (options.length + maxPerRow - 1) ~/ maxPerRow;
+        final baseSize = options.length ~/ rowCount;
+        final remainder = options.length % rowCount;
+        final rows = <Widget>[];
+        var offset = 0;
+        for (var row = 0; row < rowCount; row++) {
+          final size = baseSize + (row < remainder ? 1 : 0);
+          if (row > 0) rows.add(const Gap(BullSpacing.xxs));
+          rows.add(track(offset, offset + size));
+          offset += size;
+        }
         return Column(
-          children: [
-            track(0, split),
-            const Gap(4),
-            track(split, options.length),
-          ],
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
         );
       },
     );

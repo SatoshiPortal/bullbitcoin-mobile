@@ -36,11 +36,7 @@ class ExchangeAccountInfoPage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     title: title,
     onBack: onBack,
-    progress: BullFadingLinearProgress(
-      trigger: loading,
-      backgroundColor: context.bull.surface,
-      foregroundColor: context.bull.primary,
-    ),
+    progress: BullFadingLinearProgress(trigger: loading),
     body: _content(context),
   );
 

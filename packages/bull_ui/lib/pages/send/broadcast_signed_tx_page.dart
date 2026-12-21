@@ -480,6 +480,8 @@ class BroadcastTransactionReview extends StatelessWidget {
             text: shortened,
             textAlign: TextAlign.end,
             semanticsLabel: name,
+            copyValue: row.value,
+            copiedMessage: copy.copiedToClipboard,
             onTap: open,
           );
     return BullDetailsTableItem(
