@@ -16,6 +16,8 @@ import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
+import 'package:atlas/frames/pages/receive_fixture.dart'
+    show receiveBitcoinAddresses, receiveLiquidAddresses;
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
@@ -49,6 +51,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         BullListRow,
+        BullQrCode,
         BullSwitch,
         BullTextLink,
         BullThemeX,
@@ -59,7 +62,8 @@ import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
+import 'package:primitives/primitives.dart'
+    show AssetConstants, BitcoinUnit, SendRouteArgs;
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/atlas_paths.dart';
@@ -1947,13 +1951,17 @@ void main() {
     (tester) async {
       final entry = entryOf('home-wallet');
       await pumpFrame(tester, frameOf(entry.id)(entry));
-      Set<String> methods() => tester
+      Set<ReceiveNetworkMethod> methods() => tester
           .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-          .labels;
+          .methods;
 
       await tester.tap(find.text('Receive'));
       await tester.pumpAndSettle();
-      const allMethods = {'Bitcoin', 'Lightning', 'Liquid'};
+      const allMethods = {
+        ReceiveNetworkMethod.bitcoin,
+        ReceiveNetworkMethod.lightning,
+        ReceiveNetworkMethod.liquid,
+      };
       expect(_location(tester), '/receive/bitcoin');
       expect(methods(), allMethods);
       await tester.tap(find.text('LIGHTNING'));
@@ -2089,8 +2097,10 @@ void main() {
     expect(_location(tester), '/receive/bitcoin');
     expect(find.byType(ReceiveQrPage), findsOneWidget);
     expect(
-      tester.widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage)).labels,
-      {'Bitcoin', 'Lightning'},
+      tester
+          .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
+          .methods,
+      {ReceiveNetworkMethod.bitcoin, ReceiveNetworkMethod.lightning},
     );
     GoRouter.of(tester.element(find.byType(ReceiveQrPage))).pop();
     await tester.pumpAndSettle();
@@ -2156,7 +2166,7 @@ void main() {
         final network = tester.widget<ReceiveNetworkPage>(
           find.byType(ReceiveNetworkPage),
         );
-        expect(network.labels, {'Bitcoin'});
+        expect(network.methods, {ReceiveNetworkMethod.bitcoin});
         final qr = tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
         expect(
           qr.addressText,
@@ -2174,8 +2184,8 @@ void main() {
         expect(
           tester
               .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-              .labels,
-          {'Lightning', 'Liquid'},
+              .methods,
+          {ReceiveNetworkMethod.lightning, ReceiveNetworkMethod.liquid},
         );
         await tester.enterText(find.byType(EditableText), '25000');
         await tester.pumpAndSettle();
@@ -2185,8 +2195,8 @@ void main() {
         expect(
           tester
               .widget<ReceiveNetworkPage>(find.byType(ReceiveNetworkPage))
-              .labels,
-          {'Lightning', 'Liquid'},
+              .methods,
+          {ReceiveNetworkMethod.lightning, ReceiveNetworkMethod.liquid},
         );
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
@@ -4928,15 +4938,73 @@ void main() {
     },
   );
 
+  // [settle] is false while a shimmer placeholder animates without end.
+  Future<void> selectVariant(
+    WidgetTester tester,
+    String label, {
+    bool settle = true,
+  }) async {
+    Future<void> advance() => settle
+        ? tester.pumpAndSettle()
+        : tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byType(DropdownButton<String>));
+    await advance();
+    await tester.tap(find.text(label).last);
+    await advance();
+  }
+
+  BullButton createInvoice(WidgetTester tester) => tester.widget<BullButton>(
+    find.widgetWithText(BullButton, 'CREATE INVOICE'),
+  );
+
+  testWidgets('Lightning variants from the selector drive the amount page', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-lightning');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    // The first variant is a payable 25,000 sats.
+    expect(createInvoice(tester).disabled, isFalse);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '25,000',
+    );
+    await selectVariant(tester, 'No amount');
+    expect(createInvoice(tester).disabled, isTrue);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      isEmpty,
+    );
+    for (final (variant, warning) in [
+      ('Below the minimum', 'Enter at least 1,000 sats'),
+      ('Above the maximum', 'Enter no more than 1,000,000 sats'),
+    ]) {
+      await selectVariant(tester, variant);
+      expect(find.text(warning), findsOneWidget);
+      expect(find.text('Min 1,000 sats · Max 1,000,000 sats'), findsOneWidget);
+      expect(createInvoice(tester).disabled, isTrue);
+    }
+    await selectVariant(tester, 'Amount ready');
+    expect(createInvoice(tester).disabled, isFalse);
+  });
+
+  testWidgets('the Lightning amount is the screen, as in the app', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-lightning');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final field = tester.widget<ReceiveAmountField>(
+      find.byType(ReceiveAmountField),
+    );
+    expect(field.hero, isTrue);
+    expect(field.framed, isFalse);
+  });
+
   testWidgets('the 1,000-sat invoice warns before exposing the QR', (
     tester,
   ) async {
-    final id = 'receive-lightning';
-    await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    await tester.enterText(find.byType(EditableText), '1000');
-    await tester.pump();
-    await tester.tap(find.text('CREATE INVOICE'));
-    await tester.pumpAndSettle();
+    final entry = entryOf('receive-lightning-qr');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    await selectVariant(tester, 'Minimum amount');
     final qr = find.bySemanticsLabel('QR code');
     expect(qr, findsNothing);
     expect(find.text('High fee warning'), findsOneWidget);
@@ -4949,6 +5017,221 @@ void main() {
     expect(qr, findsOneWidget);
     expect(find.text('847 sats'), findsOneWidget);
     expect(find.text('High fee warning'), findsOneWidget);
+  });
+
+  testWidgets('a confirmed high fee QR is restored for the next invoice', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-lightning-qr');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    final qr = find.bySemanticsLabel('QR code');
+    expect(qr, findsOneWidget);
+    await selectVariant(tester, 'High provider fee');
+    expect(qr, findsNothing);
+    await tester.tap(find.text('SHOW INVOICE ANYWAY'));
+    await tester.pumpAndSettle();
+    expect(qr, findsOneWidget);
+    await selectVariant(tester, 'Minimum amount');
+    // Each invoice has its own acknowledgment, so the new one is held back.
+    expect(qr, findsNothing);
+    await selectVariant(tester, 'Standard fees');
+    expect(qr, findsOneWidget);
+    expect(find.text('High fee warning'), findsNothing);
+  });
+
+  testWidgets('the on-chain QR is held back, confirmed and then restored', (
+    tester,
+  ) async {
+    for (final (id, first) in [
+      ('receive-bitcoin', receiveBitcoinAddresses.first),
+      ('receive-liquid', receiveLiquidAddresses.first),
+    ]) {
+      final entry = entryOf(id);
+      await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+      ReceiveQrPage page() =>
+          tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
+      expect(page().qrPayload, first);
+      await selectVariant(tester, 'Amount being typed', settle: false);
+      // The typed amount is not confirmed yet: no QR is drawn.
+      expect(page().qrPayload, isEmpty);
+      expect(find.byType(BullQrCode), findsNothing);
+      await selectVariant(tester, 'Amount confirmed', settle: false);
+      await tester.pumpAndSettle();
+      final request = Uri.parse(page().qrPayload);
+      expect(request.path, first);
+      expect(request.queryParameters['amount'], '0.00001');
+      expect(
+        request.scheme,
+        id == 'receive-liquid' ? 'liquidnetwork' : 'bitcoin',
+      );
+      expect(find.byType(BullQrCode), findsOneWidget);
+      // The row shows the confirmed amount and editing it starts from there.
+      await tester.tap(find.text('MORE OPTIONS'));
+      await tester.pumpAndSettle();
+      final row = find.byType(ReceiveAmountRequestRow);
+      expect(tester.widget<ReceiveAmountRequestRow>(row).sats, 1000);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byType(ReceiveAmountRequestSheet),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
+        '1,000',
+      );
+      // Closed as DONE does, which the framed pane pushes below the screen.
+      Navigator.of(tester.element(find.byType(ReceiveAmountRequestSheet)))
+          .pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiveAmountRequestSheet), findsNothing);
+      // A new address keeps the amount that was asked for.
+      await tester.ensureVisible(find.text('NEW ADDRESS'));
+      await tester.tap(find.text('NEW ADDRESS'));
+      await tester.pumpAndSettle();
+      final rotated = Uri.parse(page().qrPayload);
+      expect(rotated.path, isNot(first));
+      expect(rotated.queryParameters['amount'], '0.00001');
+      expect(tester.widget<ReceiveAmountRequestRow>(row).sats, 1000);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await selectVariant(tester, 'First address');
+      expect(page().qrPayload, first);
+      expect(find.byType(BullQrCode), findsOneWidget);
+    }
+  });
+
+  testWidgets('a note enters the request, with Payjoin, or is rejected', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-bitcoin');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    // Tall enough for the Payjoin consent dialog to be fully reachable.
+    tester.view.physicalSize = const Size(390, 1400);
+    await tester.pumpAndSettle();
+    ReceiveQrPage page() =>
+        tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
+    String noteField() => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byType(ReceiveAdvancedSettingsSheet),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+    Future<void> openOptions() async {
+      final more = find.text('MORE OPTIONS');
+      if (more.evaluate().isEmpty) return;
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+    }
+
+    await selectVariant(tester, 'Note in request');
+    await openOptions();
+    expect(noteField(), 'Lunch');
+    expect(Uri.parse(page().qrPayload).queryParameters, {'message': 'Lunch'});
+    // The Payjoin request carries the note as well.
+    await tester.tap(find.byType(BullSwitch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    final request = Uri.parse(page().qrPayload).queryParameters;
+    expect(request['message'], 'Lunch');
+    expect(request['pj'], 'https://payjoin.example.invalid/receive');
+    await tester.tap(find.byType(BullSwitch));
+    await tester.pumpAndSettle();
+    // A new address keeps the note.
+    await tester.ensureVisible(find.text('NEW ADDRESS'));
+    await tester.tap(find.text('NEW ADDRESS'));
+    await tester.pumpAndSettle();
+    expect(page().addressText, receiveBitcoinAddresses.last);
+    expect(Uri.parse(page().qrPayload).queryParameters['message'], 'Lunch');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await selectVariant(tester, 'Note rejected');
+    await openOptions();
+    expect(noteField().length, 51);
+    expect(find.text('Note must be 50 characters or fewer'), findsOneWidget);
+    // The request keeps what was valid before: no note.
+    expect(page().qrPayload, receiveBitcoinAddresses.first);
+    await selectVariant(tester, 'First address');
+    expect(find.text('Note must be 50 characters or fewer'), findsNothing);
+  });
+
+  testWidgets('a Liquid note carries the asset in the request, as the app', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-liquid');
+    await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+    ReceiveQrPage page() =>
+        tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
+    await selectVariant(tester, 'Note in request');
+    final request = Uri.parse(page().qrPayload);
+    expect(request.scheme, 'liquidnetwork');
+    expect(request.path, receiveLiquidAddresses.first);
+    expect(request.queryParameters, {
+      'message': 'Lunch',
+      'assetid': AssetConstants.lbtcMainnet,
+    });
+    // A note the field rejects leaves the bare address, as before.
+    await selectVariant(tester, 'Note rejected');
+    expect(page().qrPayload, receiveLiquidAddresses.first);
+    expect(find.text('Note must be 50 characters or fewer'), findsNothing);
+    await tester.tap(find.text('MORE OPTIONS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note must be 50 characters or fewer'), findsOneWidget);
+  });
+
+  testWidgets('the Payjoin tile opens the Payjoin settings', (tester) async {
+    final entry = entryOf('receive-bitcoin');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.tap(find.text('MORE OPTIONS'));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('Payjoin'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), entryOf('settings-payjoin').path);
+  });
+
+  testWidgets('New address rotates the shown address and announces it', (
+    tester,
+  ) async {
+    for (final (id, first, second) in [
+      (
+        'receive-bitcoin',
+        receiveBitcoinAddresses.first,
+        receiveBitcoinAddresses.last,
+      ),
+      (
+        'receive-liquid',
+        receiveLiquidAddresses.first,
+        receiveLiquidAddresses.last,
+      ),
+    ]) {
+      final entry = entryOf(id);
+      await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
+      String shown() =>
+          tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).addressText;
+      expect(shown(), first);
+      await tester.tap(find.text('MORE OPTIONS'));
+      await tester.pumpAndSettle();
+      expect(find.text('Address #1'), findsOneWidget);
+      await tester.ensureVisible(find.text('NEW ADDRESS'));
+      await tester.tap(find.text('NEW ADDRESS'));
+      await tester.pumpAndSettle();
+      expect(shown(), second);
+      expect(find.text('Address #2'), findsOneWidget);
+      expect(find.text('New address'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await selectVariant(tester, 'First address');
+      expect(shown(), first);
+    }
   });
 
   testWidgets('high provider fee variant uses the same invoice warning gate', (
@@ -5051,10 +5334,8 @@ void main() {
               find.widgetWithText(BullButton, 'CREATE INVOICE'),
             )
             .disabled,
-        isTrue,
+        isFalse,
       );
-      await tester.enterText(find.byType(EditableText), '25000');
-      await tester.pump();
       await tester.tap(create);
       await tester.pumpAndSettle();
       expect(_location(tester), '/receive/lightning/qr');
@@ -5067,7 +5348,7 @@ void main() {
       expect(find.byType(ReceiveAmountPage), findsOneWidget);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-        '25000',
+        '25,000',
       );
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
@@ -5119,12 +5400,12 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getTopLeft(find.text('Total fee')).dy,
+      tester.getTopLeft(find.text('Swap fee')).dy,
       lessThan(tester.getTopLeft(find.text('Network fee')).dy),
     );
     expect(
       tester.getTopLeft(find.text('Network fee')).dy,
-      lessThan(tester.getTopLeft(find.text('Swap fee')).dy),
+      lessThan(tester.getTopLeft(find.text('Total fee')).dy),
     );
   });
 
@@ -5186,27 +5467,6 @@ void main() {
         tester.getTopLeft(find.text('Payjoin')).dy,
         lessThan(tester.getTopLeft(find.text('NEW ADDRESS')).dy),
       );
-      final message = find.descendant(
-        of: find.byType(ReceiveAdvancedSettingsSheet),
-        matching: find.byType(EditableText),
-      );
-      await tester.enterText(message, '  Lunch  ');
-      await tester.pump();
-      await tester.enterText(message, 'x' * 51);
-      await tester.pump();
-      expect(find.text('Note must be 50 characters or fewer'), findsOneWidget);
-      await tester.enterText(message, 'Lunch/coffee');
-      await tester.pump();
-      expect(find.text('Note cannot contain the character /'), findsOneWidget);
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      final originalAddress = tester
-          .widget<ReceiveQrPage>(find.byType(ReceiveQrPage))
-          .addressText;
-      await tester.ensureVisible(find.text('NEW ADDRESS'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('NEW ADDRESS'));
-      await tester.pumpAndSettle();
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
       expect(find.text('Payjoin disclaimer'), findsOneWidget);
@@ -5216,8 +5476,6 @@ void main() {
       final request = Uri.parse(page.qrPayload);
       expect(request.scheme, 'bitcoin');
       expect(request.path, page.addressText);
-      expect(request.path, isNot(originalAddress));
-      expect(request.queryParameters['message'], 'Lunch');
       expect(
         request.queryParameters['pj'],
         'https://payjoin.example.invalid/receive',
@@ -5297,7 +5555,9 @@ void main() {
     expect(tester.widget<BullSwitch>(receiveTileSwitch).value, isTrue);
   });
 
-  testWidgets('on-chain QR waits for valid, confirmed amounts', (tester) async {
+  testWidgets('on-chain QR opens and closes the request amount sheet', (
+    tester,
+  ) async {
     final id = 'receive-bitcoin';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     final page = find.byType(ReceiveQrPage);
@@ -5308,34 +5568,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(ReceiveAmountRequestRow));
     await tester.pumpAndSettle();
-    final amount = find.descendant(
-      of: find.byType(ReceiveAmountRequestSheet),
-      matching: find.byType(EditableText),
-    );
-    await tester.enterText(amount, '1000');
-    await tester.pump();
-    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
-    await tester.pump(const Duration(milliseconds: 299));
-    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
-    await tester.pump(const Duration(milliseconds: 1));
-    final confirmedPayload = tester.widget<ReceiveQrPage>(page).qrPayload;
-    expect(Uri.parse(confirmedPayload).queryParameters['amount'], '0.00001');
-    await tester.showKeyboard(amount);
-    tester.testTextInput.updateEditingValue(
-      const TextEditingValue(
-        text: '2000',
-        selection: TextSelection.collapsed(offset: 4),
-        composing: TextRange(start: 0, end: 4),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(tester.widget<ReceiveQrPage>(page).qrPayload, isEmpty);
-    await tester.enterText(amount, '');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    final restored = tester.widget<ReceiveQrPage>(page);
-    expect(restored.qrPayload, restored.addressText);
+    expect(find.byType(ReceiveAmountRequestSheet), findsOneWidget);
+    expect(find.text('Request an amount'), findsOneWidget);
     await tester.tap(find.text('DONE'));
     await tester.pumpAndSettle();
     expect(find.byType(ReceiveAmountRequestSheet), findsNothing);

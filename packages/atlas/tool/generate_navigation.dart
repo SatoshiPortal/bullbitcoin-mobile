@@ -23,6 +23,8 @@ const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
 const _transactionsNavigation =
     'features/transactions/lib/src/transactions_navigation.dart';
+const _receiveNetworkSelection =
+    'features/receive/lib/src/widgets/receive_network_selection.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -157,6 +159,31 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'openBuy',
     call: 'pushNamed',
   ),
+  AtlasNavigationAction.openReceiveBitcoin: (
+    file: _receiveNetworkSelection,
+    owner: '_openBitcoin',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLightning: (
+    file: _receiveNetworkSelection,
+    owner: '_openLightning',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLiquid: (
+    file: _receiveNetworkSelection,
+    owner: '_openLiquid',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.continueReceiveLightning: (
+    file: 'features/receive/lib/src/receive_router.dart',
+    owner: 'onContinueNavigation',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceivePayjoinSettings: (
+    file: 'lib/locator.dart',
+    owner: 'openPayjoinSettings',
+    call: 'pushNamed',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});
@@ -230,14 +257,29 @@ final class _Calls extends RecursiveAstVisitor<void> {
   final String file;
   final CompilationUnit unit;
   final List<_Site> sites;
-  final Map<String, List<Set<String>>> enums;
+  final Map<String, List<Map<String, String?>>> enums;
 
   _Calls(this.file, this.unit, this.sites, this.enums);
 
   @override
   void visitEnumDeclaration(EnumDeclaration node) {
+    // A constant also records its `routeName` when the enum declares that
+    // field, which is the first string passed to the constant.
+    final hasRouteName = node.body.members.any(
+      (member) =>
+          member is FieldDeclaration &&
+          member.fields.variables.any(
+            (variable) => variable.name.lexeme == 'routeName',
+          ),
+    );
     (enums[node.namePart.typeName.lexeme] ??= []).add({
-      for (final constant in node.body.constants) constant.name.lexeme,
+      for (final constant in node.body.constants)
+        constant.name.lexeme: hasRouteName
+            ? switch (constant.arguments?.argumentList.arguments.firstOrNull) {
+                final StringLiteral literal => literal.stringValue,
+                _ => null,
+              }
+            : null,
     });
     super.visitEnumDeclaration(node);
   }
@@ -344,7 +386,7 @@ AtlasNavigationEdge resolveAtlasRouteTarget({
 
 String? _staticName(
   Expression? target,
-  Map<String, List<Set<String>>> enums,
+  Map<String, List<Map<String, String?>>> enums,
   List<String> owners,
 ) {
   if (target is StringLiteral) return target.stringValue;
@@ -358,19 +400,21 @@ String? _staticName(
       if (inOwner != null) return inOwner;
     }
   }
-  final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.name$').firstMatch(source);
+  final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.(name|routeName)$')
+      .firstMatch(source);
   if (match == null) return null;
-  final candidates = enums[match[1]];
   final value = match[2];
-  return candidates?.length == 1 && candidates?.single.contains(value) == true
-      ? value
-      : null;
+  return switch (enums[match[1]]) {
+    [final constants] when constants.containsKey(value) =>
+      match[3] == 'name' ? value : constants[value],
+    _ => null,
+  };
 }
 
 AtlasNavigationEdge _resolve(
   _Site site,
   List<_Site> sites,
-  Map<String, List<Set<String>>> enums,
+  Map<String, List<Map<String, String?>>> enums,
   List<AtlasRouteEntry> routes,
   List<AtlasManifestEntry> entries,
 ) {
@@ -408,9 +452,13 @@ AtlasNavigationEdge _resolve(
   return resolveAtlasRouteTarget(
     target: target,
     named: named,
-    kind: site.method.startsWith('push') && !site.method.contains('Replacement')
-        ? AtlasNavigationKind.push
-        : AtlasNavigationKind.replace,
+    kind: switch (site.method) {
+      'go' || 'goNamed' => AtlasNavigationKind.go,
+      final method
+          when method.startsWith('push') && !method.contains('Replacement') =>
+        AtlasNavigationKind.push,
+      _ => AtlasNavigationKind.replace,
+    },
     routes: routes,
     entries: entries,
   );
@@ -448,7 +496,7 @@ String buildAtlasNavigation({void Function(String)? report}) {
   final routes = scanRouteTable();
   final entries = loadAtlasManifest(atlasManifestPath).entries;
   final sites = <_Site>[];
-  final enums = <String, List<Set<String>>>{};
+  final enums = <String, List<Map<String, String?>>>{};
   final sources = [
     for (final source in routeRoots)
       for (final entity in Directory(

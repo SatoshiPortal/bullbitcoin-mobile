@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:bull_logger/bull_logger.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
+import 'package:swaps/src/data/swap_integrations.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/swap_resolver.dart';
 import 'package:swaps/src/domain/swap_store.dart';
 import 'package:swaps/src/domain/swap_watcher.dart';
+import 'package:swaps/src/log.dart';
 import 'package:test/test.dart';
 
 class _MockSwapStore extends Mock implements SwapStore {}
@@ -273,6 +277,144 @@ void main() {
       await watcher.processSwap(swap);
 
       verify(() => resolver.resolve(any())).called(2);
+    });
+  });
+
+  group('privacy log redaction', () {
+    test('automatic watcher paths redact swap ids and raw failure details from LogRecord and persisted log file', () async {
+      final previousLogger = log;
+      final previousSwapsLog = swapsLog;
+      final tempDir = Directory.systemTemp.createTempSync(
+        'swaps_watcher_privacy_',
+      );
+      final realLogger = Logger.replace(directory: tempDir);
+      log = realLogger;
+      swapsLog = const BullSwapsLog();
+
+      final records =
+          <(String message, Object? error, StackTrace? stackTrace)>[];
+      final sub = realLogger.logger.logger.onRecord.listen(
+        (record) =>
+            records.add((record.message, record.error, record.stackTrace)),
+      );
+
+      addTearDown(() async {
+        await sub.cancel();
+        await realLogger.flush();
+        swapsLog = previousSwapsLog;
+        log = previousLogger;
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+
+      const canarySwapId = 'canary-watcher-swap-id-8001';
+      const canaryTimelockSwapId = 'canary-watcher-timelock-id-8002';
+      const canaryVerificationErr = 'canary-watcher-verification-error';
+      const canaryReconcileErr = 'canary-watcher-reconcile-error';
+      const canaryActionErr = 'canary-watcher-action-error';
+      const canaryOngoingErr = 'canary-watcher-ongoing-error';
+
+      final swap = chainSwap(SwapStatus.refundable, id: canarySwapId);
+      final timelockSwap = chainSwap(
+        SwapStatus.refundable,
+        id: canaryTimelockSwapId,
+      );
+
+      // 1. Sweep with ongoing swaps + reconcile failure + action failure.
+      when(() => resolver.verifyCompletions()).thenAnswer(
+        (_) async => const Err(SwapsUnexpectedFailure(canaryVerificationErr)),
+      );
+      when(() => store.ongoing())
+          .thenAnswer((_) async => Ok([swap, timelockSwap]));
+      when(() => resolver.reconcile(any())).thenAnswer(
+        (_) async => const Err(SwapsUnexpectedFailure(canaryReconcileErr)),
+      );
+      when(() => resolver.resolve(swap)).thenAnswer(
+        (_) async => const Err(SwapsUnexpectedFailure(canaryActionErr)),
+      );
+      when(() => resolver.resolve(timelockSwap))
+          .thenAnswer((_) async => const Err(SwapsRefundNotFinalFailure()));
+
+      await watcher.start();
+
+      // 2. Coalesced in-flight processSwap on a fresh swap.
+      const canaryInFlightId = 'canary-watcher-inflight-id-8003';
+      final inFlightSwap = chainSwap(
+        SwapStatus.claimable,
+        id: canaryInFlightId,
+      );
+      final gate = Completer<Result<Swap, SwapsFailure>>();
+      when(() => resolver.resolve(inFlightSwap)).thenAnswer((_) => gate.future);
+      final first = watcher.processSwap(inFlightSwap);
+      await watcher.processSwap(inFlightSwap);
+      gate.complete(Ok(inFlightSwap));
+      await first;
+
+      // 3. Unreadable ongoing swaps during sweep.
+      when(() => store.ongoing()).thenAnswer(
+        (_) async => const Err(SwapsUnexpectedFailure(canaryOngoingErr)),
+      );
+      await watcher.stop();
+      final watcher2 = SwapWatcher(
+        store: store,
+        resolvers: {SwapProvider.boltz: resolver},
+      );
+      addTearDown(watcher2.stop);
+      await watcher2.start();
+      await swapsLog.flush();
+
+      verify(() => resolver.resolve(swap)).called(1);
+      verify(() => resolver.resolve(timelockSwap)).called(1);
+      verify(() => resolver.resolve(inFlightSwap)).called(1);
+
+      final persisted = realLogger.logsFile.readAsStringSync();
+      final allText = [
+        for (final r in records) '${r.$1}\n${r.$2}\n${r.$3}',
+        persisted,
+      ].join('\n');
+      expect(allText, isNot(contains(canarySwapId)));
+      expect(allText, isNot(contains(canaryTimelockSwapId)));
+      expect(allText, isNot(contains(canaryInFlightId)));
+      expect(allText, isNot(contains(canaryVerificationErr)));
+      expect(allText, isNot(contains(canaryReconcileErr)));
+      expect(allText, isNot(contains(canaryActionErr)));
+      expect(allText, isNot(contains(canaryOngoingErr)));
+      expect(persisted, contains('SWAPS: driving 2 ongoing swap(s)'));
+
+      final recordMessages = records.map((r) => r.$1).join('\n');
+      expect(recordMessages, contains('SWAPS: driving 2 ongoing swap(s)'));
+      expect(
+        recordMessages,
+        contains(
+          'SWAPS: completions not verified op=watcher_verify category=unexpected',
+        ),
+      );
+      expect(
+        recordMessages,
+        contains(
+          'SWAPS: reconcile failed, driving stored op=watcher_reconcile category=unexpected',
+        ),
+      );
+      expect(recordMessages, contains('SWAPS: refund waits for its timelock;'));
+      expect(persisted, contains('op=watcher_action category=timelock'));
+      expect(
+        recordMessages,
+        contains(
+          'SWAPS: action failed status=refundable op=watcher_action category=unexpected',
+        ),
+      );
+      expect(recordMessages, contains('SWAPS: swap attempt 1 failed;'));
+      expect(
+        recordMessages,
+        contains('SWAPS: action already in flight — coalesced'),
+      );
+      expect(
+        recordMessages,
+        contains(
+          'SWAPS: ongoing swaps unreadable op=watcher_ongoing category=unexpected',
+        ),
+      );
     });
   });
 }

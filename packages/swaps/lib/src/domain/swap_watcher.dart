@@ -7,6 +7,7 @@ import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/swap_resolver.dart';
 import 'package:swaps/src/domain/swap_store.dart';
 import 'package:swaps/src/log.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 
 /// The one driver in the system: makes sure every swap reaches a terminal
 /// state. Blocs never move a swap — they read; the watcher acts, through the
@@ -86,8 +87,10 @@ class SwapWatcher {
         _updates.add(
           resolver.updates.listen(
             (swap) => unawaited(processSwap(swap)),
-            onError: (Object e) =>
-                swapsLog.warning('SWAPS: updates error (${e.runtimeType})'),
+            onError: (Object e) => swapsLog.warning(
+              'SWAPS: updates error op=watcher_updates '
+              'category=${swapDiagnosticCategory(e)}',
+            ),
             cancelOnError: false,
           ),
         );
@@ -118,12 +121,18 @@ class SwapWatcher {
       for (final resolver in _resolvers.values) {
         if (_stopped) return;
         if (await resolver.verifyCompletions() case Err(:final failure)) {
-          swapsLog.warning('SWAPS: completions not verified: $failure');
+          swapsLog.warning(
+            'SWAPS: completions not verified op=watcher_verify '
+            'category=${swapDiagnosticCategory(failure)}',
+          );
         }
       }
       await _runSweep();
     } catch (e) {
-      swapsLog.warning('SWAPS: watcher start failed (${e.runtimeType})');
+      swapsLog.warning(
+        'SWAPS: watcher start failed op=watcher_start '
+        'category=${swapDiagnosticCategory(e)}',
+      );
     }
   }
 
@@ -188,7 +197,10 @@ class SwapWatcher {
     try {
       await _runSweep();
     } catch (e) {
-      swapsLog.warning('SWAPS: heartbeat failed (${e.runtimeType})');
+      swapsLog.warning(
+        'SWAPS: heartbeat failed op=watcher_heartbeat '
+        'category=${swapDiagnosticCategory(e)}',
+      );
     }
   }
 
@@ -226,12 +238,16 @@ class SwapWatcher {
         if (ids.isEmpty) continue;
         resolver.listen(ids);
         if (await resolver.reconcile(ids) case Err(:final failure)) {
-          swapsLog.warning('SWAPS: reconcile failed, driving stored: $failure');
+          swapsLog.warning(
+            'SWAPS: reconcile failed, driving stored op=watcher_reconcile '
+            'category=${swapDiagnosticCategory(failure)}',
+          );
         }
       }
     } catch (error) {
       swapsLog.warning(
-        'SWAPS: provider reconciliation failed (${error.runtimeType})',
+        'SWAPS: provider reconciliation failed op=watcher_reconcile '
+        'category=${swapDiagnosticCategory(error)}',
       );
     }
   }
@@ -244,17 +260,17 @@ class SwapWatcher {
         case Ok(:final value):
           before = value;
         case Err(:final failure):
-          swapsLog.warning('SWAPS: ongoing swaps unreadable: $failure');
+          swapsLog.warning(
+            'SWAPS: ongoing swaps unreadable op=watcher_ongoing '
+            'category=${swapDiagnosticCategory(failure)}',
+          );
           return;
       }
       if (before.isEmpty) {
         swapsLog.fine('SWAPS: no ongoing swaps to drive');
         return;
       }
-      swapsLog.fine(
-        'SWAPS: driving ${before.length} ongoing swap(s): '
-        '${before.map((s) => s.id).join(',')}',
-      );
+      swapsLog.fine('SWAPS: driving ${before.length} ongoing swap(s)');
       if (_stopped) return;
       if (reconcile) _reconcileProviders(before);
       // Reconcile may have moved statuses — act on the fresh rows.
@@ -280,7 +296,7 @@ class SwapWatcher {
     final resolver = _resolvers[swap.provider];
     if (resolver == null) return;
     if (_inFlight.containsKey(swap.id)) {
-      swapsLog.fine('SWAPS: ${swap.id} action already in flight — coalesced');
+      swapsLog.fine('SWAPS: action already in flight — coalesced');
       return;
     }
     final action = _resolve(swap, resolver.resolve);
@@ -327,14 +343,15 @@ class SwapWatcher {
           nextAttemptAt: DateTime.now().add(_timelockRetryDelay),
         );
         swapsLog.fine(
-          'SWAPS: ${swap.id} refund waits for its timelock; '
-          'next try after $_timelockRetryDelay',
+          'SWAPS: refund waits for its timelock; '
+          'next try after $_timelockRetryDelay '
+          'op=watcher_action category=timelock',
         );
       case Err(:final failure):
         _recordFailure(swap.id);
         swapsLog.warning(
-          'SWAPS: action failed for ${swap.id} (${swap.status.name}): '
-          '$failure',
+          'SWAPS: action failed status=${swap.status.name} '
+          'op=watcher_action category=${swapDiagnosticCategory(failure)}',
         );
     }
   }
@@ -352,9 +369,7 @@ class SwapWatcher {
       attempts: attempts,
       nextAttemptAt: DateTime.now().add(clamped),
     );
-    swapsLog.fine(
-      'SWAPS: $swapId attempt $attempts failed; next after $clamped',
-    );
+    swapsLog.fine('SWAPS: swap attempt $attempts failed; next after $clamped');
   }
 
   void _clearRetries(String swapId) => _retrySchedule.remove(swapId);

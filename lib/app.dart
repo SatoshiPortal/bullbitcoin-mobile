@@ -7,6 +7,7 @@ import 'package:spend/spend.dart' show Spend;
 import 'package:startup/setup.dart';
 import 'package:bb_mobile/generated/novlang/novlang_all_seed_view_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.dart';
+import 'package:bb_mobile/generated/novlang/novlang_bull_ui_localizations.dart';
 import 'package:bip85/bip85.dart';
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:backups/backups.dart';
@@ -46,7 +47,8 @@ import 'package:bull_reporting/statistics.dart';
 import 'package:bull_logs/bull_logs.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_tor/tor_adapter.dart' as tor;
-import 'package:bull_ui/bull_ui.dart' show BullSupportScope;
+import 'package:bull_ui/bull_ui.dart'
+    show BullSupportScope, bullUiLocalizationsDelegate;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show appFlavor;
@@ -264,6 +266,10 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangSwapLocalizationsDelegate(novlangPolicy),
                         NovlangExchangeLocalizationsDelegate(novlangPolicy),
                         NovlangOnboardingLocalizationsDelegate(novlangPolicy),
+                        NovlangBullUiLocalizationsDelegate(
+                          novlangPolicy,
+                          bullUiLocalizationsDelegate,
+                        ),
                         ...novlangLocalizationsDelegates(novlangPolicy),
                         LogsLocalizations.delegate,
                         NetworkLocalizations.delegate,

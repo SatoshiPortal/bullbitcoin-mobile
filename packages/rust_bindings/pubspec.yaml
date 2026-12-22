@@ -46,6 +46,7 @@ dependencies:
       url: https://github.com/SatoshiPortal/bdk-dart
       ref: f75516a624d58ef2a4ef8eaf7b6819c62664b488 # upstream bitcoindevkit/bdk-dart 1.1.0 sync (bdk-dart #3)
   flutter_rust_bridge_hooks: 2.13.0
+  code_assets: ^2.0.0 # The hook reads the iOS deployment target from its config.
 
 dev_dependencies:
   crypto: ^3.0.8 # Electrum script hashes for the detached LWK scan test.
