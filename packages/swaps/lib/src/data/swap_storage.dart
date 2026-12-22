@@ -10,6 +10,7 @@ import 'package:swaps/src/log.dart';
 
 import 'package:swaps/src/data/models/swap_master_key_model.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 import 'package:swaps/src/util.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -237,14 +238,19 @@ class SwapStorage {
       final owners = await _rows.fetchNetworkCodes(swapId);
       if (!_mayAdoptPublishedBlob(network, owners)) {
         swapsLog.fine(
-          'SWAPS: kept the published blob of $swapId — '
-          'its owning row is not proven',
+          'SWAPS: op=swap_storage action=delete_legacy_blob '
+          'outcome=kept_unproven_owner '
+          'network=${network.persistenceCode} ownerCount=${owners.length}',
         );
         return;
       }
       await _deleteSecret('${_Keys.swap}$swapId');
     } catch (e) {
-      swapsLog.fine('Error deleting swap from secure storage: $e');
+      swapsLog.fine(
+        'SWAPS: op=swap_storage action=delete_secure_storage '
+        'outcome=failed network=${network.persistenceCode} '
+        'category=${swapDiagnosticCategory(e)}',
+      );
     }
   }
 
