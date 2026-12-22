@@ -8169,19 +8169,32 @@ class BullSdkWire implements BaseWire {
     int port_,
     ffi.Pointer<wire_cst_lnurl> that,
     int msats,
+    int chain,
   ) {
-    return _wire__boltz__api__lnurl__lnurl_fetch_invoice(port_, that, msats);
+    return _wire__boltz__api__lnurl__lnurl_fetch_invoice(
+      port_,
+      that,
+      msats,
+      chain,
+    );
   }
 
   late final _wire__boltz__api__lnurl__lnurl_fetch_invoicePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(ffi.Int64, ffi.Pointer<wire_cst_lnurl>, ffi.Uint64)
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_lnurl>,
+            ffi.Uint64,
+            ffi.Int32,
+          )
         >
       >('frbgen_rust_bindings_wire__boltz__api__lnurl__lnurl_fetch_invoice');
   late final _wire__boltz__api__lnurl__lnurl_fetch_invoice =
       _wire__boltz__api__lnurl__lnurl_fetch_invoicePtr
-          .asFunction<void Function(int, ffi.Pointer<wire_cst_lnurl>, int)>();
+          .asFunction<
+            void Function(int, ffi.Pointer<wire_cst_lnurl>, int, int)
+          >();
 
   void wire__boltz__api__lnurl__lnurl_fetch_pay_limits(
     int port_,

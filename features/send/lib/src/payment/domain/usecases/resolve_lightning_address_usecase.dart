@@ -12,6 +12,7 @@ class ResolveLightningAddressUsecase {
   Future<Result<Bolt11PaymentRequest, SendFailure>> execute({
     required String lightningAddress,
     required int amountSat,
+    required Network network,
   }) async {
     if (amountSat <= 0) {
       return const Err(SendInvoiceAmountRequiredFailure());
@@ -19,6 +20,7 @@ class ResolveLightningAddressUsecase {
     return (await resolveLightningAddress(
       lightningAddress,
       Sats.fromInt(amountSat),
+      network,
     )).mapErr(
       (failure) => SendInvalidPaymentRequestFailure(
         logMessage: failure.runtimeType.toString(),

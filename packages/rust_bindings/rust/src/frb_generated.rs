@@ -6394,6 +6394,7 @@ fn wire__boltz__api__lnurl__lnurl_fetch_invoice_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<boltz::api::lnurl::Lnurl>,
     msats: impl CstDecode<u64>,
+    chain: impl CstDecode<boltz::api::types::Chain>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
@@ -6404,11 +6405,14 @@ fn wire__boltz__api__lnurl__lnurl_fetch_invoice_impl(
         move || {
             let api_that = that.cst_decode();
             let api_msats = msats.cst_decode();
+            let api_chain = chain.cst_decode();
             move |context| async move {
                 transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
                     (move || async move {
-                        let output_ok =
-                            boltz::api::lnurl::Lnurl::fetch_invoice(&api_that, api_msats).await?;
+                        let output_ok = boltz::api::lnurl::Lnurl::fetch_invoice(
+                            &api_that, api_msats, api_chain,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -19714,8 +19718,9 @@ mod io {
         port_: i64,
         that: *mut wire_cst_lnurl,
         msats: u64,
+        chain: i32,
     ) {
-        wire__boltz__api__lnurl__lnurl_fetch_invoice_impl(port_, that, msats)
+        wire__boltz__api__lnurl__lnurl_fetch_invoice_impl(port_, that, msats, chain)
     }
 
     #[unsafe(no_mangle)]

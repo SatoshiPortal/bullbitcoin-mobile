@@ -8,6 +8,8 @@ import 'error.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'types.dart';
+
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `PayLimitsResponse`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`, `fmt`
 
@@ -17,9 +19,13 @@ class Lnurl {
 
   const Lnurl({required this.value});
 
-  /// LNURL helper to get an invoice from an lnurl string
-  Future<String> fetchInvoice({required BigInt msats}) => BullSdk.instance.api
-      .boltzApiLnurlLnurlFetchInvoice(that: this, msats: msats);
+  /// Fetches an invoice for `msats` that must be for the network of `chain`.
+  Future<String> fetchInvoice({required BigInt msats, required Chain chain}) =>
+      BullSdk.instance.api.boltzApiLnurlLnurlFetchInvoice(
+        that: this,
+        msats: msats,
+        chain: chain,
+      );
 
   /// Read only the recipient's LNURL-pay amount limits.
   Future<LnurlPayBounds> fetchPayLimits() =>

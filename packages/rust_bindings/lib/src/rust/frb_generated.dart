@@ -1048,6 +1048,7 @@ abstract class BullSdkApi extends BaseApi {
   Future<String> boltzApiLnurlLnurlFetchInvoice({
     required Lnurl that,
     required BigInt msats,
+    required Chain chain,
   });
 
   Future<LnurlPayBounds> boltzApiLnurlLnurlFetchPayLimits({
@@ -8215,16 +8216,19 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   Future<String> boltzApiLnurlLnurlFetchInvoice({
     required Lnurl that,
     required BigInt msats,
+    required Chain chain,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           var arg0 = cst_encode_box_autoadd_lnurl(that);
           var arg1 = cst_encode_u_64(msats);
+          var arg2 = cst_encode_chain(chain);
           return wire.wire__boltz__api__lnurl__lnurl_fetch_invoice(
             port_,
             arg0,
             arg1,
+            arg2,
           );
         },
         codec: DcoCodec(
@@ -8232,7 +8236,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           decodeErrorData: dco_decode_boltz_error,
         ),
         constMeta: kBoltzApiLnurlLnurlFetchInvoiceConstMeta,
-        argValues: [that, msats],
+        argValues: [that, msats, chain],
         apiImpl: this,
       ),
     );
@@ -8241,7 +8245,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   TaskConstMeta get kBoltzApiLnurlLnurlFetchInvoiceConstMeta =>
       const TaskConstMeta(
         debugName: "lnurl_fetch_invoice",
-        argNames: ["that", "msats"],
+        argNames: ["that", "msats", "chain"],
       );
 
   @override
