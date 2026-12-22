@@ -42,6 +42,16 @@ class _FakeBoltzWebSocket extends Fake implements BoltzWebSocket {
 
 class _MockSwapStorage extends Mock implements SwapStorage {}
 
+class _OpaqueTransportFailure implements Exception {
+  bool formatted = false;
+
+  @override
+  String toString() {
+    formatted = true;
+    throw StateError('canary-transport-formatting');
+  }
+}
+
 class _CapturedReport {
   final String? message;
   final Object exception;
@@ -267,8 +277,10 @@ void main() {
     const canaryFrameError = 'canary-ws-frame-error';
     const canaryProcessError = 'canary-process-event-error';
     const canaryReconcileBody = 'canary-reconcile-http-body';
+    const canaryForeignTrace = 'canary-foreign-event-trace';
 
     final processException = StateError(canaryProcessError);
+    final opaqueTransportFailure = _OpaqueTransportFailure();
     late void Function(Object error) capturedOnError;
     final fakeWs = _FakeBoltzWebSocket();
     final storage = _MockSwapStorage();
@@ -309,6 +321,7 @@ void main() {
     // 1. Subscribe + websocket error + error frame.
     datasource.subscribeToSwaps([canarySwapId]);
     capturedOnError(StateError(canaryWsError));
+    capturedOnError(opaqueTransportFailure);
     fakeWs.controller.add(
       const boltz.SwapStreamStatus(
         id: '',
@@ -327,10 +340,15 @@ void main() {
       ),
     );
     await refused.future;
+    expect(reporter.errorReports, isEmpty);
 
     // 3. Event causing severe processing error.
-    when(() => storage.fetchUnique(any(), canarySwapId))
-        .thenThrow(processException);
+    when(() => storage.fetchUnique(any(), canarySwapId)).thenAnswer(
+      (_) async => Error.throwWithStackTrace(
+        processException,
+        StackTrace.fromString(canaryForeignTrace),
+      ),
+    );
     fakeWs.controller.add(
       const boltz.SwapStreamStatus(
         id: canarySwapId,
@@ -343,11 +361,12 @@ void main() {
     await datasource.reconcileSwaps([canarySwapId]);
     await swapsLog.flush();
 
-    expect(reporter.errorReports, isNotEmpty);
+    expect(reporter.errorReports, hasLength(1));
     for (final report in reporter.errorReports) {
       expect(report.message, 'SWAPS: engine failure');
       expect(report.exception, isNot(same(processException)));
       expect(report.exception, 'swaps');
+      expect('${report.stackTrace}', contains('BullSwapsLog.severe'));
     }
 
     final persisted = realLogger.logsFile.readAsStringSync();
@@ -362,22 +381,44 @@ void main() {
     expect(allText, isNot(contains(canaryFrameError)));
     expect(allText, isNot(contains(canaryProcessError)));
     expect(allText, isNot(contains(canaryReconcileBody)));
+    expect(allText, isNot(contains(canaryForeignTrace)));
+    expect(allText, isNot(contains('canary-transport-formatting')));
+    expect(opaqueTransportFailure.formatted, isFalse);
 
     final recordMessages = records.map((r) => r.$1).join('\n');
     expect(
       recordMessages,
-      contains('[Boltz] websocket error errorType=StateError'),
-    );
-    expect(recordMessages, contains('[Boltz] websocket error frame'));
-    expect(recordMessages, contains('[Boltz] event status=txnMempool'));
-    expect(
-      recordMessages,
-      contains('[Boltz] swap id stored on both chains, event refused'),
+      contains('[Boltz] websocket error op=websocket_transport category=state'),
     );
     expect(
-      recordMessages,
-      contains('[Boltz] failed to process event errorType=StateError'),
+      persisted,
+      contains(
+        '[Boltz] websocket error op=websocket_transport category=unknown',
+      ),
     );
-    expect(recordMessages, contains('[Boltz] reconcile failed errorType='));
+    expect(
+      recordMessages,
+      contains('[Boltz] websocket error frame op=websocket_frame'),
+    );
+    expect(
+      recordMessages,
+      contains('[Boltz] event status=txnMempool op=websocket_event'),
+    );
+    expect(
+      recordMessages,
+      contains(
+        '[Boltz] swap id stored on both chains, event refused op=process_event category=storage',
+      ),
+    );
+    expect(
+      recordMessages,
+      contains(
+        '[Boltz] failed to process event op=process_event category=state',
+      ),
+    );
+    expect(
+      recordMessages,
+      contains('[Boltz] reconcile failed op=reconcile category=network'),
+    );
   });
 }

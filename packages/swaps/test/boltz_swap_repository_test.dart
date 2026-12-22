@@ -2831,7 +2831,9 @@ void main() {
       expect(combined, isNot(contains('canary-claim-broadcast-error')));
       expect(
         combined,
-        contains('SWAPS: fee estimation unavailable errorType=StateError'),
+        contains(
+          'SWAPS: fee estimation unavailable op=fee_estimate category=state',
+        ),
       );
       expect(
         combined,
@@ -2912,16 +2914,23 @@ void main() {
       final recordMessages = records.map((r) => r.$1).join('\n');
       expect(
         recordMessages,
-        contains('SWAPS: refund failed errorType=StateError'),
+        contains('SWAPS: refund failed op=refund category=state'),
       );
       expect(
         recordMessages,
-        contains('SWAPS: outspend check failed errorType=StateError'),
+        contains(
+          'SWAPS: outspend check failed op=outspend_check category=state',
+        ),
       );
-      expect(persisted, contains('SWAPS: refund failed errorType=StateError'));
       expect(
         persisted,
-        contains('SWAPS: outspend check failed errorType=StateError'),
+        contains('SWAPS: refund failed op=refund category=state'),
+      );
+      expect(
+        persisted,
+        contains(
+          'SWAPS: outspend check failed op=outspend_check category=state',
+        ),
       );
 
       // Absence assertions across all three channels.

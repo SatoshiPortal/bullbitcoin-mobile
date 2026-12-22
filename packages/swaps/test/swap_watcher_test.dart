@@ -387,20 +387,21 @@ void main() {
       expect(
         recordMessages,
         contains(
-          'SWAPS: completions not verified errorType=SwapsUnexpectedFailure',
+          'SWAPS: completions not verified op=watcher_verify category=unexpected',
         ),
       );
       expect(
         recordMessages,
         contains(
-          'SWAPS: reconcile failed, driving stored errorType=SwapsUnexpectedFailure',
+          'SWAPS: reconcile failed, driving stored op=watcher_reconcile category=unexpected',
         ),
       );
       expect(recordMessages, contains('SWAPS: refund waits for its timelock;'));
+      expect(persisted, contains('op=watcher_action category=timelock'));
       expect(
         recordMessages,
         contains(
-          'SWAPS: action failed status=refundable errorType=SwapsUnexpectedFailure',
+          'SWAPS: action failed status=refundable op=watcher_action category=unexpected',
         ),
       );
       expect(recordMessages, contains('SWAPS: swap attempt 1 failed;'));
@@ -411,7 +412,7 @@ void main() {
       expect(
         recordMessages,
         contains(
-          'SWAPS: ongoing swaps unreadable errorType=SwapsUnexpectedFailure',
+          'SWAPS: ongoing swaps unreadable op=watcher_ongoing category=unexpected',
         ),
       );
     });
