@@ -7,18 +7,10 @@
   "@electrumTimeoutPositiveError": {
     "description": "Validation error for non-positive Timeout value"
   },
-  "mempoolSettingsCustomServer": "사용자 지정 서버",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "electrumServerAlreadyExists": "이 서버는 이미 존재합니다",
   "electrumServerUnreachable": "서버에 연결할 수 없습니다. 주소를 확인하고 다시 시도하세요.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTitle": "Electrum 서버 설정",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
   },
   "electrumTimeoutWarning": "타임 아웃 ({timeoutValue} 초)은 권장 값 ({recommended} 초)보다 낮습니다.",
   "@electrumTimeoutWarning": {
@@ -48,10 +40,6 @@
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
   },
-  "mempoolSettingsTitle": "Mempool 서버",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "torSettingsConnectionStatus": "연결",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
@@ -63,10 +51,6 @@
   "statusCheckOffline": "옵션 정보",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
-  },
-  "mempoolCustomServerDeleteMessage": "이 사용자 정의 mempool 서버를 삭제하시겠습니까? 기본 서버는 대신 사용됩니다.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "electrumValidateDomain": "Validate 도메인",
   "@electrumValidateDomain": {
@@ -97,14 +81,6 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "mempoolCustomServerDeleteTitle": "사용자 정의 서버 삭제?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
-  "electrumServerOffline": "옵션 정보",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
-  },
   "electrumStopGapTooHighError": "Gap은 너무 높다. (최대. {maxStopGap})",
   "@electrumStopGapTooHighError": {
     "description": "Validation error for Stop Gap exceeding maximum",
@@ -122,10 +98,6 @@
         "type": "String"
       }
     }
-  },
-  "electrumDragToReorder": "서버를 길게 누른 다음 드래그하여 우선순위를 변경하세요.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
   },
   "electrumInvalidStopGapError": "잘못된 정지 갭 값: {value}",
   "@electrumInvalidStopGapError": {
@@ -203,10 +175,6 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "electrumDefaultServers": "기본 서버",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
   "mempoolCustomServerUrlEmpty": "서버 URL을 입력하십시오",
   "@mempoolCustomServerUrlEmpty": {
     "description": "Error message when server URL is empty"
@@ -214,10 +182,6 @@
   "electrumFormatError": "호스트:포트 형식 (예: example.com:50001)",
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
-  },
-  "electrumDefaultServersInfo": "개인 정보를 보호하려면, 기본 서버는 사용자 지정 서버가 구성될 때 사용되지 않습니다.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
   },
   "electrumProtocolError": "프로토콜 (ssl:// 또는 tcp://)을 포함하지 마십시오.",
   "@electrumProtocolError": {
@@ -247,10 +211,6 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "electrumDeletePrivacyNotice": "이메일:\n\n자신의 노드를 사용하여 제3자가 귀하의 트랜잭션과 IP 주소를 연결할 수 있다는 것을 보장합니다. 마지막 사용자 정의 서버를 삭제하면 BullBitcoin 서버에 연결됩니다.\n.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
   "statusCheckTitle": "상태",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -259,10 +219,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "electrumNetworkBitcoin": "비트 코인",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
   "electrumInvalidNumberError": "유효한 번호를 입력",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -270,10 +226,6 @@
   "electrumRetryCount": "Retry 조사",
   "@electrumRetryCount": {
     "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumCustomServers": "사용자 정의 서버",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
   },
   "electrumTimeout": "운동 (둘째로)",
   "@electrumTimeout": {
@@ -290,15 +242,6 @@
   "electrumRetryCountNegativeError": "Retry Count는 부정적인 수 없습니다",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
-  },
-  "electrumDeleteConfirmation": "이 서버를 삭제하시겠습니까?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
   },
   "torSettingsTitle": "Tor 설정",
   "@torSettingsTitle": {
@@ -326,12 +269,7 @@
   },
   "electrumStopGapHighWarning": "높은 stop gap 값은 동기화 시간을 크게 증가시킵니다. 동기화가 완료될 때까지 앱을 포그라운드에서 열어두십시오 — 백그라운드로 전환하면 중단될 수 있습니다.",
   "mempoolErrorInvalidUrl": "잘못된 서버 URL입니다. 유효한 도메인 또는 IP 주소를 입력하세요.",
-  "mempoolServerStatusOnline": "온라인",
-  "mempoolServerStatusOffline": "오프라인",
-  "mempoolServerStatusChecking": "확인 중...",
-  "mempoolServerStatusUnknown": "알 수 없음",
   "mempoolCustomServerSaveFailed": "서버 저장에 실패했습니다",
-  "mempoolCustomServerInfoDescription": "Mempool 서버는 수수료 추정과 트랜잭션 세부정보를 볼 때 블록 탐색기를 여는 데 사용됩니다.",
   "mempoolCustomServerUseSsl": "SSL 사용",
   "mempoolCustomServerSslAutoDetected": "(자동 감지됨)",
   "mempoolCustomServerSslHelpText": "로컬(.local, 사설 IP) 및 Tor(.onion) 서버의 경우 일반적으로 SSL이 비활성화됩니다. 공용 IP와 도메인에는 SSL을 사용해야 합니다.",
@@ -364,8 +302,6 @@
   "torSettingsStatusNoInternetOrBlocked": "인터넷이 없거나 검열된 네트워크",
   "torSettingsDescNoInternetOrBlocked": "이 네트워크는 인터넷에 연결되어 있지 않거나 Tor를 차단합니다.",
   "torSettingsExternalProxyUnavailableDescription": "Bull이 설정된 SOCKS5 프록시에 연결하지 못했습니다.",
-  "serverEncrypted": "암호화됨",
-  "serverUnencrypted": "암호화되지 않음",
   "torSettingsOptions": "설정",
   "torSettingsExternalProxyTitle": "외부 프록시 (Orbot)",
   "torSettingsProxySelected": "선택됨",
@@ -393,9 +329,6 @@
   "onionEditServer": "서버 수정",
   "onionUseDefault": "Bull Bitcoin 기본 서버 사용",
   "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요.",
-  "networkServersInUse": "사용 중",
-  "networkServerDefault": "기본",
-  "electrumServersIntro": "지갑은 이 서버들을 통해 동기화됩니다. 저희 서버에 의존하지 않으려면 직접 서버를 추가하세요.",
   "electrumStopGapDescription": "중단하기 전에 확인하는 빈 주소 수",
   "electrumServerAddressHint": "host:port, 예: example.com:50001"
 }

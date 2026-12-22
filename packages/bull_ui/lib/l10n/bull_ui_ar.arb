@@ -910,5 +910,123 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة",
-  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}"
+  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}",
+  "electrumTitle": "Electrum Server Settings",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool Server",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "سائل",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "الخيارات المتقدمة",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "قيد الاستخدام",
+  "electrumServersIntro": "تتم مزامنة محفظتك عبر هذه الخوادم. أضف خادمك الخاص حتى لا تعتمد على خوادمنا.",
+  "electrumDefaultServers": "الخادمات",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "الخوادم العرفية",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "لحماية خصوصيتك، الخواديم الغير مقصودة لا تُستخدم عندما يتم تشكيل الخواديم.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "اضغط مطولاً على خادم ثم اسحبه لتغيير أولويته.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "تُستخدم خوادم Mempool لتقدير الرسوم ولفتح مستكشف الكتل عند عرض تفاصيل المعاملات.",
+  "mempoolSettingsDefaultServer": "خادم",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "خادم مخصص",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "على الإنترنت",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "Offline",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "غير معروف",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "متصل",
+  "mempoolServerStatusOffline": "غير متصل",
+  "mempoolServerStatusChecking": "جارٍ التحقق...",
+  "serverEncrypted": "مشفّر",
+  "serverUnencrypted": "غير مشفّر",
+  "networkServerDefault": "افتراضي",
+  "electrumServerNotUsed": "غير مستخدمة",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "تحذف",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "تحذف",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "مضافا إليه",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "مضافا إليه",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "يحذف الرمز",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "الإشعار الخاص:\n\nاستخدام عقدك الخاص يضمن أنه لا يمكن لأي طرف ثالث أن يربط عنوان IP الخاص بك مع معاملاتك. عن طريق حذف آخر خادم خاص بك، سوف تكون على اتصال مع خادم بولبيتكوين.\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "هل أنت متأكد أنك تريد حذف هذا الخادم؟\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "إلغاء",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "إلغاء",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "تُحذفُ خادمَ العهود؟?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "هل أنت متأكد من أنك تريد حذف هذا الخادم المعلق؟ الخادم الافتراضي سيستخدم بدلاً من ذلك.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

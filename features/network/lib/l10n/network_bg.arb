@@ -4,25 +4,9 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "mempoolSettingsCustomServer": "Персонализиран сървър",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "mempoolCustomServerBottomSheetDescription": "Въведете URL адреса на вашия персонализиран мемпул сървър. Сървърът ще бъде валидиран преди запазване.",
   "@mempoolCustomServerBottomSheetDescription": {
     "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "mempoolSettingsTitle": "Мемпул сървър",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
-  "mempoolCustomServerDeleteMessage": "Сигурни ли сте, че искате да изтриете този персонализиран мемпул сървър? Вместо него ще бъде използван стандартният сървър.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
-  },
-  "mempoolCustomServerDeleteTitle": "Изтрий персонализирания сървър?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
   },
   "mempoolSettingsDefaultServer": "Сървър по подразбиране",
   "@mempoolSettingsDefaultServer": {
@@ -43,12 +27,7 @@
   "electrumStopGapHighWarning": "Високите стойности на Stop Gap значително увеличават времето за синхронизация. Дръжте приложението отворено на преден план, докато синхронизацията завърши — преместването му във фонов режим може да я прекъсне.",
   "electrumServerUnreachable": "Сървърът е недостъпен. Проверете адреса и опитайте отново.",
   "mempoolErrorInvalidUrl": "Невалиден URL адрес на сървъра. Въведете валиден домейн или IP адрес.",
-  "mempoolServerStatusOnline": "Онлайн",
-  "mempoolServerStatusOffline": "Офлайн",
-  "mempoolServerStatusChecking": "Проверка...",
-  "mempoolServerStatusUnknown": "Неизвестен",
   "mempoolCustomServerSaveFailed": "Неуспешно запазване на сървъра",
-  "mempoolCustomServerInfoDescription": "Mempool сървърите се използват за оценка на таксите и за отваряне на блок изследователя при преглед на детайли за транзакция.",
   "mempoolCustomServerUseSsl": "Използвай SSL",
   "mempoolCustomServerSslAutoDetected": "(Автоматично открито)",
   "mempoolCustomServerSslHelpText": "За локални (.local, частни IP адреси) и Tor (.onion) сървъри SSL обикновено е изключен. Публичните IP адреси и домейни трябва да използват SSL.",
@@ -63,9 +42,6 @@
   "mempoolErrorSaveServerFailed": "Неуспешно запазване на сървъра",
   "mempoolErrorLoadFailed": "Неуспешно зареждане на данните на mempool сървъра",
   "mempoolErrorDeleteFailed": "Неуспешно изтриване на персонализирания сървър",
-  "electrumTitle": "Настройки на Electrum сървър",
-  "electrumNetworkBitcoin": "Bitcoin",
-  "electrumNetworkLiquid": "Liquid",
   "electrumAdvancedOptions": "Разширени опции",
   "electrumAddCustomServer": "Добави персонализиран сървър",
   "electrumMainnet": "Основна мрежа",
@@ -96,23 +72,11 @@
   "electrumSaveFailedError": "Неуспешно запазване на разширените опции",
   "electrumUnknownError": "Възникна грешка",
   "electrumReset": "Нулирай",
-  "electrumDeleteServerTitle": "Изтрий персонализирания сървър",
-  "electrumDeletePrivacyNotice": "Известие за поверителност:\n\nИзползването на собствен възел гарантира, че никоя трета страна не може да свърже вашия IP адрес с транзакциите ви. Като изтриете последния си персонализиран сървър, ще се свържете със сървър на BullBitcoin.\n",
-  "electrumDeleteConfirmation": "Сигурни ли сте, че искате да изтриете този сървър?\n\n{serverUrl}",
-  "electrumCancel": "Отказ",
-  "electrumDelete": "Изтрий",
-  "electrumDefaultServers": "Сървъри по подразбиране",
-  "electrumDefaultServersInfo": "За да защитим поверителността ви, сървърите по подразбиране не се използват, когато са конфигурирани персонализирани сървъри.",
-  "electrumCustomServers": "Персонализирани сървъри",
-  "electrumDragToReorder": "Задръжте сървър, след което го плъзнете, за да промените приоритета му.",
   "electrumLoadFailedError": "Неуспешно зареждане на сървърите",
   "electrumSavePriorityFailedError": "Неуспешно запазване на приоритета на сървъра",
   "electrumAddFailedError": "Неуспешно добавяне на персонализиран сървър",
   "electrumDeleteFailedError": "Неуспешно изтриване на персонализирания сървър",
   "electrumServerAlreadyExists": "Този сървър вече съществува",
-  "electrumServerNotUsed": "Не се използва",
-  "electrumServerOnline": "Онлайн",
-  "electrumServerOffline": "Офлайн",
   "cancel": "Отказ",
   "delete": "Изтрий",
   "save": "Запази",
@@ -155,8 +119,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Няма интернет или мрежата е цензурирана",
   "torSettingsDescNoInternetOrBlocked": "Тази мрежа няма достъп до интернет или блокира Tor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull не успя да се свърже с конфигурирания SOCKS5 прокси.",
-  "serverEncrypted": "Криптирано",
-  "serverUnencrypted": "Некриптирано",
   "torSettingsOptions": "Настройки",
   "torSettingsExternalProxyTitle": "Външно прокси (Orbot)",
   "torSettingsProxySelected": "Избрано",
@@ -184,9 +146,6 @@
   "onionEditServer": "Редактирай сървъра",
   "onionUseDefault": "Използвай сървъра по подразбиране на Bull Bitcoin",
   "onionEditFailed": "Въведи валиден .onion адрес и опитай пак.",
-  "networkServersInUse": "В употреба",
-  "networkServerDefault": "По подразбиране",
-  "electrumServersIntro": "Портфейлът ти се синхронизира през тези сървъри. Добави свой, за да не разчиташ на нашите.",
   "electrumStopGapDescription": "Празни адреси, проверявани преди спиране",
   "electrumServerAddressHint": "host:port, напр. example.com:50001"
 }

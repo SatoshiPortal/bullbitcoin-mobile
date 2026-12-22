@@ -920,5 +920,135 @@
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
   "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
-  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "electrumTitle": "Electrum Server Settings",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool Server",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "Liquid",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "Advanced Options",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "Use mein",
+  "electrumServersIntro": "Aapka wallet in servers ke zariye sync hota hai. Hamare servers par nirbhar na rehne ke liye apna server jodein.",
+  "electrumDefaultServers": "Default Servers",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "Custom Servers",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "Aapki privacy protect karne ke liye, default servers tab use nahi hote jab custom servers configure hain.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "Kisi server ko dabakar rakho, phir uski priority badalne ke liye use drag karo.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Mempool servers fee estimation aur transaction details dekhte waqt block explorer kholne ke liye upyog hote hain.",
+  "@mempoolCustomServerInfoDescription": {
+    "description": "Info text explaining what mempool servers are used for"
+  },
+  "mempoolSettingsDefaultServer": "Default Server",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "Custom Server",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "Online",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "Offline",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "Unknown",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "Online",
+  "@mempoolServerStatusOnline": {
+    "description": "Status label when mempool server is online"
+  },
+  "mempoolServerStatusOffline": "Offline",
+  "@mempoolServerStatusOffline": {
+    "description": "Status label when mempool server is offline"
+  },
+  "mempoolServerStatusChecking": "Check ho raha hai...",
+  "@mempoolServerStatusChecking": {
+    "description": "Status label when checking mempool server status"
+  },
+  "serverEncrypted": "Encrypted",
+  "serverUnencrypted": "Encrypted nahi",
+  "networkServerDefault": "Default",
+  "electrumServerNotUsed": "Use Nahi Ho Raha",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "Delete",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "Delete",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "Custom Server Add Karo",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "Custom Server Jodo",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "Custom Server Delete Karo",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "Privacy Notice:\n\nApna node use karna ensure karta hai ki koi third party aapke IP address ko aapke transactions se link nahi kar sakta. Apna aakhiri custom server delete karne par, aap BullBitcoin server se connect ho jayenge.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "Kya aap sach mein is server ko delete karna chahte hain?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Cancel",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "Cancel",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "Custom Server Delete Karen?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "Kya aap sach mein is custom mempool server ko delete karna chahte hain? Iske badle default server use hoga.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

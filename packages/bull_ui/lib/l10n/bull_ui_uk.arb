@@ -387,5 +387,40 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
   "merchantMapFilterTooltip": "Фільтрувати місця за категорією",
-  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}",
+  "electrumTitle": "Налаштування серверів Electrum",
+  "electrumNetworkLiquid": "Рідина",
+  "electrumAdvancedOptions": "Додаткові параметри",
+  "networkServersInUse": "Використовуються",
+  "electrumServersIntro": "Гаманець синхронізується через ці сервери. Додайте власний, щоб не залежати від наших.",
+  "electrumDefaultServersInfo": "Щоб захистити конфіденційність, сервери за замовчуванням не використовуються при налаштуванні користувацьких серверів.",
+  "electrumDragToReorder": "Натисніть і утримуйте сервер, а потім перетягніть його, щоб змінити пріоритет.",
+  "mempoolCustomServerInfoDescription": "Сервери mempool використовуються для оцінки комісій та відкриття оглядача блоків при перегляді деталей транзакції.",
+  "mempoolSettingsCustomServer": "Власний сервер",
+  "electrumServerOnline": "Інтернет",
+  "electrumServerOffline": "Оффлайн",
+  "statusCheckUnknown": "Невідомо",
+  "mempoolServerStatusOnline": "В мережі",
+  "mempoolServerStatusOffline": "Не в мережі",
+  "mempoolServerStatusChecking": "Перевірка...",
+  "serverEncrypted": "Зашифровано",
+  "serverUnencrypted": "Не зашифровано",
+  "networkServerDefault": "Типовий",
+  "electrumServerNotUsed": "Не використовується",
+  "electrumDelete": "Видалення",
+  "mempoolServerDelete": "Видалення",
+  "electrumAddCustomServer": "Додати користувальницький сервер",
+  "mempoolCustomServerAdd": "Додати користувальницький сервер",
+  "electrumDeleteServerTitle": "Видалити користувальницький сервер",
+  "electrumDeletePrivacyNotice": "Повідомлення про конфіденційність:\n\nВикористання власного вузла забезпечує, що жодна третя сторона може зв'язатися з вашим IP-адресою з вашими операціями. Після видалення останнього користувацького сервера ви будете підключені до сервера BullBitcoin.\n.\n",
+  "electrumDeleteConfirmation": "Ви впевнені, що ви хочете видалити цей сервер?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "mempoolCustomServerDeleteTitle": "Видалити користувальницький сервер?",
+  "mempoolCustomServerDeleteMessage": "Ви впевнені, що ви хочете видалити цей користувальницький сервер? Сервер за замовчуванням буде використаний замість."
 }

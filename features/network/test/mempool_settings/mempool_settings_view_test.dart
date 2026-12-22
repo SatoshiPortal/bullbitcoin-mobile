@@ -53,9 +53,15 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-      ('mempool.bullbitcoin.com', 'Online', 'Encrypted', false),
+      (data.title, data.encrypted, data.showDragHandle),
+      ('mempool.bullbitcoin.com', true, false),
     );
+    for (final text in ['Online', 'Encrypted']) {
+      expect(
+        find.descendant(of: tile, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
     expect(tester.getRect(tile).left, 20);
     expect(tester.getSize(tile).width, 350);
     expect(

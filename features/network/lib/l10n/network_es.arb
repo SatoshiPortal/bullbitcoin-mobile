@@ -1,18 +1,11 @@
 {
   "@@locale": "es",
-  "mempoolSettingsTitle": "Servidor Mempool",
   "mempoolSettingsDefaultServer": "Servidor predeterminado",
-  "mempoolSettingsCustomServer": "Servidor Personalizado",
   "mempoolCustomServerAdd": "Agregar Servidor Personalizado",
-  "mempoolCustomServerDeleteTitle": "¿Borrar Servidor Personalizado?",
-  "mempoolCustomServerDeleteMessage": "¿Seguro que desea borrar este servidor mempool personalizado? El servidor por defecto será utilizado en su lugar.",
   "mempoolCustomServerUrlEmpty": "Introduzca un URL de servidor",
   "mempoolCustomServerBottomSheetDescription": "Introduzca la URL de su servidor mempool personalizado. El servidor será validado antes de guardar.",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "doneButton": "Hecho",
-  "electrumTitle": "Configuración del servidor Electrum",
-  "electrumNetworkBitcoin": "Bitcoin",
-  "electrumNetworkLiquid": "Liquid",
   "electrumAdvancedOptions": "Opciones avanzadas",
   "electrumAddCustomServer": "Agregar servidor personalizado",
   "electrumCloseTooltip": "Cerrar",
@@ -89,22 +82,6 @@
   "electrumSaveFailedError": "Error al guardar las opciones avanzadas",
   "electrumUnknownError": "Ocurrió un error",
   "electrumReset": "Restablecer",
-  "electrumDeleteServerTitle": "Eliminar servidor personalizado",
-  "electrumDeletePrivacyNotice": "Aviso de privacidad:\n\nUsar su propio nodo garantiza que ningún tercero pueda vincular su dirección IP con sus transacciones. Al eliminar su último servidor personalizado, se conectará a un servidor BullBitcoin.\n",
-  "electrumDeleteConfirmation": "¿Está seguro de que desea eliminar este servidor?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumCancel": "Cancelar",
-  "electrumDelete": "Eliminar",
-  "electrumDefaultServers": "Servidores predeterminados",
-  "electrumDefaultServersInfo": "Para proteger su privacidad, los servidores predeterminados no se utilizan cuando se configuran servidores personalizados.",
-  "electrumCustomServers": "Servidores personalizados",
-  "electrumDragToReorder": "Mantenga presionado un servidor y arrástrelo para cambiar su prioridad.",
   "electrumLoadFailedError": "Error al cargar los servidores",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -139,9 +116,6 @@
   },
   "electrumServerAlreadyExists": "Este servidor ya existe",
   "electrumServerUnreachable": "El servidor no está disponible. Comprueba la dirección e inténtalo de nuevo.",
-  "electrumServerNotUsed": "No utilizado",
-  "electrumServerOnline": "En línea",
-  "electrumServerOffline": "Fuera de línea",
   "cancel": "Cancelar",
   "delete": "Eliminar",
   "statusCheckTitle": "Estado",
@@ -180,12 +154,7 @@
   "torSettingsDescConnecting": "Estableciendo conexión Tor",
   "torSettingsDescDisconnected": "El proxy Tor no está activo",
   "save": "Guardar",
-  "mempoolServerStatusOnline": "En línea",
-  "mempoolServerStatusOffline": "Sin conexión",
-  "mempoolServerStatusChecking": "Verificando...",
-  "mempoolServerStatusUnknown": "Desconocido",
   "mempoolCustomServerSaveFailed": "Error al guardar el servidor",
-  "mempoolCustomServerInfoDescription": "Los servidores mempool se utilizan para la estimación de comisiones y para abrir el explorador de bloques al ver los detalles de la transacción.",
   "mempoolCustomServerUseSsl": "Usar SSL",
   "mempoolCustomServerSslAutoDetected": "(Detectado automáticamente)",
   "mempoolCustomServerSslHelpText": "Para servidores locales (.local, IPs privadas) y Tor (.onion), SSL generalmente está deshabilitado. Las IPs públicas y dominios deberían usar SSL.",
@@ -238,8 +207,6 @@
   "electrumOpenTorSettings": "Abrir configuración de Tor",
   "torSettingsProxyAttemptPort": "Puerto intentado: {port}",
   "torSettingsProxyAttemptWithActivePort": "Puerto intentado: {attemptedPort} · Puerto activo: {activePort}",
-  "serverEncrypted": "Cifrado",
-  "serverUnencrypted": "Sin cifrar",
   "statusCheckSilentPayments": "Silent Payments",
   "networkSslAutoDetected": "(Detectado automáticamente)",
   "networkDismissError": "Cerrar el mensaje de error",
@@ -279,9 +246,6 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar el servidor predeterminado de Bull Bitcoin",
   "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo.",
-  "networkServersInUse": "En uso",
-  "networkServerDefault": "Predeterminado",
-  "electrumServersIntro": "Tu billetera se sincroniza a través de estos servidores. Añade el tuyo para no depender de los nuestros.",
   "electrumStopGapDescription": "Direcciones vacías comprobadas antes de detenerse",
   "electrumServerAddressHint": "host:port, p. ej. example.com:50001"
 }

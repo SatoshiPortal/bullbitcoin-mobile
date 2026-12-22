@@ -109,18 +109,10 @@
   "@electrumTimeoutPositiveError": {
     "description": "Validation error for non-positive Timeout value"
   },
-  "mempoolSettingsCustomServer": "سرور سفارشی",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "electrumServerAlreadyExists": "این سرور در حال حاضر وجود دارد",
   "electrumServerUnreachable": "سرور در دسترس نیست. آدرس را بررسی کرده و دوباره تلاش کنید.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTitle": "تنظیمات Electrum Server Settings",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
   },
   "electrumTimeoutWarning": "زمان‌بندی شما ({timeoutValue} ثانیه) کمتر از مقدار توصیه‌شده ({recommended} ثانیه) برای این Stop Gap است.",
   "@electrumTimeoutWarning": {
@@ -134,17 +126,9 @@
       }
     }
   },
-  "electrumNetworkLiquid": "مایع",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
-  },
   "electrumEmptyFieldError": "این زمینه نمی تواند خالی باشد",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
-  },
-  "electrumServerOnline": "آنلاین",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
   },
   "mempoolCustomServerBottomSheetDescription": "URL سرور سفارشی mempool را وارد کنید. سرور قبل از پس انداز معتبر خواهد بود.",
   "@mempoolCustomServerBottomSheetDescription": {
@@ -153,14 +137,6 @@
   "electrumAddCustomServer": "Add Custom Server",
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
-  },
-  "mempoolSettingsTitle": "Mempool Server",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
-  "mempoolCustomServerDeleteMessage": "آیا مطمئن هستید که می خواهید این سرور سفارشی mempool را حذف کنید؟ سرور پیش فرض در عوض استفاده خواهد شد.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "electrumValidateDomain": "Validate Domain",
   "@electrumValidateDomain": {
@@ -191,21 +167,9 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "electrumCancel": "لغو",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "mempoolCustomServerDeleteTitle": "حذف Custom Server?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
   "electrumStopGap": "توقف Gap",
   "@electrumStopGap": {
     "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumServerOffline": "Offline",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "electrumStopGapTooHighError": "شکاف را خیلی بالا به نظر می رسد. (Max. {maxStopGap}",
   "@electrumStopGapTooHighError": {
@@ -224,10 +188,6 @@
         "type": "String"
       }
     }
-  },
-  "electrumDragToReorder": "یک سرور را لمس کرده و نگه دارید، سپس برای تغییر اولویت آن را بکشید.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
   },
   "electrumInvalidStopGapError": "Invalid Stop ارزش Gap: {value}",
   "@electrumInvalidStopGapError": {
@@ -263,10 +223,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerNotUsed": "استفاده نکردن",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
   "electrumRetryCountEmptyError": "شمارش مجدد نمی تواند خالی باشد",
   "@electrumRetryCountEmptyError": {
     "description": "Validation error for empty Retry Count field"
@@ -274,10 +230,6 @@
   "electrumDeleteFailedError": "حذف سرور سفارشی ممکن نشد",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
-  },
-  "electrumDeleteServerTitle": "حذف Custom Server",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
   },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
@@ -291,10 +243,6 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "electrumDefaultServers": "سرورهای پیش فرض",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
   "mempoolCustomServerUrlEmpty": "لطفا URL سرور را وارد کنید",
   "@mempoolCustomServerUrlEmpty": {
     "description": "Error message when server URL is empty"
@@ -302,10 +250,6 @@
   "electrumFormatError": "استفاده از Host:port Format (به عنوان مثال.com:50001)",
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
-  },
-  "electrumDefaultServersInfo": "برای محافظت از حریم خصوصی، سرورهای پیش فرض هنگام پیکربندی سرورهای سفارشی استفاده نمی شوند.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
   },
   "electrumProtocolError": "شامل پروتکل (sl:// یا tcp://) نباشید.",
   "@electrumProtocolError": {
@@ -323,14 +267,6 @@
   "@electrumAddFailedError": {
     "description": "Error message when adding custom server fails"
   },
-  "electrumDeletePrivacyNotice": "توجه حریم خصوصی:\n\nاستفاده از گره خود تضمین می کند که هیچ شخص ثالث نمی تواند آدرس IP شما را با معاملات شما پیوند دهد. با حذف آخرین سرور سفارشی خود، شما به یک سرور بول بیت کوین متصل خواهید شد.\n.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDelete": "حذف",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
   "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
@@ -339,10 +275,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
   "electrumInvalidNumberError": "یک عدد معتبر وارد کنید",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -350,10 +282,6 @@
   "electrumRetryCount": "Retry Count",
   "@electrumRetryCount": {
     "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumCustomServers": "سرورهای سفارشی",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
   },
   "electrumTimeout": "زمان (ثانیه)",
   "@electrumTimeout": {
@@ -371,15 +299,6 @@
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
   },
-  "electrumDeleteConfirmation": "آیا مطمئن هستید که می خواهید این سرور را حذف کنید؟\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
   "electrumEnableSsl": "فعال کردن SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
@@ -390,12 +309,7 @@
   },
   "electrumStopGapHighWarning": "مقادیر بالای stop gap زمان همگام‌سازی را به طور قابل توجهی افزایش می‌دهند. تا اتمام همگام‌سازی، برنامه را در پیش‌زمینه باز نگه دارید — انتقال به پس‌زمینه ممکن است آن را قطع کند.",
   "mempoolErrorInvalidUrl": "آدرس سرور نامعتبر است. یک دامنه یا آدرس IP معتبر وارد کنید.",
-  "mempoolServerStatusOnline": "آنلاین",
-  "mempoolServerStatusOffline": "آفلاین",
-  "mempoolServerStatusChecking": "در حال بررسی...",
-  "mempoolServerStatusUnknown": "نامشخص",
   "mempoolCustomServerSaveFailed": "ذخیره سرور ممکن نشد",
-  "mempoolCustomServerInfoDescription": "سرورهای mempool برای برآورد هزینه و باز کردن مرورگر بلاک هنگام مشاهده جزئیات تراکنش استفاده می‌شوند.",
   "mempoolCustomServerUseSsl": "استفاده از SSL",
   "mempoolCustomServerSslAutoDetected": "(به‌طور خودکار تشخیص داده شد)",
   "mempoolCustomServerSslHelpText": "برای سرورهای محلی (.local، آی‌پی‌های خصوصی) و Tor (.onion)، معمولاً SSL غیرفعال است. آی‌پی‌ها و دامنه‌های عمومی باید از SSL استفاده کنند.",
@@ -428,8 +342,6 @@
   "torSettingsStatusNoInternetOrBlocked": "اینترنت وجود ندارد یا شبکه سانسور شده است",
   "torSettingsDescNoInternetOrBlocked": "این شبکه به اینترنت دسترسی ندارد یا Tor را مسدود می‌کند.",
   "torSettingsExternalProxyUnavailableDescription": "Bull نتوانست به پراکسی SOCKS5 پیکربندی‌شده وصل شود.",
-  "serverEncrypted": "رمزگذاری‌شده",
-  "serverUnencrypted": "رمزگذاری‌نشده",
   "torSettingsOptions": "تنظیمات",
   "torSettingsExternalProxyTitle": "پراکسی خارجی (Orbot)",
   "torSettingsProxySelected": "انتخاب شده",
@@ -457,9 +369,6 @@
   "onionEditServer": "ویرایش سرور",
   "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
   "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید.",
-  "networkServersInUse": "در حال استفاده",
-  "networkServerDefault": "پیش‌فرض",
-  "electrumServersIntro": "کیف پول شما از طریق این سرورها همگام‌سازی می‌شود. برای اینکه به سرورهای ما وابسته نباشید، سرور خودتان را اضافه کنید.",
   "electrumStopGapDescription": "تعداد آدرس‌های خالی که پیش از توقف بررسی می‌شوند",
   "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
 }

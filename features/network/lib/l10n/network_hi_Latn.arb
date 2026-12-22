@@ -1,28 +1,12 @@
 {
   "@@locale": "hi_Latn",
-  "mempoolSettingsTitle": "Mempool Server",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "mempoolSettingsDefaultServer": "Default Server",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "mempoolSettingsCustomServer": "Custom Server",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "mempoolCustomServerAdd": "Custom Server Jodo",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
-  },
-  "mempoolCustomServerDeleteTitle": "Custom Server Delete Karen?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
-  "mempoolCustomServerDeleteMessage": "Kya aap sach mein is custom mempool server ko delete karna chahte hain? Iske badle default server use hoga.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "mempoolCustomServerUrlEmpty": "Kripaya ek server URL darj karo",
   "@mempoolCustomServerUrlEmpty": {
@@ -32,29 +16,9 @@
   "@mempoolCustomServerBottomSheetDescription": {
     "description": "Description in bottom sheet for adding/editing custom server"
   },
-  "mempoolServerStatusOnline": "Online",
-  "@mempoolServerStatusOnline": {
-    "description": "Status label when mempool server is online"
-  },
-  "mempoolServerStatusOffline": "Offline",
-  "@mempoolServerStatusOffline": {
-    "description": "Status label when mempool server is offline"
-  },
-  "mempoolServerStatusChecking": "Check ho raha hai...",
-  "@mempoolServerStatusChecking": {
-    "description": "Status label when checking mempool server status"
-  },
-  "mempoolServerStatusUnknown": "Pata Nahi",
-  "@mempoolServerStatusUnknown": {
-    "description": "Status label when mempool server status is unknown"
-  },
   "mempoolCustomServerSaveFailed": "Server save karna fail ho gaya",
   "@mempoolCustomServerSaveFailed": {
     "description": "Error message when saving custom mempool server fails"
-  },
-  "mempoolCustomServerInfoDescription": "Mempool servers fee estimation aur transaction details dekhte waqt block explorer kholne ke liye upyog hote hain.",
-  "@mempoolCustomServerInfoDescription": {
-    "description": "Info text explaining what mempool servers are used for"
   },
   "mempoolCustomServerUseSsl": "SSL Upyog Karo",
   "@mempoolCustomServerUseSsl": {
@@ -120,18 +84,6 @@
   "doneButton": "Ho Gaya",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumTitle": "Electrum Server Settings",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
-  },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
-  "electrumNetworkLiquid": "Liquid",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
   },
   "electrumAdvancedOptions": "Advanced Options",
   "@electrumAdvancedOptions": {
@@ -290,47 +242,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumDeleteServerTitle": "Custom Server Delete Karo",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
-  },
-  "electrumDeletePrivacyNotice": "Privacy Notice:\n\nApna node use karna ensure karta hai ki koi third party aapke IP address ko aapke transactions se link nahi kar sakta. Apna aakhiri custom server delete karne par, aap BullBitcoin server se connect ho jayenge.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDeleteConfirmation": "Kya aap sach mein is server ko delete karna chahte hain?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumCancel": "Cancel",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "electrumDelete": "Delete",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
-  "electrumDefaultServers": "Default Servers",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
-  "electrumDefaultServersInfo": "Aapki privacy protect karne ke liye, default servers tab use nahi hote jab custom servers configure hain.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
-  },
-  "electrumCustomServers": "Custom Servers",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
-  },
-  "electrumDragToReorder": "Kisi server ko dabakar rakho, phir uski priority badalne ke liye use drag karo.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
-  },
   "electrumLoadFailedError": "Servers load karne mein fail",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -351,18 +262,6 @@
   "electrumServerUnreachable": "Server tak nahi pahuncha ja saka. Pata jaanchein aur punah prayas karein.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumServerNotUsed": "Use Nahi Ho Raha",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
-  "electrumServerOnline": "Online",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
-  },
-  "electrumServerOffline": "Offline",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "cancel": "Cancel",
   "@cancel": {
@@ -492,8 +391,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Internet nahin hai ya network censored hai",
   "torSettingsDescNoInternetOrBlocked": "Is network mein internet nahin hai, ya yeh Tor ko block karta hai.",
   "torSettingsExternalProxyUnavailableDescription": "Bull configured SOCKS5 proxy se connect nahin kar saka.",
-  "serverEncrypted": "Encrypted",
-  "serverUnencrypted": "Encrypted nahi",
   "torSettingsOptions": "Judaav ke vikalp",
   "torSettingsExternalProxyTitle": "Baahari proxy (Orbot)",
   "torSettingsProxySelected": "Chuna gaya",
@@ -521,9 +418,6 @@
   "onionEditServer": "Server badlein",
   "onionUseDefault": "Bull Bitcoin ka default server use karein",
   "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein.",
-  "networkServersInUse": "Use mein",
-  "networkServerDefault": "Default",
-  "electrumServersIntro": "Aapka wallet in servers ke zariye sync hota hai. Hamare servers par nirbhar na rehne ke liye apna server jodein.",
   "electrumStopGapDescription": "Rukne se pehle check kiye jaane wale khaali addresses",
   "electrumServerAddressHint": "host:port, jaise example.com:50001"
 }

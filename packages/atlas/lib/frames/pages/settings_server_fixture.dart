@@ -20,11 +20,11 @@ class SettingsServerFixture extends StatefulWidget {
 
 class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   final _indicator = GlobalKey<BullRefreshIndicatorState>();
-  String chain = 'Bitcoin';
+  NetworkChain chain = NetworkChain.bitcoin;
   bool busy = false;
   final _inputController = TextEditingController();
-  final _custom = <String, List<_CustomServer>>{};
-  final _advanced = <String, ElectrumAdvancedDraft>{};
+  final _custom = <NetworkChain, List<_CustomServer>>{};
+  final _advanced = <NetworkChain, ElectrumAdvancedDraft>{};
   List<_CustomServer> get _customForChain => _custom[chain] ?? const [];
 
   @override
@@ -54,7 +54,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   Future<void> _openAdvanced() async {
     final selected = chain;
     final hasOnion =
-        selected == 'Bitcoin' &&
+        selected == NetworkChain.bitcoin &&
         _customForChain.any(
           (server) => ElectrumUrlParser.isOnionInput(server.host),
         );
@@ -196,7 +196,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                 }
               },
             ),
-            encryption: electrum && selected == 'Liquid'
+            encryption: electrum && selected == NetworkChain.liquid
                 ? null
                 : NetworkServerEncryptionOption(
                     label: electrum ? 'Enable SSL' : 'Use SSL',
@@ -214,13 +214,13 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                           ),
                   ),
             children: [
-              if (electrum && selected == 'Bitcoin' && ssl.onion)
+              if (electrum && selected == NetworkChain.bitcoin && ssl.onion)
                 NetworkOnionHint(
                   title: 'Tor',
                   description: 'This .onion server is routed through Tor.',
                   onOpenTor: () => _openTor(context),
                 ),
-              if (electrum && selected == 'Liquid')
+              if (electrum && selected == NetworkChain.liquid)
                 const NetworkServerHelp(
                   message: 'No protocol should be specified, SSL will be used automatically.',
                 ),
@@ -250,18 +250,13 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         _customForChain.firstWhere((server) => server.host == host).enableSsl
         ? 'ssl'
         : 'tcp';
-    final confirmed = await confirmSettingsChange(
-      context,
-      title: electrum ? 'Delete Custom Server' : 'Delete Custom Server?',
-      message: electrum
-          ? [
-              if (_customForChain.length == 1) 'Privacy Notice:\n\nUsing your own node ensures that no third party can link your IP address with your transactions. By deleting your last custom server, you will be connecting to a BullBitcoin server.\n',
-              'Are you sure you want to delete this server?\n\n$scheme://$host',
-            ].join('\n\n')
-          : 'Are you sure you want to delete this custom mempool server? The default server will be used instead.',
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
-    );
+    final confirmed = electrum
+        ? await confirmElectrumServerDeletion(
+            context,
+            url: '$scheme://$host',
+            isLast: _customForChain.length == 1,
+          )
+        : await confirmMempoolServerDeletion(context);
     if (!mounted || !confirmed) return;
     setState(() {
       _custom[selected] = [
@@ -293,16 +288,15 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
       key: ValueKey(host),
       server: (
         title: host,
+        family: widget.electrum
+            ? NetworkServerFamily.electrum
+            : NetworkServerFamily.mempool,
         status: NetworkServerStatus.online,
-        statusLabel: 'Online',
         encrypted: encrypted,
-        badgeLabel: encrypted ? 'Encrypted' : 'Unencrypted',
-        originLabel: custom ? null : 'Default',
+        isDefault: !custom,
         showDragHandle: widget.electrum && custom,
         disabled: disabled,
-        disabledLabel: 'Not Used',
         onDelete: custom ? () => _deleteServer(host) : null,
-        deleteTooltip: custom ? 'Delete' : null,
       ),
     );
   }
@@ -311,50 +305,47 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   Widget build(BuildContext context) {
     final electrum = widget.electrum;
     final hosts = switch ((electrum, chain)) {
-      (true, 'Bitcoin') => const [
+      (true, NetworkChain.bitcoin) => const [
         'fulcrum.bullbitcoin.com:50002',
         'wes.bullbitcoin.com:50002',
       ],
       (true, _) => const ['les.bullbitcoin.com:995'],
-      (false, 'Bitcoin') => const ['mempool.bullbitcoin.com'],
+      (false, NetworkChain.bitcoin) => const ['mempool.bullbitcoin.com'],
       (false, _) => const ['liquid.bullbitcoin.com'],
     };
     final custom = _customForChain;
-    return NetworkSettingsPage(
-      title: electrum ? 'Electrum Server' : 'Mempool Server',
-      busy: busy,
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      bottom: !electrum && custom.isNotEmpty
-          ? null
-          : NetworkServerBottomBar(
-              button: NetworkAddServerButton(
-                label: 'Add Custom Server',
-                semanticLabel: 'Add Custom Server',
-                onPressed: !electrum && busy ? null : _addServer,
-                enabled: electrum ? null : !busy,
-              ),
+    void onBack() => AtlasLink.back(context, fallbackEntryId: 'settings-hub');
+    final bottom = !electrum && custom.isNotEmpty
+        ? null
+        : NetworkServerBottomBar(
+            button: NetworkAddServerButton(
+              family: electrum
+                  ? NetworkServerFamily.electrum
+                  : NetworkServerFamily.mempool,
+              onPressed: !electrum && busy ? null : _addServer,
+              enabled: electrum ? null : !busy,
             ),
+          );
+    final page = electrum
+        ? NetworkSettingsPage.electrum
+        : NetworkSettingsPage.mempool;
+    return page(
+      busy: busy,
+      onBack: onBack,
+      bottom: bottom,
       body: NetworkServerBody(
         indicatorKey: _indicator,
         onRefresh: _refresh,
-        chains: const {'Bitcoin', 'Liquid'},
         selectedChain: chain,
         onChainSelected: (value) => setState(() => chain = value),
-        advancedLabel: electrum ? 'Advanced Options' : null,
         onAdvanced: electrum ? _openAdvanced : null,
         children: [
           electrum
               ? ElectrumServerListContent(
-                  inUseTitle: 'In use',
-                  intro: 'Your wallet syncs through these servers. Add your own to stop relying on ours.',
-                  defaultsTitle: 'Default Servers',
                   defaults: [
                     for (final host in hosts)
                       _server(host, custom: false, disabled: custom.isNotEmpty),
                   ],
-                  customTitle: 'Custom Servers',
-                  defaultsNotice: 'To protect your privacy, default servers are not used while you have your own.',
-                  reorderLabel: 'Touch and hold a server, then drag it to change its priority.',
                   custom: [
                     for (final server in custom)
                       _server(
@@ -367,15 +358,11 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                   onReorder: _reorder,
                 )
               : MempoolServerListContent(
-                  inUseTitle: 'In use',
-                  intro: 'Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.',
-                  defaultTitle: 'Default Server',
                   defaultServer: _server(
                     hosts.single,
                     custom: false,
                     disabled: custom.isNotEmpty,
                   ),
-                  customTitle: 'Custom Server',
                   customServer: custom.isEmpty
                       ? null
                       : _server(

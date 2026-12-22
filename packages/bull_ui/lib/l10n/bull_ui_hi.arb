@@ -917,5 +917,123 @@
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
   "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
-  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}"
+  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}",
+  "electrumTitle": "Electrum सर्वर सेटिंग्स",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool सर्वर",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "बिटकॉइन",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "तरल",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "उन्नत विकल्प",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "उपयोग में",
+  "electrumServersIntro": "आपका वॉलेट इन सर्वरों के ज़रिए सिंक होता है। हमारे सर्वरों पर निर्भर न रहने के लिए अपना सर्वर जोड़ें।",
+  "electrumDefaultServers": "डिफ़ॉल्ट सर्वर",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "कस्टम सर्वर",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "अपनी गोपनीयता की रक्षा के लिए, डिफ़ॉल्ट सर्वर का उपयोग तब नहीं किया जाता जब कस्टम सर्वर को कॉन्फ़िगर किया जाता है।।",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "किसी सर्वर को दबाकर रखें, फिर उसकी प्राथमिकता बदलने के लिए उसे खींचें।",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Mempool सर्वर शुल्क अनुमान और लेनदेन विवरण देखते समय ब्लॉक एक्सप्लोरर खोलने के लिए उपयोग किए जाते हैं।",
+  "mempoolSettingsDefaultServer": "डिफ़ॉल्ट सर्वर",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "कस्टम सर्वर",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "ऑनलाइन",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "ऑफलाइन",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "अज्ञात",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "ऑनलाइन",
+  "mempoolServerStatusOffline": "ऑफलाइन",
+  "mempoolServerStatusChecking": "जाँच हो रही है...",
+  "serverEncrypted": "एन्क्रिप्टेड",
+  "serverUnencrypted": "एन्क्रिप्टेड नहीं",
+  "networkServerDefault": "डिफ़ॉल्ट",
+  "electrumServerNotUsed": "प्रयुक्त नहीं",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "डिलीट",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "डिलीट",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "कस्टम सर्वर जोड़ें",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "कस्टम सर्वर जोड़ें",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "कस्टम सर्वर हटाएं",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "गोपनीयता सूचना:\n\nअपने खुद के नोड का उपयोग यह सुनिश्चित करता है कि कोई तृतीय पक्ष आपके लेनदेन के साथ अपने आईपी पते को लिंक नहीं कर सकता है। अपने अंतिम कस्टम सर्वर को हटाकर, आप एक BullBitcoin सर्वर से जुड़ जायेंगे।\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "क्या आप इस सर्वर को हटाना चाहते हैं?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "रद्द करना",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "रद्द करना",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "कस्टम सर्वर हटाएं?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "क्या आप वाकई इस कस्टम mempool सर्वर को हटाना चाहते हैं? इसके बजाय डिफ़ॉल्ट सर्वर का उपयोग किया जाएगा।",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

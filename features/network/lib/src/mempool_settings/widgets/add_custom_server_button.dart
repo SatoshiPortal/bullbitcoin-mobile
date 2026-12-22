@@ -1,4 +1,3 @@
-import '../../network_l10n.dart';
 import '../presentation/mempool_settings_cubit.dart';
 import 'set_custom_server_bottom_sheet.dart';
 
@@ -16,8 +15,7 @@ class AddCustomServerButton extends StatelessWidget {
     );
     void add() => SetCustomServerBottomSheet.show(context);
     return NetworkAddServerButton(
-      label: context.loc.mempoolCustomServerAdd,
-      semanticLabel: context.loc.mempoolCustomServerAdd,
+      family: NetworkServerFamily.mempool,
       enabled: !processing,
       onPressed: processing ? null : add,
     );

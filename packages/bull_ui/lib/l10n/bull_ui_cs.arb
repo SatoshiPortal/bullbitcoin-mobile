@@ -778,5 +778,87 @@
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
   "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "electrumTitle": "Nastavení serveru Electrum",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool Server",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumAdvancedOptions": "Pokročilé možnosti",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "Používá se",
+  "electrumServersIntro": "Peněženka se synchronizuje přes tyto servery. Přidejte vlastní, abyste nebyli závislí na našich.",
+  "electrumDefaultServers": "Výchozí servery",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "Vlastní servery",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "Chcete-li chránit vaše soukromí, výchozí servery se nepoužívají při konfiguraci vlastních serverů.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "Podržte server a přetažením změňte jeho prioritu.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Mempool servery se používají k odhadu poplatků a k otevření prohlížeče bloků při zobrazení podrobností transakce.",
+  "mempoolSettingsDefaultServer": "Výchozí server",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "Vlastní server",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "mempoolServerStatusOnline": "Online",
+  "mempoolServerStatusOffline": "Offline",
+  "mempoolServerStatusChecking": "Kontrola...",
+  "serverEncrypted": "Šifrováno",
+  "serverUnencrypted": "Nešifrováno",
+  "networkServerDefault": "Výchozí",
+  "electrumServerNotUsed": "Není používáno",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumAddCustomServer": "Přidat vlastní server",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "Přidat vlastní server",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "Odstranit vlastní server",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "Ochrana osobních údajů:\n\nPomocí vlastního uzlu zajistí, že třetí strana může propojit vaši IP adresu s vašimi transakcemi. Smazáním posledního vlastního serveru se připojíte k serveru BullBitcoin.\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "Přejete-li si tento server odstranit?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "mempoolCustomServerDeleteTitle": "Odstranit vlastní server?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "Přejete si skutečně odstranit tento vlastní server mempool? Výchozí server bude používán místo.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

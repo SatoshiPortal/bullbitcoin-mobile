@@ -1,28 +1,12 @@
 {
   "@@locale": "en",
-  "mempoolSettingsTitle": "Mempool Server",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "mempoolSettingsDefaultServer": "Default Server",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "mempoolSettingsCustomServer": "Custom Server",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "mempoolCustomServerAdd": "Add Custom Server",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
-  },
-  "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
-  "mempoolCustomServerDeleteMessage": "Are you sure you want to delete this custom mempool server? The default server will be used instead.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "mempoolCustomServerUrlEmpty": "Please enter a server URL",
   "@mempoolCustomServerUrlEmpty": {
@@ -32,29 +16,9 @@
   "@mempoolCustomServerBottomSheetDescription": {
     "description": "Description in bottom sheet for adding/editing custom server"
   },
-  "mempoolServerStatusOnline": "Online",
-  "@mempoolServerStatusOnline": {
-    "description": "Status label when mempool server is online"
-  },
-  "mempoolServerStatusOffline": "Offline",
-  "@mempoolServerStatusOffline": {
-    "description": "Status label when mempool server is offline"
-  },
-  "mempoolServerStatusChecking": "Checking…",
-  "@mempoolServerStatusChecking": {
-    "description": "Status label when checking mempool server status"
-  },
-  "mempoolServerStatusUnknown": "Unknown",
-  "@mempoolServerStatusUnknown": {
-    "description": "Status label when mempool server status is unknown"
-  },
   "mempoolCustomServerSaveFailed": "Failed to save server",
   "@mempoolCustomServerSaveFailed": {
     "description": "Error message when saving custom mempool server fails"
-  },
-  "mempoolCustomServerInfoDescription": "Mempool servers are used for fee estimation and opening the block explorer when viewing transaction details.",
-  "@mempoolCustomServerInfoDescription": {
-    "description": "Info text explaining what mempool servers are used for"
   },
   "mempoolCustomServerUseSsl": "Use SSL",
   "@mempoolCustomServerUseSsl": {
@@ -123,18 +87,6 @@
   "doneButton": "Done",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumTitle": "Electrum Server",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
-  },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
-  "electrumNetworkLiquid": "Liquid",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
   },
   "electrumAdvancedOptions": "Advanced Options",
   "@electrumAdvancedOptions": {
@@ -297,47 +249,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumDeleteServerTitle": "Delete Custom Server",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
-  },
-  "electrumDeletePrivacyNotice": "Privacy Notice:\n\nUsing your own node ensures that no third party can link your IP address with your transactions. By deleting your last custom server, you will be connecting to a BullBitcoin server.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDeleteConfirmation": "Are you sure you want to delete this server?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumCancel": "Cancel",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "electrumDelete": "Delete",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
-  "electrumDefaultServers": "Default Servers",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
-  "electrumDefaultServersInfo": "To protect your privacy, default servers are not used while you have your own.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
-  },
-  "electrumCustomServers": "Custom Servers",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
-  },
-  "electrumDragToReorder": "Touch and hold a server, then drag it to change its priority.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
-  },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -361,18 +272,6 @@
   },
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumServerNotUsed": "Not Used",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
-  "electrumServerOnline": "Online",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
-  },
-  "electrumServerOffline": "Offline",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "cancel": "Cancel",
   "@cancel": {
@@ -691,14 +590,6 @@
   "@torSettingsDescNoInternetOrBlocked": {
     "description": "Status description when the device has a network but Tor gets no connection: no internet access or a network blocking Tor"
   },
-  "serverEncrypted": "Encrypted",
-  "@serverEncrypted": {
-    "description": "Badge on a server row: the connection to the server is encrypted"
-  },
-  "serverUnencrypted": "Unencrypted",
-  "@serverUnencrypted": {
-    "description": "Badge on a server row: the connection to the server is not encrypted"
-  },
   "networkSslAutoDetected": "(Auto-detected)",
   "networkDismissError": "Dismiss error",
   "networkServerUrl": "Server URL",
@@ -822,18 +713,6 @@
   "onionEditFailed": "Enter a valid .onion server address and try again.",
   "@onionEditFailed": {
     "description": "Onboarding Tor status or action: EditFailed"
-  },
-  "networkServersInUse": "In use",
-  "@networkServersInUse": {
-    "description": "Section heading above the servers the wallet currently uses"
-  },
-  "networkServerDefault": "Default",
-  "@networkServerDefault": {
-    "description": "Marks a server as one of the built-in default servers in its row caption"
-  },
-  "electrumServersIntro": "Your wallet syncs through these servers. Add your own to stop relying on ours.",
-  "@electrumServersIntro": {
-    "description": "Explains under the default Electrum servers what they are used for and why to add a custom one"
   },
   "electrumStopGapDescription": "Empty addresses checked before stopping",
   "@electrumStopGapDescription": {

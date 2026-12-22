@@ -99,21 +99,15 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (
-        data.title,
-        data.originLabel,
-        data.statusLabel,
-        data.badgeLabel,
-        data.showDragHandle,
-      ),
-      (
-        'fulcrum.bullbitcoin.com:50002',
-        'Default',
-        'Online',
-        'Encrypted',
-        false,
-      ),
+      (data.title, data.isDefault, data.encrypted, data.showDragHandle),
+      ('fulcrum.bullbitcoin.com:50002', true, true, false),
     );
+    for (final text in ['Default', 'Online', 'Encrypted']) {
+      expect(
+        find.descendant(of: tile, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
     expect(
       tester.widget<NetworkServerTile>(tiles.last).server.title,
       'wes.bullbitcoin.com:50002',

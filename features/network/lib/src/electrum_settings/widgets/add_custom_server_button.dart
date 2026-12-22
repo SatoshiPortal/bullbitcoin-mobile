@@ -1,4 +1,3 @@
-import '../../network_l10n.dart';
 import 'add_custom_server_bottom_sheet.dart';
 import '../presentation/electrum_settings_bloc.dart';
 
@@ -21,8 +20,7 @@ class AddCustomServerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NetworkAddServerButton(
-      label: context.loc.electrumAddCustomServer,
-      semanticLabel: context.loc.electrumAddCustomServer,
+      family: NetworkServerFamily.electrum,
       onPressed: () => _add(context),
     );
   }

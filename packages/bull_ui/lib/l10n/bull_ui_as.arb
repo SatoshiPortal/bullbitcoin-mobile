@@ -830,5 +830,105 @@
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
   "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক",
-  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}"
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}",
+  "electrumTitle": "Electrum চাৰ্ভাৰ ছেটিংছ",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool চাৰ্ভাৰ",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "Liquid",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "উন্নত বিকল্পসমূহ",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "ব্যৱহাৰ হৈ আছে",
+  "electrumServersIntro": "আপোনাৰ ৱালেট এই চাৰ্ভাৰসমূহৰ জৰিয়তে ছিংক হয়। আমাৰ চাৰ্ভাৰৰ ওপৰত নিৰ্ভৰ নকৰিবলৈ নিজৰ চাৰ্ভাৰ যোগ কৰক।",
+  "electrumDefaultServers": "ডিফল্ট চাৰ্ভাৰসমূহ",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "কাষ্টম চাৰ্ভাৰসমূহ",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "আপোনাৰ গোপনীয়তা সুৰক্ষিত কৰিবলৈ, কাষ্টম চাৰ্ভাৰ কনফিগাৰ কৰা হ'লে ডিফল্ট চাৰ্ভাৰ ব্যৱহাৰ কৰা নহয়।",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "এটা চাৰ্ভাৰ টিপি ধৰি ৰাখক, তাৰ পিছত অগ্ৰাধিকাৰ সলনি কৰিবলৈ টানক।",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Mempool চাৰ্ভাৰসমূহ মাচুল অনুমান আৰু লেনদেন বিৱৰণ চাওঁতে ব্লক এক্সপ্লোৰাৰ খোলাৰ বাবে ব্যৱহাৰ কৰা হয়।",
+  "mempoolSettingsDefaultServer": "ডিফল্ট চাৰ্ভাৰ",
+  "mempoolSettingsCustomServer": "কাষ্টম চাৰ্ভাৰ",
+  "electrumServerOnline": "অনলাইন",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "অফলাইন",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "অজ্ঞাত",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "অনলাইন",
+  "mempoolServerStatusOffline": "অফলাইন",
+  "mempoolServerStatusChecking": "পৰীক্ষা কৰা হৈছে...",
+  "serverEncrypted": "এনক্ৰিপ্ট কৰা",
+  "serverUnencrypted": "এনক্ৰিপ্ট নকৰা",
+  "networkServerDefault": "ডিফল্ট",
+  "electrumServerNotUsed": "ব্যৱহাৰ নহয়",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "মচক",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "মচক",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
+  "electrumDeleteServerTitle": "কাষ্টম চাৰ্ভাৰ মচক",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "গোপনীয়তাৰ জাননী:\n\nআপোনাৰ নিজৰ node ব্যৱহাৰ কৰাটো নিশ্চিত কৰে যে কোনো তৃতীয় পক্ষই আপোনাৰ IP ঠিকনা আপোনাৰ লেনদেনৰ সৈতে সংযুক্ত কৰিব নোৱাৰে। আপোনাৰ শেষ কাষ্টম চাৰ্ভাৰ মচি আপুনি BullBitcoin চাৰ্ভাৰৰ সৈতে সংযোগ কৰিব।\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "আপুনি নিশ্চিতভাৱে এই চাৰ্ভাৰটো মচিব বিচাৰেনে?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "বাতিল",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "বাতিল কৰক",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "কাষ্টম চাৰ্ভাৰ মচিব?",
+  "mempoolCustomServerDeleteMessage": "আপুনি নিশ্চিতভাৱে এই কাষ্টম mempool চাৰ্ভাৰ মচিব বিচাৰে? পৰিৱৰ্তে ডিফল্ট চাৰ্ভাৰ ব্যৱহাৰ কৰা হ'ব।"
 }

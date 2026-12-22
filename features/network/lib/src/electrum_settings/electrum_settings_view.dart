@@ -1,4 +1,3 @@
-import '../network_l10n.dart';
 import 'widgets/add_custom_server_button.dart';
 import 'widgets/draggable_server_list.dart';
 import 'widgets/set_advanced_options_bottom_sheet.dart';
@@ -34,8 +33,7 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
       bloc.add(ElectrumSettingsLoaded(isLiquid: bloc.state.isLiquid));
     }
 
-    return NetworkSettingsPage(
-      title: context.loc.electrumTitle,
+    return NetworkSettingsPage.electrum(
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
@@ -47,21 +45,12 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
           reload();
           await bloc.stream.firstWhere((state) => !state.isLoadingData);
         },
-        chains: {
-          context.loc.electrumNetworkBitcoin,
-          context.loc.electrumNetworkLiquid,
-        },
-        selectedChain: isLiquid
-            ? context.loc.electrumNetworkLiquid
-            : context.loc.electrumNetworkBitcoin,
+        selectedChain: isLiquid ? NetworkChain.liquid : NetworkChain.bitcoin,
         onChainSelected: (value) {
           context.read<ElectrumSettingsBloc>().add(
-            ElectrumSettingsLoaded(
-              isLiquid: value == context.loc.electrumNetworkLiquid,
-            ),
+            ElectrumSettingsLoaded(isLiquid: value == NetworkChain.liquid),
           );
         },
-        advancedLabel: context.loc.electrumAdvancedOptions,
         onAdvanced: () => SetAdvancedOptionsBottomSheet.show(context),
         children: const [TorProxyErrorBanner(), DraggableServerList()],
       ),

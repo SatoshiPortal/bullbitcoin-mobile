@@ -37,8 +37,7 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
           cubit.state.isDeletingServer,
     );
 
-    return NetworkSettingsPage(
-      title: context.loc.mempoolSettingsTitle,
+    return NetworkSettingsPage.mempool(
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
@@ -53,20 +52,17 @@ class _MempoolSettingsViewState extends State<MempoolSettingsView> {
         builder: (context, state) => NetworkServerBody(
           indicatorKey: _indicator,
           onRefresh: cubit.refresh,
-          chains: {
-            context.loc.electrumNetworkBitcoin,
-            context.loc.electrumNetworkLiquid,
-          },
           selectedChain: state.network is LiquidNetwork
-              ? context.loc.electrumNetworkLiquid
-              : context.loc.electrumNetworkBitcoin,
+              ? NetworkChain.liquid
+              : NetworkChain.bitcoin,
           onChainSelected: (value) {
             context.read<MempoolSettingsCubit>().loadData(
-              chain: value == context.loc.electrumNetworkLiquid
+              chain: value == NetworkChain.liquid
                   ? MempoolSettingsChain.liquid
                   : MempoolSettingsChain.bitcoin,
             );
           },
+          onAdvanced: null,
           children: [
             if (state.failure case final failure?) ...[
               const Gap(16),

@@ -1,10 +1,8 @@
 {
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "超时时间必须是正值",
-  "mempoolSettingsCustomServer": "自定义服务器",
   "electrumServerAlreadyExists": "这个服务器已经存在",
   "electrumServerUnreachable": "无法连接服务器。请检查地址后重试。",
-  "electrumTitle": "Electrum服务器设置",
   "save": "Save",
   "electrumTimeoutWarning": "你的排位({timeoutValue}秒)低于建议值({recommended}秒).",
   "@electrumTimeoutWarning": {
@@ -17,18 +15,14 @@
       }
     }
   },
-  "electrumNetworkLiquid": "流动资金",
   "electrumEmptyFieldError": "这个领域是空洞的",
-  "electrumServerOnline": "在线",
   "torSettingsStatusConnected": "Tor 已就绪",
   "statusCheckUnknown": "不详",
   "mempoolCustomServerBottomSheetDescription": "进入您的海关特网服务器。 服务器在储蓄之前将予以验证.",
   "electrumAddCustomServer": "添加习俗服务器",
-  "mempoolSettingsTitle": "默思服务器",
   "torSettingsConnectionStatus": "连接",
   "torSettingsPortValidationEmpty": "请进入港口号",
   "statusCheckOffline": "离岸价格",
-  "mempoolCustomServerDeleteMessage": "你们是否希望删除这一定制的超级服务器? 相反,将使用违约服务器.",
   "electrumValidateDomain": "A. 鉴定领域",
   "electrumInvalidRetryError": "Invalid Retry 数额:{value}",
   "@electrumInvalidRetryError": {
@@ -50,10 +44,7 @@
     }
   },
   "electrumAdvancedOptions": "A. 先进选择",
-  "electrumCancel": "Cancel",
-  "mempoolCustomServerDeleteTitle": "删除习俗服务器?",
   "electrumStopGap": "消除差距",
-  "electrumServerOffline": "离岸价格",
   "electrumStopGapTooHighError": "消除差距似乎太高。 (Max. {maxStopGap}",
   "@electrumStopGapTooHighError": {
     "placeholders": {
@@ -70,7 +61,6 @@
       }
     }
   },
-  "electrumDragToReorder": "长按服务器，然后拖动以更改其优先级。",
   "electrumInvalidStopGapError": "无效 差距值:{value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -91,7 +81,6 @@
   "electrumTestnet": "测试网",
   "mempoolCustomServerAdd": "添加习俗服务器",
   "statusCheckOnline": "在线",
-  "electrumServerNotUsed": "未使用",
   "electrumRetryCountEmptyError": "收复国不能成为空洞",
   "torSettingsDescConnecting": "成立 联系",
   "torSettingsPortValidationInvalid": "请输入有效号码",
@@ -103,7 +92,6 @@
       }
     }
   },
-  "electrumDeleteServerTitle": "删除自定义服务器",
   "torSettingsSaveButton": "保存",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "上次检查:{time}",
@@ -134,7 +122,6 @@
   "mempoolCustomServerUrlEmpty": "请输入URL服务器",
   "electrumFormatError": "使用地:港口形式(例如:50001)",
   "cancel": "Cancel",
-  "electrumDefaultServersInfo": "为了保护你的隐私,在定制服务器配置时,不使用违约服务器.",
   "electrumProtocolError": "不包括议定书.",
   "torSettingsProxyPort": "SOCKS5 端口",
   "electrumAddServer": "增加服务器",
@@ -149,38 +136,22 @@
     }
   },
   "torSettingsStatusConnecting": "连接......",
-  "electrumDeletePrivacyNotice": "隐私通知:\n\n利用你自己的节点,确保任何第三方都不得将你的IP地址与你的交易联系起来。 您将删除其最后的海关服务器,与一台Bit硬币服务器连接。\n.\n",
-  "electrumDelete": "删除",
   "statusCheckTitle": "状态",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "doneButton": "Done",
   "electrumInvalidNumberError": "进入有效编号",
   "electrumRetryCount": "业余",
-  "electrumCustomServers": "海关服务器",
   "electrumTimeout": "时间表(秒)",
   "electrumSaveFailedError": "未能节省先进选择",
   "electrumLiquidSslInfo": "任何议定书都不得具体指明,《特别法》将自动使用.",
   "electrumRetryCountNegativeError": "收复数可能为负数",
-  "electrumDeleteConfirmation": "你们是否希望删除这一服务器?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
   "torSettingsTitle": "三、背景",
   "electrumEnableSsl": "Enable SSL",
   "torSettingsPortValidationRange": "港口必须在1至65535之间",
   "electrumTimeoutEmptyError": "空洞",
   "torSettingsDescConnected": "代理正在运行并准备就绪",
   "torSettingsDescDisconnected": "委托代理公司没有运行",
-  "mempoolServerStatusOnline": "在线",
-  "mempoolServerStatusOffline": "离线",
-  "mempoolServerStatusChecking": "检查中...",
-  "mempoolServerStatusUnknown": "未知",
   "mempoolCustomServerSaveFailed": "保存服务器失败",
-  "mempoolCustomServerInfoDescription": "Mempool 服务器用于费用估算以及在查看交易详情时打开区块浏览器。",
   "mempoolCustomServerUseSsl": "使用 SSL",
   "mempoolCustomServerSslAutoDetected": "(自动检测)",
   "mempoolCustomServerSslHelpText": "对于本地服务器（.local、私有 IP）和 Tor（.onion）服务器，SSL 通常是禁用的。公共 IP 和域名应使用 SSL。",
@@ -215,8 +186,6 @@
   "torSettingsStatusNoInternetOrBlocked": "无法连接互联网或网络受审查",
   "torSettingsDescNoInternetOrBlocked": "此网络无法访问互联网，或屏蔽了 Tor。",
   "torSettingsExternalProxyUnavailableDescription": "Bull 无法连接到已配置的 SOCKS5 代理。",
-  "serverEncrypted": "已加密",
-  "serverUnencrypted": "未加密",
   "torSettingsOptions": "设置",
   "torSettingsExternalProxyTitle": "外部代理 (Orbot)",
   "torSettingsProxySelected": "已选择",
@@ -244,9 +213,6 @@
   "onionEditServer": "编辑服务器",
   "onionUseDefault": "使用 Bull Bitcoin 默认服务器",
   "onionEditFailed": "输入有效的 .onion 服务器地址后重试。",
-  "networkServersInUse": "使用中",
-  "networkServerDefault": "默认",
-  "electrumServersIntro": "你的钱包通过这些服务器同步。添加自己的服务器，就不必依赖我们的服务器。",
   "electrumStopGapDescription": "停止前检查的空地址数量",
   "electrumServerAddressHint": "host:port，例如 example.com:50001"
 }

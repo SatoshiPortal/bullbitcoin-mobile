@@ -877,5 +877,115 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
-  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "electrumTitle": "การตั้งค่าเซิร์ฟเวอร์",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "เซิร์ฟเวอร์",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "ของเหลว",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "ตัวเลือกขั้นสูง",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "กำลังใช้งาน",
+  "electrumServersIntro": "กระเป๋าเงินของคุณซิงค์ผ่านเซิร์ฟเวอร์เหล่านี้ เพิ่มเซิร์ฟเวอร์ของคุณเองเพื่อไม่ต้องพึ่งเซิร์ฟเวอร์ของเรา",
+  "electrumCustomServers": "เซิร์ฟเวอร์ที่กําหนดเอง",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "เพื่อปกป้องความเป็นส่วนตัวของคุณเซิร์ฟเวอร์เริ่มต้นไม่ได้ใช้เมื่อเซิร์ฟเวอร์ที่กําหนดเอง.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "แตะเซิร์ฟเวอร์ค้างไว้ แล้วลากเพื่อเปลี่ยนลำดับความสำคัญ",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "เซิร์ฟเวอร์ Mempool ใช้สำหรับประมาณค่าธรรมเนียมและเปิด block explorer เมื่อดูรายละเอียดธุรกรรม",
+  "mempoolSettingsCustomServer": "เซิร์ฟเวอร์ที่กําหนดเอง",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "ออนไลน์",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "ปิด",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "เป็นที่รู้จัก",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "ออนไลน์",
+  "mempoolServerStatusOffline": "ออฟไลน์",
+  "mempoolServerStatusChecking": "กำลังตรวจสอบ...",
+  "serverEncrypted": "เข้ารหัสแล้ว",
+  "serverUnencrypted": "ไม่ได้เข้ารหัส",
+  "networkServerDefault": "ค่าเริ่มต้น",
+  "electrumServerNotUsed": "ไม่ใช้",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "ลบ",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "ลบ",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "เพิ่มเซิร์ฟเวอร์ที่กําหนดเอง",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "เพิ่มเซิร์ฟเวอร์ที่กําหนดเอง",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "ลบเซิร์ฟเวอร์ที่กําหนดเอง",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "ข้อมูลความเป็นส่วนตัว:\n\nการใช้บุคคลที่สามของคุณเพื่อให้แน่ใจว่าไม่มีลิงก์ที่อยู่ IP ของคุณกับการทําธุรกรรมของคุณ โดยการลบเซิร์ฟเวอร์ที่กําหนดเองของคุณคุณจะต้องเชื่อมต่อกับเซิร์ฟเวอร์ของ BullBitcoin\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "คุณต้องลบเซิร์ฟเวอร์นี้?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "ยกเลิก",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "ยกเลิก",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "ลบเซิร์ฟเวอร์ที่กําหนดเอง?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "คุณแน่ใจว่าคุณต้องลบเซิร์ฟเวอร์นี้? เซิร์ฟเวอร์เริ่มต้นจะใช้แทน.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

@@ -1,18 +1,11 @@
 {
   "@@locale": "fi",
-  "mempoolSettingsTitle": "Mempool Server",
   "mempoolSettingsDefaultServer": "Default Server",
-  "mempoolSettingsCustomServer": "Mukautettu palvelin",
   "mempoolCustomServerAdd": "Add Custom Server",
-  "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
-  "mempoolCustomServerDeleteMessage": "Haluatko varmasti poistaa tämän mukautetun mempool-palvelimen? Sen sijaan käytetään oletuspalvelinta.",
   "mempoolCustomServerUrlEmpty": "Please enter a server URL",
   "mempoolCustomServerBottomSheetDescription": "Anna mukautetun mempool-palvelimesi URL-osoite. Palvelin vahvistetaan ennen tallennusta.",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "doneButton": "Valmis",
-  "electrumTitle": "Electrum-palvelinasetukset",
-  "electrumNetworkBitcoin": "Bitcoin",
-  "electrumNetworkLiquid": "Liquid",
   "electrumAdvancedOptions": "Lisäasetukset",
   "electrumAddCustomServer": "Lisää oma palvelin",
   "electrumCloseTooltip": "Sulje",
@@ -89,22 +82,6 @@
   "electrumSaveFailedError": "Lisäasetusten tallennus epäonnistui",
   "electrumUnknownError": "Tapahtui virhe",
   "electrumReset": "Palauta oletukset",
-  "electrumDeleteServerTitle": "Poista oma palvelin",
-  "electrumDeletePrivacyNotice": "Tietosuoja-ilmoitus:\n\nOman solmun käyttäminen varmistaa, ettei kolmas osapuoli voi yhdistää IP-osoitettasi transaktioihisi. Poistamalla viimeisen oman palvelimesi muodostat yhteyden BullBitcoin-palvelimeen.\n",
-  "electrumDeleteConfirmation": "Haluatko varmasti poistaa tämän palvelimen?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumCancel": "Peruuta",
-  "electrumDelete": "Poista",
-  "electrumDefaultServers": "Oletuspalvelimet",
-  "electrumDefaultServersInfo": "Yksityisyytesi suojaamiseksi oletuspalvelimia ei käytetä, kun omia palvelimia on määritetty.",
-  "electrumCustomServers": "Omat palvelimet",
-  "electrumDragToReorder": "Paina palvelinta pitkään ja vedä sitä muuttaaksesi sen prioriteettia.",
   "electrumLoadFailedError": "Palvelinten lataus epäonnistui",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -139,9 +116,6 @@
   },
   "electrumServerAlreadyExists": "Tämä palvelin on jo olemassa",
   "electrumServerUnreachable": "Palvelimeen ei saada yhteyttä. Tarkista osoite ja yritä uudelleen.",
-  "electrumServerNotUsed": "Ei käytössä",
-  "electrumServerOnline": "Käytössä",
-  "electrumServerOffline": "Poissa käytöstä",
   "cancel": "Peruuta",
   "delete": "Poista",
   "statusCheckTitle": "Tila",
@@ -180,12 +154,7 @@
   "torSettingsDescConnecting": "Muodostetaan Tor-yhteyttä",
   "torSettingsDescDisconnected": "Tor-välityspalvelin ei ole käynnissä",
   "save": "Tallenna",
-  "mempoolServerStatusOnline": "Verkossa",
-  "mempoolServerStatusOffline": "Ei verkossa",
-  "mempoolServerStatusChecking": "Tarkistetaan...",
-  "mempoolServerStatusUnknown": "Tuntematon",
   "mempoolCustomServerSaveFailed": "Palvelimen tallennus epäonnistui",
-  "mempoolCustomServerInfoDescription": "Mempool-palvelimia käytetään maksuarviointiin ja lohkoselaimen avaamiseen transaktiotietoja tarkasteltaessa.",
   "mempoolCustomServerUseSsl": "Käytä SSL:ää",
   "mempoolCustomServerSslAutoDetected": "(Tunnistettu automaattisesti)",
   "mempoolCustomServerSslHelpText": "Paikallisille (.local, yksityiset IP:t) ja Tor (.onion) -palvelimille SSL on yleensä pois käytöstä. Julkiset IP:t ja verkkotunnukset tulisi käyttää SSL:ää.",
@@ -220,8 +189,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Ei internetiä tai sensuroitu verkko",
   "torSettingsDescNoInternetOrBlocked": "Tällä verkolla ei ole internetyhteyttä, tai se estää Torin.",
   "torSettingsExternalProxyUnavailableDescription": "Bull ei saanut yhteyttä määritettyyn SOCKS5-välityspalvelimeen.",
-  "serverEncrypted": "Salattu",
-  "serverUnencrypted": "Salaamaton",
   "torSettingsOptions": "Asetukset",
   "torSettingsExternalProxyTitle": "Ulkoinen välityspalvelin (Orbot)",
   "torSettingsProxySelected": "Valittu",
@@ -249,9 +216,6 @@
   "onionEditServer": "Muokkaa palvelinta",
   "onionUseDefault": "Käytä Bull Bitcoinin oletuspalvelinta",
   "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen.",
-  "networkServersInUse": "Käytössä",
-  "networkServerDefault": "Oletus",
-  "electrumServersIntro": "Lompakkosi synkronoituu näiden palvelimien kautta. Lisää oma palvelimesi, niin et ole riippuvainen meidän palvelimistamme.",
   "electrumStopGapDescription": "Tyhjät osoitteet, jotka tarkistetaan ennen pysähtymistä",
   "electrumServerAddressHint": "host:port, esim. example.com:50001"
 }

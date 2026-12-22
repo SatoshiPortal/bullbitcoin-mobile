@@ -414,5 +414,47 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
   "merchantMapFilterTooltip": "Фильтровать места по категории",
-  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}",
+  "electrumTitle": "Параметры сервера Electrum",
+  "mempoolSettingsTitle": "Mempool Server",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumNetworkLiquid": "Жидкость",
+  "electrumAdvancedOptions": "Дополнительные параметры",
+  "networkServersInUse": "Используются",
+  "electrumServersIntro": "Кошелёк синхронизируется через эти серверы. Добавьте свой, чтобы не зависеть от наших.",
+  "electrumDefaultServers": "По умолчанию",
+  "electrumCustomServers": "Пользовательские серверы",
+  "electrumDefaultServersInfo": "Для защиты вашей конфиденциальности серверы по умолчанию не используются, когда настроены пользовательские серверы.",
+  "electrumDragToReorder": "Нажмите и удерживайте сервер, затем перетащите его, чтобы изменить приоритет.",
+  "mempoolCustomServerInfoDescription": "Серверы mempool используются для оценки комиссий и открытия обозревателя блоков при просмотре деталей транзакции.",
+  "mempoolSettingsDefaultServer": "По умолчанию",
+  "mempoolSettingsCustomServer": "Пользовательский сервер",
+  "electrumServerOnline": "Онлайн",
+  "electrumServerOffline": "Оффлайн",
+  "statusCheckUnknown": "Неизвестный",
+  "mempoolServerStatusOnline": "В сети",
+  "mempoolServerStatusOffline": "Не в сети",
+  "mempoolServerStatusChecking": "Проверка...",
+  "serverEncrypted": "Зашифровано",
+  "serverUnencrypted": "Не зашифровано",
+  "networkServerDefault": "По умолчанию",
+  "electrumServerNotUsed": "Не используется",
+  "electrumDelete": "Удалить",
+  "mempoolServerDelete": "Удалить",
+  "electrumAddCustomServer": "Добавить пользовательский сервер",
+  "mempoolCustomServerAdd": "Добавить пользовательский сервер",
+  "electrumDeleteServerTitle": "Удалить пользовательский сервер",
+  "electrumDeletePrivacyNotice": "Уведомление о конфиденциальности:\n\nИспользование собственного узла гарантирует, что ни одна третья сторона не может связать ваш IP-адрес с вашими транзакциями. Удаляя свой последний пользовательский сервер, вы будете подключаться к серверу BullBitcoin.\n.\n",
+  "electrumDeleteConfirmation": "Вы уверены, что хотите удалить этот сервер?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Отмена",
+  "mempoolServerCancel": "Отмена",
+  "mempoolCustomServerDeleteTitle": "Удалить пользовательский сервер?",
+  "mempoolCustomServerDeleteMessage": "Вы уверены, что хотите удалить этот пользовательский сервер mempool? Вместо этого будет использоваться сервер по умолчанию."
 }

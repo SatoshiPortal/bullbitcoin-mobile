@@ -420,5 +420,47 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
   "merchantMapFilterTooltip": "Filtra luoghi per categoria",
-  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}",
+  "electrumTitle": "Impostazioni server Electrum",
+  "mempoolSettingsTitle": "Server Mempool",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumNetworkLiquid": "Liquid",
+  "electrumAdvancedOptions": "Opzioni avanzate",
+  "networkServersInUse": "In uso",
+  "electrumServersIntro": "Il tuo portafoglio si sincronizza tramite questi server. Aggiungi il tuo per non dipendere dai nostri.",
+  "electrumDefaultServers": "Server predefiniti",
+  "electrumCustomServers": "Server personalizzati",
+  "electrumDefaultServersInfo": "Per proteggere la privacy, i server di default non vengono utilizzati quando i server personalizzati sono configurati.",
+  "electrumDragToReorder": "Tieni premuto un server, poi trascinalo per cambiarne la priorità.",
+  "mempoolCustomServerInfoDescription": "I server mempool vengono utilizzati per la stima delle commissioni e per aprire l'esploratore di blocchi quando si visualizzano i dettagli della transazione.",
+  "mempoolSettingsDefaultServer": "Server predefinito",
+  "mempoolSettingsCustomServer": "Server personalizzato",
+  "electrumServerOnline": "Online",
+  "electrumServerOffline": "Offline",
+  "statusCheckUnknown": "Sconosciuto",
+  "mempoolServerStatusOnline": "Online",
+  "mempoolServerStatusOffline": "Offline",
+  "mempoolServerStatusChecking": "Verifica...",
+  "serverEncrypted": "Crittografato",
+  "serverUnencrypted": "Non crittografato",
+  "networkServerDefault": "Predefinito",
+  "electrumServerNotUsed": "Non usato",
+  "electrumDelete": "Elimina",
+  "mempoolServerDelete": "Elimina",
+  "electrumAddCustomServer": "Aggiungi server personalizzato",
+  "mempoolCustomServerAdd": "Aggiungi un server personalizzato",
+  "electrumDeleteServerTitle": "Elimina server personalizzato",
+  "electrumDeletePrivacyNotice": "Informativa sulla privacy:\n\nUsare il tuo nodo garantisce che nessuna terza parte possa collegare il tuo indirizzo IP alle tue transazioni. Se elimini il tuo ultimo server personalizzato, ti connetterai a un server Bull Bitcoin.\n",
+  "electrumDeleteConfirmation": "Sei sicuro di voler eliminare questo server?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Annulla",
+  "mempoolServerCancel": "Annulla",
+  "mempoolCustomServerDeleteTitle": "Elimina server personalizzato?",
+  "mempoolCustomServerDeleteMessage": "Sei sicuro di voler eliminare questo server mempool personalizzato? Il server predefinito verrà utilizzato invece."
 }

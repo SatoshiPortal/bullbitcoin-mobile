@@ -914,5 +914,123 @@
   "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
   "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
   "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی",
-  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}"
+  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}",
+  "electrumTitle": "تنظیمات Electrum Server Settings",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool Server",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "مایع",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "گزینه های پیشرفته",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "در حال استفاده",
+  "electrumServersIntro": "کیف پول شما از طریق این سرورها همگام‌سازی می‌شود. برای اینکه به سرورهای ما وابسته نباشید، سرور خودتان را اضافه کنید.",
+  "electrumDefaultServers": "سرورهای پیش فرض",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "سرورهای سفارشی",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "برای محافظت از حریم خصوصی، سرورهای پیش فرض هنگام پیکربندی سرورهای سفارشی استفاده نمی شوند.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "یک سرور را لمس کرده و نگه دارید، سپس برای تغییر اولویت آن را بکشید.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "سرورهای mempool برای برآورد هزینه و باز کردن مرورگر بلاک هنگام مشاهده جزئیات تراکنش استفاده می‌شوند.",
+  "mempoolSettingsDefaultServer": "خطای Server",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "سرور سفارشی",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "آنلاین",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "Offline",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "ناشناخته",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "آنلاین",
+  "mempoolServerStatusOffline": "آفلاین",
+  "mempoolServerStatusChecking": "در حال بررسی...",
+  "serverEncrypted": "رمزگذاری‌شده",
+  "serverUnencrypted": "رمزگذاری‌نشده",
+  "networkServerDefault": "پیش‌فرض",
+  "electrumServerNotUsed": "استفاده نکردن",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "حذف",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "حذف",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "Add Custom Server",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "Add Custom Server",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "حذف Custom Server",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "توجه حریم خصوصی:\n\nاستفاده از گره خود تضمین می کند که هیچ شخص ثالث نمی تواند آدرس IP شما را با معاملات شما پیوند دهد. با حذف آخرین سرور سفارشی خود، شما به یک سرور بول بیت کوین متصل خواهید شد.\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "آیا مطمئن هستید که می خواهید این سرور را حذف کنید؟\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "لغو",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "لغو",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "حذف Custom Server?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "آیا مطمئن هستید که می خواهید این سرور سفارشی mempool را حذف کنید؟ سرور پیش فرض در عوض استفاده خواهد شد.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

@@ -1,6 +1,5 @@
 import '../presentation/mempool_server_row.dart';
 
-import '../../network_l10n.dart';
 import '../presentation/mempool_server_encryption.dart';
 
 import 'package:bull_ui/pages.dart';
@@ -22,40 +21,23 @@ class MempoolServerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (status, label) = switch (row.status) {
-      MempoolServerStatus.online => (
-        NetworkServerStatus.online,
-        context.loc.mempoolServerStatusOnline,
-      ),
-      MempoolServerStatus.offline => (
-        NetworkServerStatus.offline,
-        context.loc.mempoolServerStatusOffline,
-      ),
-      MempoolServerStatus.checking => (
-        NetworkServerStatus.checking,
-        context.loc.mempoolServerStatusChecking,
-      ),
-      MempoolServerStatus.unknown => (
-        NetworkServerStatus.unknown,
-        context.loc.mempoolServerStatusUnknown,
-      ),
+    final status = switch (row.status) {
+      MempoolServerStatus.online => NetworkServerStatus.online,
+      MempoolServerStatus.offline => NetworkServerStatus.offline,
+      MempoolServerStatus.checking => NetworkServerStatus.checking,
+      MempoolServerStatus.unknown => NetworkServerStatus.unknown,
     };
 
     return NetworkServerTile(
       server: (
         title: row.server.url,
+        family: NetworkServerFamily.mempool,
         status: status,
-        statusLabel: label,
-        badgeLabel: row.server.isEncrypted
-            ? context.loc.serverEncrypted
-            : context.loc.serverUnencrypted,
         encrypted: row.server.isEncrypted,
-        originLabel: isDefault ? context.loc.networkServerDefault : null,
+        isDefault: isDefault,
         showDragHandle: false,
         disabled: disabled,
-        disabledLabel: context.loc.electrumServerNotUsed,
         onDelete: onDelete,
-        deleteTooltip: context.loc.delete,
       ),
     );
   }

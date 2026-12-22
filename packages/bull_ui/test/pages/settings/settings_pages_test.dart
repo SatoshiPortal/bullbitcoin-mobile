@@ -490,47 +490,35 @@ void main() {
         var added = false;
         var advanced = false;
         await pumpThemed(
-          NetworkSettingsPage(
-            title: 'Electrum Server',
+          NetworkSettingsPage.electrum(
             busy: false,
+            onBack: null,
             bottom: NetworkServerBottomBar(
               button: NetworkAddServerButton(
-                label: 'Add Custom Server',
-                semanticLabel: 'Add Custom Server',
+                family: NetworkServerFamily.electrum,
                 onPressed: () => added = true,
               ),
             ),
             body: NetworkServerBody(
               onRefresh: () async {},
-              chains: const {'Bitcoin', 'Liquid'},
-              selectedChain: 'Bitcoin',
+              selectedChain: NetworkChain.bitcoin,
               onChainSelected: (_) {},
-              advancedLabel: 'Advanced Options',
               onAdvanced: () => advanced = true,
               children: [
                 ElectrumServerListContent(
-                  inUseTitle: 'In use',
-                  intro: 'Your wallet syncs through these servers.',
-                  defaultsTitle: 'Default Servers',
-                  customTitle: 'Custom Servers',
-                  defaultsNotice: 'Custom servers override defaults',
-                  reorderLabel: 'Drag to reorder',
                   onReorder: (_, _) {},
                   custom: const [],
                   defaults: const [
                     NetworkServerTile(
                       server: (
                         title: 'ssl://electrum.example:50002',
+                        family: NetworkServerFamily.electrum,
                         status: NetworkServerStatus.online,
-                        statusLabel: 'Online',
                         encrypted: true,
-                        badgeLabel: 'Encrypted',
-                        originLabel: 'Default',
+                        isDefault: true,
                         showDragHandle: false,
                         disabled: false,
-                        disabledLabel: 'Not used',
                         onDelete: null,
-                        deleteTooltip: null,
                       ),
                     ),
                   ],
@@ -539,12 +527,18 @@ void main() {
             ),
           ),
         );
+        expect(find.text('ELECTRUM SERVER'), findsOneWidget);
         expect(find.text('IN USE'), findsOneWidget);
         expect(find.text('Default Servers'), findsNothing);
         expect(
-          find.text('Your wallet syncs through these servers.'),
+          find.text(
+            'Your wallet syncs through these servers. Add your own to stop relying on ours.',
+          ),
           findsOneWidget,
         );
+        expect(find.text('Online'), findsOneWidget);
+        expect(find.text('Encrypted'), findsOneWidget);
+        expect(find.text('Default'), findsOneWidget);
         await tester.tap(find.bySemanticsLabel('Add Custom Server'));
         await tester.tap(find.text('Advanced Options'));
         expect((added, advanced), (true, true));
@@ -675,20 +669,13 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const NetworkSettingsPage(
-        title: 'Mempool Server',
-        body: MempoolServerListContent(
-          inUseTitle: 'In use',
-          intro: 'Used for fee estimates.',
-          defaultTitle: 'Default Server',
-          defaultServer: null,
-          customTitle: 'Custom Server',
-          customServer: null,
-        ),
+      const NetworkSettingsPage.mempool(
+        busy: null,
+        onBack: null,
+        body: MempoolServerListContent(defaultServer: null, customServer: null),
         bottom: NetworkServerBottomBar(
           button: NetworkAddServerButton(
-            label: 'Add Custom Server',
-            semanticLabel: 'Add Custom Server',
+            family: NetworkServerFamily.mempool,
             enabled: false,
             onPressed: null,
           ),

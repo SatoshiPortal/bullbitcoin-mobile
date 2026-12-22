@@ -450,8 +450,10 @@ export 'pages/settings/network_settings_page.dart'
         ElectrumServerListContent,
         MempoolServerListContent,
         NetworkAddServerButton,
+        NetworkChain,
         NetworkServerBottomBar,
         NetworkServerBody,
+        NetworkServerFamily,
         NetworkServerTile,
         NetworkServerStatus,
         NetworkServerTileData,
@@ -480,6 +482,8 @@ export 'pages/settings/settings_hub_page.dart'
     show SettingsHubEntry, SettingsHubPage;
 export 'pages/settings/settings_feedback.dart'
     show
+        confirmElectrumServerDeletion,
+        confirmMempoolServerDeletion,
         confirmSettingsChange,
         confirmSettingsChangeInSheet,
         showErrorReportingConsent,

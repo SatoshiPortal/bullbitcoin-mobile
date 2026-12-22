@@ -380,5 +380,44 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
   "merchantMapFilterTooltip": "按类别筛选地点",
-  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}",
+  "electrumTitle": "Electrum服务器设置",
+  "mempoolSettingsTitle": "默思服务器",
+  "electrumNetworkLiquid": "流动资金",
+  "electrumAdvancedOptions": "A. 先进选择",
+  "networkServersInUse": "使用中",
+  "electrumServersIntro": "你的钱包通过这些服务器同步。添加自己的服务器，就不必依赖我们的服务器。",
+  "electrumCustomServers": "海关服务器",
+  "electrumDefaultServersInfo": "为了保护你的隐私,在定制服务器配置时,不使用违约服务器.",
+  "electrumDragToReorder": "长按服务器，然后拖动以更改其优先级。",
+  "mempoolCustomServerInfoDescription": "Mempool 服务器用于费用估算以及在查看交易详情时打开区块浏览器。",
+  "mempoolSettingsCustomServer": "自定义服务器",
+  "electrumServerOnline": "在线",
+  "electrumServerOffline": "离岸价格",
+  "statusCheckUnknown": "不详",
+  "mempoolServerStatusOnline": "在线",
+  "mempoolServerStatusOffline": "离线",
+  "mempoolServerStatusChecking": "检查中...",
+  "serverEncrypted": "已加密",
+  "serverUnencrypted": "未加密",
+  "networkServerDefault": "默认",
+  "electrumServerNotUsed": "未使用",
+  "electrumDelete": "删除",
+  "mempoolServerDelete": "删除",
+  "electrumAddCustomServer": "添加习俗服务器",
+  "mempoolCustomServerAdd": "添加习俗服务器",
+  "electrumDeleteServerTitle": "删除自定义服务器",
+  "electrumDeletePrivacyNotice": "隐私通知:\n\n利用你自己的节点,确保任何第三方都不得将你的IP地址与你的交易联系起来。 您将删除其最后的海关服务器,与一台Bit硬币服务器连接。\n.\n",
+  "electrumDeleteConfirmation": "你们是否希望删除这一服务器?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Cancel",
+  "mempoolServerCancel": "Cancel",
+  "mempoolCustomServerDeleteTitle": "删除习俗服务器?",
+  "mempoolCustomServerDeleteMessage": "你们是否希望删除这一定制的超级服务器? 相反,将使用违约服务器."
 }

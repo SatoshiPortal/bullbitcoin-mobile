@@ -626,5 +626,47 @@
   "silentNotificationsDebug": "Notificaciones (depuración)",
   "silentDeleteWalletEntry": "Eliminar billetera Silent Payments",
   "merchantMapFilterTooltip": "Filtrar lugares por categoría",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "electrumTitle": "Configuración del servidor Electrum",
+  "mempoolSettingsTitle": "Servidor Mempool",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumNetworkLiquid": "Liquid",
+  "electrumAdvancedOptions": "Opciones avanzadas",
+  "networkServersInUse": "En uso",
+  "electrumServersIntro": "Tu billetera se sincroniza a través de estos servidores. Añade el tuyo para no depender de los nuestros.",
+  "electrumDefaultServers": "Servidores predeterminados",
+  "electrumCustomServers": "Servidores personalizados",
+  "electrumDefaultServersInfo": "Para proteger su privacidad, los servidores predeterminados no se utilizan cuando se configuran servidores personalizados.",
+  "electrumDragToReorder": "Mantenga presionado un servidor y arrástrelo para cambiar su prioridad.",
+  "mempoolCustomServerInfoDescription": "Los servidores mempool se utilizan para la estimación de comisiones y para abrir el explorador de bloques al ver los detalles de la transacción.",
+  "mempoolSettingsDefaultServer": "Servidor predeterminado",
+  "mempoolSettingsCustomServer": "Servidor Personalizado",
+  "electrumServerOnline": "En línea",
+  "electrumServerOffline": "Fuera de línea",
+  "statusCheckUnknown": "Desconocido",
+  "mempoolServerStatusOnline": "En línea",
+  "mempoolServerStatusOffline": "Sin conexión",
+  "mempoolServerStatusChecking": "Verificando...",
+  "serverEncrypted": "Cifrado",
+  "serverUnencrypted": "Sin cifrar",
+  "networkServerDefault": "Predeterminado",
+  "electrumServerNotUsed": "No utilizado",
+  "electrumDelete": "Eliminar",
+  "mempoolServerDelete": "Eliminar",
+  "electrumAddCustomServer": "Agregar servidor personalizado",
+  "mempoolCustomServerAdd": "Agregar Servidor Personalizado",
+  "electrumDeleteServerTitle": "Eliminar servidor personalizado",
+  "electrumDeletePrivacyNotice": "Aviso de privacidad:\n\nUsar su propio nodo garantiza que ningún tercero pueda vincular su dirección IP con sus transacciones. Al eliminar su último servidor personalizado, se conectará a un servidor BullBitcoin.\n",
+  "electrumDeleteConfirmation": "¿Está seguro de que desea eliminar este servidor?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Cancelar",
+  "mempoolServerCancel": "Cancelar",
+  "mempoolCustomServerDeleteTitle": "¿Borrar Servidor Personalizado?",
+  "mempoolCustomServerDeleteMessage": "¿Seguro que desea borrar este servidor mempool personalizado? El servidor por defecto será utilizado en su lugar."
 }

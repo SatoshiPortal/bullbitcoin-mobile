@@ -7,18 +7,10 @@
   "@electrumTimeoutPositiveError": {
     "description": "Validation error for non-positive Timeout value"
   },
-  "mempoolSettingsCustomServer": "เซิร์ฟเวอร์ที่กําหนดเอง",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "electrumServerAlreadyExists": "เซิร์ฟเวอร์นี้พร้อมใช้งาน",
   "electrumServerUnreachable": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ได้ ตรวจสอบที่อยู่แล้วลองอีกครั้ง",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTitle": "การตั้งค่าเซิร์ฟเวอร์",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
   },
   "save": "บันทึก",
   "@save": {
@@ -36,17 +28,9 @@
       }
     }
   },
-  "electrumNetworkLiquid": "ของเหลว",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
-  },
   "electrumEmptyFieldError": "ฟิลด์นี้สามารถว่างเปล่า",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
-  },
-  "electrumServerOnline": "ออนไลน์",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
   },
   "torSettingsStatusConnected": "Tor พร้อมใช้งาน",
   "@torSettingsStatusConnected": {
@@ -64,10 +48,6 @@
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
   },
-  "mempoolSettingsTitle": "เซิร์ฟเวอร์",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "torSettingsConnectionStatus": "การเชื่อมต่อ",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
@@ -79,10 +59,6 @@
   "statusCheckOffline": "ปิด",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
-  },
-  "mempoolCustomServerDeleteMessage": "คุณแน่ใจว่าคุณต้องลบเซิร์ฟเวอร์นี้? เซิร์ฟเวอร์เริ่มต้นจะใช้แทน.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "electrumValidateDomain": "โดเมน",
   "@electrumValidateDomain": {
@@ -117,21 +93,9 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "electrumCancel": "ยกเลิก",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "mempoolCustomServerDeleteTitle": "ลบเซิร์ฟเวอร์ที่กําหนดเอง?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
   "electrumStopGap": "หยุด",
   "@electrumStopGap": {
     "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumServerOffline": "ปิด",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "electrumStopGapTooHighError": "หยดเล็กน้อยเกินไป (สูงสุด {maxStopGap}",
   "@electrumStopGapTooHighError": {
@@ -150,10 +114,6 @@
         "type": "String"
       }
     }
-  },
-  "electrumDragToReorder": "แตะเซิร์ฟเวอร์ค้างไว้ แล้วลากเพื่อเปลี่ยนลำดับความสำคัญ",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
   },
   "electrumInvalidStopGapError": "หยุดหยุด ค่าค่า: {value}",
   "@electrumInvalidStopGapError": {
@@ -189,10 +149,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerNotUsed": "ไม่ใช้",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
   "electrumRetryCountEmptyError": "จํานวนใบว่าง",
   "@electrumRetryCountEmptyError": {
     "description": "Validation error for empty Retry Count field"
@@ -208,10 +164,6 @@
   "electrumDeleteFailedError": "ลบเซิร์ฟเวอร์ที่กำหนดเองไม่สำเร็จ",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
-  },
-  "electrumDeleteServerTitle": "ลบเซิร์ฟเวอร์ที่กําหนดเอง",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
   },
   "torSettingsSaveButton": "บันทึก",
   "@torSettingsSaveButton": {
@@ -259,10 +211,6 @@
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumDefaultServersInfo": "เพื่อปกป้องความเป็นส่วนตัวของคุณเซิร์ฟเวอร์เริ่มต้นไม่ได้ใช้เมื่อเซิร์ฟเวอร์ที่กําหนดเอง.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
-  },
   "electrumProtocolError": "ไม่รวมถึงโปรโตคอล (sl:// หรือ t2).",
   "@electrumProtocolError": {
     "description": "Validation error when protocol is included in server URL"
@@ -291,14 +239,6 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "electrumDeletePrivacyNotice": "ข้อมูลความเป็นส่วนตัว:\n\nการใช้บุคคลที่สามของคุณเพื่อให้แน่ใจว่าไม่มีลิงก์ที่อยู่ IP ของคุณกับการทําธุรกรรมของคุณ โดยการลบเซิร์ฟเวอร์ที่กําหนดเองของคุณคุณจะต้องเชื่อมต่อกับเซิร์ฟเวอร์ของ BullBitcoin\n.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDelete": "ลบ",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
   "statusCheckTitle": "สถานะ",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -311,10 +251,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
   "electrumInvalidNumberError": "ใส่หมายเลขที่ถูกต้อง",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -322,10 +258,6 @@
   "electrumRetryCount": "ระยะเวลา",
   "@electrumRetryCount": {
     "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumCustomServers": "เซิร์ฟเวอร์ที่กําหนดเอง",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
   },
   "electrumTimeout": "เวลา (วินาที)",
   "@electrumTimeout": {
@@ -342,15 +274,6 @@
   "electrumRetryCountNegativeError": "ผู้สมัครสามารถลบ",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
-  },
-  "electrumDeleteConfirmation": "คุณต้องลบเซิร์ฟเวอร์นี้?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
   },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
@@ -378,12 +301,7 @@
   },
   "electrumStopGapHighWarning": "ค่า stop gap ที่สูงจะเพิ่มเวลาในการซิงค์อย่างมาก เปิดแอปไว้ด้านหน้าจนกว่าการซิงค์จะเสร็จสิ้น — การส่งแอปไปทำงานเบื้องหลังอาจทำให้การซิงค์ถูกขัดจังหวะ",
   "mempoolErrorInvalidUrl": "URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนโดเมนหรือที่อยู่ IP ที่ถูกต้อง",
-  "mempoolServerStatusOnline": "ออนไลน์",
-  "mempoolServerStatusOffline": "ออฟไลน์",
-  "mempoolServerStatusChecking": "กำลังตรวจสอบ...",
-  "mempoolServerStatusUnknown": "ไม่ทราบ",
   "mempoolCustomServerSaveFailed": "บันทึกเซิร์ฟเวอร์ไม่สำเร็จ",
-  "mempoolCustomServerInfoDescription": "เซิร์ฟเวอร์ Mempool ใช้สำหรับประมาณค่าธรรมเนียมและเปิด block explorer เมื่อดูรายละเอียดธุรกรรม",
   "mempoolCustomServerUseSsl": "ใช้ SSL",
   "mempoolCustomServerSslAutoDetected": "(ตรวจพบอัตโนมัติ)",
   "mempoolCustomServerSslHelpText": "สำหรับเซิร์ฟเวอร์ภายใน (.local, IP ส่วนตัว) และเซิร์ฟเวอร์ Tor (.onion) มักจะปิดใช้งาน SSL ส่วน IP สาธารณะและโดเมนควรใช้ SSL",
@@ -416,8 +334,6 @@
   "torSettingsStatusNoInternetOrBlocked": "ไม่มีอินเทอร์เน็ตหรือเครือข่ายถูกเซ็นเซอร์",
   "torSettingsDescNoInternetOrBlocked": "เครือข่ายนี้ไม่มีการเข้าถึงอินเทอร์เน็ต หรือบล็อก Tor",
   "torSettingsExternalProxyUnavailableDescription": "Bull ไม่สามารถเชื่อมต่อกับพร็อกซี SOCKS5 ที่ตั้งค่าไว้ได้",
-  "serverEncrypted": "เข้ารหัสแล้ว",
-  "serverUnencrypted": "ไม่ได้เข้ารหัส",
   "torSettingsOptions": "การตั้งค่า",
   "torSettingsExternalProxyTitle": "พร็อกซีภายนอก (Orbot)",
   "torSettingsProxySelected": "เลือกแล้ว",
@@ -445,9 +361,6 @@
   "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
   "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
   "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง",
-  "networkServersInUse": "กำลังใช้งาน",
-  "networkServerDefault": "ค่าเริ่มต้น",
-  "electrumServersIntro": "กระเป๋าเงินของคุณซิงค์ผ่านเซิร์ฟเวอร์เหล่านี้ เพิ่มเซิร์ฟเวอร์ของคุณเองเพื่อไม่ต้องพึ่งเซิร์ฟเวอร์ของเรา",
   "electrumStopGapDescription": "จำนวนที่อยู่ว่างที่ตรวจสอบก่อนหยุด",
   "electrumServerAddressHint": "host:port เช่น example.com:50001"
 }

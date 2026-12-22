@@ -1,19 +1,10 @@
 {
   "electrumStopGapHighWarning": "উচ্চ স্টপ গেপ মূল্যবোধে চিংক্ৰনাইজেচন সময় উল্লেখযোগ্যভাৱে বঢ়াই দিয়ে। চিংক্ৰনাইজেচন সম্পূৰ্ণ নোহোৱালৈকে এপটো ফৰগ্ৰাউণ্ডত খোলা ৰাখক — পটভূমিত ৰাখিলে ই বাধাগ্ৰস্ত হ'ব পাৰে।",
-  "mempoolSettingsTitle": "Mempool চাৰ্ভাৰ",
   "mempoolSettingsDefaultServer": "ডিফল্ট চাৰ্ভাৰ",
-  "mempoolSettingsCustomServer": "কাষ্টম চাৰ্ভাৰ",
   "mempoolCustomServerAdd": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
-  "mempoolCustomServerDeleteTitle": "কাষ্টম চাৰ্ভাৰ মচিব?",
-  "mempoolCustomServerDeleteMessage": "আপুনি নিশ্চিতভাৱে এই কাষ্টম mempool চাৰ্ভাৰ মচিব বিচাৰে? পৰিৱৰ্তে ডিফল্ট চাৰ্ভাৰ ব্যৱহাৰ কৰা হ'ব।",
   "mempoolCustomServerUrlEmpty": "অনুগ্ৰহ কৰি এটা চাৰ্ভাৰ URL দিয়ক",
   "mempoolCustomServerBottomSheetDescription": "আপোনাৰ কাষ্টম mempool চাৰ্ভাৰৰ URL দিয়ক। সংৰক্ষণৰ আগতে চাৰ্ভাৰ যাচাই কৰা হ'ব।",
-  "mempoolServerStatusOnline": "অনলাইন",
-  "mempoolServerStatusOffline": "অফলাইন",
-  "mempoolServerStatusChecking": "পৰীক্ষা কৰা হৈছে...",
-  "mempoolServerStatusUnknown": "অজ্ঞাত",
   "mempoolCustomServerSaveFailed": "চাৰ্ভাৰ সংৰক্ষণ কৰিবলৈ বিফল হৈছে",
-  "mempoolCustomServerInfoDescription": "Mempool চাৰ্ভাৰসমূহ মাচুল অনুমান আৰু লেনদেন বিৱৰণ চাওঁতে ব্লক এক্সপ্লোৰাৰ খোলাৰ বাবে ব্যৱহাৰ কৰা হয়।",
   "mempoolCustomServerUseSsl": "SSL ব্যৱহাৰ কৰক",
   "mempoolCustomServerSslAutoDetected": "(স্বয়ংক্ৰিয়ভাৱে চিনাক্ত কৰা হৈছে)",
   "mempoolCustomServerSslHelpText": "স্থানীয় (.local, ব্যক্তিগত IP) আৰু Tor (.onion) চাৰ্ভাৰৰ বাবে SSL সাধাৰণতে অক্ষম। পাব্লিক IP আৰু ডমেইনে SSL ব্যৱহাৰ কৰিব লাগে।",
@@ -57,18 +48,6 @@
   "doneButton": "সম্পন্ন",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumTitle": "Electrum চাৰ্ভাৰ ছেটিংছ",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
-  },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
-  "electrumNetworkLiquid": "Liquid",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
   },
   "electrumAdvancedOptions": "উন্নত বিকল্পসমূহ",
   "@electrumAdvancedOptions": {
@@ -227,47 +206,6 @@
   "@electrumReset": {
     "description": "Reset button label in advanced options"
   },
-  "electrumDeleteServerTitle": "কাষ্টম চাৰ্ভাৰ মচক",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
-  },
-  "electrumDeletePrivacyNotice": "গোপনীয়তাৰ জাননী:\n\nআপোনাৰ নিজৰ node ব্যৱহাৰ কৰাটো নিশ্চিত কৰে যে কোনো তৃতীয় পক্ষই আপোনাৰ IP ঠিকনা আপোনাৰ লেনদেনৰ সৈতে সংযুক্ত কৰিব নোৱাৰে। আপোনাৰ শেষ কাষ্টম চাৰ্ভাৰ মচি আপুনি BullBitcoin চাৰ্ভাৰৰ সৈতে সংযোগ কৰিব।\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDeleteConfirmation": "আপুনি নিশ্চিতভাৱে এই চাৰ্ভাৰটো মচিব বিচাৰেনে?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumCancel": "বাতিল",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "electrumDelete": "মচক",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
-  "electrumDefaultServers": "ডিফল্ট চাৰ্ভাৰসমূহ",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
-  "electrumDefaultServersInfo": "আপোনাৰ গোপনীয়তা সুৰক্ষিত কৰিবলৈ, কাষ্টম চাৰ্ভাৰ কনফিগাৰ কৰা হ'লে ডিফল্ট চাৰ্ভাৰ ব্যৱহাৰ কৰা নহয়।",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
-  },
-  "electrumCustomServers": "কাষ্টম চাৰ্ভাৰসমূহ",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
-  },
-  "electrumDragToReorder": "এটা চাৰ্ভাৰ টিপি ধৰি ৰাখক, তাৰ পিছত অগ্ৰাধিকাৰ সলনি কৰিবলৈ টানক।",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
-  },
   "electrumLoadFailedError": "চাৰ্ভাৰসমূহ লোড কৰিবলৈ ব্যৰ্থ হৈছে",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
@@ -288,18 +226,6 @@
   "electrumServerUnreachable": "ছাৰ্ভাৰটো নাগাল পোৱা নগ’ল। ঠিকনাটো পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumServerNotUsed": "ব্যৱহাৰ নহয়",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
-  "electrumServerOnline": "অনলাইন",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
-  },
-  "electrumServerOffline": "অফলাইন",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "cancel": "বাতিল কৰক",
   "@cancel": {
@@ -425,8 +351,6 @@
   "torSettingsStatusNoInternetOrBlocked": "ইণ্টাৰনেট নাই বা নেটৱৰ্ক সেন্সৰ কৰা",
   "torSettingsDescNoInternetOrBlocked": "এই নেটৱৰ্কত ইণ্টাৰনেট নাই, বা ই Tor অৱৰোধ কৰে।",
   "torSettingsExternalProxyUnavailableDescription": "Bull-এ কনফিগাৰ কৰা SOCKS5 প্ৰক্সিত সংযোগ কৰিব নোৱাৰিলে।",
-  "serverEncrypted": "এনক্ৰিপ্ট কৰা",
-  "serverUnencrypted": "এনক্ৰিপ্ট নকৰা",
   "torSettingsOptions": "ছেটিংছ",
   "torSettingsExternalProxyTitle": "বাহ্যিক প্ৰক্সি (Orbot)",
   "torSettingsProxySelected": "বাছনি কৰা হৈছে",
@@ -454,9 +378,6 @@
   "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
   "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
   "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।",
-  "networkServersInUse": "ব্যৱহাৰ হৈ আছে",
-  "networkServerDefault": "ডিফল্ট",
-  "electrumServersIntro": "আপোনাৰ ৱালেট এই চাৰ্ভাৰসমূহৰ জৰিয়তে ছিংক হয়। আমাৰ চাৰ্ভাৰৰ ওপৰত নিৰ্ভৰ নকৰিবলৈ নিজৰ চাৰ্ভাৰ যোগ কৰক।",
   "electrumStopGapDescription": "বন্ধ হোৱাৰ আগতে পৰীক্ষা কৰা খালী ঠিকনাৰ সংখ্যা",
   "electrumServerAddressHint": "host:port, যেনে example.com:50001"
 }

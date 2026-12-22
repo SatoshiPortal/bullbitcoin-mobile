@@ -1,10 +1,8 @@
 {
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "Время должно быть положительным",
-  "mempoolSettingsCustomServer": "Пользовательский сервер",
   "electrumServerAlreadyExists": "Этот сервер уже существует",
   "electrumServerUnreachable": "Сервер недоступен. Проверьте адрес и попробуйте снова.",
-  "electrumTitle": "Параметры сервера Electrum",
   "save": "Сохранить",
   "electrumTimeoutWarning": "Ваш таймаут ({timeoutValue} секунд) ниже рекомендуемого значения ({recommended} секунд) для этого стоп-гапа.",
   "@electrumTimeoutWarning": {
@@ -17,18 +15,14 @@
       }
     }
   },
-  "electrumNetworkLiquid": "Жидкость",
   "electrumEmptyFieldError": "Это поле не может быть пустым",
-  "electrumServerOnline": "Онлайн",
   "torSettingsStatusConnected": "Tor готов",
   "statusCheckUnknown": "Неизвестный",
   "mempoolCustomServerBottomSheetDescription": "Введите URL-адрес вашего пользовательского сервера mempool. Сервер будет проверен до сохранения.",
   "electrumAddCustomServer": "Добавить пользовательский сервер",
-  "mempoolSettingsTitle": "Mempool Server",
   "torSettingsConnectionStatus": "Подключение",
   "torSettingsPortValidationEmpty": "Пожалуйста, введите номер порта",
   "statusCheckOffline": "Оффлайн",
-  "mempoolCustomServerDeleteMessage": "Вы уверены, что хотите удалить этот пользовательский сервер mempool? Вместо этого будет использоваться сервер по умолчанию.",
   "electrumValidateDomain": "Проверка домена",
   "electrumInvalidRetryError": "Invalid Retry Значение: {value}",
   "@electrumInvalidRetryError": {
@@ -50,10 +44,7 @@
     }
   },
   "electrumAdvancedOptions": "Дополнительные параметры",
-  "electrumCancel": "Отмена",
-  "mempoolCustomServerDeleteTitle": "Удалить пользовательский сервер?",
   "electrumStopGap": "Остановите Гэп",
-  "electrumServerOffline": "Оффлайн",
   "electrumStopGapTooHighError": "Стоп Гэп кажется слишком высоким. {maxStopGap}",
   "@electrumStopGapTooHighError": {
     "placeholders": {
@@ -70,7 +61,6 @@
       }
     }
   },
-  "electrumDragToReorder": "Нажмите и удерживайте сервер, затем перетащите его, чтобы изменить приоритет.",
   "electrumInvalidStopGapError": "Неверный стоп Значение разрыва: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -93,7 +83,6 @@
   "mempoolCustomServerAdd": "Добавить пользовательский сервер",
   "statusCheckOnline": "Онлайн",
   "electrumCloseTooltip": "Закрыть",
-  "electrumServerNotUsed": "Не используется",
   "electrumRetryCountEmptyError": "Ретри Граф не может быть пустым",
   "torSettingsDescConnecting": "Создание Соединение",
   "torSettingsPortValidationInvalid": "Пожалуйста, введите действительный номер",
@@ -105,7 +94,6 @@
       }
     }
   },
-  "electrumDeleteServerTitle": "Удалить пользовательский сервер",
   "torSettingsSaveButton": "Сохранить",
   "electrumMainnet": "Mainnet",
   "statusCheckLastChecked": "{time}",
@@ -133,11 +121,9 @@
     }
   },
   "electrumUnknownError": "Произошла ошибка",
-  "electrumDefaultServers": "По умолчанию",
   "mempoolCustomServerUrlEmpty": "Введите URL-адрес сервера",
   "electrumFormatError": "Использовать хост:порт формат (например, example.com:50001)",
   "cancel": "Отмена",
-  "electrumDefaultServersInfo": "Для защиты вашей конфиденциальности серверы по умолчанию не используются, когда настроены пользовательские серверы.",
   "electrumProtocolError": "Не включайте протокол (ssl: или tcp://).",
   "torSettingsProxyPort": "Порт SOCKS5",
   "electrumAddServer": "Добавить сервер",
@@ -152,39 +138,22 @@
     }
   },
   "torSettingsStatusConnecting": "Подключение...",
-  "electrumDeletePrivacyNotice": "Уведомление о конфиденциальности:\n\nИспользование собственного узла гарантирует, что ни одна третья сторона не может связать ваш IP-адрес с вашими транзакциями. Удаляя свой последний пользовательский сервер, вы будете подключаться к серверу BullBitcoin.\n.\n",
-  "electrumDelete": "Удалить",
   "statusCheckTitle": "Состояние",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "doneButton": "Дон",
-  "electrumNetworkBitcoin": "Bitcoin",
   "electrumInvalidNumberError": "Введите действительный номер",
   "electrumRetryCount": "Retry Count",
-  "electrumCustomServers": "Пользовательские серверы",
   "electrumTimeout": "(вторые)",
   "electrumSaveFailedError": "Не удалось сохранить расширенные варианты",
   "electrumLiquidSslInfo": "Ни один протокол не должен быть указан, SSL будет использоваться автоматически.",
   "electrumRetryCountNegativeError": "Retry Count не может быть отрицательным",
-  "electrumDeleteConfirmation": "Вы уверены, что хотите удалить этот сервер?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
   "torSettingsTitle": "Параметры Tor",
   "electrumEnableSsl": "Включить SSL",
   "torSettingsPortValidationRange": "Порт должен быть между 1 и 65535",
   "electrumTimeoutEmptyError": "Время не может быть пустым",
   "torSettingsDescConnected": "Тор прокси работает и готов",
   "torSettingsDescDisconnected": "Tor proxy не работает",
-  "mempoolServerStatusOnline": "В сети",
-  "mempoolServerStatusOffline": "Не в сети",
-  "mempoolServerStatusChecking": "Проверка...",
-  "mempoolServerStatusUnknown": "Неизвестно",
   "mempoolCustomServerSaveFailed": "Не удалось сохранить сервер",
-  "mempoolCustomServerInfoDescription": "Серверы mempool используются для оценки комиссий и открытия обозревателя блоков при просмотре деталей транзакции.",
   "mempoolCustomServerUseSsl": "Использовать SSL",
   "mempoolCustomServerSslAutoDetected": "(Определено автоматически)",
   "mempoolCustomServerSslHelpText": "Для локальных (.local, частные IP) и Tor (.onion) серверов SSL обычно отключен. Публичные IP и домены должны использовать SSL.",
@@ -219,8 +188,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Нет интернета или сеть под цензурой",
   "torSettingsDescNoInternetOrBlocked": "У этой сети нет доступа к интернету, или она блокирует Tor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull не удалось подключиться к настроенному прокси SOCKS5.",
-  "serverEncrypted": "Зашифровано",
-  "serverUnencrypted": "Не зашифровано",
   "torSettingsOptions": "Настройки",
   "torSettingsExternalProxyTitle": "Внешний прокси (Orbot)",
   "torSettingsProxySelected": "Выбран",
@@ -248,9 +215,6 @@
   "onionEditServer": "Изменить сервер",
   "onionUseDefault": "Использовать сервер Bull Bitcoin по умолчанию",
   "onionEditFailed": "Введите действительный адрес .onion и попробуйте снова.",
-  "networkServersInUse": "Используются",
-  "networkServerDefault": "По умолчанию",
-  "electrumServersIntro": "Кошелёк синхронизируется через эти серверы. Добавьте свой, чтобы не зависеть от наших.",
   "electrumStopGapDescription": "Пустые адреса, проверяемые перед остановкой",
   "electrumServerAddressHint": "host:port, напр. example.com:50001"
 }

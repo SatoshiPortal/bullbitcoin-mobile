@@ -7,18 +7,10 @@
   "@electrumTimeoutPositiveError": {
     "description": "Validation error for non-positive Timeout value"
   },
-  "mempoolSettingsCustomServer": "Özel Sunucu",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
   "electrumServerAlreadyExists": "Bu sunucu zaten var",
   "electrumServerUnreachable": "Sunucuya ulaşılamıyor. Adresi kontrol edip tekrar deneyin.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTitle": "Electrum Server Ayarları",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
   },
   "save": "Kaydet",
   "@save": {
@@ -36,17 +28,9 @@
       }
     }
   },
-  "electrumNetworkLiquid": "Sıvı",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
-  },
   "electrumEmptyFieldError": "Bu alan boş olamaz",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
-  },
-  "electrumServerOnline": "Online",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
   },
   "torSettingsStatusConnected": "Tor hazır",
   "@torSettingsStatusConnected": {
@@ -64,10 +48,6 @@
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
   },
-  "mempoolSettingsTitle": "Mempool Server",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "torSettingsConnectionStatus": "Bağlantı",
   "@torSettingsConnectionStatus": {
     "description": "Title for connection status card"
@@ -79,10 +59,6 @@
   "statusCheckOffline": "Offline",
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
-  },
-  "mempoolCustomServerDeleteMessage": "Bu özel mempool sunucuyu silmek istediğinizden emin misiniz? Varsayılan sunucu bunun yerine kullanılacaktır.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
   },
   "electrumValidateDomain": "Validate Domain",
   "@electrumValidateDomain": {
@@ -117,21 +93,9 @@
   "@electrumAdvancedOptions": {
     "description": "Advanced options button label"
   },
-  "electrumCancel": "Cancel",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
-  "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
-  },
   "electrumStopGap": "Dur Gap",
   "@electrumStopGap": {
     "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumServerOffline": "Offline",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
   },
   "electrumStopGapTooHighError": "Dur Gap çok yüksek görünüyor. (Max. {maxStopGap}",
   "@electrumStopGapTooHighError": {
@@ -150,10 +114,6 @@
         "type": "String"
       }
     }
-  },
-  "electrumDragToReorder": "Bir sunucuya basılı tutun, ardından önceliğini değiştirmek için sürükleyin.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
   },
   "electrumInvalidStopGapError": "Invalid Stop Gap değeri: {value}",
   "@electrumInvalidStopGapError": {
@@ -197,10 +157,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerNotUsed": "Kullanılmıyor",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
   "electrumRetryCountEmptyError": "Retry Count boş olamaz",
   "@electrumRetryCountEmptyError": {
     "description": "Validation error for empty Retry Count field"
@@ -216,10 +172,6 @@
   "electrumDeleteFailedError": "Özel sunucuyu silmek için başarısız oldu ",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
-  },
-  "electrumDeleteServerTitle": "Delete Custom Server",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
   },
   "torSettingsSaveButton": "Kaydet",
   "@torSettingsSaveButton": {
@@ -255,10 +207,6 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "electrumDefaultServers": "Varsayılan Servers",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
   "mempoolCustomServerUrlEmpty": "Lütfen bir sunucu URL girin",
   "@mempoolCustomServerUrlEmpty": {
     "description": "Error message when server URL is empty"
@@ -270,10 +218,6 @@
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
-  },
-  "electrumDefaultServersInfo": "Gizliliğinizi korumak için, varsayılan sunucular özel sunucular yapılandırıldığında kullanılmaz.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
   },
   "electrumProtocolError": "Protokol dahil etmeyin (ssl http veya tcp http).",
   "@electrumProtocolError": {
@@ -303,14 +247,6 @@
   "@torSettingsStatusConnecting": {
     "description": "Status title when Tor is connecting"
   },
-  "electrumDeletePrivacyNotice": "Gizlilik Bildirimi:\n\nKendi düğümünü kullanarak, üçüncü tarafın IP adresinizi işlemlerinizle bağlayabileceğini garanti eder. Son özel sunucunuzu silerek, bir BullBitcoin sunucusuna bağlanacaksınız.\n.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
-  "electrumDelete": "Delete",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
-  },
   "statusCheckTitle": "Durum",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -323,10 +259,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
-  },
   "electrumInvalidNumberError": "Geçerli bir sayı girin",
   "@electrumInvalidNumberError": {
     "description": "Validation error for non-numeric input"
@@ -334,10 +266,6 @@
   "electrumRetryCount": "Retry Count",
   "@electrumRetryCount": {
     "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumCustomServers": "Özel Servers",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
   },
   "electrumTimeout": "Timeout (saniyeler)",
   "@electrumTimeout": {
@@ -354,15 +282,6 @@
   "electrumRetryCountNegativeError": "Retry Count olumsuz olamaz",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
-  },
-  "electrumDeleteConfirmation": "Bu sunucuyu silmek istediğinizden emin misiniz?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
   },
   "torSettingsTitle": "Tor Ayarları",
   "@torSettingsTitle": {
@@ -390,12 +309,7 @@
   },
   "electrumStopGapHighWarning": "Yüksek stop gap değerleri senkronizasyon süresini önemli ölçüde artırır. Senkronizasyon tamamlanana kadar uygulamayı ön planda açık tutun — arka plana almak işlemi kesintiye uğratabilir.",
   "mempoolErrorInvalidUrl": "Geçersiz sunucu URL'si. Geçerli bir alan adı veya IP adresi girin.",
-  "mempoolServerStatusOnline": "Çevrimiçi",
-  "mempoolServerStatusOffline": "Çevrimdışı",
-  "mempoolServerStatusChecking": "Kontrol ediliyor...",
-  "mempoolServerStatusUnknown": "Bilinmiyor",
   "mempoolCustomServerSaveFailed": "Sunucu kaydedilemedi",
-  "mempoolCustomServerInfoDescription": "Mempool sunucuları, ücret tahmini yapmak ve işlem detaylarını görüntülerken blok gezginini açmak için kullanılır.",
   "mempoolCustomServerUseSsl": "SSL kullan",
   "mempoolCustomServerSslAutoDetected": "(Otomatik algılandı)",
   "mempoolCustomServerSslHelpText": "Yerel (.local, özel IP'ler) ve Tor (.onion) sunucularında SSL genellikle devre dışıdır. Genel IP'ler ve alan adları SSL kullanmalıdır.",
@@ -428,8 +342,6 @@
   "torSettingsStatusNoInternetOrBlocked": "İnternet yok veya ağ sansürlü",
   "torSettingsDescNoInternetOrBlocked": "Bu ağın internet erişimi yok veya Tor'u engelliyor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull, yapılandırılan SOCKS5 proxy'sine bağlanamadı.",
-  "serverEncrypted": "Şifreli",
-  "serverUnencrypted": "Şifresiz",
   "torSettingsOptions": "Ayarlar",
   "torSettingsExternalProxyTitle": "Harici proxy (Orbot)",
   "torSettingsProxySelected": "Seçili",
@@ -457,9 +369,6 @@
   "onionEditServer": "Sunucuyu düzenle",
   "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
   "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene.",
-  "networkServersInUse": "Kullanımda",
-  "networkServerDefault": "Varsayılan",
-  "electrumServersIntro": "Cüzdanınız bu sunucular üzerinden eşitlenir. Bizimkilere bağımlı kalmamak için kendi sunucunuzu ekleyin.",
   "electrumStopGapDescription": "Durmadan önce kontrol edilen boş adresler",
   "electrumServerAddressHint": "host:port, örn. example.com:50001"
 }

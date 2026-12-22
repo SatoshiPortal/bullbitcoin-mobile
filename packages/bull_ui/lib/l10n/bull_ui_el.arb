@@ -907,5 +907,123 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία",
-  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}",
+  "electrumTitle": "Electrum Server Guidelines",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool Server",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumNetworkLiquid": "Υγρό",
+  "@electrumNetworkLiquid": {
+    "description": "Liquid network tab label"
+  },
+  "electrumAdvancedOptions": "Προχωρημένες επιλογές",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "Σε χρήση",
+  "electrumServersIntro": "Το πορτοφόλι σου συγχρονίζεται μέσω αυτών των διακομιστών. Πρόσθεσε τον δικό σου για να μη βασίζεσαι στους δικούς μας.",
+  "electrumDefaultServers": "Default Servers",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "Custom Servers",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "Για την προστασία της ιδιωτικής ζωής σας, οι προεπιλεγμένοι διακομιστές δεν χρησιμοποιούνται όταν διαμορφώνονται προσαρμοσμένες διακομιστές.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "Πατήστε παρατεταμένα έναν διακομιστή και σύρετέ τον για να αλλάξετε την προτεραιότητά του.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Οι διακομιστές mempool χρησιμοποιούνται για την εκτίμηση τελών και το άνοιγμα του block explorer κατά την προβολή λεπτομερειών συναλλαγής.",
+  "mempoolSettingsDefaultServer": "Default Server",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "Προσαρμοσμένος διακομιστής",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "Online",
+  "@electrumServerOnline": {
+    "description": "Status text for online servers"
+  },
+  "electrumServerOffline": "Offline",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "statusCheckUnknown": "Άγνωστο",
+  "@statusCheckUnknown": {
+    "description": "Status text when service status is unknown"
+  },
+  "mempoolServerStatusOnline": "Σε λειτουργία",
+  "mempoolServerStatusOffline": "Εκτός λειτουργίας",
+  "mempoolServerStatusChecking": "Έλεγχος...",
+  "serverEncrypted": "Κρυπτογραφημένο",
+  "serverUnencrypted": "Μη κρυπτογραφημένο",
+  "networkServerDefault": "Προεπιλογή",
+  "electrumServerNotUsed": "Δεν χρησιμοποιείται",
+  "@electrumServerNotUsed": {
+    "description": "Status text for disabled servers"
+  },
+  "electrumDelete": "Διαγράψτε",
+  "@electrumDelete": {
+    "description": "Delete button label in delete dialog"
+  },
+  "mempoolServerDelete": "Διαγράψτε",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "electrumAddCustomServer": "Προσθήκη Custom Server",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "Προσθήκη Custom Server",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "Διαγράψτε Custom Server",
+  "@electrumDeleteServerTitle": {
+    "description": "Delete server dialog title"
+  },
+  "electrumDeletePrivacyNotice": "Δήλωση απορρήτου:\n\nΧρησιμοποιώντας το δικό σας κόμβο διασφαλίζει ότι κανένα τρίτο μέρος δεν μπορεί να συνδέσει τη διεύθυνση IP σας με τις συναλλαγές σας. Με την διαγραφή του τελευταίου προσαρμοσμένου server σας, θα συνδεθείτε με έναν server BullBitcoin.\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτόν τον server;\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Ακύρωση",
+  "@electrumCancel": {
+    "description": "Cancel button label in delete dialog"
+  },
+  "mempoolServerCancel": "Ακύρωση",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolCustomServerDeleteTitle": "Διαγράψτε Custom Server?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτόν τον προσαρμοσμένο διακομιστή mempool; Ο προεπιλεγμένος server θα χρησιμοποιηθεί αντ 'αυτού.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

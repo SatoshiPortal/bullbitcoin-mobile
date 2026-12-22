@@ -404,5 +404,47 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
   "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
-  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}",
+  "electrumTitle": "Electrum-palvelinasetukset",
+  "mempoolSettingsTitle": "Mempool Server",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumNetworkLiquid": "Liquid",
+  "electrumAdvancedOptions": "Lisäasetukset",
+  "networkServersInUse": "Käytössä",
+  "electrumServersIntro": "Lompakkosi synkronoituu näiden palvelimien kautta. Lisää oma palvelimesi, niin et ole riippuvainen meidän palvelimistamme.",
+  "electrumDefaultServers": "Oletuspalvelimet",
+  "electrumCustomServers": "Omat palvelimet",
+  "electrumDefaultServersInfo": "Yksityisyytesi suojaamiseksi oletuspalvelimia ei käytetä, kun omia palvelimia on määritetty.",
+  "electrumDragToReorder": "Paina palvelinta pitkään ja vedä sitä muuttaaksesi sen prioriteettia.",
+  "mempoolCustomServerInfoDescription": "Mempool-palvelimia käytetään maksuarviointiin ja lohkoselaimen avaamiseen transaktiotietoja tarkasteltaessa.",
+  "mempoolSettingsDefaultServer": "Default Server",
+  "mempoolSettingsCustomServer": "Mukautettu palvelin",
+  "electrumServerOnline": "Käytössä",
+  "electrumServerOffline": "Poissa käytöstä",
+  "statusCheckUnknown": "Tuntematon",
+  "mempoolServerStatusOnline": "Verkossa",
+  "mempoolServerStatusOffline": "Ei verkossa",
+  "mempoolServerStatusChecking": "Tarkistetaan...",
+  "serverEncrypted": "Salattu",
+  "serverUnencrypted": "Salaamaton",
+  "networkServerDefault": "Oletus",
+  "electrumServerNotUsed": "Ei käytössä",
+  "electrumDelete": "Poista",
+  "mempoolServerDelete": "Poista",
+  "electrumAddCustomServer": "Lisää oma palvelin",
+  "mempoolCustomServerAdd": "Add Custom Server",
+  "electrumDeleteServerTitle": "Poista oma palvelin",
+  "electrumDeletePrivacyNotice": "Tietosuoja-ilmoitus:\n\nOman solmun käyttäminen varmistaa, ettei kolmas osapuoli voi yhdistää IP-osoitettasi transaktioihisi. Poistamalla viimeisen oman palvelimesi muodostat yhteyden BullBitcoin-palvelimeen.\n",
+  "electrumDeleteConfirmation": "Haluatko varmasti poistaa tämän palvelimen?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumCancel": "Peruuta",
+  "mempoolServerCancel": "Peruuta",
+  "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
+  "mempoolCustomServerDeleteMessage": "Haluatko varmasti poistaa tämän mukautetun mempool-palvelimen? Sen sijaan käytetään oletuspalvelinta."
 }

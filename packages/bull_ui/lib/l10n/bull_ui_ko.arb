@@ -794,5 +794,87 @@
   "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "electrumTitle": "Electrum 서버 설정",
+  "@electrumTitle": {
+    "description": "AppBar title for Electrum settings screen"
+  },
+  "mempoolSettingsTitle": "Mempool 서버",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "비트 코인",
+  "@electrumNetworkBitcoin": {
+    "description": "Bitcoin network tab label"
+  },
+  "electrumAdvancedOptions": "고급 옵션",
+  "@electrumAdvancedOptions": {
+    "description": "Advanced options button label"
+  },
+  "networkServersInUse": "사용 중",
+  "electrumServersIntro": "지갑은 이 서버들을 통해 동기화됩니다. 저희 서버에 의존하지 않으려면 직접 서버를 추가하세요.",
+  "electrumDefaultServers": "기본 서버",
+  "@electrumDefaultServers": {
+    "description": "Section header for default servers list"
+  },
+  "electrumCustomServers": "사용자 정의 서버",
+  "@electrumCustomServers": {
+    "description": "Section header for custom servers list"
+  },
+  "electrumDefaultServersInfo": "개인 정보를 보호하려면, 기본 서버는 사용자 지정 서버가 구성될 때 사용되지 않습니다.",
+  "@electrumDefaultServersInfo": {
+    "description": "Info message explaining default servers behavior"
+  },
+  "electrumDragToReorder": "서버를 길게 누른 다음 드래그하여 우선순위를 변경하세요.",
+  "@electrumDragToReorder": {
+    "description": "Instruction text for reordering servers"
+  },
+  "mempoolCustomServerInfoDescription": "Mempool 서버는 수수료 추정과 트랜잭션 세부정보를 볼 때 블록 탐색기를 여는 데 사용됩니다.",
+  "mempoolSettingsDefaultServer": "기본 서버",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "사용자 지정 서버",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOffline": "옵션 정보",
+  "@electrumServerOffline": {
+    "description": "Status text for offline servers"
+  },
+  "mempoolServerStatusOnline": "온라인",
+  "mempoolServerStatusOffline": "오프라인",
+  "mempoolServerStatusChecking": "확인 중...",
+  "serverEncrypted": "암호화됨",
+  "serverUnencrypted": "암호화되지 않음",
+  "networkServerDefault": "기본",
+  "electrumAddCustomServer": "Custom Server 추가",
+  "@electrumAddCustomServer": {
+    "description": "Add custom server bottom sheet title"
+  },
+  "mempoolCustomServerAdd": "Custom Server 추가",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeletePrivacyNotice": "이메일:\n\n자신의 노드를 사용하여 제3자가 귀하의 트랜잭션과 IP 주소를 연결할 수 있다는 것을 보장합니다. 마지막 사용자 정의 서버를 삭제하면 BullBitcoin 서버에 연결됩니다.\n.\n",
+  "@electrumDeletePrivacyNotice": {
+    "description": "Privacy notice shown when deleting last custom server"
+  },
+  "electrumDeleteConfirmation": "이 서버를 삭제하시겠습니까?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "description": "Confirmation message for server deletion",
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "mempoolCustomServerDeleteTitle": "사용자 정의 서버 삭제?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "이 사용자 정의 mempool 서버를 삭제하시겠습니까? 기본 서버는 대신 사용됩니다.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

@@ -627,5 +627,58 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Филтриране на места по категория",
-  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}",
+  "electrumTitle": "Настройки на Electrum сървър",
+  "mempoolSettingsTitle": "Мемпул сървър",
+  "@mempoolSettingsTitle": {
+    "description": "Title for mempool settings screen"
+  },
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumNetworkLiquid": "Liquid",
+  "electrumAdvancedOptions": "Разширени опции",
+  "networkServersInUse": "В употреба",
+  "electrumServersIntro": "Портфейлът ти се синхронизира през тези сървъри. Добави свой, за да не разчиташ на нашите.",
+  "electrumDefaultServers": "Сървъри по подразбиране",
+  "electrumCustomServers": "Персонализирани сървъри",
+  "electrumDefaultServersInfo": "За да защитим поверителността ви, сървърите по подразбиране не се използват, когато са конфигурирани персонализирани сървъри.",
+  "electrumDragToReorder": "Задръжте сървър, след което го плъзнете, за да промените приоритета му.",
+  "mempoolCustomServerInfoDescription": "Mempool сървърите се използват за оценка на таксите и за отваряне на блок изследователя при преглед на детайли за транзакция.",
+  "mempoolSettingsDefaultServer": "Сървър по подразбиране",
+  "@mempoolSettingsDefaultServer": {
+    "description": "Label for default mempool server section"
+  },
+  "mempoolSettingsCustomServer": "Персонализиран сървър",
+  "@mempoolSettingsCustomServer": {
+    "description": "Label for custom mempool server section"
+  },
+  "electrumServerOnline": "Онлайн",
+  "electrumServerOffline": "Офлайн",
+  "statusCheckUnknown": "Неизвестен",
+  "mempoolServerStatusOnline": "Онлайн",
+  "mempoolServerStatusOffline": "Офлайн",
+  "mempoolServerStatusChecking": "Проверка...",
+  "serverEncrypted": "Криптирано",
+  "serverUnencrypted": "Некриптирано",
+  "networkServerDefault": "По подразбиране",
+  "electrumServerNotUsed": "Не се използва",
+  "electrumDelete": "Изтрий",
+  "mempoolServerDelete": "Изтрий",
+  "electrumAddCustomServer": "Добави персонализиран сървър",
+  "mempoolCustomServerAdd": "Добави персонализиран сървър",
+  "@mempoolCustomServerAdd": {
+    "description": "Button text to add custom mempool server"
+  },
+  "electrumDeleteServerTitle": "Изтрий персонализирания сървър",
+  "electrumDeletePrivacyNotice": "Известие за поверителност:\n\nИзползването на собствен възел гарантира, че никоя трета страна не може да свърже вашия IP адрес с транзакциите ви. Като изтриете последния си персонализиран сървър, ще се свържете със сървър на BullBitcoin.\n",
+  "electrumDeleteConfirmation": "Сигурни ли сте, че искате да изтриете този сървър?\n\n{serverUrl}",
+  "electrumCancel": "Отказ",
+  "mempoolServerCancel": "Отказ",
+  "mempoolCustomServerDeleteTitle": "Изтрий персонализирания сървър?",
+  "@mempoolCustomServerDeleteTitle": {
+    "description": "Title for delete custom server confirmation dialog"
+  },
+  "mempoolCustomServerDeleteMessage": "Сигурни ли сте, че искате да изтриете този персонализиран мемпул сървър? Вместо него ще бъде използван стандартният сървър.",
+  "@mempoolCustomServerDeleteMessage": {
+    "description": "Message for delete custom server confirmation dialog"
+  }
 }

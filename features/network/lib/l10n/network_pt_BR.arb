@@ -12,17 +12,9 @@
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
   },
-  "electrumTitle": "Configurações do servidor Electrum",
-  "@electrumTitle": {
-    "description": "AppBar title for Electrum settings screen"
-  },
   "save": "Salvar",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumNetworkLiquid": "Líquido",
-  "@electrumNetworkLiquid": {
-    "description": "Liquid network tab label"
   },
   "electrumTimeoutWarning": "Seu timeout ({timeoutValue} segundos) é menor do que o valor recomendado ({recommended} segundos) para este Stop Gap.",
   "@electrumTimeoutWarning": {
@@ -39,10 +31,6 @@
   "electrumEmptyFieldError": "Este campo não pode estar vazio",
   "@electrumEmptyFieldError": {
     "description": "Validation error for empty field"
-  },
-  "electrumServerOnline": "Online",
-  "@electrumServerOnline": {
-    "description": "Status text for online servers"
   },
   "statusCheckUnknown": "Desconhecido",
   "@statusCheckUnknown": {
@@ -76,10 +64,6 @@
   "@electrumValidateDomain": {
     "description": "Validate Domain switch label in advanced options"
   },
-  "mempoolCustomServerDeleteMessage": "Tem a certeza de que deseja excluir este servidor de mempool personalizado? O servidor padrão será usado em vez disso.",
-  "@mempoolCustomServerDeleteMessage": {
-    "description": "Message for delete custom server confirmation dialog"
-  },
   "electrumInvalidRetryError": "Inválido Retry Valor da contagem: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -109,21 +93,9 @@
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
   },
-  "electrumCancel": "Cancelar",
-  "@electrumCancel": {
-    "description": "Cancel button label in delete dialog"
-  },
   "electrumStopGap": "Pára com o Gap",
   "@electrumStopGap": {
     "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumServerOffline": "Offline",
-  "@electrumServerOffline": {
-    "description": "Status text for offline servers"
-  },
-  "mempoolCustomServerDeleteTitle": "Excluir Servidor Personalizado?",
-  "@mempoolCustomServerDeleteTitle": {
-    "description": "Title for delete custom server confirmation dialog"
   },
   "electrumStopGapTooHighError": "Pare Gap parece muito alto. (Max. {maxStopGap})",
   "@electrumStopGapTooHighError": {
@@ -152,10 +124,6 @@
       }
     }
   },
-  "electrumDragToReorder": "Toque e segure um servidor e arraste-o para alterar a prioridade.",
-  "@electrumDragToReorder": {
-    "description": "Instruction text for reordering servers"
-  },
   "delete": "Excluir",
   "@delete": {
     "description": "Generic delete button label"
@@ -177,10 +145,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumServerNotUsed": "Não usado",
-  "@electrumServerNotUsed": {
-    "description": "Status text for disabled servers"
-  },
   "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
   "@electrumRetryCountEmptyError": {
     "description": "Validation error for empty Retry Count field"
@@ -196,10 +160,6 @@
   "electrumDeleteFailedError": "Falhado para excluir servidor personalizado",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
-  },
-  "electrumDeleteServerTitle": "Excluir servidor personalizado",
-  "@electrumDeleteServerTitle": {
-    "description": "Delete server dialog title"
   },
   "torSettingsDescConnecting": "Criação Conexão do Tor",
   "@torSettingsDescConnecting": {
@@ -255,10 +215,6 @@
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
   },
-  "electrumDefaultServers": "Servidores padrão",
-  "@electrumDefaultServers": {
-    "description": "Section header for default servers list"
-  },
   "mempoolCustomServerUrlEmpty": "Digite uma URL do servidor",
   "@mempoolCustomServerUrlEmpty": {
     "description": "Error message when server URL is empty"
@@ -274,14 +230,6 @@
   "torSettingsProxyPort": "Porta SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumDefaultServersInfo": "Para proteger sua privacidade, os servidores padrão não são usados quando os servidores personalizados são configurados.",
-  "@electrumDefaultServersInfo": {
-    "description": "Info message explaining default servers behavior"
-  },
-  "electrumDelete": "Excluir",
-  "@electrumDelete": {
-    "description": "Delete button label in delete dialog"
   },
   "electrumStopGapEmptyError": "O Gap não pode estar vazio",
   "@electrumStopGapEmptyError": {
@@ -307,10 +255,6 @@
   "@electrumTimeout": {
     "description": "Timeout field label and hint in advanced options"
   },
-  "electrumCustomServers": "Servidores personalizados",
-  "@electrumCustomServers": {
-    "description": "Section header for custom servers list"
-  },
   "electrumSaveFailedError": "Falhado para salvar opções avançadas",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -318,15 +262,6 @@
   "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumDeleteConfirmation": "Tem a certeza de que deseja excluir este servidor?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "description": "Confirmation message for server deletion",
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
   },
   "statusCheckTitle": "Status",
   "@statusCheckTitle": {
@@ -340,17 +275,9 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumDeletePrivacyNotice": "Aviso de privacidade:\n\nUsar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP com suas transações. Ao excluir seu último servidor personalizado, você estará se conectando a um servidor BullBitcoin.\n.\n",
-  "@electrumDeletePrivacyNotice": {
-    "description": "Privacy notice shown when deleting last custom server"
-  },
   "electrumTimeoutEmptyError": "O timeout não pode estar vazio",
   "@electrumTimeoutEmptyError": {
     "description": "Validation error for empty Timeout field"
-  },
-  "electrumNetworkBitcoin": "Bitcoin",
-  "@electrumNetworkBitcoin": {
-    "description": "Bitcoin network tab label"
   },
   "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
   "@electrumRetryCountNegativeError": {
@@ -372,14 +299,6 @@
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
   },
-  "mempoolSettingsCustomServer": "Servidor personalizado",
-  "@mempoolSettingsCustomServer": {
-    "description": "Label for custom mempool server section"
-  },
-  "mempoolSettingsTitle": "Servidor de Mempool",
-  "@mempoolSettingsTitle": {
-    "description": "Title for mempool settings screen"
-  },
   "mempoolSettingsDefaultServer": "Servidor padrão",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
@@ -390,12 +309,7 @@
   },
   "electrumStopGapHighWarning": "Valores altos de stop gap aumentam significativamente o tempo de sincronização. Mantenha o aplicativo aberto em primeiro plano até a sincronização ser concluída — colocá-lo em segundo plano pode interrompê-la.",
   "mempoolErrorInvalidUrl": "URL do servidor inválido. Insira um domínio ou endereço IP válido.",
-  "mempoolServerStatusOnline": "Online",
-  "mempoolServerStatusOffline": "Offline",
-  "mempoolServerStatusChecking": "Verificando...",
-  "mempoolServerStatusUnknown": "Desconhecido",
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
-  "mempoolCustomServerInfoDescription": "Servidores mempool são usados para estimar taxas e abrir o explorador de blocos ao visualizar detalhes de transações.",
   "mempoolCustomServerUseSsl": "Usar SSL",
   "mempoolCustomServerSslAutoDetected": "(Detectado automaticamente)",
   "mempoolCustomServerSslHelpText": "Para servidores locais (.local, IPs privados) e Tor (.onion), o SSL costuma ficar desativado. IPs públicos e domínios devem usar SSL.",
@@ -428,8 +342,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Sem internet ou rede censurada",
   "torSettingsDescNoInternetOrBlocked": "Esta rede não tem acesso à internet ou bloqueia o Tor.",
   "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu se conectar ao proxy SOCKS5 configurado.",
-  "serverEncrypted": "Criptografado",
-  "serverUnencrypted": "Não criptografado",
   "torSettingsOptions": "Configurações",
   "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
   "torSettingsProxySelected": "Selecionado",
@@ -457,9 +369,6 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor padrão da Bull Bitcoin",
   "onionEditFailed": "Insira um endereço .onion válido e tente novamente.",
-  "networkServersInUse": "Em uso",
-  "networkServerDefault": "Padrão",
-  "electrumServersIntro": "Sua carteira sincroniza por meio destes servidores. Adicione o seu para não depender dos nossos.",
   "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
   "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }

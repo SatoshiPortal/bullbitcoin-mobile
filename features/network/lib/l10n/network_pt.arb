@@ -1,10 +1,8 @@
 {
   "torSettingsPortHint": "9050",
   "electrumTimeoutPositiveError": "O tempo limite deve ser positivo",
-  "mempoolSettingsCustomServer": "Servidor personalizado",
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
-  "electrumTitle": "Configurações do servidor Electrum",
   "save": "Salvar",
   "electrumTimeoutWarning": "Seu timeout ({timeoutValue} segundos) é menor do que o valor recomendado ({recommended} segundos) para este Stop Gap.",
   "@electrumTimeoutWarning": {
@@ -17,18 +15,14 @@
       }
     }
   },
-  "electrumNetworkLiquid": "Líquido",
   "electrumEmptyFieldError": "Este campo não pode estar vazio",
-  "electrumServerOnline": "Online",
   "torSettingsStatusConnected": "O Tor está pronto",
   "statusCheckUnknown": "Desconhecido",
   "mempoolCustomServerBottomSheetDescription": "Digite a URL do seu servidor de mempool personalizado. O servidor será validado antes de salvar.",
   "electrumAddCustomServer": "Adicionar Servidor Personalizado",
-  "mempoolSettingsTitle": "Servidor de Mempool",
   "torSettingsConnectionStatus": "Ligação",
   "torSettingsPortValidationEmpty": "Digite um número de porta",
   "statusCheckOffline": "Offline",
-  "mempoolCustomServerDeleteMessage": "Tem a certeza de que deseja excluir este servidor de mempool personalizado? O servidor padrão será usado em vez disso.",
   "electrumValidateDomain": "Validar domínio",
   "electrumInvalidRetryError": "Inválido Retry Valor da contagem: {value}",
   "@electrumInvalidRetryError": {
@@ -50,10 +44,7 @@
     }
   },
   "electrumAdvancedOptions": "Opções avançadas",
-  "electrumCancel": "Cancelar",
-  "mempoolCustomServerDeleteTitle": "Excluir Servidor Personalizado?",
   "electrumStopGap": "Pára com o Gap",
-  "electrumServerOffline": "Offline",
   "electrumStopGapTooHighError": "Pare Gap parece muito alto. (Max. {maxStopGap})",
   "@electrumStopGapTooHighError": {
     "placeholders": {
@@ -70,7 +61,6 @@
       }
     }
   },
-  "electrumDragToReorder": "Prima sem soltar um servidor e arraste-o para alterar a sua prioridade.",
   "electrumInvalidStopGapError": "Paragem inválida Valor Gap: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -93,7 +83,6 @@
   "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Fechar",
-  "electrumServerNotUsed": "Não usado",
   "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
   "torSettingsPortValidationInvalid": "Digite um número válido",
   "electrumDeleteFailedError": "Falhado para excluir servidor personalizado",
@@ -104,7 +93,6 @@
       }
     }
   },
-  "electrumDeleteServerTitle": "Excluir servidor personalizado",
   "torSettingsSaveButton": "Salvar",
   "electrumMainnet": "Principal",
   "statusCheckLastChecked": "Última verificação: {time}",
@@ -132,11 +120,9 @@
     }
   },
   "electrumUnknownError": "Um erro ocorreu",
-  "electrumDefaultServers": "Servidores padrão",
   "mempoolCustomServerUrlEmpty": "Digite uma URL do servidor",
   "electrumFormatError": "Use o formato host:port (por exemplo, example.com:50001)",
   "cancel": "Cancelar",
-  "electrumDefaultServersInfo": "Para proteger sua privacidade, os servidores padrão não são usados quando os servidores personalizados são configurados.",
   "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
   "torSettingsProxyPort": "Porta SOCKS5",
   "electrumAddServer": "Adicionar Servidor",
@@ -150,27 +136,15 @@
     }
   },
   "torSettingsStatusConnecting": "Conectando...",
-  "electrumDeletePrivacyNotice": "Aviso de privacidade:\n\nUsar seu próprio nó garante que nenhum terceiro pode vincular seu endereço IP com suas transações. Ao excluir seu último servidor personalizado, você estará se conectando a um servidor BullBitcoin.\n.\n",
-  "electrumDelete": "Excluir",
   "statusCheckTitle": "Estado",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "doneButton": "Feito",
-  "electrumNetworkBitcoin": "Bitcoin",
   "electrumInvalidNumberError": "Insira um número válido",
   "electrumRetryCount": "Contagem de Restrições",
-  "electrumCustomServers": "Servidores personalizados",
   "electrumTimeout": "Timeout (segundos)",
   "electrumSaveFailedError": "Falhado para salvar opções avançadas",
   "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
   "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
-  "electrumDeleteConfirmation": "Tem a certeza de que deseja excluir este servidor?\n\n{serverUrl}",
-  "@electrumDeleteConfirmation": {
-    "placeholders": {
-      "serverUrl": {
-        "type": "String"
-      }
-    }
-  },
   "torSettingsTitle": "Configurações do Tor",
   "electrumEnableSsl": "Habilitar SSL",
   "torSettingsPortValidationRange": "O porto deve estar entre 1 e 65535",
@@ -191,12 +165,7 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "mempoolServerStatusOnline": "Online",
-  "mempoolServerStatusOffline": "Offline",
-  "mempoolServerStatusChecking": "Verificando...",
-  "mempoolServerStatusUnknown": "Desconhecido",
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
-  "mempoolCustomServerInfoDescription": "Os servidores mempool são usados para estimativa de taxas e para abrir o explorador de blocos ao visualizar detalhes da transação.",
   "mempoolCustomServerUseSsl": "Usar SSL",
   "mempoolCustomServerSslAutoDetected": "(Detectado automaticamente)",
   "mempoolCustomServerSslHelpText": "Para servidores locais (.local, IPs privados) e Tor (.onion), SSL geralmente está desabilitado. IPs públicos e domínios devem usar SSL.",
@@ -231,8 +200,6 @@
   "torSettingsStatusNoInternetOrBlocked": "Sem internet ou rede censurada",
   "torSettingsDescNoInternetOrBlocked": "Esta rede não tem acesso à internet ou bloqueia o Tor.",
   "torSettingsExternalProxyUnavailableDescription": "O Bull não conseguiu ligar-se ao proxy SOCKS5 configurado.",
-  "serverEncrypted": "Encriptado",
-  "serverUnencrypted": "Não encriptado",
   "torSettingsOptions": "Definições",
   "torSettingsExternalProxyTitle": "Proxy externo (Orbot)",
   "torSettingsProxySelected": "Selecionado",
@@ -260,9 +227,6 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
   "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente.",
-  "networkServersInUse": "Em uso",
-  "networkServerDefault": "Predefinido",
-  "electrumServersIntro": "A sua carteira sincroniza através destes servidores. Adicione o seu para não depender dos nossos.",
   "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
   "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }
