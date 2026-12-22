@@ -17,6 +17,9 @@ const _manifests = [
 /// SDK's version: their `___chkstk_darwin` stack probes then fail to resolve at
 /// link time.
 Map<String, String> _cargoEnvironment(BuildInput input) {
+  // Flutter also runs the hook for passes that build no code assets, where
+  // reading `config.code` throws; the builder skips those passes itself.
+  if (!input.config.buildCodeAssets) return const {};
   final code = input.config.code;
   if (code.targetOS != OS.iOS) return const {};
   final version = code.iOS.deploymentVersion;
