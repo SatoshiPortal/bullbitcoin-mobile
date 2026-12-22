@@ -55,7 +55,7 @@ void main() {
       (api) => api.claimBtcReverseSwap(
         swapId: 's',
         claimAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
       ),
     ),
@@ -64,7 +64,7 @@ void main() {
       (api) => api.claimLBtcReverseSwap(
         swapId: 's',
         claimAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
       ),
     ),
@@ -105,7 +105,7 @@ void main() {
       (api) => api.claimBtcToLbtcChainSwap(
         swapId: 's',
         claimLiquidAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
         counterpartyElectrum: counterpartyElectrum,
       ),
@@ -115,7 +115,7 @@ void main() {
       (api) => api.claimLbtcToBtcChainSwap(
         swapId: 's',
         claimBitcoinAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
         counterpartyElectrum: counterpartyElectrum,
       ),

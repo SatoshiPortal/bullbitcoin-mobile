@@ -234,6 +234,7 @@ void main() {
     registerFallbackValue(SwapType.liquidToBitcoin);
     registerFallbackValue(LiquidNetwork.mainnet);
     registerFallbackValue(SwapDirection.liquidToBitcoin);
+    registerFallbackValue(const frb.TxFee.relative(1));
     Future<Swap> swapWrite() async => throw UnimplementedError();
     Future<void> voidWrite() async {}
     registerFallbackValue(swapWrite);
@@ -653,17 +654,23 @@ void main() {
   });
 
   group('claim', () {
+    final signedClaim = frb.ClaimTx(
+      txHex: 'claim-hex',
+      feeSat: BigInt.from(900),
+      preimageSent: false,
+    );
+
     void stubClaimBroadcast() {
       when(
         () => boltz.claimLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
+          fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
-      ).thenAnswer((_) async => 'claim-hex');
+      ).thenAnswer((_) async => signedClaim);
       when(
         () => boltz.broadcastChainSwapClaim(
           swapId: any(named: 'swapId'),
@@ -674,18 +681,18 @@ void main() {
       ).thenAnswer((_) async => 'claim-txid');
     }
 
-    int claimedFee() =>
+    frb.TxFee claimedFee() =>
         verify(
               () => boltz.claimLbtcToBtcChainSwap(
                 swapId: any(named: 'swapId'),
                 claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-                absoluteFees: captureAny(named: 'absoluteFees'),
+                fee: captureAny(named: 'fee'),
                 tryCooperate: any(named: 'tryCooperate'),
                 counterpartyElectrum: any(named: 'counterpartyElectrum'),
                 electrum: any(named: 'electrum'),
               ),
             ).captured.single
-            as int;
+            as frb.TxFee;
 
     test('pays the live fee over the stored creation-time quote', () async {
       when(
@@ -710,10 +717,10 @@ void main() {
           'claim-txid',
         ),
       );
-      expect(claimedFee(), 900);
+      expect(claimedFee(), const frb.TxFee.relative(900 / 200));
     });
 
-    test('prices the script-path fallback on its own size', () async {
+    test('prices both attempts on the script-path size', () async {
       when(
         () => boltz.getChainClaimTxSize(
           swapId: any(named: 'swapId'),
@@ -736,7 +743,7 @@ void main() {
         () => boltz.claimLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
+          fee: any(named: 'fee'),
           tryCooperate: true,
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
@@ -746,12 +753,12 @@ void main() {
         () => boltz.claimLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
+          fee: any(named: 'fee'),
           tryCooperate: false,
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
-      ).thenAnswer((_) async => 'claim-hex');
+      ).thenAnswer((_) async => signedClaim);
       when(
         () => boltz.broadcastChainSwapClaim(
           swapId: any(named: 'swapId'),
@@ -761,24 +768,80 @@ void main() {
         ),
       ).thenAnswer((_) async => 'claim-txid');
 
-      await repo(fastest: 1).claim(chainSwap(status: 'claimable'));
+      await repo(fastest: 600).claim(chainSwap(status: 'claimable'));
 
-      verify(
-        () => boltz.claimLbtcToBtcChainSwap(
+      for (final cooperative in [true, false]) {
+        verify(
+          () => boltz.claimLbtcToBtcChainSwap(
+            swapId: any(named: 'swapId'),
+            claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+            fee: const frb.TxFee.relative(600 / 300),
+            tryCooperate: cooperative,
+            counterpartyElectrum: any(named: 'counterpartyElectrum'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).called(1);
+      }
+      verifyNever(
+        () => boltz.getChainClaimTxSize(
           swapId: any(named: 'swapId'),
-          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: 300,
-          tryCooperate: false,
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: true,
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
-      ).called(1);
+      );
     });
 
-    for (final message in [
-      'No Bitcoin UTXO detected for this script',
-      'Bitcoin lockup not yet confirmed for this script',
-    ]) {
+    test('a reached lockup timeout is not reported as an outage', () async {
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 200);
+      when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: any(named: 'isClaim'),
+        ),
+      ).thenAnswer((_) async => []);
+      when(
+        () => boltz.claimLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+          fee: any(named: 'fee'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(
+        BoltzApiException(
+          kind: 'LockupTimeoutReached',
+          message: 'Lockup timeout has been reached',
+        ),
+      );
+
+      final result = await repo(fastest: 1)
+          .claim(chainSwap(status: 'claimable'));
+
+      expect(
+        result,
+        isA<Err<String, SwapsFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SwapsUnexpectedFailure>(),
+        ),
+      );
+    });
+
+    for (final kind in ['LockupNotVisible', 'LockupNotConfirmed']) {
       void stubClaimSetup() {
         when(
           () => boltz.getChainClaimTxSize(
@@ -801,18 +864,18 @@ void main() {
       }
 
       test('a lockup not on the server yet is confirmed on the script path '
-          '($message)', () async {
+          '($kind)', () async {
         stubClaimSetup();
         when(
           () => boltz.claimLbtcToBtcChainSwap(
             swapId: any(named: 'swapId'),
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            absoluteFees: any(named: 'absoluteFees'),
+            fee: any(named: 'fee'),
             tryCooperate: any(named: 'tryCooperate'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
-        ).thenThrow(Exception(message));
+        ).thenThrow(BoltzApiException(kind: kind, message: kind));
 
         await expectLater(
           repo(fastest: 1).claim(chainSwap(status: 'claimable')),
@@ -823,7 +886,7 @@ void main() {
           () => boltz.claimLbtcToBtcChainSwap(
             swapId: any(named: 'swapId'),
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            absoluteFees: any(named: 'absoluteFees'),
+            fee: any(named: 'fee'),
             tryCooperate: false,
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
@@ -832,28 +895,35 @@ void main() {
       });
 
       test('a cooperative reply claiming no lockup cannot stop the script-path '
-          'claim ($message)', () async {
+          'claim ($kind)', () async {
         stubClaimSetup();
         when(
           () => boltz.claimLbtcToBtcChainSwap(
             swapId: any(named: 'swapId'),
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            absoluteFees: any(named: 'absoluteFees'),
+            fee: any(named: 'fee'),
             tryCooperate: true,
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
-        ).thenThrow(Exception('HTTP Status Not Success: 400, $message'));
+        ).thenThrow(
+          BoltzApiException(
+            kind: preimageSentKind,
+            causeKind: 'HTTPStatusNotSuccess',
+            statusCode: 400,
+            message: 'HTTP Status Not Success: 400, $kind',
+          ),
+        );
         when(
           () => boltz.claimLbtcToBtcChainSwap(
             swapId: any(named: 'swapId'),
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            absoluteFees: any(named: 'absoluteFees'),
+            fee: any(named: 'fee'),
             tryCooperate: false,
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
-        ).thenAnswer((_) async => 'claim-hex');
+        ).thenAnswer((_) async => signedClaim);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -894,7 +964,7 @@ void main() {
         await repo(fastest: 900)
             .claim(chainSwap(status: 'claimable', claimFees: 300));
 
-        expect(claimedFee(), 300);
+        expect(claimedFee(), frb.TxFee.absolute(BigInt.from(300)));
       },
     );
 
@@ -912,7 +982,7 @@ void main() {
         () => boltz.claimLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
+          fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
@@ -1158,7 +1228,7 @@ void main() {
         () => boltz.claimLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-          absoluteFees: any(named: 'absoluteFees'),
+          fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
@@ -1804,9 +1874,8 @@ void main() {
         (_) async => [storedChain(keyIndex: localTop, recovered: rescued)],
       );
       when(
-        () =>
-            boltz.restoreSwapIndex(swapMasterKey: any(named: 'swapMasterKey')),
-      ).thenAnswer((_) async => -1);
+        () => boltz.nextSwapIndex(swapMasterKey: any(named: 'swapMasterKey')),
+      ).thenAnswer((_) async => 0);
       when(
         () => boltz.swapMasterKeyReady(
           walletFingerprint: any(named: 'walletFingerprint'),
@@ -1896,9 +1965,8 @@ void main() {
     test('an unset counter seeds past a higher remote index', () async {
       stubCreation(storedCounter: null, localTop: 7);
       when(
-        () =>
-            boltz.restoreSwapIndex(swapMasterKey: any(named: 'swapMasterKey')),
-      ).thenAnswer((_) async => 20);
+        () => boltz.nextSwapIndex(swapMasterKey: any(named: 'swapMasterKey')),
+      ).thenAnswer((_) async => 21);
 
       expect(await createAndCaptureIndex(), 21);
       verify(() => storage.reserveSwapKeyIndex('f00dbabe', 2, 21)).called(1);
@@ -1920,9 +1988,7 @@ void main() {
 
         expect(created, isA<Err<ChainSwap, SwapsFailure>>());
         verifyNever(
-          () => boltz.restoreSwapIndex(
-            swapMasterKey: any(named: 'swapMasterKey'),
-          ),
+          () => boltz.nextSwapIndex(swapMasterKey: any(named: 'swapMasterKey')),
         );
         verifyNever(() => storage.reserveSwapKeyIndex(any(), any(), any()));
       },

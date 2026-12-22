@@ -19,8 +19,6 @@ import 'package:swaps/src/data/models/swap_tx_outspend_model.dart';
 import 'package:swaps/src/data/swap_status_mapper.dart';
 import 'package:swaps/src/data/models/boltz_network.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
-import 'package:swaps/src/domain/entities/restored_swap.dart'
-    show RescueLockupAmounts;
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_server.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
@@ -48,6 +46,34 @@ BoltzWebSocket _createBoltzWebSocket(
   onDone: onDone,
   onError: onError,
 );
+
+BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
+  kind: error.kind,
+  message: error.message,
+  causeKind: error.causeKind,
+  statusCode: error.status,
+);
+
+/// [blob] with the mark that a cooperative claim failed after the preimage
+/// went to Boltz: the binding then never claims the swap cooperatively
+/// again, and still claims it past the lockup timeout.
+String blobWithPreimageSent(String blob) {
+  final swap = jsonDecode(blob) as Map<String, dynamic>;
+  swap['preimage_sent'] = true;
+  return jsonEncode(swap);
+}
+
+bool preimageSentIn(String? blob) {
+  if (blob == null) return false;
+  try {
+    return switch (jsonDecode(blob)) {
+      {'preimage_sent': true} => true,
+      _ => false,
+    };
+  } on FormatException {
+    return false;
+  }
+}
 
 /// [blob] with its Boltz address replaced by [current] when both name the
 /// same server, credentials aside. A swap keeps the address it was created
@@ -189,13 +215,66 @@ class BoltzDatasource {
   /// Resolves the row first, including ambiguity, then reads key material only
   /// from its network. A keychain failure can never fall through to the other
   /// chain and a duplicate provider id cannot select an arbitrary blob.
-  Future<ChainSwap> _requireChainSwap(String swapId) async {
+  Future<ChainSwap> _requireChainSwap(String swapId) async =>
+      (await _requireStoredChainSwap(swapId)).$2;
+
+  Future<(Network, ChainSwap)> _requireStoredChainSwap(String swapId) async {
     final model = await _boltzStore.fetchUnique(_networks, swapId);
     if (model == null) {
       throw SwapsException('chain swap $swapId is not stored');
     }
-    return fetchChainSwap(model.networkObject, swapId);
+    final network = model.networkObject;
+    return (network, await fetchChainSwap(network, swapId));
   }
+
+  /// Runs a claim and, when its cooperative attempt failed after the preimage
+  /// went to Boltz, records that on the stored swap before anything else
+  /// happens: from then on the swap is only claimed on the script path.
+  Future<ClaimTx> _recordingPreimageSent(
+    Network network,
+    String swapId,
+    Future<ClaimTx> Function() claim,
+  ) async {
+    try {
+      final signed = await claim();
+      if (signed.preimageSent) {
+        // The claim is signed: a failed write must not keep it from going
+        // out, and the swap is settled once it confirms.
+        try {
+          await _recordPreimageSent(network, swapId);
+        } catch (e) {
+          swapsLog.severe(
+            '[Boltz] could not record that $swapId sent its preimage',
+            error: e,
+          );
+        }
+      }
+      return signed;
+    } on BoltzError catch (e) {
+      if (e.kind == preimageSentKind) {
+        try {
+          await _recordPreimageSent(network, swapId);
+        } catch (write) {
+          swapsLog.severe(
+            '[Boltz] could not record that $swapId sent its preimage',
+            error: write,
+          );
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _recordPreimageSent(Network network, String swapId) =>
+      _boltzStore.mutate(network, swapId, () async {
+        final blob = await _boltzStore.storedSwapBlob(network, swapId);
+        if (blob == null || preimageSentIn(blob)) return;
+        await _boltzStore.storeSwapBlob(
+          network,
+          swapId,
+          blobWithPreimageSent(blob),
+        );
+      });
 
   /// A stored blob as this datasource reads it: pointed at the server it talks
   /// to now. The rule lives on the instance, so an engine that is built and
@@ -274,7 +353,7 @@ class BoltzDatasource {
           _chainFeesFetchedAt = DateTime.now();
       }
     } on BoltzError catch (e) {
-      throw BoltzApiException(kind: e.kind, message: e.message);
+      throw boltzApiException(e);
     }
   }
 
@@ -508,16 +587,44 @@ class BoltzDatasource {
     boltzUrl: _httpsUrl,
   );
 
-  // Highest swap-key index boltz has on record for this wallet's xpub, or -1
-  // when it knows of none.
-  Future<int> restoreSwapIndex({
+  /// The first swap-key index after every one Boltz has a swap for with this
+  /// wallet's swap key, or 0 when it has none.
+  Future<int> nextSwapIndex({required SwapMasterKeyModel swapMasterKey}) async {
+    try {
+      final next = await boltz.nextSwapIndex(
+        swapMasterKey: swapMasterKey.requireEnvironment(environment).toBoltz(),
+        boltzUrl: _httpsUrl,
+      );
+      return next.toInt();
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
+    }
+  }
+
+  /// Sats in Boltz's lockup of a restored reverse or chain swap, read through
+  /// the user's own Electrum servers on the swap Boltz's restore entry
+  /// rebuilds. Null while the lockup is not visible or not confirmed yet,
+  /// and once it is spent.
+  Future<int?> restoredServerLockupAmount({
     required SwapMasterKeyModel swapMasterKey,
+    required String swapId,
+    required ElectrumConnection btcElectrum,
+    required ElectrumConnection lbtcElectrum,
   }) async {
-    final highest = await boltz.restoreSwapIndex(
-      swapMasterKey: swapMasterKey.requireEnvironment(environment).toBoltz(),
-      boltzUrl: _httpsUrl,
-    );
-    return highest.toInt();
+    try {
+      final amount = await boltz.restoredServerLockupAmount(
+        swapMasterKey: swapMasterKey.requireEnvironment(environment).toBoltz(),
+        boltzUrl: _httpsUrl,
+        swapId: swapId,
+        btcElectrumUrl: btcElectrum.url,
+        lbtcElectrumUrl: lbtcElectrum.url,
+        btcElectrumSettings: _electrumOverride(btcElectrum),
+        lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
+      );
+      return amount?.toInt();
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
+    }
   }
 
   Future<String?> chainSwapUserLockupTxid(ChainSwap swap) async {
@@ -528,42 +635,22 @@ class BoltzDatasource {
     }
   }
 
-  Future<int?> btcLnLockupAmount(
-    BtcLnSwap swap,
-    ElectrumConnection electrum,
-  ) async =>
-      (await swap.lockupAmount(electrumSettings: _electrumOverride(electrum)))
-          ?.toInt();
-
-  Future<int?> lbtcLnLockupAmount(
-    LbtcLnSwap swap,
-    ElectrumConnection electrum,
-  ) async =>
-      (await swap.lockupAmount(electrumSettings: _electrumOverride(electrum)))
-          ?.toInt();
-
-  Future<RescueLockupAmounts> chainLockupAmounts(
+  /// Sats in the largest output at the user's own lockup address of a chain
+  /// swap, or null while none is visible or when it cannot be read.
+  Future<int?> chainOwnLockupAmount(
     ChainSwap swap, {
     required ElectrumConnection btcElectrum,
     required ElectrumConnection lbtcElectrum,
   }) async {
-    final provider = await swap.serverLockupAmount(
-      btcElectrumSettings: _electrumOverride(btcElectrum),
-      lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
-    );
-    BigInt? own;
     try {
-      own = await swap.userLockupAmount(
+      final own = await swap.userLockupAmount(
         btcElectrumSettings: _electrumOverride(btcElectrum),
         lbtcElectrumSettings: _electrumOverride(lbtcElectrum),
       );
+      return own?.toInt();
     } on BoltzError {
-      own = null;
+      return null;
     }
-    return RescueLockupAmounts(
-      providerLockupSat: provider?.toInt(),
-      ownLockupSat: own?.toInt(),
-    );
   }
 
   // REVERSE SWAPS
@@ -633,39 +720,34 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
   }
 
-  Future<String> claimBtcReverseSwap({
+  Future<ClaimTx> claimBtcReverseSwap({
     required String swapId,
     required String claimAddress,
-    required int absoluteFees,
+    required TxFee fee,
     required bool tryCooperate,
     ElectrumConnection? electrum,
   }) async {
     try {
       final btcLnSwap = await fetchBtcLnSwap(swapId);
       effectAdmission?.call();
-
-      return await btcLnSwap.claim(
-        outAddress: claimAddress,
-        minerFee: TxFee.absolute(BigInt.from(absoluteFees)),
-        tryCooperate: tryCooperate,
-        electrumSettings: _electrumOverride(electrum),
+      return await _recordingPreimageSent(
+        _swapNetwork(isLiquid: false),
+        swapId,
+        () => btcLnSwap.claim(
+          outAddress: claimAddress,
+          minerFee: fee,
+          tryCooperate: tryCooperate,
+          electrumSettings: _electrumOverride(electrum),
+        ),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -739,39 +821,34 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
   }
 
-  Future<String> claimLBtcReverseSwap({
+  Future<ClaimTx> claimLBtcReverseSwap({
     required String swapId,
     required String claimAddress,
-    required int absoluteFees,
+    required TxFee fee,
     required bool tryCooperate,
     ElectrumConnection? electrum,
   }) async {
     try {
       final lbtcLnSwap = await fetchLbtcLnSwap(swapId);
       effectAdmission?.call();
-
-      return await lbtcLnSwap.claim(
-        outAddress: claimAddress,
-        minerFee: TxFee.absolute(BigInt.from(absoluteFees)),
-        tryCooperate: tryCooperate,
-        electrumSettings: _electrumOverride(electrum),
+      return await _recordingPreimageSent(
+        _swapNetwork(isLiquid: true),
+        swapId,
+        () => lbtcLnSwap.claim(
+          outAddress: claimAddress,
+          minerFee: fee,
+          tryCooperate: tryCooperate,
+          electrumSettings: _electrumOverride(electrum),
+        ),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -790,12 +867,8 @@ class BoltzDatasource {
               signedHex: signedTxHex,
               electrumSettings: _electrumOverride(electrum),
             ));
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -814,12 +887,8 @@ class BoltzDatasource {
               signedHex: signedTxHex,
               electrumSettings: _electrumOverride(electrum),
             ));
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -892,11 +961,7 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
@@ -972,11 +1037,7 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
@@ -987,12 +1048,8 @@ class BoltzDatasource {
       final btcLnSwap = await fetchBtcLnSwap(swapId);
       effectAdmission?.call();
       return await btcLnSwap.coopCloseSubmarine();
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1002,12 +1059,8 @@ class BoltzDatasource {
       effectAdmission?.call();
       await lbtcLnSwap.coopCloseSubmarine();
       return;
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1027,12 +1080,8 @@ class BoltzDatasource {
         tryCooperate: tryCooperate,
         electrumSettings: _electrumOverride(electrum),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1052,12 +1101,8 @@ class BoltzDatasource {
         tryCooperate: tryCooperate,
         electrumSettings: _electrumOverride(electrum),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1065,12 +1110,8 @@ class BoltzDatasource {
     try {
       final btcLnSwap = await fetchBtcLnSwap(swapId);
       return await btcLnSwap.getPreimage();
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1078,12 +1119,8 @@ class BoltzDatasource {
     try {
       final lbtcLnSwap = await fetchLbtcLnSwap(swapId);
       return await lbtcLnSwap.getPreimage();
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1160,11 +1197,7 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
@@ -1242,11 +1275,7 @@ class BoltzDatasource {
     } catch (e, stackTrace) {
       if (e is Error) rethrow;
       Error.throwWithStackTrace(
-        attempt.classify(
-          e is BoltzError
-              ? BoltzApiException(kind: e.kind, message: e.message)
-              : e,
-        ),
+        attempt.classify(e is BoltzError ? boltzApiException(e) : e),
         stackTrace,
       );
     }
@@ -1283,68 +1312,64 @@ class BoltzDatasource {
               electrumSettings: _electrumOverride(electrum),
             ));
       return txId;
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
-  Future<String> claimBtcToLbtcChainSwap({
+  Future<ClaimTx> claimBtcToLbtcChainSwap({
     required String swapId,
     required String claimLiquidAddress,
-    required int absoluteFees,
+    required TxFee fee,
     required bool tryCooperate,
     required ElectrumConnection counterpartyElectrum,
     ElectrumConnection? electrum,
   }) async {
     try {
-      final chainSwap = await _requireChainSwap(swapId);
+      final (network, chainSwap) = await _requireStoredChainSwap(swapId);
       effectAdmission?.call();
       // The claim spends the server lockup on the RECEIVING chain (Liquid).
-      return await chainSwap.claim(
-        outAddress: claimLiquidAddress,
-        minerFee: TxFee.absolute(BigInt.from(absoluteFees)),
-        tryCooperate: tryCooperate,
-        btcElectrumSettings: _electrumOverride(counterpartyElectrum),
-        lbtcElectrumSettings: _electrumOverride(electrum),
+      return await _recordingPreimageSent(
+        network,
+        swapId,
+        () => chainSwap.claim(
+          outAddress: claimLiquidAddress,
+          minerFee: fee,
+          tryCooperate: tryCooperate,
+          btcElectrumSettings: _electrumOverride(counterpartyElectrum),
+          lbtcElectrumSettings: _electrumOverride(electrum),
+        ),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
-  Future<String> claimLbtcToBtcChainSwap({
+  Future<ClaimTx> claimLbtcToBtcChainSwap({
     required String swapId,
     required String claimBitcoinAddress,
-    required int absoluteFees,
+    required TxFee fee,
     required bool tryCooperate,
     required ElectrumConnection counterpartyElectrum,
     ElectrumConnection? electrum,
   }) async {
     try {
-      final chainSwap = await _requireChainSwap(swapId);
+      final (network, chainSwap) = await _requireStoredChainSwap(swapId);
       effectAdmission?.call();
       // The claim spends the server lockup on the RECEIVING chain (Bitcoin).
-      return await chainSwap.claim(
-        outAddress: claimBitcoinAddress,
-        minerFee: TxFee.absolute(BigInt.from(absoluteFees)),
-        tryCooperate: tryCooperate,
-        btcElectrumSettings: _electrumOverride(electrum),
-        lbtcElectrumSettings: _electrumOverride(counterpartyElectrum),
+      return await _recordingPreimageSent(
+        network,
+        swapId,
+        () => chainSwap.claim(
+          outAddress: claimBitcoinAddress,
+          minerFee: fee,
+          tryCooperate: tryCooperate,
+          btcElectrumSettings: _electrumOverride(electrum),
+          lbtcElectrumSettings: _electrumOverride(counterpartyElectrum),
+        ),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1366,12 +1391,8 @@ class BoltzDatasource {
               kind: SwapTxKind.claim,
               electrumSettings: _electrumOverride(electrum),
             ));
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1394,12 +1415,8 @@ class BoltzDatasource {
         btcElectrumSettings: _electrumOverride(electrum),
         lbtcElectrumSettings: _electrumOverride(counterpartyElectrum),
       );
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1424,12 +1441,8 @@ class BoltzDatasource {
         lbtcElectrumSettings: _electrumOverride(electrum),
       );
       return signedTxHex;
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 
@@ -1505,9 +1518,11 @@ class BoltzDatasource {
     ElectrumConnection? electrum,
   }) async {
     final lnSwap = await fetchBtcLnSwap(swapId);
-    final size = await lnSwap.claimTxSize(
-      isCooperative: isCooperative,
-      electrumSettings: _electrumOverride(electrum),
+    final size = await _typed(
+      () => lnSwap.claimTxSize(
+        isCooperative: isCooperative,
+        electrumSettings: _electrumOverride(electrum),
+      ),
     );
     return size.toInt();
   }
@@ -1518,9 +1533,11 @@ class BoltzDatasource {
     ElectrumConnection? electrum,
   }) async {
     final lnSwap = await fetchLbtcLnSwap(swapId);
-    final size = await lnSwap.claimTxSize(
-      isCooperative: isCooperative,
-      electrumSettings: _electrumOverride(electrum),
+    final size = await _typed(
+      () => lnSwap.claimTxSize(
+        isCooperative: isCooperative,
+        electrumSettings: _electrumOverride(electrum),
+      ),
     );
     return size.toInt();
   }
@@ -1537,11 +1554,13 @@ class BoltzDatasource {
     final counterparty = _electrumOverride(counterpartyElectrum);
     // The claim tx spends Boltz's lockup on the RECEIVING chain.
     final claimOnLiquid = chainSwap.direction == ChainSwapDirection.btcToLbtc;
-    final size = await chainSwap.claimTxSize(
-      outAddress: claimAddress,
-      tryCooperate: isCooperative,
-      btcElectrumSettings: claimOnLiquid ? counterparty : override,
-      lbtcElectrumSettings: claimOnLiquid ? override : counterparty,
+    final size = await _typed(
+      () => chainSwap.claimTxSize(
+        outAddress: claimAddress,
+        tryCooperate: isCooperative,
+        btcElectrumSettings: claimOnLiquid ? counterparty : override,
+        lbtcElectrumSettings: claimOnLiquid ? override : counterparty,
+      ),
     );
     return size.toInt();
   }
@@ -1552,9 +1571,11 @@ class BoltzDatasource {
     ElectrumConnection? electrum,
   }) async {
     final lnSwap = await fetchLbtcLnSwap(swapId);
-    final size = await lnSwap.refundTxSize(
-      isCooperative: isCooperative,
-      electrumSettings: _electrumOverride(electrum),
+    final size = await _typed(
+      () => lnSwap.refundTxSize(
+        isCooperative: isCooperative,
+        electrumSettings: _electrumOverride(electrum),
+      ),
     );
     return size.toInt();
   }
@@ -1565,9 +1586,11 @@ class BoltzDatasource {
     ElectrumConnection? electrum,
   }) async {
     final lnSwap = await fetchBtcLnSwap(swapId);
-    final size = await lnSwap.refundTxSize(
-      isCooperative: isCooperative,
-      electrumSettings: _electrumOverride(electrum),
+    final size = await _typed(
+      () => lnSwap.refundTxSize(
+        isCooperative: isCooperative,
+        electrumSettings: _electrumOverride(electrum),
+      ),
     );
     return size.toInt();
   }
@@ -1584,13 +1607,23 @@ class BoltzDatasource {
     final counterparty = _electrumOverride(counterpartyElectrum);
     // The refund tx is built from the lockup on the SENDING chain.
     final refundOnLiquid = chainSwap.direction == ChainSwapDirection.lbtcToBtc;
-    final size = await chainSwap.refundTxSize(
-      refundAddress: refundAddress,
-      tryCooperate: isCooperative,
-      btcElectrumSettings: refundOnLiquid ? counterparty : override,
-      lbtcElectrumSettings: refundOnLiquid ? override : counterparty,
+    final size = await _typed(
+      () => chainSwap.refundTxSize(
+        refundAddress: refundAddress,
+        tryCooperate: isCooperative,
+        btcElectrumSettings: refundOnLiquid ? counterparty : override,
+        lbtcElectrumSettings: refundOnLiquid ? override : counterparty,
+      ),
     );
     return size.toInt();
+  }
+
+  Future<T> _typed<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
+    }
   }
 
   bool _swapNeedsProcessing(SwapModel swapModel) {
@@ -2032,12 +2065,8 @@ class BoltzDatasource {
       );
       final sats = (decoded.msats ~/ BigInt.from(1000)).toInt();
       return (sats, decoded.isExpired, decoded.bip21, decoded.description);
-    } catch (e) {
-      if (e is BoltzError) {
-        throw e.message;
-      } else {
-        rethrow;
-      }
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
     }
   }
 

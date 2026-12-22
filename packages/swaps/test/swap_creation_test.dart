@@ -58,6 +58,67 @@ void main() {
       );
     });
 
+    test('takes the status code the binding gives', () {
+      expect(
+        BoltzApiException(
+          kind: 'HTTPStatusNotSuccess',
+          message: 'refused',
+          statusCode: 503,
+        ).statusCode,
+        503,
+      );
+    });
+
+    test('a failure after the preimage went out is never an outage', () {
+      final preimageSent = BoltzApiException(
+        kind: preimageSentKind,
+        causeKind: 'HTTPStatusNotSuccess',
+        statusCode: 503,
+        message: 'x',
+      );
+      expect(preimageSent.preimageSent, isTrue);
+      expect(preimageSent.isUnreachable, isFalse);
+    });
+
+    test('matches a kind, or the kind a PreimageSent wraps', () {
+      const notVisible = {'LockupNotVisible'};
+      expect(
+        BoltzApiException(
+          kind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isTrue,
+      );
+      expect(
+        BoltzApiException(
+          kind: preimageSentKind,
+          causeKind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isTrue,
+      );
+      expect(
+        BoltzApiException(
+          kind: 'Generic',
+          causeKind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isFalse,
+      );
+    });
+
+    test('a reached lockup timeout is not a network failure', () {
+      expect(
+        classifySwapsFailure(
+          BoltzApiException(
+            kind: 'LockupTimeoutReached',
+            message: 'Lockup timeout has been reached',
+          ),
+        ),
+        isA<SwapsUnexpectedFailure>(),
+      );
+    });
+
     test('classifies into the creation failures', () {
       expect(
         classifySwapCreationFailure(_status("418 I'm a teapot")),

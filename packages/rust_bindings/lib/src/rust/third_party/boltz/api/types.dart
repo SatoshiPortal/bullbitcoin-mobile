@@ -7,7 +7,7 @@ import '../../../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `into`, `into`, `into`, `into`, `into`, `into`, `try_into`, `try_into`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `into`, `into`, `into`, `into`, `into`, `into`, `try_into`, `try_into`
 
 /// Helper to store a BtcSwapScript and convert to a BtcSwapScript
 class BtcSwapScriptStr {
@@ -85,6 +85,34 @@ enum Chain {
 }
 
 enum ChainSwapDirection { btcToLbtc, lbtcToBtc }
+
+/// A signed claim, not yet broadcast, and the fee it pays. `preimage_sent`
+/// is true when a cooperative attempt failed after the preimage went to
+/// Boltz and the claim was rebuilt on the script path: the swap must never
+/// claim cooperatively again.
+class ClaimTx {
+  final String txHex;
+  final BigInt feeSat;
+  final bool preimageSent;
+
+  const ClaimTx({
+    required this.txHex,
+    required this.feeSat,
+    required this.preimageSent,
+  });
+
+  @override
+  int get hashCode => txHex.hashCode ^ feeSat.hashCode ^ preimageSent.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClaimTx &&
+          runtimeType == other.runtimeType &&
+          txHex == other.txHex &&
+          feeSat == other.feeSat &&
+          preimageSent == other.preimageSent;
+}
 
 class ElectrumSettings {
   final String url;

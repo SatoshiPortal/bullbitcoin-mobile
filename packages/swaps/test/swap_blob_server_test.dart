@@ -23,6 +23,26 @@ void main() {
 
   const current = 'https://bull:new@boltz.example.com/v2';
 
+  test('a swap marked as having sent its preimage keeps everything else', () {
+    final marked = jsonDecode(
+      blobWithPreimageSent(_blob('https://boltz.example.com/v2')),
+    ) as Map<String, dynamic>;
+    expect(marked, {
+      'id': 'swap',
+      'out_amount': 50000,
+      'boltz_url': 'https://boltz.example.com/v2',
+      'preimage_sent': true,
+    });
+  });
+
+  test('reads the preimage-sent mark', () {
+    expect(preimageSentIn('{"preimage_sent":true}'), isTrue);
+    expect(preimageSentIn('{"preimage_sent":false}'), isFalse);
+    expect(preimageSentIn('{"id":"swap"}'), isFalse);
+    expect(preimageSentIn('not json'), isFalse);
+    expect(preimageSentIn(null), isFalse);
+  });
+
   test('a swap created without credentials uses the current ones', () {
     final blob = swapBlobOnServer(
       _blob('https://boltz.example.com/v2'),

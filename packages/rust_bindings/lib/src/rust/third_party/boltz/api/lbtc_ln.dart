@@ -32,6 +32,10 @@ class LbtcLnSwap {
   final String boltzUrl;
   final String? referralId;
 
+  /// Set once a cooperative claim failed after the preimage went to Boltz.
+  /// From then on the swap is only claimed on the script path.
+  final bool preimageSent;
+
   const LbtcLnSwap({
     required this.id,
     required this.kind,
@@ -48,6 +52,7 @@ class LbtcLnSwap {
     required this.electrumUrl,
     required this.boltzUrl,
     this.referralId,
+    required this.preimageSent,
   });
 
   /// Broadcast using boltz's electrum server
@@ -66,8 +71,12 @@ class LbtcLnSwap {
     electrumSettings: electrumSettings,
   );
 
-  /// Used to claim a reverse swap.
-  Future<String> claim({
+  /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
+  /// stored expected amount first; it may still be unconfirmed. A
+  /// cooperative claim that fails after the preimage went to Boltz is
+  /// rebuilt on the script path in the same call; once `preimage_sent` is
+  /// set the swap is never claimed cooperatively.
+  Future<ClaimTx> claim({
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
@@ -93,9 +102,9 @@ class LbtcLnSwap {
   /// After boltz completes a submarine swap, call this function to close the swap cooperatively using Musig.
   /// If this function is not called within ~1 hour, the swap will be closed via the script path.
   /// The benefit of a cooperative close is that the onchain footprint is smaller and makes the transaction look like a single sig tx, while the script path spend is clearly a swap tx.
-  /// Delegates to boltz-rust's validated flow, which verifies the server's
-  /// preimage against the invoice payment hash before partial-signing —
-  /// never sign a spend of the lockup without proof the invoice was paid.
+  /// The handle checks the preimage Boltz presents against the invoice and
+  /// the hashlock before partial-signing: never sign a spend of the lockup
+  /// without proof the invoice was paid.
   Future<void> coopCloseSubmarine() => BullSdk.instance.api
       .boltzApiLbtcLnLbtcLnSwapCoopCloseSubmarine(that: this);
 
@@ -110,14 +119,6 @@ class LbtcLnSwap {
   /// Get the preimage of the lightning invoice for a submarine swap
   Future<String> getPreimage() =>
       BullSdk.instance.api.boltzApiLbtcLnLbtcLnSwapGetPreimage(that: this);
-
-  /// Sats in the lockup output of this swap as the user's own Electrum
-  /// server reports it, or `None` while none is visible. Never asks Boltz.
-  Future<BigInt?> lockupAmount({ElectrumSettings? electrumSettings}) =>
-      BullSdk.instance.api.boltzApiLbtcLnLbtcLnSwapLockupAmount(
-        that: this,
-        electrumSettings: electrumSettings,
-      );
 
   // HINT: Make it `#[frb(sync)]` to let it become the default constructor of Dart class.
   /// Manually create the class. Primarily used when recovering a swap.
@@ -247,7 +248,8 @@ class LbtcLnSwap {
       blindingKey.hashCode ^
       electrumUrl.hashCode ^
       boltzUrl.hashCode ^
-      referralId.hashCode;
+      referralId.hashCode ^
+      preimageSent.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -268,5 +270,6 @@ class LbtcLnSwap {
           blindingKey == other.blindingKey &&
           electrumUrl == other.electrumUrl &&
           boltzUrl == other.boltzUrl &&
-          referralId == other.referralId;
+          referralId == other.referralId &&
+          preimageSent == other.preimageSent;
 }

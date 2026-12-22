@@ -127,6 +127,9 @@ SwapsFailure classifySwapsFailure(Object error) {
     return const SwapsStorageFailure('swap id exists on both chains');
   }
   final message = error.toString();
+  if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
+    return SwapsUnexpectedFailure(message);
+  }
   final lower = message.toLowerCase();
   if (lower.contains('no default bitcoin wallet seed')) {
     return SwapsMasterKeyUnavailableFailure(message);

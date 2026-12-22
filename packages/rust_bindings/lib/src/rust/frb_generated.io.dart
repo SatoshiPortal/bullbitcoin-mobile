@@ -333,6 +333,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   TxSimulation dco_decode_box_autoadd_tx_simulation(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -361,6 +364,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   ChainSwapFees dco_decode_chain_swap_fees(dynamic raw);
+
+  @protected
+  ClaimTx dco_decode_claim_tx(dynamic raw);
 
   @protected
   CoinSource dco_decode_coin_source(dynamic raw);
@@ -562,6 +568,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   TxOutput? dco_decode_opt_box_autoadd_tx_output(dynamic raw);
 
   @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -719,6 +728,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   TxSimulation dco_decode_tx_simulation(dynamic raw);
+
+  @protected
+  int dco_decode_u_16(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -1013,6 +1025,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1045,6 +1060,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   ChainSwapFees sse_decode_chain_swap_fees(SseDeserializer deserializer);
+
+  @protected
+  ClaimTx sse_decode_claim_tx(SseDeserializer deserializer);
 
   @protected
   CoinSource sse_decode_coin_source(SseDeserializer deserializer);
@@ -1278,6 +1296,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   TxOutput? sse_decode_opt_box_autoadd_tx_output(SseDeserializer deserializer);
 
   @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1459,6 +1480,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   TxSimulation sse_decode_tx_simulation(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -1796,6 +1820,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     final ptr = wire.cst_new_box_autoadd_tx_simulation();
     cst_api_fill_to_wire_tx_simulation(raw, ptr.ref);
     return ptr;
+  }
+
+  @protected
+  ffi.Pointer<ffi.Uint16> cst_encode_box_autoadd_u_16(int raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return wire.cst_new_box_autoadd_u_16(cst_encode_u_16(raw));
   }
 
   @protected
@@ -2226,6 +2256,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   }
 
   @protected
+  ffi.Pointer<ffi.Uint16> cst_encode_opt_box_autoadd_u_16(int? raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw == null ? ffi.nullptr : cst_encode_box_autoadd_u_16(raw);
+  }
+
+  @protected
   ffi.Pointer<ffi.Uint32> cst_encode_opt_box_autoadd_u_32(int? raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return raw == null ? ffi.nullptr : cst_encode_box_autoadd_u_32(raw);
@@ -2289,6 +2325,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   ) {
     wireObj.kind = cst_encode_String(apiObj.kind);
     wireObj.message = cst_encode_String(apiObj.message);
+    wireObj.cause_kind = cst_encode_opt_String(apiObj.causeKind);
+    wireObj.status = cst_encode_opt_box_autoadd_u_16(apiObj.status);
+    wireObj.txid = cst_encode_opt_String(apiObj.txid);
+    wireObj.vout = cst_encode_opt_box_autoadd_u_32(apiObj.vout);
+    wireObj.amount_sat = cst_encode_opt_box_autoadd_u_64(apiObj.amountSat);
+    wireObj.expected_sat = cst_encode_opt_box_autoadd_u_64(apiObj.expectedSat);
   }
 
   @protected
@@ -2507,6 +2549,7 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.electrum_url = cst_encode_String(apiObj.electrumUrl);
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
+    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -2577,6 +2620,7 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
     wireObj.blinding_key = cst_encode_String(apiObj.blindingKey);
+    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -2588,6 +2632,16 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.user_lockup = cst_encode_u_64(apiObj.userLockup);
     wireObj.user_claim = cst_encode_u_64(apiObj.userClaim);
     wireObj.server = cst_encode_u_64(apiObj.server);
+  }
+
+  @protected
+  void cst_api_fill_to_wire_claim_tx(
+    ClaimTx apiObj,
+    wire_cst_claim_tx wireObj,
+  ) {
+    wireObj.tx_hex = cst_encode_String(apiObj.txHex);
+    wireObj.fee_sat = cst_encode_u_64(apiObj.feeSat);
+    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -2707,6 +2761,7 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.electrum_url = cst_encode_String(apiObj.electrumUrl);
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
+    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -3605,6 +3660,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   int cst_encode_swap_type(SwapType raw);
 
   @protected
+  int cst_encode_u_16(int raw);
+
+  @protected
   int cst_encode_u_32(int raw);
 
   @protected
@@ -3956,6 +4014,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -3993,6 +4054,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   void sse_encode_chain_swap_fees(ChainSwapFees self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_claim_tx(ClaimTx self, SseSerializer serializer);
 
   @protected
   void sse_encode_coin_source(CoinSource self, SseSerializer serializer);
@@ -4293,6 +4357,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
@@ -4507,6 +4574,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   void sse_encode_tx_simulation(TxSimulation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
@@ -4939,6 +5009,17 @@ class BullSdkWire implements BaseWire {
   late final _cst_new_box_autoadd_tx_simulation =
       _cst_new_box_autoadd_tx_simulationPtr
           .asFunction<ffi.Pointer<wire_cst_tx_simulation> Function()>();
+
+  ffi.Pointer<ffi.Uint16> cst_new_box_autoadd_u_16(int value) {
+    return _cst_new_box_autoadd_u_16(value);
+  }
+
+  late final _cst_new_box_autoadd_u_16Ptr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Uint16> Function(ffi.Uint16)>>(
+        'frbgen_rust_bindings_cst_new_box_autoadd_u_16',
+      );
+  late final _cst_new_box_autoadd_u_16 = _cst_new_box_autoadd_u_16Ptr
+      .asFunction<ffi.Pointer<ffi.Uint16> Function(int)>();
 
   ffi.Pointer<ffi.Uint32> cst_new_box_autoadd_u_32(int value) {
     return _cst_new_box_autoadd_u_32(value);
@@ -6522,40 +6603,6 @@ class BullSdkWire implements BaseWire {
       _wire__boltz__api__btc_ln__btc_ln_swap_get_preimagePtr
           .asFunction<void Function(int, ffi.Pointer<wire_cst_btc_ln_swap>)>();
 
-  void wire__boltz__api__btc_ln__btc_ln_swap_lockup_amount(
-    int port_,
-    ffi.Pointer<wire_cst_btc_ln_swap> that,
-    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
-  ) {
-    return _wire__boltz__api__btc_ln__btc_ln_swap_lockup_amount(
-      port_,
-      that,
-      electrum_settings,
-    );
-  }
-
-  late final _wire__boltz__api__btc_ln__btc_ln_swap_lockup_amountPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.Pointer<wire_cst_btc_ln_swap>,
-            ffi.Pointer<wire_cst_electrum_settings>,
-          )
-        >
-      >(
-        'frbgen_rust_bindings_wire__boltz__api__btc_ln__btc_ln_swap_lockup_amount',
-      );
-  late final _wire__boltz__api__btc_ln__btc_ln_swap_lockup_amount =
-      _wire__boltz__api__btc_ln__btc_ln_swap_lockup_amountPtr
-          .asFunction<
-            void Function(
-              int,
-              ffi.Pointer<wire_cst_btc_ln_swap>,
-              ffi.Pointer<wire_cst_electrum_settings>,
-            )
-          >();
-
   void wire__boltz__api__btc_ln__btc_ln_swap_new(
     int port_,
     ffi.Pointer<wire_cst_list_prim_u_8_strict> id,
@@ -7353,44 +7400,6 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
-  void wire__boltz__api__chain_swap__chain_swap_server_lockup_amount(
-    int port_,
-    ffi.Pointer<wire_cst_chain_swap> that,
-    ffi.Pointer<wire_cst_electrum_settings> btc_electrum_settings,
-    ffi.Pointer<wire_cst_electrum_settings> lbtc_electrum_settings,
-  ) {
-    return _wire__boltz__api__chain_swap__chain_swap_server_lockup_amount(
-      port_,
-      that,
-      btc_electrum_settings,
-      lbtc_electrum_settings,
-    );
-  }
-
-  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_amountPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.Pointer<wire_cst_chain_swap>,
-            ffi.Pointer<wire_cst_electrum_settings>,
-            ffi.Pointer<wire_cst_electrum_settings>,
-          )
-        >
-      >(
-        'frbgen_rust_bindings_wire__boltz__api__chain_swap__chain_swap_server_lockup_amount',
-      );
-  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_amount =
-      _wire__boltz__api__chain_swap__chain_swap_server_lockup_amountPtr
-          .asFunction<
-            void Function(
-              int,
-              ffi.Pointer<wire_cst_chain_swap>,
-              ffi.Pointer<wire_cst_electrum_settings>,
-              ffi.Pointer<wire_cst_electrum_settings>,
-            )
-          >();
-
   void wire__boltz__api__chain_swap__chain_swap_to_json(
     int port_,
     ffi.Pointer<wire_cst_chain_swap> that,
@@ -7447,6 +7456,18 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_electrum_settings>,
             )
           >();
+
+  void wire__boltz__api__error__boltz_error_default(int port_) {
+    return _wire__boltz__api__error__boltz_error_default(port_);
+  }
+
+  late final _wire__boltz__api__error__boltz_error_defaultPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64)>>(
+        'frbgen_rust_bindings_wire__boltz__api__error__boltz_error_default',
+      );
+  late final _wire__boltz__api__error__boltz_error_default =
+      _wire__boltz__api__error__boltz_error_defaultPtr
+          .asFunction<void Function(int)>();
 
   void wire__boltz__api__error__boltz_error_detail(
     int port_,
@@ -7840,40 +7861,6 @@ class BullSdkWire implements BaseWire {
   late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_get_preimage =
       _wire__boltz__api__lbtc_ln__lbtc_ln_swap_get_preimagePtr
           .asFunction<void Function(int, ffi.Pointer<wire_cst_lbtc_ln_swap>)>();
-
-  void wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amount(
-    int port_,
-    ffi.Pointer<wire_cst_lbtc_ln_swap> that,
-    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
-  ) {
-    return _wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amount(
-      port_,
-      that,
-      electrum_settings,
-    );
-  }
-
-  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amountPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.Pointer<wire_cst_lbtc_ln_swap>,
-            ffi.Pointer<wire_cst_electrum_settings>,
-          )
-        >
-      >(
-        'frbgen_rust_bindings_wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amount',
-      );
-  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amount =
-      _wire__boltz__api__lbtc_ln__lbtc_ln_swap_lockup_amountPtr
-          .asFunction<
-            void Function(
-              int,
-              ffi.Pointer<wire_cst_lbtc_ln_swap>,
-              ffi.Pointer<wire_cst_electrum_settings>,
-            )
-          >();
 
   void wire__boltz__api__lbtc_ln__lbtc_ln_swap_new(
     int port_,
@@ -8299,6 +8286,38 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
+  void wire__boltz__api__restore__next_swap_index(
+    int port_,
+    ffi.Pointer<wire_cst_swap_master_key> swap_master_key,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url,
+  ) {
+    return _wire__boltz__api__restore__next_swap_index(
+      port_,
+      swap_master_key,
+      boltz_url,
+    );
+  }
+
+  late final _wire__boltz__api__restore__next_swap_indexPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_swap_master_key>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+          )
+        >
+      >('frbgen_rust_bindings_wire__boltz__api__restore__next_swap_index');
+  late final _wire__boltz__api__restore__next_swap_index =
+      _wire__boltz__api__restore__next_swap_indexPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_swap_master_key>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            )
+          >();
+
   void wire__boltz__api__restore__restore_chain_swaps(
     int port_,
     ffi.Pointer<wire_cst_swap_master_key> swap_master_key,
@@ -8413,38 +8432,6 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
-  void wire__boltz__api__restore__restore_swap_index(
-    int port_,
-    ffi.Pointer<wire_cst_swap_master_key> swap_master_key,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url,
-  ) {
-    return _wire__boltz__api__restore__restore_swap_index(
-      port_,
-      swap_master_key,
-      boltz_url,
-    );
-  }
-
-  late final _wire__boltz__api__restore__restore_swap_indexPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.Pointer<wire_cst_swap_master_key>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-          )
-        >
-      >('frbgen_rust_bindings_wire__boltz__api__restore__restore_swap_index');
-  late final _wire__boltz__api__restore__restore_swap_index =
-      _wire__boltz__api__restore__restore_swap_indexPtr
-          .asFunction<
-            void Function(
-              int,
-              ffi.Pointer<wire_cst_swap_master_key>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            )
-          >();
-
   void wire__boltz__api__restore__restore_swap_summaries(
     int port_,
     ffi.Pointer<wire_cst_swap_master_key> swap_master_key,
@@ -8476,6 +8463,60 @@ class BullSdkWire implements BaseWire {
               int,
               ffi.Pointer<wire_cst_swap_master_key>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            )
+          >();
+
+  void wire__boltz__api__restore__restored_server_lockup_amount(
+    int port_,
+    ffi.Pointer<wire_cst_swap_master_key> swap_master_key,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> swap_id,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> btc_electrum_url,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> lbtc_electrum_url,
+    ffi.Pointer<wire_cst_electrum_settings> btc_electrum_settings,
+    ffi.Pointer<wire_cst_electrum_settings> lbtc_electrum_settings,
+  ) {
+    return _wire__boltz__api__restore__restored_server_lockup_amount(
+      port_,
+      swap_master_key,
+      boltz_url,
+      swap_id,
+      btc_electrum_url,
+      lbtc_electrum_url,
+      btc_electrum_settings,
+      lbtc_electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__restore__restored_server_lockup_amountPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_swap_master_key>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__restore__restored_server_lockup_amount',
+      );
+  late final _wire__boltz__api__restore__restored_server_lockup_amount =
+      _wire__boltz__api__restore__restored_server_lockup_amountPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_swap_master_key>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_electrum_settings>,
+              ffi.Pointer<wire_cst_electrum_settings>,
             )
           >();
 
@@ -12316,13 +12357,37 @@ final class wire_cst_boltz_error extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> message;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> cause_kind;
+
+  external ffi.Pointer<ffi.Uint16> status;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
+  external ffi.Pointer<ffi.Uint32> vout;
+
+  external ffi.Pointer<ffi.Uint64> amount_sat;
+
+  external ffi.Pointer<ffi.Uint64> expected_sat;
+
   static ffi.Pointer<wire_cst_boltz_error> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> kind,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> message,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> cause_kind,
+    required ffi.Pointer<ffi.Uint16> status,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
+    required ffi.Pointer<ffi.Uint32> vout,
+    required ffi.Pointer<ffi.Uint64> amount_sat,
+    required ffi.Pointer<ffi.Uint64> expected_sat,
   }) => $allocator<wire_cst_boltz_error>()
     ..ref.kind = kind
-    ..ref.message = message;
+    ..ref.message = message
+    ..ref.cause_kind = cause_kind
+    ..ref.status = status
+    ..ref.txid = txid
+    ..ref.vout = vout
+    ..ref.amount_sat = amount_sat
+    ..ref.expected_sat = expected_sat;
 }
 
 final class wire_cst_btc_ln_swap extends ffi.Struct {
@@ -12357,6 +12422,9 @@ final class wire_cst_btc_ln_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
+
+  @ffi.Bool()
+  external bool preimage_sent;
 }
 
 final class wire_cst_btc_swap_script_str extends ffi.Struct {
@@ -12446,6 +12514,9 @@ final class wire_cst_chain_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> blinding_key;
+
+  @ffi.Bool()
+  external bool preimage_sent;
 }
 
 final class wire_cst_chain_swap_fees extends ffi.Struct {
@@ -12472,6 +12543,26 @@ final class wire_cst_chain_swap_fees extends ffi.Struct {
     ..ref.user_lockup = user_lockup
     ..ref.user_claim = user_claim
     ..ref.server = server;
+}
+
+final class wire_cst_claim_tx extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> tx_hex;
+
+  @ffi.Uint64()
+  external int fee_sat;
+
+  @ffi.Bool()
+  external bool preimage_sent;
+
+  static ffi.Pointer<wire_cst_claim_tx> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> tx_hex,
+    required int fee_sat,
+    required bool preimage_sent,
+  }) => $allocator<wire_cst_claim_tx>()
+    ..ref.tx_hex = tx_hex
+    ..ref.fee_sat = fee_sat
+    ..ref.preimage_sent = preimage_sent;
 }
 
 final class wire_cst_decoded_invoice extends ffi.Struct {
@@ -12715,6 +12806,9 @@ final class wire_cst_lbtc_ln_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
+
+  @ffi.Bool()
+  external bool preimage_sent;
 }
 
 final class wire_cst_list_String extends ffi.Struct {

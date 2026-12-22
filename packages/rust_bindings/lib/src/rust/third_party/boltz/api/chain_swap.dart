@@ -35,6 +35,10 @@ class ChainSwap {
   final String? referralId;
   final String blindingKey;
 
+  /// Set once a cooperative claim failed after the preimage went to Boltz.
+  /// From then on the swap is only claimed on the script path.
+  final bool preimageSent;
+
   const ChainSwap({
     required this.id,
     required this.network,
@@ -54,6 +58,7 @@ class ChainSwap {
     required this.boltzUrl,
     this.referralId,
     required this.blindingKey,
+    required this.preimageSent,
   });
 
   /// Broadcast a signed transaction using boltz's electrum server
@@ -78,8 +83,12 @@ class ChainSwap {
     electrumSettings: electrumSettings,
   );
 
-  /// Claim a successful swap
-  Future<String> claim({
+  /// Claim a successful swap. Boltz's lockup is verified to hold the stored
+  /// expected amount first; on Liquid it may still be unconfirmed. A
+  /// cooperative claim that fails after the preimage went to Boltz is
+  /// rebuilt on the script path in the same call; once `preimage_sent` is
+  /// set the swap is never claimed cooperatively.
+  Future<ClaimTx> claim({
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
@@ -219,24 +228,13 @@ class ChainSwap {
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
 
-  /// Sats in Boltz's lockup output, the one this swap claims, as the user's
-  /// own Electrum server reports it, or `None` while none is visible. Never
-  /// asks Boltz.
-  Future<BigInt?> serverLockupAmount({
-    ElectrumSettings? btcElectrumSettings,
-    ElectrumSettings? lbtcElectrumSettings,
-  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapServerLockupAmount(
-    that: this,
-    btcElectrumSettings: btcElectrumSettings,
-    lbtcElectrumSettings: lbtcElectrumSettings,
-  );
-
   /// Convert instance to a JSON string.
   Future<String> toJson() =>
       BullSdk.instance.api.boltzApiChainSwapChainSwapToJson(that: this);
 
-  /// Sats in the user's own lockup output as the user's own Electrum server
-  /// reports it, or `None` while none is visible. Never asks Boltz.
+  /// Sats in the largest output at the user's own lockup address as the
+  /// user's own Electrum servers report it, or `None` while none is
+  /// visible. Bitcoin outputs count once confirmed. Never asks Boltz.
   Future<BigInt?> userLockupAmount({
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
@@ -265,7 +263,8 @@ class ChainSwap {
       lbtcElectrumUrl.hashCode ^
       boltzUrl.hashCode ^
       referralId.hashCode ^
-      blindingKey.hashCode;
+      blindingKey.hashCode ^
+      preimageSent.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -289,5 +288,6 @@ class ChainSwap {
           lbtcElectrumUrl == other.lbtcElectrumUrl &&
           boltzUrl == other.boltzUrl &&
           referralId == other.referralId &&
-          blindingKey == other.blindingKey;
+          blindingKey == other.blindingKey &&
+          preimageSent == other.preimageSent;
 }

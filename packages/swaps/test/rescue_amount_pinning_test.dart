@@ -50,6 +50,18 @@ void main() {
       expect(decode(blob)['expected_onchain_amount'], 950);
     });
 
+    test('a swap that sent its preimage keeps that mark', () {
+      final blob = rescuedSwapBlob(
+        stored: '{"id":"swap","keys":"local","preimage_sent":true}',
+        restored: restored,
+        confirmedLockupSat: null,
+      );
+
+      expect(decode(blob)['keys'], 'restored');
+      expect(decode(blob)['preimage_sent'], true);
+      expect(decode(blob).containsKey('expected_onchain_amount'), isFalse);
+    });
+
     test('stored data that cannot be read is replaced', () {
       final blob = rescuedSwapBlob(
         stored: 'not json',
