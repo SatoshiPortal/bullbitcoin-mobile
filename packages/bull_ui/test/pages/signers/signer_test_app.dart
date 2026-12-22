@@ -26,3 +26,17 @@ Future<void> expectSignerTapTargets(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
+
+/// A failed operation announces its title and stops the progress bar.
+void expectFailedStatus(WidgetTester tester, String title) {
+  expect(
+    tester.getSemantics(find.text(title)),
+    matchesSemantics(label: title, isLiveRegion: true),
+  );
+  expect(
+    tester
+        .widget<BullFadingLinearProgress>(find.byType(BullFadingLinearProgress))
+        .trigger,
+    isFalse,
+  );
+}

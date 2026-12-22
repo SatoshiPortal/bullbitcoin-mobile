@@ -640,5 +640,370 @@
   "@psbtFlowDone": {
     "description": "Button to complete psbt flow signing process"
   },
-  "psbtFlowSignViaNfc": "Подпиши през NFC"
+  "psbtFlowSignViaNfc": "Подпиши през NFC",
+  "bitboxErrorPermissionDenied": "USB разрешения са необходими за свързване към BitBox устройства.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "Не са намерени BitBox устройства. Уверете се, че устройството е включено и свързано чрез USB.",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "Намерени са множество BitBox устройства. Моля, уверете се, че е свързано само едно устройство.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "BitBox устройство не е намерено.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "Типът на връзката не е инициализиран.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "Устройството не е сдвоено. Моля, завършете процеса на сдвояване първо.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "Не успях да установя защитена връзка. Моля, опитайте отново.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "Операцията изтече. Моля, опитайте отново.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "Неуспешно свързване към BitBox устройство. Моля, проверете връзката си.",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "Невалиден отговор от BitBox устройство. Моля, опитайте отново.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "Операцията беше прекъсната. Моля, опитайте отново.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "Отключете BitBox устройството.",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "Сдвоете BitBox устройство.",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "Импортирайте BitBox портфейл.",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionSignTransactionTitle": "Подпишете транзакция.",
+  "@bitboxActionSignTransactionTitle": {
+    "description": "Title for sign transaction action"
+  },
+  "bitboxActionVerifyAddressTitle": "Проверете адреса на BitBox.",
+  "@bitboxActionVerifyAddressTitle": {
+    "description": "Title for verify address action"
+  },
+  "bitboxActionUnlockDeviceButton": "Разблокирайте BitBox устройството.",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "Започнете сдвояване.",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "Започнете импортиране.",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "Започнете подписване.",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionVerifyAddressButton": "Потвърдете адреса",
+  "@bitboxActionVerifyAddressButton": {
+    "description": "Button text for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessing": "Разблокиране на устройството",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "Сдвояване на устройството",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "Импортиране на портфейла",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionSignTransactionProcessing": "Подписване на транзакция",
+  "@bitboxActionSignTransactionProcessing": {
+    "description": "Processing text for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessing": "Показване на адреса на BitBox...",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "Устройството е успешно отключено",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "Устройството е успешно сдвоено",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "Портфейлът е успешно импортиран",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "Транзакцията е успешно подписана",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "Адресът е успешно проверен",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "Вашето BitBox устройство вече е отключено и готово за използване",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "Вашето BitBox устройство вече е сдвоено и готово за използване",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "Вашият BitBox портфейл е успешно импортиран",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "Вашата транзакция е успешно подписана",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "Адресът е потвърден на вашето BitBox устройство",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "Въведете паролата си на BitBox устройството...",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "Потвърдете кода за сдвояване на BitBox устройството...",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "Настройване на вашия портфейл за наблюдение...",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "Потвърдете транзакцията на BitBox устройството...",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "Моля, потвърдете адреса на вашето BitBox устройство.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "Свържете вашето BitBox устройство.",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "Сканиране на устройства",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "Свързване към BitBox",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "Код за сдвояване",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "Въведете парола",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenVerifyAddress": "Потвърдете адреса",
+  "@bitboxScreenVerifyAddress": {
+    "description": "Main text when showing address verification"
+  },
+  "bitboxScreenActionFailed": "{action} Неуспешно",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "Уверете се, че BitBox02 е отключено и свързано чрез USB.",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "Търсене на вашето BitBox устройство...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "Установяване на сигурна връзка...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "Потвърдете, че този код съвпада с екрана на BitBox02, след което потвърдете на устройството.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "Моля, въведете паролата си на BitBox устройството, за да продължите.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "Сравнете този адрес с екрана на BitBox02",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "Възникна непозната грешка.",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "Изчакване на потвърждение от BitBox02...",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "Адрес за потвърждение:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "Моля, потвърдете този адрес на BitBox устройството.",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "Изберете тип портфейла",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Сегвит (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "Native SegWit - Препоръчително",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "Вложен SegWit (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-вложен-в-P2SH",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "Отстраняване на проблеми с BitBox02",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "Първо се уверете, че устройството BitBox02 е свързано към USB порта на телефона ви. Ако устройството все още не се свързва с приложението, опитайте следното:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "Уверете се, че на BitBox02 е инсталиран най-новият фърмуер.",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "Уверете се, че телефонът ви има разрешения за USB.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "Рестартирайте BitBox02, като го разкачите и отново свържете.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "Опитайте отново",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "Управление на разрешенията за приложението",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "Нужна помощ?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "Импортирай Ledger портфейл",
+  "ledgerSignTitle": "Подпиши транзакция",
+  "ledgerVerifyTitle": "Потвърди адрес на Ledger",
+  "ledgerImportButton": "Започни импортиране",
+  "ledgerSignButton": "Започни подписване",
+  "ledgerVerifyButton": "Потвърди адрес",
+  "ledgerProcessingImport": "Импортиране на портфейл",
+  "ledgerProcessingSign": "Подписване на транзакция",
+  "ledgerProcessingVerify": "Показване на адреса на Ledger...",
+  "ledgerSuccessImportTitle": "Портфейлът е импортиран успешно",
+  "ledgerSuccessSignTitle": "Транзакцията е подписана успешно",
+  "ledgerSuccessVerifyTitle": "Потвърждаване на адреса на Ledger...",
+  "ledgerSuccessImportDescription": "Вашият Ledger портфейл беше импортиран успешно.",
+  "ledgerSuccessSignDescription": "Вашата транзакция беше подписана успешно.",
+  "ledgerSuccessVerifyDescription": "Адресът беше потвърден на вашето устройство Ledger.",
+  "ledgerProcessingImportSubtext": "Настройване на портфейл само за наблюдение (watch-only)...",
+  "ledgerProcessingSignSubtext": "Моля, потвърдете транзакцията на устройството си Ledger...",
+  "ledgerProcessingVerifySubtext": "Моля, потвърдете адреса на устройството си Ledger.",
+  "ledgerConnectTitle": "Свържете вашето устройство Ledger",
+  "ledgerScanningTitle": "Търсене на устройства",
+  "ledgerConnectingMessage": "Свързване с {deviceName}",
+  "ledgerActionFailedMessage": "{action} се провали",
+  "ledgerInstructionsIos": "Уверете се, че вашият Ledger е отключен, приложението Bitcoin е отворено и Bluetooth е активиран.",
+  "ledgerInstructionsAndroidUsb": "Уверете се, че вашият Ledger е отключен с отворено приложение Bitcoin, и го свържете чрез USB.",
+  "ledgerInstructionsAndroidDual": "Уверете се, че вашият Ledger е отключен, приложението Bitcoin е отворено и Bluetooth е активиран.",
+  "ledgerScanningMessage": "Търсене на близки Ledger устройства...",
+  "ledgerConnectingSubtext": "Установяване на защитена връзка...",
+  "ledgerErrorPermissionDenied": "За свързване с устройства Ledger са необходими разрешения за Bluetooth.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth не е достъпен. Включете Bluetooth и опитайте отново.",
+  "ledgerErrorNoDevicesFound": "Не са намерени устройства Ledger. Уверете се, че устройството ви е включено и Bluetooth е активиран.",
+  "ledgerErrorMultipleDevicesFound": "Намерени са няколко устройства Ledger. Моля, уверете се, че наблизо има само едно устройство.",
+  "ledgerErrorDeviceNotFound": "Устройството Ledger не е намерено.",
+  "ledgerErrorDeviceMismatch": "Открито е несъответствие на устройството.",
+  "ledgerErrorInvalidPsbt": "Открит е невалиден PSBT формат.",
+  "ledgerErrorMissingDerivationPath": "Изисква се път на деривация",
+  "ledgerErrorMissingScriptType": "Изисква се тип на скрипта",
+  "ledgerErrorDeviceBusy": "Друга програма използва вашия Ledger. Моля, затворете я (например Ledger Live) и опитайте отново.",
+  "ledgerErrorNoConnection": "Няма налична връзка с Ledger",
+  "ledgerErrorRejectedByUser": "Транзакцията беше отхвърлена от потребителя на устройството Ledger.",
+  "ledgerErrorDeviceLocked": "Устройството Ledger е заключено. Моля, отключете устройството си и опитайте отново.",
+  "ledgerErrorBitcoinAppNotOpen": "Моля, отворете приложението Bitcoin на устройството си Ledger и опитайте отново.",
+  "ledgerErrorMissingPsbt": "Изисква се PSBT за подписване",
+  "ledgerErrorMissingAddress": "Изисква се адрес за потвърждение",
+  "ledgerButtonTryAgain": "Опитай отново",
+  "ledgerButtonManagePermissions": "Управление на разрешенията на приложението",
+  "ledgerButtonNeedHelp": "Нуждаете се от помощ?",
+  "ledgerVerifyAddressLabel": "Адрес за потвърждение:",
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "ledgerWalletTypeSegwitDescription": "Native SegWit - Препоръчително",
+  "ledgerWalletTypeNestedSegwit": "Nested Segwit (BIP49)",
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested-in-P2SH",
+  "ledgerWalletTypeLegacy": "Legacy (BIP44)",
+  "ledgerWalletTypeLegacyDescription": "P2PKH - По-стар формат",
+  "ledgerWalletTypeSelectTitle": "Избери тип портфейл",
+  "ledgerHelpTitle": "Отстраняване на неизправности",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "Първо се уверете, че устройството ви Ledger е отключено и приложението Bitcoin е отворено. Ако устройството ви все още не се свързва с приложението, опитайте следното:",
+  "ledgerHelpStep1": "Рестартирайте устройството си Ledger.",
+  "ledgerHelpStep2": "Уверете се, че Bluetooth на телефона ви е включен и разрешен.",
+  "ledgerHelpStep3": "Уверете се, че Bluetooth на вашия Ledger е включен.",
+  "ledgerHelpStep4": "Уверете се, че имате инсталирана най-новата версия на приложението Bitcoin от Ledger Live.",
+  "ledgerHelpStep5": "Уверете се, че устройството ви Ledger използва най-новия фърмуер — можете да актуализирате фърмуера чрез настолното приложение Ledger Live.",
+  "bitboxErrorBluetoothPermissionDenied": "Необходимо е разрешение за Bluetooth, за да се свържете с вашия BitBox02 Nova.",
+  "bitboxErrorBluetoothUnavailable": "Bluetooth не е достъпен. Включете Bluetooth и опитайте отново.",
+  "bitboxErrorNoBleDevicesFound": "Не е намерен BitBox02 Nova наблизо. Проверете Bluetooth и опитайте отново.",
+  "bitboxErrorMultipleBleDevicesFound": "Намерени са няколко устройства BitBox02 Nova. Дръжте само едно наблизо и опитайте отново.",
+  "bitboxErrorOperationFailed": "Операцията с BitBox не бе успешна. Моля, опитайте отново.",
+  "bitboxScreenConnectSubtextBluetooth": "Уверете се, че вашият BitBox02 Nova е отключен и Bluetooth е активиран.",
+  "bitboxScreenScanningSubtextBluetooth": "Търсене на вашия BitBox02 Nova наблизо...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "Отстраняване на неизправности с BitBox02 Nova",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "Ако устройството ви все още не се свързва с приложението, опитайте следното:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "Уверете се, че Bluetooth е включен и разрешен за това приложение.",
+  "bitboxScreenTroubleshootingBluetoothStep2": "Уверете се, че Bluetooth е активиран на вашия BitBox02 Nova.",
+  "bitboxScreenTroubleshootingBluetoothStep3": "Рестартирайте вашия BitBox02 Nova и опитайте да се свържете отново."
 }

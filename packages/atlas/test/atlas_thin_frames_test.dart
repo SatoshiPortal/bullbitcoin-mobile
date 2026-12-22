@@ -144,12 +144,6 @@ const Set<_Violation> _allowedViolations = {
   ('pin_settings_frame.dart', '_PinSettingsFixture', 'private-visual-class'),
   ('pin_unlock_frame.dart', 'BullPinDots', 'bull-composition'),
   ('pin_unlock_frame.dart', '_UnlockFixture', 'private-visual-class'),
-  ('signers_fixture.dart', 'BullInstructionsSheet', 'bull-composition'),
-  ('signers_fixture.dart', 'BullText', 'bull-composition'),
-  ('signers_fixture.dart', 'Column', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Expanded', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Row', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
   ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
   ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
 };

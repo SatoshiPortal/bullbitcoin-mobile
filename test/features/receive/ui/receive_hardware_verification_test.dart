@@ -93,9 +93,7 @@ void main() {
           find.text(ledger ? 'Verify on Ledger' : 'Verify on BitBox'),
         );
         await tester.pumpAndSettle();
-        final loc = await SignersLocalizations.delegate.load(
-          const Locale('en'),
-        );
+        final loc = await BullUiLocalizations.delegate.load(const Locale('en'));
         final title = barTitle(
           ledger ? loc.ledgerVerifyTitle : loc.bitboxActionVerifyAddressTitle,
         );

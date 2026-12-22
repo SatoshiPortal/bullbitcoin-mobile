@@ -62,6 +62,40 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
     },
+    'signers-bitbox-import': {
+      'initial': 'Initial',
+      'initial-nested-segwit': 'Nested Segwit selected',
+      ..._bitBoxProgress,
+      ..._bitBoxEnd,
+    },
+    'signers-bitbox-sign': {
+      'initial': 'Initial',
+      ..._bitBoxProgress,
+      ..._bitBoxEnd,
+    },
+    'signers-bitbox-verify': {
+      'initial': 'Initial',
+      ..._bitBoxProgress,
+      'address-verification': 'Address verification',
+      ..._bitBoxEnd,
+    },
+    'signers-ledger-import': {
+      'initial': 'Initial',
+      'initial-nested-segwit': 'Nested Segwit selected',
+      'initial-legacy': 'Legacy selected',
+      ..._ledgerProgress,
+      ..._ledgerEnd,
+    },
+    'signers-ledger-sign': {
+      'initial': 'Initial',
+      ..._ledgerProgress,
+      ..._ledgerEnd,
+    },
+    'signers-ledger-verify': {
+      'initial': 'Initial',
+      ..._ledgerProgress,
+      ..._ledgerEnd,
+    },
     'signers-show-psbt': {
       'coldcard-q': 'Coldcard Q (QR and NFC)',
       'jade': 'Jade (QR)',
@@ -110,6 +144,33 @@ abstract final class AtlasFixtureVariants {
       'new-wallet': 'New wallet',
       'import-existing': 'Import existing wallet',
     },
+  };
+
+  static const _bitBoxProgress = {
+    'scanning': 'Scanning',
+    'connecting': 'Connecting',
+    'processing': 'Processing',
+    'password': 'Waiting for password',
+    'pairing': 'Pairing code',
+  };
+
+  static const _bitBoxEnd = {
+    'success': 'Success',
+    'error': 'No device found',
+    'error-permission-denied': 'Permission denied',
+  };
+
+  static const _ledgerProgress = {
+    'scanning': 'Scanning',
+    'connecting': 'Connecting',
+    'processing': 'Processing',
+  };
+
+  static const _ledgerEnd = {
+    'success': 'Success',
+    'error': 'No device found',
+    'error-permission-denied': 'Permission denied',
+    'error-bluetooth-off': 'Bluetooth off',
   };
 
   static const _exchangeSettings = {

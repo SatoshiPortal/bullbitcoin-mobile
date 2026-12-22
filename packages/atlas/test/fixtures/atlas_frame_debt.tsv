@@ -404,14 +404,6 @@ pages/settings_tor_frame.dart	setState	fixture-logic
 pages/settings_tor_frame.dart	settingsTitle	fixture-logic
 pages/settings_tor_frame.dart	title	fixture-logic
 pages/settings_wallet_frame.dart	title	fixture-logic
-pages/signers_bitbox_frame.dart	label	fixture-logic
-pages/signers_bitbox_frame.dart	title	fixture-logic
-pages/signers_fixture.dart	StatefulWidget	fixture-logic
-pages/signers_fixture.dart	label	fixture-logic
-pages/signers_fixture.dart	setState	fixture-logic
-pages/signers_fixture.dart	title	fixture-logic
-pages/signers_ledger_frame.dart	label	fixture-logic
-pages/signers_ledger_frame.dart	title	fixture-logic
 pages/swap_confirm_frame.dart	*	fixture-logic
 pages/swap_confirm_frame.dart	/	fixture-logic
 pages/swap_confirm_frame.dart	actionLabel	fixture-logic

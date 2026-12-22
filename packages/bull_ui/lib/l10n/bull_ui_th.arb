@@ -886,5 +886,501 @@
   "@psbtFlowDone": {
     "description": "Button to complete psbt flow signing process"
   },
-  "psbtFlowSignViaNfc": "เซ็นผ่าน NFC"
+  "psbtFlowSignViaNfc": "เซ็นผ่าน NFC",
+  "bitboxErrorPermissionDenied": "USB ได้รับอนุญาตให้เชื่อมต่อกับอุปกรณ์ BitBox.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "ไม่มีอุปกรณ์ปลั๊กอิน ให้แน่ใจว่าอุปกรณ์ของคุณขับเคลื่อนด้วยและเชื่อมต่อกับ USB.",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "อุปกรณ์หลายหน้าจอ กรุณาตรวจสอบอุปกรณ์เดียว.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "อุปกรณ์ BitBox ไม่ได้พบ.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "ประเภทการเชื่อมต่อไม่เริ่มต้น.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "อุปกรณ์ไม่ขาย กรุณาเสร็จสิ้นขั้นตอนราคาแรก.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "ค้นหาการเชื่อมต่อที่ปลอดภัย กรุณาลองอีกครั้ง.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "เวลาทํางาน กรุณาลองอีกครั้ง.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "เก็บไปยังอุปกรณ์ BitBox โปรดตรวจสอบการเชื่อมต่อของคุณ.",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "การตอบสนองจากอุปกรณ์ BitBox กรุณาลองอีกครั้ง.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "ตรวจสอบ กรุณาลองอีกครั้ง.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "อุปกรณ์ปลดล็อค BitBox",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "หน้าจอ",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "การนําเข้า BitBox",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionUnlockDeviceButton": "อุปกรณ์ปลดล็อค",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "เริ่มต้นคู่",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "เริ่มต้น",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "เริ่มต้น",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionUnlockDeviceProcessing": "ปลดล็อคอุปกรณ์",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "อุปกรณ์",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "การนําเข้ากระเป๋าสตางค์",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionVerifyAddressProcessing": "แสดงที่อยู่บน BitBox ...",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "อุปกรณ์ปลดล็อค ประสบความสําเร็จ",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "อุปกรณ์คู่ประสบความสําเร็จ",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "กระเป๋าสตางค์นําเข้า",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "การทําธุรกรรมที่ประสบความสําเร็จ",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "ที่อยู่",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "อุปกรณ์ BitBox ได้ปลดล็อคและพร้อมที่จะใช้งาน.",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "อุปกรณ์ BitBox มีราคาที่แข่งขันและพร้อมที่จะใช้งาน.",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "กล่องจดหมายของคุณได้รับการนําเข้าได้ประสบความสําเร็จ.",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "การทําธุรกรรมของคุณถูกลงทะเบียน.",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "ที่อยู่ที่ได้รับการยืนยันบนอุปกรณ์ BitBox.",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "โปรดป้อนรหัสผ่านของคุณบนอุปกรณ์ BitBox ...",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "โปรดตรวจสอบรหัสราคาบนโทรศัพท์มือถือของคุณ ...",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "การตั้งค่านาฬิกาของคุณเท่านั้น ...",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "โปรดยืนยันการทําธุรกรรมบนอุปกรณ์ BitBox...",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "โปรดยืนยันที่อยู่บนโทรศัพท์มือถือ.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "เชื่อมต่อโทรศัพท์มือถือ",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "การสแกนสําหรับอุปกรณ์",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "เชื่อมต่อ BitBox",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "รหัส",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "ใส่รหัสผ่าน",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenActionFailed": "{action} บ้าน",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "ให้แน่ใจว่า BitBox02 ปลดล็อคและเชื่อมต่อกับ USB.",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "กําลังมองหาอุปกรณ์ BitBox...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "ระบบเชื่อมต่อที่ปลอดภัย ...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "ระบุรหัสนี้ตรงกับหน้าจอ BitBox02 จากนั้นยืนยันบนอุปกรณ์.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "กรุณาใส่รหัสผ่านบนหน้าจอ.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "การเปรียบเทียบนี้กับหน้าจอ BitBox02",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "ความผิดพลาดที่เป็นที่รู้จัก",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "รอการยืนยันใน BitBox02 ...",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "ที่อยู่:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "โปรดตรวจสอบที่อยู่นี้บนโทรศัพท์มือถือ",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "เลือกกระเป๋าสตางค์ ประเภท",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "ข้อควรระวัง - แนะนํา",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "พระราชวัง (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nesed-in",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "BitBox02 ปัญหา",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "ก่อนอื่นให้แน่ใจว่าอุปกรณ์ BitBox02 เชื่อมต่อกับโทรศัพท์ USB หากอุปกรณ์ของคุณยังคงไม่ได้เชื่อมต่อกับแอป, ลองต่อไปนี้:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "ตรวจสอบให้แน่ใจว่าคุณติดตั้งเฟิร์มแวร์ล่าสุดบน BitBox.",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "ตรวจสอบให้แน่ใจว่าโทรศัพท์ USB ได้เปิดใช้งาน.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "เริ่มต้นอุปกรณ์ BitBox02 โดยถอดปลั๊กและเชื่อมต่อ.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "ลองอีกครั้ง",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "การจัดการ",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "ต้องการความช่วยเหลือ?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "นําเข้าและส่งออก",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerVerifyTitle": "ระบุที่อยู่บน Ledger",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "เริ่มต้น",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerSignButton": "เริ่มต้น",
+  "@ledgerSignButton": {
+    "description": "Button label to start signing transaction with Ledger"
+  },
+  "ledgerProcessingImport": "การนําเข้ากระเป๋าสตางค์",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingVerify": "แสดงที่อยู่บน LED...",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "กระเป๋าสตางค์นําเข้า",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "การทําธุรกรรมที่ประสบความสําเร็จ",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "ระบุที่อยู่บนไฟ LED ...",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "กระเป๋า LED ของคุณได้รับการนําเข้าได้ประสบความสําเร็จ.",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "การทําธุรกรรมของคุณถูกลงทะเบียน.",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "ที่อยู่ที่ได้รับการยืนยันบนอุปกรณ์ LED ของคุณ.",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "การตั้งค่านาฬิกาของคุณเท่านั้น ...",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "โปรดยืนยันการทําธุรกรรมบนอุปกรณ์ LED ของคุณ ...",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "โปรดยืนยันที่อยู่บนอุปกรณ์ LED ของคุณ.",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "เชื่อมต่ออุปกรณ์ LED ของคุณ",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "การสแกนสําหรับอุปกรณ์",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "เชื่อมต่อ {deviceName}",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} บ้าน",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "ให้แน่ใจว่า LED ของคุณถูกปลดล็อคด้วยแอพ Bitcoin และ Bluetooth.",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidUsb": "ตรวจสอบให้แน่ใจของคุณ ไฟ LED ถูกปลดล็อคกับแอป Bitcoin เปิดและเชื่อมต่อกับ USB.",
+  "@ledgerInstructionsAndroidUsb": {
+    "description": "Connection instructions for Android devices (USB only)"
+  },
+  "ledgerInstructionsAndroidDual": "ให้แน่ใจว่า LED ของคุณถูกปลดล็อคด้วยแอพ Bitcoin และ Bluetooth.",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "กําลังมองหาอุปกรณ์ LED บริเวณใกล้เคียง ...",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "ระบบเชื่อมต่อที่ปลอดภัย ...",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "ต้องมีสิทธิ์ Bluetooth เพื่อเชื่อมต่อกับอุปกรณ์ Ledger",
+  "ledgerErrorBluetoothUnavailable": "ไม่สามารถใช้งาน Bluetooth ได้ กรุณาเปิด Bluetooth แล้วลองใหม่อีกครั้ง",
+  "ledgerErrorNoDevicesFound": "ไม่พบอุปกรณ์ Ledger โปรดตรวจสอบว่าอุปกรณ์ของคุณเปิดอยู่และเปิดใช้งาน Bluetooth แล้ว",
+  "ledgerErrorMultipleDevicesFound": "พบอุปกรณ์ Ledger หลายเครื่อง โปรดตรวจสอบว่ามีอุปกรณ์เพียงเครื่องเดียวอยู่ใกล้ๆ",
+  "ledgerErrorDeviceNotFound": "ไม่พบอุปกรณ์ Ledger",
+  "ledgerErrorDeviceMismatch": "ตรวจพบอุปกรณ์ไม่ตรงกัน",
+  "ledgerErrorInvalidPsbt": "ตรวจพบรูปแบบ PSBT ที่ไม่ถูกต้อง",
+  "ledgerErrorMissingDerivationPath": "ต้องระบุเส้นทางการอนุพันธ์",
+  "ledgerErrorMissingScriptType": "ต้องระบุประเภทสคริปต์",
+  "ledgerErrorDeviceBusy": "โปรแกรมอื่นกำลังใช้งาน Ledger ของคุณ โปรดปิดโปรแกรมนั้น (เช่น Ledger Live) แล้วลองอีกครั้ง",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "ไม่มีการเชื่อมต่อ LED",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "การทําธุรกรรมจะถูกปฏิเสธโดยผู้ใช้บนอุปกรณ์ LED.",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "อุปกรณ์ LED เป็นล็อค โปรดปลดล็อคอุปกรณ์และลองอีกครั้ง.",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "กรุณาเปิดแอป Bitcoin บนอุปกรณ์ LED ของคุณและลองอีกครั้ง.",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "PSBT จําเป็นต้องลงทะเบียน",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "ที่อยู่ที่จําเป็นสําหรับการตรวจสอบ",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "ลองอีกครั้ง",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "การจัดการ",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "ต้องการความช่วยเหลือ?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "ที่อยู่:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "ข้อควรระวัง - แนะนํา",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "พระราชวัง (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nesed-in",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "ระยะห่าง (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - รูปแบบเก่า",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerWalletTypeSelectTitle": "เลือกกระเป๋าสตางค์ ประเภท",
+  "@ledgerWalletTypeSelectTitle": {
+    "description": "Title for wallet type selection modal"
+  },
+  "ledgerHelpTitle": "ไฟ LED แก้ไขปัญหา",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "ครั้งแรกให้แน่ใจว่าอุปกรณ์ LED ของคุณถูกปลดล็อคและแอป Bitcoin จะเปิด หากอุปกรณ์ของคุณยังคงไม่ได้เชื่อมต่อกับแอป, ลองต่อไปนี้:",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "ตรวจสอบอุปกรณ์ LED ของคุณ.",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "ตรวจสอบโทรศัพท์ของคุณมีบลูทู ธ และได้รับอนุญาต.",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "ตรวจสอบให้แน่ใจว่า Ledger ของคุณมีบลูทู ธ.",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "ตรวจสอบให้แน่ใจว่าคุณติดตั้งเวอร์ชันล่าสุดของแอป Bitcoin จาก Ledger Live.",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep5": "ตรวจสอบให้แน่ใจของคุณ อุปกรณ์ LED ใช้เฟิร์มแวร์ล่าสุด, คุณสามารถอัปเดตเฟิร์มแวร์โดยใช้แอป LED เดสก์ท็อปสด.",
+  "@ledgerHelpStep5": {
+    "description": "Fifth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "จำเป็นต้องได้รับสิทธิ์ Bluetooth เพื่อเชื่อมต่อกับ BitBox02 Nova ของคุณ",
+  "bitboxErrorBluetoothUnavailable": "ไม่สามารถใช้งาน Bluetooth ได้ กรุณาเปิด Bluetooth แล้วลองใหม่อีกครั้ง",
+  "bitboxErrorNoBleDevicesFound": "ไม่พบ BitBox02 Nova ในบริเวณใกล้เคียง กรุณาตรวจสอบ Bluetooth แล้วลองใหม่อีกครั้ง",
+  "bitboxErrorMultipleBleDevicesFound": "พบอุปกรณ์ BitBox02 Nova หลายเครื่อง กรุณาเก็บไว้ใกล้ตัวเพียงเครื่องเดียวแล้วลองใหม่อีกครั้ง",
+  "bitboxErrorOperationFailed": "การดำเนินการของ BitBox ล้มเหลว กรุณาลองใหม่อีกครั้ง",
+  "bitboxScreenConnectSubtextBluetooth": "ตรวจสอบให้แน่ใจว่า BitBox02 Nova ของคุณปลดล็อกอยู่และเปิดใช้งาน Bluetooth แล้ว",
+  "bitboxScreenScanningSubtextBluetooth": "กำลังค้นหา BitBox02 Nova ของคุณในบริเวณใกล้เคียง...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "การแก้ไขปัญหา BitBox02 Nova",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "หากอุปกรณ์ของคุณยังไม่สามารถเชื่อมต่อกับแอปได้ ให้ลองทำตามขั้นตอนต่อไปนี้:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "ตรวจสอบให้แน่ใจว่าเปิด Bluetooth และอนุญาตให้แอปนี้ใช้งานแล้ว",
+  "bitboxScreenTroubleshootingBluetoothStep2": "ตรวจสอบให้แน่ใจว่าเปิดใช้งาน Bluetooth บน BitBox02 Nova ของคุณแล้ว",
+  "bitboxScreenTroubleshootingBluetoothStep3": "รีสตาร์ท BitBox02 Nova ของคุณแล้วลองเชื่อมต่อใหม่อีกครั้ง"
 }

@@ -930,5 +930,533 @@
   "@psbtFlowDone": {
     "description": "Button to complete psbt flow signing process"
   },
-  "psbtFlowSignViaNfc": "NFC के ज़रिए साइन करें"
+  "psbtFlowSignViaNfc": "NFC के ज़रिए साइन करें",
+  "bitboxErrorPermissionDenied": "यूएसबी अनुमतियों को बिटबॉक्स उपकरणों से कनेक्ट करने की आवश्यकता होती है।।",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "कोई बिटबॉक्स उपकरण नहीं मिला। सुनिश्चित करें कि आपका डिवाइस USB के माध्यम से संचालित और जुड़ा हुआ है।।",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "एकाधिक बिटबॉक्स उपकरण पाए गए। कृपया सुनिश्चित करें कि केवल एक डिवाइस जुड़ा हुआ है।।",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "बिटबॉक्स डिवाइस नहीं मिला।।",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "कनेक्शन का प्रकार प्रारंभिक नहीं है।।",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "डिवाइस युग्मित नहीं है। कृपया पहले जोड़ी प्रक्रिया को पूरा करें।।",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "सुरक्षित कनेक्शन स्थापित करने में विफल रहा। फिर से प्रयास करें।।",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "ऑपरेशन समय समाप्त हो गया। फिर से प्रयास करें।।",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "बिटबॉक्स डिवाइस से कनेक्ट करने में विफल रहा। कृपया अपने कनेक्शन की जांच करें।।",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "बिटबॉक्स डिवाइस से अमान्य प्रतिक्रिया। फिर से प्रयास करें।।",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "ऑपरेशन रद्द कर दिया गया था। फिर से प्रयास करें।।",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "अनलॉक बिटबॉक्स डिवाइस",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "जोड़ी बिटबॉक्स डिवाइस",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "आयात बिटबॉक्स वॉलेट",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionSignTransactionTitle": "हस्ताक्षर लेनदेन",
+  "@bitboxActionSignTransactionTitle": {
+    "description": "Title for sign transaction action"
+  },
+  "bitboxActionVerifyAddressTitle": "Bitbox पर पता सत्यापित करें",
+  "@bitboxActionVerifyAddressTitle": {
+    "description": "Title for verify address action"
+  },
+  "bitboxActionUnlockDeviceButton": "अनलॉक डिवाइस",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "प्रारंभ करना",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "आयात प्रारंभ करें",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "साइन करना शुरू करें",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionVerifyAddressButton": "पता सत्यापित करें",
+  "@bitboxActionVerifyAddressButton": {
+    "description": "Button text for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessing": "अनलॉकिंग डिवाइस",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "जोड़ी उपकरण",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "आयात वॉलेट",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionSignTransactionProcessing": "लेनदेन पर हस्ताक्षर करना",
+  "@bitboxActionSignTransactionProcessing": {
+    "description": "Processing text for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessing": "Bitbox पर पता दिखा रहा है ..।",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "डिवाइस अनलॉक सफल",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "सफलतापूर्वक जोड़ा गया डिवाइस",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "वॉलेट ने सफलतापूर्वक आयात किया",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "लेन-देन ने सफलतापूर्वक हस्ताक्षर किया",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "सफलतापूर्वक सत्यापित",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "आपका बिटबॉक्स डिवाइस अब अनलॉक और उपयोग करने के लिए तैयार है।।",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "आपका बिटबॉक्स डिवाइस अब जोड़ा गया है और उपयोग करने के लिए तैयार है।।",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "आपका बिटबॉक्स वॉलेट सफलतापूर्वक आयात किया गया है।।",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "आपके लेन-देन पर सफलतापूर्वक हस्ताक्षर किए गए हैं।।",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "पता आपके Bitbox डिवाइस पर सत्यापित किया गया है।।",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "कृपया Bitbox डिवाइस पर अपना पासवर्ड दर्ज करें।।",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "कृपया अपने Bitbox डिवाइस पर जोड़ी कोड को सत्यापित करें।।",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "अपनी घड़ी केवल बटुए की स्थापना ..।",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "कृपया अपने Bitbox डिवाइस पर लेनदेन की पुष्टि करें ..।",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "कृपया अपने Bitbox डिवाइस पर पते की पुष्टि करें।।",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "अपने Bitbox डिवाइस कनेक्ट",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "उपकरणों के लिए स्कैनिंग",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "बिटबॉक्स से कनेक्ट",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "जोड़ी कोड",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "पासवर्ड दर्ज करें",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenVerifyAddress": "पता सत्यापित करें",
+  "@bitboxScreenVerifyAddress": {
+    "description": "Main text when showing address verification"
+  },
+  "bitboxScreenActionFailed": "{action} विफल",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "सुनिश्चित करें कि आपका बिटबॉक्स02 यूएसबी के माध्यम से अनलॉक और जुड़ा हुआ है।।",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "अपने Bitbox डिवाइस की तलाश में..।",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "सुरक्षित कनेक्शन स्थापित करना।",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "इस कोड को सत्यापित करें अपने Bitbox02 स्क्रीन से मेल खाता है, फिर डिवाइस पर पुष्टि करता है।।",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "कृपया अपने पासवर्ड को बिटबॉक्स डिवाइस पर जारी रखने के लिए दर्ज करें।।",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "अपने Bitbox02 स्क्रीन के साथ इस पते की तुलना करें",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "अज्ञात त्रुटि हुई",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "Bitbox02 पर पुष्टि के लिए प्रतीक्षा ..।",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "सत्यापित करने के लिए पता:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "कृपया अपने Bitbox डिवाइस पर इस पते को सत्यापित करें",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "वॉलेट चुनें प्रकार",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "मूल SegWit - अनुशंसित",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "नेस्टेड Segwit (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "Bitbox02 समस्या निवारण",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "सबसे पहले, सुनिश्चित करें कि आपका बिटबॉक्स02 डिवाइस आपके फोन यूएसबी पोर्ट से जुड़ा हुआ है। यदि आपका डिवाइस अभी भी ऐप से कनेक्ट नहीं है, तो निम्नलिखित प्रयास करें:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "सुनिश्चित करें कि आपके पास अपने बिटबॉक्स पर स्थापित नवीनतम फर्मवेयर है।।",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "सुनिश्चित करें कि आपका फोन USB अनुमतियाँ सक्षम है।।",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "अपने Bitbox02 डिवाइस को अनप्लग करके शुरू करें और इसे फिर से कनेक्ट करें।।",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "फिर से प्रयास करें",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "एप्लिकेशन अनुमतियां प्रबंधित करें",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "मदद की जरूरत है?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "आयात लेजर वॉलेट",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerSignTitle": "हस्ताक्षर लेनदेन",
+  "@ledgerSignTitle": {
+    "description": "Title for signing a transaction with Ledger"
+  },
+  "ledgerVerifyTitle": "लेजर पर पता सत्यापित करें",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "आयात प्रारंभ करें",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerSignButton": "साइन करना शुरू करें",
+  "@ledgerSignButton": {
+    "description": "Button label to start signing transaction with Ledger"
+  },
+  "ledgerVerifyButton": "पता सत्यापित करें",
+  "@ledgerVerifyButton": {
+    "description": "Button label to start address verification on Ledger"
+  },
+  "ledgerProcessingImport": "आयात वॉलेट",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSign": "लेनदेन पर हस्ताक्षर करना",
+  "@ledgerProcessingSign": {
+    "description": "Status message shown while signing transaction with Ledger"
+  },
+  "ledgerProcessingVerify": "लेजर पर पता दिखा रहा है ..।",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "वॉलेट ने सफलतापूर्वक आयात किया",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "लेन-देन ने सफलतापूर्वक हस्ताक्षर किया",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "लेजर पर पता सत्यापित ..।",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "आपका लेजर वॉलेट सफलतापूर्वक आयात किया गया है।।",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "आपके लेन-देन पर सफलतापूर्वक हस्ताक्षर किए गए हैं।।",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "पता आपके लेजर डिवाइस पर सत्यापित किया गया है।।",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "अपनी घड़ी केवल बटुए की स्थापना ..।",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "कृपया अपने लेजर डिवाइस पर लेनदेन की पुष्टि करें ..।",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "कृपया अपने लेजर डिवाइस पर पते की पुष्टि करें।।",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "अपने लेजर डिवाइस कनेक्ट",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "उपकरणों के लिए स्कैनिंग",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "{deviceName} से कनेक्ट",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} विफल",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "यह सुनिश्चित करने के लिए कि आपका लेजर खोला गया है और ब्लूटूथ सक्षम बनाया गया है।।",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidUsb": "सुनिश्चित करें कि आपका लेजर को बिटकॉइन ऐप खोला गया है और इसे यूएसबी के माध्यम से कनेक्ट किया गया है।।",
+  "@ledgerInstructionsAndroidUsb": {
+    "description": "Connection instructions for Android devices (USB only)"
+  },
+  "ledgerInstructionsAndroidDual": "यह सुनिश्चित करने के लिए कि आपका लेजर खोला गया है और ब्लूटूथ सक्षम बनाया गया है।।",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "पास के लेजर उपकरणों की तलाश ..।",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "सुरक्षित कनेक्शन स्थापित करना।",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "Ledger डिवाइस से कनेक्ट करने के लिए ब्लूटूथ अनुमतियाँ आवश्यक हैं।",
+  "ledgerErrorBluetoothUnavailable": "ब्लूटूथ उपलब्ध नहीं है। ब्लूटूथ चालू करें और फिर से प्रयास करें।",
+  "ledgerErrorNoDevicesFound": "कोई Ledger डिवाइस नहीं मिला। सुनिश्चित करें कि आपका डिवाइस चालू है और ब्लूटूथ सक्षम है।",
+  "ledgerErrorMultipleDevicesFound": "कई Ledger डिवाइस मिले। कृपया सुनिश्चित करें कि पास में केवल एक ही डिवाइस है।",
+  "ledgerErrorDeviceNotFound": "Ledger डिवाइस नहीं मिला।",
+  "ledgerErrorDeviceMismatch": "डिवाइस बेमेल का पता चला।",
+  "ledgerErrorInvalidPsbt": "अमान्य PSBT प्रारूप का पता चला।",
+  "ledgerErrorMissingDerivationPath": "व्युत्पत्ति पथ आवश्यक है",
+  "ledgerErrorMissingScriptType": "स्क्रिप्ट प्रकार आवश्यक है",
+  "ledgerErrorDeviceBusy": "कोई अन्य प्रोग्राम आपके Ledger का उपयोग कर रहा है। कृपया उसे बंद करें (उदाहरण के लिए, Ledger Live) और फिर से कोशिश करें।",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "कोई लेजर कनेक्शन उपलब्ध नहीं",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "लेन-देन को उपयोगकर्ता द्वारा लेजर डिवाइस पर अस्वीकार कर दिया गया था।।",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "लेजर डिवाइस बंद है। कृपया अपने डिवाइस को अनलॉक करें और फिर से कोशिश करें।।",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "कृपया अपने लेजर डिवाइस पर बिटकॉइन ऐप खोलें और फिर से कोशिश करें।।",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "साइन करने के लिए PSBT की आवश्यकता है",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "सत्यापन के लिए पता आवश्यक है",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "फिर से प्रयास करें",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "एप्लिकेशन अनुमतियां प्रबंधित करें",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "मदद की जरूरत है?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "सत्यापित करने के लिए पता:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "मूल SegWit - अनुशंसित",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "नेस्टेड Segwit (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested-in-P2SH",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "लेगैसी (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - पुराने प्रारूप",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerWalletTypeSelectTitle": "वॉलेट चुनें प्रकार",
+  "@ledgerWalletTypeSelectTitle": {
+    "description": "Title for wallet type selection modal"
+  },
+  "ledgerHelpTitle": "लेजर समस्या निवारण",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "सबसे पहले, सुनिश्चित करें कि आपका लेजर डिवाइस अनलॉक हो गया है और बिटकॉइन ऐप खोला गया है। यदि आपका डिवाइस अभी भी ऐप से कनेक्ट नहीं है, तो निम्नलिखित प्रयास करें:",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "अपने लेजर डिवाइस को फिर से शुरू करें।।",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "सुनिश्चित करें कि आपका फोन ब्लूटूथ चालू हो गया है और अनुमति दी गई है।।",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "सुनिश्चित करें कि आपका लेजर ब्लूटूथ चालू हो गया है।।",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "सुनिश्चित करें कि आपने लेज़र लाइव से बिटकॉइन ऐप का नवीनतम संस्करण स्थापित किया है।।",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep5": "सुनिश्चित करें कि आपका लेजर डिवाइस नवीनतम फर्मवेयर का उपयोग कर रहा है, आप लेजर लाइव डेस्कटॉप ऐप का उपयोग करके फर्मवेयर अपडेट कर सकते हैं।।",
+  "@ledgerHelpStep5": {
+    "description": "Fifth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "अपने बिटबॉक्स02 Nova से कनेक्ट करने के लिए ब्लूटूथ अनुमति आवश्यक है।",
+  "bitboxErrorBluetoothUnavailable": "ब्लूटूथ उपलब्ध नहीं है। ब्लूटूथ चालू करें और फिर से प्रयास करें।",
+  "bitboxErrorNoBleDevicesFound": "आस-पास कोई बिटबॉक्स02 Nova नहीं मिला। ब्लूटूथ जांचें और फिर से प्रयास करें।",
+  "bitboxErrorMultipleBleDevicesFound": "एकाधिक बिटबॉक्स02 Nova डिवाइस मिले। केवल एक को पास रखें और फिर से प्रयास करें।",
+  "bitboxErrorOperationFailed": "बिटबॉक्स ऑपरेशन विफल रहा। कृपया फिर से प्रयास करें।",
+  "bitboxScreenConnectSubtextBluetooth": "सुनिश्चित करें कि आपका बिटबॉक्स02 Nova अनलॉक है और ब्लूटूथ सक्षम है।",
+  "bitboxScreenScanningSubtextBluetooth": "आपके आस-पास बिटबॉक्स02 Nova की तलाश की जा रही है...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "बिटबॉक्स02 Nova समस्या निवारण",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "यदि आपका डिवाइस अभी भी ऐप से कनेक्ट नहीं होता है, तो निम्नलिखित प्रयास करें:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "सुनिश्चित करें कि ब्लूटूथ चालू है और इस ऐप के लिए अनुमति प्राप्त है।",
+  "bitboxScreenTroubleshootingBluetoothStep2": "सुनिश्चित करें कि आपके बिटबॉक्स02 Nova पर ब्लूटूथ सक्षम है।",
+  "bitboxScreenTroubleshootingBluetoothStep3": "अपने बिटबॉक्स02 Nova को पुनः आरंभ करें और फिर से कनेक्ट करने का प्रयास करें।"
 }

@@ -393,15 +393,21 @@ export 'pages/send/send_address_page.dart'
         SendDestinationKind,
         SendDestinationError;
 export 'pages/signers/show_psbt_page.dart' show ShowPsbtPage, ShowPsbtQrBuilder;
-export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
-export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
-export 'pages/signers/signer_action_layout.dart'
+export 'pages/signers/bitbox_action_page.dart'
     show
-        SignerActionControl,
-        SignerActionCopy,
-        SignerActionStage,
-        SignerActionStatus,
-        SignerWalletTypeData;
+        BitBoxActionPage,
+        BitBoxOperation,
+        BitBoxOperationSuccessCopy,
+        BitBoxProblem,
+        BitBoxStage;
+export 'pages/signers/ledger_action_page.dart'
+    show
+        LedgerActionPage,
+        LedgerOperation,
+        LedgerProblem,
+        LedgerProblemCopy,
+        LedgerStage,
+        LedgerTransport;
 export 'pages/send/replace_by_fee_page.dart'
     show
         ReplaceByFeeCustomFeeData,
