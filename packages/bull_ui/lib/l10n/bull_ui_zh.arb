@@ -380,5 +380,13 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
   "merchantMapFilterTooltip": "按类别筛选地点",
-  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "这将向我们的支持团队发送账户删除请求。您的账户将在 5 个工作日内被删除。",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "账户删除请求已提交",
+  "deleteAccountSuccessDescription": "您的账户删除请求已提交，将在 5 个工作日内处理完成。",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

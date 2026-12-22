@@ -517,14 +517,6 @@
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
   "limitOrderInvalidAddressError": "The selected payout address is not valid.",
   "limitOrderCreationError": "The limit order could not be created. Please try again.",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account",
-  "deleteAccountConfirmationTitle": "Delete Account",
-  "deleteAccountConfirmationDescription": "Αυτό θα στείλει ένα αίτημα διαγραφής λογαριασμού στην ομάδα υποστήριξής μας. Ο λογαριασμός σας θα διαγραφεί εντός 5 εργάσιμων ημερών.",
-  "deleteAccountConfirmationCancel": "Cancel",
-  "deleteAccountConfirmationDelete": "Delete Account",
-  "deleteAccountSuccessTitle": "Ζητήθηκε Διαγραφή Λογαριασμού",
-  "deleteAccountSuccessDescription": "Το αίτημά σας για διαγραφή λογαριασμού έχει υποβληθεί. Θα επεξεργαστεί εντός 5 εργάσιμων ημερών.",
-  "deleteAccountSuccessClose": "Close",
   "buyPayoutWillBeSentIn": "Η πληρωμή σας θα σταλεί ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"

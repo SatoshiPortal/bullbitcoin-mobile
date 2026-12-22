@@ -354,5 +354,13 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "ნაგულისხმევი ფიატ ვალუტა",
   "merchantMapFilterTooltip": "ადგილების გაფილტვრა კატეგორიის მიხედვით",
-  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}"
+  "silentCoinInspectLabel": "outpoint-ის ნახვა {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "ეს გაუგზავნის ანგარიშის წაშლის მოთხოვნას ჩვენს მხარდაჭერის გუნდს. თქვენი ანგარიში წაიშლება 5 სამუშაო დღეში.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "ანგარიშის წაშლა მოთხოვნილია",
+  "deleteAccountSuccessDescription": "თქვენი ანგარიშის წაშლის მოთხოვნა გაიგზავნა. ის დამუშავდება 5 სამუშაო დღეში.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

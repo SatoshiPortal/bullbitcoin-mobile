@@ -1,5 +1,4 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -130,9 +129,14 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                 : const [],
             accountActions: preview == _Preview.signedIn && websiteOnly
                 ? ExchangeDeleteAccountEntry(
-                    label: 'Delete Account',
-                    onTap: () =>
-                        AtlasExchangeAccountOverlays.requestDeletion(context),
+                    onTap: () => ExchangeAccountDeletionSheet.show(
+                      context,
+                      onConfirm: () async {
+                        if (context.mounted) {
+                          await ExchangeDeletionRequestedSheet.show(context);
+                        }
+                      },
+                    ),
                   )
                 : null,
           );

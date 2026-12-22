@@ -517,14 +517,6 @@
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
   "limitOrderInvalidAddressError": "The selected payout address is not valid.",
   "limitOrderCreationError": "The limit order could not be created. Please try again.",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account",
-  "deleteAccountConfirmationTitle": "Delete Account",
-  "deleteAccountConfirmationDescription": "Isso enviará uma solicitação de exclusão de conta à nossa equipe de suporte. Sua conta será excluída em até 5 dias úteis.",
-  "deleteAccountConfirmationCancel": "Cancel",
-  "deleteAccountConfirmationDelete": "Delete Account",
-  "deleteAccountSuccessTitle": "Exclusão de Conta Solicitada",
-  "deleteAccountSuccessDescription": "Sua solicitação de exclusão de conta foi realizada. Ela será processada em até 5 dias úteis.",
-  "deleteAccountSuccessClose": "Close",
   "buyPayoutWillBeSentIn": "Seu pagamento será enviado ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"

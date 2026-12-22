@@ -903,5 +903,13 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele",
-  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "Bu, destek ekibimize bir hesap silme talebi gönderecektir. Hesabınız 5 iş günü içinde silinecektir.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Hesap Silme Talep Edildi",
+  "deleteAccountSuccessDescription": "Hesap silme talebiniz alındı. 5 iş günü içinde işleme konulacaktır.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

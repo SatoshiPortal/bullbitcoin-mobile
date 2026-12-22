@@ -2,14 +2,9 @@
 ark_demo.dart	+	fixture-logic
 ark_demo.dart	-	fixture-logic
 ark_demo.dart	/	fixture-logic
-atlas_exchange_account_overlays.dart	BullBottomSheet	bull-composition
 atlas_exchange_account_overlays.dart	BullDialog	bull-composition
 atlas_exchange_account_overlays.dart	StatefulWidget	fixture-logic
 atlas_exchange_account_overlays.dart	acknowledgeLabel	fixture-logic
-atlas_exchange_account_overlays.dart	cancelLabel	fixture-logic
-atlas_exchange_account_overlays.dart	closeLabel	fixture-logic
-atlas_exchange_account_overlays.dart	confirmLabel	fixture-logic
-atlas_exchange_account_overlays.dart	description	fixture-logic
 atlas_exchange_account_overlays.dart	message	fixture-logic
 atlas_exchange_account_overlays.dart	retryLabel	fixture-logic
 atlas_exchange_account_overlays.dart	title	fixture-logic

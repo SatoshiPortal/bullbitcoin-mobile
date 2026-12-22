@@ -506,14 +506,6 @@
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
   "limitOrderInvalidAddressError": "The selected payout address is not valid.",
   "limitOrderCreationError": "The limit order could not be created. Please try again.",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account",
-  "deleteAccountConfirmationTitle": "Delete Account",
-  "deleteAccountConfirmationDescription": "การดำเนินการนี้จะส่งคำขอลบบัญชีไปยังทีมสนับสนุนของเรา บัญชีของคุณจะถูกลบภายใน 5 วันทำการ",
-  "deleteAccountConfirmationCancel": "Cancel",
-  "deleteAccountConfirmationDelete": "Delete Account",
-  "deleteAccountSuccessTitle": "ส่งคำขอลบบัญชีแล้ว",
-  "deleteAccountSuccessDescription": "คำขอลบบัญชีของคุณถูกส่งแล้ว จะดำเนินการภายใน 5 วันทำการ",
-  "deleteAccountSuccessClose": "Close",
   "buyPayoutWillBeSentIn": "การจ่ายเงินของคุณจะถูกส่ง ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"

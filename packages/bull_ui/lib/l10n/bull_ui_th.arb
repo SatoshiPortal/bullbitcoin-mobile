@@ -877,5 +877,13 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
-  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "การดำเนินการนี้จะส่งคำขอลบบัญชีไปยังทีมสนับสนุนของเรา บัญชีของคุณจะถูกลบภายใน 5 วันทำการ",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "ส่งคำขอลบบัญชีแล้ว",
+  "deleteAccountSuccessDescription": "คำขอลบบัญชีของคุณถูกส่งแล้ว จะดำเนินการภายใน 5 วันทำการ",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

@@ -638,5 +638,13 @@
   "silentNotificationsDebug": "Notifications (débogage)",
   "silentDeleteWalletEntry": "Supprimer le portefeuille Silent Payments",
   "merchantMapFilterTooltip": "Filtrer les lieux par catégorie",
-  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "Cela enverra une demande de suppression de compte à notre équipe de support. Votre compte sera supprimé sous 5 jours ouvrables.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Suppression de compte demandée",
+  "deleteAccountSuccessDescription": "Votre demande de suppression de compte a été effectuée. Elle sera traitée sous 5 jours ouvrables.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

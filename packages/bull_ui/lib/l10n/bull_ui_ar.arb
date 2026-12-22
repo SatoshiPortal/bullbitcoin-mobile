@@ -910,5 +910,13 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة",
-  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}"
+  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "This will send an account deletion request to our support team. Your account will be deleted within 5 working days.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Account Deletion Requested",
+  "deleteAccountSuccessDescription": "Your account deletion request has been made. It will be processed within 5 working days.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

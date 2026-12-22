@@ -345,5 +345,13 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
   "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục",
-  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "Điều này sẽ gửi yêu cầu xóa tài khoản đến đội hỗ trợ của chúng tôi. Tài khoản của bạn sẽ bị xóa trong vòng 5 ngày làm việc.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Đã Yêu Cầu Xóa Tài Khoản",
+  "deleteAccountSuccessDescription": "Yêu cầu xóa tài khoản của bạn đã được gửi. Yêu cầu sẽ được xử lý trong vòng 5 ngày làm việc.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

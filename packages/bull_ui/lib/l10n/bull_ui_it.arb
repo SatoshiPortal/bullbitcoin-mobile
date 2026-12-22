@@ -420,5 +420,13 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
   "merchantMapFilterTooltip": "Filtra luoghi per categoria",
-  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Elimina account",
+  "deleteAccountConfirmationDescription": "Verrà inviata una richiesta di eliminazione dell'account al nostro team di supporto. Il tuo account sarà eliminato entro 5 giorni lavorativi.",
+  "deleteAccountConfirmationCancel": "Annulla",
+  "deleteAccountConfirmationDelete": "Elimina account",
+  "deleteAccountSuccessTitle": "Eliminazione dell'account richiesta",
+  "deleteAccountSuccessDescription": "La richiesta di eliminazione del tuo account è stata inviata. Verrà elaborata entro 5 giorni lavorativi.",
+  "deleteAccountSuccessClose": "Chiudi",
+  "exchangeSettingsDeleteAccountTitle": "Elimina account"
 }

@@ -917,5 +917,13 @@
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
   "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "বিভাগ অনুযায়ী স্থান ফিল্টার করুন",
-  "silentCoinInspectLabel": "আউটপয়েন্ট {outpoint} দেখুন, {amount}"
+  "silentCoinInspectLabel": "আউটপয়েন্ট {outpoint} দেখুন, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "এটি আমাদের সহায়তা দলের কাছে একটি অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাবে। আপনার অ্যাকাউন্টটি ৫ কার্যদিবসের মধ্যে মুছে ফেলা হবে।",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে",
+  "deleteAccountSuccessDescription": "আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে। এটি ৫ কার্যদিবসের মধ্যে প্রক্রিয়া করা হবে।",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

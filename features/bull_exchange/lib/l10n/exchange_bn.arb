@@ -517,14 +517,6 @@
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
   "limitOrderInvalidAddressError": "The selected payout address is not valid.",
   "limitOrderCreationError": "The limit order could not be created. Please try again.",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account",
-  "deleteAccountConfirmationTitle": "Delete Account",
-  "deleteAccountConfirmationDescription": "এটি আমাদের সহায়তা দলের কাছে একটি অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাবে। আপনার অ্যাকাউন্টটি ৫ কার্যদিবসের মধ্যে মুছে ফেলা হবে।",
-  "deleteAccountConfirmationCancel": "Cancel",
-  "deleteAccountConfirmationDelete": "Delete Account",
-  "deleteAccountSuccessTitle": "অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে",
-  "deleteAccountSuccessDescription": "আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে। এটি ৫ কার্যদিবসের মধ্যে প্রক্রিয়া করা হবে।",
-  "deleteAccountSuccessClose": "Close",
   "buyPayoutWillBeSentIn": "আপনার পেআউট পাঠানো হবে ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"

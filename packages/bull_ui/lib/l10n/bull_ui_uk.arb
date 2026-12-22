@@ -387,5 +387,13 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
   "merchantMapFilterTooltip": "Фільтрувати місця за категорією",
-  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "Це надішле запит на видалення облікового запису до нашої служби підтримки. Ваш обліковий запис буде видалено протягом 5 робочих днів.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Запит на видалення облікового запису надіслано",
+  "deleteAccountSuccessDescription": "Ваш запит на видалення облікового запису надіслано. Його буде опрацьовано протягом 5 робочих днів.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

@@ -920,5 +920,13 @@
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
   "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
-  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "deleteAccountConfirmationTitle": "Account Delete Karo",
+  "deleteAccountConfirmationDescription": "Ye hamare support team ko account deletion request bhejega. Aapka account 5 working days ke andar delete ho jayega.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Account Delete Karo",
+  "deleteAccountSuccessTitle": "Account Deletion Request Gayi",
+  "deleteAccountSuccessDescription": "Aapki account deletion request ho gayi hai. Ye 5 working days ke andar process ho jayegi.",
+  "deleteAccountSuccessClose": "Band Karo",
+  "exchangeSettingsDeleteAccountTitle": "Account Delete Karo"
 }

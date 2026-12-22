@@ -404,5 +404,13 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
   "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
-  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "Tämä lähettää tilin poistopyynnön tukitiimillemme. Tilisi poistetaan 5 arkipäivän kuluessa.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Tilin poistopyyntö lähetetty",
+  "deleteAccountSuccessDescription": "Tilisi poistopyyntö on tehty. Se käsitellään 5 arkipäivän kuluessa.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account"
 }

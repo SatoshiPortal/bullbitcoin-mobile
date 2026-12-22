@@ -171,10 +171,7 @@ void main() {
                   ],
                 ),
               ],
-              accountActions: ExchangeDeleteAccountEntry(
-                label: 'Delete Account',
-                onTap: () {},
-              ),
+              accountActions: ExchangeDeleteAccountEntry(onTap: () {}),
               onBack: () {},
             ),
           );
@@ -234,10 +231,6 @@ void main() {
             tester,
             Scaffold(
               body: ExchangeAccountDeletionSheet(
-                title: 'Delete Account',
-                description: 'Confirm your request for account deletion.',
-                cancelLabel: 'Cancel',
-                confirmLabel: 'Delete Account',
                 onCancel: () => canceled++,
                 onConfirm: () => confirmed++,
               ),
