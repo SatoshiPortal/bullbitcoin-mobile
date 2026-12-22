@@ -1,10 +1,10 @@
-import 'dart:async';
-
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountInputValue, BullTypographyX;
+import 'package:atlas/viewer/atlas_amount_preview.dart';
+import 'package:atlas/viewer/atlas_message_preview.dart';
+import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -12,12 +12,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 const receiveFixtureSats = 25000;
+
+/// Mainnet shape and length, with intentionally invalid checksums. The second
+/// address is what "New address" rotates to.
+const receiveBitcoinAddresses = [
+  'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdp',
+  'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mda',
+];
+const receiveLiquidAddresses = [
+  'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2q',
+  'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2p',
+];
 const _price = 100000.0;
-const _copied = 'Copied to clipboard';
 
 // BOLT11-shaped demo, intentionally invalid after replacing the amount.
 String receiveInvoicePayload(int sats) =>
-    'LNBC${sats * 10}N'
+    'LNBC${sats}0N'
     '1P59TUFASP53YUQAHAHGCT058ZGLXVHEZP9NYZ5FVT2KN2LSL6MG9QGSTS8C72SPP56HYM2DPCYY0878H7Q5H4T30CWCLP9VD0TQPN4DNS0A3MMSPZKH9QDQQXQYP2XQCQZ95RZJQG2N4JLUZ7TY6MN96KRZJE43ZM7YLTTJVCCCG99TMM30S6LM4D6ZZXEYQQ28QQQQQQQQQQQQQQQ9GQ2Y9QYYSGQPMW883KKCLYXPR2U8MG9PL47909YHTT83PJVT3QZ3S9PUYF39VDP4AR7ZU47R4MFAWKC2S99VM292UDX9N3S5FNRJYNGNSXKXN2L60QPN65S0Q';
 
 /// Fixed quote set with USD priced and the other supported markets unpriced.
@@ -41,31 +51,31 @@ final receiveQuotes = <ReceiveAmountQuote>[
 
 ReceiveAmountData receiveFixtureAmount(int sats) => (
   sats: sats,
-  fiat: FormatAmount.fiat(ConvertAmount.satsToFiat(sats, _price), 'USD'),
+  fiat: ConvertAmount.satsToFiat(sats, _price),
+  fiatCurrencyCode: 'USD',
 );
 
 Widget receiveFixtureScaffold(
   BuildContext context, {
-  required String method,
+  required ReceiveNetworkMethod method,
   required ReceiveEntryWallet entryWallet,
   required String backEntryId,
   required Widget child,
 }) => ReceiveScaffoldPage(
-  title: 'Receive',
   onBack: () => AtlasLink.back(context, fallbackEntryId: backEntryId),
   loading: false,
   networkSelection: ReceiveNetworkPage(
-    labels: entryWallet.methods,
-    selectedLabel: method,
-    onSelected: (label) {
-      if (label == method) return;
-      final entry = switch (label) {
-        'Bitcoin' => 'receive-bitcoin',
-        'Lightning' => 'receive-lightning',
-        'Liquid' => 'receive-liquid',
-        _ => throw StateError('Unknown receive method: $label'),
-      };
-      context.replace(AtlasLink.locationOf(entry), extra: entryWallet);
+    methods: entryWallet.methods,
+    selected: method,
+    onSelected: (selected) {
+      if (selected == method) return;
+      AtlasLink.follow(context, switch (selected) {
+        ReceiveNetworkMethod.bitcoin =>
+          AtlasNavigationAction.openReceiveBitcoin,
+        ReceiveNetworkMethod.lightning =>
+          AtlasNavigationAction.openReceiveLightning,
+        ReceiveNetworkMethod.liquid => AtlasNavigationAction.openReceiveLiquid,
+      }, extra: entryWallet);
     },
   ),
   child: child,
@@ -102,11 +112,21 @@ class ReceiveEntryWallet {
       ? (signsLocally ? 'receive-lightning' : 'receive-liquid')
       : 'receive-bitcoin';
 
-  Set<String> get methods => unselected
-      ? {'Bitcoin', 'Lightning', 'Liquid'}
+  Set<ReceiveNetworkMethod> get methods => unselected
+      ? {
+          ReceiveNetworkMethod.bitcoin,
+          ReceiveNetworkMethod.lightning,
+          ReceiveNetworkMethod.liquid,
+        }
       : liquid
-      ? {if (signsLocally) 'Lightning', 'Liquid'}
-      : {'Bitcoin', if (signsLocally) 'Lightning'};
+      ? {
+          if (signsLocally) ReceiveNetworkMethod.lightning,
+          ReceiveNetworkMethod.liquid,
+        }
+      : {
+          ReceiveNetworkMethod.bitcoin,
+          if (signsLocally) ReceiveNetworkMethod.lightning,
+        };
 
   bool get allowsPayjoin => !liquid && signsLocally;
 }
@@ -117,326 +137,253 @@ typedef ReceiveLightningDraft = ({
   ReceiveEntryWallet entryWallet,
 });
 
-class ReceiveAmountFixture extends StatefulWidget {
+void _inertEntry(Object? _) {}
+
+class ReceiveAmountFixture extends StatelessWidget {
   const ReceiveAmountFixture({super.key});
 
-  @override
-  State<ReceiveAmountFixture> createState() => _ReceiveAmountFixtureState();
-}
-
-class _ReceiveAmountFixtureState extends State<ReceiveAmountFixture> {
-  final _amount = TextEditingController();
-  int? _sats;
-  String _note = '';
   static const _min = 1000;
   static const _max = 1000000;
 
   @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final sats = _sats;
     final extra = GoRouterState.of(context).extra;
     final entryWallet = extra is ReceiveEntryWallet
         ? extra
         : ReceiveEntryWallet.instant;
+    final variant = AtlasFixtureVariants.of(context, 'receive-lightning');
+    final (sats, warning) = switch (variant) {
+      'empty' => (null, null),
+      'below-min' => (500, ReceiveAmountLimitWarning.belowMinimum),
+      'above-max' => (2000000, ReceiveAmountLimitWarning.aboveMaximum),
+      _ => (receiveFixtureSats, null),
+    };
     return receiveFixtureScaffold(
       context,
-      method: 'Lightning',
+      method: ReceiveNetworkMethod.lightning,
       entryWallet: entryWallet,
       backEntryId: 'home-wallet',
       child: ReceiveAmountPage(
-        amountLabel: 'Amount',
-        amountInput: ReceiveAmountField(
-          controller: _amount,
-          readOnly: false,
-          isLiquid: false,
-          framed: true,
-          defaultCurrencyCode: 'USD',
-          currencies: receiveQuotes,
-          onEntryChanged: (entry) => setState(() {
-            _sats = entry.isValid && entry.text.isNotEmpty
-                ? entry.sats?.toInt()
-                : null;
-          }),
+        amountInput: AtlasAmountPreview(
+          key: ValueKey(variant),
+          initialSat: sats,
+          editable: true,
+          builder: (controller) => ReceiveAmountField(
+            controller:
+                controller ?? (throw StateError('Missing preview controller')),
+            readOnly: false,
+            isLiquid: false,
+            framed: false,
+            hero: true,
+            defaultCurrencyCode: 'USD',
+            currencies: receiveQuotes,
+            onEntryChanged: _inertEntry,
+          ),
         ),
-        limits: 'Min 1,000 sats · Max 1,000,000 sats',
-        limitWarning: switch (sats) {
-          final int value when value < _min => 'Enter at least 1,000 sats',
-          final int value when value > _max =>
-            'Enter no more than 1,000,000 sats',
-          _ => null,
-        },
-        settlement: entryWallet.liquid || entryWallet.unselected
-            ? 'Arrives as L-BTC on Liquid.'
-            : null,
-        advancedSettings: ReceiveSettingsFixture(
-          note: _note,
-          onMessageChanged: (message) => setState(() => _note = message),
-        ),
-        continueLabel: 'Create invoice',
-        onContinue: sats != null && sats >= _min && sats <= _max
-            ? () {
-                context.push(
-                  AtlasLink.locationOf('receive-lightning-qr'),
-                  extra: (sats: sats, note: _note, entryWallet: entryWallet),
-                );
-              }
-            : null,
+        limits: (min: _min, max: _max),
+        limitWarning: warning,
+        arrivesAsLiquid: entryWallet.liquid || entryWallet.unselected,
+        advancedSettings: const ReceiveSettingsFixture(),
+        action: ReceiveAmountAction.createInvoice,
+        onContinue: sats == null || warning != null
+            ? null
+            : () => AtlasLink.follow(
+                context,
+                AtlasNavigationAction.continueReceiveLightning,
+                extra: (sats: sats, note: 'Lunch', entryWallet: entryWallet),
+              ),
       ),
     );
   }
 }
 
 class ReceiveSettingsFixture extends StatelessWidget {
-  const ReceiveSettingsFixture({
-    super.key,
-    required this.note,
-    required this.onMessageChanged,
-    this.address,
-    this.onNewAddress,
-    this.showPayjoin = false,
-  });
-
-  final String note;
-  final ValueChanged<String> onMessageChanged;
-  final String? address;
-  final String Function()? onNewAddress;
-  final bool showPayjoin;
+  const ReceiveSettingsFixture({super.key});
 
   @override
   Widget build(BuildContext context) => ReceiveAdvancedSettingsTile(
-    label: 'Advanced settings',
-    summary: [
-      if (showPayjoin && AtlasPayjoinScope.of(context).receiveEnabled)
-        'Payjoin on',
-      if (note.isNotEmpty) 'Message',
-    ].join(' · '),
+    payjoinOn: false,
+    link: true,
     onPressed: () => ReceiveAdvancedSettingsSheet.show(
       context,
       child: ReceiveSettingsSheetFixture(
-        note: note,
-        onMessageChanged: onMessageChanged,
-        address: address,
-        onNewAddress: onNewAddress,
-        showPayjoin: showPayjoin,
-        onOpenPayjoinSettings: () =>
-            AtlasLink.open(context, 'settings-payjoin'),
+        address: null,
+        addressIndex: 0,
+        onNewAddress: null,
+        showPayjoin: false,
+        onOpenPayjoinSettings: () => AtlasLink.follow(
+          context,
+          AtlasNavigationAction.openReceivePayjoinSettings,
+        ),
       ),
     ),
   );
 }
 
-class ReceiveSettingsSheetFixture extends StatefulWidget {
+class ReceiveSettingsSheetFixture extends StatelessWidget {
   const ReceiveSettingsSheetFixture({
     super.key,
-    required this.note,
-    required this.onMessageChanged,
     required this.address,
+    required this.addressIndex,
     required this.onNewAddress,
     required this.showPayjoin,
     required this.onOpenPayjoinSettings,
+    this.note = '',
+    this.noteError,
     this.inline = false,
   });
 
   /// Drawn inside the QR page's "More options", as the app does.
   final bool inline;
-  final String note;
-  final ValueChanged<String> onMessageChanged;
   final String? address;
-  final String Function()? onNewAddress;
+  final int addressIndex;
+  final VoidCallback? onNewAddress;
   final bool showPayjoin;
   final VoidCallback onOpenPayjoinSettings;
-
-  @override
-  State<ReceiveSettingsSheetFixture> createState() =>
-      _ReceiveSettingsSheetFixtureState();
-}
-
-class _ReceiveSettingsSheetFixtureState
-    extends State<ReceiveSettingsSheetFixture> {
-  late final _message = TextEditingController(text: widget.note);
-  final _focus = FocusNode();
-  late var _address = widget.address;
-  String? _messageError;
-
-  // Mirror Labels' NoteValidator without pulling the native storage stack
-  // into the web atlas. Only valid, trimmed edits reach the payment request.
-  String? _validateMessage(String value) {
-    if (value.trim().length > 50) return 'Note must be 50 characters or fewer';
-    final forbidden = RegExp(r'''[ùëç{}\[\]<>^*|\\/:;"'`~\n\t\r]''')
-        .firstMatch(value);
-    if (forbidden == null) return null;
-    final character = forbidden.group(0);
-    return switch (character) {
-      '\n' || '\t' || '\r' => 'Note cannot contain line breaks or tabs',
-      _ => 'Note cannot contain the character $character',
-    };
-  }
-
-  @override
-  void dispose() {
-    _message.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
+  final String note;
+  final ReceiveNoteError? noteError;
 
   @override
   Widget build(BuildContext context) {
-    final payjoin = widget.showPayjoin ? AtlasPayjoinScope.of(context) : null;
-    return ReceiveAdvancedSettingsSheet(
-      inline: widget.inline,
-      title: 'Advanced settings',
-      onClose: () => Navigator.of(context).pop(),
-      messageLabel: 'Message to the recipient',
-      messageHint: 'Optional, visible to the payer',
-      message: _message,
-      messageFocus: _focus,
-      messageReadOnly: false,
-      messageError: _messageError,
-      onMessageChanged: (value) {
-        final error = _validateMessage(value);
-        setState(() => _messageError = error);
-        if (error == null) widget.onMessageChanged(value.trim());
-      },
-      suggestions: const [],
-      payjoin: payjoin == null
-          ? null
-          : ReceivePayjoinTile(
-              topGap: 0,
-              title: 'Payjoin',
-              subtitle: 'Applies to all your receives',
-              enabled: payjoin.receiveEnabled,
-              onChanged: (value) => payjoin.setReceiveEnabled(context, value),
-              longPressHint: 'Payjoin settings',
-              onLongPress: widget.onOpenPayjoinSettings,
-            ),
-      newAddress: switch (_address) {
-        final _? when widget.inline => ReceiveAddressNumberRow(
-          title: 'Address #1',
-          path: "m/84'/0'/0'/0/1",
-          newAddressLabel: 'New address',
-          onNewAddress: () {
-            setState(() => _address = widget.onNewAddress?.call());
-            showReceiveCopiedMessage(context, 'New address');
-          },
-        ),
-        final address? => ReceiveNewAddressTile(
-          title: 'New address',
-          address: StringFormatting.truncateMiddle(address),
-          onTap: () {
-            setState(() => _address = widget.onNewAddress?.call());
-            showReceiveCopiedMessage(context, 'New address');
-          },
-        ),
-        null => null,
-      },
+    final payjoin = showPayjoin ? AtlasPayjoinScope.of(context) : null;
+    final rotate = onNewAddress;
+    return AtlasMessagePreview(
+      key: ValueKey(note),
+      text: note,
+      builder: (message, focus) => ReceiveAdvancedSettingsSheet(
+        inline: inline,
+        onClose: () => Navigator.of(context).pop(),
+        message: message,
+        messageFocus: focus,
+        messageReadOnly: false,
+        messageError: noteError,
+        onMessageChanged: _inertEntry,
+        suggestions: const [],
+        payjoin: payjoin == null
+            ? null
+            : ReceivePayjoinTile(
+                topGap: 0,
+                subtitle: ReceivePayjoinSubtitle.global,
+                enabled: payjoin.receiveEnabled,
+                onChanged: (value) => payjoin.setReceiveEnabled(context, value),
+                onLongPress: onOpenPayjoinSettings,
+              ),
+        newAddress: switch ((address, rotate)) {
+          (final _?, final onTap?) when inline => ReceiveAddressNumberRow(
+            addressIndex: addressIndex,
+            path: "m/84'/0'/0'/0/$addressIndex",
+            onNewAddress: onTap,
+          ),
+          (final value?, final onTap?) => ReceiveNewAddressTile(
+            address: value,
+            onTap: onTap,
+          ),
+          _ => null,
+        },
+      ),
     );
   }
 }
 
 void copyReceiveFixture(BuildContext context, String value) {
   Clipboard.setData(ClipboardData(text: value));
-  showReceiveCopiedMessage(context, _copied);
+  showReceiveCopiedMessage(context);
 }
 
-class ReceiveOnchainFixture extends StatefulWidget {
+const _note = 'Lunch';
+const _requestedSats = 1000;
+
+/// One character over the 50 a note may hold.
+final _rejectedNote = List.filled(51, 'a').join();
+
+class ReceiveOnchainFixture extends StatelessWidget {
   const ReceiveOnchainFixture({super.key, required this.liquid});
 
   final bool liquid;
 
-  @override
-  State<ReceiveOnchainFixture> createState() => _ReceiveOnchainFixtureState();
-}
-
-class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
-  final _amount = TextEditingController();
-  final _confirmedSats = ValueNotifier<int?>(null);
-  Timer? _confirmation;
-  int? _draftSats;
-  bool _amountValid = true;
-  String _note = '';
-  bool _fresh = false;
+  String get _entryId => liquid ? 'receive-liquid' : 'receive-bitcoin';
 
   // Mainnet shape and length, with intentionally invalid checksums.
-  String get _sampleAddress => switch ((widget.liquid, _fresh)) {
-    (true, false) => 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2q',
-    (true, true) => 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2p',
-    (false, false) => 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdp',
-    (false, true) => 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mda',
+  String _sampleAddress({required bool second}) => switch ((liquid, second)) {
+    (true, false) => receiveLiquidAddresses.first,
+    (true, true) => receiveLiquidAddresses.last,
+    (false, false) => receiveBitcoinAddresses.first,
+    (false, true) => receiveBitcoinAddresses.last,
   };
 
-  String _payload(String address, {required bool payjoinEnabled}) {
-    final amount = _confirmedSats.value;
-    final params = <String, String>{
-      if (amount != null && amount > 0)
-        'amount': Sats.fromInt(amount).toBitcoinText(BitcoinUnit.btc),
-      if (_note.isNotEmpty) 'message': _note,
-      if (widget.liquid && ((amount ?? 0) > 0 || _note.isNotEmpty))
-        'assetid': AssetConstants.lbtcMainnet,
-      if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
-    };
-    return params.isEmpty
-        ? address
-        : Uri(
-            scheme: widget.liquid ? 'liquidnetwork' : 'bitcoin',
-            path: address,
-            queryParameters: params,
-          ).toString();
+  String _payload(
+    String address, {
+    required bool payjoinEnabled,
+    required bool requested,
+    required String note,
+  }) {
+    if (!payjoinEnabled && !requested && note.isEmpty) return address;
+    return Uri(
+      scheme: liquid ? 'liquidnetwork' : 'bitcoin',
+      path: address,
+      queryParameters: {
+        if (requested) 'amount': '0.00001',
+        if (note.isNotEmpty) 'message': note,
+        if (liquid) 'assetid': AssetConstants.lbtcMainnet,
+        if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
+      },
+    ).toString();
   }
-
-  @override
-  void dispose() {
-    _confirmation?.cancel();
-    _confirmedSats.dispose();
-    _amount.dispose();
-    super.dispose();
-  }
-
-  void _updateAmount(BullAmountInputValue entry) {
-    if (!entry.isEdit) return;
-    _confirmation?.cancel();
-    final valid =
-        entry.isValid && (entry.sats ?? BigInt.zero) <= Sats.maxBitcoinSupply;
-    final candidate = valid ? entry.sats?.toInt() : null;
-    setState(() {
-      _amountValid = valid;
-      _draftSats = candidate;
-    });
-    if (!valid || _amountConfirmed) return;
-    _confirmation = Timer(const Duration(milliseconds: 300), () {
-      setState(() => _confirmedSats.value = candidate);
-    });
-  }
-
-  bool get _amountConfirmed => (_draftSats ?? 0) == (_confirmedSats.value ?? 0);
 
   @override
   Widget build(BuildContext context) {
-    final liquid = widget.liquid;
     final extra = GoRouterState.of(context).extra;
     final wallet = extra is ReceiveEntryWallet
         ? extra
         : liquid
         ? ReceiveEntryWallet.instant
         : ReceiveEntryWallet.bitcoin;
-    final addresses = demoAddresses(wallet.walletId, receive: true);
-    String selectedAddress() {
-      if (addresses.isEmpty) return _sampleAddress;
-      final nextUnused = addresses.where((address) => !address.used);
-      return (_fresh ? nextUnused.lastOrNull : nextUnused.firstOrNull)?.value ??
-          addresses.first.value;
+    final variant = AtlasFixtureVariants.of(context, _entryId);
+    final second = variant.endsWith('second');
+    // A typed amount holds the QR back until it is confirmed, which the app
+    // does after a pause; the atlas shows each moment as its own variant.
+    final pending = variant.startsWith('pending-amount');
+    final requested = variant.startsWith('confirmed-amount');
+    // The app puts a valid note in the request, and keeps the previous one
+    // while the field holds a note it rejects.
+    final noteError = variant.startsWith('note-error');
+    final noted = variant.startsWith('note') && !noteError;
+    final note = switch (variant) {
+      _ when noteError => _rejectedNote,
+      _ when noted => _note,
+      _ => '',
+    };
+    String variantOf({required bool second}) {
+      final base = switch (variant) {
+        _ when pending => 'pending-amount',
+        _ when requested => 'confirmed-amount',
+        _ when noteError => 'note-error',
+        _ when noted => 'note',
+        _ => '',
+      };
+      return base.isEmpty
+          ? (second ? 'second' : 'first')
+          : (second ? '$base-second' : base);
     }
 
-    final address = selectedAddress();
+    final addresses = demoAddresses(wallet.walletId, receive: true);
+    final unused = [
+      for (final item in addresses)
+        if (!item.used) item.value,
+    ];
+    final address = addresses.isEmpty
+        ? _sampleAddress(second: second)
+        : (second ? unused.lastOrNull : unused.firstOrNull) ??
+              addresses.first.value;
     final allowsPayjoin = !liquid && wallet.allowsPayjoin;
     final payjoin =
         allowsPayjoin && AtlasPayjoinScope.of(context).receiveEnabled;
-    final payload = _payload(address, payjoinEnabled: payjoin);
+    final payload = _payload(
+      address,
+      payjoinEnabled: payjoin,
+      requested: requested,
+      note: noted ? _note : '',
+    );
     void copyAddress() => copyReceiveFixture(context, payload);
     // As the app: a tap on the address opens it with its copy, link,
     // explorer and share actions, like transaction details.
@@ -444,34 +391,33 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
       context,
       // Simulated: the atlas never launches an external app.
       builder: (sheetContext) => ReceiveAddressSheet(
-        title: 'Address',
         address: address,
-        copyLabel: 'Copy address',
-        copiedMessage: _copied,
         request: payload,
-        shareLabel: 'Share',
         onShare: () => Navigator.of(sheetContext).pop(),
-        explorerLabel: 'View in explorer',
         onExplorer: () => Navigator.of(sheetContext).pop(),
       ),
     );
-
-    String displayQrData() => _amountValid && _amountConfirmed
-        ? _payload(address, payjoinEnabled: payjoin)
-        : '';
+    // The page announces it, as in the app. The atlas has two fixed
+    // addresses and toggles between them.
+    void newAddress() {
+      AtlasFixtureVariants.select(
+        context,
+        _entryId,
+        variantOf(second: !second),
+      );
+    }
 
     return receiveFixtureScaffold(
       context,
-      method: liquid ? 'Liquid' : 'Bitcoin',
+      method: liquid
+          ? ReceiveNetworkMethod.liquid
+          : ReceiveNetworkMethod.bitcoin,
       entryWallet: wallet,
       backEntryId: 'home-wallet',
       child: ReceiveQrPage(
         isLightning: false,
-        qrPayload: displayQrData(),
-        qrLabel: 'QR code',
-        addressLabel: 'Address',
+        qrPayload: pending ? '' : payload,
         addressText: address,
-        copyAddressLabel: 'Copy',
         address: ReceiveAddressText(
           address,
           style: context.bullType.body.copyWith(decorationThickness: 1.5),
@@ -480,53 +426,45 @@ class _ReceiveOnchainFixtureState extends State<ReceiveOnchainFixture> {
         ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        // As the app: the amount and the settings fold under "More
-        // options" (prototype `r-btc-more`).
-        openAddressLabel: 'Address',
-        moreOptionsLabel: 'More options',
-        fewerOptionsLabel: 'Fewer options',
-        amountInput: ListenableBuilder(
-          listenable: _confirmedSats,
-          builder: (context, _) => ReceiveAmountRequestRow(
-            sats: _confirmedSats.value,
-            addLabel: 'Add amount',
-            optionalLabel: 'Optional',
-            editLabel: 'Edit',
-            onTap: () => ReceiveAmountRequestSheet.show(
-              context,
-              child: Builder(
-                builder: (sheetContext) => ReceiveAmountRequestSheet(
-                  title: 'Request an amount',
-                  amountInput: ReceiveAmountField(
-                    controller: _amount,
+        amountInput: ReceiveAmountRequestRow(
+          sats: requested ? _requestedSats : null,
+          onTap: () => ReceiveAmountRequestSheet.show(
+            context,
+            child: Builder(
+              builder: (sheetContext) => ReceiveAmountRequestSheet(
+                amountInput: AtlasAmountPreview(
+                  initialSat: requested ? _requestedSats : null,
+                  editable: true,
+                  builder: (controller) => ReceiveAmountField(
+                    controller:
+                        controller ??
+                        (throw StateError('Missing preview controller')),
                     readOnly: false,
                     isLiquid: liquid,
                     framed: true,
-                    emptyEquivalent: 'Optional',
                     defaultCurrencyCode: 'USD',
                     currencies: receiveQuotes,
-                    onEntryChanged: _updateAmount,
+                    onEntryChanged: _inertEntry,
                     showCurrencyMenu: false,
                   ),
-                  doneLabel: 'Done',
-                  onDone: () => Navigator.of(sheetContext).pop(),
                 ),
+                onDone: () => Navigator.of(sheetContext).pop(),
               ),
             ),
           ),
         ),
         advancedSettings: ReceiveSettingsSheetFixture(
           inline: true,
-          note: _note,
-          onMessageChanged: (message) => setState(() => _note = message),
           address: address,
-          onNewAddress: () {
-            setState(() => _fresh = !_fresh);
-            return selectedAddress();
-          },
+          addressIndex: second ? 2 : 1,
+          note: note,
+          noteError: noteError ? const ReceiveNoteTooLong(maxLength: 50) : null,
+          onNewAddress: newAddress,
           showPayjoin: allowsPayjoin,
-          onOpenPayjoinSettings: () =>
-              AtlasLink.open(context, 'settings-payjoin'),
+          onOpenPayjoinSettings: () => AtlasLink.follow(
+            context,
+            AtlasNavigationAction.openReceivePayjoinSettings,
+          ),
         ),
       ),
     );

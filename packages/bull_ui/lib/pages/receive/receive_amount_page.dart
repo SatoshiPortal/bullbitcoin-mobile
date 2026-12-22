@@ -1,4 +1,11 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
+
+typedef ReceiveAmountLimits = ({int min, int max});
+
+enum ReceiveAmountLimitWarning { belowMinimum, aboveMaximum }
+
+enum ReceiveAmountAction { createInvoice, creatingInvoice, continueFlow }
 
 /// The receive amount step, shared by the Lightning entry and amount routes
 /// (prototype `r-ln-amount`): a prompt, the amount as the screen's hero, the
@@ -6,33 +13,54 @@ import 'package:bull_ui/bull_ui.dart';
 class ReceiveAmountPage extends StatelessWidget {
   const ReceiveAmountPage({
     super.key,
-    required this.amountLabel,
     required this.amountInput,
     required this.advancedSettings,
-    required this.continueLabel,
+    required this.action,
     required this.onContinue,
     this.limits,
     this.limitWarning,
-    this.settlement,
+    this.arrivesAsLiquid = false,
     this.failure,
   });
 
-  /// The prompt above the amount, shown as a section label.
-  final String amountLabel;
   final Widget amountInput;
   final Widget advancedSettings;
-  final String continueLabel;
+  final ReceiveAmountAction action;
   final VoidCallback? onContinue;
-  final String? limits;
-  final String? limitWarning;
-  final String? settlement;
+  final ReceiveAmountLimits? limits;
+  final ReceiveAmountLimitWarning? limitWarning;
+  final bool arrivesAsLiquid;
   final String? failure;
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     final muted = context.bullType.caption.copyWith(
       color: context.bull.textMuted,
     );
+    final warningText = switch ((limitWarning, limits)) {
+      (ReceiveAmountLimitWarning.belowMinimum, final bounds?) =>
+        loc.receiveBelowMinimum(
+          FormatAmount.decimal(bounds.min, locale: loc.localeName),
+        ),
+      (ReceiveAmountLimitWarning.aboveMaximum, final bounds?) =>
+        loc.receiveAboveMaximum(
+          FormatAmount.decimal(bounds.max, locale: loc.localeName),
+        ),
+      _ => null,
+    };
+    final limitsText = switch (limits) {
+      final bounds? when warningText != null => loc.receiveLimits(
+        FormatAmount.decimal(bounds.min, locale: loc.localeName),
+        FormatAmount.decimal(bounds.max, locale: loc.localeName),
+      ),
+      _ => null,
+    };
+    final continueLabel = switch (action) {
+      ReceiveAmountAction.creatingInvoice => loc.receiveCreatingInvoice,
+      ReceiveAmountAction.createInvoice => loc.receiveCreateInvoice,
+      ReceiveAmountAction.continueFlow => loc.receiveContinue,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -55,7 +83,7 @@ class ReceiveAmountPage extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          amountLabel.toUpperCase(),
+                          loc.receiveAmountPrompt.toUpperCase(),
                           style: context.bullType.sectionLabel.copyWith(
                             color: context.bull.textMuted,
                           ),
@@ -72,7 +100,7 @@ class ReceiveAmountPage extends StatelessWidget {
                         children: [
                           amountInput,
                           const Gap(BullSpacing.xs),
-                          if (limitWarning case final label?)
+                          if (warningText case final label?)
                             Semantics(
                               liveRegion: true,
                               child: Text(
@@ -84,16 +112,16 @@ class ReceiveAmountPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          if (limits case final label?)
+                          if (limitsText case final label?)
                             Text(
                               label,
                               textAlign: TextAlign.center,
                               style: muted,
                             ),
-                          if (settlement case final label?) ...[
+                          if (arrivesAsLiquid) ...[
                             const Gap(BullSpacing.xxs),
                             Text(
-                              label,
+                              loc.receiveArrivesAsLiquid,
                               textAlign: TextAlign.center,
                               style: muted,
                             ),

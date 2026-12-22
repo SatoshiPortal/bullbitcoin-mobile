@@ -1,4 +1,3 @@
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
@@ -28,11 +27,10 @@ class ReceivePayjoinToggleTile extends StatelessWidget {
     }
     final subtitle = switch (state.advancedOptions.payjoinExplanation) {
       ReceivePayjoinExplanation.awaitingFunds =>
-        context.loc.receivePayjoinStartsWithFunds,
+        ReceivePayjoinSubtitle.awaitingFunds,
       ReceivePayjoinExplanation.belowMinimum =>
-        context.loc.receivePayjoinNotUsedForAmount,
-      ReceivePayjoinExplanation.global =>
-        context.loc.receivePayjoinAppliesGlobally,
+        ReceivePayjoinSubtitle.belowMinimum,
+      ReceivePayjoinExplanation.global => ReceivePayjoinSubtitle.global,
     };
     return BlocListener<ReceiveBloc, ReceiveState>(
       listenWhen: (previous, current) =>
@@ -45,11 +43,7 @@ class ReceivePayjoinToggleTile extends StatelessWidget {
       },
       child: ReceivePayjoinTile(
         topGap: topGap,
-        title: context.loc.receivePayjoinQrBadge,
         subtitle: subtitle,
-        longPressHint: onLongPress == null
-            ? null
-            : context.loc.receivePayjoinSettings,
         onLongPress: onLongPress,
         enabled: state.payjoinGloballyEnabled ?? false,
         onChanged: !state.isPayjoinToggleable

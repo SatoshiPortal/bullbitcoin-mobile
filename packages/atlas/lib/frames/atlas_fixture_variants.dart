@@ -58,10 +58,19 @@ abstract final class AtlasFixtureVariants {
       'completed-adjusted': 'Confirmed with adjusted fees',
       'failed': 'Failed',
     },
+    'receive-lightning': {
+      'ready': 'Amount ready',
+      'empty': 'No amount',
+      'below-min': 'Below the minimum',
+      'above-max': 'Above the maximum',
+    },
     'receive-lightning-qr': {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
+      'minimum': 'Minimum amount',
     },
+    'receive-bitcoin': _receiveOnchain,
+    'receive-liquid': _receiveOnchain,
     'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
     'settings-hub': {
       'signed-out': 'Signed out',
@@ -105,6 +114,19 @@ abstract final class AtlasFixtureVariants {
       'new-wallet': 'New wallet',
       'import-existing': 'Import existing wallet',
     },
+  };
+
+  static const _receiveOnchain = {
+    'first': 'First address',
+    'second': 'Next address',
+    'pending-amount': 'Amount being typed',
+    'pending-amount-second': 'Typed, 2nd address',
+    'confirmed-amount': 'Amount confirmed',
+    'confirmed-amount-second': 'Confirmed, 2nd address',
+    'note': 'Note in request',
+    'note-second': 'Note, 2nd address',
+    'note-error': 'Note rejected',
+    'note-error-second': 'Rejected, 2nd address',
   };
 
   static const _exchangeSettings = {

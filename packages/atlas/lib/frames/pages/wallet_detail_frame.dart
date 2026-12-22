@@ -3,8 +3,6 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:atlas/frames/pages/receive_lightning_qr_frame.dart'
-    show atlasLiquidRiskDisclosureBody;
 import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
@@ -114,10 +112,6 @@ class _WalletDetailFrameState extends State<WalletDetailFrame> {
           liquidDisclosure: (_) => const WalletLiquidDisclosure(
             label: 'For spending. Keep savings in Bitcoin.',
             whyLabel: 'Why?',
-            semanticLabel: 'Open Liquid Bitcoin risk disclosure',
-            title: 'Instant Payments Wallet Liquid Bitcoin Risk Disclosure',
-            body: atlasLiquidRiskDisclosureBody,
-            closeLabel: 'Close',
           ),
           history: (_) => WalletDetailHistory<DemoTransaction>(
             itemsByDay: groupDemoTransactions(

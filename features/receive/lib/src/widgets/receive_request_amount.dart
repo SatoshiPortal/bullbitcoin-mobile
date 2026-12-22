@@ -3,7 +3,6 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/src/widgets/receive_amount_input.dart';
 
 /// The optional amount of a Bitcoin or Liquid request, inside "More options"
@@ -18,9 +17,6 @@ class ReceiveRequestAmountField extends StatelessWidget {
     );
     return ReceiveAmountRequestRow(
       sats: sats,
-      addLabel: context.loc.receiveAddAmount,
-      optionalLabel: context.loc.receiveOptional,
-      editLabel: context.loc.receiveEdit,
       onTap: () => ReceiveRequestAmountSheet.show(context),
     );
   }
@@ -72,14 +68,12 @@ class _ReceiveRequestAmountSheetState extends State<ReceiveRequestAmountSheet> {
 
   @override
   Widget build(BuildContext context) => ReceiveAmountRequestSheet(
-    title: context.loc.receiveRequestAmount,
     amountInput: ReceiveAmountInput(
       focusNode: _focus,
       live: true,
       inCard: true,
       showCurrencyMenu: false,
     ),
-    doneLabel: context.loc.receiveDone,
     onDone: () => Navigator.of(context).pop(),
   );
 }

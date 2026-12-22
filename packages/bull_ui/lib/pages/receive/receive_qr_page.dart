@@ -1,39 +1,28 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart';
 
-typedef ReceiveFeeWarningData = ({String title, String description});
-typedef ReceiveAmountData = ({int sats, String? fiat});
+enum ReceiveFeeWarningKind { highTotalFee, highProviderFee }
+
+typedef ReceiveFeeWarning = ({ReceiveFeeWarningKind kind, double percent});
+
+/// Raw values: the page formats the fiat equivalent itself. Without a price
+/// [fiat] is null and no equivalent is shown.
+typedef ReceiveAmountData = ({int sats, double? fiat, String fiatCurrencyCode});
 
 /// The resolved invoice summary; pending fee and net values show placeholders.
 class ReceiveInvoiceData {
   const ReceiveInvoiceData({
     required this.amount,
-    required this.amountLabel,
     required this.fees,
-    required this.feesLabel,
     required this.net,
-    required this.netLabel,
-    required this.editLabel,
-    required this.feeDetailsLabel,
-    required this.noteLabel,
     required this.note,
-    this.editShortLabel,
   });
 
   final ReceiveAmountData amount;
-  final String amountLabel;
   final ReceiveAmountData? fees;
-  final String feesLabel;
   final ReceiveAmountData? net;
-  final String netLabel;
-  final String editLabel;
-  final String feeDetailsLabel;
-  final String noteLabel;
   final String note;
-
-  /// The visible word on the amount's action (Edit); [editLabel] still names
-  /// it for assistive technology.
-  final String? editShortLabel;
 }
 
 /// The QR step of the receive flow (prototype `r-btc`, `r-liquid`, `r-ln`).
@@ -50,15 +39,11 @@ class ReceiveQrPage extends StatefulWidget {
     super.key,
     required this.isLightning,
     required this.qrPayload,
-    required this.qrLabel,
-    required this.addressLabel,
     required this.addressText,
-    required this.copyAddressLabel,
     required this.address,
     required this.onOpenAddress,
     required this.onCopyAddress,
     this.orderReview,
-    this.amountLabel,
     this.amountInput,
     this.invoice,
     this.onEditAmount,
@@ -67,14 +52,8 @@ class ReceiveQrPage extends StatefulWidget {
     this.advancedSettings,
     this.warningId,
     this.warnings = const [],
-    this.showInvoiceAnywayLabel,
     this.addressFailure,
-    this.retryLabel,
     this.onRetry,
-    this.copyAddressButtonLabel,
-    this.openAddressLabel,
-    this.moreOptionsLabel,
-    this.fewerOptionsLabel,
     this.optionsInitiallyExpanded = false,
     this.qrLogo,
     this.walletPicker,
@@ -82,14 +61,7 @@ class ReceiveQrPage extends StatefulWidget {
 
   final bool isLightning;
   final String qrPayload;
-
-  /// Names the QR for assistive technology; the QR itself takes no tap.
-  final String qrLabel;
-  final String addressLabel;
   final String addressText;
-
-  /// Semantic name of the copy action on the address card.
-  final String copyAddressLabel;
 
   /// Kept for callers that still build a viewer; the redesigned page draws
   /// the address itself.
@@ -101,7 +73,6 @@ class ReceiveQrPage extends StatefulWidget {
   /// Copies the bare address, or the invoice on Lightning.
   final VoidCallback onCopyAddress;
   final Widget? orderReview;
-  final String? amountLabel;
   final Widget? amountInput;
   final ReceiveInvoiceData? invoice;
   final VoidCallback? onEditAmount;
@@ -109,25 +80,9 @@ class ReceiveQrPage extends StatefulWidget {
   final Widget? disclosure;
   final Widget? advancedSettings;
   final String? warningId;
-  final List<ReceiveFeeWarningData> warnings;
-  final String? showInvoiceAnywayLabel;
+  final List<ReceiveFeeWarning> warnings;
   final String? addressFailure;
-  final String? retryLabel;
   final VoidCallback? onRetry;
-
-  /// Label of the main footer action: Copy address, or Copy invoice.
-  final String? copyAddressButtonLabel;
-
-  /// When set, a tap on the address opens [onOpenAddress] (its copy, link,
-  /// explorer and share actions) instead of copying, and names that tap.
-  final String? openAddressLabel;
-
-  /// Label of the in-place disclosure for the amount and advanced settings.
-  final String? moreOptionsLabel;
-
-  /// Its label once open (prototype "Fewer options"); the closed label
-  /// otherwise.
-  final String? fewerOptionsLabel;
 
   /// Opens the options at first, for example when an amount is already set.
   final bool optionsInitiallyExpanded;
@@ -191,10 +146,10 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
   );
 
   Widget? _footer(BuildContext context) {
-    final copyLabel = widget.copyAddressButtonLabel;
-    if (copyLabel == null || _warningShown) return null;
+    if (!widget.isLightning || _warningShown) return null;
+    final loc = BullUiLocalizations.of(context);
     final copy = BullButton.ink(
-      label: copyLabel,
+      label: loc.receiveCopyInvoice,
       iconData: BullIcons.contentCopy,
       iconFirst: true,
       uppercase: true,
@@ -214,21 +169,38 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
     );
   }
 
-  Widget _warnings(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
-    children: [
-      for (final warning in widget.warnings)
-        // Prototype `.note`: a red start bar, no icon, no fill.
-        BullNotice(
-          title: warning.title,
-          body: warning.description,
-          tone: BullNoticeTone.error,
-        ),
-    ],
-  );
+  Widget _warnings(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        for (final warning in widget.warnings)
+          // Prototype `.note`: a red start bar, no icon, no fill.
+          BullNotice(
+            title: switch (warning.kind) {
+              ReceiveFeeWarningKind.highTotalFee => loc.receiveHighFeeWarning,
+              ReceiveFeeWarningKind.highProviderFee =>
+                loc.receiveHighProviderFeeWarning,
+            },
+            body: switch (warning.kind) {
+              ReceiveFeeWarningKind.highTotalFee =>
+                loc.receiveHighFeeWarningDescription(
+                  warning.percent.toStringAsFixed(2),
+                ),
+              ReceiveFeeWarningKind.highProviderFee =>
+                loc.receiveHighProviderFeeWarningDescription(
+                  warning.percent.toStringAsFixed(2),
+                ),
+            },
+            tone: BullNoticeTone.error,
+          ),
+      ],
+    );
+  }
 
   Widget _qrDetails(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     final warningId = widget.warningId;
     final warned = warningId != null && widget.warnings.isNotEmpty;
     if (_warningShown) {
@@ -237,12 +209,11 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
         spacing: 16,
         children: [
           _warnings(context),
-          if (widget.showInvoiceAnywayLabel case final label?)
-            BullButton.ink(
-              label: label,
-              uppercase: true,
-              onPressed: () => setState(() => _acceptedSwapId = warningId),
-            ),
+          BullButton.ink(
+            label: loc.receiveShowInvoiceAnyway,
+            uppercase: true,
+            onPressed: () => setState(() => _acceptedSwapId = warningId),
+          ),
         ],
       );
     }
@@ -258,11 +229,11 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
               color: context.bull.error,
             ),
           ),
-          if (widget.retryLabel case final label?)
+          if (widget.onRetry case final onRetry?)
             BullButton.secondary(
-              label: label,
+              label: loc.retry,
               uppercase: true,
-              onPressed: widget.onRetry,
+              onPressed: onRetry,
             ),
         ],
       );
@@ -282,7 +253,7 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
             return Semantics(
               container: true,
               image: true,
-              label: widget.qrLabel,
+              label: loc.receiveQrCode,
               excludeSemantics: true,
               child: widget.qrPayload.isEmpty
                   ? BullShimmerBox(width: qrSize, height: qrSize)
@@ -301,16 +272,14 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
           else
             BullAddressCard(
               address: widget.addressText,
-              label: widget.addressLabel,
-              copyLabel: widget.copyAddressLabel,
+              label: loc.receiveAddress,
+              copyLabel: loc.copyDialogButton,
               onCopy: widget.onCopyAddress,
               onLongPress: widget.onOpenAddress,
               // A tap opens the address sheet, as in details; a long press
               // copies.
-              onOpen: widget.openAddressLabel == null
-                  ? null
-                  : widget.onOpenAddress,
-              openLabel: widget.openAddressLabel,
+              onOpen: widget.onOpenAddress,
+              openLabel: loc.receiveAddress,
             ),
           if (widget.disclosure case final disclosure?) ...[
             const Gap(BullSpacing.xs),
@@ -327,35 +296,22 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
     final input = widget.amountInput;
     final settings = widget.advancedSettings;
     if (input == null && settings == null) return const SizedBox.shrink();
-    final moreLabel = widget.moreOptionsLabel;
-    final open = moreLabel == null || _optionsOpen;
+    final loc = BullUiLocalizations.of(context);
+    final open = widget.isLightning || _optionsOpen;
     return Padding(
       padding: const EdgeInsets.only(top: BullSpacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (open) ...[
-            if (input != null) ...[
-              const Gap(BullSpacing.xs),
-              if (widget.amountLabel case final label?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(
-                    label.toUpperCase(),
-                    style: context.bullType.sectionLabel.copyWith(
-                      color: context.bull.textMuted,
-                    ),
-                  ),
-                ),
-              input,
-            ],
+            if (input != null) ...[const Gap(BullSpacing.xs), input],
             ?settings,
           ],
-          if (moreLabel != null)
+          if (!widget.isLightning)
             BullMoreOptionsLink(
               label: _optionsOpen
-                  ? widget.fewerOptionsLabel ?? moreLabel
-                  : moreLabel,
+                  ? loc.receiveFewerOptions
+                  : loc.receiveMoreOptions,
               expanded: _optionsOpen,
               onPressed: () => setState(() => _optionsOpen = !_optionsOpen),
             ),
@@ -364,53 +320,52 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
     );
   }
 
-  Widget _invoiceDetails(BuildContext context, ReceiveInvoiceData invoice) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Gap(BullSpacing.sm),
-          _RequestedAmount(
-            amount: invoice.amount,
-            editLabel: invoice.editLabel,
-            editShortLabel: invoice.editShortLabel,
-            onEdit: widget.onEditAmount,
-          ),
-          const Gap(BullSpacing.xxs),
-          Semantics(
-            button: true,
-            label: invoice.feeDetailsLabel,
-            child: BullSummaryRow(
-              label: invoice.feesLabel,
-              onTap: widget.onShowFees,
-              value: switch (invoice.fees) {
-                final fees? => BullAmount.signedSats(
-                  fees.sats,
-                  textAlign: TextAlign.end,
-                  interactive: false,
-                ),
-                null => const BullShimmerLine(width: 90, height: 16),
-              },
-            ),
-          ),
-          if (invoice.note.isNotEmpty)
-            BullSummaryRow.text(label: invoice.noteLabel, value: invoice.note),
-          BullSummaryRow(
-            label: invoice.netLabel,
-            total: true,
-            value: switch (invoice.net) {
-              final net? => _ReceiveAmountValue(net),
+  Widget _invoiceDetails(BuildContext context, ReceiveInvoiceData invoice) {
+    final loc = BullUiLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Gap(BullSpacing.sm),
+        _RequestedAmount(
+          amount: invoice.amount,
+          editLabel: loc.receiveEditAmount,
+          editShortLabel: loc.receiveEdit,
+          onEdit: widget.onEditAmount,
+        ),
+        const Gap(BullSpacing.xxs),
+        Semantics(
+          button: true,
+          label: loc.receiveFeeDetails,
+          child: BullSummaryRow(
+            label: loc.receiveFees,
+            onTap: widget.onShowFees,
+            value: switch (invoice.fees) {
+              final fees? => BullAmount.signedSats(
+                fees.sats,
+                textAlign: TextAlign.end,
+                interactive: false,
+              ),
               null => const BullShimmerLine(width: 90, height: 16),
             },
           ),
-          if (widget.disclosure case final disclosure?) ...[
-            const Gap(BullSpacing.xxs),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: disclosure,
-            ),
-          ],
+        ),
+        if (invoice.note.isNotEmpty)
+          BullSummaryRow.text(label: loc.receiveMessage, value: invoice.note),
+        BullSummaryRow(
+          label: loc.receiveYouReceive,
+          total: true,
+          value: switch (invoice.net) {
+            final net? => _ReceiveAmountValue(net),
+            null => const BullShimmerLine(width: 90, height: 16),
+          },
+        ),
+        if (widget.disclosure case final disclosure?) ...[
+          const Gap(BullSpacing.xxs),
+          Align(alignment: AlignmentDirectional.centerStart, child: disclosure),
         ],
-      );
+      ],
+    );
+  }
 }
 
 /// The QR on its white card with a hairline (prototype `.qr`).
@@ -520,7 +475,11 @@ class _RequestedAmount extends StatelessWidget {
   }
 }
 
-typedef ReceiveFeeData = ({String label, ReceiveAmountData amount});
+enum ReceiveFeeKind { transfer, sendNetwork, network, serverNetwork }
+
+typedef ReceiveFeeItem = ({ReceiveFeeKind kind, ReceiveAmountData amount});
+
+enum ReceiveFeeReferenceKind { swapId, transfer }
 
 /// The fee breakdown sheet (prototype `r-ln-fees`). It can be rebuilt with
 /// new amounts while open.
@@ -530,40 +489,34 @@ class ReceiveFeesSection extends StatelessWidget {
 
   const ReceiveFeesSection({
     super.key,
-    required this.title,
     required this.onClose,
     required this.pending,
     required this.fees,
-    required this.explanation,
-    required this.referenceLabel,
+    required this.referenceKind,
     required this.reference,
-    required this.copyLabel,
     required this.onCopyReference,
     this.total,
-    this.closeLabel,
   });
 
-  final String title;
   final VoidCallback onClose;
   final bool pending;
-  final List<ReceiveFeeData> fees;
+  final List<ReceiveFeeItem> fees;
 
   /// The sum, closing the list with an ink rule.
-  final ReceiveFeeData? total;
-  final String explanation;
-  final String referenceLabel;
+  final ReceiveAmountData? total;
+  final ReceiveFeeReferenceKind referenceKind;
   final String? reference;
-  final String copyLabel;
   final VoidCallback? onCopyReference;
-
-  /// Label of the Close button at the foot; without it the sheet closes from
-  /// its grab handle or scrim only.
-  final String? closeLabel;
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     final total = this.total;
     final reference = this.reference;
+    final referenceLabel = switch (referenceKind) {
+      ReceiveFeeReferenceKind.swapId => loc.receiveSwapId,
+      ReceiveFeeReferenceKind.transfer => loc.swapTransferTitle,
+    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         BullSpacing.page,
@@ -577,23 +530,34 @@ class ReceiveFeesSection extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(title, style: context.bullType.sheetTitle),
+            child: Text(
+              loc.receiveFeeDetails,
+              style: context.bullType.sheetTitle,
+            ),
           ),
           const Gap(BullSpacing.sm),
           if (pending) const BullShimmerLine(width: 90, height: 16),
           // Sats only (prototype `r-ln-fees`): the fees are small and exact.
           for (final fee in fees)
-            BullSummaryRow(label: fee.label, value: _sats(fee.amount)),
+            BullSummaryRow(
+              label: switch (fee.kind) {
+                ReceiveFeeKind.transfer => loc.receiveTransferFee,
+                ReceiveFeeKind.sendNetwork => loc.receiveSendNetworkFee,
+                ReceiveFeeKind.network => loc.receiveNetworkFee,
+                ReceiveFeeKind.serverNetwork => loc.receiveServerNetworkFees,
+              },
+              value: _sats(fee.amount),
+            ),
           if (total != null)
             BullSummaryRow(
-              label: total.label,
+              label: loc.receiveTotalFee,
               total: true,
-              value: _sats(total.amount),
+              value: _sats(total),
             ),
           if (reference != null && reference.isNotEmpty)
             Semantics(
               button: true,
-              label: '$copyLabel $referenceLabel',
+              label: '${loc.copyDialogButton} $referenceLabel',
               value: reference,
               excludeSemantics: true,
               onTap: onCopyReference,
@@ -622,20 +586,18 @@ class ReceiveFeesSection extends StatelessWidget {
             ),
           const Gap(BullSpacing.sm),
           Text(
-            explanation,
+            loc.receiveFeeExplanation,
             textAlign: TextAlign.start,
             style: context.bullType.caption.copyWith(
               color: context.bull.textMuted,
             ),
           ),
-          if (closeLabel case final label?) ...[
-            const Gap(BullSpacing.md),
-            BullButton.secondary(
-              label: label,
-              uppercase: true,
-              onPressed: onClose,
-            ),
-          ],
+          const Gap(BullSpacing.md),
+          BullButton.secondary(
+            label: loc.closeDialogButton,
+            uppercase: true,
+            onPressed: onClose,
+          ),
         ],
       ),
     );
@@ -663,7 +625,10 @@ class _ReceiveAmountValue extends StatelessWidget {
         textAlign: TextAlign.end,
         interactive: false,
       ),
-      BullFiatEquivalent(amount.fiat),
+      BullFiatEquivalent(switch (amount.fiat) {
+        final value? => FormatAmount.fiat(value, amount.fiatCurrencyCode),
+        null => null,
+      }),
     ],
   );
 }
