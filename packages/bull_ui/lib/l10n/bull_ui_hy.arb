@@ -418,5 +418,6 @@
   "mempoolCustomServerUrlEmpty": "Խնդրում ենք մուտքագրել սերվերի URL",
   "mempoolCustomServerUseSsl": "Օգտագործել SSL",
   "mempoolCustomServerSslAutoDetected": "(Ինքնաբերաբար հայտնաբերված)",
-  "mempoolCustomServerSslHelpText": "Տեղական (.local, մասնավոր IP) և Tor (.onion) սերվերների համար SSL-ը սովորաբար անջատված է։ Հանրային IP-ները և դոմեյնները պետք է օգտագործեն SSL։"
+  "mempoolCustomServerSslHelpText": "Տեղական (.local, մասնավոր IP) և Tor (.onion) սերվերների համար SSL-ը սովորաբար անջատված է։ Հանրային IP-ները և դոմեյնները պետք է օգտագործեն SSL։",
+  "mempoolErrorInvalidUrl": "Անվավեր սերվերի URL: Մուտքագրեք վավեր տիրույթ կամ IP հասցե:"
 }

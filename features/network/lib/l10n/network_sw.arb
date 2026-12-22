@@ -1,7 +1,6 @@
 {
   "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
   "electrumServerUnreachable": "Seva haifikiki. Angalia anwani na ujaribu tena.",
-  "mempoolErrorInvalidUrl": "URL ya seva si sahihi. Weka kikoa au anwani ya IP sahihi.",
   "mempoolSettingsDefaultServer": "Seva Chaguo-msingi",
   "mempoolCustomServerSaveFailed": "Imeshindwa kuhifadhi seva",
   "mempoolErrorSameAsDefault": "URL hii ni sawa na seva chaguo-msingi. Tafadhali tumia URL tofauti.",

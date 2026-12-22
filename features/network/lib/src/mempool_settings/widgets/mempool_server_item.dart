@@ -30,7 +30,7 @@ class MempoolServerItem extends StatelessWidget {
 
     return NetworkServerTile(
       server: (
-        title: row.server.url,
+        host: row.server.url,
         family: NetworkServerFamily.mempool,
         status: status,
         encrypted: row.server.isEncrypted,

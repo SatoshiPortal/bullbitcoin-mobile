@@ -153,7 +153,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "mempoolErrorInvalidUrl": "잘못된 서버 URL입니다. 유효한 도메인 또는 IP 주소를 입력하세요.",
   "mempoolCustomServerSaveFailed": "서버 저장에 실패했습니다",
   "mempoolErrorSameAsDefault": "이 URL은 기본 서버와 동일합니다. 다른 URL을 사용해 주세요.",
   "mempoolErrorConnectionTimeout": "연결 시간이 초과되었습니다. 서버가 느리거나 응답하지 않을 수 있습니다.",

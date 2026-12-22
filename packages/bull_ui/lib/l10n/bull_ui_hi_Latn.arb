@@ -1186,5 +1186,6 @@
   "mempoolCustomServerSslHelpText": "Local (.local, private IPs) aur Tor (.onion) servers ke liye, SSL aam taur par band hota hai. Public IPs aur domains ke liye SSL chahiye.",
   "@mempoolCustomServerSslHelpText": {
     "description": "Help text explaining when to use SSL for mempool servers"
-  }
+  },
+  "mempoolErrorInvalidUrl": "Amanya server URL. Ek manya domain ya IP pata darj karein."
 }

@@ -30,7 +30,7 @@ class ServerListItem extends StatelessWidget {
 
     return NetworkServerTile(
       server: (
-        title: server.displayName,
+        host: server.displayName,
         family: NetworkServerFamily.electrum,
         status: status,
         encrypted: server.isEncrypted,

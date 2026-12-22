@@ -111,7 +111,6 @@
   "mempoolErrorServerUnavailable": "Der Server ist nicht verfügbar. Bitte versuch es später erneut.",
   "mempoolErrorServerError": "Beim Server ist ein Fehler aufgetreten. Bitte versuch es später erneut.",
   "mempoolErrorInvalidResponse": "Der Server hat eine ungültige Antwort zurückgegeben.",
-  "mempoolErrorInvalidUrl": "Ungültige Server-URL. Gib eine gültige Domain oder IP-Adresse ein.",
   "mempoolErrorSaveServerFailed": "Server konnte nicht gespeichert werden",
   "mempoolErrorLoadFailed": "Mempool-Serverdaten konnten nicht geladen werden",
   "mempoolErrorDeleteFailed": "Fehler beim Löschen des benutzerdefinierten Servers",

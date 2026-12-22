@@ -1152,5 +1152,6 @@
   },
   "mempoolCustomServerUseSsl": "استخدام SSL",
   "mempoolCustomServerSslAutoDetected": "(تم الاكتشاف تلقائيًا)",
-  "mempoolCustomServerSslHelpText": "بالنسبة للخوادم المحلية (.local، عناوين IP الخاصة) وخوادم Tor (.onion)، عادةً ما يكون SSL معطّلاً. يجب استخدام SSL مع عناوين IP والنطاقات العامة."
+  "mempoolCustomServerSslHelpText": "بالنسبة للخوادم المحلية (.local، عناوين IP الخاصة) وخوادم Tor (.onion)، عادةً ما يكون SSL معطّلاً. يجب استخدام SSL مع عناوين IP والنطاقات العامة.",
+  "mempoolErrorInvalidUrl": "عنوان URL للخادم غير صالح. أدخل نطاقًا أو عنوان IP صالحًا."
 }

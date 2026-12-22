@@ -1048,5 +1048,6 @@
   "mempoolCustomServerUrlEmpty": "অনুগ্ৰহ কৰি এটা চাৰ্ভাৰ URL দিয়ক",
   "mempoolCustomServerUseSsl": "SSL ব্যৱহাৰ কৰক",
   "mempoolCustomServerSslAutoDetected": "(স্বয়ংক্ৰিয়ভাৱে চিনাক্ত কৰা হৈছে)",
-  "mempoolCustomServerSslHelpText": "স্থানীয় (.local, ব্যক্তিগত IP) আৰু Tor (.onion) চাৰ্ভাৰৰ বাবে SSL সাধাৰণতে অক্ষম। পাব্লিক IP আৰু ডমেইনে SSL ব্যৱহাৰ কৰিব লাগে।"
+  "mempoolCustomServerSslHelpText": "স্থানীয় (.local, ব্যক্তিগত IP) আৰু Tor (.onion) চাৰ্ভাৰৰ বাবে SSL সাধাৰণতে অক্ষম। পাব্লিক IP আৰু ডমেইনে SSL ব্যৱহাৰ কৰিব লাগে।",
+  "mempoolErrorInvalidUrl": "অমান্য চাৰ্ভাৰ URL। এটা বৈধ ডমেইন বা IP ঠিকনা দিয়ক।"
 }

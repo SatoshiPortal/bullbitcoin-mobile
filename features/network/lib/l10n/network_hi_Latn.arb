@@ -37,7 +37,6 @@
     "description": "Error when mempool server returns 500 error"
   },
   "mempoolErrorInvalidResponse": "Server ne galat response diya.",
-  "mempoolErrorInvalidUrl": "Amanya server URL. Ek manya domain ya IP pata darj karein.",
   "@mempoolErrorInvalidResponse": {
     "description": "Error when mempool server returns an invalid response"
   },

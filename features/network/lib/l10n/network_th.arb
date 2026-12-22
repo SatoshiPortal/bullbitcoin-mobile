@@ -173,7 +173,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "mempoolErrorInvalidUrl": "URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนโดเมนหรือที่อยู่ IP ที่ถูกต้อง",
   "mempoolCustomServerSaveFailed": "บันทึกเซิร์ฟเวอร์ไม่สำเร็จ",
   "mempoolErrorSameAsDefault": "URL นี้เหมือนกับเซิร์ฟเวอร์เริ่มต้น กรุณาใช้ URL อื่น",
   "mempoolErrorConnectionTimeout": "การเชื่อมต่อหมดเวลา เซิร์ฟเวอร์อาจทำงานช้าหรือไม่สามารถเข้าถึงได้",

@@ -145,7 +145,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "mempoolErrorInvalidUrl": "Neplatná adresa serveru. Zadejte platnou doménu nebo IP adresu.",
   "mempoolCustomServerSaveFailed": "Nepodařilo se uložit server",
   "mempoolErrorSameAsDefault": "Tato adresa URL je stejná jako výchozí server. Použijte prosím jinou adresu URL.",
   "mempoolErrorConnectionTimeout": "Časový limit připojení vypršel. Server může být pomalý nebo nedostupný.",

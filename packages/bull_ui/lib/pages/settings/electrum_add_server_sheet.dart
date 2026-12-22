@@ -47,10 +47,14 @@ class _ElectrumAddServerSheetState extends State<ElectrumAddServerSheet> {
   @override
   void didUpdateWidget(ElectrumAddServerSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) {
-      _controller.text = widget.value;
-      _ssl = updateElectrumEncryption(_ssl, widget.value);
+    // A value the caller changed replaces the text; an empty value never
+    // erases what the user typed beyond the value the caller last set.
+    if (widget.value == oldWidget.value || widget.value == _controller.text) {
+      return;
     }
+    if (widget.value.isEmpty && _controller.text != oldWidget.value) return;
+    _controller.text = widget.value;
+    _ssl = updateElectrumEncryption(_ssl, widget.value);
   }
 
   @override

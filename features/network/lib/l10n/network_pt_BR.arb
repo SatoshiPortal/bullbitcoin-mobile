@@ -181,7 +181,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "mempoolErrorInvalidUrl": "URL do servidor inválido. Insira um domínio ou endereço IP válido.",
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
   "mempoolErrorSameAsDefault": "Esta URL é igual à do servidor padrão. Use uma URL diferente.",
   "mempoolErrorConnectionTimeout": "A conexão expirou. O servidor pode estar lento ou inacessível.",

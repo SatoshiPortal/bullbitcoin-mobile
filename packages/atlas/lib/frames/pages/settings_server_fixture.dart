@@ -251,7 +251,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
     return NetworkServerTile(
       key: ValueKey(host),
       server: (
-        title: host,
+        host: host,
         family: widget.electrum
             ? NetworkServerFamily.electrum
             : NetworkServerFamily.mempool,

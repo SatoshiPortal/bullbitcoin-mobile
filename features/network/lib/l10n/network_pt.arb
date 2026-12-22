@@ -123,7 +123,6 @@
   "mempoolErrorServerUnavailable": "Servidor indisponível. Tente novamente mais tarde.",
   "mempoolErrorServerError": "O servidor encontrou um erro. Tente novamente mais tarde.",
   "mempoolErrorInvalidResponse": "O servidor retornou uma resposta inválida.",
-  "mempoolErrorInvalidUrl": "URL do servidor inválido. Insira um domínio ou endereço IP válido.",
   "mempoolErrorSaveServerFailed": "Falha ao salvar o servidor",
   "mempoolErrorLoadFailed": "Falha ao carregar os dados do servidor mempool",
   "mempoolErrorDeleteFailed": "Falha ao excluir o servidor personalizado",

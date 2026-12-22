@@ -720,5 +720,6 @@
   },
   "mempoolCustomServerUseSsl": "Използвай SSL",
   "mempoolCustomServerSslAutoDetected": "(Автоматично открито)",
-  "mempoolCustomServerSslHelpText": "За локални (.local, частни IP адреси) и Tor (.onion) сървъри SSL обикновено е изключен. Публичните IP адреси и домейни трябва да използват SSL."
+  "mempoolCustomServerSslHelpText": "За локални (.local, частни IP адреси) и Tor (.onion) сървъри SSL обикновено е изключен. Публичните IP адреси и домейни трябва да използват SSL.",
+  "mempoolErrorInvalidUrl": "Невалиден URL адрес на сървъра. Въведете валиден домейн или IP адрес."
 }

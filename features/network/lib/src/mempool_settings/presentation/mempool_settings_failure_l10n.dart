@@ -2,6 +2,7 @@ import 'package:mempool/mempool.dart';
 
 import '../../network_l10n.dart';
 
+import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:flutter/widgets.dart';
 
 /// User-facing, localized message for each mempool failure on the settings
@@ -13,7 +14,9 @@ extension MempoolFailureL10n on MempoolFailure {
     MempoolUnsupportedNetworkFailure() => context.loc.mempoolErrorLoadFailed,
     MempoolSaveFailure() => context.loc.mempoolErrorSaveServerFailed,
     MempoolDeleteFailure() => context.loc.mempoolErrorDeleteFailed,
-    MempoolInvalidUrlFailure() => context.loc.mempoolErrorInvalidUrl,
+    MempoolInvalidUrlFailure() => BullUiLocalizations.of(
+      context,
+    ).mempoolErrorInvalidUrl,
     MempoolServerSameAsDefaultFailure() =>
       context.loc.mempoolErrorSameAsDefault,
     MempoolValidationTimeoutFailure() =>

@@ -476,5 +476,6 @@
   "mempoolCustomServerUrlEmpty": "Введіть URL-адресу сервера",
   "mempoolCustomServerUseSsl": "Використовувати SSL",
   "mempoolCustomServerSslAutoDetected": "(Визначено автоматично)",
-  "mempoolCustomServerSslHelpText": "Для локальних (.local, приватні IP) та Tor (.onion) серверів SSL зазвичай вимкнено. Публічні IP та домени повинні використовувати SSL."
+  "mempoolCustomServerSslHelpText": "Для локальних (.local, приватні IP) та Tor (.onion) серверів SSL зазвичай вимкнено. Публічні IP та домени повинні використовувати SSL.",
+  "mempoolErrorInvalidUrl": "Недійсна URL-адреса сервера. Введіть дійсний домен або IP-адресу."
 }

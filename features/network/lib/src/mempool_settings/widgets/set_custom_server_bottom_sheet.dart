@@ -61,9 +61,13 @@ class _SetCustomServerBottomSheetState
     } else {
       final failure = context.read<MempoolSettingsCubit>().state.failure;
       setState(() {
-        _errorMessage =
-            failure?.toTranslated(context) ??
-            context.loc.mempoolCustomServerSaveFailed;
+        if (failure is MempoolInvalidUrlFailure) {
+          _error = MempoolServerInputError.invalidUrl;
+        } else {
+          _errorMessage =
+              failure?.toTranslated(context) ??
+              context.loc.mempoolCustomServerSaveFailed;
+        }
       });
       context.read<MempoolSettingsCubit>().clearError();
     }

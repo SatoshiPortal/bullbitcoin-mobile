@@ -511,7 +511,7 @@ void main() {
                   defaults: const [
                     NetworkServerTile(
                       server: (
-                        title: 'ssl://electrum.example:50002',
+                        host: 'ssl://electrum.example:50002',
                         family: NetworkServerFamily.electrum,
                         status: NetworkServerStatus.online,
                         encrypted: true,

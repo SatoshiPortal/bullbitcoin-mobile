@@ -411,5 +411,6 @@
   "mempoolCustomServerUrlEmpty": "Tafadhali weka URL ya seva",
   "mempoolCustomServerUseSsl": "Tumia SSL",
   "mempoolCustomServerSslAutoDetected": "(Imegunduliwa kiotomatiki)",
-  "mempoolCustomServerSslHelpText": "Kwa seva za ndani (.local, IP za faragha) na za Tor (.onion), SSL kwa kawaida huzimwa. IP na domeni za umma zinapaswa kutumia SSL."
+  "mempoolCustomServerSslHelpText": "Kwa seva za ndani (.local, IP za faragha) na za Tor (.onion), SSL kwa kawaida huzimwa. IP na domeni za umma zinapaswa kutumia SSL.",
+  "mempoolErrorInvalidUrl": "URL ya seva si sahihi. Weka kikoa au anwani ya IP sahihi."
 }

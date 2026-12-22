@@ -9,7 +9,6 @@
     "description": "Button to close advanced options bottom sheet"
   },
   "electrumServerUnreachable": "Сървърът е недостъпен. Проверете адреса и опитайте отново.",
-  "mempoolErrorInvalidUrl": "Невалиден URL адрес на сървъра. Въведете валиден домейн или IP адрес.",
   "mempoolCustomServerSaveFailed": "Неуспешно запазване на сървъра",
   "mempoolErrorSameAsDefault": "Този URL адрес е същият като този на сървъра по подразбиране. Моля, използвайте друг URL адрес.",
   "mempoolErrorConnectionTimeout": "Времето за свързване изтече. Сървърът може да е бавен или недостъпен.",

@@ -1159,5 +1159,6 @@
   },
   "mempoolCustomServerUseSsl": "SSL का उपयोग करें",
   "mempoolCustomServerSslAutoDetected": "(स्वतः पहचाना गया)",
-  "mempoolCustomServerSslHelpText": "स्थानीय (.local, निजी IP) और Tor (.onion) सर्वर के लिए, SSL आमतौर पर अक्षम होता है। सार्वजनिक IP और डोमेन को SSL का उपयोग करना चाहिए।"
+  "mempoolCustomServerSslHelpText": "स्थानीय (.local, निजी IP) और Tor (.onion) सर्वर के लिए, SSL आमतौर पर अक्षम होता है। सार्वजनिक IP और डोमेन को SSL का उपयोग करना चाहिए।",
+  "mempoolErrorInvalidUrl": "अमान्य सर्वर URL। एक मान्य डोमेन या IP पता दर्ज करें।"
 }

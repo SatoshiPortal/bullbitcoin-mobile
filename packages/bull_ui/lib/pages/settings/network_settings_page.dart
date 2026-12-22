@@ -297,7 +297,7 @@ enum NetworkServerFamily { electrum, mempool }
 enum NetworkServerStatus { online, offline, checking, unknown }
 
 typedef NetworkServerTileData = ({
-  String title,
+  String host,
   NetworkServerFamily family,
   NetworkServerStatus status,
   bool encrypted,
@@ -317,7 +317,7 @@ class NetworkServerTile extends StatelessWidget {
     final copy = BullUiLocalizations.of(context);
     final electrum = server.family == NetworkServerFamily.electrum;
     return BullServerTile(
-      title: server.title,
+      title: server.host,
       statusColor: switch (server.status) {
         NetworkServerStatus.online => context.bull.success,
         NetworkServerStatus.offline => context.bull.warning,

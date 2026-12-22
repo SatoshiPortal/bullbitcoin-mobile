@@ -3459,7 +3459,7 @@ void main() {
       expect(
         tester
             .widgetList<NetworkServerTile>(tiles)
-            .map((tile) => tile.server.title),
+            .map((tile) => tile.server.host),
         hosts,
       );
       expect(tester.getRect(tile).left, 20);
@@ -3472,7 +3472,7 @@ void main() {
       expect(tester.getSize(button).width, 350);
       await tester.tap(find.text('LIQUID'));
       await tester.pumpAndSettle();
-      expect(tester.widget<NetworkServerTile>(tiles).server.title, liquid);
+      expect(tester.widget<NetworkServerTile>(tiles).server.host, liquid);
     });
   }
 
@@ -3651,7 +3651,7 @@ void main() {
       expect(
         tester
             .widgetList<NetworkServerTile>(tiles)
-            .map((tile) => tile.server.title)
+            .map((tile) => tile.server.host)
             .take(2),
         ['electrum-two.example:50002', 'electrum-one.example:50002'],
       );
@@ -3675,7 +3675,7 @@ void main() {
     const id = 'settings-electrum';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     Finder tileFor(String host) => find.byWidgetPredicate(
-      (widget) => widget is NetworkServerTile && widget.server.title == host,
+      (widget) => widget is NetworkServerTile && widget.server.host == host,
     );
 
     for (final (host, encrypted, badge) in [
@@ -3776,7 +3776,7 @@ void main() {
     const id = 'settings-mempool';
     Iterable<String> serverTitles() => tester
         .widgetList<NetworkServerTile>(find.byType(NetworkServerTile))
-        .map((tile) => tile.server.title);
+        .map((tile) => tile.server.host);
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.tap(find.bySemanticsLabel('Add Custom Server'));
     await tester.pumpAndSettle();

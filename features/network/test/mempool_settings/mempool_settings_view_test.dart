@@ -53,7 +53,7 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (data.title, data.encrypted, data.showDragHandle),
+      (data.host, data.encrypted, data.showDragHandle),
       ('mempool.bullbitcoin.com', true, false),
     );
     for (final text in ['Online', 'Encrypted']) {

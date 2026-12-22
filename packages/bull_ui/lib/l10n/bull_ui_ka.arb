@@ -423,5 +423,6 @@
   "mempoolCustomServerUrlEmpty": "გთხოვთ, შეიყვანოთ სერვერის URL",
   "mempoolCustomServerUseSsl": "SSL-ის გამოყენება",
   "mempoolCustomServerSslAutoDetected": "(ავტომატურად ამოცნობილი)",
-  "mempoolCustomServerSslHelpText": "ლოკალური (.local, პრივატული IP) და Tor (.onion) სერვერებისთვის SSL, ჩვეულებრივ, გამორთულია. საჯარო IP-ებმა და დომენებმა უნდა გამოიყენონ SSL."
+  "mempoolCustomServerSslHelpText": "ლოკალური (.local, პრივატული IP) და Tor (.onion) სერვერებისთვის SSL, ჩვეულებრივ, გამორთულია. საჯარო IP-ებმა და დომენებმა უნდა გამოიყენონ SSL.",
+  "mempoolErrorInvalidUrl": "სერვერის არასწორი URL. შეიყვანეთ სწორი დომენი ან IP მისამართი."
 }

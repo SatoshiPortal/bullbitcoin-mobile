@@ -99,7 +99,7 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (data.title, data.isDefault, data.encrypted, data.showDragHandle),
+      (data.host, data.isDefault, data.encrypted, data.showDragHandle),
       ('fulcrum.bullbitcoin.com:50002', true, true, false),
     );
     for (final text in ['Default', 'Online', 'Encrypted']) {
@@ -109,7 +109,7 @@ void main() {
       );
     }
     expect(
-      tester.widget<NetworkServerTile>(tiles.last).server.title,
+      tester.widget<NetworkServerTile>(tiles.last).server.host,
       'wes.bullbitcoin.com:50002',
     );
     expect(tester.getRect(tile).left, 20);

@@ -501,5 +501,6 @@
   "mempoolCustomServerUrlEmpty": "Please enter a server URL",
   "mempoolCustomServerUseSsl": "Käytä SSL:ää",
   "mempoolCustomServerSslAutoDetected": "(Tunnistettu automaattisesti)",
-  "mempoolCustomServerSslHelpText": "Paikallisille (.local, yksityiset IP:t) ja Tor (.onion) -palvelimille SSL on yleensä pois käytöstä. Julkiset IP:t ja verkkotunnukset tulisi käyttää SSL:ää."
+  "mempoolCustomServerSslHelpText": "Paikallisille (.local, yksityiset IP:t) ja Tor (.onion) -palvelimille SSL on yleensä pois käytöstä. Julkiset IP:t ja verkkotunnukset tulisi käyttää SSL:ää.",
+  "mempoolErrorInvalidUrl": "Virheellinen palvelimen URL-osoite. Anna kelvollinen verkkotunnus tai IP-osoite."
 }

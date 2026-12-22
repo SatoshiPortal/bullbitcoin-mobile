@@ -40,10 +40,6 @@
   "@mempoolErrorInvalidResponse": {
     "description": "Error when mempool server returns an invalid response"
   },
-  "mempoolErrorInvalidUrl": "Invalid server URL. Enter a valid domain or IP address.",
-  "@mempoolErrorInvalidUrl": {
-    "description": "Error when the custom mempool server URL is malformed"
-  },
   "mempoolErrorSaveServerFailed": "Failed to save server",
   "@mempoolErrorSaveServerFailed": {
     "description": "Error when saving mempool server fails"

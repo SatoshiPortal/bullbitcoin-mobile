@@ -1,7 +1,6 @@
 {
   "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "electrumServerUnreachable": "Սերվերը հասանելի չէ։ Ստուգեք հասցեն և կրկին փորձեք։",
-  "mempoolErrorInvalidUrl": "Անվավեր սերվերի URL: Մուտքագրեք վավեր տիրույթ կամ IP հասցե:",
   "mempoolSettingsDefaultServer": "Լռելյայն սերվեր",
   "mempoolCustomServerSaveFailed": "Չհաջողվեց պահպանել սերվերը",
   "mempoolErrorSameAsDefault": "Այս URL-ը նույնն է, ինչ լռելյայն սերվերինը։ Խնդրում ենք օգտագործել այլ URL։",

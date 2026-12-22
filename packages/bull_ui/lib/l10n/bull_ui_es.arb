@@ -727,5 +727,6 @@
   "mempoolCustomServerUrlEmpty": "Introduzca un URL de servidor",
   "mempoolCustomServerUseSsl": "Usar SSL",
   "mempoolCustomServerSslAutoDetected": "(Detectado automáticamente)",
-  "mempoolCustomServerSslHelpText": "Para servidores locales (.local, IPs privadas) y Tor (.onion), SSL generalmente está deshabilitado. Las IPs públicas y dominios deberían usar SSL."
+  "mempoolCustomServerSslHelpText": "Para servidores locales (.local, IPs privadas) y Tor (.onion), SSL generalmente está deshabilitado. Las IPs públicas y dominios deberían usar SSL.",
+  "mempoolErrorInvalidUrl": "URL del servidor no válida. Introduce un dominio o dirección IP válidos."
 }

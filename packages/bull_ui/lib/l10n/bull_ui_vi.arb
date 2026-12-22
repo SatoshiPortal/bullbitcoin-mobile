@@ -411,5 +411,6 @@
   "mempoolCustomServerUrlEmpty": "Vui lòng nhập URL máy chủ",
   "mempoolCustomServerUseSsl": "Dùng SSL",
   "mempoolCustomServerSslAutoDetected": "(Tự động phát hiện)",
-  "mempoolCustomServerSslHelpText": "Đối với máy chủ cục bộ (.local, IP riêng) và Tor (.onion), SSL thường bị tắt. IP công cộng và tên miền nên dùng SSL."
+  "mempoolCustomServerSslHelpText": "Đối với máy chủ cục bộ (.local, IP riêng) và Tor (.onion), SSL thường bị tắt. IP công cộng và tên miền nên dùng SSL.",
+  "mempoolErrorInvalidUrl": "URL máy chủ không hợp lệ. Nhập tên miền hoặc địa chỉ IP hợp lệ."
 }

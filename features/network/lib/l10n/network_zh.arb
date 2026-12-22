@@ -110,7 +110,6 @@
   "mempoolErrorServerUnavailable": "服务器暂时不可用。请稍后重试。",
   "mempoolErrorServerError": "服务器遇到错误。请稍后重试或尝试其他服务器。",
   "mempoolErrorInvalidResponse": "服务器返回了意外的响应。",
-  "mempoolErrorInvalidUrl": "服务器 URL 无效。请输入有效的域名或 IP 地址。",
   "mempoolErrorSaveServerFailed": "保存服务器失败",
   "mempoolErrorLoadFailed": "加载 mempool 服务器数据失败",
   "mempoolErrorDeleteFailed": "删除自定义服务器失败",

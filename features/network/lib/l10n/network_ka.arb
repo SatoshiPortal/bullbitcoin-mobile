@@ -9,7 +9,6 @@
     "description": "Save button label for Tor port settings"
   },
   "electrumServerUnreachable": "სერვერი მიუწვდომელია. შეამოწმეთ მისამართი და სცადეთ თავიდან.",
-  "mempoolErrorInvalidUrl": "სერვერის არასწორი URL. შეიყვანეთ სწორი დომენი ან IP მისამართი.",
   "mempoolSettingsDefaultServer": "ნაგულისხმევი სერვერი",
   "mempoolCustomServerSaveFailed": "სერვერის შენახვა ვერ მოხერხდა",
   "mempoolErrorSameAsDefault": "ეს URL იგივეა, რაც ნაგულისხმევი სერვერი. გთხოვთ, გამოიყენოთ სხვა URL.",

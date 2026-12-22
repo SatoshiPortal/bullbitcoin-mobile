@@ -3,7 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'network_server_sheet.dart';
 
 /// What the Mempool address check found wrong with the entered address.
-enum MempoolServerInputError { empty }
+enum MempoolServerInputError { empty, invalidUrl }
 
 /// The Mempool custom-server sheet (prototype `st-mempool-add`).
 ///
@@ -56,7 +56,7 @@ class _MempoolAddServerSheetState extends State<MempoolAddServerSheet> {
   @override
   void didUpdateWidget(MempoolAddServerSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) _controller.text = widget.value;
+    _syncController(oldWidget.value);
   }
 
   void _applyDetected() {
@@ -73,6 +73,14 @@ class _MempoolAddServerSheetState extends State<MempoolAddServerSheet> {
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _syncController(String previous) {
+    // A value the caller changed replaces the text; an empty value never
+    // erases what the user typed beyond the value the caller last set.
+    if (widget.value == previous || widget.value == _controller.text) return;
+    if (widget.value.isEmpty && _controller.text != previous) return;
+    _controller.text = widget.value;
   }
 
   void _submit() => widget.onSubmit(_enableSsl);
@@ -101,8 +109,8 @@ class _MempoolAddServerSheetState extends State<MempoolAddServerSheet> {
         hint: 'mempool.example.com',
         errorMaxLines: 3,
         errorText: switch (widget.error) {
-          null => null,
           MempoolServerInputError.empty => copy.mempoolCustomServerUrlEmpty,
+          _ => null,
         },
         onSubmit: _submit,
         onChanged: widget.onChanged,
@@ -120,7 +128,9 @@ class _MempoolAddServerSheetState extends State<MempoolAddServerSheet> {
         }),
       ),
       children: [
-        if (widget.failure case final message?)
+        if (widget.error == MempoolServerInputError.invalidUrl)
+          NetworkServerFailureNotice(message: copy.mempoolErrorInvalidUrl)
+        else if (widget.failure case final message?)
           NetworkServerFailureNotice(message: message),
       ],
     );

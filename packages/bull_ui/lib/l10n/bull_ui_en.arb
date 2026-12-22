@@ -2845,5 +2845,9 @@
   "mempoolCustomServerSslHelpText": "For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.",
   "@mempoolCustomServerSslHelpText": {
     "description": "Help text explaining when to use SSL for mempool servers"
+  },
+  "mempoolErrorInvalidUrl": "Invalid server URL. Enter a valid domain or IP address.",
+  "@mempoolErrorInvalidUrl": {
+    "description": "Error when the custom mempool server URL is malformed"
   }
 }

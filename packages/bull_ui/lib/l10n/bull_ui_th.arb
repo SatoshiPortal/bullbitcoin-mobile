@@ -1111,5 +1111,6 @@
   },
   "mempoolCustomServerUseSsl": "ใช้ SSL",
   "mempoolCustomServerSslAutoDetected": "(ตรวจพบอัตโนมัติ)",
-  "mempoolCustomServerSslHelpText": "สำหรับเซิร์ฟเวอร์ภายใน (.local, IP ส่วนตัว) และเซิร์ฟเวอร์ Tor (.onion) มักจะปิดใช้งาน SSL ส่วน IP สาธารณะและโดเมนควรใช้ SSL"
+  "mempoolCustomServerSslHelpText": "สำหรับเซิร์ฟเวอร์ภายใน (.local, IP ส่วนตัว) และเซิร์ฟเวอร์ Tor (.onion) มักจะปิดใช้งาน SSL ส่วน IP สาธารณะและโดเมนควรใช้ SSL",
+  "mempoolErrorInvalidUrl": "URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนโดเมนหรือที่อยู่ IP ที่ถูกต้อง"
 }
