@@ -1113,5 +1113,30 @@
   "electrumRetryCountNegativeError": "Το Retry Count δεν μπορεί να είναι αρνητικό",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumAddServer": "Add Server",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "electrumServerAddressHint": "host:port, π.χ. example.com:50001",
+  "electrumEmptyFieldError": "Αυτό το πεδίο δεν μπορεί να είναι άδειο",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "Μην συμπεριλάβετε πρωτόκολλο (ssl Reef ή tcIU).",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "Χρησιμοποιήστε το host: τη μορφή τουport (π.χ., παράδειγμα.com:50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "Enable SSL SSL",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "electrumLiquidSslInfo": "Κανένα πρωτόκολλο δεν πρέπει να καθορίζεται, το SSL θα χρησιμοποιείται αυτόματα.",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

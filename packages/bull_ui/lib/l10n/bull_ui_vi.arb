@@ -399,5 +399,12 @@
   "electrumTimeoutTooHighError": "Thời gian chờ có vẻ quá cao. (Tối đa {maxTimeout} giây)",
   "electrumRetryCount": "Số lần thử lại",
   "electrumRetryCountEmptyError": "Số lần thử lại không được để trống",
-  "electrumRetryCountNegativeError": "Số lần thử lại không được là số âm"
+  "electrumRetryCountNegativeError": "Số lần thử lại không được là số âm",
+  "electrumAddServer": "Thêm máy chủ",
+  "electrumServerAddressHint": "host:port, ví dụ example.com:50001",
+  "electrumEmptyFieldError": "Trường này không được để trống",
+  "electrumProtocolError": "Không bao gồm giao thức (ssl:// hoặc tcp://).",
+  "electrumFormatError": "Dùng định dạng host:port (ví dụ: example.com:50001)",
+  "electrumEnableSsl": "Bật SSL",
+  "electrumLiquidSslInfo": "Không nên chỉ định giao thức, SSL sẽ được dùng tự động."
 }

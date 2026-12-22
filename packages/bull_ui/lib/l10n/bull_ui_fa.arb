@@ -1120,5 +1120,30 @@
   "electrumRetryCountNegativeError": "Retry Count نمی تواند منفی باشد",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumAddServer": "Add Server",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "electrumServerAddressHint": "host:port، مثلاً example.com:50001",
+  "electrumEmptyFieldError": "این زمینه نمی تواند خالی باشد",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "شامل پروتکل (sl:// یا tcp://) نباشید.",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "استفاده از Host:port Format (به عنوان مثال.com:50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "فعال کردن SSL",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "electrumLiquidSslInfo": "هیچ پروتکلی نباید مشخص شود، SSL به طور خودکار استفاده می شود.",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

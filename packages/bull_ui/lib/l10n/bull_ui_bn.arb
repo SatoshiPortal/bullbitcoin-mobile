@@ -1123,5 +1123,30 @@
   "electrumRetryCountNegativeError": "পুনরায় চেষ্টার সংখ্যা নেতিবাচক হতে পারবে না",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumAddServer": "সার্ভার যোগ করুন",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "electrumServerAddressHint": "host:port, যেমন example.com:50001",
+  "electrumEmptyFieldError": "এই ক্ষেত্রটি খালি থাকতে পারে না",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "প্রটোকলটি অন্তর্ভুক্ত করবেন না (ssl:// বা tcp://)।",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "হোস্ট:পোর্ট ফরম্যাট ব্যবহার করুন (যেমন, example.com:50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "SSL সক্ষম করুন",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "electrumLiquidSslInfo": "কোনো প্রটোকল নির্দিষ্ট করা উচিত নয়, SSL স্বয়ংক্রিয়ভাবে ব্যবহার হবে।",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

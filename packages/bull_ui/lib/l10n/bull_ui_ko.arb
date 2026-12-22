@@ -948,5 +948,30 @@
   "electrumRetryCountNegativeError": "Retry Count는 부정적인 수 없습니다",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumAddServer": "서버 추가",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "electrumServerAddressHint": "host:port, 예: example.com:50001",
+  "electrumEmptyFieldError": "이 분야는 비어있을 수 없습니다",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "프로토콜 (ssl:// 또는 tcp://)을 포함하지 마십시오.",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "호스트:포트 형식 (예: example.com:50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "SSL 사용",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "electrumLiquidSslInfo": "프로토콜이 지정되지 않아 SSL은 자동으로 사용됩니다.",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

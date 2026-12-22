@@ -496,5 +496,12 @@
   },
   "electrumRetryCount": "Contagem de Restrições",
   "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
-  "electrumRetryCountNegativeError": "Retry Count não pode ser negativo"
+  "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
+  "electrumAddServer": "Adicionar Servidor",
+  "electrumServerAddressHint": "host:port, p. ex. example.com:50001",
+  "electrumEmptyFieldError": "Este campo não pode estar vazio",
+  "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
+  "electrumFormatError": "Use o formato host:port (por exemplo, example.com:50001)",
+  "electrumEnableSsl": "Habilitar SSL",
+  "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente."
 }

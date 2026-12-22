@@ -87,9 +87,9 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
   Future<void> _addServer() async {
     final selected = chain;
     final electrum = widget.electrum;
-    final form = GlobalKey<FormState>();
     _inputController.clear();
     String? failure;
+    String? urlError;
     ElectrumEncryptionDraft ssl = (
       enabled: true,
       detected: false,
@@ -100,8 +100,15 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
       StatefulBuilder(
         builder: (context, update) {
           void submit() {
-            update(() => failure = null);
-            if (form.currentState?.validate() != true) return;
+            final invalid = _validate(
+              _inputController.text,
+              electrum: electrum,
+            );
+            update(() {
+              failure = null;
+              urlError = invalid;
+            });
+            if (invalid != null) return;
             final input = _inputController.text.trim();
             final host = electrum
                 ? ElectrumUrlParser.tryParse(input)?.cleanUrl
@@ -117,7 +124,6 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
           }
 
           return NetworkServerForm(
-            formKey: form,
             header: NetworkServerSheetHeader(
               title: 'Add Custom Server',
               closeLabel: electrum ? 'Close' : 'Cancel',
@@ -138,7 +144,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
               hint: electrum
                   ? 'host:port, e.g. example.com:50001'
                   : 'mempool.example.com',
-              validate: (value) => _validate(value, electrum: electrum),
+              errorText: urlError,
               errorMaxLines: electrum ? null : 3,
               onSubmit: submit,
               onChanged: (value) {

@@ -461,5 +461,12 @@
   },
   "electrumRetryCount": "业余",
   "electrumRetryCountEmptyError": "收复国不能成为空洞",
-  "electrumRetryCountNegativeError": "收复数可能为负数"
+  "electrumRetryCountNegativeError": "收复数可能为负数",
+  "electrumAddServer": "增加服务器",
+  "electrumServerAddressHint": "host:port，例如 example.com:50001",
+  "electrumEmptyFieldError": "这个领域是空洞的",
+  "electrumProtocolError": "不包括议定书.",
+  "electrumFormatError": "使用地:港口形式(例如:50001)",
+  "electrumEnableSsl": "Enable SSL",
+  "electrumLiquidSslInfo": "任何议定书都不得具体指明,《特别法》将自动使用."
 }

@@ -60,7 +60,6 @@ class NetworkOnionHint extends StatelessWidget {
 /// `st-mempool-add`): title, optional introduction, the address field, the
 /// SSL option, network-specific notes and the submit button.
 class NetworkServerForm extends StatelessWidget {
-  final GlobalKey<FormState> formKey;
   final NetworkServerSheetHeader header;
   final NetworkServerSubmitButton submit;
   final NetworkServerIntroduction? introduction;
@@ -70,7 +69,6 @@ class NetworkServerForm extends StatelessWidget {
 
   const NetworkServerForm({
     super.key,
-    required this.formKey,
     required this.header,
     required this.submit,
     this.introduction,
@@ -89,30 +87,27 @@ class NetworkServerForm extends StatelessWidget {
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Form(
-          key: formKey,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: BullSpacing.page,
-              end: BullSpacing.page,
-              bottom: BullSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                header,
-                ?introduction,
-                url,
-                ?encryption,
-                for (final child in children) ...[
-                  const Gap(BullSpacing.xs),
-                  child,
-                ],
-                const Gap(BullSpacing.md),
-                submit,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: BullSpacing.page,
+            end: BullSpacing.page,
+            bottom: BullSpacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              header,
+              ?introduction,
+              url,
+              ?encryption,
+              for (final child in children) ...[
+                const Gap(BullSpacing.xs),
+                child,
               ],
-            ),
+              const Gap(BullSpacing.md),
+              submit,
+            ],
           ),
         ),
       ),
@@ -127,7 +122,7 @@ class NetworkServerUrlField extends StatelessWidget {
   final FocusNode? focusNode;
   final String label;
   final String hint;
-  final String? Function(String?) validate;
+  final String? errorText;
   final VoidCallback onSubmit;
   final ValueChanged<String>? onChanged;
   final int? errorMaxLines;
@@ -138,7 +133,7 @@ class NetworkServerUrlField extends StatelessWidget {
     this.focusNode,
     required this.label,
     required this.hint,
-    required this.validate,
+    required this.errorText,
     required this.onSubmit,
     this.onChanged,
     this.errorMaxLines,
@@ -194,7 +189,7 @@ class NetworkServerUrlField extends StatelessWidget {
             ),
             onFieldSubmitted: (_) => onSubmit(),
             onChanged: onChanged,
-            validator: validate,
+            forceErrorText: errorText,
           ),
         ),
       ],

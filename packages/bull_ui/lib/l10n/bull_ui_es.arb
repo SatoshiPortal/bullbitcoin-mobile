@@ -713,5 +713,14 @@
   "electrumRetryCount": "Número de reintentos",
   "electrumRetryCountEmptyError": "El número de reintentos no puede estar vacío",
   "electrumRetryCountNegativeError": "El número de reintentos no puede ser negativo",
-  "electrumOnionUsesTorDescription": "Este servidor .onion se enruta a través de Tor."
+  "electrumOnionUsesTorDescription": "Este servidor .onion se enruta a través de Tor.",
+  "electrumAddServer": "Agregar servidor",
+  "networkServerUrl": "URL del servidor",
+  "electrumServerAddressHint": "host:port, p. ej. example.com:50001",
+  "electrumEmptyFieldError": "Este campo no puede estar vacío",
+  "electrumProtocolError": "No incluya el protocolo (ssl:// o tcp://).",
+  "electrumFormatError": "Use el formato host:puerto (p. ej., ejemplo.com:50001)",
+  "electrumEnableSsl": "Activar SSL",
+  "networkSslAutoDetected": "(Detectado automáticamente)",
+  "electrumLiquidSslInfo": "No se debe especificar ningún protocolo, SSL se usará automáticamente."
 }

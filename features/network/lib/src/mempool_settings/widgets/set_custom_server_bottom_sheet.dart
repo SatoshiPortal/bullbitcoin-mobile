@@ -30,7 +30,7 @@ class SetCustomServerBottomSheet extends StatefulWidget {
 
 class _SetCustomServerBottomSheetState
     extends State<SetCustomServerBottomSheet> {
-  final _formKey = GlobalKey<FormState>();
+  String? _urlError;
   late final TextEditingController _urlController;
   final _focusNode = FocusNode();
   bool _isValidating = false;
@@ -69,11 +69,14 @@ class _SetCustomServerBottomSheetState
   Future<void> _saveServer() async {
     setState(() => _errorMessage = null);
 
-    if (_formKey.currentState?.validate() != true) {
+    final url = _urlController.text.trim();
+    final urlError = url.isEmpty
+        ? context.loc.mempoolCustomServerUrlEmpty
+        : null;
+    setState(() => _urlError = urlError);
+    if (urlError != null) {
       return;
     }
-
-    final url = _urlController.text.trim();
 
     setState(() => _isValidating = true);
 
@@ -102,7 +105,6 @@ class _SetCustomServerBottomSheetState
   @override
   Widget build(BuildContext context) {
     return NetworkServerForm(
-      formKey: _formKey,
       header: NetworkServerSheetHeader(
         title: context.loc.mempoolCustomServerAdd,
         closeLabel: context.loc.cancel,
@@ -123,13 +125,7 @@ class _SetCustomServerBottomSheetState
         hint: 'mempool.example.com',
         errorMaxLines: 3,
         onSubmit: _saveServer,
-        validate: (v) {
-          final input = v?.trim() ?? '';
-          if (input.isEmpty) {
-            return context.loc.mempoolCustomServerUrlEmpty;
-          }
-          return null;
-        },
+        errorText: _urlError,
       ),
       encryption: NetworkServerEncryptionOption(
         label: context.loc.mempoolCustomServerUseSsl,

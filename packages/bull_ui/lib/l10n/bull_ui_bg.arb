@@ -702,5 +702,12 @@
   "electrumTimeoutTooHighError": "Времето за изчакване изглежда твърде високо. (Макс. {maxTimeout} секунди)",
   "electrumRetryCount": "Брой опити",
   "electrumRetryCountEmptyError": "Броят опити не може да бъде празен",
-  "electrumRetryCountNegativeError": "Броят опити не може да бъде отрицателен"
+  "electrumRetryCountNegativeError": "Броят опити не може да бъде отрицателен",
+  "electrumAddServer": "Добави сървър",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "electrumEmptyFieldError": "Това поле не може да бъде празно",
+  "electrumProtocolError": "Не включвайте протокол (ssl:// или tcp://).",
+  "electrumFormatError": "Използвайте формат хост:порт (напр. example.com:50001)",
+  "electrumEnableSsl": "Активирай SSL",
+  "electrumLiquidSslInfo": "Не трябва да се задава протокол, SSL ще се използва автоматично."
 }

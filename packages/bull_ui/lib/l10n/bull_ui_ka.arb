@@ -411,5 +411,12 @@
   "electrumTimeoutTooHighError": "დროის ლიმიტი ძალიან მაღალი ჩანს. (მაქს. {maxTimeout} წამი)",
   "electrumRetryCount": "ხელახლა ცდის რაოდენობა",
   "electrumRetryCountEmptyError": "ხელახლა ცდის რაოდენობა ცარიელი ვერ იქნება",
-  "electrumRetryCountNegativeError": "ხელახლა ცდის რაოდენობა უარყოფითი ვერ იქნება"
+  "electrumRetryCountNegativeError": "ხელახლა ცდის რაოდენობა უარყოფითი ვერ იქნება",
+  "electrumAddServer": "სერვერის დამატება",
+  "electrumServerAddressHint": "host:port, მაგ. example.com:50001",
+  "electrumEmptyFieldError": "ეს ველი ცარიელი ვერ იქნება",
+  "electrumProtocolError": "არ შეიყვანოთ პროტოკოლი (ssl:// ან tcp://).",
+  "electrumFormatError": "გამოიყენეთ host:port ფორმატი (მაგ., example.com:50001)",
+  "electrumEnableSsl": "SSL-ის ჩართვა",
+  "electrumLiquidSslInfo": "პროტოკოლის მითითება საჭირო არ არის, SSL ავტომატურად გამოყენებული იქნება."
 }

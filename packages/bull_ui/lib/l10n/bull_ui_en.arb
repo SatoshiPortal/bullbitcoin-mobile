@@ -2795,5 +2795,35 @@
   "electrumOnionUsesTorDescription": "This .onion server is routed through Tor.",
   "@electrumOnionUsesTorDescription": {
     "description": "Explains Tor routing when adding a custom onion Electrum server"
+  },
+  "electrumAddServer": "Add Server",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "networkServerUrl": "Server URL",
+  "electrumServerAddressHint": "host:port, e.g. example.com:50001",
+  "@electrumServerAddressHint": {
+    "description": "Placeholder showing the expected Electrum server address format"
+  },
+  "electrumEmptyFieldError": "This field can't be empty",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "Do not include protocol (ssl:// or tcp://).",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "Use host:port format (e.g., example.com:50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "Enable SSL",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "networkSslAutoDetected": "(Auto-detected)",
+  "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

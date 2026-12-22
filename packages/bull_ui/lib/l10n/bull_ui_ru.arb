@@ -499,5 +499,12 @@
   },
   "electrumRetryCount": "Retry Count",
   "electrumRetryCountEmptyError": "Ретри Граф не может быть пустым",
-  "electrumRetryCountNegativeError": "Retry Count не может быть отрицательным"
+  "electrumRetryCountNegativeError": "Retry Count не может быть отрицательным",
+  "electrumAddServer": "Добавить сервер",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "electrumEmptyFieldError": "Это поле не может быть пустым",
+  "electrumProtocolError": "Не включайте протокол (ssl: или tcp://).",
+  "electrumFormatError": "Использовать хост:порт формат (например, example.com:50001)",
+  "electrumEnableSsl": "Включить SSL",
+  "electrumLiquidSslInfo": "Ни один протокол не должен быть указан, SSL будет использоваться автоматически."
 }

@@ -425,6 +425,8 @@ export 'pages/settings/log_settings_sheets.dart'
         LogsShareContent,
         logsSearchDebounceDuration,
         showLogsSettingsSheet;
+export 'pages/settings/electrum_add_server_sheet.dart'
+    show ElectrumAddServerSheet;
 export 'pages/settings/electrum_advanced_sheet.dart'
     show ElectrumAdvancedDraft, ElectrumAdvancedSheet;
 export 'pages/settings/network_server_sheet.dart'

@@ -615,5 +615,12 @@
   "electrumRetryCount": "Wiederholungen",
   "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
   "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein.",
-  "electrumOnionUsesTorDescription": "Die Verbindung zu diesem .onion-Server wird über Tor geleitet."
+  "electrumOnionUsesTorDescription": "Die Verbindung zu diesem .onion-Server wird über Tor geleitet.",
+  "electrumAddServer": "Server hinzufügen",
+  "electrumServerAddressHint": "host:port, z. B. example.com:50001",
+  "electrumEmptyFieldError": "Dieses Feld darf nicht leer sein",
+  "electrumProtocolError": "Protokoll nicht enthalten (ssl:// oder tcp://).",
+  "electrumFormatError": "Verwende das Host:Port-Format (z.B. example.com:50001).",
+  "electrumEnableSsl": "SSL aktivieren",
+  "electrumLiquidSslInfo": "Es sollte kein Protokoll angegeben werden, SSL wird automatisch verwendet."
 }

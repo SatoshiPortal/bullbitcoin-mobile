@@ -507,5 +507,12 @@
   "electrumRetryCount": "Numero di tentativi",
   "electrumRetryCountEmptyError": "Il numero di tentativi non può essere vuoto",
   "electrumRetryCountNegativeError": "Il numero di tentativi non può essere negativo",
-  "electrumOnionUsesTorDescription": "Questo server .onion viene raggiunto tramite Tor."
+  "electrumOnionUsesTorDescription": "Questo server .onion viene raggiunto tramite Tor.",
+  "electrumAddServer": "Aggiungi server",
+  "electrumServerAddressHint": "host:port, ad es. example.com:50001",
+  "electrumEmptyFieldError": "Questo campo non può essere vuoto",
+  "electrumProtocolError": "Non includere il protocollo (ssl:// o tcp://).",
+  "electrumFormatError": "Utilizzare il formato host:port (ad esempio, example.com:50001)",
+  "electrumEnableSsl": "Abilita SSL",
+  "electrumLiquidSslInfo": "Nessun protocollo deve essere specificato, SSL verrà utilizzato automaticamente."
 }

@@ -406,5 +406,12 @@
   "electrumTimeoutTooHighError": "Timeout-ը չափազանց բարձր է թվում։ (Առավելագույնը՝ {maxTimeout} վայրկյան)",
   "electrumRetryCount": "Կրկնումների քանակ",
   "electrumRetryCountEmptyError": "Կրկնումների քանակը չի կարող դատարկ լինել",
-  "electrumRetryCountNegativeError": "Կրկնումների քանակը չի կարող բացասական լինել"
+  "electrumRetryCountNegativeError": "Կրկնումների քանակը չի կարող բացասական լինել",
+  "electrumAddServer": "Ավելացնել սերվեր",
+  "electrumServerAddressHint": "host:port, օր.՝ example.com:50001",
+  "electrumEmptyFieldError": "Այս դաշտը չի կարող դատարկ լինել",
+  "electrumProtocolError": "Մի ներառեք արձանագրություն (ssl:// կամ tcp://)։",
+  "electrumFormatError": "Օգտագործեք host:port ձևաչափը (օր.՝ example.com:50001)",
+  "electrumEnableSsl": "Միացնել SSL",
+  "electrumLiquidSslInfo": "Արձանագրություն նշելու կարիք չկա, SSL-ն ինքնաշխատ կկիրառվի։"
 }

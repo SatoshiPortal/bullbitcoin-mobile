@@ -399,5 +399,12 @@
   "electrumTimeoutTooHighError": "Muda wa kusubiri unaonekana mkubwa mno. (Upeo wa sekunde {maxTimeout})",
   "electrumRetryCount": "Idadi ya Majaribio",
   "electrumRetryCountEmptyError": "Idadi ya majaribio haiwezi kuwa tupu",
-  "electrumRetryCountNegativeError": "Idadi ya majaribio haiwezi kuwa hasi"
+  "electrumRetryCountNegativeError": "Idadi ya majaribio haiwezi kuwa hasi",
+  "electrumAddServer": "Ongeza Seva",
+  "electrumServerAddressHint": "host:port, mf. example.com:50001",
+  "electrumEmptyFieldError": "Sehemu hii haiwezi kuwa tupu",
+  "electrumProtocolError": "Usijumuishe protokali (ssl:// au tcp://).",
+  "electrumFormatError": "Tumia muundo wa host:port (mfano, example.com:50001)",
+  "electrumEnableSsl": "Washa SSL",
+  "electrumLiquidSslInfo": "Hakuna protokali inayopaswa kubainishwa, SSL itatumika kiotomatiki."
 }

@@ -1075,5 +1075,30 @@
   "electrumRetryCountNegativeError": "ผู้สมัครสามารถลบ",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumAddServer": "เพิ่มเซิร์ฟเวอร์",
+  "@electrumAddServer": {
+    "description": "Add server button label"
+  },
+  "electrumServerAddressHint": "host:port เช่น example.com:50001",
+  "electrumEmptyFieldError": "ฟิลด์นี้สามารถว่างเปล่า",
+  "@electrumEmptyFieldError": {
+    "description": "Validation error for empty field"
+  },
+  "electrumProtocolError": "ไม่รวมถึงโปรโตคอล (sl:// หรือ t2).",
+  "@electrumProtocolError": {
+    "description": "Validation error when protocol is included in server URL"
+  },
+  "electrumFormatError": "ใช้โฮสต์: รูปแบบ (เช่น ตัวอย่างเช่น: 50001)",
+  "@electrumFormatError": {
+    "description": "Validation error for incorrect server URL format"
+  },
+  "electrumEnableSsl": "เปิดใช้งาน SSL",
+  "@electrumEnableSsl": {
+    "description": "SSL toggle label in add custom server sheet"
+  },
+  "electrumLiquidSslInfo": "ไม่มีโปรโตคอลควรระบุ SSL โดยอัตโนมัติ.",
+  "@electrumLiquidSslInfo": {
+    "description": "Info text for Liquid server protocol"
   }
 }

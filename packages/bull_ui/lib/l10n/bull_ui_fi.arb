@@ -489,5 +489,12 @@
   },
   "electrumRetryCount": "Uusintayritysten määrä",
   "electrumRetryCountEmptyError": "Uusintayritysten määrä ei voi olla tyhjä",
-  "electrumRetryCountNegativeError": "Uusintayritysten määrä ei voi olla negatiivinen"
+  "electrumRetryCountNegativeError": "Uusintayritysten määrä ei voi olla negatiivinen",
+  "electrumAddServer": "Lisää palvelin",
+  "electrumServerAddressHint": "host:port, esim. example.com:50001",
+  "electrumEmptyFieldError": "Tämä kenttä ei voi olla tyhjä",
+  "electrumProtocolError": "Älä sisällytä protokollaa (ssl:// tai tcp://).",
+  "electrumFormatError": "Käytä muotoa host:port (esim. example.com:50001)",
+  "electrumEnableSsl": "Ota SSL käyttöön",
+  "electrumLiquidSslInfo": "Protokollaa ei tule määrittää, SSL otetaan käyttöön automaattisesti."
 }

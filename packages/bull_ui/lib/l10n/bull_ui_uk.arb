@@ -464,5 +464,12 @@
   },
   "electrumRetryCount": "Птиця графа",
   "electrumRetryCountEmptyError": "Рятівний граф не може бути порожнім",
-  "electrumRetryCountNegativeError": "Рівний граф не може бути негативним"
+  "electrumRetryCountNegativeError": "Рівний граф не може бути негативним",
+  "electrumAddServer": "Додати сервер",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "electrumEmptyFieldError": "Це поле не може бути порожнім",
+  "electrumProtocolError": "Не містить протоколу (ssl:// або tcp://).",
+  "electrumFormatError": "Використовуйте хост:порт формат (наприклад, приклад.com:50001)",
+  "electrumEnableSsl": "Увімкнути SSL",
+  "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися."
 }
