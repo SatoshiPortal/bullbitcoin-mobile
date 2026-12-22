@@ -53,7 +53,10 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
     final colors = context.appColors;
     final entry = widget.entry;
     final shown = widget.shown ?? entry;
-    final options = AtlasFixtureVariants.labels[shown?.id];
+    final options = AtlasFixtureVariants.options(
+      shown?.id,
+      _variants[shown?.id] ?? _fallbacks[shown?.id],
+    );
     final header = Padding(
       padding: widget.fitWidth
           ? const EdgeInsets.fromLTRB(16, 12, 16, 8)

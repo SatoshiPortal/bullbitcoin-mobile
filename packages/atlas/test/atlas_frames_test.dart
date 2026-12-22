@@ -3623,6 +3623,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(NetworkServerSheetHeader), findsOneWidget);
         await tester.enterText(find.byType(TextFormField), host);
+        await tester.pump();
         await tester.tap(find.text('Add Server'));
         await tester.pumpAndSettle();
       }
@@ -3685,6 +3686,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Add Custom Server'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '$host:t');
+      await tester.pump();
       await tester.pumpAndSettle();
       final ssl = find.byType(NetworkServerEncryptionOption);
       expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
@@ -3789,6 +3791,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Please enter a server URL'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'not-a-domain');
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(
@@ -3799,6 +3802,7 @@ void main() {
       find.byType(TextFormField),
       'http://mempool.example',
     );
+    await tester.pump();
     await tester.pumpAndSettle();
     expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
     expect(find.text('(Auto-detected)'), findsOneWidget);
@@ -3829,6 +3833,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text("This field can't be empty"), findsOneWidget);
       await tester.enterText(field, 'ssl://node.example:50002');
+      await tester.pump();
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(
@@ -3836,6 +3841,7 @@ void main() {
         findsOneWidget,
       );
       await tester.enterText(field, 'node.example');
+      await tester.pump();
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(
@@ -3846,11 +3852,13 @@ void main() {
       NetworkServerEncryptionOption encryption() =>
           tester.widget<NetworkServerEncryptionOption>(ssl);
       await tester.enterText(field, 'node.example:50002:t');
+      await tester.pump();
       await tester.pumpAndSettle();
       expect(encryption().value, isFalse);
       expect(encryption().onChanged, isNotNull);
       expect(find.text('(Auto-detected)'), findsOneWidget);
       await tester.enterText(field, 'hidden.onion:50002:s');
+      await tester.pump();
       await tester.pumpAndSettle();
       expect(encryption().value, isFalse);
       expect(encryption().onChanged, isNull);
@@ -3877,12 +3885,14 @@ void main() {
       final option = find.byType(TextField);
       expect(option, findsNWidgets(3));
       await tester.enterText(option.at(1), '0');
+      await tester.pump();
       await tester.pumpAndSettle();
       expect(find.text('Timeout must be positive'), findsOneWidget);
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(find.text('5'), findsNWidgets(2));
       await tester.enterText(option.at(1), '15');
+      await tester.pump();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.byType(ElectrumAdvancedSheet), findsNothing);
@@ -3893,6 +3903,196 @@ void main() {
       expect(find.text('15'), findsOneWidget);
     },
   );
+
+  group('server fixture compositions', () {
+    Finder hostTile(String host) => find.byWidgetPredicate(
+      (widget) => widget is NetworkServerTile && widget.server.host == host,
+    );
+
+    Future<void> addServer(
+      WidgetTester tester,
+      String text, {
+      bool? ssl,
+    }) async {
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), text);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      if (ssl != null) {
+        tester
+            .widget<NetworkServerEncryptionOption>(
+              find.byType(NetworkServerEncryptionOption),
+            )
+            .onChanged
+            ?.call(ssl);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Add Server'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Electrum follows the SSL choice that was submitted', (
+      tester,
+    ) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await addServer(tester, 'electrum-one.example:50002');
+      await addServer(tester, 'electrum-two.example:50002', ssl: false);
+      for (final (host, badge, scheme) in [
+        ('electrum-one.example:50002', 'Encrypted', 'ssl'),
+        ('electrum-two.example:50002', 'Unencrypted', 'tcp'),
+      ]) {
+        expect(
+          find.descendant(of: hostTile(host), matching: find.text(badge)),
+          findsOneWidget,
+          reason: host,
+        );
+        await tester.tap(
+          find.descendant(
+            of: hostTile(host),
+            matching: find.byTooltip('Delete'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('$scheme://$host'), findsOneWidget);
+        await tester.tap(find.text('CANCEL'));
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('Electrum keeps the custom servers of each chain', (
+      tester,
+    ) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await addServer(tester, 'electrum-one.example:50002');
+      await tester.tap(find.text('LIQUID'));
+      await tester.pumpAndSettle();
+      expect(hostTile('electrum-one.example:50002'), findsNothing);
+      await addServer(tester, 'electrum-two.example:50002');
+      expect(hostTile('electrum-two.example:50002'), findsOneWidget);
+      await tester.tap(find.text('BITCOIN'));
+      await tester.pumpAndSettle();
+      expect(hostTile('electrum-one.example:50002'), findsOneWidget);
+      expect(hostTile('electrum-two.example:50002'), findsNothing);
+      await tester.tap(find.text('LIQUID'));
+      await tester.pumpAndSettle();
+      expect(hostTile('electrum-two.example:50002'), findsOneWidget);
+    });
+
+    testWidgets('Electrum advanced options survive the add sheet', (
+      tester,
+    ) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      final option = find.byType(TextField);
+      await tester.tap(find.text('Advanced Options'));
+      await tester.pumpAndSettle();
+      await tester.enterText(option.at(1), '7');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ElectrumAdvancedSheet), findsOneWidget);
+      expect(find.text('7'), findsOneWidget);
+      await tester.enterText(option.at(1), '15');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ElectrumAdvancedSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await addServer(tester, 'electrum-one.example:50002');
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Advanced Options'));
+      await tester.pumpAndSettle();
+      expect(find.text('15'), findsOneWidget);
+    });
+
+    testWidgets('Electrum disables adding at the limit and keeps errors', (
+      tester,
+    ) async {
+      const id = 'settings-electrum';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      NetworkAddServerButton button() => tester.widget<NetworkAddServerButton>(
+        find.byType(NetworkAddServerButton),
+      );
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Server'));
+      await tester.pumpAndSettle();
+      expect(find.text("This field can't be empty"), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextFormField),
+        'electrum-one.example:50002',
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.text("This field can't be empty"), findsOneWidget);
+      await tester.tap(find.text('Add Server'));
+      await tester.pumpAndSettle();
+      expect(button().enabled, isTrue);
+      await addServer(tester, 'electrum-two.example:50002');
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(button().enabled, isFalse);
+    });
+
+    testWidgets('Mempool disables adding while it refreshes', (tester) async {
+      const id = 'settings-mempool';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      NetworkAddServerButton button() => tester.widget<NetworkAddServerButton>(
+        find.byType(NetworkAddServerButton),
+      );
+      NetworkSettingsPage page() =>
+          tester.widget<NetworkSettingsPage>(find.byType(NetworkSettingsPage));
+      expect(button().enabled, isTrue);
+      expect(page().busy, isFalse);
+      final refresh = tester
+          .widget<NetworkServerBody>(find.byType(NetworkServerBody))
+          .onRefresh();
+      await tester.pump();
+      await tester.pump();
+      expect(button().enabled, isFalse);
+      expect(page().busy, isTrue);
+      await tester.pump(const Duration(milliseconds: 1600));
+      await refresh;
+      await tester.pump();
+      expect(button().enabled, isTrue);
+      expect(page().busy, isFalse);
+    });
+
+    testWidgets('Mempool follows the SSL choice that was submitted', (
+      tester,
+    ) async {
+      const id = 'settings-mempool';
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.tap(find.bySemanticsLabel('Add Custom Server'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        'https://mempool.example',
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      tester
+          .widget<NetworkServerEncryptionOption>(
+            find.byType(NetworkServerEncryptionOption),
+          )
+          .onChanged
+          ?.call(false);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: hostTile('mempool.example'),
+          matching: find.text('Unencrypted'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
 
   for (final (id, labels) in [
     (

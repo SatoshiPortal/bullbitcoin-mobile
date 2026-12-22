@@ -1,8 +1,9 @@
+import 'package:atlas/frames/pages/settings_server_variants.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
-  static const labels = {
+  static final labels = {
     'import-home': {
       'with-hardware': 'With hardware',
       'no-hardware': 'Without hardware',
@@ -63,6 +64,8 @@ abstract final class AtlasFixtureVariants {
       'high-fees': 'High provider fee',
     },
     'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
+    'settings-electrum': electrumVariantLabels,
+    'settings-mempool': mempoolVariantLabels,
     'settings-hub': {
       'signed-out': 'Signed out',
       'signed-in': 'Signed in',
@@ -107,6 +110,52 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
+  /// Entries whose states are compositions of dimensions: the viewer lists the
+  /// starting points in [labels], and every valid composition is also
+  /// selectable. [label] names a composition, and fails on an invalid one.
+  static final _composed =
+      <
+        String,
+        ({bool Function(String) isValid, String Function(String) label})
+      >{
+        'settings-electrum': (
+          isValid: isElectrumVariant,
+          label: electrumVariantLabel,
+        ),
+        'settings-mempool': (
+          isValid: isMempoolVariant,
+          label: mempoolVariantLabel,
+        ),
+      };
+
+  static bool _accepts(String entryId, String value) =>
+      labels[entryId]?.containsKey(value) == true ||
+      _composed[entryId]?.isValid(value) == true;
+
+  /// The choices of [entryId], with [current] when it is a composition the
+  /// listed starting points do not include.
+  static Map<String, String>? options(String? entryId, String? current) {
+    final listed = labels[entryId];
+    if (listed == null || current == null || listed.containsKey(current)) {
+      return listed;
+    }
+    final composed = _composed[entryId];
+    if (composed == null || !composed.isValid(current)) return listed;
+    return {current: composed.label(current), ...listed};
+  }
+
+  /// The selection of [entryId] as the scope of [scope] holds it now, without
+  /// depending on it.
+  static String? latest(BuildContext scope, String entryId) {
+    final selection = scope
+        .getElementForInheritedWidgetOfExactType<AtlasFixtureSelection>()
+        ?.widget;
+    return (selection is AtlasFixtureSelection
+            ? selection.values[entryId]
+            : null) ??
+        labels[entryId]?.keys.first;
+  }
+
   static const _exchangeSettings = {
     'signed-in': 'Signed in',
     'signed-out': 'Signed out',
@@ -131,8 +180,32 @@ abstract final class AtlasFixtureVariants {
         '';
   }
 
+  /// Builds overlay content that follows the selected variant of [entryId].
+  ///
+  /// A modal route can sit above the selection scope, where [of] finds no
+  /// selection. This reads the scope from [scope], the frame's own context,
+  /// and rebuilds the content whenever the selection changes.
+  static Widget following(
+    BuildContext scope,
+    String entryId,
+    Widget Function(BuildContext context, String variant) builder,
+  ) {
+    final element = scope
+        .getElementForInheritedWidgetOfExactType<AtlasFixtureSelection>();
+    return Builder(
+      builder: (context) {
+        if (element != null) context.dependOnInheritedElement(element);
+        final selection = element?.widget;
+        final value = selection is AtlasFixtureSelection
+            ? selection.values[entryId]
+            : null;
+        return builder(context, value ?? labels[entryId]?.keys.first ?? '');
+      },
+    );
+  }
+
   static void select(BuildContext context, String entryId, String value) {
-    if (labels[entryId]?.containsKey(value) != true) return;
+    if (!_accepts(entryId, value)) return;
     context.getInheritedWidgetOfExactType<AtlasFixtureSelection>()?.onSelected(
       entryId,
       value,

@@ -176,3 +176,10 @@ final class _AtlasTorPanelState extends State<AtlasTorPanel> {
     routingNote: 'Tor is used for RecoverBull and Bitcoin Electrum .onion servers. Other Bull traffic stays direct.',
   );
 }
+
+/// The Tor sheet the server sheets open, with the same panel as the Tor page.
+Future<void> showAtlasTorSettingsSheet(BuildContext context) =>
+    showTorSettingsSheet<void>(
+      context,
+      const TorSettingsSheet(title: 'Tor Settings', panel: AtlasTorPanel()),
+    );
