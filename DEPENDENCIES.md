@@ -299,7 +299,7 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Dart: signers / ledger_bitcoin (runtime)` | `https://github.com/SatoshiPortal/ledger-flutter-plus-plugins` | `3e712626d9c32575e0fd7bd5c6e34c142d48ae37` | `packages/ledger-bitcoin` |
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
-| `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `42b0ca594809516b94c39abe60e02e145e2247d9` | — |
+| `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `043285012c567d77c56fe1695ead1249df2a5621` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
 | `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
 | `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
