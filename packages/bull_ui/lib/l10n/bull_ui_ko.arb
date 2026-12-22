@@ -809,5 +809,14 @@
   "exchangeReferralsTitle": "Referral 부호",
   "exchangeReferralsContactSupportMessage": "우리의 추천 프로그램에 대해 자세히 알아보기",
   "exchangeReferralsApplyToJoinMessage": "여기에 프로그램에 가입",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/출금"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/출금",
+  "exchangeAccountInfoTitle": "계정 정보",
+  "exchangeAccountInfoUserNumberLabel": "사용자 번호",
+  "exchangeAccountInfoVerificationLevelLabel": "검증 수준",
+  "exchangeAccountInfoFirstNameLabel": "이름 *",
+  "exchangeAccountInfoLastNameLabel": "이름 *",
+  "exchangeAccountInfoVerificationIdentityVerified": "Identity 인증",
+  "exchangeAccountInfoVerificationLightVerification": "빛 검증",
+  "exchangeAccountInfoVerificationLimitedVerification": "제한 검증",
+  "exchangeAccountInfoUserNumberCopiedMessage": "사용자 번호 clipboard에 복사"
 }

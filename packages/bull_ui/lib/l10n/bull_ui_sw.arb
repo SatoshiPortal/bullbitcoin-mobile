@@ -361,5 +361,16 @@
   "exchangeReferralsJoinMissionTitle": "Jiunge na dhamira",
   "exchangeReferralsContactSupportMessage": "Wasiliana na usaidizi ili kujifunza kuhusu mpango wetu wa rufaa",
   "exchangeReferralsApplyToJoinMessage": "Omba kujiunga na mpango hapa",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Taarifa za akaunti",
+  "exchangeAccountInfoUserNumberLabel": "Nambari ya mtumiaji",
+  "exchangeAccountInfoVerificationLevelLabel": "Kiwango cha uthibitishaji",
+  "exchangeAccountInfoEmailLabel": "Barua pepe",
+  "exchangeAccountInfoFirstNameLabel": "Jina la kwanza",
+  "exchangeAccountInfoLastNameLabel": "Jina la ukoo",
+  "exchangeAccountInfoVerificationIdentityVerified": "Utambulisho umethibitishwa",
+  "exchangeAccountInfoVerificationLightVerification": "Uthibitishaji mwepesi",
+  "exchangeAccountInfoVerificationLimitedVerification": "Uthibitishaji mdogo",
+  "exchangeAccountInfoVerificationNotVerified": "Haijathibitishwa",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Nambari ya mtumiaji imenakiliwa"
 }

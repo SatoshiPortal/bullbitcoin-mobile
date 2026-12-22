@@ -370,5 +370,16 @@
   "exchangeReferralsJoinMissionTitle": "შეუერთდით მისიას",
   "exchangeReferralsContactSupportMessage": "დაუკავშირდით მხარდაჭერას ჩვენი სარეფერალო პროგრამის შესახებ ინფორმაციისთვის",
   "exchangeReferralsApplyToJoinMessage": "პროგრამაში გასაწევრიანებლად განაცხადი შეავსეთ აქ",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "ანგარიშის ინფორმაცია",
+  "exchangeAccountInfoUserNumberLabel": "მომხმარებლის ნომერი",
+  "exchangeAccountInfoVerificationLevelLabel": "ვერიფიკაციის დონე",
+  "exchangeAccountInfoEmailLabel": "ელფოსტა",
+  "exchangeAccountInfoFirstNameLabel": "სახელი",
+  "exchangeAccountInfoLastNameLabel": "გვარი",
+  "exchangeAccountInfoVerificationIdentityVerified": "ვინაობა დადასტურებულია",
+  "exchangeAccountInfoVerificationLightVerification": "მსუბუქი ვერიფიკაცია",
+  "exchangeAccountInfoVerificationLimitedVerification": "შეზღუდული ვერიფიკაცია",
+  "exchangeAccountInfoVerificationNotVerified": "დაუდასტურებელია",
+  "exchangeAccountInfoUserNumberCopiedMessage": "მომხმარებლის ნომერი დაკოპირდა"
 }

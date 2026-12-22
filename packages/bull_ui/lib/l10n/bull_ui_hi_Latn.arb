@@ -936,5 +936,16 @@
   "exchangeReferralsJoinMissionTitle": "Mission Mein Shamil Ho",
   "exchangeReferralsContactSupportMessage": "Hamare referral program ke baare mein jaankari ke liye support se sampark karo",
   "exchangeReferralsApplyToJoinMessage": "Program mein shamil hone ke liye yahan apply karo",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Khate ki jaankari",
+  "exchangeAccountInfoUserNumberLabel": "User number",
+  "exchangeAccountInfoVerificationLevelLabel": "Verification level",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "Pehla naam",
+  "exchangeAccountInfoLastNameLabel": "Aakhri naam",
+  "exchangeAccountInfoVerificationIdentityVerified": "Identity verify ho gayi",
+  "exchangeAccountInfoVerificationLightVerification": "Halki verification",
+  "exchangeAccountInfoVerificationLimitedVerification": "Seemit verification",
+  "exchangeAccountInfoVerificationNotVerified": "Verify nahi hua",
+  "exchangeAccountInfoUserNumberCopiedMessage": "User number clipboard mein copy ho gaya"
 }

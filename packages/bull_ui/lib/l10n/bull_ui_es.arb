@@ -642,5 +642,16 @@
   "exchangeReferralsJoinMissionTitle": "Únase a nuestra misión",
   "exchangeReferralsContactSupportMessage": "Contacte al soporte para más información",
   "exchangeReferralsApplyToJoinMessage": "Solicite unirse a nuestro programa de referencias",
-  "exchangeReferralsMissionLink": "Aprenda más sobre nuestra misión"
+  "exchangeReferralsMissionLink": "Aprenda más sobre nuestra misión",
+  "exchangeAccountInfoTitle": "Información de la cuenta",
+  "exchangeAccountInfoUserNumberLabel": "Número de usuario",
+  "exchangeAccountInfoVerificationLevelLabel": "Nivel de verificación",
+  "exchangeAccountInfoEmailLabel": "Correo electrónico",
+  "exchangeAccountInfoFirstNameLabel": "Nombre",
+  "exchangeAccountInfoLastNameLabel": "Apellido",
+  "exchangeAccountInfoVerificationIdentityVerified": "Identidad verificada",
+  "exchangeAccountInfoVerificationLightVerification": "Verificación ligera",
+  "exchangeAccountInfoVerificationLimitedVerification": "Verificación limitada",
+  "exchangeAccountInfoVerificationNotVerified": "No verificado",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Número de usuario copiado al portapapeles"
 }

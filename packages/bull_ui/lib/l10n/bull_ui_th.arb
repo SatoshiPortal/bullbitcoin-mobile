@@ -893,5 +893,16 @@
   "exchangeReferralsJoinMissionTitle": "เข้าร่วมภารกิจ",
   "exchangeReferralsContactSupportMessage": "ให้การสนับสนุนเกี่ยวกับโปรแกรมแนะนําของเรา",
   "exchangeReferralsApplyToJoinMessage": "ใช้เข้าร่วมโปรแกรมที่นี่",
-  "exchangeReferralsMissionLink": "บูม"
+  "exchangeReferralsMissionLink": "บูม",
+  "exchangeAccountInfoTitle": "ข้อมูลบัญชี",
+  "exchangeAccountInfoUserNumberLabel": "จํานวนผู้ใช้",
+  "exchangeAccountInfoVerificationLevelLabel": "การตรวจสอบ",
+  "exchangeAccountInfoEmailLabel": "อีเมล",
+  "exchangeAccountInfoFirstNameLabel": "ชื่อแรก",
+  "exchangeAccountInfoLastNameLabel": "ชื่อ",
+  "exchangeAccountInfoVerificationIdentityVerified": "การตรวจสอบ",
+  "exchangeAccountInfoVerificationLightVerification": "การตรวจสอบแสง",
+  "exchangeAccountInfoVerificationLimitedVerification": "ตรวจสอบ",
+  "exchangeAccountInfoVerificationNotVerified": "ไม่ตรวจสอบ",
+  "exchangeAccountInfoUserNumberCopiedMessage": "จํานวนผู้ใช้คัดลอก"
 }

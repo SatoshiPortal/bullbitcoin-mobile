@@ -643,5 +643,16 @@
   "exchangeReferralsJoinMissionTitle": "Присъединете се към мисията",
   "exchangeReferralsContactSupportMessage": "Свържете се с поддръжката, за да научите за нашата реферална програма",
   "exchangeReferralsApplyToJoinMessage": "Кандидатствайте, за да се присъедините към програмата тук",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Информация за акаунт",
+  "exchangeAccountInfoUserNumberLabel": "Потребителски номер",
+  "exchangeAccountInfoVerificationLevelLabel": "Ниво на верификация",
+  "exchangeAccountInfoEmailLabel": "Имейл",
+  "exchangeAccountInfoFirstNameLabel": "Първо име",
+  "exchangeAccountInfoLastNameLabel": "Фамилия",
+  "exchangeAccountInfoVerificationIdentityVerified": "Идентичността е потвърдена",
+  "exchangeAccountInfoVerificationLightVerification": "Лека верификация",
+  "exchangeAccountInfoVerificationLimitedVerification": "Ограничена верификация",
+  "exchangeAccountInfoVerificationNotVerified": "Не е потвърден",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Номерът на потребителя е копиран в клипборда"
 }

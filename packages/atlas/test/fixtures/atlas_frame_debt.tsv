@@ -168,10 +168,6 @@ pages/coins_frame.dart	keychainLabel	fixture-logic
 pages/coins_frame.dart	message	fixture-logic
 pages/coins_frame.dart	title	fixture-logic
 pages/coins_frame.dart	totalLabel	fixture-logic
-pages/exchange_account_info_frame.dart	copyLabel	fixture-logic
-pages/exchange_account_info_frame.dart	label	fixture-logic
-pages/exchange_account_info_frame.dart	retryLabel	fixture-logic
-pages/exchange_account_info_frame.dart	title	fixture-logic
 pages/exchange_app_settings_frame.dart	defaultCurrencyLabel	fixture-logic
 pages/exchange_app_settings_frame.dart	emailNotificationsLabel	fixture-logic
 pages/exchange_app_settings_frame.dart	label	fixture-logic

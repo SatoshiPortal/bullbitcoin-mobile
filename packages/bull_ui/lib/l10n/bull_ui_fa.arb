@@ -930,5 +930,16 @@
   "exchangeReferralsJoinMissionTitle": "پیوستن به ماموریت",
   "exchangeReferralsContactSupportMessage": "پشتیبانی تماس برای یادگیری در مورد برنامه ارجاع ما",
   "exchangeReferralsApplyToJoinMessage": "درخواست برای پیوستن به برنامه در اینجا",
-  "exchangeReferralsMissionLink": "bullbitcoin.com"
+  "exchangeReferralsMissionLink": "bullbitcoin.com",
+  "exchangeAccountInfoTitle": "اطلاعات حساب",
+  "exchangeAccountInfoUserNumberLabel": "تعداد کاربران",
+  "exchangeAccountInfoVerificationLevelLabel": "سطح شفافیت",
+  "exchangeAccountInfoEmailLabel": "ایمیل",
+  "exchangeAccountInfoFirstNameLabel": "نام اول",
+  "exchangeAccountInfoLastNameLabel": "آخرین نام",
+  "exchangeAccountInfoVerificationIdentityVerified": "هویت تایید شده",
+  "exchangeAccountInfoVerificationLightVerification": "تایید نور",
+  "exchangeAccountInfoVerificationLimitedVerification": "تایید محدود",
+  "exchangeAccountInfoVerificationNotVerified": "تایید نشده",
+  "exchangeAccountInfoUserNumberCopiedMessage": "تعداد کاربران کپی شده برای Clipboard"
 }

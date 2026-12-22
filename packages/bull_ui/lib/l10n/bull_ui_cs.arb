@@ -794,5 +794,16 @@
   "exchangeReferralsJoinMissionTitle": "Připojte se k misii",
   "exchangeReferralsContactSupportMessage": "Kontaktní podpora se dozvědět o našem referral programu",
   "exchangeReferralsApplyToJoinMessage": "Přihlaste se k programu",
-  "exchangeReferralsMissionLink": "bulbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bulbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Informace o účtu",
+  "exchangeAccountInfoUserNumberLabel": "Číslo uživatele",
+  "exchangeAccountInfoVerificationLevelLabel": "Úroveň ověření",
+  "exchangeAccountInfoEmailLabel": "E-mail",
+  "exchangeAccountInfoFirstNameLabel": "Jméno",
+  "exchangeAccountInfoLastNameLabel": "Poslední jméno",
+  "exchangeAccountInfoVerificationIdentityVerified": "Ověření totožnosti",
+  "exchangeAccountInfoVerificationLightVerification": "Světelná ověření",
+  "exchangeAccountInfoVerificationLimitedVerification": "Omezená ověření",
+  "exchangeAccountInfoVerificationNotVerified": "Bez ověření",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Uživatelské číslo kopírováno do schránky"
 }

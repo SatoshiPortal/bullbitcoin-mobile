@@ -544,5 +544,16 @@
   "exchangeReferralsJoinMissionTitle": "Tritt der Mission bei",
   "exchangeReferralsContactSupportMessage": "Kontaktiere den Support, um mehr über unser Referral-Programm zu erfahren.",
   "exchangeReferralsApplyToJoinMessage": "Bewirb dich, um dem Programm beizutreten.",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Kontoinformationen",
+  "exchangeAccountInfoUserNumberLabel": "Benutzernummer",
+  "exchangeAccountInfoVerificationLevelLabel": "Verifizierungsstufe",
+  "exchangeAccountInfoEmailLabel": "E-Mail",
+  "exchangeAccountInfoFirstNameLabel": "Vorname",
+  "exchangeAccountInfoLastNameLabel": "Nachname",
+  "exchangeAccountInfoVerificationIdentityVerified": "Identität bestätigt",
+  "exchangeAccountInfoVerificationLightVerification": "Basisverifizierung",
+  "exchangeAccountInfoVerificationLimitedVerification": "Begrenzte Überprüfung",
+  "exchangeAccountInfoVerificationNotVerified": "Nicht verifiziert",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Benutzernummer in Zwischenablage kopiert"
 }

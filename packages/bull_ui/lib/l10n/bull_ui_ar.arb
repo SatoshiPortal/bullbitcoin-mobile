@@ -926,5 +926,16 @@
   "exchangeReferralsJoinMissionTitle": "انضم إلى البعثة",
   "exchangeReferralsContactSupportMessage": "دعم الاتصال للتعلم عن برنامج الإحالة",
   "exchangeReferralsApplyToJoinMessage": "تطبيق للانضمام إلى البرنامج هنا",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "معلومات حسابية",
+  "exchangeAccountInfoUserNumberLabel": "رقم المستعمل",
+  "exchangeAccountInfoVerificationLevelLabel": "مستوى التحقق",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "الاسم الأول",
+  "exchangeAccountInfoLastNameLabel": "الاسم الأخير",
+  "exchangeAccountInfoVerificationIdentityVerified": "التحقق من الهوية",
+  "exchangeAccountInfoVerificationLightVerification": "التحقق الخفيف",
+  "exchangeAccountInfoVerificationLimitedVerification": "التحقق المحدود",
+  "exchangeAccountInfoVerificationNotVerified": "لم يتم التحقق منها",
+  "exchangeAccountInfoUserNumberCopiedMessage": "مستعمل رقم مستنسخ"
 }

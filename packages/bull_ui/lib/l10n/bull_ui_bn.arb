@@ -933,5 +933,16 @@
   "exchangeReferralsJoinMissionTitle": "মিশনে যোগ দিন",
   "exchangeReferralsContactSupportMessage": "আমাদের রেফারেল প্রোগ্রাম সম্পর্কে জানতে সাপোর্টে যোগাযোগ করুন",
   "exchangeReferralsApplyToJoinMessage": "এখানে প্রোগ্রামে যোগ দিতে আবেদন করুন",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "অ্যাকাউন্ট তথ্য",
+  "exchangeAccountInfoUserNumberLabel": "ব্যবহারকারী নম্বর",
+  "exchangeAccountInfoVerificationLevelLabel": "যাচাইকরণ স্তর",
+  "exchangeAccountInfoEmailLabel": "ইমেইল",
+  "exchangeAccountInfoFirstNameLabel": "প্রথম নাম",
+  "exchangeAccountInfoLastNameLabel": "শেষ নাম",
+  "exchangeAccountInfoVerificationIdentityVerified": "পরিচয় যাচাইকৃত",
+  "exchangeAccountInfoVerificationLightVerification": "লাইট যাচাইকরণ",
+  "exchangeAccountInfoVerificationLimitedVerification": "সীমিত যাচাইকরণ",
+  "exchangeAccountInfoVerificationNotVerified": "যাচাই করা হয়নি",
+  "exchangeAccountInfoUserNumberCopiedMessage": "ব্যবহারকারী নম্বর ক্লিপবোর্ডে কপি করা হয়েছে"
 }

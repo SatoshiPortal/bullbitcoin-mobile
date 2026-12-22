@@ -368,5 +368,16 @@
   "exchangeReferralsJoinMissionTitle": "Միացեք առաքելությանը",
   "exchangeReferralsContactSupportMessage": "Կապվեք աջակցության հետ՝ մեր հրավերի ծրագրի մասին տեղեկանալու համար",
   "exchangeReferralsApplyToJoinMessage": "Դիմեք ծրագրին միանալու համար այստեղ",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Հաշվի տեղեկություններ",
+  "exchangeAccountInfoUserNumberLabel": "Օգտատիրոջ համար",
+  "exchangeAccountInfoVerificationLevelLabel": "Ստուգման մակարդակ",
+  "exchangeAccountInfoEmailLabel": "Էլ. փոստ",
+  "exchangeAccountInfoFirstNameLabel": "Անուն",
+  "exchangeAccountInfoLastNameLabel": "Ազգանուն",
+  "exchangeAccountInfoVerificationIdentityVerified": "Ինքնությունը հաստատված է",
+  "exchangeAccountInfoVerificationLightVerification": "Թեթև ստուգում",
+  "exchangeAccountInfoVerificationLimitedVerification": "Սահմանափակ ստուգում",
+  "exchangeAccountInfoVerificationNotVerified": "Չստուգված",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Օգտատիրոջ համարը պատճենվեց սեղմատախտակին"
 }

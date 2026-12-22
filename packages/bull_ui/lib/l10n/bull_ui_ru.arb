@@ -430,5 +430,16 @@
   "exchangeReferralsJoinMissionTitle": "Присоединяйтесь к миссии",
   "exchangeReferralsContactSupportMessage": "Контактная поддержка, чтобы узнать о нашей реферальной программе",
   "exchangeReferralsApplyToJoinMessage": "Применить, чтобы присоединиться к программе здесь",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Информация об учетной записи",
+  "exchangeAccountInfoUserNumberLabel": "Номер пользователя",
+  "exchangeAccountInfoVerificationLevelLabel": "Уровень проверки",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "Имя",
+  "exchangeAccountInfoLastNameLabel": "Имя",
+  "exchangeAccountInfoVerificationIdentityVerified": "Проверка подлинности",
+  "exchangeAccountInfoVerificationLightVerification": "Легкая проверка",
+  "exchangeAccountInfoVerificationLimitedVerification": "Ограниченная проверка",
+  "exchangeAccountInfoVerificationNotVerified": "Не подтверждена",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Номер пользователя скопирован в буфер обмена"
 }

@@ -361,5 +361,16 @@
   "exchangeReferralsJoinMissionTitle": "Tham gia sứ mệnh",
   "exchangeReferralsContactSupportMessage": "Liên hệ hỗ trợ để tìm hiểu về chương trình giới thiệu của chúng tôi",
   "exchangeReferralsApplyToJoinMessage": "Đăng ký tham gia chương trình tại đây",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Thông tin tài khoản",
+  "exchangeAccountInfoUserNumberLabel": "Số tài khoản người dùng",
+  "exchangeAccountInfoVerificationLevelLabel": "Cấp độ xác minh",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "Tên",
+  "exchangeAccountInfoLastNameLabel": "Họ",
+  "exchangeAccountInfoVerificationIdentityVerified": "Đã xác minh danh tính",
+  "exchangeAccountInfoVerificationLightVerification": "Xác minh mức nhẹ",
+  "exchangeAccountInfoVerificationLimitedVerification": "Xác minh giới hạn",
+  "exchangeAccountInfoVerificationNotVerified": "Chưa xác minh",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Đã sao chép số tài khoản người dùng vào bộ nhớ tạm"
 }

@@ -403,5 +403,15 @@
   "exchangeReferralsJoinMissionTitle": "Приєднуйтесь до місії",
   "exchangeReferralsContactSupportMessage": "Зв'язатися з нами",
   "exchangeReferralsApplyToJoinMessage": "Застосувати вступ до програми тут",
-  "exchangeReferralsMissionLink": "библбітcoin.com/міс"
+  "exchangeReferralsMissionLink": "библбітcoin.com/міс",
+  "exchangeAccountInfoTitle": "Інформація про обліковий запис",
+  "exchangeAccountInfoUserNumberLabel": "Номер користувача",
+  "exchangeAccountInfoVerificationLevelLabel": "Рівень верифікація",
+  "exchangeAccountInfoFirstNameLabel": "Ім'я",
+  "exchangeAccountInfoLastNameLabel": "Ім'я",
+  "exchangeAccountInfoVerificationIdentityVerified": "Перевірка ідентичності",
+  "exchangeAccountInfoVerificationLightVerification": "Перевірка світла",
+  "exchangeAccountInfoVerificationLimitedVerification": "Обмежена перевірка",
+  "exchangeAccountInfoVerificationNotVerified": "Не перевірено",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Номер користувача копіюється на буфер"
 }

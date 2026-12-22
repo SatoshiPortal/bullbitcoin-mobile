@@ -165,7 +165,10 @@ export 'pages/exchange/exchange_accelerate_page.dart'
 export 'pages/exchange/exchange_amount_page.dart'
     show ExchangeAmountCaption, ExchangeAmountPage;
 export 'pages/exchange/exchange_account_info_page.dart'
-    show ExchangeAccountField, ExchangeAccountInfoPage;
+    show
+        ExchangeAccountInfo,
+        ExchangeAccountInfoPage,
+        ExchangeVerificationLevel;
 export 'pages/exchange/exchange_app_settings_page.dart'
     show ExchangeAppSettingsPage;
 export 'pages/exchange/exchange_auth_page.dart'

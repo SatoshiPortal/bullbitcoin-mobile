@@ -919,5 +919,16 @@
   "exchangeReferralsJoinMissionTitle": "Göreve Katılın",
   "exchangeReferralsContactSupportMessage": "Tavsiye programımız hakkında bilgi edinmek için iletişim desteği",
   "exchangeReferralsApplyToJoinMessage": "Burada programa katılmak için uygulayın",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Hesap bilgileri",
+  "exchangeAccountInfoUserNumberLabel": "Kullanıcı numarası",
+  "exchangeAccountInfoVerificationLevelLabel": "Doğrulama seviyesi",
+  "exchangeAccountInfoEmailLabel": "E-posta e-posta e-posta",
+  "exchangeAccountInfoFirstNameLabel": "İlk adı",
+  "exchangeAccountInfoLastNameLabel": "Son adı",
+  "exchangeAccountInfoVerificationIdentityVerified": "Kimlik doğrulandı",
+  "exchangeAccountInfoVerificationLightVerification": "Işık doğrulama",
+  "exchangeAccountInfoVerificationLimitedVerification": "Sınırlı doğrulama",
+  "exchangeAccountInfoVerificationNotVerified": "Doğrulanmamış değil",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Kullanıcı numarası klibi için kopyalandı"
 }

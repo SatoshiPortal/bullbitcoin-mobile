@@ -846,5 +846,16 @@
   "exchangeReferralsJoinMissionTitle": "মিছনত যোগ দিয়ক",
   "exchangeReferralsContactSupportMessage": "আমাৰ referral কাৰ্যক্ৰমৰ বিষয়ে জানিবলৈ সহায়ৰ সৈতে যোগাযোগ কৰক",
   "exchangeReferralsApplyToJoinMessage": "কাৰ্যক্ৰমত যোগ দিবলৈ ইয়াত আবেদন কৰক",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "একাউন্ট তথ্য",
+  "exchangeAccountInfoUserNumberLabel": "ব্যৱহাৰকাৰী নম্বৰ",
+  "exchangeAccountInfoVerificationLevelLabel": "যাচাই স্তৰ",
+  "exchangeAccountInfoEmailLabel": "ইমেইল",
+  "exchangeAccountInfoFirstNameLabel": "প্ৰথম নাম",
+  "exchangeAccountInfoLastNameLabel": "শেষ নাম",
+  "exchangeAccountInfoVerificationIdentityVerified": "পৰিচয় যাচাই হৈছে",
+  "exchangeAccountInfoVerificationLightVerification": "হালধীয়া যাচাই",
+  "exchangeAccountInfoVerificationLimitedVerification": "সীমিত যাচাই",
+  "exchangeAccountInfoVerificationNotVerified": "যাচাই হোৱা নাই",
+  "exchangeAccountInfoUserNumberCopiedMessage": "ব্যৱহাৰকাৰী নম্বৰ ক্লিপব'ৰ্ডত কপি হৈছে"
 }

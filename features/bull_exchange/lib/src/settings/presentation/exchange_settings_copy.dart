@@ -38,7 +38,7 @@ enum ExchangeSettingsItem {
   /// Titles that belong to a page read the page's own copy, [ui].
   String title(ExchangeLocalizations loc, BullUiLocalizations ui) =>
       switch (this) {
-        information => loc.exchangeAccountInfoTitle,
+        information => ui.exchangeAccountInfoTitle,
         security => ui.exchangeSettingsSecuritySettingsTitle,
         statistics => loc.exchangeStatisticsTitle,
         referrals => loc.exchangeSettingsReferralsTitle,

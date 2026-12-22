@@ -396,5 +396,16 @@
   "exchangeReferralsJoinMissionTitle": "加入特派团",
   "exchangeReferralsContactSupportMessage": "联系支助,了解我们的转诊方案",
   "exchangeReferralsApplyToJoinMessage": "申请加入该方案",
-  "exchangeReferralsMissionLink": "布尔比奇.com/mission"
+  "exchangeReferralsMissionLink": "布尔比奇.com/mission",
+  "exchangeAccountInfoTitle": "账户信息",
+  "exchangeAccountInfoUserNumberLabel": "用户数",
+  "exchangeAccountInfoVerificationLevelLabel": "核查水平",
+  "exchangeAccountInfoEmailLabel": "电子邮件",
+  "exchangeAccountInfoFirstNameLabel": "姓名",
+  "exchangeAccountInfoLastNameLabel": "姓 名",
+  "exchangeAccountInfoVerificationIdentityVerified": "核实身份",
+  "exchangeAccountInfoVerificationLightVerification": "轻型核查",
+  "exchangeAccountInfoVerificationLimitedVerification": "有限的核查",
+  "exchangeAccountInfoVerificationNotVerified": "未核实",
+  "exchangeAccountInfoUserNumberCopiedMessage": "用户编号为纸板"
 }

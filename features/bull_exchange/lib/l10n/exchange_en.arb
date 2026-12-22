@@ -1,52 +1,8 @@
 {
   "@@locale": "en",
-  "exchangeAccountInfoEmailLabel": "Email",
-  "@exchangeAccountInfoEmailLabel": {
-    "description": "Label for email field in account information"
-  },
-  "exchangeAccountInfoFirstNameLabel": "First name",
-  "@exchangeAccountInfoFirstNameLabel": {
-    "description": "Label for first name field in account information"
-  },
-  "exchangeAccountInfoLastNameLabel": "Last name",
-  "@exchangeAccountInfoLastNameLabel": {
-    "description": "Label for last name field in account information"
-  },
   "exchangeAccountInfoLoadErrorMessage": "Unable to load account information",
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
-  },
-  "exchangeAccountInfoTitle": "Account information",
-  "@exchangeAccountInfoTitle": {
-    "description": "Title for the account information section"
-  },
-  "exchangeAccountInfoUserNumberCopiedMessage": "User number copied to clipboard",
-  "@exchangeAccountInfoUserNumberCopiedMessage": {
-    "description": "Success message when user number is copied to clipboard"
-  },
-  "exchangeAccountInfoUserNumberLabel": "User number",
-  "@exchangeAccountInfoUserNumberLabel": {
-    "description": "Label for user number field in account information"
-  },
-  "exchangeAccountInfoVerificationIdentityVerified": "Identity verified",
-  "@exchangeAccountInfoVerificationIdentityVerified": {
-    "description": "Status label for identity verified verification level"
-  },
-  "exchangeAccountInfoVerificationLevelLabel": "Verification level",
-  "@exchangeAccountInfoVerificationLevelLabel": {
-    "description": "Label for verification level field in account information"
-  },
-  "exchangeAccountInfoVerificationLightVerification": "Light verification",
-  "@exchangeAccountInfoVerificationLightVerification": {
-    "description": "Status label for light verification level"
-  },
-  "exchangeAccountInfoVerificationLimitedVerification": "Limited verification",
-  "@exchangeAccountInfoVerificationLimitedVerification": {
-    "description": "Status label for limited verification level"
-  },
-  "exchangeAccountInfoVerificationNotVerified": "Not verified",
-  "@exchangeAccountInfoVerificationNotVerified": {
-    "description": "Status label for not verified verification level"
   },
   "exchangeAppSettingsDefaultCurrencyLabel": "Default Currency",
   "@exchangeAppSettingsDefaultCurrencyLabel": {

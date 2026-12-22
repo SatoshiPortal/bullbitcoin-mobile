@@ -923,5 +923,16 @@
   "exchangeReferralsJoinMissionTitle": "Ελάτε στην αποστολή",
   "exchangeReferralsContactSupportMessage": "Υποστήριξη επαφών για να μάθετε σχετικά με το πρόγραμμα παραπομπής μας",
   "exchangeReferralsApplyToJoinMessage": "Εφαρμογή για να ενταχθεί στο πρόγραμμα εδώ",
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Πληροφορίες λογαριασμού",
+  "exchangeAccountInfoUserNumberLabel": "Αριθμός χρήστη",
+  "exchangeAccountInfoVerificationLevelLabel": "Επίπεδο επαλήθευσης",
+  "exchangeAccountInfoEmailLabel": "E-mail email",
+  "exchangeAccountInfoFirstNameLabel": "Πρώτο όνομα",
+  "exchangeAccountInfoLastNameLabel": "Τελευταίο όνομα",
+  "exchangeAccountInfoVerificationIdentityVerified": "Ταυτότητα επαληθευμένη",
+  "exchangeAccountInfoVerificationLightVerification": "Επαλήθευση φωτός",
+  "exchangeAccountInfoVerificationLimitedVerification": "Περιορισμένη επαλήθευση",
+  "exchangeAccountInfoVerificationNotVerified": "Δεν επαληθεύεται",
+  "exchangeAccountInfoUserNumberCopiedMessage": "Αριθμός χρήστη που αντιγράφηκε στο clipboard"
 }
