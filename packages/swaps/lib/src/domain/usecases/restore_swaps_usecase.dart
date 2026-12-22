@@ -44,7 +44,7 @@ class RestoreSwapsUsecase {
     ];
     for (final r in result) {
       swapsLog.fine(
-        'SWAPS: restore ${r.swap.id} ${r.swap.kind.name} '
+        'SWAPS: restore kind=${r.swap.kind.name} '
         'recoverable=${r.swap.recoverable} local=${r.existsLocally} '
         '=> rescuable=${r.isRescuable}',
       );
