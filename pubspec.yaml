@@ -295,6 +295,7 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/logos/icon-black-red.png"
+  remove_alpha_ios: true
   min_sdk_android: 21 # android min sdk min:16, default 21
   adaptive_icon_background: "assets/logos/icon-black-red.png"
   adaptive_icon_foreground: "assets/logos/icon-black-red.png"
