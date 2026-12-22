@@ -503,5 +503,10 @@
   "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
   "electrumFormatError": "Use o formato host:port (por exemplo, example.com:50001)",
   "electrumEnableSsl": "Habilitar SSL",
-  "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente."
+  "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
+  "mempoolCustomServerBottomSheetDescription": "Digite a URL do seu servidor de mempool personalizado. O servidor será validado antes de salvar.",
+  "mempoolCustomServerUrlEmpty": "Digite uma URL do servidor",
+  "mempoolCustomServerUseSsl": "Usar SSL",
+  "mempoolCustomServerSslAutoDetected": "(Detectado automaticamente)",
+  "mempoolCustomServerSslHelpText": "Para servidores locais (.local, IPs privados) e Tor (.onion), SSL geralmente está desabilitado. IPs públicos e domínios devem usar SSL."
 }

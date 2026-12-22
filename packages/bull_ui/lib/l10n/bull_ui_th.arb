@@ -1100,5 +1100,16 @@
   "electrumLiquidSslInfo": "ไม่มีโปรโตคอลควรระบุ SSL โดยอัตโนมัติ.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  }
+  },
+  "mempoolCustomServerBottomSheetDescription": "ป้อน URL ของเซิร์ฟเวอร์ของคุณ เซิร์ฟเวอร์จะถูกตรวจสอบก่อนที่จะประหยัด.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "กรุณาป้อนเซิร์ฟเวอร์",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "ใช้ SSL",
+  "mempoolCustomServerSslAutoDetected": "(ตรวจพบอัตโนมัติ)",
+  "mempoolCustomServerSslHelpText": "สำหรับเซิร์ฟเวอร์ภายใน (.local, IP ส่วนตัว) และเซิร์ฟเวอร์ Tor (.onion) มักจะปิดใช้งาน SSL ส่วน IP สาธารณะและโดเมนควรใช้ SSL"
 }

@@ -1,12 +1,6 @@
 {
   "mempoolSettingsDefaultServer": "ডিফল্ট চাৰ্ভাৰ",
-  "mempoolCustomServerAdd": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
-  "mempoolCustomServerUrlEmpty": "অনুগ্ৰহ কৰি এটা চাৰ্ভাৰ URL দিয়ক",
-  "mempoolCustomServerBottomSheetDescription": "আপোনাৰ কাষ্টম mempool চাৰ্ভাৰৰ URL দিয়ক। সংৰক্ষণৰ আগতে চাৰ্ভাৰ যাচাই কৰা হ'ব।",
   "mempoolCustomServerSaveFailed": "চাৰ্ভাৰ সংৰক্ষণ কৰিবলৈ বিফল হৈছে",
-  "mempoolCustomServerUseSsl": "SSL ব্যৱহাৰ কৰক",
-  "mempoolCustomServerSslAutoDetected": "(স্বয়ংক্ৰিয়ভাৱে চিনাক্ত কৰা হৈছে)",
-  "mempoolCustomServerSslHelpText": "স্থানীয় (.local, ব্যক্তিগত IP) আৰু Tor (.onion) চাৰ্ভাৰৰ বাবে SSL সাধাৰণতে অক্ষম। পাব্লিক IP আৰু ডমেইনে SSL ব্যৱহাৰ কৰিব লাগে।",
   "mempoolErrorSameAsDefault": "এই URL ডিফল্ট চাৰ্ভাৰৰ দৰেই। অনুগ্ৰহ কৰি এটা ভিন্ন URL ব্যৱহাৰ কৰক।",
   "mempoolErrorConnectionTimeout": "সংযোগৰ সময় শেষ হৈছে। চাৰ্ভাৰটো লেহেমীয়া বা অপ্ৰাপ্য হ'ব পাৰে।",
   "mempoolErrorHostNotFound": "এই চাৰ্ভাৰ বিচাৰি পোৱা নগ'ল। অনুগ্ৰহ কৰি URL পৰীক্ষা কৰক আৰু পুনৰ চেষ্টা কৰক।",
@@ -48,14 +42,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumAddCustomServer": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
-  },
-  "electrumCloseTooltip": "বন্ধ কৰক",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -63,30 +49,6 @@
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
-  },
-  "electrumEmptyFieldError": "এই ক্ষেত্ৰখন খালী থাকিব নোৱাৰে",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
-  "electrumLiquidSslInfo": "কোনো protocol নিৰ্দিষ্ট কৰিব নালাগে, SSL স্বয়ংক্ৰিয়ভাৱে ব্যৱহাৰ কৰা হ'ব।",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
-  "electrumAddServer": "চাৰ্ভাৰ যোগ কৰক",
-  "@electrumAddServer": {
-    "description": "Add server button label"
-  },
-  "electrumEnableSsl": "SSL সক্ৰিয় কৰক",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
-  },
-  "electrumProtocolError": "protocol (ssl:// বা tcp://) অন্তৰ্ভুক্ত নকৰিব।",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
-  "electrumFormatError": "host:port ফৰ্মেট ব্যৱহাৰ কৰক (যেনে, example.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
   },
   "electrumInvalidStopGapError": "অবৈধ Stop Gap মান: {value}",
   "@electrumInvalidStopGapError": {
@@ -294,6 +256,5 @@
   "onionUnreachable": "সংযোগ কৰিব নোৱাৰি",
   "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
   "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
-  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।",
-  "electrumServerAddressHint": "host:port, যেনে example.com:50001"
+  "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।"
 }

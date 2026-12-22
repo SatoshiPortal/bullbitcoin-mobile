@@ -973,5 +973,16 @@
   "electrumLiquidSslInfo": "프로토콜이 지정되지 않아 SSL은 자동으로 사용됩니다.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  }
+  },
+  "mempoolCustomServerBottomSheetDescription": "사용자 정의 mempool 서버의 URL을 입력하십시오. 서버는 저장하기 전에 유효합니다.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "서버 URL을 입력하십시오",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "SSL 사용",
+  "mempoolCustomServerSslAutoDetected": "(자동 감지됨)",
+  "mempoolCustomServerSslHelpText": "로컬(.local, 사설 IP) 및 Tor(.onion) 서버의 경우 일반적으로 SSL이 비활성화됩니다. 공용 IP와 도메인에는 SSL을 사용해야 합니다."
 }

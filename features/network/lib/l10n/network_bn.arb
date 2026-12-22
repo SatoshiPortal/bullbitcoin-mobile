@@ -13,10 +13,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "এই ক্ষেত্রটি খালি থাকতে পারে না",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Tor প্রস্তুত",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -24,14 +20,6 @@
   "statusCheckUnknown": "অজানা",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "আপনার কাস্টম Mempool সার্ভারের URL প্রবেশ করুন। সংরক্ষণের আগে সার্ভার যাচাই করা হবে।",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "কাস্টম সার্ভার যোগ করুন",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "সংযোগ",
   "@torSettingsConnectionStatus": {
@@ -65,17 +53,9 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "কাস্টম সার্ভার যোগ করুন",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "সক্রিয়",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "বন্ধ",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "Tor সংযোগ স্থাপন করা হচ্ছে",
   "@torSettingsDescConnecting": {
@@ -119,29 +99,13 @@
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
   },
-  "mempoolCustomServerUrlEmpty": "অনুগ্রহ করে একটি সার্ভার URL প্রবেশ করুন",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "হোস্ট:পোর্ট ফরম্যাট ব্যবহার করুন (যেমন, example.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "বাতিল",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "প্রটোকলটি অন্তর্ভুক্ত করবেন না (ssl:// বা tcp://)।",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "SOCKS5 পোর্ট",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "সার্ভার যোগ করুন",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "Tor এখনও সংযুক্ত নয়",
   "@torSettingsStatusUnknown": {
@@ -167,17 +131,9 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumLiquidSslInfo": "কোনো প্রটোকল নির্দিষ্ট করা উচিত নয়, SSL স্বয়ংক্রিয়ভাবে ব্যবহার হবে।",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "টর সেটিংস",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "SSL সক্ষম করুন",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "পোর্ট নম্বর 1 থেকে 65535 এর মধ্যে হতে হবে",
   "@torSettingsPortValidationRange": {
@@ -192,9 +148,6 @@
     "description": "Description when Tor is disconnected"
   },
   "mempoolCustomServerSaveFailed": "সার্ভার সংরক্ষণ ব্যর্থ হয়েছে",
-  "mempoolCustomServerUseSsl": "SSL ব্যবহার করুন",
-  "mempoolCustomServerSslAutoDetected": "(স্বয়ংক্রিয়ভাবে সনাক্ত করা হয়েছে)",
-  "mempoolCustomServerSslHelpText": "লোকাল (.local, প্রাইভেট IP) এবং Tor (.onion) সার্ভারের জন্য SSL সাধারণত নিষ্ক্রিয় থাকে। পাবলিক IP এবং ডোমেইনে SSL ব্যবহার করা উচিত।",
   "mempoolErrorSameAsDefault": "এই URL ডিফল্ট সার্ভারের মতো। অনুগ্রহ করে একটি ভিন্ন URL ব্যবহার করুন।",
   "mempoolErrorConnectionTimeout": "সংযোগের সময় শেষ হয়ে গেছে। সার্ভার ধীর বা অপ্রাপ্য হতে পারে।",
   "mempoolErrorHostNotFound": "এই সার্ভার খুঁজে পাওয়া যাচ্ছে না। অনুগ্রহ করে URL যাচাই করুন এবং আবার চেষ্টা করুন।",
@@ -307,6 +260,5 @@
   "onionUnreachable": "পৌঁছানো যাচ্ছে না",
   "onionEditServer": "সার্ভার সম্পাদনা করুন",
   "onionUseDefault": "Bull Bitcoin-এর ডিফল্ট সার্ভার ব্যবহার করুন",
-  "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।",
-  "electrumServerAddressHint": "host:port, যেমন example.com:50001"
+  "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।"
 }

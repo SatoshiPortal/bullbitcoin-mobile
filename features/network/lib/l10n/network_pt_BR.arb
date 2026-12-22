@@ -12,10 +12,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "Este campo não pode estar vazio",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "statusCheckUnknown": "Desconhecido",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
@@ -23,14 +19,6 @@
   "torSettingsStatusConnected": "O Tor está pronto",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Digite a URL do seu servidor de mempool personalizado. O servidor será validado antes de salvar.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "Adicionar Servidor Personalizado",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "Conexão",
   "@torSettingsConnectionStatus": {
@@ -87,14 +75,6 @@
       }
     }
   },
-  "electrumCloseTooltip": "Fechar",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
-  "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "electrumTestnet": "Testneta",
   "@electrumTestnet": {
     "description": "Testnet environment label"
@@ -145,25 +125,9 @@
       }
     }
   },
-  "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
-  "electrumAddServer": "Adicionar Servidor",
-  "@electrumAddServer": {
-    "description": "Add server button label"
-  },
   "electrumSavePriorityFailedError": "Falhado para salvar a prioridade do servidor",
   "@electrumSavePriorityFailedError": {
     "description": "Error message when saving server priority fails"
-  },
-  "mempoolCustomServerUrlEmpty": "Digite uma URL do servidor",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "Use o formato host:port (por exemplo, example.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
   },
   "torSettingsStatusConnecting": "Conectando...",
   "@torSettingsStatusConnecting": {
@@ -185,10 +149,6 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "statusCheckTitle": "Status",
   "@statusCheckTitle": {
     "description": "Title for the service status screen"
@@ -200,10 +160,6 @@
   "doneButton": "Feito",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumEnableSsl": "Habilitar SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsDescDisconnected": "Tor proxy não está funcionando",
   "@torSettingsDescDisconnected": {
@@ -227,9 +183,6 @@
   },
   "mempoolErrorInvalidUrl": "URL do servidor inválido. Insira um domínio ou endereço IP válido.",
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
-  "mempoolCustomServerUseSsl": "Usar SSL",
-  "mempoolCustomServerSslAutoDetected": "(Detectado automaticamente)",
-  "mempoolCustomServerSslHelpText": "Para servidores locais (.local, IPs privados) e Tor (.onion), o SSL costuma ficar desativado. IPs públicos e domínios devem usar SSL.",
   "mempoolErrorSameAsDefault": "Esta URL é igual à do servidor padrão. Use uma URL diferente.",
   "mempoolErrorConnectionTimeout": "A conexão expirou. O servidor pode estar lento ou inacessível.",
   "mempoolErrorHostNotFound": "Não foi possível encontrar este servidor. Verifique a URL e tente novamente.",
@@ -285,6 +238,5 @@
   "onionUnreachable": "Inacessível",
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor padrão da Bull Bitcoin",
-  "onionEditFailed": "Insira um endereço .onion válido e tente novamente.",
-  "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
+  "onionEditFailed": "Insira um endereço .onion válido e tente novamente."
 }

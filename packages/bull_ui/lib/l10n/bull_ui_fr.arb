@@ -734,5 +734,10 @@
   "electrumFormatError": "Utilisez le format hôte:port (par ex., exemple.com:50001)",
   "electrumEnableSsl": "Activer SSL",
   "networkSslAutoDetected": "(Détecté automatiquement)",
-  "electrumLiquidSslInfo": "Aucun protocole ne doit être spécifié, SSL sera utilisé automatiquement."
+  "electrumLiquidSslInfo": "Aucun protocole ne doit être spécifié, SSL sera utilisé automatiquement.",
+  "mempoolCustomServerBottomSheetDescription": "Entrez l'URL de votre serveur mempool personnalisé. Le serveur sera validé avant l'enregistrement.",
+  "mempoolCustomServerUrlEmpty": "Please enter a server URL",
+  "mempoolCustomServerUseSsl": "Utiliser SSL",
+  "mempoolCustomServerSslAutoDetected": "(Détecté automatiquement)",
+  "mempoolCustomServerSslHelpText": "Pour les serveurs locaux (.local, IPs privées) et Tor (.onion), SSL est généralement désactivé. Les IPs publiques et les domaines devraient utiliser SSL."
 }

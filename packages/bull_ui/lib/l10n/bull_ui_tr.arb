@@ -1134,5 +1134,16 @@
   "electrumLiquidSslInfo": "Hiçbir protokol belirtilmemelidir, SSL otomatik olarak kullanılacaktır.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  }
+  },
+  "mempoolCustomServerBottomSheetDescription": "Özel mempool sunucunuzun URL'sini girin. Sunucu tasarruf etmeden önce onaylanacaktır.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "Lütfen bir sunucu URL girin",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "SSL kullan",
+  "mempoolCustomServerSslAutoDetected": "(Otomatik algılandı)",
+  "mempoolCustomServerSslHelpText": "Yerel (.local, özel IP'ler) ve Tor (.onion) sunucularında SSL genellikle devre dışıdır. Genel IP'ler ve alan adları SSL kullanmalıdır."
 }

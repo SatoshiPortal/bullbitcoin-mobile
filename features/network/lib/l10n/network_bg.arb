@@ -1,24 +1,8 @@
 {
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
-  "electrumCloseTooltip": "Затвори",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Въведете URL адреса на вашия персонализиран мемпул сървър. Сървърът ще бъде валидиран преди запазване.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
   "mempoolSettingsDefaultServer": "Сървър по подразбиране",
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
-  },
-  "mempoolCustomServerAdd": "Добави персонализиран сървър",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
-  "mempoolCustomServerUrlEmpty": "Моля, въведете URL адрес на сървъра",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
   },
   "doneButton": "Готово",
   "@doneButton": {
@@ -27,9 +11,6 @@
   "electrumServerUnreachable": "Сървърът е недостъпен. Проверете адреса и опитайте отново.",
   "mempoolErrorInvalidUrl": "Невалиден URL адрес на сървъра. Въведете валиден домейн или IP адрес.",
   "mempoolCustomServerSaveFailed": "Неуспешно запазване на сървъра",
-  "mempoolCustomServerUseSsl": "Използвай SSL",
-  "mempoolCustomServerSslAutoDetected": "(Автоматично открито)",
-  "mempoolCustomServerSslHelpText": "За локални (.local, частни IP адреси) и Tor (.onion) сървъри SSL обикновено е изключен. Публичните IP адреси и домейни трябва да използват SSL.",
   "mempoolErrorSameAsDefault": "Този URL адрес е същият като този на сървъра по подразбиране. Моля, използвайте друг URL адрес.",
   "mempoolErrorConnectionTimeout": "Времето за свързване изтече. Сървърът може да е бавен или недостъпен.",
   "mempoolErrorHostNotFound": "Този сървър не може да бъде намерен. Моля, проверете URL адреса и опитайте отново.",
@@ -41,15 +22,8 @@
   "mempoolErrorSaveServerFailed": "Неуспешно запазване на сървъра",
   "mempoolErrorLoadFailed": "Неуспешно зареждане на данните на mempool сървъра",
   "mempoolErrorDeleteFailed": "Неуспешно изтриване на персонализирания сървър",
-  "electrumAddCustomServer": "Добави персонализиран сървър",
   "electrumMainnet": "Основна мрежа",
   "electrumTestnet": "Тестова мрежа",
-  "electrumEmptyFieldError": "Това поле не може да бъде празно",
-  "electrumLiquidSslInfo": "Не трябва да се задава протокол, SSL ще се използва автоматично.",
-  "electrumAddServer": "Добави сървър",
-  "electrumEnableSsl": "Активирай SSL",
-  "electrumProtocolError": "Не включвайте протокол (ssl:// или tcp://).",
-  "electrumFormatError": "Използвайте формат хост:порт (напр. example.com:50001)",
   "electrumInvalidStopGapError": "Невалидна стойност за Stop Gap: {value}",
   "electrumInvalidTimeoutError": "Невалидна стойност за времето за изчакване: {value}",
   "electrumInvalidRetryError": "Невалидна стойност за броя опити: {value}",
@@ -128,6 +102,5 @@
   "onionUnreachable": "Недостъпен",
   "onionEditServer": "Редактирай сървъра",
   "onionUseDefault": "Използвай сървъра по подразбиране на Bull Bitcoin",
-  "onionEditFailed": "Въведи валиден .onion адрес и опитай пак.",
-  "electrumServerAddressHint": "host:port, напр. example.com:50001"
+  "onionEditFailed": "Въведи валиден .onion адрес и опитай пак."
 }

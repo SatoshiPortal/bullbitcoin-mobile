@@ -2825,5 +2825,25 @@
   "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
+  },
+  "mempoolCustomServerBottomSheetDescription": "Enter the URL of your custom mempool server. The server will be validated before saving.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "Please enter a server URL",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "Use SSL",
+  "@mempoolCustomServerUseSsl": {
+    "description": "Label for SSL toggle in custom server settings"
+  },
+  "mempoolCustomServerSslAutoDetected": "(Auto-detected)",
+  "@mempoolCustomServerSslAutoDetected": {
+    "description": "Label shown when SSL setting was auto-detected"
+  },
+  "mempoolCustomServerSslHelpText": "For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.",
+  "@mempoolCustomServerSslHelpText": {
+    "description": "Help text explaining when to use SSL for mempool servers"
   }
 }

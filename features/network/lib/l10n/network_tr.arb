@@ -12,10 +12,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "Bu alan boş olamaz",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Tor hazır",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -23,14 +19,6 @@
   "statusCheckUnknown": "Bilinmeyen",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Özel mempool sunucunuzun URL'sini girin. Sunucu tasarruf etmeden önce onaylanacaktır.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "Add private Server",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "Bağlantı",
   "@torSettingsConnectionStatus": {
@@ -91,17 +79,9 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "Add private Server",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "Online",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "Close",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "Kurmak Tor bağlantısı",
   "@torSettingsDescConnecting": {
@@ -149,29 +129,13 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "mempoolCustomServerUrlEmpty": "Lütfen bir sunucu URL girin",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "Host:port format (e.g., örneğin.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "Protokol dahil etmeyin (ssl http veya tcp http).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "SOCKS5 bağlantı noktası",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "Add Server",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "Tor henüz bağlanmadı",
   "@torSettingsStatusUnknown": {
@@ -201,17 +165,9 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "Hiçbir protokol belirtilmemelidir, SSL otomatik olarak kullanılacaktır.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "Tor Ayarları",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "Enable SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "Port 1 ile 65535 arasında olmalıdır",
   "@torSettingsPortValidationRange": {
@@ -227,9 +183,6 @@
   },
   "mempoolErrorInvalidUrl": "Geçersiz sunucu URL'si. Geçerli bir alan adı veya IP adresi girin.",
   "mempoolCustomServerSaveFailed": "Sunucu kaydedilemedi",
-  "mempoolCustomServerUseSsl": "SSL kullan",
-  "mempoolCustomServerSslAutoDetected": "(Otomatik algılandı)",
-  "mempoolCustomServerSslHelpText": "Yerel (.local, özel IP'ler) ve Tor (.onion) sunucularında SSL genellikle devre dışıdır. Genel IP'ler ve alan adları SSL kullanmalıdır.",
   "mempoolErrorSameAsDefault": "Bu URL varsayılan sunucuyla aynı. Lütfen farklı bir URL kullanın.",
   "mempoolErrorConnectionTimeout": "Bağlantı zaman aşımına uğradı. Sunucu yavaş olabilir veya ulaşılamıyor olabilir.",
   "mempoolErrorHostNotFound": "Bu sunucu bulunamıyor. Lütfen URL'yi kontrol edip tekrar deneyin.",
@@ -285,6 +238,5 @@
   "onionUnreachable": "Erişilemiyor",
   "onionEditServer": "Sunucuyu düzenle",
   "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
-  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene.",
-  "electrumServerAddressHint": "host:port, örn. example.com:50001"
+  "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene."
 }

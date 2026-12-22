@@ -12,10 +12,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "هذا الحقل لا يمكن أن يكون فارغا",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Tor جاهز",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -23,14 +19,6 @@
   "statusCheckUnknown": "غير معروف",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "إدخلْ URL خادمَكَ المنصّفِ العادمِ. الخادم سيتحقق قبل الادخار.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "مضافا إليه",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "الاتصال",
   "@torSettingsConnectionStatus": {
@@ -91,17 +79,9 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "مضافا إليه",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "على الإنترنت",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "اقترب",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "Establishing الاتصال بالهاتف",
   "@torSettingsDescConnecting": {
@@ -149,29 +129,13 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "mempoolCustomServerUrlEmpty": "من فضلك أدخل الخادم",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "Use host:port format (e.g.,com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "إلغاء",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "لا تشمل البروتوكول (sl:// or tcp://).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "منفذ SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "مضافا إليه",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "لم يتصل Tor بعد",
   "@torSettingsStatusUnknown": {
@@ -201,17 +165,9 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "تنظيمات التعذيب",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "Enable SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "يجب أن يكون الميناء بين 1 و 65535",
   "@torSettingsPortValidationRange": {
@@ -227,9 +183,6 @@
   },
   "mempoolErrorInvalidUrl": "عنوان URL للخادم غير صالح. أدخل نطاقًا أو عنوان IP صالحًا.",
   "mempoolCustomServerSaveFailed": "فشل حفظ الخادم",
-  "mempoolCustomServerUseSsl": "استخدام SSL",
-  "mempoolCustomServerSslAutoDetected": "(تم الاكتشاف تلقائيًا)",
-  "mempoolCustomServerSslHelpText": "بالنسبة للخوادم المحلية (.local، عناوين IP الخاصة) وخوادم Tor (.onion)، عادةً ما يكون SSL معطّلاً. يجب استخدام SSL مع عناوين IP والنطاقات العامة.",
   "mempoolErrorSameAsDefault": "هذا الرابط مطابق للخادم الافتراضي. يرجى استخدام رابط مختلف.",
   "mempoolErrorConnectionTimeout": "انتهت مهلة الاتصال. قد يكون الخادم بطيئًا أو غير متاح.",
   "mempoolErrorHostNotFound": "تعذّر العثور على هذا الخادم. يرجى التحقق من الرابط والمحاولة مجددًا.",
@@ -285,6 +238,5 @@
   "onionUnreachable": "يتعذر الوصول",
   "onionEditServer": "تعديل الخادم",
   "onionUseDefault": "استخدام خادم Bull Bitcoin الافتراضي",
-  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا.",
-  "electrumServerAddressHint": "host:port، مثال: example.com:50001"
+  "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا."
 }

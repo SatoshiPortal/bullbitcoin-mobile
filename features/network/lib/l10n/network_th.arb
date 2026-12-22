@@ -12,10 +12,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "ฟิลด์นี้สามารถว่างเปล่า",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Tor พร้อมใช้งาน",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -23,14 +19,6 @@
   "statusCheckUnknown": "เป็นที่รู้จัก",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "ป้อน URL ของเซิร์ฟเวอร์ของคุณ เซิร์ฟเวอร์จะถูกตรวจสอบก่อนที่จะประหยัด.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "เพิ่มเซิร์ฟเวอร์ที่กําหนดเอง",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "การเชื่อมต่อ",
   "@torSettingsConnectionStatus": {
@@ -83,17 +71,9 @@
   "@delete": {
     "description": "Generic delete button label"
   },
-  "mempoolCustomServerAdd": "เพิ่มเซิร์ฟเวอร์ที่กําหนดเอง",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "ออนไลน์",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "ปิด",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "ระบบ การเชื่อมต่อ",
   "@torSettingsDescConnecting": {
@@ -141,29 +121,13 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "mempoolCustomServerUrlEmpty": "กรุณาป้อนเซิร์ฟเวอร์",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "ใช้โฮสต์: รูปแบบ (เช่น ตัวอย่างเช่น: 50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "ยกเลิก",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "ไม่รวมถึงโปรโตคอล (sl:// หรือ t2).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "พอร์ต SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "เพิ่มเซิร์ฟเวอร์",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "Tor ยังไม่ได้เชื่อมต่อ",
   "@torSettingsStatusUnknown": {
@@ -193,17 +157,9 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "ไม่มีโปรโตคอลควรระบุ SSL โดยอัตโนมัติ.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "เปิดใช้งาน SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "พอร์ตจะต้องอยู่ระหว่าง 1 และ 65",
   "@torSettingsPortValidationRange": {
@@ -219,9 +175,6 @@
   },
   "mempoolErrorInvalidUrl": "URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนโดเมนหรือที่อยู่ IP ที่ถูกต้อง",
   "mempoolCustomServerSaveFailed": "บันทึกเซิร์ฟเวอร์ไม่สำเร็จ",
-  "mempoolCustomServerUseSsl": "ใช้ SSL",
-  "mempoolCustomServerSslAutoDetected": "(ตรวจพบอัตโนมัติ)",
-  "mempoolCustomServerSslHelpText": "สำหรับเซิร์ฟเวอร์ภายใน (.local, IP ส่วนตัว) และเซิร์ฟเวอร์ Tor (.onion) มักจะปิดใช้งาน SSL ส่วน IP สาธารณะและโดเมนควรใช้ SSL",
   "mempoolErrorSameAsDefault": "URL นี้เหมือนกับเซิร์ฟเวอร์เริ่มต้น กรุณาใช้ URL อื่น",
   "mempoolErrorConnectionTimeout": "การเชื่อมต่อหมดเวลา เซิร์ฟเวอร์อาจทำงานช้าหรือไม่สามารถเข้าถึงได้",
   "mempoolErrorHostNotFound": "ไม่พบเซิร์ฟเวอร์นี้ กรุณาตรวจสอบ URL แล้วลองใหม่อีกครั้ง",
@@ -277,6 +230,5 @@
   "onionUnreachable": "เข้าถึงไม่ได้",
   "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
   "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
-  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง",
-  "electrumServerAddressHint": "host:port เช่น example.com:50001"
+  "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง"
 }

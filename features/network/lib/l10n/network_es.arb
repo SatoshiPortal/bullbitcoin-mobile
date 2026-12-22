@@ -1,21 +1,10 @@
 {
   "@@locale": "es",
   "mempoolSettingsDefaultServer": "Servidor predeterminado",
-  "mempoolCustomServerAdd": "Agregar Servidor Personalizado",
-  "mempoolCustomServerUrlEmpty": "Introduzca un URL de servidor",
-  "mempoolCustomServerBottomSheetDescription": "Introduzca la URL de su servidor mempool personalizado. El servidor será validado antes de guardar.",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "doneButton": "Hecho",
-  "electrumAddCustomServer": "Agregar servidor personalizado",
-  "electrumCloseTooltip": "Cerrar",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
-  "electrumEmptyFieldError": "Este campo no puede estar vacío",
-  "electrumLiquidSslInfo": "No se debe especificar ningún protocolo, SSL se usará automáticamente.",
-  "electrumAddServer": "Agregar servidor",
-  "electrumEnableSsl": "Activar SSL",
-  "electrumProtocolError": "No incluya el protocolo (ssl:// o tcp://).",
-  "electrumFormatError": "Use el formato host:puerto (p. ej., ejemplo.com:50001)",
   "electrumInvalidStopGapError": "Valor de intervalo de parada inválido: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -115,9 +104,6 @@
   "torSettingsDescDisconnected": "El proxy Tor no está activo",
   "save": "Guardar",
   "mempoolCustomServerSaveFailed": "Error al guardar el servidor",
-  "mempoolCustomServerUseSsl": "Usar SSL",
-  "mempoolCustomServerSslAutoDetected": "(Detectado automáticamente)",
-  "mempoolCustomServerSslHelpText": "Para servidores locales (.local, IPs privadas) y Tor (.onion), SSL generalmente está deshabilitado. Las IPs públicas y dominios deberían usar SSL.",
   "mempoolErrorSameAsDefault": "Esta URL es la misma que el servidor predeterminado. Por favor, usa una URL diferente.",
   "mempoolErrorConnectionTimeout": "Tiempo de conexión agotado. El servidor puede estar lento o inaccesible.",
   "mempoolErrorHostNotFound": "No se puede encontrar este servidor. Por favor, verifica la URL e intenta de nuevo.",
@@ -166,7 +152,6 @@
   "torSettingsProxyAttemptPort": "Puerto intentado: {port}",
   "torSettingsProxyAttemptWithActivePort": "Puerto intentado: {attemptedPort} · Puerto activo: {activePort}",
   "statusCheckSilentPayments": "Silent Payments",
-  "networkSslAutoDetected": "(Detectado automáticamente)",
   "networkDismissError": "Cerrar el mensaje de error",
   "networkServerUrl": "URL del servidor",
   "statusCheckInternetConnection": "Internet",
@@ -203,6 +188,5 @@
   "onionUnreachable": "Inaccesible",
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar el servidor predeterminado de Bull Bitcoin",
-  "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo.",
-  "electrumServerAddressHint": "host:port, p. ej. example.com:50001"
+  "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo."
 }

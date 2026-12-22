@@ -110,18 +110,6 @@
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
   },
-  "electrumEmptyFieldError": "این زمینه نمی تواند خالی باشد",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
-  "mempoolCustomServerBottomSheetDescription": "URL سرور سفارشی mempool را وارد کنید. سرور قبل از پس انداز معتبر خواهد بود.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "Add Custom Server",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
-  },
   "electrumInvalidRetryError": "Invalid Retry ارزش شمارش: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -161,14 +149,6 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "Add Custom Server",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
-  "electrumCloseTooltip": "نزدیک",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
   "electrumDeleteFailedError": "حذف سرور سفارشی ممکن نشد",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
@@ -184,22 +164,6 @@
   "electrumUnknownError": "خطایی رخ داد",
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
-  },
-  "mempoolCustomServerUrlEmpty": "لطفا URL سرور را وارد کنید",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "استفاده از Host:port Format (به عنوان مثال.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
-  "electrumProtocolError": "شامل پروتکل (sl:// یا tcp://) نباشید.",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
-  "electrumAddServer": "Add Server",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "electrumAddFailedError": "افزودن سرور سفارشی ممکن نشد",
   "@electrumAddFailedError": {
@@ -217,19 +181,8 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "هیچ پروتکلی نباید مشخص شود، SSL به طور خودکار استفاده می شود.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
-  "electrumEnableSsl": "فعال کردن SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
-  },
   "mempoolErrorInvalidUrl": "آدرس سرور نامعتبر است. یک دامنه یا آدرس IP معتبر وارد کنید.",
   "mempoolCustomServerSaveFailed": "ذخیره سرور ممکن نشد",
-  "mempoolCustomServerUseSsl": "استفاده از SSL",
-  "mempoolCustomServerSslAutoDetected": "(به‌طور خودکار تشخیص داده شد)",
-  "mempoolCustomServerSslHelpText": "برای سرورهای محلی (.local، آی‌پی‌های خصوصی) و Tor (.onion)، معمولاً SSL غیرفعال است. آی‌پی‌ها و دامنه‌های عمومی باید از SSL استفاده کنند.",
   "mempoolErrorSameAsDefault": "این آدرس همان سرور پیش‌فرض است. لطفاً از یک آدرس دیگر استفاده کنید.",
   "mempoolErrorConnectionTimeout": "اتصال با وقفه مواجه شد. ممکن است سرور کند یا در دسترس نباشد.",
   "mempoolErrorHostNotFound": "این سرور پیدا نشد. لطفاً آدرس را بررسی کنید و دوباره امتحان کنید.",
@@ -285,6 +238,5 @@
   "onionUnreachable": "دور از دسترس",
   "onionEditServer": "ویرایش سرور",
   "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
-  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید.",
-  "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
+  "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید."
 }

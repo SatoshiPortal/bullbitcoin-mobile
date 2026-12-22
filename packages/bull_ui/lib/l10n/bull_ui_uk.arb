@@ -471,5 +471,10 @@
   "electrumProtocolError": "Не містить протоколу (ssl:// або tcp://).",
   "electrumFormatError": "Використовуйте хост:порт формат (наприклад, приклад.com:50001)",
   "electrumEnableSsl": "Увімкнути SSL",
-  "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися."
+  "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися.",
+  "mempoolCustomServerBottomSheetDescription": "Введіть URL-адресу вашого користувацького сервера mempool. Сервер буде дійсний до економії.",
+  "mempoolCustomServerUrlEmpty": "Введіть URL-адресу сервера",
+  "mempoolCustomServerUseSsl": "Використовувати SSL",
+  "mempoolCustomServerSslAutoDetected": "(Визначено автоматично)",
+  "mempoolCustomServerSslHelpText": "Для локальних (.local, приватні IP) та Tor (.onion) серверів SSL зазвичай вимкнено. Публічні IP та домени повинні використовувати SSL."
 }

@@ -1,21 +1,10 @@
 {
   "@@locale": "fi",
   "mempoolSettingsDefaultServer": "Default Server",
-  "mempoolCustomServerAdd": "Add Custom Server",
-  "mempoolCustomServerUrlEmpty": "Please enter a server URL",
-  "mempoolCustomServerBottomSheetDescription": "Anna mukautetun mempool-palvelimesi URL-osoite. Palvelin vahvistetaan ennen tallennusta.",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "doneButton": "Valmis",
-  "electrumAddCustomServer": "Lisää oma palvelin",
-  "electrumCloseTooltip": "Sulje",
   "electrumMainnet": "Mainnet",
   "electrumTestnet": "Testnet",
-  "electrumEmptyFieldError": "Tämä kenttä ei voi olla tyhjä",
-  "electrumLiquidSslInfo": "Protokollaa ei tule määrittää, SSL otetaan käyttöön automaattisesti.",
-  "electrumAddServer": "Lisää palvelin",
-  "electrumEnableSsl": "Ota SSL käyttöön",
-  "electrumProtocolError": "Älä sisällytä protokollaa (ssl:// tai tcp://).",
-  "electrumFormatError": "Käytä muotoa host:port (esim. example.com:50001)",
   "electrumInvalidStopGapError": "Virheellinen Stop Gap -arvo: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -115,9 +104,6 @@
   "torSettingsDescDisconnected": "Tor-välityspalvelin ei ole käynnissä",
   "save": "Tallenna",
   "mempoolCustomServerSaveFailed": "Palvelimen tallennus epäonnistui",
-  "mempoolCustomServerUseSsl": "Käytä SSL:ää",
-  "mempoolCustomServerSslAutoDetected": "(Tunnistettu automaattisesti)",
-  "mempoolCustomServerSslHelpText": "Paikallisille (.local, yksityiset IP:t) ja Tor (.onion) -palvelimille SSL on yleensä pois käytöstä. Julkiset IP:t ja verkkotunnukset tulisi käyttää SSL:ää.",
   "mempoolErrorSameAsDefault": "Tämä URL on sama kuin oletuspalvelin. Käytä eri URL-osoitetta.",
   "mempoolErrorConnectionTimeout": "Yhteys aikakatkaistiin. Palvelin voi olla hidas tai tavoittamattomissa.",
   "mempoolErrorHostNotFound": "Palvelinta ei löydy. Tarkista URL ja yritä uudelleen.",
@@ -174,6 +160,5 @@
   "onionUnreachable": "Ei tavoitettavissa",
   "onionEditServer": "Muokkaa palvelinta",
   "onionUseDefault": "Käytä Bull Bitcoinin oletuspalvelinta",
-  "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen.",
-  "electrumServerAddressHint": "host:port, esim. example.com:50001"
+  "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen."
 }

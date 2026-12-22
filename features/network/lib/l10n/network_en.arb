@@ -4,33 +4,9 @@
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "mempoolCustomServerAdd": "Add Custom Server",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
-  "mempoolCustomServerUrlEmpty": "Please enter a server URL",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Enter the URL of your custom mempool server. The server will be validated before saving.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
   "mempoolCustomServerSaveFailed": "Failed to save server",
   "@mempoolCustomServerSaveFailed": {
     "description": "Error message when saving custom mempool server fails"
-  },
-  "mempoolCustomServerUseSsl": "Use SSL",
-  "@mempoolCustomServerUseSsl": {
-    "description": "Label for SSL toggle in custom server settings"
-  },
-  "mempoolCustomServerSslAutoDetected": "(Auto-detected)",
-  "@mempoolCustomServerSslAutoDetected": {
-    "description": "Label shown when SSL setting was auto-detected"
-  },
-  "mempoolCustomServerSslHelpText": "For local (.local, private IPs) and Tor (.onion) servers, SSL is typically disabled. Public IPs and domains should use SSL.",
-  "@mempoolCustomServerSslHelpText": {
-    "description": "Help text explaining when to use SSL for mempool servers"
   },
   "mempoolErrorSameAsDefault": "This URL is the same as the default server. Please use a different URL.",
   "@mempoolErrorSameAsDefault": {
@@ -88,14 +64,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumAddCustomServer": "Add Custom Server",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
-  },
-  "electrumCloseTooltip": "Close",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -103,30 +71,6 @@
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
-  },
-  "electrumEmptyFieldError": "This field can't be empty",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
-  "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
-  "electrumAddServer": "Add Server",
-  "@electrumAddServer": {
-    "description": "Add server button label"
-  },
-  "electrumEnableSsl": "Enable SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
-  },
-  "electrumProtocolError": "Do not include protocol (ssl:// or tcp://).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
-  "electrumFormatError": "Use host:port format (e.g., example.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
   },
   "electrumInvalidStopGapError": "Invalid Stop Gap value: {value}",
   "@electrumInvalidStopGapError": {
@@ -500,7 +444,6 @@
   "@torSettingsDescNoInternetOrBlocked": {
     "description": "Status description when the device has a network but Tor gets no connection: no internet access or a network blocking Tor"
   },
-  "networkSslAutoDetected": "(Auto-detected)",
   "networkDismissError": "Dismiss error",
   "networkServerUrl": "Server URL",
   "statusCheckInternetConnection": "Internet",
@@ -623,9 +566,5 @@
   "onionEditFailed": "Enter a valid .onion server address and try again.",
   "@onionEditFailed": {
     "description": "Onboarding Tor status or action: EditFailed"
-  },
-  "electrumServerAddressHint": "host:port, e.g. example.com:50001",
-  "@electrumServerAddressHint": {
-    "description": "Placeholder showing the expected Electrum server address format"
   }
 }

@@ -406,5 +406,10 @@
   "electrumProtocolError": "Usijumuishe protokali (ssl:// au tcp://).",
   "electrumFormatError": "Tumia muundo wa host:port (mfano, example.com:50001)",
   "electrumEnableSsl": "Washa SSL",
-  "electrumLiquidSslInfo": "Hakuna protokali inayopaswa kubainishwa, SSL itatumika kiotomatiki."
+  "electrumLiquidSslInfo": "Hakuna protokali inayopaswa kubainishwa, SSL itatumika kiotomatiki.",
+  "mempoolCustomServerBottomSheetDescription": "Weka URL ya seva yako maalum ya mempool. Seva itathibitishwa kabla ya kuhifadhi.",
+  "mempoolCustomServerUrlEmpty": "Tafadhali weka URL ya seva",
+  "mempoolCustomServerUseSsl": "Tumia SSL",
+  "mempoolCustomServerSslAutoDetected": "(Imegunduliwa kiotomatiki)",
+  "mempoolCustomServerSslHelpText": "Kwa seva za ndani (.local, IP za faragha) na za Tor (.onion), SSL kwa kawaida huzimwa. IP na domeni za umma zinapaswa kutumia SSL."
 }

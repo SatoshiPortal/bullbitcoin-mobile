@@ -12,10 +12,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "Αυτό το πεδίο δεν μπορεί να είναι άδειο",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Το Tor είναι έτοιμο",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -23,14 +19,6 @@
   "statusCheckUnknown": "Άγνωστο",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Εισάγετε το URL του προσαρμοσμένου διακομιστή mempool σας. Ο διακομιστής θα επικυρωθεί πριν από την αποταμίευση.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "Προσθήκη Custom Server",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "Σύνδεση",
   "@torSettingsConnectionStatus": {
@@ -91,17 +79,9 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "Προσθήκη Custom Server",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "Online",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "Κλείστε κοντά",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "Δημιουργία σύνδεση Tor",
   "@torSettingsDescConnecting": {
@@ -149,29 +129,13 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "mempoolCustomServerUrlEmpty": "Παρακαλώ εισάγετε ένα URL server",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "Χρησιμοποιήστε το host: τη μορφή τουport (π.χ., παράδειγμα.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "Ακύρωση",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "Μην συμπεριλάβετε πρωτόκολλο (ssl Reef ή tcIU).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "Θύρα SOCKS5",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "Add Server",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "Το Tor δεν έχει συνδεθεί ακόμα",
   "@torSettingsStatusUnknown": {
@@ -197,17 +161,9 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "Κανένα πρωτόκολλο δεν πρέπει να καθορίζεται, το SSL θα χρησιμοποιείται αυτόματα.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "Οι ρυθμίσεις Tor",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "Enable SSL SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "Το λιμάνι πρέπει να είναι μεταξύ 1 και 65535",
   "@torSettingsPortValidationRange": {
@@ -227,9 +183,6 @@
   },
   "mempoolErrorInvalidUrl": "Μη έγκυρη διεύθυνση URL διακομιστή. Εισαγάγετε έγκυρο domain ή διεύθυνση IP.",
   "mempoolCustomServerSaveFailed": "Αποτυχία αποθήκευσης διακομιστή",
-  "mempoolCustomServerUseSsl": "Χρήση SSL",
-  "mempoolCustomServerSslAutoDetected": "(Αυτόματος εντοπισμός)",
-  "mempoolCustomServerSslHelpText": "Για τοπικούς διακομιστές (.local, ιδιωτικές IP) και διακομιστές Tor (.onion), το SSL είναι συνήθως απενεργοποιημένο. Οι δημόσιες IP και τα domains θα πρέπει να χρησιμοποιούν SSL.",
   "mempoolErrorSameAsDefault": "Αυτό το URL είναι ίδιο με τον προεπιλεγμένο διακομιστή. Χρησιμοποιήστε διαφορετικό URL.",
   "mempoolErrorConnectionTimeout": "Η σύνδεση έληξε. Ο διακομιστής μπορεί να είναι αργός ή μη προσβάσιμος.",
   "mempoolErrorHostNotFound": "Δεν είναι δυνατή η εύρεση αυτού του διακομιστή. Ελέγξτε το URL και δοκιμάστε ξανά.",
@@ -285,6 +238,5 @@
   "onionUnreachable": "Μη προσβάσιμος",
   "onionEditServer": "Επεξεργασία διακομιστή",
   "onionUseDefault": "Χρήση του προεπιλεγμένου διακομιστή Bull Bitcoin",
-  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά.",
-  "electrumServerAddressHint": "host:port, π.χ. example.com:50001"
+  "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά."
 }

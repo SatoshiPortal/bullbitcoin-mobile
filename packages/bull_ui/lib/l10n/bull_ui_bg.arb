@@ -709,5 +709,16 @@
   "electrumProtocolError": "Не включвайте протокол (ssl:// или tcp://).",
   "electrumFormatError": "Използвайте формат хост:порт (напр. example.com:50001)",
   "electrumEnableSsl": "Активирай SSL",
-  "electrumLiquidSslInfo": "Не трябва да се задава протокол, SSL ще се използва автоматично."
+  "electrumLiquidSslInfo": "Не трябва да се задава протокол, SSL ще се използва автоматично.",
+  "mempoolCustomServerBottomSheetDescription": "Въведете URL адреса на вашия персонализиран мемпул сървър. Сървърът ще бъде валидиран преди запазване.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "Моля, въведете URL адрес на сървъра",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "Използвай SSL",
+  "mempoolCustomServerSslAutoDetected": "(Автоматично открито)",
+  "mempoolCustomServerSslHelpText": "За локални (.local, частни IP адреси) и Tor (.onion) сървъри SSL обикновено е изключен. Публичните IP адреси и домейни трябва да използват SSL."
 }

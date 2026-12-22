@@ -13,10 +13,6 @@
   "@save": {
     "description": "Generic save button label"
   },
-  "electrumEmptyFieldError": "यह क्षेत्र खाली नहीं हो सकता है",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
   "torSettingsStatusConnected": "Tor तैयार है",
   "@torSettingsStatusConnected": {
     "description": "Status title when Tor is connected"
@@ -24,14 +20,6 @@
   "statusCheckUnknown": "अज्ञात",
   "@statusCheckUnknown": {
     "description": "Status text when service status is unknown"
-  },
-  "mempoolCustomServerBottomSheetDescription": "अपने कस्टम mempool सर्वर का URL दर्ज करें। सर्वर को सहेजने से पहले सत्यापित किया जाएगा।",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
-  "electrumAddCustomServer": "कस्टम सर्वर जोड़ें",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
   },
   "torSettingsConnectionStatus": "कनेक्शन",
   "@torSettingsConnectionStatus": {
@@ -92,17 +80,9 @@
   "@electrumTestnet": {
     "description": "Testnet environment label"
   },
-  "mempoolCustomServerAdd": "कस्टम सर्वर जोड़ें",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
   "statusCheckOnline": "ऑनलाइन",
   "@statusCheckOnline": {
     "description": "Status text when a service is online"
-  },
-  "electrumCloseTooltip": "बंद",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
   },
   "torSettingsDescConnecting": "स्थापना टोर कनेक्शन",
   "@torSettingsDescConnecting": {
@@ -150,29 +130,13 @@
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
   },
-  "mempoolCustomServerUrlEmpty": "कृपया एक सर्वर URL दर्ज करें",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "electrumFormatError": "मेजबान का उपयोग करें:पोर्ट प्रारूप (उदाहरण के लिए, उदाहरण.कॉम: 50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
-  },
   "cancel": "रद्द करना",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "electrumProtocolError": "प्रोटोकॉल (sssl:// या tcp://)।",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
   "torSettingsProxyPort": "SOCKS5 पोर्ट",
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
-  },
-  "electrumAddServer": "सर्वर जोड़ें",
-  "@electrumAddServer": {
-    "description": "Add server button label"
   },
   "torSettingsStatusUnknown": "Tor अभी कनेक्ट नहीं है",
   "@torSettingsStatusUnknown": {
@@ -202,17 +166,9 @@
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
   },
-  "electrumLiquidSslInfo": "कोई प्रोटोकॉल निर्दिष्ट नहीं किया जाना चाहिए, SSL स्वचालित रूप से इस्तेमाल किया जाएगा।।",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
   "torSettingsTitle": "Tor सेटिंग्स",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "electrumEnableSsl": "SSL",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
   },
   "torSettingsPortValidationRange": "पोर्ट 1 और 65535 के बीच होना चाहिए",
   "@torSettingsPortValidationRange": {
@@ -227,9 +183,6 @@
     "description": "Description when Tor is disconnected"
   },
   "mempoolCustomServerSaveFailed": "सर्वर सहेजने में विफल",
-  "mempoolCustomServerUseSsl": "SSL का उपयोग करें",
-  "mempoolCustomServerSslAutoDetected": "(स्वतः पहचाना गया)",
-  "mempoolCustomServerSslHelpText": "स्थानीय (.local, निजी IP) और Tor (.onion) सर्वर के लिए, SSL आमतौर पर अक्षम होता है। सार्वजनिक IP और डोमेन को SSL का उपयोग करना चाहिए।",
   "mempoolErrorSameAsDefault": "यह URL डिफ़ॉल्ट सर्वर के समान है। कृपया एक अलग URL का उपयोग करें।",
   "mempoolErrorConnectionTimeout": "कनेक्शन समय समाप्त हो गया। सर्वर धीमा या अनुपलब्ध हो सकता है।",
   "mempoolErrorHostNotFound": "यह सर्वर नहीं मिल सका। कृपया URL जाँचें और पुनः प्रयास करें।",
@@ -295,6 +248,5 @@
   "onionUnreachable": "पहुँच संभव नहीं",
   "onionEditServer": "सर्वर बदलें",
   "onionUseDefault": "Bull Bitcoin का डिफ़ॉल्ट सर्वर इस्तेमाल करें",
-  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।",
-  "electrumServerAddressHint": "host:port, जैसे example.com:50001"
+  "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।"
 }

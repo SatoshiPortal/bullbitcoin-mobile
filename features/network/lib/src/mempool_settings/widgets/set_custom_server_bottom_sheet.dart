@@ -30,51 +30,18 @@ class SetCustomServerBottomSheet extends StatefulWidget {
 
 class _SetCustomServerBottomSheetState
     extends State<SetCustomServerBottomSheet> {
-  String? _urlError;
-  late final TextEditingController _urlController;
-  final _focusNode = FocusNode();
+  String _value = '';
+  MempoolServerInputError? _error;
   bool _isValidating = false;
   String? _errorMessage;
-  bool _enableSsl = true;
-  bool _sslAutoDetected = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _urlController = TextEditingController();
-    _urlController.addListener(_onUrlChanged);
-  }
-
-  void _onUrlChanged() {
-    final input = _urlController.text.trim();
-    if (input.isEmpty) return;
-
-    final suggestedSsl = MempoolServer.suggestedSsl(input);
-    if (suggestedSsl != null) {
-      setState(() {
-        _enableSsl = suggestedSsl;
-        _sslAutoDetected = true;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _urlController.removeListener(_onUrlChanged);
-    _urlController.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveServer() async {
+  Future<void> _saveServer(bool enableSsl) async {
     setState(() => _errorMessage = null);
 
-    final url = _urlController.text.trim();
-    final urlError = url.isEmpty
-        ? context.loc.mempoolCustomServerUrlEmpty
-        : null;
-    setState(() => _urlError = urlError);
-    if (urlError != null) {
+    final url = _value.trim();
+    final error = url.isEmpty ? MempoolServerInputError.empty : null;
+    setState(() => _error = error);
+    if (error != null) {
       return;
     }
 
@@ -82,7 +49,7 @@ class _SetCustomServerBottomSheetState
 
     final success = await context.read<MempoolSettingsCubit>().setCustomServer(
       url,
-      enableSsl: _enableSsl,
+      enableSsl: enableSsl,
     );
 
     if (!mounted) return;
@@ -104,47 +71,15 @@ class _SetCustomServerBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    return NetworkServerForm(
-      header: NetworkServerSheetHeader(
-        title: context.loc.mempoolCustomServerAdd,
-        closeLabel: context.loc.cancel,
-        onClose: _isValidating ? null : () => Navigator.of(context).pop(),
-      ),
-      submit: NetworkServerSubmitButton(
-        label: context.loc.save,
-        onSubmit: _saveServer,
-        loading: _isValidating,
-      ),
-      introduction: NetworkServerIntroduction(
-        description: context.loc.mempoolCustomServerBottomSheetDescription,
-      ),
-      url: NetworkServerUrlField(
-        controller: _urlController,
-        focusNode: _focusNode,
-        label: context.loc.networkServerUrl,
-        hint: 'mempool.example.com',
-        errorMaxLines: 3,
-        onSubmit: _saveServer,
-        errorText: _urlError,
-      ),
-      encryption: NetworkServerEncryptionOption(
-        label: context.loc.mempoolCustomServerUseSsl,
-        autoDetected: _sslAutoDetected
-            ? context.loc.mempoolCustomServerSslAutoDetected
-            : null,
-        caption: context.loc.mempoolCustomServerSslHelpText,
-        value: _enableSsl,
-        onChanged: (value) {
-          setState(() {
-            _enableSsl = value;
-            _sslAutoDetected = false;
-          });
-        },
-      ),
-      children: [
-        if (_errorMessage case final errorMessage?)
-          NetworkServerFailureNotice(message: errorMessage),
-      ],
+    return MempoolAddServerSheet(
+      value: _value,
+      onChanged: (value) => setState(() => _value = value),
+      error: _error,
+      suggestSsl: MempoolServer.suggestedSsl,
+      failure: _errorMessage,
+      validating: _isValidating,
+      onSubmit: _saveServer,
+      onClose: _isValidating ? null : () => Navigator.of(context).pop(),
     );
   }
 }

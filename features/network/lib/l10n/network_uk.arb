@@ -3,11 +3,8 @@
   "electrumServerAlreadyExists": "Цей сервер вже існує",
   "electrumServerUnreachable": "Сервер недоступний. Перевірте адресу та спробуйте ще раз.",
   "save": "Зберегти",
-  "electrumEmptyFieldError": "Це поле не може бути порожнім",
   "torSettingsStatusConnected": "Tor готовий",
   "statusCheckUnknown": "Невідомо",
-  "mempoolCustomServerBottomSheetDescription": "Введіть URL-адресу вашого користувацького сервера mempool. Сервер буде дійсний до економії.",
-  "electrumAddCustomServer": "Додати користувальницький сервер",
   "torSettingsConnectionStatus": "Підключення",
   "torSettingsPortValidationEmpty": "Будь ласка, введіть номер порту",
   "statusCheckOffline": "Оффлайн",
@@ -45,9 +42,7 @@
     }
   },
   "delete": "Видалення",
-  "mempoolCustomServerAdd": "Додати користувальницький сервер",
   "statusCheckOnline": "Інтернет",
-  "electrumCloseTooltip": "Закрити",
   "torSettingsDescConnecting": "Створення Тор підключення",
   "torSettingsPortValidationInvalid": "Введіть дійсний номер",
   "electrumDeleteFailedError": "Видаліть користувальницький сервер",
@@ -84,11 +79,7 @@
     }
   },
   "electrumUnknownError": "Помилки",
-  "mempoolCustomServerUrlEmpty": "Введіть URL-адресу сервера",
-  "electrumFormatError": "Використовуйте хост:порт формат (наприклад, приклад.com:50001)",
-  "electrumProtocolError": "Не містить протоколу (ssl:// або tcp://).",
   "torSettingsProxyPort": "Порт SOCKS5",
-  "electrumAddServer": "Додати сервер",
   "torSettingsStatusUnknown": "Tor ще не підключено",
   "electrumAddFailedError": "Заборонено додавати користувацький сервер",
   "@electrumAddFailedError": {
@@ -103,16 +94,11 @@
   "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
   "doneButton": "Сонце",
   "electrumSaveFailedError": "Не вдалося зберегти розширені параметри",
-  "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися.",
   "torSettingsTitle": "Налаштування Tor",
-  "electrumEnableSsl": "Увімкнути SSL",
   "torSettingsPortValidationRange": "Порт повинен бути між 1 і 65535",
   "torSettingsDescConnected": "Tor proxy працює і готовий",
   "torSettingsDescDisconnected": "Тор проксі не працює",
   "mempoolCustomServerSaveFailed": "Не вдалося зберегти сервер",
-  "mempoolCustomServerUseSsl": "Використовувати SSL",
-  "mempoolCustomServerSslAutoDetected": "(Визначено автоматично)",
-  "mempoolCustomServerSslHelpText": "Для локальних (.local, приватні IP) та Tor (.onion) серверів SSL зазвичай вимкнено. Публічні IP та домени повинні використовувати SSL.",
   "mempoolErrorSameAsDefault": "Ця URL-адреса така ж, як сервер за замовчуванням. Будь ласка, використовуйте іншу URL-адресу.",
   "mempoolErrorConnectionTimeout": "Час з'єднання вичерпано. Сервер може бути повільним або недоступним.",
   "mempoolErrorHostNotFound": "Сервер не знайдено. Перевірте URL та спробуйте знову.",
@@ -169,6 +155,5 @@
   "onionUnreachable": "Недоступний",
   "onionEditServer": "Редагувати сервер",
   "onionUseDefault": "Використати типовий сервер Bull Bitcoin",
-  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу.",
-  "electrumServerAddressHint": "host:port, напр. example.com:50001"
+  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу."
 }

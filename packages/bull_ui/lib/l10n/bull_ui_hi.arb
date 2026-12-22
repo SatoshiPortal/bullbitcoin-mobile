@@ -1148,5 +1148,16 @@
   "electrumLiquidSslInfo": "कोई प्रोटोकॉल निर्दिष्ट नहीं किया जाना चाहिए, SSL स्वचालित रूप से इस्तेमाल किया जाएगा।।",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  }
+  },
+  "mempoolCustomServerBottomSheetDescription": "अपने कस्टम mempool सर्वर का URL दर्ज करें। सर्वर को सहेजने से पहले सत्यापित किया जाएगा।",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "कृपया एक सर्वर URL दर्ज करें",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "SSL का उपयोग करें",
+  "mempoolCustomServerSslAutoDetected": "(स्वतः पहचाना गया)",
+  "mempoolCustomServerSslHelpText": "स्थानीय (.local, निजी IP) और Tor (.onion) सर्वर के लिए, SSL आमतौर पर अक्षम होता है। सार्वजनिक IP और डोमेन को SSL का उपयोग करना चाहिए।"
 }

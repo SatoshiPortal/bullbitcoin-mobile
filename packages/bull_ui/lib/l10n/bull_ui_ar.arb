@@ -1141,5 +1141,16 @@
   "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  }
+  },
+  "mempoolCustomServerBottomSheetDescription": "إدخلْ URL خادمَكَ المنصّفِ العادمِ. الخادم سيتحقق قبل الادخار.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "من فضلك أدخل الخادم",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "استخدام SSL",
+  "mempoolCustomServerSslAutoDetected": "(تم الاكتشاف تلقائيًا)",
+  "mempoolCustomServerSslHelpText": "بالنسبة للخوادم المحلية (.local، عناوين IP الخاصة) وخوادم Tor (.onion)، عادةً ما يكون SSL معطّلاً. يجب استخدام SSL مع عناوين IP والنطاقات العامة."
 }

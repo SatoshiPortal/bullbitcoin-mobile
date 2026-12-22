@@ -4,33 +4,9 @@
   "@mempoolSettingsDefaultServer": {
     "description": "Label for default mempool server section"
   },
-  "mempoolCustomServerAdd": "Custom Server Jodo",
-  "@mempoolCustomServerAdd": {
-    "description": "Button text to add custom mempool server"
-  },
-  "mempoolCustomServerUrlEmpty": "Kripaya ek server URL darj karo",
-  "@mempoolCustomServerUrlEmpty": {
-    "description": "Error message when server URL is empty"
-  },
-  "mempoolCustomServerBottomSheetDescription": "Apne custom mempool server ka URL darj karo. Save karne se pehle server verify kiya jaayega.",
-  "@mempoolCustomServerBottomSheetDescription": {
-    "description": "Description in bottom sheet for adding/editing custom server"
-  },
   "mempoolCustomServerSaveFailed": "Server save karna fail ho gaya",
   "@mempoolCustomServerSaveFailed": {
     "description": "Error message when saving custom mempool server fails"
-  },
-  "mempoolCustomServerUseSsl": "SSL Upyog Karo",
-  "@mempoolCustomServerUseSsl": {
-    "description": "Label for SSL toggle in custom server settings"
-  },
-  "mempoolCustomServerSslAutoDetected": "(Auto-detect hua)",
-  "@mempoolCustomServerSslAutoDetected": {
-    "description": "Label shown when SSL setting was auto-detected"
-  },
-  "mempoolCustomServerSslHelpText": "Local (.local, private IPs) aur Tor (.onion) servers ke liye, SSL aam taur par band hota hai. Public IPs aur domains ke liye SSL chahiye.",
-  "@mempoolCustomServerSslHelpText": {
-    "description": "Help text explaining when to use SSL for mempool servers"
   },
   "mempoolErrorSameAsDefault": "Yeh URL default server jaisa hi hai. Kripaya alag URL use karo.",
   "@mempoolErrorSameAsDefault": {
@@ -85,14 +61,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumAddCustomServer": "Custom Server Add Karo",
-  "@electrumAddCustomServer": {
-    "description": "Add custom server bottom sheet title"
-  },
-  "electrumCloseTooltip": "Band karo",
-  "@electrumCloseTooltip": {
-    "description": "Close button tooltip"
-  },
   "electrumMainnet": "Mainnet",
   "@electrumMainnet": {
     "description": "Mainnet environment label"
@@ -100,30 +68,6 @@
   "electrumTestnet": "Testnet",
   "@electrumTestnet": {
     "description": "Testnet environment label"
-  },
-  "electrumEmptyFieldError": "Ye field khali nahi reh sakta",
-  "@electrumEmptyFieldError": {
-    "description": "Validation error for empty field"
-  },
-  "electrumLiquidSslInfo": "Koi protocol specify nahi karna chahiye, SSL automatically use hoga.",
-  "@electrumLiquidSslInfo": {
-    "description": "Info text for Liquid server protocol"
-  },
-  "electrumAddServer": "Server Add Karo",
-  "@electrumAddServer": {
-    "description": "Add server button label"
-  },
-  "electrumEnableSsl": "SSL Enable Karo",
-  "@electrumEnableSsl": {
-    "description": "SSL toggle label in add custom server sheet"
-  },
-  "electrumProtocolError": "Protocol mat include karo (ssl:// ya tcp://).",
-  "@electrumProtocolError": {
-    "description": "Validation error when protocol is included in server URL"
-  },
-  "electrumFormatError": "host:port format use karo (jaise, example.com:50001)",
-  "@electrumFormatError": {
-    "description": "Validation error for incorrect server URL format"
   },
   "electrumInvalidStopGapError": "Stop Gap ki value galat hai: {value}",
   "@electrumInvalidStopGapError": {
@@ -331,6 +275,5 @@
   "onionUnreachable": "Pahunch nahi hai",
   "onionEditServer": "Server badlein",
   "onionUseDefault": "Bull Bitcoin ka default server use karein",
-  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein.",
-  "electrumServerAddressHint": "host:port, jaise example.com:50001"
+  "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein."
 }

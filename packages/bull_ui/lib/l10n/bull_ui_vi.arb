@@ -406,5 +406,10 @@
   "electrumProtocolError": "Không bao gồm giao thức (ssl:// hoặc tcp://).",
   "electrumFormatError": "Dùng định dạng host:port (ví dụ: example.com:50001)",
   "electrumEnableSsl": "Bật SSL",
-  "electrumLiquidSslInfo": "Không nên chỉ định giao thức, SSL sẽ được dùng tự động."
+  "electrumLiquidSslInfo": "Không nên chỉ định giao thức, SSL sẽ được dùng tự động.",
+  "mempoolCustomServerBottomSheetDescription": "Nhập URL của máy chủ mempool tùy chỉnh của bạn. Máy chủ sẽ được xác thực trước khi lưu.",
+  "mempoolCustomServerUrlEmpty": "Vui lòng nhập URL máy chủ",
+  "mempoolCustomServerUseSsl": "Dùng SSL",
+  "mempoolCustomServerSslAutoDetected": "(Tự động phát hiện)",
+  "mempoolCustomServerSslHelpText": "Đối với máy chủ cục bộ (.local, IP riêng) và Tor (.onion), SSL thường bị tắt. IP công cộng và tên miền nên dùng SSL."
 }

@@ -1166,5 +1166,25 @@
   "electrumLiquidSslInfo": "Koi protocol specify nahi karna chahiye, SSL automatically use hoga.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
+  },
+  "mempoolCustomServerBottomSheetDescription": "Apne custom mempool server ka URL darj karo. Save karne se pehle server verify kiya jaayega.",
+  "@mempoolCustomServerBottomSheetDescription": {
+    "description": "Description in bottom sheet for adding/editing custom server"
+  },
+  "mempoolCustomServerUrlEmpty": "Kripaya ek server URL darj karo",
+  "@mempoolCustomServerUrlEmpty": {
+    "description": "Error message when server URL is empty"
+  },
+  "mempoolCustomServerUseSsl": "SSL Upyog Karo",
+  "@mempoolCustomServerUseSsl": {
+    "description": "Label for SSL toggle in custom server settings"
+  },
+  "mempoolCustomServerSslAutoDetected": "(Auto-detect hua)",
+  "@mempoolCustomServerSslAutoDetected": {
+    "description": "Label shown when SSL setting was auto-detected"
+  },
+  "mempoolCustomServerSslHelpText": "Local (.local, private IPs) aur Tor (.onion) servers ke liye, SSL aam taur par band hota hai. Public IPs aur domains ke liye SSL chahiye.",
+  "@mempoolCustomServerSslHelpText": {
+    "description": "Help text explaining when to use SSL for mempool servers"
   }
 }

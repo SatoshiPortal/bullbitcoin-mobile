@@ -496,5 +496,10 @@
   "electrumProtocolError": "Älä sisällytä protokollaa (ssl:// tai tcp://).",
   "electrumFormatError": "Käytä muotoa host:port (esim. example.com:50001)",
   "electrumEnableSsl": "Ota SSL käyttöön",
-  "electrumLiquidSslInfo": "Protokollaa ei tule määrittää, SSL otetaan käyttöön automaattisesti."
+  "electrumLiquidSslInfo": "Protokollaa ei tule määrittää, SSL otetaan käyttöön automaattisesti.",
+  "mempoolCustomServerBottomSheetDescription": "Anna mukautetun mempool-palvelimesi URL-osoite. Palvelin vahvistetaan ennen tallennusta.",
+  "mempoolCustomServerUrlEmpty": "Please enter a server URL",
+  "mempoolCustomServerUseSsl": "Käytä SSL:ää",
+  "mempoolCustomServerSslAutoDetected": "(Tunnistettu automaattisesti)",
+  "mempoolCustomServerSslHelpText": "Paikallisille (.local, yksityiset IP:t) ja Tor (.onion) -palvelimille SSL on yleensä pois käytöstä. Julkiset IP:t ja verkkotunnukset tulisi käyttää SSL:ää."
 }

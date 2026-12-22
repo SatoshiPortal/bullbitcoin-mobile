@@ -2,11 +2,8 @@
   "torSettingsPortHint": "9050",
   "electrumServerAlreadyExists": "Dieser Server existiert bereits",
   "electrumServerUnreachable": "Server ist nicht erreichbar. Überprüfe die Adresse und versuche es erneut.",
-  "electrumEmptyFieldError": "Dieses Feld darf nicht leer sein",
   "torSettingsStatusConnected": "Tor ist bereit",
   "statusCheckUnknown": "Unbekannt",
-  "mempoolCustomServerBottomSheetDescription": "Gib die URL des benutzerdefinierten Mempool-Servers ein. Der Server wird vor dem Speichern überprüft.",
-  "electrumAddCustomServer": "Benutzerdefinierten Server hinzufügen",
   "torSettingsConnectionStatus": "Verbindung",
   "torSettingsPortValidationEmpty": "Bitte gib eine Portnummer ein.",
   "statusCheckOffline": "Offline",
@@ -46,9 +43,7 @@
   "delete": "Löschen",
   "mempoolSettingsDefaultServer": "Standard-Server",
   "electrumTestnet": "Testnet",
-  "mempoolCustomServerAdd": "Benutzerdefinierten Server hinzufügen",
   "statusCheckOnline": "Online",
-  "electrumCloseTooltip": "Schließen",
   "torSettingsDescConnecting": "Tor-Verbindung wird aufgebaut",
   "torSettingsPortValidationInvalid": "Bitte gib eine gültige Nummer ein.",
   "electrumDeleteFailedError": "Fehler beim Löschen des benutzerdefinierten Servers",
@@ -84,11 +79,7 @@
       }
     }
   },
-  "mempoolCustomServerUrlEmpty": "Bitte gib eine Server-URL ein.",
-  "electrumFormatError": "Verwende das Host:Port-Format (z.B. example.com:50001).",
-  "electrumProtocolError": "Protokoll nicht enthalten (ssl:// oder tcp://).",
   "torSettingsProxyPort": "SOCKS5-Port",
-  "electrumAddServer": "Server hinzufügen",
   "torSettingsStatusUnknown": "Tor ist noch nicht verbunden",
   "electrumAddFailedError": "Fehler beim Hinzufügen des benutzerdefinierten Servers",
   "@electrumAddFailedError": {
@@ -103,9 +94,7 @@
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "doneButton": "Fertig",
   "electrumSaveFailedError": "Erweiterte Optionen konnten nicht gespeichert werden.",
-  "electrumLiquidSslInfo": "Es sollte kein Protokoll angegeben werden, SSL wird automatisch verwendet.",
   "torSettingsTitle": "Tor-Einstellungen",
-  "electrumEnableSsl": "SSL aktivieren",
   "torSettingsPortValidationRange": "Port muss zwischen 1 und 65535 sein",
   "torSettingsDescConnected": "Tor-Proxy läuft und ist bereit",
   "torSettingsDescDisconnected": "Tor-Proxy läuft nicht",
@@ -114,9 +103,6 @@
   "electrumUnknownError": "Es ist ein Fehler aufgetreten.",
   "cancel": "Abbrechen",
   "mempoolCustomServerSaveFailed": "Server konnte nicht gespeichert werden",
-  "mempoolCustomServerUseSsl": "SSL verwenden",
-  "mempoolCustomServerSslAutoDetected": "(Automatisch erkannt)",
-  "mempoolCustomServerSslHelpText": "Für lokale Server (.local, private IPs) und Tor-Server (.onion) ist SSL in der Regel deaktiviert. Öffentliche IPs und Domains sollten SSL verwenden.",
   "mempoolErrorSameAsDefault": "Diese URL ist dieselbe wie die des Standardservers. Bitte verwende eine andere URL.",
   "mempoolErrorConnectionTimeout": "Zeitüberschreitung bei der Verbindung. Der Server ist möglicherweise langsam oder nicht erreichbar.",
   "mempoolErrorHostNotFound": "Dieser Server konnte nicht gefunden werden. Bitte überprüfe die URL und versuche es erneut.",
@@ -189,6 +175,5 @@
   "onionUnreachable": "Nicht erreichbar",
   "onionEditServer": "Server bearbeiten",
   "onionUseDefault": "Bull-Bitcoin-Standardserver verwenden",
-  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut.",
-  "electrumServerAddressHint": "host:port, z. B. example.com:50001"
+  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut."
 }

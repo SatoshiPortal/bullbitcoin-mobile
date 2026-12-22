@@ -3,11 +3,8 @@
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
   "save": "Salvar",
-  "electrumEmptyFieldError": "Este campo não pode estar vazio",
   "torSettingsStatusConnected": "O Tor está pronto",
   "statusCheckUnknown": "Desconhecido",
-  "mempoolCustomServerBottomSheetDescription": "Digite a URL do seu servidor de mempool personalizado. O servidor será validado antes de salvar.",
-  "electrumAddCustomServer": "Adicionar Servidor Personalizado",
   "torSettingsConnectionStatus": "Ligação",
   "torSettingsPortValidationEmpty": "Digite um número de porta",
   "statusCheckOffline": "Offline",
@@ -47,9 +44,7 @@
   "delete": "Excluir",
   "mempoolSettingsDefaultServer": "Servidor padrão",
   "electrumTestnet": "Testneta",
-  "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
   "statusCheckOnline": "Online",
-  "electrumCloseTooltip": "Fechar",
   "torSettingsPortValidationInvalid": "Digite um número válido",
   "electrumDeleteFailedError": "Falhado para excluir servidor personalizado",
   "@electrumDeleteFailedError": {
@@ -86,12 +81,8 @@
     }
   },
   "electrumUnknownError": "Um erro ocorreu",
-  "mempoolCustomServerUrlEmpty": "Digite uma URL do servidor",
-  "electrumFormatError": "Use o formato host:port (por exemplo, example.com:50001)",
   "cancel": "Cancelar",
-  "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
   "torSettingsProxyPort": "Porta SOCKS5",
-  "electrumAddServer": "Adicionar Servidor",
   "electrumAddFailedError": "Falhado em adicionar servidor personalizado",
   "@electrumAddFailedError": {
     "placeholders": {
@@ -105,9 +96,7 @@
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "doneButton": "Feito",
   "electrumSaveFailedError": "Falhado para salvar opções avançadas",
-  "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
   "torSettingsTitle": "Configurações do Tor",
-  "electrumEnableSsl": "Habilitar SSL",
   "torSettingsPortValidationRange": "O porto deve estar entre 1 e 65535",
   "torSettingsDescConnecting": "Estabelecendo conexão com o Tor",
   "@torSettingsDescConnecting": {
@@ -126,9 +115,6 @@
     "description": "Description when Tor is disconnected"
   },
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
-  "mempoolCustomServerUseSsl": "Usar SSL",
-  "mempoolCustomServerSslAutoDetected": "(Detectado automaticamente)",
-  "mempoolCustomServerSslHelpText": "Para servidores locais (.local, IPs privados) e Tor (.onion), SSL geralmente está desabilitado. IPs públicos e domínios devem usar SSL.",
   "mempoolErrorSameAsDefault": "Este URL é o mesmo do servidor padrão. Por favor, use um URL diferente.",
   "mempoolErrorConnectionTimeout": "Tempo de conexão esgotado. O servidor pode estar lento ou inacessível.",
   "mempoolErrorHostNotFound": "Servidor não encontrado. Verifique a URL e tente novamente.",
@@ -185,6 +171,5 @@
   "onionUnreachable": "Inacessível",
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
-  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente.",
-  "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
+  "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente."
 }
