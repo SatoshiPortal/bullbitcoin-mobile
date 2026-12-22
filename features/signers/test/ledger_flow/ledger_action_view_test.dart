@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Scaffold).first);
     await tester.tap(
-      find.text(const LedgerAction.importWallet().getButtonText(context)),
+      find.text(BullUiLocalizations.of(context).ledgerImportButton),
     );
     await tester.pump();
   }

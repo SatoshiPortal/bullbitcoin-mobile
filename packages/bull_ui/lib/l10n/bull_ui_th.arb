@@ -876,8 +876,1034 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "ฟ้าผ่า",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "ของเหลว",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "คุณต้องการรับเท่าไร?",
+  "receiveContinue": "อ่านต่อ",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "ตัวเลือกเพิ่มเติม",
+  "receiveNewAddress": "ที่อยู่ใหม่",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "ที่อยู่ #{index}",
+  "receiveAddAmount": "เพิ่มจำนวน",
+  "receiveEdit": "แก้ไข",
+  "receiveRequestAmount": "ขอจำนวนเงิน",
+  "receiveDone": "เสร็จสิ้น",
+  "receiveQrCode": "คิวอาร์โค้ด",
+  "closeDialogButton": "ปิด",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "invoiceViewerTitle": "ใบแจ้งหนี้",
+  "receiveCopyAddress": "คัดลอกที่อยู่",
+  "receiveCopyInvoice": "คัดลอกใบแจ้งหนี้",
+  "detailsShare": "แชร์",
+  "detailsViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
+  "receiveTotalFee": "ค่าธรรมเนียม",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "ค่าธรรมเนียม Swap",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "ค่าธรรมเนียมนี้จะถูกหักจากจํานวนเงิน",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "รหัสสวอป",
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "การชำระเงินจะถูกแปลงเป็น Liquid L-BTC (ไม่ใช่ BTC) เรียนรู้เพิ่มเติม",
+  "liquidRiskDisclosureSemanticLabel": "เปิดคำชี้แจงความเสี่ยงของ Liquid Bitcoin",
+  "liquidRiskDisclosureTitle": "คำชี้แจงความเสี่ยงของ Liquid Bitcoin สำหรับกระเป๋า Instant Payments",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "ตัวเลือกน้อยลง",
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
   "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "receiveNoteErrorTooLong": "หมายเหตุต้องมีความยาวไม่เกิน {max} ตัวอักษร",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "หมายเหตุไม่สามารถมีอักขระ {character} ได้",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "หมายเหตุไม่สามารถมีการขึ้นบรรทัดใหม่หรือแท็บได้",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "กิจกรรม",
+  "activityFilters": "ตัวกรอง",
+  "transactionListNoTransactions": "ไม่มีการทําธุรกรรม.",
+  "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
+  "activityEmptyTitle": "ยังไม่มีกิจกรรม",
+  "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
+  "activityReceive": "รับ",
+  "activityEmptyBuy": "ซื้อ Bitcoin",
+  "activityWallet": "กิจกรรมกระเป๋าเงิน",
+  "activityOrders": "คำสั่งแลกเปลี่ยน",
+  "activityReset": "รีเซ็ต",
+  "transactionFilterAll": "ทั้งหมด",
+  "transactionFilterSend": "ส่ง",
+  "transactionFilterTransfer": "Swap",
+  "transactionFilterPayjoin": "ชําระเงิน",
+  "transactionFilterSell": "ขาย",
+  "transactionFilterBuy": "ซื้อ",
+  "transactionFilterWithdraw": "ถอนเงิน",
+  "transactionFilterPay": "จ่ายเงิน",
+  "transactionFilterFunding": "เติมเงิน",
+  "transactionFilterReward": "รางวัล",
+  "transactionFilterRefund": "คืนเงิน",
+  "txDetailsReceived": "ได้รับแล้ว",
+  "txDetailsSent": "ส่งแล้ว",
+  "txDetailsBoughtBitcoin": "ซื้อบิตคอยน์แล้ว",
+  "txDetailsSoldBitcoin": "ขายบิตคอยน์แล้ว",
+  "txDetailsLightningPayment": "การชำระผ่าน Lightning",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "บริการซื้อขาย",
+  "coreSwapsStatusCompleted": "สมบูรณ์",
+  "coreSwapsStatusRefunded": "คืนเงินแล้ว",
+  "coreSwapsStatusFailed": "บ้าน",
+  "coreWalletTransactionStatusConfirmed": "ยืนยัน",
+  "transactionStatusInProgress": "ความคืบหน้า",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "transactionHistoryTitle": "ประวัติธุรกรรม",
+  "exportTransactionsStartDate": "วันที่เริ่มต้น",
+  "exportTransactionsEndDate": "วันที่สิ้นสุด",
+  "exportTransactionsAnyDate": "ใดๆ",
+  "exportTransactionsButton": "ส่งออก CSV",
+  "payViewReceipt": "ดูใบเสร็จ",
+  "transactionDetailAccelerate": "เร่ง",
+  "transactionDetailAddNote": "เพิ่มหมายเหตุ",
+  "transactionDetailLabelAddress": "ที่อยู่",
+  "transactionDetailLabelAddressNotes": "หมายเหตุที่อยู่",
+  "transactionDetailLabelBitcoinTxId": "รหัส Bitcoin",
+  "transactionDetailLabelFromWallet": "จากกระเป๋าเงิน",
+  "transactionDetailLabelOrderType": "ประเภทการสั่งซื้อ",
+  "transactionDetailLabelPayinAmount": "จํานวนเงิน",
+  "transactionDetailLabelPayinMethod": "วิธีการชําระเงิน",
+  "transactionDetailLabelPayinStatus": "สถานะการชําระเงิน",
+  "transactionDetailLabelPayjoinFeeContribution": "ค่าธรรมเนียมส่วนร่วม Payjoin",
+  "transactionDetailLabelPayjoinStatus": "ชําระเงิน",
+  "transactionDetailLabelPaymentDescription": "รายละเอียดการชำระเงิน",
+  "transactionDetailLabelPayoutMethod": "วิธีการชําระเงิน",
+  "transactionDetailLabelPayoutStatus": "สถานะการชําระเงิน",
+  "transactionDetailLabelStatus": "สถานะ",
+  "transactionDetailLabelToWallet": "ไปยังกระเป๋าสตางค์",
+  "transactionDetailTitle": "รายละเอียด",
+  "transactionLabelPreimage": "วัน",
+  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
+  "transactionOrderLabelOriginCedula": "สถานที่กําเนิด",
+  "transactionOrderLabelOriginName": "ชื่อ",
+  "transactionOrderLabelReferenceNumber": "หมายเลขอ้างอิง",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin จะเพิ่มเหรียญของคุณหนึ่งเหรียญเป็นอินพุตเพิ่มเติมในการชำระเงินเพื่อเพิ่มความเป็นส่วนตัว ค่าธรรมเนียมการขุดสำหรับอินพุตที่เพิ่มเข้ามานั้นจะถูกหักออกจากจำนวนเงินที่คุณได้รับ (BIP78)",
+  "txDetailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
+  "txDetailsBitcoinBuyExpired": "คำสั่งซื้อบิตคอยน์หมดอายุ",
+  "txDetailsBitcoinPayment": "การชำระด้วยบิตคอยน์",
+  "txDetailsBitcoinPurchase": "ซื้อบิตคอยน์",
+  "txDetailsBitcoinSale": "ขายบิตคอยน์",
+  "txDetailsCopy": "คัดลอก",
+  "txDetailsDate": "วันที่",
+  "txDetailsDestinationQuote": "ยอดปลายทางที่เสนอเดิม",
+  "txDetailsEstimatedTotalFees": "ค่าธรรมเนียมรวมโดยประมาณ",
+  "txDetailsExchangeOrder": "คำสั่งแลกเปลี่ยน",
+  "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม",
+  "txDetailsFees": "ค่าธรรมเนียม",
+  "txDetailsFromWallet": "จาก {wallet}",
+  "txDetailsIncomingPayment": "การชำระเงินขาเข้า",
+  "txDetailsLightningInvoice": "ใบแจ้งหนี้",
+  "txDetailsLightningReceive": "รับผ่าน Lightning",
+  "txDetailsLiquidPayment": "การชำระผ่าน Liquid",
+  "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
+  "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "txDetailsOrderId": "รหัสคำสั่ง",
+  "txDetailsOriginalFunding": "เงินทุนเดิม",
+  "txDetailsPayWith": "ชำระด้วย",
+  "txDetailsPayjoinExpired": "คำขอ Payjoin หมดอายุ",
+  "txDetailsPayjoinPaused": "Payjoin หยุดชั่วคราว",
+  "txDetailsPayjoinReceived": "ได้รับผ่าน Payjoin แล้ว",
+  "txDetailsPayjoinRequest": "คำขอ Payjoin",
+  "txDetailsPayjoinSent": "ส่งผ่าน Payjoin แล้ว",
+  "txDetailsPayjoinUri": "URI ของ Payjoin",
+  "txDetailsRecipientAmount": "ยอดของผู้รับ",
+  "txDetailsRefund": "คืนเงิน",
+  "txDetailsRefundCredit": "ยอดเงินที่คืน",
+  "txDetailsRefundFeeExplanation": "การคืนเงินมีเพียงค่าธรรมเนียมเครือข่ายสำหรับการล็อกและการคืนเงินเท่านั้น",
+  "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
+  "txDetailsRetryClaim": "ลองรับเงินอีกครั้ง",
+  "txDetailsRetryRefund": "ลองคืนเงินอีกครั้ง",
+  "txDetailsSave": "บันทึก",
+  "txDetailsSentViaLightning": "ส่งผ่าน Lightning แล้ว",
+  "txDetailsStatusTitle": "สถานะธุรกรรม",
+  "txDetailsTotalDebit": "ยอดหักรวม",
+  "txDetailsTransfer": "รายละเอียดการโอน",
+  "txDetailsTransferRefunded": "คืนเงินการโอนแล้ว",
+  "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ",
+  "transactionDetailsRetry": "ลองอีกครั้ง",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "วันหมดอายุ",
+  "paymentTitleBuy": "ซื้อ",
+  "paymentTitleSell": "ขาย",
+  "paymentTitlePay": "จ่ายเงิน",
+  "paymentAmountExpectedCredit": "ยอดที่คาดว่าจะเข้ากระเป๋าปลายทาง",
+  "txDetailsDestinationQuoteRefundPending": "ยอดปลายทางที่เสนอเดิม · รอคืนเงิน",
+  "paymentAmountRequestedNotReceived": "จำนวนที่ขอ · ยังไม่ได้รับ",
+  "txDetailsRequested": "ยอดที่ขอ",
+  "txDetailsNotFundedExpired": "ยังไม่ได้เติมเงิน · หมดอายุ",
+  "paymentAmountUnfunded": "ยังไม่ได้รับเงิน",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
+  "swapSettingsAutoSwap": "สวอปอัตโนมัติ",
+  "autoswapTargetBalanceLabel": "ยอดคงเหลือกระเป๋าเงินทันทีเป้าหมาย",
+  "autoswapBaseBalanceInfoText": "ยอดเงินการชําระเงินทันทีของคุณจะได้รับผลตอบแทนในเป้าหมายนี้หลังจากค่าอัตโนมัติ.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "ยอดคงเหลือกระเป๋าเงินทันทีสูงสุด",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap จะกระตุ้นเมื่อสมดุลของคุณข้างต้น.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "ค่าธรรมเนียม Swap สูงสุด",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "หากค่าธรรมเนียม Swap รวมสูงกว่าเปอร์เซ็นต์ที่ตั้งไว้ Auto Swap จะถูกบล็อก",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "สั่งขั้นต่ํา",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "เลือกกระเป๋าสตางค์ Bitcoin *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "เลือกกระเป๋าสตางค์ Bitcoin จะโอนเงิน (ต้องการ)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "เกณฑ์ขั้นต่ําคือ {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "เกณฑ์ขั้นต่ําคือ {amount} เบาะ",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "สมดุลสูงสุดไม่เกิน 2x ยอดคงเหลือ",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "เกณฑ์ค่าธรรมเนียมสูงสุดคือ {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsAutoSwapDescription": "ย้ายเงินจาก Instant (Liquid) ไปยัง Bitcoin เมื่อยอดคงเหลือสูง",
+  "autoswapSettingsTitle": "การตั้งค่า Auto Swap",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "เกิน {trigger} → คงเหลือ {target} · สูงสุด {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "เลือกกระเป๋าสตางค์ Bitcoin",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "การกำหนดเส้นทาง",
+  "swapSettingsProviderOverride": "ระบุผู้ให้บริการ",
+  "swapSettingsRecovery": "การกู้คืน",
+  "swapSettingsRecover": "กู้คืนสวอป",
+  "save": "บันทึก",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "swapRestoreTitle": "กู้คืน Swap",
+  "swapRestoreNoSwaps": "ไม่พบ Swap ที่สามารถกู้คืนได้",
+  "swapRestoreActionable": "{count, plural, =0{ไม่มี Swap ที่สามารถกู้คืนได้} =1{คุณสามารถลองกู้คืน Swap ได้ 1 รายการ ซึ่งอาจอยู่ในสถานะสุดท้ายแล้วก็ได้} other{คุณสามารถลองกู้คืน Swap ได้ {count} รายการ โปรดทราบว่าบางรายการอาจอยู่ในสถานะสุดท้ายแล้ว}}",
+  "swapRestoreRecoverableSection": "กู้คืนได้",
+  "swapRestoreAllSection": "Swap ทั้งหมด",
+  "swapRestoreKindLightningSend": "ส่งผ่าน Lightning",
+  "swapRestoreKindLightningReceive": "รับผ่าน Lightning",
+  "swapRestoreKindCrossChain": "ข้ามเชน (Cross Chain)",
+  "swapRescueTitle": "กู้ Swap",
+  "swapRescueCreatedLabel": "สร้างเมื่อ",
+  "swapRescueTransferId": "รหัสการโอน",
+  "swapRescueIdLabel": "รหัส Swap",
+  "swapRescueTypeLabel": "ประเภท",
+  "swapRescueTransferStatus": "สถานะการโอน",
+  "swapRescueStatusLabel": "สถานะ",
+  "coreSwapsStatusPending": "สิ้นสุด",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "เส้นทาง",
+  "swapRescueWalletLabel": "กู้คืนไปยังกระเป๋าสตางค์",
+  "swapRescueWalletHint": "เลือกกระเป๋าสตางค์",
+  "swapRescueButton": "กู้คืน",
+  "swapConfirmTransferTitle": "ยืนยัน Swap",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "Swap ภายนอก",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Swap ภายใน",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
+  "coreScreensToLabel": "ไปที่",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "ค่าธรรมเนียม",
+  "coreScreensReceiveAmountLabel": "จํานวนเงิน",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "ยืนยัน",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "อ่านต่อ",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "ลองอีกครั้ง",
+  "destinationExpectedType": "ป้อนหรือสแกน {type} ที่ถูกต้อง",
+  "swapReceiveExactAmountLabel": "รับจํานวนเงิน",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "ค่าธรรมเนียม",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "ตัวเลือกขั้นสูง",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "เลือกเหรียญด้วยตนเอง",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "จาก",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "โปรดเลือกกระเป๋าเงินต้นทางที่จะSwap จาก",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "ไปที่",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "โปรดเลือกกระเป๋าเงินปลายทางที่จะSwap ไป",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "สมดุล",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "แม็กซ์",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "ใส่ข้อความภายนอก",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "ไม่สามารถโหลดกระเป๋าเงินของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
+  "swapInsufficientFunds": "เงินทุนไม่เพียงพอ",
+  "swapErrorAmountBelowMinimum": "ปริมาณขั้นต่ําขั้นต่ํา: {min} นอน",
+  "swapErrorAmountAboveMaximum": "จํานวนจํานวนเงินสูงสุด: {max} นั่ง",
+  "psbtFlowInstructions": "คําแนะนํา",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "ฉันทํา",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "เซ็นผ่าน NFC",
+  "bitboxErrorPermissionDenied": "USB ได้รับอนุญาตให้เชื่อมต่อกับอุปกรณ์ BitBox.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "ไม่มีอุปกรณ์ปลั๊กอิน ให้แน่ใจว่าอุปกรณ์ของคุณขับเคลื่อนด้วยและเชื่อมต่อกับ USB.",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "อุปกรณ์หลายหน้าจอ กรุณาตรวจสอบอุปกรณ์เดียว.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "อุปกรณ์ BitBox ไม่ได้พบ.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "ประเภทการเชื่อมต่อไม่เริ่มต้น.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "อุปกรณ์ไม่ขาย กรุณาเสร็จสิ้นขั้นตอนราคาแรก.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "ค้นหาการเชื่อมต่อที่ปลอดภัย กรุณาลองอีกครั้ง.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "เวลาทํางาน กรุณาลองอีกครั้ง.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "เก็บไปยังอุปกรณ์ BitBox โปรดตรวจสอบการเชื่อมต่อของคุณ.",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "การตอบสนองจากอุปกรณ์ BitBox กรุณาลองอีกครั้ง.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "ตรวจสอบ กรุณาลองอีกครั้ง.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "อุปกรณ์ปลดล็อค BitBox",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "หน้าจอ",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "การนําเข้า BitBox",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionUnlockDeviceButton": "อุปกรณ์ปลดล็อค",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "เริ่มต้นคู่",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "เริ่มต้น",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "เริ่มต้น",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionUnlockDeviceProcessing": "ปลดล็อคอุปกรณ์",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "อุปกรณ์",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "การนําเข้ากระเป๋าสตางค์",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionVerifyAddressProcessing": "แสดงที่อยู่บน BitBox ...",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "อุปกรณ์ปลดล็อค ประสบความสําเร็จ",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "อุปกรณ์คู่ประสบความสําเร็จ",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "กระเป๋าสตางค์นําเข้า",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "การทําธุรกรรมที่ประสบความสําเร็จ",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "ที่อยู่",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "อุปกรณ์ BitBox ได้ปลดล็อคและพร้อมที่จะใช้งาน.",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "อุปกรณ์ BitBox มีราคาที่แข่งขันและพร้อมที่จะใช้งาน.",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "กล่องจดหมายของคุณได้รับการนําเข้าได้ประสบความสําเร็จ.",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "การทําธุรกรรมของคุณถูกลงทะเบียน.",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "ที่อยู่ที่ได้รับการยืนยันบนอุปกรณ์ BitBox.",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "โปรดป้อนรหัสผ่านของคุณบนอุปกรณ์ BitBox ...",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "โปรดตรวจสอบรหัสราคาบนโทรศัพท์มือถือของคุณ ...",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "การตั้งค่านาฬิกาของคุณเท่านั้น ...",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "โปรดยืนยันการทําธุรกรรมบนอุปกรณ์ BitBox...",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "โปรดยืนยันที่อยู่บนโทรศัพท์มือถือ.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "เชื่อมต่อโทรศัพท์มือถือ",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "การสแกนสําหรับอุปกรณ์",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "เชื่อมต่อ BitBox",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "รหัส",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "ใส่รหัสผ่าน",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenActionFailed": "{action} บ้าน",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "ให้แน่ใจว่า BitBox02 ปลดล็อคและเชื่อมต่อกับ USB.",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "กําลังมองหาอุปกรณ์ BitBox...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "ระบบเชื่อมต่อที่ปลอดภัย ...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "ระบุรหัสนี้ตรงกับหน้าจอ BitBox02 จากนั้นยืนยันบนอุปกรณ์.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "กรุณาใส่รหัสผ่านบนหน้าจอ.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "การเปรียบเทียบนี้กับหน้าจอ BitBox02",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "ความผิดพลาดที่เป็นที่รู้จัก",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "รอการยืนยันใน BitBox02 ...",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "ที่อยู่:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "โปรดตรวจสอบที่อยู่นี้บนโทรศัพท์มือถือ",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "เลือกกระเป๋าสตางค์ ประเภท",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "ข้อควรระวัง - แนะนํา",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "พระราชวัง (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nesed-in",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "BitBox02 ปัญหา",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "ก่อนอื่นให้แน่ใจว่าอุปกรณ์ BitBox02 เชื่อมต่อกับโทรศัพท์ USB หากอุปกรณ์ของคุณยังคงไม่ได้เชื่อมต่อกับแอป, ลองต่อไปนี้:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "ตรวจสอบให้แน่ใจว่าคุณติดตั้งเฟิร์มแวร์ล่าสุดบน BitBox.",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "ตรวจสอบให้แน่ใจว่าโทรศัพท์ USB ได้เปิดใช้งาน.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "เริ่มต้นอุปกรณ์ BitBox02 โดยถอดปลั๊กและเชื่อมต่อ.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "ลองอีกครั้ง",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "การจัดการ",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "ต้องการความช่วยเหลือ?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "นําเข้าและส่งออก",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerVerifyTitle": "ระบุที่อยู่บน Ledger",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "เริ่มต้น",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerSignButton": "เริ่มต้น",
+  "@ledgerSignButton": {
+    "description": "Button label to start signing transaction with Ledger"
+  },
+  "ledgerProcessingImport": "การนําเข้ากระเป๋าสตางค์",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingVerify": "แสดงที่อยู่บน LED...",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "กระเป๋าสตางค์นําเข้า",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "การทําธุรกรรมที่ประสบความสําเร็จ",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "ระบุที่อยู่บนไฟ LED ...",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "กระเป๋า LED ของคุณได้รับการนําเข้าได้ประสบความสําเร็จ.",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "การทําธุรกรรมของคุณถูกลงทะเบียน.",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "ที่อยู่ที่ได้รับการยืนยันบนอุปกรณ์ LED ของคุณ.",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "การตั้งค่านาฬิกาของคุณเท่านั้น ...",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "โปรดยืนยันการทําธุรกรรมบนอุปกรณ์ LED ของคุณ ...",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "โปรดยืนยันที่อยู่บนอุปกรณ์ LED ของคุณ.",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "เชื่อมต่ออุปกรณ์ LED ของคุณ",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "การสแกนสําหรับอุปกรณ์",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "เชื่อมต่อ {deviceName}",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} บ้าน",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "ให้แน่ใจว่า LED ของคุณถูกปลดล็อคด้วยแอพ Bitcoin และ Bluetooth.",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidUsb": "ตรวจสอบให้แน่ใจของคุณ ไฟ LED ถูกปลดล็อคกับแอป Bitcoin เปิดและเชื่อมต่อกับ USB.",
+  "@ledgerInstructionsAndroidUsb": {
+    "description": "Connection instructions for Android devices (USB only)"
+  },
+  "ledgerInstructionsAndroidDual": "ให้แน่ใจว่า LED ของคุณถูกปลดล็อคด้วยแอพ Bitcoin และ Bluetooth.",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "กําลังมองหาอุปกรณ์ LED บริเวณใกล้เคียง ...",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "ระบบเชื่อมต่อที่ปลอดภัย ...",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "ต้องมีสิทธิ์ Bluetooth เพื่อเชื่อมต่อกับอุปกรณ์ Ledger",
+  "ledgerErrorBluetoothUnavailable": "ไม่สามารถใช้งาน Bluetooth ได้ กรุณาเปิด Bluetooth แล้วลองใหม่อีกครั้ง",
+  "ledgerErrorNoDevicesFound": "ไม่พบอุปกรณ์ Ledger โปรดตรวจสอบว่าอุปกรณ์ของคุณเปิดอยู่และเปิดใช้งาน Bluetooth แล้ว",
+  "ledgerErrorMultipleDevicesFound": "พบอุปกรณ์ Ledger หลายเครื่อง โปรดตรวจสอบว่ามีอุปกรณ์เพียงเครื่องเดียวอยู่ใกล้ๆ",
+  "ledgerErrorDeviceNotFound": "ไม่พบอุปกรณ์ Ledger",
+  "ledgerErrorDeviceMismatch": "ตรวจพบอุปกรณ์ไม่ตรงกัน",
+  "ledgerErrorInvalidPsbt": "ตรวจพบรูปแบบ PSBT ที่ไม่ถูกต้อง",
+  "ledgerErrorMissingDerivationPath": "ต้องระบุเส้นทางการอนุพันธ์",
+  "ledgerErrorMissingScriptType": "ต้องระบุประเภทสคริปต์",
+  "ledgerErrorDeviceBusy": "โปรแกรมอื่นกำลังใช้งาน Ledger ของคุณ โปรดปิดโปรแกรมนั้น (เช่น Ledger Live) แล้วลองอีกครั้ง",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "ไม่มีการเชื่อมต่อ LED",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "การทําธุรกรรมจะถูกปฏิเสธโดยผู้ใช้บนอุปกรณ์ LED.",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "อุปกรณ์ LED เป็นล็อค โปรดปลดล็อคอุปกรณ์และลองอีกครั้ง.",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "กรุณาเปิดแอป Bitcoin บนอุปกรณ์ LED ของคุณและลองอีกครั้ง.",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "PSBT จําเป็นต้องลงทะเบียน",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "ที่อยู่ที่จําเป็นสําหรับการตรวจสอบ",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "ลองอีกครั้ง",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "การจัดการ",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "ต้องการความช่วยเหลือ?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "ที่อยู่:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "ข้อควรระวัง - แนะนํา",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "พระราชวัง (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nesed-in",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "ระยะห่าง (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - รูปแบบเก่า",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerWalletTypeSelectTitle": "เลือกกระเป๋าสตางค์ ประเภท",
+  "@ledgerWalletTypeSelectTitle": {
+    "description": "Title for wallet type selection modal"
+  },
+  "ledgerHelpTitle": "ไฟ LED แก้ไขปัญหา",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "ครั้งแรกให้แน่ใจว่าอุปกรณ์ LED ของคุณถูกปลดล็อคและแอป Bitcoin จะเปิด หากอุปกรณ์ของคุณยังคงไม่ได้เชื่อมต่อกับแอป, ลองต่อไปนี้:",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "ตรวจสอบอุปกรณ์ LED ของคุณ.",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "ตรวจสอบโทรศัพท์ของคุณมีบลูทู ธ และได้รับอนุญาต.",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "ตรวจสอบให้แน่ใจว่า Ledger ของคุณมีบลูทู ธ.",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "ตรวจสอบให้แน่ใจว่าคุณติดตั้งเวอร์ชันล่าสุดของแอป Bitcoin จาก Ledger Live.",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep5": "ตรวจสอบให้แน่ใจของคุณ อุปกรณ์ LED ใช้เฟิร์มแวร์ล่าสุด, คุณสามารถอัปเดตเฟิร์มแวร์โดยใช้แอป LED เดสก์ท็อปสด.",
+  "@ledgerHelpStep5": {
+    "description": "Fifth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "จำเป็นต้องได้รับสิทธิ์ Bluetooth เพื่อเชื่อมต่อกับ BitBox02 Nova ของคุณ",
+  "bitboxErrorBluetoothUnavailable": "ไม่สามารถใช้งาน Bluetooth ได้ กรุณาเปิด Bluetooth แล้วลองใหม่อีกครั้ง",
+  "bitboxErrorNoBleDevicesFound": "ไม่พบ BitBox02 Nova ในบริเวณใกล้เคียง กรุณาตรวจสอบ Bluetooth แล้วลองใหม่อีกครั้ง",
+  "bitboxErrorMultipleBleDevicesFound": "พบอุปกรณ์ BitBox02 Nova หลายเครื่อง กรุณาเก็บไว้ใกล้ตัวเพียงเครื่องเดียวแล้วลองใหม่อีกครั้ง",
+  "bitboxErrorOperationFailed": "การดำเนินการของ BitBox ล้มเหลว กรุณาลองใหม่อีกครั้ง",
+  "bitboxScreenConnectSubtextBluetooth": "ตรวจสอบให้แน่ใจว่า BitBox02 Nova ของคุณปลดล็อกอยู่และเปิดใช้งาน Bluetooth แล้ว",
+  "bitboxScreenScanningSubtextBluetooth": "กำลังค้นหา BitBox02 Nova ของคุณในบริเวณใกล้เคียง...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "การแก้ไขปัญหา BitBox02 Nova",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "หากอุปกรณ์ของคุณยังไม่สามารถเชื่อมต่อกับแอปได้ ให้ลองทำตามขั้นตอนต่อไปนี้:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "ตรวจสอบให้แน่ใจว่าเปิด Bluetooth และอนุญาตให้แอปนี้ใช้งานแล้ว",
+  "bitboxScreenTroubleshootingBluetoothStep2": "ตรวจสอบให้แน่ใจว่าเปิดใช้งาน Bluetooth บน BitBox02 Nova ของคุณแล้ว",
+  "bitboxScreenTroubleshootingBluetoothStep3": "รีสตาร์ท BitBox02 Nova ของคุณแล้วลองเชื่อมต่อใหม่อีกครั้ง",
   "deleteAccountConfirmationTitle": "Delete Account",
   "deleteAccountConfirmationDescription": "การดำเนินการนี้จะส่งคำขอลบบัญชีไปยังทีมสนับสนุนของเรา บัญชีของคุณจะถูกลบภายใน 5 วันทำการ",
   "deleteAccountConfirmationCancel": "Cancel",

@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "ยอดที่คาดว่าจะเข้ากระเป๋าปลายทาง",
-  "paymentAmountRequestedNotReceived": "จำนวนที่ขอ · ยังไม่ได้รับ",
-  "paymentAmountUnfunded": "ยังไม่ได้รับเงิน",
   "transactionDetailLabelTransactionFee": "ค่าธรรมเนียม",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
@@ -9,10 +6,6 @@
   "transactionSwapDescLnSendPending": "บันทึกของคุณได้รับการเริ่มต้น เราออกอากาศในการทําธุรกรรมของโซ่เพื่อล็อคเงินของคุณ.",
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
-  },
-  "transactionNoteHint": "หมายเหตุ",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionLabelPreimage": "วัน",
   "@transactionLabelPreimage": {
@@ -38,10 +31,6 @@
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
   },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
   "transactionNetworkLightning": "ฟ้าผ่า",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
@@ -57,10 +46,6 @@
   "transactionStatusSwapExpired": "วันหมดอายุ",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
-  },
-  "transactionFilterBuy": "ซื้อ",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "coreWalletTransactionStatusPending": "สิ้นสุด",
   "@coreWalletTransactionStatusPending": {
@@ -102,17 +87,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "รหัสการโอน",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "ทั้งหมด",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "จํานวน",
   "@transactionDetailLabelAmountReceived": {
@@ -125,10 +102,6 @@
   "coreSwapsLnSendPaid": "ใบแจ้งหนี้จะชําระเงินหลังจากชําระเงิน.",
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
-  },
-  "transactionDetailAccelerate": "เร่ง",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
   "transactionDetailLabelPayjoinExpired": "วันหมดอายุ",
   "@transactionDetailLabelPayjoinExpired": {
@@ -170,10 +143,6 @@
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
   },
-  "transactionNoteAddTitle": "เพิ่มหมายเหตุ",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
   "transactionDetailLabelPayjoinCompleted": "สมบูรณ์",
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
@@ -213,10 +182,6 @@
   "transactionDetailLabelExchangeRate": "อัตราแลกเปลี่ยน",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "สิ้นสุด",
   "@coreSwapsStatusPending": {
@@ -277,10 +242,6 @@
   "transactionPayjoinSendWithout": "ชําระเงิน",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionFilterPayjoin": "ชําระเงิน",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "สปินจะเสร็จสมบูรณ์.",
   "@coreSwapsLnSendCanCoop": {
@@ -358,10 +319,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "เพิ่มหมายเหตุ",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
   "transactionDetailLabelPayinMethod": "วิธีการชําระเงิน",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
@@ -390,10 +347,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "ความคืบหน้า",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "ชื่อ",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -402,12 +355,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "ประวัติธุรกรรม",
   "exportTransactionsDescription": "ส่งออกธุรกรรมทั้งหมดของกระเป๋าเงิน (Bitcoin, Liquid, Lightning และ swaps) เป็นไฟล์ CSV เลือกกรองตามช่วงวันที่ได้",
-  "exportTransactionsStartDate": "วันที่เริ่มต้น",
-  "exportTransactionsEndDate": "วันที่สิ้นสุด",
-  "exportTransactionsAnyDate": "ใดๆ",
-  "exportTransactionsButton": "ส่งออก CSV",
   "exportTransactionsSuccess": "ส่งออกธุรกรรมสำเร็จ",
   "exportTransactionsEmpty": "ไม่มีธุรกรรมให้ส่งออกในช่วงที่เลือก",
   "exportTransactionsError": "ส่งออกธุรกรรมไม่สำเร็จ",
@@ -438,10 +386,6 @@
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
   },
-  "transactionStatusPending": "สิ้นสุด",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionLabelSendNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
@@ -461,10 +405,6 @@
   "coreSwapsStatusFailed": "บ้าน",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "ขาย",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "Swap ออนเชนอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์ เนื่องจากเวลาในการยืนยันของบล็อกเชน",
   "@transactionSwapInfoChainDelay": {
@@ -575,17 +515,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "transactionFilterSend": "ส่ง",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "โค้ดพร้อมที่จะเรียกร้อง.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
-  },
-  "transactionDetailTitle": "รายละเอียด",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
   },
   "transactionDetailLabelCompletedAt": "เสร็จสมบูรณ์",
   "@transactionDetailLabelCompletedAt": {
@@ -612,9 +544,7 @@
   "transactionViewerTitle": "รหัสธุรกรรม",
   "viewerCopyLink": "คัดลอกลิงก์",
   "coreSwapsStatusRefunded": "คืนเงินแล้ว",
-  "payViewReceipt": "ดูใบเสร็จ",
   "transactionFilterWithdraw": "ถอนเงิน",
-  "transactionFilterPay": "จ่ายเงิน",
   "transactionFilterFunding": "เติมเงิน",
   "transactionFilterReward": "รางวัล",
   "transactionFilterRefund": "คืนเงิน",
@@ -641,39 +571,6 @@
   "transactionLabelLimitReached": "คุณสามารถมีป้ายกำกับได้สูงสุด 10 รายการ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
-  "paymentTitleBuy": "ซื้อ",
-  "paymentTitleSell": "ขาย",
-  "paymentTitlePay": "จ่ายเงิน",
-  "txDetailsTransfer": "รายละเอียดการโอน",
-  "txDetailsTransferRefunded": "คืนเงินการโอนแล้ว",
-  "txDetailsRefund": "คืนเงิน",
-  "txDetailsLightningReceive": "รับผ่าน Lightning",
-  "txDetailsShare": "แชร์",
-  "txDetailsCopy": "คัดลอก",
-  "txDetailsSave": "บันทึก",
-  "txDetailsLoading": "กำลังโหลด",
-  "txDetailsLightningInvoice": "ใบแจ้งหนี้",
-  "txDetailsTotalFees": "ค่าธรรมเนียม",
-  "txDetailsStatusTitle": "สถานะธุรกรรม",
-  "txDetailsDate": "วันที่",
-  "txDetailsBitcoinPayment": "การชำระด้วยบิตคอยน์",
-  "txDetailsLiquidPayment": "การชำระผ่าน Liquid",
-  "txDetailsIncomingPayment": "การชำระเงินขาเข้า",
-  "txDetailsSent": "ส่งแล้ว",
-  "txDetailsReceived": "ได้รับแล้ว",
-  "txDetailsLightningPayment": "การชำระผ่าน Lightning",
-  "txDetailsSentViaLightning": "ส่งผ่าน Lightning แล้ว",
-  "txDetailsPayjoinRequest": "คำขอ Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin หยุดชั่วคราว",
-  "txDetailsPayjoinExpired": "คำขอ Payjoin หมดอายุ",
-  "txDetailsPayjoinSent": "ส่งผ่าน Payjoin แล้ว",
-  "txDetailsPayjoinReceived": "ได้รับผ่าน Payjoin แล้ว",
-  "txDetailsBitcoinPurchase": "ซื้อบิตคอยน์",
-  "txDetailsBitcoinBuyExpired": "คำสั่งซื้อบิตคอยน์หมดอายุ",
-  "txDetailsBoughtBitcoin": "ซื้อบิตคอยน์แล้ว",
-  "txDetailsBitcoinSale": "ขายบิตคอยน์",
-  "txDetailsSoldBitcoin": "ขายบิตคอยน์แล้ว",
-  "txDetailsExchangeOrder": "คำสั่งแลกเปลี่ยน",
   "txDetailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
   "txDetailsDestinationCredit": "เข้ากระเป๋าปลายทางแล้ว",
   "txDetailsDestinationQuoteRefundPending": "ยอดปลายทางที่เสนอเดิม · รอคืนเงิน",
@@ -683,37 +580,5 @@
   "txDetailsRequested": "ยอดที่ขอ",
   "txDetailsRequestExpired": "ยอดที่ขอ · หมดอายุและยังไม่ได้รับ",
   "txDetailsNotFundedExpired": "ยังไม่ได้เติมเงิน · หมดอายุ",
-  "txDetailsPayWith": "ชำระด้วย",
-  "txDetailsRetryClaim": "ลองรับเงินอีกครั้ง",
-  "txDetailsRetryRefund": "ลองคืนเงินอีกครั้ง",
-  "txDetailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
-  "txDetailsPayjoinUri": "URI ของ Payjoin",
-  "txDetailsOrderId": "รหัสคำสั่ง",
-  "txDetailsFeeDetails": "รายละเอียดค่าธรรมเนียม",
-  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการล็อก",
-  "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
-  "txDetailsRefundFeeExplanation": "การคืนเงินมีเพียงค่าธรรมเนียมเครือข่ายสำหรับการล็อกและการคืนเงินเท่านั้น",
-  "txDetailsDestinationQuote": "ยอดปลายทางที่เสนอเดิม",
-  "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
-  "txDetailsFromWallet": "จาก {wallet}",
-  "txDetailsOriginalFunding": "เงินทุนเดิม",
-  "txDetailsRecipientAmount": "ยอดของผู้รับ",
-  "txDetailsFees": "ค่าธรรมเนียม",
-  "txDetailsEstimatedTotalFees": "ค่าธรรมเนียมรวมโดยประมาณ",
-  "txDetailsTotalDebit": "ยอดหักรวม",
-  "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
-  "txDetailsLockupAmount": "จำนวนที่ถูกล็อก",
-  "txDetailsUnconfidentialAddress": "ที่อยู่แบบไม่เป็นความลับ",
-  "txDetailsFeeAdjustment": "การปรับค่าธรรมเนียม",
-  "activityTitle": "กิจกรรม",
-  "activityFilters": "ตัวกรอง",
-  "activityWallet": "กิจกรรมกระเป๋าเงิน",
-  "activityOrders": "คำสั่งแลกเปลี่ยน",
-  "activityEmptyTitle": "ยังไม่มีกิจกรรม",
-  "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
-  "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
-  "activityReset": "รีเซ็ต",
-  "activityApply": "นำไปใช้",
-  "activityReceive": "รับ",
-  "activityExchangeRail": "บริการซื้อขาย"
+  "activityApply": "นำไปใช้"
 }

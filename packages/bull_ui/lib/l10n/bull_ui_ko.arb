@@ -790,11 +790,918 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
+  "receiveBitcoin": "비트 코인",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveAmountPrompt": "얼마를 받으시겠어요?",
+  "receiveContinue": "계속하기",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "더 많은 옵션",
+  "receiveNewAddress": "새 주소",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "주소 #{index}",
+  "receiveAddAmount": "금액 추가",
+  "receiveEdit": "편집",
+  "receiveRequestAmount": "금액 요청",
+  "receiveDone": "완료",
+  "receiveQrCode": "QR 코드",
+  "invoiceViewerTitle": "인보이스",
+  "receiveCopyAddress": "주소 복사",
+  "receiveCopyInvoice": "인보이스 복사",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "receiveTotalFee": "총 비용",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "스왑 수수료",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "네트워크 수수료",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "네트워크 요금",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "서버 네트워크 요금",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "이 요금은 전송된 금액에서 공제됩니다",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "스왑 ID",
+  "swapTransferTitle": "스왑",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "결제는 Liquid L-BTC로 전환됩니다(BTC 아님). 자세히 알아보기.",
+  "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin 위험 고지 열기",
+  "liquidRiskDisclosureTitle": "Instant Payment Wallet Liquid Bitcoin 위험 고지",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "옵션 접기",
   "merchantMapFilterTooltip": "카테고리별로 장소 필터링",
   "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
   "importMnemonicLegacy": "Legacy",
+  "receiveNoteErrorTooLong": "메모는 {max}자 이하여야 합니다",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "메모에 {character} 문자를 사용할 수 없습니다",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "메모에는 줄바꿈이나 탭을 사용할 수 없습니다",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "활동",
+  "activityFilters": "필터",
+  "transactionListNoTransactions": "아직 거래 없음.",
+  "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
+  "activityEmptyTitle": "아직 활동이 없어요",
+  "activityEmptyBody": "보낸 결제와 받은 결제, 거래소 주문이 여기에 표시돼요.",
+  "activityReceive": "받기",
+  "activityEmptyBuy": "Bitcoin 구매",
+  "activityWallet": "지갑 활동",
+  "activityOrders": "거래소 주문",
+  "activityReset": "초기화",
+  "transactionFilterAll": "모든 것",
+  "transactionFilterTransfer": "스왑",
+  "transactionFilterPayjoin": "지불조인",
+  "transactionFilterBuy": "구매하기",
+  "transactionFilterWithdraw": "출금",
+  "transactionFilterPay": "결제",
+  "transactionFilterFunding": "입금",
+  "transactionFilterReward": "보상",
+  "transactionFilterRefund": "환불",
+  "txDetailsReceived": "받음",
+  "txDetailsSent": "보냄",
+  "txDetailsBoughtBitcoin": "비트코인 구매 완료",
+  "txDetailsSoldBitcoin": "비트코인 판매 완료",
+  "txDetailsLightningPayment": "라이트닝 결제",
+  "activityExchangeRail": "거래소",
+  "coreSwapsStatusRefunded": "환불됨",
+  "transactionStatusInProgress": "진행 중",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "transactionHistoryTitle": "거래 내역",
+  "exportTransactionsStartDate": "시작일",
+  "exportTransactionsEndDate": "종료일",
+  "exportTransactionsAnyDate": "전체",
+  "exportTransactionsButton": "CSV 내보내기",
+  "payViewReceipt": "영수증 보기",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin 거래 ID",
+  "transactionDetailLabelFromWallet": "지갑에서",
+  "transactionDetailLabelLiquidTxId": "액체 거래 ID",
+  "transactionDetailLabelOrderNumber": "주문 번호",
+  "transactionDetailLabelOrderType": "주문 유형",
+  "transactionDetailLabelPayinAmount": "Payin 금액",
+  "transactionDetailLabelPayinMethod": "Payin 방법",
+  "transactionDetailLabelPayinStatus": "Payin 상태",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin 수수료 기여분",
+  "transactionDetailLabelPayjoinStatus": "Payjoin 상태",
+  "transactionDetailLabelPaymentDescription": "결제 설명",
+  "transactionDetailLabelPayoutMethod": "Payout 방법",
+  "transactionDetailLabelPayoutStatus": "Payout 상태",
+  "transactionDetailLabelStatus": "주요연혁",
+  "transactionDetailLabelToWallet": "지갑에",
+  "transactionDetailTitle": "거래내역",
+  "transactionOrderLabelOriginCedula": "근원 Cedula",
+  "transactionOrderLabelOriginName": "근원 이름",
+  "transactionOrderLabelReferenceNumber": "참고 번호",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin은 개인정보 보호를 강화하기 위해 결제에 귀하의 코인 하나를 추가 입력으로 더합니다. 추가된 입력에 대한 채굴 수수료는 받는 금액에서 차감됩니다 (BIP78).",
+  "txDetailsAskAboutOrder": "이 주문에 대해 문의하기",
+  "txDetailsBitcoinBuyExpired": "비트코인 구매 만료",
+  "txDetailsBitcoinPayment": "비트코인 결제",
+  "txDetailsBitcoinPurchase": "비트코인 구매",
+  "txDetailsBitcoinSale": "비트코인 판매",
+  "txDetailsDate": "날짜",
+  "txDetailsDestinationQuote": "대상 지갑의 최초 견적",
+  "txDetailsEstimatedTotalFees": "예상 총 수수료",
+  "txDetailsExchangeOrder": "거래소 주문",
+  "txDetailsFeeAdjustment": "수수료 조정",
+  "txDetailsFees": "수수료",
+  "txDetailsFromWallet": "{wallet}에서",
+  "txDetailsIncomingPayment": "받는 결제",
+  "txDetailsLightningReceive": "Lightning 받기",
+  "txDetailsLiquidPayment": "리퀴드 결제",
+  "txDetailsLockupAmount": "잠긴 금액",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsOrderId": "주문 ID",
+  "txDetailsOriginalFunding": "최초 자금",
+  "txDetailsPayWith": "결제 수단",
+  "txDetailsPayjoinExpired": "Payjoin 요청 만료",
+  "txDetailsPayjoinPaused": "Payjoin 일시 중지",
+  "txDetailsPayjoinReceived": "Payjoin으로 받음",
+  "txDetailsPayjoinRequest": "Payjoin 요청",
+  "txDetailsPayjoinSent": "Payjoin으로 보냄",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "받는 사람의 금액",
+  "txDetailsRefund": "환불",
+  "txDetailsRefundCredit": "환불 입금액",
+  "txDetailsRefundFeeExplanation": "환불에는 잠금 및 환불 네트워크 수수료만 발생했습니다.",
+  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
+  "txDetailsRetryClaim": "수령 다시 시도",
+  "txDetailsRetryRefund": "환불 다시 시도",
+  "txDetailsSave": "저장",
+  "txDetailsSentViaLightning": "라이트닝으로 보냄",
+  "txDetailsStatusTitle": "거래 상태",
+  "txDetailsTotalDebit": "총 출금액",
+  "txDetailsTransfer": "이체 세부 정보",
+  "txDetailsTransferRefunded": "이체 환불됨",
+  "txDetailsUnconfidentialAddress": "비기밀 주소",
+  "transactionDetailsRetry": "다시 시도",
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "paymentTitleBuy": "구매하기",
+  "paymentTitlePay": "결제",
+  "paymentAmountExpectedCredit": "대상 지갑에 입금될 예상 금액",
+  "txDetailsDestinationQuoteRefundPending": "대상 지갑의 최초 견적 · 환불 대기 중",
+  "paymentAmountRequestedNotReceived": "요청 금액 · 미수신",
+  "txDetailsRequested": "요청 금액",
+  "txDetailsNotFundedExpired": "미입금 · 만료",
+  "paymentAmountUnfunded": "자금 미입금",
+  "swapSettingsAutoSwap": "자동 스왑",
+  "autoswapTargetBalanceLabel": "목표 즉시 지갑 잔액",
+  "autoswapBaseBalanceInfoText": "즉시 지불 지갑 잔액은 autoswap 후에 이 표적 균형에 돌려보낼 것입니다.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "최대 즉시 지갑 잔액",
+  "autoswapTriggerAtBalanceInfoText": "Autoswap은 잔액이 최대 잔액 위에 올라갈 때 트리거됩니다.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "최대 스왑 수수료",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "총 스왑 수수료가 설정한 비율보다 높으면 자동 스왑이 차단됩니다",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "비트코인 지갑",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Bitcoin 지갑 선택 *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Bitcoin 지갑이 전송 된 자금을받을 수 있음을 선택하십시오 (필수)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "최소 잔량 임계 값은 {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "최소 잔량 임계 값은 {amount} sats",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "최대 균형은 적어도 2x 목표 균형이어야 합니다",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "최대 요금 임계 값은 {threshold} %",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsAutoSwapDescription": "잔액이 커지면 Instant(Liquid)에서 비트코인으로 자금을 옮깁니다",
+  "autoswapSettingsTitle": "자동 스왑 설정",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} 초과 → {target} 유지 · 최대 {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Bitcoin 지갑 선택",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "경로 설정",
+  "swapSettingsProviderOverride": "제공업체 지정",
+  "swapSettingsRecovery": "복구",
+  "swapSettingsRecover": "스왑 복구",
+  "swapRestoreTitle": "스왑 복구",
+  "swapRestoreNoSwaps": "복구할 스왑을 찾지 못했습니다",
+  "swapRestoreActionable": "{count, plural, other{복구를 시도할 수 있는 스왑이 {count}건 있습니다. 이미 종료 상태일 수 있으니 참고하세요.}}",
+  "swapRestoreRecoverableSection": "복구 가능",
+  "swapRestoreAllSection": "전체 스왑",
+  "swapRestoreKindLightningSend": "Lightning 보내기",
+  "swapRestoreKindLightningReceive": "Lightning 받기",
+  "swapRestoreKindCrossChain": "크로스체인",
+  "swapRescueTitle": "스왑 구제",
+  "swapRescueCreatedLabel": "생성일",
+  "swapRescueTransferId": "이체 ID",
+  "swapRescueIdLabel": "스왑 ID",
+  "swapRescueTypeLabel": "유형",
+  "swapRescueTransferStatus": "이체 상태",
+  "swapRescueStatusLabel": "상태",
+  "swapRescueRouteLabel": "경로",
+  "swapRescueWalletLabel": "복구할 지갑",
+  "swapRescueWalletHint": "지갑 선택",
+  "swapRescueButton": "복구",
+  "swapConfirmTransferTitle": "스왑 확인",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "외부 스왑",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "내부 스왑",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "예상 입금액",
+  "coreScreensToLabel": "으로",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "수수료",
+  "swapContinueButton": "계속하기",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "다시 시도",
+  "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요.",
+  "swapReceiveExactAmountLabel": "정확한 금액",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "금액에서 수수료",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "고급 옵션",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee 활성화",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "동전을 수동으로",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "내 계정",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "스왑할 출처 지갑을 선택해 주세요",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "으로",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "스왑할 대상 지갑을 선택해 주세요",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "유효한 균형",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "최대",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "외부 지갑 주소를 입력하십시오",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "지갑을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.",
+  "swapInsufficientFunds": "잔액 부족",
+  "swapErrorAmountBelowMinimum": "금액은 최소 스왑 금액 이하입니다. {min} sats",
+  "swapErrorAmountAboveMaximum": "금액은 최대 스왑 금액을 초과합니다: {max} sats",
+  "psbtFlowDone": "나는",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC로 서명",
+  "bitboxErrorPermissionDenied": "USB 권한은 BitBox 장치에 연결해야 합니다.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "BitBox 장치가 없습니다. 장치가 전원을 켜고 USB를 통해 연결되도록하십시오.",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "발견되는 다수 BitBox 장치. 한 기기만 연결됩니다.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "BitBox 장치가 없습니다.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "연결 유형은 초기화되지 않습니다.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "결합되지 않는 장치. 페어링 프로세스를 먼저 완료하십시오.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "보안 연결을 설정하는 실패. 다시 시도하십시오.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "가동 시간. 다시 시도하십시오.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorInvalidResponse": "BitBox 장치에서 잘못된 응답. 다시 시도하십시오.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "운영이 취소되었습니다. 다시 시도하십시오.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "BitBox 장치 잠금 해제",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "쌍 BitBox 장치",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "BitBox 지갑 가져 오기",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionVerifyAddressTitle": "BitBox에 주소 확인",
+  "@bitboxActionVerifyAddressTitle": {
+    "description": "Title for verify address action"
+  },
+  "bitboxActionPairDeviceButton": "페어링 시작",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "시작하기",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionUnlockDeviceProcessing": "잠금 장치",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionImportWalletProcessing": "수입 지갑",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionVerifyAddressProcessing": "BitBox에 주소 표시 ...",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "장치 Unlocked 감사합니다",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "결합된 장치",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "지갑은 성공적으로 수입",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "거래가 성공적으로 서명했습니다",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "BitBox 장치는 이제 잠금 해제하고 사용할 준비가되어 있습니다.",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "BitBox 장치는 이제 페어링하고 사용할 준비가되어 있습니다.",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "BitBox 지갑은 성공적으로 수입되었습니다.",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "거래가 성공적으로 체결되었습니다.",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "주소는 BitBox 장치에서 확인되었습니다.",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "BitBox 장치에서 암호를 입력하십시오 ...",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "BitBox 장치에서 페어링 코드를 확인하십시오 ...",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "시계 전용 지갑을 설정 ...",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "BitBox 장치에서 거래를 확인하십시오 ...",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "BitBox 장치에서 주소를 확인하십시오.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "BitBox 장치 연결",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "장치 스캔",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "BitBox에 연결",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "페어링 코드",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "비밀번호",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenActionFailed": "{action} 실패",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "BitBox02가 잠금 해제되고 USB를 통해 연결되도록하십시오.",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "BitBox 장치를 찾고 ...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "보안 연결 설정 ...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "이 코드는 BitBox02 화면과 일치하여 장치를 확인합니다.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "BitBox 장치에서 비밀번호를 계속 입력하세요.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "BitBox02 화면에 이 주소를 비교",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "Unknown 오류가 발생했습니다",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "BitBox02에 대한 확인을 기다리고 ...",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "인증:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "BitBox 장치에서 이 주소를 확인",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSegwitBip84": "세그먼트 (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "Native SegWit - 추천",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "배열된 Segwit (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "BitBox02 문제 해결",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "첫째로, 당신의 BitBox02 장치는 당신의 전화 USB 항구에 연결됩니다. 장치가 여전히 앱과 연결되지 않는 경우 다음을 시도하십시오",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "BitBox에 설치된 최신 펌웨어가 있습니다.",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "휴대 전화가 USB 권한이 있는지 확인하십시오.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "BitBox02 장치를 제거하고 다시 연결하여 복원하십시오.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "다시 시도",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "앱 권한 관리",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "도움이 필요하십니까?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "수입 Ledger 지갑",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerVerifyTitle": "Ledger에 주소 확인",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "시작하기",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerProcessingImport": "수입 지갑",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingVerify": "Ledger에 주소 표시 ...",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "지갑은 성공적으로 수입",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "거래가 성공적으로 서명했습니다",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "Ledger에 주소 검증 ...",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "Ledger 지갑은 성공적으로 수입되었습니다.",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "거래가 성공적으로 체결되었습니다.",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "주소는 Ledger 장치에 확인되었습니다.",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "시계 전용 지갑을 설정 ...",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "Ledger 장치에서 거래를 확인하십시오 ...",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "Ledger 장치에 주소를 확인하십시오.",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "Ledger 장치를 연결",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "장치 스캔",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "{deviceName}에 연결",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} 실패",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "Ledger가 Bitcoin 앱이 열리고 Bluetooth가 활성화되었는지 확인하십시오.",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidDual": "Ledger가 Bitcoin 앱이 열리고 Bluetooth가 활성화되었는지 확인하십시오.",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "가까운 Ledger 장치를 찾고...",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "보안 연결 설정 ...",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "Ledger 기기에 연결하려면 블루투스 권한이 필요합니다.",
+  "ledgerErrorBluetoothUnavailable": "블루투스를 사용할 수 없습니다. 블루투스를 켜고 다시 시도해 주세요.",
+  "ledgerErrorNoDevicesFound": "Ledger 기기를 찾을 수 없습니다. 기기가 켜져 있고 블루투스가 활성화되어 있는지 확인하세요.",
+  "ledgerErrorMultipleDevicesFound": "여러 개의 Ledger 기기가 발견되었습니다. 근처에 기기가 하나만 있는지 확인하세요.",
+  "ledgerErrorDeviceNotFound": "Ledger 기기를 찾을 수 없습니다.",
+  "ledgerErrorDeviceMismatch": "기기 불일치가 감지되었습니다.",
+  "ledgerErrorInvalidPsbt": "잘못된 PSBT 형식이 감지되었습니다.",
+  "ledgerErrorMissingDerivationPath": "파생 경로가 필요합니다",
+  "ledgerErrorMissingScriptType": "스크립트 유형이 필요합니다",
+  "ledgerErrorDeviceBusy": "다른 프로그램이 Ledger를 사용하고 있습니다. 해당 프로그램(예: Ledger Live)을 닫고 다시 시도하십시오.",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "사용할 수있는 Ledger 연결 없음",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "Transaction은 Ledger 장치에서 사용자에 의해 거부되었습니다.",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "Ledger 장치는 잠겨 있습니다. 기기를 잠금 해제하고 다시 시도하십시오.",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "Ledger 장치에서 Bitcoin 앱을 열고 다시 시도하십시오.",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "PSBT는 서명을 위해 요구됩니다",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "인증에 대한 문의",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "다시 시도",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "앱 권한 관리",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "도움이 필요하십니까?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "인증:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "세그먼트 (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "Native SegWit - 추천",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "배열된 Segwit (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested-in-P2SH",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "유산 (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - 이전 형식",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerHelpTitle": "Ledger 문제 해결",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "먼저, Ledger 장치를 잠금 해제하고 Bitcoin 앱이 열립니다. 장치가 여전히 앱과 연결되지 않는 경우 다음을 시도하십시오",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "Ledger 장치를 재시작하십시오.",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "휴대 전화가 Bluetooth가 켜져 있는지 확인하십시오.",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "Ledger가 Bluetooth가 켜져 있는지 확인하십시오.",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "Ledger Live에서 Bitcoin 앱의 최신 버전을 설치했는지 확인하십시오.",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "BitBox02 Nova에 연결하려면 블루투스 권한이 필요합니다.",
+  "bitboxErrorBluetoothUnavailable": "블루투스를 사용할 수 없습니다. 블루투스를 켜고 다시 시도해 주세요.",
+  "bitboxErrorNoBleDevicesFound": "근처에서 BitBox02 Nova를 찾을 수 없습니다. 블루투스를 확인하고 다시 시도해 주세요.",
+  "bitboxErrorMultipleBleDevicesFound": "여러 대의 BitBox02 Nova 기기가 발견되었습니다. 한 대만 가까이에 두고 다시 시도해 주세요.",
+  "bitboxErrorOperationFailed": "BitBox 작업에 실패했습니다. 다시 시도해 주세요.",
+  "bitboxScreenConnectSubtextBluetooth": "BitBox02 Nova의 잠금이 해제되어 있고 블루투스가 켜져 있는지 확인하세요.",
+  "bitboxScreenScanningSubtextBluetooth": "근처에서 BitBox02 Nova를 찾는 중...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "BitBox02 Nova 문제 해결",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "앱과 기기가 여전히 연결되지 않는다면 다음을 시도해 보세요:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "블루투스가 켜져 있고 이 앱에 대해 허용되어 있는지 확인하세요.",
+  "bitboxScreenTroubleshootingBluetoothStep2": "BitBox02 Nova에서 블루투스가 활성화되어 있는지 확인하세요.",
+  "bitboxScreenTroubleshootingBluetoothStep3": "BitBox02 Nova를 재시작하고 다시 연결을 시도해 보세요.",
   "deleteAccountConfirmationTitle": "Delete Account",
   "deleteAccountConfirmationDescription": "이 요청을 보내면 저희 지원팀에 계정 삭제 요청이 전달됩니다. 귀하의 계정은 5 영업일 이내에 삭제됩니다.",
   "deleteAccountConfirmationCancel": "Cancel",

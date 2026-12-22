@@ -24,18 +24,20 @@ void main() {
               localizationsDelegates: bullUiLocalizationsDelegates,
               supportedLocales: BullUiLocalizations.supportedLocales,
               home: TransactionDetailsViewPage(
-                title: pending ? 'Bitcoin transaction' : 'Liquid transaction',
+                title: TransactionDetailsTitle.kind(
+                  pending ? .bitcoinPayment : .liquidPayment,
+                ),
                 fromHistory: !pending,
                 onClose: () {},
                 onRefresh: refresh,
                 rows: [
                   TransactionDetailsTextRow(
-                    label: 'Status',
+                    label: const TransactionDetailsLabel.kind(.status),
                     value: pending ? 'Pending in the mempool' : 'Confirmed',
                   ),
-                  const TransactionDetailsTextRow(
-                    label: 'Amount',
-                    value: '10,000 sats',
+                  const TransactionDetailsAmountRow(
+                    label: TransactionDetailsLabel.kind(.payinAmount),
+                    amount: TransactionDetailsAmount.sats(10000),
                   ),
                 ],
               ),

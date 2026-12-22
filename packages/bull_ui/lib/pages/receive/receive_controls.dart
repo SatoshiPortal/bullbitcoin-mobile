@@ -75,28 +75,25 @@ class ReceiveAmountField extends StatelessWidget {
 /// (prototype `r-btc-more`): a row that opens [ReceiveAmountRequestSheet].
 class ReceiveAmountRequestRow extends StatelessWidget {
   final int? sats;
-  final String addLabel;
-  final String optionalLabel;
-  final String editLabel;
   final VoidCallback? onTap;
 
   const ReceiveAmountRequestRow({
     super.key,
     required this.sats,
-    required this.addLabel,
-    required this.optionalLabel,
-    required this.editLabel,
     required this.onTap,
   });
 
   @override
-  Widget build(BuildContext context) => BullAmountRequestField(
-    sats: sats,
-    addLabel: addLabel,
-    optionalLabel: optionalLabel,
-    editLabel: editLabel,
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullAmountRequestField(
+      sats: sats,
+      addLabel: loc.receiveAddAmount,
+      optionalLabel: loc.receiveOptional,
+      editLabel: loc.receiveEdit,
+      onTap: onTap,
+    );
+  }
 }
 
 /// Where the amount to request is typed (prototype `r-options`): a title,
@@ -109,116 +106,108 @@ class ReceiveAmountRequestSheet extends StatelessWidget {
         child: child,
       );
 
-  final String title;
   final Widget amountInput;
-  final String doneLabel;
   final VoidCallback onDone;
 
   const ReceiveAmountRequestSheet({
     super.key,
-    required this.title,
     required this.amountInput,
-    required this.doneLabel,
     required this.onDone,
   });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.page,
-      BullSpacing.xs,
-      BullSpacing.page,
-      BullSpacing.lg,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: context.bullType.sheetTitle),
-        ),
-        const Gap(BullSpacing.md),
-        amountInput,
-        const Gap(BullSpacing.md),
-        BullButton.primary(
-          label: doneLabel,
-          uppercase: true,
-          onPressed: onDone,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.xs,
+        BullSpacing.page,
+        BullSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              loc.receiveRequestAmount,
+              style: context.bullType.sheetTitle,
+            ),
+          ),
+          const Gap(BullSpacing.md),
+          amountInput,
+          const Gap(BullSpacing.md),
+          BullButton.primary(
+            label: loc.receiveDone,
+            uppercase: true,
+            onPressed: onDone,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class ReceiveInvoicePreview extends StatelessWidget {
   final String data;
-  final String title;
-  final String copyLabel;
-  final String copiedMessage;
   final String clipboardText;
 
   const ReceiveInvoicePreview({
     super.key,
     required this.data,
-    required this.title,
-    required this.copyLabel,
-    required this.copiedMessage,
     required this.clipboardText,
   });
 
   @override
-  Widget build(BuildContext context) => BullInvoiceViewer(
-    data,
-    title: title,
-    copyLabel: copyLabel,
-    copiedMessage: copiedMessage,
-    clipboardText: clipboardText,
-    style: context.bullType.body.copyWith(decorationThickness: 1.5),
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullInvoiceViewer(
+      data,
+      title: loc.invoiceViewerTitle,
+      copyLabel: loc.viewerTapToCopy,
+      copiedMessage: loc.copiedToClipboard,
+      clipboardText: clipboardText,
+      style: context.bullType.body.copyWith(decorationThickness: 1.5),
+    );
+  }
 
   static Future<void> showDetail(
     BuildContext context, {
     required String data,
-    required String title,
-    required String copyLabel,
-    required String copiedMessage,
     required String clipboardText,
-  }) => BullInvoiceViewer.showDetail(
-    context,
-    data: data,
-    title: title,
-    copyLabel: copyLabel,
-    copiedMessage: copiedMessage,
-    clipboardText: clipboardText,
-  );
+  }) {
+    final loc = BullUiLocalizations.of(context);
+    return BullInvoiceViewer.showDetail(
+      context,
+      data: data,
+      title: loc.invoiceViewerTitle,
+      copyLabel: loc.viewerTapToCopy,
+      copiedMessage: loc.copiedToClipboard,
+      clipboardText: clipboardText,
+    );
+  }
 }
 
 class ReceiveLiquidDisclosure extends StatelessWidget {
-  final String label;
-  final String semanticLabel;
-  final String title;
-  final String body;
-  final String closeLabel;
-
-  const ReceiveLiquidDisclosure({
-    super.key,
-    required this.label,
-    required this.semanticLabel,
-    required this.title,
-    required this.body,
-    required this.closeLabel,
-  });
+  const ReceiveLiquidDisclosure({super.key});
 
   @override
-  Widget build(BuildContext context) => BullDisclosureLink(
-    label: label,
-    semanticLabel: semanticLabel,
-    title: title,
-    body: body,
-    closeLabel: closeLabel,
-  );
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return BullDisclosureLink(
+      label: loc.receiveLiquidRiskDisclosureLabel,
+      semanticLabel: loc.liquidRiskDisclosureSemanticLabel,
+      title: loc.liquidRiskDisclosureTitle,
+      body: loc.liquidRiskDisclosureBody,
+      closeLabel: loc.closeDialogButton,
+    );
+  }
 }
 
-void showReceiveCopiedMessage(BuildContext context, String message) =>
-    BullSnackBar.show(context, message: message);
+void showReceiveCopiedMessage(BuildContext context, [String? message]) =>
+    BullSnackBar.show(
+      context,
+      message: message ?? BullUiLocalizations.of(context).copiedToClipboard,
+    );

@@ -168,14 +168,14 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
               destination?.amountSat ?? 0,
             )
           : kind,
+      invalidKind:
+          widget.error == null && invalid && widget.acceptedTypes.length == 1
+          ? _kind(widget.acceptedTypes.single)
+          : null,
       error:
           widget.error ??
-          (invalid
-              ? widget.acceptedTypes.length == 1
-                    ? context.loc.destinationExpectedType(
-                        _kind(widget.acceptedTypes.single),
-                      )
-                    : context.loc.sendErrorInvalidAddressOrInvoice
+          (invalid && widget.acceptedTypes.length != 1
+              ? context.loc.sendErrorInvalidAddressOrInvoice
               : null),
     );
   }

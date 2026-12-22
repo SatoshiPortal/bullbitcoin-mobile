@@ -46,18 +46,9 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
     return ReceiveQrPage(
       isLightning: lightning,
       qrPayload: state.displayQrData,
-      qrLabel: loc.receiveQrCode,
-      addressLabel: lightning ? loc.receiveInvoice : loc.receiveAddress,
       addressText: address,
-      copyAddressLabel: loc.copyDialogButton,
       address: lightning
-          ? ReceiveInvoicePreview(
-              data: address,
-              title: loc.invoiceViewerTitle,
-              copyLabel: loc.viewerTapToCopy,
-              copiedMessage: loc.copiedToClipboard,
-              clipboardText: clipboard,
-            )
+          ? ReceiveInvoicePreview(data: address, clipboardText: clipboard)
           : AddressViewer(
               address,
               clipboardText: clipboard,
@@ -68,9 +59,6 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           ReceiveInvoicePreview.showDetail(
             context,
             data: address,
-            title: loc.invoiceViewerTitle,
-            copyLabel: loc.viewerTapToCopy,
-            copiedMessage: loc.copiedToClipboard,
             clipboardText: clipboard,
           );
         } else {
@@ -87,32 +75,19 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           ReceiveAddressSheet.show(
             context,
             builder: (_) => ReceiveAddressSheet(
-              title: loc.receiveAddress,
               address: address,
-              copyLabel: loc.receiveCopyAddress,
-              copiedMessage: loc.copiedToClipboard,
               request: clipboard,
-              shareLabel: loc.detailsShare,
               onShare: AddressIdentifierSheet.shareAction(
                 context,
                 address: clipboard,
                 failureMessage: loc.oopsSomethingWentWrong,
               ),
-              explorerLabel: onExplorer == null
-                  ? null
-                  : loc.detailsViewInExplorer,
               onExplorer: onExplorer,
             ),
           );
         }
       },
       onCopyAddress: () => _copy(context, clipboard),
-      // Bitcoin and Liquid copy from the address sheet; Lightning keeps
-      // its Copy invoice button.
-      copyAddressButtonLabel: lightning ? loc.receiveCopyInvoice : null,
-      openAddressLabel: lightning ? null : loc.receiveAddress,
-      moreOptionsLabel: lightning ? null : loc.receiveMoreOptions,
-      fewerOptionsLabel: loc.receiveFewerOptions,
       optionsInitiallyExpanded:
           (state.confirmedAmountSat ?? 0) > 0 || state.confirmedNote.isNotEmpty,
       orderReview: order != null && order.order?.requiresManualReview == true
@@ -126,15 +101,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
                 state,
                 state.lightningAmountSat ?? state.confirmedAmountSat ?? 0,
               ),
-              amountLabel: loc.amountLabel,
               fees: _optionalAmount(state, state.lightningFeeSat),
-              feesLabel: loc.receiveFees,
               net: _optionalAmount(state, state.lightningReceivedSat),
-              netLabel: loc.receiveYouReceive,
-              editLabel: loc.receiveEditAmount,
-              editShortLabel: loc.receiveEdit,
-              feeDetailsLabel: loc.receiveFeeDetails,
-              noteLabel: loc.receiveMessage,
               note: state.confirmedNote,
             )
           : null,
@@ -147,13 +115,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
         ),
       ),
       disclosure: state.wallet?.isLiquid == true
-          ? ReceiveLiquidDisclosure(
-              label: loc.receiveLiquidRiskDisclosureLabel,
-              semanticLabel: loc.liquidRiskDisclosureSemanticLabel,
-              title: loc.liquidRiskDisclosureTitle,
-              body: loc.liquidRiskDisclosureBody,
-              closeLabel: loc.closeDialogButton,
-            )
+          ? const ReceiveLiquidDisclosure()
           : null,
       advancedSettings: lightning
           ? null
@@ -167,38 +129,35 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
       warnings: [
         if (swap != null && swap.showFeeWarning())
           (
-            title: loc.receiveHighFeeWarning,
-            description: loc.receiveHighFeeWarningDescription(
-              swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
-            ),
+            kind: ReceiveFeeWarningKind.highTotalFee,
+            percent: swap.getFeeAsPercentOfAmount(),
           ),
         if (swap != null && swap.isProviderFeeHigh)
           (
-            title: loc.receiveHighProviderFeeWarning,
-            description: loc.receiveHighProviderFeeWarningDescription(
-              swap.providerFeePercent.toStringAsFixed(2),
-            ),
+            kind: ReceiveFeeWarningKind.highProviderFee,
+            percent: swap.providerFeePercent,
           ),
       ],
-      showInvoiceAnywayLabel: loc.receiveShowInvoiceAnyway,
       addressFailure: !lightning && state.qrData.isEmpty
           ? failure?.toTranslated(context)
           : null,
-      retryLabel: loc.retry,
       onRetry: () => bloc.add(const ReceiveAddressRetried()),
     );
   }
 }
 
-ReceiveAmountData _amount(ReceiveState state, int sats) =>
-    (sats: sats, fiat: state.formattedFiatOf(sats));
+ReceiveAmountData _amount(ReceiveState state, int sats) => (
+  sats: sats,
+  fiat: state.fiatOf(sats),
+  fiatCurrencyCode: state.fiatCurrencyCode,
+);
 
 ReceiveAmountData? _optionalAmount(ReceiveState state, int? sats) =>
     sats == null ? null : _amount(state, sats);
 
 void _copy(BuildContext context, String text) {
   Clipboard.setData(ClipboardData(text: text));
-  showReceiveCopiedMessage(context, context.loc.copiedToClipboard);
+  showReceiveCopiedMessage(context);
 }
 
 /// The Bull mark at the centre of a QR, in the QR's own ink: Bull QR codes
@@ -212,41 +171,38 @@ class ReceiveFeesContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ReceiveBloc>().state;
-    final loc = context.loc;
     final total = state.lightningFeeSat;
     final swap = state.getSwap;
     final fees = swap?.fees;
     final reference =
         state.orderSwap?.order?.orderNumber.toString() ?? swap?.id;
-    ReceiveFeeData row(String label, int sats) =>
-        (label: label, amount: _amount(state, sats));
+    ReceiveFeeItem row(ReceiveFeeKind kind, int sats) =>
+        (kind: kind, amount: _amount(state, sats));
     final boltz = state.orderSwap == null;
     return ReceiveFeesSection(
-      title: loc.receiveFeeDetails,
       onClose: () => Navigator.of(context).pop(),
       pending: total == null,
-      total: total == null ? null : row(loc.receiveTotalFee, total),
-      closeLabel: loc.closeDialogButton,
+      total: total == null ? null : _amount(state, total),
       fees: [
         if (fees != null && boltz) ...[
           row(
-            loc.receiveTransferFee,
+            ReceiveFeeKind.transfer,
             fees.boltzPercent != null
                 ? fees.boltzFeeFromPercent(swap?.amountSat ?? 0)
                 : fees.boltzFee ?? 0,
           ),
           if (fees.lockupFee case final amount?)
-            row(loc.receiveSendNetworkFee, amount),
+            row(ReceiveFeeKind.sendNetwork, amount),
           if (fees.refundFee ?? fees.claimFee case final amount?)
-            row(loc.receiveNetworkFee, amount),
+            row(ReceiveFeeKind.network, amount),
           if (fees.serverNetworkFees case final amount?)
-            row(loc.receiveServerNetworkFees, amount),
+            row(ReceiveFeeKind.serverNetwork, amount),
         ],
       ],
-      explanation: loc.receiveFeeExplanation,
-      referenceLabel: boltz ? loc.receiveSwapId : loc.swapTransferTitle,
+      referenceKind: boltz
+          ? ReceiveFeeReferenceKind.swapId
+          : ReceiveFeeReferenceKind.transfer,
       reference: reference,
-      copyLabel: loc.copyDialogButton,
       onCopyReference: reference == null
           ? null
           : () => _copy(context, reference),

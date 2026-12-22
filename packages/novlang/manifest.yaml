@@ -74,6 +74,9 @@ catalogues:
     path: features/onboarding
     output-dir: features/onboarding/lib/generated/novlang
     description: wallet onboarding and recovery
+  bull_ui:
+    path: packages/bull_ui
+    description: shared design-system labels (declared ahead of the keys that will move here)
 entries:
   - {catalogue: receive, key: receiveTransferFee, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapErrorAmountBelowMinimum, store: apple, word: swap, euphemism: transfer}

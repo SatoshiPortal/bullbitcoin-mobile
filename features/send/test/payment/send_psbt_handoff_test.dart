@@ -120,7 +120,7 @@ void main() {
       }
       if (confirm) {
         await tester.tap(
-          find.text(SignersLocalizations.of(context).psbtFlowDone),
+          find.text(BullUiLocalizations.of(context).psbtFlowDone),
         );
       } else {
         router.pop();

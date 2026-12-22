@@ -198,4 +198,13 @@ void main() {
       expect(FormatAmount.fiat(1234.56, 'EUR'), '1,234.56 EUR');
     });
   });
+
+  group('FormatAmount.percent', () {
+    test('keeps up to two decimals and the locale percent pattern', () {
+      expect(FormatAmount.percent(1.5, locale: 'en'), '1.5%');
+      expect(FormatAmount.percent(0.125, locale: 'en'), '0.13%');
+      expect(FormatAmount.percent(10, locale: 'en'), '10%');
+      expect(FormatAmount.percent(1.5, locale: 'de'), '1,5\u00a0%');
+    });
+  });
 }

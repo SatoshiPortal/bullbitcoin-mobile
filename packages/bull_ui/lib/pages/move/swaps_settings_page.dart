@@ -1,109 +1,152 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icon, Icons;
+import 'package:primitives/primitives.dart' show FormatAmount;
 
-typedef SwapSettingAction = ({
-  String title,
-  String? detail,
+typedef SwapSettingToggleData = ({bool value, ValueChanged<bool>? onChanged});
+
+typedef SwapAutoSwapEditorData = ({
+  int triggerBalanceSats,
+  int targetBalanceSats,
+  double feePercent,
+  String? walletName,
   VoidCallback? onTap,
 });
 
-typedef SwapSettingToggle = ({
-  String title,
-  String detail,
-  bool value,
-  ValueChanged<bool>? onChanged,
-});
-
-typedef SwapSettingChoice = ({
-  String title,
-  List<String> options,
+typedef SwapProviderOverrideData = ({
   int selectedIndex,
   ValueChanged<int>? onChanged,
 });
 
+typedef SwapServerSettingData = ({String? customHost, VoidCallback? onTap});
+
 class SwapsSettingsPage extends StatelessWidget {
-  final String title;
   final VoidCallback onBack;
-  final String autoSwapHeading;
-  final SwapSettingToggle? autoSwap;
-  final SwapSettingAction? autoSwapEditor;
+  final SwapSettingToggleData? autoSwap;
+  final SwapAutoSwapEditorData? autoSwapEditor;
   final Widget? autoSwapStatus;
-  final String routingHeading;
-  final SwapSettingToggle fallback;
-  final SwapSettingChoice? providerOverride;
-  final SwapSettingAction? server;
-  final String recoveryHeading;
-  final SwapSettingAction recovery;
+  final SwapSettingToggleData fallback;
+  final SwapProviderOverrideData? providerOverride;
+  final SwapServerSettingData? server;
+  final VoidCallback onRecover;
 
   const SwapsSettingsPage({
     super.key,
-    required this.title,
     required this.onBack,
-    required this.autoSwapHeading,
     this.autoSwap,
     this.autoSwapEditor,
     this.autoSwapStatus,
-    required this.routingHeading,
     required this.fallback,
     this.providerOverride,
     this.server,
-    required this.recoveryHeading,
-    required this.recovery,
+    required this.onRecover,
   });
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: title,
-    onBack: onBack,
-    body: Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        if (autoSwap != null || autoSwapStatus != null) ...[
-          _SectionHeading(autoSwapHeading),
-          if (autoSwap case final toggle?)
-            _ToggleRow(icon: Icons.swap_vert, toggle: toggle),
-          ?autoSwapStatus,
-          if (autoSwapEditor case final editor?)
-            _ActionRow(icon: Icons.tune, action: editor),
-          const Gap(BullSpacing.lg),
-        ],
-        _SectionHeading(routingHeading),
-        _ToggleRow(icon: Icons.alt_route, toggle: fallback),
-        if (providerOverride case final override?)
-          _ActionRow(
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return BullPageShell(
+      title: copy.swapSettingsTitle,
+      onBack: onBack,
+      body: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          if (autoSwap != null || autoSwapStatus != null) ...[
+            _SectionHeading(copy.swapSettingsAutoSwap),
+            if (autoSwap case final toggle?)
+              _ToggleRow(
+                icon: Icons.swap_vert,
+                title: copy.swapSettingsAutoSwap,
+                detail: copy.swapSettingsAutoSwapDescription,
+                value: toggle.value,
+                onChanged: toggle.onChanged,
+              ),
+            ?autoSwapStatus,
+            if (autoSwapEditor case final editor?)
+              _ActionRow(
+                icon: Icons.tune,
+                title: copy.autoswapSettingsTitle,
+                detail: copy.swapSettingsAutoSwapSummary(
+                  FormatAmount.sats(editor.triggerBalanceSats),
+                  FormatAmount.sats(editor.targetBalanceSats),
+                  FormatAmount.percent(
+                    editor.feePercent,
+                    locale: copy.localeName,
+                  ),
+                  editor.walletName ?? copy.autoswapRecipientWalletPlaceholder,
+                ),
+                onTap: editor.onTap,
+              ),
+            const Gap(BullSpacing.lg),
+          ],
+          _SectionHeading(copy.swapSettingsRouting),
+          _ToggleRow(
             icon: Icons.alt_route,
-            action: (
-              title: override.title,
-              detail: override.options[override.selectedIndex],
+            title: copy.swapSettingsExchangeFallbackLabel,
+            detail: copy.swapSettingsExchangeFallbackDescription,
+            value: fallback.value,
+            onChanged: fallback.onChanged,
+          ),
+          if (providerOverride case final override?)
+            _ActionRow(
+              icon: Icons.alt_route,
+              title: copy.swapSettingsProviderOverride,
+              detail: [
+                copy.swapSettingsRouteOverrideAuto,
+                copy.swapSettingsRouteOverrideBoltzOnly,
+                copy.swapSettingsRouteOverrideExchangeOnly,
+              ][override.selectedIndex],
               onTap: override.onChanged == null
                   ? null
-                  : () => _pickProvider(context, override),
+                  : () => _pickProvider(
+                      context,
+                      title: copy.swapSettingsProviderOverride,
+                      options: [
+                        copy.swapSettingsRouteOverrideAuto,
+                        copy.swapSettingsRouteOverrideBoltzOnly,
+                        copy.swapSettingsRouteOverrideExchangeOnly,
+                      ],
+                      selectedIndex: override.selectedIndex,
+                      onChanged: override.onChanged,
+                    ),
             ),
+          if (server case final server?)
+            _ActionRow(
+              icon: Icons.dns_outlined,
+              title: copy.swapServerTitle,
+              detail: server.customHost ?? copy.swapServerDefault,
+              onTap: server.onTap,
+            ),
+          const Gap(BullSpacing.lg),
+          _SectionHeading(copy.swapSettingsRecovery),
+          _ActionRow(
+            icon: Icons.restore,
+            title: copy.swapSettingsRecover,
+            detail: null,
+            onTap: onRecover,
           ),
-        if (server case final server?)
-          _ActionRow(icon: Icons.dns_outlined, action: server),
-        const Gap(BullSpacing.lg),
-        _SectionHeading(recoveryHeading),
-        _ActionRow(icon: Icons.restore, action: recovery),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   Future<void> _pickProvider(
-    BuildContext context,
-    SwapSettingChoice choice,
-  ) async {
+    BuildContext context, {
+    required String title,
+    required List<String> options,
+    required int selectedIndex,
+    required ValueChanged<int>? onChanged,
+  }) async {
     final index = await BullBottomSheet.show<int>(
       context: context,
       child: BullPickerSheet<int>(
-        title: choice.title,
-        options: List.generate(choice.options.length, (index) => index),
-        isSelected: (index) => index == choice.selectedIndex,
-        label: (index) => choice.options[index],
+        title: title,
+        options: List.generate(options.length, (index) => index),
+        isSelected: (index) => index == selectedIndex,
+        label: (index) => options[index],
       ),
     );
-    if (context.mounted && index != null && index != choice.selectedIndex) {
-      choice.onChanged?.call(index);
+    if (context.mounted && index != null && index != selectedIndex) {
+      onChanged?.call(index);
     }
   }
 }
@@ -125,9 +168,18 @@ class _SectionHeading extends StatelessWidget {
 
 class _ToggleRow extends StatelessWidget {
   final IconData icon;
-  final SwapSettingToggle toggle;
+  final String title;
+  final String detail;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
 
-  const _ToggleRow({required this.icon, required this.toggle});
+  const _ToggleRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -142,25 +194,17 @@ class _ToggleRow extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: BullText(
-                  toggle.title,
+                  title,
                   role: .body,
                   color: context.bull.onSurface,
                 ),
               ),
-              BullText(
-                toggle.detail,
-                role: .caption,
-                color: context.bull.textMuted,
-              ),
+              BullText(detail, role: .caption, color: context.bull.textMuted),
             ],
           ),
         ),
         const Gap(BullSpacing.xs),
-        BullSwitch(
-          semanticLabel: toggle.title,
-          value: toggle.value,
-          onChanged: toggle.onChanged,
-        ),
+        BullSwitch(semanticLabel: title, value: value, onChanged: onChanged),
       ],
     ),
   );
@@ -168,16 +212,23 @@ class _ToggleRow extends StatelessWidget {
 
 class _ActionRow extends StatelessWidget {
   final IconData icon;
-  final SwapSettingAction action;
+  final String title;
+  final String? detail;
+  final VoidCallback? onTap;
 
-  const _ActionRow({required this.icon, required this.action});
+  const _ActionRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => BullSettingsEntryItem(
     icon: icon,
-    title: action.title,
-    subtitle: action.detail,
-    onTap: action.onTap,
+    title: title,
+    subtitle: detail,
+    onTap: onTap,
     contentPadding: EdgeInsets.zero,
   );
 }

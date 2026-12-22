@@ -170,10 +170,7 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
           if (!didPop && requiresStatus) _openDetails();
         },
         child: SwapConfirmPage(
-          title: copy.swapConfirmTransferTitle,
-          transferLabel: state.sendToExternal
-              ? copy.coreScreensExternalTransfer
-              : copy.coreScreensInternalTransfer,
+          external: state.sendToExternal,
           amount: state.formattedInputAmount,
           confirming: state.isConfirming,
           onBack: Navigator.canPop(context)
@@ -190,9 +187,6 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                   ),
                 ),
           internalReview: review,
-          reviewSign: state.sendToExternal
-              ? BullAmountSign.debit
-              : BullAmountSign.credit,
           reviewDestination: _externalDestination(context, state),
           reviewExtraRows: [
             if (state.isSameChainTransfer) _feePriority(context, state),
@@ -201,11 +195,11 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
               ? null
               : (title: copy.sendErrorBuildFailed, message: errorMessage),
           // An operation already in progress delegates its outcome to details.
-          actionLabel: requiresStatus
-              ? copy.swapContinueButton
+          action: requiresStatus
+              ? SwapConfirmAction.continueToDetails
               : canRetryRejectedPayin
-              ? copy.retry
-              : copy.coreScreensConfirmButton,
+              ? SwapConfirmAction.retry
+              : SwapConfirmAction.confirm,
           onAction: requiresStatus
               ? _openDetails
               : _confirmArmed ||
@@ -216,8 +210,9 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
                     (!state.isSameChainTransfer && swap == null)
               ? null
               : () => _confirm(state),
-          secondary: attemptId != null && !requiresStatus && swapFailure != null
-              ? (label: copy.swapContinueButton, onPressed: _openDetails)
+          onSecondaryContinue:
+              attemptId != null && !requiresStatus && swapFailure != null
+              ? _openDetails
               : null,
         ),
       ),
@@ -260,14 +255,11 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
         : LiquidNetwork.tryFromName(from.network.env.name);
     return (
       address: address,
-      copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-      shareLabel: copy.swapReviewShare,
       onShare: AddressIdentifierSheet.shareAction(
         context,
         address: address,
         failureMessage: copy.oopsSomethingWentWrong,
       ),
-      explorerLabel: copy.swapReviewViewInExplorer,
       onExplorer: AddressIdentifierSheet.explorerAction(
         context,
         address: address,

@@ -1,5 +1,4 @@
 import 'package:primitives/primitives.dart' as primitives;
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:receive/src/domain/extensions/wallet_receive_extensions.dart';
 import 'package:receive/src/receive_router.dart';
@@ -27,33 +26,34 @@ class ReceiveNetworkSelection extends StatelessWidget {
         wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
 
     return ReceiveNetworkPage(
-      labels: {for (final type in availableNetworks) _label(context, type)},
-      selectedLabel: _label(context, defaultNetwork),
-      onSelected: (label) {
-        final type = availableNetworks.firstWhere(
-          (t) => _label(context, t) == label,
-        );
-        // Replace the receive page in place: `go` would rebuild the stack
-        // from this location alone and drop the hub under the receiver, so
-        // the next system back would leave the app instead of returning home.
-        context.replaceNamed(_route(type).name, extra: wallet);
+      methods: {for (final type in availableNetworks) _method(type)},
+      selected: _method(defaultNetwork),
+      onSelected: (method) => switch (method) {
+        ReceiveNetworkMethod.bitcoin => _openBitcoin(context, wallet),
+        ReceiveNetworkMethod.lightning => _openLightning(context, wallet),
+        ReceiveNetworkMethod.liquid => _openLiquid(context, wallet),
       },
     );
   }
 
-  static ReceiveRoute _route(ReceiveNetworkType type) {
-    return switch (type) {
-      ReceiveNetworkType.bitcoin => ReceiveRoute.receiveBitcoin,
-      ReceiveNetworkType.lightning => ReceiveRoute.receiveLightning,
-      ReceiveNetworkType.liquid => ReceiveRoute.receiveLiquid,
-    };
-  }
+  // Replace the receive page in place: `go` would rebuild the stack from this
+  // location alone and drop the hub under the receiver, so the next system
+  // back would leave the app instead of returning home. Each network has its
+  // own call so the atlas can bind its link to a single route.
+  static void _openBitcoin(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveBitcoin.name, extra: wallet);
 
-  String _label(BuildContext context, ReceiveNetworkType type) {
+  static void _openLightning(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveLightning.name, extra: wallet);
+
+  static void _openLiquid(BuildContext context, ReceiveWallet? wallet) =>
+      context.replaceNamed(ReceiveRoute.receiveLiquid.name, extra: wallet);
+
+  static ReceiveNetworkMethod _method(ReceiveNetworkType type) {
     return switch (type) {
-      ReceiveNetworkType.bitcoin => context.loc.receiveBitcoin,
-      ReceiveNetworkType.lightning => context.loc.receiveLightning,
-      ReceiveNetworkType.liquid => context.loc.receiveLiquid,
+      ReceiveNetworkType.bitcoin => ReceiveNetworkMethod.bitcoin,
+      ReceiveNetworkType.lightning => ReceiveNetworkMethod.lightning,
+      ReceiveNetworkType.liquid => ReceiveNetworkMethod.liquid,
     };
   }
 }

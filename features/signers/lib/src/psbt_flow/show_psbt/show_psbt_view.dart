@@ -56,24 +56,19 @@ class ShowPsbtView extends StatelessWidget {
     }
 
     return ShowPsbtPage(
-      data: ShowPsbtData(
-        title: loc.psbtFlowSignTransaction,
-        doneLabel: loc.psbtFlowDone,
-        nfcLabel: loc.psbtFlowSignViaNfc,
-        instructionsLabel: loc.psbtFlowInstructions,
-      ),
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
       onDone: finish,
-      qr: device == null || device.supportedQrType == QrType.none
+      qrBuilder: device == null || device.supportedQrType == QrType.none
           ? null
-          : ShowAnimatedQrWidget(
+          : (context, semanticsLabel) => ShowAnimatedQrWidget(
               key: ValueKey('${psbt.hashCode}_${device.supportedQrType}'),
               services: services,
               psbt: psbt,
               qrType: device.supportedQrType,
               showSlider: device.supportedQrType == QrType.urqr,
+              semanticsLabel: semanticsLabel,
             ),
       onNfc: canSignViaNfc && device != null
           ? () => writeNfc(

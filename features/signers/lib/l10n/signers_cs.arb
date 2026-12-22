@@ -1,12 +1,4 @@
 {
-  "bitboxErrorMultipleDevicesFound": "Nalezeno více zařízení BitBox. Ujistěte se, že je připojeno pouze jedno zařízení.",
-  "@bitboxErrorMultipleDevicesFound": {
-    "description": "Error when multiple BitBox devices are connected"
-  },
-  "bitboxScreenNeedHelpButton": "Potřebujete pomoc?",
-  "@bitboxScreenNeedHelpButton": {
-    "description": "Button to show help instructions"
-  },
   "jadeStep13": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Jade. Skenovat.",
   "@jadeStep13": {
     "description": "Jade instruction for scanning signed PSBT"
@@ -23,10 +15,6 @@
   "@kruxStep3": {
     "description": "Krux instruction step 3"
   },
-  "bitboxScreenTroubleshootingStep2": "Ujistěte se, že telefon má povoleno oprávnění USB.",
-  "@bitboxScreenTroubleshootingStep2": {
-    "description": "Troubleshooting step 2"
-  },
   "kruxStep7": "   - Zvýšení jasu obrazovky ve vašem zařízení",
   "@kruxStep7": {
     "description": "Krux troubleshooting tip 1"
@@ -35,34 +23,9 @@
   "@jadeStep11": {
     "description": "Jade instruction about signed PSBT QR"
   },
-  "bitboxActionPairDeviceProcessing": "Párování zařízení",
-  "@bitboxActionPairDeviceProcessing": {
-    "description": "Processing text for pair device"
-  },
-  "ledgerButtonNeedHelp": "Potřebujete pomoc?",
-  "@ledgerButtonNeedHelp": {
-    "description": "Button label to show help/troubleshooting instructions"
-  },
-  "ledgerImportButton": "Start Import",
-  "@ledgerImportButton": {
-    "description": "Button label to start importing Ledger wallet"
-  },
-  "bitboxActionPairDeviceButton": "Start Párování",
-  "@bitboxActionPairDeviceButton": {
-    "description": "Button text for pair device"
-  },
   "jadeStep8": "   - Zkuste přesunout zařízení blíže nebo dál",
   "@jadeStep8": {
     "description": "Jade troubleshooting tip 3"
-  },
-  "ledgerActionFailedMessage": "{action} Failed",
-  "@ledgerActionFailedMessage": {
-    "description": "Error message when a Ledger action fails",
-    "placeholders": {
-      "action": {
-        "type": "String"
-      }
-    }
   },
   "seedsignerStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na SeedSigner. Skenovat.",
   "@seedsignerStep12": {
@@ -72,29 +35,9 @@
   "@keystoneStep14": {
     "description": "Keystone final instruction about broadcasting"
   },
-  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
-  "@bitboxScreenSegwitBip84": {
-    "description": "Script type display name for BIP84"
-  },
-  "bitboxScreenConnectingSubtext": "Nastavení zabezpečeného připojení...",
-  "@bitboxScreenConnectingSubtext": {
-    "description": "Subtext when connecting"
-  },
   "jadeStep7": "   - Držte QR kód stabilní a vystředěné",
   "@jadeStep7": {
     "description": "Jade troubleshooting tip 2"
-  },
-  "ledgerHelpStep3": "Ujistěte se, že váš Ledger má Bluetooth zapnutý.",
-  "@ledgerHelpStep3": {
-    "description": "Third troubleshooting step for Ledger connection issues"
-  },
-  "bitboxActionImportWalletSuccessSubtext": "Peněženka BitBox byla úspěšně dovážena.",
-  "@bitboxActionImportWalletSuccessSubtext": {
-    "description": "Success subtext for import wallet"
-  },
-  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
-  "@ledgerWalletTypeSegwit": {
-    "description": "Display name for Segwit wallet type (BIP84)"
   },
   "psbtFlowPartProgress": "Část {current} {total}",
   "@psbtFlowPartProgress": {
@@ -108,25 +51,13 @@
       }
     }
   },
-  "ledgerVerifyTitle": "Ověřit adresu na Ledger",
-  "@ledgerVerifyTitle": {
-    "description": "Title for verifying an address on Ledger device"
-  },
   "seedsignerStep1": "Zapněte zařízení SeedSigner",
   "@seedsignerStep1": {
     "description": "SeedSigner instruction step 1"
   },
-  "ledgerProcessingSign": "Přihlášení Transakce",
-  "@ledgerProcessingSign": {
-    "description": "Status message shown while signing transaction with Ledger"
-  },
   "jadeStep6": "   - Zvýšení jasu obrazovky ve vašem zařízení",
   "@jadeStep6": {
     "description": "Jade troubleshooting tip 1"
-  },
-  "ledgerVerifyButton": "Ověřit adresu",
-  "@ledgerVerifyButton": {
-    "description": "Button label to start address verification on Ledger"
   },
   "kruxStep14": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Krux. Skenovat.",
   "@kruxStep14": {
@@ -135,10 +66,6 @@
   "passportStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na pasu. Skenovat.",
   "@passportStep12": {
     "description": "Passport instruction for scanning signed PSBT"
-  },
-  "bitboxScreenEnterPasswordSubtext": "Zadejte své heslo na zařízení BitBox a pokračujte.",
-  "@bitboxScreenEnterPasswordSubtext": {
-    "description": "Subtext when waiting for password"
   },
   "passportStep11": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
   "@passportStep11": {
@@ -157,10 +84,6 @@
   "@passportStep13": {
     "description": "Passport instruction about import completion"
   },
-  "ledgerSuccessVerifyTitle": "Ověřit adresu na Ledger ...",
-  "@ledgerSuccessVerifyTitle": {
-    "description": "Success message title for address verification on Ledger"
-  },
   "psbtFlowReadyToBroadcast": "Nyní je připraveno k vysílání! Jakmile kliknete na vysílání, bude transakce zveřejněna na Bitcoin síti a prostředky budou odeslány.",
   "@psbtFlowReadyToBroadcast": {
     "description": "Final message that transaction is ready to broadcast"
@@ -172,14 +95,6 @@
   "passportInstructionsTitle": "Pokyny pro cestovní pas",
   "@passportInstructionsTitle": {
     "description": "Title for Passport signing instructions modal"
-  },
-  "ledgerSuccessImportTitle": "Peněženka Importováno úspěšně",
-  "@ledgerSuccessImportTitle": {
-    "description": "Success message title after importing Ledger wallet"
-  },
-  "bitboxErrorOperationCancelled": "Provoz byl zrušen. Prosím, zkuste to znovu.",
-  "@bitboxErrorOperationCancelled": {
-    "description": "Error when BitBox operation is cancelled"
   },
   "psbtFlowReviewTransaction": "Jakmile je transakce importována ve vašem {device}, zkontrolujte cílovou adresu a částku.",
   "@psbtFlowReviewTransaction": {
@@ -194,34 +109,6 @@
   "@psbtFlowIncreaseBrightness": {
     "description": "Troubleshooting tip to increase brightness"
   },
-  "bitboxActionSignTransactionProcessing": "Přihlášení Transakce",
-  "@bitboxActionSignTransactionProcessing": {
-    "description": "Processing text for sign transaction"
-  },
-  "ledgerErrorDeviceLocked": "Zařízení Ledger je zamčeno. Odemkněte zařízení a zkuste to znovu.",
-  "@ledgerErrorDeviceLocked": {
-    "description": "Error message when Ledger device is locked (error code 5515)"
-  },
-  "ledgerHelpStep4": "Ujistěte se, že jste nainstalovali nejnovější verzi aplikace Bitcoin z aplikace Ledger Live.",
-  "@ledgerHelpStep4": {
-    "description": "Fourth troubleshooting step for Ledger connection issues"
-  },
-  "ledgerSuccessSignDescription": "Vaše transakce byla úspěšně podepsána.",
-  "@ledgerSuccessSignDescription": {
-    "description": "Success message description after signing transaction with Ledger"
-  },
-  "ledgerWalletTypeLegacy": "Legacy (BIP44)",
-  "@ledgerWalletTypeLegacy": {
-    "description": "Display name for Legacy wallet type (BIP44)"
-  },
-  "ledgerHelpStep1": "Restartujte zařízení Ledger.",
-  "@ledgerHelpStep1": {
-    "description": "First troubleshooting step for Ledger connection issues"
-  },
-  "ledgerConnectingSubtext": "Nastavení zabezpečeného připojení...",
-  "@ledgerConnectingSubtext": {
-    "description": "Subtext shown while connecting to Ledger"
-  },
   "kruxStep8": "   - Přesunout červený laser nahoru a dolů přes QR kód",
   "@kruxStep8": {
     "description": "Krux troubleshooting tip 2"
@@ -234,37 +121,9 @@
   "@jadeStep15": {
     "description": "Jade final instruction about broadcasting"
   },
-  "bitboxErrorDeviceNotPaired": "Zařízení není spárováno. Nejdříve vyplňte proces párování.",
-  "@bitboxErrorDeviceNotPaired": {
-    "description": "Error when BitBox device is not paired"
-  },
-  "ledgerProcessingImportSubtext": "Nastavení pouze peněženky...",
-  "@ledgerProcessingImportSubtext": {
-    "description": "Processing subtext shown while importing Ledger wallet"
-  },
-  "bitboxActionImportWalletTitle": "Import BitBox Peněženka",
-  "@bitboxActionImportWalletTitle": {
-    "description": "Title for import wallet action"
-  },
-  "bitboxScreenTroubleshootingStep1": "Ujistěte se, že máte nejnovější firmware nainstalovaný na BitBoxu.",
-  "@bitboxScreenTroubleshootingStep1": {
-    "description": "Troubleshooting step 1"
-  },
-  "bitboxActionUnlockDeviceTitle": "Odemknout BitBox zařízení",
-  "@bitboxActionUnlockDeviceTitle": {
-    "description": "Title for unlock device action"
-  },
   "kruxStep16": "Nyní je připraveno k vysílání! Jakmile kliknete na vysílání, bude transakce zveřejněna na Bitcoin síti a prostředky budou odeslány.",
   "@kruxStep16": {
     "description": "Krux final instruction about broadcasting"
-  },
-  "bitboxScreenVerifyAddressSubtext": "Porovnejte tuto adresu s obrazovkou BitBox02",
-  "@bitboxScreenVerifyAddressSubtext": {
-    "description": "Subtext when showing address verification"
-  },
-  "ledgerVerifyAddressLabel": "Adresa pro ověření:",
-  "@ledgerVerifyAddressLabel": {
-    "description": "Label for the address being verified on Ledger"
   },
   "jadeStep1": "Přihlášení do zařízení Jade",
   "@jadeStep1": {
@@ -278,14 +137,6 @@
   "@seedsignerInstructionsTitle": {
     "description": "Title for SeedSigner signing instructions modal"
   },
-  "bitboxActionPairDeviceProcessingSubtext": "Ověřte spárovací kód na zařízení BitBox...",
-  "@bitboxActionPairDeviceProcessingSubtext": {
-    "description": "Processing subtext for pair device"
-  },
-  "bitboxScreenTroubleshootingTitle": "BitBox02 Odstraňování problémů",
-  "@bitboxScreenTroubleshootingTitle": {
-    "description": "Title for troubleshooting instructions"
-  },
   "kruxStep2": "Klikněte na Přihlásit se",
   "@kruxStep2": {
     "description": "Krux instruction step 2"
@@ -297,26 +148,6 @@
   "seedsignerStep11": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
   "@seedsignerStep11": {
     "description": "SeedSigner instruction to return to app"
-  },
-  "bitboxErrorConnectionFailed": "Připojil se k zařízení BitBox. Prosím zkontrolujte, zda je vaše připojení.",
-  "@bitboxErrorConnectionFailed": {
-    "description": "Error when connection to BitBox device fails"
-  },
-  "bitboxActionImportWalletProcessingSubtext": "Nastavení pouze peněženky...",
-  "@bitboxActionImportWalletProcessingSubtext": {
-    "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "Já jsem udělal",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
-  },
-  "ledgerWalletTypeSegwitDescription": "Nativní SegWit - Doporučené",
-  "@ledgerWalletTypeSegwitDescription": {
-    "description": "Description for Segwit wallet type"
-  },
-  "bitboxActionImportWalletProcessing": "Importovat peněženku",
-  "@bitboxActionImportWalletProcessing": {
-    "description": "Processing text for import wallet"
   },
   "seedsignerStep3": "Skenovat QR kód zobrazený v peněžence Bull",
   "@seedsignerStep3": {
@@ -330,10 +161,6 @@
   "@keystoneStep4": {
     "description": "Keystone troubleshooting header"
   },
-  "ledgerHelpTitle": "Ledger řešení problémů",
-  "@ledgerHelpTitle": {
-    "description": "Title for Ledger troubleshooting help modal"
-  },
   "psbtFlowMoveBack": "Vyzkoušejte pohyb zařízení zpět trochu",
   "@psbtFlowMoveBack": {
     "description": "Troubleshooting tip to adjust scanning distance"
@@ -345,10 +172,6 @@
   "keystoneStep6": "   - Přesunout červený laser nahoru a dolů přes QR kód",
   "@keystoneStep6": {
     "description": "Keystone troubleshooting tip 2"
-  },
-  "ledgerInstructionsIos": "Ujistěte se, že vaše Ledger je odemčen pomocí aplikace Bitcoin a Bluetooth povoleno.",
-  "@ledgerInstructionsIos": {
-    "description": "Connection instructions for iOS devices (Bluetooth only)"
   },
   "passportStep14": "Nyní je připraveno k vysílání! Jakmile kliknete na vysílání, bude transakce zveřejněna na Bitcoin síti a prostředky budou odeslány.",
   "@passportStep14": {
@@ -371,10 +194,6 @@
   "@kruxStep10": {
     "description": "Krux instruction for reviewing transaction"
   },
-  "bitboxErrorHandshakeFailed": "Vypnuto k vytvoření zabezpečeného připojení. Prosím, zkuste to znovu.",
-  "@bitboxErrorHandshakeFailed": {
-    "description": "Error when handshake with BitBox device fails"
-  },
   "keystoneStep8": "Jakmile je transakce importována ve vašem Keystone, zkontrolujte cílovou adresu a částku.",
   "@keystoneStep8": {
     "description": "Keystone instruction for reviewing transaction"
@@ -382,22 +201,6 @@
   "psbtFlowSpecterTitle": "Ruční pokyny",
   "@psbtFlowSpecterTitle": {
     "description": "Title for Specter device signing instructions"
-  },
-  "bitboxErrorDeviceNotFound": "Zařízení BitBox není nalezeno.",
-  "@bitboxErrorDeviceNotFound": {
-    "description": "Error when BitBox device cannot be found"
-  },
-  "ledgerScanningMessage": "Hledáte zařízení Ledger v okolí...",
-  "@ledgerScanningMessage": {
-    "description": "Message shown while scanning for Ledger devices"
-  },
-  "bitboxScreenNestedSegwitBip49": "Nested Segwit (BIP49)",
-  "@bitboxScreenNestedSegwitBip49": {
-    "description": "Script type display name for BIP49"
-  },
-  "ledgerHelpStep2": "Ujistěte se, že váš telefon má Bluetooth zapnutý a povolený.",
-  "@ledgerHelpStep2": {
-    "description": "Second troubleshooting step for Ledger connection issues"
   },
   "keystoneStep5": "   - Zvýšení jasu obrazovky ve vašem zařízení",
   "@keystoneStep5": {
@@ -410,14 +213,6 @@
   "kruxStep11": "Kliknutím na tlačítko pro přihlášení do Vaší Kruxu.",
   "@kruxStep11": {
     "description": "Krux instruction for signing"
-  },
-  "ledgerErrorBitcoinAppNotOpen": "Otevřete aplikaci Bitcoin v zařízení Ledger a zkuste to znovu.",
-  "@ledgerErrorBitcoinAppNotOpen": {
-    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
-  },
-  "ledgerWalletTypeLegacyDescription": "P2PKH - Starší formát",
-  "@ledgerWalletTypeLegacyDescription": {
-    "description": "Description for Legacy wallet type"
   },
   "seedsignerStep9": "Zkontrolovat cílovou adresu a částku, a potvrdit podpis na SeedSigner.",
   "@seedsignerStep9": {
@@ -435,18 +230,6 @@
   "@keystoneStep9": {
     "description": "Keystone instruction for signing"
   },
-  "bitboxActionVerifyAddressTitle": "Ověřit adresu na BitBoxu",
-  "@bitboxActionVerifyAddressTitle": {
-    "description": "Title for verify address action"
-  },
-  "bitboxActionImportWalletSuccess": "Peněženka Importováno úspěšně",
-  "@bitboxActionImportWalletSuccess": {
-    "description": "Success text for import wallet"
-  },
-  "ledgerSignButton": "Start Registrace",
-  "@ledgerSignButton": {
-    "description": "Button label to start signing transaction with Ledger"
-  },
   "jadeStep14": "Transakce bude dovážena v peněžence Bull Bitcoin.",
   "@jadeStep14": {
     "description": "Jade instruction about import completion"
@@ -455,30 +238,9 @@
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
   },
-  "ledgerSuccessVerifyDescription": "Adresa byla ověřena na vašem zařízení Ledger.",
-  "@ledgerSuccessVerifyDescription": {
-    "description": "Success message description after verifying address on Ledger"
-  },
-  "ledgerConnectingMessage": "Připojení k {deviceName}",
-  "@ledgerConnectingMessage": {
-    "description": "Message shown while connecting to a specific Ledger device",
-    "placeholders": {
-      "deviceName": {
-        "type": "String"
-      }
-    }
-  },
-  "receiveQRCode": "QR kód",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
   "jadeStep10": "Klikněte na tlačítka pro přihlášení do Vaší Jade.",
   "@jadeStep10": {
     "description": "Jade instruction for signing"
-  },
-  "bitboxScreenUnknownError": "Neznámá chyba nastala",
-  "@bitboxScreenUnknownError": {
-    "description": "Fallback error message"
   },
   "psbtFlowTransactionImported": "Transakce bude dovážena v peněžence Bull Bitcoin.",
   "@psbtFlowTransactionImported": {
@@ -488,81 +250,21 @@
   "@kruxStep4": {
     "description": "Krux instruction step 4"
   },
-  "bitboxScreenVerifyOnDevice": "Ověřte prosím tuto adresu na zařízení BitBox",
-  "@bitboxScreenVerifyOnDevice": {
-    "description": "Instruction to verify address on device"
-  },
-  "ledgerConnectTitle": "Připojte zařízení Ledger",
-  "@ledgerConnectTitle": {
-    "description": "Title for initial Ledger connection screen"
-  },
-  "bitboxScreenConnecting": "Připojení k BitBoxu",
-  "@bitboxScreenConnecting": {
-    "description": "Main text when connecting to device"
-  },
-  "bitboxActionUnlockDeviceProcessingSubtext": "Zadejte své heslo na zařízení BitBox...",
-  "@bitboxActionUnlockDeviceProcessingSubtext": {
-    "description": "Processing subtext for unlock device"
-  },
-  "bitboxActionVerifyAddressSuccessSubtext": "Adresa byla ověřena na zařízení BitBox.",
-  "@bitboxActionVerifyAddressSuccessSubtext": {
-    "description": "Success subtext for verify address"
-  },
   "seedsignerStep6": "   - Přesunout červený laser nahoru a dolů přes QR kód",
   "@seedsignerStep6": {
     "description": "SeedSigner troubleshooting tip 2"
-  },
-  "ledgerHelpStep5": "Ujistěte se, že váš Ledger zařízení používá nejnovější firmware, můžete aktualizovat firmware pomocí aplikace Ledger Live desktop.",
-  "@ledgerHelpStep5": {
-    "description": "Fifth troubleshooting step for Ledger connection issues"
   },
   "psbtFlowScanQrShown": "Skenovat QR kód zobrazený v peněžence Bull",
   "@psbtFlowScanQrShown": {
     "description": "Instruction to scan QR code displayed in app"
   },
-  "bitboxActionVerifyAddressProcessingSubtext": "Prosíme, potvrďte adresu na zařízení BitBox.",
-  "@bitboxActionVerifyAddressProcessingSubtext": {
-    "description": "Processing subtext for verify address"
-  },
   "keystoneInstructionsTitle": "Keystone Pokyny",
   "@keystoneInstructionsTitle": {
     "description": "Title for Keystone signing instructions modal"
   },
-  "bitboxActionVerifyAddressProcessing": "Zobrazení adresy na BitBoxu...",
-  "@bitboxActionVerifyAddressProcessing": {
-    "description": "Processing text for verify address"
-  },
-  "bitboxActionSignTransactionSuccess": "Transakce zaregistrovaná úspěšně",
-  "@bitboxActionSignTransactionSuccess": {
-    "description": "Success text for sign transaction"
-  },
-  "ledgerSuccessImportDescription": "Vaše peněženka Ledger úspěšně doveze.",
-  "@ledgerSuccessImportDescription": {
-    "description": "Success message description after importing Ledger wallet"
-  },
-  "bitboxActionUnlockDeviceButton": "Odemknout zařízení",
-  "@bitboxActionUnlockDeviceButton": {
-    "description": "Button text for unlock device"
-  },
-  "ledgerInstructionsAndroidUsb": "Ujistěte se, že váš Ledger je odemčen pomocí aplikace Bitcoin a připojte jej přes USB.",
-  "@ledgerInstructionsAndroidUsb": {
-    "description": "Connection instructions for Android devices (USB only)"
-  },
-  "bitboxScreenTryAgainButton": "Vyzkoušejte znovu",
-  "@bitboxScreenTryAgainButton": {
-    "description": "Button to retry failed action"
-  },
   "psbtFlowClickDone": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
   "@psbtFlowClickDone": {
     "description": "Instruction to click done button in app"
-  },
-  "bitboxActionUnlockDeviceSuccess": "Odemčené zařízení Úspěšně",
-  "@bitboxActionUnlockDeviceSuccess": {
-    "description": "Success text for unlock device"
-  },
-  "bitboxErrorOperationTimeout": "Provozní doba. Prosím, zkuste to znovu.",
-  "@bitboxErrorOperationTimeout": {
-    "description": "Error when BitBox operation times out"
   },
   "psbtFlowTurnOnDevice": "Zapněte zařízení {device}",
   "@psbtFlowTurnOnDevice": {
@@ -598,25 +300,13 @@
   "@jadeStep5": {
     "description": "Jade troubleshooting header"
   },
-  "bitboxScreenTroubleshootingStep3": "Restartujte zařízení BitBox02 pomocí odpojení a opětovného připojení.",
-  "@bitboxScreenTroubleshootingStep3": {
-    "description": "Troubleshooting step 3"
-  },
   "keystoneStep12": "Bull Bitcoin peněženku vás požádá o skenování QR kódu na Keystone. Skenovat.",
   "@keystoneStep12": {
     "description": "Keystone instruction for scanning signed PSBT"
   },
-  "ledgerErrorRejectedByUser": "Transakce byla odmítnuta uživatelem na zařízení Ledger.",
-  "@ledgerErrorRejectedByUser": {
-    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
-  },
   "passportStep10": "Cestovní pas vám ukáže vlastní QR kód.",
   "@passportStep10": {
     "description": "Passport instruction about signed PSBT QR"
-  },
-  "ledgerProcessingSignSubtext": "Prosíme o potvrzení transakce na vašem zařízení Ledger...",
-  "@ledgerProcessingSignSubtext": {
-    "description": "Processing subtext shown while signing transaction"
   },
   "seedsignerStep10": "SeedSigner vám ukáže vlastní QR kód.",
   "@seedsignerStep10": {
@@ -630,37 +320,9 @@
   "@seedsignerStep8": {
     "description": "SeedSigner instruction for seed selection"
   },
-  "ledgerButtonManagePermissions": "Správa oprávnění aplikací",
-  "@ledgerButtonManagePermissions": {
-    "description": "Button label to open app permissions settings"
-  },
-  "bitboxScreenSegwitBip84Subtitle": "Nativní SegWit - Doporučené",
-  "@bitboxScreenSegwitBip84Subtitle": {
-    "description": "Subtitle for BIP84 option"
-  },
-  "bitboxScreenWaitingConfirmation": "Čekání na potvrzení o BitBox02 ...",
-  "@bitboxScreenWaitingConfirmation": {
-    "description": "Message shown while waiting for device confirmation"
-  },
-  "bitboxActionPairDeviceSuccess": "Zařízení spárované úspěšně",
-  "@bitboxActionPairDeviceSuccess": {
-    "description": "Success text for pair device"
-  },
-  "bitboxErrorNoDevicesFound": "Nalezeno žádné BitBox zařízení. Ujistěte se, že vaše zařízení je napájen a připojen přes USB.",
-  "@bitboxErrorNoDevicesFound": {
-    "description": "Error when no BitBox devices are detected"
-  },
-  "ledgerWalletTypeNestedSegwit": "Nested Segwit (BIP49)",
-  "@ledgerWalletTypeNestedSegwit": {
-    "description": "Display name for Nested Segwit wallet type (BIP49)"
-  },
   "kruxStep6": "Máte-li potíže skenování:",
   "@kruxStep6": {
     "description": "Krux troubleshooting header"
-  },
-  "ledgerProcessingVerify": "Zobrazit adresu na Ledger ...",
-  "@ledgerProcessingVerify": {
-    "description": "Status message shown while verifying address on Ledger"
   },
   "jadeStep2": "Přidejte pasfrase, pokud máte jeden (volitelně)",
   "@jadeStep2": {
@@ -674,33 +336,9 @@
   "@keystoneStep3": {
     "description": "Keystone instruction step 3"
   },
-  "bitboxActionSignTransactionTitle": "Registrace Transakce",
-  "@bitboxActionSignTransactionTitle": {
-    "description": "Title for sign transaction action"
-  },
   "jadeStep3": "Zvolte možnost \"Scan QR\"",
   "@jadeStep3": {
     "description": "Jade instruction step 3"
-  },
-  "ledgerWalletTypeSelectTitle": "Vybrat Peněženka Typ",
-  "@ledgerWalletTypeSelectTitle": {
-    "description": "Title for wallet type selection modal"
-  },
-  "ledgerImportTitle": "Import Ledger Peněženka",
-  "@ledgerImportTitle": {
-    "description": "Title for importing a Ledger hardware wallet"
-  },
-  "bitboxScreenScanning": "Skenování zařízení",
-  "@bitboxScreenScanning": {
-    "description": "Main text when scanning for devices"
-  },
-  "ledgerHelpSubtitle": "Za prvé, ujistěte se, že vaše zařízení Ledger je odemčen a aplikace Bitcoin je otevřena. Pokud se vaše zařízení stále nepřipojí s aplikací, zkuste následující:",
-  "@ledgerHelpSubtitle": {
-    "description": "Subtitle/introduction for Ledger troubleshooting help"
-  },
-  "bitboxActionImportWalletButton": "Start Import",
-  "@bitboxActionImportWalletButton": {
-    "description": "Button text for import wallet"
   },
   "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
   "@oopsSomethingWentWrong": {
@@ -710,111 +348,25 @@
   "@jadeStep4": {
     "description": "Jade instruction step 4"
   },
-  "ledgerErrorMissingPsbt": "PSBT je nutné pro přihlášení",
-  "@ledgerErrorMissingPsbt": {
-    "description": "Error message when PSBT parameter is missing for signing"
-  },
   "kruxInstructionsTitle": "Krux instrukce",
   "@kruxInstructionsTitle": {
     "description": "Title for Krux signing instructions modal"
-  },
-  "ledgerErrorDeviceBusy": "Váš Ledger používá jiný program. Zavřete jej (například Ledger Live) a zkuste to znovu.",
-  "@ledgerErrorDeviceBusy": {
-    "description": "Error message when another program is communicating with the Ledger device"
-  },
-  "ledgerErrorNoConnection": "Nejsou k dispozici žádné připojení Ledger",
-  "@ledgerErrorNoConnection": {
-    "description": "Error message when no Ledger connection is available"
-  },
-  "bitboxScreenActionFailed": "{action} Failed",
-  "@bitboxScreenActionFailed": {
-    "description": "Main text when action fails",
-    "placeholders": {
-      "action": {
-        "type": "String"
-      }
-    }
   },
   "passportStep4": "Máte-li potíže skenování:",
   "@passportStep4": {
     "description": "Passport troubleshooting header"
   },
-  "bitboxActionVerifyAddressButton": "Ověřit adresu",
-  "@bitboxActionVerifyAddressButton": {
-    "description": "Button text for verify address"
-  },
-  "bitboxScreenTroubleshootingSubtitle": "Za prvé, ujistěte se, že vaše zařízení BitBox02 je připojen k telefonu USB portu. Pokud se vaše zařízení stále nepřipojí s aplikací, zkuste následující:",
-  "@bitboxScreenTroubleshootingSubtitle": {
-    "description": "Subtitle for troubleshooting instructions"
-  },
-  "bitboxScreenAddressToVerify": "Adresa pro ověření:",
-  "@bitboxScreenAddressToVerify": {
-    "description": "Label for address verification"
-  },
-  "bitboxErrorPermissionDenied": "Pro připojení zařízení BitBoxu je zapotřebí USB oprávnění.",
-  "@bitboxErrorPermissionDenied": {
-    "description": "Error when USB permissions are not granted for BitBox"
-  },
-  "bitboxActionSignTransactionProcessingSubtext": "Prosím, potvrďte transakci na zařízení BitBox...",
-  "@bitboxActionSignTransactionProcessingSubtext": {
-    "description": "Processing subtext for sign transaction"
-  },
-  "bitboxActionPairDeviceSuccessSubtext": "Vaše zařízení BitBox je nyní spárován a připraven k použití.",
-  "@bitboxActionPairDeviceSuccessSubtext": {
-    "description": "Success subtext for pair device"
-  },
-  "bitboxScreenScanningSubtext": "Hledáte zařízení BitBox...",
-  "@bitboxScreenScanningSubtext": {
-    "description": "Subtext when scanning"
-  },
   "seedsignerStep14": "Nyní je připraveno k vysílání! Jakmile kliknete na vysílání, bude transakce zveřejněna na Bitcoin síti a prostředky budou odeslány.",
   "@seedsignerStep14": {
     "description": "SeedSigner final instruction about broadcasting"
-  },
-  "bitboxErrorConnectionTypeNotInitialized": "Typ připojení není iniciován.",
-  "@bitboxErrorConnectionTypeNotInitialized": {
-    "description": "Error when connection type is not initialized"
-  },
-  "ledgerErrorPermissionDenied": "Pro připojení k zařízením Ledger jsou vyžadována oprávnění Bluetooth.",
-  "ledgerErrorBluetoothUnavailable": "Bluetooth není k dispozici. Zapněte Bluetooth a zkuste to znovu.",
-  "ledgerErrorNoDevicesFound": "Nebyla nalezena žádná zařízení Ledger. Ujistěte se, že je vaše zařízení zapnuté a má povolené Bluetooth.",
-  "ledgerErrorMultipleDevicesFound": "Bylo nalezeno více zařízení Ledger. Ujistěte se, že je v blízkosti pouze jedno zařízení.",
-  "ledgerErrorDeviceNotFound": "Zařízení Ledger nebylo nalezeno.",
-  "ledgerErrorDeviceMismatch": "Byla zjištěna neshoda zařízení.",
-  "ledgerErrorInvalidPsbt": "Byl zjištěn neplatný formát PSBT.",
-  "ledgerErrorMissingDerivationPath": "Je vyžadována odvozovací cesta",
-  "ledgerErrorMissingScriptType": "Je vyžadován typ skriptu",
-  "ledgerProcessingVerifySubtext": "Prosíme o potvrzení adresy ve vašem zařízení Ledger.",
-  "@ledgerProcessingVerifySubtext": {
-    "description": "Processing subtext shown while verifying address"
-  },
-  "ledgerInstructionsAndroidDual": "Ujistěte se, že vaše Ledger je odemčen pomocí aplikace Bitcoin a Bluetooth povoleno.",
-  "@ledgerInstructionsAndroidDual": {
-    "description": "Connection instructions for Android devices (Bluetooth or USB)"
   },
   "jadeStep9": "Jakmile je transakce importována ve vašem Jadeu, zkontrolujte cílovou adresu a částku.",
   "@jadeStep9": {
     "description": "Jade instruction for reviewing transaction"
   },
-  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested-in-P2SH",
-  "@ledgerWalletTypeNestedSegwitDescription": {
-    "description": "Technical description for Nested Segwit wallet type"
-  },
-  "bitboxActionSignTransactionSuccessSubtext": "Vaše transakce byla úspěšně podepsána.",
-  "@bitboxActionSignTransactionSuccessSubtext": {
-    "description": "Success subtext for sign transaction"
-  },
   "passportStep5": "   - Zvýšení jasu obrazovky ve vašem zařízení",
   "@passportStep5": {
     "description": "Passport troubleshooting tip 1"
-  },
-  "bitboxScreenConnectSubtext": "Ujistěte se, že BitBox02 je odemčen a připojen přes USB.",
-  "@bitboxScreenConnectSubtext": {
-    "description": "Subtext for initial state"
-  },
-  "bitboxErrorInvalidResponse": "Neplatný od BitBox zařízení. Prosím, zkuste to znovu.",
-  "@bitboxErrorInvalidResponse": {
-    "description": "Error when BitBox returns an invalid response"
   },
   "jadeStep12": "Klikněte na \"I'm udělal\" v peněžence Bull Bitcoin.",
   "@jadeStep12": {
@@ -828,10 +380,6 @@
   "@keystoneStep11": {
     "description": "Keystone instruction to return to app"
   },
-  "bitboxActionSignTransactionButton": "Start Registrace",
-  "@bitboxActionSignTransactionButton": {
-    "description": "Button text for sign transaction"
-  },
   "passportStep9": "Kliknutím na tlačítko pro přihlášení do pasu.",
   "@passportStep9": {
     "description": "Passport instruction for signing"
@@ -840,53 +388,17 @@
   "@kruxStep12": {
     "description": "Krux instruction about signed PSBT QR"
   },
-  "ledgerScanningTitle": "Skenování zařízení",
-  "@ledgerScanningTitle": {
-    "description": "Title shown while scanning for Ledger devices"
-  },
-  "bitboxActionUnlockDeviceSuccessSubtext": "Zařízení BitBox je nyní odemčeno a připraven k použití.",
-  "@bitboxActionUnlockDeviceSuccessSubtext": {
-    "description": "Success subtext for unlock device"
-  },
-  "bitboxScreenEnterPassword": "Zadejte heslo",
-  "@bitboxScreenEnterPassword": {
-    "description": "Main text when waiting for password"
-  },
   "keystoneStep10": "Keystone vám ukáže vlastní QR kód.",
   "@keystoneStep10": {
     "description": "Keystone instruction about signed PSBT QR"
-  },
-  "ledgerSuccessSignTitle": "Transakce zaregistrovaná úspěšně",
-  "@ledgerSuccessSignTitle": {
-    "description": "Success message title after signing transaction with Ledger"
-  },
-  "bitboxActionPairDeviceTitle": "Pár BitBox zařízení",
-  "@bitboxActionPairDeviceTitle": {
-    "description": "Title for pair device action"
   },
   "passportStep7": "   - Zkuste přesunout zařízení zpět trochu trochu",
   "@passportStep7": {
     "description": "Passport troubleshooting tip 3"
   },
-  "bitboxScreenPairingCodeSubtext": "Ověřte tento kód odpovídá obrazovce BitBox02 a poté potvrďte zařízení.",
-  "@bitboxScreenPairingCodeSubtext": {
-    "description": "Subtext when showing pairing code"
-  },
   "kruxStep1": "Přihlášení do zařízení Krux",
   "@kruxStep1": {
     "description": "Krux instruction step 1"
-  },
-  "bitboxActionVerifyAddressSuccess": "Ověřeno úspěšně",
-  "@bitboxActionVerifyAddressSuccess": {
-    "description": "Success text for verify address"
-  },
-  "bitboxScreenSelectWalletType": "Vybrat Peněženka Typ",
-  "@bitboxScreenSelectWalletType": {
-    "description": "Title for wallet type selection modal"
-  },
-  "bitboxScreenManagePermissionsButton": "Správa oprávnění aplikací",
-  "@bitboxScreenManagePermissionsButton": {
-    "description": "Button to open app permissions settings"
   },
   "seedsignerStep13": "Transakce bude dovážena v peněžence Bull Bitcoin.",
   "@seedsignerStep13": {
@@ -905,47 +417,10 @@
       }
     }
   },
-  "bitboxScreenPairingCode": "Párování Kód",
-  "@bitboxScreenPairingCode": {
-    "description": "Main text when showing pairing code"
-  },
-  "ledgerProcessingImport": "Importovat peněženku",
-  "@ledgerProcessingImport": {
-    "description": "Status message shown while importing Ledger wallet"
-  },
-  "ledgerErrorMissingAddress": "Adresa je vyžadováno pro ověření",
-  "@ledgerErrorMissingAddress": {
-    "description": "Error message when address is missing for verification"
-  },
-  "bitboxActionUnlockDeviceProcessing": "Odemknutí zařízení",
-  "@bitboxActionUnlockDeviceProcessing": {
-    "description": "Processing text for unlock device"
-  },
   "seedsignerStep4": "Máte-li potíže skenování:",
   "@seedsignerStep4": {
     "description": "SeedSigner troubleshooting header"
   },
-  "ledgerButtonTryAgain": "Vyzkoušejte znovu",
-  "@ledgerButtonTryAgain": {
-    "description": "Button label to retry a failed Ledger operation"
-  },
-  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
-  "@bitboxScreenNestedSegwitBip49Subtitle": {
-    "description": "Subtitle for BIP49 option"
-  },
-  "bitboxScreenVerifyAddress": "Ověřit adresu",
-  "@bitboxScreenVerifyAddress": {
-    "description": "Main text when showing address verification"
-  },
-  "bitboxScreenConnectDevice": "Připojte zařízení BitBox",
-  "@bitboxScreenConnectDevice": {
-    "description": "Main text when in initial state"
-  },
-  "ledgerSignTitle": "Registrace Transakce",
-  "@ledgerSignTitle": {
-    "description": "Title for signing a transaction with Ledger"
-  },
-  "psbtFlowSignViaNfc": "Podepsat přes NFC",
   "psbtFlowSignViaNfcSheetTitle": "Přiložte {deviceName} pro odeslání PSBT přes NFC",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q Pokyny",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 Pokyny",
@@ -985,18 +460,6 @@
   "psbtFlowColdcardMk4Step11": "Podepsaná transakce bude importována do peněženky Bull Bitcoin.",
   "psbtFlowColdcardMk4Step12": "Zkontrolujte podrobnosti transakce v peněžence Bull Bitcoin.",
   "psbtFlowColdcardMk4Step13": "Nyní je připravena k vysílání. Jakmile klepnete na vysílání, transakce bude zveřejněna na síti Bitcoin.",
-  "bitboxErrorBluetoothPermissionDenied": "Pro připojení k zařízení BitBox02 Nova je zapotřebí oprávnění Bluetooth.",
-  "bitboxErrorBluetoothUnavailable": "Bluetooth není k dispozici. Zapněte Bluetooth a zkuste to znovu.",
-  "bitboxErrorNoBleDevicesFound": "V okolí nebyl nalezen žádný BitBox02 Nova. Zkontrolujte Bluetooth a zkuste to znovu.",
-  "bitboxErrorMultipleBleDevicesFound": "Bylo nalezeno více zařízení BitBox02 Nova. Ujistěte se, že je v okolí pouze jedno, a zkuste to znovu.",
-  "bitboxErrorOperationFailed": "Operace BitBox se nezdařila. Zkuste to prosím znovu.",
-  "bitboxScreenConnectSubtextBluetooth": "Ujistěte se, že BitBox02 Nova je odemčen a Bluetooth je zapnutý.",
-  "bitboxScreenScanningSubtextBluetooth": "Hledáte v okolí zařízení BitBox02 Nova...",
-  "bitboxScreenTroubleshootingBluetoothTitle": "BitBox02 Nova Odstraňování problémů",
-  "bitboxScreenTroubleshootingBluetoothSubtitle": "Pokud se vaše zařízení stále nepřipojí s aplikací, zkuste následující:",
-  "bitboxScreenTroubleshootingBluetoothStep1": "Ujistěte se, že je zapnutý Bluetooth a že je pro tuto aplikaci povolen.",
-  "bitboxScreenTroubleshootingBluetoothStep2": "Ujistěte se, že je Bluetooth zapnutý na vašem BitBox02 Nova.",
-  "bitboxScreenTroubleshootingBluetoothStep3": "Restartujte BitBox02 Nova a zkuste se připojit znovu.",
   "psbtFlowInvalidPsbtError": "Tuto transakci nelze přečíst. Vraťte se a vytvořte ji znovu.",
   "psbtFlowQrEncodingError": "Tuto transakci nelze převést na QR kód."
 }

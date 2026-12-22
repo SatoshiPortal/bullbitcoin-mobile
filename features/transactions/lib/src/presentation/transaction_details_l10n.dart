@@ -1,3 +1,4 @@
+import 'package:bull_ui/pages.dart' show TransactionDetailsTitle;
 import 'package:flutter/widgets.dart';
 
 import '../domain/transaction_payment_projection.dart' show DetailsQualifier;
@@ -6,35 +7,36 @@ import 'transaction_details_model.dart';
 import 'transactions_localizations_x.dart';
 
 extension TransactionDetailsCopy on TransactionDetailsModel {
-  String titleText(BuildContext context) {
-    final loc = context.loc;
-    return switch (title) {
-      DetailsTitle.bitcoinPayment => loc.txDetailsBitcoinPayment,
-      DetailsTitle.liquidPayment => loc.txDetailsLiquidPayment,
-      DetailsTitle.incomingPayment => loc.txDetailsIncomingPayment,
-      DetailsTitle.sent => loc.txDetailsSent,
-      DetailsTitle.received => loc.txDetailsReceived,
-      DetailsTitle.transfer => loc.txDetailsTransfer,
-      DetailsTitle.transferRefunded => loc.txDetailsTransferRefunded,
-      DetailsTitle.refund => loc.txDetailsRefund,
-      DetailsTitle.lightningPayment => loc.txDetailsLightningPayment,
-      DetailsTitle.lightningReceive => loc.txDetailsLightningReceive,
-      DetailsTitle.sentViaLightning => loc.txDetailsSentViaLightning,
-      DetailsTitle.payjoinRequest => loc.txDetailsPayjoinRequest,
-      DetailsTitle.payjoinPaused => loc.txDetailsPayjoinPaused,
-      DetailsTitle.payjoinExpired => loc.txDetailsPayjoinExpired,
-      DetailsTitle.payjoinSent => loc.txDetailsPayjoinSent,
-      DetailsTitle.payjoinReceived => loc.txDetailsPayjoinReceived,
-      DetailsTitle.bitcoinPurchase => loc.txDetailsBitcoinPurchase,
-      DetailsTitle.bitcoinBuyExpired => loc.txDetailsBitcoinBuyExpired,
-      DetailsTitle.boughtBitcoin => loc.txDetailsBoughtBitcoin,
-      DetailsTitle.bitcoinSale => loc.txDetailsBitcoinSale,
-      DetailsTitle.soldBitcoin => loc.txDetailsSoldBitcoin,
-      DetailsTitle.exchangeOrder =>
-        transaction?.order?.typeLabel(context) ?? loc.txDetailsExchangeOrder,
-      null => loc.transactionDetailTitle,
-    };
-  }
+  TransactionDetailsTitle detailsTitle(BuildContext context) => switch (title) {
+    DetailsTitle.bitcoinPayment => const .kind(.bitcoinPayment),
+    DetailsTitle.liquidPayment => const .kind(.liquidPayment),
+    DetailsTitle.incomingPayment => const .kind(.incomingPayment),
+    DetailsTitle.sent => const .kind(.sent),
+    DetailsTitle.received => const .kind(.received),
+    DetailsTitle.transfer => const .kind(.transfer),
+    DetailsTitle.transferRefunded => const .kind(.transferRefunded),
+    DetailsTitle.refund => const .kind(.refund),
+    DetailsTitle.lightningPayment => const .kind(.lightningPayment),
+    DetailsTitle.lightningReceive => const .kind(.lightningReceive),
+    DetailsTitle.sentViaLightning => const .kind(.sentViaLightning),
+    DetailsTitle.payjoinRequest => const .kind(.payjoinRequest),
+    DetailsTitle.payjoinPaused => const .kind(.payjoinPaused),
+    DetailsTitle.payjoinExpired => const .kind(.payjoinExpired),
+    DetailsTitle.payjoinSent => const .kind(.payjoinSent),
+    DetailsTitle.payjoinReceived => const .kind(.payjoinReceived),
+    DetailsTitle.bitcoinPurchase => const .kind(.bitcoinPurchase),
+    DetailsTitle.bitcoinBuyExpired => const .kind(.bitcoinBuyExpired),
+    DetailsTitle.boughtBitcoin => const .kind(.boughtBitcoin),
+    DetailsTitle.bitcoinSale => const .kind(.bitcoinSale),
+    DetailsTitle.soldBitcoin => const .kind(.soldBitcoin),
+    DetailsTitle.exchangeOrder => switch (transaction?.order?.typeLabel(
+      context,
+    )) {
+      final label? => TransactionDetailsTitle.text(label),
+      null => const .kind(.exchangeOrder),
+    },
+    null => const .kind(.generic),
+  };
 }
 
 extension DetailsQualifierL10n on DetailsQualifier {

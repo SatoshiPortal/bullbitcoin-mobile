@@ -170,7 +170,7 @@
   },
   "bitcoinPriceExchangeRateUnavailable": "Taux de change indisponible. Veuillez réessayer plus tard.",
   "sendEstimatedDeliveryHours": "heures",
-  "coinsSelectedCount": "{count, plural, =1{1 sélectionnée} other{{count} sélectionnées}}",
+  "coinsSelectedCount": "{count, plural, one{{count} sélectionnée} other{{count} sélectionnées}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
