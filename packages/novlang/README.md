@@ -28,6 +28,8 @@ unknown (`null`) means the store constraint of the platform applies.
    catalogue lacks a language, the words it falls back to, usually English).
 3. `make translations`, then `cd packages/novlang && fvm flutter test`.
 
+A catalogue may be declared with no entry yet: `bull_ui` is, so that keys can later move there from a feature catalogue without losing their store vocabulary. Its delegate is composed in `lib/app.dart` around `bullUiLocalizationsDelegate`; the atlas and the wizard show or compose the catalogue words without the app policy.
+
 A key renamed or removed from its catalogue fails `make translations`; a missing
 override fails compilation; the tests fail on a missing language, a changed
 placeholder, or a forbidden word in an override.
