@@ -14,15 +14,15 @@ class ExchangeSecurityFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeSecurityPage(
-      title: 'Security',
-      description: 'Manage 2FA and password',
-      accessSettingsLabel: 'Access Settings',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
       onAccessSettings:
           AtlasFixtureVariants.of(context, entry.id) == 'unavailable'
           ? null
-          : () {},
+          : () => AtlasLink.follow(
+              context,
+              AtlasNavigationAction.openExchangeSecuritySettings,
+            ),
     ),
   );
 }

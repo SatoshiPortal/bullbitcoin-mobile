@@ -21,6 +21,9 @@ const _broadcastView =
     '$_sendRoot/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
+const _exchangeSettingsViews = 'features/bull_exchange/lib/src/settings/views';
+const _exchangeSecurityView = '$_exchangeSettingsViews/security_view.dart';
+const _exchangeReferralsView = '$_exchangeSettingsViews/referrals_view.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -130,6 +133,16 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: '_confirmDelete',
     call: 'show',
   ),
+  AtlasNavigationAction.openExchangeSecuritySettings: (
+    file: _exchangeSecurityView,
+    owner: 'onAccessSettings',
+    call: 'push',
+  ),
+  AtlasNavigationAction.openExchangeReferralMission: (
+    file: _exchangeReferralsView,
+    owner: 'onMission',
+    call: 'launchUrl',
+  ),
 };
 
 typedef _Anchor = ({String file, String owner, String call});
@@ -150,6 +163,7 @@ const _overlayMethods = {
   'showModalBottomSheet',
   'showGeneralDialog',
   'showReadNfc',
+  'launchUrl',
 };
 
 typedef _Site = ({

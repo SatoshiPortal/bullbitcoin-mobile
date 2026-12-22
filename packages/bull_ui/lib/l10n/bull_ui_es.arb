@@ -634,5 +634,13 @@
   "deleteAccountSuccessTitle": "Eliminación de cuenta solicitada",
   "deleteAccountSuccessDescription": "Se ha realizado tu solicitud de eliminación de cuenta. Se procesará dentro de los próximos 5 días hábiles.",
   "deleteAccountSuccessClose": "Cerrar",
-  "exchangeSettingsDeleteAccountTitle": "Eliminar cuenta"
+  "exchangeSettingsDeleteAccountTitle": "Eliminar cuenta",
+  "exchangeSettingsSecuritySettingsTitle": "Seguridad",
+  "exchangeSecurityManage2FAPasswordLabel": "Gestionar 2FA y contraseña",
+  "exchangeSecurityAccessSettingsButton": "Acceder a la configuración",
+  "exchangeReferralsTitle": "Referencias",
+  "exchangeReferralsJoinMissionTitle": "Únase a nuestra misión",
+  "exchangeReferralsContactSupportMessage": "Contacte al soporte para más información",
+  "exchangeReferralsApplyToJoinMessage": "Solicite unirse a nuestro programa de referencias",
+  "exchangeReferralsMissionLink": "Aprenda más sobre nuestra misión"
 }

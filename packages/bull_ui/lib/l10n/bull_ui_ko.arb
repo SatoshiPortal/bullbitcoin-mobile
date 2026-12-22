@@ -802,5 +802,12 @@
   "deleteAccountSuccessTitle": "계정 삭제 요청됨",
   "deleteAccountSuccessDescription": "계정 삭제 요청이 접수되었습니다. 5 영업일 이내에 처리됩니다.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "보안",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA 및 암호 관리",
+  "exchangeSecurityAccessSettingsButton": "액세스 설정",
+  "exchangeReferralsTitle": "Referral 부호",
+  "exchangeReferralsContactSupportMessage": "우리의 추천 프로그램에 대해 자세히 알아보기",
+  "exchangeReferralsApplyToJoinMessage": "여기에 프로그램에 가입",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/출금"
 }

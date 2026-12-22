@@ -2580,5 +2580,37 @@
   "exchangeSettingsDeleteAccountTitle": "Delete Account",
   "@exchangeSettingsDeleteAccountTitle": {
     "description": "Label for the delete account option in exchange settings"
+  },
+  "exchangeSettingsSecuritySettingsTitle": "Security",
+  "@exchangeSettingsSecuritySettingsTitle": {
+    "description": "Title for the security settings section in exchange settings"
+  },
+  "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
+  "@exchangeSecurityManage2FAPasswordLabel": {
+    "description": "Label for managing 2FA and password in exchange security settings"
+  },
+  "exchangeSecurityAccessSettingsButton": "Access Settings",
+  "@exchangeSecurityAccessSettingsButton": {
+    "description": "Button label for accessing security settings in exchange"
+  },
+  "exchangeReferralsTitle": "Referral Codes",
+  "@exchangeReferralsTitle": {
+    "description": "Title for the referral codes section"
+  },
+  "exchangeReferralsJoinMissionTitle": "Join the mission",
+  "@exchangeReferralsJoinMissionTitle": {
+    "description": "Title encouraging users to join the referral mission"
+  },
+  "exchangeReferralsContactSupportMessage": "Contact support to learn about our referral program",
+  "@exchangeReferralsContactSupportMessage": {
+    "description": "Message prompting users to contact support about the referral program"
+  },
+  "exchangeReferralsApplyToJoinMessage": "Apply to join the program here",
+  "@exchangeReferralsApplyToJoinMessage": {
+    "description": "Message with link to apply for the referral program"
+  },
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "@exchangeReferralsMissionLink": {
+    "description": "Link to the Bull Bitcoin mission page"
   }
 }

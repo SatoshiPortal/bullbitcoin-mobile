@@ -360,5 +360,13 @@
   "deleteAccountSuccessTitle": "Հաշվի ջնջման դիմումն ուղարկվեց",
   "deleteAccountSuccessDescription": "Ձեր հաշվի ջնջման դիմումն ուղարկվել է։ Այն կմշակվի 5 աշխատանքային օրվա ընթացքում։",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Անվտանգություն",
+  "exchangeSecurityManage2FAPasswordLabel": "Կառավարել 2FA-ն և գաղտնաբառը",
+  "exchangeSecurityAccessSettingsButton": "Հասանելիության կարգավորումներ",
+  "exchangeReferralsTitle": "Հրավերի կոդեր",
+  "exchangeReferralsJoinMissionTitle": "Միացեք առաքելությանը",
+  "exchangeReferralsContactSupportMessage": "Կապվեք աջակցության հետ՝ մեր հրավերի ծրագրի մասին տեղեկանալու համար",
+  "exchangeReferralsApplyToJoinMessage": "Դիմեք ծրագրին միանալու համար այստեղ",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

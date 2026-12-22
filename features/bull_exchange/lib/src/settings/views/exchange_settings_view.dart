@@ -257,7 +257,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                     ))
                       (
                         icon: exchangeSettingsIconOf(item),
-                        label: item.title(loc),
+                        label: item.title(loc, context.kitLoc),
                         subtitle: item.subtitle(loc),
                         onTap: busy ? null : () => unawaited(_open(item)),
                       ),

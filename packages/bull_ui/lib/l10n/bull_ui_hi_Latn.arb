@@ -928,5 +928,13 @@
   "deleteAccountSuccessTitle": "Account Deletion Request Gayi",
   "deleteAccountSuccessDescription": "Aapki account deletion request ho gayi hai. Ye 5 working days ke andar process ho jayegi.",
   "deleteAccountSuccessClose": "Band Karo",
-  "exchangeSettingsDeleteAccountTitle": "Account Delete Karo"
+  "exchangeSettingsDeleteAccountTitle": "Account Delete Karo",
+  "exchangeSettingsSecuritySettingsTitle": "Suraksha",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA aur password manage karo",
+  "exchangeSecurityAccessSettingsButton": "Settings Access Karo",
+  "exchangeReferralsTitle": "Referral Codes",
+  "exchangeReferralsJoinMissionTitle": "Mission Mein Shamil Ho",
+  "exchangeReferralsContactSupportMessage": "Hamare referral program ke baare mein jaankari ke liye support se sampark karo",
+  "exchangeReferralsApplyToJoinMessage": "Program mein shamil hone ke liye yahan apply karo",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

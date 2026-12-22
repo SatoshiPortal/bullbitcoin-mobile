@@ -388,5 +388,13 @@
   "deleteAccountSuccessTitle": "账户删除请求已提交",
   "deleteAccountSuccessDescription": "您的账户删除请求已提交，将在 5 个工作日内处理完成。",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "安全",
+  "exchangeSecurityManage2FAPasswordLabel": "第2条",
+  "exchangeSecurityAccessSettingsButton": "准入环境",
+  "exchangeReferralsTitle": "参考法",
+  "exchangeReferralsJoinMissionTitle": "加入特派团",
+  "exchangeReferralsContactSupportMessage": "联系支助,了解我们的转诊方案",
+  "exchangeReferralsApplyToJoinMessage": "申请加入该方案",
+  "exchangeReferralsMissionLink": "布尔比奇.com/mission"
 }

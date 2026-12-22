@@ -922,5 +922,13 @@
   "deleteAccountSuccessTitle": "Exclusão de Conta Solicitada",
   "deleteAccountSuccessDescription": "Sua solicitação de exclusão de conta foi realizada. Ela será processada em até 5 dias úteis.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Segurança",
+  "exchangeSecurityManage2FAPasswordLabel": "Gerenciar 2FA e senha",
+  "exchangeSecurityAccessSettingsButton": "Configurações de acesso",
+  "exchangeReferralsTitle": "Códigos de referência",
+  "exchangeReferralsJoinMissionTitle": "Junte-se à missão",
+  "exchangeReferralsContactSupportMessage": "Contacte o suporte para aprender sobre o nosso programa de referência",
+  "exchangeReferralsApplyToJoinMessage": "Aplicar para se juntar ao programa aqui",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/missão"
 }

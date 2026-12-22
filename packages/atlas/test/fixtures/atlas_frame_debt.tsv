@@ -189,11 +189,6 @@ pages/exchange_default_wallets_frame.dart	description	fixture-logic
 pages/exchange_default_wallets_frame.dart	title	fixture-logic
 pages/exchange_kyc_frame.dart	message	fixture-logic
 pages/exchange_landing_frame.dart	signInLabel	fixture-logic
-pages/exchange_referrals_frame.dart	joinMissionTitle	fixture-logic
-pages/exchange_referrals_frame.dart	title	fixture-logic
-pages/exchange_security_frame.dart	accessSettingsLabel	fixture-logic
-pages/exchange_security_frame.dart	description	fixture-logic
-pages/exchange_security_frame.dart	title	fixture-logic
 pages/exchange_settings_frame.dart	StatefulWidget	fixture-logic
 pages/exchange_settings_frame.dart	ValueNotifier	fixture-logic
 pages/exchange_settings_frame.dart	label	fixture-logic

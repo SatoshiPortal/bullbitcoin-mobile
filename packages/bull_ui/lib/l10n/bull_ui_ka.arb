@@ -362,5 +362,13 @@
   "deleteAccountSuccessTitle": "ანგარიშის წაშლა მოთხოვნილია",
   "deleteAccountSuccessDescription": "თქვენი ანგარიშის წაშლის მოთხოვნა გაიგზავნა. ის დამუშავდება 5 სამუშაო დღეში.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "უსაფრთხოება",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA-ისა და პაროლის მართვა",
+  "exchangeSecurityAccessSettingsButton": "წვდომის პარამეტრები",
+  "exchangeReferralsTitle": "სარეფერალო კოდები",
+  "exchangeReferralsJoinMissionTitle": "შეუერთდით მისიას",
+  "exchangeReferralsContactSupportMessage": "დაუკავშირდით მხარდაჭერას ჩვენი სარეფერალო პროგრამის შესახებ ინფორმაციისთვის",
+  "exchangeReferralsApplyToJoinMessage": "პროგრამაში გასაწევრიანებლად განაცხადი შეავსეთ აქ",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

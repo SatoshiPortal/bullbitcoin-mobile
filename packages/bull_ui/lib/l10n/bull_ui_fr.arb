@@ -646,5 +646,13 @@
   "deleteAccountSuccessTitle": "Suppression de compte demandée",
   "deleteAccountSuccessDescription": "Votre demande de suppression de compte a été effectuée. Elle sera traitée sous 5 jours ouvrables.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Sécurité",
+  "exchangeSecurityManage2FAPasswordLabel": "Gérer l'authentification à deux facteurs et le mot de passe",
+  "exchangeSecurityAccessSettingsButton": "Accéder aux paramètres",
+  "exchangeReferralsTitle": "Codes de parrainage",
+  "exchangeReferralsJoinMissionTitle": "Rejoignez la mission",
+  "exchangeReferralsContactSupportMessage": "Contactez le support pour en savoir plus sur notre programme de parrainage",
+  "exchangeReferralsApplyToJoinMessage": "Postulez pour rejoindre le programme ici",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

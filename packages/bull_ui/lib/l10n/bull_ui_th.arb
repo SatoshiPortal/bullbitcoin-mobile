@@ -885,5 +885,13 @@
   "deleteAccountSuccessTitle": "ส่งคำขอลบบัญชีแล้ว",
   "deleteAccountSuccessDescription": "คำขอลบบัญชีของคุณถูกส่งแล้ว จะดำเนินการภายใน 5 วันทำการ",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "ความปลอดภัย",
+  "exchangeSecurityManage2FAPasswordLabel": "การจัดการ 2FA และรหัสผ่าน",
+  "exchangeSecurityAccessSettingsButton": "การตั้งค่าการเข้าถึง",
+  "exchangeReferralsTitle": "รหัส",
+  "exchangeReferralsJoinMissionTitle": "เข้าร่วมภารกิจ",
+  "exchangeReferralsContactSupportMessage": "ให้การสนับสนุนเกี่ยวกับโปรแกรมแนะนําของเรา",
+  "exchangeReferralsApplyToJoinMessage": "ใช้เข้าร่วมโปรแกรมที่นี่",
+  "exchangeReferralsMissionLink": "บูม"
 }

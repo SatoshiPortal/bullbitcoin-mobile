@@ -838,5 +838,13 @@
   "deleteAccountSuccessTitle": "একাউণ্ট মচাৰ অনুৰোধ কৰা হৈছে",
   "deleteAccountSuccessDescription": "আপোনাৰ একাউণ্ট মচাৰ অনুৰোধ কৰা হৈছে। ই ৫ কৰ্মদিনৰ ভিতৰত প্ৰক্ৰিয়াকৰণ কৰা হ'ব।",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "সুৰক্ষা",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA আৰু পাছৱৰ্ড পৰিচালনা কৰক",
+  "exchangeSecurityAccessSettingsButton": "ছেটিংছ প্ৰৱেশ কৰক",
+  "exchangeReferralsTitle": "Referral কোডসমূহ",
+  "exchangeReferralsJoinMissionTitle": "মিছনত যোগ দিয়ক",
+  "exchangeReferralsContactSupportMessage": "আমাৰ referral কাৰ্যক্ৰমৰ বিষয়ে জানিবলৈ সহায়ৰ সৈতে যোগাযোগ কৰক",
+  "exchangeReferralsApplyToJoinMessage": "কাৰ্যক্ৰমত যোগ দিবলৈ ইয়াত আবেদন কৰক",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

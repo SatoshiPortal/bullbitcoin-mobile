@@ -21,6 +21,8 @@ enum AtlasNavigationAction {
   openSpReceive,
   nameView,
   confirmViewDelete,
+  openExchangeSecuritySettings,
+  openExchangeReferralMission,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

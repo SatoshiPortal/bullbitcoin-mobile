@@ -918,5 +918,13 @@
   "deleteAccountSuccessTitle": "Account Deletion Requested",
   "deleteAccountSuccessDescription": "Your account deletion request has been made. It will be processed within 5 working days.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "الأمان",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA and password",
+  "exchangeSecurityAccessSettingsButton": "الدخول",
+  "exchangeReferralsTitle": "مدونات الإحالة",
+  "exchangeReferralsJoinMissionTitle": "انضم إلى البعثة",
+  "exchangeReferralsContactSupportMessage": "دعم الاتصال للتعلم عن برنامج الإحالة",
+  "exchangeReferralsApplyToJoinMessage": "تطبيق للانضمام إلى البرنامج هنا",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

@@ -786,5 +786,13 @@
   "deleteAccountSuccessTitle": "Žádost o smazání účtu odeslána",
   "deleteAccountSuccessDescription": "Vaše žádost o smazání účtu byla odeslána. Bude zpracována do 5 pracovních dnů.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Zabezpečení",
+  "exchangeSecurityManage2FAPasswordLabel": "Správa 2FA a hesla",
+  "exchangeSecurityAccessSettingsButton": "Nastavení přístupu",
+  "exchangeReferralsTitle": "Referenční kódy",
+  "exchangeReferralsJoinMissionTitle": "Připojte se k misii",
+  "exchangeReferralsContactSupportMessage": "Kontaktní podpora se dozvědět o našem referral programu",
+  "exchangeReferralsApplyToJoinMessage": "Přihlaste se k programu",
+  "exchangeReferralsMissionLink": "bulbitcoin.com/mission"
 }

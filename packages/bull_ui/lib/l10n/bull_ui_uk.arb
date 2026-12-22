@@ -395,5 +395,13 @@
   "deleteAccountSuccessTitle": "Запит на видалення облікового запису надіслано",
   "deleteAccountSuccessDescription": "Ваш запит на видалення облікового запису надіслано. Його буде опрацьовано протягом 5 робочих днів.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Безпека",
+  "exchangeSecurityManage2FAPasswordLabel": "Управління 2FA і пароль",
+  "exchangeSecurityAccessSettingsButton": "Налаштування доступу",
+  "exchangeReferralsTitle": "Реферальні коди",
+  "exchangeReferralsJoinMissionTitle": "Приєднуйтесь до місії",
+  "exchangeReferralsContactSupportMessage": "Зв'язатися з нами",
+  "exchangeReferralsApplyToJoinMessage": "Застосувати вступ до програми тут",
+  "exchangeReferralsMissionLink": "библбітcoin.com/міс"
 }

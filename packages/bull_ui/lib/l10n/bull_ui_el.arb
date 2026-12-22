@@ -915,5 +915,13 @@
   "deleteAccountSuccessTitle": "Ζητήθηκε Διαγραφή Λογαριασμού",
   "deleteAccountSuccessDescription": "Το αίτημά σας για διαγραφή λογαριασμού έχει υποβληθεί. Θα επεξεργαστεί εντός 5 εργάσιμων ημερών.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Ασφάλεια",
+  "exchangeSecurityManage2FAPasswordLabel": "Διαχείριση 2FA και κωδικού πρόσβασης",
+  "exchangeSecurityAccessSettingsButton": "Οι ρυθμίσεις πρόσβασης",
+  "exchangeReferralsTitle": "Αναφέρων κωδίκων",
+  "exchangeReferralsJoinMissionTitle": "Ελάτε στην αποστολή",
+  "exchangeReferralsContactSupportMessage": "Υποστήριξη επαφών για να μάθετε σχετικά με το πρόγραμμα παραπομπής μας",
+  "exchangeReferralsApplyToJoinMessage": "Εφαρμογή για να ενταχθεί στο πρόγραμμα εδώ",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

@@ -925,5 +925,13 @@
   "deleteAccountSuccessTitle": "অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে",
   "deleteAccountSuccessDescription": "আপনার অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা হয়েছে। এটি ৫ কার্যদিবসের মধ্যে প্রক্রিয়া করা হবে।",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "নিরাপত্তা",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA এবং পাসওয়ার্ড পরিচালনা করুন",
+  "exchangeSecurityAccessSettingsButton": "সেটিংস অ্যাক্সেস করুন",
+  "exchangeReferralsTitle": "রেফারেল কোডসমূহ",
+  "exchangeReferralsJoinMissionTitle": "মিশনে যোগ দিন",
+  "exchangeReferralsContactSupportMessage": "আমাদের রেফারেল প্রোগ্রাম সম্পর্কে জানতে সাপোর্টে যোগাযোগ করুন",
+  "exchangeReferralsApplyToJoinMessage": "এখানে প্রোগ্রামে যোগ দিতে আবেদন করুন",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

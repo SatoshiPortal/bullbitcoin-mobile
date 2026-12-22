@@ -353,5 +353,13 @@
   "deleteAccountSuccessTitle": "Đã Yêu Cầu Xóa Tài Khoản",
   "deleteAccountSuccessDescription": "Yêu cầu xóa tài khoản của bạn đã được gửi. Yêu cầu sẽ được xử lý trong vòng 5 ngày làm việc.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Bảo mật",
+  "exchangeSecurityManage2FAPasswordLabel": "Quản lý 2FA và mật khẩu",
+  "exchangeSecurityAccessSettingsButton": "Truy cập cài đặt",
+  "exchangeReferralsTitle": "Mã giới thiệu",
+  "exchangeReferralsJoinMissionTitle": "Tham gia sứ mệnh",
+  "exchangeReferralsContactSupportMessage": "Liên hệ hỗ trợ để tìm hiểu về chương trình giới thiệu của chúng tôi",
+  "exchangeReferralsApplyToJoinMessage": "Đăng ký tham gia chương trình tại đây",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

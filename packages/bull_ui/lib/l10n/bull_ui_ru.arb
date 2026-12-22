@@ -422,5 +422,13 @@
   "deleteAccountSuccessTitle": "Запрос на удаление учётной записи отправлен",
   "deleteAccountSuccessDescription": "Ваш запрос на удаление учётной записи был отправлен. Он будет обработан в течение 5 рабочих дней.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Безопасность",
+  "exchangeSecurityManage2FAPasswordLabel": "Управление 2FA и пароль",
+  "exchangeSecurityAccessSettingsButton": "Параметры доступа",
+  "exchangeReferralsTitle": "Коды",
+  "exchangeReferralsJoinMissionTitle": "Присоединяйтесь к миссии",
+  "exchangeReferralsContactSupportMessage": "Контактная поддержка, чтобы узнать о нашей реферальной программе",
+  "exchangeReferralsApplyToJoinMessage": "Применить, чтобы присоединиться к программе здесь",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

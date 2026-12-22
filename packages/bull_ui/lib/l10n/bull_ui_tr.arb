@@ -911,5 +911,13 @@
   "deleteAccountSuccessTitle": "Hesap Silme Talep Edildi",
   "deleteAccountSuccessDescription": "Hesap silme talebiniz alındı. 5 iş günü içinde işleme konulacaktır.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Güvenlik",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA ve şifreyi yönetin",
+  "exchangeSecurityAccessSettingsButton": "Access Settings Ayarlar",
+  "exchangeReferralsTitle": "Referral Kodlar",
+  "exchangeReferralsJoinMissionTitle": "Göreve Katılın",
+  "exchangeReferralsContactSupportMessage": "Tavsiye programımız hakkında bilgi edinmek için iletişim desteği",
+  "exchangeReferralsApplyToJoinMessage": "Burada programa katılmak için uygulayın",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

@@ -412,5 +412,13 @@
   "deleteAccountSuccessTitle": "Tilin poistopyyntö lähetetty",
   "deleteAccountSuccessDescription": "Tilisi poistopyyntö on tehty. Se käsitellään 5 arkipäivän kuluessa.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Tietoturva",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA- ja salasana-asetukset",
+  "exchangeSecurityAccessSettingsButton": "Avaa asetukset",
+  "exchangeReferralsTitle": "Suosituskoodit",
+  "exchangeReferralsJoinMissionTitle": "Tule mukaan missioon",
+  "exchangeReferralsContactSupportMessage": "Ota yhteyttä tukeen saadaksesi lisätietoa suositusohjelmastamme",
+  "exchangeReferralsApplyToJoinMessage": "Liity ohjelmaan täällä",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

@@ -536,5 +536,13 @@
   "deleteAccountSuccessTitle": "Konto-Löschung angefordert",
   "deleteAccountSuccessDescription": "Deine Anfrage zur Kontolöschung ist eingegangen. Sie wird innerhalb von 5 Werktagen bearbeitet.",
   "deleteAccountSuccessClose": "Schließen",
-  "exchangeSettingsDeleteAccountTitle": "Konto löschen"
+  "exchangeSettingsDeleteAccountTitle": "Konto löschen",
+  "exchangeSettingsSecuritySettingsTitle": "Sicherheit",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA und Passwort verwalten",
+  "exchangeSecurityAccessSettingsButton": "Zugriffseinstellungen",
+  "exchangeReferralsTitle": "Referral-Codes",
+  "exchangeReferralsJoinMissionTitle": "Tritt der Mission bei",
+  "exchangeReferralsContactSupportMessage": "Kontaktiere den Support, um mehr über unser Referral-Programm zu erfahren.",
+  "exchangeReferralsApplyToJoinMessage": "Bewirb dich, um dem Programm beizutreten.",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

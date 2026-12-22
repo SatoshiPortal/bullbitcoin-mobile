@@ -635,5 +635,13 @@
   "deleteAccountSuccessTitle": "Заявката за изтриване на акаунта е подадена",
   "deleteAccountSuccessDescription": "Заявката ви за изтриване на акаунта беше подадена. Тя ще бъде обработена в рамките на 5 работни дни.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Сигурност",
+  "exchangeSecurityManage2FAPasswordLabel": "Управление на двуфакторната автентикация и паролата",
+  "exchangeSecurityAccessSettingsButton": "Настройки за достъп",
+  "exchangeReferralsTitle": "Реферални кодове",
+  "exchangeReferralsJoinMissionTitle": "Присъединете се към мисията",
+  "exchangeReferralsContactSupportMessage": "Свържете се с поддръжката, за да научите за нашата реферална програма",
+  "exchangeReferralsApplyToJoinMessage": "Кандидатствайте, за да се присъедините към програмата тук",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

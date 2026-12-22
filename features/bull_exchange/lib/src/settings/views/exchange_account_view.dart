@@ -132,7 +132,7 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
                   // The settings hub's row: standard density.
                   BullListRow(
                     icon: exchangeSettingsIconOf(item),
-                    title: item.title(loc),
+                    title: item.title(loc, context.kitLoc),
                     showChevron: true,
                     onTap: busy ? null : () => unawaited(_open(item)),
                   ),

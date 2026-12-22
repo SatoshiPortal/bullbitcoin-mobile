@@ -41,6 +41,8 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        AtlasNavigationAction.openExchangeSecuritySettings,
+        AtlasNavigationAction.openExchangeReferralMission,
       ],
     );
     // The Views sheets are real app call sites the atlas does not frame.

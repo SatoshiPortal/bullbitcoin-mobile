@@ -353,5 +353,13 @@
   "deleteAccountSuccessTitle": "Ombi la Kufuta Akaunti Limetumwa",
   "deleteAccountSuccessDescription": "Ombi lako la kufuta akaunti limetumwa. Litashughulikiwa ndani ya siku 5 za kazi.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "Usalama",
+  "exchangeSecurityManage2FAPasswordLabel": "Simamia 2FA na nenosiri",
+  "exchangeSecurityAccessSettingsButton": "Fikia Mipangilio",
+  "exchangeReferralsTitle": "Misimbo ya Rufaa",
+  "exchangeReferralsJoinMissionTitle": "Jiunge na dhamira",
+  "exchangeReferralsContactSupportMessage": "Wasiliana na usaidizi ili kujifunza kuhusu mpango wetu wa rufaa",
+  "exchangeReferralsApplyToJoinMessage": "Omba kujiunga na mpango hapa",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

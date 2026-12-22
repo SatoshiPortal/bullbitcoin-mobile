@@ -22,11 +22,7 @@ class ExchangeSecurityView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = securityUrl;
-    final loc = context.loc;
     return ExchangeSecurityPage(
-      title: loc.exchangeSettingsSecuritySettingsTitle,
-      description: loc.exchangeSecurityManage2FAPasswordLabel,
-      accessSettingsLabel: loc.exchangeSecurityAccessSettingsButton,
       onBack: context.pop,
       onAccessSettings: url == null
           ? null
@@ -95,7 +91,7 @@ class _SecurityWebViewState extends State<_SecurityWebView> {
         child: Column(
           children: [
             BullTopBar(
-              title: context.loc.exchangeSettingsSecuritySettingsTitle,
+              title: context.kitLoc.exchangeSettingsSecuritySettingsTitle,
               onBack: () => Navigator.of(context).pop(),
             ),
             Expanded(child: WebViewWidget(controller: _controller)),

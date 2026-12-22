@@ -925,5 +925,13 @@
   "deleteAccountSuccessTitle": "खाता हटाने का अनुरोध किया गया",
   "deleteAccountSuccessDescription": "आपका खाता हटाने का अनुरोध कर दिया गया है। इसे 5 कार्य दिवसों के भीतर संसाधित किया जाएगा।",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "सुरक्षा",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA और पासवर्ड प्रबंधित करें",
+  "exchangeSecurityAccessSettingsButton": "सेटिंग्स एक्सेस करें",
+  "exchangeReferralsTitle": "रेफरल कोड",
+  "exchangeReferralsJoinMissionTitle": "मिशन में शामिल हों",
+  "exchangeReferralsContactSupportMessage": "हमारे रेफरल कार्यक्रम के बारे में जानने के लिए सहायता से संपर्क करें",
+  "exchangeReferralsApplyToJoinMessage": "यहाँ कार्यक्रम में शामिल होने के लिए आवेदन करें",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission"
 }

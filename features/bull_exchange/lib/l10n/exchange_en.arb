@@ -136,34 +136,6 @@
   "@exchangeFileUploadTitle": {
     "description": "Title for the secure file upload section in exchange"
   },
-  "exchangeReferralsApplyToJoinMessage": "Apply to join the program here",
-  "@exchangeReferralsApplyToJoinMessage": {
-    "description": "Message with link to apply for the referral program"
-  },
-  "exchangeReferralsContactSupportMessage": "Contact support to learn about our referral program",
-  "@exchangeReferralsContactSupportMessage": {
-    "description": "Message prompting users to contact support about the referral program"
-  },
-  "exchangeReferralsJoinMissionTitle": "Join the mission",
-  "@exchangeReferralsJoinMissionTitle": {
-    "description": "Title encouraging users to join the referral mission"
-  },
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
-  "@exchangeReferralsMissionLink": {
-    "description": "Link to the Bull Bitcoin mission page"
-  },
-  "exchangeReferralsTitle": "Referral Codes",
-  "@exchangeReferralsTitle": {
-    "description": "Title for the referral codes section"
-  },
-  "exchangeSecurityAccessSettingsButton": "Access Settings",
-  "@exchangeSecurityAccessSettingsButton": {
-    "description": "Button label for accessing security settings in exchange"
-  },
-  "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
-  "@exchangeSecurityManage2FAPasswordLabel": {
-    "description": "Label for managing 2FA and password in exchange security settings"
-  },
   "exchangeSettingsErrorDocumentAlreadySubmitted": "A document has already been submitted.",
   "@exchangeSettingsErrorDocumentAlreadySubmitted": {
     "description": "exchange_settings user-facing failure message (#1895)."
@@ -207,10 +179,6 @@
   "exchangeSettingsReferralsTitle": "Referrals",
   "@exchangeSettingsReferralsTitle": {
     "description": "Title for the referrals section in exchange settings"
-  },
-  "exchangeSettingsSecuritySettingsTitle": "Security",
-  "@exchangeSettingsSecuritySettingsTitle": {
-    "description": "Title for the security settings section in exchange settings"
   },
   "exchangeSettingsTransactionsTitle": "Transactions",
   "@exchangeSettingsTransactionsTitle": {

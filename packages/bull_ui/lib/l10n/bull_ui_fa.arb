@@ -922,5 +922,13 @@
   "deleteAccountSuccessTitle": "درخواست حذف حساب ثبت شد",
   "deleteAccountSuccessDescription": "درخواست حذف حساب شما ثبت شده است. ظرف ۵ روز کاری پردازش خواهد شد.",
   "deleteAccountSuccessClose": "Close",
-  "exchangeSettingsDeleteAccountTitle": "Delete Account"
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "امنیت",
+  "exchangeSecurityManage2FAPasswordLabel": "مدیریت 2FA و رمز عبور",
+  "exchangeSecurityAccessSettingsButton": "تنظیمات دسترسی",
+  "exchangeReferralsTitle": "کد های مرجع",
+  "exchangeReferralsJoinMissionTitle": "پیوستن به ماموریت",
+  "exchangeReferralsContactSupportMessage": "پشتیبانی تماس برای یادگیری در مورد برنامه ارجاع ما",
+  "exchangeReferralsApplyToJoinMessage": "درخواست برای پیوستن به برنامه در اینجا",
+  "exchangeReferralsMissionLink": "bullbitcoin.com"
 }
