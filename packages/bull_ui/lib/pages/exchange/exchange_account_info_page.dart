@@ -1,47 +1,66 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show AlignmentDirectional;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:material_ui/material_ui.dart'
+    show AlignmentDirectional, MainAxisAlignment, Row, Flexible;
 
-/// One account row. A [tone] shows the value as a status pill; an [onCopy]
-/// adds a copy action whose icon briefly turns into a check.
-typedef ExchangeAccountField = ({
-  String label,
-  String value,
-  BullStatusTone? tone,
-  VoidCallback? onCopy,
+/// How far the exchange has verified the account.
+enum ExchangeVerificationLevel {
+  identityVerified(BullStatusTone.success),
+  light(BullStatusTone.warning),
+  limited(BullStatusTone.warning),
+  notVerified(BullStatusTone.neutral);
+
+  final BullStatusTone tone;
+
+  const ExchangeVerificationLevel(this.tone);
+
+  String label(BullUiLocalizations loc) => switch (this) {
+    identityVerified => loc.exchangeAccountInfoVerificationIdentityVerified,
+    light => loc.exchangeAccountInfoVerificationLightVerification,
+    limited => loc.exchangeAccountInfoVerificationLimitedVerification,
+    notVerified => loc.exchangeAccountInfoVerificationNotVerified,
+  };
+}
+
+/// The account as the exchange reports it, before any display formatting.
+typedef ExchangeAccountInfo = ({
+  String userNumber,
+  ExchangeVerificationLevel verification,
+  String email,
+  String firstName,
+  String lastName,
 });
 
 class ExchangeAccountInfoPage extends StatelessWidget {
-  final String title;
-  final List<ExchangeAccountField> fields;
+  final ExchangeAccountInfo? info;
   final bool loading;
+
+  /// The failure to show when there is no [info], already translated.
   final String? error;
-  final String retryLabel;
-  final String copyLabel;
   final VoidCallback? onRetry;
   final VoidCallback onBack;
 
   const ExchangeAccountInfoPage({
-    required this.title,
-    required this.fields,
-    this.loading = false,
-    this.error,
-    required this.retryLabel,
-    required this.copyLabel,
-    this.onRetry,
+    required this.info,
+    required this.loading,
+    required this.error,
+    required this.onRetry,
     required this.onBack,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) => BullPageShell(
-    title: title,
+    title: BullUiLocalizations.of(context).exchangeAccountInfoTitle,
     onBack: onBack,
     progress: BullFadingLinearProgress(trigger: loading),
     body: _content(context),
   );
 
   Widget _content(BuildContext context) {
-    if (fields.isEmpty) {
+    final loc = BullUiLocalizations.of(context);
+    final account = info;
+    if (account == null) {
       if (loading) return const SizedBox.shrink();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,47 +79,65 @@ class ExchangeAccountInfoPage extends StatelessWidget {
             ),
           if (onRetry case final retry?) ...[
             const Gap(BullSpacing.md),
-            BullButton.secondary(label: retryLabel, onPressed: retry),
+            BullButton.secondary(label: loc.retry, onPressed: retry),
           ],
         ],
       );
     }
+    final tone = account.verification.tone;
     return BullDetailsTable(
       framed: false,
       items: [
-        for (final field in fields)
-          BullDetailsTableItem(
-            label: field.label,
-            displayValue: field.tone == null && field.onCopy == null
-                ? field.value
-                : null,
-            displayWidget: switch ((field.tone, field.onCopy)) {
-              (final tone?, _) => Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: BullBadge(
-                  label: field.value,
-                  uppercase: true,
-                  background: tone.textColor(context).withValues(alpha: 0.12),
-                  foreground: tone.textColor(context),
+        BullDetailsTableItem(
+          label: loc.exchangeAccountInfoUserNumberLabel,
+          displayWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Text(
+                  account.userNumber,
+                  textAlign: TextAlign.end,
+                  style: context.bullType.body,
                 ),
               ),
-              (null, final copy?) => Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      field.value,
-                      textAlign: TextAlign.end,
-                      style: context.bullType.body,
-                    ),
-                  ),
-                  BullCopyAction(label: copyLabel, onCopy: copy),
-                ],
+              BullCopyAction(
+                label: loc.copyDialogButton,
+                onCopy: () {
+                  Clipboard.setData(ClipboardData(text: account.userNumber));
+                  BullSnackBar.show(
+                    context,
+                    message: loc.exchangeAccountInfoUserNumberCopiedMessage,
+                  );
+                },
               ),
-              (null, null) => null,
-            },
+            ],
           ),
+        ),
+        BullDetailsTableItem(
+          label: loc.exchangeAccountInfoVerificationLevelLabel,
+          displayWidget: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: BullBadge(
+              label: account.verification.label(loc),
+              uppercase: true,
+              background: tone.textColor(context).withValues(alpha: 0.12),
+              foreground: tone.textColor(context),
+            ),
+          ),
+        ),
+        BullDetailsTableItem(
+          label: loc.exchangeAccountInfoEmailLabel,
+          displayValue: account.email,
+        ),
+        BullDetailsTableItem(
+          label: loc.exchangeAccountInfoFirstNameLabel,
+          displayValue: account.firstName,
+        ),
+        BullDetailsTableItem(
+          label: loc.exchangeAccountInfoLastNameLabel,
+          displayValue: account.lastName,
+        ),
       ],
     );
   }

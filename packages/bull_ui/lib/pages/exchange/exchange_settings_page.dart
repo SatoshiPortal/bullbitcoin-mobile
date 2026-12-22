@@ -24,20 +24,15 @@ typedef ExchangeSettingsNotice = ({
 });
 
 final class ExchangeDeleteAccountEntry extends StatelessWidget {
-  final String label;
   final VoidCallback? onTap;
 
-  const ExchangeDeleteAccountEntry({
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
+  const ExchangeDeleteAccountEntry({required this.onTap, super.key});
 
   @override
   Widget build(BuildContext context) => BullListRow(
     icon: Icons.delete_forever,
     iconColor: context.bull.error,
-    title: label,
+    title: BullUiLocalizations.of(context).exchangeSettingsDeleteAccountTitle,
     titleColor: context.bull.error,
     density: BullListRowDensity.compact,
     onTap: onTap,
@@ -146,79 +141,97 @@ class ExchangeSettingsPage extends StatelessWidget {
   );
 }
 
+/// Asks before the account deletion request is sent.
 final class ExchangeAccountDeletionSheet extends StatelessWidget {
-  final String title;
-  final String description;
-  final String cancelLabel;
-  final String confirmLabel;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
   const ExchangeAccountDeletionSheet({
-    required this.title,
-    required this.description,
-    required this.cancelLabel,
-    required this.confirmLabel,
     required this.onCancel,
     required this.onConfirm,
     super.key,
   });
 
-  @override
-  Widget build(BuildContext context) => _ExchangeAccountNotice(
-    icon: Icons.delete_forever,
-    title: title,
-    description: description,
-    actions: Row(
-      children: [
-        Expanded(
-          child: BullButton.secondary(
-            size: BullButtonSize.small,
-            label: cancelLabel,
-            onPressed: onCancel,
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        Expanded(
-          child: BullButton.primary(
-            size: BullButtonSize.small,
-            label: confirmLabel,
-            onPressed: onConfirm,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-final class ExchangeDeletionRequestedSheet extends StatelessWidget {
-  final String title;
-  final String description;
-  final String closeLabel;
-  final VoidCallback onClose;
-
-  const ExchangeDeletionRequestedSheet({
-    required this.title,
-    required this.description,
-    required this.closeLabel,
-    required this.onClose,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) => _ExchangeAccountNotice(
-    icon: Icons.check_circle_outline,
-    title: title,
-    description: description,
-    actions: SizedBox(
-      width: double.infinity,
-      child: BullButton.secondary(
-        size: BullButtonSize.small,
-        label: closeLabel,
-        onPressed: onClose,
+  /// Closes the sheet, then runs [onConfirm] when the request is confirmed.
+  static Future<void> show(
+    BuildContext context, {
+    required Future<void> Function() onConfirm,
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: Builder(
+      builder: (context) => ExchangeAccountDeletionSheet(
+        onCancel: () => Navigator.of(context).pop(),
+        onConfirm: () async {
+          Navigator.of(context).pop();
+          await onConfirm();
+        },
       ),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return _ExchangeAccountNotice(
+      icon: Icons.delete_forever,
+      title: loc.deleteAccountConfirmationTitle,
+      description: loc.deleteAccountConfirmationDescription,
+      actions: Row(
+        children: [
+          Expanded(
+            child: BullButton.secondary(
+              size: BullButtonSize.small,
+              label: loc.deleteAccountConfirmationCancel,
+              onPressed: onCancel,
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          Expanded(
+            child: BullButton.primary(
+              size: BullButtonSize.small,
+              label: loc.deleteAccountConfirmationDelete,
+              onPressed: onConfirm,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tells that the account deletion request has been made.
+final class ExchangeDeletionRequestedSheet extends StatelessWidget {
+  final VoidCallback onClose;
+
+  const ExchangeDeletionRequestedSheet({required this.onClose, super.key});
+
+  static Future<void> show(BuildContext context) => BullBottomSheet.show<void>(
+    context: context,
+    isDismissible: false,
+    child: Builder(
+      builder: (context) => ExchangeDeletionRequestedSheet(
+        onClose: () => Navigator.of(context).pop(),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return _ExchangeAccountNotice(
+      icon: Icons.check_circle_outline,
+      title: loc.deleteAccountSuccessTitle,
+      description: loc.deleteAccountSuccessDescription,
+      actions: SizedBox(
+        width: double.infinity,
+        child: BullButton.secondary(
+          size: BullButtonSize.small,
+          label: loc.deleteAccountSuccessClose,
+          onPressed: onClose,
+        ),
+      ),
+    );
+  }
 }
 
 final class _ExchangeAccountNotice extends StatelessWidget {

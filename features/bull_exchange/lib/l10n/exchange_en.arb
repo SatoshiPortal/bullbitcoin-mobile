@@ -1,52 +1,8 @@
 {
   "@@locale": "en",
-  "exchangeAccountInfoEmailLabel": "Email",
-  "@exchangeAccountInfoEmailLabel": {
-    "description": "Label for email field in account information"
-  },
-  "exchangeAccountInfoFirstNameLabel": "First name",
-  "@exchangeAccountInfoFirstNameLabel": {
-    "description": "Label for first name field in account information"
-  },
-  "exchangeAccountInfoLastNameLabel": "Last name",
-  "@exchangeAccountInfoLastNameLabel": {
-    "description": "Label for last name field in account information"
-  },
   "exchangeAccountInfoLoadErrorMessage": "Unable to load account information",
   "@exchangeAccountInfoLoadErrorMessage": {
     "description": "Error message when account information fails to load"
-  },
-  "exchangeAccountInfoTitle": "Account information",
-  "@exchangeAccountInfoTitle": {
-    "description": "Title for the account information section"
-  },
-  "exchangeAccountInfoUserNumberCopiedMessage": "User number copied to clipboard",
-  "@exchangeAccountInfoUserNumberCopiedMessage": {
-    "description": "Success message when user number is copied to clipboard"
-  },
-  "exchangeAccountInfoUserNumberLabel": "User number",
-  "@exchangeAccountInfoUserNumberLabel": {
-    "description": "Label for user number field in account information"
-  },
-  "exchangeAccountInfoVerificationIdentityVerified": "Identity verified",
-  "@exchangeAccountInfoVerificationIdentityVerified": {
-    "description": "Status label for identity verified verification level"
-  },
-  "exchangeAccountInfoVerificationLevelLabel": "Verification level",
-  "@exchangeAccountInfoVerificationLevelLabel": {
-    "description": "Label for verification level field in account information"
-  },
-  "exchangeAccountInfoVerificationLightVerification": "Light verification",
-  "@exchangeAccountInfoVerificationLightVerification": {
-    "description": "Status label for light verification level"
-  },
-  "exchangeAccountInfoVerificationLimitedVerification": "Limited verification",
-  "@exchangeAccountInfoVerificationLimitedVerification": {
-    "description": "Status label for limited verification level"
-  },
-  "exchangeAccountInfoVerificationNotVerified": "Not verified",
-  "@exchangeAccountInfoVerificationNotVerified": {
-    "description": "Status label for not verified verification level"
   },
   "exchangeAppSettingsDefaultCurrencyLabel": "Default Currency",
   "@exchangeAppSettingsDefaultCurrencyLabel": {
@@ -136,34 +92,6 @@
   "@exchangeFileUploadTitle": {
     "description": "Title for the secure file upload section in exchange"
   },
-  "exchangeReferralsApplyToJoinMessage": "Apply to join the program here",
-  "@exchangeReferralsApplyToJoinMessage": {
-    "description": "Message with link to apply for the referral program"
-  },
-  "exchangeReferralsContactSupportMessage": "Contact support to learn about our referral program",
-  "@exchangeReferralsContactSupportMessage": {
-    "description": "Message prompting users to contact support about the referral program"
-  },
-  "exchangeReferralsJoinMissionTitle": "Join the mission",
-  "@exchangeReferralsJoinMissionTitle": {
-    "description": "Title encouraging users to join the referral mission"
-  },
-  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
-  "@exchangeReferralsMissionLink": {
-    "description": "Link to the Bull Bitcoin mission page"
-  },
-  "exchangeReferralsTitle": "Referral Codes",
-  "@exchangeReferralsTitle": {
-    "description": "Title for the referral codes section"
-  },
-  "exchangeSecurityAccessSettingsButton": "Access Settings",
-  "@exchangeSecurityAccessSettingsButton": {
-    "description": "Button label for accessing security settings in exchange"
-  },
-  "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
-  "@exchangeSecurityManage2FAPasswordLabel": {
-    "description": "Label for managing 2FA and password in exchange security settings"
-  },
   "exchangeSettingsErrorDocumentAlreadySubmitted": "A document has already been submitted.",
   "@exchangeSettingsErrorDocumentAlreadySubmitted": {
     "description": "exchange_settings user-facing failure message (#1895)."
@@ -207,10 +135,6 @@
   "exchangeSettingsReferralsTitle": "Referrals",
   "@exchangeSettingsReferralsTitle": {
     "description": "Title for the referrals section in exchange settings"
-  },
-  "exchangeSettingsSecuritySettingsTitle": "Security",
-  "@exchangeSettingsSecuritySettingsTitle": {
-    "description": "Title for the security settings section in exchange settings"
   },
   "exchangeSettingsTransactionsTitle": "Transactions",
   "@exchangeSettingsTransactionsTitle": {
@@ -2290,38 +2214,6 @@
   "limitOrderCreationError": "The limit order could not be created. Please try again.",
   "@limitOrderCreationError": {
     "description": "Shown when a Limit Order cannot be created"
-  },
-  "exchangeSettingsDeleteAccountTitle": "Delete Account",
-  "@exchangeSettingsDeleteAccountTitle": {
-    "description": "Label for the delete account option in exchange settings"
-  },
-  "deleteAccountConfirmationTitle": "Delete Account",
-  "@deleteAccountConfirmationTitle": {
-    "description": "Title for the delete account confirmation bottom sheet"
-  },
-  "deleteAccountConfirmationDescription": "This will send an account deletion request to our support team. Your account will be deleted within 5 working days.",
-  "@deleteAccountConfirmationDescription": {
-    "description": "Description for the delete account confirmation bottom sheet"
-  },
-  "deleteAccountConfirmationCancel": "Cancel",
-  "@deleteAccountConfirmationCancel": {
-    "description": "Cancel button label for delete account confirmation"
-  },
-  "deleteAccountConfirmationDelete": "Delete Account",
-  "@deleteAccountConfirmationDelete": {
-    "description": "Delete button label for delete account confirmation"
-  },
-  "deleteAccountSuccessTitle": "Account Deletion Requested",
-  "@deleteAccountSuccessTitle": {
-    "description": "Title for the delete account success bottom sheet"
-  },
-  "deleteAccountSuccessDescription": "Your account deletion request has been made. It will be processed within 5 working days.",
-  "@deleteAccountSuccessDescription": {
-    "description": "Description for the delete account success bottom sheet"
-  },
-  "deleteAccountSuccessClose": "Close",
-  "@deleteAccountSuccessClose": {
-    "description": "Close button label for delete account success bottom sheet"
   },
   "buyEnterAmount": "Enter amount",
   "@buyEnterAmount": {

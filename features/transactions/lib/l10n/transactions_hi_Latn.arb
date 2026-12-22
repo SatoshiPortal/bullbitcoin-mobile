@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Destination par jama hone ki ummeed wali raqam",
-  "paymentAmountRequestedNotReceived": "Maangi gayi raqam · nahi mili",
-  "paymentAmountUnfunded": "Paisa jama nahi hua",
   "@@locale": "hi_Latn",
   "coreSwapsStatusPending": "Baaki Hai",
   "@coreSwapsStatusPending": {
@@ -159,10 +156,6 @@
   "@sellTitle": {
     "description": "AppBar title for sell screen"
   },
-  "transactionDetailTitle": "Transaction ki jaankari",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailTransferProgress": "Swap ki pragati",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
@@ -171,45 +164,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "transactionDetailAddNote": "Note jodo",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
-  "transactionFilterAll": "Sab",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
-  },
-  "transactionFilterSend": "Bhejo",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
-  "transactionFilterReceive": "Prapt karo",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "transactionFilterSell": "Becho",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
-  "transactionFilterBuy": "Kharido",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "transactionFilterWithdraw": "Nikalo",
   "@transactionFilterWithdraw": {
     "description": "Filter option to show only withdraw orders"
-  },
-  "transactionFilterPay": "Pay karo",
-  "@transactionFilterPay": {
-    "description": "Filter option to show only fiat payment orders"
   },
   "transactionFilterFunding": "Funding",
   "@transactionFilterFunding": {
@@ -234,22 +191,6 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
-  },
-  "transactionStatusInProgress": "Chal Raha Hai",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
-  "transactionStatusPending": "Baaki Hai",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
   },
   "transactionStatusTransferCompleted": "Swap Poora Hua",
   "@transactionStatusTransferCompleted": {
@@ -282,14 +223,6 @@
   "transactionNotesLabel": "Transaction ke notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
-  },
-  "transactionNoteAddTitle": "Note jodo",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
-  "transactionNoteHint": "Note",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionPayjoinSendWithout": "Payjoin ke bina bhejo",
   "@transactionPayjoinSendWithout": {
@@ -467,10 +400,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionDetailAccelerate": "Tez Karo",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
-  },
   "transactionDetailLabelTransactionId": "Transaction ID",
   "@transactionDetailLabelTransactionId": {
     "description": "Label for transaction ID in details"
@@ -636,12 +565,7 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "transactionHistoryTitle": "Lenden Itihaas",
   "exportTransactionsDescription": "Apne wallet ke sabhi lenden (Bitcoin, Liquid, Lightning aur swaps) ko CSV file ke roop mein export karein. Vaikalpik roop se date range se filter karein.",
-  "exportTransactionsStartDate": "Shuru ki taarikh",
-  "exportTransactionsEndDate": "Antim taarikh",
-  "exportTransactionsAnyDate": "Koi bhi",
-  "exportTransactionsButton": "CSV export karein",
   "exportTransactionsSuccess": "Lenden safaltaapoorvak export ho gaye",
   "exportTransactionsEmpty": "Chayanit avadhi ke liye koi lenden nahi hai",
   "exportTransactionsError": "Lenden export nahi ho saka.",
@@ -651,10 +575,6 @@
   "exportTransactionsInvalidDateRange": "Shuru ki taareekh khatam ki taareekh se pehle honi chahiye",
   "@exportTransactionsInvalidDateRange": {
     "description": "Message shown when start date is after end date"
-  },
-  "payViewReceipt": "Receipt dekhein",
-  "@payViewReceipt": {
-    "description": "Button to view SINPE payment receipt"
   },
   "transactionListLoadingFailed": "Transactions load nahi ho sake.",
   "@transactionListLoadingFailed": {
@@ -687,39 +607,6 @@
   "transactionLabelLimitReached": "Aap zyada se zyada 10 labels rakh sakte hain.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
   "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake.",
-  "paymentTitleBuy": "Kharido",
-  "paymentTitleSell": "Becho",
-  "paymentTitlePay": "Pay karo",
-  "txDetailsTransfer": "Transfer ki Jaankari",
-  "txDetailsTransferRefunded": "Transfer Refund Ho Gaya",
-  "txDetailsRefund": "Wapasi",
-  "txDetailsLightningReceive": "Lightning Receive",
-  "txDetailsShare": "Share karein",
-  "txDetailsCopy": "Copy Karo",
-  "txDetailsSave": "Save karein",
-  "txDetailsLoading": "Load ho raha hai",
-  "txDetailsLightningInvoice": "Lightning invoice",
-  "txDetailsTotalFees": "Total fees",
-  "txDetailsStatusTitle": "Len-den ki sthiti",
-  "txDetailsDate": "Tareekh",
-  "txDetailsBitcoinPayment": "Bitcoin bhugtan",
-  "txDetailsLiquidPayment": "Liquid bhugtan",
-  "txDetailsIncomingPayment": "Aane wala bhugtan",
-  "txDetailsSent": "Bheja gaya",
-  "txDetailsReceived": "Prapt hua",
-  "txDetailsLightningPayment": "Lightning bhugtan",
-  "txDetailsSentViaLightning": "Lightning se bheja gaya",
-  "txDetailsPayjoinRequest": "Payjoin anurodh",
-  "txDetailsPayjoinPaused": "Payjoin ruka hua hai",
-  "txDetailsPayjoinExpired": "Payjoin anurodh ki samay seema khatam",
-  "txDetailsPayjoinSent": "Payjoin se bheja gaya",
-  "txDetailsPayjoinReceived": "Payjoin se prapt hua",
-  "txDetailsBitcoinPurchase": "Bitcoin kharid",
-  "txDetailsBitcoinBuyExpired": "Bitcoin kharid ki samay seema khatam",
-  "txDetailsBoughtBitcoin": "Bitcoin kharida gaya",
-  "txDetailsBitcoinSale": "Bitcoin bikri",
-  "txDetailsSoldBitcoin": "Bitcoin becha gaya",
-  "txDetailsExchangeOrder": "Exchange ka order",
   "txDetailsExpectedCredit": "Apekshit jama",
   "txDetailsDestinationCredit": "Manzil par jama hua",
   "txDetailsDestinationQuoteRefundPending": "Manzil ka mool quote · Wapasi baaki",
@@ -729,37 +616,5 @@
   "txDetailsRequested": "Maangi gayi raqam",
   "txDetailsRequestExpired": "Maangi gayi raqam · Samay seema khatam, prapt nahi hui",
   "txDetailsNotFundedExpired": "Funds nahi mile · Samay seema khatam",
-  "txDetailsPayWith": "Isse bhugtan karein",
-  "txDetailsRetryClaim": "Daava phir karein",
-  "txDetailsRetryRefund": "Wapasi ki phir koshish karein",
-  "txDetailsAskAboutOrder": "Is order ke baare mein poochhein",
-  "txDetailsPayjoinUri": "Payjoin URI",
-  "txDetailsOrderId": "Order ki ID",
-  "txDetailsFeeDetails": "Fees ki jaankari",
-  "txDetailsLockupNetworkFee": "Lock karne ki network fees",
-  "txDetailsRefundNetworkFee": "Wapasi ki network fees",
-  "txDetailsRefundFeeExplanation": "Wapasi par sirf lock aur wapasi ki network fees lagi.",
-  "txDetailsDestinationQuote": "Manzil ka mool quote",
-  "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
-  "txDetailsFromWallet": "{wallet} se",
-  "txDetailsOriginalFunding": "Mool funding",
-  "txDetailsRecipientAmount": "Prapt karta ki raqam",
-  "txDetailsFees": "Fees",
-  "txDetailsEstimatedTotalFees": "Anumaanit kul shulk",
-  "txDetailsTotalDebit": "Kul debit",
-  "txDetailsNetworkFee": "Network fees",
-  "txDetailsLockupAmount": "Lock ki gayi rashi",
-  "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
-  "txDetailsFeeAdjustment": "Fees ka samayojan",
-  "activityTitle": "Gatividhi",
-  "activityFilters": "Filter",
-  "activityWallet": "Wallet ki gatividhi",
-  "activityOrders": "Exchange ke orders",
-  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
-  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
-  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
-  "activityReset": "Reset karo",
-  "activityApply": "Apply karo",
-  "activityReceive": "Prapt Karo",
-  "activityExchangeRail": "Exchange"
+  "activityApply": "Apply karo"
 }

@@ -144,12 +144,6 @@ const Set<_Violation> _allowedViolations = {
   ('pin_settings_frame.dart', '_PinSettingsFixture', 'private-visual-class'),
   ('pin_unlock_frame.dart', 'BullPinDots', 'bull-composition'),
   ('pin_unlock_frame.dart', '_UnlockFixture', 'private-visual-class'),
-  ('signers_fixture.dart', 'BullInstructionsSheet', 'bull-composition'),
-  ('signers_fixture.dart', 'BullText', 'bull-composition'),
-  ('signers_fixture.dart', 'Column', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Expanded', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Row', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
   ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
   ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
 };
@@ -202,6 +196,25 @@ Widget page() => Shared(
 );
 '''),
       {'title', 'body'},
+    );
+  });
+
+  test('an error text cannot be typed into a frame, a typed state can', () {
+    expect(
+      _fixtureLogic('''
+Widget sheet() => Sheet(
+  messageError: 'Note must be 50 characters or fewer',
+  noteError: 'Too long',
+  errorText: 'Nope',
+);
+'''),
+      {'messageError', 'noteError', 'errorText'},
+    );
+    expect(
+      _fixtureLogic('''
+Widget sheet() => Sheet(noteError: const ReceiveNoteTooLong(maxLength: 50));
+'''),
+      isEmpty,
     );
   });
 
@@ -424,6 +437,9 @@ class _FixtureLogic extends RecursiveAstVisitor<void> {
     'copy',
     'description',
     'error',
+    'errorText',
+    'messageError',
+    'noteError',
     'fee',
     'hint',
     'label',

@@ -3,17 +3,23 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountCurrency,
+        BullAmountInputValue,
+        BullAmountScope,
+        BullAmountSnapshot,
         BullAmountInput,
         BullBrandAssets,
         BullDetailsSkeleton,
         BullFeeSheet,
         BullSwapAmountShimmer,
         BullUiLocalizations,
+        BullWalletBadgeKind,
         bullUiLocalizationsDelegates;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 
 Widget _app(Widget page) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
@@ -27,47 +33,56 @@ Future<void> _checkActions(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 }
 
-SwapConfirmPage _internalReview({
+Widget _internalReview({
+  ({String currency, double rate})? fiat,
+  bool hideAmounts = false,
   bool confirming = false,
   VoidCallback? onConfirm,
-}) => SwapConfirmPage(
-  title: 'Confirm Swap',
-  transferLabel: 'Internal Swap',
-  amount: '100,000 sats',
-  confirming: confirming,
-  onBack: () {},
-  details: const SizedBox.shrink(),
-  actionLabel: 'Confirm',
-  onAction: onConfirm,
-  internalReview: const (
-    amount: '99,549',
-    unit: 'SATS',
-    amountsHidden: false,
-    fiat: null,
-    qualifier: 'Expected credit',
-    fromLabel: 'From Bitcoin Wallet',
-    debit: '−100,017 sats',
-    toLabel: 'To',
-    destination: 'Instant Payment Wallet',
-    idLabel: 'Swap ID',
-    id: 'demo-swap-id-0123456789',
-    copiedMessage: 'Copied to clipboard',
-    feesLabel: 'Fees',
-    fees: (
-      title: 'Fee details',
-      rows: [
-        (label: 'Lockup network fee', value: '−17 sats'),
-        (label: 'Receive network fee', value: '−23 sats'),
-        (label: 'Server network fees', value: '−178 sats'),
-        (label: 'Swap fee', value: '−250 sats'),
-      ],
-      total: (label: 'Total fees', value: '−468 sats'),
-      afterTotal: [(label: 'Expected credit', value: '+99,549 sats')],
-      explanation: 'Fee amounts shown are for this payment.',
-    ),
-    loadingLabel: 'Loading',
-    warnings: [],
+}) => BullAmountScope(
+  snapshot: BullAmountSnapshot(
+    unit: BitcoinUnit.sats,
+    hideAmounts: hideAmounts,
+    isReady: true,
   ),
+  writeUnit: (_) async => true,
+  child: SwapConfirmPage(
+    external: false,
+    amount: '100,000 sats',
+    confirming: confirming,
+    onBack: () {},
+    details: const SizedBox.shrink(),
+    onAction: onConfirm,
+    internalReview: (
+      amountSats: 99549,
+      unit: BitcoinUnit.sats,
+      fiat: fiat,
+      fromWalletName: 'Bitcoin Wallet',
+      debitSats: 100017,
+      destinationWalletName: 'Instant Payment Wallet',
+      id: 'demo-swap-id-0123456789',
+      fees: (
+        rows: [
+          (kind: SwapFeeLineKind.lockupNetworkFee, sats: 17),
+          (kind: SwapFeeLineKind.receiveNetworkFee, sats: 23),
+          (kind: SwapFeeLineKind.serverNetworkFees, sats: 178),
+          (kind: SwapFeeLineKind.transferFee, sats: 250),
+        ],
+        totalSats: 468,
+        afterTotal: [(kind: SwapFeeLineKind.expectedCredit, sats: 99549)],
+      ),
+      warnings: [],
+    ),
+  ),
+);
+
+Widget _shownAmounts(Widget child) => BullAmountScope(
+  snapshot: const BullAmountSnapshot(
+    unit: BitcoinUnit.sats,
+    hideAmounts: false,
+    isReady: true,
+  ),
+  writeUnit: (_) async => true,
+  child: child,
 );
 
 void main() {
@@ -88,15 +103,12 @@ void main() {
     var continued = false;
 
     Widget page(VoidCallback? onContinue) => SwapPage(
-      title: 'Swap',
-      doneLabel: 'Done',
       transferMode: const (value: false, onChanged: null),
       wallets: const Column(
         children: [Text('Bitcoin wallet'), Text('Liquid wallet')],
       ),
       amount: const Text('125,000 sats'),
       balance: const Text('340,000 sats available'),
-      continueLabel: 'Continue',
       onContinue: onContinue,
     );
 
@@ -119,14 +131,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         const SwapPage(
-          title: 'Swap',
-          doneLabel: 'Done',
           initializing: true,
           transferMode: (value: false, onChanged: null),
           wallets: SizedBox.shrink(),
           amount: Text('Price unavailable'),
           balance: Text('Available balance …'),
-          continueLabel: 'Continue',
         ),
       ),
     );
@@ -145,9 +154,9 @@ void main() {
             body: Form(
               key: formKey,
               child: SwapWalletPairField<String>(
+                unit: BitcoinUnit.sats,
                 selectedFrom: null,
                 fromWallets: const [],
-                fromRequiredMessage: 'Select a source wallet',
                 onFromChanged: (_) {},
                 showTo: false,
                 attachedDestination: const Text(
@@ -161,7 +170,7 @@ void main() {
       expect(formKey.currentState?.validate(), isFalse);
       await tester.pump();
       final destination = find.text('Attached external destination');
-      final error = find.text('Select a source wallet');
+      final error = find.text('Please select a wallet to swap from');
       expect(error, findsWidgets);
       final errorBelow = find.byWidgetPredicate(
         (widget) => widget is Semantics && widget.properties.liveRegion == true,
@@ -245,13 +254,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapConfirmPage(
-          title: 'Confirm Swap',
-          transferLabel: 'Internal Swap',
+          external: false,
           amount: '125,000 sats',
           conversion: '125.00 CAD at 14:32',
           onBack: () {},
           details: const Text('BTC → L-BTC'),
-          actionLabel: 'Confirm',
           onAction: () => confirmed = true,
         ),
       ),
@@ -295,7 +302,7 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
         isSemantics(isHeader: true),
       );
-      final id = find.bySemanticsLabel('Swap ID: demo-sw…3456789');
+      final id = find.bySemanticsLabel('Transfer ID: demo-sw…3456789');
       final fees = find.bySemanticsLabel('Fees: −468 sats');
       for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
         expect(
@@ -349,18 +356,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapsSettingsPage(
-          title: 'Swaps',
           onBack: () {},
-          autoSwapHeading: 'Auto swap',
-          routingHeading: 'Routing',
-          fallback: (
-            title: 'Fallback swap provider',
-            detail: 'Use another provider if Boltz is unavailable.',
-            value: false,
-            onChanged: (value) => changed = value,
-          ),
-          recoveryHeading: 'Recovery',
-          recovery: (title: 'Recover a swap', detail: null, onTap: () {}),
+          fallback: (value: false, onChanged: (value) => changed = value),
+          onRecover: () {},
         ),
       ),
     );
@@ -380,38 +378,36 @@ void main() {
     var opened = false;
     await tester.pumpWidget(
       _app(
-        SwapRestorePage(
-          title: 'Swap Restore',
-          onBack: () {},
-          emptyLabel: 'No swaps',
-          actionableLabel: '1 swap to recover',
-          recoverableTitle: 'Recoverable',
-          allTitle: 'All swaps',
-          recoverable: [
-            SwapRestoreRowData(
-              kind: 'Cross Chain',
-              shortId: 'demo-chain',
-              detail: '124,081 sats',
-              completedLabel: 'Completed',
-              onRescue: () => opened = true,
-            ),
-          ],
-          others: const [
-            SwapRestoreRowData(
-              kind: 'Lightning Receive',
-              shortId: 'demo-ln',
-              detail: '40,000 sats',
-              completedLabel: 'Completed',
-            ),
-          ],
+        _shownAmounts(
+          SwapRestorePage(
+            onBack: () {},
+            actionableCount: 1,
+            recoverable: [
+              SwapRestoreRowData(
+                kind: SwapRestoreKind.crossChain,
+                shortId: 'demo-chain',
+                amountSat: 124081,
+                date: DateTime(2026, 12, 1),
+                onRescue: () => opened = true,
+              ),
+            ],
+            others: [
+              SwapRestoreRowData(
+                kind: SwapRestoreKind.lightningReceive,
+                shortId: 'demo-ln',
+                amountSat: 40000,
+                date: DateTime(2026, 11, 29),
+              ),
+            ],
+          ),
         ),
       ),
     );
     final actionable = find.bySemanticsLabel(
-      'Cross Chain, demo-chain, 124,081 sats',
+      'Cross-chain, demo-chain, 124,081 sats · 2026-12-01',
     );
     final completed = find.bySemanticsLabel(
-      'Lightning Receive, demo-ln, 40,000 sats, Completed',
+      'Lightning Receive, demo-ln, 40,000 sats · 2026-11-29, Completed',
     );
     expect(
       tester.getSemantics(actionable),
@@ -437,35 +433,21 @@ void main() {
     await tester.pumpWidget(
       _app(
         SwapRescuePage(
-          title: 'Rescue swap',
           onBack: () {},
-          details: const (
-            created: (label: 'Created', value: '2026-12-01 14:32'),
-            identifier: (
-              label: 'Transfer ID',
-              value: 'sample-id',
-              copiedMessage: 'Copied to clipboard',
-            ),
-            type: (label: 'Type', value: 'Cross-chain'),
-            status: (label: 'Transfer status', value: 'Pending'),
-            providerLockup: null,
-            ownLockup: null,
-            route: (label: 'Route', value: 'BTC → L-BTC'),
+          details: (
+            createdAt: DateTime(2026, 12, 1, 14, 32),
+            id: 'sample-id',
+            kind: SwapRestoreKind.crossChain,
+            isRescuable: true,
+            providerLockupSats: null,
+            ownLockupSats: null,
+            route: 'BTC → L-BTC',
           ),
-          warning: (
-            title: 'Amount could not be checked',
-            description: 'Verify the amounts before restoring.',
-          ),
-          walletLabel: 'Restore to wallet',
-          walletHint: 'Select a wallet',
-          wallets: const [(value: 'liquid', label: 'Liquid wallet')],
+          warning: SwapRescueWarningKind.unverifiedLockup,
+          wallets: const [(value: 'liquid', name: 'Liquid wallet')],
           wallet: 'liquid',
           onWalletChanged: (_) {},
-          retry: (
-            label: 'Check the amount again',
-            onPressed: () => retried = true,
-          ),
-          rescueLabel: 'Restore anyway',
+          onRetry: () => retried = true,
         ),
       ),
     );
@@ -488,69 +470,40 @@ void main() {
     String? walletChanged;
 
     Widget page(bool ready) => AutoSwapSettingsPage(
-      title: 'Auto Swap Settings',
-      doneLabel: 'Done',
       loading: false,
       ready: ready,
       onBack: () => wentBack = true,
+      unit: BitcoinUnit.sats,
+      onToggleUnit: () => unitChanges++,
       targetBalance: (
-        label: 'Target Balance',
         value: '50000',
-        unit: 'sats',
-        onToggleUnit: () => unitChanges++,
-        error: null,
-        description: 'Target description',
-        focusNode: null,
+        minimumSatsError: null,
         onChanged: (_) {},
       ),
-      triggerBalance: (
-        label: 'Maximum Balance',
-        value: '150000',
-        unit: 'sats',
-        onToggleUnit: () {},
-        error: null,
-        description: 'Maximum description',
-        focusNode: null,
-        onChanged: (_) {},
-      ),
-      maximumFee: (
-        label: 'Max Swap Fee',
-        value: '1.5',
-        unit: '%',
-        onToggleUnit: null,
-        error: null,
-        description: 'Fee description',
-        focusNode: null,
-        onChanged: (_) {},
-      ),
+      triggerBalance: (value: '150000', tooLowError: false, onChanged: (_) {}),
+      maximumFee: (value: '1.5', maximumPercentError: null, onChanged: (_) {}),
       wallet: (
-        label: 'Recipient Bitcoin Wallet',
-        requiredLabel: null,
         value: 'savings',
         items: const [
           (
             value: 'savings',
-            label: 'Bitcoin savings',
+            name: 'Bitcoin savings',
             logo: BullBrandAssets.mark,
           ),
           (
             value: 'reserve',
-            label: 'Bitcoin reserve',
+            name: 'Bitcoin reserve',
             logo: BullBrandAssets.mark,
           ),
         ],
-        hint: 'Select wallet',
-        validator: null,
-        description: 'Wallet description',
-        descriptionIsError: false,
         onChanged: (value) => walletChanged = value,
       ),
     );
 
     await tester.pumpWidget(_app(page(false)));
-    expect(find.text('Target Balance'), findsNothing);
+    expect(find.text('Target Instant Wallet Balance'), findsNothing);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('Target Balance'), findsOneWidget);
+    expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
     expect(find.text('Bitcoin savings'), findsOneWidget);
     await tester.ensureVisible(find.text('Bitcoin savings'));
     await tester.tap(find.text('Bitcoin savings'));
@@ -558,7 +511,7 @@ void main() {
     await tester.tap(find.text('Bitcoin reserve'));
     await tester.pumpAndSettle();
     expect(walletChanged, 'reserve');
-    await tester.ensureVisible(find.text('Target Balance'));
+    await tester.ensureVisible(find.text('Target Instant Wallet Balance'));
     final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
     expect(
       tester.getSemantics(unitSwitch),
@@ -581,5 +534,558 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     expect(wentBack, isTrue);
     await _checkActions(tester);
+  });
+
+  for (final locale in const [
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    Locale('bn'),
+    Locale('ar'),
+  ]) {
+    testWidgets('settings summary keeps the app amount format in $locale', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: SwapsSettingsPage(
+            onBack: () {},
+            fallback: (value: false, onChanged: (_) {}),
+            autoSwap: (value: true, onChanged: (_) {}),
+            autoSwapEditor: (
+              triggerBalanceSats: 1234567,
+              targetBalanceSats: 100000,
+              feePercent: 1.5,
+              walletName: 'Secure Bitcoin',
+              onTap: () {},
+            ),
+            onRecover: () {},
+          ),
+        ),
+      );
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapsSettingsPage)),
+      );
+      final resolved = Localizations.localeOf(
+        tester.element(find.byType(SwapsSettingsPage)),
+      );
+      expect(resolved, locale);
+      expect(copy.localeName, locale.toString());
+      // The app's own call before the page owned the formatting.
+      final percent = (NumberFormat.percentPattern(
+        copy.localeName,
+      )..maximumFractionDigits = 2).format(0.015);
+      expect(
+        find.text(
+          copy.swapSettingsAutoSwapSummary(
+            FormatAmount.sats(1234567),
+            FormatAmount.sats(100000),
+            percent,
+            'Secure Bitcoin',
+          ),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  for (final locale in const [
+    Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+    Locale('bn'),
+    Locale('ar'),
+  ]) {
+    testWidgets('rescue lockups and dates keep the app format in $locale', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRescuePage(
+              onBack: () {},
+              details: (
+                createdAt: DateTime(2026, 12, 1, 4, 5),
+                id: 'sample-id',
+                kind: SwapRestoreKind.crossChain,
+                isRescuable: true,
+                providerLockupSats: 1234567,
+                ownLockupSats: 100000,
+                route: 'BTC → L-BTC',
+              ),
+              wallets: const [(value: 'liquid', name: 'Liquid wallet')],
+              wallet: 'liquid',
+              onWalletChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapRescuePage))),
+        locale,
+      );
+      // The former view called these directly, whatever the language.
+      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
+      expect(find.text(FormatAmount.sats(100000)), findsOneWidget);
+      expect(find.text('2026-12-01 04:05'), findsOneWidget);
+    });
+
+    testWidgets('restore rows keep the app format in $locale', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRestorePage(
+              onBack: () {},
+              actionableCount: 1,
+              recoverable: [
+                SwapRestoreRowData(
+                  kind: SwapRestoreKind.crossChain,
+                  shortId: 'demo-chain',
+                  amountSat: 1234567,
+                  date: DateTime(2026, 12, 1),
+                  onRescue: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapRestorePage))),
+        locale,
+      );
+      expect(
+        find.text('${FormatAmount.sats(1234567)} · 2026-12-01'),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('restore masks row amounts while hidden or unavailable', (
+    tester,
+  ) async {
+    for (final (hide, ready) in [(true, true), (false, false), (false, true)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hide,
+              isReady: ready,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRestorePage(
+              onBack: () {},
+              actionableCount: 1,
+              recoverable: [
+                SwapRestoreRowData(
+                  kind: SwapRestoreKind.crossChain,
+                  shortId: 'demo-chain',
+                  amountSat: 1234567,
+                  date: DateTime(2026, 12, 1),
+                  onRescue: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapRestorePage)),
+      );
+      final visible = !hide && ready;
+      expect(
+        find.text('${FormatAmount.sats(1234567)} · 2026-12-01'),
+        visible ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('${copy.amountHidden} · 2026-12-01'),
+        visible ? findsNothing : findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('confirmation fiat follows the raw rate and the hide setting', (
+    tester,
+  ) async {
+    const rate = 98765.43;
+    // The former app formatting: currency format of the converted amount.
+    final expected = FormatAmount.fiat(
+      ConvertAmount.satsToFiat(99549, rate),
+      'CAD',
+    );
+    await tester.pumpWidget(
+      _app(_internalReview(fiat: (currency: 'CAD', rate: rate))),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsOneWidget);
+    await tester.pumpWidget(
+      _app(
+        _internalReview(fiat: (currency: 'CAD', rate: rate), hideAmounts: true),
+      ),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+    await tester.pumpWidget(
+      _app(_internalReview(fiat: (currency: '', rate: rate))),
+    );
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+    await tester.pumpWidget(_app(_internalReview()));
+    expect(find.textContaining(expected, findRichText: true), findsNothing);
+  });
+
+  testWidgets('rescue masks lockups while amounts are hidden or unavailable', (
+    tester,
+  ) async {
+    for (final (hide, ready) in [(true, true), (false, false)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hide,
+              isReady: ready,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapRescuePage(
+              onBack: () {},
+              details: (
+                createdAt: DateTime(2026, 12, 1, 14, 32),
+                id: 'sample-id',
+                kind: SwapRestoreKind.crossChain,
+                isRescuable: true,
+                providerLockupSats: 118000,
+                ownLockupSats: 125000,
+                route: 'BTC → L-BTC',
+              ),
+              wallets: const [],
+              onWalletChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('118,000'), findsNothing);
+      expect(find.textContaining('125,000'), findsNothing);
+    }
+  });
+
+  for (final (locale, intlLocale) in const [
+    (Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'), 'en'),
+    (Locale('bn'), 'bn'),
+    (Locale('ar'), 'ar'),
+  ]) {
+    testWidgets('confirmation formats sats and fees in $locale like the app', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          locale: locale,
+          localizationsDelegates: bullUiLocalizationsDelegates,
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: SwapConfirmPage(
+              external: false,
+              amount: '1,234,567 sats',
+              onBack: () {},
+              onAction: () {},
+              internalReview: const (
+                amountSats: 1234567,
+                unit: BitcoinUnit.sats,
+                fiat: null,
+                fromWalletName: 'Bitcoin Wallet',
+                debitSats: 1235500,
+                destinationWalletName: 'Instant Payment Wallet',
+                id: 'demo-swap-id-0123456789',
+                fees: (
+                  rows: [
+                    (kind: SwapFeeLineKind.lockupNetworkFee, sats: 100400),
+                  ],
+                  totalSats: 100933,
+                  afterTotal: [
+                    (kind: SwapFeeLineKind.expectedCredit, sats: 1234567),
+                  ],
+                ),
+                warnings: [],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        Localizations.localeOf(tester.element(find.byType(SwapConfirmPage))),
+        locale,
+      );
+      final format = NumberFormat.decimalPattern(intlLocale);
+      // The app's own formatting, before the page owned it.
+      expect(find.textContaining(format.format(1234567)), findsWidgets);
+      expect(find.text('−${format.format(1235500)} sats'), findsOneWidget);
+      final fees = find.bySemanticsLabel(
+        RegExp('−${RegExp.escape(format.format(100933))} sats'),
+      );
+      expect(fees, findsWidgets);
+      await tester.tap(find.textContaining('−${format.format(100933)} sats'));
+      await tester.pumpAndSettle();
+      expect(find.text('−${format.format(100400)} sats'), findsOneWidget);
+      expect(find.text('+${format.format(1234567)} sats'), findsOneWidget);
+    });
+  }
+
+  testWidgets('confirmation hides sats and fees while amounts are hidden', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: _internalReview(hideAmounts: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('100,017'), findsNothing);
+    expect(find.textContaining('468'), findsNothing);
+    expect(find.textContaining('99,549'), findsNothing);
+  });
+
+  group('SwapAmountField', () {
+    Future<void> pump(
+      WidgetTester tester,
+      String inputText,
+      List<BullAmountInputValue> entries,
+    ) => tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: SwapAmountField(
+            canonicalUnit: BitcoinUnit.sats,
+            inputText: inputText,
+            readOnly: false,
+            defaultCurrencyCode: null,
+            isLiquid: false,
+            isMax: false,
+            maxLoading: false,
+            maxAmountSat: null,
+            currencies: const [],
+            onEntryChanged: entries.add,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('owns its controller and follows the supplied text', (
+      tester,
+    ) async {
+      final entries = <BullAmountInputValue>[];
+      await pump(tester, '1000', entries);
+      await tester.pump();
+      final field = find.byType(EditableText);
+      await tester.enterText(field, '2500');
+      await tester.pump();
+      expect(entries.last.isEdit, isTrue);
+      expect(entries.last.sats, BigInt.from(2500));
+      // The parent echoes what it was told: the typed text is kept.
+      await pump(tester, '2500', entries);
+      await tester.pump();
+      expect(tester.widget<EditableText>(field).controller.text, '2500');
+      // A change that did not come from typing replaces the field's text.
+      await pump(tester, '700', entries);
+      await tester.pump();
+      expect(tester.widget<EditableText>(field).controller.text, '700');
+    });
+  });
+
+  group('PaymentDestinationContent', () {
+    Widget content({String? invalidKind, String? error}) => _app(
+      Scaffold(
+        body: PaymentDestinationContent(
+          value: 'not-an-address',
+          label: null,
+          hint: 'Enter address',
+          enabled: true,
+          keyboardType: TextInputType.text,
+          onChanged: (_) {},
+          pasteLabel: 'Paste',
+          scanLabel: 'Scan',
+          clearLabel: 'Clear',
+          onPaste: () {},
+          onScan: () {},
+          onClear: () {},
+          invalidKind: invalidKind,
+          error: error,
+        ),
+      ),
+    );
+
+    testWidgets('says which kind of address the field expects', (tester) async {
+      await tester.pumpWidget(content(invalidKind: 'Bitcoin address'));
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(PaymentDestinationContent)),
+      );
+      expect(
+        find.text(copy.destinationExpectedType('Bitcoin address')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('keeps an explicit error over the expected kind', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        content(invalidKind: 'Bitcoin address', error: 'Declined'),
+      );
+      expect(find.text('Declined'), findsOneWidget);
+      expect(find.textContaining('Enter or scan'), findsNothing);
+    });
+
+    testWidgets('shows no message without an invalid kind', (tester) async {
+      await tester.pumpWidget(content());
+      expect(find.textContaining('Enter or scan'), findsNothing);
+    });
+  });
+
+  group('SwapAvailableBalance', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      required BitcoinUnit unit,
+      required int? sats,
+      bool loading = false,
+    }) => tester.pumpWidget(
+      _app(
+        _shownAmounts(
+          Scaffold(
+            body: SwapAvailableBalance(
+              unit: unit,
+              sats: sats,
+              loading: loading,
+              onMax: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('formats the raw balance through primitives', (tester) async {
+      await pump(tester, unit: BitcoinUnit.sats, sats: 1234567);
+      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
+    });
+
+    testWidgets('shows an ellipsis while loading', (tester) async {
+      await pump(tester, unit: BitcoinUnit.sats, sats: null, loading: true);
+      expect(find.text('…'), findsOneWidget);
+    });
+
+    testWidgets('says plainly when the balance failed to load', (tester) async {
+      await pump(tester, unit: BitcoinUnit.btc, sats: null);
+      expect(find.text('…'), findsNothing);
+      final copy = BullUiLocalizations.of(
+        tester.element(find.byType(SwapAvailableBalance)),
+      );
+      expect(find.text(copy.swapWalletLoadFailed), findsOneWidget);
+    });
+  });
+
+  group('swap form balances follow the hide setting', () {
+    for (final (hide, ready, visible) in [
+      (false, true, true),
+      (true, true, false),
+      (false, false, false),
+    ]) {
+      testWidgets('hidden=$hide ready=$ready shows the balances: $visible', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _app(
+            BullAmountScope(
+              snapshot: BullAmountSnapshot(
+                unit: BitcoinUnit.sats,
+                hideAmounts: hide,
+                isReady: ready,
+              ),
+              writeUnit: (_) async => true,
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    SwapWalletPairField<String>(
+                      unit: BitcoinUnit.sats,
+                      selectedFrom: 'btc',
+                      fromWallets: const [
+                        (
+                          value: 'btc',
+                          name: 'Secure Bitcoin',
+                          badge: BullWalletBadgeKind.bitcoin,
+                          balanceSats: 340000,
+                        ),
+                      ],
+                      onFromChanged: (_) {},
+                      selectedTo: 'liquid',
+                      toWallets: const [
+                        (
+                          value: 'liquid',
+                          name: 'Instant payments',
+                          badge: BullWalletBadgeKind.liquid,
+                          balanceSats: 275000,
+                        ),
+                      ],
+                      onToChanged: (_) {},
+                    ),
+                    SwapAvailableBalance(
+                      unit: BitcoinUnit.sats,
+                      sats: 340000,
+                      loading: false,
+                      onMax: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        for (final sats in [340000, 275000]) {
+          expect(
+            find.text(FormatAmount.sats(sats)),
+            visible ? findsWidgets : findsNothing,
+          );
+        }
+        final copy = BullUiLocalizations.of(
+          tester.element(find.byType(SwapAvailableBalance)),
+        );
+        expect(
+          find.text(copy.amountHidden),
+          visible ? findsNothing : findsWidgets,
+        );
+      });
+    }
   });
 }

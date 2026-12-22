@@ -4,7 +4,7 @@ import 'package:bull_exchange/testing.dart';
 import 'package:bb_mobile/router.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:overview/routes.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullSwitch, BullUiLocalizations;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
 import 'package:transactions/routes.dart' show TransactionsRoute;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
@@ -222,7 +222,10 @@ void main() {
     final loc = ExchangeLocalizations.of(
       tester.element(find.byType(ExchangeSettingsView)),
     );
-    final security = find.text(loc.exchangeSettingsSecuritySettingsTitle);
+    final security = find.text(
+      BullUiLocalizations.of(tester.element(find.byType(ExchangeSettingsView)))
+          .exchangeSettingsSecuritySettingsTitle,
+    );
     for (final name in [
       ExchangeAccessSettingsNavigation.name,
       ExchangeSettingsRoute.home.name,
@@ -363,7 +366,7 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator).first);
     final access = find.text(
-      ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton
+      BullUiLocalizations.of(context).exchangeSecurityAccessSettingsButton
           .toUpperCase(),
     );
     for (final (state, expected) in [

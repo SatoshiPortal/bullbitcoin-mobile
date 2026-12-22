@@ -1,16 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Expected destination credit",
-  "@paymentAmountExpectedCredit": {
-    "description": "Qualifies the estimated amount to be credited to the destination wallet before settlement is observed"
-  },
-  "paymentAmountRequestedNotReceived": "Requested amount · not received",
-  "@paymentAmountRequestedNotReceived": {
-    "description": "Qualifies a requested amount that never arrived in an expired Payjoin receiver session"
-  },
-  "paymentAmountUnfunded": "Not funded",
-  "@paymentAmountUnfunded": {
-    "description": "Qualifies the unsigned quote for a payment order whose funds have not been received"
-  },
   "@@locale": "en",
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
@@ -172,14 +160,6 @@
   "@sellTitle": {
     "description": "AppBar title for sell screen"
   },
-  "payViewReceipt": "View receipt",
-  "@payViewReceipt": {
-    "description": "Button to view SINPE payment receipt"
-  },
-  "transactionDetailTitle": "Transaction details",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailTransferProgress": "Swap Progress",
   "@transactionDetailTransferProgress": {
     "description": "Title for ongoing transfer details"
@@ -188,45 +168,9 @@
   "@transactionDetailSwapProgress": {
     "description": "Title for ongoing swap details"
   },
-  "transactionDetailAddNote": "Add note",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
-  "transactionFilterAll": "All",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
-  },
-  "transactionFilterSend": "Send",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
-  "transactionFilterReceive": "Receive",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
-  },
-  "transactionFilterSell": "Sell",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
-  },
-  "transactionFilterBuy": "Buy",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
-  },
   "transactionFilterWithdraw": "Withdraw",
   "@transactionFilterWithdraw": {
     "description": "Filter option to show only withdraw orders"
-  },
-  "transactionFilterPay": "Pay",
-  "@transactionFilterPay": {
-    "description": "Filter option to show only fiat payment orders"
   },
   "transactionFilterFunding": "Funding",
   "@transactionFilterFunding": {
@@ -251,22 +195,6 @@
   "transactionNetworkLiquid": "Liquid",
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
-  },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
-  },
-  "transactionStatusInProgress": "In Progress",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
-  "transactionStatusPending": "Pending",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
   },
   "transactionStatusTransferCompleted": "Swap Completed",
   "@transactionStatusTransferCompleted": {
@@ -299,14 +227,6 @@
   "transactionNotesLabel": "Transaction notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
-  },
-  "transactionNoteAddTitle": "Add note",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
-  "transactionNoteHint": "Note",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionPayjoinSendWithout": "Send without payjoin",
   "@transactionPayjoinSendWithout": {
@@ -425,10 +345,6 @@
   "@transactionBroadcastWaiting": {
     "description": "Shown after a proven broadcast while the wallet is indexing the transaction."
   },
-  "transactionBroadcastWaitExpired": "The transaction has been broadcast but is not yet available. Try again.",
-  "@transactionBroadcastWaitExpired": {
-    "description": "Shown when the bounded wait for a broadcast transaction expires."
-  },
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
   },
@@ -499,10 +415,6 @@
   "transactionOrderLabelOriginCedula": "Origin Cedula",
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
-  },
-  "transactionDetailAccelerate": "Speed up",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
   "transactionDetailLoadError": "Could not load the transaction details.",
   "@transactionDetailLoadError": {
@@ -688,29 +600,9 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "transactionHistoryTitle": "Transaction History",
-  "@transactionHistoryTitle": {
-    "description": "Title for the transaction history page and settings entry"
-  },
   "exportTransactionsDescription": "Export all your wallet transactions (Bitcoin, Liquid, Lightning and swaps) as a CSV file. Optionally filter by date range.",
   "@exportTransactionsDescription": {
     "description": "Description of the CSV export functionality"
-  },
-  "exportTransactionsStartDate": "Start date",
-  "@exportTransactionsStartDate": {
-    "description": "Label for the export start date field"
-  },
-  "exportTransactionsEndDate": "End date",
-  "@exportTransactionsEndDate": {
-    "description": "Label for the export end date field"
-  },
-  "exportTransactionsAnyDate": "Any",
-  "@exportTransactionsAnyDate": {
-    "description": "Placeholder shown when no date filter is selected"
-  },
-  "exportTransactionsButton": "Export CSV",
-  "@exportTransactionsButton": {
-    "description": "Button text to export transactions as CSV"
   },
   "exportTransactionsSuccess": "Transactions exported successfully",
   "@exportTransactionsSuccess": {
@@ -856,14 +748,6 @@
   "@transactionListExchangeOrdersUnavailable": {
     "description": "Notice on the transaction history when the exchange orders could not be read; wallet transactions are still listed. Shown with a Retry button."
   },
-  "paymentStatusViewStatus": "Status",
-  "@paymentStatusViewStatus": {
-    "description": "Label of the switch showing the animated status of a payment"
-  },
-  "paymentStatusViewDetails": "Details",
-  "@paymentStatusViewDetails": {
-    "description": "Label of the switch showing the details of a payment"
-  },
   "paymentStatusSigning": "Signing",
   "@paymentStatusSigning": {
     "description": "Payment status: the transaction is being signed"
@@ -972,18 +856,6 @@
   "@paymentStatusRecipientPaid": {
     "description": "Exchange pay order status: the recipient was paid"
   },
-  "paymentTitleBuy": "Buy",
-  "@paymentTitleBuy": {
-    "description": "Title of the payment status view of an Exchange buy order"
-  },
-  "paymentTitleSell": "Sell",
-  "@paymentTitleSell": {
-    "description": "Title of the payment status view of an Exchange sell order"
-  },
-  "paymentTitlePay": "Pay",
-  "@paymentTitlePay": {
-    "description": "Title of the payment status view of an Exchange pay order"
-  },
   "paymentStatusBuyPayoutInProgress": "Payout in progress",
   "@paymentStatusBuyPayoutInProgress": {
     "description": "Buy order status: the payout is in progress"
@@ -999,22 +871,6 @@
   "paymentStatusPaid": "Paid",
   "@paymentStatusPaid": {
     "description": "Buy order status: a Lightning payout was paid"
-  },
-  "paymentStatusFailed": "Failed",
-  "@paymentStatusFailed": {
-    "description": "Payment status: failed"
-  },
-  "paymentStatusExpired": "Expired",
-  "@paymentStatusExpired": {
-    "description": "Payment status: expired"
-  },
-  "paymentStatusRefundInProgress": "Refund in progress",
-  "@paymentStatusRefundInProgress": {
-    "description": "Payment status: the refund is in progress"
-  },
-  "paymentStatusRefunded": "Refunded",
-  "@paymentStatusRefunded": {
-    "description": "Payment status: refunded"
   },
   "transactionPayjoinSentWithout": "Sent without Payjoin: the recipient did not complete the Payjoin, so a standard transaction was broadcast instead.",
   "@transactionPayjoinSentWithout": {
@@ -1052,110 +908,6 @@
   "@receivePayjoinFallbackCompletedSubtext": {
     "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
   },
-  "transactionPayjoinFallbackBroadcast": "The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.",
-  "@transactionPayjoinFallbackBroadcast": {
-    "description": "Status explanation for an outgoing aborted Payjoin after the original Bitcoin transaction was broadcast."
-  },
-  "transactionPayjoinWithoutChip": "Without Payjoin",
-  "@transactionPayjoinWithoutChip": {
-    "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
-  },
-  "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
-  "@transactionPayjoinReceiveFallbackStandard": {
-    "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
-  },
-  "txDetailsDate": "Date",
-  "@txDetailsDate": {
-    "description": "Transaction details: Date"
-  },
-  "txDetailsBitcoinPayment": "Bitcoin payment",
-  "@txDetailsBitcoinPayment": {
-    "description": "Transaction details: Bitcoin payment"
-  },
-  "txDetailsLiquidPayment": "Liquid payment",
-  "@txDetailsLiquidPayment": {
-    "description": "Transaction details: Liquid payment"
-  },
-  "txDetailsIncomingPayment": "Incoming payment",
-  "@txDetailsIncomingPayment": {
-    "description": "Transaction details: Incoming payment"
-  },
-  "txDetailsSent": "Sent",
-  "@txDetailsSent": {
-    "description": "Transaction details: Sent"
-  },
-  "txDetailsReceived": "Received",
-  "@txDetailsReceived": {
-    "description": "Transaction details: Received"
-  },
-  "txDetailsTransfer": "Transfer details",
-  "@txDetailsTransfer": {
-    "description": "Transaction details: Transfer details"
-  },
-  "txDetailsTransferRefunded": "Transfer refunded",
-  "@txDetailsTransferRefunded": {
-    "description": "Transaction details: Transfer refunded"
-  },
-  "txDetailsRefund": "Refund",
-  "@txDetailsRefund": {
-    "description": "Transaction details: Refund"
-  },
-  "txDetailsLightningPayment": "Lightning payment",
-  "@txDetailsLightningPayment": {
-    "description": "Transaction details: Lightning payment"
-  },
-  "txDetailsLightningReceive": "Lightning receive",
-  "@txDetailsLightningReceive": {
-    "description": "Transaction details: Lightning receive"
-  },
-  "txDetailsSentViaLightning": "Sent via Lightning",
-  "@txDetailsSentViaLightning": {
-    "description": "Transaction details: Sent via Lightning"
-  },
-  "txDetailsPayjoinRequest": "Payjoin request",
-  "@txDetailsPayjoinRequest": {
-    "description": "Transaction details: Payjoin request"
-  },
-  "txDetailsPayjoinPaused": "Payjoin paused",
-  "@txDetailsPayjoinPaused": {
-    "description": "Transaction details: Payjoin paused"
-  },
-  "txDetailsPayjoinExpired": "Payjoin request expired",
-  "@txDetailsPayjoinExpired": {
-    "description": "Transaction details: Payjoin request expired"
-  },
-  "txDetailsPayjoinSent": "Payjoin sent",
-  "@txDetailsPayjoinSent": {
-    "description": "Transaction details: Payjoin sent"
-  },
-  "txDetailsPayjoinReceived": "Payjoin received",
-  "@txDetailsPayjoinReceived": {
-    "description": "Transaction details: Payjoin received"
-  },
-  "txDetailsBitcoinPurchase": "Bitcoin purchase",
-  "@txDetailsBitcoinPurchase": {
-    "description": "Transaction details: Bitcoin purchase"
-  },
-  "txDetailsBitcoinBuyExpired": "Bitcoin buy expired",
-  "@txDetailsBitcoinBuyExpired": {
-    "description": "Transaction details: Bitcoin buy expired"
-  },
-  "txDetailsBoughtBitcoin": "Bought bitcoin",
-  "@txDetailsBoughtBitcoin": {
-    "description": "Transaction details: Bought bitcoin"
-  },
-  "txDetailsBitcoinSale": "Bitcoin sale",
-  "@txDetailsBitcoinSale": {
-    "description": "Transaction details: Bitcoin sale"
-  },
-  "txDetailsSoldBitcoin": "Sold bitcoin",
-  "@txDetailsSoldBitcoin": {
-    "description": "Transaction details: Sold bitcoin"
-  },
-  "txDetailsExchangeOrder": "Exchange order",
-  "@txDetailsExchangeOrder": {
-    "description": "Transaction details: Exchange order"
-  },
   "txDetailsExpectedCredit": "Expected credit",
   "@txDetailsExpectedCredit": {
     "description": "Transaction details: Expected credit"
@@ -1192,169 +944,8 @@
   "@txDetailsNotFundedExpired": {
     "description": "Transaction details: Not funded · Expired"
   },
-  "txDetailsPayWith": "Pay with",
-  "@txDetailsPayWith": {
-    "description": "Transaction details: Pay with"
-  },
-  "txDetailsShare": "Share",
-  "@txDetailsShare": {
-    "description": "Transaction details: Share"
-  },
-  "txDetailsCopy": "Copy",
-  "@txDetailsCopy": {
-    "description": "Transaction details: Copy"
-  },
-  "txDetailsSave": "Save",
-  "@txDetailsSave": {
-    "description": "Transaction details: Save"
-  },
-  "txDetailsLoading": "Loading",
-  "@txDetailsLoading": {
-    "description": "Transaction details: Loading"
-  },
-  "txDetailsRetryClaim": "Retry claim",
-  "@txDetailsRetryClaim": {
-    "description": "Transaction details: Retry claim"
-  },
-  "txDetailsRetryRefund": "Retry refund",
-  "@txDetailsRetryRefund": {
-    "description": "Transaction details: Retry refund"
-  },
-  "txDetailsAskAboutOrder": "Ask about this order",
-  "@txDetailsAskAboutOrder": {
-    "description": "Transaction details: Ask about this order"
-  },
-  "txDetailsPayjoinUri": "Payjoin URI",
-  "@txDetailsPayjoinUri": {
-    "description": "Transaction details: Payjoin URI"
-  },
-  "txDetailsLightningInvoice": "Lightning invoice",
-  "@txDetailsLightningInvoice": {
-    "description": "Transaction details: Lightning invoice"
-  },
-  "txDetailsOrderId": "Order ID",
-  "@txDetailsOrderId": {
-    "description": "Transaction details: Order ID"
-  },
-  "txDetailsFeeDetails": "Fee details",
-  "@txDetailsFeeDetails": {
-    "description": "Transaction details: Fee details"
-  },
-  "txDetailsTotalFees": "Total fees",
-  "@txDetailsTotalFees": {
-    "description": "Transaction details: Total fees"
-  },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
-  "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
-  },
-  "txDetailsRefundNetworkFee": "Refund network fee",
-  "@txDetailsRefundNetworkFee": {
-    "description": "Transaction details: Refund network fee"
-  },
-  "txDetailsRefundFeeExplanation": "The refund only incurred lockup and refund network fees.",
-  "@txDetailsRefundFeeExplanation": {
-    "description": "Transaction details: The refund only incurred lockup and refund network fees."
-  },
-  "txDetailsDestinationQuote": "Original destination quote",
-  "@txDetailsDestinationQuote": {
-    "description": "Transaction details: Original destination quote"
-  },
-  "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
-  "@txDetailsFeeExplanation": {
-    "description": "Transaction details: Fee amounts shown are for this payment."
-  },
-  "txDetailsFromWallet": "From {wallet}",
-  "@txDetailsFromWallet": {
-    "description": "Transaction details: From {wallet}",
-    "placeholders": {
-      "wallet": {
-        "type": "String"
-      }
-    }
-  },
-  "txDetailsOriginalFunding": "Original funding",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Original funding"
-  },
-  "txDetailsRecipientAmount": "Recipient amount",
-  "@txDetailsRecipientAmount": {
-    "description": "Transaction details: Recipient amount"
-  },
-  "txDetailsStatusTitle": "Transaction status",
-  "@txDetailsStatusTitle": {
-    "description": "Transaction details: Transaction status"
-  },
-  "txDetailsFees": "Fees",
-  "@txDetailsFees": {
-    "description": "Single row for the known fees of a transaction"
-  },
-  "txDetailsEstimatedTotalFees": "Estimated total fees",
-  "@txDetailsEstimatedTotalFees": {
-    "description": "Total of known fees when at least one component is estimated"
-  },
-  "txDetailsTotalDebit": "Total debit",
-  "@txDetailsTotalDebit": {
-    "description": "Total wallet debit including source network fees"
-  },
-  "txDetailsNetworkFee": "Network fee",
-  "@txDetailsNetworkFee": {
-    "description": "Mining fee for the network transaction"
-  },
-  "txDetailsLockupAmount": "Lockup amount",
-  "@txDetailsLockupAmount": {
-    "description": "Amount locked in the swap, excluding the wallet mining fee"
-  },
-  "txDetailsUnconfidentialAddress": "Unconfidential address",
-  "@txDetailsUnconfidentialAddress": {
-    "description": "Standard Liquid address recovered from the transaction when the confidential address is not known"
-  },
-  "txDetailsFeeAdjustment": "Fee adjustment",
-  "@txDetailsFeeAdjustment": {
-    "description": "Transaction fee breakdown: signed difference between itemized fees and the cost observed from the wallet debit and credit"
-  },
-  "activityTitle": "Activity",
-  "@activityTitle": {
-    "description": "Title of the Activity screen, which lists wallet transactions and exchange orders."
-  },
-  "activityFilters": "Filters",
-  "@activityFilters": {
-    "description": "Accessible label of the filter button and title of the Activity filter sheet."
-  },
-  "activityWallet": "Wallet activity",
-  "@activityWallet": {
-    "description": "Heading for wallet transaction types in the Activity filter sheet."
-  },
-  "activityOrders": "Exchange orders",
-  "@activityOrders": {
-    "description": "Heading for exchange order types in the Activity filter sheet."
-  },
-  "activityEmptyTitle": "No activity yet",
-  "@activityEmptyTitle": {
-    "description": "Heading on the Activity screen when there are no transactions or orders yet."
-  },
-  "activityEmptyBody": "Payments you send and receive, and your exchange orders, show here.",
-  "@activityEmptyBody": {
-    "description": "Explanation of what will appear on the Activity screen once the user makes a payment or places an exchange order."
-  },
-  "activityNoMatches": "No transactions match this filter.",
-  "@activityNoMatches": {
-    "description": "Message when Activity exists but no transaction or order matches the selected filter."
-  },
-  "activityReset": "Reset",
-  "@activityReset": {
-    "description": "Button in the Activity filter sheet that selects All in the draft without applying it yet."
-  },
   "activityApply": "Apply",
   "@activityApply": {
     "description": "Button that applies the draft filter choice and closes the Activity filter sheet."
-  },
-  "activityReceive": "Receive",
-  "@activityReceive": {
-    "description": "Button that opens the Receive payment flow from the empty Activity screen. Use a verb, not a noun for the recipient."
-  },
-  "activityExchangeRail": "Exchange",
-  "@activityExchangeRail": {
-    "description": "Short tag in an Activity row that identifies the Exchange service, not an exchange rate or a currency conversion."
   }
 }

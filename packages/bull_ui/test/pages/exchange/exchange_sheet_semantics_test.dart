@@ -1,32 +1,20 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+void _noop() {}
 
 void main() {
   const deletionTitle = 'Account Deletion Requested';
   const confirmationTitle = 'Delete Account';
 
   for (final (title, sheet) in [
-    (
-      deletionTitle,
-      ExchangeDeletionRequestedSheet(
-        title: deletionTitle,
-        description: 'The request is pending.',
-        closeLabel: 'Close',
-        onClose: () {},
-      ),
-    ),
+    (deletionTitle, const ExchangeDeletionRequestedSheet(onClose: _noop)),
     (
       confirmationTitle,
-      ExchangeAccountDeletionSheet(
-        title: confirmationTitle,
-        description: 'Confirm your request for account deletion.',
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Delete',
-        onCancel: () {},
-        onConfirm: () {},
-      ),
+      const ExchangeAccountDeletionSheet(onCancel: _noop, onConfirm: _noop),
     ),
   ]) {
     testWidgets('$title names its sheet route as a heading', (tester) async {
@@ -34,6 +22,7 @@ void main() {
       try {
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: bullUiLocalizationsDelegates,
             theme: AppTheme.themeData(AppThemeType.light),
             home: Scaffold(body: sheet),
           ),

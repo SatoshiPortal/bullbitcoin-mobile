@@ -38,6 +38,12 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
   final _phoneKey = GlobalKey();
   Map<String, String> _variants = const {};
   Map<String, String> _fallbacks = const {};
+  Map<String, String> _menus = const {};
+
+  void _reportMenu(String entryId, String variantsId) {
+    if (!mounted || _menus[entryId] == variantsId) return;
+    setState(() => _menus = {..._menus, entryId: variantsId});
+  }
 
   void _select(String entryId, String value) {
     setState(() => _variants = {..._variants, entryId: value});
@@ -48,14 +54,38 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
     setState(() => _fallbacks = {..._fallbacks, entryId: value});
   }
 
+  Widget _variantMenu(String entryId, Map<String, String> options) {
+    final value =
+        _variants[entryId] ?? _fallbacks[entryId] ?? options.keys.first;
+    return DropdownButton<String>(
+      value: value,
+      itemHeight: 48,
+      items: [
+        for (final option in options.entries)
+          DropdownMenuItem(value: option.key, child: Text(option.value)),
+        // A filter selection beyond the named ones is a variant of its own.
+        if (!options.containsKey(value))
+          DropdownMenuItem(
+            value: value,
+            child: Text(AtlasFixtureVariants.labelOf(entryId, value)),
+          ),
+      ],
+      onChanged: (value) {
+        if (value != null) _select(entryId, value);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final entry = widget.entry;
     final shown = widget.shown ?? entry;
+    // A page can take the menu of the variants that drive what it shows.
+    final menuId = shown == null ? null : _menus[shown.id] ?? shown.id;
     final options = AtlasFixtureVariants.options(
-      shown?.id,
-      _variants[shown?.id] ?? _fallbacks[shown?.id],
+      menuId,
+      _variants[menuId] ?? _fallbacks[menuId],
     );
     final header = Padding(
       padding: widget.fitWidth
@@ -100,25 +130,7 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
               ],
             ),
           if (shown != null && options != null)
-            DropdownButton<String>(
-              value:
-                  _variants[shown.id] ??
-                  _fallbacks[shown.id] ??
-                  options.keys.first,
-              itemHeight: 48,
-              items: [
-                for (final option in options.entries)
-                  DropdownMenuItem(
-                    value: option.key,
-                    child: Text(option.value),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  _select(shown.id, value);
-                }
-              },
-            ),
+            _variantMenu(menuId ?? shown.id, options),
         ],
       ),
     );
@@ -143,6 +155,7 @@ class _AtlasFramePaneState extends State<AtlasFramePane> {
                       values: _variants,
                       onSelected: _select,
                       onFallback: _reportFallback,
+                      onMenu: _reportMenu,
                       child: _frameOf(entry),
                     ),
                   ),

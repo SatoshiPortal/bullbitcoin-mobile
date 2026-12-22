@@ -909,8 +909,1116 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
+  "receiveTitle": "الاستلام",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "البرق",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "سائل",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "كم تريد أن تستلم؟",
+  "receiveContinue": "استمر",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "خيارات إضافية",
+  "receiveNewAddress": "العنوان الجديد",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "العنوان #{index}",
+  "receiveAddAmount": "أضف مبلغًا",
+  "receiveEdit": "تعديل",
+  "receiveRequestAmount": "اطلب مبلغًا",
+  "receiveDone": "تم",
+  "receiveQrCode": "رمز QR",
+  "receiveAddress": "العنوان الاستلامي",
+  "@receiveAddress": {
+    "description": "Label for generated address"
+  },
+  "closeDialogButton": "اقترب",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "invoiceViewerTitle": "فاتورة",
+  "receiveCopyAddress": "نسخ العنوان",
+  "receiveCopyInvoice": "نسخ الفاتورة",
+  "detailsShare": "مشاركة",
+  "detailsViewInExplorer": "عرض في المستكشف",
+  "receiveTotalFee": "المجموع",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "رسوم المبادلة",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "إرسال شبكة Fee",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "Network Fee",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "شبكة السيرفر",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "وسيخصم هذا الرسم من المبلغ المرسل",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "معرّف المبادلة",
+  "swapTransferTitle": "مبادلة",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "ستُحوَّل المدفوعات إلى L-BTC على شبكة السائل (وليس BTC). اطّلع على المزيد.",
+  "liquidRiskDisclosureSemanticLabel": "فتح بيان مخاطر بيتكوين السائل",
+  "liquidRiskDisclosureTitle": "بيان مخاطر بيتكوين السائل لمحفظة المدفوعات الفورية",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "خيارات أقل",
   "merchantMapFilterTooltip": "تصفية الأماكن حسب الفئة",
   "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}",
+  "receiveNoteErrorTooLong": "يجب ألا تزيد الملاحظة عن {max} حرفًا",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "لا يمكن أن تحتوي الملاحظة على الحرف {character}",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "لا يمكن أن تحتوي الملاحظة على أسطر جديدة أو علامات جدولة",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "النشاط",
+  "activityFilters": "عوامل التصفية",
+  "transactionListNoTransactions": "لا صفقات بعد.",
+  "activityNoMatches": "لا توجد معاملات تطابق عامل التصفية هذا.",
+  "activityEmptyTitle": "لا يوجد نشاط بعد",
+  "activityEmptyBody": "تظهر هنا المدفوعات التي ترسلها وتتلقاها، وكذلك طلبات التداول الخاصة بك.",
+  "activityReceive": "الاستلام",
+  "activityEmptyBuy": "شراء بيتكوين",
+  "activityWallet": "نشاط المحفظة",
+  "activityOrders": "طلبات التداول",
+  "activityReset": "إعادة تعيين",
+  "transactionFilterAll": "كل شيء",
+  "transactionFilterSend": "إرسال",
+  "transactionFilterReceive": "الاستلام",
+  "transactionFilterTransfer": "مبادلة",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Sell",
+  "transactionFilterBuy": "اشتري",
+  "transactionFilterWithdraw": "سحب",
+  "transactionFilterPay": "دفع",
+  "transactionFilterFunding": "تمويل",
+  "transactionFilterReward": "مكافأة",
+  "transactionFilterRefund": "استرداد",
+  "txDetailsReceived": "تم الاستلام",
+  "txDetailsSent": "تم الإرسال",
+  "txDetailsBoughtBitcoin": "تم شراء بيتكوين",
+  "txDetailsSoldBitcoin": "تم بيع بيتكوين",
+  "txDetailsLightningPayment": "دفعة عبر لايتننغ",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC - L-BTC",
+  "activityExchangeRail": "الصرف",
+  "coreSwapsStatusCompleted": "مكتملة",
+  "coreSwapsStatusRefunded": "مستردة",
+  "coreSwapsStatusFailed": "فشل",
+  "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
+  "transactionStatusInProgress": "التقدم المحرز",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "transactionHistoryTitle": "سجل المعاملات",
+  "exportTransactionsStartDate": "تاريخ البدء",
+  "exportTransactionsEndDate": "تاريخ الانتهاء",
+  "exportTransactionsAnyDate": "أي",
+  "exportTransactionsButton": "تصدير CSV",
+  "payViewReceipt": "عرض الإيصال",
+  "transactionDetailAccelerate": "التعجيل",
+  "transactionDetailAddNote": "إضافة",
+  "transactionDetailLabelAddress": "العنوان",
+  "transactionDetailLabelAddressNotes": "ملاحظات",
+  "transactionDetailLabelBitcoinTxId": "شركة بيتكوين",
+  "transactionDetailLabelFromWallet": "من المحفظة",
+  "transactionDetailLabelLiquidTxId": "هوية المعاملات السائلة",
+  "transactionDetailLabelOrderNumber": "العدد",
+  "transactionDetailLabelOrderType": "النوع",
+  "transactionDetailLabelPayinAmount": "المبلغ المدفوع",
+  "transactionDetailLabelPayinMethod": "طريقة الدفع",
+  "transactionDetailLabelPayinStatus": "حالة الأجور",
+  "transactionDetailLabelPayjoinFeeContribution": "مساهمة رسوم Payjoin",
+  "transactionDetailLabelPayjoinStatus": "منح الجنسية",
+  "transactionDetailLabelPaymentDescription": "وصف الدفعة",
+  "transactionDetailLabelPayoutMethod": "طريقة الدفع",
+  "transactionDetailLabelPayoutStatus": "المرتب",
+  "transactionDetailLabelStatus": "الحالة",
+  "transactionDetailLabelToWallet": "إلى المحفظة",
+  "transactionDetailTitle": "تفاصيل المعاملات",
+  "transactionLabelPreimage": "النسبة المئوية",
+  "transactionNoteAddTitle": "إضافة",
+  "transactionOrderLabelOriginCedula": "Origin Cedula",
+  "transactionOrderLabelOriginName": "الاسم الأصلي",
+  "transactionOrderLabelReferenceNumber": "العدد المرجعي",
+  "transactionPayjoinFeeContributionExplanation": "يضيف Payjoin إحدى عملاتك كمدخل إضافي للدفعة لتحسين الخصوصية. تُخصم رسوم التعدين لهذا المدخل الإضافي من المبلغ الذي تستلمه (BIP78).",
+  "txDetailsAskAboutOrder": "اسأل عن هذا الطلب",
+  "txDetailsBitcoinBuyExpired": "انتهت صلاحية شراء بيتكوين",
+  "txDetailsBitcoinPayment": "دفعة بيتكوين",
+  "txDetailsBitcoinPurchase": "شراء بيتكوين",
+  "txDetailsBitcoinSale": "بيع بيتكوين",
+  "txDetailsCopy": "نسخ",
+  "txDetailsDate": "التاريخ",
+  "txDetailsDestinationQuote": "عرض الوجهة الأصلي",
+  "txDetailsEstimatedTotalFees": "إجمالي الرسوم المقدّر",
+  "txDetailsExchangeOrder": "طلب في البورصة",
+  "txDetailsFeeAdjustment": "تسوية الرسوم",
+  "txDetailsFees": "الرسوم",
+  "txDetailsFromWallet": "من {wallet}",
+  "txDetailsIncomingPayment": "دفعة واردة",
+  "txDetailsLightningInvoice": "فاتورة البرق",
+  "txDetailsLightningReceive": "استلام عبر البرق",
+  "txDetailsLiquidPayment": "دفعة على ليكويد",
+  "txDetailsLockupAmount": "مبلغ القفل",
+  "txDetailsNetworkFee": "رسوم الشبكة",
+  "txDetailsOrderId": "معرّف الطلب",
+  "txDetailsOriginalFunding": "التمويل الأصلي",
+  "txDetailsPayWith": "الدفع باستخدام",
+  "txDetailsPayjoinExpired": "انتهت صلاحية طلب Payjoin",
+  "txDetailsPayjoinPaused": "Payjoin متوقف مؤقتًا",
+  "txDetailsPayjoinReceived": "استُلم عبر Payjoin",
+  "txDetailsPayjoinRequest": "طلب Payjoin",
+  "txDetailsPayjoinSent": "أُرسل عبر Payjoin",
+  "txDetailsPayjoinUri": "عنوان URI لـ Payjoin",
+  "txDetailsRecipientAmount": "مبلغ المستلم",
+  "txDetailsRefund": "استرداد",
+  "txDetailsRefundCredit": "المبلغ المسترد",
+  "txDetailsRefundFeeExplanation": "لم تُفرض على الاسترداد سوى رسوم شبكة القفل والاسترداد.",
+  "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
+  "txDetailsRetryClaim": "إعادة محاولة المطالبة",
+  "txDetailsRetryRefund": "إعادة محاولة الاسترداد",
+  "txDetailsSave": "حفظ",
+  "txDetailsSentViaLightning": "أُرسلت عبر لايتننغ",
+  "txDetailsStatusTitle": "حالة المعاملة",
+  "txDetailsTotalDebit": "إجمالي الخصم",
+  "txDetailsTransfer": "تفاصيل التحويل",
+  "txDetailsTransferRefunded": "تم استرداد التحويل",
+  "txDetailsUnconfidentialAddress": "عنوان غير سري",
+  "transactionDetailsRetry": "إعادة المحاولة",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Expired",
+  "paymentTitleBuy": "اشتري",
+  "paymentTitlePay": "دفع",
+  "paymentAmountExpectedCredit": "المبلغ المتوقع إضافته إلى الوجهة",
+  "txDetailsDestinationQuoteRefundPending": "عرض الوجهة الأصلي · الاسترداد معلق",
+  "paymentAmountRequestedNotReceived": "المبلغ المطلوب · لم يُستلم",
+  "txDetailsRequested": "المبلغ المطلوب",
+  "txDetailsNotFundedExpired": "لم يُموّل · انتهت الصلاحية",
+  "paymentAmountUnfunded": "لم يُموَّل",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
+  "swapSettingsAutoSwap": "المبادلة التلقائية",
+  "autoswapTargetBalanceLabel": "الرصيد المستهدف للمحفظة الفورية",
+  "autoswapBaseBalanceInfoText": "رصيد محفظة الدفع الفوري الخاص بك سوف يعود إلى هذا التوازن الهدف بعد التبديل الآلي.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "الحد الأقصى لرصيد المحفظة الفورية",
+  "autoswapTriggerAtBalanceInfoText": "(أوتوسوراب) سيبدأ عندما يرتفع رصيدك إلى أعلى من هذا التوازن الأقصى.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "الحد الأقصى لرسوم المبادلة",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "إذا كان إجمالي رسوم المبادلة أعلى من النسبة المحددة، فسيتم حظر المبادلة التلقائية",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "اختيار محفظة بيتكوين",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "الاختيار الذي ستحصل عليه محفظة بيتكوين من الأموال المحولة (المطلوبة)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "الحد الأدنى للتوازن هو {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "الحد الأدنى للتوازن هو {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "يجب أن يكون الرصيد الأقصى 2x على الأقل من الرصيد المستهدف",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "الحد الأقصى للرسوم هو {threshold}٪",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsAutoSwapDescription": "انقل الأموال من المحفظة الفورية (Liquid) إلى بيتكوين عندما يرتفع الرصيد",
+  "autoswapSettingsTitle": "إعدادات المبادلة التلقائية",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "فوق {trigger} ← احتفظ بـ {target} · الحد الأقصى {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "اختيار محفظة بيتكوين",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "التوجيه",
+  "swapSettingsProviderOverride": "تحديد المزوّد",
+  "swapSettingsRecovery": "الاسترداد",
+  "swapSettingsRecover": "استرداد مبادلة",
+  "save": "أنقذ",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "swapRestoreTitle": "استعادة المبادلات",
+  "swapRestoreNoSwaps": "لم يُعثر على مبادلات لاستعادتها",
+  "swapRestoreActionable": "{count, plural, =0{لا توجد مبادلات لاستعادتها} =1{يمكنك محاولة استعادة مبادلة واحدة. قد تكون بالفعل في حالة نهائية.} other{يمكنك محاولة استعادة {count} مبادلات. لاحظ أن بعضها قد يكون بالفعل في حالة نهائية.}}",
+  "swapRestoreRecoverableSection": "قابلة للاستعادة",
+  "swapRestoreAllSection": "جميع المبادلات",
+  "swapRestoreKindLightningSend": "إرسال عبر البرق",
+  "swapRestoreKindLightningReceive": "استلام عبر البرق",
+  "swapRestoreKindCrossChain": "عبر السلاسل",
+  "swapRescueTitle": "إنقاذ المبادلة",
+  "swapRescueCreatedLabel": "تاريخ الإنشاء",
+  "swapRescueTransferId": "معرّف التحويل",
+  "swapRescueIdLabel": "معرّف المبادلة",
+  "swapRescueTypeLabel": "النوع",
+  "swapRescueTransferStatus": "حالة التحويل",
+  "swapRescueStatusLabel": "الحالة",
+  "coreSwapsStatusPending": "معلقة",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "المسار",
+  "swapRescueWalletLabel": "استعادة إلى محفظة",
+  "swapRescueWalletHint": "اختر محفظة",
+  "swapRescueButton": "استعادة",
+  "swapConfirmTransferTitle": "تأكيد المبادلة",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "مبادلة خارجية",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "مبادلة داخلية",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "مبلغ متوقع إضافته",
+  "coreScreensToLabel": "إلى",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "الرسوم",
+  "coreScreensReceiveAmountLabel": "المبلغ المستلم",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Confirm",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "استمر",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "إعادة المحاولة",
+  "destinationExpectedType": "أدخل أو امسح {type} صالحًا.",
+  "swapReceiveExactAmountLabel": "المبلغ المستلم",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "رسوم العقود من المبلغ",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "الخيارات المتقدمة",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "الاستبدال بالتفريغ",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "بيع العملات اليدوية",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "من",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "يرجى اختيار محفظة للمبادلة منها",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "إلى",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "يرجى اختيار محفظة للمبادلة إليها",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "الرصيد المتاح",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "إدخال عنوان المحفظة الخارجية",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "تعذّر تحميل محافظك. تحقق من اتصالك وحاول مرة أخرى.",
+  "swapInsufficientFunds": "أموال غير كافية",
+  "swapErrorAmountBelowMinimum": "المبلغ أقل من الحد الأدنى للمبادلة: {min}",
+  "swapErrorAmountAboveMaximum": "المبلغ يتجاوز الحد الأقصى للمبادلة: {max}",
+  "psbtFlowSignTransaction": "معاملات التوقيع",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "التعليمات",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "لقد انتهيت",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "توقيع عبر NFC",
+  "bitboxErrorPermissionDenied": "ويشترط الحصول على إذن من شركة USB للربط بأجهزة بيث بوكس.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "لا توجد أجهزة (بيتبوكس) تأكد من أن جهازك مزود بالكهرباء و متصل عبر \"يو إس بي\".",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "عدة أجهزة (بيتبوكس) وجدت يرجى ضمان وجود جهاز واحد فقط متصل.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "جهاز (بيتبوكس) لم يعثر عليه.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "نوع الإتصال غير مبدئي.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "النّساء لَيسَ أزواجَ. من فضلك أكمل عملية الأزواج أولاً.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "فشل في إقامة اتصال آمن. أرجوك حاول مرة أخرى.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "العملية انتهت أرجوك حاول مرة أخرى.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "فشل في التواصل مع جهاز (بيتبوكس) من فضلك تحقق من اتصالك.",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "رد غير سليم من جهاز (بيتبوكس) أرجوك حاول مرة أخرى.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "وألغيت العملية. أرجوك حاول مرة أخرى.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "Unlock BitBox Device",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "Pair BitBox Device",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "Import BitBox Wallet",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionSignTransactionTitle": "المعاملات",
+  "@bitboxActionSignTransactionTitle": {
+    "description": "Title for sign transaction action"
+  },
+  "bitboxActionVerifyAddressTitle": "تصحيح العنوان المتعلق بثنائي بوكس",
+  "@bitboxActionVerifyAddressTitle": {
+    "description": "Title for verify address action"
+  },
+  "bitboxActionUnlockDeviceButton": "جهاز إطفاء",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "ابدأ بالطير",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "البداية",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "بدء التوقيع",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionVerifyAddressButton": "تصحيح العنوان",
+  "@bitboxActionVerifyAddressButton": {
+    "description": "Button text for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessing": "جهاز إطفاء",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "جهاز الطير",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "الجدار الاستيراد",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionSignTransactionProcessing": "التوقيع على المعاملات",
+  "@bitboxActionSignTransactionProcessing": {
+    "description": "Processing text for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessing": "عنوان عرض على بيتبوكس.",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "جهاز غير مقفل ناجح",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "Device Paired Successfully",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "الجدارة المستوردة بنجاح",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "Transaction  signed Successfully",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "العنوان الناجح",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "جهازك (بيتبوكس) مفتوح الآن ومستعد لاستخدامه.",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "جهازك (بيتبوكس) أصبح الآن مُقترناً ومستعداً لاستخدامه.",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "محفظة بيتبوكس الخاصة بك تم استيرادها بنجاح.",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "صفقتك تم توقيعها بنجاح.",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "لقد تم التحقق من العنوان على جهازك.",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "من فضلك أدخل كلمة سرك على جهاز (بيتبوكس).",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "من فضلك تحقق من شفرة الأزواج على جهازك البثوري.",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "وضع محفظتك فقط.",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "من فضلك تأكدي من الصفقة على جهازك.",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "من فضلك تأكد من العنوان على جهاز (بيتبوكس) الخاص بك.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "إربط جهازك",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "مسح للأدوات",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "Connecting to BitBox",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "قانون الجو",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "كلمة المرور",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenVerifyAddress": "تصحيح العنوان",
+  "@bitboxScreenVerifyAddress": {
+    "description": "Main text when showing address verification"
+  },
+  "bitboxScreenActionFailed": "{action} Failed",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "تأكد من أن (بيتبوكس) الخاص بك غير مقفل و متصل عبر (يو إس بي).",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "أبحث عن جهازك الـ(بيتبوكس)...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "إقامة إتصال آمن...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "التحقق من هذا الرمز يطابق شاشة بيت بوكس02 الخاص بك، ثم تأكيد على الجهاز.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "الرجاء إدخال كلمة السر الخاصة بك على جهاز بيتبوكس للاستمرار.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "قارن هذا العنوان بشاشة بيت بوكس 02",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "خطأ غير معروف",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "في انتظار تأكيد (بيتبوكس).",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "عنوان التحقق:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "الرجاء التحقق من هذا العنوان على جهاز بثور الخاص بك",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "Select Wallet النوع",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "Native SegWit - Recommended",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "Nested Segwit (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested in-P2SH",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "BitBox02 Troubleshooting",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "أولاً، تأكد من أن جهازك (بيتبوكس02) متصل بميناء (يو إس بي) إذا كان جهازك لا يزال لا يتواصل مع التطبيق، حاول ما يلي:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "تأكدي من أن لديكِ آخر برمجة على (بيتبوكس).",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "تأكّد من أنّ هاتفك مُمكّن من الحصول على إذن.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "إعادة تشغيل جهاز بيت بوكس02 الخاص بك عن طريق تطهير وإعادة ربطه.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "حاول مرة أخرى",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "الموافقة",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "تحتاج مساعدة؟?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "Import Ledger Wallet",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerSignTitle": "المعاملات",
+  "@ledgerSignTitle": {
+    "description": "Title for signing a transaction with Ledger"
+  },
+  "ledgerVerifyTitle": "Verify Address on Ledger",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "البداية",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerSignButton": "بدء التوقيع",
+  "@ledgerSignButton": {
+    "description": "Button label to start signing transaction with Ledger"
+  },
+  "ledgerVerifyButton": "تصحيح العنوان",
+  "@ledgerVerifyButton": {
+    "description": "Button label to start address verification on Ledger"
+  },
+  "ledgerProcessingImport": "الجدار الاستيراد",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSign": "التوقيع على المعاملات",
+  "@ledgerProcessingSign": {
+    "description": "Status message shown while signing transaction with Ledger"
+  },
+  "ledgerProcessingVerify": "عنوان عرض على ليدجر.",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "الجدارة المستوردة بنجاح",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "Transaction  signed Successfully",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "عنوان التحقق على ليدجر...",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "محفظة ليدجر الخاصة بك تم استيرادها بنجاح.",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "صفقتك تم توقيعها بنجاح.",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "تم التحقق من العنوان على جهاز ليدجر الخاص بك.",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "وضع محفظتك فقط.",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "من فضلك تأكد الصفقة على جهاز ليدجر الخاص بك...",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "يرجى تأكيد العنوان على جهاز ليدجر الخاص بك.",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "إربط جهازك",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "مسح للأدوات",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "التواصل مع {deviceName}",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} Failed",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "تأكد من أن (ليدجر) الخاص بك مُفَتح مع برنامج (بيتكوين) المُفَتَتح و (بلوتوث) مُمكّن.",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidUsb": "تأكد من (ليدجر) مُفْتح مع تطبيق (بيتكوين) الذي فُتح وربطه عن طريق (يو إس بي).",
+  "@ledgerInstructionsAndroidUsb": {
+    "description": "Connection instructions for Android devices (USB only)"
+  },
+  "ledgerInstructionsAndroidDual": "تأكد من أن (ليدجر) الخاص بك مُفَتح مع برنامج (بيتكوين) المُفَتَتح و (بلوتوث) مُمكّن.",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "أبحث عن أجهزة ليدجر قريبة...",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "إقامة إتصال آمن...",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "أذونات البلوتوث مطلوبة للاتصال بأجهزة Ledger.",
+  "ledgerErrorBluetoothUnavailable": "البلوتوث غير متاح. فعّل البلوتوث وحاول مرة أخرى.",
+  "ledgerErrorNoDevicesFound": "لم يتم العثور على أجهزة Ledger. تأكد من أن جهازك قيد التشغيل وأن البلوتوث مُفعّل.",
+  "ledgerErrorMultipleDevicesFound": "تم العثور على عدة أجهزة Ledger. يرجى التأكد من وجود جهاز واحد فقط بالقرب منك.",
+  "ledgerErrorDeviceNotFound": "لم يتم العثور على جهاز Ledger.",
+  "ledgerErrorDeviceMismatch": "تم اكتشاف عدم تطابق الجهاز.",
+  "ledgerErrorInvalidPsbt": "تم اكتشاف تنسيق PSBT غير صالح.",
+  "ledgerErrorMissingDerivationPath": "مسار الاشتقاق مطلوب",
+  "ledgerErrorMissingScriptType": "نوع البرنامج النصي مطلوب",
+  "ledgerErrorDeviceBusy": "برنامج آخر يستخدم جهاز Ledger الخاص بك. الرجاء إغلاقه (على سبيل المثال، Ledger Live) والمحاولة مرة أخرى.",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "No Ledger connection available",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "ورفض المستعمل الصفقة على جهاز ليدجر.",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "جهاز ليدجر مغلق الرجاء فتح جهازك ومحاولة مرة أخرى.",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "من فضلك افتح تطبيق \"بيتكوين\" على جهاز \"ليدجر\" وحاول مرة أخرى.",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "PSBT مطلوب للتوقيع",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "يلزم الحصول على عنوان للتحقق",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "حاول مرة أخرى",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "الموافقة",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "تحتاج مساعدة؟?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "عنوان التحقق:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "Native SegWit - Recommended",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "Nested Segwit (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested in-P2SH",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "Legacy (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - Older format",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerWalletTypeSelectTitle": "Select Wallet النوع",
+  "@ledgerWalletTypeSelectTitle": {
+    "description": "Title for wallet type selection modal"
+  },
+  "ledgerHelpTitle": "Ledger Troubleshooting",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "أولاً، تأكد من أن جهاز \"ليدجر\" الخاص بك مُفْتَتَجَح، و تطبيق \"بيتكوين\" مفتوح. إذا كان جهازك لا يزال لا يتواصل مع التطبيق، حاول ما يلي:",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "أعد تشغيل جهاز ليدجر.",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "تأكدي من أن هاتفكِ قد انقلب على (بلوتوث) وسمح له.",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "تأكد من أن (ليدجر) قد انقلب على (بلوتوث).",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "تأكّدْ بأنّك رَكّبتَ آخر نسخة من تطبيقِ بيتكوين مِنْ ليدجر لايف.",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep5": "تأكد من جهاز (ليدجر) يستخدم آخر برمجيات الشركة يمكنك تحديث البرمجيات باستخدام برنامج (ليدجر لايف).",
+  "@ledgerHelpStep5": {
+    "description": "Fifth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "يلزم إذن البلوتوث للاتصال بجهاز BitBox02 Nova الخاص بك.",
+  "bitboxErrorBluetoothUnavailable": "البلوتوث غير متاح. فعّل البلوتوث وحاول مرة أخرى.",
+  "bitboxErrorNoBleDevicesFound": "لم يُعثر على جهاز BitBox02 Nova قريب. تحقق من البلوتوث وحاول مرة أخرى.",
+  "bitboxErrorMultipleBleDevicesFound": "تم العثور على عدة أجهزة BitBox02 Nova. أبقِ جهازًا واحدًا فقط قريبًا وحاول مرة أخرى.",
+  "bitboxErrorOperationFailed": "فشلت عملية BitBox. يرجى المحاولة مرة أخرى.",
+  "bitboxScreenConnectSubtextBluetooth": "تأكد من أن جهاز BitBox02 Nova غير مُقفل وأن البلوتوث مفعّل.",
+  "bitboxScreenScanningSubtextBluetooth": "جارٍ البحث عن جهاز BitBox02 Nova القريب...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "استكشاف أخطاء BitBox02 Nova وإصلاحها",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "إذا لم يتصل جهازك بالتطبيق، جرّب ما يلي:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "تأكد من تفعيل البلوتوث والسماح به لهذا التطبيق.",
+  "bitboxScreenTroubleshootingBluetoothStep2": "تأكد من تفعيل البلوتوث على جهاز BitBox02 Nova الخاص بك.",
+  "bitboxScreenTroubleshootingBluetoothStep3": "أعِد تشغيل جهاز BitBox02 Nova وحاول الاتصال مرة أخرى.",
+  "deleteAccountConfirmationTitle": "Delete Account",
+  "deleteAccountConfirmationDescription": "This will send an account deletion request to our support team. Your account will be deleted within 5 working days.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Delete Account",
+  "deleteAccountSuccessTitle": "Account Deletion Requested",
+  "deleteAccountSuccessDescription": "Your account deletion request has been made. It will be processed within 5 working days.",
+  "deleteAccountSuccessClose": "Close",
+  "exchangeSettingsDeleteAccountTitle": "Delete Account",
+  "exchangeSettingsSecuritySettingsTitle": "الأمان",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA and password",
+  "exchangeSecurityAccessSettingsButton": "الدخول",
+  "exchangeReferralsTitle": "مدونات الإحالة",
+  "exchangeReferralsJoinMissionTitle": "انضم إلى البعثة",
+  "exchangeReferralsContactSupportMessage": "دعم الاتصال للتعلم عن برنامج الإحالة",
+  "exchangeReferralsApplyToJoinMessage": "تطبيق للانضمام إلى البرنامج هنا",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "معلومات حسابية",
+  "exchangeAccountInfoUserNumberLabel": "رقم المستعمل",
+  "exchangeAccountInfoVerificationLevelLabel": "مستوى التحقق",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "الاسم الأول",
+  "exchangeAccountInfoLastNameLabel": "الاسم الأخير",
+  "exchangeAccountInfoVerificationIdentityVerified": "التحقق من الهوية",
+  "exchangeAccountInfoVerificationLightVerification": "التحقق الخفيف",
+  "exchangeAccountInfoVerificationLimitedVerification": "التحقق المحدود",
+  "exchangeAccountInfoVerificationNotVerified": "لم يتم التحقق منها",
+  "exchangeAccountInfoUserNumberCopiedMessage": "مستعمل رقم مستنسخ",
   "electrumTitle": "Electrum Server Settings",
   "@electrumTitle": {
     "description": "AppBar title for Electrum settings screen"

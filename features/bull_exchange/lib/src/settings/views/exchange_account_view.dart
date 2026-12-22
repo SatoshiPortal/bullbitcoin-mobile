@@ -12,7 +12,7 @@ import '../presentation/account_info_state.dart';
 import '../presentation/exchange_access_settings_bloc.dart';
 import '../presentation/exchange_access_settings_machine.dart';
 import '../presentation/exchange_settings_copy.dart';
-import 'account_info_view.dart' show exchangeVerificationTone;
+import 'account_info_view.dart' show exchangeVerification;
 import 'exchange_settings_view.dart'
     show exchangeSettingsIconOf, openExchangeSettingsItem;
 
@@ -132,7 +132,7 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
                   // The settings hub's row: standard density.
                   BullListRow(
                     icon: exchangeSettingsIconOf(item),
-                    title: item.title(loc),
+                    title: item.title(loc, context.kitLoc),
                     showChevron: true,
                     onTap: busy ? null : () => unawaited(_open(item)),
                   ),
@@ -206,11 +206,11 @@ class _Profile extends StatelessWidget {
       );
     }
     final name = info == null
-        ? context.loc.exchangeAccountInfoTitle
+        ? context.kitLoc.exchangeAccountInfoTitle
         : '${info.firstName} ${info.lastName}'.trim();
     return BullListRow(
       leading: avatar,
-      title: name.isEmpty ? context.loc.exchangeAccountInfoTitle : name,
+      title: name.isEmpty ? context.kitLoc.exchangeAccountInfoTitle : name,
       subtitle: info == null
           ? null
           : context.loc.exchangeAccountUserNumber(info.userNumber.toString()),
@@ -236,9 +236,9 @@ class _VerificationPill extends StatelessWidget {
       VerificationLevel.light => loc.exchangeKycLevelLight,
       VerificationLevel.limited => loc.exchangeKycLevelLimited,
       VerificationLevel.notVerified =>
-        loc.exchangeAccountInfoVerificationNotVerified,
+        context.kitLoc.exchangeAccountInfoVerificationNotVerified,
     };
-    final tone = exchangeVerificationTone(level);
+    final tone = exchangeVerification(level).tone;
     final background = switch (tone) {
       BullStatusTone.success => colors.successContainer,
       BullStatusTone.warning => colors.warningContainer,

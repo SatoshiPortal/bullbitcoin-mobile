@@ -1,7 +1,7 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_exchange/bull_exchange.dart';
-import 'package:bull_exchange/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart'
+    show ExchangeAccountDeletionSheet, ExchangeDeletionRequestedSheet;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,13 +42,13 @@ void main() {
                   child: BullButton.secondary(
                     label: 'Open account sheet',
                     onPressed: () => switch (action) {
-                      _Sheet.deleteAccount =>
-                        ExchangeAccountSheets.confirmDeletion(
-                          context,
-                          onConfirm: confirm,
-                        ),
-                      _Sheet.deleted =>
-                        ExchangeAccountSheets.showDeletionRequested(context),
+                      _Sheet.deleteAccount => ExchangeAccountDeletionSheet.show(
+                        context,
+                        onConfirm: confirm,
+                      ),
+                      _Sheet.deleted => ExchangeDeletionRequestedSheet.show(
+                        context,
+                      ),
                     },
                   ),
                 ),
@@ -61,11 +61,8 @@ void main() {
           MaterialApp.router(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.themeData(theme),
-            localizationsDelegates: const [
-              ...ExchangeLocalizations.localizationsDelegates,
-              bullUiLocalizationsDelegate,
-            ],
-            supportedLocales: ExchangeLocalizations.supportedLocales,
+            localizationsDelegates: bullUiLocalizationsDelegates,
+            supportedLocales: BullUiLocalizations.supportedLocales,
             routerConfig: router,
           ),
         );
@@ -75,7 +72,7 @@ void main() {
         await tester.pumpAndSettle();
         final sheet = find.byType(BullBottomSheet);
         expect(sheet, findsOneWidget);
-        final loc = ExchangeLocalizations.of(tester.element(sheet));
+        final loc = BullUiLocalizations.of(tester.element(sheet));
 
         final cancelLabel = switch (action) {
           _Sheet.deleteAccount => loc.deleteAccountConfirmationCancel,

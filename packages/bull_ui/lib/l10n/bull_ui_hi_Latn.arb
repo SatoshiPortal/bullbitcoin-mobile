@@ -919,8 +919,1135 @@
   "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
+  "receiveTitle": "Prapt Karo",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Liquid",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "Aap kitna receive karna chahte hain?",
+  "receiveContinue": "Aage Badho",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "Aur vikalp",
+  "receiveNewAddress": "Naya pata",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Address #{index}",
+  "receiveAddAmount": "Amount jodein",
+  "receiveEdit": "Edit karein",
+  "receiveRequestAmount": "Amount request karein",
+  "receiveDone": "Ho gaya",
+  "receiveQrCode": "QR code",
+  "receiveAddress": "Prapt Karne Ka Pata",
+  "@receiveAddress": {
+    "description": "Label for generated address"
+  },
+  "closeDialogButton": "Band Karo",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "invoiceViewerTitle": "Invoice",
+  "receiveCopyAddress": "Address copy karein",
+  "receiveCopyInvoice": "Invoice copy karein",
+  "detailsShare": "Share karein",
+  "detailsViewInExplorer": "Explorer mein dekho",
+  "receiveTotalFee": "Kul Fee",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "Swap Fee",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "Bhejne ki Network Fee",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "Network Fee",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "Server Network Fees",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "Yeh fee bheji gayi raashi se kati jayegi",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "Swap ID",
+  "swapTransferTitle": "Swap",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "Payments Liquid L-BTC mein convert honge (BTC nahi). Aur jaano.",
+  "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin risk disclosure kholo",
+  "liquidRiskDisclosureTitle": "Instant Payments Wallet Liquid Bitcoin Risk Jaankari",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "Kam vikalp",
   "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
   "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "receiveNoteErrorTooLong": "Note {max} aksharon se adhik nahin hona chahiye",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "Note mein {character} varn nahin ho sakta",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "Note mein line break ya tab nahin ho sakte",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "Gatividhi",
+  "activityFilters": "Filter",
+  "transactionListNoTransactions": "Abhi koi transaction nahi hai.",
+  "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
+  "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
+  "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
+  "activityReceive": "Prapt Karo",
+  "activityEmptyBuy": "Bitcoin Kharido",
+  "activityWallet": "Wallet ki gatividhi",
+  "activityOrders": "Exchange ke orders",
+  "activityReset": "Reset karo",
+  "transactionFilterAll": "Sab",
+  "transactionFilterSend": "Bhejo",
+  "transactionFilterReceive": "Prapt karo",
+  "transactionFilterTransfer": "Swap",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Becho",
+  "transactionFilterBuy": "Kharido",
+  "transactionFilterWithdraw": "Nikalo",
+  "transactionFilterPay": "Pay karo",
+  "transactionFilterFunding": "Funding",
+  "transactionFilterReward": "Inam",
+  "transactionFilterRefund": "Wapasi",
+  "txDetailsReceived": "Prapt hua",
+  "txDetailsSent": "Bheja gaya",
+  "txDetailsBoughtBitcoin": "Bitcoin kharida gaya",
+  "txDetailsSoldBitcoin": "Bitcoin becha gaya",
+  "txDetailsLightningPayment": "Lightning bhugtan",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "Exchange",
+  "coreSwapsStatusCompleted": "Poora Ho Gaya",
+  "coreSwapsStatusRefunded": "Refund Hua",
+  "coreSwapsStatusFailed": "Fail Ho Gaya",
+  "coreWalletTransactionStatusConfirmed": "Confirmed",
+  "transactionStatusInProgress": "Chal Raha Hai",
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "transactionHistoryTitle": "Lenden Itihaas",
+  "exportTransactionsStartDate": "Shuru ki taarikh",
+  "exportTransactionsEndDate": "Antim taarikh",
+  "exportTransactionsAnyDate": "Koi bhi",
+  "exportTransactionsButton": "CSV export karein",
+  "payViewReceipt": "Receipt dekhein",
+  "transactionDetailAccelerate": "Tez Karo",
+  "transactionDetailAddNote": "Note jodo",
+  "transactionDetailLabelAddress": "Pata",
+  "transactionDetailLabelAddressNotes": "Pate ke notes",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin transaction ID",
+  "transactionDetailLabelFromWallet": "Wallet se",
+  "transactionDetailLabelLiquidTxId": "Liquid transaction ID",
+  "transactionDetailLabelOrderNumber": "Order number",
+  "transactionDetailLabelOrderType": "Order ka prakar",
+  "transactionDetailLabelPayinAmount": "Payin raashi",
+  "transactionDetailLabelPayinMethod": "Payin ka tarika",
+  "transactionDetailLabelPayinStatus": "Payin ki sthiti",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin Shulk Yogdaan",
+  "transactionDetailLabelPayjoinStatus": "Payjoin ki sthiti",
+  "transactionDetailLabelPaymentDescription": "Bhugtan vivaran",
+  "transactionDetailLabelPayoutMethod": "Payout ka tarika",
+  "transactionDetailLabelPayoutStatus": "Payout ki sthiti",
+  "transactionDetailLabelStatus": "Sthiti",
+  "transactionDetailLabelToWallet": "Wallet ko",
+  "transactionDetailTitle": "Transaction ki jaankari",
+  "transactionLabelPreimage": "Preimage",
+  "transactionNoteAddTitle": "Note jodo",
+  "transactionOrderLabelOriginCedula": "Bhejne wali ki Cedula",
+  "transactionOrderLabelOriginName": "Bhejne wale ka naam",
+  "transactionOrderLabelReferenceNumber": "Reference Number",
+  "transactionPayjoinFeeContributionExplanation": "Gopniyata behtar banane ke liye Payjoin bhugtaan mein aapka ek sikka atirikt input ke roop mein jodta hai. Us jode gaye input ka mining shulk aapko milne wali raashi se kaat liya jaata hai (BIP78).",
+  "txDetailsAskAboutOrder": "Is order ke baare mein poochhein",
+  "txDetailsBitcoinBuyExpired": "Bitcoin kharid ki samay seema khatam",
+  "txDetailsBitcoinPayment": "Bitcoin bhugtan",
+  "txDetailsBitcoinPurchase": "Bitcoin kharid",
+  "txDetailsBitcoinSale": "Bitcoin bikri",
+  "txDetailsCopy": "Copy Karo",
+  "txDetailsDate": "Tareekh",
+  "txDetailsDestinationQuote": "Manzil ka mool quote",
+  "txDetailsEstimatedTotalFees": "Anumaanit kul shulk",
+  "txDetailsExchangeOrder": "Exchange ka order",
+  "txDetailsFeeAdjustment": "Fees ka samayojan",
+  "txDetailsFees": "Fees",
+  "txDetailsFromWallet": "{wallet} se",
+  "txDetailsIncomingPayment": "Aane wala bhugtan",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsLightningReceive": "Lightning Receive",
+  "txDetailsLiquidPayment": "Liquid bhugtan",
+  "txDetailsLockupAmount": "Lock ki gayi rashi",
+  "txDetailsNetworkFee": "Network fees",
+  "txDetailsOrderId": "Order ki ID",
+  "txDetailsOriginalFunding": "Mool funding",
+  "txDetailsPayWith": "Isse bhugtan karein",
+  "txDetailsPayjoinExpired": "Payjoin anurodh ki samay seema khatam",
+  "txDetailsPayjoinPaused": "Payjoin ruka hua hai",
+  "txDetailsPayjoinReceived": "Payjoin se prapt hua",
+  "txDetailsPayjoinRequest": "Payjoin anurodh",
+  "txDetailsPayjoinSent": "Payjoin se bheja gaya",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "Prapt karta ki raqam",
+  "txDetailsRefund": "Wapasi",
+  "txDetailsRefundCredit": "Wapas mili raqam",
+  "txDetailsRefundFeeExplanation": "Wapasi par sirf lock aur wapasi ki network fees lagi.",
+  "txDetailsRefundNetworkFee": "Wapasi ki network fees",
+  "txDetailsRetryClaim": "Daava phir karein",
+  "txDetailsRetryRefund": "Wapasi ki phir koshish karein",
+  "txDetailsSave": "Save karein",
+  "txDetailsSentViaLightning": "Lightning se bheja gaya",
+  "txDetailsStatusTitle": "Len-den ki sthiti",
+  "txDetailsTotalDebit": "Kul debit",
+  "txDetailsTransfer": "Transfer ki Jaankari",
+  "txDetailsTransferRefunded": "Transfer Refund Ho Gaya",
+  "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
+  "transactionDetailsRetry": "Dobara Try Karo",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@transactionFilterWithdraw": {
+    "description": "Filter option to show only withdraw orders"
+  },
+  "@transactionFilterPay": {
+    "description": "Filter option to show only fiat payment orders"
+  },
+  "@transactionFilterFunding": {
+    "description": "Filter option to show only funding orders"
+  },
+  "@transactionFilterReward": {
+    "description": "Filter option to show only reward orders"
+  },
+  "@transactionFilterRefund": {
+    "description": "Filter option to show only refund orders"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Khatam Hua",
+  "paymentTitleBuy": "Kharido",
+  "paymentTitleSell": "Becho",
+  "paymentTitlePay": "Pay karo",
+  "paymentAmountExpectedCredit": "Destination par jama hone ki ummeed wali raqam",
+  "txDetailsDestinationQuoteRefundPending": "Manzil ka mool quote · Wapasi baaki",
+  "paymentAmountRequestedNotReceived": "Maangi gayi raqam · nahi mili",
+  "txDetailsRequested": "Maangi gayi raqam",
+  "txDetailsNotFundedExpired": "Funds nahi mile · Samay seema khatam",
+  "paymentAmountUnfunded": "Paisa jama nahi hua",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
+  "swapSettingsAutoSwap": "Auto swap",
+  "autoswapTargetBalanceLabel": "Target Instant Wallet Balance",
+  "autoswapBaseBalanceInfoText": "Autoswap ke baad aapka instant payment wallet balance is target balance pe wapas aa jayega.",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "Maximum Instant Wallet Balance",
+  "autoswapTriggerAtBalanceInfoText": "Jab aapka balance is maximum balance se upar jaye, autoswap trigger hoga.",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "Max Swap Fee",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "Agar total swap fee set percentage se upar ho, toh auto-swap rok diya jayega",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Bitcoin wallet chuniye *",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "Kaunsa Bitcoin wallet transferred funds receive karega (zaroori)",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "Minimum balance threshold {amount} BTC hai",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Minimum balance threshold {amount} sats hai",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "Maximum balance, target balance se kam se kam 2 guna hona chahiye",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "Maximum fee threshold {threshold}% hai",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsAutoSwapDescription": "Balance badhne par Instant (Liquid) se Bitcoin mein funds bhejein",
+  "autoswapSettingsTitle": "Auto Swap Settings",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} se upar → {target} rakhein · adhiktam {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "Bitcoin wallet chuniye",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "Routing",
+  "swapSettingsProviderOverride": "Provider tay karein",
+  "swapSettingsRecovery": "Recovery",
+  "swapSettingsRecover": "Swap recover karein",
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "swapRestoreTitle": "Swap Restore",
+  "swapRestoreNoSwaps": "Restore karne ke liye koi swap nahi mila",
+  "swapRestoreActionable": "{count, plural, =0{Recover karne ke liye koi swap nahi} =1{Aap 1 swap recover karne ki koshish kar sakte ho. Ho sakta hai ye pehle se hi terminal status mein ho.} other{Aap {count} swaps recover karne ki koshish kar sakte ho. Dhyan rahe, inme se kuch pehle se hi terminal status mein ho sakte hain.}}",
+  "swapRestoreRecoverableSection": "Recoverable",
+  "swapRestoreAllSection": "Sabhi swaps",
+  "swapRestoreKindLightningSend": "Lightning Send",
+  "swapRestoreKindLightningReceive": "Lightning Receive",
+  "swapRestoreKindCrossChain": "Cross Chain",
+  "swapRescueTitle": "Swap Rescue",
+  "swapRescueCreatedLabel": "Banaya Gaya",
+  "swapRescueTransferId": "Transfer ID",
+  "swapRescueIdLabel": "Swap ID",
+  "swapRescueTypeLabel": "Type",
+  "swapRescueTransferStatus": "Transfer ki sthiti",
+  "swapRescueStatusLabel": "Status",
+  "coreSwapsStatusPending": "Baaki Hai",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "Route",
+  "swapRescueWalletLabel": "Wallet mein restore karo",
+  "swapRescueWalletHint": "Ek wallet chuniye",
+  "swapRescueButton": "Restore Karo",
+  "swapConfirmTransferTitle": "Swap Confirm Karo",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "External Swap",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "Internal Swap",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "Apekshit jama",
+  "coreScreensToLabel": "Ko",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "Fees",
+  "coreScreensReceiveAmountLabel": "Receive Amount",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "Confirm",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "Aage badhein",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "Dobara Try Karo",
+  "destinationExpectedType": "Ek valid {type} enter ya scan karein.",
+  "swapReceiveExactAmountLabel": "Exact amount receive karein",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "Amount se fees ghatayein",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "Advanced Options",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee activated",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "Coins manually chuno",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "Se",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "Kripya ek wallet chuniye jisme se swap karna hai",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "Tak",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "Kripya ek wallet chuniye jisme swap karna hai",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "Upalabdh balance",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "MAX",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "External wallet address enter karein",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "Aapke wallet load nahi ho sake. Apna connection check karein aur dobara koshish karein.",
+  "swapInsufficientFunds": "Funds kaafi nahi hain",
+  "swapErrorAmountBelowMinimum": "Amount minimum swap amount se kam hai: {min} sats",
+  "swapErrorAmountAboveMaximum": "Amount maximum swap amount se zyada hai: {max} sats",
+  "psbtFlowSignTransaction": "Transaction sign karo",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Instructions",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Ho gaya",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC Se Sign Karo",
+  "bitboxErrorPermissionDenied": "BitBox devices connect karne ke liye USB permissions zaroori hain.",
+  "@bitboxErrorPermissionDenied": {
+    "description": "Error when USB permissions are not granted for BitBox"
+  },
+  "bitboxErrorNoDevicesFound": "Koi BitBox device nahi mila. Dhyan rakho ki device on aur USB se connected ho.",
+  "@bitboxErrorNoDevicesFound": {
+    "description": "Error when no BitBox devices are detected"
+  },
+  "bitboxErrorMultipleDevicesFound": "Multiple BitBox devices mile. Kripya sirf ek device connect karo.",
+  "@bitboxErrorMultipleDevicesFound": {
+    "description": "Error when multiple BitBox devices are connected"
+  },
+  "bitboxErrorDeviceNotFound": "BitBox device nahi mila.",
+  "@bitboxErrorDeviceNotFound": {
+    "description": "Error when BitBox device cannot be found"
+  },
+  "bitboxErrorConnectionTypeNotInitialized": "Connection type initialize nahi hua.",
+  "@bitboxErrorConnectionTypeNotInitialized": {
+    "description": "Error when connection type is not initialized"
+  },
+  "bitboxErrorDeviceNotPaired": "Device pair nahi hua. Pehle pairing process complete karo.",
+  "@bitboxErrorDeviceNotPaired": {
+    "description": "Error when BitBox device is not paired"
+  },
+  "bitboxErrorHandshakeFailed": "Secure connection establish nahi ho payi. Phir try karo.",
+  "@bitboxErrorHandshakeFailed": {
+    "description": "Error when handshake with BitBox device fails"
+  },
+  "bitboxErrorOperationTimeout": "Operation timeout ho gayi. Phir try karo.",
+  "@bitboxErrorOperationTimeout": {
+    "description": "Error when BitBox operation times out"
+  },
+  "bitboxErrorConnectionFailed": "BitBox device se connect nahi ho paya. Apna connection check karo.",
+  "@bitboxErrorConnectionFailed": {
+    "description": "Error when connection to BitBox device fails"
+  },
+  "bitboxErrorInvalidResponse": "BitBox device se invalid response. Phir try karo.",
+  "@bitboxErrorInvalidResponse": {
+    "description": "Error when BitBox returns an invalid response"
+  },
+  "bitboxErrorOperationCancelled": "Operation cancel hua. Phir try karo.",
+  "@bitboxErrorOperationCancelled": {
+    "description": "Error when BitBox operation is cancelled"
+  },
+  "bitboxActionUnlockDeviceTitle": "BitBox Device Unlock Karo",
+  "@bitboxActionUnlockDeviceTitle": {
+    "description": "Title for unlock device action"
+  },
+  "bitboxActionPairDeviceTitle": "BitBox Device Pair Karo",
+  "@bitboxActionPairDeviceTitle": {
+    "description": "Title for pair device action"
+  },
+  "bitboxActionImportWalletTitle": "BitBox Wallet Import Karo",
+  "@bitboxActionImportWalletTitle": {
+    "description": "Title for import wallet action"
+  },
+  "bitboxActionSignTransactionTitle": "Transaction Sign Karo",
+  "@bitboxActionSignTransactionTitle": {
+    "description": "Title for sign transaction action"
+  },
+  "bitboxActionVerifyAddressTitle": "BitBox Pe Address Verify Karo",
+  "@bitboxActionVerifyAddressTitle": {
+    "description": "Title for verify address action"
+  },
+  "bitboxActionUnlockDeviceButton": "Device Unlock Karo",
+  "@bitboxActionUnlockDeviceButton": {
+    "description": "Button text for unlock device"
+  },
+  "bitboxActionPairDeviceButton": "Pairing Shuru Karo",
+  "@bitboxActionPairDeviceButton": {
+    "description": "Button text for pair device"
+  },
+  "bitboxActionImportWalletButton": "Import Shuru Karo",
+  "@bitboxActionImportWalletButton": {
+    "description": "Button text for import wallet"
+  },
+  "bitboxActionSignTransactionButton": "Signing Shuru Karo",
+  "@bitboxActionSignTransactionButton": {
+    "description": "Button text for sign transaction"
+  },
+  "bitboxActionVerifyAddressButton": "Address Verify Karo",
+  "@bitboxActionVerifyAddressButton": {
+    "description": "Button text for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessing": "Device Unlock Ho Raha Hai",
+  "@bitboxActionUnlockDeviceProcessing": {
+    "description": "Processing text for unlock device"
+  },
+  "bitboxActionPairDeviceProcessing": "Device Pair Ho Raha Hai",
+  "@bitboxActionPairDeviceProcessing": {
+    "description": "Processing text for pair device"
+  },
+  "bitboxActionImportWalletProcessing": "Wallet Import Ho Raha Hai",
+  "@bitboxActionImportWalletProcessing": {
+    "description": "Processing text for import wallet"
+  },
+  "bitboxActionSignTransactionProcessing": "Transaction Sign Ho Raha Hai",
+  "@bitboxActionSignTransactionProcessing": {
+    "description": "Processing text for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessing": "BitBox pe address dikha raha hai...",
+  "@bitboxActionVerifyAddressProcessing": {
+    "description": "Processing text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccess": "Device Kamyabi Se Unlock Hua",
+  "@bitboxActionUnlockDeviceSuccess": {
+    "description": "Success text for unlock device"
+  },
+  "bitboxActionPairDeviceSuccess": "Device Kamyabi Se Pair Hua",
+  "@bitboxActionPairDeviceSuccess": {
+    "description": "Success text for pair device"
+  },
+  "bitboxActionImportWalletSuccess": "Wallet Kamyabi Se Import Hua",
+  "@bitboxActionImportWalletSuccess": {
+    "description": "Success text for import wallet"
+  },
+  "bitboxActionSignTransactionSuccess": "Transaction Kamyabi Se Sign Hua",
+  "@bitboxActionSignTransactionSuccess": {
+    "description": "Success text for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccess": "Address Kamyabi Se Verify Hua",
+  "@bitboxActionVerifyAddressSuccess": {
+    "description": "Success text for verify address"
+  },
+  "bitboxActionUnlockDeviceSuccessSubtext": "Aapka BitBox device ab unlock hai aur use ke liye ready hai.",
+  "@bitboxActionUnlockDeviceSuccessSubtext": {
+    "description": "Success subtext for unlock device"
+  },
+  "bitboxActionPairDeviceSuccessSubtext": "Aapka BitBox device ab pair ho gaya aur use ke liye ready hai.",
+  "@bitboxActionPairDeviceSuccessSubtext": {
+    "description": "Success subtext for pair device"
+  },
+  "bitboxActionImportWalletSuccessSubtext": "Aapka BitBox wallet kamyabi se import ho gaya.",
+  "@bitboxActionImportWalletSuccessSubtext": {
+    "description": "Success subtext for import wallet"
+  },
+  "bitboxActionSignTransactionSuccessSubtext": "Aapki transaction kamyabi se sign ho gayi.",
+  "@bitboxActionSignTransactionSuccessSubtext": {
+    "description": "Success subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressSuccessSubtext": "Address aapke BitBox device pe verify ho gaya.",
+  "@bitboxActionVerifyAddressSuccessSubtext": {
+    "description": "Success subtext for verify address"
+  },
+  "bitboxActionUnlockDeviceProcessingSubtext": "BitBox device pe apna password daalo...",
+  "@bitboxActionUnlockDeviceProcessingSubtext": {
+    "description": "Processing subtext for unlock device"
+  },
+  "bitboxActionPairDeviceProcessingSubtext": "Aapke BitBox device pe pairing code verify karo...",
+  "@bitboxActionPairDeviceProcessingSubtext": {
+    "description": "Processing subtext for pair device"
+  },
+  "bitboxActionImportWalletProcessingSubtext": "Aapka watch-only wallet set up ho raha hai...",
+  "@bitboxActionImportWalletProcessingSubtext": {
+    "description": "Processing subtext for import wallet"
+  },
+  "bitboxActionSignTransactionProcessingSubtext": "Aapke BitBox device pe transaction confirm karo...",
+  "@bitboxActionSignTransactionProcessingSubtext": {
+    "description": "Processing subtext for sign transaction"
+  },
+  "bitboxActionVerifyAddressProcessingSubtext": "Aapke BitBox device pe address confirm karo.",
+  "@bitboxActionVerifyAddressProcessingSubtext": {
+    "description": "Processing subtext for verify address"
+  },
+  "bitboxScreenConnectDevice": "Apna BitBox Device Connect Karo",
+  "@bitboxScreenConnectDevice": {
+    "description": "Main text when in initial state"
+  },
+  "bitboxScreenScanning": "Devices Dhoondh Rahe Hain",
+  "@bitboxScreenScanning": {
+    "description": "Main text when scanning for devices"
+  },
+  "bitboxScreenConnecting": "BitBox Se Connect Ho Raha Hai",
+  "@bitboxScreenConnecting": {
+    "description": "Main text when connecting to device"
+  },
+  "bitboxScreenPairingCode": "Pairing Code",
+  "@bitboxScreenPairingCode": {
+    "description": "Main text when showing pairing code"
+  },
+  "bitboxScreenEnterPassword": "Password Daalo",
+  "@bitboxScreenEnterPassword": {
+    "description": "Main text when waiting for password"
+  },
+  "bitboxScreenVerifyAddress": "Address Verify Karo",
+  "@bitboxScreenVerifyAddress": {
+    "description": "Main text when showing address verification"
+  },
+  "bitboxScreenActionFailed": "{action} Fail Hua",
+  "@bitboxScreenActionFailed": {
+    "description": "Main text when action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "bitboxScreenConnectSubtext": "Dhyan rakho ki BitBox02 unlock hai aur USB se connected hai.",
+  "@bitboxScreenConnectSubtext": {
+    "description": "Subtext for initial state"
+  },
+  "bitboxScreenScanningSubtext": "Aapka BitBox device dhoondh rahe hain...",
+  "@bitboxScreenScanningSubtext": {
+    "description": "Subtext when scanning"
+  },
+  "bitboxScreenConnectingSubtext": "Secure connection ban rahi hai...",
+  "@bitboxScreenConnectingSubtext": {
+    "description": "Subtext when connecting"
+  },
+  "bitboxScreenPairingCodeSubtext": "Verify karo ki yeh code aapke BitBox02 screen se match karta hai, phir device pe confirm karo.",
+  "@bitboxScreenPairingCodeSubtext": {
+    "description": "Subtext when showing pairing code"
+  },
+  "bitboxScreenEnterPasswordSubtext": "Aage badhne ke liye BitBox device pe apna password daalo.",
+  "@bitboxScreenEnterPasswordSubtext": {
+    "description": "Subtext when waiting for password"
+  },
+  "bitboxScreenVerifyAddressSubtext": "Is address ko apne BitBox02 screen se compare karo",
+  "@bitboxScreenVerifyAddressSubtext": {
+    "description": "Subtext when showing address verification"
+  },
+  "bitboxScreenUnknownError": "Anjaan error aaya",
+  "@bitboxScreenUnknownError": {
+    "description": "Fallback error message"
+  },
+  "bitboxScreenWaitingConfirmation": "BitBox02 pe confirmation ka intezaar hai...",
+  "@bitboxScreenWaitingConfirmation": {
+    "description": "Message shown while waiting for device confirmation"
+  },
+  "bitboxScreenAddressToVerify": "Verify karne wala address:",
+  "@bitboxScreenAddressToVerify": {
+    "description": "Label for address verification"
+  },
+  "bitboxScreenVerifyOnDevice": "Kripya is address ko apne BitBox device pe verify karo",
+  "@bitboxScreenVerifyOnDevice": {
+    "description": "Instruction to verify address on device"
+  },
+  "bitboxScreenSelectWalletType": "Wallet Type Chuniye",
+  "@bitboxScreenSelectWalletType": {
+    "description": "Title for wallet type selection modal"
+  },
+  "bitboxScreenSegwitBip84": "Segwit (BIP84)",
+  "@bitboxScreenSegwitBip84": {
+    "description": "Script type display name for BIP84"
+  },
+  "bitboxScreenSegwitBip84Subtitle": "Native SegWit - Recommend Kiya Gaya",
+  "@bitboxScreenSegwitBip84Subtitle": {
+    "description": "Subtitle for BIP84 option"
+  },
+  "bitboxScreenNestedSegwitBip49": "Nested Segwit (BIP49)",
+  "@bitboxScreenNestedSegwitBip49": {
+    "description": "Script type display name for BIP49"
+  },
+  "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
+  "@bitboxScreenNestedSegwitBip49Subtitle": {
+    "description": "Subtitle for BIP49 option"
+  },
+  "bitboxScreenTroubleshootingTitle": "BitBox02 Troubleshooting",
+  "@bitboxScreenTroubleshootingTitle": {
+    "description": "Title for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingSubtitle": "Pehle, dhyan rakho ki BitBox02 device aapke phone USB port se connected hai. Agar device abhi bhi app se connect na ho, toh yeh try karo:",
+  "@bitboxScreenTroubleshootingSubtitle": {
+    "description": "Subtitle for troubleshooting instructions"
+  },
+  "bitboxScreenTroubleshootingStep1": "Dhyan rakho ki BitBox pe latest firmware install hai.",
+  "@bitboxScreenTroubleshootingStep1": {
+    "description": "Troubleshooting step 1"
+  },
+  "bitboxScreenTroubleshootingStep2": "Dhyan rakho ki phone pe USB permissions enable hain.",
+  "@bitboxScreenTroubleshootingStep2": {
+    "description": "Troubleshooting step 2"
+  },
+  "bitboxScreenTroubleshootingStep3": "BitBox02 device unplug aur reconnect karke restart karo.",
+  "@bitboxScreenTroubleshootingStep3": {
+    "description": "Troubleshooting step 3"
+  },
+  "bitboxScreenTryAgainButton": "Phir Try Karo",
+  "@bitboxScreenTryAgainButton": {
+    "description": "Button to retry failed action"
+  },
+  "bitboxScreenManagePermissionsButton": "App Permissions Manage Karo",
+  "@bitboxScreenManagePermissionsButton": {
+    "description": "Button to open app permissions settings"
+  },
+  "bitboxScreenNeedHelpButton": "Madad Chahiye?",
+  "@bitboxScreenNeedHelpButton": {
+    "description": "Button to show help instructions"
+  },
+  "ledgerImportTitle": "Ledger Wallet Import Karo",
+  "@ledgerImportTitle": {
+    "description": "Title for importing a Ledger hardware wallet"
+  },
+  "ledgerSignTitle": "Transaction Sign Karo",
+  "@ledgerSignTitle": {
+    "description": "Title for signing a transaction with Ledger"
+  },
+  "ledgerVerifyTitle": "Ledger Par Address Verify Karo",
+  "@ledgerVerifyTitle": {
+    "description": "Title for verifying an address on Ledger device"
+  },
+  "ledgerImportButton": "Import Shuru Karo",
+  "@ledgerImportButton": {
+    "description": "Button label to start importing Ledger wallet"
+  },
+  "ledgerSignButton": "Sign Karna Shuru Karo",
+  "@ledgerSignButton": {
+    "description": "Button label to start signing transaction with Ledger"
+  },
+  "ledgerVerifyButton": "Address Verify Karo",
+  "@ledgerVerifyButton": {
+    "description": "Button label to start address verification on Ledger"
+  },
+  "ledgerProcessingImport": "Wallet Import Ho Raha Hai",
+  "@ledgerProcessingImport": {
+    "description": "Status message shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSign": "Transaction Sign Ho Raha Hai",
+  "@ledgerProcessingSign": {
+    "description": "Status message shown while signing transaction with Ledger"
+  },
+  "ledgerProcessingVerify": "Ledger par address dikha raha hai...",
+  "@ledgerProcessingVerify": {
+    "description": "Status message shown while verifying address on Ledger"
+  },
+  "ledgerSuccessImportTitle": "Wallet Successfully Import Hua",
+  "@ledgerSuccessImportTitle": {
+    "description": "Success message title after importing Ledger wallet"
+  },
+  "ledgerSuccessSignTitle": "Transaction Successfully Sign Hua",
+  "@ledgerSuccessSignTitle": {
+    "description": "Success message title after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyTitle": "Ledger par address verify ho raha hai...",
+  "@ledgerSuccessVerifyTitle": {
+    "description": "Success message title for address verification on Ledger"
+  },
+  "ledgerSuccessImportDescription": "Aapka Ledger wallet successfully import ho gaya.",
+  "@ledgerSuccessImportDescription": {
+    "description": "Success message description after importing Ledger wallet"
+  },
+  "ledgerSuccessSignDescription": "Aapka transaction successfully sign ho gaya.",
+  "@ledgerSuccessSignDescription": {
+    "description": "Success message description after signing transaction with Ledger"
+  },
+  "ledgerSuccessVerifyDescription": "Address aapke Ledger device par verify ho gaya.",
+  "@ledgerSuccessVerifyDescription": {
+    "description": "Success message description after verifying address on Ledger"
+  },
+  "ledgerProcessingImportSubtext": "Aapka watch-only wallet setup ho raha hai...",
+  "@ledgerProcessingImportSubtext": {
+    "description": "Processing subtext shown while importing Ledger wallet"
+  },
+  "ledgerProcessingSignSubtext": "Kripya apne Ledger device par transaction confirm karo...",
+  "@ledgerProcessingSignSubtext": {
+    "description": "Processing subtext shown while signing transaction"
+  },
+  "ledgerProcessingVerifySubtext": "Kripya apne Ledger device par address confirm karo.",
+  "@ledgerProcessingVerifySubtext": {
+    "description": "Processing subtext shown while verifying address"
+  },
+  "ledgerConnectTitle": "Apna Ledger Device Connect Karo",
+  "@ledgerConnectTitle": {
+    "description": "Title for initial Ledger connection screen"
+  },
+  "ledgerScanningTitle": "Devices Dhoondh Raha Hai",
+  "@ledgerScanningTitle": {
+    "description": "Title shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingMessage": "{deviceName} se connect ho raha hai",
+  "@ledgerConnectingMessage": {
+    "description": "Message shown while connecting to a specific Ledger device",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionFailedMessage": "{action} Fail Hua",
+  "@ledgerActionFailedMessage": {
+    "description": "Error message when a Ledger action fails",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerInstructionsIos": "Ensure karo ki aapka Ledger unlock hai, Bitcoin app khula hai aur Bluetooth enable hai.",
+  "@ledgerInstructionsIos": {
+    "description": "Connection instructions for iOS devices (Bluetooth only)"
+  },
+  "ledgerInstructionsAndroidUsb": "Ensure karo ki aapka Ledger unlock hai, Bitcoin app khula hai aur use USB se connect karo.",
+  "@ledgerInstructionsAndroidUsb": {
+    "description": "Connection instructions for Android devices (USB only)"
+  },
+  "ledgerInstructionsAndroidDual": "Ensure karo ki aapka Ledger unlock hai, Bitcoin app khula hai aur Bluetooth enable hai.",
+  "@ledgerInstructionsAndroidDual": {
+    "description": "Connection instructions for Android devices (Bluetooth or USB)"
+  },
+  "ledgerScanningMessage": "Aas paas Ledger devices dhoondh raha hai...",
+  "@ledgerScanningMessage": {
+    "description": "Message shown while scanning for Ledger devices"
+  },
+  "ledgerConnectingSubtext": "Secure connection establish ho raha hai...",
+  "@ledgerConnectingSubtext": {
+    "description": "Subtext shown while connecting to Ledger"
+  },
+  "ledgerErrorPermissionDenied": "Ledger device se connect karne ke liye Bluetooth permissions zaroori hain.",
+  "ledgerErrorBluetoothUnavailable": "Bluetooth uplabdh nahi hai. Bluetooth on karo aur phir try karo.",
+  "ledgerErrorNoDevicesFound": "Koi Ledger device nahi mila. Sunishchit karein ki aapka device on hai aur Bluetooth enabled hai.",
+  "ledgerErrorMultipleDevicesFound": "Kai Ledger devices mile. Kripya sunishchit karein ki paas mein sirf ek hi device ho.",
+  "ledgerErrorDeviceNotFound": "Ledger device nahi mila.",
+  "ledgerErrorDeviceMismatch": "Device mismatch detect hua.",
+  "ledgerErrorInvalidPsbt": "Invalid PSBT format detect hua.",
+  "ledgerErrorMissingDerivationPath": "Derivation path zaroori hai",
+  "ledgerErrorMissingScriptType": "Script type zaroori hai",
+  "ledgerErrorDeviceBusy": "Koi doosra program aapke Ledger ka use kar raha hai. Kripya use band karo (jaise ki Ledger Live) aur dobara try karo.",
+  "@ledgerErrorDeviceBusy": {
+    "description": "Error message when another program is communicating with the Ledger device"
+  },
+  "ledgerErrorNoConnection": "Koi Ledger connection available nahi hai",
+  "@ledgerErrorNoConnection": {
+    "description": "Error message when no Ledger connection is available"
+  },
+  "ledgerErrorRejectedByUser": "Transaction Ledger device par user ne reject kiya.",
+  "@ledgerErrorRejectedByUser": {
+    "description": "Error message when user rejects transaction on Ledger (error code 6985)"
+  },
+  "ledgerErrorDeviceLocked": "Ledger device lock hai. Kripya apna device unlock karke dobara try karo.",
+  "@ledgerErrorDeviceLocked": {
+    "description": "Error message when Ledger device is locked (error code 5515)"
+  },
+  "ledgerErrorBitcoinAppNotOpen": "Kripya apne Ledger device par Bitcoin app kholo aur dobara try karo.",
+  "@ledgerErrorBitcoinAppNotOpen": {
+    "description": "Error message when Bitcoin app is not open on Ledger (error codes 6e01, 6a87, 6d02, 6511, 6e00)"
+  },
+  "ledgerErrorMissingPsbt": "Sign karne ke liye PSBT zaruri hai",
+  "@ledgerErrorMissingPsbt": {
+    "description": "Error message when PSBT parameter is missing for signing"
+  },
+  "ledgerErrorMissingAddress": "Verification ke liye address zaruri hai",
+  "@ledgerErrorMissingAddress": {
+    "description": "Error message when address is missing for verification"
+  },
+  "ledgerButtonTryAgain": "Dobara Try Karo",
+  "@ledgerButtonTryAgain": {
+    "description": "Button label to retry a failed Ledger operation"
+  },
+  "ledgerButtonManagePermissions": "App Permissions Manage Karo",
+  "@ledgerButtonManagePermissions": {
+    "description": "Button label to open app permissions settings"
+  },
+  "ledgerButtonNeedHelp": "Help Chahiye?",
+  "@ledgerButtonNeedHelp": {
+    "description": "Button label to show help/troubleshooting instructions"
+  },
+  "ledgerVerifyAddressLabel": "Verify karne wala address:",
+  "@ledgerVerifyAddressLabel": {
+    "description": "Label for the address being verified on Ledger"
+  },
+  "ledgerWalletTypeSegwit": "Segwit (BIP84)",
+  "@ledgerWalletTypeSegwit": {
+    "description": "Display name for Segwit wallet type (BIP84)"
+  },
+  "ledgerWalletTypeSegwitDescription": "Native SegWit - Recommend Kiya Gaya",
+  "@ledgerWalletTypeSegwitDescription": {
+    "description": "Description for Segwit wallet type"
+  },
+  "ledgerWalletTypeNestedSegwit": "Nested Segwit (BIP49)",
+  "@ledgerWalletTypeNestedSegwit": {
+    "description": "Display name for Nested Segwit wallet type (BIP49)"
+  },
+  "ledgerWalletTypeNestedSegwitDescription": "P2WPKH-nested-in-P2SH",
+  "@ledgerWalletTypeNestedSegwitDescription": {
+    "description": "Technical description for Nested Segwit wallet type"
+  },
+  "ledgerWalletTypeLegacy": "Legacy (BIP44)",
+  "@ledgerWalletTypeLegacy": {
+    "description": "Display name for Legacy wallet type (BIP44)"
+  },
+  "ledgerWalletTypeLegacyDescription": "P2PKH - Purana format",
+  "@ledgerWalletTypeLegacyDescription": {
+    "description": "Description for Legacy wallet type"
+  },
+  "ledgerWalletTypeSelectTitle": "Wallet Type Select Karo",
+  "@ledgerWalletTypeSelectTitle": {
+    "description": "Title for wallet type selection modal"
+  },
+  "ledgerHelpTitle": "Ledger Troubleshooting",
+  "@ledgerHelpTitle": {
+    "description": "Title for Ledger troubleshooting help modal"
+  },
+  "ledgerHelpSubtitle": "Pehle, ensure karo ki aapka Ledger device unlock hai aur Bitcoin app khula hai. Agar device app se connect nahi ho raha, toh ye try karo:",
+  "@ledgerHelpSubtitle": {
+    "description": "Subtitle/introduction for Ledger troubleshooting help"
+  },
+  "ledgerHelpStep1": "Apna Ledger device restart karo.",
+  "@ledgerHelpStep1": {
+    "description": "First troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep2": "Ensure karo ki aapke phone mein Bluetooth on hai aur permitted hai.",
+  "@ledgerHelpStep2": {
+    "description": "Second troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep3": "Ensure karo ki aapke Ledger mein Bluetooth on hai.",
+  "@ledgerHelpStep3": {
+    "description": "Third troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep4": "Ensure karo ki aapne Ledger Live se Bitcoin app ka latest version install kiya hai.",
+  "@ledgerHelpStep4": {
+    "description": "Fourth troubleshooting step for Ledger connection issues"
+  },
+  "ledgerHelpStep5": "Ensure karo ki aapka Ledger device latest firmware use kar raha hai, aap Ledger Live desktop app se firmware update kar sakte hain.",
+  "@ledgerHelpStep5": {
+    "description": "Fifth troubleshooting step for Ledger connection issues"
+  },
+  "bitboxErrorBluetoothPermissionDenied": "Apne BitBox02 Nova se connect karne ke liye Bluetooth permission zaroori hai.",
+  "bitboxErrorBluetoothUnavailable": "Bluetooth uplabdh nahi hai. Bluetooth on karo aur phir try karo.",
+  "bitboxErrorNoBleDevicesFound": "Aas paas koi BitBox02 Nova nahi mila. Bluetooth check karo aur phir try karo.",
+  "bitboxErrorMultipleBleDevicesFound": "Multiple BitBox02 Nova devices mile. Sirf ek device paas rakho aur phir try karo.",
+  "bitboxErrorOperationFailed": "BitBox operation fail ho gaya. Kripya phir try karo.",
+  "bitboxScreenConnectSubtextBluetooth": "Dhyan rakho ki BitBox02 Nova unlock hai aur Bluetooth enable hai.",
+  "bitboxScreenScanningSubtextBluetooth": "Aapka BitBox02 Nova aas paas dhoondh rahe hain...",
+  "bitboxScreenTroubleshootingBluetoothTitle": "BitBox02 Nova Troubleshooting",
+  "bitboxScreenTroubleshootingBluetoothSubtitle": "Agar aapka device abhi bhi app se connect nahi ho raha, toh yeh try karo:",
+  "bitboxScreenTroubleshootingBluetoothStep1": "Dhyan rakho ki Bluetooth on hai aur is app ke liye permitted hai.",
+  "bitboxScreenTroubleshootingBluetoothStep2": "Dhyan rakho ki aapke BitBox02 Nova pe Bluetooth enable hai.",
+  "bitboxScreenTroubleshootingBluetoothStep3": "Apna BitBox02 Nova restart karo aur phir se connect karne ki koshish karo.",
+  "deleteAccountConfirmationTitle": "Account Delete Karo",
+  "deleteAccountConfirmationDescription": "Ye hamare support team ko account deletion request bhejega. Aapka account 5 working days ke andar delete ho jayega.",
+  "deleteAccountConfirmationCancel": "Cancel",
+  "deleteAccountConfirmationDelete": "Account Delete Karo",
+  "deleteAccountSuccessTitle": "Account Deletion Request Gayi",
+  "deleteAccountSuccessDescription": "Aapki account deletion request ho gayi hai. Ye 5 working days ke andar process ho jayegi.",
+  "deleteAccountSuccessClose": "Band Karo",
+  "exchangeSettingsDeleteAccountTitle": "Account Delete Karo",
+  "exchangeSettingsSecuritySettingsTitle": "Suraksha",
+  "exchangeSecurityManage2FAPasswordLabel": "2FA aur password manage karo",
+  "exchangeSecurityAccessSettingsButton": "Settings Access Karo",
+  "exchangeReferralsTitle": "Referral Codes",
+  "exchangeReferralsJoinMissionTitle": "Mission Mein Shamil Ho",
+  "exchangeReferralsContactSupportMessage": "Hamare referral program ke baare mein jaankari ke liye support se sampark karo",
+  "exchangeReferralsApplyToJoinMessage": "Program mein shamil hone ke liye yahan apply karo",
+  "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
+  "exchangeAccountInfoTitle": "Khate ki jaankari",
+  "exchangeAccountInfoUserNumberLabel": "User number",
+  "exchangeAccountInfoVerificationLevelLabel": "Verification level",
+  "exchangeAccountInfoEmailLabel": "Email",
+  "exchangeAccountInfoFirstNameLabel": "Pehla naam",
+  "exchangeAccountInfoLastNameLabel": "Aakhri naam",
+  "exchangeAccountInfoVerificationIdentityVerified": "Identity verify ho gayi",
+  "exchangeAccountInfoVerificationLightVerification": "Halki verification",
+  "exchangeAccountInfoVerificationLimitedVerification": "Seemit verification",
+  "exchangeAccountInfoVerificationNotVerified": "Verify nahi hua",
+  "exchangeAccountInfoUserNumberCopiedMessage": "User number clipboard mein copy ho gaya",
   "electrumTitle": "Electrum Server Settings",
   "@electrumTitle": {
     "description": "AppBar title for Electrum settings screen"

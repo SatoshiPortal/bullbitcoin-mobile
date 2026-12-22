@@ -1,6 +1,8 @@
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart'
+    show TransactionPaymentText, TransactionPaymentWord;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swaps/order_swaps.dart';
@@ -100,7 +102,12 @@ void main() {
         settlement: payout.copyWith(walletId: 'source'),
       );
       expect(quoted?.amountSat, 990);
-      expect(quoted?.amountQualifier, labels.paymentAmountExpectedCredit);
+      expect(
+        quoted?.amountQualifier,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountExpectedCredit,
+        ),
+      );
       final completedWithoutCredit = transactionPaymentAnimation(
         state(tx),
         labels,
@@ -113,7 +120,9 @@ void main() {
       expect(completedWithoutCredit?.phase, BullPaymentPhase.success);
       expect(
         completedWithoutCredit?.amountQualifier,
-        labels.paymentAmountExpectedCredit,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountExpectedCredit,
+        ),
       );
       expectActualAmount(state(tx.copyWith(walletTransaction: payout)), 975);
       expectActualAmount(
@@ -138,7 +147,12 @@ void main() {
       );
       final quoted = transactionPaymentAnimation(state(tx), labels);
       expect(quoted?.amountSat, 990);
-      expect(quoted?.amountQualifier, labels.paymentAmountExpectedCredit);
+      expect(
+        quoted?.amountQualifier,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountExpectedCredit,
+        ),
+      );
       final resolved = state(tx).copyWith(swapClaimedAmountSat: 978);
       expectActualAmount(resolved, 978);
       expectActualAmount(
@@ -159,7 +173,12 @@ void main() {
       final credit = walletTx('pj', incoming: true).copyWith(amountSat: 49980);
       final quoted = transactionPaymentAnimation(state(tx), labels);
       expect(quoted?.amountSat, 50000);
-      expect(quoted?.amountQualifier, labels.txDetailsRequested);
+      expect(
+        quoted?.amountQualifier,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountRequested,
+        ),
+      );
       expectActualAmount(state(tx.copyWith(walletTransaction: credit)), 49980);
       expectActualAmount(state(tx), 49980, settlement: credit);
     });
@@ -171,7 +190,12 @@ void main() {
       ]) {
         final quoted = transactionPaymentAnimation(state(tx), labels);
         expect(statusSignedSats(quoted), -1000);
-        expect(quoted?.amountQualifier, labels.txDetailsRequested);
+        expect(
+          quoted?.amountQualifier,
+          const TransactionPaymentText.word(
+            TransactionPaymentWord.amountRequested,
+          ),
+        );
         expectActualAmount(
           state(
             tx.copyWith(
@@ -253,14 +277,19 @@ void main() {
       expect(pending.progress.hasReachedSent, isTrue);
       expect(pending.amountSat, 1000);
       expect(pending.amountIsCredit, isFalse);
-      expect(pending.status, 'Pending in the mempool');
+      expect(
+        pending.status,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.pendingMempool,
+        ),
+      );
 
       final confirmed = transactionPaymentAnimation(
         state(Transaction(walletTransaction: walletTx('tx', confirmed: true))),
         labels,
       )!;
       expect(confirmed.phase, BullPaymentPhase.success);
-      expect(confirmed.status, 'Confirmed');
+      expect(confirmed.status, const TransactionPaymentText.text('Confirmed'));
     });
 
     test('receive is detected, then confirmed', () {
@@ -354,7 +383,12 @@ void main() {
         TransactionDetailsModel(state(transaction)).hero?.magnitude,
       );
       expect(animation.amountIsCredit, isFalse);
-      expect(animation.amountQualifier, labels.txDetailsRequested);
+      expect(
+        animation.amountQualifier,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountRequested,
+        ),
+      );
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
         'Sending lockup',
@@ -392,7 +426,12 @@ void main() {
       expect(waiting.phase, BullPaymentPhase.sending);
       expect(waiting.amountSat, 990);
       expect(waiting.amountIsCredit, isTrue);
-      expect(waiting.amountQualifier, labels.paymentAmountExpectedCredit);
+      expect(
+        waiting.amountQualifier,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.amountExpectedCredit,
+        ),
+      );
       expect(waiting.direction, BullPaymentDirection.outgoing);
       final done = transactionPaymentAnimation(
         state(transaction),
@@ -430,7 +469,10 @@ void main() {
       )!;
       expect(animation.phase, BullPaymentPhase.sending);
       expect(animation.progress.completed, 0);
-      expect(animation.status, 'Sending lockup');
+      expect(
+        animation.status,
+        const TransactionPaymentText.text('Sending lockup'),
+      );
     });
 
     test('a refundable swap holds its refund and stays recoverable', () {
@@ -442,7 +484,12 @@ void main() {
         labels,
       )!;
       expect(animation.progress.refund, BullPaymentRefund.available);
-      expect(animation.status, 'Refund in progress');
+      expect(
+        animation.status,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.refundInProgress,
+        ),
+      );
       expect(transactionHasPendingRecovery(transaction), isTrue);
     });
 
@@ -558,11 +605,17 @@ void main() {
         () {
           expect(transaction.displayPayjoinStatus, PayjoinStatus.aborted);
           for (final (settlement, phase, headline) in [
-            (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+            (
+              null,
+              BullPaymentPhase.sending,
+              const TransactionPaymentText.word(
+                TransactionPaymentWord.pendingMempool,
+              ),
+            ),
             (
               walletTx('original', confirmed: true),
               BullPaymentPhase.success,
-              'Confirmed',
+              const TransactionPaymentText.text('Confirmed'),
             ),
           ]) {
             final animation = transactionPaymentAnimation(
@@ -578,8 +631,12 @@ void main() {
             expect(
               (animation?.fallbackChipLabel, animation?.explanation),
               (
-                'Without Payjoin',
-                'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
+                const TransactionPaymentText.word(
+                  TransactionPaymentWord.payjoinWithoutChip,
+                ),
+                const TransactionPaymentText.word(
+                  TransactionPaymentWord.payjoinFallbackBroadcast,
+                ),
               ),
             );
           }
@@ -592,7 +649,10 @@ void main() {
         state(Transaction(payjoin: senderSession(PayjoinStatus.expired))),
         labels,
       );
-      expect(animation?.status, labels.paymentStatusExpired);
+      expect(
+        animation?.status,
+        const TransactionPaymentText.word(TransactionPaymentWord.expired),
+      );
       expect(animation?.progress.currentState, BullPaymentStepState.held);
       expect(animation?.progress.skippedAt, isNull);
       expect(
@@ -606,11 +666,17 @@ void main() {
         payjoin: receiverSession(PayjoinStatus.aborted),
       );
       for (final (settlement, phase, headline) in [
-        (null, BullPaymentPhase.sending, 'Pending in the mempool'),
+        (
+          null,
+          BullPaymentPhase.sending,
+          const TransactionPaymentText.word(
+            TransactionPaymentWord.pendingMempool,
+          ),
+        ),
         (
           walletTx('original', incoming: true, confirmed: true),
           BullPaymentPhase.success,
-          'Confirmed',
+          const TransactionPaymentText.text('Confirmed'),
         ),
       ]) {
         final animation = transactionPaymentAnimation(
@@ -626,9 +692,12 @@ void main() {
         expect(
           (animation?.fallbackChipLabel, animation?.explanation),
           (
-            'Without Payjoin',
-            'The Payjoin did not complete: the payment arrived as a standard '
-                'Bitcoin transaction.',
+            const TransactionPaymentText.word(
+              TransactionPaymentWord.payjoinWithoutChip,
+            ),
+            const TransactionPaymentText.word(
+              TransactionPaymentWord.payjoinReceiveFallbackStandard,
+            ),
           ),
         );
       }
@@ -781,7 +850,10 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.exchange);
-      expect(animation.title, 'Buy');
+      expect(
+        animation.title,
+        const TransactionPaymentText.word(TransactionPaymentWord.titleBuy),
+      );
       expect(animation.progress.exchange?.wallet, BullExchangeWallet.bitcoin);
       expect(animation.direction, BullPaymentDirection.incoming);
       expect(animation.progress.sentStep, isNull);
@@ -842,7 +914,10 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.exchange);
-      expect(animation.title, 'Sell');
+      expect(
+        animation.title,
+        const TransactionPaymentText.word(TransactionPaymentWord.titleSell),
+      );
       expect(animation.progress.exchange?.wallet, BullExchangeWallet.bitcoin);
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
@@ -853,7 +928,10 @@ void main() {
       ]);
       expect(animation.progress.completed, 2);
       expect(animation.phase, BullPaymentPhase.sending);
-      expect(animation.status, 'Payin confirmed');
+      expect(
+        animation.status,
+        const TransactionPaymentText.text('Payin confirmed'),
+      );
     });
 
     test('a completed payout succeeds', () {
@@ -870,7 +948,10 @@ void main() {
       )!;
       expect(animation.phase, BullPaymentPhase.success);
       expect(animation.progress.completed, 4);
-      expect(animation.status, 'Fiat credited');
+      expect(
+        animation.status,
+        const TransactionPaymentText.text('Fiat credited'),
+      );
     });
 
     test('a bank payout ends on Paid, not on a credited balance', () {
@@ -888,7 +969,7 @@ void main() {
       )!;
       expect(animation.progress.exchange?.fiatBalance, isFalse);
       expect(animation.progress.steps.last, 'Paid');
-      expect(animation.status, 'Paid');
+      expect(animation.status, const TransactionPaymentText.text('Paid'));
     });
 
     test('a Lightning payin is paid, received, then credited', () {
@@ -919,7 +1000,10 @@ void main() {
       )!;
       expect(animation.phase, BullPaymentPhase.failed);
       expect(animation.progress.failedAt, 2);
-      expect(animation.status, 'Failed');
+      expect(
+        animation.status,
+        const TransactionPaymentText.word(TransactionPaymentWord.failed),
+      );
     });
   });
 
@@ -930,7 +1014,10 @@ void main() {
         labels,
       )!;
       expect(animation.network, BullPaymentNetwork.exchange);
-      expect(animation.title, 'Pay');
+      expect(
+        animation.title,
+        const TransactionPaymentText.word(TransactionPaymentWord.titlePay),
+      );
       expect(animation.progress.exchange?.wallet, isNull);
       expect(animation.progress.steps, [
         'Order placed',

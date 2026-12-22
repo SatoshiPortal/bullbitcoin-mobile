@@ -436,18 +436,11 @@ void main() {
     var opens = 0;
     await _mount(
       tester,
-      ExchangeReferralsPage(
-        title: 'Referrals',
-        joinMissionTitle: 'Join the mission',
-        contactSupportMessage: 'Contact support',
-        applyToJoinMessage: 'Apply to join',
-        missionLink: 'Mission',
-        onBack: _noop,
-        onMission: () => opens++,
-      ),
+      ExchangeReferralsPage(onBack: _noop, onMission: () => opens++),
     );
+    expect(find.text('Join the mission'), findsOneWidget);
     await _guidelines(tester);
-    await tester.tap(find.bySemanticsLabel('Mission'));
+    await tester.tap(find.bySemanticsLabel('bullbitcoin.com/mission'));
     expect(opens, 1);
   });
 

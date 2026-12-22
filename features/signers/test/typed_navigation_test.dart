@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullSnackBar, bullUiLocalizationsDelegate;
+    show BullSnackBar, BullUiLocalizations, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -250,7 +250,7 @@ void main() {
               when(() => bitBoxRepository.unlockDevice(device)).thenAnswer(
                 (_) async => const Err(DeviceNotFoundBitBoxFailure()),
               );
-              final loc = SignersLocalizations.of(routeContext);
+              final loc = BullUiLocalizations.of(routeContext);
               final import = find.text(loc.bitboxActionImportWalletButton);
               await tester.ensureVisible(import);
               await tester.tap(import);

@@ -11,6 +11,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:signers/signers.dart';
+import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:bull_ui/app_theme.dart';
 import 'package:send/send.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
@@ -126,7 +127,8 @@ void main() {
     final signersLoc = await SignersLocalizations.delegate.load(
       const Locale('en'),
     );
-    final nfc = find.text(signersLoc.psbtFlowSignViaNfc);
+    final kitLoc = await BullUiLocalizations.delegate.load(const Locale('en'));
+    final nfc = find.text(kitLoc.psbtFlowSignViaNfc);
     expect(nfc, findsOneWidget);
     expect(GoRouterState.of(tester.element(nfc)).uri.path, '/show-psbt');
 

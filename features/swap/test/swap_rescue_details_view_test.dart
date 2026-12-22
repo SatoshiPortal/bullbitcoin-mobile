@@ -1,5 +1,10 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountScope, BullAmountSnapshot, BullButton, BullNotice;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        BullNotice,
+        bullUiLocalizationsDelegates;
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,6 +55,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: bullUiLocalizationsDelegates,
         theme: ThemeData(extensions: testBullExtensions),
         builder: (_, child) => BullAmountScope(
           snapshot: const BullAmountSnapshot(
@@ -81,6 +87,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: bullUiLocalizationsDelegates,
         theme: ThemeData(extensions: testBullExtensions),
         builder: (_, child) => BullAmountScope(
           snapshot: const BullAmountSnapshot(

@@ -1,6 +1,7 @@
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,43 +10,52 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    var copies = 0;
+    final copies = <String?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copies.add((call.arguments as Map)['text'] as String?);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     try {
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: bullUiLocalizationsDelegates,
           theme: ThemeData(extensions: testBullExtensions),
           home: ExchangeAccountInfoPage(
-            title: 'Account information',
-            retryLabel: 'Retry',
-            copyLabel: 'Copy',
+            info: const (
+              userNumber: '42042',
+              verification: ExchangeVerificationLevel.identityVerified,
+              email: 'demo@example.invalid',
+              firstName: 'Demo',
+              lastName: 'Account',
+            ),
+            loading: false,
+            error: null,
+            onRetry: null,
             onBack: () {},
-            fields: [
-              (
-                label: 'User number',
-                value: '•••• 0042',
-                tone: null,
-                onCopy: () => copies++,
-              ),
-              (
-                label: 'Verification',
-                value: 'Identity verified',
-                tone: BullStatusTone.success,
-                onCopy: null,
-              ),
-            ],
           ),
         ),
       );
-      expect(find.text('•••• 0042'), findsOneWidget);
+      expect(find.text('42042'), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Back'));
-      expect(copies, 0);
+      expect(copies, isEmpty);
       expect(find.text('IDENTITY VERIFIED'), findsOneWidget);
       await tester.tap(find.byTooltip('Copy'));
       await tester.pump();
-      expect(copies, 1);
+      expect(copies, ['42042']);
+      expect(find.text('User number copied to clipboard'), findsOneWidget);
       expect(find.byIcon(BullIcons.check), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       expect(find.byIcon(BullIcons.check), findsNothing);

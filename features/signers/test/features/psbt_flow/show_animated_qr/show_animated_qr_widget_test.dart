@@ -52,6 +52,7 @@ void main() {
           supportedLocales: SignersLocalizations.supportedLocales,
           home: Scaffold(
             body: ShowAnimatedQrWidget(
+              semanticsLabel: 'QR Code',
               services: sl,
               psbt: 'psbt',
               qrType: QrType.urqr,

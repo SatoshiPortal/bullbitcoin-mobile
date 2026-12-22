@@ -4,12 +4,14 @@ import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart';
 
 import '../presentation/account_deletion_machine.dart';
-import 'exchange_account_sheets.dart';
-import '../../exchange_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart' show ExchangeDeleteAccountEntry;
+import 'package:bull_ui/pages.dart'
+    show
+        ExchangeAccountDeletionSheet,
+        ExchangeDeleteAccountEntry,
+        ExchangeDeletionRequestedSheet;
 
 class ExchangeAccountActions extends StatefulWidget {
   final Exchange Function() exchange;
@@ -41,9 +43,7 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
         // above it.
         final overlay = Navigator.of(context, rootNavigator: true).overlay;
         if (overlay != null) {
-          unawaited(
-            ExchangeAccountSheets.showDeletionRequested(overlay.context),
-          );
+          unawaited(ExchangeDeletionRequestedSheet.show(overlay.context));
         }
       case AccountDeletionFailed(:final failure):
         BullSnackBar.show(
@@ -68,11 +68,10 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
 
   @override
   Widget build(BuildContext context) => ExchangeDeleteAccountEntry(
-    label: context.loc.exchangeSettingsDeleteAccountTitle,
     onTap: _deletion is AccountDeletionRequesting
         ? null
         : () {
-            ExchangeAccountSheets.confirmDeletion(
+            ExchangeAccountDeletionSheet.show(
               context,
               onConfirm: () async =>
                   _addDeletion(const AccountDeletionConfirmed()),

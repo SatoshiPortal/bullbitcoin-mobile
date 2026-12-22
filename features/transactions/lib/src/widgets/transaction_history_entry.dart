@@ -1,14 +1,7 @@
 import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart' show Order, OrderStatus, OrderType;
 import 'package:swaps/swaps.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullThemeX,
-        BullTypographyX,
-        bullDateAndTime,
-        bullTimeAgo,
-        bullTimeOfDay;
-import 'package:transactions/src/presentation/transactions_localizations_x.dart';
+import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -41,64 +34,116 @@ class TransactionHistoryEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final row = _data(
-      context,
-      _tx,
-      onDetailsClosed: onDetailsClosed,
-      walletScoped: walletScoped,
-    );
-    final loc = context.loc;
-    if (walletScoped) {
-      return TransactionHistoryRow(
-        row,
-        key: row.key,
-        title: switch (row.direction) {
-          .incoming => loc.txDetailsReceived,
-          .outgoing => loc.txDetailsSent,
-          .transfer => loc.transactionFilterTransfer,
-          .exchange => row.networkLabel,
-        },
-        subtitle: _walletSubtitle(context, row),
-        highlightPendingIncoming: true,
-        showFailedAmountSign: _tx.isSwap && _tx.walletTransaction != null,
-        showDivider: showDivider,
-      );
-    }
     final order = _tx.order;
-    final timestamp = _tx.timestamp?.toLocal();
-    final status = row.status;
-    final detail =
-        timestamp != null && status.stateLabel != null && !status.isFailed
-        ? bullTimeOfDay(context, timestamp)
-        : status.label.isEmpty
-        ? status.stateLabel ?? loc.transactionListPending
-        : status.label;
-    final title = switch (order?.isCompleted() == true
-        ? order?.orderType
-        : null) {
-      OrderType.buy => loc.txDetailsBoughtBitcoin,
-      OrderType.sell => loc.txDetailsSoldBitcoin,
-      _ =>
-        order?.typeLabel(context) ??
-            (_tx.isLnSwap
-                ? loc.txDetailsLightningPayment
-                : switch (row.direction) {
-                    .incoming => loc.txDetailsReceived,
-                    .outgoing => loc.txDetailsSent,
-                    .transfer => loc.transactionFilterTransfer,
-                    .exchange => row.networkLabel,
-                  }),
+    final dataOrder = _tx.isOrder ? order : null;
+    final direction = dataOrder != null
+        ? TransactionHistoryDirection.exchange
+        : !_walletLeg && _tx.isChainSwap
+        ? TransactionHistoryDirection.transfer
+        : _tx.isOutgoing
+        ? TransactionHistoryDirection.outgoing
+        : TransactionHistoryDirection.incoming;
+    final status = _status(context, _tx);
+    final orderAmount = dataOrder?.amountAndCurrencyToDisplay();
+    final fiat = dataOrder?.displaysFiatAmount == true ? orderAmount : null;
+    final labels = _tx.walletTransaction?.labels ?? const [];
+    final headingKind = switch (direction) {
+      .incoming => TransactionHistoryTitleKind.received,
+      .outgoing => TransactionHistoryTitleKind.sent,
+      .transfer => TransactionHistoryTitleKind.transfer,
+      .exchange => null,
     };
-    return TransactionHistoryRow(
-      row,
-      key: row.key,
+    final TransactionHistoryTitle title;
+    if (walletScoped) {
+      title = headingKind == null
+          ? TransactionHistoryTitle.text(dataOrder?.typeLabel(context) ?? '')
+          : TransactionHistoryTitle.kind(headingKind);
+    } else {
+      title = switch (order?.isCompleted() == true ? order?.orderType : null) {
+        OrderType.buy => const TransactionHistoryTitle.kind(
+          TransactionHistoryTitleKind.boughtBitcoin,
+        ),
+        OrderType.sell => const TransactionHistoryTitle.kind(
+          TransactionHistoryTitleKind.soldBitcoin,
+        ),
+        _ =>
+          order != null
+              ? TransactionHistoryTitle.text(order.typeLabel(context))
+              : _tx.isLnSwap
+              ? const TransactionHistoryTitle.kind(
+                  TransactionHistoryTitleKind.lightningPayment,
+                )
+              : headingKind == null
+              ? TransactionHistoryTitle.text(
+                  dataOrder?.typeLabel(context) ?? '',
+                )
+              : TransactionHistoryTitle.kind(headingKind),
+      };
+    }
+    final timestamp = walletScoped
+        ? (status.settled && !_tx.isOngoingSwap
+              ? _timestamp(_tx)?.toLocal()
+              : null)
+        : _tx.timestamp?.toLocal();
+    return TransactionHistoryEntryRow(
+      rowKey: ValueKey((
+        _tx.walletTransaction?.walletId,
+        _tx.walletTransaction?.txId,
+        _tx.swap?.id,
+        _tx.orderSwap?.localId,
+        _tx.payjoin?.id,
+        _tx.order?.orderId,
+      )),
+      direction: direction,
       title: title,
-      subtitle:
-          '${order == null ? row.networkLabel : loc.activityExchangeRail} · $detail',
-      amountDirection: order == null ? null : _orderAmountDirection(order),
+      network: order != null
+          ? TransactionHistoryNetwork.exchange
+          : _tx.isLnSwap
+          ? TransactionHistoryNetwork.lightning
+          : _tx.isChainSwap
+          ? _tx.isLiquidToBitcoinSwap
+                ? TransactionHistoryNetwork.liquidToBitcoin
+                : TransactionHistoryNetwork.bitcoinToLiquid
+          : _tx.isBitcoin
+          ? TransactionHistoryNetwork.bitcoin
+          : TransactionHistoryNetwork.liquid,
+      amountLabel: fiat != null
+          ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
+          : null,
+      signedSats: fiat != null
+          ? null
+          : orderAmount != null
+          ? orderAmount.$1.toInt()
+          : _walletLeg
+          ? _tx.walletListAmountSat
+          : _tx.swapListAmountSat,
+      labels: labels.isEmpty
+          ? const []
+          : [
+              LabelsWidget(
+                labels: labels,
+                plain: true,
+                textStyle: context.bullType.caption.copyWith(
+                  color: context.bull.textMuted,
+                ),
+              ),
+            ],
+      status: status.status,
+      time: timestamp,
+      walletScoped: walletScoped,
+      amountDirection: walletScoped || order == null
+          ? null
+          : _orderAmountDirection(order),
+      highlightPendingIncoming: walletScoped,
+      showFailedAmountSign:
+          walletScoped && _tx.isSwap && _tx.walletTransaction != null,
       showDivider: showDivider,
+      onTap: () => _openTransaction(context, _tx, onDetailsClosed),
     );
   }
+
+  bool get _walletLeg =>
+      walletScoped && _tx.isSwap && _tx.walletTransaction != null;
 
   static TransactionHistoryDirection _orderAmountDirection(Order order) {
     // Sell displays the Bitcoin pay-in; other types display their payout.
@@ -122,95 +167,6 @@ class TransactionHistoryEntry extends StatelessWidget {
     };
   }
 
-  String? _walletSubtitle(BuildContext context, TransactionHistoryRowData row) {
-    final timestamp = _timestamp(_tx)?.toLocal();
-    if (timestamp == null ||
-        row.status.stateLabel == null ||
-        _tx.isOngoingSwap) {
-      return null;
-    }
-    final now = DateTime.now();
-    final date = DateTime(timestamp.year, timestamp.month, timestamp.day);
-    final recent =
-        date == DateTime(now.year, now.month, now.day) ||
-        date == DateTime(now.year, now.month, now.day - 1);
-    return recent
-        ? bullTimeOfDay(context, timestamp)
-        : bullDateAndTime(context, timestamp);
-  }
-
-  static TransactionHistoryRowData _data(
-    BuildContext context,
-    Transaction transaction, {
-    required VoidCallback onDetailsClosed,
-    required bool walletScoped,
-  }) {
-    final isLnSwap = transaction.isLnSwap;
-    final isChainSwap = transaction.isChainSwap;
-    final walletLeg =
-        walletScoped &&
-        transaction.isSwap &&
-        transaction.walletTransaction != null;
-    final order = transaction.isOrder ? transaction.order : null;
-    final orderAmountAndCurrency = order?.amountAndCurrencyToDisplay();
-    final fiat = order?.displaysFiatAmount == true
-        ? orderAmountAndCurrency
-        : null;
-    final labels = transaction.walletTransaction?.labels ?? const [];
-
-    return TransactionHistoryRowData(
-      key: ValueKey((
-        transaction.walletTransaction?.walletId,
-        transaction.walletTransaction?.txId,
-        transaction.swap?.id,
-        transaction.orderSwap?.localId,
-        transaction.payjoin?.id,
-        transaction.order?.orderId,
-      )),
-      direction: order != null
-          ? TransactionHistoryDirection.exchange
-          : !walletLeg && isChainSwap
-          ? TransactionHistoryDirection.transfer
-          : transaction.isOutgoing
-          ? TransactionHistoryDirection.outgoing
-          : TransactionHistoryDirection.incoming,
-      amountLabel: fiat != null
-          ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
-          : null,
-      signedSats: fiat != null
-          ? null
-          : orderAmountAndCurrency != null
-          ? orderAmountAndCurrency.$1.toInt()
-          : walletLeg
-          ? transaction.walletListAmountSat
-          : transaction.swapListAmountSat,
-      labels: labels.isEmpty
-          ? const []
-          : [
-              LabelsWidget(
-                labels: labels,
-                plain: true,
-                textStyle: context.bullType.caption.copyWith(
-                  color: context.bull.textMuted,
-                ),
-              ),
-            ],
-      networkLabel: order != null
-          ? order.typeLabel(context)
-          : isLnSwap
-          ? context.loc.transactionNetworkLightning
-          : isChainSwap
-          ? transaction.isLiquidToBitcoinSwap
-                ? context.loc.transactionSwapLiquidToBitcoin
-                : context.loc.transactionSwapBitcoinToLiquid
-          : transaction.isBitcoin
-          ? context.loc.transactionNetworkBitcoin
-          : context.loc.transactionNetworkLiquid,
-      status: _status(context, transaction),
-      onTap: () => _openTransaction(context, transaction, onDetailsClosed),
-    );
-  }
-
   static Future<void> _openTransaction(
     BuildContext context,
     Transaction tx,
@@ -230,32 +186,37 @@ class TransactionHistoryEntry extends StatelessWidget {
     onDetailsClosed();
   }
 
-  static TransactionHistoryStatusData _status(
+  static ({TransactionHistoryEntryStatus status, bool settled}) _status(
     BuildContext context,
     Transaction tx,
   ) {
     final order = tx.isOrder ? tx.order : null;
-    final timestamp = _timestamp(tx);
-    final date = timestamp == null ? null : bullTimeAgo(context, timestamp);
+    final date = _timestamp(tx);
+    ({TransactionHistoryEntryStatus status, bool settled}) settled(
+      TransactionHistoryState state,
+    ) => (
+      status: TransactionHistoryEntryStatus.settled(state, date),
+      settled: true,
+    );
+    ({TransactionHistoryEntryStatus status, bool settled}) plain(
+      TransactionHistoryState state,
+    ) => (status: TransactionHistoryEntryStatus.state(state), settled: false);
 
     if (order != null && order.isCompleted() && date != null) {
-      return TransactionHistoryStatusData(
-        date,
-        stateLabel: order.orderStatus.toTranslated(context),
-      );
+      return settled(.completed);
     } else if (order != null) {
-      return TransactionHistoryStatusData(
-        order.orderStatus.toTranslated(context),
-        isFailed:
-            order.orderStatus == OrderStatus.failed ||
-            order.orderStatus == OrderStatus.rejected,
+      return (
+        status: TransactionHistoryEntryStatus.order(
+          order.orderStatus.toTranslated(context),
+          failed:
+              order.orderStatus == OrderStatus.failed ||
+              order.orderStatus == OrderStatus.rejected,
+        ),
+        settled: false,
       );
     } else if (tx.swap?.status == SwapStatus.failed ||
         tx.orderSwap?.localStatus == OrderSwapLocalStatus.failed) {
-      return TransactionHistoryStatusData(
-        context.loc.coreSwapsStatusFailed,
-        isFailed: true,
-      );
+      return plain(.failed);
     } else if (tx.isSwap &&
         (tx.swap?.completionTime != null ||
             tx.swap?.status == SwapStatus.completed ||
@@ -264,29 +225,13 @@ class TransactionHistoryEntry extends StatelessWidget {
       final refunded =
           tx.swap?.status == SwapStatus.refunded ||
           tx.orderSwap?.localStatus == OrderSwapLocalStatus.refunded;
-      return TransactionHistoryStatusData(
-        date ?? '',
-        stateLabel: refunded
-            ? context.loc.coreSwapsStatusRefunded
-            : context.loc.coreSwapsStatusCompleted,
-      );
+      return settled(refunded ? .refunded : .completed);
     } else if (!tx.isSwap && (tx.walletTransaction?.isConfirmed ?? false)) {
-      return TransactionHistoryStatusData(
-        date ?? '',
-        stateLabel: context.loc.coreWalletTransactionStatusConfirmed,
-      );
+      return settled(.confirmed);
     } else if (date != null && tx.isOngoingSwap) {
-      return TransactionHistoryStatusData(
-        date,
-        stateLabel: context.loc.transactionStatusInProgress,
-      );
+      return settled(.inProgress);
     }
-
-    return TransactionHistoryStatusData(
-      tx.isOngoingSwap
-          ? context.loc.transactionStatusInProgress
-          : context.loc.transactionStatusPending,
-    );
+    return plain(tx.isOngoingSwap ? .inProgress : .pending);
   }
 
   static DateTime? _timestamp(Transaction tx) {

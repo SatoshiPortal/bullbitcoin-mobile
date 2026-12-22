@@ -1,0 +1,388 @@
+import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart';
+
+/// The fixed row labels of transaction, order, swap and Payjoin details.
+enum TransactionDetailsLabelKind {
+  date,
+  transactionId,
+  bitcoinTxId,
+  liquidTxId,
+  orderNumber,
+  orderId,
+  orderType,
+  toWallet,
+  fromWallet,
+  address,
+  unconfidentialAddress,
+  addressNotes,
+  status,
+  payinStatus,
+  payoutStatus,
+  payjoinStatus,
+  payjoinUri,
+  payinMethod,
+  payoutMethod,
+  payWith,
+  payinAmount,
+  recipientAmount,
+  paymentDescription,
+  recipient,
+  referenceNumber,
+  originName,
+  originCedula,
+  lightningInvoice,
+  preimage,
+  originalFunding,
+  fees,
+  networkFee,
+  lockupNetworkFee,
+  receiveNetworkFee,
+  refundNetworkFee,
+  serverNetworkFees,
+  payjoinFeeContribution,
+  feeAdjustment,
+  lockupAmount,
+  totalDebit,
+  destinationQuote,
+  refundCredit,
+  received,
+  estimatedTotalFees,
+  totalFees;
+
+  String resolve(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      date => loc.txDetailsDate,
+      transactionId => loc.transactionDetailLabelTransactionId,
+      bitcoinTxId => loc.transactionDetailLabelBitcoinTxId,
+      liquidTxId => loc.transactionDetailLabelLiquidTxId,
+      orderNumber => loc.transactionDetailLabelOrderNumber,
+      orderId => loc.txDetailsOrderId,
+      orderType => loc.transactionDetailLabelOrderType,
+      toWallet => loc.transactionDetailLabelToWallet,
+      fromWallet => loc.transactionDetailLabelFromWallet,
+      address => loc.transactionDetailLabelAddress,
+      unconfidentialAddress => loc.txDetailsUnconfidentialAddress,
+      addressNotes => loc.transactionDetailLabelAddressNotes,
+      status => loc.transactionDetailLabelStatus,
+      payinStatus => loc.transactionDetailLabelPayinStatus,
+      payoutStatus => loc.transactionDetailLabelPayoutStatus,
+      payjoinStatus => loc.transactionDetailLabelPayjoinStatus,
+      payjoinUri => loc.txDetailsPayjoinUri,
+      payinMethod => loc.transactionDetailLabelPayinMethod,
+      payoutMethod => loc.transactionDetailLabelPayoutMethod,
+      payWith => loc.txDetailsPayWith,
+      payinAmount => loc.transactionDetailLabelPayinAmount,
+      recipientAmount => loc.txDetailsRecipientAmount,
+      paymentDescription => loc.transactionDetailLabelPaymentDescription,
+      recipient => loc.transactionDetailLabelRecipient,
+      referenceNumber => loc.transactionOrderLabelReferenceNumber,
+      originName => loc.transactionOrderLabelOriginName,
+      originCedula => loc.transactionOrderLabelOriginCedula,
+      lightningInvoice => loc.txDetailsLightningInvoice,
+      preimage => loc.transactionLabelPreimage,
+      originalFunding => loc.txDetailsOriginalFunding,
+      fees => loc.txDetailsFees,
+      networkFee => loc.txDetailsNetworkFee,
+      lockupNetworkFee => loc.txDetailsLockupNetworkFee,
+      receiveNetworkFee => loc.transactionLabelReceiveNetworkFee,
+      refundNetworkFee => loc.txDetailsRefundNetworkFee,
+      serverNetworkFees => loc.transactionLabelServerNetworkFees,
+      payjoinFeeContribution =>
+        loc.transactionDetailLabelPayjoinFeeContribution,
+      feeAdjustment => loc.txDetailsFeeAdjustment,
+      lockupAmount => loc.txDetailsLockupAmount,
+      totalDebit => loc.txDetailsTotalDebit,
+      destinationQuote => loc.txDetailsDestinationQuote,
+      refundCredit => loc.txDetailsRefundCredit,
+      received => loc.txDetailsReceived,
+      estimatedTotalFees => loc.txDetailsEstimatedTotalFees,
+      totalFees => loc.txDetailsTotalFees,
+    };
+  }
+}
+
+/// A details label: one of the fixed labels, a label that names a wallet, or
+/// wording the app supplies because its store-constrained vocabulary changes
+/// the words per store (swap and transfer terms).
+sealed class TransactionDetailsLabel {
+  const TransactionDetailsLabel();
+
+  const factory TransactionDetailsLabel.kind(TransactionDetailsLabelKind kind) =
+      _KnownLabel;
+
+  /// "From {wallet}" for a debit taken from the named wallet.
+  const factory TransactionDetailsLabel.fromNamedWallet(String wallet) =
+      _FromWalletLabel;
+
+  const factory TransactionDetailsLabel.text(String text) = _TextLabel;
+
+  String resolve(BuildContext context);
+
+  /// Whether the longer wording takes the wider label column.
+  bool get wide => false;
+}
+
+final class _KnownLabel extends TransactionDetailsLabel {
+  final TransactionDetailsLabelKind kind;
+
+  const _KnownLabel(this.kind);
+
+  @override
+  String resolve(BuildContext context) => kind.resolve(context);
+
+  @override
+  bool get wide =>
+      kind == TransactionDetailsLabelKind.liquidTxId ||
+      kind == TransactionDetailsLabelKind.bitcoinTxId ||
+      kind == TransactionDetailsLabelKind.originalFunding;
+}
+
+final class _FromWalletLabel extends TransactionDetailsLabel {
+  final String wallet;
+
+  const _FromWalletLabel(this.wallet);
+
+  @override
+  String resolve(BuildContext context) =>
+      BullUiLocalizations.of(context).txDetailsFromWallet(wallet);
+
+  @override
+  bool get wide => true;
+}
+
+final class _TextLabel extends TransactionDetailsLabel {
+  final String text;
+
+  const _TextLabel(this.text);
+
+  @override
+  String resolve(BuildContext context) => text;
+}
+
+/// The fixed page headings of transaction details.
+enum TransactionDetailsTitleKind {
+  bitcoinPayment,
+  liquidPayment,
+  incomingPayment,
+  sent,
+  received,
+  transfer,
+  transferRefunded,
+  refund,
+  lightningPayment,
+  lightningReceive,
+  sentViaLightning,
+  payjoinRequest,
+  payjoinPaused,
+  payjoinExpired,
+  payjoinSent,
+  payjoinReceived,
+  bitcoinPurchase,
+  bitcoinBuyExpired,
+  boughtBitcoin,
+  bitcoinSale,
+  soldBitcoin,
+  exchangeOrder,
+  generic;
+
+  String resolve(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      bitcoinPayment => loc.txDetailsBitcoinPayment,
+      liquidPayment => loc.txDetailsLiquidPayment,
+      incomingPayment => loc.txDetailsIncomingPayment,
+      sent => loc.txDetailsSent,
+      received => loc.txDetailsReceived,
+      transfer => loc.txDetailsTransfer,
+      transferRefunded => loc.txDetailsTransferRefunded,
+      refund => loc.txDetailsRefund,
+      lightningPayment => loc.txDetailsLightningPayment,
+      lightningReceive => loc.txDetailsLightningReceive,
+      sentViaLightning => loc.txDetailsSentViaLightning,
+      payjoinRequest => loc.txDetailsPayjoinRequest,
+      payjoinPaused => loc.txDetailsPayjoinPaused,
+      payjoinExpired => loc.txDetailsPayjoinExpired,
+      payjoinSent => loc.txDetailsPayjoinSent,
+      payjoinReceived => loc.txDetailsPayjoinReceived,
+      bitcoinPurchase => loc.txDetailsBitcoinPurchase,
+      bitcoinBuyExpired => loc.txDetailsBitcoinBuyExpired,
+      boughtBitcoin => loc.txDetailsBoughtBitcoin,
+      bitcoinSale => loc.txDetailsBitcoinSale,
+      soldBitcoin => loc.txDetailsSoldBitcoin,
+      exchangeOrder => loc.txDetailsExchangeOrder,
+      generic => loc.transactionDetailTitle,
+    };
+  }
+}
+
+/// A details heading: one of the fixed headings, or the name an exchange order
+/// type carries when it has no fixed heading.
+sealed class TransactionDetailsTitle {
+  const TransactionDetailsTitle();
+
+  const factory TransactionDetailsTitle.kind(TransactionDetailsTitleKind kind) =
+      _KnownTitle;
+
+  const factory TransactionDetailsTitle.text(String text) = _TextTitle;
+
+  String resolve(BuildContext context);
+}
+
+final class _KnownTitle extends TransactionDetailsTitle {
+  final TransactionDetailsTitleKind kind;
+
+  const _KnownTitle(this.kind);
+
+  @override
+  String resolve(BuildContext context) => kind.resolve(context);
+}
+
+final class _TextTitle extends TransactionDetailsTitle {
+  final String text;
+
+  const _TextTitle(this.text);
+
+  @override
+  String resolve(BuildContext context) => text;
+}
+
+/// The fixed notices the details can carry.
+enum TransactionDetailsNoticeKind {
+  broadcastWaiting,
+  broadcastWaitExpired,
+  payjoinSentWithout;
+
+  String resolve(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      broadcastWaiting => loc.transactionBroadcastWaiting,
+      broadcastWaitExpired => loc.transactionBroadcastWaitExpired,
+      payjoinSentWithout => loc.transactionPayjoinSentWithout,
+    };
+  }
+}
+
+/// A notice message: one of the fixed messages, or text the owner words.
+sealed class TransactionDetailsNoticeText {
+  const TransactionDetailsNoticeText();
+
+  const factory TransactionDetailsNoticeText.kind(
+    TransactionDetailsNoticeKind kind,
+  ) = _KnownNotice;
+
+  const factory TransactionDetailsNoticeText.text(String text) = _TextNotice;
+
+  String resolve(BuildContext context);
+}
+
+final class _KnownNotice extends TransactionDetailsNoticeText {
+  final TransactionDetailsNoticeKind kind;
+
+  const _KnownNotice(this.kind);
+
+  @override
+  String resolve(BuildContext context) => kind.resolve(context);
+}
+
+final class _TextNotice extends TransactionDetailsNoticeText {
+  final String text;
+
+  const _TextNotice(this.text);
+
+  @override
+  String resolve(BuildContext context) => text;
+}
+
+/// What a fee sheet explains its amounts with.
+enum TransactionDetailsFeeExplanation {
+  payment,
+  refund,
+  payjoinContribution;
+
+  String resolve(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      payment => loc.txDetailsFeeExplanation,
+      refund => loc.txDetailsRefundFeeExplanation,
+      payjoinContribution => loc.transactionPayjoinFeeContributionExplanation,
+    };
+  }
+}
+
+/// The actions the details pin below their facts.
+enum TransactionDetailsActionKind {
+  retryRefund,
+  retryClaim,
+  addNote,
+  retry,
+  accelerate,
+  viewStatus,
+  viewReceipt,
+  askAboutOrder;
+
+  String resolve(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return switch (this) {
+      retryRefund => loc.txDetailsRetryRefund,
+      retryClaim => loc.txDetailsRetryClaim,
+      addNote => loc.transactionDetailAddNote,
+      retry => loc.transactionDetailsRetry,
+      accelerate => loc.transactionDetailAccelerate,
+      viewStatus => loc.paymentStatusViewStatus,
+      viewReceipt => loc.payViewReceipt,
+      askAboutOrder => loc.txDetailsAskAboutOrder,
+    };
+  }
+}
+
+/// An amount the details show in a row or a fee line.
+///
+/// Both forms hide behind the app's amount privacy setting, exactly as the
+/// hero does.
+sealed class TransactionDetailsAmount {
+  const TransactionDetailsAmount();
+
+  /// Satoshis, shown in sats with their [sign].
+  const factory TransactionDetailsAmount.sats(int sats, {BullAmountSign sign}) =
+      _SatsAmount;
+
+  /// A fiat or exchange-currency amount followed by its [currency] code.
+  const factory TransactionDetailsAmount.currency(num amount, String currency) =
+      _CurrencyAmount;
+
+  String resolve(BuildContext context);
+}
+
+bool _amountsHidden(BuildContext context) {
+  final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
+  return snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
+}
+
+final class _SatsAmount extends TransactionDetailsAmount {
+  final int sats;
+  final BullAmountSign sign;
+
+  const _SatsAmount(this.sats, {this.sign = BullAmountSign.none});
+
+  @override
+  String resolve(BuildContext context) {
+    final unit = BitcoinUnit.sats.code;
+    if (_amountsHidden(context)) {
+      return '${BullUiLocalizations.of(context).amountHidden} $unit';
+    }
+    return '${bullSignedAmount(bullSatsMagnitude(sats.abs(), BitcoinUnit.sats, bullDateLocale(context)), sign)} $unit';
+  }
+}
+
+final class _CurrencyAmount extends TransactionDetailsAmount {
+  final num amount;
+  final String currency;
+
+  const _CurrencyAmount(this.amount, this.currency);
+
+  @override
+  String resolve(BuildContext context) => _amountsHidden(context)
+      ? '${BullUiLocalizations.of(context).amountHidden} $currency'
+      : '${bullFiatMagnitude(context, amount, currency)} $currency';
+}

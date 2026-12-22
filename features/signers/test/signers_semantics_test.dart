@@ -55,6 +55,7 @@ void main() {
         _app(
           Scaffold(
             body: ShowAnimatedQrWidget(
+              semanticsLabel: 'QR Code',
               services: services,
               psbt: 'psbt',
               qrType: QrType.urqr,
@@ -109,7 +110,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           final context = tester.element(find.byType(Scaffold).first);
-          final loc = SignersLocalizations.of(context);
+          final loc = BullUiLocalizations.of(context);
           final next = ledger
               ? loc.ledgerWalletTypeNestedSegwit
               : loc.bitboxScreenNestedSegwitBip49;

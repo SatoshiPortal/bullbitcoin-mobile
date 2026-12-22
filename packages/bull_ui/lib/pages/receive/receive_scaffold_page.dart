@@ -5,47 +5,49 @@ import 'package:material_ui/material_ui.dart';
 class ReceiveScaffoldPage extends StatelessWidget {
   const ReceiveScaffoldPage({
     super.key,
-    required this.title,
     required this.onBack,
     required this.loading,
     required this.networkSelection,
     required this.child,
   });
 
-  final String title;
   final VoidCallback onBack;
   final bool loading;
   final Widget networkSelection;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => FocusScope.of(context).unfocus(),
-    excludeFromSemantics: true,
-    behavior: HitTestBehavior.translucent,
-    child: Scaffold(
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        forceMaterialTransparency: true,
-        automaticallyImplyLeading: false,
-        flexibleSpace: ReceiveTopBar(title: title, onBack: onBack),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: BullFadingLinearProgress(
-            trigger: loading,
-            backgroundColor: context.bull.transparent,
+  Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      excludeFromSemantics: true,
+      behavior: HitTestBehavior.translucent,
+      child: Scaffold(
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          forceMaterialTransparency: true,
+          automaticallyImplyLeading: false,
+          flexibleSpace: ReceiveTopBar(title: loc.receiveTitle, onBack: onBack),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(3),
+            child: BullFadingLinearProgress(
+              trigger: loading,
+              backgroundColor: context.bull.transparent,
+              foregroundColor: context.bull.primary,
+            ),
           ),
         ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            networkSelection,
+            Expanded(child: child),
+          ],
+        ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          networkSelection,
-          Expanded(child: child),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 /// Keep the kit's icon size but give the receive header 48 dp targets.
@@ -70,7 +72,9 @@ class ReceiveTopBar extends StatelessWidget {
   );
 }
 
-/// Network labels and the selected network are resolved by the caller.
+enum ReceiveNetworkMethod { bitcoin, lightning, liquid }
+
+/// Network tabs for the receive flow.
 ///
 /// Underline tabs (prototype `.tabs`). Like the segmented control it
 /// replaces, the tab keeps its own selection from the tap until the caller
@@ -78,43 +82,57 @@ class ReceiveTopBar extends StatelessWidget {
 class ReceiveNetworkPage extends StatefulWidget {
   const ReceiveNetworkPage({
     super.key,
-    required this.labels,
-    required this.selectedLabel,
+    required this.methods,
+    required this.selected,
     required this.onSelected,
   });
 
-  final Set<String> labels;
-  final String selectedLabel;
-  final ValueChanged<String> onSelected;
+  final Set<ReceiveNetworkMethod> methods;
+  final ReceiveNetworkMethod selected;
+  final ValueChanged<ReceiveNetworkMethod> onSelected;
 
   @override
   State<ReceiveNetworkPage> createState() => _ReceiveNetworkPageState();
 }
 
 class _ReceiveNetworkPageState extends State<ReceiveNetworkPage> {
-  late String _selected = widget.selectedLabel;
+  late ReceiveNetworkMethod _selected = widget.selected;
 
   @override
   void didUpdateWidget(ReceiveNetworkPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedLabel != widget.selectedLabel) {
-      _selected = widget.selectedLabel;
+    if (oldWidget.selected != widget.selected) {
+      _selected = widget.selected;
     }
   }
 
+  String _label(BullUiLocalizations loc, ReceiveNetworkMethod method) =>
+      switch (method) {
+        ReceiveNetworkMethod.bitcoin => loc.receiveBitcoin,
+        ReceiveNetworkMethod.lightning => loc.receiveLightning,
+        ReceiveNetworkMethod.liquid => loc.receiveLiquid,
+      };
+
   @override
   Widget build(BuildContext context) {
-    if (widget.labels.isEmpty) return const SizedBox.shrink();
+    if (widget.methods.isEmpty) return const SizedBox.shrink();
+    final loc = BullUiLocalizations.of(context);
+    final active = widget.methods.contains(_selected)
+        ? _selected
+        : widget.methods.first;
+    final labels = {
+      for (final method in widget.methods) _label(loc, method): method,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
       child: BullTabs(
-        items: widget.labels.toList(),
-        selected: widget.labels.contains(_selected)
-            ? _selected
-            : widget.labels.first,
+        items: labels.keys.toList(),
+        selected: _label(loc, active),
         onSelected: (label) {
-          setState(() => _selected = label);
-          widget.onSelected(label);
+          final method = labels[label];
+          if (method == null) return;
+          setState(() => _selected = method);
+          widget.onSelected(method);
         },
       ),
     );

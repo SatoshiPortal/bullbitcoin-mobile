@@ -1,3 +1,5 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullUiLocalizations, lookupBullUiLocalizations;
 import 'package:flutter/widgets.dart';
 
 import '../../../generated/l10n/exchange_localizations.dart';
@@ -33,17 +35,19 @@ enum ExchangeSettingsItem {
     preferences || secureUpload => ExchangeSettingsGroup.accountSettings,
   };
 
-  String title(ExchangeLocalizations loc) => switch (this) {
-    information => loc.exchangeAccountInfoTitle,
-    security => loc.exchangeSettingsSecuritySettingsTitle,
-    statistics => loc.exchangeStatisticsTitle,
-    referrals => loc.exchangeSettingsReferralsTitle,
-    recipients => loc.exchangeSettingsRecipientsTitle,
-    defaultWallets => loc.exchangeBitcoinWalletsTitle,
-    transactions => loc.exchangeSettingsTransactionsTitle,
-    preferences => loc.settingsAppSettingsTitle,
-    secureUpload => loc.exchangeFileUploadTitle,
-  };
+  /// Titles that belong to a page read the page's own copy, [ui].
+  String title(ExchangeLocalizations loc, BullUiLocalizations ui) =>
+      switch (this) {
+        information => ui.exchangeAccountInfoTitle,
+        security => ui.exchangeSettingsSecuritySettingsTitle,
+        statistics => loc.exchangeStatisticsTitle,
+        referrals => loc.exchangeSettingsReferralsTitle,
+        recipients => loc.exchangeSettingsRecipientsTitle,
+        defaultWallets => loc.exchangeBitcoinWalletsTitle,
+        transactions => loc.exchangeSettingsTransactionsTitle,
+        preferences => loc.settingsAppSettingsTitle,
+        secureUpload => loc.exchangeFileUploadTitle,
+      };
 
   String? subtitle(ExchangeLocalizations loc) => switch (this) {
     security => loc.exchangeSettingsSecuritySubtitle,
@@ -74,6 +78,14 @@ exchangeSettingsSearchEntries(String localeName) sync* {
       (supported.contains(language) ? language : const Locale('en'));
   final loc = lookupExchangeLocalizations(locale);
   final english = lookupExchangeLocalizations(const Locale('en'));
+  final ui = lookupBullUiLocalizations(
+    BullUiLocalizations.supportedLocales.contains(locale)
+        ? locale
+        : (BullUiLocalizations.supportedLocales.contains(language)
+              ? language
+              : const Locale('en')),
+  );
+  final uiEnglish = lookupBullUiLocalizations(const Locale('en'));
   for (final group in ExchangeSettingsGroup.values) {
     yield (
       id: group.name,
@@ -89,9 +101,9 @@ exchangeSettingsSearchEntries(String localeName) sync* {
         id: item.name,
         group: group,
         groupTitle: group.title(loc),
-        title: item.title(loc),
+        title: item.title(loc, ui),
         keywords: [
-          item.title(english),
+          item.title(english, uiEnglish),
           ?item.subtitle(loc),
           ?item.subtitle(english),
           if (item == ExchangeSettingsItem.preferences) 'App Settings',

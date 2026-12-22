@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +125,7 @@ void main() {
       try {
         await tester.pumpWidget(
           MaterialApp.router(
+            localizationsDelegates: bullUiLocalizationsDelegates,
             theme: ThemeData(extensions: testBullExtensions),
             routerConfig: router,
           ),
@@ -226,6 +228,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp.router(
+        localizationsDelegates: bullUiLocalizationsDelegates,
         theme: ThemeData(extensions: testBullExtensions),
         routerConfig: router,
       ),

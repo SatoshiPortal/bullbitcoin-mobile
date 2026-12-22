@@ -24,8 +24,12 @@ class ShowAnimatedQrWidget extends StatelessWidget {
   final QrType qrType;
   final bool showSlider;
 
+  /// The accessible name of the QR code.
+  final String semanticsLabel;
+
   const ShowAnimatedQrWidget({
     super.key,
+    required this.semanticsLabel,
     required this.services,
     required this.psbt,
     required this.qrType,
@@ -37,15 +41,22 @@ class ShowAnimatedQrWidget extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           services<ShowAnimatedQrCubit>(param1: psbt, param2: qrType),
-      child: _ShowAnimatedQrView(showSlider: showSlider),
+      child: _ShowAnimatedQrView(
+        showSlider: showSlider,
+        semanticsLabel: semanticsLabel,
+      ),
     );
   }
 }
 
 class _ShowAnimatedQrView extends StatefulWidget {
   final bool showSlider;
+  final String semanticsLabel;
 
-  const _ShowAnimatedQrView({required this.showSlider});
+  const _ShowAnimatedQrView({
+    required this.showSlider,
+    required this.semanticsLabel,
+  });
 
   @override
   State<_ShowAnimatedQrView> createState() => _ShowAnimatedQrViewState();
@@ -123,7 +134,7 @@ class _ShowAnimatedQrViewState extends State<_ShowAnimatedQrView> {
               BullQrCode(
                 data: state.parts[state.currentIndex],
                 size: 300,
-                semanticsLabel: context.loc.receiveQRCode,
+                semanticsLabel: widget.semanticsLabel,
               ),
               const Gap(16),
               if (widget.showSlider) ...[
