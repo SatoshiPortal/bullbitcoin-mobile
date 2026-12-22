@@ -790,11 +790,282 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
+  "receiveBitcoin": "비트 코인",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveAmountPrompt": "얼마를 받으시겠어요?",
+  "receiveContinue": "계속하기",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "더 많은 옵션",
+  "receiveNewAddress": "새 주소",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "주소 #{index}",
+  "receiveAddAmount": "금액 추가",
+  "receiveEdit": "편집",
+  "receiveRequestAmount": "금액 요청",
+  "receiveDone": "완료",
+  "receiveQrCode": "QR 코드",
+  "invoiceViewerTitle": "인보이스",
+  "receiveCopyAddress": "주소 복사",
+  "receiveCopyInvoice": "인보이스 복사",
+  "detailsShare": "공유",
+  "detailsViewInExplorer": "탐색기에서 보기",
+  "receiveTotalFee": "총 비용",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "스왑 수수료",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "네트워크 수수료",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "네트워크 요금",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "서버 네트워크 요금",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "이 요금은 전송된 금액에서 공제됩니다",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "스왑 ID",
+  "swapTransferTitle": "스왑",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "결제는 Liquid L-BTC로 전환됩니다(BTC 아님). 자세히 알아보기.",
+  "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin 위험 고지 열기",
+  "liquidRiskDisclosureTitle": "Instant Payment Wallet Liquid Bitcoin 위험 고지",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "옵션 접기",
   "merchantMapFilterTooltip": "카테고리별로 장소 필터링",
   "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
   "importMnemonicLegacy": "Legacy",
+  "receiveNoteErrorTooLong": "메모는 {max}자 이하여야 합니다",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "메모에 {character} 문자를 사용할 수 없습니다",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "메모에는 줄바꿈이나 탭을 사용할 수 없습니다",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "활동",
+  "activityFilters": "필터",
+  "transactionListNoTransactions": "아직 거래 없음.",
+  "activityNoMatches": "이 필터에 맞는 거래가 없어요.",
+  "activityEmptyTitle": "아직 활동이 없어요",
+  "activityEmptyBody": "보낸 결제와 받은 결제, 거래소 주문이 여기에 표시돼요.",
+  "activityReceive": "받기",
+  "activityEmptyBuy": "Bitcoin 구매",
+  "activityWallet": "지갑 활동",
+  "activityOrders": "거래소 주문",
+  "activityReset": "초기화",
+  "transactionFilterAll": "모든 것",
+  "transactionFilterTransfer": "스왑",
+  "transactionFilterPayjoin": "지불조인",
+  "transactionFilterBuy": "구매하기",
+  "transactionFilterWithdraw": "출금",
+  "transactionFilterPay": "결제",
+  "transactionFilterFunding": "입금",
+  "transactionFilterReward": "보상",
+  "transactionFilterRefund": "환불",
+  "txDetailsReceived": "받음",
+  "txDetailsSent": "보냄",
+  "txDetailsBoughtBitcoin": "비트코인 구매 완료",
+  "txDetailsSoldBitcoin": "비트코인 판매 완료",
+  "txDetailsLightningPayment": "라이트닝 결제",
+  "activityExchangeRail": "거래소",
+  "coreSwapsStatusRefunded": "환불됨",
+  "transactionStatusInProgress": "진행 중",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "transactionHistoryTitle": "거래 내역",
+  "exportTransactionsStartDate": "시작일",
+  "exportTransactionsEndDate": "종료일",
+  "exportTransactionsAnyDate": "전체",
+  "exportTransactionsButton": "CSV 내보내기",
+  "payViewReceipt": "영수증 보기",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin 거래 ID",
+  "transactionDetailLabelFromWallet": "지갑에서",
+  "transactionDetailLabelLiquidTxId": "액체 거래 ID",
+  "transactionDetailLabelOrderNumber": "주문 번호",
+  "transactionDetailLabelOrderType": "주문 유형",
+  "transactionDetailLabelPayinAmount": "Payin 금액",
+  "transactionDetailLabelPayinMethod": "Payin 방법",
+  "transactionDetailLabelPayinStatus": "Payin 상태",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin 수수료 기여분",
+  "transactionDetailLabelPayjoinStatus": "Payjoin 상태",
+  "transactionDetailLabelPaymentDescription": "결제 설명",
+  "transactionDetailLabelPayoutMethod": "Payout 방법",
+  "transactionDetailLabelPayoutStatus": "Payout 상태",
+  "transactionDetailLabelStatus": "주요연혁",
+  "transactionDetailLabelToWallet": "지갑에",
+  "transactionDetailTitle": "거래내역",
+  "transactionOrderLabelOriginCedula": "근원 Cedula",
+  "transactionOrderLabelOriginName": "근원 이름",
+  "transactionOrderLabelReferenceNumber": "참고 번호",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin은 개인정보 보호를 강화하기 위해 결제에 귀하의 코인 하나를 추가 입력으로 더합니다. 추가된 입력에 대한 채굴 수수료는 받는 금액에서 차감됩니다 (BIP78).",
+  "txDetailsAskAboutOrder": "이 주문에 대해 문의하기",
+  "txDetailsBitcoinBuyExpired": "비트코인 구매 만료",
+  "txDetailsBitcoinPayment": "비트코인 결제",
+  "txDetailsBitcoinPurchase": "비트코인 구매",
+  "txDetailsBitcoinSale": "비트코인 판매",
+  "txDetailsDate": "날짜",
+  "txDetailsDestinationQuote": "대상 지갑의 최초 견적",
+  "txDetailsEstimatedTotalFees": "예상 총 수수료",
+  "txDetailsExchangeOrder": "거래소 주문",
+  "txDetailsFeeAdjustment": "수수료 조정",
+  "txDetailsFees": "수수료",
+  "txDetailsFromWallet": "{wallet}에서",
+  "txDetailsIncomingPayment": "받는 결제",
+  "txDetailsLightningReceive": "Lightning 받기",
+  "txDetailsLiquidPayment": "리퀴드 결제",
+  "txDetailsLockupAmount": "잠긴 금액",
+  "txDetailsNetworkFee": "네트워크 수수료",
+  "txDetailsOrderId": "주문 ID",
+  "txDetailsOriginalFunding": "최초 자금",
+  "txDetailsPayWith": "결제 수단",
+  "txDetailsPayjoinExpired": "Payjoin 요청 만료",
+  "txDetailsPayjoinPaused": "Payjoin 일시 중지",
+  "txDetailsPayjoinReceived": "Payjoin으로 받음",
+  "txDetailsPayjoinRequest": "Payjoin 요청",
+  "txDetailsPayjoinSent": "Payjoin으로 보냄",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "받는 사람의 금액",
+  "txDetailsRefund": "환불",
+  "txDetailsRefundCredit": "환불 입금액",
+  "txDetailsRefundFeeExplanation": "환불에는 잠금 및 환불 네트워크 수수료만 발생했습니다.",
+  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
+  "txDetailsRetryClaim": "수령 다시 시도",
+  "txDetailsRetryRefund": "환불 다시 시도",
+  "txDetailsSave": "저장",
+  "txDetailsSentViaLightning": "라이트닝으로 보냄",
+  "txDetailsStatusTitle": "거래 상태",
+  "txDetailsTotalDebit": "총 출금액",
+  "txDetailsTransfer": "이체 세부 정보",
+  "txDetailsTransferRefunded": "이체 환불됨",
+  "txDetailsUnconfidentialAddress": "비기밀 주소",
+  "transactionDetailsRetry": "다시 시도",
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "paymentTitleBuy": "구매하기",
+  "paymentTitlePay": "결제",
+  "paymentAmountExpectedCredit": "대상 지갑에 입금될 예상 금액",
+  "txDetailsDestinationQuoteRefundPending": "대상 지갑의 최초 견적 · 환불 대기 중",
+  "paymentAmountRequestedNotReceived": "요청 금액 · 미수신",
+  "txDetailsRequested": "요청 금액",
+  "txDetailsNotFundedExpired": "미입금 · 만료",
+  "paymentAmountUnfunded": "자금 미입금",
   "swapSettingsAutoSwap": "자동 스왑",
   "autoswapTargetBalanceLabel": "목표 즉시 지갑 잔액",
   "autoswapBaseBalanceInfoText": "즉시 지불 지갑 잔액은 autoswap 후에 이 표적 균형에 돌려보낼 것입니다.",
@@ -903,24 +1174,17 @@
     "description": "Title for internal transfer action"
   },
   "txDetailsExpectedCredit": "예상 입금액",
-  "txDetailsFromWallet": "{wallet}에서",
   "coreScreensToLabel": "으로",
   "@coreScreensToLabel": {
     "description": "Label for destination/receiver field"
   },
   "swapConfirmFees": "수수료",
-  "txDetailsRefundNetworkFee": "환불 네트워크 수수료",
-  "txDetailsOriginalFunding": "최초 자금",
   "swapContinueButton": "계속하기",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
   },
   "swapConfirmRetry": "다시 시도",
   "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요.",
-  "swapTransferTitle": "스왑",
-  "@swapTransferTitle": {
-    "description": "AppBar title on the main swap page"
-  },
   "swapReceiveExactAmountLabel": "정확한 금액",
   "@swapReceiveExactAmountLabel": {
     "description": "Label when receive exact amount toggle is on"

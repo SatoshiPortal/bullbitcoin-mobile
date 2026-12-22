@@ -321,13 +321,10 @@ abstract class ReceiveState with _$ReceiveState {
   }
 
   /// [sats] in the display currency, or null without a price.
-  String? formattedFiatOf(int sats) {
+  double? fiatOf(int sats) {
     final rate = exchangeRate;
     if (rate == null || fiatCurrencyCode.isEmpty) return null;
-    return FormatAmount.fiat(
-      ConvertAmount.satsToFiat(sats, rate),
-      fiatCurrencyCode,
-    );
+    return ConvertAmount.satsToFiat(sats, rate);
   }
 
   String get formattedConfirmedAmountFiat {

@@ -249,10 +249,6 @@ class _SelectedWalletHomeState extends State<_SelectedWalletHome> {
     liquidDisclosure: (context, wallet) => WalletLiquidDisclosure(
       label: context.loc.walletDetailLiquidNote,
       whyLabel: context.loc.walletDetailLiquidWhy,
-      semanticLabel: context.loc.liquidRiskDisclosureSemanticLabel,
-      title: context.loc.liquidRiskDisclosureTitle,
-      body: context.loc.liquidRiskDisclosureBody,
-      closeLabel: context.loc.closeDialogButton,
     ),
     history: (context, wallet) => const WalletDetailTxsList(),
     receiveLabel: context.loc.walletButtonReceive,

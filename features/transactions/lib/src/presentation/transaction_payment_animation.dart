@@ -1,6 +1,8 @@
 import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart'
+    show TransactionPaymentText, TransactionPaymentWord;
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart'
     show BuyOrder, Order, OrderPayinStatus, OrderType;
@@ -23,22 +25,22 @@ final class TransactionPaymentAnimation {
   final BullPaymentProgress progress;
 
   /// Headline: the real status in words.
-  final String status;
+  final TransactionPaymentText status;
 
   /// Translated title replacing the direction's own, when the flow has its
   /// own name (an Exchange buy, sell or pay).
-  final String? title;
+  final TransactionPaymentText? title;
 
   /// Localized label for the fallback chip.
-  final String? fallbackChipLabel;
+  final TransactionPaymentText? fallbackChipLabel;
 
   /// Localized context for the outcome, if there is any.
-  final String? explanation;
+  final TransactionPaymentText? explanation;
 
   /// Magnitude to show in the payment scene, not the wallet's balance delta.
   final int? amountSat;
   final ({num value, String currency})? fiatAmount;
-  final String? amountQualifier;
+  final TransactionPaymentText? amountQualifier;
 
   /// Matched source-wallet refund credit, never the lockup.
   final int? refundCreditSat;
@@ -85,9 +87,9 @@ final class TransactionPaymentAnimation {
     required BullPaymentDirection direction,
     required BullPaymentPhase phase,
     required BullPaymentProgress progress,
-    String? status,
-    String? fallbackChipLabel,
-    String? explanation,
+    TransactionPaymentText? status,
+    TransactionPaymentText? fallbackChipLabel,
+    TransactionPaymentText? explanation,
   }) {
     final amount = payment.selectedLeg == TransactionPaymentLeg.refund
         ? null
@@ -111,13 +113,19 @@ final class TransactionPaymentAnimation {
       refundCreditSat: payment.refundTransaction?.amountSat,
       amountQualifier: isEstimate && sats != null && sats > 0
           ? switch (amount.qualifier) {
-              DetailsQualifier.expectedCredit =>
-                labels.paymentAmountExpectedCredit,
+              DetailsQualifier.expectedCredit => TransactionPaymentText.word(
+                TransactionPaymentWord.amountExpectedCredit,
+              ),
               DetailsQualifier.destinationQuoteRefundPending =>
-                labels.txDetailsDestinationQuoteRefundPending,
-              DetailsQualifier.requestExpired =>
-                labels.paymentAmountRequestedNotReceived,
-              _ => labels.txDetailsRequested,
+                TransactionPaymentText.word(
+                  TransactionPaymentWord.destinationQuoteRefundPending,
+                ),
+              DetailsQualifier.requestExpired => TransactionPaymentText.word(
+                TransactionPaymentWord.amountRequestedNotReceived,
+              ),
+              _ => TransactionPaymentText.word(
+                TransactionPaymentWord.amountRequested,
+              ),
             }
           : null,
     );
@@ -206,30 +214,34 @@ bool transactionHasPendingRecovery(Transaction? transaction) {
       false;
 }
 
-String _current(BullPaymentProgress progress) =>
-    progress.steps[progress.completed.clamp(0, progress.steps.length - 1)];
+TransactionPaymentText _current(BullPaymentProgress progress) =>
+    TransactionPaymentText.text(
+      progress.steps[progress.completed.clamp(0, progress.steps.length - 1)],
+    );
 
 /// The status in words. [broadcastWording] names a broadcast status as waiting
 /// in the mempool, which only fits a plain transaction.
-String _status(
+TransactionPaymentText _status(
   BullPaymentProgress progress,
   BullPaymentPhase phase,
   TransactionsLocalizations labels, {
   bool broadcastWording = false,
 }) {
-  if (phase == BullPaymentPhase.success) return progress.steps.last;
+  if (phase == BullPaymentPhase.success) {
+    return TransactionPaymentText.text(progress.steps.last);
+  }
   if (progress.refund == BullPaymentRefund.done) {
-    return labels.paymentStatusRefunded;
+    return TransactionPaymentText.word(TransactionPaymentWord.refunded);
   }
   if (progress.refund == BullPaymentRefund.available) {
-    return labels.paymentStatusRefundInProgress;
+    return TransactionPaymentText.word(TransactionPaymentWord.refundInProgress);
   }
   if (progress.failedAt != null || phase == BullPaymentPhase.failed) {
-    return labels.paymentStatusFailed;
+    return TransactionPaymentText.word(TransactionPaymentWord.failed);
   }
   if (broadcastWording &&
       progress.currentState == BullPaymentStepState.broadcast) {
-    return labels.paymentStatusPendingMempool;
+    return TransactionPaymentText.word(TransactionPaymentWord.pendingMempool);
   }
   return _current(progress);
 }
@@ -461,9 +473,15 @@ TransactionPaymentAnimation _payjoin(
       phase: phase,
       progress: progress,
       status: _payjoinStatus(progress, phase, status, labels),
-      fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
+      fallbackChipLabel: fellBack
+          ? TransactionPaymentText.word(
+              TransactionPaymentWord.payjoinWithoutChip,
+            )
+          : null,
       explanation: fellBack
-          ? labels.transactionPayjoinReceiveFallbackStandard
+          ? TransactionPaymentText.word(
+              TransactionPaymentWord.payjoinReceiveFallbackStandard,
+            )
           : null,
     );
   }
@@ -484,12 +502,18 @@ TransactionPaymentAnimation _payjoin(
     phase: phase,
     progress: progress,
     status: _payjoinStatus(progress, phase, status, labels),
-    fallbackChipLabel: fellBack ? labels.transactionPayjoinWithoutChip : null,
-    explanation: fellBack ? labels.transactionPayjoinFallbackBroadcast : null,
+    fallbackChipLabel: fellBack
+        ? TransactionPaymentText.word(TransactionPaymentWord.payjoinWithoutChip)
+        : null,
+    explanation: fellBack
+        ? TransactionPaymentText.word(
+            TransactionPaymentWord.payjoinFallbackBroadcast,
+          )
+        : null,
   );
 }
 
-String _payjoinStatus(
+TransactionPaymentText _payjoinStatus(
   BullPaymentProgress progress,
   BullPaymentPhase phase,
   PayjoinStatus status,
@@ -497,7 +521,7 @@ String _payjoinStatus(
 ) {
   if (status == PayjoinStatus.expired &&
       progress.currentState == BullPaymentStepState.held) {
-    return labels.paymentStatusExpired;
+    return TransactionPaymentText.word(TransactionPaymentWord.expired);
   }
   return _status(progress, phase, labels, broadcastWording: true);
 }
@@ -529,18 +553,18 @@ TransactionPaymentAnimation _buy(
     phase: phase,
     progress: progress,
     status: showExpired
-        ? labels.coreSwapsStatusExpired
+        ? TransactionPaymentText.word(TransactionPaymentWord.swapExpired)
         : _status(progress, phase, labels),
-    title: labels.paymentTitleBuy,
+    title: TransactionPaymentText.word(TransactionPaymentWord.titleBuy),
     amountSat: showUnfundedFiat ? null : _orderDisplaySats(order),
     fiatAmount: showUnfundedFiat
         ? _positiveFiat(order.payinAmount, order.payinCurrency)
         : null,
     amountIsFunded: funded,
     amountQualifier: showExpired
-        ? labels.txDetailsNotFundedExpired
+        ? TransactionPaymentText.word(TransactionPaymentWord.notFundedExpired)
         : !funded && _orderPayinPending(order)
-        ? labels.paymentAmountUnfunded
+        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
         : null,
   );
 }
@@ -574,7 +598,7 @@ TransactionPaymentAnimation? _genericOrder(
     amountIsCredit: order.isIncoming,
     amountIsFunded: _orderPayinObserved(order),
     amountQualifier: _orderPayinPending(order)
-        ? labels.paymentAmountUnfunded
+        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
         : null,
   );
 }
@@ -630,15 +654,15 @@ TransactionPaymentAnimation? _payinOrder(
     progress: progress,
     status: _status(progress, phase, labels),
     title: kind == BullExchangeKind.sell
-        ? labels.paymentTitleSell
-        : labels.paymentTitlePay,
+        ? TransactionPaymentText.word(TransactionPaymentWord.titleSell)
+        : TransactionPaymentText.word(TransactionPaymentWord.titlePay),
     amountSat: wallet == null
         ? _orderDisplaySats(order)
         : _bitcoinPayinSats(order),
     fiatAmount: wallet == null ? _orderDisplayFiat(order) : null,
     amountIsFunded: payinSent || _orderPayinObserved(order),
     amountQualifier: !payinSent && _orderPayinPending(order)
-        ? labels.paymentAmountUnfunded
+        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
         : null,
   );
 }

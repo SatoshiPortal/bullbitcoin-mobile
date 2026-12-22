@@ -30,7 +30,9 @@ void main() {
                 sentStep: 1,
                 currentState: .broadcast,
               ),
-              status: 'Pending in the mempool',
+              status: const TransactionPaymentText.word(
+                TransactionPaymentWord.pendingMempool,
+              ),
             ),
             onClose: () => closed = true,
           ),

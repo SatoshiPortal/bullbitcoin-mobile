@@ -6,30 +6,20 @@ import 'package:bull_ui/bull_ui.dart';
 /// copies the whole request, so a Payjoin URI, an amount or a note travel
 /// with the address and the sender's amount is locked.
 final class ReceiveAddressSheet extends StatelessWidget {
-  final String title;
   final String address;
-  final String copyLabel;
-  final String copiedMessage;
 
   /// What the QR holds, shown and copied in place of the bare address.
   final String request;
-  final String shareLabel;
   final VoidCallback onShare;
-  final String? explorerLabel;
   final VoidCallback? onExplorer;
 
   const ReceiveAddressSheet({
     super.key,
-    required this.title,
     required this.address,
-    required this.copyLabel,
-    required this.copiedMessage,
     required this.request,
-    required this.shareLabel,
     required this.onShare,
-    this.explorerLabel,
     this.onExplorer,
-  }) : assert((explorerLabel == null) == (onExplorer == null));
+  });
 
   static Future<void> show(
     BuildContext context, {
@@ -41,14 +31,15 @@ final class ReceiveAddressSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = BullUiLocalizations.of(context);
     return BullIdentifierSheet(
-      title: title,
+      title: loc.receiveAddress,
       value: request.isEmpty ? address : request,
-      copyLabel: copyLabel,
-      copiedMessage: copiedMessage,
-      shareLabel: shareLabel,
+      copyLabel: loc.receiveCopyAddress,
+      copiedMessage: loc.copiedToClipboard,
+      shareLabel: loc.detailsShare,
       onShare: onShare,
-      explorerLabel: explorerLabel,
+      explorerLabel: onExplorer == null ? null : loc.detailsViewInExplorer,
       onExplorer: onExplorer,
       closeOnCopy: true,
     );

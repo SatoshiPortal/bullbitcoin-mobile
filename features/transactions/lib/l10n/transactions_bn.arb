@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "গন্তব্যে জমা হওয়ার প্রত্যাশিত পরিমাণ",
-  "paymentAmountRequestedNotReceived": "অনুরোধ করা পরিমাণ · পাওয়া যায়নি",
-  "paymentAmountUnfunded": "তহবিল জমা হয়নি",
   "@@locale": "bn",
   "transactionDetailLabelTransactionFee": "লেনদেন ফি",
   "@transactionDetailLabelTransactionFee": {
@@ -31,10 +28,6 @@
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
   },
-  "transactionFilterTransfer": "সোয়াপ",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
   "transactionNetworkLightning": "লাইটনিং নেটওয়ার্ক",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
@@ -50,10 +43,6 @@
   "transactionStatusSwapExpired": "সোয়াপ মেয়াদ শেষ হয়েছে।",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
-  },
-  "transactionFilterBuy": "ক্রয়",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "coreWalletTransactionStatusPending": "মুলতুবি",
   "@coreWalletTransactionStatusPending": {
@@ -95,17 +84,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "স্থানান্তরের আইডি",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "সব",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "প্রাপ্ত পরিমাণ",
   "@transactionDetailLabelAmountReceived": {
@@ -118,10 +99,6 @@
   "coreSwapsLnSendPaid": "আপনার পেমেন্ট নিশ্চিত হওয়ার পরে ইনভয়েস পরিশোধ হবে।",
   "@coreSwapsLnSendPaid": {
     "description": "Status message for paid Lightning send swap"
-  },
-  "transactionDetailAccelerate": "গতি বাড়ান",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
   "transactionDetailLabelPayjoinExpired": "মেয়াদ শেষ",
   "@transactionDetailLabelPayjoinExpired": {
@@ -163,10 +140,6 @@
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
   },
-  "transactionNoteAddTitle": "নোট যোগ করুন",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
   "transactionDetailLabelPayjoinCompleted": "সমাপ্ত",
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
@@ -195,10 +168,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "গ্রহণ করুন",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Swap সফলভাবে সম্পন্ন হয়েছে।",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -214,10 +183,6 @@
   "transactionDetailLabelExchangeRate": "বিনিময় হার",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "মুলতুবি",
   "@coreSwapsStatusPending": {
@@ -270,10 +235,6 @@
   "coreSwapsLnSendRefundable": "Swap ফেরত দেওয়ার জন্য প্রস্তুত।",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "coreSwapsLnSendCanCoop": "Swap এখনই সম্পন্ন হবে।",
   "@coreSwapsLnSendCanCoop": {
@@ -347,10 +308,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "নোট যোগ করুন",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
   "transactionDetailLabelPayinMethod": "Payin পদ্ধতি",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
@@ -383,10 +340,6 @@
   "@transactionDetailLabelSendNetworkFee": {
     "description": "Label for send network fee"
   },
-  "transactionStatusInProgress": "চলমান",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionOrderLabelOriginName": "উৎপত্তির নাম",
   "@transactionOrderLabelOriginName": {
     "description": "Label for origin name in fiat payment order"
@@ -415,10 +368,6 @@
   "@transactionFeesDeductedFrom": {
     "description": "Fee deduction explanation for receiving swaps"
   },
-  "transactionStatusPending": "প্রক্রিয়াধীন",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionLabelSendNetworkFees": "পাঠানোর জন্য নেটওয়ার্ক ফি",
   "@transactionLabelSendNetworkFees": {
     "description": "Label for send network fees in swap details"
@@ -438,10 +387,6 @@
   "coreSwapsStatusFailed": "ব্যর্থ",
   "@coreSwapsStatusFailed": {
     "description": "Display name for failed swap status"
-  },
-  "transactionFilterSell": "বিক্রি",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "ব্লকচেইন নিশ্চিতকরণের সময়ের কারণে অন-চেইন সোয়াপ সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
   "@transactionSwapInfoChainDelay": {
@@ -560,17 +505,9 @@
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionFilterSend": "পাঠান",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "Swap দাবি করার জন্য প্রস্তুত।",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
-  },
-  "transactionDetailTitle": "লেনদেনের বিবরণ",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
   },
   "transactionDetailLabelCompletedAt": "সমাপ্তির সময়",
   "@transactionDetailLabelCompletedAt": {
@@ -592,10 +529,6 @@
   "@transactionFilterWithdraw": {
     "description": "Filter option to show only withdraw orders"
   },
-  "transactionFilterPay": "পরিশোধ",
-  "@transactionFilterPay": {
-    "description": "Filter option to show only fiat payment orders"
-  },
   "transactionFilterFunding": "ফান্ডিং",
   "@transactionFilterFunding": {
     "description": "Filter option to show only funding orders"
@@ -607,10 +540,6 @@
   "transactionFilterRefund": "ফেরত",
   "@transactionFilterRefund": {
     "description": "Filter option to show only refund orders"
-  },
-  "transactionNoteHint": "নোট",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
   },
   "transactionPayjoinSendWithout": "পেজয়েন ছাড়া পাঠান",
   "@transactionPayjoinSendWithout": {
@@ -636,12 +565,7 @@
   "@transactionSwapDescLnReceiveCompleted": {
     "description": "Description for completed Lightning receive swap"
   },
-  "transactionHistoryTitle": "লেনদেনের ইতিহাস",
   "exportTransactionsDescription": "আপনার সমস্ত ওয়ালেট লেনদেন (Bitcoin, Liquid, Lightning এবং সোয়াপ) CSV ফাইল হিসাবে এক্সপোর্ট করুন। ঐচ্ছিকভাবে তারিখের পরিসর দ্বারা ফিল্টার করুন।",
-  "exportTransactionsStartDate": "শুরুর তারিখ",
-  "exportTransactionsEndDate": "শেষ তারিখ",
-  "exportTransactionsAnyDate": "যেকোনো",
-  "exportTransactionsButton": "CSV এক্সপোর্ট করুন",
   "exportTransactionsSuccess": "লেনদেন সফলভাবে এক্সপোর্ট হয়েছে",
   "exportTransactionsEmpty": "নির্বাচিত সময়ের জন্য কোনো লেনদেন নেই",
   "exportTransactionsError": "লেনদেন এক্সপোর্ট করতে ব্যর্থ হয়েছে",
@@ -655,10 +579,6 @@
   "transactionListLoadingFailed": "লেনদেন লোড করা যায়নি।",
   "@transactionListLoadingFailed": {
     "description": "Error message when transaction loading fails"
-  },
-  "payViewReceipt": "View receipt",
-  "@payViewReceipt": {
-    "description": "Button to view SINPE payment receipt"
   },
   "viewerTapToCopy": "কপি করতে ট্যাপ করুন",
   "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
@@ -687,39 +607,6 @@
   "transactionLabelLimitReached": "আপনি সর্বাধিক ১০টি লেবেল রাখতে পারেন।",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
   "transactionListExchangeOrdersUnavailable": "এক্সচেঞ্জের অর্ডার লোড করা যায়নি।",
-  "paymentTitleBuy": "ক্রয়",
-  "paymentTitleSell": "বিক্রি",
-  "paymentTitlePay": "পরিশোধ",
-  "txDetailsTransfer": "ট্রান্সফারের বিবরণ",
-  "txDetailsTransferRefunded": "ট্রান্সফার ফেরত দেওয়া হয়েছে",
-  "txDetailsRefund": "ফেরত",
-  "txDetailsLightningReceive": "লাইটনিং গ্রহণ",
-  "txDetailsShare": "শেয়ার করুন",
-  "txDetailsCopy": "কপি",
-  "txDetailsSave": "সংরক্ষণ করুন",
-  "txDetailsLoading": "লোড হচ্ছে",
-  "txDetailsLightningInvoice": "Lightning ইনভয়েস",
-  "txDetailsTotalFees": "মোট ফি",
-  "txDetailsStatusTitle": "লেনদেনের অবস্থা",
-  "txDetailsDate": "তারিখ",
-  "txDetailsBitcoinPayment": "বিটকয়েন পেমেন্ট",
-  "txDetailsLiquidPayment": "Liquid পেমেন্ট",
-  "txDetailsIncomingPayment": "আগত পেমেন্ট",
-  "txDetailsSent": "পাঠানো হয়েছে",
-  "txDetailsReceived": "পাওয়া গেছে",
-  "txDetailsLightningPayment": "লাইটনিং পেমেন্ট",
-  "txDetailsSentViaLightning": "লাইটনিং দিয়ে পাঠানো হয়েছে",
-  "txDetailsPayjoinRequest": "Payjoin অনুরোধ",
-  "txDetailsPayjoinPaused": "Payjoin স্থগিত",
-  "txDetailsPayjoinExpired": "Payjoin অনুরোধের মেয়াদ শেষ",
-  "txDetailsPayjoinSent": "Payjoin দিয়ে পাঠানো হয়েছে",
-  "txDetailsPayjoinReceived": "Payjoin দিয়ে পাওয়া গেছে",
-  "txDetailsBitcoinPurchase": "বিটকয়েন কেনা",
-  "txDetailsBitcoinBuyExpired": "বিটকয়েন কেনার মেয়াদ শেষ",
-  "txDetailsBoughtBitcoin": "বিটকয়েন কেনা হয়েছে",
-  "txDetailsBitcoinSale": "বিটকয়েন বিক্রি",
-  "txDetailsSoldBitcoin": "বিটকয়েন বিক্রি হয়েছে",
-  "txDetailsExchangeOrder": "এক্সচেঞ্জ অর্ডার",
   "txDetailsExpectedCredit": "প্রত্যাশিত জমা",
   "txDetailsDestinationCredit": "গন্তব্যে জমা হয়েছে",
   "txDetailsDestinationQuoteRefundPending": "প্রাপ্য অঙ্কের মূল কোট · ফেরত বাকি",
@@ -729,37 +616,5 @@
   "txDetailsRequested": "অনুরোধ করা পরিমাণ",
   "txDetailsRequestExpired": "অনুরোধ করা পরিমাণ · মেয়াদ শেষ, পাওয়া যায়নি",
   "txDetailsNotFundedExpired": "তহবিল দেওয়া হয়নি · মেয়াদ শেষ",
-  "txDetailsPayWith": "পেমেন্টের মাধ্যম",
-  "txDetailsRetryClaim": "দাবি করতে আবার চেষ্টা করুন",
-  "txDetailsRetryRefund": "ফেরত দিতে আবার চেষ্টা করুন",
-  "txDetailsAskAboutOrder": "এই অর্ডার সম্পর্কে জিজ্ঞাসা করুন",
-  "txDetailsPayjoinUri": "Payjoin URI",
-  "txDetailsOrderId": "অর্ডার আইডি",
-  "txDetailsFeeDetails": "ফির বিবরণ",
-  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
-  "txDetailsRefundNetworkFee": "ফেরতের নেটওয়ার্ক ফি",
-  "txDetailsRefundFeeExplanation": "ফেরতের জন্য শুধু লক করা ও ফেরতের নেটওয়ার্ক ফি লেগেছে।",
-  "txDetailsDestinationQuote": "প্রাপ্য অঙ্কের মূল কোট",
-  "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
-  "txDetailsFromWallet": "{wallet} থেকে",
-  "txDetailsOriginalFunding": "মূল তহবিল",
-  "txDetailsRecipientAmount": "প্রাপকের পরিমাণ",
-  "txDetailsFees": "ফি",
-  "txDetailsEstimatedTotalFees": "আনুমানিক মোট ফি",
-  "txDetailsTotalDebit": "মোট ডেবিট",
-  "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
-  "txDetailsLockupAmount": "লকআপের পরিমাণ",
-  "txDetailsUnconfidentialAddress": "অগোপন ঠিকানা",
-  "txDetailsFeeAdjustment": "ফি সমন্বয়",
-  "activityTitle": "কার্যকলাপ",
-  "activityFilters": "ফিল্টার",
-  "activityWallet": "ওয়ালেটের কার্যকলাপ",
-  "activityOrders": "এক্সচেঞ্জ অর্ডার",
-  "activityEmptyTitle": "এখনও কোনো কার্যকলাপ নেই",
-  "activityEmptyBody": "আপনি যে পেমেন্ট পাঠান ও গ্রহণ করেন এবং আপনার এক্সচেঞ্জ অর্ডার এখানে দেখা যাবে।",
-  "activityNoMatches": "এই ফিল্টারের সঙ্গে কোনো লেনদেন মেলেনি।",
-  "activityReset": "রিসেট",
-  "activityApply": "প্রয়োগ করুন",
-  "activityReceive": "গ্রহণ করুন",
-  "activityExchangeRail": "বিনিময়"
+  "activityApply": "প্রয়োগ করুন"
 }

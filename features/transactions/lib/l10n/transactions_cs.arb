@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Očekávaná částka k připsání",
-  "paymentAmountRequestedNotReceived": "Požadovaná částka · nepřijata",
-  "paymentAmountUnfunded": "Bez přijatých prostředků",
   "coreSwapsStatusInProgress": "Zpracovávám",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
@@ -62,10 +59,6 @@
   "@transactionSwapDescLnSendPending": {
     "description": "Description for pending Lightning send swap"
   },
-  "transactionNoteHint": "Poznámka",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "coreSwapsChainCanCoop": "Swap bude brzy dokončen.",
   "@coreSwapsChainCanCoop": {
     "description": "Status message for chain swap that can complete cooperatively"
@@ -86,10 +79,6 @@
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
   },
-  "transactionFilterTransfer": "Swap",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
   "transactionNetworkLightning": "Blesk",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
@@ -101,10 +90,6 @@
   "globalDefaultBitcoinWalletLabel": "Bezpečné Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionFilterBuy": "Koupit",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "transactionDetailLabelTransferStatus": "Stav převodu",
   "@transactionDetailLabelTransferStatus": {
@@ -138,17 +123,9 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "ID převodu",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "Vše",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "Množství přijaté",
   "@transactionDetailLabelAmountReceived": {
@@ -190,10 +167,6 @@
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
   },
-  "transactionNoteAddTitle": "Přidat poznámku",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
   "transactionDetailLabelCreatedAt": "Vytvořeno na",
   "@transactionDetailLabelCreatedAt": {
     "description": "Label for creation time"
@@ -229,10 +202,6 @@
   "transactionDetailLabelExchangeRate": "Směnný kurz",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "coreSwapsStatusPending": "Čeká na zpracování",
   "@coreSwapsStatusPending": {
@@ -354,10 +323,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "Přidat poznámku",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
   "transactionDetailLabelPayinMethod": "Payin metoda",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
@@ -398,12 +363,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "Historie transakcí",
   "exportTransactionsDescription": "Exportujte všechny transakce své peněženky (Bitcoin, Liquid, Lightning a swapy) jako soubor CSV. Volitelně filtrujte podle časového rozsahu.",
-  "exportTransactionsStartDate": "Datum od",
-  "exportTransactionsEndDate": "Datum do",
-  "exportTransactionsAnyDate": "Jakékoli",
-  "exportTransactionsButton": "Exportovat CSV",
   "exportTransactionsSuccess": "Transakce byly úspěšně exportovány",
   "exportTransactionsEmpty": "Žádné transakce k exportu pro vybrané období",
   "exportTransactionsError": "Nepodařilo se exportovat transakce.",
@@ -449,10 +409,6 @@
   "transactionDetailLabelPayoutMethod": "Metoda výplaty",
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
-  },
-  "transactionFilterSell": "Prodej",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "Swapy on-chain mohou kvůli době potvrzení blockchainu chvíli trvat.",
   "@transactionSwapInfoChainDelay": {
@@ -543,17 +499,9 @@
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionFilterSend": "Odeslat",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
   "coreSwapsLnSendClaimable": "Swap je připraven k uplatnění.",
   "@coreSwapsLnSendClaimable": {
     "description": "Status message for claimable Lightning send swap"
-  },
-  "transactionDetailTitle": "Detaily transakce",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
   },
   "transactionDetailLabelCompletedAt": "Kompletní",
   "@transactionDetailLabelCompletedAt": {
@@ -583,10 +531,6 @@
   "@transactionDetailLabelPayjoinCompleted": {
     "description": "Payjoin completed status"
   },
-  "transactionStatusInProgress": "Zpracovávám",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
   "transactionStatusSwapFailed": "Swap selhal.",
   "@transactionStatusSwapFailed": {
     "description": "Status label for failed swaps"
@@ -597,9 +541,7 @@
   "viewerCopyLink": "Kopírovat odkaz",
   "recipientsTypeInteracEmail": "Převod peněz e-mailem",
   "coreSwapsStatusRefunded": "Vráceno",
-  "payViewReceipt": "Zobrazit účtenku",
   "transactionFilterWithdraw": "Výběr",
-  "transactionFilterPay": "Platba",
   "transactionFilterFunding": "Financování",
   "transactionFilterReward": "Odměna",
   "transactionFilterRefund": "Vrácení",
@@ -625,38 +567,6 @@
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
-  "paymentTitleBuy": "Koupit",
-  "paymentTitleSell": "Prodej",
-  "paymentTitlePay": "Platba",
-  "txDetailsTransfer": "Podrobnosti převodu",
-  "txDetailsTransferRefunded": "Převod vrácen",
-  "txDetailsRefund": "Vrácení",
-  "txDetailsLightningReceive": "Příjem přes Lightning",
-  "txDetailsShare": "Sdílet",
-  "txDetailsSave": "Uložit",
-  "txDetailsLoading": "Načítání",
-  "txDetailsLightningInvoice": "Blesková faktura",
-  "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsStatusTitle": "Stav transakce",
-  "txDetailsDate": "Datum",
-  "txDetailsBitcoinPayment": "Platba bitcoinem",
-  "txDetailsLiquidPayment": "Platba v síti Liquid",
-  "txDetailsIncomingPayment": "Příchozí platba",
-  "txDetailsSent": "Odesláno",
-  "txDetailsReceived": "Přijato",
-  "txDetailsLightningPayment": "Platba přes Lightning",
-  "txDetailsSentViaLightning": "Odesláno přes Lightning",
-  "txDetailsPayjoinRequest": "Žádost o Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin pozastaven",
-  "txDetailsPayjoinExpired": "Platnost žádosti o Payjoin vypršela",
-  "txDetailsPayjoinSent": "Odesláno přes Payjoin",
-  "txDetailsPayjoinReceived": "Přijato přes Payjoin",
-  "txDetailsBitcoinPurchase": "Nákup bitcoinu",
-  "txDetailsBitcoinBuyExpired": "Platnost nákupu bitcoinu vypršela",
-  "txDetailsBoughtBitcoin": "Bitcoin zakoupen",
-  "txDetailsBitcoinSale": "Prodej bitcoinu",
-  "txDetailsSoldBitcoin": "Bitcoin prodán",
-  "txDetailsExchangeOrder": "Burzovní objednávka",
   "txDetailsExpectedCredit": "Očekávané připsání",
   "txDetailsDestinationCredit": "Připsáno do cílové peněženky",
   "txDetailsDestinationQuoteRefundPending": "Původní nabídka pro příjemce · Čeká se na vrácení",
@@ -666,37 +576,5 @@
   "txDetailsRequested": "Požadovaná částka",
   "txDetailsRequestExpired": "Požadovaná částka · Platnost vypršela, nepřijato",
   "txDetailsNotFundedExpired": "Nezaplaceno · Platnost vypršela",
-  "txDetailsPayWith": "Zaplatit pomocí",
-  "txDetailsRetryClaim": "Zkusit vyzvednout znovu",
-  "txDetailsRetryRefund": "Zkusit vrátit znovu",
-  "txDetailsAskAboutOrder": "Zeptat se na tuto objednávku",
-  "txDetailsPayjoinUri": "URI pro Payjoin",
-  "txDetailsOrderId": "ID objednávky",
-  "txDetailsFeeDetails": "Podrobnosti o poplatcích",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
-  "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
-  "txDetailsRefundFeeExplanation": "Za vrácení byly účtovány jen síťové poplatky za uzamčení a vrácení.",
-  "txDetailsDestinationQuote": "Původní nabídka pro příjemce",
-  "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsFromWallet": "Z peněženky {wallet}",
-  "txDetailsOriginalFunding": "Původní financování",
-  "txDetailsRecipientAmount": "Částka pro příjemce",
-  "txDetailsFees": "Poplatky",
-  "txDetailsEstimatedTotalFees": "Odhad celkových poplatků",
-  "txDetailsTotalDebit": "Celková odepsaná částka",
-  "txDetailsNetworkFee": "Síťové poplatky",
-  "txDetailsLockupAmount": "Uzamčená částka",
-  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
-  "txDetailsFeeAdjustment": "Úprava poplatků",
-  "activityTitle": "Aktivita",
-  "activityFilters": "Filtry",
-  "activityWallet": "Aktivita peněženky",
-  "activityOrders": "Příkazy na burze",
-  "activityEmptyTitle": "Zatím žádná aktivita",
-  "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
-  "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
-  "activityReset": "Obnovit",
-  "activityApply": "Použít",
-  "activityReceive": "Přijmout",
-  "activityExchangeRail": "Burza"
+  "activityApply": "Použít"
 }

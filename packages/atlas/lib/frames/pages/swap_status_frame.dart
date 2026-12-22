@@ -12,6 +12,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
 
+final _swapTime = DateTime(2026, 12, 16, 14, 32);
+
 class SwapStatusFrame extends StatelessWidget {
   final AtlasEntry entry;
 
@@ -24,9 +26,6 @@ class SwapStatusFrame extends StatelessWidget {
     builder: (context) {
       final location = GoRouterState.of(context);
       final hidden = AtlasWalletScope.of(context).hideAmounts;
-      // The rows carry formatted amounts, so the frame hides them itself.
-      String debit(int sats) => hidden ? '••••' : swapDemoDebit(sats);
-      String credit(int sats) => hidden ? '••••' : swapDemoCredit(sats);
       final extra = location.extra;
       final quote = extra is SwapQuoteFixture ? extra : swapDemoInternalQuote;
       final id = location.pathParameters['swapId'] ?? 'atlas-completed-swap';
@@ -108,8 +107,6 @@ class SwapStatusFrame extends StatelessWidget {
           : 'Expected credit';
       return TransactionDetailsStatusSwitcher(
         showingStatus: showingStatus,
-        statusTitle: 'Transaction status',
-        loadingLabel: 'Loading',
         onClose: close,
         statusData: canSwitch
             ? TransactionPaymentStatusData(
@@ -122,32 +119,28 @@ class SwapStatusFrame extends StatelessWidget {
                     : .sending,
                 progress: progress,
                 status: complete
-                    ? (quote.external ? 'Claim broadcast' : 'Confirmed')
+                    ? .text(quote.external ? 'Claim broadcast' : 'Confirmed')
                     : failed
-                    ? 'Failed'
+                    ? .word(.failed)
                     : funded
-                    ? 'Lockup sent'
-                    : 'Sending lockup',
+                    ? const .text('Lockup sent')
+                    : const .text('Sending lockup'),
                 amountSat: magnitude,
                 amountSign: sign,
                 fiatEquivalent: fiat,
                 amountQualifier: quote.external
-                    ? (funded ? null : 'Requested amount')
+                    ? (funded ? null : const .word(.amountRequested))
                     : observedCredit != null
                     ? null
-                    : 'Expected destination credit',
+                    : const .word(.amountExpectedCredit),
               )
             : null,
-        detailsAction: (
-          label: 'Details',
-          onPressed: () => switchView('details'),
-        ),
+        onViewDetails: () => switchView('details'),
         details: TransactionDetailsViewPage(
-          title: 'Transfer details',
+          title: const .kind(.transfer),
           fromHistory: fromHistory,
           onClose: close,
           onRefresh: simulateAtlasRefresh,
-          loadingLabel: 'Loading',
           hero: transactionDetailsBitcoinHero(
             context,
             sats: magnitude,
@@ -161,64 +154,49 @@ class SwapStatusFrame extends StatelessWidget {
                 AtlasFixtureVariants.select(context, entry.id, form.toggleUnit),
           ),
           rows: [
-            const TransactionDetailsTextRow(
-              label: 'Date',
-              value: 'Dec 16, 2026, 2:32 PM',
-              singleLine: true,
-            ),
+            TransactionDetailsDateRow(time: _swapTime),
             if (funded)
               TransactionDetailsIdentifierRow(
-                label: 'Transaction ID',
+                label: const .kind(.transactionId),
                 value: activitySampleTxId,
-                copyLabel: 'Copy',
-                copiedMessage: activityCopiedMessage,
                 transactionId: true,
-                shareLabel: 'Share',
                 onShare: () {},
-                explorerLabel: 'View in explorer',
                 onExplorer: () {},
               )
             else
               TransactionDetailsCopyRow(
-                label: 'Transfer ID',
+                label: const .text('Transfer ID'),
                 value: id,
-                copiedMessage: activityCopiedMessage,
               ),
             if (!quote.external) ...[
               TransactionDetailsTextRow(
-                label: 'To wallet',
+                label: const .kind(.toWallet),
                 value: quote.destinationWallet,
               ),
-              TransactionDetailsTextRow(
-                label: 'From ${quote.fromLabel}',
-                value: debit(quote.debit),
-                wideLabel: true,
+              TransactionDetailsAmountRow(
+                label: .fromNamedWallet(quote.fromLabel),
+                amount: .sats(quote.debit, sign: BullAmountSign.debit),
               ),
             ] else
               TransactionDetailsTextRow(
-                label: 'From wallet',
+                label: const .kind(.fromWallet),
                 value: quote.fromLabel,
               ),
             if (quote.externalAddress case final address?)
               TransactionDetailsIdentifierRow(
-                label: 'Address',
+                label: const .kind(.address),
                 value: address,
-                copyLabel: 'Copy',
-                copiedMessage: activityCopiedMessage,
                 transactionId: false,
-                shareLabel: 'Share',
                 onShare: () {},
-                explorerLabel: 'View in explorer',
                 onExplorer: () {},
               ),
             if (funded)
               TransactionDetailsCopyRow(
-                label: 'Transfer ID',
+                label: const .text('Transfer ID'),
                 value: id,
-                copiedMessage: activityCopiedMessage,
               ),
             TransactionDetailsTextRow(
-              label: 'Transfer status',
+              label: const .text('Transfer status'),
               value: complete
                   ? 'Completed'
                   : failed
@@ -233,48 +211,76 @@ class SwapStatusFrame extends StatelessWidget {
                   : .warning,
             ),
             TransactionDetailsFeeRow(
-              label: 'Fees',
-              title: 'Fee details',
               fees: [
                 (
-                  label: 'Lockup network fee',
-                  value: debit(SwapQuoteFixture.lockupFee(quote.fromLiquid)),
+                  label: const .kind(.lockupNetworkFee),
+                  amount: .sats(
+                    SwapQuoteFixture.lockupFee(quote.fromLiquid),
+                    sign: BullAmountSign.debit,
+                  ),
                 ),
-                (label: 'Receive network fee', value: debit(quote.claimFee)),
-                (label: 'Server network fees', value: debit(quote.serverFee)),
-                (label: 'Swap fee', value: debit(quote.providerFee)),
-                if (adjusted) (label: 'Fee adjustment', value: debit(17)),
+                (
+                  label: const .kind(.receiveNetworkFee),
+                  amount: .sats(quote.claimFee, sign: BullAmountSign.debit),
+                ),
+                (
+                  label: const .kind(.serverNetworkFees),
+                  amount: .sats(quote.serverFee, sign: BullAmountSign.debit),
+                ),
+                (
+                  label: const .text('Swap fee'),
+                  amount: .sats(quote.providerFee, sign: BullAmountSign.debit),
+                ),
+                if (adjusted)
+                  (
+                    label: const .kind(.feeAdjustment),
+                    amount: .sats(17, sign: BullAmountSign.debit),
+                  ),
               ],
-              total: (
-                label: funded ? 'Total fees' : 'Estimated total fees',
-                value: debit(
-                  adjusted ? quote.adjustedTotalFees : quote.totalFees,
-                ),
+              estimate: !funded,
+              total: .sats(
+                adjusted ? quote.adjustedTotalFees : quote.totalFees,
+                sign: BullAmountSign.debit,
               ),
               afterTotal: [
-                (label: 'Lockup amount', value: debit(quote.lockupAmount)),
+                (
+                  label: const .kind(.lockupAmount),
+                  amount: .sats(quote.lockupAmount, sign: BullAmountSign.debit),
+                ),
                 if (observedCredit != null)
-                  (label: 'Received', value: credit(observedCredit)),
+                  (
+                    label: const .kind(.received),
+                    amount: .sats(observedCredit, sign: BullAmountSign.credit),
+                  ),
               ],
-              explanation: 'Fee amounts shown are for this payment.',
+              explanation: .payment,
             ),
           ],
           extras: [
             if (preparing || (funded && !complete))
               TransactionDetailsNotice(
-                message:
-                    'Do not uninstall the app until the swap completes.\n\nOpen the app within 24 hours to complete your swap.\n\n${preparing ? 'Swap is not yet initialized.' : "Waiting for swap provider's payment to receive confirmation. This may take a while to complete."}',
+                messages: [
+                  const .text(
+                    'Do not uninstall the app until the swap completes.',
+                  ),
+                  const .text(
+                    'Open the app within 24 hours to complete your swap.',
+                  ),
+                  .text(
+                    preparing ? 'Swap is not yet initialized.' : "Waiting for swap provider's payment to receive confirmation. This may take a while to complete.",
+                  ),
+                ],
                 tone: .warning,
               ),
             if (failed)
               const TransactionDetailsNotice(
-                message: 'Swap Failed.',
+                messages: [.text('Swap Failed.')],
                 tone: .error,
               ),
           ],
           actions: [
             if (canSwitch)
-              (label: 'Status', onPressed: () => switchView('status')),
+              (kind: .viewStatus, onPressed: () => switchView('status')),
           ],
         ),
       );

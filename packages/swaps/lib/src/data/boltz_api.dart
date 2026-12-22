@@ -25,6 +25,7 @@ import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_server.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
 import 'package:swaps/src/log.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 import 'package:boltz_stream/boltz_stream.dart';
 import 'package:dio/dio.dart';
 import 'package:rust_bindings/boltz.dart' hide Network;
@@ -1635,7 +1636,10 @@ class BoltzDatasource {
         _scheduleReconnect();
       },
       onError: (error) {
-        swapsLog.warning('[Boltz] websocket error: $error');
+        swapsLog.warning(
+          '[Boltz] websocket error op=websocket_transport '
+          'category=${swapDiagnosticCategory(error)}',
+        );
       },
     );
     _boltzWebSocket = boltzWebSocket;
@@ -1645,11 +1649,11 @@ class BoltzDatasource {
         _reconnectAttempt = 0;
         if (event.id.isEmpty) {
           // Connection-level error frames carry no swap id.
-          swapsLog.warning('[Boltz] websocket error frame: ${event.error}');
+          swapsLog.warning('[Boltz] websocket error frame op=websocket_frame');
           return;
         }
         swapsLog.fine(
-          '[Boltz] event swap=${event.id} status=${event.status.name}',
+          '[Boltz] event status=${event.status.name} op=websocket_event',
         );
         _enqueueEvent(event.id, event.status, event.transaction?.id);
       },
@@ -1679,7 +1683,10 @@ class BoltzDatasource {
         subscribeToSwaps(ids);
         await reconcileSwaps(ids);
       } catch (e) {
-        swapsLog.warning('[Boltz] websocket reconnect failed: $e');
+        swapsLog.warning(
+          '[Boltz] websocket reconnect failed op=websocket_reconnect '
+          'category=${swapDiagnosticCategory(e)}',
+        );
         _scheduleReconnect();
       }
     });
@@ -1750,7 +1757,10 @@ class BoltzDatasource {
           // An admitted mutation remains owned even after the HTTP budget.
           await _enqueueEvent(swapId, status.status, status.transaction?.id);
         } catch (e) {
-          swapsLog.warning('[Boltz] reconcile failed for swap $swapId: $e');
+          swapsLog.warning(
+            '[Boltz] reconcile failed op=reconcile '
+            'category=${swapDiagnosticCategory(e)}',
+          );
         } finally {
           // Completed failures/null responses also yield their place. Keep an
           // interrupted HTTP attempt at the head for the next bounded pass.
@@ -1821,8 +1831,9 @@ class BoltzDatasource {
           case SwapUpdated(:final swap):
             await _boltzStore.store(swap);
             swapsLog.fine(
-              '[Boltz] swap $swapId: ${swapModel.status} -> ${swap.status} '
-              '(event ${boltzStatus.name})',
+              '[Boltz] swap status ${swapDiagnosticStatus(swapModel.status)} '
+              '-> ${swapDiagnosticStatus(swap.status)} '
+              '(event ${boltzStatus.name}) op=process_event',
             );
             if (!_disposed) _swapUpdatesController.add(swap);
             if (_isSettled(swap) && !_swapNeedsProcessing(swap)) {
@@ -1830,18 +1841,18 @@ class BoltzDatasource {
             }
         }
       });
-    } on SwapAmbiguousIdentityException {
+    } on SwapAmbiguousIdentityException catch (e) {
       // An id the store holds on both candidate chains can be advanced on
       // neither. This is a store-state refusal, not a transport failure: keep
       // the pipeline non-throwing and leave both rows untouched for review.
       swapsLog.warning(
-        '[Boltz] swap $swapId: id stored on both chains, event refused',
+        '[Boltz] swap id stored on both chains, event refused op=process_event '
+        'category=${swapDiagnosticCategory(e)}',
       );
-    } catch (e, st) {
+    } catch (e) {
       swapsLog.severe(
-        '[Boltz] failed to process event for swap $swapId',
-        error: e,
-        trace: st,
+        '[Boltz] failed to process event op=process_event '
+        'category=${swapDiagnosticCategory(e)}',
       );
     }
   }
@@ -2315,10 +2326,8 @@ class BoltzDatasource {
     );
 
     swapsLog.fine(
-      '[Boltz] outspend report swap=$swapId '
-      'kind=${isClaim ? 'claim' : 'refund'} '
-      'network=${network is LiquidNetwork ? 'liquid' : 'bitcoin'}-${network.env.name} '
-      '${outspends.isEmpty ? '(empty — lockup tx not indexed yet)' : outspends.map((o) => 'vout=${o.vout} value=${o.valueSat ?? 'blinded'} spender=${o.spenderTxid ?? 'unspent'} time=${o.timestamp ?? '-'}').join(' | ')}',
+      '[Boltz] outspend report kind=${isClaim ? 'claim' : 'refund'} '
+      'empty=${outspends.isEmpty}',
     );
 
     return [

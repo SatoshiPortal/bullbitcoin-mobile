@@ -41,7 +41,8 @@ abstract final class AtlasLink {
             target: final id?,
           )
           when kind == AtlasNavigationKind.push ||
-              kind == AtlasNavigationKind.replace:
+              kind == AtlasNavigationKind.replace ||
+              kind == AtlasNavigationKind.go:
         final path = atlasEntryById(id)?.path;
         if (path == null ||
             RegExp(r':(\w+)')
@@ -51,10 +52,13 @@ abstract final class AtlasLink {
         }
         final location = locationOf(id, pathParameters: pathParameters);
         final router = GoRouter.of(context);
-        if (kind == AtlasNavigationKind.push) {
-          router.push<void>(location, extra: extra);
-        } else {
-          router.go(location, extra: extra);
+        switch (kind) {
+          case AtlasNavigationKind.push:
+            router.push<void>(location, extra: extra);
+          case AtlasNavigationKind.replace:
+            router.replace<void>(location, extra: extra);
+          default:
+            router.go(location, extra: extra);
         }
         return;
       case (

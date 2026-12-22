@@ -1,3 +1,4 @@
+import 'package:atlas/frames/activity_filter_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Fixture controls belong to the viewer, outside the simulated phone.
@@ -445,7 +446,40 @@ abstract final class AtlasFixtureVariants {
       'unverified': 'Amount unverified',
       'short-lockup': 'Amount lower than expected',
     },
-    'activity-list': {'ready': 'Activity', 'loading': 'Loading'},
+    'activity-list': {
+      'ready': 'Activity',
+      'loading': 'Loading',
+      'empty': 'No activity yet',
+      ..._activityWalletFilters,
+    },
+    // The history behind the export sheet, reached once the sheet is closed.
+    // No entry carries this id: only the filter sheet selects its variants.
+    'activity-export-list': {'ready': 'Activity', ..._activityWalletFilters},
+    'activity-export': {
+      'ready': 'Any dates',
+      'start': 'Start date chosen',
+      'end': 'End date chosen',
+      'range': 'Date range chosen',
+      'loading': 'Exporting',
+    },
+    'activity-exchange': {
+      'ready': 'Orders',
+      'sell': 'Sell filter',
+      'buy': 'Buy filter',
+      'sell-buy': 'Sell and Buy filters',
+      'no-match': 'No match',
+    },
+    'activity-pending': _activityPendingDetails,
+    'activity-transaction': _activityDetails,
+    // The funding order every entry opens on: its hero is in a currency, so
+    // only the note changes it.
+    'activity-order': {'details': 'Details', 'details-note': 'With a note'},
+    // The Bitcoin orders the exchange history opens. No entry carries this id:
+    // the order details select it once the order is a purchase or a sale.
+    'activity-order-bitcoin': _activityOrderDetails,
+    'activity-order-swap': _activityOrderDetails,
+    'activity-payjoin': _activityDetails,
+    'activity-payjoin-tx': _activityDetails,
     'activity-swap': {
       'pending': 'Sending lockup',
       'funded': 'Lockup sent',
@@ -458,10 +492,19 @@ abstract final class AtlasFixtureVariants {
       'completed-adjusted-btc': 'Confirmed with adjusted fees, in BTC',
       'failed-btc': 'Failed, in BTC',
     },
+    'receive-lightning': {
+      'ready': 'Amount ready',
+      'empty': 'No amount',
+      'below-min': 'Below the minimum',
+      'above-max': 'Above the maximum',
+    },
     'receive-lightning-qr': {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
+      'minimum': 'Minimum amount',
     },
+    'receive-bitcoin': _receiveOnchain,
+    'receive-liquid': _receiveOnchain,
     'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
     'settings-hub': {
       'signed-out': 'Signed out',
@@ -507,6 +550,60 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
+  static const _filteredLists = {
+    'activity-list',
+    'activity-export-list',
+    'activity-exchange',
+  };
+
+  static const _activityWalletFilters = {
+    'send': 'Send filter',
+    'receive': 'Receive filter',
+    'send-receive': 'Send and Receive filters',
+    'sell': 'Sell filter',
+    'buy': 'Buy filter',
+    'no-match': 'No match',
+  };
+
+  // The screen shown, the unit and the note are independent of each other.
+  static const _activityDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+    'status-note': 'Payment status with a note',
+    'status-btc-note': 'Payment status, other unit with a note',
+  };
+
+  static const _activityPendingDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+  };
+
+  static const _activityOrderDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+  };
+
+  static const _receiveOnchain = {
+    'first': 'First address',
+    'second': 'Next address',
+    'pending-amount': 'Amount being typed',
+    'pending-amount-second': 'Typed, 2nd address',
+    'confirmed-amount': 'Amount confirmed',
+    'confirmed-amount-second': 'Confirmed, 2nd address',
+    'note': 'Note in request',
+    'note-second': 'Note, 2nd address',
+    'note-error': 'Note rejected',
+    'note-error-second': 'Rejected, 2nd address',
+  };
+
   static const _exchangeSettings = {
     'signed-in': 'Signed in',
     'signed-out': 'Signed out',
@@ -516,7 +613,15 @@ abstract final class AtlasFixtureVariants {
     'sign-out-incomplete': 'Sign-out incomplete',
   };
 
-  static String of(BuildContext context, String entryId, {String? fallback}) {
+  /// The variant of [entryId] in use. [menuOf] names the entry whose variant
+  /// menu lists these variants when the frame is mounted for another entry's
+  /// page, so the viewer's menu drives what the reviewer is looking at.
+  static String of(
+    BuildContext context,
+    String entryId, {
+    String? fallback,
+    String? menuOf,
+  }) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<AtlasFixtureSelection>();
     final reportFallback = scope?.onFallback;
@@ -525,14 +630,43 @@ abstract final class AtlasFixtureVariants {
         if (context.mounted) reportFallback(entryId, fallback);
       });
     }
+    final reportMenu = scope?.onMenu;
+    if (menuOf != null && reportMenu != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) reportMenu(menuOf, entryId);
+      });
+    }
     return scope?.values[entryId] ??
         fallback ??
         labels[entryId]?.keys.first ??
         '';
   }
 
+  /// Whether [value] is a variant [entryId] registers: one of its fixed
+  /// variants, or a filter selection on one of the filtered Activity lists.
+  static bool isRegistered(String entryId, String value) =>
+      labels[entryId]?.containsKey(value) == true ||
+      (_filteredLists.contains(entryId) &&
+          activityFilterSelection(value) != null);
+
+  /// What the viewer calls [value] among the variants of [entryId].
+  static String labelOf(String entryId, String value) {
+    final fixed = labels[entryId]?[value];
+    if (fixed != null) return fixed;
+    final kinds = activityFilterSelection(value);
+    return kinds == null || !_filteredLists.contains(entryId)
+        ? value
+        : 'Filters: ${kinds.map((kind) => kind.name).join(', ')}';
+  }
+
+  /// Selects a variant the entry registers; any other one is a mistake of the
+  /// frame, in release as in debug, and never reaches the viewer.
   static void select(BuildContext context, String entryId, String value) {
-    if (labels[entryId]?.containsKey(value) != true) return;
+    if (!isRegistered(entryId, value)) {
+      throw StateError(
+        'The variant "$value" is not registered for "$entryId".',
+      );
+    }
     context.getInheritedWidgetOfExactType<AtlasFixtureSelection>()?.onSelected(
       entryId,
       value,
@@ -545,10 +679,14 @@ final class AtlasFixtureSelection extends InheritedWidget {
   final void Function(String entryId, String value) onSelected;
   final void Function(String entryId, String value)? onFallback;
 
+  /// Reports which variants the menu of an entry lists: (entry, variants id).
+  final void Function(String entryId, String variantsId)? onMenu;
+
   const AtlasFixtureSelection({
     required this.values,
     required this.onSelected,
     this.onFallback,
+    this.onMenu,
     required super.child,
     super.key,
   });

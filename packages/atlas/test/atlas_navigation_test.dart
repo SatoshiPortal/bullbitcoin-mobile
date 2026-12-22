@@ -41,6 +41,12 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        // The exchange support chat is a placeholder entry, not framed.
+        AtlasNavigationAction.askAboutOrder,
+        // The Activity empty state opens the receive route the wallet's
+        // default network selects at run time, and the Buy route is not framed.
+        AtlasNavigationAction.openReceive,
+        AtlasNavigationAction.openBuy,
       ],
     );
     // The Views sheets are real app call sites the atlas does not frame.
@@ -77,11 +83,11 @@ void host(BuildContext context) {
     );
     expect(
       atlasNavigation[AtlasNavigationAction.finishSend]?.kind,
-      AtlasNavigationKind.replace,
+      AtlasNavigationKind.go,
     );
     expect(
       atlasNavigation[AtlasNavigationAction.finishImport]?.kind,
-      AtlasNavigationKind.replace,
+      AtlasNavigationKind.go,
     );
   });
 
@@ -98,6 +104,46 @@ void host(BuildContext context) {
         target: target,
       ), reason: action.name);
     }
+  });
+
+  test('Activity links resolve to the transaction and order details', () {
+    expect(atlasNavigation[AtlasNavigationAction.openTransactionDetails], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'activity-transaction',
+    ));
+    expect(atlasNavigation[AtlasNavigationAction.openOrderDetails], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'activity-order',
+    ));
+  });
+
+  test('generated Receive links replace the page in place and push the QR', () {
+    for (final (action, target) in [
+      (AtlasNavigationAction.openReceiveBitcoin, 'receive-bitcoin'),
+      (AtlasNavigationAction.openReceiveLightning, 'receive-lightning'),
+      (AtlasNavigationAction.openReceiveLiquid, 'receive-liquid'),
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.replace,
+        status: AtlasNavigationStatus.resolved,
+        target: target,
+      ));
+    }
+    expect(atlasNavigation[AtlasNavigationAction.continueReceiveLightning], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'receive-lightning-qr',
+    ));
+  });
+
+  test('the Payjoin settings link resolves a routeName enum constant', () {
+    expect(atlasNavigation[AtlasNavigationAction.openReceivePayjoinSettings], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'settings-payjoin',
+    ));
   });
 
   test('navigation generation is deterministic and committed', () {

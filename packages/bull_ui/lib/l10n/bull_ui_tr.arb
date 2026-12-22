@@ -902,8 +902,360 @@
   "@currencySettingsDefaultFiatCurrencyLabel": {
     "description": "Label for the default fiat currency setting"
   },
+  "receiveTitle": "Kabul Kabul Al",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Sıvı",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "Ne kadar almak istiyorsun?",
+  "receiveContinue": "Devam etmeye devam et",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "Daha fazla seçenek",
+  "receiveNewAddress": "Yeni adres",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "Adres #{index}",
+  "receiveAddAmount": "Tutar ekle",
+  "receiveEdit": "Düzenle",
+  "receiveRequestAmount": "Tutar iste",
+  "receiveDone": "Tamam",
+  "receiveQrCode": "QR kodu",
+  "receiveAddress": "Get Address",
+  "@receiveAddress": {
+    "description": "Label for generated address"
+  },
+  "closeDialogButton": "Close",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "invoiceViewerTitle": "Fatura",
+  "receiveCopyAddress": "Adresi kopyala",
+  "receiveCopyInvoice": "Faturayı kopyala",
+  "detailsShare": "Paylaş",
+  "detailsViewInExplorer": "Gezginde görüntüle",
+  "receiveTotalFee": "Toplam Ücret",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "Takas Ücreti",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "Ağ Fee gönder",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "Network Fee",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "Server Network Fees",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "Bu ücret gönderilen miktardan silinecektir",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "Swap kimliği",
+  "swapTransferTitle": "Takas",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "Ödemeler Liquid L-BTC'ye dönüştürülecektir (BTC değil). Daha fazla bilgi edinin.",
+  "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin risk bildirimini aç",
+  "liquidRiskDisclosureTitle": "Anında Ödeme Cüzdanı Liquid Bitcoin Risk Bildirimi",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "Daha az seçenek",
   "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele",
   "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "receiveNoteErrorTooLong": "Not en fazla {max} karakter olmalıdır",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "Not {character} karakterini içeremez",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "Not satır sonu veya sekme içeremez",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "Etkinlik",
+  "activityFilters": "Filtreler",
+  "transactionListNoTransactions": "Henüz işlem yok.",
+  "activityNoMatches": "Bu filtreye uyan işlem yok.",
+  "activityEmptyTitle": "Henüz etkinlik yok",
+  "activityEmptyBody": "Gönderdiğin ve aldığın ödemeler ile borsa emirlerin burada görünür.",
+  "activityReceive": "Al",
+  "activityEmptyBuy": "Bitcoin satın alın",
+  "activityWallet": "Cüzdan etkinliği",
+  "activityOrders": "Borsa emirleri",
+  "activityReset": "Sıfırla",
+  "transactionFilterAll": "Bütün Bütün Hepsi",
+  "transactionFilterSend": "Send Send Send Gönder",
+  "transactionFilterReceive": "Kabul Kabul Al",
+  "transactionFilterTransfer": "Takas",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "Sat Satış Sat",
+  "transactionFilterBuy": "Satın Al Satın Al",
+  "transactionFilterWithdraw": "Çekim",
+  "transactionFilterPay": "Öde",
+  "transactionFilterFunding": "Fonlama",
+  "transactionFilterReward": "Ödül",
+  "transactionFilterRefund": "İade",
+  "txDetailsReceived": "Alındı",
+  "txDetailsSent": "Gönderildi",
+  "txDetailsBoughtBitcoin": "Bitcoin alındı",
+  "txDetailsSoldBitcoin": "Bitcoin satıldı",
+  "txDetailsLightningPayment": "Lightning ödemesi",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC",
+  "activityExchangeRail": "Borsa",
+  "coreSwapsStatusCompleted": "Tamamlandı",
+  "coreSwapsStatusRefunded": "İade Edildi",
+  "coreSwapsStatusFailed": "Başarısızlık",
+  "coreWalletTransactionStatusConfirmed": "Onaylandı",
+  "transactionStatusInProgress": "İlerleme",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "transactionHistoryTitle": "İşlem geçmişi",
+  "exportTransactionsStartDate": "Başlangıç tarihi",
+  "exportTransactionsEndDate": "Bitiş tarihi",
+  "exportTransactionsAnyDate": "Herhangi",
+  "exportTransactionsButton": "CSV olarak dışa aktar",
+  "payViewReceipt": "Makbuzu görüntüle",
+  "transactionDetailAccelerate": "Hızlanma",
+  "transactionDetailAddNote": "Add note",
+  "transactionDetailLabelAddress": "Adres",
+  "transactionDetailLabelAddressNotes": "Adres Notları",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin İşlem ID",
+  "transactionDetailLabelFromWallet": "Cüzdandan cüzdan",
+  "transactionDetailLabelLiquidTxId": "Sıvı işlem ID",
+  "transactionDetailLabelOrderNumber": "Sipariş Numarası",
+  "transactionDetailLabelOrderType": "Sipariş Türü",
+  "transactionDetailLabelPayinAmount": "Payin miktarı",
+  "transactionDetailLabelPayinMethod": "Payin yöntemi",
+  "transactionDetailLabelPayinStatus": "Payin Status",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin ücret katkısı",
+  "transactionDetailLabelPayjoinStatus": "Payjoin statüsü",
+  "transactionDetailLabelPaymentDescription": "Ödeme açıklaması",
+  "transactionDetailLabelPayoutMethod": "Payout yöntemi",
+  "transactionDetailLabelPayoutStatus": "Payout Status",
+  "transactionDetailLabelStatus": "Durum durumu",
+  "transactionDetailLabelToWallet": "Cüzdan için",
+  "transactionDetailTitle": "İşlem detayları",
+  "transactionLabelPreimage": "Preimage",
+  "transactionNoteAddTitle": "Add note",
+  "transactionOrderLabelOriginCedula": "Origin Cedula",
+  "transactionOrderLabelOriginName": "Origin Name Name Name",
+  "transactionOrderLabelReferenceNumber": "Referans Numarası",
+  "transactionPayjoinFeeContributionExplanation": "Payjoin, gizliliği artırmak için ödemeye madeni paralarınızdan birini ek girdi olarak ekler. Eklenen bu girdi için madencilik ücreti, aldığınız tutardan düşülür (BIP78).",
+  "txDetailsAskAboutOrder": "Bu emir hakkında soru sor",
+  "txDetailsBitcoinBuyExpired": "Bitcoin alımının süresi doldu",
+  "txDetailsBitcoinPayment": "Bitcoin ödemesi",
+  "txDetailsBitcoinPurchase": "Bitcoin alımı",
+  "txDetailsBitcoinSale": "Bitcoin satışı",
+  "txDetailsCopy": "Kopya kopya",
+  "txDetailsDate": "Tarih",
+  "txDetailsDestinationQuote": "İlk hedef teklifi",
+  "txDetailsEstimatedTotalFees": "Tahmini toplam ücret",
+  "txDetailsExchangeOrder": "Borsa emri",
+  "txDetailsFeeAdjustment": "Ücret düzeltmesi",
+  "txDetailsFees": "Ücretler",
+  "txDetailsFromWallet": "{wallet} cüzdanından",
+  "txDetailsIncomingPayment": "Gelen ödeme",
+  "txDetailsLightningInvoice": "Lightning in bill",
+  "txDetailsLightningReceive": "Lightning Alımı",
+  "txDetailsLiquidPayment": "Liquid ödemesi",
+  "txDetailsLockupAmount": "Kilitlenen tutar",
+  "txDetailsNetworkFee": "Network ücretleri",
+  "txDetailsOrderId": "Emir kimliği",
+  "txDetailsOriginalFunding": "İlk fonlama",
+  "txDetailsPayWith": "Şununla öde",
+  "txDetailsPayjoinExpired": "Payjoin isteğinin süresi doldu",
+  "txDetailsPayjoinPaused": "Payjoin duraklatıldı",
+  "txDetailsPayjoinReceived": "Payjoin ile alındı",
+  "txDetailsPayjoinRequest": "Payjoin isteği",
+  "txDetailsPayjoinSent": "Payjoin ile gönderildi",
+  "txDetailsPayjoinUri": "Payjoin URI'si",
+  "txDetailsRecipientAmount": "Alıcı tutarı",
+  "txDetailsRefund": "İade",
+  "txDetailsRefundCredit": "İade edilen tutar",
+  "txDetailsRefundFeeExplanation": "İade için yalnızca kilitleme ve iade ağ ücretleri alındı.",
+  "txDetailsRefundNetworkFee": "İade ağ ücreti",
+  "txDetailsRetryClaim": "Tahsil etmeyi yeniden dene",
+  "txDetailsRetryRefund": "İadeyi yeniden dene",
+  "txDetailsSave": "Kaydet",
+  "txDetailsSentViaLightning": "Lightning ile gönderildi",
+  "txDetailsStatusTitle": "İşlem durumu",
+  "txDetailsTotalDebit": "Toplam borç",
+  "txDetailsTransfer": "Transfer Ayrıntıları",
+  "txDetailsTransferRefunded": "Transfer İade Edildi",
+  "txDetailsUnconfidentialAddress": "Gizli olmayan adres",
+  "transactionDetailsRetry": "Tekrar dene",
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "Açıklama",
+  "paymentTitlePay": "Öde",
+  "paymentAmountExpectedCredit": "Hedefe geçmesi beklenen tutar",
+  "txDetailsDestinationQuoteRefundPending": "İlk hedef teklifi · İade bekleniyor",
+  "paymentAmountRequestedNotReceived": "İstenen tutar · alınmadı",
+  "txDetailsRequested": "İstenen tutar",
+  "txDetailsNotFundedExpired": "Fonlanmadı · Süresi doldu",
+  "paymentAmountUnfunded": "Fon alınmadı",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
   "swapSettingsAutoSwap": "Otomatik takas",
   "autoswapTargetBalanceLabel": "Hedef Anlık Cüzdan Bakiyesi",
   "autoswapBaseBalanceInfoText": "Anında ödeme cüzdan bakiyeniz bu hedef dengesine bir otoswap sonra geri dönecektir.",
@@ -992,10 +1344,6 @@
   "swapRestoreKindLightningSend": "Lightning Gönderimi",
   "swapRestoreKindLightningReceive": "Lightning Alımı",
   "swapRestoreKindCrossChain": "Zincirler Arası",
-  "coreSwapsStatusCompleted": "Tamamlandı",
-  "@coreSwapsStatusCompleted": {
-    "description": "Display name for completed swap status"
-  },
   "swapRescueTitle": "Takası Kurtar",
   "swapRescueCreatedLabel": "Oluşturulma",
   "swapRescueTransferId": "Transfer kimliği",
@@ -1024,14 +1372,11 @@
     "description": "Title for internal transfer action"
   },
   "txDetailsExpectedCredit": "Beklenen alacak",
-  "txDetailsFromWallet": "{wallet} cüzdanından",
   "coreScreensToLabel": "To",
   "@coreScreensToLabel": {
     "description": "Label for destination/receiver field"
   },
   "swapConfirmFees": "Ücretler",
-  "txDetailsRefundNetworkFee": "İade ağ ücreti",
-  "txDetailsOriginalFunding": "İlk fonlama",
   "coreScreensReceiveAmountLabel": "Kabul Miktarı",
   "@coreScreensReceiveAmountLabel": {
     "description": "Label for receive amount field"
@@ -1046,10 +1391,6 @@
   },
   "swapConfirmRetry": "Tekrar dene",
   "destinationExpectedType": "Geçerli bir {type} girin veya tarayın.",
-  "swapTransferTitle": "Takas",
-  "@swapTransferTitle": {
-    "description": "AppBar title on the main swap page"
-  },
   "swapReceiveExactAmountLabel": "Tam miktar alın",
   "@swapReceiveExactAmountLabel": {
     "description": "Label when receive exact amount toggle is on"
