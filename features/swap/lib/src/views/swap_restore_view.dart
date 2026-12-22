@@ -1,8 +1,7 @@
-import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:swaps/swaps.dart';
 
 import '../presentation/swap_restore_cubit.dart';
@@ -17,7 +16,6 @@ class SwapRestoreView extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<SwapRestoreCubit>().state;
     return SwapRestorePage(
-      title: context.loc.swapRestoreTitle,
       onBack: () => context.pop(),
       loading:
           state.status == SwapRestoreStatus.initial ||
@@ -25,10 +23,7 @@ class SwapRestoreView extends StatelessWidget {
       error: state.status == SwapRestoreStatus.error
           ? state.error?.toTranslated(context) ?? context.loc.swapRestoreFailed
           : null,
-      emptyLabel: context.loc.swapRestoreNoSwaps,
-      actionableLabel: context.loc.swapRestoreActionable(state.actionableCount),
-      recoverableTitle: context.loc.swapRestoreRecoverableSection,
-      allTitle: context.loc.swapRestoreAllSection,
+      actionableCount: state.actionableCount,
       recoverable: [
         for (final swap in state.recoverableSwaps) _row(context, swap),
       ],
@@ -38,22 +33,15 @@ class SwapRestoreView extends StatelessWidget {
 
   SwapRestoreRowData _row(BuildContext context, RestorableSwap restorable) {
     final swap = restorable.swap;
-    final date = swap.createdAt.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    final day = '${date.year}-${two(date.month)}-${two(date.day)}';
     return SwapRestoreRowData(
       kind: switch (swap.kind) {
-        RestoredSwapKind.lightningSend =>
-          context.loc.swapRestoreKindLightningSend,
-        RestoredSwapKind.lightningReceive =>
-          context.loc.swapRestoreKindLightningReceive,
-        RestoredSwapKind.crossChain => context.loc.swapRestoreKindCrossChain,
+        RestoredSwapKind.lightningSend => SwapRestoreKind.lightningSend,
+        RestoredSwapKind.lightningReceive => SwapRestoreKind.lightningReceive,
+        RestoredSwapKind.crossChain => SwapRestoreKind.crossChain,
       },
       shortId: swap.id.length > 12 ? '${swap.id.substring(0, 12)}…' : swap.id,
-      detail: swap.amountSat > 0
-          ? '${FormatAmount.sats(swap.amountSat)} · $day'
-          : day,
-      completedLabel: context.loc.coreSwapsStatusCompleted,
+      amountSat: swap.amountSat,
+      date: swap.createdAt,
       onRescue: restorable.isRescuable
           ? () => SwapNavigation.openRescue(context, restorable)
           : null,

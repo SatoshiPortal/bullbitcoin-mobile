@@ -26,7 +26,6 @@ dependencies:
   intl: any
   bull_logger:
   bull_pricer:
-  label_editor:
   labels:
   material_ui: ^1.11.0
   meta: ^1.17.0
@@ -43,6 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^4.0.0
+  label_editor:
   mocktail: ^1.0.4
 
 flutter:

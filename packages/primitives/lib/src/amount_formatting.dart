@@ -3,6 +3,9 @@ import 'package:primitives/src/amount_conversions.dart';
 import 'package:primitives/src/bitcoin_unit.dart' show BitcoinUnit;
 
 class FormatAmount {
+  static String decimal(int value, {String? locale}) =>
+      NumberFormat.decimalPattern(locale).format(value);
+
   static String sats(int satsAmount, {String? locale}) {
     final currencyFormatter = NumberFormat.currency(
       locale: locale,
@@ -12,6 +15,12 @@ class FormatAmount {
     );
     return currencyFormatter.format(satsAmount);
   }
+
+  /// A percentage of up to two decimals in [locale], as swap settings show it.
+  static String percent(double percent, {required String locale}) =>
+      (NumberFormat.percentPattern(
+        locale,
+      )..maximumFractionDigits = 2).format(percent / 100);
 
   /// Unsigned magnitude for a review, with no unit or trailing BTC zeros.
   ///

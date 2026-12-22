@@ -13,14 +13,19 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: refreshFrameTheme(),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
         home: TransactionDetailsViewPage(
-          title: 'Pending',
+          title: const TransactionDetailsTitle.kind(.bitcoinPayment),
           fromHistory: false,
           busy: true,
           onRefresh: simulateAtlasRefresh,
           onClose: () {},
           rows: const [
-            TransactionDetailsTextRow(label: 'Status', value: 'Working'),
+            TransactionDetailsTextRow(
+              label: TransactionDetailsLabel.kind(.status),
+              value: 'Working',
+            ),
           ],
         ),
       ),

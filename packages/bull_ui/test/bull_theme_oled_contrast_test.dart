@@ -209,7 +209,6 @@ void main() {
       wrapTheme(
         AppThemeType.dark,
         ReceiveScaffoldPage(
-          title: 'Receive',
           onBack: () {},
           loading: true,
           networkSelection: const SizedBox.shrink(),

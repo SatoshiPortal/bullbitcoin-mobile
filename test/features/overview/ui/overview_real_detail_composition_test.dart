@@ -384,19 +384,19 @@ void main() {
           isA<ValueListenableBuilder<OverviewHomeState>>(),
         );
         expect(summaryIds, isEmpty);
-        final disclosure = tester.widget<WalletLiquidDisclosure>(
-          find.byType(WalletLiquidDisclosure),
-        );
         await tester.ensureVisible(link);
         await tester.tap(link);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        expect(find.text(disclosure.title), findsOneWidget);
+        expect(
+          find.text(context.loc.liquidRiskDisclosureTitle),
+          findsOneWidget,
+        );
         expect(
           tester
               .widget<BullDisclosureSheet>(find.byType(BullDisclosureSheet))
               .body,
-          disclosure.body,
+          context.loc.liquidRiskDisclosureBody,
         );
         router.pop();
         await tester.pump();

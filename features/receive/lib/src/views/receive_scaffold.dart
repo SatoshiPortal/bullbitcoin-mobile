@@ -3,7 +3,6 @@ import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_polling.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/src/domain/receive_wallet.dart';
 import 'package:receive/src/widgets/receive_network_selection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,7 +112,6 @@ class ReceiveScaffold extends StatelessWidget {
         );
       },
       child: ReceiveScaffoldPage(
-        title: context.loc.receiveTitle,
         onBack: onBack,
         loading: context.select((ReceiveBloc bloc) => bloc.state.creatingSwap),
         networkSelection: ReceiveNetworkSelection(

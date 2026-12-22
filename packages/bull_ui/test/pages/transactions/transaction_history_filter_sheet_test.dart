@@ -4,30 +4,25 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+typedef _K = TransactionHistoryFilterKind;
+
 const _walletTypes = {
-  'all': 'All',
-  'send': 'Send',
-  'receive': 'Receive',
-  'swap': 'Transfer',
-  'payjoin': 'Payjoin',
+  'all': _K.all,
+  'send': _K.send,
+  'receive': _K.receive,
+  'swap': _K.transfer,
+  'payjoin': _K.payjoin,
 };
 
 const _orderTypes = {
-  'sell': 'Sell',
-  'buy': 'Buy',
-  'withdraw': 'Withdraw',
-  'pay': 'Pay',
-  'funding': 'Funding',
-  'reward': 'Reward',
-  'refund': 'Refund',
+  'sell': _K.sell,
+  'buy': _K.buy,
+  'withdraw': _K.withdraw,
+  'pay': _K.pay,
+  'funding': _K.funding,
+  'reward': _K.reward,
+  'refund': _K.refund,
 };
-
-const _copy = (
-  title: 'Filters',
-  walletActivity: 'Wallet activity',
-  exchangeOrders: 'Exchange orders',
-  reset: 'Reset',
-);
 
 void main() {
   for (final width in [360.0, 402.0]) {
@@ -52,7 +47,6 @@ void main() {
                       all: 'all',
                       walletTypes: _walletTypes,
                       orderTypes: _orderTypes,
-                      copy: _copy,
                       onChanged: emissions.add,
                     );
                   },
@@ -165,8 +159,7 @@ void main() {
                   selected: const {},
                   all: 'all',
                   walletTypes: const {},
-                  orderTypes: {'all': 'All', ..._orderTypes},
-                  copy: _copy,
+                  orderTypes: {'all': _K.all, ..._orderTypes},
                   onChanged: emissions.add,
                 );
               },

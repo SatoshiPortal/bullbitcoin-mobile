@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages/activity/transaction_payment_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Sats;
 
@@ -39,15 +40,15 @@ final class TransactionPaymentStatusData {
   final BullPaymentDirection direction;
   final BullPaymentPhase phase;
   final BullPaymentProgress progress;
-  final String status;
-  final String? title;
-  final String? fallbackChipLabel;
-  final String? explanation;
+  final TransactionPaymentText status;
+  final TransactionPaymentText? title;
+  final TransactionPaymentText? fallbackChipLabel;
+  final TransactionPaymentText? explanation;
   final int? amountSat;
   final BullAmountSign? amountSign;
   final String? fiatEquivalent;
   final String? fiatAmount;
-  final String? amountQualifier;
+  final TransactionPaymentText? amountQualifier;
 
   /// A refund's own amount, independent of the original payment amount.
   final ({int sats, String? fiatEquivalent})? refundCredit;
@@ -72,7 +73,7 @@ class TransactionPaymentStatus extends StatelessWidget {
   Widget build(BuildContext context) => BullPaymentTransition(
     network: data.network,
     direction: data.direction,
-    title: data.title,
+    title: data.title?.resolve(context),
     headerBuilder: (context, title) => PreferredSize(
       // The toolbar band alone: below the safe inset, with no progress strip to
       // reserve (the details chrome adds its own AppBar bottom instead), so the
@@ -84,10 +85,10 @@ class TransactionPaymentStatus extends StatelessWidget {
     ),
     phase: data.phase,
     progress: data.progress,
-    status: data.status,
-    statusTag: data.status,
-    fallbackChipLabel: data.fallbackChipLabel,
-    explanation: data.explanation,
+    status: data.status.resolve(context),
+    statusTag: data.status.resolve(context),
+    fallbackChipLabel: data.fallbackChipLabel?.resolve(context),
+    explanation: data.explanation?.resolve(context),
     useStatusCaption: true,
     amount: switch (data.progress.refund) {
       BullPaymentRefund.done => switch (data.refundCredit) {
@@ -104,12 +105,12 @@ class TransactionPaymentStatus extends StatelessWidget {
           magnitude: Sats.fromInt(sats),
           sign: _sign,
           fiatEquivalent: data.fiatEquivalent,
-          qualifier: data.amountQualifier,
+          qualifier: data.amountQualifier?.resolve(context),
         ),
         (_, final fiat?) => _FiatStatusAmount(
           value: fiat,
           sign: _sign,
-          qualifier: data.amountQualifier,
+          qualifier: data.amountQualifier?.resolve(context),
         ),
         _ => null,
       },

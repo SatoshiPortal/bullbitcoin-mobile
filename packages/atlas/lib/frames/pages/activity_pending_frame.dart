@@ -1,124 +1,115 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
+import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 import 'package:primitives/primitives.dart';
 
-class ActivityPendingFrame extends StatefulWidget {
+/// A Bitcoin payment still in the mempool, as its fixed variants show it:
+/// the details, the details in the other unit, and the payment status.
+class ActivityPendingFrame extends StatelessWidget {
   const ActivityPendingFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
   @override
-  State<ActivityPendingFrame> createState() => _ActivityPendingFrameState();
-}
-
-class _ActivityPendingFrameState extends State<ActivityPendingFrame> {
-  static const _status = 'Pending in the mempool';
-  bool _showingStatus = false;
-  BitcoinUnit _unit = BitcoinUnit.sats;
-
-  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) {
-        void close() =>
-            AtlasLink.back(context, fallbackEntryId: 'activity-list');
-        final motion =
-            !MediaQuery.disableAnimationsOf(context) &&
-            !MediaQuery.reduceMotionOf(context);
-        final showingStatus = motion && _showingStatus;
-        return TransactionDetailsStatusSwitcher(
-          showingStatus: showingStatus,
-          statusTitle: 'Payment status',
-          loadingLabel: 'Loading details',
-          onClose: close,
-          statusData: motion
-              ? TransactionPaymentStatusData(
-                  network: .bitcoin,
-                  direction: .outgoing,
-                  phase: .sending,
-                  progress: BullPaymentProgress(
-                    steps: ['Signing', 'Broadcasted', 'Confirmed'],
-                    completed: 1,
-                    sentStep: 1,
-                    currentState: .broadcast,
-                  ),
-                  status: _status,
-                  amountSat: 125000,
-                )
-              : null,
-          detailsAction: (
-            label: 'View details',
-            onPressed: () => setPageState(() => _showingStatus = false),
-          ),
-          details: TransactionDetailsViewPage(
-            title: 'Bitcoin payment',
-            onClose: close,
-            fromHistory: false,
-            onRefresh: simulateAtlasRefresh,
-            hero: transactionDetailsBitcoinHero(
-              context,
-              sats: 125000,
-              unit: _unit,
-              sign: BullAmountSign.debit,
-              muted: false,
-              fiat: null,
-              status: null,
-              statusTone: BullStatusTone.neutral,
-              onToggleUnit: () => setPageState(
-                () => _unit = _unit == BitcoinUnit.sats
-                    ? BitcoinUnit.btc
-                    : BitcoinUnit.sats,
-              ),
-            ),
-            rows: [
-              activityIdentifier(
-                context,
-                'Transaction ID',
-                activitySampleTxId,
-                transactionId: true,
-                hasExplorer: false,
-              ),
-              const TransactionDetailsTextRow(
-                label: 'From wallet',
-                value: 'Secure Bitcoin',
-              ),
-              activityIdentifier(
-                context,
-                'Address',
-                activitySampleAddress,
-                transactionId: false,
-                hasExplorer: false,
-              ),
-              const TransactionDetailsTextRow(
-                label: 'Status',
-                value: _status,
-                tone: BullStatusTone.warning,
-              ),
-              activityNetworkFee(estimate: false),
-            ],
-            extras: const [
-              TransactionDetailsNotice(
-                message: 'Waiting for the transaction',
-                tone: BullNoticeTone.warning,
-              ),
-            ],
-            actions: [
-              if (motion)
-                (
-                  label: 'View status',
-                  onPressed: () => setPageState(() => _showingStatus = true),
+    entry: entry,
+    builder: (context) {
+      final view = activityDetailsState(
+        AtlasFixtureVariants.of(context, entry.id),
+      );
+      void change({bool? status, bool? otherUnit}) =>
+          AtlasFixtureVariants.select(
+            context,
+            entry.id,
+            activityDetailsVariant((
+              status: status ?? view.status,
+              otherUnit: otherUnit ?? view.otherUnit,
+              note: false,
+            )),
+          );
+      void close() => AtlasLink.back(context, fallbackEntryId: 'activity-list');
+      final motion =
+          !MediaQuery.disableAnimationsOf(context) &&
+          !MediaQuery.reduceMotionOf(context);
+      final showingStatus = motion && view.status;
+      return TransactionDetailsStatusSwitcher(
+        showingStatus: showingStatus,
+        onClose: close,
+        statusData: motion
+            ? TransactionPaymentStatusData(
+                network: .bitcoin,
+                direction: .outgoing,
+                phase: .sending,
+                progress: BullPaymentProgress(
+                  steps: ['Signing', 'Broadcasted', 'Confirmed'],
+                  completed: 1,
+                  sentStep: 1,
+                  currentState: .broadcast,
                 ),
-            ],
+                status: .word(.pendingMempool),
+                amountSat: 125000,
+              )
+            : null,
+        onViewDetails: () => change(status: false),
+        details: TransactionDetailsViewPage(
+          title: const .kind(.bitcoinPayment),
+          onClose: close,
+          fromHistory: false,
+          onRefresh: simulateAtlasRefresh,
+          hero: transactionDetailsBitcoinHero(
+            context,
+            sats: 125000,
+            unit: view.otherUnit ? BitcoinUnit.btc : BitcoinUnit.sats,
+            sign: BullAmountSign.debit,
+            muted: false,
+            fiat: null,
+            status: null,
+            statusTone: BullStatusTone.neutral,
+            onToggleUnit: () => change(otherUnit: !view.otherUnit),
           ),
-        );
-      },
-    ),
+          rows: [
+            activityIdentifier(
+              context,
+              const .kind(.transactionId),
+              activitySampleTxId,
+              transactionId: true,
+              hasExplorer: false,
+            ),
+            const TransactionDetailsTextRow(
+              label: .kind(.fromWallet),
+              value: 'Secure Bitcoin',
+            ),
+            activityIdentifier(
+              context,
+              const .kind(.address),
+              activitySampleAddress,
+              transactionId: false,
+              hasExplorer: false,
+            ),
+            TransactionDetailsTextRow(
+              label: const .kind(.status),
+              value: TransactionPaymentWord.pendingMempool.resolve(context),
+              tone: BullStatusTone.warning,
+            ),
+            activityNetworkFee(estimate: false),
+          ],
+          extras: const [
+            TransactionDetailsNotice(
+              messages: [.kind(.broadcastWaiting)],
+              tone: BullNoticeTone.warning,
+            ),
+          ],
+          actions: [
+            if (motion)
+              (kind: .viewStatus, onPressed: () => change(status: true)),
+          ],
+        ),
+      );
+    },
   );
 }

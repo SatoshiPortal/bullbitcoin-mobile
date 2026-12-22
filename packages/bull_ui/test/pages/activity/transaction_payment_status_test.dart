@@ -1,7 +1,10 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart'
-    show TransactionPaymentStatus, TransactionPaymentStatusData;
+    show
+        TransactionPaymentStatus,
+        TransactionPaymentStatusData,
+        TransactionPaymentText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -36,7 +39,7 @@ void main() {
                 steps: ['Broadcasted', 'Confirmed'],
                 completed: 2,
               ),
-              status: 'Confirmed',
+              status: const TransactionPaymentText.text('Confirmed'),
               amountSat: 100016,
               amountSign: BullAmountSign.debit,
               fiatEquivalent: '60.41 USD',

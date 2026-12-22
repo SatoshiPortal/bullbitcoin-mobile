@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Очаквана сума по сметката получател",
-  "paymentAmountRequestedNotReceived": "Поискана сума · не е получена",
-  "paymentAmountUnfunded": "Няма постъпили средства",
   "oopsSomethingWentWrong": "Опа! Нещо се обърка",
   "coreSwapsStatusPending": "В очакване",
   "@coreSwapsStatusPending": {
@@ -103,14 +100,6 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionStatusInProgress": "В процес",
-  "@transactionStatusInProgress": {
-    "description": "Status label for transactions in progress"
-  },
-  "transactionStatusPending": "В очакване",
-  "@transactionStatusPending": {
-    "description": "Status label for pending transactions"
-  },
   "transactionStatusSwapFailed": "Обмена се провали.",
   "@transactionStatusSwapFailed": {
     "description": "Status label for failed swaps"
@@ -131,10 +120,6 @@
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
   },
-  "transactionNoteHint": "Бележка",
-  "@transactionNoteHint": {
-    "description": "Hint text for note input field"
-  },
   "transactionLabelPreimage": "Предобраз",
   "@transactionLabelPreimage": {
     "description": "Label for preimage in Lightning swap details"
@@ -151,10 +136,6 @@
   "@transactionStatusTransferFailed": {
     "description": "Status label for failed transfers"
   },
-  "transactionFilterTransfer": "Обмен",
-  "@transactionFilterTransfer": {
-    "description": "Filter option to show only transfer/swap transactions"
-  },
   "transactionNetworkLightning": "Лайтнинг мрежа",
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
@@ -170,10 +151,6 @@
   "transactionStatusSwapExpired": "Обмяната е изтекла.",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
-  },
-  "transactionFilterBuy": "Купи",
-  "@transactionFilterBuy": {
-    "description": "Filter option to show only buy orders"
   },
   "transactionDetailLabelTransferStatus": "Състояние на прехвърлянето",
   "@transactionDetailLabelTransferStatus": {
@@ -207,17 +184,9 @@
   "@transactionSwapDescLnSendExpired": {
     "description": "Description for expired Lightning send swap"
   },
-  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
-  "@transactionSwapLiquidToBitcoin": {
-    "description": "Label for Liquid to Bitcoin swap"
-  },
   "transactionDetailLabelTransferId": "Идентификатор на прехвърлянето",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
-  },
-  "transactionFilterAll": "Всички",
-  "@transactionFilterAll": {
-    "description": "Filter option to show all transactions"
   },
   "transactionDetailLabelAmountReceived": "Получена сума",
   "@transactionDetailLabelAmountReceived": {
@@ -226,10 +195,6 @@
   "transactionLabelReceiveAmount": "Сума за получаване",
   "@transactionLabelReceiveAmount": {
     "description": "Label for receive amount in swap details"
-  },
-  "transactionDetailAccelerate": "Ускоряване",
-  "@transactionDetailAccelerate": {
-    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
   },
   "transactionSwapDescLnSendCompleted": "Плащането по Lightning е успешно изпратено! Вашият обмен вече е завършен.",
   "@transactionSwapDescLnSendCompleted": {
@@ -259,10 +224,6 @@
   "@transactionDetailLabelRefunded": {
     "description": "Label for refunded status"
   },
-  "transactionNoteAddTitle": "Добави бележка",
-  "@transactionNoteAddTitle": {
-    "description": "Title for add note dialog"
-  },
   "transactionDetailLabelCreatedAt": "Създадено на",
   "@transactionDetailLabelCreatedAt": {
     "description": "Label for creation time"
@@ -283,10 +244,6 @@
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
   },
-  "transactionFilterReceive": "Получаване",
-  "@transactionFilterReceive": {
-    "description": "Filter option to show only received transactions"
-  },
   "coreSwapsLnSendCompletedSuccess": "Обмяната е успешно завършена.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
@@ -298,10 +255,6 @@
   "transactionDetailLabelExchangeRate": "Курс на обмен",
   "@transactionDetailLabelExchangeRate": {
     "description": "Label for exchange rate"
-  },
-  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
-  "@transactionSwapBitcoinToLiquid": {
-    "description": "Label for Bitcoin to Liquid swap"
   },
   "transactionDetailLabelToWallet": "Към портфейла",
   "@transactionDetailLabelToWallet": {
@@ -338,10 +291,6 @@
   "transactionSwapDescChainCompleted": "Вашият обмен е успешно завършен! Средствата вече трябва да са налични във вашия портфейл.",
   "@transactionSwapDescChainCompleted": {
     "description": "Description for completed chain swap"
-  },
-  "transactionFilterPayjoin": "Payjoin",
-  "@transactionFilterPayjoin": {
-    "description": "Filter option to show only payjoin transactions"
   },
   "retry": "Повтори",
   "@retry": {
@@ -387,10 +336,6 @@
   "@coreSwapsChainFailed": {
     "description": "Status message for failed chain swap"
   },
-  "transactionDetailAddNote": "Добави бележка",
-  "@transactionDetailAddNote": {
-    "description": "Button label to add a note to a transaction"
-  },
   "transactionDetailLabelPayinMethod": "Метод на плащане",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
@@ -423,12 +368,7 @@
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
-  "transactionHistoryTitle": "История на транзакциите",
   "exportTransactionsDescription": "Експортирайте всички транзакции на вашия портфейл (Bitcoin, Liquid, Lightning и суапове) като CSV файл. По избор филтрирайте по период.",
-  "exportTransactionsStartDate": "Начална дата",
-  "exportTransactionsEndDate": "Крайна дата",
-  "exportTransactionsAnyDate": "Всяка",
-  "exportTransactionsButton": "Експортирай CSV",
   "exportTransactionsSuccess": "Транзакциите са експортирани успешно",
   "exportTransactionsEmpty": "Няма транзакции за експорт в избрания период",
   "exportTransactionsError": "Неуспешно експортиране на транзакциите",
@@ -474,10 +414,6 @@
   "transactionDetailLabelPayoutMethod": "Метод за изплащане",
   "@transactionDetailLabelPayoutMethod": {
     "description": "Label for payout method"
-  },
-  "transactionFilterSell": "Продай",
-  "@transactionFilterSell": {
-    "description": "Filter option to show only sell orders"
   },
   "transactionSwapInfoChainDelay": "Обмените по веригата може да отнемат известно време за завършване поради времето за потвърждение в блокчейна.",
   "@transactionSwapInfoChainDelay": {
@@ -568,14 +504,6 @@
   "@transactionDetailLabelOrderStatus": {
     "description": "Label for order status"
   },
-  "transactionFilterSend": "Изпрати",
-  "@transactionFilterSend": {
-    "description": "Filter option to show only sent transactions"
-  },
-  "transactionDetailTitle": "Детайли на транзакцията",
-  "@transactionDetailTitle": {
-    "description": "Title for transaction details screen"
-  },
   "transactionDetailLabelSwapId": "ID за размяна",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
@@ -594,9 +522,7 @@
   "viewerCopyLink": "Копиране на връзка",
   "recipientsTypeInteracEmail": "Паричен превод по имейл",
   "coreSwapsStatusRefunded": "Възстановено",
-  "payViewReceipt": "Виж разписката",
   "transactionFilterWithdraw": "Тегления",
-  "transactionFilterPay": "Плащане",
   "transactionFilterFunding": "Захранване",
   "transactionFilterReward": "Награда",
   "transactionFilterRefund": "Възстановяване",
@@ -632,39 +558,6 @@
   "transactionLabelLimitReached": "Можете да имате най-много 10 етикета.",
   "copiedToClipboard": "Копирано в клипборда",
   "transactionListExchangeOrdersUnavailable": "Поръчките от борсата не можаха да бъдат заредени.",
-  "paymentTitleBuy": "Купи",
-  "paymentTitleSell": "Продай",
-  "paymentTitlePay": "Плащане",
-  "txDetailsTransfer": "Подробности за прехвърлянето",
-  "txDetailsTransferRefunded": "Прехвърлянето е възстановено",
-  "txDetailsRefund": "Възстановяване",
-  "txDetailsLightningReceive": "Получаване през Lightning",
-  "txDetailsShare": "Споделяне",
-  "txDetailsCopy": "Копирай",
-  "txDetailsSave": "Запазване",
-  "txDetailsLoading": "Зарежда се",
-  "txDetailsLightningInvoice": "Lightning фактура",
-  "txDetailsTotalFees": "Общи такси",
-  "txDetailsStatusTitle": "Състояние на трансакцията",
-  "txDetailsDate": "Дата",
-  "txDetailsBitcoinPayment": "Плащане с биткойн",
-  "txDetailsLiquidPayment": "Плащане през Liquid",
-  "txDetailsIncomingPayment": "Входящо плащане",
-  "txDetailsSent": "Изпратено",
-  "txDetailsReceived": "Получено",
-  "txDetailsLightningPayment": "Плащане през Lightning",
-  "txDetailsSentViaLightning": "Изпратено през Lightning",
-  "txDetailsPayjoinRequest": "Заявка за Payjoin",
-  "txDetailsPayjoinPaused": "Payjoin е на пауза",
-  "txDetailsPayjoinExpired": "Заявката за Payjoin изтече",
-  "txDetailsPayjoinSent": "Изпратено с Payjoin",
-  "txDetailsPayjoinReceived": "Получено с Payjoin",
-  "txDetailsBitcoinPurchase": "Покупка на биткойн",
-  "txDetailsBitcoinBuyExpired": "Срокът за покупката на биткойн изтече",
-  "txDetailsBoughtBitcoin": "Купен биткойн",
-  "txDetailsBitcoinSale": "Продажба на биткойн",
-  "txDetailsSoldBitcoin": "Продаден биткойн",
-  "txDetailsExchangeOrder": "Поръчка в борсата",
   "txDetailsExpectedCredit": "Очаквано постъпление",
   "txDetailsDestinationCredit": "Постъпило в целевия портфейл",
   "txDetailsDestinationQuoteRefundPending": "Първоначална оферта за получаване · Предстои възстановяване",
@@ -674,37 +567,5 @@
   "txDetailsRequested": "Заявена сума",
   "txDetailsRequestExpired": "Заявена сума · Срокът изтече, не е получена",
   "txDetailsNotFundedExpired": "Нефинансирана · Срокът изтече",
-  "txDetailsPayWith": "Плащане с",
-  "txDetailsRetryClaim": "Повторен опит за получаване",
-  "txDetailsRetryRefund": "Повторен опит за възстановяване",
-  "txDetailsAskAboutOrder": "Попитайте за тази поръчка",
-  "txDetailsPayjoinUri": "URI за Payjoin",
-  "txDetailsOrderId": "Идентификатор на поръчка",
-  "txDetailsFeeDetails": "Подробности за таксите",
-  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
-  "txDetailsRefundNetworkFee": "Мрежова такса за възстановяване",
-  "txDetailsRefundFeeExplanation": "За възстановяването са платени само мрежовите такси за заключване и възстановяване.",
-  "txDetailsDestinationQuote": "Първоначална оферта за получаване",
-  "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
-  "txDetailsFromWallet": "От {wallet}",
-  "txDetailsOriginalFunding": "Първоначално финансиране",
-  "txDetailsRecipientAmount": "Сума за получателя",
-  "txDetailsFees": "Такси",
-  "txDetailsEstimatedTotalFees": "Прогнозни общи такси",
-  "txDetailsTotalDebit": "Обща сума за дебитиране",
-  "txDetailsNetworkFee": "Такси за мрежата",
-  "txDetailsLockupAmount": "Заключена сума",
-  "txDetailsUnconfidentialAddress": "Неконфиденциален адрес",
-  "txDetailsFeeAdjustment": "Корекция на таксите",
-  "activityTitle": "Активност",
-  "activityFilters": "Филтри",
-  "activityWallet": "Активност на портфейла",
-  "activityOrders": "Поръчки за обмен",
-  "activityEmptyTitle": "Все още няма активност",
-  "activityEmptyBody": "Тук ще се показват плащанията, които изпращаш и получаваш, както и поръчките ти за обмен.",
-  "activityNoMatches": "Няма транзакции, които отговарят на този филтър.",
-  "activityReset": "Нулиране",
-  "activityApply": "Приложи",
-  "activityReceive": "Получаване",
-  "activityExchangeRail": "Борса"
+  "activityApply": "Приложи"
 }

@@ -12,21 +12,7 @@ TransactionHistoryPage _page({
   bool hasActivity = false,
   String? errorMessage,
 }) => TransactionHistoryPage(
-  title: 'Activity',
-  filterLabel: 'Filters',
-  loadingMessage: 'Loading transactions…',
-  pendingLabel: 'Pending',
-  todayLabel: 'Today',
-  yesterdayLabel: 'Yesterday',
-  emptyMessage: 'No matches',
-  empty: (
-    title: 'No activity yet',
-    description: 'Activity appears here',
-    receiveLabel: 'Receive',
-    buyLabel: 'Buy Bitcoin',
-    onReceive: () {},
-    onBuy: () {},
-  ),
+  empty: (onReceive: () {}, onBuy: () {}),
   hasActivity: hasActivity,
   isFilterActive: hasActivity,
   itemsByDay: itemsByDay,
@@ -103,7 +89,7 @@ void main() {
       await tester.pumpWidget(
         wrapWithTheme(_page(itemsByDay: const {}, hasActivity: true)),
       );
-      expect(find.text('No matches'), findsOneWidget);
+      expect(find.text('No transactions match this filter.'), findsOneWidget);
       expect(find.byTooltip('Filters'), findsOneWidget);
       expect(find.text('No activity yet'), findsNothing);
       expect(find.text('Receive'), findsNothing);
@@ -130,21 +116,7 @@ void main() {
           ),
           writeUnit: (_) async => false,
           child: TransactionHistoryPage(
-            title: 'Activity',
-            filterLabel: 'Filters',
-            loadingMessage: 'Loading transactions…',
-            pendingLabel: 'Pending',
-            todayLabel: 'Today',
-            yesterdayLabel: 'Yesterday',
-            emptyMessage: 'No matches',
-            empty: (
-              title: 'No activity yet',
-              description: 'Activity appears here',
-              receiveLabel: 'Receive',
-              buyLabel: 'Buy Bitcoin',
-              onReceive: () {},
-              onBuy: () {},
-            ),
+            empty: (onReceive: () {}, onBuy: () {}),
             hasActivity: true,
             isFilterActive: true,
             itemsByDay: {

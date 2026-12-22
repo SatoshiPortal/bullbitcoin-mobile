@@ -23,6 +23,11 @@ const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
 const _showPsbtView =
     'features/signers/lib/src/psbt_flow/show_psbt/show_psbt_view.dart';
+const _swapFeature = 'features/swap/lib/src/swap_feature.dart';
+const _transactionsNavigation =
+    'features/transactions/lib/src/transactions_navigation.dart';
+const _receiveNetworkSelection =
+    'features/receive/lib/src/widgets/receive_network_selection.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -122,6 +127,26 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     owner: 'onReceive',
     call: 'pushNamed',
   ),
+  AtlasNavigationAction.openSwapRestore: (
+    file: _swapFeature,
+    owner: 'openRestore',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSwapRescue: (
+    file: _swapFeature,
+    owner: 'openRescue',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openAutoSwapEditor: (
+    file: _swapFeature,
+    owner: 'openAutoSwapEditor',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.confirmSwap: (
+    file: 'features/swap/lib/src/swap_router.dart',
+    owner: 'listener',
+    call: 'pushNamed',
+  ),
   AtlasNavigationAction.nameView: (
     file: _viewsView,
     owner: '_askName',
@@ -143,6 +168,56 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     file: _showPsbtView,
     owner: 'build',
     call: 'instructions',
+  ),
+  AtlasNavigationAction.openTransactionDetails: (
+    file: _transactionsNavigation,
+    owner: '_openWalletDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openOrderDetails: (
+    file: _transactionsNavigation,
+    owner: '_openOrderDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.askAboutOrder: (
+    file: 'features/bull_exchange/lib/src/support_chat/exchange_support_chat_navigation.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceive: (
+    file: 'features/receive/lib/routes.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openBuy: (
+    file: 'lib/locator.dart',
+    owner: 'openBuy',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceiveBitcoin: (
+    file: _receiveNetworkSelection,
+    owner: '_openBitcoin',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLightning: (
+    file: _receiveNetworkSelection,
+    owner: '_openLightning',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.openReceiveLiquid: (
+    file: _receiveNetworkSelection,
+    owner: '_openLiquid',
+    call: 'replaceNamed',
+  ),
+  AtlasNavigationAction.continueReceiveLightning: (
+    file: 'features/receive/lib/src/receive_router.dart',
+    owner: 'onContinueNavigation',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceivePayjoinSettings: (
+    file: 'lib/locator.dart',
+    owner: 'openPayjoinSettings',
+    call: 'pushNamed',
   ),
 };
 
@@ -209,20 +284,68 @@ bool _appSource(String relative) {
       ].any(relative.endsWith);
 }
 
+/// The `static const` strings of the app, by `Owner.name`: a route named
+/// through one is as static as a literal.
+final _staticStrings = <String, String>{};
+
 final class _Calls extends RecursiveAstVisitor<void> {
   final String file;
   final CompilationUnit unit;
   final List<_Site> sites;
-  final Map<String, List<Set<String>>> enums;
+  final Map<String, List<Map<String, String?>>> enums;
+  final Map<String, String> constants;
 
-  _Calls(this.file, this.unit, this.sites, this.enums);
+  _Calls(this.file, this.unit, this.sites, this.enums, [Map<String, String>? c])
+    : constants = c ?? {};
+
+  @override
+  void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
+    if (node.variables.isConst) {
+      for (final variable in node.variables.variables) {
+        if (variable.initializer case final StringLiteral literal) {
+          final value = literal.stringValue;
+          if (value != null) constants[variable.name.lexeme] = value;
+        }
+      }
+    }
+    super.visitTopLevelVariableDeclaration(node);
+  }
 
   @override
   void visitEnumDeclaration(EnumDeclaration node) {
+    // A constant also records its `routeName` when the enum declares that
+    // field, which is the first string passed to the constant.
+    final hasRouteName = node.body.members.any(
+      (member) =>
+          member is FieldDeclaration &&
+          member.fields.variables.any(
+            (variable) => variable.name.lexeme == 'routeName',
+          ),
+    );
     (enums[node.namePart.typeName.lexeme] ??= []).add({
-      for (final constant in node.body.constants) constant.name.lexeme,
+      for (final constant in node.body.constants)
+        constant.name.lexeme: hasRouteName
+            ? switch (constant.arguments?.argumentList.arguments.firstOrNull) {
+                final StringLiteral literal => literal.stringValue,
+                _ => null,
+              }
+            : null,
     });
     super.visitEnumDeclaration(node);
+  }
+
+  @override
+  void visitFieldDeclaration(FieldDeclaration node) {
+    final owner = node.parent?.parent;
+    if (node.isStatic && node.fields.isConst && owner is ClassDeclaration) {
+      for (final variable in node.fields.variables) {
+        if (variable.initializer case StringLiteral(:final stringValue?)) {
+          _staticStrings['${owner.namePart.typeName.lexeme}.${variable.name.lexeme}'] =
+              stringValue;
+        }
+      }
+    }
+    super.visitFieldDeclaration(node);
   }
 
   @override
@@ -311,23 +434,45 @@ AtlasNavigationEdge resolveAtlasRouteTarget({
   return (kind: kind, status: AtlasNavigationStatus.resolved, target: entry.id);
 }
 
-String? _staticName(Expression? target, Map<String, List<Set<String>>> enums) {
+String? _staticName(
+  Expression? target,
+  Map<String, List<Map<String, String?>>> enums,
+  Map<String, String> constants,
+  List<String> owners,
+) {
   if (target is StringLiteral) return target.stringValue;
+  // A route name held by a constant of the same library is as static as a
+  // literal, and the app declares its swap route names that way.
+  if (target is SimpleIdentifier) {
+    final constant = constants[target.name];
+    if (constant != null) return constant;
+  }
   final source = target?.toSource();
   if (source == null) return null;
-  final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.name$').firstMatch(source);
+  if (target is Identifier) {
+    final named = _staticStrings[source];
+    if (named != null) return named;
+    for (final owner in owners) {
+      final inOwner = _staticStrings['$owner.$source'];
+      if (inOwner != null) return inOwner;
+    }
+  }
+  final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.(name|routeName)$')
+      .firstMatch(source);
   if (match == null) return null;
-  final candidates = enums[match[1]];
   final value = match[2];
-  return candidates?.length == 1 && candidates?.single.contains(value) == true
-      ? value
-      : null;
+  return switch (enums[match[1]]) {
+    [final constants] when constants.containsKey(value) =>
+      match[3] == 'name' ? value : constants[value],
+    _ => null,
+  };
 }
 
 AtlasNavigationEdge _resolve(
   _Site site,
   List<_Site> sites,
-  Map<String, List<Set<String>>> enums,
+  Map<String, List<Map<String, String?>>> enums,
+  Map<String, Map<String, String>> constants,
   List<AtlasRouteEntry> routes,
   List<AtlasManifestEntry> entries,
 ) {
@@ -360,14 +505,23 @@ AtlasNavigationEdge _resolve(
   }
   if (!_routeMethods.contains(site.method)) return _notFramed;
   final named = site.method.endsWith('Named');
-  final target = _staticName(site.target, enums);
+  final target = _staticName(
+    site.target,
+    enums,
+    constants[site.file] ?? {},
+    site.owners,
+  );
   if (target == null) return _unresolved;
   return resolveAtlasRouteTarget(
     target: target,
     named: named,
-    kind: site.method.startsWith('push') && !site.method.contains('Replacement')
-        ? AtlasNavigationKind.push
-        : AtlasNavigationKind.replace,
+    kind: switch (site.method) {
+      'go' || 'goNamed' => AtlasNavigationKind.go,
+      final method
+          when method.startsWith('push') && !method.contains('Replacement') =>
+        AtlasNavigationKind.push,
+      _ => AtlasNavigationKind.replace,
+    },
     routes: routes,
     entries: entries,
   );
@@ -405,7 +559,8 @@ String buildAtlasNavigation({void Function(String)? report}) {
   final routes = scanRouteTable();
   final entries = loadAtlasManifest(atlasManifestPath).entries;
   final sites = <_Site>[];
-  final enums = <String, List<Set<String>>>{};
+  final enums = <String, List<Map<String, String?>>>{};
+  final constants = <String, Map<String, String>>{};
   final sources = [
     for (final source in routeRoots)
       for (final entity in Directory(
@@ -419,11 +574,11 @@ String buildAtlasNavigation({void Function(String)? report}) {
       content: File(p.join(root, file)).readAsStringSync(),
       path: file,
     ).unit;
-    unit.accept(_Calls(file, unit, sites, enums));
+    unit.accept(_Calls(file, unit, sites, enums, constants[file] = {}));
   }
   final bySite = {
     for (final site in sites)
-      site: _resolve(site, sites, enums, routes, entries),
+      site: _resolve(site, sites, enums, constants, routes, entries),
   };
   final output = StringBuffer('''
 // Generated by make atlas-graph. Do not edit.

@@ -1,53 +1,61 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/pages/move/swap_restore_page.dart' show SwapRestoreKind;
+import 'package:primitives/primitives.dart' show FormatAmount, FormatDate;
+
+enum SwapRescueWarningKind { shortLockup, unverifiedLockup }
+
+typedef SwapRescueWalletOption = ({String value, String name});
 
 typedef SwapRescueDetails = ({
-  ({String label, String value}) created,
-  ({String label, String value, String copiedMessage}) identifier,
-  ({String label, String value}) type,
-  ({String label, String value}) status,
-  ({String label, String value})? providerLockup,
-  ({String label, String value})? ownLockup,
-  ({String label, String value}) route,
+  DateTime createdAt,
+  String id,
+  SwapRestoreKind kind,
+  bool isRescuable,
+  int? providerLockupSats,
+  int? ownLockupSats,
+  String route,
 });
 
 class SwapRescuePage extends StatelessWidget {
-  final String title;
   final VoidCallback onBack;
   final SwapRescueDetails details;
-  final ({String title, String description})? warning;
-  final String walletLabel;
-  final String walletHint;
-  final List<({String value, String label})> wallets;
+  final SwapRescueWarningKind? warning;
+  final List<SwapRescueWalletOption> wallets;
   final String? wallet;
   final ValueChanged<String> onWalletChanged;
-  final ({String label, VoidCallback onPressed})? retry;
-  final String rescueLabel;
+  final VoidCallback? onRetry;
   final VoidCallback? onRescue;
   final Widget? hero;
 
   const SwapRescuePage({
     super.key,
-    required this.title,
     required this.onBack,
     required this.details,
     this.warning,
-    required this.walletLabel,
-    required this.walletHint,
     required this.wallets,
     this.wallet,
     required this.onWalletChanged,
-    this.retry,
-    required this.rescueLabel,
+    this.onRetry,
     this.onRescue,
     this.hero,
   });
 
   @override
   Widget build(BuildContext context) {
-    final retry = this.retry;
+    final copy = BullUiLocalizations.of(context);
+    final isCrossChain = details.kind == SwapRestoreKind.crossChain;
+    final kindLabel = switch (details.kind) {
+      SwapRestoreKind.lightningSend => copy.swapRestoreKindLightningSend,
+      SwapRestoreKind.lightningReceive => copy.swapRestoreKindLightningReceive,
+      SwapRestoreKind.crossChain => copy.swapRestoreKindCrossChain,
+    };
+    final rescueLabel = warning != null
+        ? copy.swapRescueAnywayButton
+        : copy.swapRescueButton;
     final rescue = BullStackAction(label: rescueLabel, onPressed: onRescue);
+    final retry = onRetry;
     return BullPageShell(
-      title: title,
+      title: copy.swapRescueTitle,
       onBack: onBack,
       body: Column(
         crossAxisAlignment: .stretch,
@@ -56,43 +64,71 @@ class SwapRescuePage extends StatelessWidget {
           BullDetailsTable(
             framed: false,
             items: [
-              _row(details.created, singleLine: true),
+              _row(
+                copy.swapRescueCreatedLabel,
+                FormatDate.dayAndMinute(details.createdAt),
+                singleLine: true,
+              ),
               BullDetailsTableItem(
-                label: details.identifier.label,
+                label: isCrossChain
+                    ? copy.swapRescueTransferId
+                    : copy.swapRescueIdLabel,
                 mutedLabel: true,
                 singleLineLabel: true,
                 displayWidget: BullCopyValue(
-                  value: details.identifier.value,
-                  text: bullShortIdentifier(details.identifier.value),
+                  value: details.id,
+                  text: bullShortIdentifier(details.id),
                   textAlign: TextAlign.end,
-                  copiedMessage: details.identifier.copiedMessage,
+                  copiedMessage: copy.copiedToClipboard,
                 ),
               ),
-              _row(details.type),
-              _row(details.status),
-              if (details.providerLockup case final row?) _row(row),
-              if (details.ownLockup case final row?) _row(row),
-              _row(details.route),
+              _row(copy.swapRescueTypeLabel, kindLabel),
+              _row(
+                isCrossChain
+                    ? copy.swapRescueTransferStatus
+                    : copy.swapRescueStatusLabel,
+                details.isRescuable
+                    ? copy.coreSwapsStatusPending
+                    : copy.coreSwapsStatusCompleted,
+              ),
+              if (details.providerLockupSats case final sats?)
+                _row(
+                  copy.swapRescueProviderLockupLabel,
+                  _lockup(context, sats),
+                ),
+              if (details.ownLockupSats case final sats?)
+                _row(copy.swapRescueOwnLockupLabel, _lockup(context, sats)),
+              _row(copy.swapRescueRouteLabel, details.route),
             ],
           ),
-          if (warning case final warning?) ...[
+          if (warning case final warningKind?) ...[
             const Gap(BullSpacing.md),
             BullNotice(
-              title: warning.title,
-              body: warning.description,
+              title: switch (warningKind) {
+                SwapRescueWarningKind.shortLockup =>
+                  copy.swapRescueShortLockupWarning,
+                SwapRescueWarningKind.unverifiedLockup =>
+                  copy.swapRescueUnverifiedLockupWarning,
+              },
+              body: switch (warningKind) {
+                SwapRescueWarningKind.shortLockup =>
+                  copy.swapRescueShortLockupWarningDescription,
+                SwapRescueWarningKind.unverifiedLockup =>
+                  copy.swapRescueUnverifiedLockupWarningDescription,
+              },
               tone: BullNoticeTone.warning,
               tinted: true,
             ),
           ],
           const Gap(BullSpacing.lg),
-          Text(walletLabel, style: context.bullType.body),
+          Text(copy.swapRescueWalletLabel, style: context.bullType.body),
           const Gap(BullSpacing.xs),
           BullDropdown<String>(
             value: wallet,
-            hint: walletHint,
+            hint: copy.swapRescueWalletHint,
             items: [
               for (final wallet in wallets)
-                BullPickerItem(value: wallet.value, label: wallet.label),
+                BullPickerItem(value: wallet.value, label: wallet.name),
             ],
             onChanged: onWalletChanged,
           ),
@@ -101,18 +137,31 @@ class SwapRescuePage extends StatelessWidget {
       footer: BullActionStack(
         primary: retry == null
             ? rescue
-            : BullStackAction(label: retry.label, onPressed: retry.onPressed),
+            : BullStackAction(
+                label: copy.swapRescueRetryLockup,
+                onPressed: retry,
+              ),
         secondary: [if (retry != null) rescue],
       ),
     );
   }
 
+  String _lockup(BuildContext context, int sats) {
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    return preferences == null ||
+            !preferences.isReady ||
+            preferences.hideAmounts
+        ? BullUiLocalizations.of(context).amountHidden
+        : FormatAmount.sats(sats);
+  }
+
   BullDetailsTableItem _row(
-    ({String label, String value}) row, {
+    String label,
+    String value, {
     bool singleLine = false,
   }) => BullDetailsTableItem(
-    label: row.label,
-    displayValue: row.value,
+    label: label,
+    displayValue: value,
     mutedLabel: true,
     singleLineLabel: singleLine,
   );

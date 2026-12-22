@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
-import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/widgets/exchange_orders_notice.dart';
 import 'package:transactions/src/widgets/ongoing_swaps.dart';
@@ -45,22 +44,22 @@ class _TransactionsViewState extends State<TransactionsView> {
     BuildContext context,
     TransactionsCubit cubit,
   ) async {
-    final loc = context.loc;
     final state = cubit.state;
-    String label(TransactionsFilter filter) => switch (filter) {
-      .all => loc.transactionFilterAll,
-      .send => loc.transactionFilterSend,
-      .receive => loc.transactionFilterReceive,
-      .swap => loc.transactionFilterTransfer,
-      .payjoin => loc.transactionFilterPayjoin,
-      .sell => loc.transactionFilterSell,
-      .buy => loc.transactionFilterBuy,
-      .withdraw => loc.transactionFilterWithdraw,
-      .pay => loc.transactionFilterPay,
-      .funding => loc.transactionFilterFunding,
-      .reward => loc.transactionFilterReward,
-      .refund => loc.transactionFilterRefund,
-    };
+    TransactionHistoryFilterKind kind(TransactionsFilter filter) =>
+        switch (filter) {
+          .all => .all,
+          .send => .send,
+          .receive => .receive,
+          .swap => .transfer,
+          .payjoin => .payjoin,
+          .sell => .sell,
+          .buy => .buy,
+          .withdraw => .withdraw,
+          .pay => .pay,
+          .funding => .funding,
+          .reward => .reward,
+          .refund => .refund,
+        };
     await TransactionHistoryFilterSheet.show<TransactionsFilter>(
       context: context,
       selected: state.filters,
@@ -68,20 +67,13 @@ class _TransactionsViewState extends State<TransactionsView> {
       walletTypes: {
         if (!state.exchangeOnly)
           for (final filter in TransactionsFilter.walletTypes)
-            filter: label(filter),
+            filter: kind(filter),
       },
       orderTypes: {
-        if (state.exchangeOnly)
-          TransactionsFilter.all: loc.transactionFilterAll,
+        if (state.exchangeOnly) TransactionsFilter.all: .all,
         for (final filter in TransactionsFilter.orderTypes)
-          filter: label(filter),
+          filter: kind(filter),
       },
-      copy: (
-        title: loc.activityFilters,
-        walletActivity: loc.activityWallet,
-        exchangeOrders: loc.activityOrders,
-        reset: loc.activityReset,
-      ),
       onChanged: cubit.setFilters,
     );
   }
@@ -172,7 +164,6 @@ class _TransactionsViewState extends State<TransactionsView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<TransactionsCubit>();
     final state = cubit.state;
-    final loc = context.loc;
     final failure = state.failure?.toTranslated(context);
     final txsByDay = state.filteredTransactionsByDay;
     final ongoingSwaps = state.ongoingSwaps;
@@ -181,20 +172,7 @@ class _TransactionsViewState extends State<TransactionsView> {
         state.isAll || state.filters.contains(TransactionsFilter.swap);
 
     return TransactionHistoryPage(
-      title: loc.activityTitle,
-      filterLabel: loc.activityFilters,
-      loadingMessage: loc.transactionListLoadingTransactions,
-      pendingLabel: loc.transactionListPending,
-      todayLabel: loc.transactionListToday,
-      yesterdayLabel: loc.transactionListYesterday,
-      emptyMessage: state.isAll
-          ? loc.transactionListNoTransactions
-          : loc.activityNoMatches,
       empty: (
-        title: loc.activityEmptyTitle,
-        description: loc.activityEmptyBody,
-        receiveLabel: loc.activityReceive,
-        buyLabel: loc.buyTitle,
         onReceive: () => widget.openReceive(context),
         onBuy: () => widget.openBuy(context),
       ),

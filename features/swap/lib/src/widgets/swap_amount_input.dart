@@ -1,4 +1,3 @@
-import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -6,13 +5,8 @@ import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SwapAmountInput extends StatelessWidget {
-  const SwapAmountInput({
-    super.key,
-    required this.amountController,
-    required this.focusNode,
-  });
+  const SwapAmountInput({super.key, required this.focusNode});
 
-  final TextEditingController amountController;
   final FocusNode focusNode;
 
   @override
@@ -20,19 +14,19 @@ class SwapAmountInput extends StatelessWidget {
     final state = context.watch<TransferBloc>().state;
     final limits = state.swapLimits;
     final max = state.maxAmountSat;
-    final error = switch (state.amountValidationError) {
+    final SwapAmountError? error = switch (state.amountValidationError) {
       AmountValidationError.minimum when limits != null =>
-        context.swapCopyForLocale.swapErrorAmountBelowMinimum('${limits.min}'),
+        SwapAmountBelowMinimum(limits.min),
       AmountValidationError.maximum when limits != null =>
-        context.swapCopyForLocale.swapErrorAmountAboveMaximum('${limits.max}'),
+        SwapAmountAboveMaximum(limits.max),
       _ =>
         state.isInsufficientBalance
-            ? context.swapCopyForLocale.swapInsufficientFunds
+            ? const SwapAmountInsufficientFunds()
             : null,
     };
     return SwapAmountField(
       canonicalUnit: state.bitcoinUnit,
-      amountController: amountController,
+      inputText: state.amount,
       focusNode: focusNode,
       readOnly: state.continueClicked || state.isCreatingSwap,
       defaultCurrencyCode: state.fiatCurrencyCode,

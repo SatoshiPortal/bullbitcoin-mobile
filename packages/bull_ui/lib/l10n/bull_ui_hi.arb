@@ -244,7 +244,7 @@
   "@sendCoinControl": {
     "description": "Feature to manually select UTXOs"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 चयनित} other{{count} चयनित}}",
+  "coinsSelectedCount": "{count, plural, one{{count} चयनित} other{{count} चयनित}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -916,8 +916,552 @@
   "silentDurationWeeks": "{count, plural, one{{count} सप्ताह} other{{count} सप्ताह}}",
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
+  "receiveTitle": "प्राप्त करें",
+  "@receiveTitle": {
+    "description": "Main screen title for receive feature"
+  },
+  "receiveBitcoin": "Bitcoin",
+  "@receiveBitcoin": {
+    "description": "Label for receiving Bitcoin on the base layer"
+  },
+  "receiveLightning": "Lightning",
+  "@receiveLightning": {
+    "description": "Label for receiving Bitcoin via Lightning Network"
+  },
+  "receiveLiquid": "Liquid",
+  "@receiveLiquid": {
+    "description": "Label for receiving Bitcoin via Liquid Network"
+  },
+  "receiveAmountPrompt": "आप कितना प्राप्त करना चाहते हैं?",
+  "receiveContinue": "जारी रखें",
+  "@receiveContinue": {
+    "description": "Button label for continuing in the receive flow"
+  },
+  "receiveMoreOptions": "अधिक विकल्प",
+  "receiveNewAddress": "नया पता",
+  "@receiveNewAddress": {
+    "description": "Button label for generating a new receive address"
+  },
+  "receiveAddressNumber": "पता #{index}",
+  "receiveAddAmount": "राशि जोड़ें",
+  "receiveEdit": "संपादित करें",
+  "receiveRequestAmount": "राशि का अनुरोध करें",
+  "receiveDone": "हो गया",
+  "receiveQrCode": "QR कोड",
+  "receiveAddress": "प्राप्ति पता",
+  "@receiveAddress": {
+    "description": "Label for generated address"
+  },
+  "closeDialogButton": "बंद",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "invoiceViewerTitle": "चालान",
+  "receiveCopyAddress": "पता कॉपी करें",
+  "receiveCopyInvoice": "इनवॉइस कॉपी करें",
+  "detailsShare": "शेयर करें",
+  "detailsViewInExplorer": "एक्सप्लोरर में देखें",
+  "receiveTotalFee": "कुल शुल्क",
+  "@receiveTotalFee": {
+    "description": "Label for the total fee in a receive transaction"
+  },
+  "receiveTransferFee": "स्वैप शुल्क",
+  "@receiveTransferFee": {
+    "description": "Label for the transfer fee in a receive transaction"
+  },
+  "receiveSendNetworkFee": "नेटवर्क भेजने का शुल्क",
+  "@receiveSendNetworkFee": {
+    "description": "Label for the network fee on the sending network in a swap transaction"
+  },
+  "receiveNetworkFee": "नेटवर्क शुल्क",
+  "@receiveNetworkFee": {
+    "description": "Label for the network fee in a receive transaction"
+  },
+  "receiveServerNetworkFees": "सर्वर नेटवर्क शुल्क",
+  "@receiveServerNetworkFees": {
+    "description": "Label for network fees charged by the swap server"
+  },
+  "receiveFeeExplanation": "यह शुल्क भेजी गई राशि से काटा जाएगा",
+  "@receiveFeeExplanation": {
+    "description": "Explanation that fees are deducted from the sent amount"
+  },
+  "receiveSwapId": "स्वैप आईडी",
+  "swapTransferTitle": "स्वैप",
+  "@swapTransferTitle": {
+    "description": "AppBar title on the main swap page"
+  },
+  "receiveLiquidRiskDisclosureLabel": "भुगतान Liquid L-BTC (BTC नहीं) में बदल दिए जाएंगे। और जानें।",
+  "liquidRiskDisclosureSemanticLabel": "Liquid Bitcoin जोखिम प्रकटीकरण खोलें",
+  "liquidRiskDisclosureTitle": "तत्काल भुगतान वॉलेट Liquid Bitcoin जोखिम प्रकटीकरण",
+  "liquidRiskDisclosureBody": "The funds in the Instant Payment Wallet are not \"real\" Bitcoin. They are Liquid Network Bitcoin (L-BTC), a Bitcoin-backed token which exists on a separate ledger called a \"sidechain\".\n\nEach Liquid Bitcoin is backed 1:1 by real Bitcoin using a transparent peg mechanism maintained by a federation of 15 companies. The Bitcoin reserves held by the Liquid Federation are fully auditable, and anybody can verify that every Liquid Bitcoin is backed by a real Bitcoin.\n\nKeeping money on the Liquid Network is much safer than using a traditional custodial wallet or an exchange. However, holding your money as Liquid Bitcoin in the Instant Bitcoin Payments wallet is far less secure than holding it as real Bitcoin in the Secure Bitcoin Wallet.\n\nLiquid Network payments are faster, cheaper and more private than regular Bitcoin payments. You have full self-custody of the Liquid Bitcoin assets in the Instant Payments Wallet and you don't need any permission from anyone to send and receive payments.\n\nYou are fully and exclusively responsible for securing access to your wallet backup, without which nobody can restore access to your Liquid Bitcoin assets.\n\nThe real-world value of the L-BTC depends on your ability to redeem them for real Bitcoin, which in turn depends on swap providers that are members of the Liquid Network, which in turn depends on the Liquid Network federation never being compromised or shut down.\n\nIn other words, in the event that Liquid Network federation members become unable or unwilling to redeem your Liquid Bitcoin for real Bitcoin, the value of L-BTC tokens would become worthless.\n\n> Recommendation\n> Only keep small amounts in the Instant Payments Wallet. Keep your savings in the Secure Bitcoin Wallet or in an imported hardware wallet.\n\n## What is the Instant Payments Wallet?\n\nEvery time you receive a Lightning Network payment with the Instant Payment Wallet, the sender's funds are actually received by a 3rd party swap provider, converted to Liquid Bitcoin and sent to your wallet.\n\nEvery time you send a Lightning Network payment with this wallet, you are actually sending a Liquid Bitcoin payment to a 3rd party swap provider which converts them to real Bitcoin on the Lightning Network and sends a Lightning Network payment to the recipient.\n\nThese swaps are fully non-custodial and trustless, meaning that there is no way for the swap provider to steal your funds. Bull Bitcoin is not involved in making those swap transactions and does not require or store any personal information.\n\n## What should I do with this wallet?\n\nThe Instant Payments Wallet is designed for you to be able to receive Bitcoin payments (or buying Bitcoin) and send Bitcoin payments (or sell Bitcoin) on a day-to-day basis without paying Bitcoin network fees.\n\nIf you are a merchant or you are accumulating Bitcoin, use this wallet to receive payments below 0.01 BTC and, once you have accumulated over 0.01 BTC, transfer those Bitcoins to the Secure Bitcoin Wallet or any other self-custodial Bitcoin wallet.\n\nIf you want to spend your Bitcoin, transfer a small amount in the Instant Payment Wallet and use it to pay for your expenses. When you run out of funds in the Instant Payments Wallet, simply refill it.\n\n## What is auto-swap and how does it work?\n\nAuto-swap, also called Auto-Transfer, is a feature invented by Bull Bitcoin which automatically converts Liquid Network Bitcoin (L-BTC) to Bitcoin (BTC) once the L-BTC amount in your wallet reaches a defined threshold.\n\nAuto-swap is enabled by default:\n\n- **Maximum Instant Wallet balance:** 0.01 BTC\n- **Target balance after auto-swap:** 0.005 BTC\n- **Minimum transfer amount:** 0.005 BTC\n\nWhen your balance reaches 0.01 BTC, a transfer will be initiated as soon as you open the app and any funds in excess of 0.005 BTC will be converted from L-BTC to BTC.\n\n### Example\n\nIf you have 0.012 L-BTC and auto-swap is enabled, a transfer of 0.007 L-BTC will be initiated and your remaining L-BTC will be 0.005 L-BTC, and your BTC balance will be increased by 0.007 BTC.\n\n## How do I fund or withdraw L-BTC from the Instant Bitcoin Wallet?\n\nTo fund the wallet with \"real\" Bitcoin, click \"Receive\" and select \"Lightning Network\". To withdraw L-BTC, click \"Send\" and paste a Lightning invoice.\n\n## How does the backup work?\n\nThe Instant Bitcoin Wallet uses the same backup seed words as the Secure Bitcoin Wallet. You only need one backup for both wallets.\n\n## Should I use the Instant Payments wallet instead of a non-custodial Lightning Network Wallet?\n\nUsing a non-custodial Lightning Network wallet such as Phoenix Wallet will give you a higher degree of security. Because you will have to deal with Lightning Network channel management, it may be less convenient and harder to use.\n\nBecause Lightning channels require on-chain transactions to be opened and closed, and because you will likely need to pay a fee to Lightning service providers, it may in some cases be more expensive to use a fully non-custodial Lightning wallet.\n\nIf you are able and willing to use a fully non-custodial pure Lightning wallet, we highly recommend you try Phoenix Wallet.\n\n## What are the transaction fees?\n\nEach payment in and out of the Instant Payments Wallet implies two Liquid Network transactions. These are typically very small and should be around 0.00000050 BTC (50 sats).\n\nIf you are receiving or sending Lightning Network payments with the Secure Bitcoin Wallet, you will have to pay for two on-chain Bitcoin transactions every payment, which can be quite expensive.\n\nIn addition, the swap provider may also charge swap fees. At the moment, the swap provider (Boltz) charges the following fees:\n\n- **Receiving Lightning Network payments in the Instant Payment Wallet:** 0.25%\n- **Sending Lightning Network payments from the Instant Payment Wallet:** 0.1%\n- **Receiving Lightning Network payments in the Secure Bitcoin Wallet:** 0.5%\n- **Sending Lightning Network payments from the Secure Bitcoin Wallet:** 0.1%",
+  "receiveFewerOptions": "कम विकल्प",
   "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
   "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}",
+  "receiveNoteErrorTooLong": "नोट {max} अक्षरों से अधिक नहीं होना चाहिए",
+  "@receiveNoteErrorTooLong": {
+    "description": "Shown under the note field when the typed note exceeds the maximum length.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenCharacter": "नोट में {character} वर्ण नहीं हो सकता",
+  "@receiveNoteErrorForbiddenCharacter": {
+    "description": "Shown when the typed note contains a character that cannot be carried in a BIP21 URI.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNoteErrorForbiddenWhitespace": "नोट में लाइन ब्रेक या टैब नहीं हो सकते",
+  "@receiveNoteErrorForbiddenWhitespace": {
+    "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
+  },
+  "activityTitle": "गतिविधि",
+  "activityFilters": "फ़िल्टर",
+  "transactionListNoTransactions": "अभी तक कोई लेनदेन नहीं।",
+  "activityNoMatches": "इस फ़िल्टर से कोई लेनदेन मेल नहीं खाता।",
+  "activityEmptyTitle": "अभी कोई गतिविधि नहीं है",
+  "activityEmptyBody": "आपके भेजे और प्राप्त किए गए भुगतान और आपके एक्सचेंज ऑर्डर यहाँ दिखेंगे।",
+  "activityReceive": "प्राप्त करें",
+  "activityEmptyBuy": "Bitcoin खरीदें",
+  "activityWallet": "वॉलेट की गतिविधि",
+  "activityOrders": "एक्सचेंज ऑर्डर",
+  "activityReset": "रीसेट करें",
+  "transactionFilterAll": "सभी",
+  "transactionFilterSend": "भेजें",
+  "transactionFilterReceive": "प्राप्त करें",
+  "transactionFilterTransfer": "स्वैप",
+  "transactionFilterPayjoin": "Payjoin",
+  "transactionFilterSell": "बेचें",
+  "transactionFilterBuy": "खरीदें",
+  "transactionFilterWithdraw": "निकासी",
+  "transactionFilterPay": "भुगतान",
+  "transactionFilterFunding": "फंडिंग",
+  "transactionFilterReward": "पुरस्कार",
+  "transactionFilterRefund": "वापसी",
+  "txDetailsReceived": "प्राप्त हुआ",
+  "txDetailsSent": "भेजा गया",
+  "txDetailsBoughtBitcoin": "बिटकॉइन खरीदा गया",
+  "txDetailsSoldBitcoin": "बिटकॉइन बेचा गया",
+  "txDetailsLightningPayment": "लाइटनिंग भुगतान",
+  "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
+  "transactionSwapBitcoinToLiquid": "BTC → L-BTC",
+  "activityExchangeRail": "विनिमय",
+  "coreSwapsStatusCompleted": "पूर्ण",
+  "coreSwapsStatusRefunded": "वापस किया गया",
+  "coreSwapsStatusFailed": "विफल",
+  "coreWalletTransactionStatusConfirmed": "पुष्टि हो गई",
+  "transactionStatusInProgress": "प्रगति में",
+  "@transactionFilterBuy": {
+    "description": "Filter option to show only buy orders"
+  },
+  "@transactionSwapLiquidToBitcoin": {
+    "description": "Label for Liquid to Bitcoin swap"
+  },
+  "@transactionFilterAll": {
+    "description": "Filter option to show all transactions"
+  },
+  "@transactionFilterReceive": {
+    "description": "Filter option to show only received transactions"
+  },
+  "@transactionSwapBitcoinToLiquid": {
+    "description": "Label for Bitcoin to Liquid swap"
+  },
+  "@transactionFilterPayjoin": {
+    "description": "Filter option to show only payjoin transactions"
+  },
+  "@transactionStatusInProgress": {
+    "description": "Status label for transactions in progress"
+  },
+  "@transactionFilterSell": {
+    "description": "Filter option to show only sell orders"
+  },
+  "@transactionFilterSend": {
+    "description": "Filter option to show only sent transactions"
+  },
+  "transactionHistoryTitle": "लेनदेन इतिहास",
+  "exportTransactionsStartDate": "प्रारंभ तिथि",
+  "exportTransactionsEndDate": "समाप्ति तिथि",
+  "exportTransactionsAnyDate": "कोई भी",
+  "exportTransactionsButton": "CSV निर्यात करें",
+  "payViewReceipt": "View receipt",
+  "transactionDetailAccelerate": "त्वरित करें",
+  "transactionDetailAddNote": "नोट जोड़ें",
+  "transactionDetailLabelAddress": "पता",
+  "transactionDetailLabelAddressNotes": "पते की टिप्पणियां",
+  "transactionDetailLabelBitcoinTxId": "Bitcoin लेनदेन ID",
+  "transactionDetailLabelFromWallet": "Wallet से",
+  "transactionDetailLabelLiquidTxId": "Liquid लेनदेन ID",
+  "transactionDetailLabelOrderNumber": "ऑर्डर संख्या",
+  "transactionDetailLabelOrderType": "ऑर्डर प्रकार",
+  "transactionDetailLabelPayinAmount": "Payin राशि",
+  "transactionDetailLabelPayinMethod": "Payin विधि",
+  "transactionDetailLabelPayinStatus": "Payin स्थिति",
+  "transactionDetailLabelPayjoinFeeContribution": "Payjoin शुल्क योगदान",
+  "transactionDetailLabelPayjoinStatus": "Payjoin स्थिति",
+  "transactionDetailLabelPaymentDescription": "भुगतान विवरण",
+  "transactionDetailLabelPayoutMethod": "Payout विधि",
+  "transactionDetailLabelPayoutStatus": "Payout स्थिति",
+  "transactionDetailLabelStatus": "स्थिति",
+  "transactionDetailLabelToWallet": "Wallet को",
+  "transactionDetailTitle": "लेनदेन विवरण",
+  "transactionLabelPreimage": "Preimage",
+  "transactionNoteAddTitle": "नोट जोड़ें",
+  "transactionOrderLabelOriginCedula": "मूल Cedula",
+  "transactionOrderLabelOriginName": "मूल नाम",
+  "transactionOrderLabelReferenceNumber": "संदर्भ संख्या",
+  "transactionPayjoinFeeContributionExplanation": "गोपनीयता बेहतर बनाने के लिए Payjoin भुगतान में आपका एक सिक्का अतिरिक्त इनपुट के रूप में जोड़ता है। उस जोड़े गए इनपुट का माइनिंग शुल्क आपको मिलने वाली राशि से काट लिया जाता है (BIP78)।",
+  "txDetailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
+  "txDetailsBitcoinBuyExpired": "बिटकॉइन खरीद की समयसीमा समाप्त",
+  "txDetailsBitcoinPayment": "बिटकॉइन भुगतान",
+  "txDetailsBitcoinPurchase": "बिटकॉइन खरीद",
+  "txDetailsBitcoinSale": "बिटकॉइन बिक्री",
+  "txDetailsCopy": "कॉपी",
+  "txDetailsDate": "दिनांक",
+  "txDetailsDestinationQuote": "गंतव्य का मूल कोट",
+  "txDetailsEstimatedTotalFees": "अनुमानित कुल शुल्क",
+  "txDetailsExchangeOrder": "एक्सचेंज ऑर्डर",
+  "txDetailsFeeAdjustment": "शुल्क समायोजन",
+  "txDetailsFees": "शुल्क",
+  "txDetailsFromWallet": "{wallet} से",
+  "txDetailsIncomingPayment": "आने वाला भुगतान",
+  "txDetailsLightningInvoice": "Lightning invoice",
+  "txDetailsLightningReceive": "Lightning प्राप्त करें",
+  "txDetailsLiquidPayment": "लिक्विड भुगतान",
+  "txDetailsLockupAmount": "लॉक की गई राशि",
+  "txDetailsNetworkFee": "नेटवर्क शुल्क",
+  "txDetailsOrderId": "ऑर्डर आईडी",
+  "txDetailsOriginalFunding": "मूल फंडिंग",
+  "txDetailsPayWith": "इससे भुगतान करें",
+  "txDetailsPayjoinExpired": "Payjoin अनुरोध की समयसीमा समाप्त",
+  "txDetailsPayjoinPaused": "Payjoin रुका हुआ है",
+  "txDetailsPayjoinReceived": "Payjoin से प्राप्त हुआ",
+  "txDetailsPayjoinRequest": "Payjoin अनुरोध",
+  "txDetailsPayjoinSent": "Payjoin से भेजा गया",
+  "txDetailsPayjoinUri": "Payjoin URI",
+  "txDetailsRecipientAmount": "प्राप्तकर्ता की राशि",
+  "txDetailsRefund": "वापसी",
+  "txDetailsRefundCredit": "वापस मिली राशि",
+  "txDetailsRefundFeeExplanation": "वापसी पर केवल लॉक और वापसी के नेटवर्क शुल्क लगे।",
+  "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
+  "txDetailsRetryClaim": "दावा दोबारा करें",
+  "txDetailsRetryRefund": "वापसी की फिर कोशिश करें",
+  "txDetailsSave": "सहेजें",
+  "txDetailsSentViaLightning": "लाइटनिंग से भेजा गया",
+  "txDetailsStatusTitle": "लेन-देन की स्थिति",
+  "txDetailsTotalDebit": "कुल डेबिट",
+  "txDetailsTransfer": "ट्रांसफ़र विवरण",
+  "txDetailsTransferRefunded": "ट्रांसफ़र रिफंड हो गया",
+  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
+  "transactionDetailsRetry": "पुनः प्रयास करें",
+  "@payViewReceipt": {
+    "description": "Button to view SINPE payment receipt"
+  },
+  "@transactionDetailAccelerate": {
+    "description": "Button label for accelerating (RBF) an unconfirmed transaction"
+  },
+  "@transactionDetailAddNote": {
+    "description": "Button label to add a note to a transaction"
+  },
+  "@transactionDetailLabelAddress": {
+    "description": "Label for address"
+  },
+  "@transactionDetailLabelAddressNotes": {
+    "description": "Label for address notes"
+  },
+  "@transactionDetailLabelBitcoinTxId": {
+    "description": "Label for Bitcoin transaction ID"
+  },
+  "@transactionDetailLabelFromWallet": {
+    "description": "Label for source wallet"
+  },
+  "@transactionDetailLabelLiquidTxId": {
+    "description": "Label for Liquid transaction ID"
+  },
+  "@transactionDetailLabelOrderNumber": {
+    "description": "Label for order number"
+  },
+  "@transactionDetailLabelOrderType": {
+    "description": "Label for order type"
+  },
+  "@transactionDetailLabelPayinAmount": {
+    "description": "Label for payin amount"
+  },
+  "@transactionDetailLabelPayinMethod": {
+    "description": "Label for payin method"
+  },
+  "@transactionDetailLabelPayinStatus": {
+    "description": "Label for payin status"
+  },
+  "@transactionDetailLabelPayjoinStatus": {
+    "description": "Label for payjoin status"
+  },
+  "@transactionDetailLabelPayoutMethod": {
+    "description": "Label for payout method"
+  },
+  "@transactionDetailLabelPayoutStatus": {
+    "description": "Label for payout status"
+  },
+  "@transactionDetailLabelStatus": {
+    "description": "Label for status"
+  },
+  "@transactionDetailLabelToWallet": {
+    "description": "Label for destination wallet"
+  },
+  "@transactionDetailLabelTransactionId": {
+    "description": "Label for transaction ID in details"
+  },
+  "@transactionDetailTitle": {
+    "description": "Title for transaction details screen"
+  },
+  "@transactionLabelPreimage": {
+    "description": "Label for preimage in Lightning swap details"
+  },
+  "@transactionLabelReceiveNetworkFee": {
+    "description": "Label for receive network fee in swap details"
+  },
+  "@transactionLabelServerNetworkFees": {
+    "description": "Label for server network fees in swap details"
+  },
+  "@transactionNoteAddTitle": {
+    "description": "Title for add note dialog"
+  },
+  "@transactionOrderLabelOriginCedula": {
+    "description": "Label for origin cedula in fiat payment order"
+  },
+  "@transactionOrderLabelOriginName": {
+    "description": "Label for origin name in fiat payment order"
+  },
+  "@transactionOrderLabelReferenceNumber": {
+    "description": "Label for reference number in order details"
+  },
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@transactionDetailLabelTransferFee": {
+    "description": "Label for transfer fee (Boltz fee)"
+  },
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "@transactionFilterTransfer": {
+    "description": "Filter option to show only transfer/swap transactions"
+  },
+  "@coreSwapsStatusCompleted": {
+    "description": "Display name for completed swap status"
+  },
+  "@coreSwapsStatusFailed": {
+    "description": "Display name for failed swap status"
+  },
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "coreSwapsStatusExpired": "समयसीमा समाप्त",
+  "paymentTitleBuy": "खरीदें",
+  "paymentTitleSell": "बेचें",
+  "paymentTitlePay": "भुगतान",
+  "paymentAmountExpectedCredit": "गंतव्य पर जमा होने की अपेक्षित राशि",
+  "txDetailsDestinationQuoteRefundPending": "गंतव्य का मूल कोट · वापसी बाकी",
+  "paymentAmountRequestedNotReceived": "अनुरोधित राशि · प्राप्त नहीं हुई",
+  "txDetailsRequested": "अनुरोधित राशि",
+  "txDetailsNotFundedExpired": "फंड नहीं मिले · समयसीमा समाप्त",
+  "paymentAmountUnfunded": "धन जमा नहीं हुआ",
+  "@coreSwapsStatusExpired": {
+    "description": "Display name for expired swap status"
+  },
+  "swapSettingsAutoSwap": "ऑटो स्वैप",
+  "autoswapTargetBalanceLabel": "लक्षित Instant Wallet बैलेंस",
+  "autoswapBaseBalanceInfoText": "आपका तत्काल भुगतान वॉलेट बैलेंस ऑटोस्वैप के बाद इस लक्ष्य संतुलन में वापस आ जाएगा।।",
+  "@autoswapBaseBalanceInfoText": {
+    "description": "Info text explaining what happens to the balance after an autoswap"
+  },
+  "autoswapMaximumBalanceLabel": "अधिकतम Instant Wallet बैलेंस",
+  "autoswapTriggerAtBalanceInfoText": "जब आपका शेष राशि इस अधिकतम शेष राशि से ऊपर हो जाता है तो ऑटोस्वैप ट्रिगर होगा।।",
+  "@autoswapTriggerAtBalanceInfoText": {
+    "description": "Info text explaining when autoswap will trigger"
+  },
+  "autoswapMaxFeeLabel": "अधिकतम स्वैप शुल्क",
+  "@autoswapMaxFeeLabel": {
+    "description": "Label for fee threshold percentage input field"
+  },
+  "autoswapMaxFeeInfoText": "यदि कुल स्वैप शुल्क निर्धारित प्रतिशत से अधिक है, तो ऑटो-स्वैप रोक दिया जाएगा",
+  "@autoswapMaxFeeInfoText": {
+    "description": "Help text explaining how the max fee threshold works"
+  },
+  "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
+  "@autoswapRecipientWalletLabel": {
+    "description": "Label for wallet selection dropdown"
+  },
+  "autoswapRecipientWalletPlaceholderRequired": "Bitcoin Wallet",
+  "@autoswapRecipientWalletPlaceholderRequired": {
+    "description": "Dropdown placeholder with required indicator when auto transfer is enabled"
+  },
+  "autoswapRecipientWalletInfoText": "चुनें कि कौन से बिटकॉइन वॉलेट को हस्तांतरित फंड (आवश्यक) प्राप्त होंगे।",
+  "@autoswapRecipientWalletInfoText": {
+    "description": "Help text explaining wallet selection"
+  },
+  "autoswapMinimumThresholdErrorBtc": "न्यूनतम शेष राशि है {amount} BTC",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "description": "Validation error shown when amount threshold is below minimum (BTC display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "न्यूनतम शेष राशि है {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "description": "Validation error shown when amount threshold is below minimum (sats display)",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapTriggerBalanceError": "न्यूनतम शेष राशि न्यूनतम 2x होना चाहिए",
+  "@autoswapTriggerBalanceError": {
+    "description": "Validation error shown when maximum balance is less than 2x the target balance"
+  },
+  "autoswapMaximumFeeError": "अधिकतम सीमा शुल्क है {threshold}%",
+  "@autoswapMaximumFeeError": {
+    "description": "Validation error shown when fee threshold exceeds maximum",
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSettingsAutoSwapDescription": "बैलेंस बढ़ने पर Instant (Liquid) से बिटकॉइन में फ़ंड भेजें",
+  "autoswapSettingsTitle": "ऑटो स्वैप सेटिंग्स",
+  "@autoswapSettingsTitle": {
+    "description": "Main header/title of the auto swap settings bottom sheet"
+  },
+  "swapSettingsAutoSwapSummary": "{trigger} से ऊपर → {target} रखें · अधिकतम {fee} · {wallet}",
+  "autoswapRecipientWalletPlaceholder": "बिटकॉइन वॉलेट चुनें",
+  "@autoswapRecipientWalletPlaceholder": {
+    "description": "Dropdown placeholder text when no wallet is selected"
+  },
+  "swapSettingsRouting": "रूटिंग",
+  "swapSettingsProviderOverride": "प्रदाता तय करें",
+  "swapSettingsRecovery": "रिकवरी",
+  "swapSettingsRecover": "स्वैप रिकवर करें",
+  "save": "सहेजें",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "swapRestoreTitle": "Swap रिस्टोर",
+  "swapRestoreNoSwaps": "रिस्टोर करने के लिए कोई Swap नहीं मिला",
+  "swapRestoreActionable": "{count, plural, =0{रिकवर करने के लिए कोई Swap नहीं} =1{आप 1 Swap रिकवर करने का प्रयास कर सकते हैं। यह पहले से ही अंतिम स्थिति में हो सकता है।} other{आप {count} Swaps रिकवर करने का प्रयास कर सकते हैं। ध्यान दें, इनमें से कुछ पहले से ही अंतिम स्थिति में हो सकते हैं।}}",
+  "swapRestoreRecoverableSection": "रिकवर करने योग्य",
+  "swapRestoreAllSection": "सभी Swaps",
+  "swapRestoreKindLightningSend": "Lightning भेजें",
+  "swapRestoreKindLightningReceive": "Lightning प्राप्त करें",
+  "swapRestoreKindCrossChain": "क्रॉस-चेन",
+  "swapRescueTitle": "Swap बचाव",
+  "swapRescueCreatedLabel": "बनाया गया",
+  "swapRescueTransferId": "ट्रांसफ़र आईडी",
+  "swapRescueIdLabel": "Swap ID",
+  "swapRescueTypeLabel": "प्रकार",
+  "swapRescueTransferStatus": "ट्रांसफ़र की स्थिति",
+  "swapRescueStatusLabel": "स्थिति",
+  "coreSwapsStatusPending": "लंबित",
+  "@coreSwapsStatusPending": {
+    "description": "Display name for pending swap status"
+  },
+  "swapRescueRouteLabel": "मार्ग",
+  "swapRescueWalletLabel": "वॉलेट में रिस्टोर करें",
+  "swapRescueWalletHint": "एक वॉलेट चुनें",
+  "swapRescueButton": "रिस्टोर करें",
+  "swapConfirmTransferTitle": "स्वैप की पुष्टि करें",
+  "@swapConfirmTransferTitle": {
+    "description": "AppBar title on the confirmation page"
+  },
+  "coreScreensExternalTransfer": "बाहरी स्वैप",
+  "@coreScreensExternalTransfer": {
+    "description": "Title for external transfer action"
+  },
+  "coreScreensInternalTransfer": "आंतरिक स्वैप",
+  "@coreScreensInternalTransfer": {
+    "description": "Title for internal transfer action"
+  },
+  "txDetailsExpectedCredit": "अपेक्षित जमा",
+  "coreScreensToLabel": "करने के लिए",
+  "@coreScreensToLabel": {
+    "description": "Label for destination/receiver field"
+  },
+  "swapConfirmFees": "शुल्क",
+  "coreScreensReceiveAmountLabel": "राशि प्राप्त करना",
+  "@coreScreensReceiveAmountLabel": {
+    "description": "Label for receive amount field"
+  },
+  "coreScreensConfirmButton": "पुष्टि",
+  "@coreScreensConfirmButton": {
+    "description": "Text for confirm button"
+  },
+  "swapContinueButton": "जारी",
+  "@swapContinueButton": {
+    "description": "Button to proceed from amount page to confirmation"
+  },
+  "swapConfirmRetry": "पुनः प्रयास करें",
+  "destinationExpectedType": "एक मान्य {type} दर्ज करें या स्कैन करें।",
+  "swapReceiveExactAmountLabel": "सटीक राशि प्राप्त करें",
+  "@swapReceiveExactAmountLabel": {
+    "description": "Label when receive exact amount toggle is on"
+  },
+  "swapSubtractFeesLabel": "राशि से घटाना शुल्क",
+  "@swapSubtractFeesLabel": {
+    "description": "Label when receive exact amount toggle is off"
+  },
+  "sendAdvancedOptions": "उन्नत विकल्प",
+  "@sendAdvancedOptions": {
+    "description": "Section header for advanced sending features"
+  },
+  "sendReplaceByFeeActivated": "Replace-by-fee सक्रिय",
+  "@sendReplaceByFeeActivated": {
+    "description": "Message indicating that replace-by-fee (RBF) is activated"
+  },
+  "sendSelectCoinsManually": "मुद्राएं मैन्युअल रूप से चुनें",
+  "@sendSelectCoinsManually": {
+    "description": "Label for manually selecting coins (UTXOs) in the send flow"
+  },
+  "swapFromLabel": "से",
+  "@swapFromLabel": {
+    "description": "Label for source wallet dropdown"
+  },
+  "swapValidationSelectFromWallet": "कृपया वह वॉलेट चुनें जिससे स्वैप करना है",
+  "@swapValidationSelectFromWallet": {
+    "description": "Validation error when no source wallet selected"
+  },
+  "swapToLabel": "करने के लिए",
+  "@swapToLabel": {
+    "description": "Label for destination wallet dropdown or address input"
+  },
+  "swapValidationSelectToWallet": "कृपया वह वॉलेट चुनें जिसमें स्वैप करना है",
+  "@swapValidationSelectToWallet": {
+    "description": "Validation error when no destination wallet selected"
+  },
+  "swapAvailableBalance": "उपलब्ध शेष",
+  "@swapAvailableBalance": {
+    "description": "Available balance label"
+  },
+  "swapMaxButton": "मैक्स",
+  "@swapMaxButton": {
+    "description": "Button to use maximum available balance"
+  },
+  "swapExternalAddressHint": "बाहरी वॉलेट पता दर्ज करें",
+  "@swapExternalAddressHint": {
+    "description": "Hint text for external address input"
+  },
+  "swapWalletLoadFailed": "आपके वॉलेट लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "swapInsufficientFunds": "अपर्याप्त धनराशि",
+  "swapErrorAmountBelowMinimum": "राशि न्यूनतम स्वैप राशि से कम है: {min}",
+  "swapErrorAmountAboveMaximum": "राशि अधिकतम स्वैप राशि से अधिक है: {max}",
   "psbtFlowSignTransaction": "हस्ताक्षर लेनदेन",
   "@psbtFlowSignTransaction": {
     "description": "Title for psbt flow signing screen"

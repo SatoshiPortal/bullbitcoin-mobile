@@ -199,6 +199,25 @@ Widget page() => Shared(
     );
   });
 
+  test('an error text cannot be typed into a frame, a typed state can', () {
+    expect(
+      _fixtureLogic('''
+Widget sheet() => Sheet(
+  messageError: 'Note must be 50 characters or fewer',
+  noteError: 'Too long',
+  errorText: 'Nope',
+);
+'''),
+      {'messageError', 'noteError', 'errorText'},
+    );
+    expect(
+      _fixtureLogic('''
+Widget sheet() => Sheet(noteError: const ReceiveNoteTooLong(maxLength: 50));
+'''),
+      isEmpty,
+    );
+  });
+
   test('the guard flags named constructors of forbidden widgets', () {
     final found = _violationsIn(
       '''
@@ -418,6 +437,9 @@ class _FixtureLogic extends RecursiveAstVisitor<void> {
     'copy',
     'description',
     'error',
+    'errorText',
+    'messageError',
+    'noteError',
     'fee',
     'hint',
     'label',
