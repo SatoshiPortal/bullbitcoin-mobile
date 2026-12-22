@@ -246,10 +246,6 @@
   "@kruxStep15": {
     "description": "Krux instruction about import completion"
   },
-  "psbtFlowInstructions": "Instruções",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxActionUnlockDeviceTitle": "Desbloquear dispositivo BitBox",
   "@bitboxActionUnlockDeviceTitle": {
     "description": "Title for unlock device action"
@@ -309,10 +305,6 @@
   "bitboxErrorConnectionFailed": "Falhado para se conectar ao dispositivo BitBox. Por favor, verifique a sua ligação.",
   "@bitboxErrorConnectionFailed": {
     "description": "Error when connection to BitBox device fails"
-  },
-  "psbtFlowDone": "Estou acabado",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "bitboxActionImportWalletProcessingSubtext": "A montar a tua carteira só de relógio...",
   "@bitboxActionImportWalletProcessingSubtext": {
@@ -442,14 +434,6 @@
   "seedsignerStep9": "Revise o endereço de destino e o valor, e confirme a assinatura no SeedSigner.",
   "@seedsignerStep9": {
     "description": "SeedSigner instruction for reviewing and signing"
-  },
-  "psbtFlowSignTransaction": "Transação de assinatura",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
-  "receiveQRCode": "Código QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "ledgerSuccessVerifyDescription": "O endereço foi verificado no seu dispositivo Ledger.",
   "@ledgerSuccessVerifyDescription": {
@@ -957,7 +941,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "psbtFlowSignViaNfc": "Assinar via NFC",
   "psbtFlowSignViaNfcSheetTitle": "Aproxime seu {deviceName} para enviar o PSBT via NFC",
   "psbtFlowColdcardQInstructionsTitle": "Instruções do Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Instruções do Coldcard Mk4",

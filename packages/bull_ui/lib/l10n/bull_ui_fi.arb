@@ -404,5 +404,9 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Oletus fiat-valuutta",
   "merchantMapFilterTooltip": "Suodata paikkoja luokan mukaan",
-  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Allekirjoita transaktio",
+  "psbtFlowInstructions": "Ohjeet",
+  "psbtFlowDone": "Valmis",
+  "psbtFlowSignViaNfc": "Allekirjoita NFC:llä"
 }

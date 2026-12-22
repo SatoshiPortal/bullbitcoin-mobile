@@ -140,3 +140,26 @@ const signerWalletTypes = [
     subtitle: 'P2WPKH-nested-in-P2SH',
   ),
 ];
+
+/// One registered PSBT handoff variant: what the signer device offers.
+final class ShowPsbtFixture {
+  final bool qr;
+  final bool nfc;
+  final bool instructions;
+
+  const ShowPsbtFixture({
+    required this.qr,
+    required this.nfc,
+    required this.instructions,
+  });
+}
+
+/// The variants of the PSBT handoff, in the order the viewer lists them.
+const showPsbtFixtures = <String, ShowPsbtFixture>{
+  'coldcard-q': ShowPsbtFixture(qr: true, nfc: true, instructions: true),
+  'jade': ShowPsbtFixture(qr: true, nfc: false, instructions: true),
+  'no-device': ShowPsbtFixture(qr: false, nfc: false, instructions: false),
+};
+
+/// Deliberately not a transaction or something a signer could sign.
+const signerFixtureQrData = 'ATLAS-PREVIEW';

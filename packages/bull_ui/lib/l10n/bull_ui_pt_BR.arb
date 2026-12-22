@@ -914,5 +914,18 @@
   "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
   "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
   "merchantMapFilterTooltip": "Filtrar locais por categoria",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Transação de assinatura",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Instruções",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Estou acabado",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "Assinar via NFC"
 }

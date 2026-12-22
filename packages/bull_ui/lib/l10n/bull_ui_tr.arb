@@ -903,5 +903,18 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Yerleri kategoriye göre filtrele",
-  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "psbtFlowSignTransaction": "Kayıt işlemi",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Talimatlar",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Ben yaptım",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC ile imzala"
 }

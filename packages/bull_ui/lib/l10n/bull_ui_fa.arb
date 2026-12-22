@@ -914,5 +914,18 @@
   "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
   "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
   "merchantMapFilterTooltip": "فیلتر مکان‌ها بر اساس دسته‌بندی",
-  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}"
+  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}",
+  "psbtFlowSignTransaction": "امضای تراکنش",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "دستورالعمل ها",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "من انجام دادم",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "امضا از طریق NFC"
 }

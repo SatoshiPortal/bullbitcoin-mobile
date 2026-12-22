@@ -79,10 +79,6 @@
   "bitboxScreenTryAgainButton": "Yritä uudelleen",
   "bitboxScreenManagePermissionsButton": "Hallitse sovelluksen oikeuksia",
   "bitboxScreenNeedHelpButton": "Tarvitsetko apua?",
-  "receiveQRCode": "QR-koodi",
-  "psbtFlowSignTransaction": "Allekirjoita transaktio",
-  "psbtFlowInstructions": "Ohjeet",
-  "psbtFlowDone": "Valmis",
   "psbtFlowPartProgress": "Osa {current}/{total}",
   "@psbtFlowPartProgress": {
     "placeholders": {
@@ -306,7 +302,6 @@
   "ledgerHelpStep3": "Varmista, että Ledger-laitteessasi on Bluetooth päällä.",
   "ledgerHelpStep4": "Varmista, että olet asentanut Bitcoin-sovelluksen uusimman version Ledger Livestä.",
   "ledgerHelpStep5": "Varmista, että Ledger-laitteessasi on uusin laiteohjelmisto. Voit päivittää laiteohjelmiston Ledger Live -työpöytäsovelluksella.",
-  "psbtFlowSignViaNfc": "Allekirjoita NFC:llä",
   "psbtFlowSignViaNfcSheetTitle": "Napauta {deviceName}-laitettasi lähettääksesi PSBT:n NFC:llä",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q -ohjeet",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 -ohjeet",

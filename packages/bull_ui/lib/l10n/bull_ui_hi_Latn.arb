@@ -920,5 +920,18 @@
   "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
   "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
   "merchantMapFilterTooltip": "Category ke hisaab se places filter karein",
-  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}"
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "psbtFlowSignTransaction": "Transaction sign karo",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Instructions",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Ho gaya",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC Se Sign Karo"
 }

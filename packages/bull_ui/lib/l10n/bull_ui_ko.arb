@@ -794,5 +794,10 @@
   "silentCoinInspectLabel": "아웃포인트 {outpoint} 보기, {amount}",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "psbtFlowDone": "나는",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC로 서명"
 }

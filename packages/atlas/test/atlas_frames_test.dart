@@ -29,6 +29,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        BullQrCode,
         BullUiLocalizations,
         BullAmountInput,
         BullAmountScope,
@@ -727,6 +728,43 @@ void main() {
     await settle();
     expect(find.text('Address to verify:'), findsOneWidget);
     expect(_location(tester), '/bitbox-verify-address');
+  });
+
+  testWidgets('PSBT handoff frames a Coldcard Q with its QR, NFC and guide', (
+    tester,
+  ) async {
+    const id = 'signers-show-psbt';
+    final semantics = tester.ensureSemantics();
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(ShowPsbtPage), findsOneWidget);
+    expect(find.byType(BullQrCode), findsOneWidget);
+    expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
+    expect(find.text('Sign via NFC'), findsOneWidget);
+    expect(find.text('Instructions'), findsOneWidget);
+    expect(find.text("I'm done"), findsOneWidget);
+
+    for (final label in ['Sign via NFC', 'Instructions']) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+      expect(find.text('Not available in this preview'), findsOneWidget);
+      expect(_location(tester), '/show-psbt');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('PSBT handoff frames a QR signer without NFC', (tester) async {
+    const id = 'signers-show-psbt';
+    await pumpVariant(tester, id, 'jade');
+    expect(find.byType(BullQrCode), findsOneWidget);
+    expect(find.text('Sign via NFC'), findsNothing);
+    expect(find.text('Instructions'), findsOneWidget);
+
+    await pumpVariant(tester, id, 'no-device');
+    expect(find.byType(BullQrCode), findsNothing);
+    expect(find.text('Instructions'), findsNothing);
+    expect(find.text("I'm done"), findsOneWidget);
   });
 
   testWidgets('Ark settings links to the wallet and its receive page', (

@@ -41,8 +41,22 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        AtlasNavigationAction.writeSignerNfc,
+        AtlasNavigationAction.showSignerInstructions,
       ],
     );
+    // The signer NFC write and guide are callbacks, not route or overlay
+    // calls, so the scan leaves them unresolved and the frame says so.
+    for (final action in [
+      AtlasNavigationAction.writeSignerNfc,
+      AtlasNavigationAction.showSignerInstructions,
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.unavailable,
+        status: AtlasNavigationStatus.unresolved,
+        target: null,
+      ));
+    }
     // The Views sheets are real app call sites the atlas does not frame.
     for (final action in [
       AtlasNavigationAction.nameView,

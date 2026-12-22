@@ -638,5 +638,9 @@
   "silentNotificationsDebug": "Notifications (débogage)",
   "silentDeleteWalletEntry": "Supprimer le portefeuille Silent Payments",
   "merchantMapFilterTooltip": "Filtrer les lieux par catégorie",
-  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Voir l'outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Signer la transaction",
+  "psbtFlowInstructions": "Instructions",
+  "psbtFlowDone": "J'ai terminé",
+  "psbtFlowSignViaNfc": "Signer via NFC"
 }

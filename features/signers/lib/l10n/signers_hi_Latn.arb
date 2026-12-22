@@ -293,22 +293,6 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
-  "psbtFlowSignTransaction": "Transaction sign karo",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
-  "psbtFlowInstructions": "Instructions",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
-  "psbtFlowDone": "Ho gaya",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
-  },
   "psbtFlowPartProgress": "Part {current} of {total}",
   "@psbtFlowPartProgress": {
     "description": "Progress indicator for animated QR code parts",
@@ -958,7 +942,6 @@
   "@ledgerHelpStep5": {
     "description": "Fifth troubleshooting step for Ledger connection issues"
   },
-  "psbtFlowSignViaNfc": "NFC Se Sign Karo",
   "psbtFlowSignViaNfcSheetTitle": "PSBT NFC se bhejne ke liye apna {deviceName} tap karo",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q Instructions",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 Instructions",

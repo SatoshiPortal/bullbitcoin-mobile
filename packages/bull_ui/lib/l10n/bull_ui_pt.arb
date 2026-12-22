@@ -411,5 +411,9 @@
   "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
   "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
   "merchantMapFilterTooltip": "Filtrar locais por categoria",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Transação de assinatura",
+  "psbtFlowInstructions": "Instruções",
+  "psbtFlowDone": "Estou acabado",
+  "psbtFlowSignViaNfc": "Assinar via NFC"
 }

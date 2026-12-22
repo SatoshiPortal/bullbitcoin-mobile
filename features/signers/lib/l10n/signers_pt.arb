@@ -87,7 +87,6 @@
   "bitboxErrorDeviceNotPaired": "Dispositivo não emparelhado. Por favor, complete o processo de emparelhamento primeiro.",
   "ledgerProcessingImportSubtext": "A montar a tua carteira só de relógio...",
   "bitboxActionImportWalletTitle": "Importação BitBox Carteira",
-  "psbtFlowInstructions": "Instruções",
   "bitboxScreenTroubleshootingStep1": "Certifique-se de que tem o firmware mais recente instalado na sua BitBox.",
   "bitboxActionUnlockDeviceTitle": "Desbloquear dispositivo BitBox",
   "kruxStep16": "Agora está pronto para transmitir! Assim que você clicar em transmissão, a transação será publicada na rede Bitcoin e os fundos serão enviados.",
@@ -103,7 +102,6 @@
   "seedsignerStep11": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
   "bitboxErrorConnectionFailed": "Falhado para se conectar ao dispositivo BitBox. Por favor, verifique a sua ligação.",
   "bitboxActionImportWalletProcessingSubtext": "A montar a tua carteira só de relógio...",
-  "psbtFlowDone": "Estou acabado",
   "ledgerWalletTypeSegwitDescription": "Nativo SegWit - Recomendado",
   "bitboxActionImportWalletProcessing": "Carteira de importação",
   "seedsignerStep3": "Digitalizar o código QR mostrado na carteira Bull",
@@ -147,7 +145,6 @@
   "jadeStep14": "A transação será importada na carteira Bull Bitcoin.",
   "kruxStep13": "Clique em \"Estou feito\" na carteira Bull Bitcoin.",
   "ledgerSuccessVerifyDescription": "O endereço foi verificado no seu dispositivo Ledger.",
-  "psbtFlowSignTransaction": "Transação de assinatura",
   "ledgerConnectingMessage": "Conectando a {deviceName}",
   "@ledgerConnectingMessage": {
     "placeholders": {
@@ -156,7 +153,6 @@
       }
     }
   },
-  "receiveQRCode": "Código QR",
   "jadeStep10": "Clique nos botões para assinar a transação no seu Jade.",
   "bitboxScreenUnknownError": "O erro desconhecido ocorreu",
   "psbtFlowTransactionImported": "A transação será importada na carteira Bull Bitcoin.",
@@ -305,7 +301,6 @@
   "bitboxScreenVerifyAddress": "Verificar endereço",
   "bitboxScreenConnectDevice": "Conecte seu dispositivo BitBox",
   "ledgerSignTitle": "Transação de Sinais",
-  "psbtFlowSignViaNfc": "Assinar via NFC",
   "psbtFlowSignViaNfcSheetTitle": "Toque no seu {deviceName} para enviar o PSBT via NFC",
   "psbtFlowColdcardQInstructionsTitle": "Instruções do Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Instruções do Coldcard Mk4",

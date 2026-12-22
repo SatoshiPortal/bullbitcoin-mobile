@@ -626,5 +626,9 @@
   "silentNotificationsDebug": "Notificaciones (depuración)",
   "silentDeleteWalletEntry": "Eliminar billetera Silent Payments",
   "merchantMapFilterTooltip": "Filtrar lugares por categoría",
-  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Firmar transacción",
+  "psbtFlowInstructions": "Instrucciones",
+  "psbtFlowDone": "He terminado",
+  "psbtFlowSignViaNfc": "Firmar vía NFC"
 }

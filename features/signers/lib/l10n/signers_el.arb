@@ -228,10 +228,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "Οδηγίες",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "Βεβαιωθείτε ότι έχετε το τελευταίο firmware εγκατεστημένο στο BitBox σας.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -287,10 +283,6 @@
   "bitboxActionImportWalletProcessingSubtext": "Δημιουργήστε το πορτοφόλι σας μόνο ρολόι...",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "Έχω κάνει",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "ledgerWalletTypeSegwitDescription": "Native SegWit - Προτεινόμενη",
   "@ledgerWalletTypeSegwitDescription": {
@@ -428,10 +420,6 @@
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
   },
-  "psbtFlowSignTransaction": "Sign συναλλαγής",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
   "ledgerConnectingMessage": "Συνδέοντας το {deviceName}",
   "@ledgerConnectingMessage": {
     "description": "Message shown while connecting to a specific Ledger device",
@@ -440,10 +428,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR Code",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "Κάντε κλικ στα κουμπιά για να υπογράψετε τη συναλλαγή στο Jade σας.",
   "@jadeStep10": {
@@ -957,7 +941,6 @@
       }
     }
   },
-  "psbtFlowSignViaNfc": "Υπογραφή μέσω NFC",
   "psbtFlowSignViaNfcSheetTitle": "Πλησιάστε το {deviceName} σας για να στείλετε το PSBT μέσω NFC",
   "psbtFlowColdcardQInstructionsTitle": "Οδηγίες Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Οδηγίες Coldcard Mk4",

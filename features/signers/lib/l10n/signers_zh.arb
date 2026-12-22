@@ -84,7 +84,6 @@
   "bitboxErrorDeviceNotPaired": "装置不配对。 请首先完成配对过程.",
   "ledgerProcessingImportSubtext": "设置您的观察钱包中...",
   "bitboxActionImportWalletTitle": "导入 BitBox Wallet",
-  "psbtFlowInstructions": "指示",
   "bitboxScreenTroubleshootingStep1": "保证在您的Box上安装了最新的企业知识.",
   "bitboxActionUnlockDeviceTitle": "Unlock BiBox 装置",
   "kruxStep16": "它现在准备广播! 一旦你点击广播,交易将立即公布在INSTRA网络上,资金将寄出.",
@@ -100,7 +99,6 @@
   "seedsignerStep11": "在 Bull Bitcoin 钱包中点击“我完成了”",
   "bitboxErrorConnectionFailed": "未能与BitBox装置连接。 请检查您的联系.",
   "bitboxActionImportWalletProcessingSubtext": "设置您的观察钱包中...",
-  "psbtFlowDone": "我所做的工作",
   "ledgerWalletTypeSegwitDescription": "Indigenous SegWit - Proposaled",
   "bitboxActionImportWalletProcessing": "导入钱包中",
   "seedsignerStep3": "扫描 Bull 钱包中显示的二维码",
@@ -143,7 +141,6 @@
   "jadeStep14": "该交易将被导入到 Bull Bitcoin 钱包中",
   "kruxStep13": "在 Bull Bitcoin 钱包中点击“我完成了”",
   "ledgerSuccessVerifyDescription": "该地址在你的Ledger装置上已经核实.",
-  "psbtFlowSignTransaction": "签字交易",
   "ledgerConnectingMessage": "连接{deviceName}",
   "@ledgerConnectingMessage": {
     "placeholders": {
@@ -152,7 +149,6 @@
       }
     }
   },
-  "receiveQRCode": "QR 法典",
   "jadeStep10": "Click the buttons to sign the trade on You Jade.",
   "bitboxScreenUnknownError": "未知错误",
   "psbtFlowTransactionImported": "该交易将被导入到 Bull Bitcoin 钱包中",
@@ -299,7 +295,6 @@
   "bitboxScreenNestedSegwitBip49Subtitle": "P2WPKH-nested-in-P2SH",
   "bitboxScreenConnectDevice": "3. 连接比比奥人",
   "ledgerSignTitle": "交易",
-  "psbtFlowSignViaNfc": "通过 NFC 签名",
   "psbtFlowSignViaNfcSheetTitle": "轻触您的 {deviceName} 以通过 NFC 发送 PSBT",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q 使用说明",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 使用说明",

@@ -251,10 +251,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "निर्देश",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "सुनिश्चित करें कि आपके पास अपने बिटबॉक्स पर स्थापित नवीनतम फर्मवेयर है।।",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -314,10 +310,6 @@
   "bitboxActionImportWalletProcessingSubtext": "अपनी घड़ी केवल बटुए की स्थापना ..।",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "मैं किया हूँ",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "ledgerWalletTypeSegwitDescription": "मूल SegWit - अनुशंसित",
   "@ledgerWalletTypeSegwitDescription": {
@@ -468,10 +460,6 @@
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
   },
-  "psbtFlowSignTransaction": "हस्ताक्षर लेनदेन",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
   "ledgerConnectingMessage": "{deviceName} से कनेक्ट",
   "@ledgerConnectingMessage": {
     "description": "Message shown while connecting to a specific Ledger device",
@@ -480,10 +468,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR कोड",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "अपने जेड पर लेनदेन पर हस्ताक्षर करने के लिए बटन पर क्लिक करें।।",
   "@jadeStep10": {
@@ -958,7 +942,6 @@
   "@ledgerSignTitle": {
     "description": "Title for signing a transaction with Ledger"
   },
-  "psbtFlowSignViaNfc": "NFC के ज़रिए साइन करें",
   "psbtFlowSignViaNfcSheetTitle": "PSBT को NFC के ज़रिए भेजने के लिए अपने {deviceName} को टैप करें",
   "psbtFlowColdcardQInstructionsTitle": "कोल्डकार्ड Q निर्देश",
   "psbtFlowColdcardMk4InstructionsTitle": "कोल्डकार्ड Mk4 निर्देश",

@@ -2548,5 +2548,21 @@
         "type": "String"
       }
     }
+  },
+  "psbtFlowSignTransaction": "Sign transaction",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Instructions",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "I'm done",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "Sign via NFC",
+  "@psbtFlowSignViaNfc": {
+    "description": "Button to send a PSBT to a hardware signer over NFC"
   }
 }

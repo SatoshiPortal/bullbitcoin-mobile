@@ -917,5 +917,18 @@
   "silentDurationDays": "{count, plural, one{{count} दिन} other{{count} दिन}}",
   "silentDurationHours": "{count, plural, one{{count} घंटा} other{{count} घंटे}}",
   "merchantMapFilterTooltip": "श्रेणी के अनुसार स्थान फ़िल्टर करें",
-  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}"
+  "silentCoinInspectLabel": "आउटपॉइंट {outpoint} देखें, {amount}",
+  "psbtFlowSignTransaction": "हस्ताक्षर लेनदेन",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "निर्देश",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "मैं किया हूँ",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC के ज़रिए साइन करें"
 }

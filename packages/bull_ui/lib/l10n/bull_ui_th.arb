@@ -877,5 +877,14 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "กรองสถานที่ตามหมวดหมู่",
-  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "psbtFlowInstructions": "คําแนะนํา",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "ฉันทํา",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "เซ็นผ่าน NFC"
 }

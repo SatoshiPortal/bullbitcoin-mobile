@@ -392,7 +392,7 @@ export 'pages/send/send_address_page.dart'
         SendAddressContinue,
         SendDestinationKind,
         SendDestinationError;
-export 'pages/signers/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
+export 'pages/signers/show_psbt_page.dart' show ShowPsbtPage, ShowPsbtQrBuilder;
 export 'pages/signers/bitbox_action_page.dart' show BitBoxActionPage;
 export 'pages/signers/ledger_action_page.dart' show LedgerActionPage;
 export 'pages/signers/signer_action_layout.dart'

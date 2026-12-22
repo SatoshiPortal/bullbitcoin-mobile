@@ -23,4 +23,6 @@ const atlasNavigation = <AtlasNavigationAction, AtlasNavigationEdge>{
   AtlasNavigationAction.openSpReceive: (kind: AtlasNavigationKind.push, status: AtlasNavigationStatus.resolved, target: "tools-sp-receive"),
   AtlasNavigationAction.nameView: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
   AtlasNavigationAction.confirmViewDelete: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.notFramed, target: null),
+  AtlasNavigationAction.writeSignerNfc: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.unresolved, target: null),
+  AtlasNavigationAction.showSignerInstructions: (kind: AtlasNavigationKind.unavailable, status: AtlasNavigationStatus.unresolved, target: null),
 };

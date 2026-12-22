@@ -907,5 +907,18 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Φιλτράρισμα τοποθεσιών ανά κατηγορία",
-  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Προβολή outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Sign συναλλαγής",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Οδηγίες",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Έχω κάνει",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "Υπογραφή μέσω NFC"
 }

@@ -238,10 +238,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "คําแนะนํา",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "ตรวจสอบให้แน่ใจว่าคุณติดตั้งเฟิร์มแวร์ล่าสุดบน BitBox.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -301,10 +297,6 @@
   "bitboxActionImportWalletProcessingSubtext": "การตั้งค่านาฬิกาของคุณเท่านั้น ...",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "ฉันทํา",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "ledgerWalletTypeSegwitDescription": "ข้อควรระวัง - แนะนํา",
   "@ledgerWalletTypeSegwitDescription": {
@@ -459,10 +451,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "รหัส QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "คลิกที่ปุ่มไปยังการทําธุรกรรมในปักกิ่งของคุณ.",
   "@jadeStep10": {
@@ -921,7 +909,6 @@
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
   },
-  "psbtFlowSignViaNfc": "เซ็นผ่าน NFC",
   "psbtFlowSignViaNfcSheetTitle": "แตะ {deviceName} เพื่อส่ง PSBT ผ่าน NFC",
   "psbtFlowColdcardQInstructionsTitle": "คำแนะนำสำหรับ Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "คำแนะนำสำหรับ Coldcard Mk4",

@@ -414,5 +414,9 @@
   "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
   "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
   "merchantMapFilterTooltip": "Фильтровать места по категории",
-  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Подписание сделки",
+  "psbtFlowInstructions": "Инструкции",
+  "psbtFlowDone": "Я закончил",
+  "psbtFlowSignViaNfc": "Подписать через NFC"
 }

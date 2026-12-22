@@ -21,6 +21,8 @@ const _broadcastView =
     '$_sendRoot/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
+const _showPsbtView =
+    'features/signers/lib/src/psbt_flow/show_psbt/show_psbt_view.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
@@ -129,6 +131,18 @@ const _bindings = <AtlasNavigationAction, _Anchor>{
     file: _viewsView,
     owner: '_confirmDelete',
     call: 'show',
+  ),
+  // The NFC write and the device instructions are callbacks, not route or
+  // overlay calls, so the scan leaves them unresolved on purpose.
+  AtlasNavigationAction.writeSignerNfc: (
+    file: _showPsbtView,
+    owner: 'build',
+    call: 'writeNfc',
+  ),
+  AtlasNavigationAction.showSignerInstructions: (
+    file: _showPsbtView,
+    owner: 'build',
+    call: 'instructions',
   ),
 };
 

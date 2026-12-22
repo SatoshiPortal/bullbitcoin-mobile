@@ -250,10 +250,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "Talimatlar",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "BitBox'da yüklü en son bilgisayarınız olduğundan emin olun.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -313,10 +309,6 @@
   "bitboxActionImportWalletProcessingSubtext": "Saat-sadece cüzdanınızı kurmak...",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "Ben yaptım",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "ledgerWalletTypeSegwitDescription": "Yerli SegWit - Önerilen",
   "@ledgerWalletTypeSegwitDescription": {
@@ -467,10 +459,6 @@
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
   },
-  "psbtFlowSignTransaction": "Kayıt işlemi",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
   "ledgerConnectingMessage": "{deviceName}",
   "@ledgerConnectingMessage": {
     "description": "Message shown while connecting to a specific Ledger device",
@@ -479,10 +467,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR Kodu",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "Jade üzerinde işlemi imzalamak için düğmeleri tıklayın.",
   "@jadeStep10": {
@@ -957,7 +941,6 @@
   "@ledgerSignTitle": {
     "description": "Title for signing a transaction with Ledger"
   },
-  "psbtFlowSignViaNfc": "NFC ile imzala",
   "psbtFlowSignViaNfcSheetTitle": "PSBT'yi NFC ile göndermek için {deviceName} cihazınıza dokunun",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q Talimatları",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 Talimatları",

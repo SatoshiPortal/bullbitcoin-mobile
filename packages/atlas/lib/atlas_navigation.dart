@@ -21,6 +21,8 @@ enum AtlasNavigationAction {
   openSpReceive,
   nameView,
   confirmViewDelete,
+  writeSignerNfc,
+  showSignerInstructions,
 }
 
 enum AtlasNavigationKind { push, replace, overlay, unavailable }

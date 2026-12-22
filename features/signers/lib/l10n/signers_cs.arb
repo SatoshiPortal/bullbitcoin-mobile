@@ -306,10 +306,6 @@
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
   },
-  "psbtFlowDone": "Já jsem udělal",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
-  },
   "ledgerWalletTypeSegwitDescription": "Nativní SegWit - Doporučené",
   "@ledgerWalletTypeSegwitDescription": {
     "description": "Description for Segwit wallet type"
@@ -467,10 +463,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR kód",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "Klikněte na tlačítka pro přihlášení do Vaší Jade.",
   "@jadeStep10": {
@@ -945,7 +937,6 @@
   "@ledgerSignTitle": {
     "description": "Title for signing a transaction with Ledger"
   },
-  "psbtFlowSignViaNfc": "Podepsat přes NFC",
   "psbtFlowSignViaNfcSheetTitle": "Přiložte {deviceName} pro odeslání PSBT přes NFC",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q Pokyny",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 Pokyny",

@@ -182,10 +182,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "Инструкции",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "Уверете се, че на BitBox02 е инсталиран най-новият фърмуер.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -241,10 +237,6 @@
   "bitboxActionImportWalletProcessingSubtext": "Настройване на вашия портфейл за наблюдение...",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "Готов съм",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "bitboxActionImportWalletProcessing": "Импортиране на портфейла",
   "@bitboxActionImportWalletProcessing": {
@@ -354,14 +346,6 @@
   "kruxStep13": "Натисни \"Готов съм\" в портфейла Bull Bitcoin.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
-  },
-  "psbtFlowSignTransaction": "Подпишете транзакцията",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
-  "receiveQRCode": "QR код",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "- Кликнете върху бутоните, за да подпишете транзакцията на вашия Jade.",
   "@jadeStep10": {
@@ -727,7 +711,6 @@
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
   },
-  "psbtFlowSignViaNfc": "Подпиши през NFC",
   "psbtFlowSignViaNfcSheetTitle": "Докоснете {deviceName}, за да изпратите PSBT през NFC",
   "psbtFlowColdcardQInstructionsTitle": "Инструкции за Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Инструкции за Coldcard Mk4",

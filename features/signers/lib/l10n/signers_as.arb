@@ -292,22 +292,6 @@
   "@bitboxScreenNeedHelpButton": {
     "description": "Button to show help instructions"
   },
-  "receiveQRCode": "QR কোড",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
-  },
-  "psbtFlowSignTransaction": "লেনদেনত স্বাক্ষৰ কৰক",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
-  "psbtFlowInstructions": "নিৰ্দেশনা",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
-  "psbtFlowDone": "মই সম্পন্ন কৰিলোঁ",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
-  },
   "psbtFlowPartProgress": "অংশ {current} / {total}",
   "@psbtFlowPartProgress": {
     "description": "Progress indicator for animated QR code parts",
@@ -957,7 +941,6 @@
   "@ledgerHelpStep5": {
     "description": "Fifth troubleshooting step for Ledger connection issues"
   },
-  "psbtFlowSignViaNfc": "NFC ৰ জৰিয়তে স্বাক্ষৰ কৰক",
   "psbtFlowSignViaNfcSheetTitle": "PSBT NFC ৰ জৰিয়তে পঠিয়াবলৈ আপোনাৰ {deviceName} টেপ কৰক",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q নিৰ্দেশনা",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 নিৰ্দেশনা",

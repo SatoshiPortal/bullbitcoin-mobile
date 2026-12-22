@@ -778,5 +778,10 @@
   "merchantMapFilterTooltip": "Filtrovat místa podle kategorie",
   "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "psbtFlowDone": "Já jsem udělal",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "Podepsat přes NFC"
 }

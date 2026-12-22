@@ -627,5 +627,18 @@
     "description": "Label for the default fiat currency setting"
   },
   "merchantMapFilterTooltip": "Филтриране на места по категория",
-  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Подпишете транзакцията",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "Инструкции",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "Готов съм",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "Подпиши през NFC"
 }

@@ -830,5 +830,18 @@
   "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
   "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
   "merchantMapFilterTooltip": "শ্ৰেণী অনুসৰি স্থানসমূহ ফিল্টাৰ কৰক",
-  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}"
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}",
+  "psbtFlowSignTransaction": "লেনদেনত স্বাক্ষৰ কৰক",
+  "@psbtFlowSignTransaction": {
+    "description": "Title for psbt flow signing screen"
+  },
+  "psbtFlowInstructions": "নিৰ্দেশনা",
+  "@psbtFlowInstructions": {
+    "description": "Instructions section header in psbt flow"
+  },
+  "psbtFlowDone": "মই সম্পন্ন কৰিলোঁ",
+  "@psbtFlowDone": {
+    "description": "Button to complete psbt flow signing process"
+  },
+  "psbtFlowSignViaNfc": "NFC ৰ জৰিয়তে স্বাক্ষৰ কৰক"
 }

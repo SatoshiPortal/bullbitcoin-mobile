@@ -255,10 +255,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "নির্দেশনা",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "আপনার বিটবক্সে সর্বশেষ ফার্মওয়্যারটি ইনস্টল আছে তা নিশ্চিত করুন।",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -318,10 +314,6 @@
   "bitboxActionImportWalletProcessingSubtext": "আপনার ওয়াচ-অনলি ওয়ালেট সেট আপ করা হচ্ছে..।",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "আমি শেষ করেছি",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "ledgerWalletTypeSegwitDescription": "Native SegWit - সুপারিশ করা হয়েছে",
   "@ledgerWalletTypeSegwitDescription": {
@@ -468,10 +460,6 @@
   "@ledgerSuccessVerifyDescription": {
     "description": "Success message description after verifying address on Ledger"
   },
-  "psbtFlowSignTransaction": "লেনদেন স্বাক্ষর করুন",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
   "ledgerConnectingMessage": "{deviceName}-এ সংযোগ করা হচ্ছে",
   "@ledgerConnectingMessage": {
     "description": "Message shown while connecting to a specific Ledger device",
@@ -480,10 +468,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR কোড",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "Jade-এ লেনদেনটি সাইন করতে বোতামগুলো ক্লিক করুন।",
   "@jadeStep10": {
@@ -958,7 +942,6 @@
   "@ledgerSignTitle": {
     "description": "Title for signing a transaction with Ledger"
   },
-  "psbtFlowSignViaNfc": "NFC দিয়ে সাইন করুন",
   "psbtFlowSignViaNfcSheetTitle": "NFC-এর মাধ্যমে PSBT পাঠাতে আপনার {deviceName}-এ ট্যাপ করুন",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q নির্দেশনা",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 নির্দেশনা",

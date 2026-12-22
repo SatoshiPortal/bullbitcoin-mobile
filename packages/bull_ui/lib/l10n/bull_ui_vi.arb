@@ -345,5 +345,9 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Tiền tệ pháp định mặc định",
   "merchantMapFilterTooltip": "Lọc địa điểm theo danh mục",
-  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Ký giao dịch",
+  "psbtFlowInstructions": "Hướng dẫn",
+  "psbtFlowDone": "Tôi đã xong",
+  "psbtFlowSignViaNfc": "Ký qua NFC"
 }

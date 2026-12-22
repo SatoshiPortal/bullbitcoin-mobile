@@ -345,5 +345,9 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Sarafu ya kawaida chaguo-msingi",
   "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria",
-  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Saini muamala",
+  "psbtFlowInstructions": "Maelekezo",
+  "psbtFlowDone": "Nimemaliza",
+  "psbtFlowSignViaNfc": "Saini kupitia NFC"
 }

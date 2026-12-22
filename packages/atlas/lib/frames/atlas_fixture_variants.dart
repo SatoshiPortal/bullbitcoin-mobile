@@ -62,6 +62,11 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
     },
+    'signers-show-psbt': {
+      'coldcard-q': 'Coldcard Q (QR and NFC)',
+      'jade': 'Jade (QR)',
+      'no-device': 'No QR signer',
+    },
     'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
     'settings-hub': {
       'signed-out': 'Signed out',

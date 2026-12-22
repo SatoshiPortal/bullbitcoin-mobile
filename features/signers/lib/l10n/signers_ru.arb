@@ -87,7 +87,6 @@
   "bitboxErrorDeviceNotPaired": "Устройство не в паре. Пожалуйста, сначала завершите процесс спаривания.",
   "ledgerProcessingImportSubtext": "Настройка кошелька только для часов...",
   "bitboxActionImportWalletTitle": "Импорт кошелька BitBox",
-  "psbtFlowInstructions": "Инструкции",
   "bitboxScreenTroubleshootingStep1": "Убедитесь, что на вашем BitBox установлена последняя прошивка.",
   "bitboxActionUnlockDeviceTitle": "Устройство BitBox",
   "kruxStep16": "Теперь он готов к трансляции! Как только вы нажмете трансляцию, транзакция будет опубликована в сети Bitcoin и средства будут отправлены.",
@@ -103,7 +102,6 @@
   "seedsignerStep11": "Нажмите «I'm done» в кошельке Bull Bitcoin.",
   "bitboxErrorConnectionFailed": "Не удалось подключиться к устройству BitBox. Пожалуйста, проверьте ваше соединение.",
   "bitboxActionImportWalletProcessingSubtext": "Настройка кошелька только для часов...",
-  "psbtFlowDone": "Я закончил",
   "ledgerWalletTypeSegwitDescription": "Native SegWit - рекомендуемый",
   "bitboxActionImportWalletProcessing": "Импорт кошелька",
   "seedsignerStep3": "Сканировать код QR, показанный в кошельке Bull",
@@ -147,7 +145,6 @@
   "jadeStep14": "Сделка будет импортирована в кошельке Bull Bitcoin.",
   "kruxStep13": "Нажмите «I'm done» в кошельке Bull Bitcoin.",
   "ledgerSuccessVerifyDescription": "Адрес был проверен на вашем устройстве Ledger.",
-  "psbtFlowSignTransaction": "Подписание сделки",
   "ledgerConnectingMessage": "Подключение к {deviceName}",
   "@ledgerConnectingMessage": {
     "placeholders": {
@@ -156,7 +153,6 @@
       }
     }
   },
-  "receiveQRCode": "Код QR",
   "jadeStep10": "Нажмите на кнопки, чтобы подписать транзакцию на вашем Джейде.",
   "bitboxScreenUnknownError": "Неизвестная ошибка",
   "psbtFlowTransactionImported": "Сделка будет импортирована в кошельке Bull Bitcoin.",
@@ -305,7 +301,6 @@
   "bitboxScreenVerifyAddress": "Верификация Адрес",
   "bitboxScreenConnectDevice": "Подключите устройство BitBox",
   "ledgerSignTitle": "Подписание",
-  "psbtFlowSignViaNfc": "Подписать через NFC",
   "psbtFlowSignViaNfcSheetTitle": "Поднесите {deviceName}, чтобы отправить PSBT через NFC",
   "psbtFlowColdcardQInstructionsTitle": "Инструкции Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Инструкции Coldcard Mk4",

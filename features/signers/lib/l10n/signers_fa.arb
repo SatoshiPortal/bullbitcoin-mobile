@@ -386,10 +386,6 @@
   "@bitboxActionImportWalletTitle": {
     "description": "Title for import wallet action"
   },
-  "psbtFlowInstructions": "دستورالعمل ها",
-  "@psbtFlowInstructions": {
-    "description": "Instructions section header in psbt flow"
-  },
   "bitboxScreenTroubleshootingStep1": "اطمینان حاصل کنید که آخرین سیستم عامل نصب شده در BitBox خود را دارید.",
   "@bitboxScreenTroubleshootingStep1": {
     "description": "Troubleshooting step 1"
@@ -441,10 +437,6 @@
   "bitboxActionImportWalletProcessingSubtext": "راه اندازی کیف پول تنها ساعت شما ...",
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
-  },
-  "psbtFlowDone": "من انجام دادم",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
   },
   "bitboxActionImportWalletProcessing": "واردات کیف پول",
   "@bitboxActionImportWalletProcessing": {
@@ -541,14 +533,6 @@
   "kruxStep13": "روی گزینه “I’m Done” در کیف پول Bitcoin بول کلیک کنید.",
   "@kruxStep13": {
     "description": "Krux instruction to return to app"
-  },
-  "psbtFlowSignTransaction": "امضای تراکنش",
-  "@psbtFlowSignTransaction": {
-    "description": "Title for psbt flow signing screen"
-  },
-  "receiveQRCode": "کد QR",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "روی دکمه ها کلیک کنید تا تراکنش را بر روی جلیقه خود امضا کنید.",
   "@jadeStep10": {
@@ -957,7 +941,6 @@
   "@psbtFlowMoveLaser": {
     "description": "Troubleshooting tip for devices with laser scanners"
   },
-  "psbtFlowSignViaNfc": "امضا از طریق NFC",
   "psbtFlowSignViaNfcSheetTitle": "برای ارسال PSBT از طریق NFC، {deviceName} خود را لمس کنید",
   "psbtFlowColdcardQInstructionsTitle": "دستورالعمل‌های Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "دستورالعمل‌های Coldcard Mk4",

@@ -87,7 +87,6 @@
   "bitboxErrorDeviceNotPaired": "BitBox nicht gekoppelt. Bitte schließe zuerst den Kopplungsvorgang ab.",
   "ledgerProcessingImportSubtext": "Deine Watch-Only-Wallet wird eingerichtet…",
   "bitboxActionImportWalletTitle": "BitBox-Wallet importieren",
-  "psbtFlowInstructions": "Anweisungen",
   "bitboxScreenTroubleshootingStep1": "Stell sicher, dass du die neueste Firmware auf deiner BitBox installiert hast.",
   "bitboxScreenTroubleshootingBluetoothStep1": "Stelle sicher, dass Bluetooth aktiviert ist und für diese App zugelassen ist.",
   "bitboxScreenTroubleshootingBluetoothStep2": "Stelle sicher, dass Bluetooth auf deiner BitBox02 Nova aktiviert ist.",
@@ -107,7 +106,6 @@
   "seedsignerStep11": "Tippe in der Bull Bitcoin-Wallet auf „Ich bin fertig“.",
   "bitboxErrorConnectionFailed": "BitBox nicht verbunden. Bitte überprüfe deine Verbindung.",
   "bitboxActionImportWalletProcessingSubtext": "Deine Watch-Only-Wallet wird eingerichtet…",
-  "psbtFlowDone": "Ich bin fertig",
   "ledgerWalletTypeSegwitDescription": "Native SegWit – Empfohlen",
   "bitboxActionImportWalletProcessing": "Wallet wird importiert",
   "seedsignerStep3": "Scanne den QR-Code, der in der Bull-Wallet angezeigt wird.",
@@ -151,7 +149,6 @@
   "jadeStep14": "Die Transaktion wird in die Bull Bitcoin-Wallet importiert.",
   "kruxStep13": "Tippe in der Bull Bitcoin-Wallet auf „Ich bin fertig“.",
   "ledgerSuccessVerifyDescription": "Die Adresse wurde auf deinem Ledger überprüft.",
-  "psbtFlowSignTransaction": "Transaktion signieren",
   "ledgerConnectingMessage": "Verbinden mit {deviceName}",
   "@ledgerConnectingMessage": {
     "placeholders": {
@@ -160,7 +157,6 @@
       }
     }
   },
-  "receiveQRCode": "QR-Code",
   "jadeStep10": "Tippe auf die Schaltflächen, um die Transaktion auf deiner Jade zu signieren.",
   "bitboxScreenUnknownError": "Unbekannter Fehler aufgetreten",
   "psbtFlowTransactionImported": "Die Transaktion wird in die Bull Bitcoin-Wallet importiert.",
@@ -317,7 +313,6 @@
   "bitboxScreenVerifyAddress": "Adresse verifizieren",
   "bitboxScreenConnectDevice": "Verbinde deine BitBox",
   "ledgerSignTitle": "Transaktion signieren",
-  "psbtFlowSignViaNfc": "Per NFC signieren",
   "psbtFlowSignViaNfcSheetTitle": "Halte dein Telefon an dein {deviceName}, um das PSBT per NFC zu senden",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q-Anleitung",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4-Anleitung",

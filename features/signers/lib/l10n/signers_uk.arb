@@ -87,7 +87,6 @@
   "bitboxErrorDeviceNotPaired": "Пристрої непаровані. Будь ласка, заповніть процес паріння першим.",
   "ledgerProcessingImportSubtext": "Налаштування вашого годинникового гаманця ...",
   "bitboxActionImportWalletTitle": "Імпорт BitBox Wallet",
-  "psbtFlowInstructions": "Інструкції",
   "bitboxScreenTroubleshootingStep1": "Переконайтеся, що у вас є остання прошивка, встановлена на вашому BitBox.",
   "bitboxActionUnlockDeviceTitle": "Розблокування пристрою BitBox",
   "kruxStep16": "Зараз готовий до трансляції! Як тільки ви натиснете трансляцію, операція буде опублікована на мережі Біткойн і будуть відправлені кошти.",
@@ -103,7 +102,6 @@
   "seedsignerStep11": "Натисніть \"Я зробив\" в Гаманець Біткойн.",
   "bitboxErrorConnectionFailed": "Ввімкніть підключення до пристрою BitBox. Будь ласка, перевірте підключення.",
   "bitboxActionImportWalletProcessingSubtext": "Налаштування вашого годинникового гаманця ...",
-  "psbtFlowDone": "Я зробив",
   "ledgerWalletTypeSegwitDescription": "Native SegWit - Рекомендований",
   "bitboxActionImportWalletProcessing": "Імпорт гаманця",
   "seedsignerStep3": "Сканування QR-коду, показаного в булл-гаманці",
@@ -153,7 +151,6 @@
       }
     }
   },
-  "receiveQRCode": "QR-код",
   "jadeStep10": "Натисніть кнопку, щоб зареєструвати операцію на Jade.",
   "bitboxScreenUnknownError": "Невідомі помилки",
   "psbtFlowTransactionImported": "Операція буде імпортована в гаманці Bull Bitcoin.",
@@ -295,7 +292,6 @@
   "seedsignerStep4": "Якщо у вас є проблеми сканування:",
   "bitboxScreenNestedSegwitBip49Subtitle": "П2ВПХ-нестед-в-П2Ш",
   "bitboxScreenConnectDevice": "Підключення пристрою BitBox",
-  "psbtFlowSignViaNfc": "Підписати через NFC",
   "psbtFlowSignViaNfcSheetTitle": "Піднесіть {deviceName}, щоб надіслати PSBT через NFC",
   "psbtFlowColdcardQInstructionsTitle": "Інструкції для Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Інструкції для Coldcard Mk4",

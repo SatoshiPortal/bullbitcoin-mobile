@@ -282,10 +282,6 @@
   "@bitboxActionImportWalletProcessingSubtext": {
     "description": "Processing subtext for import wallet"
   },
-  "psbtFlowDone": "나는",
-  "@psbtFlowDone": {
-    "description": "Button to complete psbt flow signing process"
-  },
   "ledgerWalletTypeSegwitDescription": "Native SegWit - 추천",
   "@ledgerWalletTypeSegwitDescription": {
     "description": "Description for Segwit wallet type"
@@ -435,10 +431,6 @@
         "type": "String"
       }
     }
-  },
-  "receiveQRCode": "QR 코드",
-  "@receiveQRCode": {
-    "description": "Section header for QR code display"
   },
   "jadeStep10": "버튼을 클릭해서 거래에 로그인하세요.",
   "@jadeStep10": {
@@ -865,7 +857,6 @@
   "@bitboxScreenConnectDevice": {
     "description": "Main text when in initial state"
   },
-  "psbtFlowSignViaNfc": "NFC로 서명",
   "psbtFlowSignViaNfcSheetTitle": "{deviceName} 기기를 태그하여 PSBT를 NFC로 전송하세요",
   "psbtFlowColdcardQInstructionsTitle": "Coldcard Q 안내",
   "psbtFlowColdcardMk4InstructionsTitle": "Coldcard Mk4 안내",

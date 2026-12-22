@@ -420,5 +420,9 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "Valuta fiat predefinita",
   "merchantMapFilterTooltip": "Filtra luoghi per categoria",
-  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}"
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}",
+  "psbtFlowSignTransaction": "Firma transazione",
+  "psbtFlowInstructions": "Istruzioni",
+  "psbtFlowDone": "Ho finito",
+  "psbtFlowSignViaNfc": "Firma via NFC"
 }

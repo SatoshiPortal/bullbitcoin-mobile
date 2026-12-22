@@ -380,5 +380,9 @@
   "silentPaymentSourceTaproot": "Taproot",
   "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
   "merchantMapFilterTooltip": "按类别筛选地点",
-  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}"
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}",
+  "psbtFlowSignTransaction": "签字交易",
+  "psbtFlowInstructions": "指示",
+  "psbtFlowDone": "我所做的工作",
+  "psbtFlowSignViaNfc": "通过 NFC 签名"
 }

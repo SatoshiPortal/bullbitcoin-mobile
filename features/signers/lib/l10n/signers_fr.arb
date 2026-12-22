@@ -79,10 +79,6 @@
   "bitboxScreenTryAgainButton": "Réessayer",
   "bitboxScreenManagePermissionsButton": "Gérer les permissions de l'application",
   "bitboxScreenNeedHelpButton": "Besoin d'aide ?",
-  "receiveQRCode": "Code QR",
-  "psbtFlowSignTransaction": "Signer la transaction",
-  "psbtFlowInstructions": "Instructions",
-  "psbtFlowDone": "J'ai terminé",
   "psbtFlowPartProgress": "Partie {current} de {total}",
   "@psbtFlowPartProgress": {
     "placeholders": {
@@ -296,7 +292,6 @@
   "ledgerHelpStep3": "Assurez-vous que Bluetooth est activé sur votre Ledger.",
   "ledgerHelpStep4": "Assurez-vous d'avoir installé la dernière version de l'application Bitcoin depuis Ledger Live.",
   "ledgerHelpStep5": "Assurez-vous que votre appareil Ledger utilise le dernier firmware, vous pouvez mettre à jour le firmware en utilisant l'application Ledger Live pour ordinateur.",
-  "psbtFlowSignViaNfc": "Signer via NFC",
   "psbtFlowSignViaNfcSheetTitle": "Approchez votre {deviceName} pour envoyer la PSBT via NFC",
   "psbtFlowColdcardQInstructionsTitle": "Instructions Coldcard Q",
   "psbtFlowColdcardMk4InstructionsTitle": "Instructions Coldcard Mk4",
