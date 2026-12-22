@@ -45,7 +45,7 @@ void main() {
   late _FakeBloc bloc;
   late List<BuildContext> opened;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {Locale? locale}) async {
     bloc = _FakeBloc(
       ReceiveState(
         type: ReceiveType.bitcoin,
@@ -57,9 +57,10 @@ void main() {
     opened = [];
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         theme: AppTheme.themeData(AppThemeType.dark),
         localizationsDelegates: const [
-          bullUiLocalizationsDelegate,
+          ...bullUiLocalizationsDelegates,
           ReceiveLocalizations.delegate,
           LabelEditorLocalizations.delegate,
         ],
@@ -122,4 +123,28 @@ void main() {
       'rentmarch',
     ]);
   });
+
+  for (final locale in ['en', 'fr', 'bn', 'ar', 'ru']) {
+    testWidgets(
+      'a rejected note reads as the label editor words it in $locale',
+      (tester) async {
+        await pump(tester, locale: Locale(locale));
+        final field = find.byType(EditableText);
+        for (final note in ['a' * 51, 'a{b', 'a\tb']) {
+          await tester.enterText(field, note);
+          await tester.pump();
+          final expected = LabelEditor.validateNote(
+            tester.element(find.byType(ReceiveAdvancedSettingsSheet)),
+            note,
+          );
+          expect(expected, isNotNull, reason: note);
+          expect(find.text(expected ?? ''), findsOneWidget, reason: note);
+        }
+        // A valid note clears it.
+        await tester.enterText(field, 'rent');
+        await tester.pump();
+        expect(find.textContaining('50'), findsNothing);
+      },
+    );
+  }
 }

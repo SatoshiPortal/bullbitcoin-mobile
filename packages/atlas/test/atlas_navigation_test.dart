@@ -77,12 +77,39 @@ void host(BuildContext context) {
     );
     expect(
       atlasNavigation[AtlasNavigationAction.finishSend]?.kind,
-      AtlasNavigationKind.replace,
+      AtlasNavigationKind.go,
     );
     expect(
       atlasNavigation[AtlasNavigationAction.finishImport]?.kind,
-      AtlasNavigationKind.replace,
+      AtlasNavigationKind.go,
     );
+  });
+
+  test('generated Receive links replace the page in place and push the QR', () {
+    for (final (action, target) in [
+      (AtlasNavigationAction.openReceiveBitcoin, 'receive-bitcoin'),
+      (AtlasNavigationAction.openReceiveLightning, 'receive-lightning'),
+      (AtlasNavigationAction.openReceiveLiquid, 'receive-liquid'),
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.replace,
+        status: AtlasNavigationStatus.resolved,
+        target: target,
+      ));
+    }
+    expect(atlasNavigation[AtlasNavigationAction.continueReceiveLightning], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'receive-lightning-qr',
+    ));
+  });
+
+  test('the Payjoin settings link resolves a routeName enum constant', () {
+    expect(atlasNavigation[AtlasNavigationAction.openReceivePayjoinSettings], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'settings-payjoin',
+    ));
   });
 
   test('navigation generation is deterministic and committed', () {

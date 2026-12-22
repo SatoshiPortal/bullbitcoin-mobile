@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +16,15 @@ void main() {
             extensions: testBullExtensions,
             textTheme: testBullTypography.toTextTheme(),
           ),
+          localizationsDelegates: bullUiLocalizationsDelegates,
           home: Scaffold(
             body: Center(
               child: ReceiveNetworkPage(
-                labels: const {'Bitcoin', 'Lightning'},
-                selectedLabel: 'Bitcoin',
+                methods: const {
+                  ReceiveNetworkMethod.bitcoin,
+                  ReceiveNetworkMethod.lightning,
+                },
+                selected: ReceiveNetworkMethod.bitcoin,
                 onSelected: (_) {},
               ),
             ),
