@@ -161,7 +161,6 @@
   "torSettingsProxyAttemptPort": "Versuchter Port: {port}",
   "torSettingsProxyAttemptWithActivePort": "Versuchter Port: {attemptedPort} · Aktiver Port: {activePort}",
   "torTitle": "Tor",
-  "electrumOnionUsesTorDescription": "Die Verbindung zu diesem .onion-Server wird über Tor geleitet.",
   "torSettingsStatusNoInternetOrBlocked": "Kein Internet oder zensiertes Netzwerk",
   "torSettingsDescNoInternetOrBlocked": "Dieses Netzwerk hat keinen Internetzugang oder blockiert Tor.",
   "torSettingsOptions": "Einstellungen",

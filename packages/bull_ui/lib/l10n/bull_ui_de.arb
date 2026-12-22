@@ -614,5 +614,6 @@
   },
   "electrumRetryCount": "Wiederholungen",
   "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
-  "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein."
+  "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein.",
+  "electrumOnionUsesTorDescription": "Die Verbindung zu diesem .onion-Server wird über Tor geleitet."
 }

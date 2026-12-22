@@ -26,35 +26,34 @@ ElectrumEncryptionDraft updateElectrumEncryption(
 }
 
 class NetworkOnionHint extends StatelessWidget {
-  final String title;
-  final String description;
   final VoidCallback onOpenTor;
 
-  const NetworkOnionHint({
-    super.key,
-    required this.title,
-    required this.description,
-    required this.onOpenTor,
-  });
+  const NetworkOnionHint({super.key, required this.onOpenTor});
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      BullListGroup(
-        children: [
-          BullListRow(
-            leading: BullIcon(BullIcons.vpnLock, color: context.bull.text),
-            title: title,
-            onTap: onOpenTor,
-          ),
-        ],
-      ),
-      const Gap(BullSpacing.sm),
-      BullNotice(body: description, tone: BullNoticeTone.info),
-      const Gap(BullSpacing.sm),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BullListGroup(
+          children: [
+            BullListRow(
+              leading: BullIcon(BullIcons.vpnLock, color: context.bull.text),
+              title: copy.torTitle,
+              onTap: onOpenTor,
+            ),
+          ],
+        ),
+        const Gap(BullSpacing.sm),
+        BullNotice(
+          body: copy.electrumOnionUsesTorDescription,
+          tone: BullNoticeTone.info,
+        ),
+        const Gap(BullSpacing.sm),
+      ],
+    );
+  }
 }
 
 /// The custom-server sheet (prototype `st-electrum-add` and

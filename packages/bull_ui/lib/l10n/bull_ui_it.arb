@@ -506,5 +506,6 @@
   },
   "electrumRetryCount": "Numero di tentativi",
   "electrumRetryCountEmptyError": "Il numero di tentativi non può essere vuoto",
-  "electrumRetryCountNegativeError": "Il numero di tentativi non può essere negativo"
+  "electrumRetryCountNegativeError": "Il numero di tentativi non può essere negativo",
+  "electrumOnionUsesTorDescription": "Questo server .onion viene raggiunto tramite Tor."
 }

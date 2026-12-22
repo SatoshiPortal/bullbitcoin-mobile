@@ -2791,5 +2791,9 @@
   "electrumRetryCountNegativeError": "Retry Count can't be negative",
   "@electrumRetryCountNegativeError": {
     "description": "Validation error for negative Retry Count value"
+  },
+  "electrumOnionUsesTorDescription": "This .onion server is routed through Tor.",
+  "@electrumOnionUsesTorDescription": {
+    "description": "Explains Tor routing when adding a custom onion Electrum server"
   }
 }

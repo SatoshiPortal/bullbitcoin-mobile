@@ -177,7 +177,6 @@
   "statusCheckSilentPayments": "Silent Payments",
   "statusCheckDisabled": "Désactivé",
   "torTitle": "Tor",
-  "electrumOnionUsesTorDescription": "La connexion à ce serveur .onion passe par Tor.",
   "torSettingsOptions": "Paramètres",
   "torSettingsExternalProxyTitle": "Proxy externe (Orbot)",
   "torSettingsProxySelected": "Sélectionné",

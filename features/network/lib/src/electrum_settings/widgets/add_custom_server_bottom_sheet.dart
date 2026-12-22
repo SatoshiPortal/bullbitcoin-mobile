@@ -139,11 +139,7 @@ class _AddCustomServerBottomSheetState
             ),
       children: [
         if (!isLiquid && _ssl.onion)
-          NetworkOnionHint(
-            title: context.loc.torTitle,
-            onOpenTor: _openTorSettings,
-            description: context.loc.electrumOnionUsesTorDescription,
-          ),
+          NetworkOnionHint(onOpenTor: _openTorSettings),
         if (isLiquid)
           NetworkServerHelp(message: context.loc.electrumLiquidSslInfo),
       ],

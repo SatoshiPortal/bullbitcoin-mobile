@@ -177,11 +177,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
                   ),
             children: [
               if (electrum && selected == NetworkChain.bitcoin && ssl.onion)
-                NetworkOnionHint(
-                  title: 'Tor',
-                  description: 'This .onion server is routed through Tor.',
-                  onOpenTor: () => _openTor(context),
-                ),
+                NetworkOnionHint(onOpenTor: () => _openTor(context)),
               if (electrum && selected == NetworkChain.liquid)
                 const NetworkServerHelp(
                   message: 'No protocol should be specified, SSL will be used automatically.',

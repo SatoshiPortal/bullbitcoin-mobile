@@ -712,5 +712,6 @@
   },
   "electrumRetryCount": "Número de reintentos",
   "electrumRetryCountEmptyError": "El número de reintentos no puede estar vacío",
-  "electrumRetryCountNegativeError": "El número de reintentos no puede ser negativo"
+  "electrumRetryCountNegativeError": "El número de reintentos no puede ser negativo",
+  "electrumOnionUsesTorDescription": "Este servidor .onion se enruta a través de Tor."
 }

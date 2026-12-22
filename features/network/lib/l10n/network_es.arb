@@ -152,7 +152,6 @@
   "statusCheckNoDefaultWalletError": "No se encontró ninguna cartera Bitcoin predeterminada. Por favor, establezca una cartera predeterminada e intente de nuevo.",
   "statusCheckResultsMayBeOutdated": "Los resultados pueden estar desactualizados",
   "electrumRegtest": "Regtest",
-  "electrumOnionUsesTorDescription": "Este servidor .onion se enruta a través de Tor.",
   "torSettingsStatusNoInternetOrBlocked": "Sin internet o red censurada",
   "torSettingsDescNoInternetOrBlocked": "Esta red no tiene acceso a internet o bloquea Tor.",
   "torSettingsExternalProxyUnavailableDescription": "Bull no pudo conectarse al proxy SOCKS5 configurado.",
