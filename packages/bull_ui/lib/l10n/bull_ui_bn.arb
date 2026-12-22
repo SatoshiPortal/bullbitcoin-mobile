@@ -1035,5 +1035,93 @@
   "mempoolCustomServerDeleteMessage": "আপনি কি নিশ্চিতভাবে এই কাস্টম Mempool সার্ভার মুছতে চান? পরিবর্তে ডিফল্ট সার্ভার ব্যবহার করা হবে।",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
+  },
+  "electrumCloseTooltip": "বন্ধ",
+  "@electrumCloseTooltip": {
+    "description": "Close button tooltip"
+  },
+  "networkServerSave": "সংরক্ষণ করুন",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "electrumReset": "রিসেট",
+  "@electrumReset": {
+    "description": "Reset button label in advanced options"
+  },
+  "electrumValidateDomain": "ডোমেইন যাচাই",
+  "@electrumValidateDomain": {
+    "description": "Validate Domain switch label in advanced options"
+  },
+  "electrumInvalidNumberError": "একটি বৈধ সংখ্যা লিখুন",
+  "@electrumInvalidNumberError": {
+    "description": "Validation error for non-numeric input"
+  },
+  "electrumStopGapHighWarning": "উচ্চ স্টপ গ্যাপ মান সিঙ্ক সময় উল্লেখযোগ্যভাবে বাড়িয়ে দেয়। সিঙ্ক সম্পূর্ণ না হওয়া পর্যন্ত অ্যাপটি ফোরগ্রাউন্ডে খোলা রাখুন — ব্যাকগ্রাউন্ডে রাখলে এটি ব্যাহত হতে পারে।",
+  "electrumTimeoutWarning": "আপনার টাইমআউট ({timeoutValue} সেকেন্ড) এই স্টপ গ্যাপের জন্য প্রস্তাবিত মানের ({recommended} সেকেন্ড) চেয়ে কম।",
+  "@electrumTimeoutWarning": {
+    "description": "Warning message when timeout is too low for the configured Stop Gap",
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "স্টপ গ্যাপ",
+  "@electrumStopGap": {
+    "description": "Stop Gap field label and hint in advanced options"
+  },
+  "electrumStopGapDescription": "থামার আগে যতগুলো খালি ঠিকানা পরীক্ষা করা হয়",
+  "electrumStopGapEmptyError": "স্টপ গ্যাপ খালি থাকতে পারে না",
+  "@electrumStopGapEmptyError": {
+    "description": "Validation error for empty Stop Gap field"
+  },
+  "electrumStopGapNegativeError": "স্টপ গ্যাপ ঋণাত্মক হতে পারে না",
+  "@electrumStopGapNegativeError": {
+    "description": "Validation error for negative Stop Gap value"
+  },
+  "electrumStopGapTooHighError": "স্টপ গ্যাপ খুব বেশি মনে হচ্ছে। (সর্বোচ্চ {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "description": "Validation error for Stop Gap exceeding maximum",
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "টাইমআউট (সেকেন্ড)",
+  "@electrumTimeout": {
+    "description": "Timeout field label and hint in advanced options"
+  },
+  "electrumTimeoutEmptyError": "টাইমআউট খালি হতে পারে না",
+  "@electrumTimeoutEmptyError": {
+    "description": "Validation error for empty Timeout field"
+  },
+  "electrumTimeoutPositiveError": "টাইমআউট ধনাত্মক হতে হবে",
+  "@electrumTimeoutPositiveError": {
+    "description": "Validation error for non-positive Timeout value"
+  },
+  "electrumTimeoutTooHighError": "টাইমআউট অনেক বেশি মনে হচ্ছে। (সর্বোচ্চ {maxTimeout} সেকেন্ড)",
+  "@electrumTimeoutTooHighError": {
+    "description": "Validation error for Timeout exceeding maximum",
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "পুনরায় চেষ্টা সংখ্যা",
+  "@electrumRetryCount": {
+    "description": "Retry Count field label and hint in advanced options"
+  },
+  "electrumRetryCountEmptyError": "পুনরায় চেষ্টার সংখ্যা খালি রাখা যাবে না",
+  "@electrumRetryCountEmptyError": {
+    "description": "Validation error for empty Retry Count field"
+  },
+  "electrumRetryCountNegativeError": "পুনরায় চেষ্টার সংখ্যা নেতিবাচক হতে পারবে না",
+  "@electrumRetryCountNegativeError": {
+    "description": "Validation error for negative Retry Count value"
   }
 }

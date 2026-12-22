@@ -3,10 +3,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "Ο χρόνος πρέπει να είναι θετικός",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "Αυτός ο server υπάρχει ήδη",
   "electrumServerUnreachable": "Ο διακομιστής δεν είναι προσβάσιμος. Ελέγξτε τη διεύθυνση και δοκιμάστε ξανά.",
   "@electrumServerAlreadyExists": {
@@ -15,18 +11,6 @@
   "save": "Εξοικονομήστε",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "Τα χρονικά σας ({timeoutValue} δευτερόλεπτα) είναι χαμηλότερα από τη συνιστώμενη αξία ({recommended} δευτερόλεπτα) για αυτό το Stop Gap.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "Αυτό το πεδίο δεν μπορεί να είναι άδειο",
   "@electrumEmptyFieldError": {
@@ -60,10 +44,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "Validate Domain",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Invalid Retry Κόμη αξία: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -77,43 +57,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "Επαναφορά",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "Το Stop Gap δεν μπορεί να είναι αρνητικό",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Επιθυμήθηκε να φορτώσει διακομιστές ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "Προχωρημένες επιλογές",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "Σταματήστε το χάσμα",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "Το Stop Gap φαίνεται πολύ υψηλό. (Max. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Το Timeout φαίνεται πολύ υψηλό. (Max. {maxTimeout} δευτερόλεπτα)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "Invalid Stop Τιμή του χάσματος: {value}",
   "@electrumInvalidStopGapError": {
@@ -156,10 +102,6 @@
   "electrumCloseTooltip": "Κλείστε κοντά",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "Το Retry Count δεν μπορεί να είναι άδειο",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "Δημιουργία σύνδεση Tor",
   "@torSettingsDescConnecting": {
@@ -231,10 +173,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "Το Stop Gap δεν μπορεί να είναι άδειο",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Το Tor δεν έχει συνδεθεί ακόμα",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -255,18 +193,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "Εισάγετε έναν έγκυρο αριθμό",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry Count",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "Timeout (δεύτεροι)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "Απέτυχε να σώσει προηγμένες επιλογές",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -274,10 +200,6 @@
   "electrumLiquidSslInfo": "Κανένα πρωτόκολλο δεν πρέπει να καθορίζεται, το SSL θα χρησιμοποιείται αυτόματα.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "Το Retry Count δεν μπορεί να είναι αρνητικό",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "Οι ρυθμίσεις Tor",
   "@torSettingsTitle": {
@@ -291,10 +213,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "Το Timeout δεν μπορεί να είναι άδειο",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "Tor proxy τρέχει και είναι έτοιμο",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -307,7 +225,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "electrumStopGapHighWarning": "Οι υψηλές τιμές stop gap αυξάνουν σημαντικά τον χρόνο συγχρονισμού. Διατηρήστε την εφαρμογή ανοιχτή στο προσκήνιο μέχρι να ολοκληρωθεί ο συγχρονισμός — η μετακίνηση στο παρασκήνιο μπορεί να τον διακόψει.",
   "mempoolErrorInvalidUrl": "Μη έγκυρη διεύθυνση URL διακομιστή. Εισαγάγετε έγκυρο domain ή διεύθυνση IP.",
   "mempoolCustomServerSaveFailed": "Αποτυχία αποθήκευσης διακομιστή",
   "mempoolCustomServerUseSsl": "Χρήση SSL",
@@ -369,6 +286,5 @@
   "onionEditServer": "Επεξεργασία διακομιστή",
   "onionUseDefault": "Χρήση του προεπιλεγμένου διακομιστή Bull Bitcoin",
   "onionEditFailed": "Εισαγάγετε έγκυρη διεύθυνση .onion και δοκιμάστε ξανά.",
-  "electrumStopGapDescription": "Κενές διευθύνσεις που ελέγχονται πριν από τη διακοπή",
   "electrumServerAddressHint": "host:port, π.χ. example.com:50001"
 }

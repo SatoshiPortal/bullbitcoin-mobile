@@ -1025,5 +1025,93 @@
   "mempoolCustomServerDeleteMessage": "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτόν τον προσαρμοσμένο διακομιστή mempool; Ο προεπιλεγμένος server θα χρησιμοποιηθεί αντ 'αυτού.",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
+  },
+  "electrumCloseTooltip": "Κλείστε κοντά",
+  "@electrumCloseTooltip": {
+    "description": "Close button tooltip"
+  },
+  "networkServerSave": "Εξοικονομήστε",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "electrumReset": "Επαναφορά",
+  "@electrumReset": {
+    "description": "Reset button label in advanced options"
+  },
+  "electrumValidateDomain": "Validate Domain",
+  "@electrumValidateDomain": {
+    "description": "Validate Domain switch label in advanced options"
+  },
+  "electrumInvalidNumberError": "Εισάγετε έναν έγκυρο αριθμό",
+  "@electrumInvalidNumberError": {
+    "description": "Validation error for non-numeric input"
+  },
+  "electrumStopGapHighWarning": "Οι υψηλές τιμές stop gap αυξάνουν σημαντικά τον χρόνο συγχρονισμού. Διατηρήστε την εφαρμογή ανοιχτή στο προσκήνιο μέχρι να ολοκληρωθεί ο συγχρονισμός — η μετακίνηση στο παρασκήνιο μπορεί να τον διακόψει.",
+  "electrumTimeoutWarning": "Τα χρονικά σας ({timeoutValue} δευτερόλεπτα) είναι χαμηλότερα από τη συνιστώμενη αξία ({recommended} δευτερόλεπτα) για αυτό το Stop Gap.",
+  "@electrumTimeoutWarning": {
+    "description": "Warning message when timeout is too low for the configured Stop Gap",
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Σταματήστε το χάσμα",
+  "@electrumStopGap": {
+    "description": "Stop Gap field label and hint in advanced options"
+  },
+  "electrumStopGapDescription": "Κενές διευθύνσεις που ελέγχονται πριν από τη διακοπή",
+  "electrumStopGapEmptyError": "Το Stop Gap δεν μπορεί να είναι άδειο",
+  "@electrumStopGapEmptyError": {
+    "description": "Validation error for empty Stop Gap field"
+  },
+  "electrumStopGapNegativeError": "Το Stop Gap δεν μπορεί να είναι αρνητικό",
+  "@electrumStopGapNegativeError": {
+    "description": "Validation error for negative Stop Gap value"
+  },
+  "electrumStopGapTooHighError": "Το Stop Gap φαίνεται πολύ υψηλό. (Max. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "description": "Validation error for Stop Gap exceeding maximum",
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Timeout (δεύτεροι)",
+  "@electrumTimeout": {
+    "description": "Timeout field label and hint in advanced options"
+  },
+  "electrumTimeoutEmptyError": "Το Timeout δεν μπορεί να είναι άδειο",
+  "@electrumTimeoutEmptyError": {
+    "description": "Validation error for empty Timeout field"
+  },
+  "electrumTimeoutPositiveError": "Ο χρόνος πρέπει να είναι θετικός",
+  "@electrumTimeoutPositiveError": {
+    "description": "Validation error for non-positive Timeout value"
+  },
+  "electrumTimeoutTooHighError": "Το Timeout φαίνεται πολύ υψηλό. (Max. {maxTimeout} δευτερόλεπτα)",
+  "@electrumTimeoutTooHighError": {
+    "description": "Validation error for Timeout exceeding maximum",
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Retry Count",
+  "@electrumRetryCount": {
+    "description": "Retry Count field label and hint in advanced options"
+  },
+  "electrumRetryCountEmptyError": "Το Retry Count δεν μπορεί να είναι άδειο",
+  "@electrumRetryCountEmptyError": {
+    "description": "Validation error for empty Retry Count field"
+  },
+  "electrumRetryCountNegativeError": "Το Retry Count δεν μπορεί να είναι αρνητικό",
+  "@electrumRetryCountNegativeError": {
+    "description": "Validation error for negative Retry Count value"
   }
 }

@@ -1,19 +1,7 @@
 {
   "torSettingsPortHint": "9050",
-  "electrumTimeoutPositiveError": "Timeout muss positiv sein.",
   "electrumServerAlreadyExists": "Dieser Server existiert bereits",
   "electrumServerUnreachable": "Server ist nicht erreichbar. Überprüfe die Adresse und versuche es erneut.",
-  "electrumTimeoutWarning": "Dein Timeout ({timeoutValue} Sekunden) ist niedriger als der empfohlene Wert ({recommended} Sekunden) für diesen Stop-Gap.",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumEmptyFieldError": "Dieses Feld darf nicht leer sein",
   "torSettingsStatusConnected": "Tor ist bereit",
   "statusCheckUnknown": "Unbekannt",
@@ -22,7 +10,6 @@
   "torSettingsConnectionStatus": "Verbindung",
   "torSettingsPortValidationEmpty": "Bitte gib eine Portnummer ein.",
   "statusCheckOffline": "Offline",
-  "electrumValidateDomain": "Gültige Domain",
   "electrumInvalidRetryError": "Ungültiger Wiederholungswert: {value}.",
   "@electrumInvalidRetryError": {
     "placeholders": {
@@ -32,30 +19,10 @@
     }
   },
   "torSettingsPortNumber": "Portnummer",
-  "electrumReset": "Zurücksetzen",
-  "electrumStopGapNegativeError": "Stop-Gap kann nicht negativ sein.",
   "electrumLoadFailedError": "Server konnten nicht geladen werden.",
   "@electrumLoadFailedError": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumAdvancedOptions": "Erweiterte Optionen",
-  "electrumStopGap": "Stop Gap",
-  "electrumStopGapTooHighError": "Stop Gap scheint zu hoch zu sein. Maximal {maxStopGap}.",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Timeout scheint zu hoch zu sein (maximal {maxTimeout} Sekunden).",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
         "type": "String"
       }
     }
@@ -82,7 +49,6 @@
   "mempoolCustomServerAdd": "Benutzerdefinierten Server hinzufügen",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Schließen",
-  "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
   "torSettingsDescConnecting": "Tor-Verbindung wird aufgebaut",
   "torSettingsPortValidationInvalid": "Bitte gib eine gültige Nummer ein.",
   "electrumDeleteFailedError": "Fehler beim Löschen des benutzerdefinierten Servers",
@@ -123,7 +89,6 @@
   "electrumProtocolError": "Protokoll nicht enthalten (ssl:// oder tcp://).",
   "torSettingsProxyPort": "SOCKS5-Port",
   "electrumAddServer": "Server hinzufügen",
-  "electrumStopGapEmptyError": "Stop Gap kann nicht leer sein.",
   "torSettingsStatusUnknown": "Tor ist noch nicht verbunden",
   "electrumAddFailedError": "Fehler beim Hinzufügen des benutzerdefinierten Servers",
   "@electrumAddFailedError": {
@@ -137,23 +102,17 @@
   "statusCheckTitle": "Status",
   "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
   "doneButton": "Fertig",
-  "electrumInvalidNumberError": "Bitte gib eine gültige Nummer ein.",
-  "electrumRetryCount": "Wiederholungen",
-  "electrumTimeout": "Zeitüberschreitung (Sekunden)",
   "electrumSaveFailedError": "Erweiterte Optionen konnten nicht gespeichert werden.",
   "electrumLiquidSslInfo": "Es sollte kein Protokoll angegeben werden, SSL wird automatisch verwendet.",
-  "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein.",
   "torSettingsTitle": "Tor-Einstellungen",
   "electrumEnableSsl": "SSL aktivieren",
   "torSettingsPortValidationRange": "Port muss zwischen 1 und 65535 sein",
-  "electrumTimeoutEmptyError": "Timeout kann nicht leer sein.",
   "torSettingsDescConnected": "Tor-Proxy läuft und ist bereit",
   "torSettingsDescDisconnected": "Tor-Proxy läuft nicht",
   "save": "Speichern",
   "torSettingsSaveButton": "Speichern",
   "electrumUnknownError": "Es ist ein Fehler aufgetreten.",
   "cancel": "Abbrechen",
-  "electrumStopGapHighWarning": "Hohe Stop-Gap-Werte verlängern die Synchronisationszeit erheblich. Lass die App im Vordergrund geöffnet, bis die Synchronisation abgeschlossen ist — Ein Wechsel in den Hintergrund kann sie unterbrechen.",
   "mempoolCustomServerSaveFailed": "Server konnte nicht gespeichert werden",
   "mempoolCustomServerUseSsl": "SSL verwenden",
   "mempoolCustomServerSslAutoDetected": "(Automatisch erkannt)",
@@ -232,6 +191,5 @@
   "onionEditServer": "Server bearbeiten",
   "onionUseDefault": "Bull-Bitcoin-Standardserver verwenden",
   "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut.",
-  "electrumStopGapDescription": "Leere Adressen, die vor dem Stopp geprüft werden",
   "electrumServerAddressHint": "host:port, z. B. example.com:50001"
 }

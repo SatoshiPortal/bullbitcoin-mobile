@@ -1,20 +1,8 @@
 {
   "torSettingsPortHint": "9050",
-  "electrumTimeoutPositiveError": "Время должно быть положительным",
   "electrumServerAlreadyExists": "Этот сервер уже существует",
   "electrumServerUnreachable": "Сервер недоступен. Проверьте адрес и попробуйте снова.",
   "save": "Сохранить",
-  "electrumTimeoutWarning": "Ваш таймаут ({timeoutValue} секунд) ниже рекомендуемого значения ({recommended} секунд) для этого стоп-гапа.",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumEmptyFieldError": "Это поле не может быть пустым",
   "torSettingsStatusConnected": "Tor готов",
   "statusCheckUnknown": "Неизвестный",
@@ -23,7 +11,6 @@
   "torSettingsConnectionStatus": "Подключение",
   "torSettingsPortValidationEmpty": "Пожалуйста, введите номер порта",
   "statusCheckOffline": "Оффлайн",
-  "electrumValidateDomain": "Проверка домена",
   "electrumInvalidRetryError": "Invalid Retry Значение: {value}",
   "@electrumInvalidRetryError": {
     "placeholders": {
@@ -33,30 +20,10 @@
     }
   },
   "torSettingsPortNumber": "Номер порта",
-  "electrumReset": "Перезагрузка",
-  "electrumStopGapNegativeError": "Stop Gap не может быть отрицательным",
   "electrumLoadFailedError": "Не удалось загрузить серверы ",
   "@electrumLoadFailedError": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumAdvancedOptions": "Дополнительные параметры",
-  "electrumStopGap": "Остановите Гэп",
-  "electrumStopGapTooHighError": "Стоп Гэп кажется слишком высоким. {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Таймаут кажется слишком высоким. (Макс: {maxTimeout} секунд)",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
         "type": "String"
       }
     }
@@ -83,7 +50,6 @@
   "mempoolCustomServerAdd": "Добавить пользовательский сервер",
   "statusCheckOnline": "Онлайн",
   "electrumCloseTooltip": "Закрыть",
-  "electrumRetryCountEmptyError": "Ретри Граф не может быть пустым",
   "torSettingsDescConnecting": "Создание Соединение",
   "torSettingsPortValidationInvalid": "Пожалуйста, введите действительный номер",
   "electrumDeleteFailedError": "Не удалось удалить пользовательский сервер ",
@@ -127,7 +93,6 @@
   "electrumProtocolError": "Не включайте протокол (ssl: или tcp://).",
   "torSettingsProxyPort": "Порт SOCKS5",
   "electrumAddServer": "Добавить сервер",
-  "electrumStopGapEmptyError": "Стоп Гэп не может быть пустым",
   "torSettingsStatusUnknown": "Tor ещё не подключён",
   "electrumAddFailedError": "Не удалось добавить пользовательский сервер ",
   "@electrumAddFailedError": {
@@ -141,16 +106,11 @@
   "statusCheckTitle": "Состояние",
   "oopsSomethingWentWrong": "Упс! Что-то не так",
   "doneButton": "Дон",
-  "electrumInvalidNumberError": "Введите действительный номер",
-  "electrumRetryCount": "Retry Count",
-  "electrumTimeout": "(вторые)",
   "electrumSaveFailedError": "Не удалось сохранить расширенные варианты",
   "electrumLiquidSslInfo": "Ни один протокол не должен быть указан, SSL будет использоваться автоматически.",
-  "electrumRetryCountNegativeError": "Retry Count не может быть отрицательным",
   "torSettingsTitle": "Параметры Tor",
   "electrumEnableSsl": "Включить SSL",
   "torSettingsPortValidationRange": "Порт должен быть между 1 и 65535",
-  "electrumTimeoutEmptyError": "Время не может быть пустым",
   "torSettingsDescConnected": "Тор прокси работает и готов",
   "torSettingsDescDisconnected": "Tor proxy не работает",
   "mempoolCustomServerSaveFailed": "Не удалось сохранить сервер",
@@ -169,7 +129,6 @@
   "mempoolErrorSaveServerFailed": "Не удалось сохранить сервер",
   "mempoolErrorLoadFailed": "Не удалось загрузить данные сервера mempool",
   "mempoolErrorDeleteFailed": "Не удалось удалить пользовательский сервер",
-  "electrumStopGapHighWarning": "Высокие значения stop gap значительно увеличивают время синхронизации. Держите приложение открытым на переднем плане до завершения синхронизации — перевод в фоновый режим может прервать её.",
   "torSettingsStatusCensored": "Похоже, соединение фильтруется",
   "torSettingsDescCensored": "Tor не смог подключиться к сети. Обычно это означает, что соединение фильтруется.",
   "torSettingsBootstrapProgress": "Подключение… {percent}%",
@@ -215,6 +174,5 @@
   "onionEditServer": "Изменить сервер",
   "onionUseDefault": "Использовать сервер Bull Bitcoin по умолчанию",
   "onionEditFailed": "Введите действительный адрес .onion и попробуйте снова.",
-  "electrumStopGapDescription": "Пустые адреса, проверяемые перед остановкой",
   "electrumServerAddressHint": "host:port, напр. example.com:50001"
 }

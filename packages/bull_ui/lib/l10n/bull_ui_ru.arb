@@ -456,5 +456,48 @@
   "electrumCancel": "Отмена",
   "mempoolServerCancel": "Отмена",
   "mempoolCustomServerDeleteTitle": "Удалить пользовательский сервер?",
-  "mempoolCustomServerDeleteMessage": "Вы уверены, что хотите удалить этот пользовательский сервер mempool? Вместо этого будет использоваться сервер по умолчанию."
+  "mempoolCustomServerDeleteMessage": "Вы уверены, что хотите удалить этот пользовательский сервер mempool? Вместо этого будет использоваться сервер по умолчанию.",
+  "electrumCloseTooltip": "Закрыть",
+  "networkServerSave": "Сохранить",
+  "electrumReset": "Перезагрузка",
+  "electrumValidateDomain": "Проверка домена",
+  "electrumInvalidNumberError": "Введите действительный номер",
+  "electrumStopGapHighWarning": "Высокие значения stop gap значительно увеличивают время синхронизации. Держите приложение открытым на переднем плане до завершения синхронизации — перевод в фоновый режим может прервать её.",
+  "electrumTimeoutWarning": "Ваш таймаут ({timeoutValue} секунд) ниже рекомендуемого значения ({recommended} секунд) для этого стоп-гапа.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Остановите Гэп",
+  "electrumStopGapDescription": "Пустые адреса, проверяемые перед остановкой",
+  "electrumStopGapEmptyError": "Стоп Гэп не может быть пустым",
+  "electrumStopGapNegativeError": "Stop Gap не может быть отрицательным",
+  "electrumStopGapTooHighError": "Стоп Гэп кажется слишком высоким. {maxStopGap}",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "(вторые)",
+  "electrumTimeoutEmptyError": "Время не может быть пустым",
+  "electrumTimeoutPositiveError": "Время должно быть положительным",
+  "electrumTimeoutTooHighError": "Таймаут кажется слишком высоким. (Макс: {maxTimeout} секунд)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Retry Count",
+  "electrumRetryCountEmptyError": "Ретри Граф не может быть пустым",
+  "electrumRetryCountNegativeError": "Retry Count не может быть отрицательным"
 }

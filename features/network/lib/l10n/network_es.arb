@@ -6,7 +6,6 @@
   "mempoolCustomServerBottomSheetDescription": "Introduzca la URL de su servidor mempool personalizado. El servidor será validado antes de guardar.",
   "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
   "doneButton": "Hecho",
-  "electrumAdvancedOptions": "Opciones avanzadas",
   "electrumAddCustomServer": "Agregar servidor personalizado",
   "electrumCloseTooltip": "Cerrar",
   "electrumMainnet": "Mainnet",
@@ -17,44 +16,6 @@
   "electrumEnableSsl": "Activar SSL",
   "electrumProtocolError": "No incluya el protocolo (ssl:// o tcp://).",
   "electrumFormatError": "Use el formato host:puerto (p. ej., ejemplo.com:50001)",
-  "electrumStopGap": "Intervalo de parada",
-  "electrumTimeout": "Tiempo de espera (segundos)",
-  "electrumRetryCount": "Número de reintentos",
-  "electrumValidateDomain": "Validar dominio",
-  "electrumStopGapEmptyError": "El intervalo de parada no puede estar vacío",
-  "electrumInvalidNumberError": "Ingrese un número válido",
-  "electrumStopGapNegativeError": "El intervalo de parada no puede ser negativo",
-  "electrumStopGapTooHighError": "El intervalo de parada parece demasiado alto. (Máx. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutEmptyError": "El tiempo de espera no puede estar vacío",
-  "electrumTimeoutPositiveError": "El tiempo de espera debe ser positivo",
-  "electrumTimeoutTooHighError": "El tiempo de espera parece demasiado alto. (Máx. {maxTimeout} segundos)",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumRetryCountEmptyError": "El número de reintentos no puede estar vacío",
-  "electrumRetryCountNegativeError": "El número de reintentos no puede ser negativo",
-  "electrumTimeoutWarning": "Su tiempo de espera ({timeoutValue} segundos) es menor que el valor recomendado ({recommended} segundos) para este intervalo de parada.",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumInvalidStopGapError": "Valor de intervalo de parada inválido: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -81,7 +42,6 @@
   },
   "electrumSaveFailedError": "Error al guardar las opciones avanzadas",
   "electrumUnknownError": "Ocurrió un error",
-  "electrumReset": "Restablecer",
   "electrumLoadFailedError": "Error al cargar los servidores",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -170,7 +130,6 @@
   "mempoolErrorSaveServerFailed": "Error al guardar el servidor",
   "mempoolErrorLoadFailed": "Error al cargar los datos del servidor mempool",
   "mempoolErrorDeleteFailed": "Error al eliminar el servidor personalizado",
-  "electrumStopGapHighWarning": "Los valores altos de stop gap aumentan significativamente el tiempo de sincronización. Mantén la aplicación abierta en primer plano hasta que se complete la sincronización — pasarla a segundo plano puede interrumpirla.",
   "statusCheckDisabled": "Desactivado",
   "mempoolErrorNetworkMismatch": "Este servidor está en una red Bitcoin diferente.",
   "torSettingsStatusCensored": "La conexión parece filtrada",
@@ -246,6 +205,5 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar el servidor predeterminado de Bull Bitcoin",
   "onionEditFailed": "Introduce una dirección .onion válida e inténtalo de nuevo.",
-  "electrumStopGapDescription": "Direcciones vacías comprobadas antes de detenerse",
   "electrumServerAddressHint": "host:port, p. ej. example.com:50001"
 }

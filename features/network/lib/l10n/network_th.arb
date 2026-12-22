@@ -3,10 +3,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "เวลาต้องเป็นบวก",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "เซิร์ฟเวอร์นี้พร้อมใช้งาน",
   "electrumServerUnreachable": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ได้ ตรวจสอบที่อยู่แล้วลองอีกครั้ง",
   "@electrumServerAlreadyExists": {
@@ -15,18 +11,6 @@
   "save": "บันทึก",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "ระยะหมดเวลาของคุณ ({timeoutValue} วินาที) ต่ำกว่าค่าที่แนะนำ ({recommended} วินาที) สำหรับ Stop Gap นี้",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "ฟิลด์นี้สามารถว่างเปล่า",
   "@electrumEmptyFieldError": {
@@ -60,10 +44,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "โดเมน",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "เมนู จํานวนค่า: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -77,43 +57,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "รีเซ็ต",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "หยุดช่องว่างสามารถลบ",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "เก็บเซิร์ฟเวอร์ ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "ตัวเลือกขั้นสูง",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "หยุด",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "หยดเล็กน้อยเกินไป (สูงสุด {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "เวลาดูเหมือนมากเกินไป (สูงสุด {maxTimeout} วินาที)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "หยุดหยุด ค่าค่า: {value}",
   "@electrumInvalidStopGapError": {
@@ -148,10 +94,6 @@
   "electrumCloseTooltip": "ปิด",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "จํานวนใบว่าง",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "ระบบ การเชื่อมต่อ",
   "@torSettingsDescConnecting": {
@@ -223,10 +165,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "หยุดช่องว่าง",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor ยังไม่ได้เชื่อมต่อ",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -251,18 +189,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "ใส่หมายเลขที่ถูกต้อง",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "ระยะเวลา",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "เวลา (วินาที)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "เก็บตัวเลือกขั้นสูง",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -270,10 +196,6 @@
   "electrumLiquidSslInfo": "ไม่มีโปรโตคอลควรระบุ SSL โดยอัตโนมัติ.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "ผู้สมัครสามารถลบ",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "ปุ่ม",
   "@torSettingsTitle": {
@@ -287,10 +209,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "เวลาในการว่าง",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "TorDB เป็นการทํางานและพร้อม",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -299,7 +217,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "ค่า stop gap ที่สูงจะเพิ่มเวลาในการซิงค์อย่างมาก เปิดแอปไว้ด้านหน้าจนกว่าการซิงค์จะเสร็จสิ้น — การส่งแอปไปทำงานเบื้องหลังอาจทำให้การซิงค์ถูกขัดจังหวะ",
   "mempoolErrorInvalidUrl": "URL ของเซิร์ฟเวอร์ไม่ถูกต้อง โปรดป้อนโดเมนหรือที่อยู่ IP ที่ถูกต้อง",
   "mempoolCustomServerSaveFailed": "บันทึกเซิร์ฟเวอร์ไม่สำเร็จ",
   "mempoolCustomServerUseSsl": "ใช้ SSL",
@@ -361,6 +278,5 @@
   "onionEditServer": "แก้ไขเซิร์ฟเวอร์",
   "onionUseDefault": "ใช้เซิร์ฟเวอร์เริ่มต้นของ Bull Bitcoin",
   "onionEditFailed": "ป้อนที่อยู่เซิร์ฟเวอร์ .onion ที่ถูกต้องแล้วลองอีกครั้ง",
-  "electrumStopGapDescription": "จำนวนที่อยู่ว่างที่ตรวจสอบก่อนหยุด",
   "electrumServerAddressHint": "host:port เช่น example.com:50001"
 }

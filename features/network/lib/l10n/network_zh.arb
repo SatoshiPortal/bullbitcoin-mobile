@@ -1,20 +1,8 @@
 {
   "torSettingsPortHint": "9050",
-  "electrumTimeoutPositiveError": "超时时间必须是正值",
   "electrumServerAlreadyExists": "这个服务器已经存在",
   "electrumServerUnreachable": "无法连接服务器。请检查地址后重试。",
   "save": "Save",
-  "electrumTimeoutWarning": "你的排位({timeoutValue}秒)低于建议值({recommended}秒).",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumEmptyFieldError": "这个领域是空洞的",
   "torSettingsStatusConnected": "Tor 已就绪",
   "statusCheckUnknown": "不详",
@@ -23,7 +11,6 @@
   "torSettingsConnectionStatus": "连接",
   "torSettingsPortValidationEmpty": "请进入港口号",
   "statusCheckOffline": "离岸价格",
-  "electrumValidateDomain": "A. 鉴定领域",
   "electrumInvalidRetryError": "Invalid Retry 数额:{value}",
   "@electrumInvalidRetryError": {
     "placeholders": {
@@ -33,30 +20,10 @@
     }
   },
   "torSettingsPortNumber": "港口数量",
-  "electrumReset": "收 复",
-  "electrumStopGapNegativeError": "消除差距是负面的",
   "electrumLoadFailedError": "未能装载服务器",
   "@electrumLoadFailedError": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumAdvancedOptions": "A. 先进选择",
-  "electrumStopGap": "消除差距",
-  "electrumStopGapTooHighError": "消除差距似乎太高。 (Max. {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "时间不够。 ({maxTimeout}秒)",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
         "type": "String"
       }
     }
@@ -81,7 +48,6 @@
   "electrumTestnet": "测试网",
   "mempoolCustomServerAdd": "添加习俗服务器",
   "statusCheckOnline": "在线",
-  "electrumRetryCountEmptyError": "收复国不能成为空洞",
   "torSettingsDescConnecting": "成立 联系",
   "torSettingsPortValidationInvalid": "请输入有效号码",
   "electrumDeleteFailedError": "未能删除海关服务器",
@@ -125,7 +91,6 @@
   "electrumProtocolError": "不包括议定书.",
   "torSettingsProxyPort": "SOCKS5 端口",
   "electrumAddServer": "增加服务器",
-  "electrumStopGapEmptyError": "消除差距是空洞的",
   "torSettingsStatusUnknown": "Tor 尚未连接",
   "electrumAddFailedError": "未能增加海关服务器",
   "@electrumAddFailedError": {
@@ -139,16 +104,11 @@
   "statusCheckTitle": "状态",
   "oopsSomethingWentWrong": "Oops! 某些错误",
   "doneButton": "Done",
-  "electrumInvalidNumberError": "进入有效编号",
-  "electrumRetryCount": "业余",
-  "electrumTimeout": "时间表(秒)",
   "electrumSaveFailedError": "未能节省先进选择",
   "electrumLiquidSslInfo": "任何议定书都不得具体指明,《特别法》将自动使用.",
-  "electrumRetryCountNegativeError": "收复数可能为负数",
   "torSettingsTitle": "三、背景",
   "electrumEnableSsl": "Enable SSL",
   "torSettingsPortValidationRange": "港口必须在1至65535之间",
-  "electrumTimeoutEmptyError": "空洞",
   "torSettingsDescConnected": "代理正在运行并准备就绪",
   "torSettingsDescDisconnected": "委托代理公司没有运行",
   "mempoolCustomServerSaveFailed": "保存服务器失败",
@@ -167,7 +127,6 @@
   "mempoolErrorSaveServerFailed": "保存服务器失败",
   "mempoolErrorLoadFailed": "加载 mempool 服务器数据失败",
   "mempoolErrorDeleteFailed": "删除自定义服务器失败",
-  "electrumStopGapHighWarning": "较高的 stop gap 值会显著增加同步时间。请在同步完成之前保持应用在前台运行 — 将应用切换到后台可能会中断同步。",
   "torSettingsStatusCensored": "连接似乎被过滤",
   "torSettingsDescCensored": "Tor 无法连接到网络。这通常意味着连接正在被过滤。",
   "torSettingsBootstrapProgress": "正在连接… {percent}%",
@@ -213,6 +172,5 @@
   "onionEditServer": "编辑服务器",
   "onionUseDefault": "使用 Bull Bitcoin 默认服务器",
   "onionEditFailed": "输入有效的 .onion 服务器地址后重试。",
-  "electrumStopGapDescription": "停止前检查的空地址数量",
   "electrumServerAddressHint": "host:port，例如 example.com:50001"
 }

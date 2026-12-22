@@ -876,5 +876,77 @@
   "mempoolCustomServerDeleteMessage": "이 사용자 정의 mempool 서버를 삭제하시겠습니까? 기본 서버는 대신 사용됩니다.",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
+  },
+  "electrumValidateDomain": "Validate 도메인",
+  "@electrumValidateDomain": {
+    "description": "Validate Domain switch label in advanced options"
+  },
+  "electrumInvalidNumberError": "유효한 번호를 입력",
+  "@electrumInvalidNumberError": {
+    "description": "Validation error for non-numeric input"
+  },
+  "electrumStopGapHighWarning": "높은 stop gap 값은 동기화 시간을 크게 증가시킵니다. 동기화가 완료될 때까지 앱을 포그라운드에서 열어두십시오 — 백그라운드로 전환하면 중단될 수 있습니다.",
+  "electrumTimeoutWarning": "타임 아웃 ({timeoutValue} 초)은 권장 값 ({recommended} 초)보다 낮습니다.",
+  "@electrumTimeoutWarning": {
+    "description": "Warning message when timeout is too low for the configured Stop Gap",
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGapDescription": "중단하기 전에 확인하는 빈 주소 수",
+  "electrumStopGapEmptyError": "Gap을 중지 할 수 없습니다",
+  "@electrumStopGapEmptyError": {
+    "description": "Validation error for empty Stop Gap field"
+  },
+  "electrumStopGapNegativeError": "Gap를 멈추지 않을 수 없습니다",
+  "@electrumStopGapNegativeError": {
+    "description": "Validation error for negative Stop Gap value"
+  },
+  "electrumStopGapTooHighError": "Gap은 너무 높다. (최대. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "description": "Validation error for Stop Gap exceeding maximum",
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "운동 (둘째로)",
+  "@electrumTimeout": {
+    "description": "Timeout field label and hint in advanced options"
+  },
+  "electrumTimeoutEmptyError": "타임아웃은 비어있을 수 없습니다",
+  "@electrumTimeoutEmptyError": {
+    "description": "Validation error for empty Timeout field"
+  },
+  "electrumTimeoutPositiveError": "Timeout은 긍정적이어야한다",
+  "@electrumTimeoutPositiveError": {
+    "description": "Validation error for non-positive Timeout value"
+  },
+  "electrumTimeoutTooHighError": "Timeout은 너무 높다. (최대. {maxTimeout} 초)",
+  "@electrumTimeoutTooHighError": {
+    "description": "Validation error for Timeout exceeding maximum",
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Retry 조사",
+  "@electrumRetryCount": {
+    "description": "Retry Count field label and hint in advanced options"
+  },
+  "electrumRetryCountEmptyError": "Retry Count는 비어있을 수 없습니다",
+  "@electrumRetryCountEmptyError": {
+    "description": "Validation error for empty Retry Count field"
+  },
+  "electrumRetryCountNegativeError": "Retry Count는 부정적인 수 없습니다",
+  "@electrumRetryCountNegativeError": {
+    "description": "Validation error for negative Retry Count value"
   }
 }

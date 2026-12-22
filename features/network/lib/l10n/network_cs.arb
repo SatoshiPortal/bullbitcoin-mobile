@@ -3,26 +3,10 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "Časová doba musí být pozitivní",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "Tento server již existuje",
   "electrumServerUnreachable": "Server je nedostupný. Zkontrolujte adresu a zkuste to znovu.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTimeoutWarning": "Váš časout ({timeoutValue} sekundy) je nižší než doporučená hodnota ({recommended} sekundy) pro tento Stop Gap.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "Toto pole nelze vyprázdnit",
   "@electrumEmptyFieldError": {
@@ -48,10 +32,6 @@
   "@torSettingsPortValidationEmpty": {
     "description": "Validation error when port is empty"
   },
-  "electrumValidateDomain": "Registrace domény",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Neplatný Retry Počet hodnot: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -65,39 +45,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumStopGapNegativeError": "Stop Gap nemůže být negativní",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Vypnuto načíst servery",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "Pokročilé možnosti",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "Stop Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "Stop Gap se zdá být příliš vysoká. (Max. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Časová délka se zdá být příliš vysoká. (Max. {maxTimeout} sekundy)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "Neplatný stop Hodnota Gap: {value}",
   "@electrumInvalidStopGapError": {
@@ -124,10 +74,6 @@
   "mempoolCustomServerAdd": "Přidat vlastní server",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
-  },
-  "electrumRetryCountEmptyError": "Retry Počet nemůže být prázdný",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "Vytváření Tor připojení",
   "@torSettingsDescConnecting": {
@@ -191,10 +137,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "Stop Gap nemůže být prázdný",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor ještě není připojen",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -215,18 +157,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "electrumInvalidNumberError": "Zadejte platný číslo",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry Počet",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "Čas (sekundy)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "Vypnuto uložit pokročilé možnosti",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -235,10 +165,6 @@
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
   },
-  "electrumRetryCountNegativeError": "Retry Počet nemůže být negativní",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
-  },
   "electrumEnableSsl": "Povolit SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
@@ -246,10 +172,6 @@
   "torSettingsPortValidationRange": "Port musí být mezi 1 a 65535",
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
-  },
-  "electrumTimeoutEmptyError": "Časout nelze vyprázdnit",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
   },
   "torSettingsDescConnected": "Tor proxy je spuštěn a připraven",
   "@torSettingsDescConnected": {
@@ -267,7 +189,6 @@
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
   },
-  "electrumStopGapHighWarning": "Vysoké hodnoty stop gap výrazně prodlužují dobu synchronizace. Nechte aplikaci otevřenou v popředí, dokud se synchronizace nedokončí — přesun aplikace do pozadí ji může přerušit.",
   "mempoolErrorInvalidUrl": "Neplatná adresa serveru. Zadejte platnou doménu nebo IP adresu.",
   "mempoolCustomServerSaveFailed": "Nepodařilo se uložit server",
   "mempoolCustomServerUseSsl": "Použít SSL",
@@ -329,6 +250,5 @@
   "onionEditServer": "Upravit server",
   "onionUseDefault": "Použít výchozí server Bull Bitcoin",
   "onionEditFailed": "Zadejte platnou adresu .onion serveru a zkuste to znovu.",
-  "electrumStopGapDescription": "Počet prázdných adres zkontrolovaných před zastavením",
   "electrumServerAddressHint": "host:port, např. example.com:50001"
 }

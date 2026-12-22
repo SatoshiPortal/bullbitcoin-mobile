@@ -85,10 +85,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumAdvancedOptions": "Advanced Options",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
   "electrumAddCustomServer": "Custom Server Add Karo",
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
@@ -129,80 +125,6 @@
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
   },
-  "electrumStopGap": "Stop Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumTimeout": "Timeout (seconds)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
-  "electrumRetryCount": "Retry Count",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumValidateDomain": "Domain Validate Karo",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
-  "electrumStopGapEmptyError": "Stop Gap khali nahi reh sakta",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
-  "electrumInvalidNumberError": "Valid number enter karo",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumStopGapNegativeError": "Stop Gap negative nahi ho sakta",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumStopGapTooHighError": "Stop Gap bahut zyada lag raha hai. (Max. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutEmptyError": "Timeout khali nahi reh sakta",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
-  "electrumTimeoutPositiveError": "Timeout positive hona chahiye",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
-  "electrumTimeoutTooHighError": "Timeout bahut zyada lag raha hai. (Max. {maxTimeout} seconds)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumRetryCountEmptyError": "Retry Count khali nahi reh sakta",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
-  },
-  "electrumRetryCountNegativeError": "Retry Count negative nahi ho sakta",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
-  },
-  "electrumTimeoutWarning": "Aapka timeout ({timeoutValue} seconds) is Stop Gap ke liye recommended value ({recommended} seconds) se kam hai.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumInvalidStopGapError": "Stop Gap ki value galat hai: {value}",
   "@electrumInvalidStopGapError": {
     "description": "Error message for invalid Stop Gap value from backend",
@@ -237,10 +159,6 @@
   "electrumUnknownError": "Koi error aaya",
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
-  },
-  "electrumReset": "Reset",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
   },
   "electrumLoadFailedError": "Servers load karne mein fail",
   "@electrumLoadFailedError": {
@@ -369,10 +287,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "High stop gap values sync time ko kaafi badha deti hain. Sync poora hone tak app ko foreground mein khula rakhein — app ko background mein daalne se yeh ruk sakta hai.",
-  "@electrumStopGapHighWarning": {
-    "description": "Warning shown when the user enters a Stop Gap larger than 1000"
-  },
   "torSettingsStatusCensored": "Connection filtered lag raha hai",
   "torSettingsDescCensored": "Tor network tak nahi pahunch paaya. Aksar iska matlab hai ki connection filter ho raha hai.",
   "torSettingsBootstrapProgress": "Connect ho raha hai… {percent}%",
@@ -418,6 +332,5 @@
   "onionEditServer": "Server badlein",
   "onionUseDefault": "Bull Bitcoin ka default server use karein",
   "onionEditFailed": "Sahi .onion server address daalkar dobara koshish karein.",
-  "electrumStopGapDescription": "Rukne se pehle check kiye jaane wale khaali addresses",
   "electrumServerAddressHint": "host:port, jaise example.com:50001"
 }

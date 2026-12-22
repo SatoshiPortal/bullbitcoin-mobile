@@ -668,5 +668,49 @@
   "electrumCancel": "Cancelar",
   "mempoolServerCancel": "Cancelar",
   "mempoolCustomServerDeleteTitle": "¿Borrar Servidor Personalizado?",
-  "mempoolCustomServerDeleteMessage": "¿Seguro que desea borrar este servidor mempool personalizado? El servidor por defecto será utilizado en su lugar."
+  "mempoolCustomServerDeleteMessage": "¿Seguro que desea borrar este servidor mempool personalizado? El servidor por defecto será utilizado en su lugar.",
+  "electrumCloseTooltip": "Cerrar",
+  "networkServerSave": "Guardar",
+  "electrumReset": "Restablecer",
+  "electrumValidateDomain": "Validar dominio",
+  "torTitle": "Tor",
+  "electrumInvalidNumberError": "Ingrese un número válido",
+  "electrumStopGapHighWarning": "Los valores altos de stop gap aumentan significativamente el tiempo de sincronización. Mantén la aplicación abierta en primer plano hasta que se complete la sincronización — pasarla a segundo plano puede interrumpirla.",
+  "electrumTimeoutWarning": "Su tiempo de espera ({timeoutValue} segundos) es menor que el valor recomendado ({recommended} segundos) para este intervalo de parada.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Intervalo de parada",
+  "electrumStopGapDescription": "Direcciones vacías comprobadas antes de detenerse",
+  "electrumStopGapEmptyError": "El intervalo de parada no puede estar vacío",
+  "electrumStopGapNegativeError": "El intervalo de parada no puede ser negativo",
+  "electrumStopGapTooHighError": "El intervalo de parada parece demasiado alto. (Máx. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Tiempo de espera (segundos)",
+  "electrumTimeoutEmptyError": "El tiempo de espera no puede estar vacío",
+  "electrumTimeoutPositiveError": "El tiempo de espera debe ser positivo",
+  "electrumTimeoutTooHighError": "El tiempo de espera parece demasiado alto. (Máx. {maxTimeout} segundos)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Número de reintentos",
+  "electrumRetryCountEmptyError": "El número de reintentos no puede estar vacío",
+  "electrumRetryCountNegativeError": "El número de reintentos no puede ser negativo"
 }

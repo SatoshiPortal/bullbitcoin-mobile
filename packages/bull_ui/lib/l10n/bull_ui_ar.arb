@@ -1028,5 +1028,93 @@
   "mempoolCustomServerDeleteMessage": "هل أنت متأكد من أنك تريد حذف هذا الخادم المعلق؟ الخادم الافتراضي سيستخدم بدلاً من ذلك.",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
+  },
+  "electrumCloseTooltip": "اقترب",
+  "@electrumCloseTooltip": {
+    "description": "Close button tooltip"
+  },
+  "networkServerSave": "أنقذ",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "electrumReset": "إعادة التوطين",
+  "@electrumReset": {
+    "description": "Reset button label in advanced options"
+  },
+  "electrumValidateDomain": "Validate Domain",
+  "@electrumValidateDomain": {
+    "description": "Validate Domain switch label in advanced options"
+  },
+  "electrumInvalidNumberError": "أدخل رقماً صالحاً",
+  "@electrumInvalidNumberError": {
+    "description": "Validation error for non-numeric input"
+  },
+  "electrumStopGapHighWarning": "تؤدي قيم Stop Gap العالية إلى زيادة وقت المزامنة بشكل كبير. أبقِ التطبيق مفتوحًا في المقدمة حتى تكتمل المزامنة — قد يؤدي تشغيل التطبيق في الخلفية إلى مقاطعتها.",
+  "electrumTimeoutWarning": "Your timeout ({timeoutValue} seconds) is lower than the recommended value ({recommended} seconds) for this Stop Gap.",
+  "@electrumTimeoutWarning": {
+    "description": "Warning message when timeout is too low for the configured Stop Gap",
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "توقف عن الثرثرة",
+  "@electrumStopGap": {
+    "description": "Stop Gap field label and hint in advanced options"
+  },
+  "electrumStopGapDescription": "عدد العناوين الفارغة التي تُفحص قبل التوقف",
+  "electrumStopGapEmptyError": "لا يمكن أن تكون فارغة",
+  "@electrumStopGapEmptyError": {
+    "description": "Validation error for empty Stop Gap field"
+  },
+  "electrumStopGapNegativeError": "توقف عن القفز لا يمكن أن يكون سلبيا",
+  "@electrumStopGapNegativeError": {
+    "description": "Validation error for negative Stop Gap value"
+  },
+  "electrumStopGapTooHighError": "توقف (غاب) يبدو عالياً (ماكس. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "description": "Validation error for Stop Gap exceeding maximum",
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "التوقيت (الثانيات)",
+  "@electrumTimeout": {
+    "description": "Timeout field label and hint in advanced options"
+  },
+  "electrumTimeoutEmptyError": "الوقت لا يمكن أن يكون فارغا",
+  "@electrumTimeoutEmptyError": {
+    "description": "Validation error for empty Timeout field"
+  },
+  "electrumTimeoutPositiveError": "التوقيت يجب أن يكون إيجابيا",
+  "@electrumTimeoutPositiveError": {
+    "description": "Validation error for non-positive Timeout value"
+  },
+  "electrumTimeoutTooHighError": "الوقت يبدو مرتفع جداً (Max. {maxTimeout} seconds)",
+  "@electrumTimeoutTooHighError": {
+    "description": "Validation error for Timeout exceeding maximum",
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "الكونت",
+  "@electrumRetryCount": {
+    "description": "Retry Count field label and hint in advanced options"
+  },
+  "electrumRetryCountEmptyError": "لا يمكن أن يكون الكونت فارغا",
+  "@electrumRetryCountEmptyError": {
+    "description": "Validation error for empty Retry Count field"
+  },
+  "electrumRetryCountNegativeError": "لا يمكن أن تكون النتيجة سلبية",
+  "@electrumRetryCountNegativeError": {
+    "description": "Validation error for negative Retry Count value"
   }
 }

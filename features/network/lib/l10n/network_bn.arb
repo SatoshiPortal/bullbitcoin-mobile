@@ -4,10 +4,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "টাইমআউট ধনাত্মক হতে হবে",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "এই সার্ভারটি আগে থেকেই বিদ্যমান",
   "electrumServerUnreachable": "সার্ভারে পৌঁছানো যাচ্ছে না। ঠিকানা যাচাই করে আবার চেষ্টা করুন।",
   "@electrumServerAlreadyExists": {
@@ -49,38 +45,13 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "ডোমেইন যাচাই",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "torSettingsPortNumber": "পোর্ট নম্বর",
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumStopGapNegativeError": "স্টপ গ্যাপ ঋণাত্মক হতে পারে না",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "সার্ভারগুলো লোড করতে ব্যর্থ হয়েছে",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "উন্নত বিকল্প",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "স্টপ গ্যাপ",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "স্টপ গ্যাপ খুব বেশি মনে হচ্ছে। (সর্বোচ্চ {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
   },
   "delete": "মুছে ফেলুন",
   "@delete": {
@@ -172,10 +143,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "স্টপ গ্যাপ খালি থাকতে পারে না",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor এখনও সংযুক্ত নয়",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -200,18 +167,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "একটি বৈধ সংখ্যা লিখুন",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "পুনরায় চেষ্টা সংখ্যা",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "টাইমআউট (সেকেন্ড)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumLiquidSslInfo": "কোনো প্রটোকল নির্দিষ্ট করা উচিত নয়, SSL স্বয়ংক্রিয়ভাবে ব্যবহার হবে।",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
@@ -228,10 +183,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "টাইমআউট খালি হতে পারে না",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "Tor প্রক্সি চলছে এবং প্রস্তুত",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -240,7 +191,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "উচ্চ স্টপ গ্যাপ মান সিঙ্ক সময় উল্লেখযোগ্যভাবে বাড়িয়ে দেয়। সিঙ্ক সম্পূর্ণ না হওয়া পর্যন্ত অ্যাপটি ফোরগ্রাউন্ডে খোলা রাখুন — ব্যাকগ্রাউন্ডে রাখলে এটি ব্যাহত হতে পারে।",
   "mempoolCustomServerSaveFailed": "সার্ভার সংরক্ষণ ব্যর্থ হয়েছে",
   "mempoolCustomServerUseSsl": "SSL ব্যবহার করুন",
   "mempoolCustomServerSslAutoDetected": "(স্বয়ংক্রিয়ভাবে সনাক্ত করা হয়েছে)",
@@ -274,35 +224,6 @@
   "@mempoolErrorDeleteFailed": {
     "placeholders": {
       "error": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "টাইমআউট অনেক বেশি মনে হচ্ছে। (সর্বোচ্চ {maxTimeout} সেকেন্ড)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumRetryCountEmptyError": "পুনরায় চেষ্টার সংখ্যা খালি রাখা যাবে না",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
-  },
-  "electrumRetryCountNegativeError": "পুনরায় চেষ্টার সংখ্যা নেতিবাচক হতে পারবে না",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
-  },
-  "electrumTimeoutWarning": "আপনার টাইমআউট ({timeoutValue} সেকেন্ড) এই স্টপ গ্যাপের জন্য প্রস্তাবিত মানের ({recommended} সেকেন্ড) চেয়ে কম।",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
         "type": "String"
       }
     }
@@ -341,10 +262,6 @@
   "electrumUnknownError": "একটি ত্রুটি ঘটেছে",
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
-  },
-  "electrumReset": "রিসেট",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
   },
   "torSettingsStatusCensored": "সংযোগ ফিল্টার করা মনে হচ্ছে",
   "torSettingsDescCensored": "Tor নেটওয়ার্কে পৌঁছাতে পারেনি। সাধারণত এর মানে সংযোগ ফিল্টার করা হচ্ছে।",
@@ -391,6 +308,5 @@
   "onionEditServer": "সার্ভার সম্পাদনা করুন",
   "onionUseDefault": "Bull Bitcoin-এর ডিফল্ট সার্ভার ব্যবহার করুন",
   "onionEditFailed": "একটি বৈধ .onion সার্ভার ঠিকানা লিখে আবার চেষ্টা করুন।",
-  "electrumStopGapDescription": "থামার আগে যতগুলো খালি ঠিকানা পরীক্ষা করা হয়",
   "electrumServerAddressHint": "host:port, যেমন example.com:50001"
 }

@@ -1035,5 +1035,93 @@
   "mempoolCustomServerDeleteMessage": "क्या आप वाकई इस कस्टम mempool सर्वर को हटाना चाहते हैं? इसके बजाय डिफ़ॉल्ट सर्वर का उपयोग किया जाएगा।",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
+  },
+  "electrumCloseTooltip": "बंद",
+  "@electrumCloseTooltip": {
+    "description": "Close button tooltip"
+  },
+  "networkServerSave": "सहेजें",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "electrumReset": "रीसेट करें",
+  "@electrumReset": {
+    "description": "Reset button label in advanced options"
+  },
+  "electrumValidateDomain": "मान्य डोमेन",
+  "@electrumValidateDomain": {
+    "description": "Validate Domain switch label in advanced options"
+  },
+  "electrumInvalidNumberError": "मान्य संख्या दर्ज करें",
+  "@electrumInvalidNumberError": {
+    "description": "Validation error for non-numeric input"
+  },
+  "electrumStopGapHighWarning": "उच्च स्टॉप गैप मान सिंक समय को काफी बढ़ा देते हैं। सिंक पूरा होने तक ऐप को फ़ोरग्राउंड में खुला रखें — बैकग्राउंड में डालने से यह बाधित हो सकता है।",
+  "electrumTimeoutWarning": "आपका टाइमआउट ({timeoutValue} सेकंड) इस स्टॉप गैप के लिए अनुशंसित मान ({recommended} सेकंड) से कम है।।",
+  "@electrumTimeoutWarning": {
+    "description": "Warning message when timeout is too low for the configured Stop Gap",
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "स्टॉप गैप",
+  "@electrumStopGap": {
+    "description": "Stop Gap field label and hint in advanced options"
+  },
+  "electrumStopGapDescription": "रुकने से पहले जाँचे जाने वाले खाली पते",
+  "electrumStopGapEmptyError": "स्टॉप गैप खाली नहीं हो सकता",
+  "@electrumStopGapEmptyError": {
+    "description": "Validation error for empty Stop Gap field"
+  },
+  "electrumStopGapNegativeError": "स्टॉप गैप नकारात्मक नहीं हो सकता",
+  "@electrumStopGapNegativeError": {
+    "description": "Validation error for negative Stop Gap value"
+  },
+  "electrumStopGapTooHighError": "स्टॉप गैप बहुत अधिक लगता है। मैक्स। {maxStopGap}",
+  "@electrumStopGapTooHighError": {
+    "description": "Validation error for Stop Gap exceeding maximum",
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "टाइमआउट (सेकेंड)",
+  "@electrumTimeout": {
+    "description": "Timeout field label and hint in advanced options"
+  },
+  "electrumTimeoutEmptyError": "टाइमआउट खाली नहीं हो सकता",
+  "@electrumTimeoutEmptyError": {
+    "description": "Validation error for empty Timeout field"
+  },
+  "electrumTimeoutPositiveError": "टाइमआउट सकारात्मक होना चाहिए",
+  "@electrumTimeoutPositiveError": {
+    "description": "Validation error for non-positive Timeout value"
+  },
+  "electrumTimeoutTooHighError": "टाइमआउट बहुत अधिक लगता है। (Max. {maxTimeout} सेकंड)",
+  "@electrumTimeoutTooHighError": {
+    "description": "Validation error for Timeout exceeding maximum",
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Retry गिनती",
+  "@electrumRetryCount": {
+    "description": "Retry Count field label and hint in advanced options"
+  },
+  "electrumRetryCountEmptyError": "Retry गिनती खाली नहीं हो सकता",
+  "@electrumRetryCountEmptyError": {
+    "description": "Validation error for empty Retry Count field"
+  },
+  "electrumRetryCountNegativeError": "Retry गिनती नकारात्मक नहीं हो सकती",
+  "@electrumRetryCountNegativeError": {
+    "description": "Validation error for negative Retry Count value"
   }
 }

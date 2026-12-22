@@ -680,5 +680,49 @@
   "electrumCancel": "Annuler",
   "mempoolServerCancel": "Annuler",
   "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
-  "mempoolCustomServerDeleteMessage": "Êtes-vous sûr de vouloir supprimer ce serveur mempool personnalisé ? Le serveur par défaut sera utilisé à la place."
+  "mempoolCustomServerDeleteMessage": "Êtes-vous sûr de vouloir supprimer ce serveur mempool personnalisé ? Le serveur par défaut sera utilisé à la place.",
+  "electrumCloseTooltip": "Fermer",
+  "networkServerSave": "Sauvegarder",
+  "electrumReset": "Réinitialiser",
+  "electrumValidateDomain": "Valider le domaine",
+  "torTitle": "Tor",
+  "electrumInvalidNumberError": "Entrez un nombre valide",
+  "electrumStopGapHighWarning": "Des valeurs élevées de stop gap augmentent considérablement le temps de synchronisation. Gardez l'application ouverte au premier plan jusqu'à ce que la synchronisation soit terminée — la mettre en arrière-plan peut l'interrompre.",
+  "electrumTimeoutWarning": "Votre délai d'attente ({timeoutValue} secondes) est inférieur à la valeur recommandée ({recommended} secondes) pour cet écart d'arrêt.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Écart d'arrêt",
+  "electrumStopGapDescription": "Adresses vides vérifiées avant l’arrêt",
+  "electrumStopGapEmptyError": "L'écart d'arrêt ne peut pas être vide",
+  "electrumStopGapNegativeError": "L'écart d'arrêt ne peut pas être négatif",
+  "electrumStopGapTooHighError": "L'écart d'arrêt semble trop élevé. (Max. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Délai d'attente (secondes)",
+  "electrumTimeoutEmptyError": "Le délai d'attente ne peut pas être vide",
+  "electrumTimeoutPositiveError": "Le délai d'attente doit être positif",
+  "electrumTimeoutTooHighError": "Le délai d'attente semble trop élevé. (Max. {maxTimeout} secondes)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Nombre de tentatives",
+  "electrumRetryCountEmptyError": "Le nombre de tentatives ne peut pas être vide",
+  "electrumRetryCountNegativeError": "Le nombre de tentatives ne peut pas être négatif"
 }

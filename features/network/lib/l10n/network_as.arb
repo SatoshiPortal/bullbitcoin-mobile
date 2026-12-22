@@ -1,5 +1,4 @@
 {
-  "electrumStopGapHighWarning": "উচ্চ স্টপ গেপ মূল্যবোধে চিংক্ৰনাইজেচন সময় উল্লেখযোগ্যভাৱে বঢ়াই দিয়ে। চিংক্ৰনাইজেচন সম্পূৰ্ণ নোহোৱালৈকে এপটো ফৰগ্ৰাউণ্ডত খোলা ৰাখক — পটভূমিত ৰাখিলে ই বাধাগ্ৰস্ত হ'ব পাৰে।",
   "mempoolSettingsDefaultServer": "ডিফল্ট চাৰ্ভাৰ",
   "mempoolCustomServerAdd": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
   "mempoolCustomServerUrlEmpty": "অনুগ্ৰহ কৰি এটা চাৰ্ভাৰ URL দিয়ক",
@@ -49,10 +48,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumAdvancedOptions": "উন্নত বিকল্পসমূহ",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
   "electrumAddCustomServer": "কাষ্টম চাৰ্ভাৰ যোগ কৰক",
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
@@ -93,80 +88,6 @@
   "@electrumFormatError": {
     "description": "Validation error for incorrect server URL format"
   },
-  "electrumStopGap": "Stop Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumTimeout": "Timeout (ছেকেণ্ড)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
-  "electrumRetryCount": "পুনৰ চেষ্টাৰ সংখ্যা",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumValidateDomain": "ডমেইন যাচাই কৰক",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
-  "electrumStopGapEmptyError": "Stop Gap খালী থাকিব নোৱাৰে",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
-  "electrumInvalidNumberError": "এটা বৈধ সংখ্যা দিয়ক",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumStopGapNegativeError": "Stop Gap ঋণাত্মক হ'ব নোৱাৰে",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
-  "electrumStopGapTooHighError": "Stop Gap বেছি বেছি বলে মনে হয়। (সৰ্বোচ্চ {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutEmptyError": "Timeout খালী থাকিব নোৱাৰে",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
-  "electrumTimeoutPositiveError": "Timeout ধনাত্মক হ'ব লাগিব",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
-  "electrumTimeoutTooHighError": "Timeout বেছি বেছি বলে মনে হয়। (সৰ্বোচ্চ {maxTimeout} ছেকেণ্ড)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumRetryCountEmptyError": "পুনৰ চেষ্টাৰ সংখ্যা খালী থাকিব নোৱাৰে",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
-  },
-  "electrumRetryCountNegativeError": "পুনৰ চেষ্টাৰ সংখ্যা ঋণাত্মক হ'ব নোৱাৰে",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
-  },
-  "electrumTimeoutWarning": "আপোনাৰ timeout ({timeoutValue} ছেকেণ্ড) এই Stop Gap ৰ বাবে প্ৰস্তাৱিত মানৰ ({recommended} ছেকেণ্ড) তলত আছে।",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumInvalidStopGapError": "অবৈধ Stop Gap মান: {value}",
   "@electrumInvalidStopGapError": {
     "description": "Error message for invalid Stop Gap value from backend",
@@ -201,10 +122,6 @@
   "electrumUnknownError": "এটা ত্ৰুটি ঘটিছে",
   "@electrumUnknownError": {
     "description": "Generic error message for unknown errors"
-  },
-  "electrumReset": "পুনৰাৰম্ভ কৰক",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
   },
   "electrumLoadFailedError": "চাৰ্ভাৰসমূহ লোড কৰিবলৈ ব্যৰ্থ হৈছে",
   "@electrumLoadFailedError": {
@@ -378,6 +295,5 @@
   "onionEditServer": "ছাৰ্ভাৰ সম্পাদনা কৰক",
   "onionUseDefault": "Bull Bitcoin ৰ ডিফ’ল্ট ব্যৱহাৰ কৰক",
   "onionEditFailed": "বৈধ .onion ছাৰ্ভাৰ ঠিকনা লিখি পুনৰ চেষ্টা কৰক।",
-  "electrumStopGapDescription": "বন্ধ হোৱাৰ আগতে পৰীক্ষা কৰা খালী ঠিকনাৰ সংখ্যা",
   "electrumServerAddressHint": "host:port, যেনে example.com:50001"
 }

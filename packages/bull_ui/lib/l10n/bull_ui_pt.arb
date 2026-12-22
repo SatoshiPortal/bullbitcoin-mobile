@@ -453,5 +453,48 @@
   "electrumCancel": "Cancelar",
   "mempoolServerCancel": "Cancelar",
   "mempoolCustomServerDeleteTitle": "Excluir Servidor Personalizado?",
-  "mempoolCustomServerDeleteMessage": "Tem a certeza de que deseja excluir este servidor de mempool personalizado? O servidor padrão será usado em vez disso."
+  "mempoolCustomServerDeleteMessage": "Tem a certeza de que deseja excluir este servidor de mempool personalizado? O servidor padrão será usado em vez disso.",
+  "electrumCloseTooltip": "Fechar",
+  "networkServerSave": "Salvar",
+  "electrumReset": "Redefinição",
+  "electrumValidateDomain": "Validar domínio",
+  "electrumInvalidNumberError": "Insira um número válido",
+  "electrumStopGapHighWarning": "Valores elevados de stop gap aumentam significativamente o tempo de sincronização. Mantenha a aplicação aberta em primeiro plano até a sincronização concluir — colocá-la em segundo plano pode interrompê-la.",
+  "electrumTimeoutWarning": "Seu timeout ({timeoutValue} segundos) é menor do que o valor recomendado ({recommended} segundos) para este Stop Gap.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Pára com o Gap",
+  "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
+  "electrumStopGapEmptyError": "O Gap não pode estar vazio",
+  "electrumStopGapNegativeError": "O Gap não pode ser negativo",
+  "electrumStopGapTooHighError": "Pare Gap parece muito alto. (Max. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Timeout (segundos)",
+  "electrumTimeoutEmptyError": "O timeout não pode estar vazio",
+  "electrumTimeoutPositiveError": "O tempo limite deve ser positivo",
+  "electrumTimeoutTooHighError": "O tempo parece muito alto. (Max. {maxTimeout} segundos)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Contagem de Restrições",
+  "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
+  "electrumRetryCountNegativeError": "Retry Count não pode ser negativo"
 }

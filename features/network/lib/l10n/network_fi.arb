@@ -6,7 +6,6 @@
   "mempoolCustomServerBottomSheetDescription": "Anna mukautetun mempool-palvelimesi URL-osoite. Palvelin vahvistetaan ennen tallennusta.",
   "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
   "doneButton": "Valmis",
-  "electrumAdvancedOptions": "Lisäasetukset",
   "electrumAddCustomServer": "Lisää oma palvelin",
   "electrumCloseTooltip": "Sulje",
   "electrumMainnet": "Mainnet",
@@ -17,44 +16,6 @@
   "electrumEnableSsl": "Ota SSL käyttöön",
   "electrumProtocolError": "Älä sisällytä protokollaa (ssl:// tai tcp://).",
   "electrumFormatError": "Käytä muotoa host:port (esim. example.com:50001)",
-  "electrumStopGap": "Stop Gap",
-  "electrumTimeout": "Aikakatkaisu (sekuntia)",
-  "electrumRetryCount": "Uusintayritysten määrä",
-  "electrumValidateDomain": "Tarkista verkkotunnus",
-  "electrumStopGapEmptyError": "Stop Gap ei voi olla tyhjä",
-  "electrumInvalidNumberError": "Anna kelvollinen numero",
-  "electrumStopGapNegativeError": "Stop Gap ei voi olla negatiivinen",
-  "electrumStopGapTooHighError": "Stop Gap vaikuttaa liian suurelta. (Enintään {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutEmptyError": "Aikakatkaisu ei voi olla tyhjä",
-  "electrumTimeoutPositiveError": "Aikakatkaisun on oltava positiivinen",
-  "electrumTimeoutTooHighError": "Aikakatkaisu vaikuttaa liian suurelta. (Enintään {maxTimeout} sekuntia)",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumRetryCountEmptyError": "Uusintayritysten määrä ei voi olla tyhjä",
-  "electrumRetryCountNegativeError": "Uusintayritysten määrä ei voi olla negatiivinen",
-  "electrumTimeoutWarning": "Aikakatkaisusi ({timeoutValue} sekuntia) on alempi kuin suositus ({recommended} sekuntia) tälle Stop Gap -arvolle.",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumInvalidStopGapError": "Virheellinen Stop Gap -arvo: {value}",
   "@electrumInvalidStopGapError": {
     "placeholders": {
@@ -81,7 +42,6 @@
   },
   "electrumSaveFailedError": "Lisäasetusten tallennus epäonnistui",
   "electrumUnknownError": "Tapahtui virhe",
-  "electrumReset": "Palauta oletukset",
   "electrumLoadFailedError": "Palvelinten lataus epäonnistui",
   "@electrumLoadFailedError": {
     "placeholders": {
@@ -170,7 +130,6 @@
   "mempoolErrorSaveServerFailed": "Palvelimen tallennus epäonnistui",
   "mempoolErrorLoadFailed": "Mempool-palvelimen tietojen lataus epäonnistui",
   "mempoolErrorDeleteFailed": "Mukautetun palvelimen poisto epäonnistui",
-  "electrumStopGapHighWarning": "Korkeat stop gap -arvot kasvattavat merkittävästi synkronointiaikaa. Pidä sovellus avoinna edustalla, kunnes synkronointi on valmis — sovelluksen siirtäminen taustalle voi keskeyttää sen.",
   "torSettingsStatusCensored": "Yhteys vaikuttaa suodatetulta",
   "torSettingsDescCensored": "Tor ei saanut yhteyttä verkkoon. Tämä tarkoittaa usein, että yhteyttä suodatetaan.",
   "torSettingsBootstrapProgress": "Yhdistetään… {percent} %",
@@ -216,6 +175,5 @@
   "onionEditServer": "Muokkaa palvelinta",
   "onionUseDefault": "Käytä Bull Bitcoinin oletuspalvelinta",
   "onionEditFailed": "Anna kelvollinen .onion-palvelimen osoite ja yritä uudelleen.",
-  "electrumStopGapDescription": "Tyhjät osoitteet, jotka tarkistetaan ennen pysähtymistä",
   "electrumServerAddressHint": "host:port, esim. example.com:50001"
 }

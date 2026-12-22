@@ -3,26 +3,10 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "Timeout은 긍정적이어야한다",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "이 서버는 이미 존재합니다",
   "electrumServerUnreachable": "서버에 연결할 수 없습니다. 주소를 확인하고 다시 시도하세요.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTimeoutWarning": "타임 아웃 ({timeoutValue} 초)은 권장 값 ({recommended} 초)보다 낮습니다.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "이 분야는 비어있을 수 없습니다",
   "@electrumEmptyFieldError": {
@@ -52,10 +36,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "Validate 도메인",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "잘못된 Retry 카운트 값: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -69,35 +49,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumStopGapNegativeError": "Gap를 멈추지 않을 수 없습니다",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "로드 서버에 실패",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "고급 옵션",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGapTooHighError": "Gap은 너무 높다. (최대. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Timeout은 너무 높다. (최대. {maxTimeout} 초)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "잘못된 정지 갭 값: {value}",
   "@electrumInvalidStopGapError": {
@@ -128,10 +82,6 @@
   "mempoolCustomServerAdd": "Custom Server 추가",
   "@mempoolCustomServerAdd": {
     "description": "Button text to add custom mempool server"
-  },
-  "electrumRetryCountEmptyError": "Retry Count는 비어있을 수 없습니다",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsPortValidationInvalid": "유효한 번호를 입력하세요",
   "@torSettingsPortValidationInvalid": {
@@ -195,10 +145,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "Gap을 중지 할 수 없습니다",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor가 아직 연결되지 않았습니다",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -219,18 +165,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "electrumInvalidNumberError": "유효한 번호를 입력",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry 조사",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "운동 (둘째로)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "고급 옵션을 저장할 실패",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -238,10 +172,6 @@
   "electrumLiquidSslInfo": "프로토콜이 지정되지 않아 SSL은 자동으로 사용됩니다.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "Retry Count는 부정적인 수 없습니다",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "Tor 설정",
   "@torSettingsTitle": {
@@ -255,10 +185,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "타임아웃은 비어있을 수 없습니다",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "Tor 프록시는 실행 및 준비",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -267,7 +193,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "높은 stop gap 값은 동기화 시간을 크게 증가시킵니다. 동기화가 완료될 때까지 앱을 포그라운드에서 열어두십시오 — 백그라운드로 전환하면 중단될 수 있습니다.",
   "mempoolErrorInvalidUrl": "잘못된 서버 URL입니다. 유효한 도메인 또는 IP 주소를 입력하세요.",
   "mempoolCustomServerSaveFailed": "서버 저장에 실패했습니다",
   "mempoolCustomServerUseSsl": "SSL 사용",
@@ -329,6 +254,5 @@
   "onionEditServer": "서버 수정",
   "onionUseDefault": "Bull Bitcoin 기본 서버 사용",
   "onionEditFailed": "올바른 .onion 서버 주소를 입력하고 다시 시도하세요.",
-  "electrumStopGapDescription": "중단하기 전에 확인하는 빈 주소 수",
   "electrumServerAddressHint": "host:port, 예: example.com:50001"
 }

@@ -3,10 +3,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "التوقيت يجب أن يكون إيجابيا",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "هذا الخادم موجود بالفعل",
   "electrumServerUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من العنوان وحاول مرة أخرى.",
   "@electrumServerAlreadyExists": {
@@ -15,18 +11,6 @@
   "save": "أنقذ",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "Your timeout ({timeoutValue} seconds) is lower than the recommended value ({recommended} seconds) for this Stop Gap.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "هذا الحقل لا يمكن أن يكون فارغا",
   "@electrumEmptyFieldError": {
@@ -60,10 +44,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "Validate Domain",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Invalid Retry القيمة الكونية: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -77,43 +57,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "إعادة التوطين",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "توقف عن القفز لا يمكن أن يكون سلبيا",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "الخيارات المتقدمة",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "توقف عن الثرثرة",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "توقف (غاب) يبدو عالياً (ماكس. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "الوقت يبدو مرتفع جداً (Max. {maxTimeout} seconds)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "توقف غير مستقر القيمة السوقية: {value}",
   "@electrumInvalidStopGapError": {
@@ -156,10 +102,6 @@
   "electrumCloseTooltip": "اقترب",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "لا يمكن أن يكون الكونت فارغا",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "Establishing الاتصال بالهاتف",
   "@torSettingsDescConnecting": {
@@ -231,10 +173,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "لا يمكن أن تكون فارغة",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "لم يتصل Tor بعد",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -259,18 +197,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "أدخل رقماً صالحاً",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "الكونت",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "التوقيت (الثانيات)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "فشل في إنقاذ الخيارات المتقدمة",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -278,10 +204,6 @@
   "electrumLiquidSslInfo": "No protocol should be specified, SSL will be used automatically.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "لا يمكن أن تكون النتيجة سلبية",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "تنظيمات التعذيب",
   "@torSettingsTitle": {
@@ -295,10 +217,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "الوقت لا يمكن أن يكون فارغا",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "(تور بروسي) يركض ويستعد",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -307,7 +225,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "تؤدي قيم Stop Gap العالية إلى زيادة وقت المزامنة بشكل كبير. أبقِ التطبيق مفتوحًا في المقدمة حتى تكتمل المزامنة — قد يؤدي تشغيل التطبيق في الخلفية إلى مقاطعتها.",
   "mempoolErrorInvalidUrl": "عنوان URL للخادم غير صالح. أدخل نطاقًا أو عنوان IP صالحًا.",
   "mempoolCustomServerSaveFailed": "فشل حفظ الخادم",
   "mempoolCustomServerUseSsl": "استخدام SSL",
@@ -369,6 +286,5 @@
   "onionEditServer": "تعديل الخادم",
   "onionUseDefault": "استخدام خادم Bull Bitcoin الافتراضي",
   "onionEditFailed": "أدخل عنوان خادم ‎.onion صالحًا وحاول مجددًا.",
-  "electrumStopGapDescription": "عدد العناوين الفارغة التي تُفحص قبل التوقف",
   "electrumServerAddressHint": "host:port، مثال: example.com:50001"
 }

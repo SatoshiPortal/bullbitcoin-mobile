@@ -4,10 +4,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "टाइमआउट सकारात्मक होना चाहिए",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "यह सर्वर पहले से ही मौजूद है",
   "electrumServerUnreachable": "सर्वर तक नहीं पहुँचा जा सका। पता जाँचें और पुनः प्रयास करें।",
   "@electrumServerAlreadyExists": {
@@ -16,18 +12,6 @@
   "save": "सहेजें",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "आपका टाइमआउट ({timeoutValue} सेकंड) इस स्टॉप गैप के लिए अनुशंसित मान ({recommended} सेकंड) से कम है।।",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "यह क्षेत्र खाली नहीं हो सकता है",
   "@electrumEmptyFieldError": {
@@ -61,10 +45,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "मान्य डोमेन",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Invalid Retry गणना मान: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -78,43 +58,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "रीसेट करें",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "स्टॉप गैप नकारात्मक नहीं हो सकता",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "सर्वर लोड करने में विफल ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "उन्नत विकल्प",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "स्टॉप गैप",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "स्टॉप गैप बहुत अधिक लगता है। मैक्स। {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "टाइमआउट बहुत अधिक लगता है। (Max. {maxTimeout} सेकंड)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "अवैध रोक अंतर मान: {value}",
   "@electrumInvalidStopGapError": {
@@ -157,10 +103,6 @@
   "electrumCloseTooltip": "बंद",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "Retry गिनती खाली नहीं हो सकता",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "स्थापना टोर कनेक्शन",
   "@torSettingsDescConnecting": {
@@ -232,10 +174,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "स्टॉप गैप खाली नहीं हो सकता",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor अभी कनेक्ट नहीं है",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -260,18 +198,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "मान्य संख्या दर्ज करें",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry गिनती",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "टाइमआउट (सेकेंड)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "उन्नत विकल्पों को बचाने में विफल",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -279,10 +205,6 @@
   "electrumLiquidSslInfo": "कोई प्रोटोकॉल निर्दिष्ट नहीं किया जाना चाहिए, SSL स्वचालित रूप से इस्तेमाल किया जाएगा।।",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "Retry गिनती नकारात्मक नहीं हो सकती",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "Tor सेटिंग्स",
   "@torSettingsTitle": {
@@ -296,10 +218,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "टाइमआउट खाली नहीं हो सकता",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "Tor प्रॉक्सी चल रहा है और तैयार है",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -308,7 +226,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "उच्च स्टॉप गैप मान सिंक समय को काफी बढ़ा देते हैं। सिंक पूरा होने तक ऐप को फ़ोरग्राउंड में खुला रखें — बैकग्राउंड में डालने से यह बाधित हो सकता है।",
   "mempoolCustomServerSaveFailed": "सर्वर सहेजने में विफल",
   "mempoolCustomServerUseSsl": "SSL का उपयोग करें",
   "mempoolCustomServerSslAutoDetected": "(स्वतः पहचाना गया)",
@@ -379,6 +296,5 @@
   "onionEditServer": "सर्वर बदलें",
   "onionUseDefault": "Bull Bitcoin का डिफ़ॉल्ट सर्वर इस्तेमाल करें",
   "onionEditFailed": "मान्य .onion सर्वर पता डालें और फिर कोशिश करें।",
-  "electrumStopGapDescription": "रुकने से पहले जाँचे जाने वाले खाली पते",
   "electrumServerAddressHint": "host:port, जैसे example.com:50001"
 }

@@ -570,5 +570,49 @@
   "electrumCancel": "Abbrechen",
   "mempoolServerCancel": "Abbrechen",
   "mempoolCustomServerDeleteTitle": "Benutzerdefinierten Server löschen?",
-  "mempoolCustomServerDeleteMessage": "Bist du sicher, dass du diesen benutzerdefinierten Mempool-Server löschen möchtest? Anschließend wird der Standardserver verwendet."
+  "mempoolCustomServerDeleteMessage": "Bist du sicher, dass du diesen benutzerdefinierten Mempool-Server löschen möchtest? Anschließend wird der Standardserver verwendet.",
+  "electrumCloseTooltip": "Schließen",
+  "networkServerSave": "Speichern",
+  "electrumReset": "Zurücksetzen",
+  "electrumValidateDomain": "Gültige Domain",
+  "torTitle": "Tor",
+  "electrumInvalidNumberError": "Bitte gib eine gültige Nummer ein.",
+  "electrumStopGapHighWarning": "Hohe Stop-Gap-Werte verlängern die Synchronisationszeit erheblich. Lass die App im Vordergrund geöffnet, bis die Synchronisation abgeschlossen ist — Ein Wechsel in den Hintergrund kann sie unterbrechen.",
+  "electrumTimeoutWarning": "Dein Timeout ({timeoutValue} Sekunden) ist niedriger als der empfohlene Wert ({recommended} Sekunden) für diesen Stop-Gap.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Stop Gap",
+  "electrumStopGapDescription": "Leere Adressen, die vor dem Stopp geprüft werden",
+  "electrumStopGapEmptyError": "Stop Gap kann nicht leer sein.",
+  "electrumStopGapNegativeError": "Stop-Gap kann nicht negativ sein.",
+  "electrumStopGapTooHighError": "Stop Gap scheint zu hoch zu sein. Maximal {maxStopGap}.",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Zeitüberschreitung (Sekunden)",
+  "electrumTimeoutEmptyError": "Timeout kann nicht leer sein.",
+  "electrumTimeoutPositiveError": "Timeout muss positiv sein.",
+  "electrumTimeoutTooHighError": "Timeout scheint zu hoch zu sein (maximal {maxTimeout} Sekunden).",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Wiederholungen",
+  "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
+  "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein."
 }

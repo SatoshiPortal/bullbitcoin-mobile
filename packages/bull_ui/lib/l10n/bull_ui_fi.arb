@@ -446,5 +446,48 @@
   "electrumCancel": "Peruuta",
   "mempoolServerCancel": "Peruuta",
   "mempoolCustomServerDeleteTitle": "Delete Custom Server?",
-  "mempoolCustomServerDeleteMessage": "Haluatko varmasti poistaa tämän mukautetun mempool-palvelimen? Sen sijaan käytetään oletuspalvelinta."
+  "mempoolCustomServerDeleteMessage": "Haluatko varmasti poistaa tämän mukautetun mempool-palvelimen? Sen sijaan käytetään oletuspalvelinta.",
+  "electrumCloseTooltip": "Sulje",
+  "networkServerSave": "Tallenna",
+  "electrumReset": "Palauta oletukset",
+  "electrumValidateDomain": "Tarkista verkkotunnus",
+  "electrumInvalidNumberError": "Anna kelvollinen numero",
+  "electrumStopGapHighWarning": "Korkeat stop gap -arvot kasvattavat merkittävästi synkronointiaikaa. Pidä sovellus avoinna edustalla, kunnes synkronointi on valmis — sovelluksen siirtäminen taustalle voi keskeyttää sen.",
+  "electrumTimeoutWarning": "Aikakatkaisusi ({timeoutValue} sekuntia) on alempi kuin suositus ({recommended} sekuntia) tälle Stop Gap -arvolle.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Stop Gap",
+  "electrumStopGapDescription": "Tyhjät osoitteet, jotka tarkistetaan ennen pysähtymistä",
+  "electrumStopGapEmptyError": "Stop Gap ei voi olla tyhjä",
+  "electrumStopGapNegativeError": "Stop Gap ei voi olla negatiivinen",
+  "electrumStopGapTooHighError": "Stop Gap vaikuttaa liian suurelta. (Enintään {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Aikakatkaisu (sekuntia)",
+  "electrumTimeoutEmptyError": "Aikakatkaisu ei voi olla tyhjä",
+  "electrumTimeoutPositiveError": "Aikakatkaisun on oltava positiivinen",
+  "electrumTimeoutTooHighError": "Aikakatkaisu vaikuttaa liian suurelta. (Enintään {maxTimeout} sekuntia)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Uusintayritysten määrä",
+  "electrumRetryCountEmptyError": "Uusintayritysten määrä ei voi olla tyhjä",
+  "electrumRetryCountNegativeError": "Uusintayritysten määrä ei voi olla negatiivinen"
 }

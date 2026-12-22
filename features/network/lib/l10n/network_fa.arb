@@ -105,26 +105,10 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumTimeoutPositiveError": "زمان بندی باید مثبت باشد",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "این سرور در حال حاضر وجود دارد",
   "electrumServerUnreachable": "سرور در دسترس نیست. آدرس را بررسی کرده و دوباره تلاش کنید.",
   "@electrumServerAlreadyExists": {
     "description": "Error message when trying to add a duplicate server"
-  },
-  "electrumTimeoutWarning": "زمان‌بندی شما ({timeoutValue} ثانیه) کمتر از مقدار توصیه‌شده ({recommended} ثانیه) برای این Stop Gap است.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "این زمینه نمی تواند خالی باشد",
   "@electrumEmptyFieldError": {
@@ -138,10 +122,6 @@
   "@electrumAddCustomServer": {
     "description": "Add custom server bottom sheet title"
   },
-  "electrumValidateDomain": "Validate Domain",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Invalid Retry ارزش شمارش: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -151,43 +131,9 @@
       }
     }
   },
-  "electrumReset": "تنظیم مجدد",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "توقف شکاف نمی تواند منفی باشد",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Failed to load servers",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "گزینه های پیشرفته",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "توقف Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "شکاف را خیلی بالا به نظر می رسد. (Max. {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "زمان‌بندی بیش از حد به نظر می‌رسد. (حداکثر {maxTimeout} ثانیه)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "Invalid Stop ارزش Gap: {value}",
   "@electrumInvalidStopGapError": {
@@ -223,10 +169,6 @@
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
   },
-  "electrumRetryCountEmptyError": "شمارش مجدد نمی تواند خالی باشد",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
-  },
   "electrumDeleteFailedError": "حذف سرور سفارشی ممکن نشد",
   "@electrumDeleteFailedError": {
     "description": "Error message when deleting custom server fails"
@@ -259,10 +201,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "توقف شکاف نمی تواند خالی باشد",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "electrumAddFailedError": "افزودن سرور سفارشی ممکن نشد",
   "@electrumAddFailedError": {
     "description": "Error message when adding custom server fails"
@@ -275,18 +213,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "یک عدد معتبر وارد کنید",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry Count",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "زمان (ثانیه)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "شکست برای نجات گزینه های پیشرفته",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -295,19 +221,10 @@
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
   },
-  "electrumRetryCountNegativeError": "Retry Count نمی تواند منفی باشد",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
-  },
   "electrumEnableSsl": "فعال کردن SSL",
   "@electrumEnableSsl": {
     "description": "SSL toggle label in add custom server sheet"
   },
-  "electrumTimeoutEmptyError": "زمان بندی نمی تواند خالی باشد",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
-  "electrumStopGapHighWarning": "مقادیر بالای stop gap زمان همگام‌سازی را به طور قابل توجهی افزایش می‌دهند. تا اتمام همگام‌سازی، برنامه را در پیش‌زمینه باز نگه دارید — انتقال به پس‌زمینه ممکن است آن را قطع کند.",
   "mempoolErrorInvalidUrl": "آدرس سرور نامعتبر است. یک دامنه یا آدرس IP معتبر وارد کنید.",
   "mempoolCustomServerSaveFailed": "ذخیره سرور ممکن نشد",
   "mempoolCustomServerUseSsl": "استفاده از SSL",
@@ -369,6 +286,5 @@
   "onionEditServer": "ویرایش سرور",
   "onionUseDefault": "استفاده از سرور پیش‌فرض Bull Bitcoin",
   "onionEditFailed": "نشانی معتبر سرور ‎.onion را وارد کنید و دوباره امتحان کنید.",
-  "electrumStopGapDescription": "تعداد آدرس‌های خالی که پیش از توقف بررسی می‌شوند",
   "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
 }

@@ -3,10 +3,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "O tempo limite deve ser positivo",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
   "@electrumServerAlreadyExists": {
@@ -15,18 +11,6 @@
   "save": "Salvar",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "Seu timeout ({timeoutValue} segundos) é menor do que o valor recomendado ({recommended} segundos) para este Stop Gap.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "Este campo não pode estar vazio",
   "@electrumEmptyFieldError": {
@@ -60,10 +44,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "Validar domínio",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Inválido Retry Valor da contagem: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -77,49 +57,15 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "Redefinição",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumAdvancedOptions": "Opções avançadas",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGapNegativeError": "O Gap não pode ser negativo",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Falhados em servidores de carga",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumStopGap": "Pára com o Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "Pare Gap parece muito alto. (Max. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "Paragem inválida Valor Gap: {value}",
   "@electrumInvalidStopGapError": {
     "description": "Error message for invalid Stop Gap value from backend",
     "placeholders": {
       "value": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "O tempo parece muito alto. (Max. {maxTimeout} segundos)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
         "type": "String"
       }
     }
@@ -144,10 +90,6 @@
   "electrumCloseTooltip": "Fechar",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
   "@mempoolCustomServerAdd": {
@@ -231,29 +173,13 @@
   "@torSettingsProxyPort": {
     "description": "Title for Tor proxy port settings"
   },
-  "electrumStopGapEmptyError": "O Gap não pode estar vazio",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "O Tor ainda não está conectado",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
   },
-  "electrumInvalidNumberError": "Insira um número válido",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Contagem de Restrições",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
   "electrumAddFailedError": "Falhado em adicionar servidor personalizado",
   "@electrumAddFailedError": {
     "description": "Error message when adding custom server fails"
-  },
-  "electrumTimeout": "Timeout (segundos)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
   },
   "electrumSaveFailedError": "Falhado para salvar opções avançadas",
   "@electrumSaveFailedError": {
@@ -274,14 +200,6 @@
   "doneButton": "Feito",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
-  },
-  "electrumTimeoutEmptyError": "O timeout não pode estar vazio",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
-  "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "electrumEnableSsl": "Habilitar SSL",
   "@electrumEnableSsl": {
@@ -307,7 +225,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "electrumStopGapHighWarning": "Valores altos de stop gap aumentam significativamente o tempo de sincronização. Mantenha o aplicativo aberto em primeiro plano até a sincronização ser concluída — colocá-lo em segundo plano pode interrompê-la.",
   "mempoolErrorInvalidUrl": "URL do servidor inválido. Insira um domínio ou endereço IP válido.",
   "mempoolCustomServerSaveFailed": "Falha ao salvar o servidor",
   "mempoolCustomServerUseSsl": "Usar SSL",
@@ -369,6 +286,5 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor padrão da Bull Bitcoin",
   "onionEditFailed": "Insira um endereço .onion válido e tente novamente.",
-  "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
   "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }

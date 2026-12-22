@@ -462,5 +462,49 @@
   "electrumCancel": "Annulla",
   "mempoolServerCancel": "Annulla",
   "mempoolCustomServerDeleteTitle": "Elimina server personalizzato?",
-  "mempoolCustomServerDeleteMessage": "Sei sicuro di voler eliminare questo server mempool personalizzato? Il server predefinito verrà utilizzato invece."
+  "mempoolCustomServerDeleteMessage": "Sei sicuro di voler eliminare questo server mempool personalizzato? Il server predefinito verrà utilizzato invece.",
+  "electrumCloseTooltip": "Chiudi",
+  "networkServerSave": "Salva",
+  "electrumReset": "Ripristino",
+  "electrumValidateDomain": "Convalida dominio",
+  "torTitle": "Tor",
+  "electrumInvalidNumberError": "Inserisci un numero valido",
+  "electrumStopGapHighWarning": "Valori elevati di stop gap aumentano notevolmente il tempo di sincronizzazione. Mantieni l'app aperta in primo piano fino al completamento della sincronizzazione — mandarla in background potrebbe interromperla.",
+  "electrumTimeoutWarning": "Il timeout ({timeoutValue} secondi) è inferiore al valore raccomandato ({recommended} secondi) per questo Stop Gap.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumStopGap": "Stop Gap",
+  "electrumStopGapDescription": "Indirizzi vuoti controllati prima di fermarsi",
+  "electrumStopGapEmptyError": "Stop Gap non può essere vuoto",
+  "electrumStopGapNegativeError": "Stop Gap non può essere negativo",
+  "electrumStopGapTooHighError": "Stop Gap sembra troppo alto. {maxStopGap}",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeout": "Timeout (secondi)",
+  "electrumTimeoutEmptyError": "Il timeout non può essere vuoto",
+  "electrumTimeoutPositiveError": "Il timeout deve essere positivo",
+  "electrumTimeoutTooHighError": "Il timeout sembra troppo alto. (Max. {maxTimeout} secondi)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumRetryCount": "Numero di tentativi",
+  "electrumRetryCountEmptyError": "Il numero di tentativi non può essere vuoto",
+  "electrumRetryCountNegativeError": "Il numero di tentativi non può essere negativo"
 }

@@ -680,5 +680,27 @@
   "mempoolCustomServerDeleteMessage": "Сигурни ли сте, че искате да изтриете този персонализиран мемпул сървър? Вместо него ще бъде използван стандартният сървър.",
   "@mempoolCustomServerDeleteMessage": {
     "description": "Message for delete custom server confirmation dialog"
-  }
+  },
+  "electrumCloseTooltip": "Затвори",
+  "@electrumCloseTooltip": {
+    "description": "Close button tooltip"
+  },
+  "networkServerSave": "Запази",
+  "electrumReset": "Нулирай",
+  "electrumValidateDomain": "Валидирай домейна",
+  "electrumInvalidNumberError": "Въведете валидно число",
+  "electrumStopGapHighWarning": "Високите стойности на Stop Gap значително увеличават времето за синхронизация. Дръжте приложението отворено на преден план, докато синхронизацията завърши — преместването му във фонов режим може да я прекъсне.",
+  "electrumTimeoutWarning": "Вашето време за изчакване ({timeoutValue} секунди) е по-ниско от препоръчителната стойност ({recommended} секунди) за този Stop Gap.",
+  "electrumStopGap": "Stop Gap",
+  "electrumStopGapDescription": "Празни адреси, проверявани преди спиране",
+  "electrumStopGapEmptyError": "Stop Gap не може да бъде празно",
+  "electrumStopGapNegativeError": "Stop Gap не може да бъде отрицателно",
+  "electrumStopGapTooHighError": "Stop Gap изглежда твърде високо. (Макс. {maxStopGap})",
+  "electrumTimeout": "Изчакване (секунди)",
+  "electrumTimeoutEmptyError": "Времето за изчакване не може да бъде празно",
+  "electrumTimeoutPositiveError": "Времето за изчакване трябва да бъде положително",
+  "electrumTimeoutTooHighError": "Времето за изчакване изглежда твърде високо. (Макс. {maxTimeout} секунди)",
+  "electrumRetryCount": "Брой опити",
+  "electrumRetryCountEmptyError": "Броят опити не може да бъде празен",
+  "electrumRetryCountNegativeError": "Броят опити не може да бъде отрицателен"
 }

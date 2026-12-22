@@ -10,7 +10,7 @@ typedef ElectrumAdvancedDraft = ({
   bool validateDomain,
 });
 
-typedef ElectrumAdvancedFieldCopy = ({
+typedef _FieldSpec = ({
   String label,
   String? description,
   String empty,
@@ -20,28 +20,13 @@ typedef ElectrumAdvancedFieldCopy = ({
   int? max,
 });
 
-typedef ElectrumAdvancedCopy = ({
-  String title,
-  String close,
-  String done,
-  String confirm,
-  String reset,
-  String validateDomain,
-  String tor,
-  String invalidNumber,
-  String highStopGap,
-  String Function(String timeout, String recommended) lowTimeout,
-  ElectrumAdvancedFieldCopy stopGap,
-  ElectrumAdvancedFieldCopy timeout,
-  ElectrumAdvancedFieldCopy retry,
-});
-
 /// The Electrum options editor (prototype `st-electrum-adv`): one row per
 /// option with its value on the right. Saving and opening Tor belong to the
 /// caller.
 class ElectrumAdvancedSheet extends StatefulWidget {
   final ElectrumAdvancedDraft saved;
-  final ElectrumAdvancedCopy copy;
+  final int stopGapMax;
+  final int timeoutMax;
   final bool saving;
   final String? error;
   final VoidCallback? onTor;
@@ -50,7 +35,8 @@ class ElectrumAdvancedSheet extends StatefulWidget {
   const ElectrumAdvancedSheet({
     super.key,
     required this.saved,
-    required this.copy,
+    required this.stopGapMax,
+    required this.timeoutMax,
     required this.saving,
     required this.error,
     required this.onTor,
@@ -86,11 +72,52 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
     super.dispose();
   }
 
-  String? _errorOf(ElectrumAdvancedFieldCopy copy, String value) {
+  _FieldSpec get _stopGapSpec {
+    final copy = BullUiLocalizations.of(context);
+    return (
+      label: copy.electrumStopGap,
+      description: copy.electrumStopGapDescription,
+      empty: copy.electrumStopGapEmptyError,
+      tooLow: copy.electrumStopGapNegativeError,
+      tooHigh: copy.electrumStopGapTooHighError('${widget.stopGapMax}'),
+      min: 0,
+      max: widget.stopGapMax,
+    );
+  }
+
+  _FieldSpec get _timeoutSpec {
+    final copy = BullUiLocalizations.of(context);
+    return (
+      label: copy.electrumTimeout,
+      description: null,
+      empty: copy.electrumTimeoutEmptyError,
+      tooLow: copy.electrumTimeoutPositiveError,
+      tooHigh: copy.electrumTimeoutTooHighError('${widget.timeoutMax}'),
+      min: 1,
+      max: widget.timeoutMax,
+    );
+  }
+
+  _FieldSpec get _retrySpec {
+    final copy = BullUiLocalizations.of(context);
+    return (
+      label: copy.electrumRetryCount,
+      description: null,
+      empty: copy.electrumRetryCountEmptyError,
+      tooLow: copy.electrumRetryCountNegativeError,
+      tooHigh: null,
+      min: 0,
+      max: null,
+    );
+  }
+
+  String? _errorOf(_FieldSpec copy, String value) {
     final input = value.trim();
     if (input.isEmpty) return copy.empty;
     final number = int.tryParse(input);
-    if (number == null) return widget.copy.invalidNumber;
+    if (number == null) {
+      return BullUiLocalizations.of(context).electrumInvalidNumberError;
+    }
     if (number < copy.min) return copy.tooLow;
     if (copy.max case final max? when number > max) return copy.tooHigh;
     return null;
@@ -108,12 +135,11 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
   }
 
   void _confirm() {
-    final copy = widget.copy;
     setState(() => _checked.addAll([_stopGap, _timeout, _retry]));
     final invalid =
-        _errorOf(copy.stopGap, _stopGap.text) != null ||
-        _errorOf(copy.timeout, _timeout.text) != null ||
-        _errorOf(copy.retry, _retry.text) != null;
+        _errorOf(_stopGapSpec, _stopGap.text) != null ||
+        _errorOf(_timeoutSpec, _timeout.text) != null ||
+        _errorOf(_retrySpec, _retry.text) != null;
     if (invalid) return;
     FocusScope.of(context).unfocus();
     widget.onSave((
@@ -125,7 +151,7 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
   }
 
   Widget _field(
-    ElectrumAdvancedFieldCopy copy,
+    _FieldSpec copy,
     TextEditingController controller,
     FocusNode focusNode, {
     FocusNode? next,
@@ -241,7 +267,7 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = widget.copy;
+    final copy = BullUiLocalizations.of(context);
     final colors = context.bull;
     final stopGap = int.tryParse(_stopGap.text.trim());
     final timeout = int.tryParse(_timeout.text.trim());
@@ -252,7 +278,7 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
         : (4 + (2 * stopGap) / 10 * 2).clamp(5.0, 300.0).round();
     return SafeArea(
       child: BullKeyboardActions(
-        doneText: copy.done,
+        doneText: copy.doneButton,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(
             start: BullSpacing.page,
@@ -264,24 +290,24 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               NetworkServerSheetHeader(
-                title: copy.title,
-                closeLabel: copy.close,
+                title: copy.electrumAdvancedOptions,
+                closeLabel: copy.electrumCloseTooltip,
                 onClose: () => Navigator.of(context).pop(),
               ),
               const Gap(BullSpacing.xxs),
               BullListGroup(
                 children: [
                   _field(
-                    copy.stopGap,
+                    _stopGapSpec,
                     _stopGap,
                     _stopGapNode,
                     next: _timeoutNode,
                     warning: stopGap != null && stopGap > 1000
-                        ? copy.highStopGap
+                        ? copy.electrumStopGapHighWarning
                         : null,
                   ),
                   _field(
-                    copy.timeout,
+                    _timeoutSpec,
                     _timeout,
                     _timeoutNode,
                     next: _retryNode,
@@ -289,15 +315,18 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
                         stopGap != null &&
                             timeout != null &&
                             timeout < recommended
-                        ? copy.lowTimeout('$timeout', '$recommended')
+                        ? copy.electrumTimeoutWarning(
+                            '$timeout',
+                            '$recommended',
+                          )
                         : null,
                   ),
-                  _field(copy.retry, _retry, _retryNode),
+                  _field(_retrySpec, _retry, _retryNode),
                   // One control: the row toggles on a tap anywhere and is
                   // announced once, as the switch with the row's title.
                   MergeSemantics(
                     child: BullListRow(
-                      title: copy.validateDomain,
+                      title: copy.electrumValidateDomain,
                       density: BullListRowDensity.compact,
                       padding: const EdgeInsets.symmetric(
                         vertical: BullSpacing.xxs,
@@ -314,7 +343,7 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
                   if (widget.onTor case final openTor?)
                     BullListRow(
                       icon: Icons.vpn_lock,
-                      title: copy.tor,
+                      title: copy.torTitle,
                       density: BullListRowDensity.compact,
                       onTap: openTor,
                     ),
@@ -332,14 +361,14 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
                 children: [
                   Expanded(
                     child: BullButton.secondary(
-                      label: copy.reset,
+                      label: copy.electrumReset,
                       onPressed: widget.saving ? null : _reset,
                     ),
                   ),
                   const Gap(BullSpacing.xs + 2),
                   Expanded(
                     child: BullButton.primary(
-                      label: copy.confirm,
+                      label: copy.networkServerSave,
                       onPressed: widget.saving ? null : _confirm,
                     ),
                   ),

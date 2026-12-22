@@ -1,20 +1,8 @@
 {
   "torSettingsPortHint": "9050",
-  "electrumTimeoutPositiveError": "O tempo limite deve ser positivo",
   "electrumServerAlreadyExists": "Este servidor já existe",
   "electrumServerUnreachable": "Servidor inacessível. Verifique o endereço e tente novamente.",
   "save": "Salvar",
-  "electrumTimeoutWarning": "Seu timeout ({timeoutValue} segundos) é menor do que o valor recomendado ({recommended} segundos) para este Stop Gap.",
-  "@electrumTimeoutWarning": {
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
-  },
   "electrumEmptyFieldError": "Este campo não pode estar vazio",
   "torSettingsStatusConnected": "O Tor está pronto",
   "statusCheckUnknown": "Desconhecido",
@@ -23,7 +11,6 @@
   "torSettingsConnectionStatus": "Ligação",
   "torSettingsPortValidationEmpty": "Digite um número de porta",
   "statusCheckOffline": "Offline",
-  "electrumValidateDomain": "Validar domínio",
   "electrumInvalidRetryError": "Inválido Retry Valor da contagem: {value}",
   "@electrumInvalidRetryError": {
     "placeholders": {
@@ -33,30 +20,10 @@
     }
   },
   "torSettingsPortNumber": "Número de porta",
-  "electrumReset": "Redefinição",
-  "electrumStopGapNegativeError": "O Gap não pode ser negativo",
   "electrumLoadFailedError": "Falhados em servidores de carga",
   "@electrumLoadFailedError": {
     "placeholders": {
       "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumAdvancedOptions": "Opções avançadas",
-  "electrumStopGap": "Pára com o Gap",
-  "electrumStopGapTooHighError": "Pare Gap parece muito alto. (Max. {maxStopGap})",
-  "@electrumStopGapTooHighError": {
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "O tempo parece muito alto. (Max. {maxTimeout} segundos)",
-  "@electrumTimeoutTooHighError": {
-    "placeholders": {
-      "maxTimeout": {
         "type": "String"
       }
     }
@@ -83,7 +50,6 @@
   "mempoolCustomServerAdd": "Adicionar Servidor Personalizado",
   "statusCheckOnline": "Online",
   "electrumCloseTooltip": "Fechar",
-  "electrumRetryCountEmptyError": "Retry Count não pode estar vazio",
   "torSettingsPortValidationInvalid": "Digite um número válido",
   "electrumDeleteFailedError": "Falhado para excluir servidor personalizado",
   "@electrumDeleteFailedError": {
@@ -126,7 +92,6 @@
   "electrumProtocolError": "Não inclua protocolo (ssl:// ou tcp://).",
   "torSettingsProxyPort": "Porta SOCKS5",
   "electrumAddServer": "Adicionar Servidor",
-  "electrumStopGapEmptyError": "O Gap não pode estar vazio",
   "electrumAddFailedError": "Falhado em adicionar servidor personalizado",
   "@electrumAddFailedError": {
     "placeholders": {
@@ -139,16 +104,11 @@
   "statusCheckTitle": "Estado",
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "doneButton": "Feito",
-  "electrumInvalidNumberError": "Insira um número válido",
-  "electrumRetryCount": "Contagem de Restrições",
-  "electrumTimeout": "Timeout (segundos)",
   "electrumSaveFailedError": "Falhado para salvar opções avançadas",
   "electrumLiquidSslInfo": "Nenhum protocolo deve ser especificado, SSL será usado automaticamente.",
-  "electrumRetryCountNegativeError": "Retry Count não pode ser negativo",
   "torSettingsTitle": "Configurações do Tor",
   "electrumEnableSsl": "Habilitar SSL",
   "torSettingsPortValidationRange": "O porto deve estar entre 1 e 65535",
-  "electrumTimeoutEmptyError": "O timeout não pode estar vazio",
   "torSettingsDescConnecting": "Estabelecendo conexão com o Tor",
   "@torSettingsDescConnecting": {
     "description": "Description when Tor is connecting"
@@ -181,7 +141,6 @@
   "mempoolErrorSaveServerFailed": "Falha ao salvar o servidor",
   "mempoolErrorLoadFailed": "Falha ao carregar os dados do servidor mempool",
   "mempoolErrorDeleteFailed": "Falha ao excluir o servidor personalizado",
-  "electrumStopGapHighWarning": "Valores elevados de stop gap aumentam significativamente o tempo de sincronização. Mantenha a aplicação aberta em primeiro plano até a sincronização concluir — colocá-la em segundo plano pode interrompê-la.",
   "torSettingsStatusCensored": "A ligação parece filtrada",
   "torSettingsDescCensored": "O Tor não conseguiu alcançar a rede. Isto indica muitas vezes uma ligação filtrada.",
   "torSettingsBootstrapProgress": "A ligar… {percent}%",
@@ -227,6 +186,5 @@
   "onionEditServer": "Editar servidor",
   "onionUseDefault": "Usar o servidor predefinido da Bull Bitcoin",
   "onionEditFailed": "Introduz um endereço .onion válido e tenta novamente.",
-  "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
   "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
 }

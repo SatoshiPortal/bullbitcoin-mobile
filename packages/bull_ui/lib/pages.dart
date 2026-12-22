@@ -426,11 +426,7 @@ export 'pages/settings/log_settings_sheets.dart'
         logsSearchDebounceDuration,
         showLogsSettingsSheet;
 export 'pages/settings/electrum_advanced_sheet.dart'
-    show
-        ElectrumAdvancedCopy,
-        ElectrumAdvancedDraft,
-        ElectrumAdvancedFieldCopy,
-        ElectrumAdvancedSheet;
+    show ElectrumAdvancedDraft, ElectrumAdvancedSheet;
 export 'pages/settings/network_server_sheet.dart'
     show
         ElectrumEncryptionDraft,

@@ -3,10 +3,6 @@
   "@torSettingsPortHint": {
     "description": "Hint text for port input showing default value"
   },
-  "electrumTimeoutPositiveError": "Zamanout pozitif olmalıdır",
-  "@electrumTimeoutPositiveError": {
-    "description": "Validation error for non-positive Timeout value"
-  },
   "electrumServerAlreadyExists": "Bu sunucu zaten var",
   "electrumServerUnreachable": "Sunucuya ulaşılamıyor. Adresi kontrol edip tekrar deneyin.",
   "@electrumServerAlreadyExists": {
@@ -15,18 +11,6 @@
   "save": "Kaydet",
   "@save": {
     "description": "Generic save button label"
-  },
-  "electrumTimeoutWarning": "Saatiniz ({timeoutValue} saniye) bu Dur Gap için önerilen değerden ({recommended} saniye) daha düşük.",
-  "@electrumTimeoutWarning": {
-    "description": "Warning message when timeout is too low for the configured Stop Gap",
-    "placeholders": {
-      "timeoutValue": {
-        "type": "String"
-      },
-      "recommended": {
-        "type": "String"
-      }
-    }
   },
   "electrumEmptyFieldError": "Bu alan boş olamaz",
   "@electrumEmptyFieldError": {
@@ -60,10 +44,6 @@
   "@statusCheckOffline": {
     "description": "Status text when a service is offline"
   },
-  "electrumValidateDomain": "Validate Domain",
-  "@electrumValidateDomain": {
-    "description": "Validate Domain switch label in advanced options"
-  },
   "electrumInvalidRetryError": "Invalid Retry Sayı değeri: {value}",
   "@electrumInvalidRetryError": {
     "description": "Error message for invalid Retry Count value from backend",
@@ -77,43 +57,9 @@
   "@torSettingsPortNumber": {
     "description": "Label for port number input field"
   },
-  "electrumReset": "Reset",
-  "@electrumReset": {
-    "description": "Reset button label in advanced options"
-  },
-  "electrumStopGapNegativeError": "Dur Gap negatif olamaz",
-  "@electrumStopGapNegativeError": {
-    "description": "Validation error for negative Stop Gap value"
-  },
   "electrumLoadFailedError": "Sunucuları yüklemek için başarısız oldu ",
   "@electrumLoadFailedError": {
     "description": "Error message when loading servers fails"
-  },
-  "electrumAdvancedOptions": "Gelişmiş Seçenekler",
-  "@electrumAdvancedOptions": {
-    "description": "Advanced options button label"
-  },
-  "electrumStopGap": "Dur Gap",
-  "@electrumStopGap": {
-    "description": "Stop Gap field label and hint in advanced options"
-  },
-  "electrumStopGapTooHighError": "Dur Gap çok yüksek görünüyor. (Max. {maxStopGap}",
-  "@electrumStopGapTooHighError": {
-    "description": "Validation error for Stop Gap exceeding maximum",
-    "placeholders": {
-      "maxStopGap": {
-        "type": "String"
-      }
-    }
-  },
-  "electrumTimeoutTooHighError": "Zamanout çok yüksek görünüyor. (Max. {maxTimeout} saniyeler)",
-  "@electrumTimeoutTooHighError": {
-    "description": "Validation error for Timeout exceeding maximum",
-    "placeholders": {
-      "maxTimeout": {
-        "type": "String"
-      }
-    }
   },
   "electrumInvalidStopGapError": "Invalid Stop Gap değeri: {value}",
   "@electrumInvalidStopGapError": {
@@ -156,10 +102,6 @@
   "electrumCloseTooltip": "Close",
   "@electrumCloseTooltip": {
     "description": "Close button tooltip"
-  },
-  "electrumRetryCountEmptyError": "Retry Count boş olamaz",
-  "@electrumRetryCountEmptyError": {
-    "description": "Validation error for empty Retry Count field"
   },
   "torSettingsDescConnecting": "Kurmak Tor bağlantısı",
   "@torSettingsDescConnecting": {
@@ -231,10 +173,6 @@
   "@electrumAddServer": {
     "description": "Add server button label"
   },
-  "electrumStopGapEmptyError": "Dur Gap boş olamaz",
-  "@electrumStopGapEmptyError": {
-    "description": "Validation error for empty Stop Gap field"
-  },
   "torSettingsStatusUnknown": "Tor henüz bağlanmadı",
   "@torSettingsStatusUnknown": {
     "description": "Status title when Tor status is unknown"
@@ -259,18 +197,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "electrumInvalidNumberError": "Geçerli bir sayı girin",
-  "@electrumInvalidNumberError": {
-    "description": "Validation error for non-numeric input"
-  },
-  "electrumRetryCount": "Retry Count",
-  "@electrumRetryCount": {
-    "description": "Retry Count field label and hint in advanced options"
-  },
-  "electrumTimeout": "Timeout (saniyeler)",
-  "@electrumTimeout": {
-    "description": "Timeout field label and hint in advanced options"
-  },
   "electrumSaveFailedError": "Gelişmiş seçenekleri kurtarmak için başarısız oldu",
   "@electrumSaveFailedError": {
     "description": "Error message when saving advanced options fails"
@@ -278,10 +204,6 @@
   "electrumLiquidSslInfo": "Hiçbir protokol belirtilmemelidir, SSL otomatik olarak kullanılacaktır.",
   "@electrumLiquidSslInfo": {
     "description": "Info text for Liquid server protocol"
-  },
-  "electrumRetryCountNegativeError": "Retry Count olumsuz olamaz",
-  "@electrumRetryCountNegativeError": {
-    "description": "Validation error for negative Retry Count value"
   },
   "torSettingsTitle": "Tor Ayarları",
   "@torSettingsTitle": {
@@ -295,10 +217,6 @@
   "@torSettingsPortValidationRange": {
     "description": "Validation error when port is out of valid range"
   },
-  "electrumTimeoutEmptyError": "Zamanout boş olamaz",
-  "@electrumTimeoutEmptyError": {
-    "description": "Validation error for empty Timeout field"
-  },
   "torSettingsDescConnected": "Tor proxy sürüyor ve hazır",
   "@torSettingsDescConnected": {
     "description": "Description when Tor is connected"
@@ -307,7 +225,6 @@
   "@torSettingsDescDisconnected": {
     "description": "Description when Tor is disconnected"
   },
-  "electrumStopGapHighWarning": "Yüksek stop gap değerleri senkronizasyon süresini önemli ölçüde artırır. Senkronizasyon tamamlanana kadar uygulamayı ön planda açık tutun — arka plana almak işlemi kesintiye uğratabilir.",
   "mempoolErrorInvalidUrl": "Geçersiz sunucu URL'si. Geçerli bir alan adı veya IP adresi girin.",
   "mempoolCustomServerSaveFailed": "Sunucu kaydedilemedi",
   "mempoolCustomServerUseSsl": "SSL kullan",
@@ -369,6 +286,5 @@
   "onionEditServer": "Sunucuyu düzenle",
   "onionUseDefault": "Bull Bitcoin varsayılan sunucusunu kullan",
   "onionEditFailed": "Geçerli bir .onion sunucu adresi girip tekrar dene.",
-  "electrumStopGapDescription": "Durmadan önce kontrol edilen boş adresler",
   "electrumServerAddressHint": "host:port, örn. example.com:50001"
 }
