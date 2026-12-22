@@ -25,6 +25,7 @@ import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_server.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
 import 'package:swaps/src/log.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 import 'package:boltz_stream/boltz_stream.dart';
 import 'package:dio/dio.dart';
 import 'package:rust_bindings/boltz.dart' hide Network;
@@ -1636,7 +1637,8 @@ class BoltzDatasource {
       },
       onError: (error) {
         swapsLog.warning(
-          '[Boltz] websocket error errorType=${error.runtimeType}',
+          '[Boltz] websocket error op=websocket_transport '
+          'category=${swapDiagnosticCategory(error)}',
         );
       },
     );
@@ -1647,10 +1649,12 @@ class BoltzDatasource {
         _reconnectAttempt = 0;
         if (event.id.isEmpty) {
           // Connection-level error frames carry no swap id.
-          swapsLog.warning('[Boltz] websocket error frame');
+          swapsLog.warning('[Boltz] websocket error frame op=websocket_frame');
           return;
         }
-        swapsLog.fine('[Boltz] event status=${event.status.name}');
+        swapsLog.fine(
+          '[Boltz] event status=${event.status.name} op=websocket_event',
+        );
         _enqueueEvent(event.id, event.status, event.transaction?.id);
       },
       onError: (error) {
@@ -1680,7 +1684,8 @@ class BoltzDatasource {
         await reconcileSwaps(ids);
       } catch (e) {
         swapsLog.warning(
-          '[Boltz] websocket reconnect failed errorType=${e.runtimeType}',
+          '[Boltz] websocket reconnect failed op=websocket_reconnect '
+          'category=${swapDiagnosticCategory(e)}',
         );
         _scheduleReconnect();
       }
@@ -1753,7 +1758,8 @@ class BoltzDatasource {
           await _enqueueEvent(swapId, status.status, status.transaction?.id);
         } catch (e) {
           swapsLog.warning(
-            '[Boltz] reconcile failed errorType=${e.runtimeType}',
+            '[Boltz] reconcile failed op=reconcile '
+            'category=${swapDiagnosticCategory(e)}',
           );
         } finally {
           // Completed failures/null responses also yield their place. Keep an
@@ -1825,8 +1831,9 @@ class BoltzDatasource {
           case SwapUpdated(:final swap):
             await _boltzStore.store(swap);
             swapsLog.fine(
-              '[Boltz] swap status ${swapModel.status} -> ${swap.status} '
-              '(event ${boltzStatus.name})',
+              '[Boltz] swap status ${swapDiagnosticStatus(swapModel.status)} '
+              '-> ${swapDiagnosticStatus(swap.status)} '
+              '(event ${boltzStatus.name}) op=process_event',
             );
             if (!_disposed) _swapUpdatesController.add(swap);
             if (_isSettled(swap) && !_swapNeedsProcessing(swap)) {
@@ -1834,14 +1841,18 @@ class BoltzDatasource {
             }
         }
       });
-    } on SwapAmbiguousIdentityException {
+    } on SwapAmbiguousIdentityException catch (e) {
       // An id the store holds on both candidate chains can be advanced on
       // neither. This is a store-state refusal, not a transport failure: keep
       // the pipeline non-throwing and leave both rows untouched for review.
-      swapsLog.warning('[Boltz] swap id stored on both chains, event refused');
+      swapsLog.warning(
+        '[Boltz] swap id stored on both chains, event refused op=process_event '
+        'category=${swapDiagnosticCategory(e)}',
+      );
     } catch (e) {
       swapsLog.severe(
-        '[Boltz] failed to process event errorType=${e.runtimeType}',
+        '[Boltz] failed to process event op=process_event '
+        'category=${swapDiagnosticCategory(e)}',
       );
     }
   }

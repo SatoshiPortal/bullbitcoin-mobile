@@ -24,6 +24,7 @@ import 'package:swaps/src/domain/entities/swap_tx_outspend.dart'
     hide SwapDirection;
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart' as outspend;
 import 'package:swaps/src/log.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 
 /// Fresh receive address on [walletId], for claim/refund destinations.
@@ -620,7 +621,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       return await getSwap(swapId: swap.id);
     } catch (e) {
       swapsLog.warning(
-        'SWAPS: lockup-txid backfill skipped errorType=${e.runtimeType}',
+        'SWAPS: lockup-txid backfill skipped op=lockup_backfill '
+        'category=${swapDiagnosticCategory(e)}',
       );
       return swap;
     }
@@ -833,7 +835,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     } catch (e) {
       if (e is SwapsBusyFailure || e is SwapsAuthorizationFailure) rethrow;
       swapsLog.warning(
-        'SWAPS: pending lockup not settled errorType=${e.runtimeType}',
+        'SWAPS: pending lockup not settled op=lockup_settlement '
+        'category=${swapDiagnosticCategory(e)}',
       );
       return swap;
     }
@@ -2536,8 +2539,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               if (e is SwapsFailure) rethrow;
               if (storedFee == null) rethrow;
               swapsLog.warning(
-                'SWAPS: live claim fee unavailable errorType=${e.runtimeType}; '
-                'using stored fee',
+                'SWAPS: live claim fee unavailable op=claim_fee '
+                'category=${swapDiagnosticCategory(e)}; using stored fee',
               );
               return storedFee;
             }
@@ -2580,8 +2583,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                 );
               } else {
                 swapsLog.severe(
-                  'SWAPS: coop claim failed errorType=${e.runtimeType}; '
-                  'trying script path',
+                  'SWAPS: coop claim failed op=coop_claim '
+                  'category=${swapDiagnosticCategory(e)}; trying script path',
                 );
               }
               // The script-path claim is a larger transaction: price it on
@@ -2697,15 +2700,21 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // chance to match an unrelated spend. It is expected while a swap
       // waits out its timeout, so it is not reported as an error.
       if (_isNonFinalError(e)) {
-        swapsLog.fine('SWAPS: refund waits for its timelock');
+        swapsLog.fine(
+          'SWAPS: refund waits for its timelock op=refund category=timelock',
+        );
         throw SwapsException(
           'refund for ${swap.id} is not yet final (timelock); retry later',
         );
       }
       if (_errorMessage(e).toLowerCase().contains('missingorspent')) {
-        swapsLog.warning('SWAPS: refund found the lockup already spent');
+        swapsLog.warning(
+          'SWAPS: refund found the lockup already spent op=refund',
+        );
       } else {
-        swapsLog.severe('SWAPS: refund failed errorType=${e.runtimeType}');
+        swapsLog.severe(
+          'SWAPS: refund failed op=refund category=${swapDiagnosticCategory(e)}',
+        );
       }
       // The script-path-only (zero-Boltz) retry must not fall back to the
       // outspend recovery, which queries the Boltz API. Surface the failure.
@@ -2759,7 +2768,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // Non-fatal: the swap still settles via the script path and the
       // transaction.claimed event.
       swapsLog.warning(
-        'SWAPS: coop close skipped/failed errorType=${e.runtimeType}',
+        'SWAPS: coop close skipped/failed op=coop_close '
+        'category=${swapDiagnosticCategory(e)}',
       );
       rethrow;
     }
@@ -2840,8 +2850,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       } catch (e) {
         if (e is SwapsFailure) rethrow;
         swapsLog.severe(
-          'SWAPS: coop refund failed errorType=${e.runtimeType}; '
-          'trying script path (Boltz-free)',
+          'SWAPS: coop refund failed op=coop_refund '
+          'category=${swapDiagnosticCategory(e)}; trying script path (Boltz-free)',
         );
         fees = await feesFor(cooperative: false);
         swapsLog.fine('SWAPS: script-path refund starting');
@@ -2915,7 +2925,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       fees = live > floor ? live : floor;
     } catch (e) {
       swapsLog.warning(
-        'SWAPS: fee estimation unavailable errorType=${e.runtimeType} '
+        'SWAPS: fee estimation unavailable op=fee_estimate '
+        'category=${swapDiagnosticCategory(e)} '
         '— using relay floor',
       );
       fees = floor;
@@ -3089,7 +3100,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       return null;
     } catch (e) {
       swapsLog.severe(
-        'SWAPS: outspend check failed errorType=${e.runtimeType}',
+        'SWAPS: outspend check failed op=outspend_check '
+        'category=${swapDiagnosticCategory(e)}',
       );
       return null;
     }
@@ -3327,13 +3339,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             claimFee: isClaim ? 0 : null,
           );
         } catch (e) {
-          swapsLog.warning('SWAPS: verify failed errorType=${e.runtimeType}');
+          swapsLog.warning(
+            'SWAPS: verify failed op=verify_completion '
+            'category=${swapDiagnosticCategory(e)}',
+          );
         }
       }
       await swapsLog.flush();
     } catch (e) {
       swapsLog.warning(
-        'SWAPS: verifyCompletions failed errorType=${e.runtimeType}',
+        'SWAPS: verifyCompletions failed op=verify_completions '
+        'category=${swapDiagnosticCategory(e)}',
       );
     }
   }
