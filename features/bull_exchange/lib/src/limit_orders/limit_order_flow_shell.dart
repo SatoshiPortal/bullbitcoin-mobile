@@ -25,7 +25,7 @@ class LimitFlowShell extends StatelessWidget {
     final created = closed.created;
     final result = created == null
         ? null
-        : LimitOrderCreated(created.id, openDetails: closed.openDetails);
+        : LimitOrderCreated(created, openDetails: closed.openDetails);
     if (context.canPop()) {
       context.pop(result);
     } else {

@@ -57,10 +57,11 @@ class LimitDetailsBloc extends Bloc<LimitDetailsEvent, LimitDetailsState> {
     required ExchangeSession? session,
     required String orderId,
     required Stream<ExchangeAccess> accessChanges,
+    LimitOrder? known,
   }) : this._(
          session == null ? null : calls(session),
          accessChanges,
-         limitDetailsStart(session, orderId),
+         limitDetailsStart(session, orderId, known: known),
        );
 
   LimitDetailsBloc._(
