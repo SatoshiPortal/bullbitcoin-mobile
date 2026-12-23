@@ -46,8 +46,9 @@ pub struct BtcLnSwap {
     pub electrum_url: String,
     pub boltz_url: String,
     pub referral_id: Option<String>,
-    /// Set once a cooperative claim failed after the preimage went to Boltz.
-    /// From then on the swap is only claimed on the script path.
+    /// Set once the preimage may have left the device: a claim was signed, or
+    /// a cooperative claim failed after the preimage went to Boltz. From then
+    /// on the swap is only claimed on the script path, also after the timeout.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub preimage_sent: bool,
 }

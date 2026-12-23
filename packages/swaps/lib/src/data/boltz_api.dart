@@ -55,9 +55,41 @@ BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
   statusCode: error.status,
 );
 
-/// [blob] with the mark that a cooperative claim failed after the preimage
-/// went to Boltz: the binding then never claims the swap cooperatively
-/// again, and still claims it past the lockup timeout.
+/// Runs [claim] and, once the preimage may have left the device, runs
+/// [record] before the claim is returned or its error rethrown: after any
+/// signed claim, and after a cooperative attempt that failed once the
+/// preimage went to Boltz. A failed [record] is logged and never holds back a
+/// signed claim.
+@visibleForTesting
+Future<ClaimTx> claimRecordingPreimageSent({
+  required Future<ClaimTx> Function() claim,
+  required Future<void> Function() record,
+}) async {
+  Future<void> recordLogged() async {
+    try {
+      await record();
+    } catch (e) {
+      swapsLog.severe(
+        '[Boltz] could not record the sent preimage '
+        'op=record_preimage_sent '
+        'category=${swapDiagnosticCategory(e)}',
+      );
+    }
+  }
+
+  try {
+    final signed = await claim();
+    if (signed.preimageSent) await recordLogged();
+    return signed;
+  } on BoltzError catch (e) {
+    if (e.kind == preimageSentKind) await recordLogged();
+    rethrow;
+  }
+}
+
+/// [blob] with the mark that the preimage may have left the device: the
+/// binding then never claims the swap cooperatively again, and still claims
+/// it past the lockup timeout.
 String blobWithPreimageSent(String blob) {
   final swap = jsonDecode(blob) as Map<String, dynamic>;
   swap['preimage_sent'] = true;
@@ -228,45 +260,14 @@ class BoltzDatasource {
     return (network, await fetchChainSwap(network, swapId));
   }
 
-  /// Runs a claim and, when its cooperative attempt failed after the preimage
-  /// went to Boltz, records that on the stored swap before anything else
-  /// happens: from then on the swap is only claimed on the script path.
   Future<ClaimTx> _recordingPreimageSent(
     Network network,
     String swapId,
     Future<ClaimTx> Function() claim,
-  ) async {
-    try {
-      final signed = await claim();
-      if (signed.preimageSent) {
-        // The claim is signed: a failed write must not keep it from going
-        // out, and the swap is settled once it confirms.
-        try {
-          await _recordPreimageSent(network, swapId);
-        } catch (e) {
-          swapsLog.severe(
-            '[Boltz] could not record the sent preimage '
-            'op=record_preimage_sent '
-            'category=${swapDiagnosticCategory(e)}',
-          );
-        }
-      }
-      return signed;
-    } on BoltzError catch (e) {
-      if (e.kind == preimageSentKind) {
-        try {
-          await _recordPreimageSent(network, swapId);
-        } catch (write) {
-          swapsLog.severe(
-            '[Boltz] could not record the sent preimage '
-            'op=record_preimage_sent '
-            'category=${swapDiagnosticCategory(write)}',
-          );
-        }
-      }
-      rethrow;
-    }
-  }
+  ) => claimRecordingPreimageSent(
+    claim: claim,
+    record: () => _recordPreimageSent(network, swapId),
+  );
 
   Future<void> _recordPreimageSent(Network network, String swapId) =>
       _boltzStore.mutate(network, swapId, () async {

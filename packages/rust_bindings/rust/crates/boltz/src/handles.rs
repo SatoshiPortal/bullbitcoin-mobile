@@ -120,9 +120,11 @@ pub(crate) fn tx_hex(tx: &BtcLikeTransaction) -> String {
 /// Boltz, the same claim on the script path. A claim that started
 /// non-cooperative runs once.
 ///
-/// Returns the transaction and whether the preimage was sent. An error from
-/// the script-path retry comes back as `PreimageSent` around it, so the caller
-/// still learns that the preimage went out.
+/// Returns the transaction and whether the preimage may have left the device:
+/// always for a signed claim, since Boltz co-signed with it or the witness
+/// carries it. An error from the script-path retry comes back as
+/// `PreimageSent` around it, so the caller still learns that the preimage
+/// went out.
 pub(crate) async fn claim_with_script_path_retry<F, Fut>(
     cooperative: bool,
     preimage_sent: bool,
@@ -133,7 +135,7 @@ where
     Fut: std::future::Future<Output = Result<BtcLikeTransaction, Error>>,
 {
     match claim(claim_options(cooperative, preimage_sent)).await {
-        Ok(tx) => Ok((tx, false)),
+        Ok(tx) => Ok((tx, true)),
         Err(Error::PreimageSent(_)) if cooperative => match claim(claim_options(false, true)).await
         {
             Ok(tx) => Ok((tx, true)),
@@ -172,6 +174,17 @@ mod tests {
             }],
         });
         assert_eq!(claim_fee(&tx, 100_000), 300);
+    }
+
+    #[tokio::test]
+    async fn every_signed_claim_reports_the_preimage_sent() {
+        for cooperative in [true, false] {
+            let (_, preimage_sent) =
+                claim_with_script_path_retry(cooperative, false, |_| async { Ok(empty_tx()) })
+                    .await
+                    .unwrap();
+            assert!(preimage_sent);
+        }
     }
 
     #[tokio::test]

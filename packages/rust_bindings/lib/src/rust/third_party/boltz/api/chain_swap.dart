@@ -35,8 +35,9 @@ class ChainSwap {
   final String? referralId;
   final String blindingKey;
 
-  /// Set once a cooperative claim failed after the preimage went to Boltz.
-  /// From then on the swap is only claimed on the script path.
+  /// Set once the preimage may have left the device: a claim was signed, or
+  /// a cooperative claim failed after the preimage went to Boltz. From then
+  /// on the swap is only claimed on the script path, also after the timeout.
   final bool preimageSent;
 
   const ChainSwap({
