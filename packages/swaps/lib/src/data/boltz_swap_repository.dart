@@ -1037,7 +1037,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<int> getSwapClaimTxSize({
     required String swapId,
     required SwapType swapType,
-    bool isCooperative = true,
+    required bool isCooperative,
     String? claimAddressForChainSwaps,
     ElectrumConnection? electrum,
   }) async {

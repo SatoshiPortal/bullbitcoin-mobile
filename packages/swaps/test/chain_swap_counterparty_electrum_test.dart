@@ -112,7 +112,7 @@ void main() {
         when(
           () => chain.claimTxSize(
             outAddress: 'address',
-            tryCooperate: true,
+            tryCooperate: false,
             btcElectrumSettings: any(named: 'btcElectrumSettings'),
             lbtcElectrumSettings: any(named: 'lbtcElectrumSettings'),
           ),
@@ -157,6 +157,7 @@ void main() {
           await repository.getSwapClaimTxSize(
             swapId: 'swap',
             swapType: type,
+            isCooperative: false,
             claimAddressForChainSwaps: 'address',
             electrum: btcToLbtc ? _liquid : _bitcoin,
           ),
