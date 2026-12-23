@@ -1,7 +1,7 @@
 use crate::client::no_redirect_client;
 use crate::handles::{
-    bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry, liquid_client,
-    refund_options, tx_hex,
+    bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
+    liquid_chain_client, liquid_client, refund_options, tx_hex,
 };
 use crate::sizing::{
     bitcoin_claim_size, bitcoin_refund_size, liquid_claim_size, liquid_refund_size,
@@ -200,16 +200,48 @@ impl ChainSwap {
         }
     }
 
-    fn chain_client(
+    /// Only the chain the user locks up on: a refund never needs the other.
+    fn lockup_chain_client(
         &self,
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ChainClient, BoltzError> {
-        both_chains(
-            self.network,
-            btc_electrum_settings,
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.bitcoin_chain_client(btc_electrum_settings),
+            ChainSwapDirection::LbtcToBtc => self.liquid_chain_client(lbtc_electrum_settings),
+        }
+    }
+
+    /// Only the chain the user claims on: a claim never needs the other.
+    fn claim_chain_client(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.liquid_chain_client(lbtc_electrum_settings),
+            ChainSwapDirection::LbtcToBtc => self.bitcoin_chain_client(btc_electrum_settings),
+        }
+    }
+
+    fn bitcoin_chain_client(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        bitcoin_chain_client(
+            self.network.bitcoin().into(),
+            electrum_settings,
             &self.btc_electrum_url,
-            lbtc_electrum_settings,
+        )
+    }
+
+    fn liquid_chain_client(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        liquid_chain_client(
+            self.network.liquid().into(),
+            electrum_settings,
             &self.lbtc_electrum_url,
         )
     }
@@ -411,18 +443,8 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<Option<u64>, BoltzError> {
-        let chain_client = match self.direction {
-            ChainSwapDirection::BtcToLbtc => ChainClient::new().with_bitcoin(bitcoin_client(
-                self.network.bitcoin().into(),
-                btc_electrum_settings,
-                &self.btc_electrum_url,
-            )?),
-            ChainSwapDirection::LbtcToBtc => ChainClient::new().with_liquid(liquid_client(
-                self.network.liquid().into(),
-                lbtc_electrum_settings,
-                &self.lbtc_electrum_url,
-            )?),
-        };
+        let chain_client =
+            self.lockup_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
         let outputs = self.handle()?.unspent_lockup_outputs(&chain_client).await?;
         Ok(largest(
             &outputs,
@@ -446,7 +468,8 @@ impl ChainSwap {
         let expected_amount = self
             .expected_onchain_amount
             .ok_or_else(BoltzError::missing_expected_amount)?;
-        let chain_client = self.chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let chain_client =
+            self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
         let boltz_client = self.boltz_client();
         let swap = self.handle()?;
         let cooperative = try_cooperate && !self.preimage_sent;
@@ -547,7 +570,8 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<String, BoltzError> {
-        let chain_client = self.chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let chain_client =
+            self.lockup_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
         let keys: Keypair = self.refund_keys.clone().try_into()?;
         let tx = self
             .handle()?
