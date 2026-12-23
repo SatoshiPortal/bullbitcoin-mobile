@@ -10,7 +10,9 @@ import 'package:exchange/testing.dart';
 import 'package:exchange/steps.dart' show ReadProblemMissing;
 
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +22,15 @@ import 'package:primitives/primitives.dart';
 import 'limit_order_fixtures.dart';
 
 class _Orders extends Mock implements ExchangeLimitOrders {}
+
+Widget _app(Widget home) => MaterialApp(
+  theme: ThemeData(extensions: testBullExtensions),
+  localizationsDelegates: const [
+    ...ExchangeLocalizations.localizationsDelegates,
+    bullUiLocalizationsDelegate,
+  ],
+  home: home,
+);
 
 void main() {
   testWidgets('an order passed to the route shows before its read answers', (
@@ -64,6 +75,52 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Executed'), findsOneWidget);
+  });
+
+  group('the real font', () {
+    setUpAll(() async {
+      final font = [
+        File('../../assets/fonts/GolosText.ttf'),
+        File('assets/fonts/GolosText.ttf'),
+      ].firstWhere((file) => file.existsSync());
+      await (FontLoader(
+        'Golos Text',
+      )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
+    });
+
+    // 320: iPhone SE (1st gen); 375: iPhone 13 mini; 390, 430: iPhone 13
+    // and Pro Max. The label wraps only when the text is enlarged.
+    for (final (width, scale, lines) in [
+      (320.0, 1.0, equals(1)),
+      (375.0, 1.0, equals(1)),
+      (390.0, 1.0, equals(1)),
+      (430.0, 1.0, equals(1)),
+      (375.0, 1.5, greaterThan(1)),
+    ]) {
+      testWidgets('Estimated buy price at $width dp, text x$scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          _app(LimitOrderTechnicalDetailsPage(order: limitOrder())),
+        );
+        final label = find.text('Estimated buy price');
+        final painter = TextPainter(
+          text: TextSpan(
+            text: 'Estimated buy price',
+            style: tester.widget<Text>(label).style,
+          ),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(tester.element(label)),
+        )..layout(maxWidth: tester.getSize(label).width);
+        addTearDown(painter.dispose);
+        expect(painter.computeLineMetrics().length, lines);
+      });
+    }
   });
 
   for (final (location, instant) in const [
@@ -211,6 +268,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('This limit order could not be found.'), findsOneWidget);
+  });
+
+  testWidgets('a long value opens in full and labels are never cut', (
+    tester,
+  ) async {
+    const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
+    await tester.pumpWidget(
+      _app(LimitOrderTechnicalDetailsPage(order: limitOrder(address: address))),
+    );
+    final label = tester.widget<Text>(find.text('Estimated buy price'));
+    expect(label.maxLines, isNull);
+    expect(label.overflow, isNull);
+    expect(find.text(address), findsNothing);
+    await tester.tap(find.text('bc1qa7j…usc2v2p'));
+    await tester.pumpAndSettle();
+    expect(find.text(address), findsOneWidget);
   });
 
   testWidgets('the mounted details route loads the selected active order', (

@@ -1,4 +1,4 @@
-import 'package:bull_exchange/src/btc_network_l10n.dart';
+import 'package:bull_exchange/src/limit_orders/widgets/limit_order_full_value_row.dart';
 import 'package:bull_exchange/src/widgets/exchange_no_balance.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
@@ -761,14 +761,10 @@ class LimitReviewView extends StatelessWidget {
               displayValue: value,
               mutedLabel: true,
             ),
-          BullDetailsTableItem(
-            label: context.loc.exchangeSendTo,
-            displayValue:
-                '${exchangeNetworkName(context, request.destination.rail)} · '
-                '${bullShortIdentifier(request.destination.address)}',
-            copyValue: request.destination.address,
-            copiedMessage: context.loc.copiedToClipboard,
-            mutedLabel: true,
+          limitOrderFullValueRow(
+            context,
+            context.loc.exchangeSendTo,
+            request.destination.address,
           ),
           BullDetailsTableItem(
             label: context.loc.limitOrdersOpenUntil,

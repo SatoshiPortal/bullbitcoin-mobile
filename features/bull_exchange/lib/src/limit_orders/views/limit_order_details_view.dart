@@ -2,6 +2,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_cancel.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_bloc.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
+import 'package:bull_exchange/src/limit_orders/widgets/limit_order_full_value_row.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart'
     show LimitWaitingStatus;
 import 'package:bull_exchange/src/steps_l10n.dart';
@@ -207,20 +208,9 @@ final class _Details extends StatelessWidget {
           label: label,
           displayValue: value,
           mutedLabel: true,
-          singleLineLabel: true,
         );
     BullDetailsTableItem copy(String label, String value) =>
-        BullDetailsTableItem(
-          label: label,
-          mutedLabel: true,
-          singleLineLabel: true,
-          displayWidget: BullCopyValue(
-            value: value,
-            text: bullShortIdentifier(value),
-            copiedMessage: loc.copiedToClipboard,
-            textAlign: TextAlign.end,
-          ),
-        );
+        limitOrderFullValueRow(context, label, value);
     final amount = showAmounts
         ? exchangeDetailsFiat(context, order.fiatAmount, order.currencyCode)
         : hidden;
@@ -342,20 +332,18 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
           label: label,
           displayValue: value,
           mutedLabel: true,
-          singleLineLabel: true,
         );
-    BullDetailsTableItem copy(String label, String value) =>
+    // An amount is short, so its label takes the wider column: it stays on
+    // one line on every phone and wraps only when the text is enlarged.
+    BullDetailsTableItem amount(String label, String value) =>
         BullDetailsTableItem(
           label: label,
+          displayValue: value,
           mutedLabel: true,
-          singleLineLabel: true,
-          displayWidget: BullCopyValue(
-            value: value,
-            text: bullShortIdentifier(value),
-            copiedMessage: loc.copiedToClipboard,
-            textAlign: TextAlign.end,
-          ),
+          wideLabel: true,
         );
+    BullDetailsTableItem copy(String label, String value) =>
+        limitOrderFullValueRow(context, label, value);
     return BullPageShell(
       title: loc.limitOrderTechnicalDetails,
       onBack: () => Navigator.of(context).pop(),
@@ -368,7 +356,6 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
             BullDetailsTableItem(
               label: loc.limitOrderDetailsStatus,
               mutedLabel: true,
-              singleLineLabel: true,
               displayWidget: Text(
                 order.isActive
                     ? loc.limitOrdersWaiting
@@ -380,7 +367,7 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
               ),
             ),
           copy(loc.limitOrderDetailsNumber, order.number),
-          row(
+          amount(
             loc.limitOrdersFiatAmount,
             showAmounts
                 ? exchangeDetailsFiat(
@@ -390,19 +377,19 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
                   )
                 : hidden,
           ),
-          row(
+          amount(
             loc.limitOrdersTargetPrice,
             FormatAmount.fiat(order.limitPrice, order.currencyCode),
           ),
           if (order.estimatedBtcAmount > 0) ...[
-            row(
+            amount(
               loc.limitOrdersEstimatedBuyPrice,
               FormatAmount.fiat(
                 order.fiatAmount / order.estimatedBtcAmount,
                 order.currencyCode,
               ),
             ),
-            row(
+            amount(
               loc.limitOrderDetailsEstimatedBitcoin,
               showAmounts ? FormatAmount.btc(order.estimatedBtcAmount) : hidden,
             ),

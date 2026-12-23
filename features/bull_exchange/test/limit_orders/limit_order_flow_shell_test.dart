@@ -136,6 +136,42 @@ void main() {
     expect(events.single, isA<LimitConfirmPressed>());
   });
 
+  testWidgets('the review shows the address shortened and alone, and opens '
+      'it in full', (tester) async {
+    const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
+    const option = DestinationOptionDefaultWallet(BtcNetwork.bitcoin, address);
+    final live = _apply(limitFlowStart(limitSession).state, [
+      LimitContextLoaded(
+        1,
+        ReadGot(
+          LimitOrderContext(
+            userSummary(),
+            limitDefaultWallets(address: address),
+            const [],
+          ),
+        ),
+      ),
+      const LimitContinuePressed(),
+      LimitTargetRateArrived(ExchangeCatalog.cad, 1, ReadGot(limitOrderRate())),
+      const LimitContinuePressed(),
+      const LimitDestinationChanged(PickChose(option)),
+      const LimitContinuePressed(),
+      const LimitAmountChanged(AmountTyped('200')),
+      const LimitContinuePressed(),
+      LimitReviewRateArrived(1, ReadGot(limitOrderRate())),
+    ]);
+    expect(live, isA<LimitReview>());
+    final labels = await _pump(tester, live, []);
+    const short = 'bc1qa7j…usc2v2p';
+    // No network name before it ("Bitcoin · …"): the address alone.
+    expect(find.text(short), findsOneWidget);
+    expect(find.text(address), findsNothing);
+    await tester.tap(find.text(short));
+    await tester.pumpAndSettle();
+    expect(find.text(address), findsOneWidget);
+    expect(buttonLabeled(labels.copyDialogButton), findsOneWidget);
+  });
+
   testWidgets('a target above the index price says so', (tester) async {
     final above = _apply(_review, [
       LimitReviewRateArrived(1, ReadGot(limitOrderRate(indexPrice: 90000))),
