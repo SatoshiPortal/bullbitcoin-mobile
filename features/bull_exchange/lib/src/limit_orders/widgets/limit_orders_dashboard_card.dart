@@ -103,7 +103,10 @@ final class _LimitOrdersListPage extends StatelessWidget {
       ],
     );
     return switch (state) {
-      ListLoading() || ListRefreshing(orders: []) => const Column(
+      // An empty list read again after an order was placed is known to miss
+      // it, so it loads; "none open" there would be wrong.
+      ListLoading() ||
+      ListRefreshing(orders: [], created: true) => const Column(
         key: ValueKey('loading'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -118,9 +121,15 @@ final class _LimitOrdersListPage extends StatelessWidget {
           ),
         ],
       ),
-      ListFailed() => failed(context.loc.limitOrdersLoadError),
+      // An empty list whose read failed does not know it is empty.
+      ListFailed() || ListShown(orders: [], problem: ListRefreshFailed()) =>
+        failed(context.loc.limitOrdersLoadError),
       ListSignedOut() => failed(context.loc.limitOrdersAccountUnavailableError),
-      ListShown(orders: []) || ListCancellingAll(orders: []) => Column(
+      // Any other empty list read again (after Cancel all, or on a
+      // notification) stays the empty list: a skeleton there would flash.
+      ListShown(orders: []) ||
+      ListRefreshing(orders: []) ||
+      ListCancellingAll(orders: []) => Column(
         key: const ValueKey('none'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -257,7 +266,7 @@ Future<void> _openCreate(BuildContext context) async {
       fromPlaced: true,
     );
   }
-  bloc.add(const ListRefreshRequested());
+  bloc.add(const ListRefreshRequested(created: true));
 }
 
 Future<void> _confirmCancelAll(BuildContext context) async {

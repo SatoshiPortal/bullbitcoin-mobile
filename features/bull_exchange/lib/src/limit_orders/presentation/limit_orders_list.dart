@@ -132,24 +132,34 @@ final class ListShown extends LimitOrdersListState {
 
 /// Reading again with [orders] still shown. [pending] is shown with the
 /// read's orders if they are not empty (a cancel-all that did not answer).
+/// [created] when an order was just placed: the [orders] shown are then
+/// known to miss it, where any other read (a notification, a cancel-all)
+/// leaves them as the best known.
 final class ListRefreshing extends LimitOrdersListState {
   final List<LimitOrder> orders;
   @override
   final int attempt;
   final LimitListProblem? pending;
+  final bool created;
 
-  const ListRefreshing(this.orders, this.attempt, {this.pending});
+  const ListRefreshing(
+    this.orders,
+    this.attempt, {
+    this.pending,
+    this.created = false,
+  });
 
   @override
   bool operator ==(Object other) =>
       other is ListRefreshing &&
       identical(other.orders, orders) &&
       other.attempt == attempt &&
-      other.pending == pending;
+      other.pending == pending &&
+      other.created == created;
 
   @override
   int get hashCode =>
-      Object.hash(ListRefreshing, orders.length, attempt, pending);
+      Object.hash(ListRefreshing, orders.length, attempt, pending, created);
 }
 
 final class ListCancellingAll extends LimitOrdersListState {
@@ -209,7 +219,10 @@ final class ListLoaded extends LimitOrdersListEvent {
 /// A limit-order notification, the dashboard's refresh, or a return from
 /// a create or details that changed something.
 final class ListRefreshRequested extends LimitOrdersListEvent {
-  const ListRefreshRequested();
+  /// An order was just placed, so the list shown is known to miss it.
+  final bool created;
+
+  const ListRefreshRequested({this.created = false});
 }
 
 final class ListRetryPressed extends LimitOrdersListEvent {
@@ -270,8 +283,9 @@ LimitOrdersListNext _refresh(
   List<LimitOrder> orders,
   int attempt, {
   LimitListProblem? pending,
+  bool created = false,
 }) => LimitOrdersListNext(
-  ListRefreshing(orders, attempt + 1, pending: pending),
+  ListRefreshing(orders, attempt + 1, pending: pending, created: created),
   [ListFetch(attempt + 1)],
 );
 
@@ -313,11 +327,22 @@ LimitOrdersListNext transitionLimitOrdersList(
     ListLoaded() || ListCancelAllPressed() || ListCancelAllAnswered(),
   ) =>
     LimitOrdersListNext.stay(state),
+  // An empty list whose read failed is not known to be empty: reading it
+  // again loads, where a refresh would show "none open" meanwhile.
+  (
+    ListShown(orders: [], :final attempt, problem: ListRefreshFailed()),
+    ListRetryPressed() || ListRefreshRequested(),
+  ) =>
+    _reload(attempt),
   (
     ListShown(:final orders, :final attempt),
-    ListRefreshRequested() || ListRetryPressed(),
+    ListRefreshRequested(:final created),
   ) =>
-    _refresh(orders, attempt),
+    _refresh(orders, attempt, created: created),
+  (ListShown(:final orders, :final attempt), ListRetryPressed()) => _refresh(
+    orders,
+    attempt,
+  ),
   (ListShown(:final orders, :final attempt), ListCancelAllPressed())
       when orders.isNotEmpty =>
     LimitOrdersListNext(ListCancellingAll(orders, attempt + 1), [
@@ -348,10 +373,15 @@ LimitOrdersListNext transitionLimitOrdersList(
     }),
   // A change seen while reading: the read in flight may predate it.
   (
-    ListRefreshing(:final orders, :final attempt, :final pending),
-    ListRefreshRequested(),
+    ListRefreshing(
+      :final orders,
+      :final attempt,
+      :final pending,
+      created: final known,
+    ),
+    ListRefreshRequested(:final created),
   ) =>
-    _refresh(orders, attempt, pending: pending),
+    _refresh(orders, attempt, pending: pending, created: known || created),
   (
     ListRefreshing(),
     ListLoaded() ||
