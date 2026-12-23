@@ -14,6 +14,7 @@ dependencies:
   sqlite3: ^3.5.2
   flutter_rust_bridge: 2.13.0
   flutter_rust_bridge_hooks: 2.13.0
+  code_assets: ^2.0.0 # The hook reads the iOS deployment target from its config.
 dev_dependencies:
   ffigen: ^23.0.0
   lints: ^6.0.0

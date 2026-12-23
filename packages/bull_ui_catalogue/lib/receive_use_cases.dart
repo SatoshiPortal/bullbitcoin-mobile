@@ -26,21 +26,20 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 390, maxHeight: 844),
       child: ReceiveScaffoldPage(
-        title: 'Receive',
         onBack: () {},
         loading: false,
         networkSelection: ReceiveNetworkPage(
-          labels: const {'Bitcoin', 'Lightning'},
-          selectedLabel: 'Bitcoin',
+          methods: const {
+            ReceiveNetworkMethod.bitcoin,
+            ReceiveNetworkMethod.lightning,
+          },
+          selected: ReceiveNetworkMethod.bitcoin,
           onSelected: (_) {},
         ),
         child: ReceiveQrPage(
           isLightning: false,
           qrPayload: _address,
-          qrLabel: 'QR code',
-          addressLabel: 'Address',
           addressText: _address,
-          copyAddressLabel: 'Copy',
           address: BullInvoiceViewer(
             _address,
             title: 'Address',
@@ -57,9 +56,8 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
           ),
           onCopyAddress: () {
             Clipboard.setData(const ClipboardData(text: _address));
-            BullSnackBar.show(context, message: 'Copied to clipboard');
+            showReceiveCopiedMessage(context);
           },
-          amountLabel: 'Amount',
           amountInput: BullAmountInput(
             canonicalUnit: .sats,
             amountController: _amount,

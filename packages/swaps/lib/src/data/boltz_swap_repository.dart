@@ -24,6 +24,7 @@ import 'package:swaps/src/domain/entities/swap_tx_outspend.dart'
     hide SwapDirection;
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart' as outspend;
 import 'package:swaps/src/log.dart';
+import 'package:swaps/src/swap_diagnostic_category.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 
 /// Fresh receive address on [walletId], for claim/refund destinations.
@@ -615,8 +616,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       final lockupTxid = await _boltz.chainSwapUserLockupTxid(swapObject);
       if (lockupTxid == null) return swap;
       swapsLog.fine(
-        'SWAPS: ${swap.id} lockup txid recovered from chain '
-        '(crash-window backfill)',
+        'SWAPS: lockup txid recovered from chain (crash-window backfill)',
       );
       // Reuses updatePaidSendSwap: it records sendTxid and only promotes
       // pending->paid, so an already-expired/failed row keeps its status
@@ -624,7 +624,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       await updatePaidSendSwap(swapId: swap.id, txid: lockupTxid);
       return await getSwap(swapId: swap.id);
     } catch (e) {
-      swapsLog.warning('SWAPS: ${swap.id} lockup-txid backfill skipped: $e');
+      swapsLog.warning(
+        'SWAPS: lockup-txid backfill skipped op=lockup_backfill '
+        'category=${swapDiagnosticCategory(e)}',
+      );
       return swap;
     }
   }
@@ -650,9 +653,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       LnReceiveSwap() => null,
     };
     if (recorded != null && recorded != txid) {
-      swapsLog.warning(
-        'SWAPS: $swapId already records lockup $recorded; ignoring $txid',
-      );
+      swapsLog.warning('SWAPS: lockup already recorded; ignoring duplicate');
     }
     final lockupTxid = recorded ?? txid;
     final updatedSwap = switch (swap) {
@@ -793,13 +794,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
       Future<Swap> record(String txid) async {
         await updatePaidSendSwap(swapId: swap.id, txid: txid);
-        swapsLog.fine('SWAPS: ${swap.id} pending lockup confirmed $txid');
+        swapsLog.fine('SWAPS: pending lockup confirmed');
         return getSwap(swapId: swap.id);
       }
 
       Future<Swap> drop(String reason) async {
         await _dropPendingLockup(swap.id);
-        swapsLog.fine('SWAPS: ${swap.id} pending lockup dropped ($reason)');
+        swapsLog.fine('SWAPS: pending lockup dropped ($reason)');
         return getSwap(swapId: swap.id);
       }
 
@@ -838,7 +839,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     } catch (e) {
       if (e is SwapsBusyFailure || e is SwapsAuthorizationFailure) rethrow;
       swapsLog.warning(
-        'SWAPS: ${swap.id} pending lockup not settled (${e.runtimeType})',
+        'SWAPS: pending lockup not settled op=lockup_settlement '
+        'category=${swapDiagnosticCategory(e)}',
       );
       return swap;
     }
@@ -957,10 +959,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       count,
       floor,
     );
-    swapsLog.fine(
-      'SWAP_KEY: reserved index $current (count=$count) '
-      'fp=${swapMasterKey.fingerprint}',
-    );
+    swapsLog.fine('SWAP_KEY: reserved index count=$count');
     return current;
   }
 
@@ -1021,17 +1020,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     };
 
     swapsLog.fine(
-      '[SwapStore] $swapId'
+      '[SwapStore] update'
       '${status != null ? ' status=${swap.status.name}->${status.name}' : ''}'
-      '${receiveTxid != null ? ' receiveTxid=$receiveTxid' : ''}'
-      '${clearReceiveTxid ? ' receiveTxid=CLEARED(was ${swap is ChainSwap
-                ? swap.receiveTxid
-                : swap is LnReceiveSwap
-                ? swap.receiveTxid
-                : null})' : ''}'
-      '${refundTxid != null ? ' refundTxid=$refundTxid' : ''}'
-      '${clearRefundTxid ? ' refundTxid=CLEARED' : ''}'
-      '${refundFee != null ? ' refundFee=$refundFee' : ''}'
+      '${receiveTxid != null ? ' receiveTxid=set' : ''}'
+      '${clearReceiveTxid ? ' receiveTxid=cleared' : ''}'
+      '${refundTxid != null ? ' refundTxid=set' : ''}'
+      '${clearRefundTxid ? ' refundTxid=cleared' : ''}'
+      '${refundFee != null ? ' refundFee=set' : ''}'
       '${completionTime != null ? ' completed' : ''}',
     );
 
@@ -1112,10 +1107,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     final swapMasterKey = await _boltz.getSwapMasterKey(
       environment: environment,
     );
-    swapsLog.fine(
-      'SWAP_RESTORE: master key ${swapMasterKey.fingerprint} '
-      '(${swapMasterKey.network})',
-    );
+    swapsLog.fine('SWAP_RESTORE: master key loaded');
     final summaries = await _boltz.restoreSwapSummaries(
       swapMasterKey: swapMasterKey,
     );
@@ -1159,13 +1151,40 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         s.kind == boltz.SwapType.chain &&
         (s.status == 'transaction.refunded' || s.status == 'swap.refunded');
     swapsLog.fine(
-      'SWAP_RESTORE: summary ${s.id} kind=${s.kind.name} '
-      'boltzStatus=${s.status} recoverable=${overridden || s.recoverable} '
-      '(${overridden ? 'chain refunded floor' : 'boltz'}) '
-      'amount=${s.amount} from=${s.from} to=${s.to} createdAt=${s.createdAt}',
+      'SWAP_RESTORE: summary kind=${s.kind.name} '
+      'boltzStatus=${_safeRestoreBoltzStatus(s.status)} '
+      'recoverable=${overridden || s.recoverable} '
+      'source=${overridden ? 'chain_refunded_floor' : 'boltz'}',
     );
     return overridden || s.recoverable;
   }
+
+  static const _knownRestoreBoltzStatuses = <String>{
+    'swap.created',
+    'swap.expired',
+    'swap.refunded',
+    'swap.error',
+    'transaction.mempool',
+    'transaction.claim.pending',
+    'transaction.claimed',
+    'transaction.confirmed',
+    'transaction.refunded',
+    'transaction.failed',
+    'transaction.lockupFailed',
+    'transaction.server.mempool',
+    'transaction.server.confirmed',
+    'transaction.direct',
+    'invoice.set',
+    'invoice.pending',
+    'invoice.paid',
+    'invoice.failedToPay',
+    'invoice.settled',
+    'invoice.expired',
+    'minerfee.paid',
+  };
+
+  String _safeRestoreBoltzStatus(String status) =>
+      _knownRestoreBoltzStatuses.contains(status) ? status : 'unknown';
 
   // Submarine = on-chain → Lightning (Lightning Send); Reverse = Lightning →
   // on-chain (Lightning Receive); Chain = cross-chain.
@@ -1477,7 +1496,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     });
     subscribeToSwaps([id]);
     await reconcileSwaps([id]);
-    swapsLog.fine('SWAP_RESTORE: rescued $id as ${stored.runtimeType}');
+    swapsLog.fine('SWAP_RESTORE: rescued swap type=${stored.runtimeType}');
     return stored.toEntity();
   }
 
@@ -1567,11 +1586,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   void _logSkippedRestores(List<boltz.SkippedRestoreSwap> skipped) {
-    for (final s in skipped) {
-      swapsLog.warning(
-        'SWAP_RESTORE: swap ${s.id} returned by scan but not rebuildable: '
-        '${s.error}',
-      );
+    for (final _ in skipped) {
+      swapsLog.warning('SWAP_RESTORE: skipped non-rebuildable swap');
     }
   }
 
@@ -1983,11 +1999,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   /// other swap). Returns whether the swap was completed.
   Future<bool> _settleOnEvidence(Swap swap) async {
     switch (swap) {
-      case LnSendSwap(
-        status: SwapStatus.paid,
-        :final sendTxid?,
-        :final invoice,
-      ):
+      case LnSendSwap(status: SwapStatus.paid, sendTxid: _?, :final invoice):
         final String? preimage;
         try {
           preimage =
@@ -2005,10 +2017,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           status: SwapStatus.completed,
           completionTime: DateTime.now(),
         );
-        swapsLog.fine(
-          'SWAPS: ${swap.id} completed on a verified preimage '
-          '(lockup $sendTxid)',
-        );
+        swapsLog.fine('SWAPS: swap completed on verified preimage');
         return true;
       case LnReceiveSwap(
         status: SwapStatus.paid,
@@ -2026,8 +2035,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         );
         if (recordedOn != null) {
           swapsLog.warning(
-            'SWAPS: ${swap.id} direct payment $receiveTxid already belongs '
-            'to swap $recordedOn — ignoring',
+            'SWAPS: direct payment already belongs to another swap — ignoring',
           );
           return false;
         }
@@ -2036,9 +2044,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           status: SwapStatus.completed,
           completionTime: DateTime.now(),
         );
-        swapsLog.fine(
-          'SWAPS: ${swap.id} direct payment $receiveTxid seen in the wallet',
-        );
+        swapsLog.fine('SWAPS: direct payment seen in wallet');
         return true;
       default:
         return false;
@@ -2353,9 +2359,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
   Future<T> _created<T extends Swap>(Future<T> creation) async {
     final swap = await creation;
-    swapsLog.fine(
-      'SWAPS: created ${swap.id} ${swap.type.name} keyIndex=${swap.keyIndex}',
-    );
+    swapsLog.fine('SWAPS: created type=${swap.type.name}');
     return swap;
   }
 
@@ -2509,8 +2513,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               if (e is SwapsFailure) rethrow;
               if (storedFee == null) rethrow;
               swapsLog.warning(
-                'SWAPS: live claim fee unavailable for ${swap.id} '
-                '(${_errorMessage(e)}); using the stored fee',
+                'SWAPS: live claim fee unavailable op=claim_fee '
+                'category=${swapDiagnosticCategory(e)}; using stored fee',
               );
               return boltz.TxFee.absolute(BigInt.from(storedFee));
             }
@@ -2543,14 +2547,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               if (e is SwapsFailure) rethrow;
               if (_isLockupNotVisible(e)) {
                 swapsLog.fine(
-                  'SWAPS: coop claim for ${swap.id} reports no lockup; '
+                  'SWAPS: coop claim reports no lockup; '
                   'checking on the script path',
                 );
               } else {
                 swapsLog.severe(
-                  'SWAPS: coop claim failed for ${swap.id} '
-                  '(${_errorMessage(e)}); trying script path',
-                  error: e,
+                  'SWAPS: coop claim failed op=coop_claim '
+                  'category=${swapDiagnosticCategory(e)}; trying script path',
                 );
               }
               (txid, paidFee) = await _broadcastClaim(
@@ -2570,10 +2573,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             claimFee: paidFee,
             completionTime: DateTime.now(),
           );
-          swapsLog.fine(
-            'SWAPS: claim succeeded for ${swap.id} txid=$txid '
-            'fees=$paidFee server=${connection.url}',
-          );
+          swapsLog.fine('SWAPS: claim succeeded');
           await swapsLog.flush();
           return txid;
         },
@@ -2582,9 +2582,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     } catch (e) {
       if (e is SwapsFailure) rethrow;
       if (_isLockupNotVisible(e)) {
-        swapsLog.fine(
-          'SWAPS: claim for ${swap.id} found no lockup on the electrum server',
-        );
+        swapsLog.fine('SWAPS: claim found no lockup on electrum server');
       }
       // The script-path-only (zero-Boltz) retry must not fall back to the
       // outspend recovery or re-subscribe over the Boltz websocket, both of
@@ -2682,19 +2680,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // chance to match an unrelated spend. It is expected while a swap
       // waits out its timeout, so it is not reported as an error.
       if (_isNonFinalError(e)) {
-        swapsLog.fine('SWAPS: refund for ${swap.id} waits for its timelock');
+        swapsLog.fine(
+          'SWAPS: refund waits for its timelock op=refund category=timelock',
+        );
         throw SwapsException(
           'refund for ${swap.id} is not yet final (timelock); retry later',
         );
       }
       if (_errorMessage(e).toLowerCase().contains('missingorspent')) {
         swapsLog.warning(
-          'SWAPS: refund for ${swap.id} found the lockup already spent',
+          'SWAPS: refund found the lockup already spent op=refund',
         );
       } else {
         swapsLog.severe(
-          'SWAPS: refund failed for ${swap.id}: ${_errorMessage(e)}',
-          error: e,
+          'SWAPS: refund failed op=refund category=${swapDiagnosticCategory(e)}',
         );
       }
       // The script-path-only (zero-Boltz) retry must not fall back to the
@@ -2744,12 +2743,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         await coopSignLiquidToLightningSwap(swapId: swap.id);
       }
       unsubscribeFromSwaps([swap.id]);
-      swapsLog.fine('SWAPS: coop close succeeded for ${swap.id}');
+      swapsLog.fine('SWAPS: coop close succeeded');
     } catch (e) {
       // Non-fatal: the swap still settles via the script path and the
       // transaction.claimed event.
       swapsLog.warning(
-        'SWAPS: coop close skipped/failed for ${swap.id}: ${_errorMessage(e)}',
+        'SWAPS: coop close skipped/failed op=coop_close '
+        'category=${swapDiagnosticCategory(e)}',
       );
       rethrow;
     }
@@ -2820,31 +2820,21 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // Zero-Boltz retry: go straight to the script path. Cooperative sizing
       // and signing both round-trip the Boltz API, so they are skipped.
       fees = await feesFor(cooperative: false);
-      swapsLog.fine(
-        'SWAPS: ${swap.id} script-path-only refund fees=$fees '
-        'server=${connection.url}',
-      );
+      swapsLog.fine('SWAPS: script-path-only refund starting');
       txid = await broadcast(cooperate: false, fees: fees);
     } else {
       try {
         fees = await feesFor(cooperative: true);
-        swapsLog.fine(
-          'SWAPS: ${swap.id} cooperative refund fees=$fees '
-          'server=${connection.url}',
-        );
+        swapsLog.fine('SWAPS: cooperative refund starting');
         txid = await broadcast(cooperate: true, fees: fees);
       } catch (e) {
         if (e is SwapsFailure) rethrow;
         swapsLog.severe(
-          'SWAPS: coop refund failed for ${swap.id} '
-          '(${_errorMessage(e)}); trying script path (Boltz-free)',
-          error: e,
+          'SWAPS: coop refund failed op=coop_refund '
+          'category=${swapDiagnosticCategory(e)}; trying script path (Boltz-free)',
         );
         fees = await feesFor(cooperative: false);
-        swapsLog.fine(
-          'SWAPS: ${swap.id} script-path refund fees=$fees '
-          'server=${connection.url}',
-        );
+        swapsLog.fine('SWAPS: script-path refund starting');
         txid = await broadcast(cooperate: false, fees: fees);
       }
     }
@@ -2856,7 +2846,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       refundFee: fees,
       completionTime: DateTime.now(),
     );
-    swapsLog.fine('SWAPS: refund succeeded for ${swap.id} txid=$txid');
+    swapsLog.fine('SWAPS: refund succeeded');
     await swapsLog.flush();
     return (txid, fees);
   }
@@ -2915,8 +2905,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       fees = live > floor ? live : floor;
     } catch (e) {
       swapsLog.warning(
-        'SWAPS: fee estimation unavailable ($e) — using relay floor $floor '
-        'for txSize=$txSize',
+        'SWAPS: fee estimation unavailable op=fee_estimate '
+        'category=${swapDiagnosticCategory(e)} '
+        '— using relay floor',
       );
       fees = floor;
     }
@@ -3010,9 +3001,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         isLiquid: isLiquid,
         environment: _environment,
       )) {
-        swapsLog.fine(
-          'SWAPS: ${swap.id} outspend lookup skipped — custom electrum',
-        );
+        swapsLog.fine('SWAPS: outspend lookup skipped — custom electrum');
         return null;
       }
       final network = swapNetwork(_environment, isLiquid: isLiquid);
@@ -3030,9 +3019,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         isClaim: isClaim,
       );
       if (outspends.isEmpty) {
-        swapsLog.fine(
-          'SWAPS: ${swap.id} lockup outputs unspent — still actionable',
-        );
+        swapsLog.fine('SWAPS: lockup outputs unspent — still actionable');
         return null;
       }
 
@@ -3042,10 +3029,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         final tx = await _walletTx(txid, walletId: walletId);
         if (tx == null) continue;
         if (!tx.isIncoming) {
-          swapsLog.fine(
-            'SWAPS: ${swap.id} spender $txid is in our wallet but not '
-            'incoming (change/self spend) — ignoring',
-          );
+          swapsLog.fine('SWAPS: outspend spender is not incoming — ignoring');
           continue;
         }
         // A txid already recorded on ANOTHER swap row can never be this
@@ -3054,8 +3038,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         final recordedOn = await _swapRecordingTxid(txid, except: swap.id);
         if (recordedOn != null) {
           swapsLog.warning(
-            'SWAPS: ${swap.id} spender $txid already belongs to swap '
-            '$recordedOn — ignoring',
+            'SWAPS: outspend spender already belongs to another swap — ignoring',
           );
           continue;
         }
@@ -3073,14 +3056,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             tx.spendsTxIds.isNotEmpty &&
             !tx.spendsTxIds.contains(lockupTxid)) {
           swapsLog.warning(
-            'SWAPS: ${swap.id} spender $txid does not spend our lockup '
-            '$lockupTxid — ignoring',
+            'SWAPS: outspend spender does not spend lockup — ignoring',
           );
           continue;
         }
         swapsLog.fine(
-          'SWAPS: ${swap.id} ${isClaim ? 'claim' : 'refund'} already '
-          'on-chain as $txid (verified incoming) — settling',
+          'SWAPS: ${isClaim ? 'claim' : 'refund'} already on-chain '
+          '(verified incoming) — settling',
         );
         await updateSwapFields(
           swap.id,
@@ -3092,13 +3074,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         return txid;
       }
       swapsLog.warning(
-        'SWAPS: ${swap.id} lockup spent by '
-        '${outspends.map((o) => o.txid).whereType<String>().join(',')} but '
-        'none is an incoming tx of our wallet — NOT settling',
+        'SWAPS: lockup spent but none is an incoming tx of our wallet '
+        '— NOT settling',
       );
       return null;
     } catch (e) {
-      swapsLog.severe('SWAPS: outspend check failed for ${swap.id}', error: e);
+      swapsLog.severe(
+        'SWAPS: outspend check failed op=outspend_check '
+        'category=${swapDiagnosticCategory(e)}',
+      );
       return null;
     }
   }
@@ -3172,9 +3156,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       return;
     }
     await storeSwapMasterKey(key);
-    swapsLog.fine(
-      'SWAPS: swap master key stored for wallet ${key.walletFingerprint}',
-    );
+    swapsLog.fine('SWAPS: swap master key stored');
   }
 
   Future<List<RestoredSwap>> _restore() async {
@@ -3231,10 +3213,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
               ));
         }
     }
-    swapsLog.fine(
-      'SWAPS: rescuing ${restored.id} (${restored.kind.name}) '
-      'send=$sendWalletId receive=$receiveWalletId',
-    );
+    swapsLog.fine('SWAPS: rescuing swap kind=${restored.kind.name}');
     return rescueSwap(
       restored: restored,
       sendWalletId: sendWalletId,
@@ -3316,8 +3295,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             continue; // reverse: the watcher re-claims
           }
           swapsLog.warning(
-            'SWAPS: ${swap.id} completed with funds locked and no txid '
-            'recorded — reopening as ${reopenAs.name}',
+            'SWAPS: completed with funds locked and no txid recorded '
+            '— reopening as ${reopenAs.name}',
           );
           await updateSwapFields(swap.id, status: reopenAs);
           continue;
@@ -3332,9 +3311,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           if (txs == null || txs.isEmpty) continue;
           if (txs.any((tx) => tx.txId == proofTxid)) continue;
           swapsLog.warning(
-            'SWAPS: ${swap.id} ${swap.status.name} but recorded '
-            '${isClaim ? 'claim' : 'refund'} $proofTxid is not in wallet '
-            '$walletId — retracting and reopening as ${reopenAs.name}',
+            'SWAPS: ${swap.status.name} but recorded '
+            '${isClaim ? 'claim' : 'refund'} not in wallet '
+            '— retracting and reopening as ${reopenAs.name}',
           );
           // claimFee 0 = "no trustworthy stored fee": a vanished claim means
           // the pinned creation-time fee failed (possibly evicted), so the
@@ -3347,12 +3326,18 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             claimFee: isClaim ? 0 : null,
           );
         } catch (e) {
-          swapsLog.warning('SWAPS: verify failed for ${swap.id}: $e');
+          swapsLog.warning(
+            'SWAPS: verify failed op=verify_completion '
+            'category=${swapDiagnosticCategory(e)}',
+          );
         }
       }
       await swapsLog.flush();
     } catch (e) {
-      swapsLog.warning('SWAPS: verifyCompletions failed: $e');
+      swapsLog.warning(
+        'SWAPS: verifyCompletions failed op=verify_completions '
+        'category=${swapDiagnosticCategory(e)}',
+      );
     }
   }
 }
