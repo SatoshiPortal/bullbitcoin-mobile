@@ -247,6 +247,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `anyhow` | `runtime` | `1.0.68` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip85_extended` | `runtime` | `1.1.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `boltz-client` | `runtime` | `git (see below)` |
+| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `electrum-client` | `runtime` | `0.25.2` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `hex` | `runtime` | `0.4` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `lnurl-rs` | `runtime` | `0.9.0` |

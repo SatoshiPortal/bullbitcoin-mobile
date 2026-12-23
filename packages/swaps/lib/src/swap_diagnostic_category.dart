@@ -17,6 +17,7 @@ String swapDiagnosticCategory(Object error) => switch (error) {
   SwapsStorageFailure() || SwapAmbiguousIdentityException() => 'storage',
   SwapsInvalidLockupFailure() => 'invalid_lockup',
   SwapsRefundNotFinalFailure() => 'timelock',
+  SwapsClaimAwaitsUserFailure() => 'awaits_user',
   SwapsAuthorizationFailure() => 'authorization',
   SwapsBusyFailure() => 'busy',
   SwapsMasterKeyUnavailableFailure() => 'master_key_unavailable',

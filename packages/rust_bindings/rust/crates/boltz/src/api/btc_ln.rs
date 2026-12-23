@@ -459,7 +459,7 @@ impl BtcLnSwap {
         let txid: Txid = client
             .broadcast_tx(&transaction)
             .await
-            .map_err(|e| BoltzError::new("Electrum".to_string(), format!("{:?}", e)))?;
+            .map_err(crate::util::broadcast_error)?;
         Ok(txid.to_string())
     }
     /// Broadcast using boltz's electrum server

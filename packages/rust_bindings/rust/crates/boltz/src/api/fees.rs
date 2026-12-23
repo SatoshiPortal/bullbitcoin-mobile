@@ -35,6 +35,10 @@ impl TxFee {
                 "InvalidFee".to_string(),
                 "Fee rate must be finite and above zero".to_string(),
             )),
+            TxFee::Absolute(0) => Err(BoltzError::new(
+                "InvalidFee".to_string(),
+                "Fee must be above zero".to_string(),
+            )),
             fee => Ok(fee.into()),
         }
     }
@@ -297,6 +301,7 @@ mod fee_tests {
             );
         }
         assert!(matches!(TxFee::Relative(1.5).checked(), Ok(Fee::Relative(rate)) if rate == 1.5));
-        assert!(matches!(TxFee::Absolute(0).checked(), Ok(Fee::Absolute(0))));
+        assert_eq!(TxFee::Absolute(0).checked().unwrap_err().kind, "InvalidFee");
+        assert!(matches!(TxFee::Absolute(1).checked(), Ok(Fee::Absolute(1))));
     }
 }

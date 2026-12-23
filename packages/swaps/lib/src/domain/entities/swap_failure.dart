@@ -66,6 +66,12 @@ final class SwapsRefundNotFinalFailure extends SwapsFailure {
   const SwapsRefundNotFinalFailure([super.logMessage]);
 }
 
+/// The stored signed claim was not accepted by the node twice: it is
+/// broadcast again only when the user asks.
+final class SwapsClaimAwaitsUserFailure extends SwapsFailure {
+  const SwapsClaimAwaitsUserFailure([super.logMessage]);
+}
+
 /// No configured server (electrum or the swap backend) was reachable.
 final class SwapsNetworkFailure extends SwapsFailure {
   const SwapsNetworkFailure([super.logMessage]);

@@ -192,3 +192,80 @@ mod tests {
         assert_eq!(force_https("host"), "https://host");
     }
 }
+
+/// A failed broadcast as Dart sees it: kind `BroadcastRejected` when the
+/// server answered with an error, its node refusing the transaction, and
+/// `Electrum` when no answer came back.
+pub(crate) fn broadcast_error(e: boltz_client::error::Error) -> crate::api::error::BoltzError {
+    fn answered(e: &electrum_client::Error) -> bool {
+        match e {
+            electrum_client::Error::Protocol(_) => true,
+            electrum_client::Error::AllAttemptsErrored(errors) => errors.iter().any(answered),
+            _ => false,
+        }
+    }
+    let kind = match &e {
+        boltz_client::error::Error::Electrum(inner) if answered(inner) => "BroadcastRejected",
+        _ => "Electrum",
+    };
+    crate::api::error::BoltzError::new(kind.to_string(), format!("{:?}", e))
+}
+
+#[cfg(test)]
+mod broadcast_error_tests {
+    use super::broadcast_error;
+    use boltz_client::error::Error;
+    use std::io;
+
+    fn kind(e: electrum_client::Error) -> String {
+        broadcast_error(Error::Electrum(e)).kind
+    }
+
+    #[test]
+    fn a_node_refusal_is_a_rejection_on_either_chain() {
+        let bitcoin = serde_json::json!({
+            "code": 1,
+            "message": "the transaction was rejected by network rules.\n\nmin relay fee not met"
+        });
+        let liquid = serde_json::json!({
+            "code": -26,
+            "message": "sendrawtransaction RPC error: bad-txns-inputs-missingorspent"
+        });
+
+        assert_eq!(
+            kind(electrum_client::Error::Protocol(bitcoin)),
+            "BroadcastRejected"
+        );
+        assert_eq!(
+            kind(electrum_client::Error::Protocol(liquid)),
+            "BroadcastRejected"
+        );
+        assert_eq!(
+            kind(electrum_client::Error::AllAttemptsErrored(vec![
+                electrum_client::Error::IOError(io::Error::from(io::ErrorKind::ConnectionReset)),
+                electrum_client::Error::Protocol(serde_json::json!("min relay fee not met")),
+            ])),
+            "BroadcastRejected"
+        );
+    }
+
+    #[test]
+    fn no_answer_is_never_a_rejection() {
+        for e in [
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::TimedOut)),
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::ConnectionReset)),
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::BrokenPipe)),
+            electrum_client::Error::AllAttemptsErrored(vec![electrum_client::Error::IOError(
+                io::Error::from(io::ErrorKind::TimedOut),
+            )]),
+            electrum_client::Error::CouldntLockReader,
+            electrum_client::Error::Mpsc,
+        ] {
+            assert_eq!(kind(e), "Electrum");
+        }
+        assert_eq!(
+            broadcast_error(Error::Protocol("unexpected".to_string())).kind,
+            "Electrum"
+        );
+    }
+}

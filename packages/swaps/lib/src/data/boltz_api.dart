@@ -62,19 +62,21 @@ typedef PendingClaim = ({
   String txid,
   int feeSat,
   String address,
+  int failedBroadcasts,
 });
 
-/// Runs [claim] and records what it leaves behind before the claim is
-/// returned or its error rethrown: a signed claim is stored, with the mark
-/// that the preimage may have left the device; a cooperative attempt that
-/// failed once the preimage went to Boltz stores the mark alone. A failed
-/// [record] is logged and never holds back a signed claim.
+/// Runs [claim], paying [address], and records what it leaves behind before
+/// the claim is returned or its error rethrown: a signed claim is stored,
+/// with the mark that the preimage may have left the device; a cooperative
+/// attempt that failed once the preimage went to Boltz stores the mark alone.
+/// A failed [record] is logged and never holds back a signed claim.
 @visibleForTesting
-Future<ClaimTx> claimRecordingSigned({
+Future<PendingClaim> claimRecordingSigned({
   required Future<ClaimTx> Function() claim,
-  required Future<void> Function(ClaimTx? signed) record,
+  required String address,
+  required Future<void> Function(PendingClaim? signed) record,
 }) async {
-  Future<void> recordLogged(ClaimTx? signed) async {
+  Future<void> recordLogged(PendingClaim? signed) async {
     try {
       await record(signed);
     } catch (e) {
@@ -87,7 +89,14 @@ Future<ClaimTx> claimRecordingSigned({
   }
 
   try {
-    final signed = await claim();
+    final tx = await claim();
+    final PendingClaim signed = (
+      txHex: tx.txHex,
+      txid: tx.txid,
+      feeSat: tx.feeSat.toInt(),
+      address: address,
+      failedBroadcasts: 0,
+    );
     await recordLogged(signed);
     return signed;
   } on BoltzError catch (e) {
@@ -96,18 +105,32 @@ Future<ClaimTx> claimRecordingSigned({
   }
 }
 
-/// [blob] holding [signed], paying [address], as its pending claim, marked
-/// as having sent its preimage when [signed] says so.
-String blobWithSignedClaim(String blob, ClaimTx signed, String address) {
+/// [blob] holding [claim] as its pending claim, marked as having sent its
+/// preimage: every signed claim carries it.
+String blobWithPendingClaim(String blob, PendingClaim claim) {
   final swap = jsonDecode(blob) as Map<String, dynamic>;
-  if (signed.preimageSent) swap['preimage_sent'] = true;
+  swap['preimage_sent'] = true;
   swap['pending_claim'] = {
-    'tx_hex': signed.txHex,
-    'txid': signed.txid,
-    'fee_sat': signed.feeSat.toInt(),
-    'address': address,
+    'tx_hex': claim.txHex,
+    'txid': claim.txid,
+    'fee_sat': claim.feeSat,
+    'address': claim.address,
+    'failed_broadcasts': claim.failedBroadcasts,
   };
   return jsonEncode(swap);
+}
+
+/// [blob] with one more failed broadcast counted on its pending claim.
+String blobWithFailedBroadcast(String blob) {
+  final claim = pendingClaimIn(blob);
+  if (claim == null) return blob;
+  return blobWithPendingClaim(blob, (
+    txHex: claim.txHex,
+    txid: claim.txid,
+    feeSat: claim.feeSat,
+    address: claim.address,
+    failedBroadcasts: claim.failedBroadcasts + 1,
+  ));
 }
 
 String blobWithoutPendingClaim(String blob) {
@@ -121,14 +144,25 @@ PendingClaim? pendingClaimIn(String? blob) {
   try {
     return switch (jsonDecode(blob)) {
       {
-        'pending_claim': {
-          'tx_hex': final String txHex,
-          'txid': final String txid,
-          'fee_sat': final int feeSat,
-          'address': final String address,
-        },
+        'pending_claim':
+            {
+              'tx_hex': final String txHex,
+              'txid': final String txid,
+              'fee_sat': final int feeSat,
+              'address': final String address,
+            } &&
+            final Map<String, dynamic> pending,
       } =>
-        (txHex: txHex, txid: txid, feeSat: feeSat, address: address),
+        (
+          txHex: txHex,
+          txid: txid,
+          feeSat: feeSat,
+          address: address,
+          failedBroadcasts: switch (pending['failed_broadcasts']) {
+            final int failed => failed,
+            _ => 0,
+          },
+        ),
       _ => null,
     };
   } on FormatException {
@@ -309,27 +343,27 @@ class BoltzDatasource {
     return (network, await fetchChainSwap(network, swapId));
   }
 
-  Future<ClaimTx> _recordingSigned(
+  Future<PendingClaim> _recordingSigned(
     Network network,
     String swapId,
     String claimAddress,
     Future<ClaimTx> Function() claim,
   ) => claimRecordingSigned(
     claim: claim,
-    record: (signed) => _recordSigned(network, swapId, claimAddress, signed),
+    address: claimAddress,
+    record: (signed) => _recordSigned(network, swapId, signed),
   );
 
   Future<void> _recordSigned(
     Network network,
     String swapId,
-    String claimAddress,
-    ClaimTx? signed,
+    PendingClaim? signed,
   ) => _boltzStore.mutate(network, swapId, () async {
     final blob = await _boltzStore.storedSwapBlob(network, swapId);
     if (blob == null) return;
     final recorded = signed == null
         ? blobWithPreimageSent(blob)
-        : blobWithSignedClaim(blob, signed, claimAddress);
+        : blobWithPendingClaim(blob, signed);
     if (recorded == blob) return;
     await _boltzStore.storeSwapBlob(network, swapId, recorded);
   });
@@ -341,6 +375,23 @@ class BoltzDatasource {
     return pendingClaimIn(
       await _boltzStore.storedSwapBlob(model.networkObject, swapId),
     );
+  }
+
+  /// Counts a broadcast of the stored signed claim of [swapId] that the node
+  /// did not accept.
+  Future<void> recordFailedBroadcast(String swapId) async {
+    final model = await _boltzStore.fetchUnique(_networks, swapId);
+    if (model == null) return;
+    final network = model.networkObject;
+    await _boltzStore.mutate(network, swapId, () async {
+      final blob = await _boltzStore.storedSwapBlob(network, swapId);
+      if (blob == null || pendingClaimIn(blob) == null) return;
+      await _boltzStore.storeSwapBlob(
+        network,
+        swapId,
+        blobWithFailedBroadcast(blob),
+      );
+    });
   }
 
   /// Drops the stored signed claim of [swapId] once its txid is recorded.
@@ -809,7 +860,7 @@ class BoltzDatasource {
     }
   }
 
-  Future<ClaimTx> claimBtcReverseSwap({
+  Future<PendingClaim> claimBtcReverseSwap({
     required String swapId,
     required String claimAddress,
     required TxFee fee,
@@ -911,7 +962,7 @@ class BoltzDatasource {
     }
   }
 
-  Future<ClaimTx> claimLBtcReverseSwap({
+  Future<PendingClaim> claimLBtcReverseSwap({
     required String swapId,
     required String claimAddress,
     required TxFee fee,
@@ -1402,7 +1453,7 @@ class BoltzDatasource {
     }
   }
 
-  Future<ClaimTx> claimBtcToLbtcChainSwap({
+  Future<PendingClaim> claimBtcToLbtcChainSwap({
     required String swapId,
     required String claimLiquidAddress,
     required TxFee fee,
@@ -1431,7 +1482,7 @@ class BoltzDatasource {
     }
   }
 
-  Future<ClaimTx> claimLbtcToBtcChainSwap({
+  Future<PendingClaim> claimLbtcToBtcChainSwap({
     required String swapId,
     required String claimBitcoinAddress,
     required TxFee fee,
@@ -2164,214 +2215,6 @@ class BoltzDatasource {
       return (sats, decoded.isExpired, decoded.bip21, decoded.description);
     } on BoltzError catch (e) {
       throw boltzApiException(e);
-    }
-  }
-
-  Future<void> fromBtcLnSwapObjectMigration(
-    BtcLnSwap swap,
-    String? receiveWalletId,
-    String? sendWalletId,
-    String? lockupTxid,
-    String? claimAddress,
-  ) async {
-    final fees = Fees(boltzUrl: _httpsUrl);
-    final reverseFees = await fees.reverse();
-    final submarineFees = await fees.submarine();
-    final swapType = swap.kind == SwapType.reverse
-        ? swap_entity.SwapType.lightningToBitcoin
-        : swap_entity.SwapType.bitcoinToLightning;
-    if (swapType == swap_entity.SwapType.lightningToBitcoin) {
-      if (receiveWalletId == null) {
-        throw 'Receive wallet ID is required for lightning to bitcoin swaps';
-      }
-      final swapModel = SwapModel.lnReceive(
-        id: swap.id,
-        status: swap_entity.SwapStatus.pending.name,
-        type: swapType.name,
-        network: _swapNetwork(isLiquid: false).persistenceCode,
-        keyIndex: swap.keyIndex.toInt(),
-        receiveWalletId: receiveWalletId,
-        invoice: swap.invoice,
-        creationTime: DateTime.now().millisecondsSinceEpoch,
-        boltzFees:
-            (reverseFees.btcFees.percentage * swap.outAmount.toInt() / 100)
-                    .ceil()
-                as int?,
-        lockupFees: reverseFees.btcFees.minerFees.lockup.toInt() as int?,
-        claimFees: reverseFees.btcFees.minerFees.claim.toInt() as int?,
-        receiveAddress: claimAddress,
-      );
-      await _boltzStore.storeBtcLnSwap(_swapNetwork(isLiquid: false), swap);
-      await _boltzStore.store(swapModel);
-    }
-    if (swapType == swap_entity.SwapType.bitcoinToLightning) {
-      if (sendWalletId == null) {
-        throw 'Send wallet ID is required for lightning to bitcoin swaps';
-      }
-      final swapModel = SwapModel.lnSend(
-        id: swap.id,
-        status: swap_entity.SwapStatus.pending.name,
-        type: swapType.name,
-        network: _swapNetwork(isLiquid: false).persistenceCode,
-        keyIndex: swap.keyIndex.toInt(),
-        sendWalletId: sendWalletId,
-        invoice: swap.invoice,
-        creationTime: DateTime.now().millisecondsSinceEpoch,
-        paymentAddress: swap.scriptAddress,
-        paymentAmount: swap.outAmount.toInt(),
-        sendTxid: lockupTxid,
-        boltzFees:
-            (submarineFees.btcFees.percentage * (swap.outAmount.toInt()) / 100)
-                    .ceil()
-                as int?,
-        lockupFees: submarineFees.btcFees.minerFees.toInt() as int?,
-        claimFees: submarineFees.btcFees.minerFees.toInt() as int?,
-      );
-      await _boltzStore.storeBtcLnSwap(_swapNetwork(isLiquid: false), swap);
-      await _boltzStore.store(swapModel);
-    }
-  }
-
-  Future<void> fromLbtcLnSwapObjectMigration(
-    LbtcLnSwap swap,
-    String? receiveWalletId,
-    String? sendWalletId,
-    String? lockupTxid,
-    String? claimAddress,
-  ) async {
-    final fees = Fees(boltzUrl: _httpsUrl);
-    final reverseFees = await fees.reverse();
-    final submarineFees = await fees.submarine();
-    final swapType = swap.kind == SwapType.reverse
-        ? swap_entity.SwapType.lightningToLiquid
-        : swap_entity.SwapType.liquidToLightning;
-    if (swapType == swap_entity.SwapType.lightningToLiquid) {
-      if (receiveWalletId == null) {
-        throw 'Receive wallet ID is required for lightning to liquid swaps';
-      }
-      final swapModel = SwapModel.lnReceive(
-        id: swap.id,
-        status: swap_entity.SwapStatus.pending.name,
-        type: swapType.name,
-        network: _swapNetwork(isLiquid: true).persistenceCode,
-        keyIndex: swap.keyIndex.toInt(),
-        receiveWalletId: receiveWalletId,
-        invoice: swap.invoice,
-        creationTime: DateTime.now().millisecondsSinceEpoch,
-        boltzFees:
-            (reverseFees.lbtcFees.percentage * swap.outAmount.toInt() / 100)
-                    .ceil()
-                as int?,
-        lockupFees: reverseFees.lbtcFees.minerFees.lockup.toInt() as int?,
-        claimFees: reverseFees.lbtcFees.minerFees.claim.toInt() as int?,
-        receiveAddress: claimAddress,
-      );
-      await _boltzStore.storeLbtcLnSwap(_swapNetwork(isLiquid: true), swap);
-      await _boltzStore.store(swapModel);
-    }
-    if (swapType == swap_entity.SwapType.liquidToLightning) {
-      if (sendWalletId == null) {
-        throw 'Send wallet ID is required for lightning to liquid swaps';
-      }
-      final swapModel = SwapModel.lnSend(
-        id: swap.id,
-        status: swap_entity.SwapStatus.pending.name,
-        type: swapType.name,
-        network: _swapNetwork(isLiquid: true).persistenceCode,
-        keyIndex: swap.keyIndex.toInt(),
-        sendWalletId: sendWalletId,
-        invoice: swap.invoice,
-        creationTime: DateTime.now().millisecondsSinceEpoch,
-        paymentAddress: swap.scriptAddress,
-        paymentAmount: swap.outAmount.toInt(),
-        sendTxid: lockupTxid,
-        boltzFees:
-            (submarineFees.lbtcFees.percentage * (swap.outAmount.toInt()) / 100)
-                    .ceil()
-                as int?,
-        lockupFees: submarineFees.lbtcFees.minerFees.toInt() as int?,
-        claimFees: submarineFees.lbtcFees.minerFees.toInt() as int?,
-      );
-      await _boltzStore.storeLbtcLnSwap(_swapNetwork(isLiquid: true), swap);
-      await _boltzStore.store(swapModel);
-    }
-  }
-
-  Future<void> fromChainSwapObjectMigration(
-    ChainSwap swap,
-    String sendWalletId,
-    String receiveWalletId,
-    bool isReceiveWalletExternal,
-    String? lockupTxid,
-  ) async {
-    final fees = Fees(boltzUrl: _httpsUrl);
-    final chainFees = await fees.chain();
-    final swapType = swap.direction == ChainSwapDirection.lbtcToBtc
-        ? swap_entity.SwapType.liquidToBitcoin
-        : swap_entity.SwapType.bitcoinToLiquid;
-    switch (swapType) {
-      case swap_entity.SwapType.liquidToBitcoin:
-        final swapModel = SwapModel.chain(
-          id: swap.id,
-          status: swap_entity.SwapStatus.pending.name,
-          type: swapType.name,
-          network: _swapNetwork(isLiquid: true).persistenceCode,
-          keyIndex: swap.claimIndex.toInt(),
-          creationTime: DateTime.now().millisecondsSinceEpoch,
-          sendWalletId: sendWalletId,
-          paymentAddress: swap.scriptAddress,
-          paymentAmount: swap.outAmount.toInt(),
-          sendTxid: lockupTxid,
-          receiveWalletId: isReceiveWalletExternal == false
-              ? receiveWalletId
-              : null,
-          receiveAddress: isReceiveWalletExternal == true
-              ? receiveWalletId
-              : null,
-          boltzFees:
-              (chainFees.lbtcToBtcFees.percentage *
-                          swap.outAmount.toInt() /
-                          100)
-                      .ceil()
-                  as int?,
-          lockupFees: chainFees.lbtcToBtcFees.userLockup.toInt() as int?,
-          claimFees: chainFees.lbtcToBtcFees.userClaim.toInt() as int?,
-          serverNetworkFees: chainFees.lbtcToBtcFees.server.toInt() as int?,
-        );
-        await _boltzStore.storeChainSwap(_swapNetwork(isLiquid: true), swap);
-        await _boltzStore.store(swapModel);
-      case swap_entity.SwapType.bitcoinToLiquid:
-        final swapModel = SwapModel.chain(
-          id: swap.id,
-          status: swap_entity.SwapStatus.pending.name,
-          type: swapType.name,
-          network: _swapNetwork(isLiquid: false).persistenceCode,
-          keyIndex: swap.claimIndex.toInt(),
-          creationTime: DateTime.now().millisecondsSinceEpoch,
-          sendWalletId: sendWalletId,
-          paymentAddress: swap.scriptAddress,
-          paymentAmount: swap.outAmount.toInt(),
-          sendTxid: lockupTxid,
-          receiveWalletId: isReceiveWalletExternal == false
-              ? receiveWalletId
-              : null,
-          receiveAddress: isReceiveWalletExternal == true
-              ? receiveWalletId
-              : null,
-          boltzFees:
-              (chainFees.btcToLbtcFees.percentage *
-                          swap.outAmount.toInt() /
-                          100)
-                      .ceil()
-                  as int?,
-          lockupFees: chainFees.btcToLbtcFees.userLockup.toInt() as int?,
-          claimFees: chainFees.btcToLbtcFees.userClaim.toInt() as int?,
-          serverNetworkFees: chainFees.btcToLbtcFees.server.toInt() as int?,
-        );
-        await _boltzStore.storeChainSwap(_swapNetwork(isLiquid: false), swap);
-        await _boltzStore.store(swapModel);
-      default:
-        throw Exception('Invalid swap type');
     }
   }
 

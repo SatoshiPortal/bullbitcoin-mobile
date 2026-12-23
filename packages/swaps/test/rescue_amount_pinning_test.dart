@@ -68,6 +68,7 @@ void main() {
         'txid': 'bb',
         'fee_sat': 200,
         'address': 'bc1qclaim',
+        'failed_broadcasts': 1,
       };
       final blob = rescuedSwapBlob(
         stored: jsonEncode({

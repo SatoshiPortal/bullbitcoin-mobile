@@ -306,6 +306,9 @@ const lockupTimeoutKinds = {'LockupTimeoutReached'};
 /// Boltz's lockup holds less than the swap was created for: never claimed.
 const lockupUnderfundedKinds = {'LockupUnderfunded'};
 
+/// The server answered a broadcast with an error: its node refused it.
+const broadcastRejectedKinds = {'BroadcastRejected'};
+
 /// A call to the Boltz backend failed. [kind] is boltz-client's error
 /// variant name and [causeKind] the variant it wraps, for `PreimageSent`;
 /// [statusCode] is set only when Boltz answered with a non-2xx status, so a

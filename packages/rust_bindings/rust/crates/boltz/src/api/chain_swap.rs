@@ -668,7 +668,7 @@ impl ChainSwap {
                 let txid: Txid = client
                     .broadcast_tx(&transaction)
                     .await
-                    .map_err(|e| BoltzError::new("Electrum".to_string(), format!("{:?}", e)))?;
+                    .map_err(crate::util::broadcast_error)?;
                 Ok(txid.to_string())
             }
             Chain::Liquid | Chain::LiquidTestnet | Chain::LiquidRegtest => {
@@ -679,7 +679,7 @@ impl ChainSwap {
                 let txid = client
                     .broadcast_tx(&transaction)
                     .await
-                    .map_err(|e| BoltzError::new("Electrum".to_string(), format!("{:?}", e)))?;
+                    .map_err(crate::util::broadcast_error)?;
                 Ok(txid.to_string())
             }
         }
@@ -821,6 +821,26 @@ mod tests {
                 .unwrap_err();
 
             assert_eq!(error.kind, "MissingExpectedAmount");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_stored_signed_claim_does_not_stop_the_swap_from_loading() {
+        for direction in [ChainSwapDirection::BtcToLbtc, ChainSwapDirection::LbtcToBtc] {
+            let mut blob: serde_json::Value =
+                serde_json::from_str(&swap(direction).to_json().await.unwrap()).unwrap();
+            blob["preimage_sent"] = serde_json::Value::Bool(true);
+            blob["pending_claim"] = serde_json::json!({
+                "tx_hex": "aa",
+                "txid": "bb",
+                "fee_sat": 200,
+                "address": "claim-address",
+                "failed_broadcasts": 1,
+            });
+
+            let swap = ChainSwap::from_json(&blob.to_string()).await.unwrap();
+
+            assert!(swap.preimage_sent);
         }
     }
 }

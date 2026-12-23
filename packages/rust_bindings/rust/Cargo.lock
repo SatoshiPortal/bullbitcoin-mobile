@@ -665,6 +665,7 @@ dependencies = [
  "anyhow",
  "bip85_extended",
  "boltz-client",
+ "electrum-client",
  "flutter_rust_bridge",
  "flutter_rust_bridge_codegen",
  "hex",

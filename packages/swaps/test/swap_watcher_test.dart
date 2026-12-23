@@ -168,6 +168,31 @@ void main() {
     verify(() => resolver.resolve(any())).called(1);
   });
 
+  test('a claim waiting for the user is not retried at once', () async {
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsClaimAwaitsUserFailure()));
+    final swap = chainSwap(SwapStatus.claimable);
+
+    await watcher.processSwap(swap);
+    await watcher.processSwap(swap);
+
+    verify(() => resolver.resolve(any())).called(1);
+  });
+
+  test('the user can retry a claim the watcher left to them', () async {
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsClaimAwaitsUserFailure()));
+    final swap = chainSwap(SwapStatus.claimable);
+    when(() => resolver.resolveScriptPath(any()))
+        .thenAnswer((_) async => Ok(swap));
+
+    await watcher.processSwap(swap);
+    final result = await watcher.retry(swap);
+
+    expect(result, isA<Ok<Swap, SwapsFailure>>());
+    verify(() => resolver.resolveScriptPath(any())).called(1);
+  });
+
   test(
     'heartbeat retries resolution even when the Boltz backend is down',
     () async {
