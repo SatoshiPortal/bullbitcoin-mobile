@@ -55,23 +55,32 @@ BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
   statusCode: error.status,
 );
 
-/// Runs [claim] and, once the preimage may have left the device, runs
-/// [record] before the claim is returned or its error rethrown: after any
-/// signed claim, and after a cooperative attempt that failed once the
-/// preimage went to Boltz. A failed [record] is logged and never holds back a
-/// signed claim.
+/// A signed claim kept until its broadcast is recorded: it is broadcast as
+/// is and never signed again.
+typedef PendingClaim = ({
+  String txHex,
+  String txid,
+  int feeSat,
+  String address,
+});
+
+/// Runs [claim] and records what it leaves behind before the claim is
+/// returned or its error rethrown: a signed claim is stored, with the mark
+/// that the preimage may have left the device; a cooperative attempt that
+/// failed once the preimage went to Boltz stores the mark alone. A failed
+/// [record] is logged and never holds back a signed claim.
 @visibleForTesting
-Future<ClaimTx> claimRecordingPreimageSent({
+Future<ClaimTx> claimRecordingSigned({
   required Future<ClaimTx> Function() claim,
-  required Future<void> Function() record,
+  required Future<void> Function(ClaimTx? signed) record,
 }) async {
-  Future<void> recordLogged() async {
+  Future<void> recordLogged(ClaimTx? signed) async {
     try {
-      await record();
+      await record(signed);
     } catch (e) {
       swapsLog.severe(
-        '[Boltz] could not record the sent preimage '
-        'op=record_preimage_sent '
+        '[Boltz] could not record the signed claim '
+        'op=record_signed_claim '
         'category=${swapDiagnosticCategory(e)}',
       );
     }
@@ -79,11 +88,51 @@ Future<ClaimTx> claimRecordingPreimageSent({
 
   try {
     final signed = await claim();
-    if (signed.preimageSent) await recordLogged();
+    await recordLogged(signed);
     return signed;
   } on BoltzError catch (e) {
-    if (e.kind == preimageSentKind) await recordLogged();
+    if (e.kind == preimageSentKind) await recordLogged(null);
     rethrow;
+  }
+}
+
+/// [blob] holding [signed], paying [address], as its pending claim, marked
+/// as having sent its preimage when [signed] says so.
+String blobWithSignedClaim(String blob, ClaimTx signed, String address) {
+  final swap = jsonDecode(blob) as Map<String, dynamic>;
+  if (signed.preimageSent) swap['preimage_sent'] = true;
+  swap['pending_claim'] = {
+    'tx_hex': signed.txHex,
+    'txid': signed.txid,
+    'fee_sat': signed.feeSat.toInt(),
+    'address': address,
+  };
+  return jsonEncode(swap);
+}
+
+String blobWithoutPendingClaim(String blob) {
+  final swap = jsonDecode(blob) as Map<String, dynamic>
+    ..remove('pending_claim');
+  return jsonEncode(swap);
+}
+
+PendingClaim? pendingClaimIn(String? blob) {
+  if (blob == null) return null;
+  try {
+    return switch (jsonDecode(blob)) {
+      {
+        'pending_claim': {
+          'tx_hex': final String txHex,
+          'txid': final String txid,
+          'fee_sat': final int feeSat,
+          'address': final String address,
+        },
+      } =>
+        (txHex: txHex, txid: txid, feeSat: feeSat, address: address),
+      _ => null,
+    };
+  } on FormatException {
+    return null;
   }
 }
 
@@ -260,25 +309,55 @@ class BoltzDatasource {
     return (network, await fetchChainSwap(network, swapId));
   }
 
-  Future<ClaimTx> _recordingPreimageSent(
+  Future<ClaimTx> _recordingSigned(
     Network network,
     String swapId,
+    String claimAddress,
     Future<ClaimTx> Function() claim,
-  ) => claimRecordingPreimageSent(
+  ) => claimRecordingSigned(
     claim: claim,
-    record: () => _recordPreimageSent(network, swapId),
+    record: (signed) => _recordSigned(network, swapId, claimAddress, signed),
   );
 
-  Future<void> _recordPreimageSent(Network network, String swapId) =>
-      _boltzStore.mutate(network, swapId, () async {
-        final blob = await _boltzStore.storedSwapBlob(network, swapId);
-        if (blob == null || preimageSentIn(blob)) return;
-        await _boltzStore.storeSwapBlob(
-          network,
-          swapId,
-          blobWithPreimageSent(blob),
-        );
-      });
+  Future<void> _recordSigned(
+    Network network,
+    String swapId,
+    String claimAddress,
+    ClaimTx? signed,
+  ) => _boltzStore.mutate(network, swapId, () async {
+    final blob = await _boltzStore.storedSwapBlob(network, swapId);
+    if (blob == null) return;
+    final recorded = signed == null
+        ? blobWithPreimageSent(blob)
+        : blobWithSignedClaim(blob, signed, claimAddress);
+    if (recorded == blob) return;
+    await _boltzStore.storeSwapBlob(network, swapId, recorded);
+  });
+
+  /// The signed claim stored for [swapId] and not yet recorded as broadcast.
+  Future<PendingClaim?> pendingClaim(String swapId) async {
+    final model = await _boltzStore.fetchUnique(_networks, swapId);
+    if (model == null) return null;
+    return pendingClaimIn(
+      await _boltzStore.storedSwapBlob(model.networkObject, swapId),
+    );
+  }
+
+  /// Drops the stored signed claim of [swapId] once its txid is recorded.
+  Future<void> clearPendingClaim(String swapId) async {
+    final model = await _boltzStore.fetchUnique(_networks, swapId);
+    if (model == null) return;
+    final network = model.networkObject;
+    await _boltzStore.mutate(network, swapId, () async {
+      final blob = await _boltzStore.storedSwapBlob(network, swapId);
+      if (blob == null || pendingClaimIn(blob) == null) return;
+      await _boltzStore.storeSwapBlob(
+        network,
+        swapId,
+        blobWithoutPendingClaim(blob),
+      );
+    });
+  }
 
   /// A stored blob as this datasource reads it: pointed at the server it talks
   /// to now. The rule lives on the instance, so an engine that is built and
@@ -740,9 +819,10 @@ class BoltzDatasource {
     try {
       final btcLnSwap = await fetchBtcLnSwap(swapId);
       effectAdmission?.call();
-      return await _recordingPreimageSent(
+      return await _recordingSigned(
         _swapNetwork(isLiquid: false),
         swapId,
+        claimAddress,
         () => btcLnSwap.claim(
           outAddress: claimAddress,
           minerFee: fee,
@@ -841,9 +921,10 @@ class BoltzDatasource {
     try {
       final lbtcLnSwap = await fetchLbtcLnSwap(swapId);
       effectAdmission?.call();
-      return await _recordingPreimageSent(
+      return await _recordingSigned(
         _swapNetwork(isLiquid: true),
         swapId,
+        claimAddress,
         () => lbtcLnSwap.claim(
           outAddress: claimAddress,
           minerFee: fee,
@@ -1333,9 +1414,10 @@ class BoltzDatasource {
       final (network, chainSwap) = await _requireStoredChainSwap(swapId);
       effectAdmission?.call();
       // The claim spends the server lockup on the RECEIVING chain (Liquid).
-      return await _recordingPreimageSent(
+      return await _recordingSigned(
         network,
         swapId,
+        claimLiquidAddress,
         () => chainSwap.claim(
           outAddress: claimLiquidAddress,
           minerFee: fee,
@@ -1361,9 +1443,10 @@ class BoltzDatasource {
       final (network, chainSwap) = await _requireStoredChainSwap(swapId);
       effectAdmission?.call();
       // The claim spends the server lockup on the RECEIVING chain (Bitcoin).
-      return await _recordingPreimageSent(
+      return await _recordingSigned(
         network,
         swapId,
+        claimBitcoinAddress,
         () => chainSwap.claim(
           outAddress: claimBitcoinAddress,
           minerFee: fee,

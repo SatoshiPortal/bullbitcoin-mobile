@@ -1,93 +1,143 @@
+import 'dart:convert';
+
 import 'package:rust_bindings/boltz.dart' show BoltzError, ClaimTx;
 import 'package:swaps/src/data/boltz_api.dart';
 import 'package:test/test.dart';
 
-ClaimTx _signed({required bool preimageSent}) =>
-    ClaimTx(txHex: 'aa', feeSat: BigInt.from(200), preimageSent: preimageSent);
+ClaimTx _signed({bool preimageSent = true}) => ClaimTx(
+  txHex: 'aa',
+  txid: 'bb',
+  feeSat: BigInt.from(200),
+  preimageSent: preimageSent,
+);
 
 void main() {
-  test('a signed claim is recorded before it is returned', () async {
-    final events = <String>[];
-    final claim = _signed(preimageSent: true);
+  group('claimRecordingSigned', () {
+    test('records a signed claim before it is returned', () async {
+      final events = <String>[];
+      final claim = _signed();
+      ClaimTx? recorded;
 
-    final result = await claimRecordingPreimageSent(
-      claim: () async {
-        events.add('claim');
-        return claim;
-      },
-      record: () async => events.add('record'),
-    );
-    events.add('returned');
+      final result = await claimRecordingSigned(
+        claim: () async {
+          events.add('claim');
+          return claim;
+        },
+        record: (signed) async {
+          recorded = signed;
+          events.add('record');
+        },
+      );
+      events.add('returned');
 
-    expect(result, claim);
-    expect(events, ['claim', 'record', 'returned']);
-  });
+      expect(result, claim);
+      expect(recorded, claim);
+      expect(events, ['claim', 'record', 'returned']);
+    });
 
-  test('a PreimageSent error is recorded, then rethrown', () async {
-    var recorded = 0;
-    const error = BoltzError(
-      kind: 'PreimageSent',
-      message: 'preimage sent',
-      causeKind: 'HTTP',
-    );
+    test('records the mark alone for a PreimageSent error', () async {
+      final recorded = <ClaimTx?>[];
+      const error = BoltzError(
+        kind: 'PreimageSent',
+        message: 'preimage sent',
+        causeKind: 'HTTP',
+      );
 
-    await expectLater(
-      claimRecordingPreimageSent(
-        claim: () async => throw error,
-        record: () async => recorded++,
-      ),
-      throwsA(error),
-    );
-    expect(recorded, 1);
-  });
-
-  test('any other error leaves the stored swap untouched', () async {
-    var recorded = 0;
-    for (final error in <Object>[
-      const BoltzError(kind: 'LockupNotVisible', message: 'not visible'),
-      const BoltzError(kind: 'LockupUnderfunded', message: 'underfunded'),
-      StateError('native failure'),
-    ]) {
       await expectLater(
-        claimRecordingPreimageSent(
+        claimRecordingSigned(
           claim: () async => throw error,
-          record: () async => recorded++,
+          record: (signed) async => recorded.add(signed),
         ),
         throwsA(error),
       );
-    }
-    expect(recorded, 0);
+      expect(recorded, [null]);
+    });
+
+    test('records nothing for any other error', () async {
+      var recorded = 0;
+      for (final error in <Object>[
+        const BoltzError(kind: 'LockupNotVisible', message: 'not visible'),
+        const BoltzError(kind: 'LockupUnderfunded', message: 'underfunded'),
+        StateError('native failure'),
+      ]) {
+        await expectLater(
+          claimRecordingSigned(
+            claim: () async => throw error,
+            record: (_) async => recorded++,
+          ),
+          throwsA(error),
+        );
+      }
+      expect(recorded, 0);
+    });
+
+    test('a failed record still returns the signed claim', () async {
+      final claim = _signed();
+
+      final result = await claimRecordingSigned(
+        claim: () async => claim,
+        record: (_) async => throw StateError('storage locked'),
+      );
+
+      expect(result, claim);
+    });
+
+    test('a failed record still rethrows the PreimageSent error', () async {
+      const error = BoltzError(kind: 'PreimageSent', message: 'preimage sent');
+
+      await expectLater(
+        claimRecordingSigned(
+          claim: () async => throw error,
+          record: (_) async => throw StateError('storage locked'),
+        ),
+        throwsA(error),
+      );
+    });
   });
 
-  test('a claim without the mark is not recorded', () async {
-    var recorded = 0;
-    await claimRecordingPreimageSent(
-      claim: () async => _signed(preimageSent: false),
-      record: () async => recorded++,
-    );
-    expect(recorded, 0);
-  });
+  group('the stored signed claim', () {
+    const blob = '{"id":"swap","out_amount":50000}';
 
-  test('a failed record still returns the signed claim', () async {
-    final claim = _signed(preimageSent: true);
+    test('is kept with its address and the mark, and nothing else changes', () {
+      final stored = blobWithSignedClaim(blob, _signed(), 'bc1qclaim');
 
-    final result = await claimRecordingPreimageSent(
-      claim: () async => claim,
-      record: () async => throw StateError('storage locked'),
-    );
+      expect(jsonDecode(stored), {
+        'id': 'swap',
+        'out_amount': 50000,
+        'preimage_sent': true,
+        'pending_claim': {
+          'tx_hex': 'aa',
+          'txid': 'bb',
+          'fee_sat': 200,
+          'address': 'bc1qclaim',
+        },
+      });
+      expect(preimageSentIn(stored), isTrue);
+      expect(pendingClaimIn(stored), (
+        txHex: 'aa',
+        txid: 'bb',
+        feeSat: 200,
+        address: 'bc1qclaim',
+      ));
+    });
 
-    expect(result, claim);
-  });
+    test('is dropped without touching the mark', () {
+      final dropped = blobWithoutPendingClaim(
+        blobWithSignedClaim(blob, _signed(), 'bc1qclaim'),
+      );
 
-  test('a failed record still rethrows the PreimageSent error', () async {
-    const error = BoltzError(kind: 'PreimageSent', message: 'preimage sent');
+      expect(pendingClaimIn(dropped), isNull);
+      expect(preimageSentIn(dropped), isTrue);
+    });
 
-    await expectLater(
-      claimRecordingPreimageSent(
-        claim: () async => throw error,
-        record: () async => throw StateError('storage locked'),
-      ),
-      throwsA(error),
-    );
+    test('reads as absent from a blob without one or an unreadable one', () {
+      expect(pendingClaimIn(null), isNull);
+      expect(pendingClaimIn(blob), isNull);
+      expect(pendingClaimIn('not json'), isNull);
+      expect(
+        pendingClaimIn('{"pending_claim":{"tx_hex":"aa","txid":"bb"}}'),
+        isNull,
+      );
+    });
   });
 }

@@ -7,7 +7,7 @@ use super::{
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
-    refund_options, tx_hex,
+    refund_options, tx_hex, txid,
 };
 use crate::sizing::{bitcoin_claim_size, bitcoin_refund_size};
 use crate::util::{
@@ -407,6 +407,7 @@ impl BtcLnSwap {
             .await?;
         Ok(ClaimTx {
             tx_hex: tx_hex(&tx),
+            txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
             preimage_sent: preimage_sent || self.preimage_sent,
         })
@@ -625,5 +626,22 @@ mod tests {
         };
         let json = flagged.to_json().unwrap();
         assert!(BtcLnSwap::from_json(&json).unwrap().preimage_sent);
+    }
+
+    #[test]
+    fn a_stored_signed_claim_does_not_stop_the_swap_from_loading() {
+        let mut blob: serde_json::Value =
+            serde_json::from_str(&reverse_swap().to_json().unwrap()).unwrap();
+        blob["preimage_sent"] = serde_json::Value::Bool(true);
+        blob["pending_claim"] = serde_json::json!({
+            "tx_hex": "aa",
+            "txid": "bb",
+            "fee_sat": 200,
+            "address": "bc1qclaim",
+        });
+
+        let swap = BtcLnSwap::from_json(&blob.to_string()).unwrap();
+
+        assert!(swap.preimage_sent);
     }
 }

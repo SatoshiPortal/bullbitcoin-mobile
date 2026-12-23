@@ -7522,6 +7522,7 @@ const _: fn() = || {
     {
         let ClaimTx = None::<boltz::api::types::ClaimTx>.unwrap();
         let _: String = ClaimTx.tx_hex;
+        let _: String = ClaimTx.txid;
         let _: u64 = ClaimTx.fee_sat;
         let _: bool = ClaimTx.preimage_sent;
     }
@@ -8649,10 +8650,12 @@ impl SseDecode for boltz::api::types::ClaimTx {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_txHex = <String>::sse_decode(deserializer);
+        let mut var_txid = <String>::sse_decode(deserializer);
         let mut var_feeSat = <u64>::sse_decode(deserializer);
         let mut var_preimageSent = <bool>::sse_decode(deserializer);
         return boltz::api::types::ClaimTx {
             tx_hex: var_txHex,
+            txid: var_txid,
             fee_sat: var_feeSat,
             preimage_sent: var_preimageSent,
         };
@@ -11074,6 +11077,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<boltz::api::types::ClaimTx> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.tx_hex.into_into_dart().into_dart(),
+            self.0.txid.into_into_dart().into_dart(),
             self.0.fee_sat.into_into_dart().into_dart(),
             self.0.preimage_sent.into_into_dart().into_dart(),
         ]
@@ -13312,6 +13316,7 @@ impl SseEncode for boltz::api::types::ClaimTx {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.tx_hex, serializer);
+        <String>::sse_encode(self.txid, serializer);
         <u64>::sse_encode(self.fee_sat, serializer);
         <bool>::sse_encode(self.preimage_sent, serializer);
     }
@@ -15520,6 +15525,7 @@ mod io {
         fn cst_decode(self) -> boltz::api::types::ClaimTx {
             boltz::api::types::ClaimTx {
                 tx_hex: self.tx_hex.cst_decode(),
+                txid: self.txid.cst_decode(),
                 fee_sat: self.fee_sat.cst_decode(),
                 preimage_sent: self.preimage_sent.cst_decode(),
             }
@@ -16737,6 +16743,7 @@ mod io {
         fn new_with_null_ptr() -> Self {
             Self {
                 tx_hex: core::ptr::null_mut(),
+                txid: core::ptr::null_mut(),
                 fee_sat: Default::default(),
                 preimage_sent: Default::default(),
             }
@@ -20914,6 +20921,7 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_claim_tx {
         tx_hex: *mut wire_cst_list_prim_u_8_strict,
+        txid: *mut wire_cst_list_prim_u_8_strict,
         fee_sat: u64,
         preimage_sent: bool,
     }

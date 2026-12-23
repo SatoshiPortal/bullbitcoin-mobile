@@ -109,6 +109,13 @@ pub(crate) fn claim_fee(tx: &BtcLikeTransaction, lockup_amount_sat: u64) -> u64 
     }
 }
 
+pub(crate) fn txid(tx: &BtcLikeTransaction) -> String {
+    match tx {
+        BtcLikeTransaction::Bitcoin(tx) => tx.compute_txid().to_string(),
+        BtcLikeTransaction::Liquid(tx) => tx.txid().to_string(),
+    }
+}
+
 pub(crate) fn tx_hex(tx: &BtcLikeTransaction) -> String {
     match tx {
         BtcLikeTransaction::Bitcoin(tx) => serialize(tx).to_lower_hex_string(),
@@ -174,6 +181,15 @@ mod tests {
             }],
         });
         assert_eq!(claim_fee(&tx, 100_000), 300);
+    }
+
+    #[test]
+    fn a_claim_txid_is_the_transaction_id() {
+        let tx = empty_tx();
+        let BtcLikeTransaction::Bitcoin(bitcoin) = &tx else {
+            unreachable!()
+        };
+        assert_eq!(txid(&tx), bitcoin.compute_txid().to_string());
     }
 
     #[tokio::test]

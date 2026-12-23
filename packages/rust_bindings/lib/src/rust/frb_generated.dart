@@ -10164,12 +10164,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ClaimTx dco_decode_claim_tx(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ClaimTx(
       txHex: dco_decode_String(arr[0]),
-      feeSat: dco_decode_u_64(arr[1]),
-      preimageSent: dco_decode_bool(arr[2]),
+      txid: dco_decode_String(arr[1]),
+      feeSat: dco_decode_u_64(arr[2]),
+      preimageSent: dco_decode_bool(arr[3]),
     );
   }
 
@@ -12219,10 +12220,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ClaimTx sse_decode_claim_tx(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_txHex = sse_decode_String(deserializer);
+    var var_txid = sse_decode_String(deserializer);
     var var_feeSat = sse_decode_u_64(deserializer);
     var var_preimageSent = sse_decode_bool(deserializer);
     return ClaimTx(
       txHex: var_txHex,
+      txid: var_txid,
       feeSat: var_feeSat,
       preimageSent: var_preimageSent,
     );
@@ -15006,6 +15009,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   void sse_encode_claim_tx(ClaimTx self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.txHex, serializer);
+    sse_encode_String(self.txid, serializer);
     sse_encode_u_64(self.feeSat, serializer);
     sse_encode_bool(self.preimageSent, serializer);
   }

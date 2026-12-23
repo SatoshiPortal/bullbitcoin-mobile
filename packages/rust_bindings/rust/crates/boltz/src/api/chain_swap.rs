@@ -1,7 +1,7 @@
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
-    liquid_chain_client, liquid_client, refund_options, tx_hex,
+    liquid_chain_client, liquid_client, refund_options, tx_hex, txid,
 };
 use crate::sizing::{
     bitcoin_claim_size, bitcoin_refund_size, liquid_claim_size, liquid_refund_size,
@@ -511,6 +511,7 @@ impl ChainSwap {
             .await?;
         Ok(ClaimTx {
             tx_hex: tx_hex(&tx),
+            txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
             preimage_sent: preimage_sent || self.preimage_sent,
         })

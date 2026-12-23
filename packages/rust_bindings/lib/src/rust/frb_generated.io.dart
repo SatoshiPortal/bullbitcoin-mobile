@@ -2640,6 +2640,7 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wire_cst_claim_tx wireObj,
   ) {
     wireObj.tx_hex = cst_encode_String(apiObj.txHex);
+    wireObj.txid = cst_encode_String(apiObj.txid);
     wireObj.fee_sat = cst_encode_u_64(apiObj.feeSat);
     wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
@@ -12549,6 +12550,8 @@ final class wire_cst_chain_swap_fees extends ffi.Struct {
 final class wire_cst_claim_tx extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> tx_hex;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
   @ffi.Uint64()
   external int fee_sat;
 
@@ -12558,10 +12561,12 @@ final class wire_cst_claim_tx extends ffi.Struct {
   static ffi.Pointer<wire_cst_claim_tx> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> tx_hex,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
     required int fee_sat,
     required bool preimage_sent,
   }) => $allocator<wire_cst_claim_tx>()
     ..ref.tx_hex = tx_hex
+    ..ref.txid = txid
     ..ref.fee_sat = fee_sat
     ..ref.preimage_sent = preimage_sent;
 }

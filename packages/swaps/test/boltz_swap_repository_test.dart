@@ -298,6 +298,8 @@ void main() {
       ),
     ).thenAnswer((_) async => 200);
     when(() => boltz.unsubscribeToSwaps(any())).thenAnswer((_) {});
+    when(() => boltz.pendingClaim(any())).thenAnswer((_) async => null);
+    when(() => boltz.clearPendingClaim(any())).thenAnswer((_) async {});
     when(() => boltz.subscribeToSwaps(any())).thenAnswer((_) {});
     when(
       () => storage.fetchByTxId(
@@ -767,6 +769,7 @@ void main() {
   group('claim', () {
     final signedClaim = frb.ClaimTx(
       txHex: 'claim-hex',
+      txid: 'claim-hex-txid',
       feeSat: BigInt.from(900),
       preimageSent: false,
     );
@@ -831,84 +834,223 @@ void main() {
       expect(claimedFee(), const frb.TxFee.relative(900 / 200));
     });
 
-    test(
-      'a co-signed claim whose broadcast fails is claimed again without Boltz',
-      () async {
-        final coSigned = frb.ClaimTx(
-          txHex: 'co-signed-hex',
-          feeSat: BigInt.from(900),
-          preimageSent: true,
-        );
-        final scriptPath = frb.ClaimTx(
-          txHex: 'script-path-hex',
-          feeSat: BigInt.from(1200),
-          preimageSent: true,
-        );
-        when(
-          () => boltz.getChainClaimTxSize(
-            swapId: any(named: 'swapId'),
-            claimAddress: any(named: 'claimAddress'),
-            isCooperative: any(named: 'isCooperative'),
-            counterpartyElectrum: any(named: 'counterpartyElectrum'),
-            electrum: any(named: 'electrum'),
-          ),
-        ).thenAnswer((_) async => 300);
-        when(
-          () => boltz.claimLbtcToBtcChainSwap(
-            swapId: any(named: 'swapId'),
-            claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            fee: any(named: 'fee'),
-            tryCooperate: true,
-            counterpartyElectrum: any(named: 'counterpartyElectrum'),
-            electrum: any(named: 'electrum'),
-          ),
-        ).thenAnswer((_) async => coSigned);
-        when(
-          () => boltz.claimLbtcToBtcChainSwap(
-            swapId: any(named: 'swapId'),
-            claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
-            fee: any(named: 'fee'),
-            tryCooperate: false,
-            counterpartyElectrum: any(named: 'counterpartyElectrum'),
-            electrum: any(named: 'electrum'),
-          ),
-        ).thenAnswer((_) async => scriptPath);
-        when(
-          () => boltz.broadcastChainSwapClaim(
-            swapId: any(named: 'swapId'),
-            signedTxHex: 'co-signed-hex',
-            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
-            electrum: any(named: 'electrum'),
-          ),
-        ).thenThrow(Exception('broadcast rejected'));
+    group('a stored signed claim', () {
+      const stored = (
+        txHex: 'stored-hex',
+        txid: 'stored-txid',
+        feeSat: 700,
+        address: 'bc1qstored',
+      );
+
+      void stubClaimTxSize() => when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 300);
+
+      void stubOutspends() => when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: any(named: 'isClaim'),
+        ),
+      ).thenAnswer((_) async => []);
+
+      void verifyNeverSigned() => verifyNever(
+        () => boltz.claimLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+          fee: any(named: 'fee'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      );
+
+      test('is broadcast as is, recorded, then dropped', () async {
+        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
-            signedTxHex: 'script-path-hex',
-            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            signedTxHex: 'stored-hex',
+            broadcastViaBoltz: false,
             electrum: any(named: 'electrum'),
           ),
-        ).thenAnswer((_) async => 'script-path-txid');
+        ).thenAnswer((_) async => 'stored-txid');
 
         final result = await repo(fastest: 600)
             .claim(chainSwap(status: 'claimable'));
 
-        expect(result, isA<Ok<String, SwapsFailure>>());
-        expect((result as Ok<String, SwapsFailure>).value, 'script-path-txid');
-        for (final cooperative in [true, false]) {
+        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+        verifyNeverSigned();
+        final completed = stores.last as ChainSwapModel;
+        expect(completed.status, SwapStatus.completed.name);
+        expect(completed.receiveTxid, 'stored-txid');
+        expect(completed.receiveAddress, 'bc1qstored');
+        expect(completed.claimFees, 700);
+        verify(() => boltz.clearPendingClaim(any())).called(1);
+      });
+
+      test('is broadcast again by the zero-Boltz retry', () async {
+        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        when(
+          () => boltz.broadcastChainSwapClaim(
+            swapId: any(named: 'swapId'),
+            signedTxHex: 'stored-hex',
+            broadcastViaBoltz: false,
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((_) async => 'stored-txid');
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'), scriptPathOnly: true);
+
+        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+        verifyNeverSigned();
+      });
+
+      test('that the node already holds is recorded under its txid', () async {
+        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        when(
+          () => boltz.broadcastChainSwapClaim(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenThrow(
+          BoltzApiException(
+            kind: 'Protocol',
+            message: 'sendrawtransaction RPC error: txn-already-in-mempool',
+          ),
+        );
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+        verifyNeverSigned();
+        verify(() => boltz.clearPendingClaim(any())).called(1);
+      });
+
+      test('whose broadcast fails is kept and never signed again', () async {
+        stubOutspends();
+        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        when(
+          () => boltz.broadcastChainSwapClaim(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenThrow(Exception('broadcast rejected'));
+
+        await expectLater(
+          repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+          throwsA(isA<SwapsException>()),
+        );
+
+        verifyNeverSigned();
+        verifyNever(() => boltz.clearPendingClaim(any()));
+        expect(
+          stores.where((row) => row.status == SwapStatus.completed.name),
+          isEmpty,
+        );
+      });
+
+      test('is dropped once the swap records its claim txid', () async {
+        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        when(() => storage.fetchUnique(any(), any())).thenAnswer(
+          (_) async =>
+              chainModel(status: 'completed', receiveTxid: 'stored-txid'),
+        );
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'completed', receiveTxid: 'stored-txid'));
+
+        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+        verify(() => boltz.clearPendingClaim(any())).called(1);
+        verifyNever(
+          () => boltz.broadcastChainSwapClaim(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        );
+      });
+
+      test(
+        'a co-signed claim whose broadcast fails is not signed again',
+        () async {
+          stubClaimTxSize();
+          stubOutspends();
+          PendingClaim? kept;
+          when(() => boltz.pendingClaim(any())).thenAnswer((_) async => kept);
+          when(
+            () => boltz.claimLbtcToBtcChainSwap(
+              swapId: any(named: 'swapId'),
+              claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+              fee: any(named: 'fee'),
+              tryCooperate: true,
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+              electrum: any(named: 'electrum'),
+            ),
+          ).thenAnswer((_) async {
+            kept = (
+              txHex: 'co-signed-hex',
+              txid: 'co-signed-txid',
+              feeSat: 900,
+              address: 'bc1qclaim',
+            );
+            return frb.ClaimTx(
+              txHex: 'co-signed-hex',
+              txid: 'co-signed-txid',
+              feeSat: BigInt.from(900),
+              preimageSent: true,
+            );
+          });
+          var broadcasts = 0;
+          when(
+            () => boltz.broadcastChainSwapClaim(
+              swapId: any(named: 'swapId'),
+              signedTxHex: 'co-signed-hex',
+              broadcastViaBoltz: false,
+              electrum: any(named: 'electrum'),
+            ),
+          ).thenAnswer((_) async {
+            if (++broadcasts == 1) throw Exception('broadcast rejected');
+            return 'co-signed-txid';
+          });
+
+          await expectLater(
+            repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+            throwsA(isA<SwapsException>()),
+          );
+          final result = await repo(fastest: 600)
+              .claim(chainSwap(status: 'claimable'));
+
+          expect((result as Ok<String, SwapsFailure>).value, 'co-signed-txid');
+          expect(broadcasts, 2);
           verify(
             () => boltz.claimLbtcToBtcChainSwap(
               swapId: any(named: 'swapId'),
               claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
               fee: any(named: 'fee'),
-              tryCooperate: cooperative,
+              tryCooperate: any(named: 'tryCooperate'),
               counterpartyElectrum: any(named: 'counterpartyElectrum'),
               electrum: any(named: 'electrum'),
             ),
           ).called(1);
-        }
-      },
-    );
+        },
+      );
+    });
 
     test('a signed claim that never broadcasts leaves the swap open', () async {
       when(
@@ -932,6 +1074,7 @@ void main() {
       ).thenAnswer(
         (_) async => frb.ClaimTx(
           txHex: 'signed-hex',
+          txid: 'signed-hex-txid',
           feeSat: BigInt.from(900),
           preimageSent: true,
         ),

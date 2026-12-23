@@ -503,13 +503,14 @@ pub struct VoutOutspend {
     pub timestamp: Option<u64>,
 }
 
-/// A signed claim, not yet broadcast, and the fee it pays. `preimage_sent`
-/// is true when a cooperative attempt failed after the preimage went to
-/// Boltz and the claim was rebuilt on the script path: the swap must never
-/// claim cooperatively again.
+/// A signed claim, not yet broadcast: its transaction, txid and the fee it
+/// pays. `preimage_sent` is true once the preimage may have left the device,
+/// which a signed claim always means: the swap must never claim
+/// cooperatively again.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClaimTx {
     pub tx_hex: String,
+    pub txid: String,
     pub fee_sat: u64,
     pub preimage_sent: bool,
 }
