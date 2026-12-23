@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:swaps/src/data/swap_integrations.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/log.dart';
 import 'package:primitives/primitives.dart'
     show
@@ -19,6 +20,7 @@ import 'package:swaps/src/data/boltz_swap_repository.dart';
 import 'package:swaps/src/domain/boltz_swaps.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/entities/swap_route.dart';
@@ -205,6 +207,7 @@ void main() {
     int? claimFees,
     String? pendingLockupTx,
     String? pendingLockupTxid,
+    PendingClaim? pendingClaim,
     SwapType type = SwapType.liquidToBitcoin,
   }) => SwapModel.chain(
     id: 'D5gdAL9UI29W',
@@ -224,12 +227,31 @@ void main() {
     claimFees: claimFees,
     pendingLockupTx: pendingLockupTx,
     pendingLockupTxid: pendingLockupTxid,
+    preimageSent: pendingClaim != null,
+    pendingClaimTx: pendingClaim?.txHex,
+    pendingClaimTxid: pendingClaim?.txid,
+    pendingClaimFee: pendingClaim?.feeSat,
+    pendingClaimAddress: pendingClaim?.address,
+    pendingClaimFailedBroadcasts: pendingClaim?.failedBroadcasts ?? 0,
   );
+
+  /// The claimable row as the store holds it, with [claim] as its signed
+  /// claim.
+  void storedClaimIs(PendingClaim? Function() claim) =>
+      when(() => storage.fetchUnique(any(), any())).thenAnswer(
+        (_) async => chainModel(status: 'claimable', pendingClaim: claim()),
+      );
+
+  int countedRefusals() => stores
+      .whereType<ChainSwapModel>()
+      .where((row) => row.pendingClaimFailedBroadcasts > 0)
+      .length;
 
   BoltzSwapRepository repo({
     int fastest = 50,
     bool customElectrum = false,
     int electrumServers = 1,
+    ZeroConfPolicy zeroConf = const ZeroConfPolicy(),
     List<SwapWalletInfo> wallets = const [],
     NewAddressFor? newAddressFor,
   }) => BoltzSwapRepository(
@@ -250,6 +272,7 @@ void main() {
       required NetworkEnv environment,
     }) async => fastest,
     wallets: ({required NetworkEnv environment}) async => wallets,
+    zeroConf: () async => zeroConf,
     swapMasterKeySource: ({required NetworkEnv environment}) async =>
         const DerivedSwapMasterKey(
           walletFingerprint: 'f00dbabe',
@@ -311,9 +334,6 @@ void main() {
       ),
     ).thenAnswer((_) async => 200);
     when(() => boltz.unsubscribeToSwaps(any())).thenAnswer((_) {});
-    when(() => boltz.pendingClaim(any())).thenAnswer((_) async => null);
-    when(() => boltz.clearPendingClaim(any())).thenAnswer((_) async {});
-    when(() => boltz.recordFailedBroadcast(any())).thenAnswer((_) async {});
     when(() => boltz.subscribeToSwaps(any())).thenAnswer((_) {});
     when(
       () => storage.fetchByTxId(
@@ -536,6 +556,23 @@ void main() {
       ) as ChainSwapModel;
 
       expect(merged.pendingLockupTx, 'signed');
+    });
+
+    test('a signed claim and its mark survive the rescue', () {
+      const claim = PendingClaim(
+        txHex: 'signed-claim',
+        txid: 'claim-txid',
+        feeSat: 700,
+        address: 'bc1qclaim',
+        failedBroadcasts: 1,
+      );
+      final merged = mergeRescuedSwap(
+        chainModel(status: 'claimable', pendingClaim: claim),
+        chainModel(status: 'claimable'),
+      );
+
+      expect((merged.toEntity() as ChainSwap).pendingClaim, claim);
+      expect((merged as ChainSwapModel).preimageSent, isTrue);
     });
   });
 
@@ -781,7 +818,7 @@ void main() {
   });
 
   group('claim', () {
-    final signedClaim = (
+    final signedClaim = PendingClaim(
       txHex: 'claim-hex',
       txid: 'claim-txid',
       feeSat: 900,
@@ -796,6 +833,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -817,6 +855,7 @@ void main() {
                 claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
                 fee: captureAny(named: 'fee'),
                 tryCooperate: any(named: 'tryCooperate'),
+                acceptZeroConf: any(named: 'acceptZeroConf'),
                 counterpartyElectrum: any(named: 'counterpartyElectrum'),
                 electrum: any(named: 'electrum'),
               ),
@@ -850,12 +889,20 @@ void main() {
     });
 
     group('a stored signed claim', () {
-      const stored = (
+      const stored = PendingClaim(
         txHex: 'stored-hex',
         txid: 'stored-txid',
         feeSat: 700,
         address: 'bc1qstored',
         failedBroadcasts: 0,
+      );
+
+      PendingClaim storedAfter(int failedBroadcasts) => PendingClaim(
+        txHex: stored.txHex,
+        txid: stored.txid,
+        feeSat: stored.feeSat,
+        address: stored.address,
+        failedBroadcasts: failedBroadcasts,
       );
 
       void stubClaimTxSize() => when(
@@ -884,13 +931,14 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
       );
 
       test('is broadcast as is, recorded, then dropped', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -910,11 +958,11 @@ void main() {
         expect(completed.receiveTxid, 'stored-txid');
         expect(completed.receiveAddress, 'bc1qstored');
         expect(completed.claimFees, 700);
-        verify(() => boltz.clearPendingClaim(any())).called(1);
+        expect((stores.last as ChainSwapModel).pendingClaimTx, isNull);
       });
 
       test('is broadcast again by the zero-Boltz retry', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -932,7 +980,7 @@ void main() {
       });
 
       test('that the node already holds is recorded under its txid', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -952,12 +1000,12 @@ void main() {
 
         expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
         verifyNeverSigned();
-        verify(() => boltz.clearPendingClaim(any())).called(1);
+        expect((stores.last as ChainSwapModel).pendingClaimTx, isNull);
       });
 
       test('whose broadcast fails is kept and never signed again', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -973,7 +1021,6 @@ void main() {
         );
 
         verifyNeverSigned();
-        verifyNever(() => boltz.clearPendingClaim(any()));
         expect(
           stores.where((row) => row.status == SwapStatus.completed.name),
           isEmpty,
@@ -991,7 +1038,7 @@ void main() {
 
       test('that the node refuses counts one failed broadcast', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         stubBroadcastFails(
           'BroadcastRejected',
           'Electrum(Protocol(String("min relay fee not met")))',
@@ -1001,32 +1048,24 @@ void main() {
           repo(fastest: 600).claim(chainSwap(status: 'claimable')),
           throwsA(isA<SwapsException>()),
         );
-        verify(() => boltz.recordFailedBroadcast(any())).called(1);
+        expect(countedRefusals(), 1);
       });
 
       test('that no server takes counts no failed broadcast', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         stubBroadcastFails('Electrum', 'Electrum(IOError(connection refused))');
 
         await expectLater(
           repo(fastest: 600).claim(chainSwap(status: 'claimable')),
           throwsA(isA<SwapsException>()),
         );
-        verifyNever(() => boltz.recordFailedBroadcast(any()));
+        expect(countedRefusals(), 0);
       });
 
       test('refused twice waits for the user', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer(
-          (_) async => (
-            txHex: stored.txHex,
-            txid: stored.txid,
-            feeSat: stored.feeSat,
-            address: stored.address,
-            failedBroadcasts: 2,
-          ),
-        );
+        storedClaimIs(() => storedAfter(2));
 
         final result = await repo(fastest: 600)
             .claim(chainSwap(status: 'claimable'));
@@ -1047,15 +1086,7 @@ void main() {
       });
 
       test('refused twice is broadcast again on the user\'s retry', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer(
-          (_) async => (
-            txHex: stored.txHex,
-            txid: stored.txid,
-            feeSat: stored.feeSat,
-            address: stored.address,
-            failedBroadcasts: 2,
-          ),
-        );
+        storedClaimIs(() => storedAfter(2));
         when(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -1081,14 +1112,6 @@ void main() {
         ),
       ).thenAnswer((_) async => txid);
 
-      PendingClaim storedAfter(int failedBroadcasts) => (
-        txHex: stored.txHex,
-        txid: stored.txid,
-        feeSat: stored.feeSat,
-        address: stored.address,
-        failedBroadcasts: failedBroadcasts,
-      );
-
       for (final wording in [
         'Transaction outputs already in utxo set',
         'TRANSACTION ALREADY IN BLOCK CHAIN',
@@ -1096,7 +1119,7 @@ void main() {
         'Txn-Already-Known',
       ]) {
         test('that the node holds ("$wording") is recorded', () async {
-          when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+          storedClaimIs(() => stored);
           stubBroadcastFails(
             'BroadcastRejected',
             'Electrum(Protocol(String("$wording")))',
@@ -1106,17 +1129,15 @@ void main() {
               .claim(chainSwap(status: 'claimable'));
 
           expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
-          verifyNever(() => boltz.recordFailedBroadcast(any()));
+          expect(countedRefusals(), 0);
         });
       }
 
-      test('refused but held by the wallet is recorded, not counted', () async {
+      test('paid to an outside address is recorded once its chain knows '
+          'it', () async {
         stubOutspends();
-        walletTxs['stored-txid'] = const SwapWalletTx(
-          txId: 'stored-txid',
-          isIncoming: true,
-        );
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        lockupChain.known = true;
+        storedClaimIs(() => stored);
         stubBroadcastFails(
           'BroadcastRejected',
           'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
@@ -1127,8 +1148,28 @@ void main() {
 
         expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
         expect(stores.last.status, SwapStatus.completed.name);
-        verifyNever(() => boltz.recordFailedBroadcast(any()));
-        verify(() => boltz.clearPendingClaim(any())).called(1);
+        expect(countedRefusals(), 0);
+      });
+
+      test('refused but held by the wallet is recorded, not counted', () async {
+        stubOutspends();
+        walletTxs['stored-txid'] = const SwapWalletTx(
+          txId: 'stored-txid',
+          isIncoming: true,
+        );
+        storedClaimIs(() => stored);
+        stubBroadcastFails(
+          'BroadcastRejected',
+          'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
+        );
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+        expect(stores.last.status, SwapStatus.completed.name);
+        expect(countedRefusals(), 0);
+        expect((stores.last as ChainSwapModel).pendingClaimTx, isNull);
       });
 
       test(
@@ -1138,8 +1179,7 @@ void main() {
             txId: 'stored-txid',
             isIncoming: true,
           );
-          when(() => boltz.pendingClaim(any()))
-              .thenAnswer((_) async => storedAfter(2));
+          storedClaimIs(() => storedAfter(2));
 
           final result = await repo(fastest: 600)
               .claim(chainSwap(status: 'claimable'));
@@ -1151,7 +1191,7 @@ void main() {
 
       test('a server that answers another txid is not believed', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         stubStoredBroadcastAnswers('some-wallet-txid');
 
         await expectLater(
@@ -1163,14 +1203,13 @@ void main() {
           stores.where((row) => row.status == SwapStatus.completed.name),
           isEmpty,
         );
-        verifyNever(() => boltz.clearPendingClaim(any()));
-        verifyNever(() => boltz.recordFailedBroadcast(any()));
+        expect(countedRefusals(), 0);
       });
 
       test('refused by one server while another was unreachable is not '
           'counted', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         var calls = 0;
         when(
           () => boltz.broadcastChainSwapClaim(
@@ -1202,12 +1241,12 @@ void main() {
         );
 
         expect(calls, 2);
-        verifyNever(() => boltz.recordFailedBroadcast(any()));
+        expect(countedRefusals(), 0);
       });
 
       test('refused by every server counts once', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         stubBroadcastFails(
           'BroadcastRejected',
           'Electrum(Protocol(String("min relay fee not met")))',
@@ -1221,33 +1260,27 @@ void main() {
           throwsA(isA<SwapsException>()),
         );
 
-        verify(() => boltz.recordFailedBroadcast(any())).called(1);
+        expect(countedRefusals(), 1);
       });
 
-      test('is dropped only after its txid is recorded', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+      test('is dropped by the write that records its txid', () async {
+        storedClaimIs(() => stored);
         stubStoredBroadcastAnswers('stored-txid');
 
         await repo(fastest: 600).claim(chainSwap(status: 'claimable'));
 
-        verifyInOrder([
-          () => storage.store(
-            any(
-              that: isA<SwapModel>().having(
-                (row) => row.status,
-                'status',
-                SwapStatus.completed.name,
-              ),
-            ),
-          ),
-          () => boltz.clearPendingClaim(any()),
-        ]);
+        final recorded = stores.whereType<ChainSwapModel>().singleWhere(
+          (row) => row.receiveTxid == 'stored-txid',
+        );
+        expect(recorded.status, SwapStatus.completed.name);
+        expect(recorded.pendingClaimTx, isNull);
+        expect(recorded.preimageSent, isTrue);
       });
 
       test('whose record failed after the broadcast is recorded on the '
           'next pass', () async {
         stubOutspends();
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
+        storedClaimIs(() => stored);
         stubStoredBroadcastAnswers('stored-txid');
         when(() => storage.store(any())).thenThrow(StateError('disk full'));
 
@@ -1255,7 +1288,6 @@ void main() {
           repo(fastest: 600).claim(chainSwap(status: 'claimable')),
           throwsA(anything),
         );
-        verifyNever(() => boltz.clearPendingClaim(any()));
 
         when(() => storage.store(any())).thenAnswer((inv) async {
           stores.add(inv.positionalArguments.first as SwapModel);
@@ -1272,29 +1304,59 @@ void main() {
         expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
         final completed = stores.last as ChainSwapModel;
         expect(completed.receiveTxid, 'stored-txid');
-        verify(() => boltz.clearPendingClaim(any())).called(1);
+        expect((stores.last as ChainSwapModel).pendingClaimTx, isNull);
       });
 
-      test('is dropped once the swap records its claim txid', () async {
-        when(() => boltz.pendingClaim(any())).thenAnswer((_) async => stored);
-        when(() => storage.fetchUnique(any(), any())).thenAnswer(
-          (_) async =>
-              chainModel(status: 'completed', receiveTxid: 'stored-txid'),
+      for (final accept in [true, false]) {
+        test('a new claim is signed with the user\'s zero-conf choice for '
+            'its chain ($accept)', () async {
+          stubClaimTxSize();
+          when(
+            () => boltz.claimLbtcToBtcChainSwap(
+              swapId: any(named: 'swapId'),
+              claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+              fee: any(named: 'fee'),
+              tryCooperate: any(named: 'tryCooperate'),
+              acceptZeroConf: any(named: 'acceptZeroConf'),
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+              electrum: any(named: 'electrum'),
+            ),
+          ).thenAnswer((_) async => stored);
+          stubStoredBroadcastAnswers('stored-txid');
+          when(() => storage.fetchUnique(any(), any()))
+              .thenAnswer((_) async => chainModel(status: 'claimable'));
+
+          await repo(
+            fastest: 600,
+            zeroConf: ZeroConfPolicy(bitcoin: accept, liquid: !accept),
+          ).claim(chainSwap(status: 'claimable'));
+
+          verify(
+            () => boltz.claimLbtcToBtcChainSwap(
+              swapId: any(named: 'swapId'),
+              claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+              fee: any(named: 'fee'),
+              tryCooperate: any(named: 'tryCooperate'),
+              acceptZeroConf: accept,
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+              electrum: any(named: 'electrum'),
+            ),
+          ).called(1);
+        });
+      }
+
+      test('is dropped when the swap records a refund instead', () async {
+        storedClaimIs(() => stored);
+
+        await repo().updateSwapFields(
+          'D5gdAL9UI29W',
+          status: SwapStatus.refunded,
+          refundTxid: 'refund-txid',
         );
 
-        final result = await repo(fastest: 600)
-            .claim(chainSwap(status: 'completed', receiveTxid: 'stored-txid'));
-
-        expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
-        verify(() => boltz.clearPendingClaim(any())).called(1);
-        verifyNever(
-          () => boltz.broadcastChainSwapClaim(
-            swapId: any(named: 'swapId'),
-            signedTxHex: any(named: 'signedTxHex'),
-            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
-            electrum: any(named: 'electrum'),
-          ),
-        );
+        final refunded = stores.last as ChainSwapModel;
+        expect(refunded.refundTxid, 'refund-txid');
+        expect(refunded.pendingClaimTx, isNull);
       });
 
       test(
@@ -1303,25 +1365,26 @@ void main() {
           stubClaimTxSize();
           stubOutspends();
           PendingClaim? kept;
-          when(() => boltz.pendingClaim(any())).thenAnswer((_) async => kept);
+          storedClaimIs(() => kept);
           when(
             () => boltz.claimLbtcToBtcChainSwap(
               swapId: any(named: 'swapId'),
               claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
               fee: any(named: 'fee'),
               tryCooperate: true,
+              acceptZeroConf: any(named: 'acceptZeroConf'),
               counterpartyElectrum: any(named: 'counterpartyElectrum'),
               electrum: any(named: 'electrum'),
             ),
           ).thenAnswer((_) async {
-            kept = (
+            kept = PendingClaim(
               txHex: 'co-signed-hex',
               txid: 'co-signed-txid',
               feeSat: 900,
               address: 'bc1qclaim',
               failedBroadcasts: 0,
             );
-            return (
+            return PendingClaim(
               txHex: 'co-signed-hex',
               txid: 'co-signed-txid',
               feeSat: 900,
@@ -1357,6 +1420,7 @@ void main() {
               claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
               fee: any(named: 'fee'),
               tryCooperate: any(named: 'tryCooperate'),
+              acceptZeroConf: any(named: 'acceptZeroConf'),
               counterpartyElectrum: any(named: 'counterpartyElectrum'),
               electrum: any(named: 'electrum'),
             ),
@@ -1381,11 +1445,12 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
       ).thenAnswer(
-        (_) async => (
+        (_) async => PendingClaim(
           txHex: 'signed-hex',
           txid: 'claim-txid',
           feeSat: 900,
@@ -1451,6 +1516,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: true,
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -1461,6 +1527,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: false,
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -1483,6 +1550,7 @@ void main() {
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
             fee: const frb.TxFee.relative(600 / 300),
             tryCooperate: cooperative,
+            acceptZeroConf: any(named: 'acceptZeroConf'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
@@ -1524,6 +1592,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -1572,6 +1641,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -1630,6 +1700,7 @@ void main() {
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
             fee: any(named: 'fee'),
             tryCooperate: any(named: 'tryCooperate'),
+            acceptZeroConf: any(named: 'acceptZeroConf'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
@@ -1646,6 +1717,7 @@ void main() {
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
             fee: any(named: 'fee'),
             tryCooperate: false,
+            acceptZeroConf: any(named: 'acceptZeroConf'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
@@ -1661,6 +1733,7 @@ void main() {
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
             fee: any(named: 'fee'),
             tryCooperate: true,
+            acceptZeroConf: any(named: 'acceptZeroConf'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
@@ -1678,6 +1751,7 @@ void main() {
             claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
             fee: any(named: 'fee'),
             tryCooperate: false,
+            acceptZeroConf: any(named: 'acceptZeroConf'),
             counterpartyElectrum: any(named: 'counterpartyElectrum'),
             electrum: any(named: 'electrum'),
           ),
@@ -1742,6 +1816,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -2058,6 +2133,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -2216,6 +2292,7 @@ void main() {
             required NetworkEnv environment,
           }) async => 50,
           wallets: ({required NetworkEnv environment}) async => const [],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required NetworkEnv environment}) async =>
               null,
         );
@@ -3485,6 +3562,7 @@ void main() {
           claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
           fee: any(named: 'fee'),
           tryCooperate: any(named: 'tryCooperate'),
+          acceptZeroConf: any(named: 'acceptZeroConf'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
@@ -3525,6 +3603,7 @@ void main() {
           required NetworkEnv environment,
         }) async => throw StateError(canaryFeeError),
         wallets: ({required NetworkEnv environment}) async => const [],
+        zeroConf: () async => const ZeroConfPolicy(),
         swapMasterKeySource: ({required NetworkEnv environment}) async => null,
       );
 

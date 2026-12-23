@@ -96,6 +96,8 @@ class SwapSettingsFrame extends StatelessWidget {
       var enabled = autoSwapEnabled;
       var fallback = false;
       var providerIndex = 0;
+      var zeroConfLiquid = true;
+      var zeroConfBitcoin = false;
       return StatefulBuilder(
         builder: (context, update) {
           final routeUri = GoRouterState.of(context).uri;
@@ -150,6 +152,21 @@ class SwapSettingsFrame extends StatelessWidget {
                     detail: 'Default',
                     onTap: () => _editServer(context),
                   ),
+            zeroConfHeading: 'Unconfirmed swaps',
+            zeroConf: [
+              (
+                title: 'Accept unconfirmed Liquid payments',
+                detail: "Complete a swap to Liquid as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+                value: zeroConfLiquid,
+                onChanged: (value) => update(() => zeroConfLiquid = value),
+              ),
+              (
+                title: 'Accept unconfirmed Bitcoin payments',
+                detail: "Complete a swap to Bitcoin as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+                value: zeroConfBitcoin,
+                onChanged: (value) => update(() => zeroConfBitcoin = value),
+              ),
+            ],
             recoveryHeading: 'Recovery',
             recovery: (
               title: 'Recover a swap',

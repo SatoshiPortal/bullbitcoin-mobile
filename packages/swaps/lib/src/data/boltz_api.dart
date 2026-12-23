@@ -19,6 +19,8 @@ import 'package:swaps/src/data/models/swap_tx_outspend_model.dart';
 import 'package:swaps/src/data/swap_status_mapper.dart';
 import 'package:swaps/src/data/models/boltz_network.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
+import 'package:swaps/src/domain/entities/pending_claim.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_server.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
@@ -55,16 +57,6 @@ BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
   statusCode: error.status,
 );
 
-/// A signed claim kept until its broadcast is recorded: it is broadcast as
-/// is and never signed again.
-typedef PendingClaim = ({
-  String txHex,
-  String txid,
-  int feeSat,
-  String address,
-  int failedBroadcasts,
-});
-
 /// Runs [claim], paying [address], and records what it leaves behind before
 /// the claim is returned or its error rethrown: a signed claim is stored,
 /// with the mark that the preimage may have left the device; a cooperative
@@ -90,104 +82,17 @@ Future<PendingClaim> claimRecordingSigned({
 
   try {
     final tx = await claim();
-    final PendingClaim signed = (
+    final signed = PendingClaim(
       txHex: tx.txHex,
       txid: tx.txid,
       feeSat: tx.feeSat.toInt(),
       address: address,
-      failedBroadcasts: 0,
     );
     await recordLogged(signed);
     return signed;
   } on BoltzError catch (e) {
     if (e.kind == preimageSentKind) await recordLogged(null);
     rethrow;
-  }
-}
-
-/// [blob] holding [claim] as its pending claim, marked as having sent its
-/// preimage: every signed claim carries it.
-String blobWithPendingClaim(String blob, PendingClaim claim) {
-  final swap = jsonDecode(blob) as Map<String, dynamic>;
-  swap['preimage_sent'] = true;
-  swap['pending_claim'] = {
-    'tx_hex': claim.txHex,
-    'txid': claim.txid,
-    'fee_sat': claim.feeSat,
-    'address': claim.address,
-    'failed_broadcasts': claim.failedBroadcasts,
-  };
-  return jsonEncode(swap);
-}
-
-/// [blob] with one more failed broadcast counted on its pending claim.
-String blobWithFailedBroadcast(String blob) {
-  final claim = pendingClaimIn(blob);
-  if (claim == null) return blob;
-  return blobWithPendingClaim(blob, (
-    txHex: claim.txHex,
-    txid: claim.txid,
-    feeSat: claim.feeSat,
-    address: claim.address,
-    failedBroadcasts: claim.failedBroadcasts + 1,
-  ));
-}
-
-String blobWithoutPendingClaim(String blob) {
-  final swap = jsonDecode(blob) as Map<String, dynamic>
-    ..remove('pending_claim');
-  return jsonEncode(swap);
-}
-
-PendingClaim? pendingClaimIn(String? blob) {
-  if (blob == null) return null;
-  try {
-    return switch (jsonDecode(blob)) {
-      {
-        'pending_claim':
-            {
-              'tx_hex': final String txHex,
-              'txid': final String txid,
-              'fee_sat': final int feeSat,
-              'address': final String address,
-            } &&
-            final Map<String, dynamic> pending,
-      } =>
-        (
-          txHex: txHex,
-          txid: txid,
-          feeSat: feeSat,
-          address: address,
-          failedBroadcasts: switch (pending['failed_broadcasts']) {
-            final int failed => failed,
-            _ => 0,
-          },
-        ),
-      _ => null,
-    };
-  } on FormatException {
-    return null;
-  }
-}
-
-/// [blob] with the mark that the preimage may have left the device: the
-/// binding then never claims the swap cooperatively again, and still claims
-/// it past the lockup timeout.
-String blobWithPreimageSent(String blob) {
-  final swap = jsonDecode(blob) as Map<String, dynamic>;
-  swap['preimage_sent'] = true;
-  return jsonEncode(swap);
-}
-
-bool preimageSentIn(String? blob) {
-  if (blob == null) return false;
-  try {
-    return switch (jsonDecode(blob)) {
-      {'preimage_sent': true} => true,
-      _ => false,
-    };
-  } on FormatException {
-    return false;
   }
 }
 
@@ -226,9 +131,15 @@ bool _isSameServer(String a, String b) {
 /// Boltz partner referral id — fixed product identity, not a backend choice.
 const boltzReferralId = 'BULL';
 
+Future<ZeroConfPolicy> _noZeroConf() async => ZeroConfPolicy.none;
+
 class BoltzDatasource {
   /// Installed by the owning repository, checked after native-store reads.
   void Function()? effectAdmission;
+
+  /// The user's zero-conf choice, installed by the owning repository. Until
+  /// then no unconfirmed lockup reads as claimable.
+  Future<ZeroConfPolicy> Function() zeroConf = _noZeroConf;
 
   final String _baseUrl;
   final SwapServerCredentials? _credentials;
@@ -347,68 +258,48 @@ class BoltzDatasource {
     Network network,
     String swapId,
     String claimAddress,
-    Future<ClaimTx> Function() claim,
-  ) => claimRecordingSigned(
-    claim: claim,
-    address: claimAddress,
-    record: (signed) => _recordSigned(network, swapId, signed),
-  );
+    Future<ClaimTx> Function(bool preimageSent) claim,
+  ) async {
+    final preimageSent = await _preimageSent(network, swapId);
+    return claimRecordingSigned(
+      claim: () => claim(preimageSent),
+      address: claimAddress,
+      record: (signed) => _recordSigned(network, swapId, signed),
+    );
+  }
 
+  /// One row write holds both facts of a signed claim: the mark that the
+  /// preimage may have left the device, and the claim itself.
   Future<void> _recordSigned(
     Network network,
     String swapId,
     PendingClaim? signed,
   ) => _boltzStore.mutate(network, swapId, () async {
-    final blob = await _boltzStore.storedSwapBlob(network, swapId);
-    if (blob == null) return;
-    final recorded = signed == null
-        ? blobWithPreimageSent(blob)
-        : blobWithPendingClaim(blob, signed);
-    if (recorded == blob) return;
-    await _boltzStore.storeSwapBlob(network, swapId, recorded);
+    final marked = switch (await _boltzStore.fetchUnique({network}, swapId)) {
+      final LnReceiveSwapModel row => row.copyWith(
+        preimageSent: true,
+        pendingClaimTx: signed?.txHex ?? row.pendingClaimTx,
+        pendingClaimTxid: signed?.txid ?? row.pendingClaimTxid,
+        pendingClaimFee: signed?.feeSat ?? row.pendingClaimFee,
+        pendingClaimAddress: signed?.address ?? row.pendingClaimAddress,
+        pendingClaimFailedBroadcasts: signed == null
+            ? row.pendingClaimFailedBroadcasts
+            : signed.failedBroadcasts,
+      ),
+      final ChainSwapModel row => row.copyWith(
+        preimageSent: true,
+        pendingClaimTx: signed?.txHex ?? row.pendingClaimTx,
+        pendingClaimTxid: signed?.txid ?? row.pendingClaimTxid,
+        pendingClaimFee: signed?.feeSat ?? row.pendingClaimFee,
+        pendingClaimAddress: signed?.address ?? row.pendingClaimAddress,
+        pendingClaimFailedBroadcasts: signed == null
+            ? row.pendingClaimFailedBroadcasts
+            : signed.failedBroadcasts,
+      ),
+      LnSendSwapModel() || null => null,
+    };
+    if (marked != null) await _boltzStore.store(marked);
   });
-
-  /// The signed claim stored for [swapId] and not yet recorded as broadcast.
-  Future<PendingClaim?> pendingClaim(String swapId) async {
-    final model = await _boltzStore.fetchUnique(_networks, swapId);
-    if (model == null) return null;
-    return pendingClaimIn(
-      await _boltzStore.storedSwapBlob(model.networkObject, swapId),
-    );
-  }
-
-  /// Counts a broadcast of the stored signed claim of [swapId] that the node
-  /// did not accept.
-  Future<void> recordFailedBroadcast(String swapId) async {
-    final model = await _boltzStore.fetchUnique(_networks, swapId);
-    if (model == null) return;
-    final network = model.networkObject;
-    await _boltzStore.mutate(network, swapId, () async {
-      final blob = await _boltzStore.storedSwapBlob(network, swapId);
-      if (blob == null || pendingClaimIn(blob) == null) return;
-      await _boltzStore.storeSwapBlob(
-        network,
-        swapId,
-        blobWithFailedBroadcast(blob),
-      );
-    });
-  }
-
-  /// Drops the stored signed claim of [swapId] once its txid is recorded.
-  Future<void> clearPendingClaim(String swapId) async {
-    final model = await _boltzStore.fetchUnique(_networks, swapId);
-    if (model == null) return;
-    final network = model.networkObject;
-    await _boltzStore.mutate(network, swapId, () async {
-      final blob = await _boltzStore.storedSwapBlob(network, swapId);
-      if (blob == null || pendingClaimIn(blob) == null) return;
-      await _boltzStore.storeSwapBlob(
-        network,
-        swapId,
-        blobWithoutPendingClaim(blob),
-      );
-    });
-  }
 
   /// A stored blob as this datasource reads it: pointed at the server it talks
   /// to now. The rule lives on the instance, so an engine that is built and
@@ -441,6 +332,17 @@ class BoltzDatasource {
     _requireEnvironment(network.env);
     return _boltzStore.fetchChainSwap(network, swapId, onLoad: _blobOnLoad);
   }
+
+  /// Whether the row of [swapId] is marked as having sent its preimage. A
+  /// claim whose row cannot be read is refused: claiming it as unmarked
+  /// could hand the preimage to Boltz a second time.
+  Future<bool> _preimageSent(Network network, String swapId) async =>
+      switch (await _boltzStore.fetchUnique({network}, swapId)) {
+        LnReceiveSwapModel(:final preimageSent) ||
+        ChainSwapModel(:final preimageSent) => preimageSent,
+        LnSendSwapModel() ||
+        null => throw SwapsException('swap $swapId has no claimable row'),
+      };
 
   /// The native client takes credentials only inside the address. The
   /// clients of this file send them as a header, so no error or log line
@@ -865,6 +767,7 @@ class BoltzDatasource {
     required String claimAddress,
     required TxFee fee,
     required bool tryCooperate,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     try {
@@ -874,10 +777,12 @@ class BoltzDatasource {
         _swapNetwork(isLiquid: false),
         swapId,
         claimAddress,
-        () => btcLnSwap.claim(
+        (preimageSent) => btcLnSwap.claim(
           outAddress: claimAddress,
           minerFee: fee,
           tryCooperate: tryCooperate,
+          preimageSent: preimageSent,
+          acceptZeroConf: acceptZeroConf,
           electrumSettings: _electrumOverride(electrum),
         ),
       );
@@ -967,6 +872,7 @@ class BoltzDatasource {
     required String claimAddress,
     required TxFee fee,
     required bool tryCooperate,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     try {
@@ -976,10 +882,12 @@ class BoltzDatasource {
         _swapNetwork(isLiquid: true),
         swapId,
         claimAddress,
-        () => lbtcLnSwap.claim(
+        (preimageSent) => lbtcLnSwap.claim(
           outAddress: claimAddress,
           minerFee: fee,
           tryCooperate: tryCooperate,
+          preimageSent: preimageSent,
+          acceptZeroConf: acceptZeroConf,
           electrumSettings: _electrumOverride(electrum),
         ),
       );
@@ -1458,6 +1366,7 @@ class BoltzDatasource {
     required String claimLiquidAddress,
     required TxFee fee,
     required bool tryCooperate,
+    required bool acceptZeroConf,
     required ElectrumConnection counterpartyElectrum,
     ElectrumConnection? electrum,
   }) async {
@@ -1469,10 +1378,12 @@ class BoltzDatasource {
         network,
         swapId,
         claimLiquidAddress,
-        () => chainSwap.claim(
+        (preimageSent) => chainSwap.claim(
           outAddress: claimLiquidAddress,
           minerFee: fee,
           tryCooperate: tryCooperate,
+          preimageSent: preimageSent,
+          acceptZeroConf: acceptZeroConf,
           btcElectrumSettings: _electrumOverride(counterpartyElectrum),
           lbtcElectrumSettings: _electrumOverride(electrum),
         ),
@@ -1487,6 +1398,7 @@ class BoltzDatasource {
     required String claimBitcoinAddress,
     required TxFee fee,
     required bool tryCooperate,
+    required bool acceptZeroConf,
     required ElectrumConnection counterpartyElectrum,
     ElectrumConnection? electrum,
   }) async {
@@ -1498,10 +1410,12 @@ class BoltzDatasource {
         network,
         swapId,
         claimBitcoinAddress,
-        () => chainSwap.claim(
+        (preimageSent) => chainSwap.claim(
           outAddress: claimBitcoinAddress,
           minerFee: fee,
           tryCooperate: tryCooperate,
+          preimageSent: preimageSent,
+          acceptZeroConf: acceptZeroConf,
           btcElectrumSettings: _electrumOverride(electrum),
           lbtcElectrumSettings: _electrumOverride(counterpartyElectrum),
         ),
@@ -1985,6 +1899,7 @@ class BoltzDatasource {
           boltzStatus: boltzStatus,
           transactionId: transactionId,
           now: DateTime.now(),
+          zeroConf: await zeroConf(),
         );
 
         switch (mapping) {

@@ -628,6 +628,8 @@ abstract class BullSdkApi extends BaseApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? electrumSettings,
   });
 
@@ -735,6 +737,8 @@ abstract class BullSdkApi extends BaseApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   });
@@ -961,6 +965,8 @@ abstract class BullSdkApi extends BaseApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? electrumSettings,
   });
 
@@ -5143,6 +5149,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? electrumSettings,
   }) {
     return handler.executeNormal(
@@ -5152,7 +5160,9 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           var arg1 = cst_encode_String(outAddress);
           var arg2 = cst_encode_box_autoadd_tx_fee(minerFee);
           var arg3 = cst_encode_bool(tryCooperate);
-          var arg4 = cst_encode_opt_box_autoadd_electrum_settings(
+          var arg4 = cst_encode_bool(preimageSent);
+          var arg5 = cst_encode_bool(acceptZeroConf);
+          var arg6 = cst_encode_opt_box_autoadd_electrum_settings(
             electrumSettings,
           );
           return wire.wire__boltz__api__btc_ln__btc_ln_swap_claim(
@@ -5162,6 +5172,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
             arg2,
             arg3,
             arg4,
+            arg5,
+            arg6,
           );
         },
         codec: DcoCodec(
@@ -5169,7 +5181,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           decodeErrorData: dco_decode_boltz_error,
         ),
         constMeta: kBoltzApiBtcLnBtcLnSwapClaimConstMeta,
-        argValues: [that, outAddress, minerFee, tryCooperate, electrumSettings],
+        argValues: [
+          that,
+          outAddress,
+          minerFee,
+          tryCooperate,
+          preimageSent,
+          acceptZeroConf,
+          electrumSettings,
+        ],
         apiImpl: this,
       ),
     );
@@ -5183,6 +5203,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           "outAddress",
           "minerFee",
           "tryCooperate",
+          "preimageSent",
+          "acceptZeroConf",
           "electrumSettings",
         ],
       );
@@ -5872,6 +5894,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   }) {
@@ -5882,10 +5906,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           var arg1 = cst_encode_String(outAddress);
           var arg2 = cst_encode_box_autoadd_tx_fee(minerFee);
           var arg3 = cst_encode_bool(tryCooperate);
-          var arg4 = cst_encode_opt_box_autoadd_electrum_settings(
+          var arg4 = cst_encode_bool(preimageSent);
+          var arg5 = cst_encode_bool(acceptZeroConf);
+          var arg6 = cst_encode_opt_box_autoadd_electrum_settings(
             btcElectrumSettings,
           );
-          var arg5 = cst_encode_opt_box_autoadd_electrum_settings(
+          var arg7 = cst_encode_opt_box_autoadd_electrum_settings(
             lbtcElectrumSettings,
           );
           return wire.wire__boltz__api__chain_swap__chain_swap_claim(
@@ -5896,6 +5922,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
             arg3,
             arg4,
             arg5,
+            arg6,
+            arg7,
           );
         },
         codec: DcoCodec(
@@ -5908,6 +5936,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           outAddress,
           minerFee,
           tryCooperate,
+          preimageSent,
+          acceptZeroConf,
           btcElectrumSettings,
           lbtcElectrumSettings,
         ],
@@ -5924,6 +5954,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           "outAddress",
           "minerFee",
           "tryCooperate",
+          "preimageSent",
+          "acceptZeroConf",
           "btcElectrumSettings",
           "lbtcElectrumSettings",
         ],
@@ -7616,6 +7648,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? electrumSettings,
   }) {
     return handler.executeNormal(
@@ -7625,7 +7659,9 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           var arg1 = cst_encode_String(outAddress);
           var arg2 = cst_encode_box_autoadd_tx_fee(minerFee);
           var arg3 = cst_encode_bool(tryCooperate);
-          var arg4 = cst_encode_opt_box_autoadd_electrum_settings(
+          var arg4 = cst_encode_bool(preimageSent);
+          var arg5 = cst_encode_bool(acceptZeroConf);
+          var arg6 = cst_encode_opt_box_autoadd_electrum_settings(
             electrumSettings,
           );
           return wire.wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim(
@@ -7635,6 +7671,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
             arg2,
             arg3,
             arg4,
+            arg5,
+            arg6,
           );
         },
         codec: DcoCodec(
@@ -7642,7 +7680,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           decodeErrorData: dco_decode_boltz_error,
         ),
         constMeta: kBoltzApiLbtcLnLbtcLnSwapClaimConstMeta,
-        argValues: [that, outAddress, minerFee, tryCooperate, electrumSettings],
+        argValues: [
+          that,
+          outAddress,
+          minerFee,
+          tryCooperate,
+          preimageSent,
+          acceptZeroConf,
+          electrumSettings,
+        ],
         apiImpl: this,
       ),
     );
@@ -7656,6 +7702,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           "outAddress",
           "minerFee",
           "tryCooperate",
+          "preimageSent",
+          "acceptZeroConf",
           "electrumSettings",
         ],
       );
@@ -10053,8 +10101,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   BtcLnSwap dco_decode_btc_ln_swap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 15)
-      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
+    if (arr.length != 14)
+      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return BtcLnSwap(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_swap_type(arr[1]),
@@ -10070,7 +10118,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       electrumUrl: dco_decode_String(arr[11]),
       boltzUrl: dco_decode_String(arr[12]),
       referralId: dco_decode_opt_String(arr[13]),
-      preimageSent: dco_decode_bool(arr[14]),
     );
   }
 
@@ -10115,8 +10162,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ChainSwap dco_decode_chain_swap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 19)
-      throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
+    if (arr.length != 18)
+      throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
     return ChainSwap(
       id: dco_decode_String(arr[0]),
       network: dco_decode_network(arr[1]),
@@ -10136,7 +10183,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       boltzUrl: dco_decode_String(arr[15]),
       referralId: dco_decode_opt_String(arr[16]),
       blindingKey: dco_decode_String(arr[17]),
-      preimageSent: dco_decode_bool(arr[18]),
     );
   }
 
@@ -10347,8 +10393,8 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   LbtcLnSwap dco_decode_lbtc_ln_swap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 15)
+      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
     return LbtcLnSwap(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_swap_type(arr[1]),
@@ -10365,7 +10411,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       electrumUrl: dco_decode_String(arr[12]),
       boltzUrl: dco_decode_String(arr[13]),
       referralId: dco_decode_opt_String(arr[14]),
-      preimageSent: dco_decode_bool(arr[15]),
     );
   }
 
@@ -12078,7 +12123,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     var var_electrumUrl = sse_decode_String(deserializer);
     var var_boltzUrl = sse_decode_String(deserializer);
     var var_referralId = sse_decode_opt_String(deserializer);
-    var var_preimageSent = sse_decode_bool(deserializer);
     return BtcLnSwap(
       id: var_id,
       kind: var_kind,
@@ -12094,7 +12138,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       electrumUrl: var_electrumUrl,
       boltzUrl: var_boltzUrl,
       referralId: var_referralId,
-      preimageSent: var_preimageSent,
     );
   }
 
@@ -12168,7 +12211,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     var var_boltzUrl = sse_decode_String(deserializer);
     var var_referralId = sse_decode_opt_String(deserializer);
     var var_blindingKey = sse_decode_String(deserializer);
-    var var_preimageSent = sse_decode_bool(deserializer);
     return ChainSwap(
       id: var_id,
       network: var_network,
@@ -12188,7 +12230,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       boltzUrl: var_boltzUrl,
       referralId: var_referralId,
       blindingKey: var_blindingKey,
-      preimageSent: var_preimageSent,
     );
   }
 
@@ -12433,7 +12474,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     var var_electrumUrl = sse_decode_String(deserializer);
     var var_boltzUrl = sse_decode_String(deserializer);
     var var_referralId = sse_decode_opt_String(deserializer);
-    var var_preimageSent = sse_decode_bool(deserializer);
     return LbtcLnSwap(
       id: var_id,
       kind: var_kind,
@@ -12450,7 +12490,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       electrumUrl: var_electrumUrl,
       boltzUrl: var_boltzUrl,
       referralId: var_referralId,
-      preimageSent: var_preimageSent,
     );
   }
 
@@ -14924,7 +14963,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_String(self.electrumUrl, serializer);
     sse_encode_String(self.boltzUrl, serializer);
     sse_encode_opt_String(self.referralId, serializer);
-    sse_encode_bool(self.preimageSent, serializer);
   }
 
   @protected
@@ -14981,7 +15019,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_String(self.boltzUrl, serializer);
     sse_encode_opt_String(self.referralId, serializer);
     sse_encode_String(self.blindingKey, serializer);
-    sse_encode_bool(self.preimageSent, serializer);
   }
 
   @protected
@@ -15175,7 +15212,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     sse_encode_String(self.electrumUrl, serializer);
     sse_encode_String(self.boltzUrl, serializer);
     sse_encode_opt_String(self.referralId, serializer);
-    sse_encode_bool(self.preimageSent, serializer);
   }
 
   @protected

@@ -26,8 +26,8 @@
             "dsl_features": [
               {
                 "allowed-lengths": {
-                  "min": 12,
-                  "max": 12
+                  "min": 1,
+                  "max": 16
                 }
               }
             ]
@@ -325,6 +325,70 @@
             "dsl_features": []
           },
           {
+            "name": "preimage_sent",
+            "getter_name": "preimageSent",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"preimage_sent\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"preimage_sent\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "pending_claim_tx",
+            "getter_name": "pendingClaimTx",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "pending_claim_txid",
+            "getter_name": "pendingClaimTxid",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "pending_claim_fee",
+            "getter_name": "pendingClaimFee",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "pending_claim_address",
+            "getter_name": "pendingClaimAddress",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "pending_claim_failed_broadcasts",
+            "getter_name": "pendingClaimFailedBroadcasts",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "provider",
             "getter_name": "provider",
             "moor_type": "string",
@@ -337,7 +401,10 @@
         ],
         "is_virtual": false,
         "without_rowid": false,
-        "constraints": [],
+        "constraints": [
+          "CHECK ((pending_claim_tx IS NULL AND pending_claim_txid IS NULL AND pending_claim_fee IS NULL AND pending_claim_address IS NULL AND pending_claim_failed_broadcasts = 0) OR (pending_claim_tx IS NOT NULL AND pending_claim_txid IS NOT NULL AND pending_claim_fee IS NOT NULL AND pending_claim_address IS NOT NULL))",
+          "CHECK (pending_claim_tx IS NULL OR preimage_sent = 1)"
+        ],
         "explicit_pk": [
           "network",
           "id"
@@ -546,6 +613,80 @@
     },
     {
       "id": 4,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "zero_conf_settings",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "environment",
+            "getter_name": "environment",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "bitcoin",
+            "getter_name": "bitcoin",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"bitcoin\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"bitcoin\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "liquid",
+            "getter_name": "liquid",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"liquid\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"liquid\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "environment"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "references": [
+        0
+      ],
+      "type": "index",
+      "data": {
+        "on": 0,
+        "name": "swaps_id",
+        "sql": null,
+        "unique": false,
+        "columns": [
+          {
+            "column": "id",
+            "order_by": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
       "references": [
         2
       ],
@@ -570,7 +711,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"swaps\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"direction\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"network\" TEXT NOT NULL, \"key_index\" INTEGER NOT NULL, \"creation_time\" INTEGER NOT NULL, \"completion_time\" INTEGER NULL, \"receive_wallet_id\" TEXT NULL, \"send_wallet_id\" TEXT NULL, \"invoice\" TEXT NULL, \"payment_address\" TEXT NULL, \"payment_amount\" INTEGER NULL, \"receive_address\" TEXT NULL, \"receive_txid\" TEXT NULL, \"send_txid\" TEXT NULL, \"preimage\" TEXT NULL, \"refund_address\" TEXT NULL, \"refund_txid\" TEXT NULL, \"boltz_fees\" INTEGER NULL, \"lockup_fees\" INTEGER NULL, \"claim_fees\" INTEGER NULL, \"refund_fees\" INTEGER NULL, \"server_network_fees\" INTEGER NULL, \"expected_onchain_amount\" INTEGER NULL, \"was_direct_payment\" INTEGER NOT NULL DEFAULT 0 CHECK (\"was_direct_payment\" IN (0, 1)), \"recovered\" INTEGER NOT NULL DEFAULT 0 CHECK (\"recovered\" IN (0, 1)), \"pending_lockup_tx\" TEXT NULL, \"pending_lockup_txid\" TEXT NULL, \"provider\" TEXT NOT NULL DEFAULT 'boltz', PRIMARY KEY (\"network\", \"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"swaps\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"direction\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"network\" TEXT NOT NULL, \"key_index\" INTEGER NOT NULL, \"creation_time\" INTEGER NOT NULL, \"completion_time\" INTEGER NULL, \"receive_wallet_id\" TEXT NULL, \"send_wallet_id\" TEXT NULL, \"invoice\" TEXT NULL, \"payment_address\" TEXT NULL, \"payment_amount\" INTEGER NULL, \"receive_address\" TEXT NULL, \"receive_txid\" TEXT NULL, \"send_txid\" TEXT NULL, \"preimage\" TEXT NULL, \"refund_address\" TEXT NULL, \"refund_txid\" TEXT NULL, \"boltz_fees\" INTEGER NULL, \"lockup_fees\" INTEGER NULL, \"claim_fees\" INTEGER NULL, \"refund_fees\" INTEGER NULL, \"server_network_fees\" INTEGER NULL, \"expected_onchain_amount\" INTEGER NULL, \"was_direct_payment\" INTEGER NOT NULL DEFAULT 0 CHECK (\"was_direct_payment\" IN (0, 1)), \"recovered\" INTEGER NOT NULL DEFAULT 0 CHECK (\"recovered\" IN (0, 1)), \"pending_lockup_tx\" TEXT NULL, \"pending_lockup_txid\" TEXT NULL, \"preimage_sent\" INTEGER NOT NULL DEFAULT 0 CHECK (\"preimage_sent\" IN (0, 1)), \"pending_claim_tx\" TEXT NULL, \"pending_claim_txid\" TEXT NULL, \"pending_claim_fee\" INTEGER NULL, \"pending_claim_address\" TEXT NULL, \"pending_claim_failed_broadcasts\" INTEGER NOT NULL DEFAULT 0, \"provider\" TEXT NOT NULL DEFAULT 'boltz', PRIMARY KEY (\"network\", \"id\"), CHECK ((pending_claim_tx IS NULL AND pending_claim_txid IS NULL AND pending_claim_fee IS NULL AND pending_claim_address IS NULL AND pending_claim_failed_broadcasts = 0) OR (pending_claim_tx IS NOT NULL AND pending_claim_txid IS NOT NULL AND pending_claim_fee IS NOT NULL AND pending_claim_address IS NOT NULL)), CHECK (pending_claim_tx IS NULL OR preimage_sent = 1));"
         }
       ]
     },
@@ -598,6 +739,24 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"legacy_import_receipts\" (\"id\" TEXT NOT NULL, PRIMARY KEY (\"id\"));"
+        }
+      ]
+    },
+    {
+      "name": "zero_conf_settings",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"zero_conf_settings\" (\"environment\" TEXT NOT NULL, \"bitcoin\" INTEGER NOT NULL DEFAULT 0 CHECK (\"bitcoin\" IN (0, 1)), \"liquid\" INTEGER NOT NULL DEFAULT 1 CHECK (\"liquid\" IN (0, 1)), PRIMARY KEY (\"environment\"));"
+        }
+      ]
+    },
+    {
+      "name": "swaps_id",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE INDEX swaps_id ON swaps (id)"
         }
       ]
     },

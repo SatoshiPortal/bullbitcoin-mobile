@@ -50,42 +50,6 @@ void main() {
       expect(decode(blob)['expected_onchain_amount'], 950);
     });
 
-    test('a swap that sent its preimage keeps that mark', () {
-      final blob = rescuedSwapBlob(
-        stored: '{"id":"swap","keys":"local","preimage_sent":true}',
-        restored: restored,
-        confirmedLockupSat: null,
-      );
-
-      expect(decode(blob)['keys'], 'restored');
-      expect(decode(blob)['preimage_sent'], true);
-      expect(decode(blob).containsKey('expected_onchain_amount'), isFalse);
-    });
-
-    test('a swap with a signed claim keeps it', () {
-      const pending = {
-        'tx_hex': 'aa',
-        'txid': 'bb',
-        'fee_sat': 200,
-        'address': 'bc1qclaim',
-        'failed_broadcasts': 1,
-      };
-      final blob = rescuedSwapBlob(
-        stored: jsonEncode({
-          'id': 'swap',
-          'keys': 'local',
-          'preimage_sent': true,
-          'pending_claim': pending,
-        }),
-        restored: restored,
-        confirmedLockupSat: null,
-      );
-
-      expect(decode(blob)['keys'], 'restored');
-      expect(decode(blob)['pending_claim'], pending);
-      expect(decode(blob)['preimage_sent'], true);
-    });
-
     test('stored data that cannot be read is replaced', () {
       final blob = rescuedSwapBlob(
         stored: 'not json',

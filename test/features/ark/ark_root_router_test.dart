@@ -84,7 +84,8 @@ import 'package:receive/setup.dart';
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:swap_feature/swap_feature.dart' show SwapFeature;
 import 'package:swap_feature/testing.dart' show swapSettingsRoute;
-import 'package:swaps/swaps.dart' show SwapRouting, SwapServerSettings;
+import 'package:swaps/swaps.dart'
+    show SwapRouting, SwapServerSettings, ZeroConfPolicySettings;
 import 'package:secrets/testing.dart';
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
@@ -153,6 +154,8 @@ class _UnusedSwapRouting extends Mock implements SwapRouting {}
 
 class _UnusedSwapServers extends Mock implements SwapServerSettings {}
 
+class _UnusedZeroConf extends Mock implements ZeroConfPolicySettings {}
+
 class _SwapRoutes extends Fake implements SwapFeature {
   @override
   final List<GoRoute> routes = [
@@ -160,6 +163,7 @@ class _SwapRoutes extends Fake implements SwapFeature {
       _UnusedSwapRouting(),
       _UnusedSwapServers(),
       _UnusedSwaps(),
+      zeroConf: _UnusedZeroConf(),
       createAutoSwapSettings: () => throw StateError('Unused swap settings'),
     ),
   ];

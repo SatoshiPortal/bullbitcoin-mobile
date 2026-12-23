@@ -58,11 +58,6 @@ pub struct ChainSwap {
     pub boltz_url: String,
     pub referral_id: Option<String>,
     pub blinding_key: String,
-    /// Set once the preimage may have left the device: a claim was signed, or
-    /// a cooperative claim failed after the preimage went to Boltz. From then
-    /// on the swap is only claimed on the script path, also after the timeout.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub preimage_sent: bool,
 }
 
 /// Both chains of a chain swap, each read through the user's own Electrum
@@ -197,7 +192,6 @@ impl ChainSwap {
             expected_onchain_amount,
             referral_id: Some(referral_id.unwrap_or_default()),
             blinding_key,
-            preimage_sent: false,
         }
     }
 
@@ -463,6 +457,8 @@ impl ChainSwap {
         out_address: String,
         miner_fee: TxFee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ClaimTx, BoltzError> {
@@ -474,19 +470,19 @@ impl ChainSwap {
             self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
         let boltz_client = self.boltz_client();
         let swap = self.handle()?;
-        let cooperative = try_cooperate && !self.preimage_sent;
+        let cooperative = try_cooperate && !preimage_sent;
         let lockup = swap
             .verify_server_lockup(
                 &chain_client,
                 expected_amount,
-                &claim_options(cooperative, self.preimage_sent),
+                &claim_options(cooperative, preimage_sent, accept_zero_conf),
             )
             .await?;
         let claim_keys: Keypair = self.claim_keys.clone().try_into()?;
         let refund_keys: Keypair = self.refund_keys.clone().try_into()?;
         let preimage: Preimage = self.preimage.clone().try_into()?;
-        let (tx, preimage_sent) =
-            claim_with_script_path_retry(cooperative, self.preimage_sent, |options| {
+        let (tx, sent) =
+            claim_with_script_path_retry(cooperative, preimage_sent, accept_zero_conf, |options| {
                 let (swap, lockup, preimage) = (&swap, &lockup, &preimage);
                 let (claim_keys, refund_keys) = (&claim_keys, &refund_keys);
                 let (chain_client, boltz_client, out_address) =
@@ -513,7 +509,7 @@ impl ChainSwap {
             tx_hex: tx_hex(&tx),
             txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
-            preimage_sent: preimage_sent || self.preimage_sent,
+            preimage_sent: sent || preimage_sent,
         })
     }
 
@@ -816,31 +812,19 @@ mod tests {
     async fn a_claim_without_an_expected_amount_is_refused_before_any_network_call() {
         for direction in [ChainSwapDirection::BtcToLbtc, ChainSwapDirection::LbtcToBtc] {
             let error = swap(direction)
-                .claim(String::new(), TxFee::Absolute(100), true, None, None)
+                .claim(
+                    String::new(),
+                    TxFee::Absolute(100),
+                    true,
+                    false,
+                    false,
+                    None,
+                    None,
+                )
                 .await
                 .unwrap_err();
 
             assert_eq!(error.kind, "MissingExpectedAmount");
-        }
-    }
-
-    #[tokio::test]
-    async fn a_stored_signed_claim_does_not_stop_the_swap_from_loading() {
-        for direction in [ChainSwapDirection::BtcToLbtc, ChainSwapDirection::LbtcToBtc] {
-            let mut blob: serde_json::Value =
-                serde_json::from_str(&swap(direction).to_json().await.unwrap()).unwrap();
-            blob["preimage_sent"] = serde_json::Value::Bool(true);
-            blob["pending_claim"] = serde_json::json!({
-                "tx_hex": "aa",
-                "txid": "bb",
-                "fee_sat": 200,
-                "address": "claim-address",
-                "failed_broadcasts": 1,
-            });
-
-            let swap = ChainSwap::from_json(&blob.to_string()).await.unwrap();
-
-            assert!(swap.preimage_sent);
         }
     }
 }

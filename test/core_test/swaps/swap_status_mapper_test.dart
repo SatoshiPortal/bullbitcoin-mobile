@@ -77,11 +77,13 @@ void main() {
     SwapModel swap,
     boltz.SwapStatus status, {
     String? txid,
+    ZeroConfPolicy zeroConf = const ZeroConfPolicy(),
   }) => mapper.map(
     swap: swap,
     boltzStatus: status,
     transactionId: txid,
     now: now,
+    zeroConf: zeroConf,
   );
 
   String statusOf(SwapStatusMapping m) => (m as SwapUpdated).swap.status;
@@ -98,6 +100,35 @@ void main() {
         boltz.SwapStatus.txnMempool,
       );
       expect(statusOf(result), 'paid');
+    });
+
+    test('a bitcoin lockup in mempool is claimable once the user accepts '
+        'zero-conf on bitcoin', () {
+      final result = map(
+        lnReceive(type: 'lightningToBitcoin'),
+        boltz.SwapStatus.txnMempool,
+        zeroConf: const ZeroConfPolicy(bitcoin: true),
+      );
+      expect(statusOf(result), 'claimable');
+    });
+
+    test('a liquid lockup in mempool only becomes paid once the user '
+        'refuses zero-conf on liquid', () {
+      final result = map(
+        lnReceive(),
+        boltz.SwapStatus.txnMempool,
+        zeroConf: const ZeroConfPolicy(liquid: false),
+      );
+      expect(statusOf(result), 'paid');
+    });
+
+    test('a confirmed lockup is claimable whatever the zero-conf choice', () {
+      final result = map(
+        lnReceive(type: 'lightningToBitcoin'),
+        boltz.SwapStatus.txnConfirmed,
+        zeroConf: ZeroConfPolicy.none,
+      );
+      expect(statusOf(result), 'claimable');
     });
 
     test('bitcoin lockup confirmed becomes claimable', () {
@@ -280,6 +311,26 @@ void main() {
       final result = map(
         chain(status: 'paid', sendTxid: 'tx'),
         boltz.SwapStatus.txnServerMempool,
+      );
+      expect(result, isA<SwapUnchanged>());
+    });
+
+    test('a bitcoin server lockup in mempool is claimable once the user '
+        'accepts zero-conf on bitcoin', () {
+      final result = map(
+        chain(status: 'paid', sendTxid: 'tx'),
+        boltz.SwapStatus.txnServerMempool,
+        zeroConf: const ZeroConfPolicy(bitcoin: true),
+      );
+      expect(statusOf(result), 'claimable');
+    });
+
+    test('a liquid server lockup in mempool stays paid once the user '
+        'refuses zero-conf on liquid', () {
+      final result = map(
+        chain(type: 'bitcoinToLiquid', status: 'paid', sendTxid: 'tx'),
+        boltz.SwapStatus.txnServerMempool,
+        zeroConf: const ZeroConfPolicy(liquid: false),
       );
       expect(result, isA<SwapUnchanged>());
     });

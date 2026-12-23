@@ -2,6 +2,7 @@ import 'package:bolt11_decoder/bolt11_decoder.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:primitives/primitives.dart'
     show ConversionConstants, Network, calculatePercentage;
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 
 part 'swap.freezed.dart';
 
@@ -156,6 +157,13 @@ sealed class Swap with _$Swap {
     String? receiveAddress,
     String? receiveTxid,
     @Default(false) bool wasDirectPayment,
+    // Set once the preimage may have left the device: a claim was signed, or
+    // a cooperative claim failed after the preimage went to Boltz. From then
+    // on the swap is only claimed on the script path, also after the timeout.
+    @Default(false) bool preimageSent,
+    // Our signed claim, stored before it is broadcast and dropped once
+    // [receiveTxid] is recorded: it is rebroadcast, never signed again.
+    PendingClaim? pendingClaim,
     SwapFees? fees,
     int? expectedOnchainAmount,
     DateTime? completionTime,
@@ -227,6 +235,13 @@ sealed class Swap with _$Swap {
     String? receiveWalletId,
     String? receiveAddress,
     String? receiveTxid,
+    // Set once the preimage may have left the device: a claim was signed, or
+    // a cooperative claim failed after the preimage went to Boltz. From then
+    // on the swap is only claimed on the script path, also after the timeout.
+    @Default(false) bool preimageSent,
+    // Our signed claim, stored before it is broadcast and dropped once
+    // [receiveTxid] is recorded: it is rebroadcast, never signed again.
+    PendingClaim? pendingClaim,
     String? refundAddress,
     String? refundTxid,
     SwapFees? fees,

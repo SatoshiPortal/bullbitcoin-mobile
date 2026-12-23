@@ -1,7 +1,8 @@
 import 'package:swaps/src/data/db/boltz_swaps_database.dart';
 import 'package:swaps/src/data/db/drift_swap_row_store.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
-import 'package:swaps/src/domain/entities/swap.dart' show SwapType;
+import 'package:swaps/src/domain/entities/pending_claim.dart';
+import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/util.dart' show SwapAmbiguousIdentityException;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -53,6 +54,123 @@ void main() {
 
     expect(all.map((s) => s.id), ['AAAAAAAAAAAA']);
     expect(await rows.fetch(LiquidNetwork.mainnet, 'BBBBBBBBBBBB'), isNull);
+  });
+
+  test('a signed claim, its refusals and the mark survive the database on '
+      'chain and reverse swaps', () async {
+    const claim = PendingClaim(
+      txHex: 'signed-claim',
+      txid: 'claim-txid',
+      feeSat: 700,
+      address: 'bc1qclaim',
+      failedBroadcasts: 1,
+    );
+    final chainSwap = (chain('AAAAAAAAAAAA').toEntity() as ChainSwap).copyWith(
+      preimageSent: true,
+      pendingClaim: claim,
+    );
+    final reverse = Swap.lnReceive(
+      id: 'BBBBBBBBBBBB',
+      keyIndex: 1,
+      type: SwapType.lightningToLiquid,
+      status: SwapStatus.claimable,
+      network: LiquidNetwork.mainnet,
+      creationTime: DateTime(2026, 7),
+      receiveWalletId: 'w-liquid',
+      invoice: 'lnbc',
+      preimageSent: true,
+      pendingClaim: claim,
+    );
+    await rows.store(SwapModel.fromEntity(chainSwap));
+    await rows.store(SwapModel.fromEntity(reverse));
+
+    final storedChain =
+        (await rows.fetch(LiquidNetwork.mainnet, 'AAAAAAAAAAAA'))?.toEntity()
+            as ChainSwap;
+    final storedReverse =
+        (await rows.fetch(LiquidNetwork.mainnet, 'BBBBBBBBBBBB'))?.toEntity()
+            as LnReceiveSwap;
+
+    expect(storedChain.pendingClaim, claim);
+    expect(storedChain.preimageSent, isTrue);
+    expect(storedReverse.pendingClaim, claim);
+    expect(storedReverse.preimageSent, isTrue);
+  });
+
+  test('a swap stored without a signed claim holds none and no mark', () async {
+    await rows.store(chain('AAAAAAAAAAAA'));
+
+    final stored =
+        (await rows.fetch(LiquidNetwork.mainnet, 'AAAAAAAAAAAA'))?.toEntity()
+            as ChainSwap;
+
+    expect(stored.pendingClaim, isNull);
+    expect(stored.preimageSent, isFalse);
+  });
+
+  test('a fresh database has its indexes, not only its tables', () async {
+    final indexes = await db
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
+        .map((row) => row.read<String>('name'))
+        .get();
+
+    expect(indexes, containsAll(['swaps_id', 'auto_swap_network']));
+  });
+
+  test('a signed claim is stored whole or not at all', () async {
+    await rows.store(chain('AAAAAAAAAAAA'));
+
+    await expectLater(
+      db.managers.swaps
+          .filter((f) => f.id('AAAAAAAAAAAA'))
+          .update(
+            (o) => o(
+              preimageSent: const Value(true),
+              pendingClaimTx: const Value('signed-claim'),
+            ),
+          ),
+      throwsA(anything),
+    );
+    await expectLater(
+      db.managers.swaps
+          .filter((f) => f.id('AAAAAAAAAAAA'))
+          .update((o) => o(pendingClaimFailedBroadcasts: const Value(1))),
+      throwsA(anything),
+    );
+  });
+
+  test('a signed claim is refused on a swap not marked as having sent its '
+      'preimage', () async {
+    await rows.store(chain('AAAAAAAAAAAA'));
+
+    await expectLater(
+      db.managers.swaps
+          .filter((f) => f.id('AAAAAAAAAAAA'))
+          .update(
+            (o) => o(
+              pendingClaimTx: const Value('signed-claim'),
+              pendingClaimTxid: const Value('claim-txid'),
+              pendingClaimFee: const Value(700),
+              pendingClaimAddress: const Value('bc1qclaim'),
+            ),
+          ),
+      throwsA(anything),
+    );
+  });
+
+  test('a swap id is any text up to sixteen characters', () async {
+    await rows.store(chain('A'));
+    await rows.store(chain('ABCDEFGHIJKLMNOP'));
+
+    expect(await rows.fetch(LiquidNetwork.mainnet, 'A'), isNotNull);
+    expect(
+      await rows.fetch(LiquidNetwork.mainnet, 'ABCDEFGHIJKLMNOP'),
+      isNotNull,
+    );
+    await expectLater(
+      rows.store(chain('ABCDEFGHIJKLMNOPQ')),
+      throwsA(anything),
+    );
   });
 
   test('a txid recorded on two rows is refused, never guessed', () async {

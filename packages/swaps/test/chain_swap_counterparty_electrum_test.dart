@@ -147,6 +147,7 @@ void main() {
             required environment,
           }) async => 1,
           wallets: ({required environment}) async => const [],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async => null,
         );
         addTearDown(repository.close);

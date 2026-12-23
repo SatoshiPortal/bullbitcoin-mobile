@@ -7,7 +7,8 @@ import 'package:swaps/swaps.dart'
         SwapRouteOverride,
         SwapServer,
         SwapServerCredentials,
-        SwapsBoltzRejectedFailure;
+        SwapsBoltzRejectedFailure,
+        ZeroConfPolicy;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -150,6 +151,33 @@ class SwapSettingsView extends StatelessWidget {
                     : null,
               )
             : null,
+        zeroConfHeading: copy.swapSettingsZeroConfHeading,
+        zeroConf: [
+          (
+            title: copy.swapSettingsZeroConfLiquidLabel,
+            detail: copy.swapSettingsZeroConfLiquidDescription,
+            value: state.zeroConf.liquid,
+            onChanged: canEdit
+                ? (accept) => _setZeroConf(
+                    context,
+                    state.zeroConf.copyWith(liquid: accept),
+                    turnedOn: accept,
+                  )
+                : null,
+          ),
+          (
+            title: copy.swapSettingsZeroConfBitcoinLabel,
+            detail: copy.swapSettingsZeroConfBitcoinDescription,
+            value: state.zeroConf.bitcoin,
+            onChanged: canEdit
+                ? (accept) => _setZeroConf(
+                    context,
+                    state.zeroConf.copyWith(bitcoin: accept),
+                    turnedOn: accept,
+                  )
+                : null,
+          ),
+        ],
         recoveryHeading: copy.swapSettingsRecovery,
         recovery: (
           title: copy.swapSettingsRecover,
@@ -160,6 +188,28 @@ class SwapSettingsView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Turning a chain on asks for the user's consent first; turning it off
+  /// never does.
+  Future<void> _setZeroConf(
+    BuildContext context,
+    ZeroConfPolicy policy, {
+    required bool turnedOn,
+  }) async {
+    final cubit = context.read<SwapSettingsCubit>();
+    if (turnedOn) {
+      final copy = context.swapCopyForLocale;
+      final accepted = await BullConfirmSheet.show(
+        context: context,
+        title: copy.swapSettingsZeroConfWarningTitle,
+        message: copy.swapSettingsZeroConfWarningMessage,
+        cancelLabel: copy.swapSettingsZeroConfWarningCancel,
+        confirmLabel: copy.swapSettingsZeroConfWarningConfirm,
+      );
+      if (!accepted) return;
+    }
+    await cubit.setZeroConf(policy);
   }
 
   String _overrideLabel(BuildContext context, SwapRouteOverride override) =>

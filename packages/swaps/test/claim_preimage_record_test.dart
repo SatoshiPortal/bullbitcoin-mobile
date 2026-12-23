@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:rust_bindings/boltz.dart' show BoltzError, ClaimTx;
 import 'package:swaps/src/data/boltz_api.dart';
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:test/test.dart';
 
 final _tx = ClaimTx(
@@ -11,12 +10,11 @@ final _tx = ClaimTx(
   preimageSent: true,
 );
 
-const PendingClaim _claim = (
+const _claim = PendingClaim(
   txHex: 'aa',
   txid: 'bb',
   feeSat: 200,
   address: 'bc1qclaim',
-  failedBroadcasts: 0,
 );
 
 void main() {
@@ -105,63 +103,21 @@ void main() {
     });
   });
 
-  group('the stored signed claim', () {
-    const blob = '{"id":"swap","out_amount":50000}';
-
-    test('is kept whole with the mark, and nothing else changes', () {
-      final stored = blobWithPendingClaim(blob, _claim);
-
-      expect(jsonDecode(stored), {
-        'id': 'swap',
-        'out_amount': 50000,
-        'preimage_sent': true,
-        'pending_claim': {
-          'tx_hex': 'aa',
-          'txid': 'bb',
-          'fee_sat': 200,
-          'address': 'bc1qclaim',
-          'failed_broadcasts': 0,
-        },
-      });
-      expect(preimageSentIn(stored), isTrue);
-      expect(pendingClaimIn(stored), _claim);
+  group('a pending claim', () {
+    test('waits for the user after two refused broadcasts', () {
+      expect(_claim.waitsForUser, isFalse);
+      expect(_claim.refused().waitsForUser, isFalse);
+      expect(_claim.refused().refused().waitsForUser, isTrue);
     });
 
-    test('counts its failed broadcasts', () {
-      final once = blobWithFailedBroadcast(blobWithPendingClaim(blob, _claim));
-      final twice = blobWithFailedBroadcast(once);
+    test('keeps its transaction when a refusal is counted', () {
+      final refused = _claim.refused();
 
-      expect(pendingClaimIn(once)?.failedBroadcasts, 1);
-      expect(pendingClaimIn(twice)?.failedBroadcasts, 2);
-      expect(pendingClaimIn(twice)?.txid, 'bb');
-      expect(blobWithFailedBroadcast(blob), blob);
-    });
-
-    test('reads a count it does not hold as none', () {
-      const stored =
-          '{"pending_claim":{"tx_hex":"aa","txid":"bb","fee_sat":200,'
-          '"address":"bc1qclaim"}}';
-
-      expect(pendingClaimIn(stored), _claim);
-    });
-
-    test('is dropped without touching the mark', () {
-      final dropped = blobWithoutPendingClaim(
-        blobWithPendingClaim(blob, _claim),
-      );
-
-      expect(pendingClaimIn(dropped), isNull);
-      expect(preimageSentIn(dropped), isTrue);
-    });
-
-    test('reads as absent from a blob without one or an unreadable one', () {
-      expect(pendingClaimIn(null), isNull);
-      expect(pendingClaimIn(blob), isNull);
-      expect(pendingClaimIn('not json'), isNull);
-      expect(
-        pendingClaimIn('{"pending_claim":{"tx_hex":"aa","txid":"bb"}}'),
-        isNull,
-      );
+      expect(refused.failedBroadcasts, 1);
+      expect(refused.txHex, _claim.txHex);
+      expect(refused.txid, _claim.txid);
+      expect(refused.feeSat, _claim.feeSat);
+      expect(refused.address, _claim.address);
     });
   });
 }

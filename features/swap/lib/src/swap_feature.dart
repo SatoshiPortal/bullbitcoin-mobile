@@ -58,6 +58,8 @@ import 'domain/usecases/get_swap_server_usecase.dart';
 import 'domain/usecases/set_swap_exchange_fallback_usecase.dart';
 import 'domain/usecases/set_swap_route_override_usecase.dart';
 import 'domain/usecases/set_swap_server_usecase.dart';
+import 'domain/usecases/get_zero_conf_policy_usecase.dart';
+import 'domain/usecases/set_zero_conf_policy_usecase.dart';
 import 'presentation/swap_settings_cubit.dart';
 import 'presentation/swap_restore_cubit.dart';
 import 'presentation/swap_rescue_cubit.dart';
@@ -223,6 +225,7 @@ abstract interface class SwapFeature implements SwapActivity {
         swaps,
         swaps,
         swaps.boltz,
+        zeroConf: swaps,
         createAutoSwapSettings: createAutoSwapSettings,
       ),
     ];
@@ -414,6 +417,7 @@ GoRoute swapSettingsRoute(
   SwapRouting routing,
   SwapServerSettings servers,
   BoltzSwaps boltz, {
+  required ZeroConfPolicySettings zeroConf,
   required AutoSwapSettingsCubit Function() createAutoSwapSettings,
 }) => GoRoute(
   name: _settingsRoute,
@@ -431,6 +435,8 @@ GoRoute swapSettingsRoute(
           getSwapServerUsecase: GetSwapServerUsecase(servers),
           setSwapServerUsecase: SetSwapServerUsecase(servers),
           checkSwapServerUsecase: CheckSwapServerUsecase(boltz),
+          getZeroConfPolicyUsecase: GetZeroConfPolicyUsecase(zeroConf),
+          setZeroConfPolicyUsecase: SetZeroConfPolicyUsecase(zeroConf),
         )..load(),
       ),
     ],

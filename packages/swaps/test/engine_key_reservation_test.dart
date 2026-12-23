@@ -143,6 +143,7 @@ void main() {
               fingerprint: 'test-root',
             ),
           ],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async =>
               throw StateError('The real stored key must be reused'),
         );

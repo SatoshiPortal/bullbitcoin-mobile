@@ -4010,6 +4010,8 @@ fn wire__boltz__api__btc_ln__btc_ln_swap_claim_impl(
     out_address: impl CstDecode<String>,
     miner_fee: impl CstDecode<crate::api::simple::TxFee>,
     try_cooperate: impl CstDecode<bool>,
+    preimage_sent: impl CstDecode<bool>,
+    accept_zero_conf: impl CstDecode<bool>,
     electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
@@ -4023,6 +4025,8 @@ fn wire__boltz__api__btc_ln__btc_ln_swap_claim_impl(
             let api_out_address = out_address.cst_decode();
             let api_miner_fee = miner_fee.cst_decode();
             let api_try_cooperate = try_cooperate.cst_decode();
+            let api_preimage_sent = preimage_sent.cst_decode();
+            let api_accept_zero_conf = accept_zero_conf.cst_decode();
             let api_electrum_settings = electrum_settings.cst_decode();
             move |context| async move {
                 transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
@@ -4032,6 +4036,8 @@ fn wire__boltz__api__btc_ln__btc_ln_swap_claim_impl(
                             api_out_address,
                             api_miner_fee.into(),
                             api_try_cooperate,
+                            api_preimage_sent,
+                            api_accept_zero_conf,
                             api_electrum_settings,
                         )
                         .await?;
@@ -4566,6 +4572,8 @@ fn wire__boltz__api__chain_swap__chain_swap_claim_impl(
     out_address: impl CstDecode<String>,
     miner_fee: impl CstDecode<crate::api::simple::TxFee>,
     try_cooperate: impl CstDecode<bool>,
+    preimage_sent: impl CstDecode<bool>,
+    accept_zero_conf: impl CstDecode<bool>,
     btc_electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
     lbtc_electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
 ) {
@@ -4580,6 +4588,8 @@ fn wire__boltz__api__chain_swap__chain_swap_claim_impl(
             let api_out_address = out_address.cst_decode();
             let api_miner_fee = miner_fee.cst_decode();
             let api_try_cooperate = try_cooperate.cst_decode();
+            let api_preimage_sent = preimage_sent.cst_decode();
+            let api_accept_zero_conf = accept_zero_conf.cst_decode();
             let api_btc_electrum_settings = btc_electrum_settings.cst_decode();
             let api_lbtc_electrum_settings = lbtc_electrum_settings.cst_decode();
             move |context| async move {
@@ -4590,6 +4600,8 @@ fn wire__boltz__api__chain_swap__chain_swap_claim_impl(
                             api_out_address,
                             api_miner_fee.into(),
                             api_try_cooperate,
+                            api_preimage_sent,
+                            api_accept_zero_conf,
                             api_btc_electrum_settings,
                             api_lbtc_electrum_settings,
                         )
@@ -5948,6 +5960,8 @@ fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim_impl(
     out_address: impl CstDecode<String>,
     miner_fee: impl CstDecode<crate::api::simple::TxFee>,
     try_cooperate: impl CstDecode<bool>,
+    preimage_sent: impl CstDecode<bool>,
+    accept_zero_conf: impl CstDecode<bool>,
     electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
@@ -5961,6 +5975,8 @@ fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim_impl(
             let api_out_address = out_address.cst_decode();
             let api_miner_fee = miner_fee.cst_decode();
             let api_try_cooperate = try_cooperate.cst_decode();
+            let api_preimage_sent = preimage_sent.cst_decode();
+            let api_accept_zero_conf = accept_zero_conf.cst_decode();
             let api_electrum_settings = electrum_settings.cst_decode();
             move |context| async move {
                 transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
@@ -5970,6 +5986,8 @@ fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim_impl(
                             api_out_address,
                             api_miner_fee.into(),
                             api_try_cooperate,
+                            api_preimage_sent,
+                            api_accept_zero_conf,
                             api_electrum_settings,
                         )
                         .await?;
@@ -7471,7 +7489,6 @@ const _: fn() = || {
         let _: String = BtcLnSwap.electrum_url;
         let _: String = BtcLnSwap.boltz_url;
         let _: Option<String> = BtcLnSwap.referral_id;
-        let _: bool = BtcLnSwap.preimage_sent;
     }
     {
         let BtcSwapScriptStr = None::<boltz::api::types::BtcSwapScriptStr>.unwrap();
@@ -7510,7 +7527,6 @@ const _: fn() = || {
         let _: String = ChainSwap.boltz_url;
         let _: Option<String> = ChainSwap.referral_id;
         let _: String = ChainSwap.blinding_key;
-        let _: bool = ChainSwap.preimage_sent;
     }
     {
         let ChainSwapFees = None::<boltz::api::fees::ChainSwapFees>.unwrap();
@@ -7605,7 +7621,6 @@ const _: fn() = || {
         let _: String = LbtcLnSwap.electrum_url;
         let _: String = LbtcLnSwap.boltz_url;
         let _: Option<String> = LbtcLnSwap.referral_id;
-        let _: bool = LbtcLnSwap.preimage_sent;
     }
     {
         let Lnurl = None::<boltz::api::lnurl::Lnurl>.unwrap();
@@ -8496,7 +8511,6 @@ impl SseDecode for boltz::api::btc_ln::BtcLnSwap {
         let mut var_electrumUrl = <String>::sse_decode(deserializer);
         let mut var_boltzUrl = <String>::sse_decode(deserializer);
         let mut var_referralId = <Option<String>>::sse_decode(deserializer);
-        let mut var_preimageSent = <bool>::sse_decode(deserializer);
         return boltz::api::btc_ln::BtcLnSwap {
             id: var_id,
             kind: var_kind,
@@ -8512,7 +8526,6 @@ impl SseDecode for boltz::api::btc_ln::BtcLnSwap {
             electrum_url: var_electrumUrl,
             boltz_url: var_boltzUrl,
             referral_id: var_referralId,
-            preimage_sent: var_preimageSent,
         };
     }
 }
@@ -8593,7 +8606,6 @@ impl SseDecode for boltz::api::chain_swap::ChainSwap {
         let mut var_boltzUrl = <String>::sse_decode(deserializer);
         let mut var_referralId = <Option<String>>::sse_decode(deserializer);
         let mut var_blindingKey = <String>::sse_decode(deserializer);
-        let mut var_preimageSent = <bool>::sse_decode(deserializer);
         return boltz::api::chain_swap::ChainSwap {
             id: var_id,
             network: var_network,
@@ -8613,7 +8625,6 @@ impl SseDecode for boltz::api::chain_swap::ChainSwap {
             boltz_url: var_boltzUrl,
             referral_id: var_referralId,
             blinding_key: var_blindingKey,
-            preimage_sent: var_preimageSent,
         };
     }
 }
@@ -8907,7 +8918,6 @@ impl SseDecode for boltz::api::lbtc_ln::LbtcLnSwap {
         let mut var_electrumUrl = <String>::sse_decode(deserializer);
         let mut var_boltzUrl = <String>::sse_decode(deserializer);
         let mut var_referralId = <Option<String>>::sse_decode(deserializer);
-        let mut var_preimageSent = <bool>::sse_decode(deserializer);
         return boltz::api::lbtc_ln::LbtcLnSwap {
             id: var_id,
             kind: var_kind,
@@ -8924,7 +8934,6 @@ impl SseDecode for boltz::api::lbtc_ln::LbtcLnSwap {
             electrum_url: var_electrumUrl,
             boltz_url: var_boltzUrl,
             referral_id: var_referralId,
-            preimage_sent: var_preimageSent,
         };
     }
 }
@@ -10900,7 +10909,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<boltz::api::btc_ln::BtcLnSwap>
             self.0.electrum_url.into_into_dart().into_dart(),
             self.0.boltz_url.into_into_dart().into_dart(),
             self.0.referral_id.into_into_dart().into_dart(),
-            self.0.preimage_sent.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -11012,7 +11020,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<boltz::api::chain_swap::ChainS
             self.0.boltz_url.into_into_dart().into_dart(),
             self.0.referral_id.into_into_dart().into_dart(),
             self.0.blinding_key.into_into_dart().into_dart(),
-            self.0.preimage_sent.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -11405,7 +11412,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<boltz::api::lbtc_ln::LbtcLnSwa
             self.0.electrum_url.into_into_dart().into_dart(),
             self.0.boltz_url.into_into_dart().into_dart(),
             self.0.referral_id.into_into_dart().into_dart(),
-            self.0.preimage_sent.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13214,7 +13220,6 @@ impl SseEncode for boltz::api::btc_ln::BtcLnSwap {
         <String>::sse_encode(self.electrum_url, serializer);
         <String>::sse_encode(self.boltz_url, serializer);
         <Option<String>>::sse_encode(self.referral_id, serializer);
-        <bool>::sse_encode(self.preimage_sent, serializer);
     }
 }
 
@@ -13282,7 +13287,6 @@ impl SseEncode for boltz::api::chain_swap::ChainSwap {
         <String>::sse_encode(self.boltz_url, serializer);
         <Option<String>>::sse_encode(self.referral_id, serializer);
         <String>::sse_encode(self.blinding_key, serializer);
-        <bool>::sse_encode(self.preimage_sent, serializer);
     }
 }
 
@@ -13530,7 +13534,6 @@ impl SseEncode for boltz::api::lbtc_ln::LbtcLnSwap {
         <String>::sse_encode(self.electrum_url, serializer);
         <String>::sse_encode(self.boltz_url, serializer);
         <Option<String>>::sse_encode(self.referral_id, serializer);
-        <bool>::sse_encode(self.preimage_sent, serializer);
     }
 }
 
@@ -15454,7 +15457,6 @@ mod io {
                 electrum_url: self.electrum_url.cst_decode(),
                 boltz_url: self.boltz_url.cst_decode(),
                 referral_id: self.referral_id.cst_decode(),
-                preimage_sent: self.preimage_sent.cst_decode(),
             }
         }
     }
@@ -15505,7 +15507,6 @@ mod io {
                 boltz_url: self.boltz_url.cst_decode(),
                 referral_id: self.referral_id.cst_decode(),
                 blinding_key: self.blinding_key.cst_decode(),
-                preimage_sent: self.preimage_sent.cst_decode(),
             }
         }
     }
@@ -15648,7 +15649,6 @@ mod io {
                 electrum_url: self.electrum_url.cst_decode(),
                 boltz_url: self.boltz_url.cst_decode(),
                 referral_id: self.referral_id.cst_decode(),
-                preimage_sent: self.preimage_sent.cst_decode(),
             }
         }
     }
@@ -16652,7 +16652,6 @@ mod io {
                 electrum_url: core::ptr::null_mut(),
                 boltz_url: core::ptr::null_mut(),
                 referral_id: core::ptr::null_mut(),
-                preimage_sent: Default::default(),
             }
         }
     }
@@ -16715,7 +16714,6 @@ mod io {
                 boltz_url: core::ptr::null_mut(),
                 referral_id: core::ptr::null_mut(),
                 blinding_key: core::ptr::null_mut(),
-                preimage_sent: Default::default(),
             }
         }
     }
@@ -16906,7 +16904,6 @@ mod io {
                 electrum_url: core::ptr::null_mut(),
                 boltz_url: core::ptr::null_mut(),
                 referral_id: core::ptr::null_mut(),
-                preimage_sent: Default::default(),
             }
         }
     }
@@ -18682,6 +18679,8 @@ mod io {
         out_address: *mut wire_cst_list_prim_u_8_strict,
         miner_fee: *mut wire_cst_tx_fee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         electrum_settings: *mut wire_cst_electrum_settings,
     ) {
         wire__boltz__api__btc_ln__btc_ln_swap_claim_impl(
@@ -18690,6 +18689,8 @@ mod io {
             out_address,
             miner_fee,
             try_cooperate,
+            preimage_sent,
+            accept_zero_conf,
             electrum_settings,
         )
     }
@@ -18937,6 +18938,8 @@ mod io {
         out_address: *mut wire_cst_list_prim_u_8_strict,
         miner_fee: *mut wire_cst_tx_fee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         btc_electrum_settings: *mut wire_cst_electrum_settings,
         lbtc_electrum_settings: *mut wire_cst_electrum_settings,
     ) {
@@ -18946,6 +18949,8 @@ mod io {
             out_address,
             miner_fee,
             try_cooperate,
+            preimage_sent,
+            accept_zero_conf,
             btc_electrum_settings,
             lbtc_electrum_settings,
         )
@@ -19502,6 +19507,8 @@ mod io {
         out_address: *mut wire_cst_list_prim_u_8_strict,
         miner_fee: *mut wire_cst_tx_fee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         electrum_settings: *mut wire_cst_electrum_settings,
     ) {
         wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim_impl(
@@ -19510,6 +19517,8 @@ mod io {
             out_address,
             miner_fee,
             try_cooperate,
+            preimage_sent,
+            accept_zero_conf,
             electrum_settings,
         )
     }
@@ -20865,7 +20874,6 @@ mod io {
         electrum_url: *mut wire_cst_list_prim_u_8_strict,
         boltz_url: *mut wire_cst_list_prim_u_8_strict,
         referral_id: *mut wire_cst_list_prim_u_8_strict,
-        preimage_sent: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -20907,7 +20915,6 @@ mod io {
         boltz_url: *mut wire_cst_list_prim_u_8_strict,
         referral_id: *mut wire_cst_list_prim_u_8_strict,
         blinding_key: *mut wire_cst_list_prim_u_8_strict,
-        preimage_sent: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -21014,7 +21021,6 @@ mod io {
         electrum_url: *mut wire_cst_list_prim_u_8_strict,
         boltz_url: *mut wire_cst_list_prim_u_8_strict,
         referral_id: *mut wire_cst_list_prim_u_8_strict,
-        preimage_sent: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

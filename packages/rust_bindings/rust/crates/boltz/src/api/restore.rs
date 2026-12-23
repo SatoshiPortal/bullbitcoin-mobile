@@ -945,7 +945,7 @@ pub async fn restored_server_lockup_amount(
             )
         })?;
     let master: boltz_client::util::secrets::SwapMasterKey = swap_master_key.try_into()?;
-    let options = claim_options(false, true);
+    let options = claim_options(false, true, false);
     let lockup = match entry.swap_type {
         SwapRestoreType::Submarine => return Ok(None),
         SwapRestoreType::Reverse => {

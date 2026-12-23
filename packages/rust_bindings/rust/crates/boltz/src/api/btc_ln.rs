@@ -46,11 +46,6 @@ pub struct BtcLnSwap {
     pub electrum_url: String,
     pub boltz_url: String,
     pub referral_id: Option<String>,
-    /// Set once the preimage may have left the device: a claim was signed, or
-    /// a cooperative claim failed after the preimage went to Boltz. From then
-    /// on the swap is only claimed on the script path, also after the timeout.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub preimage_sent: bool,
 }
 impl BtcLnSwap {
     /// Convert instance to a JSON string.
@@ -139,7 +134,6 @@ impl BtcLnSwap {
             out_amount,
             expected_onchain_amount,
             referral_id: Some(referral_id.unwrap_or_default()),
-            preimage_sent: false,
         }
     }
 
@@ -357,6 +351,8 @@ impl BtcLnSwap {
         out_address: String,
         miner_fee: TxFee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ClaimTx, BoltzError> {
         let fee = miner_fee.checked()?;
@@ -373,18 +369,18 @@ impl BtcLnSwap {
             bitcoin_chain_client(self.bitcoin_chain()?, electrum_settings, &self.electrum_url)?;
         let boltz_client = self.boltz_client();
         let swap = ReverseSwap::from_script(SwapScript::from_bitcoin(self.script()?), &self.id)?;
-        let cooperative = try_cooperate && !self.preimage_sent;
+        let cooperative = try_cooperate && !preimage_sent;
         let lockup = swap
             .verify_server_lockup(
                 &chain_client,
                 expected_amount,
-                &claim_options(cooperative, self.preimage_sent),
+                &claim_options(cooperative, preimage_sent, accept_zero_conf),
             )
             .await?;
         let keys: Keypair = self.keys.clone().try_into()?;
         let preimage: Preimage = self.preimage.clone().try_into()?;
-        let (tx, preimage_sent) =
-            claim_with_script_path_retry(cooperative, self.preimage_sent, |options| {
+        let (tx, sent) =
+            claim_with_script_path_retry(cooperative, preimage_sent, accept_zero_conf, |options| {
                 let (swap, lockup, keys, preimage) = (&swap, &lockup, &keys, &preimage);
                 let (chain_client, boltz_client, out_address) =
                     (&chain_client, &boltz_client, &out_address);
@@ -409,7 +405,7 @@ impl BtcLnSwap {
             tx_hex: tx_hex(&tx),
             txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
-            preimage_sent: preimage_sent || self.preimage_sent,
+            preimage_sent: sent || preimage_sent,
         })
     }
     /// Used to refund a failed submarine swap.
@@ -606,42 +602,17 @@ mod tests {
     #[tokio::test]
     async fn a_claim_without_an_expected_amount_is_refused_before_any_network_call() {
         let error = reverse_swap()
-            .claim(String::new(), TxFee::Absolute(100), true, None)
+            .claim(
+                String::new(),
+                TxFee::Absolute(100),
+                true,
+                false,
+                false,
+                None,
+            )
             .await
             .unwrap_err();
 
         assert_eq!(error.kind, "MissingExpectedAmount");
-    }
-
-    #[test]
-    fn the_preimage_sent_flag_round_trips_and_defaults_to_false() {
-        let swap = reverse_swap();
-        let json = swap.to_json().unwrap();
-        assert!(!json.contains("preimage_sent"));
-        assert!(!BtcLnSwap::from_json(&json).unwrap().preimage_sent);
-
-        let flagged = BtcLnSwap {
-            preimage_sent: true,
-            ..swap
-        };
-        let json = flagged.to_json().unwrap();
-        assert!(BtcLnSwap::from_json(&json).unwrap().preimage_sent);
-    }
-
-    #[test]
-    fn a_stored_signed_claim_does_not_stop_the_swap_from_loading() {
-        let mut blob: serde_json::Value =
-            serde_json::from_str(&reverse_swap().to_json().unwrap()).unwrap();
-        blob["preimage_sent"] = serde_json::Value::Bool(true);
-        blob["pending_claim"] = serde_json::json!({
-            "tx_hex": "aa",
-            "txid": "bb",
-            "fee_sat": 200,
-            "address": "bc1qclaim",
-        });
-
-        let swap = BtcLnSwap::from_json(&blob.to_string()).unwrap();
-
-        assert!(swap.preimage_sent);
     }
 }

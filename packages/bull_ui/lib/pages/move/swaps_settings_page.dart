@@ -32,6 +32,8 @@ class SwapsSettingsPage extends StatelessWidget {
   final SwapSettingToggle fallback;
   final SwapSettingChoice? providerOverride;
   final SwapSettingAction? server;
+  final String? zeroConfHeading;
+  final List<SwapSettingToggle> zeroConf;
   final String recoveryHeading;
   final SwapSettingAction recovery;
 
@@ -47,6 +49,8 @@ class SwapsSettingsPage extends StatelessWidget {
     required this.fallback,
     this.providerOverride,
     this.server,
+    this.zeroConfHeading,
+    this.zeroConf = const [],
     required this.recoveryHeading,
     required this.recovery,
   });
@@ -83,6 +87,12 @@ class SwapsSettingsPage extends StatelessWidget {
         if (server case final server?)
           _ActionRow(icon: Icons.dns_outlined, action: server),
         const Gap(BullSpacing.lg),
+        if (zeroConfHeading case final heading? when zeroConf.isNotEmpty) ...[
+          _SectionHeading(heading),
+          for (final toggle in zeroConf)
+            _ToggleRow(icon: Icons.bolt_outlined, toggle: toggle),
+          const Gap(BullSpacing.lg),
+        ],
         _SectionHeading(recoveryHeading),
         _ActionRow(icon: Icons.restore, action: recovery),
       ],

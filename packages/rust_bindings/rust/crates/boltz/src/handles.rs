@@ -13,13 +13,6 @@ use boltz_client::{
 use crate::api::{error::BoltzError, types::ElectrumSettings};
 use crate::util::get_electrum_configs;
 
-/// Liquid lockups are claimed unconfirmed, Bitcoin lockups only once
-/// confirmed: the app's claim policy (`swap_status_mapper.dart`).
-const ZERO_CONF: ZeroConfGuard = ZeroConfGuard {
-    bitcoin: false,
-    liquid: true,
-};
-
 pub(crate) fn bitcoin_client(
     chain: BitcoinChain,
     electrum_settings: Option<ElectrumSettings>,
@@ -79,10 +72,20 @@ pub(crate) fn liquid_chain_client(
 /// Claim options. Once the preimage went to Boltz, a claim at or after the
 /// lockup timeout still races Boltz's refund: holding it back would leave the
 /// lockup to Boltz while it can also settle with the preimage.
-pub(crate) fn claim_options(cooperative: bool, preimage_sent: bool) -> TransactionOptions {
+///
+/// `accept_zero_conf` is the user's choice for the chain this swap's lockup
+/// is on: an unconfirmed lockup is claimed only when it is set.
+pub(crate) fn claim_options(
+    cooperative: bool,
+    preimage_sent: bool,
+    accept_zero_conf: bool,
+) -> TransactionOptions {
     TransactionOptions::default()
         .with_cooperative(cooperative)
-        .with_zero_conf(ZERO_CONF)
+        .with_zero_conf(ZeroConfGuard {
+            bitcoin: accept_zero_conf,
+            liquid: accept_zero_conf,
+        })
         .with_claim_after_timeout(preimage_sent)
 }
 
@@ -135,19 +138,21 @@ pub(crate) fn tx_hex(tx: &BtcLikeTransaction) -> String {
 pub(crate) async fn claim_with_script_path_retry<F, Fut>(
     cooperative: bool,
     preimage_sent: bool,
+    accept_zero_conf: bool,
     claim: F,
 ) -> Result<(BtcLikeTransaction, bool), BoltzError>
 where
     F: Fn(TransactionOptions) -> Fut,
     Fut: std::future::Future<Output = Result<BtcLikeTransaction, Error>>,
 {
-    match claim(claim_options(cooperative, preimage_sent)).await {
+    match claim(claim_options(cooperative, preimage_sent, accept_zero_conf)).await {
         Ok(tx) => Ok((tx, true)),
-        Err(Error::PreimageSent(_)) if cooperative => match claim(claim_options(false, true)).await
-        {
-            Ok(tx) => Ok((tx, true)),
-            Err(retry) => Err(Error::PreimageSent(Box::new(retry)).into()),
-        },
+        Err(Error::PreimageSent(_)) if cooperative => {
+            match claim(claim_options(false, true, accept_zero_conf)).await {
+                Ok(tx) => Ok((tx, true)),
+                Err(retry) => Err(Error::PreimageSent(Box::new(retry)).into()),
+            }
+        }
         Err(error) => Err(error.into()),
     }
 }
@@ -196,17 +201,50 @@ mod tests {
     async fn every_signed_claim_reports_the_preimage_sent() {
         for cooperative in [true, false] {
             let (_, preimage_sent) =
-                claim_with_script_path_retry(cooperative, false, |_| async { Ok(empty_tx()) })
-                    .await
-                    .unwrap();
+                claim_with_script_path_retry(cooperative, false, false, |_| async {
+                    Ok(empty_tx())
+                })
+                .await
+                .unwrap();
             assert!(preimage_sent);
+        }
+    }
+
+    #[test]
+    fn an_unconfirmed_lockup_is_claimed_only_when_the_user_accepts_it() {
+        let accepted = format!("{:?}", claim_options(true, false, true));
+        assert!(accepted.contains("bitcoin: true") && accepted.contains("liquid: true"));
+
+        let refused = format!("{:?}", claim_options(true, false, false));
+        assert!(refused.contains("bitcoin: false") && refused.contains("liquid: false"));
+    }
+
+    #[tokio::test]
+    async fn the_script_path_retry_keeps_the_zero_conf_choice() {
+        for accept in [true, false] {
+            let seen = std::sync::Mutex::new(Vec::new());
+            claim_with_script_path_retry(true, false, accept, |options| {
+                let text = format!("{options:?}");
+                seen.lock().unwrap().push(text.contains("liquid: true"));
+                let first = seen.lock().unwrap().len() == 1;
+                async move {
+                    if first {
+                        Err(Error::PreimageSent(Box::new(Error::HTTP("x".into()))))
+                    } else {
+                        Ok(empty_tx())
+                    }
+                }
+            })
+            .await
+            .unwrap();
+            assert_eq!(*seen.lock().unwrap(), vec![accept, accept]);
         }
     }
 
     #[tokio::test]
     async fn preimage_sent_retries_once_on_the_script_path() {
         let calls = AtomicUsize::new(0);
-        let (_, preimage_sent) = claim_with_script_path_retry(true, false, |options| {
+        let (_, preimage_sent) = claim_with_script_path_retry(true, false, false, |options| {
             let call = calls.fetch_add(1, Ordering::SeqCst);
             let cooperative = format!("{options:?}").contains("cooperative: true");
             async move {
@@ -225,7 +263,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_failed_script_path_retry_still_reports_preimage_sent() {
-        let error = claim_with_script_path_retry(true, false, |options| {
+        let error = claim_with_script_path_retry(true, false, false, |options| {
             let cooperative = format!("{options:?}").contains("cooperative: true");
             async move {
                 if cooperative {
@@ -244,7 +282,7 @@ mod tests {
     #[tokio::test]
     async fn other_cooperative_errors_are_not_retried() {
         let calls = AtomicUsize::new(0);
-        let error = claim_with_script_path_retry(true, false, |_| {
+        let error = claim_with_script_path_retry(true, false, false, |_| {
             calls.fetch_add(1, Ordering::SeqCst);
             async { Err(Error::LockupNotConfirmed) }
         })
@@ -257,7 +295,7 @@ mod tests {
     #[tokio::test]
     async fn a_script_path_claim_runs_once() {
         let calls = AtomicUsize::new(0);
-        let error = claim_with_script_path_retry(false, false, |_| {
+        let error = claim_with_script_path_retry(false, false, false, |_| {
             calls.fetch_add(1, Ordering::SeqCst);
             async { Err(Error::PreimageSent(Box::new(Error::HTTP("x".into())))) }
         })

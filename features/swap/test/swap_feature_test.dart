@@ -23,6 +23,19 @@ class _MockSwapServerSettings extends Mock implements SwapServerSettings {}
 
 class _MockBoltzSwaps extends Mock implements BoltzSwaps {}
 
+class _DefaultZeroConf implements ZeroConfPolicySettings {
+  @override
+  Future<Result<ZeroConfPolicy, SwapsFailure>> readZeroConf({
+    required NetworkEnv environment,
+  }) async => const Ok(ZeroConfPolicy());
+
+  @override
+  Future<Result<void, SwapsFailure>> saveZeroConf(
+    ZeroConfPolicy policy, {
+    required NetworkEnv environment,
+  }) async => const Ok(null);
+}
+
 class _MockLoadAutoSwapSettings extends Mock
     implements LoadAutoswapSettingsUsecase {}
 
@@ -94,6 +107,7 @@ void main() {
         routing,
         servers,
         _MockBoltzSwaps(),
+        zeroConf: _DefaultZeroConf(),
         createAutoSwapSettings: () => AutoSwapSettingsCubit(
           loadAutoswapSettingsUsecase: load,
           saveAutoswapSettingsUsecase: _MockSaveAutoSwapSettings(),
@@ -211,6 +225,7 @@ void main() {
           routing,
           servers,
           _MockBoltzSwaps(),
+          zeroConf: _DefaultZeroConf(),
           createAutoSwapSettings: () => AutoSwapSettingsCubit(
             loadAutoswapSettingsUsecase: load,
             saveAutoswapSettingsUsecase: save,

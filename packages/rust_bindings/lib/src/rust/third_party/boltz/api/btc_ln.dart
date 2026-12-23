@@ -30,11 +30,6 @@ class BtcLnSwap {
   final String boltzUrl;
   final String? referralId;
 
-  /// Set once the preimage may have left the device: a claim was signed, or
-  /// a cooperative claim failed after the preimage went to Boltz. From then
-  /// on the swap is only claimed on the script path, also after the timeout.
-  final bool preimageSent;
-
   const BtcLnSwap({
     required this.id,
     required this.kind,
@@ -50,7 +45,6 @@ class BtcLnSwap {
     required this.electrumUrl,
     required this.boltzUrl,
     this.referralId,
-    required this.preimageSent,
   });
 
   /// Broadcast using boltz's electrum server
@@ -77,12 +71,16 @@ class BtcLnSwap {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? electrumSettings,
   }) => BullSdk.instance.api.boltzApiBtcLnBtcLnSwapClaim(
     that: this,
     outAddress: outAddress,
     minerFee: minerFee,
     tryCooperate: tryCooperate,
+    preimageSent: preimageSent,
+    acceptZeroConf: acceptZeroConf,
     electrumSettings: electrumSettings,
   );
 
@@ -242,8 +240,7 @@ class BtcLnSwap {
       expectedOnchainAmount.hashCode ^
       electrumUrl.hashCode ^
       boltzUrl.hashCode ^
-      referralId.hashCode ^
-      preimageSent.hashCode;
+      referralId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -263,6 +260,5 @@ class BtcLnSwap {
           expectedOnchainAmount == other.expectedOnchainAmount &&
           electrumUrl == other.electrumUrl &&
           boltzUrl == other.boltzUrl &&
-          referralId == other.referralId &&
-          preimageSent == other.preimageSent;
+          referralId == other.referralId;
 }

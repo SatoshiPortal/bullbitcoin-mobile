@@ -1,6 +1,7 @@
 import 'package:rust_bindings/rust_bindings.dart';
 import 'package:swaps/swaps.dart' as swaps;
 import 'package:swaps/src/data/swap_integrations.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -104,6 +105,7 @@ void main() {
             required environment,
           }) async => throw StateError('No fee operation'),
           wallets: ({required environment}) async => const [],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async =>
               throw StateError('Existing key must not be rederived'),
         );

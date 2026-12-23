@@ -13,6 +13,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/src/data/boltz_api.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
@@ -227,7 +228,7 @@ BoltzDatasource _datasource(_Rows rows) => BoltzDatasource(
   ),
   webSocketFactory: (url, {headers, onDone, onError}) =>
       throw StateError('Websocket must stay off'),
-);
+)..zeroConf = () async => const ZeroConfPolicy();
 
 void _flush(FakeAsync clock) {
   clock.flushMicrotasks();

@@ -268,5 +268,14 @@
   "swapSettingsRouting": "Enrutamiento",
   "swapSettingsProviderOverride": "Forzar proveedor",
   "swapSettingsRecovery": "Recuperación",
-  "swapSettingsRecover": "Recuperar un intercambio"
+  "swapSettingsRecover": "Recuperar un intercambio",
+  "swapSettingsZeroConfHeading": "Intercambios sin confirmar",
+  "swapSettingsZeroConfLiquidLabel": "Aceptar pagos Liquid sin confirmar",
+  "swapSettingsZeroConfLiquidDescription": "Completar un intercambio a Liquid en cuanto se vea el pago del proveedor, sin esperar a que se confirme.",
+  "swapSettingsZeroConfBitcoinLabel": "Aceptar pagos Bitcoin sin confirmar",
+  "swapSettingsZeroConfBitcoinDescription": "Completar un intercambio a Bitcoin en cuanto se vea el pago del proveedor, sin esperar a que se confirme.",
+  "swapSettingsZeroConfWarningTitle": "¿Aceptar pagos sin confirmar?",
+  "swapSettingsZeroConfWarningMessage": "Tu intercambio se completa antes de que se confirme el pago del proveedor. Hasta que se confirme, ese pago aún puede ser reemplazado y podrías perder los fondos del intercambio.",
+  "swapSettingsZeroConfWarningConfirm": "Aceptar el riesgo",
+  "swapSettingsZeroConfWarningCancel": "Dejar desactivado"
 }

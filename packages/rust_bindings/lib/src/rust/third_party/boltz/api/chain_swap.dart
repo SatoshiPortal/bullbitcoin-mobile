@@ -35,11 +35,6 @@ class ChainSwap {
   final String? referralId;
   final String blindingKey;
 
-  /// Set once the preimage may have left the device: a claim was signed, or
-  /// a cooperative claim failed after the preimage went to Boltz. From then
-  /// on the swap is only claimed on the script path, also after the timeout.
-  final bool preimageSent;
-
   const ChainSwap({
     required this.id,
     required this.network,
@@ -59,7 +54,6 @@ class ChainSwap {
     required this.boltzUrl,
     this.referralId,
     required this.blindingKey,
-    required this.preimageSent,
   });
 
   /// Broadcast a signed transaction using boltz's electrum server
@@ -93,6 +87,8 @@ class ChainSwap {
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   }) => BullSdk.instance.api.boltzApiChainSwapChainSwapClaim(
@@ -100,6 +96,8 @@ class ChainSwap {
     outAddress: outAddress,
     minerFee: minerFee,
     tryCooperate: tryCooperate,
+    preimageSent: preimageSent,
+    acceptZeroConf: acceptZeroConf,
     btcElectrumSettings: btcElectrumSettings,
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
@@ -264,8 +262,7 @@ class ChainSwap {
       lbtcElectrumUrl.hashCode ^
       boltzUrl.hashCode ^
       referralId.hashCode ^
-      blindingKey.hashCode ^
-      preimageSent.hashCode;
+      blindingKey.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -289,6 +286,5 @@ class ChainSwap {
           lbtcElectrumUrl == other.lbtcElectrumUrl &&
           boltzUrl == other.boltzUrl &&
           referralId == other.referralId &&
-          blindingKey == other.blindingKey &&
-          preimageSent == other.preimageSent;
+          blindingKey == other.blindingKey;
 }

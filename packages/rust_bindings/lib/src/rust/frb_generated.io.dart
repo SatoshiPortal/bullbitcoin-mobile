@@ -2549,7 +2549,6 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.electrum_url = cst_encode_String(apiObj.electrumUrl);
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
-    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -2620,7 +2619,6 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
     wireObj.blinding_key = cst_encode_String(apiObj.blindingKey);
-    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -2762,7 +2760,6 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     wireObj.electrum_url = cst_encode_String(apiObj.electrumUrl);
     wireObj.boltz_url = cst_encode_String(apiObj.boltzUrl);
     wireObj.referral_id = cst_encode_opt_String(apiObj.referralId);
-    wireObj.preimage_sent = cst_encode_bool(apiObj.preimageSent);
   }
 
   @protected
@@ -6443,6 +6440,8 @@ class BullSdkWire implements BaseWire {
     ffi.Pointer<wire_cst_list_prim_u_8_strict> out_address,
     ffi.Pointer<wire_cst_tx_fee> miner_fee,
     bool try_cooperate,
+    bool preimage_sent,
+    bool accept_zero_conf,
     ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
   ) {
     return _wire__boltz__api__btc_ln__btc_ln_swap_claim(
@@ -6451,6 +6450,8 @@ class BullSdkWire implements BaseWire {
       out_address,
       miner_fee,
       try_cooperate,
+      preimage_sent,
+      accept_zero_conf,
       electrum_settings,
     );
   }
@@ -6464,6 +6465,8 @@ class BullSdkWire implements BaseWire {
             ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             ffi.Pointer<wire_cst_tx_fee>,
             ffi.Bool,
+            ffi.Bool,
+            ffi.Bool,
             ffi.Pointer<wire_cst_electrum_settings>,
           )
         >
@@ -6476,6 +6479,8 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_btc_ln_swap>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_tx_fee>,
+              bool,
+              bool,
               bool,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
@@ -6989,6 +6994,8 @@ class BullSdkWire implements BaseWire {
     ffi.Pointer<wire_cst_list_prim_u_8_strict> out_address,
     ffi.Pointer<wire_cst_tx_fee> miner_fee,
     bool try_cooperate,
+    bool preimage_sent,
+    bool accept_zero_conf,
     ffi.Pointer<wire_cst_electrum_settings> btc_electrum_settings,
     ffi.Pointer<wire_cst_electrum_settings> lbtc_electrum_settings,
   ) {
@@ -6998,6 +7005,8 @@ class BullSdkWire implements BaseWire {
       out_address,
       miner_fee,
       try_cooperate,
+      preimage_sent,
+      accept_zero_conf,
       btc_electrum_settings,
       lbtc_electrum_settings,
     );
@@ -7012,6 +7021,8 @@ class BullSdkWire implements BaseWire {
             ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             ffi.Pointer<wire_cst_tx_fee>,
             ffi.Bool,
+            ffi.Bool,
+            ffi.Bool,
             ffi.Pointer<wire_cst_electrum_settings>,
             ffi.Pointer<wire_cst_electrum_settings>,
           )
@@ -7025,6 +7036,8 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_chain_swap>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_tx_fee>,
+              bool,
+              bool,
               bool,
               ffi.Pointer<wire_cst_electrum_settings>,
               ffi.Pointer<wire_cst_electrum_settings>,
@@ -7688,6 +7701,8 @@ class BullSdkWire implements BaseWire {
     ffi.Pointer<wire_cst_list_prim_u_8_strict> out_address,
     ffi.Pointer<wire_cst_tx_fee> miner_fee,
     bool try_cooperate,
+    bool preimage_sent,
+    bool accept_zero_conf,
     ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
   ) {
     return _wire__boltz__api__lbtc_ln__lbtc_ln_swap_claim(
@@ -7696,6 +7711,8 @@ class BullSdkWire implements BaseWire {
       out_address,
       miner_fee,
       try_cooperate,
+      preimage_sent,
+      accept_zero_conf,
       electrum_settings,
     );
   }
@@ -7709,6 +7726,8 @@ class BullSdkWire implements BaseWire {
             ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             ffi.Pointer<wire_cst_tx_fee>,
             ffi.Bool,
+            ffi.Bool,
+            ffi.Bool,
             ffi.Pointer<wire_cst_electrum_settings>,
           )
         >
@@ -7721,6 +7740,8 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_lbtc_ln_swap>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_tx_fee>,
+              bool,
+              bool,
               bool,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
@@ -12424,9 +12445,6 @@ final class wire_cst_btc_ln_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
-
-  @ffi.Bool()
-  external bool preimage_sent;
 }
 
 final class wire_cst_btc_swap_script_str extends ffi.Struct {
@@ -12516,9 +12534,6 @@ final class wire_cst_chain_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> blinding_key;
-
-  @ffi.Bool()
-  external bool preimage_sent;
 }
 
 final class wire_cst_chain_swap_fees extends ffi.Struct {
@@ -12812,9 +12827,6 @@ final class wire_cst_lbtc_ln_swap extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> boltz_url;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> referral_id;
-
-  @ffi.Bool()
-  external bool preimage_sent;
 }
 
 final class wire_cst_list_String extends ffi.Struct {

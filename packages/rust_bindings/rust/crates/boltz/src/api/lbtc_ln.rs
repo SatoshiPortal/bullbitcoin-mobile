@@ -46,11 +46,6 @@ pub struct LbtcLnSwap {
     pub electrum_url: String,
     pub boltz_url: String,
     pub referral_id: Option<String>,
-    /// Set once the preimage may have left the device: a claim was signed, or
-    /// a cooperative claim failed after the preimage went to Boltz. From then
-    /// on the swap is only claimed on the script path, also after the timeout.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub preimage_sent: bool,
 }
 
 impl LbtcLnSwap {
@@ -144,7 +139,6 @@ impl LbtcLnSwap {
             blinding_key,
             script_address: out_address,
             referral_id: Some(referral_id.unwrap_or_default()),
-            preimage_sent: false,
         }
     }
 
@@ -366,6 +360,8 @@ impl LbtcLnSwap {
         out_address: String,
         miner_fee: TxFee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ClaimTx, BoltzError> {
         let fee = miner_fee.checked()?;
@@ -382,18 +378,18 @@ impl LbtcLnSwap {
             liquid_chain_client(self.liquid_chain()?, electrum_settings, &self.electrum_url)?;
         let boltz_client = self.boltz_client();
         let swap = ReverseSwap::from_script(SwapScript::from_liquid(self.script()?), &self.id)?;
-        let cooperative = try_cooperate && !self.preimage_sent;
+        let cooperative = try_cooperate && !preimage_sent;
         let lockup = swap
             .verify_server_lockup(
                 &chain_client,
                 expected_amount,
-                &claim_options(cooperative, self.preimage_sent),
+                &claim_options(cooperative, preimage_sent, accept_zero_conf),
             )
             .await?;
         let keys: Keypair = self.keys.clone().try_into()?;
         let preimage: Preimage = self.preimage.clone().try_into()?;
-        let (tx, preimage_sent) =
-            claim_with_script_path_retry(cooperative, self.preimage_sent, |options| {
+        let (tx, sent) =
+            claim_with_script_path_retry(cooperative, preimage_sent, accept_zero_conf, |options| {
                 let (swap, lockup, keys, preimage) = (&swap, &lockup, &keys, &preimage);
                 let (chain_client, boltz_client, out_address) =
                     (&chain_client, &boltz_client, &out_address);
@@ -418,7 +414,7 @@ impl LbtcLnSwap {
             tx_hex: tx_hex(&tx),
             txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
-            preimage_sent: preimage_sent || self.preimage_sent,
+            preimage_sent: sent || preimage_sent,
         })
     }
     /// Used to refund a failed submarine swap.
@@ -581,11 +577,9 @@ mod tests {
         // ...existing code...
     }
 
-    const STORED_SWAP: &str = r#"{"id":"U36attpPqMUo","kind":"Submarine","network":"Liquid","keys":{"secret_key":"5207026dc10ed9e698a210fa33eda0593cc33e02ef9179627c87717b11db70ed","public_key":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542"},"key_index":12,"preimage":{"value":"","sha256":"b2e3a7b04d8da12d66d7675e8b49cd9eb0aacb678906ae6041c841afdad18afa","hash160":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9"},"swap_script":{"swap_type":"Submarine","funding_addrs":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","hashlock":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9","receiver_pubkey":"02b4a11c513f485248cd0f631c582a17cc368b971d6fffa697702b8142a5b7975b","locktime":3343910,"sender_pubkey":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","side":null},"invoice":"lnbc10u1pnle5gcpp5kt360vzd3ksj6ekhva0gkjwdn6c24jm83yr2uczpepq6lkk33taqhp5pk24lyjep93uz92uxpc7c3d8s58q5g0xr66fpja5xg7zrq47sf2qcqzzsxqyz5vqsp5wc4yxlh83cnm0zc4w64lren8hmn59jq7jmc9m2m6wcsveumpxvvq9qxpqysgqw58qkad47xdmnca3c4elk9eex9smhk36x768u7zrld5kmwzmaf29ad45503fhkdacc8dnnf00ph6qzwuprwsf7uud83safs5adux8scpv9kkjf","out_amount":1020,"script_address":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","electrum_url":"les.bullbitcoin.com:995","boltz_url":"https://api.boltz.exchange/v2","referral_id":""}"#;
-
     #[test]
     fn test_lbtc_ln_swap_from_json() {
-        let json_str: &str = STORED_SWAP;
+        let json_str: &str = r#"{"id":"U36attpPqMUo","kind":"Submarine","network":"Liquid","keys":{"secret_key":"5207026dc10ed9e698a210fa33eda0593cc33e02ef9179627c87717b11db70ed","public_key":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542"},"key_index":12,"preimage":{"value":"","sha256":"b2e3a7b04d8da12d66d7675e8b49cd9eb0aacb678906ae6041c841afdad18afa","hash160":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9"},"swap_script":{"swap_type":"Submarine","funding_addrs":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","hashlock":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9","receiver_pubkey":"02b4a11c513f485248cd0f631c582a17cc368b971d6fffa697702b8142a5b7975b","locktime":3343910,"sender_pubkey":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","side":null},"invoice":"lnbc10u1pnle5gcpp5kt360vzd3ksj6ekhva0gkjwdn6c24jm83yr2uczpepq6lkk33taqhp5pk24lyjep93uz92uxpc7c3d8s58q5g0xr66fpja5xg7zrq47sf2qcqzzsxqyz5vqsp5wc4yxlh83cnm0zc4w64lren8hmn59jq7jmc9m2m6wcsveumpxvvq9qxpqysgqw58qkad47xdmnca3c4elk9eex9smhk36x768u7zrld5kmwzmaf29ad45503fhkdacc8dnnf00ph6qzwuprwsf7uud83safs5adux8scpv9kkjf","out_amount":1020,"script_address":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","electrum_url":"les.bullbitcoin.com:995","boltz_url":"https://api.boltz.exchange/v2","referral_id":""}"#;
         let swap = LbtcLnSwap::from_json(json_str).unwrap();
         assert_eq!(swap.id, "U36attpPqMUo");
         assert_eq!(swap.expected_onchain_amount, None);
@@ -615,28 +609,13 @@ mod tests {
                 swap.script_address.clone(),
                 TxFee::Absolute(100),
                 true,
+                false,
+                false,
                 None,
             )
             .await
             .unwrap_err();
 
         assert_eq!(error.kind, "MissingExpectedAmount");
-    }
-
-    #[test]
-    fn a_stored_signed_claim_does_not_stop_the_swap_from_loading() {
-        let mut blob: serde_json::Value = serde_json::from_str(STORED_SWAP).unwrap();
-        blob["preimage_sent"] = serde_json::Value::Bool(true);
-        blob["pending_claim"] = serde_json::json!({
-            "tx_hex": "aa",
-            "txid": "bb",
-            "fee_sat": 200,
-            "address": "lq1qclaim",
-            "failed_broadcasts": 1,
-        });
-
-        let swap = LbtcLnSwap::from_json(&blob.to_string()).unwrap();
-
-        assert!(swap.preimage_sent);
     }
 }

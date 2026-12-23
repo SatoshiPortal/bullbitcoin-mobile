@@ -257,5 +257,14 @@
   "swapSettingsRouting": "Routage",
   "swapSettingsProviderOverride": "Imposer un fournisseur",
   "swapSettingsRecovery": "Récupération",
-  "swapSettingsRecover": "Récupérer un échange"
+  "swapSettingsRecover": "Récupérer un échange",
+  "swapSettingsZeroConfHeading": "Swaps non confirmés",
+  "swapSettingsZeroConfLiquidLabel": "Accepter les paiements Liquid non confirmés",
+  "swapSettingsZeroConfLiquidDescription": "Finaliser un swap vers Liquid dès que le paiement du fournisseur de swaps est visible, sans attendre sa confirmation.",
+  "swapSettingsZeroConfBitcoinLabel": "Accepter les paiements Bitcoin non confirmés",
+  "swapSettingsZeroConfBitcoinDescription": "Finaliser un swap vers Bitcoin dès que le paiement du fournisseur de swaps est visible, sans attendre sa confirmation.",
+  "swapSettingsZeroConfWarningTitle": "Accepter les paiements non confirmés ?",
+  "swapSettingsZeroConfWarningMessage": "Votre swap est finalisé avant que le paiement du fournisseur de swaps soit confirmé. Tant qu'il n'est pas confirmé, ce paiement peut encore être remplacé et vous pourriez perdre les fonds du swap.",
+  "swapSettingsZeroConfWarningConfirm": "Accepter le risque",
+  "swapSettingsZeroConfWarningCancel": "Laisser désactivé"
 }

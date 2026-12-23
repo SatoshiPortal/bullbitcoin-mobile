@@ -1,5 +1,6 @@
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 
 /// Outcome of mapping an incoming Boltz status onto the locally stored swap.
@@ -26,6 +27,7 @@ class SwapStatusMapper {
     required boltz.SwapStatus boltzStatus,
     String? transactionId,
     required DateTime now,
+    required ZeroConfPolicy zeroConf,
   }) {
     final localStatus = _localStatus(swap);
 
@@ -35,6 +37,7 @@ class SwapStatusMapper {
       boltzStatus,
       transactionId,
       now,
+      zeroConf,
     );
 
     if (updated == null) return const SwapUnchanged();
@@ -132,6 +135,7 @@ class SwapStatusMapper {
     boltz.SwapStatus boltzStatus,
     String? transactionId,
     DateTime now,
+    ZeroConfPolicy zeroConf,
   ) {
     final nowMs = now.millisecondsSinceEpoch;
 
@@ -188,10 +192,12 @@ class SwapStatusMapper {
       case boltz.SwapStatus.txnMempool:
         switch (swap) {
           case LnReceiveSwapModel():
-            // Liquid lockups are claimed 0-conf; Bitcoin waits for
-            // confirmation.
-            final claimableAtMempool =
-                swap.type == swap_entity.SwapType.lightningToLiquid.name;
+            // An unconfirmed lockup is claimable only on a chain the user
+            // accepts zero-conf on.
+            final claimableAtMempool = zeroConf.accepts(
+              isLiquid:
+                  swap.type == swap_entity.SwapType.lightningToLiquid.name,
+            );
             return swap.copyWith(
               status: claimableAtMempool
                   ? swap_entity.SwapStatus.claimable.name
@@ -307,14 +313,13 @@ class SwapStatusMapper {
       case boltz.SwapStatus.txnServerMempool:
       case boltz.SwapStatus.txnServerConfirmed:
         if (swap is! ChainSwapModel) return null;
-        // Liquid server lockups are claimed 0-conf; Bitcoin server lockups
-        // need a confirmation.
-        final receivingLiquid =
-            swap.type == swap_entity.SwapType.bitcoinToLiquid.name;
+        // An unconfirmed server lockup is claimable only on a chain the
+        // user accepts zero-conf on.
         final claimable =
             boltzStatus == boltz.SwapStatus.txnServerConfirmed ||
-            (receivingLiquid &&
-                boltzStatus == boltz.SwapStatus.txnServerMempool);
+            zeroConf.accepts(
+              isLiquid: swap.type == swap_entity.SwapType.bitcoinToLiquid.name,
+            );
         return swap.copyWith(
           status: claimable
               ? swap_entity.SwapStatus.claimable.name
