@@ -731,6 +731,7 @@ void main() {
             .thenThrow(
               BoltzApiException(
                 kind: 'HTTPStatusNotSuccess',
+                statusCode: 401,
                 message: 'HTTP Status Not Success: 401 Unauthorized, ',
               ),
             );
@@ -747,6 +748,7 @@ void main() {
             .thenThrow(
               BoltzApiException(
                 kind: 'HTTPStatusNotSuccess',
+                statusCode: 503,
                 message: 'HTTP Status Not Success: 503 Service Unavailable, ',
               ),
             );
@@ -2680,6 +2682,7 @@ void main() {
         stubCreateThrows(
           BoltzApiException(
             kind: 'HTTPStatusNotSuccess',
+            statusCode: 503,
             message: 'HTTP Status Not Success: 503, {"error":"down"}',
           ),
         );
@@ -2715,6 +2718,7 @@ void main() {
       stubCreateThrows(
         BoltzApiException(
           kind: 'HTTPStatusNotSuccess',
+          statusCode: 400,
           message:
               'HTTP Status Not Success: 400 Bad Request, '
               '{"error":"invoice expiry too short"}',

@@ -20,6 +20,7 @@ class _MockSwapWatcher extends Mock implements SwapWatcher {}
 
 BoltzApiException _status(String status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: int.parse(status.split(' ').first),
   message: 'HTTP Status Not Success: $status, {"error":"x"}',
 );
 

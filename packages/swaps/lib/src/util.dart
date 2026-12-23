@@ -320,16 +320,8 @@ class BoltzApiException implements Exception {
     required this.kind,
     required this.message,
     this.causeKind,
-    int? statusCode,
-  }) : statusCode =
-           statusCode ??
-           (kind == 'HTTPStatusNotSuccess'
-               ? int.tryParse(
-                   _statusPattern.firstMatch(message)?.group(1) ?? '',
-                 )
-               : null);
-
-  static final _statusPattern = RegExp(r'HTTP Status Not Success: (\d{3})');
+    this.statusCode,
+  });
 
   bool get preimageSent => kind == preimageSentKind;
 

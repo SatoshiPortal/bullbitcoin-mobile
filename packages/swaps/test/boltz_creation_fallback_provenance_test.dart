@@ -110,6 +110,7 @@ BoltzApiException _noAnswer() =>
 
 BoltzApiException _answered(int status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: status,
   message: 'HTTP Status Not Success: $status, {"error":"fees unavailable"}',
 );
 

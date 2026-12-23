@@ -8,6 +8,7 @@ BoltzApiException _noAnswer([String kind = 'HTTP']) =>
 
 BoltzApiException _answered(int status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: status,
   message: 'HTTP Status Not Success: $status, {"error":"quote moved"}',
 );
 
