@@ -910,6 +910,65 @@ void main() {
       },
     );
 
+    test('a signed claim that never broadcasts leaves the swap open', () async {
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 300);
+      when(
+        () => boltz.claimLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+          fee: any(named: 'fee'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer(
+        (_) async => frb.ClaimTx(
+          txHex: 'signed-hex',
+          feeSat: BigInt.from(900),
+          preimageSent: true,
+        ),
+      );
+      when(
+        () => boltz.broadcastChainSwapClaim(
+          swapId: any(named: 'swapId'),
+          signedTxHex: any(named: 'signedTxHex'),
+          broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(Exception('broadcast rejected'));
+      when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: any(named: 'isClaim'),
+        ),
+      ).thenAnswer((_) async => []);
+
+      await expectLater(
+        repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+        throwsA(isA<SwapsException>()),
+      );
+
+      expect(
+        stores.where(
+          (stored) =>
+              stored.status == SwapStatus.completed.name ||
+              (stored is ChainSwapModel && stored.receiveTxid != null),
+        ),
+        isEmpty,
+      );
+    });
+
     test('prices both attempts on the script-path size', () async {
       when(
         () => boltz.getChainClaimTxSize(
