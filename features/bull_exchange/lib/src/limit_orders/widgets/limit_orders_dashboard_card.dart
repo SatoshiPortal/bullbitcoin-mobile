@@ -197,7 +197,7 @@ final class _LimitOrdersListPage extends StatelessWidget {
                   foreground: context.bull.success,
                 ),
                 showChevron: true,
-                onTap: () => _openDetails(context, order.id),
+                onTap: () => _openDetails(context, order),
               ),
           ],
         ),
@@ -239,9 +239,9 @@ final class _LimitOrdersListPage extends StatelessWidget {
   }
 }
 
-Future<void> _openDetails(BuildContext context, String orderId) async {
+Future<void> _openDetails(BuildContext context, LimitOrder order) async {
   final bloc = context.read<LimitOrdersListBloc>();
-  final changed = await LimitOrdersNavigation.openDetails(context, orderId);
+  final changed = await LimitOrdersNavigation.openDetails(context, order);
   if (changed == true) bloc.add(const ListRefreshRequested());
 }
 
@@ -251,7 +251,11 @@ Future<void> _openCreate(BuildContext context) async {
   if (created == null || !context.mounted) return;
   // Opened from here, so a cancel there reloads this list (LIM-5).
   if (created.openDetails) {
-    await LimitOrdersNavigation.openDetails(context, created.orderId);
+    await LimitOrdersNavigation.openDetails(
+      context,
+      created.order,
+      fromPlaced: true,
+    );
   }
   bloc.add(const ListRefreshRequested());
 }

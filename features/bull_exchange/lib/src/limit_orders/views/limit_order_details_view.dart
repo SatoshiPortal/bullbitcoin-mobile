@@ -11,6 +11,7 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show ModalRoute;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 import '../../payin/views/exchange_order_result.dart';
@@ -269,16 +270,57 @@ final class _Details extends StatelessWidget {
             bold: true,
             uppercase: true,
             textAlign: TextAlign.center,
-            onTap: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(
-                builder: (_) => LimitOrderTechnicalDetailsPage(order: order),
-              ),
-            ),
+            onTap: () {
+              final bloc = context.read<LimitDetailsBloc>();
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider.value(
+                    value: bloc,
+                    child: _LiveTechnicalDetails(order: order),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],
     );
   }
+}
+
+/// Technical details of the order the details show: it follows their
+/// refresh, and closes once they no longer show an order (it is gone, or the
+/// session ended), so it never outlives what it describes.
+final class _LiveTechnicalDetails extends StatelessWidget {
+  const _LiveTechnicalDetails({required this.order});
+
+  /// The order when it was opened, kept on screen while it closes.
+  final LimitOrder order;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocConsumer<LimitDetailsBloc, LimitDetailsState>(
+        listenWhen: (previous, current) =>
+            previous is DetailsShown && current is! DetailsShown,
+        listener: (context, _) {
+          // Close this page only, and only while it is still open: it may
+          // already be leaving (Back), and the page under it is not ours.
+          final route = ModalRoute.of(context);
+          if (route == null || !route.isActive) return;
+          final navigator = Navigator.of(context);
+          if (route.isCurrent) {
+            navigator.pop();
+          } else {
+            navigator.removeRoute(route);
+          }
+        },
+        builder: (context, state) => LimitOrderTechnicalDetailsPage(
+          order: switch (state) {
+            DetailsShown(order: final shown) => shown,
+            _ => order,
+          },
+        ),
+      );
 }
 
 /// Prototype `ex-limit-tech`: every field of the order.

@@ -30,12 +30,13 @@ LimitOrderRate limitOrderRate({double indexPrice = 100000}) => LimitOrderRate(
 LimitOrder limitOrder({
   String id = 'lo-1',
   LimitOrderStatus status = LimitOrderStatus.active,
+  double limitPrice = 90000,
 }) => LimitOrder(
   id: id,
   number: 'LO-1',
   fiatAmount: 100,
   currencyCode: 'CAD',
-  limitPrice: 90000,
+  limitPrice: limitPrice,
   estimatedBtcAmount: 0.0011,
   status: status,
   createdAt: DateTime.utc(2026, 9, 1),
