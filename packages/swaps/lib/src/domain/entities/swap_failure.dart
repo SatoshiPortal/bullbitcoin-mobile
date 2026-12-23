@@ -130,6 +130,9 @@ SwapsFailure classifySwapsFailure(Object error) {
   if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
     return SwapsUnexpectedFailure(message);
   }
+  if (error is BoltzApiException && error.failedWith(lockupUnderfundedKinds)) {
+    return SwapsInvalidLockupFailure(SwapLockupIssue.amountMismatch, message);
+  }
   final lower = message.toLowerCase();
   if (lower.contains('no default bitcoin wallet seed')) {
     return SwapsMasterKeyUnavailableFailure(message);

@@ -119,6 +119,29 @@ void main() {
       );
     });
 
+    test('an underfunded lockup is an amount mismatch', () {
+      for (final error in [
+        BoltzApiException(
+          kind: 'LockupUnderfunded',
+          message: 'Lockup is underfunded',
+        ),
+        BoltzApiException(
+          kind: 'PreimageSent',
+          causeKind: 'LockupUnderfunded',
+          message: 'Lockup is underfunded',
+        ),
+      ]) {
+        expect(
+          classifySwapsFailure(error),
+          isA<SwapsInvalidLockupFailure>().having(
+            (failure) => failure.issue,
+            'issue',
+            SwapLockupIssue.amountMismatch,
+          ),
+        );
+      }
+    });
+
     test('classifies into the creation failures', () {
       expect(
         classifySwapCreationFailure(_status("418 I'm a teapot")),

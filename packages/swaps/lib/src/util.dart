@@ -303,6 +303,9 @@ const preimageSentKind = 'PreimageSent';
 /// whatever its message says.
 const lockupTimeoutKinds = {'LockupTimeoutReached'};
 
+/// Boltz's lockup holds less than the swap was created for: never claimed.
+const lockupUnderfundedKinds = {'LockupUnderfunded'};
+
 /// A call to the Boltz backend failed. [kind] is boltz-client's error
 /// variant name and [causeKind] the variant it wraps, for `PreimageSent`;
 /// [statusCode] is set only when Boltz answered with a non-2xx status, so a

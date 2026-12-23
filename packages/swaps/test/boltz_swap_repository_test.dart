@@ -841,6 +841,58 @@ void main() {
       );
     });
 
+    test('an underfunded lockup is an invalid lockup, not an outage', () async {
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 200);
+      when(
+        () => boltz.checkLockupOutspends(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          network: any(named: 'network'),
+          swapDirection: any(named: 'swapDirection'),
+          isClaim: any(named: 'isClaim'),
+        ),
+      ).thenAnswer((_) async => []);
+      when(
+        () => boltz.claimLbtcToBtcChainSwap(
+          swapId: any(named: 'swapId'),
+          claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+          fee: any(named: 'fee'),
+          tryCooperate: any(named: 'tryCooperate'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(
+        BoltzApiException(
+          kind: 'LockupUnderfunded',
+          message: 'Lockup is underfunded',
+        ),
+      );
+
+      final result = await repo(fastest: 1)
+          .claim(chainSwap(status: 'claimable'));
+
+      expect(
+        result,
+        isA<Err<String, SwapsFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<SwapsInvalidLockupFailure>().having(
+            (failure) => failure.issue,
+            'issue',
+            SwapLockupIssue.amountMismatch,
+          ),
+        ),
+      );
+    });
+
     for (final kind in ['LockupNotVisible', 'LockupNotConfirmed']) {
       void stubClaimSetup() {
         when(

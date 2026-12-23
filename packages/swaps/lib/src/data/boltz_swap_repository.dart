@@ -2608,6 +2608,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
       return Err(SwapsUnexpectedFailure(message));
     }
+    if (error is BoltzApiException &&
+        error.failedWith(lockupUnderfundedKinds)) {
+      return Err(
+        SwapsInvalidLockupFailure(SwapLockupIssue.amountMismatch, message),
+      );
+    }
     throw SwapsException(message);
   }
 
@@ -3122,7 +3128,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   bool _isServerFailure(Object error) {
     final message = _errorMessage(error).toLowerCase();
     if (_isNonFinalError(error)) return false;
-    if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
+    if (error is BoltzApiException &&
+        error.failedWith({...lockupTimeoutKinds, ...lockupUnderfundedKinds})) {
       return false;
     }
     if (message.contains('missingorspent')) return false;
