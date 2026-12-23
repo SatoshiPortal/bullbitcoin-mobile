@@ -245,8 +245,9 @@ class BoltzDatasource {
           await _recordPreimageSent(network, swapId);
         } catch (e) {
           swapsLog.severe(
-            '[Boltz] could not record that $swapId sent its preimage',
-            error: e,
+            '[Boltz] could not record the sent preimage '
+            'op=record_preimage_sent '
+            'category=${swapDiagnosticCategory(e)}',
           );
         }
       }
@@ -257,8 +258,9 @@ class BoltzDatasource {
           await _recordPreimageSent(network, swapId);
         } catch (write) {
           swapsLog.severe(
-            '[Boltz] could not record that $swapId sent its preimage',
-            error: write,
+            '[Boltz] could not record the sent preimage '
+            'op=record_preimage_sent '
+            'category=${swapDiagnosticCategory(write)}',
           );
         }
       }
