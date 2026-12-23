@@ -20,6 +20,7 @@ class PaymentDestinationContent extends StatelessWidget {
   final Widget? validAddress;
   final String? kind;
   final String? error;
+  final bool wrapValidAddress;
 
   const PaymentDestinationContent({
     super.key,
@@ -40,6 +41,7 @@ class PaymentDestinationContent extends StatelessWidget {
     this.validAddress,
     this.kind,
     this.error,
+    this.wrapValidAddress = false,
   });
 
   @override
@@ -66,5 +68,6 @@ class PaymentDestinationContent extends StatelessWidget {
     validAddress: validAddress,
     kind: kind,
     error: error,
+    wrapValidAddress: wrapValidAddress,
   );
 }
