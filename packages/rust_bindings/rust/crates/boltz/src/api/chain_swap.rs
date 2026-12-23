@@ -466,6 +466,7 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ClaimTx, BoltzError> {
+        let fee = miner_fee.checked()?;
         let expected_amount = self
             .expected_onchain_amount
             .ok_or_else(BoltzError::missing_expected_amount)?;
@@ -498,7 +499,7 @@ impl ChainSwap {
                             refund_keys: Some(refund_keys),
                             preimage,
                             destination: out_address,
-                            fee: miner_fee.into(),
+                            fee,
                             options: &options,
                         },
                         chain_client,
@@ -571,6 +572,7 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<String, BoltzError> {
+        let fee = miner_fee.checked()?;
         let chain_client =
             self.lockup_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
         let keys: Keypair = self.refund_keys.clone().try_into()?;
@@ -580,7 +582,7 @@ impl ChainSwap {
                 RefundParams {
                     keys: &keys,
                     destination: &refund_address,
-                    fee: miner_fee.into(),
+                    fee,
                     options: &refund_options(try_cooperate),
                 },
                 &chain_client,

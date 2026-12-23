@@ -359,6 +359,7 @@ impl BtcLnSwap {
         try_cooperate: bool,
         electrum_settings: Option<ElectrumSettings>,
     ) -> Result<ClaimTx, BoltzError> {
+        let fee = miner_fee.checked()?;
         if self.kind == SwapType::Submarine {
             return Err(BoltzError::new(
                 "Input".to_string(),
@@ -394,7 +395,7 @@ impl BtcLnSwap {
                             keys,
                             preimage,
                             destination: out_address,
-                            fee: miner_fee.into(),
+                            fee,
                             options: &options,
                         },
                         chain_client,
@@ -418,6 +419,7 @@ impl BtcLnSwap {
         try_cooperate: bool,
         electrum_settings: Option<ElectrumSettings>,
     ) -> Result<String, BoltzError> {
+        let fee = miner_fee.checked()?;
         if self.kind == SwapType::Reverse {
             return Err(BoltzError::new(
                 "Input".to_string(),
@@ -433,7 +435,7 @@ impl BtcLnSwap {
                 RefundParams {
                     keys: &keys,
                     destination: &out_address,
-                    fee: miner_fee.into(),
+                    fee,
                     options: &refund_options(try_cooperate),
                 },
                 &chain_client,
