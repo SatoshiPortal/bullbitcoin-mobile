@@ -1,69 +1,109 @@
-import 'package:swaps/src/log.dart';
-import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:primitives/primitives.dart';
+import 'package:swaps/src/domain/entities/swap.dart';
+import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/swap_store.dart';
+import 'package:swaps/src/log.dart';
 
-/// One log line enumerating every stored swap, so a single user log export
-/// shows exactly which local state a stuck swap carries. Full detail only
-/// for unresolved swaps; settled swaps contribute a count (address/txid
-/// linkage stays out of routine exports).
+/// One log line summarizing stored swaps by bounded counts and states, so a
+/// user log export shows stuck-swap presence without leaking swap IDs,
+/// key indices, wallet IDs, or TXIDs.
 class LogSwapCensusUsecase {
   final SwapStore _store;
 
   const LogSwapCensusUsecase(this._store);
 
   Future<void> execute() async {
-    try {
-      final swaps = switch (await _store.all()) {
-        Ok(:final value) => value,
-        Err(:final failure) => throw SwapsCensusException('$failure'),
-      };
-      final unresolved = [
-        for (final s in swaps)
-          if (!s.status.isTerminal ||
-              (s.status == SwapStatus.completed &&
-                  switch (s) {
-                    LnReceiveSwap() =>
-                      s.receiveTxid == null && !s.wasDirectPayment,
-                    ChainSwap() =>
-                      s.receiveTxid == null && s.refundTxid == null,
-                    LnSendSwap() => false,
-                  }))
-            s,
-      ];
-      final detail = unresolved.isEmpty
-          ? ''
-          : ': ${unresolved.map(_describe).join(' | ')}';
+    final swaps = switch (await _store.all()) {
+      Ok(:final value) => value,
+      Err(:final failure) => () {
+        swapsLog.warning(
+          'SWAPS: op=swap_census failed category=${_failureCategory(failure)}',
+        );
+        return null;
+      }(),
+    };
+    if (swaps == null) return;
+
+    final unresolved = [
+      for (final s in swaps)
+        if (!s.status.isTerminal ||
+            (s.status == SwapStatus.completed &&
+                switch (s) {
+                  LnReceiveSwap() =>
+                    s.receiveTxid == null && !s.wasDirectPayment,
+                  ChainSwap() => s.receiveTxid == null && s.refundTxid == null,
+                  LnSendSwap() => false,
+                }))
+          s,
+    ];
+
+    if (unresolved.isEmpty) {
+      swapsLog.fine('SWAPS: op=swap_census total=${swaps.length} unresolved=0');
+    } else {
+      final stateCounts = <String, int>{};
+      var withSend = 0;
+      var withRecv = 0;
+      var withRefund = 0;
+
+      for (final s in unresolved) {
+        final key = '${s.type.name}.${s.status.name}';
+        stateCounts[key] = (stateCounts[key] ?? 0) + 1;
+
+        final hasSend = switch (s) {
+          LnSendSwap(:final sendTxid) => sendTxid != null,
+          ChainSwap(:final sendTxid) => sendTxid != null,
+          LnReceiveSwap() => false,
+        };
+        final hasRecv = switch (s) {
+          LnReceiveSwap(:final receiveTxid) => receiveTxid != null,
+          ChainSwap(:final receiveTxid) => receiveTxid != null,
+          LnSendSwap() => false,
+        };
+        final hasRefund = switch (s) {
+          LnSendSwap(:final refundTxid) => refundTxid != null,
+          ChainSwap(:final refundTxid) => refundTxid != null,
+          LnReceiveSwap() => false,
+        };
+
+        if (hasSend) withSend++;
+        if (hasRecv) withRecv++;
+        if (hasRefund) withRefund++;
+      }
+
+      final sortedStates = (stateCounts.keys.toList()..sort())
+          .map((k) => '$k=${stateCounts[k]}')
+          .join(',');
+
       swapsLog.fine(
-        '[SwapCensus] ${swaps.length} stored swaps, '
-        '${unresolved.length} unresolved$detail',
+        'SWAPS: op=swap_census total=${swaps.length} '
+        'unresolved=${unresolved.length} '
+        'states=$sortedStates '
+        'txPresence=send=$withSend,recv=$withRecv,refund=$withRefund',
       );
-      await swapsLog.flush();
-    } on SwapsCensusException catch (e) {
-      swapsLog.warning('[SwapCensus] failed: ${e.reason}');
     }
+    await swapsLog.flush();
   }
 
-  String _describe(Swap s) {
-    final send = switch (s) {
-      LnSendSwap(:final sendTxid) => sendTxid,
-      ChainSwap(:final sendTxid) => sendTxid,
-      _ => null,
-    };
-    final recv = switch (s) {
-      LnReceiveSwap(:final receiveTxid) => receiveTxid,
-      ChainSwap(:final receiveTxid) => receiveTxid,
-      _ => null,
-    };
-    final refund = switch (s) {
-      LnSendSwap(:final refundTxid) => refundTxid,
-      ChainSwap(:final refundTxid) => refundTxid,
-      _ => null,
-    };
-    return '${s.id} ${s.type.name} ${s.status.name}'
-        ' keyIndex=${s.keyIndex}'
-        ' send=${send ?? '-'} recv=${recv ?? '-'} refund=${refund ?? '-'}';
-  }
+  static String _failureCategory(SwapsFailure failure) => switch (failure) {
+    SwapsNetworkFailure() => 'network',
+    SwapsStorageFailure() => 'storage',
+    SwapsInvalidLockupFailure() => 'invalid_lockup',
+    SwapsRefundNotFinalFailure() => 'timelock',
+    SwapsAuthorizationFailure() => 'authorization',
+    SwapsBusyFailure() => 'busy',
+    SwapsMasterKeyUnavailableFailure() => 'master_key_unavailable',
+    SwapsNotRestorableFailure() => 'not_restorable',
+    SwapsBoltzUnavailableFailure() => 'boltz_unavailable',
+    SwapsBoltzCreationUnconfirmedFailure() => 'creation_unconfirmed',
+    SwapsInvoiceExpiryTooShortFailure() => 'invoice_expiry',
+    SwapsBoltzRejectedFailure() => 'boltz_rejected',
+    SwapsAmountOutOfLimitsFailure() => 'amount_limits',
+    SwapsUnexpectedFailure() => 'unexpected',
+    SwapsUnsupportedNetworkFailure() ||
+    SwapsInvalidServerFailure() ||
+    SwapsInvalidAutoSwapSettingsFailure() ||
+    AutoswapFailure() => 'unknown',
+  };
 }
 
 class SwapsCensusException implements Exception {
