@@ -21,12 +21,14 @@ AutoBuyFlowState _apply(AutoBuyFlowState state, List<AutoBuyFlowEvent> events) {
   return next;
 }
 
-AutoBuyFlowState _review({bool active = false}) =>
-    _apply(autoBuyFlowStart(autoBuySession).state, [
-      AutoBuyContextLoaded(1, ReadGot(autoBuyContext(active: active))),
-      const AutoBuyGetStartedPressed(),
-      const AutoBuyWalletsContinued(autoBuyWallets),
-    ]);
+AutoBuyFlowState _review({
+  bool active = false,
+  DefaultWallets wallets = autoBuyWallets,
+}) => _apply(autoBuyFlowStart(autoBuySession).state, [
+  AutoBuyContextLoaded(1, ReadGot(autoBuyContext(active: active))),
+  const AutoBuyGetStartedPressed(),
+  AutoBuyWalletsContinued(wallets),
+]);
 
 Widget _field({
   required BtcNetwork type,
@@ -82,6 +84,29 @@ void main() {
     events.clear();
     await tester.tap(buttonLabeled(labels.autoBuyTurnOn));
     expect(events.single, isA<AutoBuyActivatePressed>());
+  });
+
+  testWidgets('the review opens the address in full to verify it', (
+    tester,
+  ) async {
+    const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
+    await _pump(
+      tester,
+      _review(
+        wallets: const DefaultWallets(
+          bitcoin: DefaultWallet(
+            walletType: BtcNetwork.bitcoin,
+            address: address,
+            isDefault: true,
+          ),
+        ),
+      ),
+      [],
+    );
+    expect(find.text(address), findsNothing);
+    await tester.tap(find.text('bc1qa7j…usc2v2p'));
+    await tester.pumpAndSettle();
+    expect(find.text(address), findsOneWidget);
   });
 
   testWidgets('an active account sees it is active and Done (AB-2)', (

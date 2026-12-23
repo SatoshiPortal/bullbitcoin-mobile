@@ -2,12 +2,9 @@ import 'package:bull_exchange/src/btc_network_l10n.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
+import 'package:bull_exchange/src/widgets/exchange_full_value_row.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullAmountHero,
-        BullDetailsTableItem,
-        BullStackAction,
-        bullShortIdentifier;
+    show BullAmountHero, BullDetailsTableItem, BullStackAction;
 import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,17 +56,11 @@ class DcaReviewView extends StatelessWidget {
           context.loc.dcaConfirmNetwork,
           exchangeNetworkName(context, plan.payout.network),
         ),
-        BullDetailsTableItem(
-          label: switch (plan.payout.network) {
-            BtcNetwork.lightning => context.loc.dcaConfirmLightningAddress,
-            BtcNetwork.bitcoin ||
-            BtcNetwork.liquid => context.loc.dcaConfirmPayoutAddress,
-          },
-          displayValue: bullShortIdentifier(plan.payout.address),
-          copyValue: plan.payout.address,
-          copiedMessage: context.loc.copiedToClipboard,
-          mutedLabel: true,
-        ),
+        exchangeFullValueRow(context, switch (plan.payout.network) {
+          BtcNetwork.lightning => context.loc.dcaConfirmLightningAddress,
+          BtcNetwork.bitcoin ||
+          BtcNetwork.liquid => context.loc.dcaConfirmPayoutAddress,
+        }, plan.payout.address),
       ],
       caption: Text(context.loc.exchangeRecurringBuyCaption),
       below: [?problem == null ? null : ExchangeAmountProblem(problem)],
