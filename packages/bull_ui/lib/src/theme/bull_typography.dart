@@ -106,6 +106,10 @@ class BullTypography extends ThemeExtension<BullTypography> {
   /// tight 0.95 line height.
   TextStyle get pageTitle => display.copyWith(fontSize: 40, height: 0.95);
 
+  /// Field Manual title of a finished flow (prototype `.title` at 44, as on
+  /// `ex-limit-done` and `ex-dca-done`): [pageTitle], larger.
+  TextStyle get doneTitle => pageTitle.copyWith(fontSize: 44);
+
   /// Field Manual sheet, dialog and section heading (prototype `.h2`):
   /// [display] at 30 on a single-line height.
   TextStyle get sheetTitle => display.copyWith(fontSize: 30, height: 1);

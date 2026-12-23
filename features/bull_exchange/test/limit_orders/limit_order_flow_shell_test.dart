@@ -2,7 +2,7 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
 import 'package:bull_exchange/src/limit_orders/limit_order_flow_shell.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX, BullTopBar;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -235,6 +235,20 @@ void main() {
     ]);
     final labels = await _pump(tester, done, events);
     expect(find.text(labels.limitOrdersWaiting), findsOneWidget);
+    // Prototype `ex-limit-done`: no top bar, and the state, the title and
+    // the description share the left edge.
+    expect(find.byType(BullTopBar), findsNothing);
+    final title = find.text(labels.limitOrdersCreatedTitle);
+    expect(
+      tester.getSemantics(title),
+      matchesSemantics(label: labels.limitOrdersCreatedTitle, isHeader: true),
+    );
+    final left = tester.getTopLeft(title).dx;
+    expect(tester.getTopLeft(find.byType(LimitWaitingStatus)).dx, left);
+    expect(
+      tester.getTopLeft(find.textContaining('index price reaches')).dx,
+      left,
+    );
     await tester.tap(find.text(labels.limitOrdersViewOrder.toUpperCase()));
     await tester.tap(_button(labels.limitOrdersBackToExchange));
     expect(events, [isA<LimitViewOrderPressed>(), isA<LimitDonePressed>()]);
