@@ -51,7 +51,7 @@ extension ShortcutPresentation on Shortcut {
     Shortcut.support => BullIcons.supportAgent,
     Shortcut.priceHistory => BullIcons.showChart,
     Shortcut.exchange => BullIcons.candlestickChart,
-    Shortcut.buy => BullIcons.addCircleOutline,
-    Shortcut.sell => BullIcons.sell,
+    Shortcut.buy => BullIcons.currencyBitcoin,
+    Shortcut.sell => BullIcons.paymentsOutlined,
   };
 }
