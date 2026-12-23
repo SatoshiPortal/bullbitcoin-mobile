@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 627660728;
+  int get rustContentHash => -1329610433;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -604,8 +604,6 @@ abstract class BullSdkApi extends BaseApi {
     required LiquidNetwork network,
     required String electrumUrl,
   });
-
-  Future<BoltzError> boltzApiErrorBoltzErrorDefault();
 
   Future<void> boltzApiErrorBoltzErrorDetail({required BoltzError that});
 
@@ -5013,27 +5011,6 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         debugName: "blockchain_test",
         argNames: ["that", "network", "electrumUrl"],
       );
-
-  @override
-  Future<BoltzError> boltzApiErrorBoltzErrorDefault() {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          return wire.wire__boltz__api__error__boltz_error_default(port_);
-        },
-        codec: DcoCodec(
-          decodeSuccessData: dco_decode_boltz_error,
-          decodeErrorData: null,
-        ),
-        constMeta: kBoltzApiErrorBoltzErrorDefaultConstMeta,
-        argValues: [],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kBoltzApiErrorBoltzErrorDefaultConstMeta =>
-      const TaskConstMeta(debugName: "boltz_error_default", argNames: []);
 
   @override
   Future<void> boltzApiErrorBoltzErrorDetail({required BoltzError that}) {

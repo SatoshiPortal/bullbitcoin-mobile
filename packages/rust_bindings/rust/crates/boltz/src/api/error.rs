@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 /// - `HTTPStatusNotSuccess`: `status` holds the code Boltz answered with.
 /// - `LockupUnderfunded`: `txid`, `vout`, `amount_sat` and `expected_sat`
 ///   describe the output that holds less than expected.
-#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BoltzError {
     pub kind: String,
     pub message: String,
@@ -27,7 +27,12 @@ impl BoltzError {
         BoltzError {
             kind,
             message,
-            ..Default::default()
+            cause_kind: None,
+            status: None,
+            txid: None,
+            vout: None,
+            amount_sat: None,
+            expected_sat: None,
         }
     }
 

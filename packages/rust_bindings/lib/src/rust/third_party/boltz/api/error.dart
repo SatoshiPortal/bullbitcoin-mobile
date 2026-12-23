@@ -39,9 +39,6 @@ class BoltzError {
     this.expectedSat,
   });
 
-  static Future<BoltzError> default_() =>
-      BullSdk.instance.api.boltzApiErrorBoltzErrorDefault();
-
   Future<void> detail() =>
       BullSdk.instance.api.boltzApiErrorBoltzErrorDetail(that: this);
 

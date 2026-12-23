@@ -7457,18 +7457,6 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
-  void wire__boltz__api__error__boltz_error_default(int port_) {
-    return _wire__boltz__api__error__boltz_error_default(port_);
-  }
-
-  late final _wire__boltz__api__error__boltz_error_defaultPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64)>>(
-        'frbgen_rust_bindings_wire__boltz__api__error__boltz_error_default',
-      );
-  late final _wire__boltz__api__error__boltz_error_default =
-      _wire__boltz__api__error__boltz_error_defaultPtr
-          .asFunction<void Function(int)>();
-
   void wire__boltz__api__error__boltz_error_detail(
     int port_,
     ffi.Pointer<wire_cst_boltz_error> that,

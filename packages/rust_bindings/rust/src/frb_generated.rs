@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 627660728;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1329610433;
 
 // Section: executor
 
@@ -3890,25 +3890,6 @@ fn wire__lwk__api__blockchain__blockchain_test_impl(
                     )?;
                     std::result::Result::Ok(output_ok)
                 })().map_err(FrbWrapper))
-            }
-        },
-    )
-}
-fn wire__boltz__api__error__boltz_error_default_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "boltz_error_default",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            move |context| {
-                transform_result_dco::<_, _, ()>((move || {
-                    let output_ok = Ok::<_, ()>(boltz::api::error::BoltzError::default())?;
-                    std::result::Result::Ok(output_ok)
-                })())
             }
         },
     )
@@ -18644,13 +18625,6 @@ mod io {
         electrum_url: *mut wire_cst_list_prim_u_8_strict,
     ) {
         wire__lwk__api__blockchain__blockchain_test_impl(port_, that, network, electrum_url)
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__error__boltz_error_default(
-        port_: i64,
-    ) {
-        wire__boltz__api__error__boltz_error_default_impl(port_)
     }
 
     #[unsafe(no_mangle)]
