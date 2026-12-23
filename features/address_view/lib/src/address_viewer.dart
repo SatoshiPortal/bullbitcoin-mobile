@@ -19,6 +19,7 @@ class AddressViewer extends StatelessWidget {
     this.color,
     this.clipboardText,
     this.textAlign,
+    this.wrap = false,
   });
 
   final String data;
@@ -27,12 +28,16 @@ class AddressViewer extends StatelessWidget {
   final String? clipboardText;
   final TextAlign? textAlign;
 
+  /// Shows the address whole, wrapped, instead of shortened to one line.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) => ReceiveAddressText(
     data,
     style: style,
     color: color,
     textAlign: textAlign,
+    wrap: wrap,
     onOpen: () => showDetail(context, data: data, clipboardText: clipboardText),
     onCopy: () {
       Clipboard.setData(ClipboardData(text: clipboardText ?? data));

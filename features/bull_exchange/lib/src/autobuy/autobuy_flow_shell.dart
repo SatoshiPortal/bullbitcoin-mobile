@@ -8,6 +8,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_accept_terms.dart';
+import 'package:bull_exchange/src/widgets/exchange_full_value_row.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -26,8 +27,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullThemeX,
         BullTopBar,
         BullTypographyX,
-        Gap,
-        bullShortIdentifier;
+        Gap;
 import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
     show ExchangeAmountProblem;
@@ -404,13 +404,7 @@ class _ReviewStep extends StatelessWidget {
         displayValue: context.loc.autoBuyRailDefault(rail),
         mutedLabel: true,
       ),
-      BullDetailsTableItem(
-        label: context.loc.autoBuyAddress,
-        displayValue: bullShortIdentifier(address),
-        copyValue: address,
-        copiedMessage: context.loc.copiedToClipboard,
-        mutedLabel: true,
-      ),
+      exchangeFullValueRow(context, context.loc.autoBuyAddress, address),
     ];
     return ExchangeReviewPage(
       title: context.loc.autoBuyTitle,

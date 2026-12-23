@@ -10,7 +10,8 @@ TextInputType _keyboard(BtcNetwork type) => type == BtcNetwork.lightning
     ? TextInputType.emailAddress
     : TextInputType.text;
 
-/// Default payout and Auto Buy destinations.
+/// Default payout and Auto Buy destinations. A recognised address shows
+/// whole: it is verified before it is saved.
 final DefaultWalletsPayoutFields exchangePayoutFields = (
   validate: (type, raw) async => (await const PaymentDestinations().validate(
     raw,
@@ -30,13 +31,14 @@ final DefaultWalletsPayoutFields exchangePayoutFields = (
         acceptedTypes: {type.destinationType},
         keyboardType: _keyboard(type),
         enabled: enabled,
+        fullAddress: true,
         onChanged: onChanged,
         onValidationChanged: onValidationChanged,
       ),
 );
 
 /// Buy, DCA and limit-order destinations; LNURL is accepted for every
-/// payout type.
+/// payout type. A recognised address shows whole, to be verified.
 Widget exchangePurchasePayoutField({
   required BtcNetwork type,
   required String value,
@@ -50,6 +52,7 @@ Widget exchangePurchasePayoutField({
   label: label,
   hint: hint,
   enabled: enabled,
+  fullAddress: true,
   acceptedTypes: {type.destinationType},
   keyboardType: _keyboard(type),
   onChanged: onChanged,
