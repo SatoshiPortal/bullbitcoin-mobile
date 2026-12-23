@@ -247,7 +247,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   /// Claims the swap and broadcasts the claim: its txid and the fee it pays.
-  Future<(String, int)> claimLightningToBitcoinSwap({
+  Future<(String, int)> _claimLightningToBitcoinSwap({
     required String swapId,
     required String bitcoinAddress,
     required boltz.TxFee fee,
@@ -299,7 +299,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   /// Claims the swap and broadcasts the claim: its txid and the fee it pays.
-  Future<(String, int)> claimLightningToLiquidSwap({
+  Future<(String, int)> _claimLightningToLiquidSwap({
     required String swapId,
     required String liquidAddress,
     required boltz.TxFee fee,
@@ -486,7 +486,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   /// Claims the swap and broadcasts the claim: its txid and the fee it pays.
-  Future<(String, int)> claimLiquidToBitcoinSwap({
+  Future<(String, int)> _claimLiquidToBitcoinSwap({
     required String swapId,
     required String bitcoinClaimAddress,
     required boltz.TxFee fee,
@@ -512,7 +512,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }
 
   /// Claims the swap and broadcasts the claim: its txid and the fee it pays.
-  Future<(String, int)> claimBitcoinToLiquidSwap({
+  Future<(String, int)> _claimBitcoinToLiquidSwap({
     required String swapId,
     required String liquidClaimAddress,
     required boltz.TxFee fee,
@@ -2927,7 +2927,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   }) {
     switch (swap.type) {
       case SwapType.lightningToBitcoin:
-        return claimLightningToBitcoinSwap(
+        return _claimLightningToBitcoinSwap(
           swapId: swap.id,
           fee: fee,
           bitcoinAddress: claimAddress,
@@ -2935,7 +2935,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           electrum: electrum,
         );
       case SwapType.lightningToLiquid:
-        return claimLightningToLiquidSwap(
+        return _claimLightningToLiquidSwap(
           swapId: swap.id,
           fee: fee,
           liquidAddress: claimAddress,
@@ -2943,7 +2943,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           electrum: electrum,
         );
       case SwapType.bitcoinToLiquid:
-        return claimBitcoinToLiquidSwap(
+        return _claimBitcoinToLiquidSwap(
           swapId: swap.id,
           fee: fee,
           liquidClaimAddress: claimAddress,
@@ -2951,7 +2951,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           electrum: electrum,
         );
       case SwapType.liquidToBitcoin:
-        return claimLiquidToBitcoinSwap(
+        return _claimLiquidToBitcoinSwap(
           swapId: swap.id,
           fee: fee,
           bitcoinClaimAddress: claimAddress,
