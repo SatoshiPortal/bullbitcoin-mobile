@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID перевода",
   "transactions__transactionDetailLabelSwapStatus_apple": "Статус перевода",
   "transactions__transactionDetailLabelTransferFees_apple": "Комиссии за перевод",
-  "transactions__transactionDetailLabelSwapFees_apple": "Комиссии за перевод"
+  "transactions__transactionDetailLabelSwapFees_apple": "Комиссии за перевод",
+  "swap__transactionDetailLabelTransferFee_apple": "Комиссия за перевод",
+  "swap__swapConfirmTransferTitle_apple": "Подтвердить перевод",
+  "swap__swapErrorAmountBelowMinimum_apple": "Сумма ниже минимальной суммы перевода: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Сумма превышает максимальную сумму перевода: {max} sats",
+  "swap__swapTransferTitle_apple": "Перевод",
+  "swap__swapValidationSelectFromWallet_apple": "Выберите кошелёк, из которого выполнить перевод",
+  "swap__swapValidationSelectToWallet_apple": "Выберите кошелёк, в который выполнить перевод",
+  "swap__autoswapSettingsTitle_apple": "Настройки автоперевода",
+  "swap__autoswapBaseBalanceInfoText_apple": "Баланс вашего кошелька мгновенных платежей вернётся к этому целевому балансу после автоперевода.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Автоперевод сработает, когда ваш баланс превысит этот максимальный баланс.",
+  "swap__autoswapMaxFeeLabel_apple": "Максимальная комиссия за перевод",
+  "swap__autoswapMaxFeeInfoText_apple": "Если общая комиссия за перевод превышает заданный процент, автоперевод будет заблокирован",
+  "swap__coreScreensExternalTransfer_apple": "Внешний перевод",
+  "swap__coreScreensInternalTransfer_apple": "Внутренний перевод"
 }

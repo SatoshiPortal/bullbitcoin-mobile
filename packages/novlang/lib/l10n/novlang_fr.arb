@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID du transfert",
   "transactions__transactionDetailLabelSwapStatus_apple": "Statut du transfert",
   "transactions__transactionDetailLabelTransferFees_apple": "Frais de transfert",
-  "transactions__transactionDetailLabelSwapFees_apple": "Frais de transfert"
+  "transactions__transactionDetailLabelSwapFees_apple": "Frais de transfert",
+  "swap__transactionDetailLabelTransferFee_apple": "Frais de transfert",
+  "swap__swapConfirmTransferTitle_apple": "Confirmer le transfert",
+  "swap__swapErrorAmountBelowMinimum_apple": "Le montant est inférieur au montant minimum de transfert : {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Le montant dépasse le montant maximum de transfert : {max} sats",
+  "swap__swapTransferTitle_apple": "Transfert",
+  "swap__swapValidationSelectFromWallet_apple": "Veuillez sélectionner un portefeuille source",
+  "swap__swapValidationSelectToWallet_apple": "Veuillez sélectionner un portefeuille de destination",
+  "swap__autoswapSettingsTitle_apple": "Paramètres de Transfert Automatique",
+  "swap__autoswapBaseBalanceInfoText_apple": "Le solde de votre portefeuille de paiement instantané reviendra à ce solde cible après un transfert automatique.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Le transfert automatique se déclenchera lorsque votre solde dépassera ce solde maximal.",
+  "swap__autoswapMaxFeeLabel_apple": "Frais de Transfert Maximum",
+  "swap__autoswapMaxFeeInfoText_apple": "Si les frais de transfert totaux dépassent le pourcentage défini, le transfert automatique sera bloqué",
+  "swap__coreScreensExternalTransfer_apple": "Transfert externe",
+  "swap__coreScreensInternalTransfer_apple": "Transfert interne"
 }

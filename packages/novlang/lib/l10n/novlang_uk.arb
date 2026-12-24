@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID переказу",
   "transactions__transactionDetailLabelSwapStatus_apple": "Статус переказу",
   "transactions__transactionDetailLabelTransferFees_apple": "Комісії переказу",
-  "transactions__transactionDetailLabelSwapFees_apple": "Комісії переказу"
+  "transactions__transactionDetailLabelSwapFees_apple": "Комісії переказу",
+  "swap__transactionDetailLabelTransferFee_apple": "Комісія переказу",
+  "swap__swapConfirmTransferTitle_apple": "Підтвердьте переказ",
+  "swap__swapErrorAmountBelowMinimum_apple": "Сума менша за мінімальну суму переказу: {min} сат",
+  "swap__swapErrorAmountAboveMaximum_apple": "Сума перевищує максимальну суму переказу: {max} сат",
+  "swap__swapTransferTitle_apple": "Переказ",
+  "swap__swapValidationSelectFromWallet_apple": "Виберіть гаманець, з якого переказати",
+  "swap__swapValidationSelectToWallet_apple": "Виберіть гаманець, на який переказати",
+  "swap__autoswapSettingsTitle_apple": "Налаштування автопереказу",
+  "swap__autoswapBaseBalanceInfoText_apple": "Баланс вашого гаманця миттєвих платежів повернеться до цього цільового балансу після автопереказу.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Автопереказ спрацює, коли ваш баланс перевищить цей максимальний баланс.",
+  "swap__autoswapMaxFeeLabel_apple": "Макс. комісія переказу",
+  "swap__autoswapMaxFeeInfoText_apple": "Якщо загальна комісія переказу перевищує встановлений відсоток, автопереказ буде заблоковано",
+  "swap__coreScreensExternalTransfer_apple": "Зовнішній переказ",
+  "swap__coreScreensInternalTransfer_apple": "Внутрішній переказ"
 }

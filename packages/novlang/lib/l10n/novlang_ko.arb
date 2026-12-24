@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "이체 ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "이체 상태",
   "transactions__transactionDetailLabelTransferFees_apple": "이체 수수료",
-  "transactions__transactionDetailLabelSwapFees_apple": "이체 수수료"
+  "transactions__transactionDetailLabelSwapFees_apple": "이체 수수료",
+  "swap__transactionDetailLabelTransferFee_apple": "이체 수수료",
+  "swap__swapConfirmTransferTitle_apple": "이체 확인",
+  "swap__swapErrorAmountBelowMinimum_apple": "금액이 최소 이체 금액보다 적습니다: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "금액이 최대 이체 금액을 초과합니다: {max} sats",
+  "swap__swapTransferTitle_apple": "이체",
+  "swap__swapValidationSelectFromWallet_apple": "이체할 출처 지갑을 선택해 주세요",
+  "swap__swapValidationSelectToWallet_apple": "이체할 대상 지갑을 선택해 주세요",
+  "swap__autoswapSettingsTitle_apple": "자동 이체 설정",
+  "swap__autoswapBaseBalanceInfoText_apple": "자동 이체 후 즉시 결제 지갑 잔액이 이 목표 잔액으로 돌아갑니다.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "잔액이 이 최대 잔액을 초과하면 자동 이체가 실행됩니다.",
+  "swap__autoswapMaxFeeLabel_apple": "최대 이체 수수료",
+  "swap__autoswapMaxFeeInfoText_apple": "총 이체 수수료가 설정한 비율보다 높으면 자동 이체가 차단됩니다",
+  "swap__coreScreensExternalTransfer_apple": "외부 이체",
+  "swap__coreScreensInternalTransfer_apple": "내부 이체"
 }

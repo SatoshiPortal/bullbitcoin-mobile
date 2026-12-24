@@ -2,11 +2,11 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
-import 'package:swap_pages/swap_pages.dart' show SwapConfirmPage;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapConfirmPage, SwapFeeLineKind;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
-import 'package:primitives/primitives.dart' show FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 class SwapConfirmFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -19,91 +19,62 @@ class SwapConfirmFrame extends StatelessWidget {
     initialParentEntryId: 'move-swap',
     builder: (context) {
       final extra = GoRouterState.of(context).extra;
-      final quote = extra is SwapQuoteFixture
-          ? extra
-          : const SwapQuoteFixture();
+      final quote = extra is SwapQuoteFixture ? extra : swapDemoInternalQuote;
       final hero = quote.external ? quote.lockupAmount : quote.credit;
-      final transferLabel = quote.external ? 'External Swap' : 'Internal Swap';
       return SwapConfirmPage(
-        title: 'Confirm Swap',
-        transferLabel: transferLabel,
+        external: quote.external,
         amount: FormatAmount.sats(quote.amount),
         conversion: quote.conversion,
-        onBack: Navigator.canPop(context)
-            ? () => Navigator.maybePop(context)
-            : null,
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'move-swap'),
         internalReview: (
-          amount: bullSatsMagnitude(hero, .sats, bullDateLocale(context)),
-          unit: 'SATS',
-          amountsHidden: false,
-          fiat: FormatAmount.fiat(
-            hero * swapDemoCadPerBitcoin / 100000000,
-            'CAD',
-          ),
-          qualifier: quote.external ? transferLabel : 'Expected credit',
-          fromLabel: 'From ${quote.fromLabel}',
-          debit: swapDemoDebit(quote.debit),
-          toLabel: 'To',
-          destination: quote.destinationWallet,
-          idLabel: 'Transfer ID',
+          amountSats: hero,
+          unit: BitcoinUnit.sats,
+          fiat: (currency: 'CAD', rate: swapDemoCadPerBitcoin),
+          fromWalletName: quote.fromLabel,
+          debitSats: quote.debit,
+          destinationWalletName: quote.destinationWallet,
           id: 'demo-btc-liquid',
-          copiedMessage: 'Copied to clipboard',
-          feesLabel: 'Fees',
           fees: (
-            title: 'Fee details',
-            rows: quote.feeLines,
-            total: (label: 'Total fees', value: swapDemoDebit(quote.totalFees)),
+            rows: quote.feeItems,
+            totalSats: quote.totalFees,
             afterTotal: [
+              (kind: SwapFeeLineKind.originalFunding, sats: quote.lockupAmount),
+              (kind: SwapFeeLineKind.totalDebit, sats: quote.debit),
               (
-                label: 'Original funding',
-                value: swapDemoDebit(quote.lockupAmount),
+                kind: quote.external
+                    ? SwapFeeLineKind.receiveAmount
+                    : SwapFeeLineKind.expectedCredit,
+                sats: quote.credit,
               ),
-              (label: 'Total debit', value: swapDemoDebit(quote.debit)),
-              quote.external
-                  ? (
-                      label: 'Receive Amount',
-                      value: FormatAmount.sats(quote.credit),
-                    )
-                  : (
-                      label: 'Expected credit',
-                      value: swapDemoCredit(quote.credit),
-                    ),
             ],
-            explanation: 'Fee amounts shown are for this payment.',
           ),
-          loadingLabel: 'Loading',
-          warnings: [],
+          warnings: const [],
         ),
-        reviewSign: quote.external ? .debit : .credit,
         reviewDestination: switch (quote.externalAddress) {
           final address? => (
             address: address,
-            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-            shareLabel: 'Share',
             onShare: () {},
-            explorerLabel: 'View in explorer',
             onExplorer: () {},
           ),
           null => null,
         },
-        actionLabel: 'Confirm',
+        // The app reaches the details through TransactionsNavigation, which
+        // picks its route from a private target at run time, so no generated
+        // link can resolve it. The location is the manifest's own.
         onAction: () => context.go(
-          Uri.parse(
-                AtlasLink.locationOf(
-                  'activity-swap',
-                  pathParameters: {'swapId': 'demo-btc-liquid'},
-                ),
-              )
-              .replace(
-                queryParameters: {
-                  'walletId': quote.fromWalletId,
-                  'returnHome': 'true',
-                  if (MediaQuery.disableAnimationsOf(context) ||
-                      MediaQuery.reduceMotionOf(context))
-                    'view': 'details',
-                },
-              )
-              .toString(),
+          Uri(
+            path: AtlasLink.locationOf(
+              'activity-swap',
+              pathParameters: {'swapId': 'demo-btc-liquid'},
+            ),
+            queryParameters: {
+              'walletId': quote.fromWalletId,
+              'returnHome': 'true',
+              if (MediaQuery.disableAnimationsOf(context) ||
+                  MediaQuery.reduceMotionOf(context))
+                'view': 'details',
+            },
+          ).toString(),
           extra: quote,
         ),
       );

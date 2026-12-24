@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "转账 ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "转账状态",
   "transactions__transactionDetailLabelTransferFees_apple": "转账费用",
-  "transactions__transactionDetailLabelSwapFees_apple": "转账费用"
+  "transactions__transactionDetailLabelSwapFees_apple": "转账费用",
+  "swap__transactionDetailLabelTransferFee_apple": "转账费用",
+  "swap__swapConfirmTransferTitle_apple": "确认转账",
+  "swap__swapErrorAmountBelowMinimum_apple": "金额低于最低转账金额：{min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "金额超过最高转账金额：{max} sats",
+  "swap__swapTransferTitle_apple": "转账",
+  "swap__swapValidationSelectFromWallet_apple": "请选择转账的来源钱包",
+  "swap__swapValidationSelectToWallet_apple": "请选择转账的目标钱包",
+  "swap__autoswapSettingsTitle_apple": "自动转账设置",
+  "swap__autoswapBaseBalanceInfoText_apple": "自动转账后，您的即时支付钱包余额将恢复到此目标余额。",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "当您的余额超过此最大余额时，将触发自动转账。",
+  "swap__autoswapMaxFeeLabel_apple": "最高转账费用",
+  "swap__autoswapMaxFeeInfoText_apple": "如果转账总费用高于设定的百分比，自动转账将被阻止",
+  "swap__coreScreensExternalTransfer_apple": "外部转账",
+  "swap__coreScreensInternalTransfer_apple": "内部转账"
 }

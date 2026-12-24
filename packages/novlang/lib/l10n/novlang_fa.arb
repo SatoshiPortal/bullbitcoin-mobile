@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "شناسه انتقال",
   "transactions__transactionDetailLabelSwapStatus_apple": "وضعیت انتقال",
   "transactions__transactionDetailLabelTransferFees_apple": "هزینه های انتقال",
-  "transactions__transactionDetailLabelSwapFees_apple": "هزینه‌های انتقال"
+  "transactions__transactionDetailLabelSwapFees_apple": "هزینه‌های انتقال",
+  "swap__transactionDetailLabelTransferFee_apple": "هزینه انتقال",
+  "swap__swapConfirmTransferTitle_apple": "تایید انتقال",
+  "swap__swapErrorAmountBelowMinimum_apple": "مقدار کمتر از حداقل مقدار انتقال است: {min} ساتوشی",
+  "swap__swapErrorAmountAboveMaximum_apple": "مقدار بیش از حداکثر مقدار انتقال است: {max} ساتوشی",
+  "swap__swapTransferTitle_apple": "انتقال",
+  "swap__swapValidationSelectFromWallet_apple": "یک کیف پول برای انتقال از آن انتخاب کنید",
+  "swap__swapValidationSelectToWallet_apple": "یک کیف پول برای انتقال به آن انتخاب کنید",
+  "swap__autoswapSettingsTitle_apple": "تنظیمات انتقال خودکار",
+  "swap__autoswapBaseBalanceInfoText_apple": "موجودی کیف پول پرداخت فوری شما پس از یک انتقال خودکار به این موجودی هدف بازمی‌گردد.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "انتقال خودکار زمانی اجرا می‌شود که موجودی شما از این حداکثر موجودی بیشتر شود.",
+  "swap__autoswapMaxFeeLabel_apple": "حداکثر هزینه انتقال",
+  "swap__autoswapMaxFeeInfoText_apple": "اگر کل هزینه انتقال بالاتر از درصد تعیین شده باشد، انتقال خودکار مسدود خواهد شد",
+  "swap__coreScreensExternalTransfer_apple": "انتقال خارجی",
+  "swap__coreScreensInternalTransfer_apple": "انتقال داخلی"
 }

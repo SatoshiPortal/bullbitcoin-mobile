@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "معرّف التحويل",
   "transactions__transactionDetailLabelSwapStatus_apple": "حالة التحويل",
   "transactions__transactionDetailLabelTransferFees_apple": "رسوم التحويل",
-  "transactions__transactionDetailLabelSwapFees_apple": "رسوم التحويل"
+  "transactions__transactionDetailLabelSwapFees_apple": "رسوم التحويل",
+  "swap__transactionDetailLabelTransferFee_apple": "رسوم التحويل",
+  "swap__swapConfirmTransferTitle_apple": "تأكيد التحويل",
+  "swap__swapErrorAmountBelowMinimum_apple": "المبلغ أقل من الحد الأدنى لمبلغ التحويل: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "المبلغ يتجاوز الحد الأقصى لمبلغ التحويل: {max} sats",
+  "swap__swapTransferTitle_apple": "تحويل",
+  "swap__swapValidationSelectFromWallet_apple": "يرجى اختيار محفظة للتحويل منها",
+  "swap__swapValidationSelectToWallet_apple": "يرجى اختيار محفظة للتحويل إليها",
+  "swap__autoswapSettingsTitle_apple": "إعدادات التحويل التلقائي",
+  "swap__autoswapBaseBalanceInfoText_apple": "سيعود رصيد محفظة الدفع الفوري إلى هذا الرصيد المستهدف بعد التحويل التلقائي.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "سيبدأ التحويل التلقائي عندما يتجاوز رصيدك هذا الحد الأقصى للرصيد.",
+  "swap__autoswapMaxFeeLabel_apple": "الحد الأقصى لرسوم التحويل",
+  "swap__autoswapMaxFeeInfoText_apple": "إذا كان إجمالي رسوم التحويل أعلى من النسبة المحددة، فسيتم حظر التحويل التلقائي",
+  "swap__coreScreensExternalTransfer_apple": "تحويل خارجي",
+  "swap__coreScreensInternalTransfer_apple": "تحويل داخلي"
 }

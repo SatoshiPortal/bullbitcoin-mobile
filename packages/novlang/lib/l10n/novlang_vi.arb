@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Mã chuyển khoản",
   "transactions__transactionDetailLabelSwapStatus_apple": "Trạng thái chuyển khoản",
   "transactions__transactionDetailLabelTransferFees_apple": "Phí chuyển khoản",
-  "transactions__transactionDetailLabelSwapFees_apple": "Phí chuyển khoản"
+  "transactions__transactionDetailLabelSwapFees_apple": "Phí chuyển khoản",
+  "swap__transactionDetailLabelTransferFee_apple": "Phí chuyển khoản",
+  "swap__swapConfirmTransferTitle_apple": "Xác nhận chuyển khoản",
+  "swap__swapErrorAmountBelowMinimum_apple": "Số tiền thấp hơn số tiền chuyển tối thiểu: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Số tiền vượt quá số tiền chuyển tối đa: {max} sats",
+  "swap__swapTransferTitle_apple": "Chuyển khoản",
+  "swap__swapValidationSelectFromWallet_apple": "Vui lòng chọn ví để chuyển từ",
+  "swap__swapValidationSelectToWallet_apple": "Vui lòng chọn ví để chuyển đến",
+  "swap__autoswapSettingsTitle_apple": "Cài đặt chuyển tiền tự động",
+  "swap__autoswapBaseBalanceInfoText_apple": "Số dư ví thanh toán tức thời của bạn sẽ trở về số dư mục tiêu này sau khi chuyển tiền tự động.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Chuyển tiền tự động sẽ được kích hoạt khi số dư của bạn vượt quá số dư tối đa này.",
+  "swap__autoswapMaxFeeLabel_apple": "Phí chuyển khoản tối đa",
+  "swap__autoswapMaxFeeInfoText_apple": "Nếu tổng phí chuyển khoản vượt quá phần trăm đã đặt, chuyển tiền tự động sẽ bị chặn",
+  "swap__coreScreensExternalTransfer_apple": "Chuyển khoản ra ngoài",
+  "swap__coreScreensInternalTransfer_apple": "Chuyển khoản nội bộ"
 }

@@ -69,8 +69,403 @@ abstract final class AtlasFixtureVariants {
     },
     'move-swap': {
       'internal': 'Internal transfer',
-      'external-valid': 'Recognized external address',
-      'external-invalid': 'Invalid external address',
+      'internal-exact': 'Internal transfer, receive exact amount',
+      'internal-max': 'Internal transfer, MAX',
+      'external-empty-fee': 'External address, empty, subtract fees',
+      'external-empty': 'External address, empty',
+      'external-empty-max': 'External address, empty, MAX',
+      'external-valid-fee': 'External address, recognized, subtract fees',
+      'external-valid': 'External address, recognized',
+      'external-valid-max': 'External address, recognized, MAX',
+      'external-invalid-fee': 'External address, invalid, subtract fees',
+      'external-invalid': 'External address, invalid',
+      'external-invalid-max': 'External address, invalid, MAX',
+      'internal-liquid': 'Internal transfer from Instant payments',
+      'internal-liquid-exact':
+          'Internal transfer from Instant payments, receive exact amount',
+      'internal-liquid-max': 'Internal transfer from Instant payments, MAX',
+      'internal-zero': 'Internal transfer, no amount',
+      'internal-insufficient': 'Internal transfer, amount above the balance',
+      'internal-minimum': 'Internal transfer, amount below the minimum',
+      'internal-100k': 'Internal transfer, 100,000 sats',
+      'internal-quoting': 'Internal transfer, quoting 100,000 sats',
+      'internal-unrecognized': 'Internal transfer, unrecognized amount',
+      'internal-exact-zero':
+          'Internal transfer, receive exact amount, no amount',
+      'internal-exact-insufficient':
+          'Internal transfer, receive exact amount, amount above the balance',
+      'internal-exact-minimum':
+          'Internal transfer, receive exact amount, amount below the minimum',
+      'internal-exact-100k':
+          'Internal transfer, receive exact amount, 100,000 sats',
+      'internal-exact-quoting':
+          'Internal transfer, receive exact amount, quoting 100,000 sats',
+      'internal-exact-unrecognized':
+          'Internal transfer, receive exact amount, unrecognized amount',
+      'internal-liquid-zero':
+          'Internal transfer from Instant payments, no amount',
+      'internal-liquid-insufficient':
+          'Internal transfer from Instant payments, amount above the balance',
+      'internal-liquid-minimum':
+          'Internal transfer from Instant payments, amount below the minimum',
+      'internal-liquid-100k':
+          'Internal transfer from Instant payments, 100,000 sats',
+      'internal-liquid-quoting':
+          'Internal transfer from Instant payments, quoting 100,000 sats',
+      'internal-liquid-unrecognized':
+          'Internal transfer from Instant payments, unrecognized amount',
+      'internal-liquid-exact-zero': 'Internal transfer from Instant payments, receive exact amount, no amount',
+      'internal-liquid-exact-insufficient': 'Internal transfer from Instant payments, receive exact amount, amount above the balance',
+      'internal-liquid-exact-minimum': 'Internal transfer from Instant payments, receive exact amount, amount below the minimum',
+      'internal-liquid-exact-100k': 'Internal transfer from Instant payments, receive exact amount, 100,000 sats',
+      'internal-liquid-exact-quoting': 'Internal transfer from Instant payments, receive exact amount, quoting 100,000 sats',
+      'internal-liquid-exact-unrecognized': 'Internal transfer from Instant payments, receive exact amount, unrecognized amount',
+      'external-liquid-empty-fee':
+          'External address, empty from Instant payments, subtract fees',
+      'external-liquid-empty': 'External address, empty from Instant payments',
+      'external-liquid-empty-max':
+          'External address, empty from Instant payments, MAX',
+      'external-liquid-valid-fee':
+          'External address, recognized from Instant payments, subtract fees',
+      'external-liquid-valid':
+          'External address, recognized from Instant payments',
+      'external-liquid-valid-max':
+          'External address, recognized from Instant payments, MAX',
+      'external-liquid-invalid-fee':
+          'External address, invalid from Instant payments, subtract fees',
+      'external-liquid-invalid':
+          'External address, invalid from Instant payments',
+      'external-liquid-invalid-max':
+          'External address, invalid from Instant payments, MAX',
+      'internal-max-unrecognized':
+          'Internal transfer, MAX, unrecognized amount',
+      'external-empty-fee-zero':
+          'External address, empty, subtract fees, no amount',
+      'external-empty-fee-insufficient':
+          'External address, empty, subtract fees, amount above the balance',
+      'external-empty-fee-minimum':
+          'External address, empty, subtract fees, amount below the minimum',
+      'external-empty-fee-100k':
+          'External address, empty, subtract fees, 100,000 sats',
+      'external-empty-fee-quoting':
+          'External address, empty, subtract fees, quoting 100,000 sats',
+      'external-empty-fee-unrecognized':
+          'External address, empty, subtract fees, unrecognized amount',
+      'external-empty-zero': 'External address, empty, no amount',
+      'external-empty-insufficient':
+          'External address, empty, amount above the balance',
+      'external-empty-minimum':
+          'External address, empty, amount below the minimum',
+      'external-empty-100k': 'External address, empty, 100,000 sats',
+      'external-empty-quoting': 'External address, empty, quoting 100,000 sats',
+      'external-empty-unrecognized':
+          'External address, empty, unrecognized amount',
+      'external-empty-max-unrecognized':
+          'External address, empty, MAX, unrecognized amount',
+      'external-valid-fee-zero':
+          'External address, recognized, subtract fees, no amount',
+      'external-valid-fee-insufficient': 'External address, recognized, subtract fees, amount above the balance',
+      'external-valid-fee-minimum': 'External address, recognized, subtract fees, amount below the minimum',
+      'external-valid-fee-100k':
+          'External address, recognized, subtract fees, 100,000 sats',
+      'external-valid-fee-quoting':
+          'External address, recognized, subtract fees, quoting 100,000 sats',
+      'external-valid-fee-unrecognized':
+          'External address, recognized, subtract fees, unrecognized amount',
+      'external-valid-zero': 'External address, recognized, no amount',
+      'external-valid-insufficient':
+          'External address, recognized, amount above the balance',
+      'external-valid-minimum':
+          'External address, recognized, amount below the minimum',
+      'external-valid-100k': 'External address, recognized, 100,000 sats',
+      'external-valid-quoting':
+          'External address, recognized, quoting 100,000 sats',
+      'external-valid-unrecognized':
+          'External address, recognized, unrecognized amount',
+      'external-valid-max-unrecognized':
+          'External address, recognized, MAX, unrecognized amount',
+      'external-invalid-fee-zero':
+          'External address, invalid, subtract fees, no amount',
+      'external-invalid-fee-insufficient':
+          'External address, invalid, subtract fees, amount above the balance',
+      'external-invalid-fee-minimum':
+          'External address, invalid, subtract fees, amount below the minimum',
+      'external-invalid-fee-100k':
+          'External address, invalid, subtract fees, 100,000 sats',
+      'external-invalid-fee-quoting':
+          'External address, invalid, subtract fees, quoting 100,000 sats',
+      'external-invalid-fee-unrecognized':
+          'External address, invalid, subtract fees, unrecognized amount',
+      'external-invalid-zero': 'External address, invalid, no amount',
+      'external-invalid-insufficient':
+          'External address, invalid, amount above the balance',
+      'external-invalid-minimum':
+          'External address, invalid, amount below the minimum',
+      'external-invalid-100k': 'External address, invalid, 100,000 sats',
+      'external-invalid-quoting':
+          'External address, invalid, quoting 100,000 sats',
+      'external-invalid-unrecognized':
+          'External address, invalid, unrecognized amount',
+      'external-invalid-max-unrecognized':
+          'External address, invalid, MAX, unrecognized amount',
+      'internal-liquid-max-unrecognized':
+          'Internal transfer from Instant payments, MAX, unrecognized amount',
+      'external-liquid-empty-fee-zero': 'External address, empty from Instant payments, subtract fees, no amount',
+      'external-liquid-empty-fee-insufficient': 'External address, empty from Instant payments, subtract fees, amount above the balance',
+      'external-liquid-empty-fee-minimum': 'External address, empty from Instant payments, subtract fees, amount below the minimum',
+      'external-liquid-empty-fee-100k': 'External address, empty from Instant payments, subtract fees, 100,000 sats',
+      'external-liquid-empty-fee-quoting': 'External address, empty from Instant payments, subtract fees, quoting 100,000 sats',
+      'external-liquid-empty-fee-unrecognized': 'External address, empty from Instant payments, subtract fees, unrecognized amount',
+      'external-liquid-empty-zero':
+          'External address, empty from Instant payments, no amount',
+      'external-liquid-empty-insufficient': 'External address, empty from Instant payments, amount above the balance',
+      'external-liquid-empty-minimum': 'External address, empty from Instant payments, amount below the minimum',
+      'external-liquid-empty-100k':
+          'External address, empty from Instant payments, 100,000 sats',
+      'external-liquid-empty-quoting':
+          'External address, empty from Instant payments, quoting 100,000 sats',
+      'external-liquid-empty-unrecognized':
+          'External address, empty from Instant payments, unrecognized amount',
+      'external-liquid-empty-max-unrecognized': 'External address, empty from Instant payments, MAX, unrecognized amount',
+      'external-liquid-valid-fee-zero': 'External address, recognized from Instant payments, subtract fees, no amount',
+      'external-liquid-valid-fee-insufficient': 'External address, recognized from Instant payments, subtract fees, amount above the balance',
+      'external-liquid-valid-fee-minimum': 'External address, recognized from Instant payments, subtract fees, amount below the minimum',
+      'external-liquid-valid-fee-100k': 'External address, recognized from Instant payments, subtract fees, 100,000 sats',
+      'external-liquid-valid-fee-quoting': 'External address, recognized from Instant payments, subtract fees, quoting 100,000 sats',
+      'external-liquid-valid-fee-unrecognized': 'External address, recognized from Instant payments, subtract fees, unrecognized amount',
+      'external-liquid-valid-zero':
+          'External address, recognized from Instant payments, no amount',
+      'external-liquid-valid-insufficient': 'External address, recognized from Instant payments, amount above the balance',
+      'external-liquid-valid-minimum': 'External address, recognized from Instant payments, amount below the minimum',
+      'external-liquid-valid-100k':
+          'External address, recognized from Instant payments, 100,000 sats',
+      'external-liquid-valid-quoting': 'External address, recognized from Instant payments, quoting 100,000 sats',
+      'external-liquid-valid-unrecognized': 'External address, recognized from Instant payments, unrecognized amount',
+      'external-liquid-valid-max-unrecognized': 'External address, recognized from Instant payments, MAX, unrecognized amount',
+      'external-liquid-invalid-fee-zero': 'External address, invalid from Instant payments, subtract fees, no amount',
+      'external-liquid-invalid-fee-insufficient': 'External address, invalid from Instant payments, subtract fees, amount above the balance',
+      'external-liquid-invalid-fee-minimum': 'External address, invalid from Instant payments, subtract fees, amount below the minimum',
+      'external-liquid-invalid-fee-100k': 'External address, invalid from Instant payments, subtract fees, 100,000 sats',
+      'external-liquid-invalid-fee-quoting': 'External address, invalid from Instant payments, subtract fees, quoting 100,000 sats',
+      'external-liquid-invalid-fee-unrecognized': 'External address, invalid from Instant payments, subtract fees, unrecognized amount',
+      'external-liquid-invalid-zero':
+          'External address, invalid from Instant payments, no amount',
+      'external-liquid-invalid-insufficient': 'External address, invalid from Instant payments, amount above the balance',
+      'external-liquid-invalid-minimum': 'External address, invalid from Instant payments, amount below the minimum',
+      'external-liquid-invalid-100k':
+          'External address, invalid from Instant payments, 100,000 sats',
+      'external-liquid-invalid-quoting': 'External address, invalid from Instant payments, quoting 100,000 sats',
+      'external-liquid-invalid-unrecognized': 'External address, invalid from Instant payments, unrecognized amount',
+      'external-liquid-invalid-max-unrecognized': 'External address, invalid from Instant payments, MAX, unrecognized amount',
+    },
+    'move-autoswap': {
+      'sats': 'Sats',
+      'btc': 'BTC',
+      'target-too-low': 'Target below minimum',
+      'trigger-too-low': 'Maximum below 2x target',
+      'fee-too-high': 'Fee above maximum',
+      'fee-5': 'Fee at 5%',
+      'wallet-reserve': 'Reserve recipient',
+      'fee-input': 'Fee, unrecognized input',
+      'trigger-too-low-fee-5': 'Maximum below 2x target, Fee at 5%',
+      'trigger-too-low-fee-too-high':
+          'Maximum below 2x target, Fee above maximum',
+      'trigger-too-low-fee-input':
+          'Maximum below 2x target, Fee, unrecognized input',
+      'trigger-input': 'Maximum, unrecognized input',
+      'trigger-input-fee-5': 'Maximum, unrecognized input, Fee at 5%',
+      'trigger-input-fee-too-high':
+          'Maximum, unrecognized input, Fee above maximum',
+      'trigger-input-fee-input':
+          'Maximum, unrecognized input, Fee, unrecognized input',
+      'target-too-low-fee-5': 'Target below minimum, Fee at 5%',
+      'target-too-low-fee-too-high': 'Target below minimum, Fee above maximum',
+      'target-too-low-fee-input':
+          'Target below minimum, Fee, unrecognized input',
+      'target-too-low-trigger-too-low':
+          'Target below minimum, Maximum below 2x target',
+      'target-too-low-trigger-too-low-fee-5':
+          'Target below minimum, Maximum below 2x target, Fee at 5%',
+      'target-too-low-trigger-too-low-fee-too-high':
+          'Target below minimum, Maximum below 2x target, Fee above maximum',
+      'target-too-low-trigger-too-low-fee-input': 'Target below minimum, Maximum below 2x target, Fee, unrecognized input',
+      'target-too-low-trigger-input':
+          'Target below minimum, Maximum, unrecognized input',
+      'target-too-low-trigger-input-fee-5':
+          'Target below minimum, Maximum, unrecognized input, Fee at 5%',
+      'target-too-low-trigger-input-fee-too-high': 'Target below minimum, Maximum, unrecognized input, Fee above maximum',
+      'target-too-low-trigger-input-fee-input': 'Target below minimum, Maximum, unrecognized input, Fee, unrecognized input',
+      'target-input': 'Target, unrecognized input',
+      'target-input-fee-5': 'Target, unrecognized input, Fee at 5%',
+      'target-input-fee-too-high':
+          'Target, unrecognized input, Fee above maximum',
+      'target-input-fee-input':
+          'Target, unrecognized input, Fee, unrecognized input',
+      'target-input-trigger-too-low':
+          'Target, unrecognized input, Maximum below 2x target',
+      'target-input-trigger-too-low-fee-5':
+          'Target, unrecognized input, Maximum below 2x target, Fee at 5%',
+      'target-input-trigger-too-low-fee-too-high': 'Target, unrecognized input, Maximum below 2x target, Fee above maximum',
+      'target-input-trigger-too-low-fee-input': 'Target, unrecognized input, Maximum below 2x target, Fee, unrecognized input',
+      'target-input-trigger-input':
+          'Target, unrecognized input, Maximum, unrecognized input',
+      'target-input-trigger-input-fee-5':
+          'Target, unrecognized input, Maximum, unrecognized input, Fee at 5%',
+      'target-input-trigger-input-fee-too-high': 'Target, unrecognized input, Maximum, unrecognized input, Fee above maximum',
+      'target-input-trigger-input-fee-input': 'Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
+      'wallet-reserve-fee-5': 'Reserve recipient, Fee at 5%',
+      'wallet-reserve-fee-too-high': 'Reserve recipient, Fee above maximum',
+      'wallet-reserve-fee-input': 'Reserve recipient, Fee, unrecognized input',
+      'wallet-reserve-trigger-too-low':
+          'Reserve recipient, Maximum below 2x target',
+      'wallet-reserve-trigger-too-low-fee-5':
+          'Reserve recipient, Maximum below 2x target, Fee at 5%',
+      'wallet-reserve-trigger-too-low-fee-too-high':
+          'Reserve recipient, Maximum below 2x target, Fee above maximum',
+      'wallet-reserve-trigger-too-low-fee-input':
+          'Reserve recipient, Maximum below 2x target, Fee, unrecognized input',
+      'wallet-reserve-trigger-input':
+          'Reserve recipient, Maximum, unrecognized input',
+      'wallet-reserve-trigger-input-fee-5':
+          'Reserve recipient, Maximum, unrecognized input, Fee at 5%',
+      'wallet-reserve-trigger-input-fee-too-high':
+          'Reserve recipient, Maximum, unrecognized input, Fee above maximum',
+      'wallet-reserve-trigger-input-fee-input': 'Reserve recipient, Maximum, unrecognized input, Fee, unrecognized input',
+      'wallet-reserve-target-too-low':
+          'Reserve recipient, Target below minimum',
+      'wallet-reserve-target-too-low-fee-5':
+          'Reserve recipient, Target below minimum, Fee at 5%',
+      'wallet-reserve-target-too-low-fee-too-high':
+          'Reserve recipient, Target below minimum, Fee above maximum',
+      'wallet-reserve-target-too-low-fee-input':
+          'Reserve recipient, Target below minimum, Fee, unrecognized input',
+      'wallet-reserve-target-too-low-trigger-too-low':
+          'Reserve recipient, Target below minimum, Maximum below 2x target',
+      'wallet-reserve-target-too-low-trigger-too-low-fee-5': 'Reserve recipient, Target below minimum, Maximum below 2x target, Fee at 5%',
+      'wallet-reserve-target-too-low-trigger-too-low-fee-too-high': 'Reserve recipient, Target below minimum, Maximum below 2x target, Fee above maximum',
+      'wallet-reserve-target-too-low-trigger-too-low-fee-input': 'Reserve recipient, Target below minimum, Maximum below 2x target, Fee, unrecognized input',
+      'wallet-reserve-target-too-low-trigger-input': 'Reserve recipient, Target below minimum, Maximum, unrecognized input',
+      'wallet-reserve-target-too-low-trigger-input-fee-5': 'Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee at 5%',
+      'wallet-reserve-target-too-low-trigger-input-fee-too-high': 'Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee above maximum',
+      'wallet-reserve-target-too-low-trigger-input-fee-input': 'Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee, unrecognized input',
+      'wallet-reserve-target-input':
+          'Reserve recipient, Target, unrecognized input',
+      'wallet-reserve-target-input-fee-5':
+          'Reserve recipient, Target, unrecognized input, Fee at 5%',
+      'wallet-reserve-target-input-fee-too-high':
+          'Reserve recipient, Target, unrecognized input, Fee above maximum',
+      'wallet-reserve-target-input-fee-input': 'Reserve recipient, Target, unrecognized input, Fee, unrecognized input',
+      'wallet-reserve-target-input-trigger-too-low': 'Reserve recipient, Target, unrecognized input, Maximum below 2x target',
+      'wallet-reserve-target-input-trigger-too-low-fee-5': 'Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee at 5%',
+      'wallet-reserve-target-input-trigger-too-low-fee-too-high': 'Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee above maximum',
+      'wallet-reserve-target-input-trigger-too-low-fee-input': 'Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee, unrecognized input',
+      'wallet-reserve-target-input-trigger-input': 'Reserve recipient, Target, unrecognized input, Maximum, unrecognized input',
+      'wallet-reserve-target-input-trigger-input-fee-5': 'Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee at 5%',
+      'wallet-reserve-target-input-trigger-input-fee-too-high': 'Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee above maximum',
+      'wallet-reserve-target-input-trigger-input-fee-input': 'Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-fee-5': 'BTC, Fee at 5%',
+      'btc-fee-too-high': 'BTC, Fee above maximum',
+      'btc-fee-input': 'BTC, Fee, unrecognized input',
+      'btc-trigger-too-low': 'BTC, Maximum below 2x target',
+      'btc-trigger-too-low-fee-5': 'BTC, Maximum below 2x target, Fee at 5%',
+      'btc-trigger-too-low-fee-too-high':
+          'BTC, Maximum below 2x target, Fee above maximum',
+      'btc-trigger-too-low-fee-input':
+          'BTC, Maximum below 2x target, Fee, unrecognized input',
+      'btc-trigger-input': 'BTC, Maximum, unrecognized input',
+      'btc-trigger-input-fee-5': 'BTC, Maximum, unrecognized input, Fee at 5%',
+      'btc-trigger-input-fee-too-high':
+          'BTC, Maximum, unrecognized input, Fee above maximum',
+      'btc-trigger-input-fee-input':
+          'BTC, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-target-too-low': 'BTC, Target below minimum',
+      'btc-target-too-low-fee-5': 'BTC, Target below minimum, Fee at 5%',
+      'btc-target-too-low-fee-too-high':
+          'BTC, Target below minimum, Fee above maximum',
+      'btc-target-too-low-fee-input':
+          'BTC, Target below minimum, Fee, unrecognized input',
+      'btc-target-too-low-trigger-too-low':
+          'BTC, Target below minimum, Maximum below 2x target',
+      'btc-target-too-low-trigger-too-low-fee-5':
+          'BTC, Target below minimum, Maximum below 2x target, Fee at 5%',
+      'btc-target-too-low-trigger-too-low-fee-too-high': 'BTC, Target below minimum, Maximum below 2x target, Fee above maximum',
+      'btc-target-too-low-trigger-too-low-fee-input': 'BTC, Target below minimum, Maximum below 2x target, Fee, unrecognized input',
+      'btc-target-too-low-trigger-input':
+          'BTC, Target below minimum, Maximum, unrecognized input',
+      'btc-target-too-low-trigger-input-fee-5':
+          'BTC, Target below minimum, Maximum, unrecognized input, Fee at 5%',
+      'btc-target-too-low-trigger-input-fee-too-high': 'BTC, Target below minimum, Maximum, unrecognized input, Fee above maximum',
+      'btc-target-too-low-trigger-input-fee-input': 'BTC, Target below minimum, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-target-input': 'BTC, Target, unrecognized input',
+      'btc-target-input-fee-5': 'BTC, Target, unrecognized input, Fee at 5%',
+      'btc-target-input-fee-too-high':
+          'BTC, Target, unrecognized input, Fee above maximum',
+      'btc-target-input-fee-input':
+          'BTC, Target, unrecognized input, Fee, unrecognized input',
+      'btc-target-input-trigger-too-low':
+          'BTC, Target, unrecognized input, Maximum below 2x target',
+      'btc-target-input-trigger-too-low-fee-5':
+          'BTC, Target, unrecognized input, Maximum below 2x target, Fee at 5%',
+      'btc-target-input-trigger-too-low-fee-too-high': 'BTC, Target, unrecognized input, Maximum below 2x target, Fee above maximum',
+      'btc-target-input-trigger-too-low-fee-input': 'BTC, Target, unrecognized input, Maximum below 2x target, Fee, unrecognized input',
+      'btc-target-input-trigger-input':
+          'BTC, Target, unrecognized input, Maximum, unrecognized input',
+      'btc-target-input-trigger-input-fee-5': 'BTC, Target, unrecognized input, Maximum, unrecognized input, Fee at 5%',
+      'btc-target-input-trigger-input-fee-too-high': 'BTC, Target, unrecognized input, Maximum, unrecognized input, Fee above maximum',
+      'btc-target-input-trigger-input-fee-input': 'BTC, Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-wallet-reserve': 'BTC, Reserve recipient',
+      'btc-wallet-reserve-fee-5': 'BTC, Reserve recipient, Fee at 5%',
+      'btc-wallet-reserve-fee-too-high':
+          'BTC, Reserve recipient, Fee above maximum',
+      'btc-wallet-reserve-fee-input':
+          'BTC, Reserve recipient, Fee, unrecognized input',
+      'btc-wallet-reserve-trigger-too-low':
+          'BTC, Reserve recipient, Maximum below 2x target',
+      'btc-wallet-reserve-trigger-too-low-fee-5':
+          'BTC, Reserve recipient, Maximum below 2x target, Fee at 5%',
+      'btc-wallet-reserve-trigger-too-low-fee-too-high':
+          'BTC, Reserve recipient, Maximum below 2x target, Fee above maximum',
+      'btc-wallet-reserve-trigger-too-low-fee-input': 'BTC, Reserve recipient, Maximum below 2x target, Fee, unrecognized input',
+      'btc-wallet-reserve-trigger-input':
+          'BTC, Reserve recipient, Maximum, unrecognized input',
+      'btc-wallet-reserve-trigger-input-fee-5':
+          'BTC, Reserve recipient, Maximum, unrecognized input, Fee at 5%',
+      'btc-wallet-reserve-trigger-input-fee-too-high': 'BTC, Reserve recipient, Maximum, unrecognized input, Fee above maximum',
+      'btc-wallet-reserve-trigger-input-fee-input': 'BTC, Reserve recipient, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-wallet-reserve-target-too-low':
+          'BTC, Reserve recipient, Target below minimum',
+      'btc-wallet-reserve-target-too-low-fee-5':
+          'BTC, Reserve recipient, Target below minimum, Fee at 5%',
+      'btc-wallet-reserve-target-too-low-fee-too-high':
+          'BTC, Reserve recipient, Target below minimum, Fee above maximum',
+      'btc-wallet-reserve-target-too-low-fee-input': 'BTC, Reserve recipient, Target below minimum, Fee, unrecognized input',
+      'btc-wallet-reserve-target-too-low-trigger-too-low': 'BTC, Reserve recipient, Target below minimum, Maximum below 2x target',
+      'btc-wallet-reserve-target-too-low-trigger-too-low-fee-5': 'BTC, Reserve recipient, Target below minimum, Maximum below 2x target, Fee at 5%',
+      'btc-wallet-reserve-target-too-low-trigger-too-low-fee-too-high': 'BTC, Reserve recipient, Target below minimum, Maximum below 2x target, Fee above maximum',
+      'btc-wallet-reserve-target-too-low-trigger-too-low-fee-input': 'BTC, Reserve recipient, Target below minimum, Maximum below 2x target, Fee, unrecognized input',
+      'btc-wallet-reserve-target-too-low-trigger-input': 'BTC, Reserve recipient, Target below minimum, Maximum, unrecognized input',
+      'btc-wallet-reserve-target-too-low-trigger-input-fee-5': 'BTC, Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee at 5%',
+      'btc-wallet-reserve-target-too-low-trigger-input-fee-too-high': 'BTC, Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee above maximum',
+      'btc-wallet-reserve-target-too-low-trigger-input-fee-input': 'BTC, Reserve recipient, Target below minimum, Maximum, unrecognized input, Fee, unrecognized input',
+      'btc-wallet-reserve-target-input':
+          'BTC, Reserve recipient, Target, unrecognized input',
+      'btc-wallet-reserve-target-input-fee-5':
+          'BTC, Reserve recipient, Target, unrecognized input, Fee at 5%',
+      'btc-wallet-reserve-target-input-fee-too-high': 'BTC, Reserve recipient, Target, unrecognized input, Fee above maximum',
+      'btc-wallet-reserve-target-input-fee-input': 'BTC, Reserve recipient, Target, unrecognized input, Fee, unrecognized input',
+      'btc-wallet-reserve-target-input-trigger-too-low': 'BTC, Reserve recipient, Target, unrecognized input, Maximum below 2x target',
+      'btc-wallet-reserve-target-input-trigger-too-low-fee-5': 'BTC, Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee at 5%',
+      'btc-wallet-reserve-target-input-trigger-too-low-fee-too-high': 'BTC, Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee above maximum',
+      'btc-wallet-reserve-target-input-trigger-too-low-fee-input': 'BTC, Reserve recipient, Target, unrecognized input, Maximum below 2x target, Fee, unrecognized input',
+      'btc-wallet-reserve-target-input-trigger-input': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input',
+      'btc-wallet-reserve-target-input-trigger-input-fee-5': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee at 5%',
+      'btc-wallet-reserve-target-input-trigger-input-fee-too-high': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee above maximum',
+      'btc-wallet-reserve-target-input-trigger-input-fee-input': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
+    },
+    'move-swap-settings': {'default': 'Default', 'dev-mode': 'Developer mode'},
+    'move-swap-rescue': {
+      'unverified': 'Amount unverified',
+      'short-lockup': 'Amount lower than expected',
     },
     'activity-list': {
       'ready': 'Activity',

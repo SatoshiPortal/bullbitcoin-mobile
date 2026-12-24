@@ -1,11 +1,9 @@
-import 'package:bull_ui/bull_ui.dart' show BullBottomSheet;
+import 'package:bull_ui/bull_ui.dart';
 import 'package:swap_pages/swap_pages.dart' show SwapAdvancedOptionsContent;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../presentation/transfer_bloc.dart';
-import '../swap_l10n.dart';
 import 'swap_coin_selection_bottom_sheet.dart';
 
 class SwapAdvancedOptionsBottomSheet extends StatelessWidget {
@@ -14,21 +12,18 @@ class SwapAdvancedOptionsBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<TransferBloc>();
-    final enabled = context.select(
+    final replaceByFee = context.select(
       (TransferBloc bloc) => bloc.state.replaceByFee,
     );
-    final copy = context.swapCopyForLocale;
+
     return SwapAdvancedOptionsContent(
-      title: copy.sendAdvancedOptions,
-      closeTooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-      rbfLabel: copy.sendReplaceByFeeActivated,
-      rbfEnabled: enabled,
+      rbfEnabled: replaceByFee,
       onRbfChanged: (value) =>
           bloc.add(TransferEvent.replaceByFeeChanged(value)),
-      selectCoinsLabel: copy.sendSelectCoinsManually,
       onSelectCoins: () {
         bloc.add(const TransferEvent.loadUtxos());
-        BullBottomSheet.show(
+        context.pop();
+        BullBottomSheet.show<void>(
           context: context,
           child: BlocProvider.value(
             value: bloc,
@@ -36,7 +31,7 @@ class SwapAdvancedOptionsBottomSheet extends StatelessWidget {
           ),
         );
       },
-      onClose: context.pop,
+      onClose: () => context.pop(),
     );
   }
 }

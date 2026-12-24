@@ -1,7 +1,7 @@
-import '../generated/l10n/swap_localizations.dart' show SwapLocalizations;
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show FocusManager;
+
+import '../generated/l10n/swap_localizations.dart';
 
 /// The alternative swap form used when an Ark wallet is available, aligned
 /// with [SwapPage] on the Field Manual chrome and [BullTransferPairCard].

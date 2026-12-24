@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID μεταφοράς",
   "transactions__transactionDetailLabelSwapStatus_apple": "Κατάσταση μεταφοράς",
   "transactions__transactionDetailLabelTransferFees_apple": "Τέλη μεταφοράς",
-  "transactions__transactionDetailLabelSwapFees_apple": "Τέλη μεταφοράς"
+  "transactions__transactionDetailLabelSwapFees_apple": "Τέλη μεταφοράς",
+  "swap__transactionDetailLabelTransferFee_apple": "Τέλος μεταφοράς",
+  "swap__swapConfirmTransferTitle_apple": "Επιβεβαίωση μεταφοράς",
+  "swap__swapErrorAmountBelowMinimum_apple": "Το ποσό είναι κάτω από το ελάχιστο ποσό μεταφοράς: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Το ποσό υπερβαίνει το μέγιστο ποσό μεταφοράς: {max} sats",
+  "swap__swapTransferTitle_apple": "Μεταφορά",
+  "swap__swapValidationSelectFromWallet_apple": "Επιλέξτε ένα πορτοφόλι για μεταφορά από",
+  "swap__swapValidationSelectToWallet_apple": "Επιλέξτε ένα πορτοφόλι για μεταφορά προς",
+  "swap__autoswapSettingsTitle_apple": "Ρυθμίσεις αυτόματης μεταφοράς",
+  "swap__autoswapBaseBalanceInfoText_apple": "Το υπόλοιπο του πορτοφολιού άμεσων πληρωμών θα επιστρέψει σε αυτό το υπόλοιπο-στόχο μετά από μια αυτόματη μεταφορά.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Η αυτόματη μεταφορά θα ενεργοποιηθεί όταν το υπόλοιπό σας υπερβεί αυτό το μέγιστο υπόλοιπο.",
+  "swap__autoswapMaxFeeLabel_apple": "Μέγιστο τέλος μεταφοράς",
+  "swap__autoswapMaxFeeInfoText_apple": "Εάν το συνολικό τέλος μεταφοράς είναι πάνω από το καθορισμένο ποσοστό, η αυτόματη μεταφορά θα αποκλειστεί",
+  "swap__coreScreensExternalTransfer_apple": "Εξωτερική μεταφορά",
+  "swap__coreScreensInternalTransfer_apple": "Εσωτερική μεταφορά"
 }

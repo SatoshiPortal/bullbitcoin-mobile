@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ट्रांसफ़र ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "ट्रांसफ़र की स्थिति",
   "transactions__transactionDetailLabelTransferFees_apple": "ट्रांसफ़र शुल्क",
-  "transactions__transactionDetailLabelSwapFees_apple": "ट्रांसफ़र शुल्क"
+  "transactions__transactionDetailLabelSwapFees_apple": "ट्रांसफ़र शुल्क",
+  "swap__transactionDetailLabelTransferFee_apple": "ट्रांसफ़र शुल्क",
+  "swap__swapConfirmTransferTitle_apple": "ट्रांसफ़र की पुष्टि करें",
+  "swap__swapErrorAmountBelowMinimum_apple": "राशि न्यूनतम ट्रांसफ़र राशि से कम है: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "राशि अधिकतम ट्रांसफ़र राशि से अधिक है: {max} sats",
+  "swap__swapTransferTitle_apple": "ट्रांसफ़र",
+  "swap__swapValidationSelectFromWallet_apple": "कृपया वह वॉलेट चुनें जिससे ट्रांसफ़र करना है",
+  "swap__swapValidationSelectToWallet_apple": "कृपया वह वॉलेट चुनें जिसमें ट्रांसफ़र करना है",
+  "swap__autoswapSettingsTitle_apple": "ऑटो ट्रांसफ़र सेटिंग्स",
+  "swap__autoswapBaseBalanceInfoText_apple": "ऑटो ट्रांसफ़र के बाद आपके इंस्टेंट पेमेंट वॉलेट की शेष राशि इस लक्षित राशि पर लौट आएगी।",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "जब आपकी शेष राशि इस अधिकतम शेष राशि से ऊपर जाएगी तो ऑटो ट्रांसफ़र शुरू हो जाएगा।",
+  "swap__autoswapMaxFeeLabel_apple": "अधिकतम ट्रांसफ़र शुल्क",
+  "swap__autoswapMaxFeeInfoText_apple": "यदि कुल ट्रांसफ़र शुल्क निर्धारित प्रतिशत से अधिक है, तो ऑटो-ट्रांसफ़र रोक दिया जाएगा",
+  "swap__coreScreensExternalTransfer_apple": "बाहरी ट्रांसफ़र",
+  "swap__coreScreensInternalTransfer_apple": "आंतरिक ट्रांसफ़र"
 }

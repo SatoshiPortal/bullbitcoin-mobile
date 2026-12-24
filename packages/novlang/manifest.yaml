@@ -363,3 +363,17 @@ entries:
   - {catalogue: transactions, key: transactionDetailLabelSwapStatus, store: apple, word: swap, euphemism: transfer}
   - {catalogue: transactions, key: transactionDetailLabelTransferFees, store: apple, word: swap, euphemism: transfer}
   - {catalogue: transactions, key: transactionDetailLabelSwapFees, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: transactionDetailLabelTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapConfirmTransferTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapErrorAmountBelowMinimum, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapErrorAmountAboveMaximum, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapTransferTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapValidationSelectFromWallet, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapValidationSelectToWallet, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapSettingsTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapBaseBalanceInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapTriggerAtBalanceInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapMaxFeeLabel, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapMaxFeeInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: coreScreensExternalTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: coreScreensInternalTransfer, store: apple, word: swap, euphemism: transfer}

@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID převodu",
   "transactions__transactionDetailLabelSwapStatus_apple": "Stav převodu",
   "transactions__transactionDetailLabelTransferFees_apple": "Poplatky za převod",
-  "transactions__transactionDetailLabelSwapFees_apple": "Poplatky za převod"
+  "transactions__transactionDetailLabelSwapFees_apple": "Poplatky za převod",
+  "swap__transactionDetailLabelTransferFee_apple": "Poplatek za převod",
+  "swap__swapConfirmTransferTitle_apple": "Potvrdit převod",
+  "swap__swapErrorAmountBelowMinimum_apple": "Částka je pod minimální částkou převodu: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Částka překračuje maximální částku převodu: {max} sats",
+  "swap__swapTransferTitle_apple": "Převod",
+  "swap__swapValidationSelectFromWallet_apple": "Vyberte prosím peněženku, ze které se má převod provést",
+  "swap__swapValidationSelectToWallet_apple": "Vyberte prosím peněženku, do které se má převod provést",
+  "swap__autoswapSettingsTitle_apple": "Nastavení automatického převodu",
+  "swap__autoswapBaseBalanceInfoText_apple": "Zůstatek vaší peněženky pro okamžité platby se po automatickém převodu vrátí na tuto cílovou hodnotu.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Automatický převod se spustí, když váš zůstatek překročí tuto maximální hodnotu.",
+  "swap__autoswapMaxFeeLabel_apple": "Max. poplatek za převod",
+  "swap__autoswapMaxFeeInfoText_apple": "Pokud celkový poplatek za převod překročí nastavené procento, automatický převod bude zablokován",
+  "swap__coreScreensExternalTransfer_apple": "Externí převod",
+  "swap__coreScreensInternalTransfer_apple": "Interní převod"
 }

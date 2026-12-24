@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Transfer ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "Transfer ki sthiti",
   "transactions__transactionDetailLabelTransferFees_apple": "Transfer fees",
-  "transactions__transactionDetailLabelSwapFees_apple": "Transfer fees"
+  "transactions__transactionDetailLabelSwapFees_apple": "Transfer fees",
+  "swap__transactionDetailLabelTransferFee_apple": "Transfer Fee",
+  "swap__swapConfirmTransferTitle_apple": "Transfer Confirm Karo",
+  "swap__swapErrorAmountBelowMinimum_apple": "Amount minimum transfer amount se kam hai: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Amount maximum transfer amount se zyada hai: {max} sats",
+  "swap__swapTransferTitle_apple": "Transfer",
+  "swap__swapValidationSelectFromWallet_apple": "Kripya ek wallet chuniye jisme se transfer karna hai",
+  "swap__swapValidationSelectToWallet_apple": "Kripya ek wallet chuniye jisme transfer karna hai",
+  "swap__autoswapSettingsTitle_apple": "Auto Transfer Settings",
+  "swap__autoswapBaseBalanceInfoText_apple": "Auto Transfer ke baad aapka instant payment wallet balance is target balance pe wapas aa jayega.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Jab aapka balance is maximum balance se upar jaye, auto transfer trigger hoga.",
+  "swap__autoswapMaxFeeLabel_apple": "Max Transfer Fee",
+  "swap__autoswapMaxFeeInfoText_apple": "Agar total transfer fee set percentage se upar ho, toh auto-transfer rok diya jayega",
+  "swap__coreScreensExternalTransfer_apple": "External Transfer",
+  "swap__coreScreensInternalTransfer_apple": "Internal Transfer"
 }

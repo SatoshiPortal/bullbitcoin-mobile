@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Transfer-ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "Transfer-Status",
   "transactions__transactionDetailLabelTransferFees_apple": "Transfergebühren",
-  "transactions__transactionDetailLabelSwapFees_apple": "Transfergebühren"
+  "transactions__transactionDetailLabelSwapFees_apple": "Transfergebühren",
+  "swap__transactionDetailLabelTransferFee_apple": "Transfergebühr",
+  "swap__swapConfirmTransferTitle_apple": "Transfer bestätigen",
+  "swap__swapErrorAmountBelowMinimum_apple": "Betrag liegt unter dem Mindesttransferbetrag: {min} Sats.",
+  "swap__swapErrorAmountAboveMaximum_apple": "Betrag überschreitet den maximalen Transferbetrag: {max} Sats.",
+  "swap__swapTransferTitle_apple": "Transfer",
+  "swap__swapValidationSelectFromWallet_apple": "Bitte wähle die Quell-Wallet für den Transfer aus.",
+  "swap__swapValidationSelectToWallet_apple": "Bitte wähle die Ziel-Wallet für den Transfer aus.",
+  "swap__autoswapSettingsTitle_apple": "Auto-Transfer-Einstellungen",
+  "swap__autoswapBaseBalanceInfoText_apple": "Das Guthaben deiner Sofortzahlungs-Wallet wird nach einem automatischen Transfer auf dieses Zielguthaben zurückgesetzt.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Auto-Transfer wird ausgelöst, wenn dein Guthaben diesen Höchstbetrag überschreitet.",
+  "swap__autoswapMaxFeeLabel_apple": "Maximale Transfergebühr",
+  "swap__autoswapMaxFeeInfoText_apple": "Wenn die gesamte Transfergebühr über dem festgelegten Prozentsatz liegt, wird der Auto-Transfer blockiert.",
+  "swap__coreScreensExternalTransfer_apple": "Externer Transfer",
+  "swap__coreScreensInternalTransfer_apple": "Interner Transfer"
 }

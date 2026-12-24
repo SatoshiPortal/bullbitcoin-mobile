@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Siirron tunnus",
   "transactions__transactionDetailLabelSwapStatus_apple": "Siirron tila",
   "transactions__transactionDetailLabelTransferFees_apple": "Siirtokulut",
-  "transactions__transactionDetailLabelSwapFees_apple": "Siirtokulut"
+  "transactions__transactionDetailLabelSwapFees_apple": "Siirtokulut",
+  "swap__transactionDetailLabelTransferFee_apple": "Siirtokulu",
+  "swap__swapConfirmTransferTitle_apple": "Vahvista siirto",
+  "swap__swapErrorAmountBelowMinimum_apple": "Määrä on alle minimisiirtomäärän: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Määrä ylittää suurimman sallitun siirtomäärän: {max} sats",
+  "swap__swapTransferTitle_apple": "Siirto",
+  "swap__swapValidationSelectFromWallet_apple": "Valitse lompakko, josta siirretään",
+  "swap__swapValidationSelectToWallet_apple": "Valitse lompakko, johon siirretään",
+  "swap__autoswapSettingsTitle_apple": "Automaattisen siirron asetukset",
+  "swap__autoswapBaseBalanceInfoText_apple": "Pikamaksulompakon saldo palaa tähän tavoitesaldoon automaattisen siirron jälkeen.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Automaattinen siirto käynnistyy, kun saldosi ylittää tämän enimmäissaldon.",
+  "swap__autoswapMaxFeeLabel_apple": "Suurin siirtokulu",
+  "swap__autoswapMaxFeeInfoText_apple": "Jos siirron kokonaiskulu ylittää asetetun prosenttiosuuden, automaattinen siirto estetään",
+  "swap__coreScreensExternalTransfer_apple": "Ulkoinen siirto",
+  "swap__coreScreensInternalTransfer_apple": "Sisäinen siirto"
 }

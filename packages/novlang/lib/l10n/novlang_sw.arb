@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Kitambulisho cha Uhamisho",
   "transactions__transactionDetailLabelSwapStatus_apple": "Hali ya uhamisho",
   "transactions__transactionDetailLabelTransferFees_apple": "Ada za uhamisho",
-  "transactions__transactionDetailLabelSwapFees_apple": "Ada za uhamisho"
+  "transactions__transactionDetailLabelSwapFees_apple": "Ada za uhamisho",
+  "swap__transactionDetailLabelTransferFee_apple": "Ada ya Uhamisho",
+  "swap__swapConfirmTransferTitle_apple": "Thibitisha Uhamisho",
+  "swap__swapErrorAmountBelowMinimum_apple": "Kiasi kiko chini ya kiwango cha chini cha uhamisho: sats {min}",
+  "swap__swapErrorAmountAboveMaximum_apple": "Kiasi kinazidi kiwango cha juu cha uhamisho: sats {max}",
+  "swap__swapTransferTitle_apple": "Hamisha",
+  "swap__swapValidationSelectFromWallet_apple": "Tafadhali chagua pochi ya kuhamisha kutoka",
+  "swap__swapValidationSelectToWallet_apple": "Tafadhali chagua pochi ya kuhamisha kwenda",
+  "swap__autoswapSettingsTitle_apple": "Mipangilio ya Uhamisho Kiotomatiki",
+  "swap__autoswapBaseBalanceInfoText_apple": "Salio la pochi yako ya malipo ya papo hapo litarudi kwenye salio hili lengwa baada ya uhamisho kiotomatiki.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Uhamisho Kiotomatiki utaanzishwa wakati salio lako linapozidi salio hili la juu zaidi.",
+  "swap__autoswapMaxFeeLabel_apple": "Ada ya Juu Zaidi ya Uhamisho",
+  "swap__autoswapMaxFeeInfoText_apple": "Ikiwa jumla ya ada ya uhamisho ni zaidi ya asilimia iliyowekwa, uhamisho kiotomatiki utazuiwa",
+  "swap__coreScreensExternalTransfer_apple": "Uhamisho wa Nje",
+  "swap__coreScreensInternalTransfer_apple": "Uhamisho wa Ndani"
 }

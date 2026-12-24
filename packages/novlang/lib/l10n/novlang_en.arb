@@ -1167,5 +1167,71 @@
   "transactions__transactionDetailLabelSwapFees_apple": "Transfer fees",
   "@transactions__transactionDetailLabelSwapFees_apple": {
     "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelSwapFees."
+  },
+  "swap__transactionDetailLabelTransferFee_apple": "Transfer Fee",
+  "@swap__transactionDetailLabelTransferFee_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferFee."
+  },
+  "swap__swapConfirmTransferTitle_apple": "Confirm Transfer",
+  "@swap__swapConfirmTransferTitle_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapConfirmTransferTitle."
+  },
+  "swap__swapErrorAmountBelowMinimum_apple": "Amount is below minimum transfer amount: {min} sats",
+  "@swap__swapErrorAmountBelowMinimum_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapErrorAmountBelowMinimum.",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "swap__swapErrorAmountAboveMaximum_apple": "Amount exceeds maximum transfer amount: {max} sats",
+  "@swap__swapErrorAmountAboveMaximum_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapErrorAmountAboveMaximum.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "swap__swapTransferTitle_apple": "Transfer",
+  "@swap__swapTransferTitle_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapTransferTitle."
+  },
+  "swap__swapValidationSelectFromWallet_apple": "Please select a wallet to transfer from",
+  "@swap__swapValidationSelectFromWallet_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapValidationSelectFromWallet."
+  },
+  "swap__swapValidationSelectToWallet_apple": "Please select a wallet to transfer to",
+  "@swap__swapValidationSelectToWallet_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapValidationSelectToWallet."
+  },
+  "swap__autoswapSettingsTitle_apple": "Auto Transfer Settings",
+  "@swap__autoswapSettingsTitle_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key autoswapSettingsTitle."
+  },
+  "swap__autoswapBaseBalanceInfoText_apple": "Your instant payment wallet balance will return to this target balance after an auto transfer.",
+  "@swap__autoswapBaseBalanceInfoText_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key autoswapBaseBalanceInfoText."
+  },
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Auto Transfer will trigger when your balance goes above this maximum balance.",
+  "@swap__autoswapTriggerAtBalanceInfoText_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key autoswapTriggerAtBalanceInfoText."
+  },
+  "swap__autoswapMaxFeeLabel_apple": "Max Transfer Fee",
+  "@swap__autoswapMaxFeeLabel_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key autoswapMaxFeeLabel."
+  },
+  "swap__autoswapMaxFeeInfoText_apple": "If total transfer fee is above the set percentage, the auto-transfer will be blocked",
+  "@swap__autoswapMaxFeeInfoText_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key autoswapMaxFeeInfoText."
+  },
+  "swap__coreScreensExternalTransfer_apple": "External Transfer",
+  "@swap__coreScreensExternalTransfer_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreScreensExternalTransfer."
+  },
+  "swap__coreScreensInternalTransfer_apple": "Internal Transfer",
+  "@swap__coreScreensInternalTransfer_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreScreensInternalTransfer."
   }
 }

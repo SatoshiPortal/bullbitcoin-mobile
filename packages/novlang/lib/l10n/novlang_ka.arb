@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "გადარიცხვის ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "გადარიცხვის სტატუსი",
   "transactions__transactionDetailLabelTransferFees_apple": "გადარიცხვის საკომისიო",
-  "transactions__transactionDetailLabelSwapFees_apple": "გადარიცხვის საკომისიო"
+  "transactions__transactionDetailLabelSwapFees_apple": "გადარიცხვის საკომისიო",
+  "swap__transactionDetailLabelTransferFee_apple": "გადარიცხვის საკომისიო",
+  "swap__swapConfirmTransferTitle_apple": "გადარიცხვის დადასტურება",
+  "swap__swapErrorAmountBelowMinimum_apple": "თანხა ნაკლებია გადარიცხვის მინიმალურ ოდენობაზე: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "თანხა აღემატება გადარიცხვის მაქსიმალურ ოდენობას: {max} sats",
+  "swap__swapTransferTitle_apple": "გადარიცხვა",
+  "swap__swapValidationSelectFromWallet_apple": "გთხოვთ, აირჩიოთ საფულე, საიდანაც გსურთ გადარიცხვა",
+  "swap__swapValidationSelectToWallet_apple": "გთხოვთ, აირჩიოთ საფულე, სადაც გსურთ გადარიცხვა",
+  "swap__autoswapSettingsTitle_apple": "ავტომატური გადარიცხვის პარამეტრები",
+  "swap__autoswapBaseBalanceInfoText_apple": "თქვენი Instant Payments საფულის ბალანსი დაუბრუნდება ამ სამიზნე ბალანსს ავტომატური გადარიცხვის შემდეგ.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "ავტომატური გადარიცხვა ინიცირდება, როცა თქვენი ბალანსი გადააჭარბებს ამ მაქსიმალურ ბალანსს.",
+  "swap__autoswapMaxFeeLabel_apple": "გადარიცხვის მაქსიმალური საკომისიო",
+  "swap__autoswapMaxFeeInfoText_apple": "თუ ჯამური გადარიცხვის საკომისიო აღემატება დაყენებულ პროცენტს, ავტომატური გადარიცხვა დაიბლოკება",
+  "swap__coreScreensExternalTransfer_apple": "გარე გადარიცხვა",
+  "swap__coreScreensInternalTransfer_apple": "შიდა გადარიცხვა"
 }

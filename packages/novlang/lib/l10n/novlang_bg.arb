@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID на прехвърлянето",
   "transactions__transactionDetailLabelSwapStatus_apple": "Статус на прехвърлянето",
   "transactions__transactionDetailLabelTransferFees_apple": "Такси за прехвърляне",
-  "transactions__transactionDetailLabelSwapFees_apple": "Такси за прехвърляне"
+  "transactions__transactionDetailLabelSwapFees_apple": "Такси за прехвърляне",
+  "swap__transactionDetailLabelTransferFee_apple": "Такса за прехвърляне",
+  "swap__swapConfirmTransferTitle_apple": "Потвърдете прехвърлянето",
+  "swap__swapErrorAmountBelowMinimum_apple": "Сумата е под минималната сума за прехвърляне: {min} сатоши",
+  "swap__swapErrorAmountAboveMaximum_apple": "Сумата надвишава максималната сума за прехвърляне: {max} сатоши",
+  "swap__swapTransferTitle_apple": "Прехвърляне",
+  "swap__swapValidationSelectFromWallet_apple": "Моля, изберете портфейл, от който да прехвърлите",
+  "swap__swapValidationSelectToWallet_apple": "Моля, изберете портфейл, към който да прехвърлите",
+  "swap__autoswapSettingsTitle_apple": "Настройки за автоматично прехвърляне",
+  "swap__autoswapBaseBalanceInfoText_apple": "Балансът на вашия портфейл за мигновени плащания ще се върне към това целево ниво след автоматично прехвърляне.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Автоматичното прехвърляне ще се задейства, когато балансът ви надвиши този максимален баланс.",
+  "swap__autoswapMaxFeeLabel_apple": "Максимална такса за прехвърляне",
+  "swap__autoswapMaxFeeInfoText_apple": "Ако общата такса за прехвърляне надвишава зададения процент, автоматичното прехвърляне ще бъде блокирано",
+  "swap__coreScreensExternalTransfer_apple": "Външно прехвърляне",
+  "swap__coreScreensInternalTransfer_apple": "Вътрешно прехвърляне"
 }

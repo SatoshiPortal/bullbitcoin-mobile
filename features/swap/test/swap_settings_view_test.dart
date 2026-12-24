@@ -1,5 +1,3 @@
-import 'package:swap_pages/swap_pages.dart'
-    show SwapLocalizations, SwapServerTestContent, SwapsSettingsPage;
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:swaps/swaps.dart'
     show
@@ -13,6 +11,8 @@ import 'package:swaps/swaps.dart'
         SwapsFailure;
 import 'package:bull_ui/bull_ui.dart'
     show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
+import 'package:swap_pages/swap_pages.dart'
+    show SwapLocalizations, SwapServerTestContent, SwapsSettingsPage;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';

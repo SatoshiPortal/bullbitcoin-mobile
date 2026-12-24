@@ -1,6 +1,12 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountScope, BullAmountSnapshot, BullButton, BullNotice;
-import 'package:swap_pages/swap_pages.dart' show SwapRescuePage;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        BullNotice,
+        bullUiLocalizationsDelegates;
+import 'package:swap_pages/swap_pages.dart'
+    show SwapLocalizations, SwapRescuePage;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +56,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         theme: ThemeData(extensions: testBullExtensions),
         builder: (_, child) => BullAmountScope(
           snapshot: const BullAmountSnapshot(
@@ -81,6 +91,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         theme: ThemeData(extensions: testBullExtensions),
         builder: (_, child) => BullAmountScope(
           snapshot: const BullAmountSnapshot(

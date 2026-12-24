@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "Transfer ID",
   "transactions__transactionDetailLabelSwapStatus_apple": "Transfer durumu",
   "transactions__transactionDetailLabelTransferFees_apple": "Transfer ücretleri",
-  "transactions__transactionDetailLabelSwapFees_apple": "Transfer ücretleri"
+  "transactions__transactionDetailLabelSwapFees_apple": "Transfer ücretleri",
+  "swap__transactionDetailLabelTransferFee_apple": "Transfer Ücreti",
+  "swap__swapConfirmTransferTitle_apple": "Transferi Onayla",
+  "swap__swapErrorAmountBelowMinimum_apple": "Tutar minimum transfer miktarının altında: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "Tutar maksimum transfer miktarını aşıyor: {max} sats",
+  "swap__swapTransferTitle_apple": "Transfer",
+  "swap__swapValidationSelectFromWallet_apple": "Lütfen transfer yapılacak bir cüzdan seçin",
+  "swap__swapValidationSelectToWallet_apple": "Lütfen transfer edilecek bir cüzdan seçin",
+  "swap__autoswapSettingsTitle_apple": "Otomatik Transfer Ayarları",
+  "swap__autoswapBaseBalanceInfoText_apple": "Anında ödeme cüzdanı bakiyeniz, otomatik transferden sonra bu hedef bakiyeye dönecektir.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "Bakiyeniz bu maksimum bakiyenin üzerine çıktığında Otomatik Transfer tetiklenecektir.",
+  "swap__autoswapMaxFeeLabel_apple": "Maks. Transfer Ücreti",
+  "swap__autoswapMaxFeeInfoText_apple": "Toplam transfer ücreti belirlenen yüzdenin üzerindeyse otomatik transfer engellenecektir",
+  "swap__coreScreensExternalTransfer_apple": "Harici Transfer",
+  "swap__coreScreensInternalTransfer_apple": "İç Transfer"
 }

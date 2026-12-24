@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID de transferencia",
   "transactions__transactionDetailLabelSwapStatus_apple": "Estado de transferencia",
   "transactions__transactionDetailLabelTransferFees_apple": "Comisiones de transferencia",
-  "transactions__transactionDetailLabelSwapFees_apple": "Comisiones de transferencia"
+  "transactions__transactionDetailLabelSwapFees_apple": "Comisiones de transferencia",
+  "swap__transactionDetailLabelTransferFee_apple": "Comisión de transferencia",
+  "swap__swapConfirmTransferTitle_apple": "Confirmar transferencia",
+  "swap__swapErrorAmountBelowMinimum_apple": "La cantidad está por debajo de la cantidad mínima de transferencia: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "La cantidad excede la cantidad máxima de transferencia: {max} sats",
+  "swap__swapTransferTitle_apple": "Transferencia",
+  "swap__swapValidationSelectFromWallet_apple": "Por favor seleccione una billetera de origen para la transferencia",
+  "swap__swapValidationSelectToWallet_apple": "Por favor seleccione una billetera de destino para la transferencia",
+  "swap__autoswapSettingsTitle_apple": "Configuración de transferencia automática",
+  "swap__autoswapBaseBalanceInfoText_apple": "El saldo de tu billetera de pagos instantáneos volverá a este saldo destino tras una transferencia automática.",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "La transferencia automática se activará cuando tu saldo supere este saldo máximo.",
+  "swap__autoswapMaxFeeLabel_apple": "Comisión Máxima de Transferencia",
+  "swap__autoswapMaxFeeInfoText_apple": "Si la comisión total de transferencia supera el porcentaje establecido, la transferencia automática será bloqueada",
+  "swap__coreScreensExternalTransfer_apple": "Transferencia externa",
+  "swap__coreScreensInternalTransfer_apple": "Transferencia interna"
 }

@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ID การโอน",
   "transactions__transactionDetailLabelSwapStatus_apple": "สถานะการโอน",
   "transactions__transactionDetailLabelTransferFees_apple": "ค่าธรรมเนียมการโอน",
-  "transactions__transactionDetailLabelSwapFees_apple": "ค่าธรรมเนียมการโอน"
+  "transactions__transactionDetailLabelSwapFees_apple": "ค่าธรรมเนียมการโอน",
+  "swap__transactionDetailLabelTransferFee_apple": "ค่าธรรมเนียมการโอน",
+  "swap__swapConfirmTransferTitle_apple": "ยืนยันการโอน",
+  "swap__swapErrorAmountBelowMinimum_apple": "จำนวนเงินต่ำกว่าจำนวนการโอนขั้นต่ำ: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "จำนวนเงินเกินจำนวนการโอนสูงสุด: {max} sats",
+  "swap__swapTransferTitle_apple": "โอน",
+  "swap__swapValidationSelectFromWallet_apple": "โปรดเลือกกระเป๋าเงินต้นทางที่จะโอนจาก",
+  "swap__swapValidationSelectToWallet_apple": "โปรดเลือกกระเป๋าเงินปลายทางที่จะโอนไป",
+  "swap__autoswapSettingsTitle_apple": "การตั้งค่าการโอนอัตโนมัติ",
+  "swap__autoswapBaseBalanceInfoText_apple": "ยอดคงเหลือในกระเป๋าเงินชำระเงินทันทีของคุณจะกลับมาเป็นยอดเป้าหมายนี้หลังจากการโอนอัตโนมัติ",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "การโอนอัตโนมัติจะทำงานเมื่อยอดคงเหลือของคุณสูงกว่ายอดคงเหลือสูงสุดนี้",
+  "swap__autoswapMaxFeeLabel_apple": "ค่าธรรมเนียมการโอนสูงสุด",
+  "swap__autoswapMaxFeeInfoText_apple": "หากค่าธรรมเนียมการโอนรวมสูงกว่าเปอร์เซ็นต์ที่ตั้งไว้ การโอนอัตโนมัติจะถูกบล็อก",
+  "swap__coreScreensExternalTransfer_apple": "การโอนภายนอก",
+  "swap__coreScreensInternalTransfer_apple": "การโอนภายใน"
 }

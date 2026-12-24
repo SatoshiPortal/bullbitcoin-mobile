@@ -278,5 +278,19 @@
   "transactions__transactionDetailLabelSwapId_apple": "ট্ৰান্সফাৰ আইডি",
   "transactions__transactionDetailLabelSwapStatus_apple": "ট্ৰান্সফাৰ স্থিতি",
   "transactions__transactionDetailLabelTransferFees_apple": "ট্ৰান্সফাৰ ফী",
-  "transactions__transactionDetailLabelSwapFees_apple": "ট্ৰান্সফাৰ ফী"
+  "transactions__transactionDetailLabelSwapFees_apple": "ট্ৰান্সফাৰ ফী",
+  "swap__transactionDetailLabelTransferFee_apple": "ট্ৰান্সফাৰ ফী",
+  "swap__swapConfirmTransferTitle_apple": "ট্ৰান্সফাৰ নিশ্চিত কৰক",
+  "swap__swapErrorAmountBelowMinimum_apple": "পৰিমাণ ন্যূনতম ট্ৰান্সফাৰ পৰিমাণতকৈ কম: {min} sats",
+  "swap__swapErrorAmountAboveMaximum_apple": "পৰিমাণ সৰ্বাধিক ট্ৰান্সফাৰ পৰিমাণতকৈ বেছি: {max} sats",
+  "swap__swapTransferTitle_apple": "ট্ৰান্সফাৰ",
+  "swap__swapValidationSelectFromWallet_apple": "অনুগ্ৰহ কৰি ইয়াৰ পৰা ট্ৰান্সফাৰ কৰিবলৈ এটা ৱালেট বাছনি কৰক",
+  "swap__swapValidationSelectToWallet_apple": "অনুগ্ৰহ কৰি ইয়ালৈ ট্ৰান্সফাৰ কৰিবলৈ এটা ৱালেট বাছনি কৰক",
+  "swap__autoswapSettingsTitle_apple": "স্বয়ংক্ৰিয় ট্ৰান্সফাৰ ছেটিংছ",
+  "swap__autoswapBaseBalanceInfoText_apple": "স্বয়ংক্ৰিয় ট্ৰান্সফাৰ ৰ পিছত আপোনাৰ ইনষ্টেণ্ট পেমেণ্ট ৱালেটৰ বেলেঞ্চ এই লক্ষ্যিত বেলেঞ্চলৈ ঘূৰি আহিব।",
+  "swap__autoswapTriggerAtBalanceInfoText_apple": "আপোনাৰ বেলেঞ্চ এই সৰ্বাধিক বেলেঞ্চতকৈ বেছি হ'লে স্বয়ংক্ৰিয় ট্ৰান্সফাৰ আৰম্ভ হ'ব।",
+  "swap__autoswapMaxFeeLabel_apple": "সৰ্বাধিক ট্ৰান্সফাৰ ফী",
+  "swap__autoswapMaxFeeInfoText_apple": "মুঠ ট্ৰান্সফাৰ ফী নিৰ্ধাৰিত শতাংশতকৈ বেছি হ'লে স্বয়ংক্ৰিয় ট্ৰান্সফাৰ অৱৰুদ্ধ কৰা হ'ব",
+  "swap__coreScreensExternalTransfer_apple": "বাহ্যিক ট্ৰান্সফাৰ",
+  "swap__coreScreensInternalTransfer_apple": "অভ্যন্তৰীণ ট্ৰান্সফাৰ"
 }
