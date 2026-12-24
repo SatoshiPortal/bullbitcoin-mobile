@@ -19,6 +19,7 @@ const _foundations = {
   'bull_ui',
   'primitives',
 };
+const _devFoundations = {'flutter_test', 'lints', 'flutter_lints', 'meta'};
 const _excludedSdkLibraries = {'ffi', 'io', 'mirrors', 'isolate'};
 const _viewerPaths = {'packages/atlas', 'packages/bull_ui_catalogue'};
 
@@ -30,15 +31,52 @@ String _pagesName(String directory) {
   return '${owner.replaceFirst(RegExp(r'^bull_'), '')}_pages';
 }
 
+Set<String> _pageDirectories(Directory features, Set<String> workspace) => {
+  ...workspace.where(featurePagesPath.hasMatch),
+  for (final owner in features.listSync().whereType<Directory>())
+    if (_hasFiles(Directory(p.join(owner.path, 'pages'))))
+      'features/${p.basename(owner.path)}/pages',
+};
+
+bool _hasFiles(Directory directory) =>
+    directory.existsSync() &&
+    directory
+        .listSync(recursive: true, followLinks: false)
+        .any((entry) => entry is! Directory);
+
+Map<Object?, Object?>? _pagesPubspec(Directory directory) {
+  final file = File(p.join(directory.path, 'pubspec.yaml'));
+  if (!file.existsSync()) return null;
+  try {
+    final manifest = loadYaml(file.readAsStringSync());
+    return manifest is YamlMap ? manifest : null;
+  } on YamlException {
+    return null;
+  }
+}
+
+Set<String> _visualEdges(
+  Map<Object?, Object?> pubspec,
+  Set<String> sections,
+) => {
+  for (final section in sections)
+    for (final dependency in _declared(pubspec, section))
+      if (dependency == 'bull_ui' || dependency.endsWith('_pages')) dependency,
+};
+
 Iterable<String> _memberErrors(
   String directory,
-  Map<Object?, Object?> pubspec,
+  Map<Object?, Object?>? pubspec,
   Set<String> workspace,
   Set<String> libraries,
   Map<String, Set<String>> edges,
 ) sync* {
   final name = _pagesName(directory);
   if (!workspace.contains(directory)) yield '$directory is not in workspace:';
+  if (pubspec == null) {
+    yield '$directory is missing a valid pubspec.yaml';
+    return;
+  }
   if (pubspec['name'] != name) yield '$directory must be named $name';
   if (pubspec['resolution'] != 'workspace') {
     yield '$directory must declare resolution: workspace';
@@ -64,6 +102,11 @@ Iterable<String> _memberErrors(
     if (!_foundations.contains(dependency) &&
         !(edges[name]?.contains(dependency) ?? false)) {
       yield '$name has an unapproved dependency on $dependency';
+    }
+  }
+  for (final dependency in _declared(pubspec, 'dev_dependencies')) {
+    if (!_devFoundations.contains(dependency)) {
+      yield '$name has an unapproved dev_dependency on $dependency';
     }
   }
 }
@@ -162,19 +205,16 @@ void main() {
       final workspace = (readPubspec('.')['workspace'] as List)
           .cast<String>()
           .toSet();
-      final directories = {
-        ...workspace.where(featurePagesPath.hasMatch),
-        for (final owner in Directory(
-          'features',
-        ).listSync().whereType<Directory>())
-          if (File('${owner.path}/pages/pubspec.yaml').existsSync())
-            '${owner.path}/pages',
-      };
+      final directories = _pageDirectories(Directory('features'), workspace);
       final known = directories.map(_pagesName).toSet();
       final errors = <String>[];
-      final graph = <String, Set<String>>{};
+      const sections = {'dependencies', 'dev_dependencies'};
+      final graph = {
+        'bull_ui': _visualEdges(readPubspec('packages/bull_ui'), sections),
+      };
+      final runtimeGraph = <String, Set<String>>{};
       for (final directory in directories) {
-        final pubspec = readPubspec(directory);
+        final pubspec = _pagesPubspec(Directory(directory));
         final lib = Directory('$directory/lib');
         final libraries = <String, File>{
           if (lib.existsSync())
@@ -186,8 +226,6 @@ void main() {
                 p.posix.relative(file.path, from: lib.path): file,
         };
         final name = _pagesName(directory);
-        final dependencies = _declared(pubspec, 'dependencies').toSet();
-        graph[name] = dependencies.intersection(known);
         errors.addAll(
           _memberErrors(
             directory,
@@ -197,6 +235,10 @@ void main() {
             kAllowedCrossPagesEdges,
           ),
         );
+        if (pubspec == null) continue;
+        final dependencies = _declared(pubspec, 'dependencies').toSet();
+        runtimeGraph[name] = dependencies.intersection(known);
+        graph[name] = _visualEdges(pubspec, sections);
         for (final entry in libraries.entries) {
           errors.addAll(
             _directiveErrors(
@@ -213,12 +255,11 @@ void main() {
           errors.add('$directory and its runtime both declare l10n.yaml');
         }
       }
+      final cycle = _blockedByCycle(graph);
+      if (cycle.isNotEmpty) {
+        errors.add('Declared pages dependency cycle: ${cycle.join(', ')}');
+      }
       expect(errors, isEmpty, reason: errors.join('\n'));
-      expect(
-        _blockedByCycle(graph),
-        isEmpty,
-        reason: 'Declared pages dependency cycle',
-      );
       expect(
         _blockedByCycle(kAllowedCrossPagesEdges),
         isEmpty,
@@ -226,7 +267,7 @@ void main() {
       );
       for (final entry in kAllowedCrossPagesEdges.entries) {
         expect(
-          graph[entry.key],
+          runtimeGraph[entry.key],
           entry.value,
           reason: 'Keep reviewed edges in sync with ${entry.key}',
         );
@@ -237,9 +278,9 @@ void main() {
   test(
     'production packages never declare pages dependencies, even for tests',
     () {
-      final members = workspaceMembers();
+      final members = (readPubspec('.')['workspace'] as List).cast<String>();
       final errors = <String>[];
-      for (final path in members.values.where(
+      for (final path in members.where(
         (path) => path.startsWith('packages/'),
       )) {
         if (_viewerPaths.contains(path)) continue;
@@ -333,6 +374,45 @@ import '../generated/localizations.dart';
     );
   });
 
+  test('detects cycles through dev dependencies on pages or bull_ui', () {
+    const sections = {'dependencies', 'dev_dependencies'};
+    expect(
+      _blockedByCycle({
+        'bull_ui': _visualEdges({
+          'dev_dependencies': {'a_pages': null},
+        }, sections),
+        'a_pages': _visualEdges({
+          'dependencies': {'bull_ui': null},
+        }, sections),
+      }),
+      {'bull_ui', 'a_pages'},
+    );
+    expect(
+      _blockedByCycle({
+        'a_pages': _visualEdges({
+          'dev_dependencies': {'b_pages': null},
+        }, sections),
+        'b_pages': _visualEdges({
+          'dev_dependencies': {'a_pages': null},
+        }, sections),
+      }),
+      {'a_pages', 'b_pages'},
+    );
+  });
+
+  test('discovers a nonempty pages directory without a manifest', () {
+    const features = 'test/architecture/fixtures/novlang/features';
+    const path = 'features/foo/pages';
+    final directories = _pageDirectories(Directory(features), {});
+    expect(directories, {path});
+    final pubspec = _pagesPubspec(Directory('$features/foo/pages'));
+    expect(pubspec, isNull);
+    expect(_memberErrors(path, pubspec, {}, {}, {}), [
+      contains('not in workspace:'),
+      endsWith('missing a valid pubspec.yaml'),
+    ]);
+  });
+
   test('rejects a member outside the workspace and an extra barrel', () {
     expect(
       _memberErrors(
@@ -353,6 +433,14 @@ name: receive_pages
 resolution: workspace
 dependencies:
   get_it:
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  receive:
+  url_launcher:
+  secrets:
+  atlas:
+  bull_ui_catalogue:
 flutter:
   plugin: {}
 dependency_overrides: {}
@@ -363,6 +451,14 @@ dependency_overrides: {}
         endsWith('dependency_overrides'),
         endsWith('Flutter plugin'),
         endsWith('dependency on get_it'),
+        for (final dependency in [
+          'receive',
+          'url_launcher',
+          'secrets',
+          'atlas',
+          'bull_ui_catalogue',
+        ])
+          endsWith('dev_dependency on $dependency'),
       ]),
     );
   });

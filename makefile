@@ -168,13 +168,13 @@ atlas-run:
 
 # The web build publishes the atlas structure — flows, entries, placeholders —
 # as static HTML, so the routing map can ship in the project documentation. It
-# also compiles every real page frame: the frames are `bull_ui` pages now, so a
-# plugin or feature dependency under packages/bull_ui/lib/pages/ fails here. That
-# makes this build the portability check CI runs, not a documentation artefact
-# only.
+# also compiles every real page frame from the feature-owned visual members and
+# the frozen legacy kit, then verifies the web plugins Flutter actually registers.
+# This is a portability check CI runs, not only a documentation artefact.
 atlas-web:
-	@echo "🗺️  Building the app atlas for web (bull_ui pages only)"
+	@echo "🗺️  Building the app atlas for web (shared visual pages)"
 	@cd packages/atlas && fvm flutter build web --release
+	@fvm dart packages/atlas/tool/check_web_plugin_registrant.dart
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
 .PHONY: atlas-web-site catalogue-web catalogue-registry-check
@@ -254,6 +254,10 @@ gen-l10n = bash -o pipefail -c '$(SITE_FLUTTER) gen-l10n | awk "$$1"' -- \
 	 skip_blank && !NF { next } \
 	 { skip_blank = 0; print }'
 
+gen-feature-l10n = (dir=features/$(1); \
+	if [ -f "$$dir/pages/l10n.yaml" ]; then dir="$$dir/pages"; fi; \
+	cd "$$dir" && $(gen-l10n))
+
 translations:
 	@echo "🌐 Generating translations files"
 	@$(MAKE) novlang-translations
@@ -268,7 +272,7 @@ translations:
 
 .PHONY: ark-translations
 ark-translations:
-	@(cd features/ark && $(gen-l10n))
+	@$(call gen-feature-l10n,ark)
 
 .PHONY: bull-ui-translations
 bull-ui-translations:
@@ -287,7 +291,7 @@ novlang-bridge:
 
 .PHONY: recoverbull-translations
 recoverbull-translations:
-	@(cd features/recoverbull && $(gen-l10n))
+	@$(call gen-feature-l10n,recoverbull)
 
 hooks:
 	@CURRENT_HOOKS_PATH=$$(git config --local core.hooksPath); \

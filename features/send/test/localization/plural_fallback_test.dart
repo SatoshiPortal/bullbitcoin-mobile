@@ -7,21 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:send/generated/l10n/send_localizations.dart';
 
+import 'catalog_paths.dart';
+
 Map<String, Object?> _readCatalog(Directory directory, String fileName) {
   final file = File('${directory.path}/$fileName.arb');
   if (!file.existsSync()) return const {};
   return (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>)
       .cast<String, Object?>();
-}
-
-Directory _repository() {
-  var dir = Directory.current.absolute;
-  while (!Directory('${dir.path}/packages/bull_ui/lib/l10n').existsSync()) {
-    final parent = dir.parent;
-    if (parent.path == dir.path) throw StateError('Repository root not found');
-    dir = parent;
-  }
-  return dir;
 }
 
 String _pluralCategory(int value, Locale locale) => Intl.pluralLogic(
@@ -33,7 +25,6 @@ String _pluralCategory(int value, Locale locale) => Intl.pluralLogic(
 );
 
 void main() {
-  final root = _repository();
   final plural = RegExp(r'\{[^,{}]+,\s*plural\s*,');
   final locales = {
     ...SendLocalizations.supportedLocales,
@@ -49,7 +40,7 @@ void main() {
     ('packages/bull_ui', 'bull_ui'),
     ('features/send', 'send'),
   ]) {
-    final directory = Directory('${root.path}/$member/lib/l10n');
+    final directory = catalogueDirectory(member);
     final english = _readCatalog(directory, '${name}_en');
     final pluralKeys = english.entries
         .where(

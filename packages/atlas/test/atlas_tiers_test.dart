@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import '../tool/atlas_paths.dart';
+import '../tool/check_web_plugin_registrant.dart';
 import 'page_libraries.dart';
 
 /// The packages an atlas source may import on the web tier.
@@ -37,9 +38,67 @@ const Set<String> _webTierPackages = {
 /// feature package can therefore only be reached by a direct import in an
 /// atlas source, which is exactly the regression to catch.
 void main() {
-  test('the transitive web plugin registrant is locked', () {
+  test('the transitive web plugin manifest closure is locked', () {
     expect(_webPlugins(), {'sensors_plus', 'share_plus', 'url_launcher_web'});
   });
+
+  test('the generated web registrant matches the lock when built', () {
+    for (final file in atlasWebPluginRegistrants()) {
+      expect(
+        webPluginRegistrantErrors(
+          parseWebPluginRegistrant(file.readAsStringSync()),
+        ),
+        isEmpty,
+        reason: file.path,
+      );
+    }
+  });
+
+  test(
+    'the registrant parser reads import URIs and actual registration calls',
+    () {
+      const source = '''
+// @dart = 2.13
+
+import 'package:sensors_plus/src/sensors_plus_web.dart';
+import 'package:url_launcher_web/url_launcher_web.dart';
+import 'package:share_plus/src/share_plus_web.dart';
+import 'package:flutter_web_plugins/flutter_web_plugins.dart';
+
+void registerPlugins([final Registrar? pluginRegistrar]) {
+  final Registrar registrar = pluginRegistrar ?? webPluginRegistrar;
+  WebSensorsPlugin.registerWith(registrar);
+  UrlLauncherPlugin.registerWith(registrar);
+  SharePlusWebPlugin.registerWith(registrar);
+  // UnexpectedPlugin.registerWith(registrar);
+  registrar.registerMessageHandler();
+}
+''';
+      final parsed = parseWebPluginRegistrant(source);
+      expect(parsed.imports, [
+        'package:flutter_web_plugins/flutter_web_plugins.dart',
+        'package:sensors_plus/src/sensors_plus_web.dart',
+        'package:share_plus/src/share_plus_web.dart',
+        'package:url_launcher_web/url_launcher_web.dart',
+      ]);
+      expect(parsed.classes, [
+        'SharePlusWebPlugin',
+        'UrlLauncherPlugin',
+        'WebSensorsPlugin',
+      ]);
+      expect(webPluginRegistrantErrors(parsed), isEmpty);
+      expect(
+        webPluginRegistrantErrors(
+          parseWebPluginRegistrant(
+            source
+                .replaceFirst('sensors_plus_web.dart', 'other_sensors.dart')
+                .replaceFirst('WebSensorsPlugin', 'UnexpectedPlugin'),
+          ),
+        ),
+        [startsWith('Expected imports'), startsWith('Expected plugin classes')],
+      );
+    },
+  );
 
   test('neither tier imports a runtime feature or a private pages library', () {
     final pages = pageMembers();
@@ -200,7 +259,7 @@ void main() {
     expect(
       closure,
       contains('lib/frames/pages/atlas_pages.dart'),
-      reason: 'The web tier renders the shared bull_ui pages',
+      reason: 'The web tier renders the shared visual pages',
     );
     expect(
       closure,

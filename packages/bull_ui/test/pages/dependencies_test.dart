@@ -119,6 +119,17 @@ const Set<String> _deferredUntilFmBarrelExport = {
   'lib/pages/exchange/exchange_dashboard_page.dart',
 };
 
+Set<String> _pagePaths(Directory pages, String packageRoot) =>
+    !pages.existsSync()
+    ? const <String>{}
+    : {
+        for (final file
+            in pages
+                .listSync(recursive: true, followLinks: false)
+                .whereType<File>())
+          p.posix.joinAll(p.split(p.relative(file.path, from: packageRoot))),
+      };
+
 void main() {
   // The workspace can run this test from the app root or the member.
   final cwd = Directory.current.path;
@@ -126,9 +137,9 @@ void main() {
   final packageRoot = File(p.join(workspaceMember, 'pubspec.yaml')).existsSync()
       ? workspaceMember
       : cwd;
-  final pagesRoot = p.join(packageRoot, 'lib', 'pages');
+  final pages = Directory(p.join(packageRoot, 'lib', 'pages'));
 
-  test('the legacy page directory can only shrink', () {
+  test('the legacy page directory matches its frozen inventory', () {
     // A member exists when it declares itself: an empty directory left behind
     // by a checkout or a stale `.dart_tool` is not the member coming back.
     expect(
@@ -137,29 +148,21 @@ void main() {
       isFalse,
       reason: 'A page belongs to its feature, never to a global pages member.',
     );
-    final pages = Directory(pagesRoot);
-    final files = {
-      if (pages.existsSync())
-        for (final file in pages.listSync(recursive: true).whereType<File>())
-          p.posix.joinAll(p.split(p.relative(file.path, from: packageRoot))),
-    };
     expect(
-      files.difference(legacyPagePaths),
-      isEmpty,
-      reason: 'Add new screens to features/<owner>/pages, not the legacy kit.',
+      _pagePaths(pages, packageRoot),
+      legacyPagePaths,
+      reason:
+          'Add new screens to features/<owner>/pages, not the legacy kit. '
+          'Remove migrated paths from the frozen inventory in the same change.',
     );
   });
 
   test('no page imports a platform-only library or an unlisted package', () {
-    final pages = Directory(pagesRoot);
-
     final offenders = <String>[];
     final allowlistedSeen = <String>{};
-    for (final file in pages.listSync(recursive: true).whereType<File>()) {
-      if (!file.path.endsWith('.dart')) continue;
-      final relative = p
-          .relative(file.path, from: packageRoot)
-          .replaceAll(Platform.pathSeparator, '/');
+    for (final relative in _pagePaths(pages, packageRoot)) {
+      if (!relative.endsWith('.dart')) continue;
+      final file = File(p.joinAll([packageRoot, ...p.posix.split(relative)]));
       final source = file.readAsStringSync();
       offenders.addAll(_checkPageDirectives(relative, source));
       if (_fmInternalImportAllowlist.contains(relative) ||
@@ -182,7 +185,7 @@ void main() {
       staleAllowlist,
       isEmpty,
       reason:
-          'Remove allowlisted pages that no longer import bull_ui internals:\n'
+          'Remove allowlisted pages that no longer exist or import bull_ui internals:\n'
           '${staleAllowlist.join('\n')}',
     );
 
