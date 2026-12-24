@@ -22,21 +22,14 @@ const _dependencySections = {
 const _legacyViolations = <String>[
   'features/access/lib/src/domain/access_lock_controller.dart: domain-to-sdk -> package:flutter/widgets.dart',
   'features/access/lib/src/domain/access_lock_policy.dart: domain-to-sdk -> package:flutter/widgets.dart',
-  'features/address_view/lib/address_view.dart: presentation-to-data -> features/address_view/lib/src/data/sync_address_repository.dart',
   'features/backup_metadata/lib/src/domain/usecases/back_up_to_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/domain/usecases/restore_from_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/views/data_backup_flag_row.dart: presentation-to-data -> features/backup_metadata/lib/src/data/data_backup_availability.dart',
   'features/bull_exchange/lib/src/support_chat/views/exchange_support_chat_view.dart: presentation-to-data -> features/bull_exchange/lib/src/support_chat/data/attachment_picker_repository_impl.dart',
   'features/overview/lib/src/domain/overview_detail_controller.dart: domain-to-sdk -> package:flutter/foundation.dart',
-  'features/receive/lib/src/domain/usecases/get_receive_address_at_index_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
-  'features/receive/lib/src/domain/usecases/next_unused_receive_address_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
-  'features/receive/lib/src/domain/usecases/prepare_receive_address_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
   'features/recoverbull/lib/src/domain/usecases/pick_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/read_folder_vaults_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/save_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
-  'features/send/lib/src/payment/domain/usecases/create_send_cross_chain_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
-  'features/send/lib/src/payment/domain/usecases/create_send_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
-  'features/swap/lib/src/domain/usecases/create_receive_order_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
   'packages/swaps/lib/src/domain/boltz_swaps.dart: domain-to-sdk -> package:flutter/widgets.dart',
 ];
 
@@ -53,7 +46,11 @@ bool _isPresentationPath(List<String> parts, {required bool isPagesMember}) {
   if (isPagesMember) return true;
   final folders = parts.take(parts.length - 1);
   if (folders.any(_presentation.contains)) return true;
-  if (folders.contains('domain') || folders.contains('data')) return false;
+  if (folders.isEmpty ||
+      folders.contains('domain') ||
+      folders.contains('data')) {
+    return false;
+  }
   final name = parts.last;
   return const ['_view.dart', '_widget.dart', '_page.dart'].any(name.endsWith);
 }
@@ -272,6 +269,7 @@ void main() {
   const members = {
     'owner': 'features/owner',
     'owner_pages': 'features/owner/pages',
+    'foo_view': 'features/foo_view',
     'tracker': 'packages/tracker',
     'atlas': 'packages/atlas',
     'bull_ui_catalogue': 'packages/bull_ui_catalogue',
@@ -367,6 +365,28 @@ export '../data/x_repository.dart';
         reason: content,
       );
     }
+  });
+
+  test('domain distinguishes public capabilities from presentation', () {
+    const source = 'features/owner/lib/src/domain/read_usecase.dart';
+    expect(
+      boundaries.violations(
+        'owner',
+        source,
+        "import 'package:foo_view/foo_view.dart';",
+      ),
+      isEmpty,
+    );
+    expect(
+      boundaries.violations('owner', source, '''
+import 'package:owner_pages/owner_pages.dart';
+import '../foo_view.dart';
+'''),
+      [
+        '$source: domain-to-presentation -> features/owner/pages/lib/owner_pages.dart',
+        '$source: domain-to-presentation -> features/owner/lib/src/foo_view.dart',
+      ],
+    );
   });
 
   test('domain cannot import standalone presentation in any directory', () {
