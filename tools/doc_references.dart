@@ -28,9 +28,14 @@ final _inlineCode = RegExp(r'(?<![\\`])(`+)(?!`)([\s\S]*?)(?<!`)\1(?!`)');
 final _fence = RegExp(r'^ {0,3}(`{3,}|~{3,})(.*)$');
 final _atx = RegExp(r'^ {0,3}#{1,6}[ \t]+(.*)$');
 final _setext = RegExp(r'^ {0,3}(?:=+|-+)[ \t]*$');
-final _externalUrl = RegExp(r'^(?:https?:|mailto:|//)', caseSensitive: false);
+final _externalUrl = RegExp(r'^(?:https?:|mailto:)', caseSensitive: false);
 final _lineAnchor = RegExp(r'^L\d+(?:-L?\d+)?$');
 final _markdownEscape = RegExp(r'\\([!-\/:-@\[-`{-~])');
+final _badPercentEscape = RegExp(r'%(?![0-9a-fA-F]{2})');
+final _htmlTag = RegExp(r'</?[a-zA-Z][^>]*>');
+final _headingMarkup = RegExp(
+  '${_inlineCode.pattern}|${_links.pattern}|${_htmlTag.pattern}',
+);
 
 // Segregate fenced code before looking for inline spans so an unmatched
 // backtick in a code sample cannot swallow subsequent prose.
@@ -63,6 +68,13 @@ Iterable<({String? language, String text})> _blocks(String markdown) sync* {
   yield (language: language, text: buffer.toString());
 }
 
+// Code is emitted verbatim, link labels are rendered recursively, and raw
+// HTML tags contribute nothing. The two code groups precede the link label.
+String _renderedHeading(String text) => text.replaceAllMapped(
+  _headingMarkup,
+  (match) => match.group(2) ?? _renderedHeading(match.group(3) ?? ''),
+);
+
 Set<String> _headingAnchors(String markdown) {
   final seen = <String>{};
   final suffixes = <String, int>{};
@@ -82,11 +94,8 @@ Set<String> _headingAnchors(String markdown) {
       previousLine = null;
       // GitHub uses the heading's rendered text, removes punctuation and
       // emoji, and replaces each ASCII space with one hyphen (no collapsing).
-      final slug = text
+      final slug = _renderedHeading(text)
           .trim()
-          .replaceAllMapped(_inlineCode, (match) => match.group(2) ?? '')
-          .replaceAllMapped(_links, (match) => match.group(1) ?? '')
-          .replaceAll(RegExp(r'<[^>]+>'), '')
           .replaceAll(RegExp(r'[\uFE0E\uFE0F\u20E3]'), '')
           .toLowerCase()
           .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}_ -]', unicode: true), '')
@@ -146,6 +155,32 @@ Iterable<String> _makeTargets(String shell) sync* {
   }
 }
 
+// Directory URIs end with a slash, so this comparison also rejects siblings
+// whose names happen to share the repository directory's prefix.
+bool _withinRoot(Uri root, Uri target) =>
+    target.path.startsWith(root.path) ||
+    target.path == root.path.substring(0, root.path.length - 1);
+
+({File file, String fragment})? _resolveReference(Uri source, String raw) {
+  try {
+    if (_badPercentEscape.hasMatch(raw) || Uri.tryParse(raw) == null) {
+      return null;
+    }
+    final resolved = source.resolve(raw);
+    if (resolved.scheme != 'file' || resolved.host.isNotEmpty) return null;
+    return (
+      file: File.fromUri(resolved.removeFragment().replace(query: '')),
+      fragment: Uri.decodeComponent(resolved.fragment),
+    );
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  } on UnsupportedError {
+    return null;
+  }
+}
+
 List<String> checkDocReferences(
   Directory root, {
   List<String> documents = referenceDocs,
@@ -154,16 +189,38 @@ List<String> checkDocReferences(
   final issues = <String>[];
   final contents = <Uri, String>{};
   final anchors = <Uri, Set<String>>{};
-  final makefile = File.fromUri(root.absolute.uri.resolve('makefile'));
+  final lexicalRoot = root.absolute.uri.normalizePath();
+  final canonicalRoot = Directory(root.resolveSymbolicLinksSync()).uri;
+  final makefile = File.fromUri(lexicalRoot.resolve('makefile'));
   final makeTargets = {
     for (final match in _makeRule.allMatches(makefile.readAsStringSync()))
       ...(match.group(1) ?? '').split(RegExp(r' +')),
   };
   for (final document in documents) {
-    final source = root.absolute.uri.resolve(document);
-    final file = File.fromUri(source);
+    if (document.startsWith('/')) {
+      issues.add('$document: checked document escapes repository root');
+      continue;
+    }
+    final reference = _resolveReference(lexicalRoot, document);
+    if (reference == null) {
+      issues.add('$document: malformed checked document');
+      continue;
+    }
+    final file = reference.file;
+    final source = file.uri.normalizePath();
+    if (!_withinRoot(lexicalRoot, source)) {
+      issues.add('$document: checked document escapes repository root');
+      continue;
+    }
     if (!file.existsSync()) {
       issues.add('$document: missing checked document');
+      continue;
+    }
+    if (!_withinRoot(
+      canonicalRoot,
+      File(file.resolveSymbolicLinksSync()).uri,
+    )) {
+      issues.add('$document: checked document escapes repository root');
       continue;
     }
     final shellCode = <String>[];
@@ -187,14 +244,33 @@ List<String> checkDocReferences(
           (escape) => escape.group(1) ?? '',
         );
         if (raw.isEmpty || _externalUrl.hasMatch(raw)) continue;
-        final resolved = source.resolve(raw);
-        final target = resolved.removeFragment().replace(query: '');
-        if (FileSystemEntity.typeSync(target.toFilePath()) ==
+        if (raw.startsWith('/')) {
+          issues.add('$document: link escapes repository root $raw');
+          continue;
+        }
+        final reference = _resolveReference(source, raw);
+        if (reference == null) {
+          issues.add('$document: malformed link target $raw');
+          continue;
+        }
+        final (:file, :fragment) = reference;
+        final target = file.uri.normalizePath();
+        if (!_withinRoot(lexicalRoot, target)) {
+          issues.add('$document: link escapes repository root $raw');
+          continue;
+        }
+        if (FileSystemEntity.typeSync(file.path) ==
             FileSystemEntityType.notFound) {
           issues.add('$document: missing link target $raw');
           continue;
         }
-        final fragment = Uri.decodeComponent(resolved.fragment);
+        if (!_withinRoot(
+          canonicalRoot,
+          File(file.resolveSymbolicLinksSync()).uri,
+        )) {
+          issues.add('$document: link escapes repository root $raw');
+          continue;
+        }
         if (fragment.isEmpty ||
             _lineAnchor.hasMatch(fragment) ||
             !target.path.toLowerCase().endsWith('.md')) {

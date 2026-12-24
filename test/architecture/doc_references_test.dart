@@ -91,4 +91,56 @@ make --no-print-directory lint
 ''');
     expect(issues(), isEmpty);
   });
+
+  test('rejects link targets and checked documents outside the repository', () {
+    final parent = root;
+    root = parent.createTempSync('repo-');
+    File('${parent.path}/outside.md').writeAsStringSync('# Outside');
+    Link('${root.path}/external.md').createSync('../outside.md');
+    write('makefile', 'checks:\n');
+    write('AGENTS.md', '''
+[Absolute path](/etc/hosts)
+[Parent path](../outside.md)
+[External symlink](external.md#outside)
+''');
+    expect(
+      checkDocReferences(
+        root,
+        documents: ['AGENTS.md', '../outside.md', 'external.md'],
+      ),
+      [
+        'AGENTS.md: link escapes repository root /etc/hosts',
+        'AGENTS.md: link escapes repository root ../outside.md',
+        'AGENTS.md: link escapes repository root external.md#outside',
+        '../outside.md: checked document escapes repository root',
+        'external.md: checked document escapes repository root',
+      ],
+    );
+  });
+
+  test('reports malformed percent escapes and continues checking links', () {
+    write('AGENTS.md', '''
+[Malformed path](%ZZ)
+[Malformed fragment](#%ZZ)
+[Invalid UTF-8 fragment](#%FF)
+[Missing](missing.md)
+''');
+    expect(issues(), [
+      'AGENTS.md: malformed link target %ZZ',
+      'AGENTS.md: malformed link target #%ZZ',
+      'AGENTS.md: malformed link target #%FF',
+      'AGENTS.md: missing link target missing.md',
+    ]);
+  });
+
+  test('keeps generic types in inline code while stripping HTML tags', () {
+    write('AGENTS.md', '''
+### `Result<T, F>` at the <em>boundary</em>
+### [`Result<T, F>`](#resultt-f-at-the-boundary) link
+
+[Generic result](#resultt-f-at-the-boundary)
+[Generic link label](#resultt-f-link)
+''');
+    expect(issues(), isEmpty);
+  });
 }
