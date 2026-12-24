@@ -24,13 +24,7 @@ class ConfirmPinCodeView extends StatelessWidget {
       },
       child: PinEntryPage(
         step: PinEntryStep.confirm,
-        title: loc.pinCodeCreateButton,
-        prompt: loc.pinCodeConfirmTitle,
-        errorMessage: state.showConfirmationError
-            ? loc.pinCodeMismatchError
-            : null,
-        submitLabel: loc.pinCodeConfirm,
-        scrambleHint: loc.pinCodeScrambleKeypadHint,
+        showMismatch: state.showConfirmationError,
         pinField: Builder(
           builder: (_) => BullPinDots(
             showLabel: loc.pinCodeShowPin,

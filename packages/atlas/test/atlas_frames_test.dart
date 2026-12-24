@@ -3627,19 +3627,10 @@ void main() {
     expect(sell, findsNothing);
   });
 
-  testWidgets('a PIN of four digits unlocks into the wallet home', (
+  testWidgets('the ready PIN fixture opens the wallet home on submit', (
     tester,
   ) async {
-    await pumpFrame(
-      tester,
-      frameOf('start-app-unlock')(entryOf('start-app-unlock')),
-    );
-
-    // The pad scrambles on every tap, so each digit is found by its own label.
-    for (final digit in ['1', '2', '3', '4']) {
-      await tester.tap(find.text(digit));
-      await tester.pump();
-    }
+    await pumpVariant(tester, 'start-app-unlock', 'ready');
     await tester.tap(find.text('UNLOCK'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/wallet');

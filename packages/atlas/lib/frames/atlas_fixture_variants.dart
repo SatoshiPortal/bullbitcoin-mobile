@@ -5,6 +5,21 @@ import 'package:material_ui/material_ui.dart';
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
   static const labels = {
+    'start-pin-settings': {
+      'unset': 'No PIN set',
+      'configured': 'PIN set',
+      'backup-required': 'Backup required',
+      'choose': 'Choose PIN',
+      'confirm': 'Confirm PIN',
+      'mismatch': 'PIN mismatch',
+    },
+    'start-app-unlock': {
+      'empty': 'Empty',
+      'ready': 'Ready to unlock',
+      'revealed': 'PIN reveal preview',
+      'incorrect': 'Incorrect PIN',
+      'cooldown': 'Cooldown',
+    },
     'import-home': {
       'with-hardware': 'With hardware',
       'no-hardware': 'Without hardware',

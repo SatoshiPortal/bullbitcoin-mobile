@@ -1,3 +1,4 @@
+import 'package:access_pages/access_pages.dart' show AccessLocalizations;
 import 'package:address_view_pages/address_view_pages.dart'
     show AddressViewLocalizations;
 import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
@@ -225,6 +226,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
           locale: Localizations.maybeLocaleOf(context) ?? const Locale('en'),
           localizationsDelegates: const [
             ReceiveLocalizations.delegate,
+            AccessLocalizations.delegate,
             AddressViewLocalizations.delegate,
             Bip85Localizations.delegate,
             BitcoinPriceLocalizations.delegate,
