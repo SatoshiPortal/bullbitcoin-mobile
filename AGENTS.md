@@ -28,7 +28,7 @@ Bull Bitcoin Mobile: self-custodial Bitcoin + Liquid + Lightning wallet. Flutter
   - `make verify` — verify a built APK matches a published release
   - `make build-runner-watch` — codegen in watch mode during dev
 - **Analyze the whole project, never specific files.** `fvm flutter analyze` (no path arg). CI runs `--fatal-warnings --fatal-infos` ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) — match it locally.
-- **`fvm dart fix --dry-run` must print `Nothing to fix!`** before commit. If not, run `fvm dart fix --apply` and stage the result.
+- **`fvm dart fix --dry-run` must print `Nothing to fix!`** for Dart commits. Fix findings in scope; if it reports pre-existing findings in untouched files, report the blocked baseline rather than running a workspace-wide `fvm dart fix --apply`.
 - **Pre-commit hook is the floor.** For staged Dart changes [the hook](.git_hooks/pre-commit) requires FVM, checks the format of the staged blobs subject to the format exclusions, and runs `make analyze` and `fvm dart fix --dry-run`. It also runs the `bull_ui` import guard when Coins route/view/widget paths are staged. **Never `--no-verify`.**
 - **Swift Package Manager follows `make deps`.** After dependency changes, run `make deps` before the iOS build. Xcode uses the `FlutterGeneratedPluginSwiftPackage` reference in the Runner project; Flutter generates its content under `ios/Flutter/ephemeral/`. Preserve both tracked `Package.resolved` files; do not delete or opportunistically update them. Package resolution does not validate iOS — only a full Xcode build does. Report it as unavailable outside macOS.
 - **Development Android builds are debug and single-ABI.** For device testing, build only a debug APK for the phone's ABI, normally `android-arm64`, through the existing makefile targets and device documentation. Do not produce release, multi-architecture or reproducibility builds for that purpose unless explicitly requested.
@@ -77,31 +77,23 @@ Hard rules:
 1. **Member isolation — publish a capability API.** Give a stateful package one `X.open(...)` entry point and give a feature one `XFeature.mount(...)` that contributes its routes. Keep registration phases internal. Keep construction and cleanup synchronous or asynchronous as their lifecycle requires and return a typed failure when they can fail recoverably. Publish the capability, its owned domain inputs and outputs, and its failure cases in `lib/<member>.dart`. Features also publish typed navigation and any widgets intended for reuse. Keep cubits, blocs, use cases, DTOs, request/response wrappers, ports and repositories out of the consumer library. Keep infrastructure contracts internal except for those required by the audience of `setup.dart`, `protocol.dart`, `storage.dart` or `testing.dart`. Use the domain name for the capability (for example, `Labels`), without a `Facade` suffix. Import another member through its published libraries and keep its implementation private. Existing `*_facade.dart` files are legacy entry points; new members publish their capability directly.
 2. **Layer direction — one chain inside a member.** `ui → presentation (bloc/cubit) → usecase (domain) → repository (data concrete class, or domain interface → data impl when earned) → datasource (data)`. A bloc reaches repositories and datasources through its own use cases. A use case may import its own member's concrete repository from `data/` (rule #6). `domain/` can import shared domain libraries from `package:primitives/`, not wire models, DTOs, datasources, UI/Flutter, Drift/SQLite persistence, or FFI. Put invariants in domain entities and value objects, data shaping (mapping, aggregation, caching) in repositories, and orchestration in use cases. The MVVM spine and repository pattern are described in the [Flutter guide](https://docs.flutter.dev/app-architecture/recommendations).
 3. **Watchers go through use cases.** Inside a member, follow `watcher → use case → repository`. The use case can call another member's capability directly. Publish fallible observations as `Stream<Result<T, XFailure>>` or stream an owned state that already models failure.
-4. **BLoCs are thin — in our architecture.** Keep orchestration, business decisions and complex transforms in use cases. ([bloclibrary.dev](https://bloclibrary.dev/architecture/) describes the BLoC as the business-logic layer above repositories. Our use cases own that role.) A BLoC calls its own member's use cases, which call another member's capability directly when needed. Remove forwarding repositories and adapters when touching them. Public fallible commands and queries return `Future<Result<T, XFailure>>` with one sealed public failure family per member. Map internal and cross-member failures at the boundary. Pure helpers, domain values and typed navigation keep their natural return types, including existing navigation cancellation and in-flow error handling.
+4. **BLoCs are thin — in our architecture.** Keep orchestration, business decisions and complex transforms in use cases. ([bloclibrary.dev](https://bloclibrary.dev/architecture/) describes the BLoC as the business-logic layer above repositories. Our use cases own that role.) A BLoC calls its own member's use cases, which call another member's capability directly when needed. If the task changes a forwarding repository or adapter directly, remove it instead of extending it; do not migrate neighboring forwarders as a side effect. Public fallible commands and queries return `Future<Result<T, XFailure>>` with one sealed public failure family per member. Map internal and cross-member failures at the boundary. Pure helpers, domain values and typed navigation keep their natural return types, including existing navigation cancellation and in-flow error handling.
 5. **Local widget state stays in `StatefulWidget`.** BLoC/Cubit is for business state only — what other layers care about. Form-field focus, animation controllers, expanded/collapsed panels, scroll positions: keep them in widget state. Mixing the two makes BLoC tests flaky and bloats state classes.
 6. **Concrete `final class` by default — abstract only at real boundaries.** Do not create a 1-to-1 `abstract interface class` + `*Impl` pair for a single concrete implementation inside the same member ("in case we swap it later" is obsolete). Default to a concrete `final class <Noun>Repository` in `data/`; its own member's use cases may import it as described in rule #2. Introduce an abstraction only for: (1) a **cross-member dependency inversion boundary (port)** to enforce an acyclic graph, (2) **closed or live polymorphism today** (`sealed class` for exhaustive variants, or two or more real production implementations), or (3) a **test seam for external I/O (network, FFI, OS/platform)** — preferring a typed function (`typedef`) over an interface when only 1–2 operations need substitution. **In-memory Drift/SQLite does not justify an interface:** test the real `final class` repository over an in-memory database or a faked datasource/`typedef` seam. When touching an existing plain `class` repository without an abstraction need, add `final` only in a scoped cleanup commit, not opportunistically. When a repository genuinely earns an abstract contract (e.g. multiple backends or a network/FFI/OS seam), declare `abstract interface class <Noun>Repository` in `domain/repositories/<noun>_repository.dart` and put its implementation in `data/<noun>_repository_impl.dart` next to its datasources — no second `repositories/` folder. A datasource wraps one external system and is a **private member** of its repository. One repository is enough for trivial CRUD; add a separate datasource only for real transformation or multiple backends. **Boundary rule (never bends):** a repository's public signatures use only domain types (entities, value objects, `Result<Entity, …>`, including shared types from `package:primitives/`); wire models, infrastructure library types, JSON `Map`s and DTOs never cross the boundary. **Entity and model are always two separate types** (entity in `domain/entities/`, model in `data/models/`, mapper between) — never collapse them. The entity is **self-validating** and carries no serialization; the model is **pure data**. Cap is two types per record — see [Flutter recommendations](https://docs.flutter.dev/app-architecture/recommendations) on the five-types-per-record pattern being verbosity for large apps only. Value objects are for correctness-critical primitives (amount/sats, address, fee rate), not every field.
 7. **`/lib/core` is deleted; the shell is composition only.** Never recreate `lib/core` or relocate module code to root `lib/`. Shared infrastructure belongs in its owning `packages/` member. **No compatibility shims:** when code moves, update every importer in the same change, even a file another open PR also touches; never leave a re-export, `typedef` alias, `@Deprecated` forwarder or stub file at the old path. Shared UI lives in `packages/bull_ui` and feature UI lives with its owner. The architecture test keeps `lib/core/widgets` and `lib/core/screens` retired; `lib/core/wallet` and `lib/core/swaps` are retired too. The shell (`lib/*.dart`) holds entry points, ordered bootstrap and lifecycle calls, app-level navigation, capability selection and calls to each module's published entry point. Do not add storage queries, mapping, grouping, or wallet/signing/sync policy to it. The remaining root screens and their error presentation and localized strings converge toward the same composition-only target; new presentation and recoverable error translation belong to their owning module. A port does not imply a shell adapter: implement it in the module that may depend on both sides. A root adapter is exceptional: it documents the concrete cycle it breaks and its removal condition, and only forwards public capabilities. Payjoin runtime and reporting bridges live with their module owners; no root adapter exception is currently needed. See ARCHITECTURE.md "Monorepo Migration".
 8. **Shared value objects belong in `packages/primitives`**, the canonical package. Import `XpubType` and its script-to-version mapping from `package:primitives/primitives.dart`. Before adding a value object, search the package and `lib/` for an existing type.
 9. **Prefer rich domain models** — methods that enforce invariants, not anemic DTOs mirroring DB rows. ([Fowler's anemic-domain anti-pattern](https://www.martinfowler.com/bliki/AnemicDomainModel.html) is widely cited but not universal; this is our preference, aligned with ARCHITECTURE.md's "Anemic Domain Models" pitfall.)
 10. **No raw colors.** Always pull from the theme. If the user describes a color in plain language, pick the closest theme color that works in both light and dark mode. Don't edit theme files unprompted.
-11. **Failures — one sealed public family per member, named `*Failure`.** Three words, kept apart: **`Exception`** = thrown infra (data layer, caught at the boundary); **`Error`** = a `dart:core` programmer bug, never caught; **`Failure`** = a modeled, recoverable **value** in `domain/`. Define a sealed `<Feature>Failure extends Failure` in `domain/<feature>_failure.dart`, **Flutter-free**; extend the shared `Failure` base in `package:primitives/primitives.dart`. Legacy `BullException` is isolated in `package:primitives/legacy_exceptions.dart`. Map foreign errors at the boundary; never leak another layer's or feature's type. **Translation is a presentation extension, not a method on the failure:** `presentation/<feature>_failure_l10n.dart` exposes `toTranslated(BuildContext)` — the only place `context.loc`/`flutter` touches a failure (keeps `domain/`+`data/` Flutter-free); the `sealed` switch makes a missing user message a compile error. **The end user never sees a dev string:** the catch-all variant returns a **generic** localized message (`oopsSomethingWentWrong`), never the raw `logMessage` — `unexpected: (m) => m` leaks dev detail. **Propagation:** repositories return `Result<T, F extends Failure>` (`Ok`/`Err`, `@useResult`; helpers `fold`/`map`/`mapErr`); `throw` only for `dart:core` bugs ([Flutter Result](https://docs.flutter.dev/app-architecture/design-patterns/result)). The **repository** is the one `try/catch` boundary (or the feature **use-case** when wrapping a shared core repo that still throws); use-cases forward/compose `Result`s; the bloc `switch`es and holds the typed `<Feature>Failure` in state; the UI renders `failure.toTranslated(context)`. **Migration (#1895) is sanctioned and staged** — bring a feature fully in line when you touch it, one feature per PR. **Legacy (don't replicate):** `BullException`; hardcoded English; `<Feature>Error` naming; `toTranslated` on the error; per-layer error-file splits; `fund_exchange`'s singular prefix.
+11. **Failures — one sealed public family per member, named `*Failure`.** Three words, kept apart: **`Exception`** = thrown infra (data layer, caught at the boundary); **`Error`** = a `dart:core` programmer bug, never caught for business recovery; **`Failure`** = a modeled, recoverable **value** in `domain/`. Define a sealed `<Feature>Failure extends Failure` in `domain/<feature>_failure.dart`, **Flutter-free**; extend the shared `Failure` base in `package:primitives/primitives.dart`. Legacy `BullException` is isolated in `package:primitives/legacy_exceptions.dart`. Map foreign errors at the boundary; never leak another layer's or feature's type. **Translation is a presentation extension, not a method on the failure:** `presentation/<feature>_failure_l10n.dart` exposes `toTranslated(BuildContext)` — the only place `context.loc`/`flutter` touches a failure (keeps `domain/`+`data/` Flutter-free); the `sealed` switch makes a missing user message a compile error. **The end user never sees a dev string:** the catch-all variant returns a **generic** localized message (`oopsSomethingWentWrong`), never the raw `logMessage` — `unexpected: (m) => m` leaks dev detail. **Propagation:** repositories return `Result<T, F extends Failure>` (`Ok`/`Err`, `@useResult`; helpers `fold`/`map`/`mapErr`); `throw` only for `dart:core` bugs ([Flutter Result](https://docs.flutter.dev/app-architecture/design-patterns/result)). The **repository** is the one `try/catch` boundary (or the feature **use-case** when wrapping a shared core repo that still throws); use-cases forward/compose `Result`s; the bloc `switch`es and holds the typed `<Feature>Failure` in state; the UI renders `failure.toTranslated(context)`. Follow this rule for new behavior; full feature migrations under #1895 belong in dedicated PRs. **Legacy (don't replicate):** `BullException`; hardcoded English; `<Feature>Error` naming; `toTranslated` on the error; per-layer error-file splits; `fund_exchange`'s singular prefix.
 12. **Acyclic feature graph.** Keep declared workspace dependencies acyclic; use `fvm dart run melos list --cycles` to check them. The [architecture tests](test/architecture/) guard source boundaries; the [foreground dependency test](test/architecture/foreground_sync_dependencies_test.dart) rejects unreviewed feature edges, including new edges that would form a cycle in the legacy app.
 13. **Keep the dependency docs current.** Any PR that changes a dependency declaration or workspace membership must run `make workspace-graph` and include the resulting documentation changes in the same commit as the declaration. CI verifies both files with `make workspace-graph-check`. Document non-obvious dependency reasons in the consuming member's README.
-14. **Folders justify their existence — files don't justify folders.** A tiny piece of code is one file with a role suffix, not a folder of one file:
-    - One use case → `<feature>/domain/<verb>_<noun>_usecase.dart`. Don't create `domain/usecases/` for a single file.
-    - One entity → `<feature>/domain/<noun>.dart`. Don't create `domain/entities/` for a single file.
-    - One datasource → `<feature>/data/<noun>_datasource.dart`. Don't create `data/datasources/` for a single file.
-    - One view or widget → `<feature>/lib/src/<noun>_view.dart` (or `<noun>_widget.dart`). Don't create a `ui/` wrapper folder, and don't create `views/` or `widgets/` for a single file.
-
-    Create the folder the moment a **second** file of that kind appears (or you know it's imminent in the same PR). Don't pre-create empty folders or use `.gitkeep`. Suffix carries the role; path carries the layer.
-
-    **Exception (workspace layout):** the root `packages/.gitkeep` and `features/.gitkeep` files mark the workspace member homes — do not remove them or treat them as a rule-#14 violation. See the Monorepo / melos section.
+14. **Keep folders useful.** Prefer a flat structure for small modules or follow the member's established canonical folders. Suffix carries the role; path carries the layer. Avoid redundant wrappers such as `ui/` and `ui/screens/`, empty folders and decorative `.gitkeep` files. Never move an existing file just to satisfy a file count. The root `packages/.gitkeep` and `features/.gitkeep` are deliberate exceptions marking the workspace member homes; keep them.
 
 15. **Enforce with the compiler, not hope.** Use `abstract interface class` for ports and earned contracts, `final class` for single implementations (rule #6), `sealed` for exhaustive failure/state switches, `@useResult` for checked results, and `@Deprecated.implement()` / `.instantiate()` / `.extend()` to lock narrower capabilities. The workspace analyzer must enforce `implementation_imports` and `invalid_use_of_internal_member`; [the options test](test/architecture/analysis_options_test.dart) checks inheritance or equivalent settings. Layer/source and dependency rules are checked by architecture tests and `make workspace-cycles-check`, not by a first-party analyzer plugin. See [ARCHITECTURE.md](ARCHITECTURE.md#enforcing-the-rules-turn-conventions-into-compilelint-errors) for enforced boundaries, reviewed conventions and legacy allowlists that may only shrink.
 
 When a request would break these rules, explain why and propose a compliant alternative. Don't silently comply.
 
-When you **work in** a feature, file, or folder that already violates these rules (legacy, a drifted hexagonal module, a leaked boundary), don't silently work around it and don't quietly copy it. **Flag it and offer a fix:** name the specific rule it breaks and propose a **scoped refactoring** to bring it into line — as its **own** atomic commit/PR, separate from the task at hand. Then let the developer decide: take it now, defer it, or skip it. Never fold an opportunistic refactor into an unrelated change (that breaks atomic commits). This is the "leave it cleaner than you found it" rule from [ARCHITECTURE.md](ARCHITECTURE.md)'s intro, kept compatible with atomic commits — surface the opportunity, don't force it.
+**Atomicity comes first.** New files, new behavior and new public symbols follow the target architecture. Include a refactor in the same PR only when strictly required by the requested change or when it fixes an active security or data-loss risk, and put it in a separate preparatory commit. Remove a forwarder when the task directly changes it (rule #4); note neighboring debt in one follow-up line in the PR, without copying or migrating it. Code moves still update every importer and leave no compatibility shim (rule #7).
 
 ## Null safety
 
@@ -116,17 +108,17 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 | Folder | Convention | Notes |
 |---|---|---|
 | `domain/entities/` | plural | rich models + value objects |
-| `domain/ports/` | plural, ≥ 2 files | non-repository `abstract interface class <Name>Port` contracts (single port directly in `domain/`, rule #14) |
+| `domain/ports/` | plural | non-repository `abstract interface class <Name>Port` contracts; flat under `domain/` is also fine |
 | `domain/repositories/` | plural, when earned | optional `abstract interface class <Noun>Repository` contracts (rule #6) |
 | `domain/usecases/` | plural, no underscore | the canonical use-case home (~80% already here) |
 | `data/datasources/` | plural, no underscore | not `data_sources/`; one external system each |
 | `data/models/` | plural | wire/persistence model — **1 per entity, always separate from the entity** |
-| `data/mappers/` | plural | model ↔ entity; a file only once it earns one (rule #14) |
+| `data/mappers/` | plural | model ↔ entity; use a named file for a nontrivial mapper |
 | `data/` (repository) | — | concrete `<noun>_repository.dart` (default), or `<noun>_repository_impl.dart` when implementing a `domain/repositories/` contract |
 | `presentation/` | — | bloc/cubit + state + event |
-| `views/` | plural, ≥ 2 files | routed `*View` widgets; a single view lives directly in `lib/src/` (rule #14) |
-| `widgets/` | plural, ≥ 2 files | feature-local widgets; a single widget lives directly in `lib/src/` (rule #14) |
-| `lib/src/` (root) | — | routers (`*_router.dart` / `*_routes.dart`), flow shells, locator, and single-file views/widgets |
+| `views/` | plural | routed `*View` widgets; flat under `lib/src/` is also fine |
+| `widgets/` | plural | feature-local widgets; flat under `lib/src/` is also fine |
+| `lib/src/` (root) | — | routers (`*_router.dart` / `*_routes.dart`), flow shells, locator, and flat views/widgets |
 | `public/` | — | optional internal home for the capability implementation |
 | `watchers/` | plural, optional | drives use-cases, never repositories |
 
@@ -151,7 +143,7 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 | Capability API | `lib/<member>.dart` (consumer entry library) | `labels.dart` |
 | Locator | `<feature>_locator.dart` | `pin_code_locator.dart` |
 | Router / routes | `<feature>_router.dart` **or** `<noun>_routes.dart` in `lib/src/` | `coins_router.dart`, `bitbox_routes.dart` |
-| View (routed feature UI) | `<noun>_view.dart` in `views/` (or `lib/src/` when single, rule #14) | `coins_route_view.dart` |
+| View (routed feature UI) | `<noun>_view.dart` in `views/` or directly in `lib/src/` (rule #14) | `coins_route_view.dart` |
 | Page (pure `<owner>_pages` screen) | `<noun>_page.dart` in `features/<dir>/pages/lib/src/` | `coins_page.dart` |
 | Failure (family) | `<feature>_failure.dart` (domain) + `<feature>_failure_l10n.dart` (presentation) | per rule #11 |
 
@@ -163,40 +155,20 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 - **Entities & value objects**: bare noun, **no `Entity` suffix** (`Wallet`, `WalletUtxo`, `TransactionOutput`). Legacy outlier `LedgerDeviceEntity` — don't replicate.
 - **Models (wire/persistence)**: `<Noun>Model` (`SwapModel`) — in `data/models/`, freezed; serialization only, never crosses the repository boundary (rule #6).
 - **Mappers**: `<Noun>Mapper` (`WalletUtxoMapper`) — in `data/mappers/`; translates model ↔ entity.
-- **Non-repository domain interfaces**: `<Name>Port` (`BlockchainPort`, `ElectrumConnectivityPort`) — a capability abstraction that is not a repository; lives in `domain/` (or `domain/ports/` once two or more exist, per rule #14). Repository interfaces use `<Name>Repository`, never `Port`. (The `Port` *suffix* stays for these; only the hexagonal *folders* `application/`/`adapters/`/`frameworks/` are deprecated.)
-- **Bloc/Cubit**: `<Feature>Bloc` / `<Feature>Cubit` (`SendBloc`, `SettingsCubit`).
+- **Non-repository domain interfaces**: `<Name>Port` (`WalletConnectionPort`, `ElectrumTorSessionPort`) — a capability abstraction that is not a repository; lives in `domain/` or `domain/ports/` (rule #14). Repository interfaces use `<Name>Repository`, never `Port`. (The `Port` *suffix* stays for these; only the hexagonal *folders* `application/`/`adapters/`/`frameworks/` are deprecated.)
+- **Bloc/Cubit**: `<Feature>Bloc` / `<Feature>Cubit` (`AppUnlockBloc`, `SettingsCubit`).
 - **State / Event**: `<Feature>State` / `<Feature>Event`, sealed with freezed when there are multiple cases.
 - **Capability API**: `<Member>` (`Labels`). Use `<Member>Feature` for feature mounting (`SignersFeature`).
 - **Watcher** (when introduced): `<Subject>Watcher`.
 - **Failure**: one sealed `<Feature>Failure` family per feature in `domain/<feature>_failure.dart` (base `Failure`); never `<Feature>Error` — `Error` is reserved for `dart:core` bugs. Translation extension `<Feature>FailureL10n` in `presentation/`. See rule #11.
-- **View (feature UI)**: `<Noun>View` in `features/<feature>/lib/src/` (grouped in `views/` once a folder holds two or more views, per rule #14) — the routed widget observing the bloc/cubit (the MVVM ViewModel); it handles navigation and `PopScope`, maps already classified feature failures to presentation states, and feeds typed data, callbacks and sealed or platform-specific slots to a `*Page`. Generic components and feature-local UI still receive localized labels from their caller.
+- **View (feature UI)**: `<Noun>View` in `features/<feature>/lib/src/` or its `views/` folder (rule #14) — the routed widget observing the bloc/cubit (the MVVM ViewModel); it handles navigation and `PopScope`, maps already classified feature failures to presentation states, and feeds typed data, callbacks and sealed or platform-specific slots to a `*Page`. Generic components and feature-local UI still receive localized labels from their caller.
 - **Page (`<owner>_pages`)**: `<Noun>Page` in `features/<dir>/pages/lib/src/` — a pure visual screen shared by the app and the dev atlas. It takes resolved data and callbacks; the feature's `*View` supplies sealed or native content as `Widget` slots. It holds no business state; ephemeral widget state such as focus, scroll and reveal toggles remains allowed. Embedded sub-components keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`). Flutter's SDK also defines `Page<T>` and `View`; the naming rule applies to compound suffixes.
 
 When the same role exists with two names in the codebase, use the dominant one and flag the outlier as legacy. Don't rename outliers in unrelated PRs — that breaks atomic commits.
 
 ### Member ordering
 
-Inside a class, declare members in this order, with a blank line between each group:
-
-1. **Instance fields** — the object's state. Reading these first tells you *what the thing is*.
-2. **Constructor(s)** — how it's built, on top of the fields you just read.
-3. **Methods** — its behaviour, including `@override`s.
-
-```dart
-class Amount {
-  final BigInt sats;
-
-  Amount(this.sats) {
-    if (sats < BigInt.zero) throw ArgumentError('Amount cannot be negative');
-  }
-
-  bool get isDust => sats < BigInt.from(546);
-}
-```
-
-This is fields-first on purpose: our domain, value, and error types are defined by their state, so surfacing it first reads most naturally. It is a soft convention — the analyzer does not enforce member order, so keep it consistent by hand and in review.
-
-**Do not enable the `sort_constructors_first` lint.** It enforces the *opposite* order (constructor before fields); turning it on would fight this convention and churn every class. Widgets, whose constructor is effectively their public API, may keep the constructor first if that reads better there — don't reformat existing widgets to satisfy this rule.
+Follow the touched file's dominant member order (typically fields, constructors, then methods in domain types), without opportunistic reordering or enabling `sort_constructors_first`.
 
 ## UI Kit — reuse first, build the kit as you go
 
@@ -206,7 +178,7 @@ A runtime feature is `features/<dir>/`; its visual member is `features/<dir>/pag
 
 1. **Search `packages/bull_ui` first.** Reuse an existing component. Add a variant when the same component needs another supported presentation.
 2. **Put genuinely shared UI in `bull_ui`.** Generic components continue to accept localized labels from their callers. Shared pages localize their own copy and accept raw presentation data. Keep feature services, business state and navigation with the caller.
-3. **Put feature-specific widgets in the owning feature's `lib/src/`** (grouped in `widgets/` once two or more exist, per rule #14). Publish a component through `public/` only when another feature needs it.
+3. **Put feature-specific widgets in the owning feature's `lib/src/`** (flat or in its `widgets/` folder, per rule #14). Publish a component through `public/` only when another feature needs it.
 4. **Localize user-facing copy.** Use the owner's catalogue in `features/<dir>/pages/` for feature vocabulary, or pass resolved copy from the feature's `*View`. Use `bull_ui` localizations only for generic kit copy. The app view uses `context.loc.<key>` for its localized copy and labels supplied to generic components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`. German (`*_de.arb`) addresses the user with the informal "du" (lowercase `du`/`dein`/`dir`/`dich`, imperatives such as "Gib … ein"), never the formal "Sie": write new and updated German strings that way and keep existing ones informal.
 5. **Use theme tokens for color, spacing and typography.** See rule #10 and the design-system documentation.
 6. **Keep visual members web-compilable.** A pages member may depend only on Flutter, `flutter_localizations`, `intl`, `material_ui`, `cupertino_ui`, `primitives`, the `bull_ui` barrel, and reviewed, acyclic edges to other pages barrels. Its development dependencies are limited to `flutter_test`, `lints`, `flutter_lints` and `meta`. Do not declare plugins or dependency overrides, use `dart:ffi`, `dart:io`, `dart:mirrors` or `dart:isolate`, or import runtime features, state managers, service locators, or Novlang directly. The [feature pages boundary test](test/architecture/feature_pages_boundary_test.dart) checks declarations and conditional directives; `make atlas-web` compiles the shared pages for the browser.
@@ -248,7 +220,8 @@ Rules:
 - **Layout:** workspace members keep their tests in their own `test/`, mirroring `lib/` where useful; files end `_test.dart`. Root `test/` holds app-shell and architecture/governance tests, along with legacy app-level suites not yet relocated.
 - **Tooling:** `bloc_test` for blocs/cubits, `mocktail`/`mockito` for earned abstract collaborators. Because default repositories are concrete `final class` (non-implementable from `test/`), test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam for network/FFI/OS boundaries — never add a 1-to-1 repository interface just to mock in-memory storage.
 - **No golden tests.** Do not commit reference images or `matchesGoldenFile` comparisons (removed in `d9797a9b98`). Assert behaviour, semantics, layout geometry and state instead; render screenshots for review outside the repository.
-- `make unit-test` for the test you wrote. Don't claim done until it's green.
+- **Definition of done:** iterate with `fvm flutter test <path>` or `fvm dart test <path>` as appropriate, then run `make unit-test TEST_PACKAGES="<pkg>"` for the impacted members (comma-separated for multiple members). Before publication, run the full `make checks` gate. Report any skipped, unavailable, or failing check rather than claiming it passed.
+- **Test data:** never use real funds or any user's secrets in tests or device recipes; use approved synthetic fixtures or isolated test networks only.
 - Integration tests live in `integration_test/` and need device/.env fixtures.
 
 ## Dependencies (pubspec)
@@ -260,16 +233,10 @@ Rules:
 
 ## Verify before suggesting
 
-**Your training data is stale; the ecosystem isn't.** Flutter, Dart, BDK, Boltz, payjoin, freezed, drift, go_router, bloc — all churn fast. Pasting an API or library version from memory wastes the user's time.
-
-Before recommending a library, API surface, syntax, flag, version, or pattern:
-
-1. **Anchor on the current date.** Run `date -u +%Y-%m-%d` — your knowledge cutoff isn't today.
-2. **Cross-check at least one trustworthy source**, freshness-matched to that date: official docs (pub.dev, docs.flutter.dev, dart.dev), the project's own GitHub (`gh release list`, `gh issue list`), StackOverflow answers from the last ~2 years, or Reddit (`r/FlutterDev`, `r/dartlang`).
-3. **Cite the source** in chat or in the PR description: title + URL + a date stamp. "Per pub.dev/packages/foo (2026-04-15) …".
-4. **If you can't verify, say so explicitly** — "I think X but couldn't confirm" beats stating a wrong API confidently.
-
-This applies equally to architectural suggestions, tooling, CI tricks, command flags, and security recommendations. Confidence ≠ correctness.
+1. Start with code, tests, manifests and tools at the current revision.
+2. Check the pinned versions in `.fvmrc`, `pubspec.lock`, `Cargo.toml` and its lockfile as applicable; consult the pinned CLI's `--help` for flags.
+3. When an answer depends on an external or time-sensitive fact, use official documentation for the pinned version and cite it with the verification date.
+4. State exactly what you could not verify. Never claim runtime behavior you have not executed.
 
 ## CLI and tooling habits
 
@@ -327,7 +294,8 @@ This app holds users' keys. A leak is not a bug, it's a loss of funds. Hold thes
 - Don't amend or force-push without explicit ask.
 - Don't add `Co-Authored-By`.
 - Don't ship code you couldn't verify (`make unit-test` red = not done).
-- Don't recommend an API, version, or pattern from memory — verify against pub.dev / GitHub / docs first.
+- Don't recommend an API, version, or flag from memory — follow "Verify before suggesting".
+- Preserve local work, including untracked files. Stage only your own changes; never run `git clean`, `flutter clean` or `git reset` automatically.
 
 ## When in doubt
 
