@@ -252,9 +252,7 @@ void main() {
       expect(find.byType(BullMnemonicKeyboard), findsNothing);
     });
 
-    testWidgets('tapping empty page space dismisses the keyboard', (
-      tester,
-    ) async {
+    testWidgets('empty page taps keep the keyboard open', (tester) async {
       await pumpWidget(tester, onSubmit: (_) {});
       await focusField(tester, 0);
       expect(find.byType(BullMnemonicKeyboard), findsOneWidget);
@@ -265,8 +263,8 @@ void main() {
       await tester.tapAt(Offset(400, row.center.dy));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BullMnemonicKeyboard), findsNothing);
-      expect(fieldHasFocus(tester, 0), isFalse);
+      expect(find.byType(BullMnemonicKeyboard), findsOneWidget);
+      expect(fieldHasFocus(tester, 0), isTrue);
     });
 
     testWidgets('submits the sentence typed on the in-app keyboard', (
