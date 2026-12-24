@@ -168,6 +168,7 @@ dependencies:
   fees:
   fees_feature:
   swap_feature:
+  swap_pages: any
   legacy_rescue:
   material_ui: ^1.11.0
   flutter:

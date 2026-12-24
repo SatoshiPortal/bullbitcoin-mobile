@@ -414,6 +414,7 @@ flowchart TD
   pkg_bb_mobile --> pkg_shortcuts_pages
   pkg_bb_mobile --> pkg_signers_pages
   pkg_bb_mobile --> pkg_silent_pages
+  pkg_bb_mobile --> pkg_swap_pages
   pkg_bb_mobile --> pkg_transactions_pages
   pkg_bb_mobile --> pkg_views_pages
   pkg_bb_mobile --> pkg_wallet_import_pages
