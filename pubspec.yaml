@@ -153,6 +153,7 @@ dependencies:
   label_editor:
   network:
   onboarding:
+  onboarding_pages: any
   mnemonic_entry:
   scanning:
   settings:
@@ -231,7 +232,6 @@ dev_dependencies:
   btc_map_pages: any
   logs_pages: any
   network_pages: any
-  onboarding_pages: any
   recoverbull_pages: any
   settings_pages: any
   shortcuts_pages: any

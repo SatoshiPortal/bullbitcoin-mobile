@@ -1,5 +1,5 @@
 import 'package:onboarding_pages/onboarding_pages.dart'
-    show OnboardingSplashPage;
+    show OnboardingLocalizations, OnboardingSplashPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +11,7 @@ void main() {
       extensions: testBullExtensions,
       textTheme: testBullTypography.toTextTheme(),
     ),
+    localizationsDelegates: [OnboardingLocalizations.delegate],
     home: page,
   );
 
@@ -27,9 +28,6 @@ void main() {
     creating: creating,
     provisioning: provisioning,
     setupScene: scene,
-    headline: 'Own your money',
-    createLabel: 'Create wallet',
-    recoverLabel: 'Recover wallet',
     onCreate: onCreate ?? () {},
     onRecover: onRecover ?? () {},
     logoActivation: onLogoActivated == null
@@ -56,7 +54,7 @@ void main() {
                 // The 7116b2acb3 splash passed a width-only image; its wrapper
                 // didn't affect layout. The bundled PNG is unchanged.
                 logo: const Image(image: BullBrandAssets.lightLogo, width: 48),
-                headline: 'Own your money',
+                headline: 'Own your Money',
                 footer: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,7 +66,7 @@ void main() {
                     ),
                     const Gap(BullSpacing.sm),
                     BullButton.onDark(
-                      label: 'Recover wallet',
+                      label: 'Import wallet',
                       uppercase: true,
                       onPressed: () {},
                     ),
@@ -120,8 +118,8 @@ void main() {
     // One word per line, read as one header in its original casing.
     final handle = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Own your money')),
-      isSemantics(label: 'Own your money', isHeader: true),
+      tester.getSemantics(find.bySemanticsLabel('Own your Money')),
+      isSemantics(label: 'Own your Money', isHeader: true),
     );
     handle.dispose();
     final wordmarkText = find.text('OWN\nYOUR\nMONEY');
@@ -134,7 +132,7 @@ void main() {
     final logo = tester.getRect(find.byType(Image));
     final wordmark = tester.getRect(wordmarkText);
     final create = tester.getRect(find.text('CREATE WALLET'));
-    final recover = tester.getRect(find.text('RECOVER WALLET'));
+    final recover = tester.getRect(find.text('IMPORT WALLET'));
     expect(logo.bottom, lessThanOrEqualTo(wordmark.top));
     expect(wordmark.bottom, lessThanOrEqualTo(create.top));
     expect(create.bottom, lessThanOrEqualTo(recover.top));
@@ -142,7 +140,7 @@ void main() {
     final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
     expect(buttons.map((b) => (b.label, b.uppercase)), [
       ('Create wallet', true),
-      ('Recover wallet', true),
+      ('Import wallet', true),
     ]);
     expect(buttons.last.outlined, isTrue);
     expect(buttons.first.outlined, isFalse);
@@ -162,7 +160,7 @@ void main() {
     );
 
     await tester.tap(find.text('CREATE WALLET'));
-    await tester.tap(find.text('RECOVER WALLET'));
+    await tester.tap(find.text('IMPORT WALLET'));
     expect(taps, ['create', 'recover']);
   });
 
@@ -178,7 +176,7 @@ void main() {
       expect(find.byType(BullFadingLinearProgress), findsOneWidget);
       expect(find.byType(BullButton), findsNothing);
       expect(find.text('CREATE WALLET'), findsNothing);
-      expect(find.text('RECOVER WALLET'), findsNothing);
+      expect(find.text('IMPORT WALLET'), findsNothing);
       expect(find.text('OWN\nYOUR\nMONEY'), findsOneWidget);
     });
   }
@@ -204,7 +202,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(app(splash()));
 
-    for (final label in ['Create wallet', 'Recover wallet']) {
+    for (final label in ['Create wallet', 'Import wallet']) {
       final button = find.bySemanticsLabel(label);
       expect(button, findsOneWidget);
       final node = tester.getSemantics(button);
@@ -230,8 +228,8 @@ void main() {
         .toList();
     expect(announced, contains('Creating wallets'));
     expect(announced, isNot(contains('Create wallet')));
-    expect(announced, isNot(contains('Recover wallet')));
-    expect(announced, isNot(contains('Own your money')));
+    expect(announced, isNot(contains('Import wallet')));
+    expect(announced, isNot(contains('Own your Money')));
 
     handle.dispose();
   });

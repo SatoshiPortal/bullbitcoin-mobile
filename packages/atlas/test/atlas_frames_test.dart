@@ -25,6 +25,7 @@ import 'package:atlas/frames/pages/settings_wallet_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:atlas/viewer/atlas_map_preview.dart';
+import 'package:atlas/viewer/atlas_mnemonic_entry.dart';
 import 'package:atlas/frames/pages/swap_settings_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
@@ -148,6 +149,7 @@ import 'package:network_pages/network_pages.dart'
         TorSettingsSheet;
 import 'package:onboarding_pages/onboarding_pages.dart'
     show
+        OnboardingLocalizations,
         OnboardingPhysicalRecoveryPage,
         OnboardingRecoverOptionsPage,
         OnboardingSplashPage;
@@ -3118,7 +3120,16 @@ void main() {
     await tester.tap(find.text('Recovery phrase'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/onboarding/recover-from-physical');
-    expect(find.text('Words'), findsOneWidget);
+    final recovery = find.byType(OnboardingPhysicalRecoveryPage);
+    final copy = OnboardingLocalizations.of(tester.element(recovery));
+    expect(
+      find.text(copy.onboardingRecoverWallet.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: recovery, matching: find.byType(AtlasMnemonicEntry)),
+      findsOneWidget,
+    );
     expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.byTooltip('Back'));

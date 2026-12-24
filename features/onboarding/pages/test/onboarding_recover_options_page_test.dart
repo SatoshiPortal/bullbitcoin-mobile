@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:onboarding_pages/onboarding_pages.dart'
-    show OnboardingRecoverOptionsPage;
+    show OnboardingLocalizations, OnboardingRecoverOptionsPage;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,13 +8,11 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   Widget page(List<String> taps) => wrapWithTheme(
     OnboardingRecoverOptionsPage(
-      title: 'Restore your wallet',
-      encryptedBackupTitle: 'Encrypted vault',
-      physicalBackupTitle: 'Recovery phrase',
       onBack: () => taps.add('back'),
       onEncryptedBackup: () => taps.add('vault'),
       onPhysicalBackup: () => taps.add('physical'),
     ),
+    localizationsDelegates: [OnboardingLocalizations.delegate],
   );
 
   testWidgets('the encrypted vault comes first, then the recovery phrase', (

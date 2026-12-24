@@ -4,7 +4,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:backups_pages/backups_pages.dart'
     show BackupsLocalizations, BackupOptionsPage;
 import 'package:onboarding_pages/onboarding_pages.dart'
-    show OnboardingSplashPage;
+    show OnboardingLocalizations, OnboardingSplashPage;
 import 'package:overview_pages/overview_pages.dart' show WalletHomeAppBar;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +33,10 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            localizationsDelegates: const [BackupsLocalizations.delegate],
+            localizationsDelegates: const [
+              BackupsLocalizations.delegate,
+              OnboardingLocalizations.delegate,
+            ],
             theme: AppTheme.themeData(theme),
             home: build(),
           ),
@@ -85,9 +88,6 @@ void main() {
 
 Widget _splash() => const OnboardingSplashPage(
   loading: false,
-  headline: 'Own your money',
-  createLabel: 'Create wallet',
-  recoverLabel: 'Import wallet',
   onCreate: _noop,
   onRecover: _noop,
 );

@@ -15,9 +15,6 @@ class OnboardingStartFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => OnboardingSplashPage(
       loading: false,
-      headline: 'Own your Money',
-      createLabel: 'Create wallet',
-      recoverLabel: 'Import wallet',
       onCreate: () {},
       onRecover: () => AtlasLink.open(context, 'start-recover-options'),
     ),

@@ -1,4 +1,3 @@
-import 'package:onboarding/src/onboarding_l10n.dart';
 import 'package:onboarding/src/onboarding_navigation.dart';
 import 'package:onboarding/src/presentation/bloc/onboarding_bloc.dart';
 import 'package:onboarding/src/onboarding_setup_scene.dart';
@@ -64,15 +63,10 @@ class OnboardingSplash extends StatelessWidget {
           creating: creating,
           provisioning: provisioning,
           setupScene: const OnboardingSetupScene(),
-          headline: context.loc.onboardingOwnYourMoney,
           logoActivation: logoActivation?.call(context),
           onLogoRemainingTaps: onLogoRemainingTaps == null
               ? null
               : (remaining) => onLogoRemainingTaps?.call(context, remaining),
-          createLabel: context.loc.onboardingStartCreateWallet,
-          recoverLabel: footer == null
-              ? context.loc.onboardingStartImportWallet
-              : context.loc.onboardingRecoverWallet,
           onCreate: () => context.read<OnboardingBloc>().add(
             const OnboardingCreateNewWallet(),
           ),

@@ -16,6 +16,8 @@ import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show OnboardingLocalizations;
 import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
 import 'package:recoverbull_pages/recoverbull_pages.dart'
     show RecoverBullLocalizations;
@@ -246,6 +248,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             ExchangeLocalizations.delegate,
             FeesLocalizations.delegate,
             LabelEditorLocalizations.delegate,
+            OnboardingLocalizations.delegate,
             OverviewLocalizations.delegate,
             RecoverBullLocalizations.delegate,
             ScanningLocalizations.delegate,

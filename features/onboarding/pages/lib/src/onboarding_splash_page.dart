@@ -1,21 +1,20 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/widgets.dart' show Image;
 
+import '../generated/l10n/onboarding_localizations.dart';
+
 /// The create-or-recover screen (`o-start`) as a pure page: the brand launch
 /// layout with its two ways in, and the provisioning scene over the whole
 /// screen while a wallet is being set up.
 ///
 /// The owning feature resolves the bloc state (`loading`, `creating`,
-/// `provisioning`), the copy and the callbacks, and passes its own setup scene
+/// `provisioning`) and the callbacks, and passes its own setup scene
 /// as [setupScene]. Nothing here reads the onboarding bloc, so the same widget
 /// renders in the app and in the dev atlas.
 class OnboardingSplashPage extends StatelessWidget {
   const OnboardingSplashPage({
     super.key,
     required this.loading,
-    required this.headline,
-    required this.createLabel,
-    required this.recoverLabel,
     required this.onCreate,
     required this.onRecover,
     this.creating = false,
@@ -45,20 +44,11 @@ class OnboardingSplashPage extends StatelessWidget {
   /// The setup scene shown while [provisioning].
   final Widget? setupScene;
 
-  /// Brand wordmark above the actions.
-  final String headline;
-
   /// Optional host behavior for the seven-tap brand gesture.
   final ({String label, VoidCallback onActivated})? logoActivation;
 
   /// Optional countdown callback starting on the 4th tap of [logoActivation].
   final ValueChanged<int>? onLogoRemainingTaps;
-
-  /// Label of the create-wallet action.
-  final String createLabel;
-
-  /// Label of the recover-wallet action.
-  final String recoverLabel;
 
   final VoidCallback onCreate;
   final VoidCallback onRecover;
@@ -67,6 +57,11 @@ class OnboardingSplashPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = OnboardingLocalizations.of(context);
+    final recoverLabel = connectivityFooter == null
+        ? loc.onboardingStartImportWallet
+        : loc.onboardingRecoverWallet;
+
     final scene = setupScene;
     final busy = creating || loading;
     return Stack(
@@ -77,7 +72,7 @@ class OnboardingSplashPage extends StatelessWidget {
             logo: const Image(image: BullBrandAssets.lightLogo, width: 48),
             logoActivation: logoActivation,
             onLogoRemainingTaps: onLogoRemainingTaps,
-            headline: headline,
+            headline: loc.onboardingOwnYourMoney,
             footer: busy
                 ? const _BusyLine()
                 : Column(
@@ -85,7 +80,7 @@ class OnboardingSplashPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       BullButton.primary(
-                        label: createLabel,
+                        label: loc.onboardingStartCreateWallet,
                         uppercase: true,
                         onPressed: actionsEnabled ? onCreate : null,
                       ),

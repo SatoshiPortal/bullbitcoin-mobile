@@ -1,5 +1,5 @@
 import 'package:onboarding_pages/onboarding_pages.dart'
-    show OnboardingPhysicalRecoveryPage;
+    show OnboardingLocalizations, OnboardingPhysicalRecoveryPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,6 @@ void main() {
       await tester.pumpWidget(
         wrapWithTheme(
           OnboardingPhysicalRecoveryPage(
-            title: 'Recover Wallet',
             onBack: () => back++,
             busy: busy,
             entryForm: BullButton.primary(
@@ -24,11 +23,13 @@ void main() {
             ),
             setupScene: scene,
           ),
+          localizationsDelegates: [OnboardingLocalizations.delegate],
         ),
       );
     }
 
     await pump();
+    expect(find.bySemanticsLabel('Recover Wallet'), findsOneWidget);
     final recover = find.bySemanticsLabel('Recover');
     expect(
       tester.getSemantics(recover),

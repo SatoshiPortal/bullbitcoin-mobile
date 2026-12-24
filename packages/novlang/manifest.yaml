@@ -71,7 +71,7 @@ catalogues:
     path: features/swap/pages
     description: swap recovery and transfer screens
   onboarding:
-    path: features/onboarding
+    path: features/onboarding/pages
     output-dir: features/onboarding/lib/generated/novlang
     description: wallet onboarding and recovery
   bull_ui:
