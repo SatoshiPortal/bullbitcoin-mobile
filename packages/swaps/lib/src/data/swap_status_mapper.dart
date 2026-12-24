@@ -44,7 +44,12 @@ class SwapStatusMapper {
 
     final targetStatus = _localStatus(updated);
     if (targetStatus != localStatus &&
-        !isAllowedTransition(from: localStatus, to: targetStatus, swap: swap)) {
+        !isAllowedTransition(
+          from: localStatus,
+          to: targetStatus,
+          swap: swap,
+          learnsPreimageSent: !_preimageSent(swap) && _preimageSent(updated),
+        )) {
       // A stale status never wins, but the lockup txid it carries is
       // evidence: without it a locked swap reads as never funded and is
       // never refunded.
@@ -70,8 +75,29 @@ class SwapStatusMapper {
     required swap_entity.SwapStatus from,
     required swap_entity.SwapStatus to,
     required SwapModel swap,
+    bool learnsPreimageSent = false,
   }) {
     if (from == to) return true;
+
+    // Boltz holds the preimage and can settle with it whatever it reports
+    // next, so a swap whose claim is still owed keeps that claim: it never
+    // moves to a state that stops claiming. A chain swap kept here still
+    // refunds its own lockup after the timeout when the claim fails.
+    if (_claimOwed(swap) &&
+        (to == swap_entity.SwapStatus.expired ||
+            to == swap_entity.SwapStatus.failed ||
+            to == swap_entity.SwapStatus.refundable)) {
+      return false;
+    }
+    // Boltz reporting that it used the preimage reopens the claim of a swap
+    // that had read as expired or failed.
+    if (learnsPreimageSent &&
+        to == swap_entity.SwapStatus.claimable &&
+        (from == swap_entity.SwapStatus.expired ||
+            from == swap_entity.SwapStatus.failed ||
+            from == swap_entity.SwapStatus.refundable)) {
+      return true;
+    }
 
     if (from == swap_entity.SwapStatus.completed) {
       if (to != swap_entity.SwapStatus.claimable) return false;
@@ -116,6 +142,29 @@ class SwapStatusMapper {
     if (toRank == fromRank && fromRank == 2) return true;
     return false;
   }
+
+  bool _preimageSent(SwapModel swap) => switch (swap) {
+    LnReceiveSwapModel(:final preimageSent) ||
+    ChainSwapModel(:final preimageSent) => preimageSent,
+    LnSendSwapModel() => false,
+  };
+
+  /// The preimage may be out and our claim is not recorded yet.
+  bool _claimOwed(SwapModel swap) => switch (swap) {
+    LnReceiveSwapModel(
+      :final preimageSent,
+      :final receiveTxid,
+      :final wasDirectPayment,
+    ) =>
+      preimageSent && receiveTxid == null && !wasDirectPayment,
+    ChainSwapModel(
+      :final preimageSent,
+      :final receiveTxid,
+      :final refundTxid,
+    ) =>
+      preimageSent && receiveTxid == null && refundTxid == null,
+    LnSendSwapModel() => false,
+  };
 
   int _rank(swap_entity.SwapStatus status) => switch (status) {
     swap_entity.SwapStatus.pending => 0,
@@ -183,7 +232,11 @@ class SwapStatusMapper {
             completionTime: swap.completionTime ?? nowMs,
           );
         }
-        return swap.copyWith(status: swap_entity.SwapStatus.claimable.name);
+        // Boltz settled the invoice: it holds the preimage.
+        return swap.copyWith(
+          status: swap_entity.SwapStatus.claimable.name,
+          preimageSent: true,
+        );
 
       case boltz.SwapStatus.invoiceFailedToPay:
         if (swap is! LnSendSwapModel) return null;
@@ -252,8 +305,10 @@ class SwapStatusMapper {
             );
           case ChainSwapModel():
             if (swap.receiveTxid == null) {
+              // Boltz claimed our lockup: it holds the preimage.
               return swap.copyWith(
                 status: swap_entity.SwapStatus.claimable.name,
+                preimageSent: true,
               );
             }
             return swap.copyWith(

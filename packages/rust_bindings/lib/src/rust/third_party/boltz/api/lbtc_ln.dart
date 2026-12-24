@@ -227,6 +227,16 @@ class LbtcLnSwap {
     electrumSettings: electrumSettings,
   );
 
+  /// Whether Boltz's lockup is spent by a confirmed transaction, read
+  /// through the user's own server. False while it is unspent, not visible
+  /// or not confirmed yet. Our own confirmed claim spends it too: the
+  /// caller rules that out first.
+  Future<bool> serverLockupSpent({ElectrumSettings? electrumSettings}) =>
+      BullSdk.instance.api.boltzApiLbtcLnLbtcLnSwapServerLockupSpent(
+        that: this,
+        electrumSettings: electrumSettings,
+      );
+
   /// Convert instance to a JSON string.
   Future<String> toJson() =>
       BullSdk.instance.api.boltzApiLbtcLnLbtcLnSwapToJson(that: this);

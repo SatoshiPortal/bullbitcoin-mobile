@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1329610433;
+  int get rustContentHash => -1884611185;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -705,6 +705,11 @@ abstract class BullSdkApi extends BaseApi {
     ElectrumSettings? electrumSettings,
   });
 
+  Future<bool> boltzApiBtcLnBtcLnSwapServerLockupSpent({
+    required BtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  });
+
   Future<String> boltzApiBtcLnBtcLnSwapToJson({required BtcLnSwap that});
 
   Future<BtcSwapScriptStr> boltzApiTypesBtcSwapScriptStrNew({
@@ -810,6 +815,12 @@ abstract class BullSdkApi extends BaseApi {
     required ChainSwap that,
     required String refundAddress,
     required bool tryCooperate,
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  });
+
+  Future<bool> boltzApiChainSwapChainSwapServerLockupSpent({
+    required ChainSwap that,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   });
@@ -1044,6 +1055,11 @@ abstract class BullSdkApi extends BaseApi {
   Future<BigInt> boltzApiLbtcLnLbtcLnSwapRefundTxSize({
     required LbtcLnSwap that,
     required bool isCooperative,
+    ElectrumSettings? electrumSettings,
+  });
+
+  Future<bool> boltzApiLbtcLnLbtcLnSwapServerLockupSpent({
+    required LbtcLnSwap that,
     ElectrumSettings? electrumSettings,
   });
 
@@ -5701,6 +5717,41 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       );
 
   @override
+  Future<bool> boltzApiBtcLnBtcLnSwapServerLockupSpent({
+    required BtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_btc_ln_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            electrumSettings,
+          );
+          return wire.wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent(
+            port_,
+            arg0,
+            arg1,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_bool,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiBtcLnBtcLnSwapServerLockupSpentConstMeta,
+        argValues: [that, electrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiBtcLnBtcLnSwapServerLockupSpentConstMeta =>
+      const TaskConstMeta(
+        debugName: "btc_ln_swap_server_lockup_spent",
+        argNames: ["that", "electrumSettings"],
+      );
+
+  @override
   Future<String> boltzApiBtcLnBtcLnSwapToJson({required BtcLnSwap that}) {
     return handler.executeNormal(
       NormalTask(
@@ -6433,6 +6484,47 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           "btcElectrumSettings",
           "lbtcElectrumSettings",
         ],
+      );
+
+  @override
+  Future<bool> boltzApiChainSwapChainSwapServerLockupSpent({
+    required ChainSwap that,
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_chain_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            btcElectrumSettings,
+          );
+          var arg2 = cst_encode_opt_box_autoadd_electrum_settings(
+            lbtcElectrumSettings,
+          );
+          return wire
+              .wire__boltz__api__chain_swap__chain_swap_server_lockup_spent(
+                port_,
+                arg0,
+                arg1,
+                arg2,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_bool,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiChainSwapChainSwapServerLockupSpentConstMeta,
+        argValues: [that, btcElectrumSettings, lbtcElectrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiChainSwapChainSwapServerLockupSpentConstMeta =>
+      const TaskConstMeta(
+        debugName: "chain_swap_server_lockup_spent",
+        argNames: ["that", "btcElectrumSettings", "lbtcElectrumSettings"],
       );
 
   @override
@@ -8207,6 +8299,42 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       const TaskConstMeta(
         debugName: "lbtc_ln_swap_refund_tx_size",
         argNames: ["that", "isCooperative", "electrumSettings"],
+      );
+
+  @override
+  Future<bool> boltzApiLbtcLnLbtcLnSwapServerLockupSpent({
+    required LbtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_lbtc_ln_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            electrumSettings,
+          );
+          return wire
+              .wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent(
+                port_,
+                arg0,
+                arg1,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_bool,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiLbtcLnLbtcLnSwapServerLockupSpentConstMeta,
+        argValues: [that, electrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiLbtcLnLbtcLnSwapServerLockupSpentConstMeta =>
+      const TaskConstMeta(
+        debugName: "lbtc_ln_swap_server_lockup_spent",
+        argNames: ["that", "electrumSettings"],
       );
 
   @override

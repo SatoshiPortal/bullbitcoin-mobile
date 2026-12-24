@@ -89,6 +89,16 @@ pub(crate) fn claim_options(
         .with_claim_after_timeout(preimage_sent)
 }
 
+/// Reads a lockup verification as "is the lockup spent": only a confirmed
+/// spend says yes, and an error that says nothing about it stays an error.
+pub(crate) fn lockup_spent<T>(verified: Result<T, Error>) -> Result<bool, BoltzError> {
+    match verified {
+        Err(Error::LockupSpent) => Ok(true),
+        Ok(_) | Err(Error::LockupNotVisible | Error::LockupNotConfirmed) => Ok(false),
+        Err(e) => Err(e.into()),
+    }
+}
+
 pub(crate) fn refund_options(cooperative: bool) -> TransactionOptions {
     TransactionOptions::default().with_cooperative(cooperative)
 }
@@ -208,6 +218,20 @@ mod tests {
                 .unwrap();
             assert!(preimage_sent);
         }
+    }
+
+    #[test]
+    fn only_a_confirmed_spend_reads_as_a_spent_lockup() {
+        assert!(lockup_spent::<()>(Err(Error::LockupSpent)).unwrap());
+        assert!(!lockup_spent(Ok(())).unwrap());
+        assert!(!lockup_spent::<()>(Err(Error::LockupNotVisible)).unwrap());
+        assert!(!lockup_spent::<()>(Err(Error::LockupNotConfirmed)).unwrap());
+        assert_eq!(
+            lockup_spent::<()>(Err(Error::HTTP("down".into())))
+                .unwrap_err()
+                .kind,
+            "HTTP"
+        );
     }
 
     #[test]

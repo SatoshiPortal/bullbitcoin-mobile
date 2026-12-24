@@ -1594,6 +1594,39 @@ class BoltzDatasource {
     return size.toInt();
   }
 
+  /// Whether Boltz's lockup of [swapId] is spent by a confirmed transaction,
+  /// read through the user's own servers only.
+  Future<bool> serverLockupSpent({
+    required String swapId,
+    required swap_entity.SwapType swapType,
+    required ElectrumConnection electrum,
+    required ElectrumConnection? counterpartyElectrum,
+  }) async {
+    final override = _electrumOverride(electrum);
+    switch (swapType) {
+      case swap_entity.SwapType.lightningToBitcoin:
+        final swap = await fetchBtcLnSwap(swapId);
+        return _typed(() => swap.serverLockupSpent(electrumSettings: override));
+      case swap_entity.SwapType.lightningToLiquid:
+        final swap = await fetchLbtcLnSwap(swapId);
+        return _typed(() => swap.serverLockupSpent(electrumSettings: override));
+      case swap_entity.SwapType.bitcoinToLiquid:
+      case swap_entity.SwapType.liquidToBitcoin:
+        final swap = await _requireChainSwap(swapId);
+        final counterparty = _electrumOverride(counterpartyElectrum);
+        final claimOnLiquid = swap.direction == ChainSwapDirection.btcToLbtc;
+        return _typed(
+          () => swap.serverLockupSpent(
+            btcElectrumSettings: claimOnLiquid ? counterparty : override,
+            lbtcElectrumSettings: claimOnLiquid ? override : counterparty,
+          ),
+        );
+      case swap_entity.SwapType.bitcoinToLightning:
+      case swap_entity.SwapType.liquidToLightning:
+        throw SwapsException('submarine swaps have no server lockup');
+    }
+  }
+
   Future<int> getChainClaimTxSize({
     required String swapId,
     required String claimAddress,

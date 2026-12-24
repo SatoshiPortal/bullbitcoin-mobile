@@ -7,7 +7,7 @@ use super::{
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
-    refund_options, tx_hex, txid,
+    lockup_spent, refund_options, tx_hex, txid,
 };
 use crate::sizing::{bitcoin_claim_size, bitcoin_refund_size};
 use crate::util::{
@@ -341,6 +341,35 @@ impl BtcLnSwap {
             referral_id,
             (response.onchain_amount > 0).then_some(response.onchain_amount),
         ))
+    }
+    /// Whether Boltz's lockup is spent by a confirmed transaction, read
+    /// through the user's own server. False while it is unspent, not visible
+    /// or not confirmed yet. Our own confirmed claim spends it too: the
+    /// caller rules that out first.
+    pub async fn server_lockup_spent(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<bool, BoltzError> {
+        if self.kind == SwapType::Submarine {
+            return Err(BoltzError::new(
+                "Input".to_string(),
+                "Submarine swaps have no server lockup".to_string(),
+            ));
+        }
+        let expected_amount = self
+            .expected_onchain_amount
+            .ok_or_else(BoltzError::missing_expected_amount)?;
+        let chain_client =
+            bitcoin_chain_client(self.bitcoin_chain()?, electrum_settings, &self.electrum_url)?;
+        let swap = ReverseSwap::from_script(SwapScript::from_bitcoin(self.script()?), &self.id)?;
+        lockup_spent(
+            swap.verify_server_lockup(
+                &chain_client,
+                expected_amount,
+                &claim_options(false, true, true),
+            )
+            .await,
+        )
     }
     /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
     /// stored expected amount first. A cooperative claim that fails after the

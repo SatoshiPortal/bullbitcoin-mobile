@@ -159,6 +159,7 @@ class _PassthroughElectrum implements ElectrumRunner {
 class _FakeLockupChain implements LockupChain {
   String? txid = 'computed-txid';
   bool known = false;
+  bool lookupFails = false;
 
   @override
   Future<String?> txidOf({
@@ -175,7 +176,7 @@ class _FakeLockupChain implements LockupChain {
     required String signedTx,
     required bool isLiquid,
     required NetworkEnv environment,
-  }) async => known;
+  }) async => lookupFails ? throw StateError('lookup failed') : known;
 
   @override
   Future<LockupBroadcast> broadcast({
@@ -308,6 +309,14 @@ void main() {
     walletTxs.clear();
     refreshedHistoryUnavailable = false;
     when(() => boltz.storage).thenReturn(storage);
+    when(
+      () => boltz.serverLockupSpent(
+        swapId: any(named: 'swapId'),
+        swapType: any(named: 'swapType'),
+        electrum: any(named: 'electrum'),
+        counterpartyElectrum: any(named: 'counterpartyElectrum'),
+      ),
+    ).thenAnswer((_) async => false);
     when(() => storage.fetchUnique(any(), any()))
         .thenAnswer((_) async => chainModel());
     stores.clear();
@@ -556,6 +565,22 @@ void main() {
       ) as ChainSwapModel;
 
       expect(merged.pendingLockupTx, 'signed');
+    });
+
+    test('a swap whose preimage may be out keeps its status through a '
+        'rescue', () {
+      const claim = PendingClaim(
+        txHex: 'signed-claim',
+        txid: 'claim-txid',
+        feeSat: 700,
+        address: 'bc1qclaim',
+      );
+      final merged = mergeRescuedSwap(
+        chainModel(status: 'claimable', pendingClaim: claim),
+        chainModel(status: 'refundable'),
+      );
+
+      expect(merged.status, 'claimable');
     });
 
     test('a signed claim and its mark survive the rescue', () {
@@ -1082,6 +1107,133 @@ void main() {
             broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
             electrum: any(named: 'electrum'),
           ),
+        );
+      });
+
+      void stubLockupSpent(bool spent) => when(
+        () => boltz.serverLockupSpent(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          electrum: any(named: 'electrum'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+        ),
+      ).thenAnswer((_) async => spent);
+
+      void verifyLockupNeverRead() => verifyNever(
+        () => boltz.serverLockupSpent(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          electrum: any(named: 'electrum'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+        ),
+      );
+
+      test('waiting for the user ends in a refund of our lockup once '
+          'Boltz\'s lockup is spent without our claim', () async {
+        stubOutspends();
+        stubLockupSpent(true);
+        storedClaimIs(() => storedAfter(2));
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect(result, isA<Err<String, SwapsFailure>>());
+        expect(
+          (result as Err<String, SwapsFailure>).failure,
+          isNot(isA<SwapsClaimAwaitsUserFailure>()),
+        );
+        final ended = stores.last as ChainSwapModel;
+        expect(ended.status, SwapStatus.refundable.name);
+        expect(ended.pendingClaimTx, isNull);
+        expect(ended.preimageSent, isTrue);
+      });
+
+      test('with nothing of ours locked, a spent lockup ends the swap as '
+          'failed', () async {
+        stubOutspends();
+        stubLockupSpent(true);
+        when(() => storage.fetchUnique(any(), any())).thenAnswer(
+          (_) async => chainModel(
+            status: 'claimable',
+            sendTxid: null,
+            pendingClaim: storedAfter(2),
+          ),
+        );
+
+        await repo(fastest: 600).claim(chainSwap(status: 'claimable'));
+
+        final ended = stores.last as ChainSwapModel;
+        expect(ended.status, SwapStatus.failed.name);
+        expect(ended.pendingClaimTx, isNull);
+      });
+
+      test('waiting for the user stays claimable while Boltz\'s lockup is '
+          'unspent', () async {
+        stubOutspends();
+        stubLockupSpent(false);
+        storedClaimIs(() => storedAfter(2));
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect(
+          (result as Err<String, SwapsFailure>).failure,
+          isA<SwapsClaimAwaitsUserFailure>(),
+        );
+        expect(stores, isEmpty);
+      });
+
+      test('is never judged lost while its own fate cannot be read', () async {
+        stubOutspends();
+        stubLockupSpent(true);
+        lockupChain.lookupFails = true;
+        storedClaimIs(() => storedAfter(2));
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect(
+          (result as Err<String, SwapsFailure>).failure,
+          isA<SwapsClaimAwaitsUserFailure>(),
+        );
+        verifyLockupNeverRead();
+        expect(stores, isEmpty);
+      });
+
+      test('the user\'s retry of a refused claim ends the swap once '
+          'Boltz\'s lockup is spent', () async {
+        stubLockupSpent(true);
+        storedClaimIs(() => storedAfter(2));
+        stubBroadcastFails(
+          'BroadcastRejected',
+          'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
+        );
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'), scriptPathOnly: true);
+
+        expect(result, isA<Err<String, SwapsFailure>>());
+        expect(stores.last.status, SwapStatus.refundable.name);
+      });
+
+      test('an automatic refusal alone never ends the swap', () async {
+        stubOutspends();
+        stubLockupSpent(true);
+        storedClaimIs(() => stored);
+        stubBroadcastFails(
+          'BroadcastRejected',
+          'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
+        );
+
+        await expectLater(
+          repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+          throwsA(isA<SwapsException>()),
+        );
+
+        verifyLockupNeverRead();
+        expect(
+          stores.where((row) => row.status != SwapStatus.claimable.name),
+          isEmpty,
         );
       });
 

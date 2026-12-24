@@ -6891,6 +6891,40 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
+  void wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent(
+    int port_,
+    ffi.Pointer<wire_cst_btc_ln_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
+  ) {
+    return _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent(
+      port_,
+      that,
+      electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spentPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_btc_ln_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent',
+      );
+  late final _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent =
+      _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spentPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_btc_ln_swap>,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
   void wire__boltz__api__btc_ln__btc_ln_swap_to_json(
     int port_,
     ffi.Pointer<wire_cst_btc_ln_swap> that,
@@ -7409,6 +7443,44 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_chain_swap>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               bool,
+              ffi.Pointer<wire_cst_electrum_settings>,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
+  void wire__boltz__api__chain_swap__chain_swap_server_lockup_spent(
+    int port_,
+    ffi.Pointer<wire_cst_chain_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> btc_electrum_settings,
+    ffi.Pointer<wire_cst_electrum_settings> lbtc_electrum_settings,
+  ) {
+    return _wire__boltz__api__chain_swap__chain_swap_server_lockup_spent(
+      port_,
+      that,
+      btc_electrum_settings,
+      lbtc_electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_spentPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_chain_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__chain_swap__chain_swap_server_lockup_spent',
+      );
+  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_spent =
+      _wire__boltz__api__chain_swap__chain_swap_server_lockup_spentPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_chain_swap>,
               ffi.Pointer<wire_cst_electrum_settings>,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
@@ -8154,6 +8226,40 @@ class BullSdkWire implements BaseWire {
               int,
               ffi.Pointer<wire_cst_lbtc_ln_swap>,
               bool,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
+  void wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent(
+    int port_,
+    ffi.Pointer<wire_cst_lbtc_ln_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
+  ) {
+    return _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent(
+      port_,
+      that,
+      electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spentPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_lbtc_ln_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent',
+      );
+  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent =
+      _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spentPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_lbtc_ln_swap>,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
           >();

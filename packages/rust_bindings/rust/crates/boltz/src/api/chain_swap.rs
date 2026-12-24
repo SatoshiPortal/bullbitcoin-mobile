@@ -1,7 +1,7 @@
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
-    liquid_chain_client, liquid_client, refund_options, tx_hex, txid,
+    liquid_chain_client, liquid_client, lockup_spent, refund_options, tx_hex, txid,
 };
 use crate::sizing::{
     bitcoin_claim_size, bitcoin_refund_size, liquid_claim_size, liquid_refund_size,
@@ -447,6 +447,30 @@ impl ChainSwap {
         ))
     }
 
+    /// Whether Boltz's lockup is spent by a confirmed transaction, read
+    /// through the user's own server. False while it is unspent, not visible
+    /// or not confirmed yet. Our own confirmed claim spends it too: the
+    /// caller rules that out first.
+    pub async fn server_lockup_spent(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<bool, BoltzError> {
+        let expected_amount = self
+            .expected_onchain_amount
+            .ok_or_else(BoltzError::missing_expected_amount)?;
+        let chain_client =
+            self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let swap = self.handle()?;
+        lockup_spent(
+            swap.verify_server_lockup(
+                &chain_client,
+                expected_amount,
+                &claim_options(false, true, true),
+            )
+            .await,
+        )
+    }
     /// Claim a successful swap. Boltz's lockup is verified to hold the stored
     /// expected amount first; on Liquid it may still be unconfirmed. A
     /// cooperative claim that fails after the preimage went to Boltz is

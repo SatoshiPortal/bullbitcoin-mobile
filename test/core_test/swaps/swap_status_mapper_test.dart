@@ -15,6 +15,7 @@ void main() {
     String type = 'lightningToLiquid',
     String? receiveTxid,
     bool wasDirectPayment = false,
+    bool preimageSent = false,
     int? creationTime,
   }) => LnReceiveSwapModel(
     id: 'rcv123456789',
@@ -27,6 +28,7 @@ void main() {
     invoice: 'lnbc1...',
     receiveTxid: receiveTxid,
     wasDirectPayment: wasDirectPayment,
+    preimageSent: preimageSent,
   );
 
   LnSendSwapModel lnSend({
@@ -58,6 +60,7 @@ void main() {
     String? sendTxid,
     String? receiveTxid,
     String? refundTxid,
+    bool preimageSent = false,
   }) => ChainSwapModel(
     id: 'chn123456789',
     type: type,
@@ -71,6 +74,7 @@ void main() {
     sendTxid: sendTxid,
     receiveTxid: receiveTxid,
     refundTxid: refundTxid,
+    preimageSent: preimageSent,
   );
 
   SwapStatusMapping map(
@@ -139,12 +143,59 @@ void main() {
       expect(statusOf(result), 'claimable');
     });
 
-    test('invoice settled without claim txid stays claimable', () {
+    test('invoice settled without claim txid stays claimable and marks the '
+        'preimage as out', () {
       final result = map(
         lnReceive(status: 'claimable'),
         boltz.SwapStatus.invoiceSettled,
       );
-      expect(result, isA<SwapUnchanged>());
+      final updated = (result as SwapUpdated).swap as LnReceiveSwapModel;
+      expect(updated.status, 'claimable');
+      expect(updated.preimageSent, isTrue);
+    });
+
+    for (final status in [
+      boltz.SwapStatus.swapExpired,
+      boltz.SwapStatus.invoiceExpired,
+      boltz.SwapStatus.txnRefunded,
+      boltz.SwapStatus.txnFailed,
+      boltz.SwapStatus.txnLockupFailed,
+    ]) {
+      test('a swap whose preimage may be out keeps its claim on '
+          '${status.name}', () {
+        final result = map(
+          lnReceive(status: 'claimable', preimageSent: true),
+          status,
+        );
+        expect(result, isA<SwapUnchanged>());
+      });
+    }
+
+    test('an unmarked swap still expires', () {
+      final result = map(
+        lnReceive(status: 'claimable'),
+        boltz.SwapStatus.swapExpired,
+      );
+      expect(statusOf(result), 'expired');
+    });
+
+    test('a marked swap with its claim recorded is no longer held', () {
+      final result = map(
+        lnReceive(status: 'claimable', preimageSent: true, receiveTxid: 'tx1'),
+        boltz.SwapStatus.invoiceSettled,
+      );
+      expect(statusOf(result), 'completed');
+    });
+
+    test('an expired swap whose invoice Boltz then settled is claimable '
+        'again', () {
+      final result = map(
+        lnReceive(status: 'expired'),
+        boltz.SwapStatus.invoiceSettled,
+      );
+      final updated = (result as SwapUpdated).swap as LnReceiveSwapModel;
+      expect(updated.status, 'claimable');
+      expect(updated.preimageSent, isTrue);
     });
 
     test('invoice settled with claim txid completes', () {
@@ -299,6 +350,54 @@ void main() {
   });
 
   group('chain swap lifecycle', () {
+    for (final status in [
+      boltz.SwapStatus.swapExpired,
+      boltz.SwapStatus.txnRefunded,
+      boltz.SwapStatus.txnFailed,
+      boltz.SwapStatus.txnLockupFailed,
+    ]) {
+      test('a chain swap whose preimage may be out keeps its claim on '
+          '${status.name}', () {
+        final result = map(
+          chain(status: 'claimable', sendTxid: 'tx', preimageSent: true),
+          status,
+        );
+        expect(result, isA<SwapUnchanged>());
+      });
+    }
+
+    test('an unmarked chain swap with funds locked still becomes '
+        'refundable', () {
+      final result = map(
+        chain(status: 'claimable', sendTxid: 'tx'),
+        boltz.SwapStatus.swapExpired,
+      );
+      expect(statusOf(result), 'refundable');
+    });
+
+    test('a marked chain swap already refunded is no longer held', () {
+      final result = map(
+        chain(
+          status: 'refundable',
+          sendTxid: 'tx',
+          refundTxid: 'refund',
+          preimageSent: true,
+        ),
+        boltz.SwapStatus.swapExpired,
+      );
+      expect(statusOf(result), 'refunded');
+    });
+
+    test('Boltz claiming our lockup marks the preimage as out', () {
+      final result = map(
+        chain(status: 'refundable', sendTxid: 'tx'),
+        boltz.SwapStatus.txnClaimed,
+      );
+      final updated = (result as SwapUpdated).swap as ChainSwapModel;
+      expect(updated.status, 'claimable');
+      expect(updated.preimageSent, isTrue);
+    });
+
     test('server lockup mempool is claimable when receiving liquid', () {
       final result = map(
         chain(type: 'bitcoinToLiquid', status: 'paid', sendTxid: 'tx'),
