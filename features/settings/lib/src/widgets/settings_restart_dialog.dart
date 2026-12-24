@@ -1,6 +1,7 @@
 import 'dart:io' show exit;
 
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show showRestartRequiredDialog;
 import 'package:material_ui/material_ui.dart';
 import 'package:settings/src/l10n.dart';
 

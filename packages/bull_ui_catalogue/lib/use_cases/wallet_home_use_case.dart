@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show WalletCardKind, WalletCardList, WalletHomePage, WalletHomeTopSection;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;

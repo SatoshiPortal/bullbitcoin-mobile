@@ -10,6 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  btc_map_pages: any
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -38,5 +39,4 @@ dev_dependencies:
   lints: ^6.0.0
 
 flutter:
-  generate: true
   uses-material-design: true

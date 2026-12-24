@@ -67,8 +67,9 @@ import 'package:wallet_import/setup.dart';
 import 'package:onboarding/setup.dart';
 import 'package:receive/setup.dart' show ReceiveFeature;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/pages.dart'
-    show SilentWalletBalance, WalletHomeAppBar, WalletHomeScaffold;
+import 'package:overview_pages/overview_pages.dart'
+    show WalletHomeAppBar, WalletHomeScaffold;
+import 'package:silent_pages/silent_pages.dart' show SilentWalletBalance;
 import 'package:overview/overview.dart'
     show
         OverviewHomeController,

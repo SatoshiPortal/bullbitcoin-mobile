@@ -19,12 +19,12 @@ import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/generated/novlang/novlang_wizard_localizations.dart';
-import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:novlang/novlang.dart';
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 
 /// Standalone app shown before `Bull.init` runs to every user whose
 /// stored wizard version is below `kCurrentWizardVersion`. Intentionally

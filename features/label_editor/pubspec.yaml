@@ -10,9 +10,9 @@ environment:
 resolution: workspace
 
 flutter:
-  generate: true
 
 dependencies:
+  label_editor_pages: any
   bull_logger:
   bull_ui:
   file_system:

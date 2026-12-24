@@ -1,5 +1,5 @@
-import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeRecipientTile;
+import 'package:material_ui/material_ui.dart';
 import 'package:bull_exchange/src/recipients/presentation/jurisdiction_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
@@ -27,24 +27,12 @@ class RecipientsListTile extends StatelessWidget {
         if (row.value.isNotEmpty) row.value,
     ].join(' · ');
     final name = recipient.displayName ?? '-';
-    return BullListRow(
-      leading: ExcludeSemantics(
-        child: Text(recipient.jurisdiction.flag, style: context.bullType.title),
-      ),
-      title: name,
-      subtitle: details,
-      // The body picks the recipient and the info button opens its details:
-      // two controls, each named.
-      tapLabel: '$name\n$details',
-      density: BullListRowDensity.tall,
-      enabled: onTap != null,
+    return ExchangeRecipientTile(
+      flag: recipient.jurisdiction.flag,
+      name: name,
+      details: details,
       onTap: onTap,
-      showChevron: false,
-      trailing: BullFieldAction(
-        icon: BullIcons.infoOutline,
-        label: context.loc.recipientsShowDetails,
-        onPressed: onDetails,
-      ),
+      onDetails: onDetails,
     );
   }
 }

@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullFadingLinearProgress, bullUiLocalizationsDelegate;
-import 'package:bull_ui/pages.dart' show ExchangeDisableSheet;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeDisableSheet;
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/testing.dart';

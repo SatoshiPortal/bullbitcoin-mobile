@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
+import 'page_libraries.dart';
 
 /// Infrastructure files inside `lib/frames/pages/` that host the nested router
 /// or the page-frame registry rather than a screen fixture.
@@ -23,10 +24,10 @@ const Set<String> _forbiddenPrivateSuperclasses = {
   'StatelessWidget',
 };
 
-/// Flutter layout and drawing widgets that belong in `package:bull_ui/pages.dart`
+/// Flutter layout and drawing widgets that belong in feature-owned pages
 /// rather than in an atlas page frame.
 ///
-/// A thin page frame only instantiates its `bull_ui` page with deterministic
+/// A thin page frame only instantiates its feature-owned page with deterministic
 /// fixture data and callbacks; composing scaffolds, boxes, text, icons, images,
 /// lists or custom painters in Atlas lets the catalog drift from the app.
 const Set<String> _forbiddenDirectWidgets = {
@@ -78,81 +79,6 @@ const Set<String> _ignoredUsageArguments = {'key'};
 ///   a parameter whose only caller is Atlas exists so the catalog can show a
 ///   screen the app never ships.
 typedef _Violation = (String file, String symbol, String rule);
-
-/// The original composition debt under `lib/frames/pages/`. The expanded
-/// debt list is stored as TSV so it can be reviewed independently of the guard.
-///
-/// This baseline may only shrink:
-/// - Adding a new private visual widget, direct layout/drawing widget, `Bull*`
-///   composition or atlas-only bull_ui constructor/argument fails the test.
-/// - Removing an existing violation also fails until its entry is deleted from
-///   this set.
-const Set<_Violation> _allowedViolations = {
-  ('activity_pending_frame.dart', 'BullPaymentProgress', 'bull-composition'),
-  (
-    'activity_transaction_details_frame.dart',
-    'BullPaymentProgress',
-    'bull-composition',
-  ),
-  ('backup_physical_test_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
-  ('backup_recoverbull_frame.dart', 'BullText', 'bull-composition'),
-  ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
-  ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
-  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('onboarding_physical_recovery_frame.dart', 'BullButton', 'bull-composition'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'BullSegmented',
-    'bull-composition',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'BullText', 'bull-composition'),
-  ('onboarding_physical_recovery_frame.dart', 'Column', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Container',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Expanded',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Padding',
-    'direct-layout-widget',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'Row', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'SingleChildScrollView',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'SizedBox',
-    'direct-layout-widget',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'Text', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    '_RecoveryFormFixture',
-    'private-visual-class',
-  ),
-  ('pin_settings_frame.dart', 'BullPinDots', 'bull-composition'),
-  ('pin_settings_frame.dart', '_PinSettingsFixture', 'private-visual-class'),
-  ('pin_unlock_frame.dart', 'BullPinDots', 'bull-composition'),
-  ('pin_unlock_frame.dart', '_UnlockFixture', 'private-visual-class'),
-  ('signers_fixture.dart', 'BullInstructionsSheet', 'bull-composition'),
-  ('signers_fixture.dart', 'BullText', 'bull-composition'),
-  ('signers_fixture.dart', 'Column', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Expanded', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Row', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
-  ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
-  ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
-};
 
 void main() {
   test('checked fixtures reject local simulation and rendered copy', () {
@@ -321,7 +247,8 @@ class AtlasOnlyCard {
       }
     }
 
-    final extraDebtFile = File(
+    // The baseline can only shrink; new and obsolete violations both fail.
+    final debtFile = File(
       p.join(
         framesDir.parent.parent.path,
         'test',
@@ -329,8 +256,8 @@ class AtlasOnlyCard {
         'atlas_frame_debt.tsv',
       ),
     );
-    final extraDebt = <_Violation>{
-      for (final line in extraDebtFile.readAsLinesSync())
+    final allowed = <_Violation>{
+      for (final line in debtFile.readAsLinesSync())
         if (line.isNotEmpty && !line.startsWith('#'))
           switch (line.split('\t')) {
             [final file, final symbol, final rule] => (file, symbol, rule),
@@ -339,7 +266,6 @@ class AtlasOnlyCard {
             ),
           },
     };
-    final allowed = {..._allowedViolations, ...extraDebt};
     expect(
       allowed.where((v) => p.posix.basename(v.$1).startsWith('send_')),
       isEmpty,
@@ -354,7 +280,7 @@ class AtlasOnlyCard {
       isEmpty,
       reason:
           'New Atlas-only presentation or simulation in packages/atlas/lib/frames/ is '
-          'forbidden. A frame mounts its package:bull_ui/pages.dart page with '
+          'forbidden. A frame mounts its feature-owned page with '
           'deterministic fixture data: it may not compose kit components '
           '(`bull-composition`), and every bull_ui type, constructor and named '
           'argument it uses (`atlas-only-usage`) must already be used by the app '
@@ -782,9 +708,7 @@ _AppUsage _usageOf({
 /// as proof) along with `bull_ui_catalogue`. `packages/bull_ui` is excluded
 /// too, because a component composed only inside another bull_ui component
 /// proves nothing about the app using it, and that chain is exactly how
-/// Atlas-only presentation hides. The one exception is `packages/bull_ui/lib/
-/// pages/`: those are the screens the app mounts and the frames render, so
-/// their internal composition is app usage.
+/// Atlas-only presentation hides. Feature page sources are included in the app corpus.
 _AppUsage _workspaceUsage() {
   final root = atlasRepositoryRoot;
   final bullUiLib = Directory(p.join(root, 'packages', 'bull_ui', 'lib'));
@@ -795,6 +719,7 @@ _AppUsage _workspaceUsage() {
           file.readAsStringSync(),
           path: p.relative(file.path, from: root),
         ),
+      ...exportedPageClasses(),
     },
     _constructorsUsedIn(
       _appCorpusFiles(root).map((file) => file.readAsStringSync()),
@@ -807,9 +732,6 @@ Iterable<File> _appCorpusFiles(String root) {
     ..._dartFiles(Directory(p.join(root, 'lib'))),
     ..._libraryDartFiles(Directory(p.join(root, 'features')), root),
     ..._libraryDartFiles(Directory(p.join(root, 'packages')), root),
-    ..._dartFiles(
-      Directory(p.join(root, 'packages', 'bull_ui', 'lib', 'pages')),
-    ),
   ];
   return candidates.where((file) {
     final relative = p.posix.joinAll(
@@ -817,9 +739,7 @@ Iterable<File> _appCorpusFiles(String root) {
     );
     if (relative.startsWith('packages/atlas/')) return false;
     if (relative.startsWith('packages/bull_ui_catalogue/')) return false;
-    if (relative.startsWith('packages/bull_ui/')) {
-      return relative.startsWith('packages/bull_ui/lib/pages/');
-    }
+    if (relative.startsWith('packages/bull_ui/')) return false;
     return true;
   });
 }
@@ -831,11 +751,10 @@ Iterable<File> _dartFiles(Directory directory) => directory.existsSync()
           .where((file) => file.path.endsWith('.dart'))
     : const [];
 
-/// `.dart` files under one member's own `lib/` directory.
+/// Libraries of runtime, foundation and nested visual members, not examples.
 Iterable<File> _libraryDartFiles(Directory member, String root) =>
     _dartFiles(member).where(
-      (file) => p.posix
-          .joinAll(p.split(p.relative(file.path, from: root)))
-          .split('/')
-          .contains('lib'),
+      (file) => RegExp(
+        r'^(?:features/[^/]+/(?:pages/)?|packages/[^/]+/)lib/',
+      ).hasMatch(p.posix.joinAll(p.split(p.relative(file.path, from: root)))),
     );

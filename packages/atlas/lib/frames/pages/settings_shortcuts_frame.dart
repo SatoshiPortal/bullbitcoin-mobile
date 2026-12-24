@@ -1,8 +1,49 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/bull_ui.dart' show BullIcons;
+import 'package:material_ui/material_ui.dart';
+import 'package:settings_pages/settings_pages.dart' show showShortcutsRestored;
+import 'package:shortcuts_pages/shortcuts_pages.dart';
+
+abstract final class ShortcutsFrameState {
+  static const labels = {'default': 'Defaults'};
+  static const _home = [
+    'history',
+    'transfer',
+    'support',
+    'more',
+    'pay',
+    'exchange',
+    'toggleAmounts',
+    'map',
+  ];
+  static const _exchange = [
+    'buy',
+    'sell',
+    'pay',
+    'more',
+    'transfer',
+    'history',
+    'support',
+  ];
+
+  static bool accepts(String id, {required bool exchange}) {
+    final defaults = exchange ? _exchange : _home;
+    final items = id.split('|');
+    return items.length == defaults.length &&
+        items.toSet().containsAll(defaults) &&
+        items.indexOf('more') <= 3;
+  }
+
+  static List<String> read(String id, {required bool exchange}) =>
+      accepts(id, exchange: exchange)
+      ? id.split('|')
+      : exchange
+      ? _exchange
+      : _home;
+}
 
 class SettingsShortcutsFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -12,182 +53,156 @@ class SettingsShortcutsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => const SettingsShortcutsFixture(exchange: false),
+    builder: (_) => const SettingsShortcutsFixture(exchange: false),
   );
 }
 
-class SettingsShortcutsFixture extends StatefulWidget {
+class SettingsShortcutsFixture extends StatelessWidget {
   final bool exchange;
 
   const SettingsShortcutsFixture({required this.exchange, super.key});
 
-  @override
-  State<SettingsShortcutsFixture> createState() =>
-      _SettingsShortcutsFixtureState();
-}
-
-class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
-  static const _catalogue = <String, (String, String, IconData)>{
-    'pay': ('Pay', 'Pay', BullIcons.receiptLong),
-    'exchange': ('Exchange', 'Exchange', BullIcons.candlestickChart),
-    'toggleAmounts': ('Hide', 'Hide amounts', BullIcons.currencyBitcoin),
-    'support': ('Support', 'Support', BullIcons.supportAgent),
-    'map': ('Map', 'Map', BullIcons.map),
-    'transfer': ('Swap', 'Swap', BullIcons.swapHoriz),
-    'history': ('History', 'History', BullIcons.history),
-    'buy': ('Buy', 'Buy', BullIcons.currencyBitcoin),
-    'sell': ('Sell', 'Sell', BullIcons.paymentsOutlined),
-  };
-  List<String> get _defaults => widget.exchange
-      ? const ['buy', 'sell', 'pay']
-      : const ['history', 'transfer', 'support'];
-  List<String> get _moreOrder => widget.exchange
-      ? const ['transfer', 'history', 'support', 'buy', 'sell', 'pay']
-      : const [
-          'pay',
-          'exchange',
-          'toggleAmounts',
-          'support',
-          'map',
-          'transfer',
-          'history',
-        ];
-
-  late List<String> home = _defaults;
-  late List<String> more = _moreOrder
-      .where((item) => !home.contains(item))
-      .toList();
-  var _revision = 0;
-
-  void _restore(BuildContext context) {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    final previousHome = home;
-    final previousMore = more;
-    final revision = ++_revision;
-    setState(() {
-      home = _defaults;
-      more = _moreOrder.where((item) => !home.contains(item)).toList();
-    });
-    showShortcutsRestored(
-      overlay,
-      message: 'Default actions restored.',
-      undoLabel: 'Undo',
-      onUndo: () {
-        if (!mounted || _revision != revision) return;
-        setState(() {
-          home = previousHome;
-          more = previousMore;
-          _revision++;
-        });
-      },
-    );
-  }
-
-  List<String?> get _ordered => [...home, null, ...more];
-
-  void _move(int from, int to) {
-    if (from == to) return;
-    final order = _ordered;
-    final action = order.removeAt(from);
-    order.insert(to, action);
-    final boundary = order.indexOf(null);
-    final nextHome = order.take(boundary).whereType<String>().toList();
-    final nextMore = order.skip(boundary + 1).whereType<String>().toList();
-    if (nextHome.length > 3) {
-      final displaced = home.last;
-      nextHome.remove(displaced);
-      nextMore.insert(0, displaced);
-    }
-    setState(() {
-      home = nextHome;
-      more = nextMore;
-      _revision++;
-    });
-  }
-
-  Widget _zone(Widget child, {required bool toPrimary}) =>
-      ShortcutsDropZone<String>(
-        enabled: true,
-        child: child,
-        onDrop: (action) => _move(
-          _ordered.indexOf(action),
-          toPrimary
-              ? home.length - (home.contains(action) ? 1 : 0)
-              : _ordered.length - 1,
-        ),
-      );
-
-  Widget _tile(String action, double size) {
-    final data = _catalogue[action];
-    if (data == null) throw StateError('Unknown demo action: $action');
-    final (label, fullLabel, icon) = data;
-    final index = _ordered.indexOf(action);
-    final primary = home.contains(action);
-    return ShortcutsEditorTile<String>(
-      action: action,
-      id: action,
-      label: label,
-      fullLabel: fullLabel,
-      icon: icon,
-      width: size,
-      enabled: true,
-      actions: {
-        if (index > 0) 'Move up': () => _move(index, index - 1),
-        if (index < _ordered.length - 1)
-          'Move down': () => _move(index, index + 1),
-        if (primary) 'Move to More': () => _move(index, home.length),
-        if (!primary)
-          (widget.exchange ? 'Move to Exchange' : 'Move to Home'): () =>
-              _move(index, home.length),
-      },
-      onDrop: (source) {
-        final from = _ordered.indexOf(source);
-        if (from < 0 || from == index) return;
-        final sameZone = home.contains(source) == primary;
-        _move(from, sameZone || from > index ? index : index - 1);
-      },
-    );
-  }
+  String get _entryId =>
+      exchange ? 'settings-exchange-shortcuts' : 'settings-shortcuts';
 
   @override
   Widget build(BuildContext context) {
-    final surface = widget.exchange ? 'Exchange' : 'Home';
+    final copy = ShortcutsLocalizations.of(context);
+    final current = AtlasFixtureVariants.of(context, _entryId);
+    final order = ShortcutsFrameState.read(current, exchange: exchange);
+    final home = order.takeWhile((item) => item != 'more').toList();
+    final more = order.skipWhile((item) => item != 'more').skip(1).toList();
+
+    void select(List<String> next) =>
+        AtlasFixtureVariants.select(context, _entryId, next.join('|'));
+    void move(String action, String target, {required bool after}) {
+      if (action == target) return;
+      final next = [
+        for (final item in order)
+          if (item != action) ...[
+            if (item == target && !after) action,
+            item,
+            if (item == target && after) action,
+          ],
+      ];
+      if (next.indexOf('more') > 3) {
+        final displaced = home.last;
+        next.remove(displaced);
+        final firstUnpinned = next
+            .skipWhile((item) => item != 'more')
+            .skip(1)
+            .firstOrNull;
+        if (firstUnpinned == null) {
+          next.add(displaced);
+        } else {
+          next.insert(next.indexOf(firstUnpinned), displaced);
+        }
+      }
+      select(next);
+    }
+
+    void restore() {
+      final defaults = ShortcutsFrameState.read('default', exchange: exchange);
+      select(defaults);
+      showShortcutsRestored(
+        Overlay.of(context, rootOverlay: true),
+        message: copy.defaultsRestored,
+        undoLabel: copy.undo,
+        onUndo: () {
+          if (!context.mounted) return;
+          if (AtlasFixtureVariants.latest(context, _entryId) ==
+              defaults.join('|')) {
+            select(order);
+          }
+        },
+      );
+    }
+
+    Widget tile(String id, double width) {
+      final (label, fullLabel, icon) = switch (id) {
+        'pay' => (copy.pay, copy.pay, BullIcons.receiptLong),
+        'exchange' => (
+          copy.quickActionTrade,
+          copy.quickActionTrade,
+          BullIcons.candlestickChart,
+        ),
+        'toggleAmounts' => (
+          copy.hide,
+          copy.hideAmounts,
+          BullIcons.currencyBitcoin,
+        ),
+        'support' => (copy.support, copy.supportFull, BullIcons.supportAgent),
+        'map' => (copy.map, copy.map, BullIcons.map),
+        'transfer' => (copy.transfer, copy.transfer, BullIcons.swapHoriz),
+        'history' => (copy.history, copy.history, BullIcons.history),
+        'buy' => (copy.buy, copy.buy, BullIcons.currencyBitcoin),
+        'sell' => (copy.sell, copy.sell, BullIcons.paymentsOutlined),
+        _ => throw StateError('Unknown shortcut $id'),
+      };
+      final primary = home.contains(id);
+      final previous = order.takeWhile((item) => item != id).lastOrNull;
+      final next = order.skipWhile((item) => item != id).skip(1).firstOrNull;
+      return ShortcutsEditorTile<String>(
+        action: id,
+        id: id,
+        label: label,
+        fullLabel: fullLabel,
+        icon: icon,
+        width: width,
+        enabled: true,
+        actions: {
+          if (previous != null)
+            copy.moveUp: () => move(id, previous, after: false),
+          if (next != null) copy.moveDown: () => move(id, next, after: true),
+          if (primary)
+            copy.moveToMore: () => move(id, 'more', after: true)
+          else
+            (exchange ? copy.moveToExchange : copy.moveToHome): () =>
+                move(id, 'more', after: false),
+        },
+        onDrop: (source) => move(
+          source,
+          id,
+          after:
+              order.indexOf(source) < order.indexOf(id) &&
+              primary == home.contains(source),
+        ),
+      );
+    }
+
     return ShortcutsSettingsPage(
-      title: 'Shortcuts',
-      loadingLabel: 'Loading',
-      savingLabel: 'Saving…',
-      resetLabel: 'Restore defaults',
       saving: false,
       onClose: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-      onReset: () => _restore(context),
+      onReset: restore,
       editor: ShortcutsEditor(
-        hint:
-            'Touch and hold an action to move it. $surface holds up to 3 actions.',
-        primaryTitle: 'On $surface',
-        moreTitle: 'In More',
-        emptyHint: home.isEmpty
-            ? 'No actions selected. All actions are in More.'
-            : null,
+        hint: exchange ? copy.dragHintExchange : copy.dragHint,
+        primaryTitle: exchange ? copy.onExchange : copy.onHome,
+        moreTitle: copy.inMore,
+        emptyHint: home.isEmpty ? copy.emptyHint : null,
         primarySlots: 3,
-        primary: (context, cell) => [
-          for (var i = 0; i < 3; i++)
-            if (i < home.length)
-              _tile(home[i], cell)
+        primary: (_, cell) => [
+          for (final index in const [0, 1, 2])
+            if (index < home.length)
+              tile(home[index], cell)
             else
               const ShortcutsEditorEmptySlot(),
           ShortcutsEditorMoreTile<String>(
-            label: 'More',
+            label: copy.more,
             enabled: true,
-            onDrop: (action) {
-              if (home.contains(action)) {
-                _move(_ordered.indexOf(action), home.length);
-              }
-            },
+            onDrop: (action) => move(action, 'more', after: true),
           ),
         ],
-        more: (_, cell) => [for (final action in more) _tile(action, cell)],
-        primaryZone: (child) => _zone(child, toPrimary: true),
-        moreZone: (child) => _zone(child, toPrimary: false),
+        more: (_, cell) => [for (final item in more) tile(item, cell)],
+        primaryZone: (child) => ShortcutsDropZone<String>(
+          enabled: true,
+          child: child,
+          onDrop: (action) => move(action, 'more', after: false),
+        ),
+        moreZone: (child) => ShortcutsDropZone<String>(
+          enabled: true,
+          child: child,
+          onDrop: (action) => move(action, order.last, after: true),
+        ),
       ),
     );
   }

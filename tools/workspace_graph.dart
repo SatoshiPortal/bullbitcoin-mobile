@@ -5,6 +5,8 @@ import 'package:path/path.dart' as p;
 import 'package:toml/toml.dart';
 import 'package:yaml/yaml.dart';
 
+import 'workspace_pubspec.dart';
+
 typedef _Manifest = Map<String, Object?>;
 typedef _Member = ({String name, String path, _Manifest manifest});
 typedef _Dependency = ({String name, String scope, Object? spec});
@@ -27,11 +29,11 @@ void main(List<String> args) {
     return;
   }
 
-  final root = _pubspec('.');
+  final root = readWorkspacePubspec('.');
   final members = [
     _member('.', root),
     for (final path in (root['workspace'] as YamlList).cast<String>())
-      _member(path, _pubspec(path)),
+      _member(path, readWorkspacePubspec(path)),
   ]..sort((a, b) => a.name.compareTo(b.name));
 
   final docs = {
@@ -55,9 +57,6 @@ void main(List<String> args) {
 _Manifest _map(Object? value) =>
     value == null ? const {} : (value as Map).cast<String, Object?>();
 
-_Manifest _pubspec(String path) =>
-    _map(loadYaml(File(p.posix.join(path, 'pubspec.yaml')).readAsStringSync()));
-
 _Member _member(String path, _Manifest manifest) =>
     (name: manifest['name'] as String, path: path, manifest: manifest);
 
@@ -74,8 +73,13 @@ Iterable<_Dependency> _dependencies(
 }
 
 String _workspace(List<_Member> members) {
+  final pagesPath = RegExp(r'^features/[^/]+/pages$');
+  final pages = members.where((m) => pagesPath.hasMatch(m.path)).toList();
+  final pagesNames = pages.map((m) => m.name).toSet();
   final features = members
-      .where((m) => m.path.startsWith('features/'))
+      .where(
+        (m) => m.path.startsWith('features/') && !pagesPath.hasMatch(m.path),
+      )
       .toList();
   final packages = members
       .where((m) => m.path.startsWith('packages/'))
@@ -87,10 +91,24 @@ $_generated
 
 The source of truth is the root `workspace:` list and each member's `pubspec.yaml`. Run `make workspace-graph` from the repository root after `make deps`; CI checks the result with `make workspace-graph-check`.
 
-An arrow points from the consumer to its direct dependency. Each graph shows declarations within one layer, including development dependencies; the table shows feature-to-package dependencies by scope. The root app shell and its legacy source imports are not graphed. See [Architecture](ARCHITECTURE.md#workspace-dependency-rules) for the rules and [Dependencies](DEPENDENCIES.md) for external dependencies.
+An arrow points from the consumer to its direct dependency. The graphs show declarations, including development dependencies; the table shows feature-to-package dependencies by scope. The root app shell and its legacy source imports are not graphed. See [Architecture](ARCHITECTURE.md#workspace-dependency-rules) for the rules and [Dependencies](DEPENDENCIES.md) for external dependencies.
 ''');
   _graph(out, 'Features → features', features);
   _graph(out, 'Packages → packages', packages);
+  if (pages.isNotEmpty) {
+    final consumers = members.where(
+      (m) =>
+          !pagesNames.contains(m.name) &&
+          _dependencies(
+            m.manifest,
+            _pubScopes,
+          ).any((dep) => pagesNames.contains(dep.name)),
+    );
+    _graph(out, 'Visual feature pages and their consumers', [
+      ...pages,
+      ...consumers,
+    ], targetFilter: pagesNames.contains);
+  }
 
   final packageNames = packages.map((m) => m.name).toSet();
   out.write('''
@@ -100,7 +118,7 @@ An arrow points from the consumer to its direct dependency. Each graph shows dec
 | Feature | Runtime packages | Dev packages |
 | --- | --- | --- |
 ''');
-  for (final feature in features) {
+  for (final feature in [...features, ...pages]) {
     final deps = _dependencies(
       feature.manifest,
       _pubScopes,
@@ -113,7 +131,12 @@ An arrow points from the consumer to its direct dependency. Each graph shows dec
   return out.toString();
 }
 
-void _graph(StringBuffer out, String title, List<_Member> members) {
+void _graph(
+  StringBuffer out,
+  String title,
+  List<_Member> members, {
+  bool Function(String)? targetFilter,
+}) {
   final names = members.map((m) => m.name).toSet();
   final diagram = StringBuffer('flowchart TD\n');
   var edges = 0;
@@ -122,10 +145,12 @@ void _graph(StringBuffer out, String title, List<_Member> members) {
   }
   for (final member in members) {
     final targets = SplayTreeSet<String>.of(
-      _dependencies(
-        member.manifest,
-        _pubScopes,
-      ).map((d) => d.name).where(names.contains),
+      _dependencies(member.manifest, _pubScopes)
+          .map((d) => d.name)
+          .where(
+            (name) =>
+                names.contains(name) && (targetFilter?.call(name) ?? true),
+          ),
     );
     for (final target in targets) {
       diagram.writeln('  pkg_${member.name} --> pkg_$target');

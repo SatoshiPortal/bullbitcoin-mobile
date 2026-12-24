@@ -1,5 +1,6 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show WalletCard, WalletCardKind, WalletHomeTopSection;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 

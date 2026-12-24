@@ -5,7 +5,7 @@ import 'package:bip85/src/presentation/bip85_failure_l10n.dart';
 import 'package:bip85/src/presentation/bip85_l10n.dart';
 import 'package:bip85/src/presentation/bip85_state.dart';
 import 'package:bip85/src/bip85_derivation_widget.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Page;
 import 'package:bull_ui/bull_ui.dart' show BullScreenPrivacyGate, BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

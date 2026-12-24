@@ -1,6 +1,8 @@
 import 'package:atlas/viewer/atlas_viewer.dart';
 import 'package:atlas/frames/atlas_theme_control.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 /// Extracts the requested manifest entry id from [uri]'s `entry` query
@@ -66,6 +68,10 @@ class _AtlasAppState extends State<AtlasApp> {
       title: 'Bull Bitcoin app atlas',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.themeData(_themeType),
+      localizationsDelegates: const [
+        CoinsLocalizations.delegate,
+        ...bullUiLocalizationsDelegates,
+      ],
       home: AtlasThemeControl(
         setDark: _setDark,
         child: AtlasViewer(

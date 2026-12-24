@@ -1,17 +1,16 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 
-import '../domain/ark_display_data_port.dart';
-import '../presentation/ark_failure_l10n.dart';
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_operation_cubit.dart';
-import '../domain/ark_operation_review_amounts.dart';
-import '../presentation/ark_operation_status_l10n.dart';
 import '../ark_amount.dart';
 import '../ark_review.dart';
+import '../domain/ark_display_data_port.dart';
+import '../domain/ark_operation_review_amounts.dart';
+import '../presentation/ark_failure_l10n.dart';
+import '../presentation/ark_operation_cubit.dart';
+import '../presentation/ark_operation_status_l10n.dart';
 
 /// The parent's explicit Review action starts load before mounting this page.
 /// Replace the injected owner on every full configuration/request change.
@@ -178,6 +177,7 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
     final price = observation?.account == account ? observation?.price : null;
     return ArkOperationReviewPage(
       data: ArkOperationReviewData(
+        isPayment: _payment(owner),
         loading:
             state is ArkOperationLoading || state is ArkOperationSubmitting,
         unavailable: state is ArkOperationReview && reviewed == null,
@@ -187,13 +187,6 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
           if (quote != null && !payment)
             ..._operationRows(context, owner, quote, canConfirm: canConfirm),
         ],
-      ),
-      copy: ArkOperationReviewCopy(
-        confirm: l10n.confirm,
-        title: _payment(owner) ? l10n.send : l10n.review,
-        review: l10n.review,
-        unavailable: l10n.unavailable,
-        loadingLabel: l10n.loading,
       ),
       header: [
         if (quote != null)
@@ -221,7 +214,7 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
                 ArkOperationKind.exitProgress => l10n.operationEstimatedNet,
                 _ => l10n.netInSats,
               },
-              fiat: arkFiatText(context, quote.net, price),
+              fiat: arkFiat(context, quote.net, price),
             ),
           ],
       ],
@@ -304,12 +297,23 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
         if (rate == null) arkReviewRow(l10n.exitProgressFeeRate, l10n.unknown),
         arkReviewRow(
           l10n.exitProgressReserveExposure,
-          quote.confirmedReserveExposure?.value.toString() ?? l10n.unknown,
+          formatArkObservedSats(
+            context,
+            quote.confirmedReserveExposure,
+            withUnit: false,
+          ),
         ),
       ],
       if (quote.maxClaimFee case final maximum?)
-        arkReviewRow(l10n.exitMaximumClaimFee, maximum.value.toString()),
-      if (!canConfirm) arkReviewRow(l10n.netInSats, quote.net.value.toString()),
+        arkReviewRow(
+          l10n.exitMaximumClaimFee,
+          formatArkObservedSats(context, maximum, withUnit: false),
+        ),
+      if (!canConfirm)
+        arkReviewRow(
+          l10n.netInSats,
+          formatArkObservedSats(context, quote.net, withUnit: false),
+        ),
       for (final id in quote.selectedIds) arkReviewCopy(context, l10n.id, id),
     ];
   }

@@ -1,26 +1,24 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeDisableSheet,
+        ExchangeSettingsNotice,
+        ExchangeSettingsPage,
+        ExchangeSettingsProfile;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        AlignmentDirectional,
-        ExcludeFocus,
-        Icons,
-        ModalRoute,
-        Offstage,
-        Scrollable;
+    show ExcludeFocus, Icons, ModalRoute, Offstage, Scrollable;
 
 import '../../exchange_l10n.dart';
-import '../domain/entities/account_info.dart';
 import '../exchange_settings_route.dart';
 import '../presentation/account_info_cubit.dart';
 import '../presentation/exchange_access_settings_bloc.dart';
 import '../presentation/exchange_access_settings_machine.dart';
 import '../presentation/exchange_settings_copy.dart';
-import 'account_info_view.dart' show exchangeVerificationTone;
+import 'account_info_view.dart' show exchangeVerification;
 
 class ExchangeSettingsView extends StatefulWidget {
   final bool websiteOnly;
@@ -34,7 +32,6 @@ class ExchangeSettingsView extends StatefulWidget {
   final Future<void> Function() onOpenRecipients;
   final Future<void> Function() onOpenTransactions;
   final Future<void> Function() onOpenDefaultWallets;
-  final Widget? footer;
 
   const ExchangeSettingsView({
     required this.websiteOnly,
@@ -48,7 +45,6 @@ class ExchangeSettingsView extends StatefulWidget {
     required this.onOpenTransactions,
     required this.onOpenDefaultWallets,
     this.initialGroup,
-    this.footer,
     super.key,
   });
 
@@ -74,16 +70,11 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
   }) async {
     if (_confirming) return;
     final bloc = context.read<ExchangeAccessSettingsBloc>();
-    final loc = context.loc;
     _confirming = true;
     try {
-      final confirmed = await ExchangeDisableSheet.show(
-        context,
-        title: reset ? loc.exchangeAccessDisableTitle : loc.exchangeLogOutTitle,
-        message: reset ? loc.exchangeAccessResetBody : loc.exchangeLogOutBody,
-        cancel: loc.cancel,
-        turnOff: reset ? loc.exchangeAccessDisableConfirm : loc.exchangeLogOut,
-      );
+      final confirmed = await (reset
+          ? ExchangeDisableSheet.showReset(context)
+          : ExchangeDisableSheet.showLogOut(context));
       if (confirmed == true && mounted && !bloc.isClosed) {
         bloc.add(
           reset
@@ -218,12 +209,8 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         };
 
         return ExchangeSettingsPage(
-          title: loc.exchangeSettingsTitle,
-          switchTitle: loc.exchangeAccessSettingsLabel,
-          switchSubtitle: widget.websiteOnly
-              ? null
-              : loc.exchangeShowOnWalletHome,
           showSwitch: !access.isSignedIn,
+          showSwitchHint: !widget.websiteOnly,
           enabled: access.isEnabled,
           onChanged: canChange
               ? (value) {
@@ -326,7 +313,6 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
               ),
             ),
           ),
-          footer: widget.footer,
         );
       },
     );
@@ -342,43 +328,13 @@ final class _AccountProfile extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AccountInfoCubit>().state;
     final info = state.accountInfo;
-    final loc = context.loc;
-    if (info == null && state.isLoading) {
-      return Semantics(
-        label: loc.detailsLoading,
-        liveRegion: true,
-        child: const ExcludeSemantics(
-          child: SizedBox(
-            height: BullSizes.rowTall,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: BullShimmerLine(height: 16, width: 160),
-            ),
-          ),
-        ),
-      );
-    }
-    final name = info == null
-        ? ''
-        : '${info.firstName} ${info.lastName}'.trim();
     return ExchangeSettingsProfile(
-      title: name.isEmpty ? loc.exchangeAccountInfoTitle : name,
-      subtitle: info == null
-          ? null
-          : loc.exchangeAccountUserNumber(info.userNumber.toString()),
+      name: info == null ? null : '${info.firstName} ${info.lastName}'.trim(),
+      userNumber: info?.userNumber.toString(),
       verification: info == null
           ? null
-          : (
-              label: switch (info.verificationLevel) {
-                VerificationLevel.identityVerified =>
-                  loc.exchangeAccountVerified,
-                VerificationLevel.light => loc.exchangeKycLevelLight,
-                VerificationLevel.limited => loc.exchangeKycLevelLimited,
-                VerificationLevel.notVerified =>
-                  loc.exchangeAccountInfoVerificationNotVerified,
-              },
-              tone: exchangeVerificationTone(info.verificationLevel),
-            ),
+          : exchangeVerification(info.verificationLevel),
+      loading: info == null && state.isLoading,
       onTap: onTap,
     );
   }

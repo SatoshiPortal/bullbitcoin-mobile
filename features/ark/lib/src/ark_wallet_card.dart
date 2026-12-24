@@ -1,7 +1,7 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
-import 'presentation/ark_l10n.dart';
 import 'ark_amount.dart';
 
 /// A dashboard entry, not an account initializer or a funding capability.

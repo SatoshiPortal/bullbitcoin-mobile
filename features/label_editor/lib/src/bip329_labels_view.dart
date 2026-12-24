@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

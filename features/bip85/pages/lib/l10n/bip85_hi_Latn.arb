@@ -1,0 +1,59 @@
+{
+  "@@locale": "hi_Latn",
+  "retry": "Dobara Try Karo",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
+  "bip85NoDefaultWalletError": "Koi default Bitcoin wallet nahi mila. Kripaya ek default wallet set karein aur dobara koshish karein.",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "bip85RevokeTitle": "Kya is entry ko revoke karein?",
+  "bip85RevokeMessage": "Ise is list mein revoked mark kiya jayega. Aap ise baad mein phir active kar sakte hain.",
+  "bip85RevokeButton": "Revoke karein",
+  "bip85CancelButton": "Cancel",
+  "bip85CopyButton": "Copy karein",
+  "bip85CopySemanticLabel": "Derived entropy copy karein",
+  "bip85ActivateTooltip": "Derivation active karein",
+  "bip85RevokeTooltip": "Derivation revoke karein",
+  "bip85EditAliasTooltip": "Alias edit karein",
+  "bip85SaveAliasTooltip": "Alias save karein",
+  "bip85ShowEntropyTooltip": "Derived entropy dikhayein",
+  "bip85HideEntropyTooltip": "Derived entropy chhupayein",
+  "bip85DetailsLink": "Details",
+  "bip85DetailsTitle": "Derivation details",
+  "bip85AliasLabel": "Alias",
+  "bip85AliasHint": "Alias daalein",
+  "bip85NoAlias": "Koi nahi",
+  "bip85PathLabel": "Derivation path",
+  "bip85TypeLabel": "Prakaar",
+  "bip85IndexLabel": "Index",
+  "bip85StatusLabel": "Sthiti",
+  "bip85EntropyLabel": "Derived entropy",
+  "bip85StatusActive": "Active",
+  "bip85StatusInactive": "Inactive",
+  "bip85StatusRevoked": "Revoked",
+  "bip85ActivateButton": "Phir se chalu karein",
+  "bip85TypeDice": "Dice",
+  "bip85TypeBackupMoney": "Wallet backup",
+  "bip85TypeBackupData": "Data backup",
+  "bip85ExperimentalWarning": "Experimental \nApne derivation paths manually backup karo",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "Agla HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "Agla Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "Load ho raha hai"
+}

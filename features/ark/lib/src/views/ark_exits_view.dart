@@ -1,19 +1,16 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart'
     show IndexedStack, StackFit, TickerMode;
 import 'package:primitives/primitives.dart';
 
-import '../domain/ark_exit_candidates.dart';
-import '../domain/ark_display_data_port.dart';
-
-import '../../generated/l10n/ark_localizations.dart';
-import '../presentation/ark_l10n.dart';
 import '../ark_amount.dart';
 import '../ark_exit_animation_policy.dart';
+import '../domain/ark_display_data_port.dart';
+import '../domain/ark_exit_candidates.dart';
 
 /// Observation and navigation only. Foreground reviews recheck spending rules.
 class ArkExitsView extends StatefulWidget {
@@ -46,7 +43,6 @@ class ArkExitsView extends StatefulWidget {
 }
 
 class _ArkExitsViewState extends State<ArkExitsView> {
-  final _detailRefresh = GlobalKey<BullRefreshIndicatorState>();
   String? _selected;
 
   // Null until the preference is read: the details show meanwhile, so the
@@ -358,7 +354,6 @@ class _ArkExitsViewState extends State<ArkExitsView> {
   }
 
   Widget _page(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
     final account = widget.snapshot.account;
     final detail = _detail;
     final snapshot = widget.snapshot;
@@ -368,42 +363,14 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         online: !snapshot.stale && snapshot.serverInfo != null,
         empty: _exits.isEmpty && snapshot.exits == ArkExitStatus.none,
         available: _current,
-        notes: [
-          if (snapshot.stale) l10n.stale,
-          if (snapshot.recovery != ArkRecoveryStatus.complete) l10n.recovery,
-        ],
-        waiting: switch (widget.waitingForFunds) {
-          final amount? => l10n.exitWaitingForFunds(
-            formatArkSats(context, amount),
-          ),
-          null => null,
-        },
+        hidden: !arkAmountsVisible(context),
+        stale: snapshot.stale,
+        recovery: snapshot.recovery != ArkRecoveryStatus.complete,
+        waitingSats: widget.waitingForFunds?.value,
         rows: [
           for (final exit in _exits)
-            _row(context, l10n, exit, count: _counts[exit.id] ?? 1),
+            _row(context, exit, count: _counts[exit.id] ?? 1),
         ],
-      ),
-      copy: ArkExitsCopy(
-        startEmergencyExit: l10n.startEmergencyExit,
-        exits: l10n.exits,
-        exitListTitle: l10n.exitListTitle,
-        noEmergencyExits: l10n.noEmergencyExits,
-        noEmergencyExitsBody: l10n.noEmergencyExitsBody,
-        emergencyOnlyTitle: l10n.emergencyOnlyTitle,
-        emergencyOnlyBody: l10n.emergencyOnlyBody,
-        emergencySendInstead: l10n.emergencySendInstead,
-        exitServerOnline: l10n.exitServerOnline,
-        exitServerOffline: l10n.exitServerOffline,
-        exitSendOnChain: l10n.exitSendOnChain,
-        exitDone: l10n.exitDone,
-        claimTxid: l10n.claimTxid,
-        copyLabel: l10n.copy,
-        copied: l10n.copied,
-        steps: ArkExitStepsCopy(
-          exitStepDoneSemantics: l10n.exitStepDoneSemantics,
-          exitStepCurrentSemantics: l10n.exitStepCurrentSemantics,
-          exitStepUpcomingSemantics: l10n.exitStepUpcomingSemantics,
-        ),
       ),
       detail: null,
       onBack: () => Navigator.pop(context),
@@ -421,146 +388,47 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     ArkExit exit, {
     bool offerStatus = false,
   }) {
-    final loc = context.loc;
-    final steps = _steps(context, exit);
-    final current = offerStatus
-        ? steps
-              ?.where((step) => step.state == ArkExitStepState.current)
-              .firstOrNull
-              ?.detail
-        : null;
-    final explanations = [
-      if (steps != null && offerStatus) loc.exitStepStartedDetail,
-      ?current,
-      if (exit.status == ArkExitStatus.failed) loc.exitDetailFailed,
-      if (exit.status == ArkExitStatus.unknown) loc.exitDetailUnknown,
-      if (widget.snapshot.stale) loc.stale,
-      if (widget.waitingForFunds case final amount?
-          when exit.status == ArkExitStatus.pending)
-        loc.exitWaitingForFunds(formatArkSats(context, amount)),
-    ];
-    final amount = exit.amount == Sats.zero
-        ? null
-        : ArkDetailsAmount(amount: exit.amount, sign: BullAmountSign.debit);
     final account = widget.snapshot.account;
+    final height = exit.claimableHeight;
+    final delayBlocksLeft = _delayBlocksLeft(exit);
     return ArkExitDetailsPage(
-      title: loc.exits,
-      amount: amount,
-      rows: [
-        if (exit.claimTxid case final txid? when txid.isNotEmpty)
-          BullDetailsTableItem(
-            label: loc.claimTxid,
-            mutedLabel: true,
-            displayWidget: BullTextLink(
-              text: bullShortIdentifier(txid),
-              textAlign: TextAlign.end,
-              copyValue: txid,
-              copiedMessage: loc.copied,
-              onLongPressHint: loc.copy,
-              onTap: () => BullBottomSheet.show<void>(
-                context: context,
-                child: BullIdentifierSheet(
-                  title: loc.claimTxid,
-                  value: txid,
-                  copyLabel: loc.copy,
-                  copiedMessage: loc.copied,
-                  splitTransactionId: true,
-                ),
-              ),
-            ),
-          ),
-        if (exit.status != ArkExitStatus.unknown)
-          ArkReviewRow(
-            label: loc.movementStatus,
-            value: arkExitStatusLabel(loc, exit.status),
-          ),
-      ],
-      explanation: explanations.isEmpty ? null : explanations.join('\n\n'),
-      failed: exit.status == ArkExitStatus.failed,
-      steps: !offerStatus && steps != null
-          ? ArkExitSteps(
-              steps: steps,
-              copy: ArkExitStepsCopy(
-                exitStepDoneSemantics: loc.exitStepDoneSemantics,
-                exitStepCurrentSemantics: loc.exitStepCurrentSemantics,
-                exitStepUpcomingSemantics: loc.exitStepUpcomingSemantics,
-              ),
-            )
-          : null,
-      doneLabel: loc.exitDone,
-      statusLabel: offerStatus ? loc.exitViewStatus : null,
+      sats: exit.amount == Sats.zero ? null : exit.amount.value,
+      hidden: !arkAmountsVisible(context),
+      claimTxid: exit.claimTxid,
+      status: _displayStatus(exit.status),
+      hasClaimableHeight: height != null,
+      delayBlocksLeft: delayBlocksLeft,
+      showSteps: !offerStatus,
+      stale: widget.snapshot.stale,
+      waitingSats: widget.waitingForFunds?.value,
+      offerStatus: offerStatus,
       onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
       onBack: _closeDetails,
       onRefresh: widget.onRefresh == null
           ? null
           : () async => _refresh(account),
-      refreshKey: _detailRefresh,
     );
   }
 
-  /// Stages derived only from the observed status and heights. Unknown and
-  /// failed exits get no invented stage.
-  List<ArkExitStep>? _steps(BuildContext context, ArkExit exit) {
-    final l10n = arkLocalizationsOf(context);
-    final status = exit.status;
-    if (status == ArkExitStatus.unknown ||
-        status == ArkExitStatus.failed ||
-        status == ArkExitStatus.none) {
-      return null;
-    }
-    final pending = status == ArkExitStatus.pending;
+  /// Blocks left of the delay, known only while the observation is fresh.
+  int? _delayBlocksLeft(ArkExit exit) {
     final height = exit.claimableHeight;
-    // Bark knows the claimable height only once every exit transaction has
-    // confirmed: a pending exit with one is waiting out its delay.
-    final unrolling = pending && height == null;
-    final delaying = pending && height != null;
     final tip = widget.snapshot.tipHeight;
-    final delayDetail = !pending
-        ? l10n.exitStepDelayDone
-        : height == null
-        ? l10n.exitStepDelayUnknown
-        : tip != null && height > tip && !widget.snapshot.stale
-        ? l10n.exitStepDelayBlocksLeft(height - tip)
-        : l10n.exitStepDelayWaiting;
-    return [
-      ArkExitStep(
-        title: l10n.exitStepStarted,
-        detail: l10n.exitStepStartedDetail,
-        state: ArkExitStepState.done,
-      ),
-      ArkExitStep(
-        title: l10n.exitStepUnrolling,
-        detail: unrolling
-            ? l10n.exitStepUnrollingPending
-            : l10n.exitStepUnrollingDone,
-        state: unrolling ? ArkExitStepState.current : ArkExitStepState.done,
-      ),
-      ArkExitStep(
-        title: l10n.exitStepDelay,
-        detail: delayDetail,
-        state: switch ((unrolling, delaying)) {
-          (true, _) => ArkExitStepState.upcoming,
-          (_, true) => ArkExitStepState.current,
-          _ => ArkExitStepState.done,
-        },
-      ),
-      ArkExitStep(
-        title: l10n.exitStepClaim,
-        detail: switch (status) {
-          ArkExitStatus.claimable => l10n.exitStepClaimReady,
-          ArkExitStatus.submitted => l10n.exitStepClaimSubmitted,
-          ArkExitStatus.claimed => l10n.exitStepClaimed,
-          _ => l10n.exitStepClaimUpcoming,
-        },
-        state: switch (status) {
-          ArkExitStatus.claimed => ArkExitStepState.done,
-          ArkExitStatus.claimable ||
-          ArkExitStatus.submitted => ArkExitStepState.current,
-          _ => ArkExitStepState.upcoming,
-        },
-      ),
-    ];
+    return height != null &&
+            tip != null &&
+            height > tip &&
+            !widget.snapshot.stale
+        ? height - tip
+        : null;
   }
+
+  List<ArkExitStep>? _steps(BuildContext context, ArkExit exit) =>
+      arkExitStepsFor(
+        arkLocalizationsOf(context),
+        status: _displayStatus(exit.status),
+        hasClaimableHeight: exit.claimableHeight != null,
+        delayBlocksLeft: _delayBlocksLeft(exit),
+      );
 }
 
 String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>
@@ -574,20 +442,22 @@ String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>
       ArkExitStatus.failed => l10n.exitStatusFailed,
     };
 
-ArkExitRowData _row(
-  BuildContext context,
-  ArkLocalizations l10n,
-  ArkExit exit, {
-  int count = 1,
-}) {
-  final amount = formatArkObservedSats(context, exit.amount);
-  final status = arkExitStatusLabel(l10n, exit.status);
+ArkExitDisplayStatus _displayStatus(ArkExitStatus status) => switch (status) {
+  ArkExitStatus.unknown => ArkExitDisplayStatus.unknown,
+  ArkExitStatus.none => ArkExitDisplayStatus.none,
+  ArkExitStatus.pending => ArkExitDisplayStatus.pending,
+  ArkExitStatus.claimable => ArkExitDisplayStatus.claimable,
+  ArkExitStatus.submitted => ArkExitDisplayStatus.submitted,
+  ArkExitStatus.claimed => ArkExitDisplayStatus.claimed,
+  ArkExitStatus.failed => ArkExitDisplayStatus.failed,
+};
+
+ArkExitRowData _row(BuildContext context, ArkExit exit, {int count = 1}) {
   return ArkExitRowData(
     id: exit.id,
-    amount: amount,
-    status: status,
-    semantics: l10n.exitRowSemantics(amount, status),
-    countLabel: l10n.exitVtxoCount(count),
+    sats: exit.amount.value,
+    status: _displayStatus(exit.status),
+    vtxoCount: count,
     tone: _tone(exit.status),
   );
 }

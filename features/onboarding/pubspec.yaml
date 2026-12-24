@@ -8,6 +8,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  onboarding_pages: any
   bip39_mnemonic: ^4.1.0
   bull_logger:
   bull_recoverbull:
@@ -15,11 +16,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
-  flutter_localizations:
-    sdk: flutter
   freezed_annotation: ^3.1.0
   go_router: ^18.1.4
-  intl: any
   material_ui: ^1.11.0
   meta: any
   mnemonic_entry:
@@ -41,5 +39,4 @@ dev_dependencies:
   preferences:
 
 flutter:
-  generate: true
   uses-material-design: true

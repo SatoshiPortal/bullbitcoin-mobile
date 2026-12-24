@@ -25,6 +25,19 @@ void main() {
     if (tempRoot.existsSync()) tempRoot.deleteSync(recursive: true);
   });
 
+  test('visual members cannot import kit internals or the app theme', () {
+    const path = 'features/example/pages/lib/src/page.dart';
+    _write(tempRoot, path, '''
+import 'package:bull_ui/bull_ui.dart'
+  if (dart.library.io) 'package:bull_ui/src/theme/bull_theme.dart';
+export 'package:bull_ui/app_theme.dart';
+''');
+    expect(scanUiConsistency(tempRoot.path), {
+      ('app-theme-import', path): 1,
+      ('bull-ui-src-import', path): 1,
+    });
+  });
+
   test('detects all six consistency rules while honoring allowlists', () {
     _write(tempRoot, 'features/sample/lib/bad.dart', '''
 import '${_pkg}bull_ui/src/internal.dart';

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
-import 'package:bull_ui/pages.dart' show ExchangeSettingsPage;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeSettingsPage;
 import 'package:exchange/exchange.dart';
 import 'package:file_system/file_system.dart';
 import 'package:flutter/widgets.dart';
@@ -202,9 +202,6 @@ class ExchangeSettingsRouter {
     if (!_supportsExchange(config.networkOf(context))) {
       final loc = context.loc;
       return ExchangeSettingsPage(
-        title: loc.exchangeSettingsTitle,
-        switchTitle: loc.exchangeAccessSettingsLabel,
-        switchSubtitle: loc.exchangeShowOnWalletHome,
         enabled: false,
         onChanged: null,
         onBack: back,

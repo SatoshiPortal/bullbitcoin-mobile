@@ -233,6 +233,7 @@ jobs:
             '*.gen.dart' '*.gr.dart' '*.config.dart' \
             'lib/generated/l10n/**' 'lib/generated/novlang/**' \
             'features/*/lib/generated/l10n/**' 'features/*/lib/generated/novlang/**' \
+            'features/*/pages/lib/generated/**' \
             'packages/*/lib/generated/l10n/**' 'packages/*/lib/generated/novlang/**' \
             ':(exclude,glob)**/.dart_tool/**' ':(exclude,glob)**/build/**' \
             > "$RUNNER_TEMP/flutter-codegen-files"
@@ -338,6 +339,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
+      - name: Workspace dependencies must be acyclic
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make workspace-cycles-check
+
       - name: bull_ui import boundary and UI consistency ratchet
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
@@ -378,6 +383,16 @@ jobs:
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
+      # These root tests cover all members, not just those selected for unit tests.
+      - name: Workspace layering, analyzer and hook boundaries
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          fvm flutter test --no-pub \
+            test/architecture/analysis_options_test.dart \
+            test/architecture/layer_boundaries_test.dart \
+            test/architecture/legacy_ui_boundary_test.dart \
+            test/architecture/pre_commit_sdk_test.dart
+
       - name: Custody key material (resolved derivation and vault decryption)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make custody-check
@@ -385,6 +400,18 @@ jobs:
       - name: Native stores have exactly one writer
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make native-write-check
+
+      - name: Feature pages respect workspace boundaries
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          fvm flutter test --no-pub -j 1 \
+            test/package_import_boundary_test.dart \
+            test/architecture/atlas_isolation_test.dart \
+            test/architecture/feature_pages_boundary_test.dart \
+            test/architecture/foreground_sync_dependencies_test.dart \
+            test/architecture/page_plural_branch_count_test.dart \
+            test/architecture/page_novlang_boundary_test.dart \
+            test/architecture/shell_imports_test.dart
 
       - name: Secrets public API trees should be current
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

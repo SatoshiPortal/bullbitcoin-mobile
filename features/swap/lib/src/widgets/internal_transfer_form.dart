@@ -1,5 +1,5 @@
 import 'package:bull_ark/bull_ark.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show ArkSwapPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:swaps/order_swaps.dart';
@@ -87,11 +87,21 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
     TransferWalletKind.ark => BullWalletBadgeKind.ark,
   };
 
-  String? _walletBalance(TransferWallet wallet, String unitLabel) =>
-      switch (wallet.balance) {
-        final balance? => '${_format(balance)} $unitLabel',
-        null => null,
-      };
+  String? _walletBalance(
+    BuildContext context,
+    TransferWallet wallet,
+    String unitLabel,
+  ) {
+    final balance = wallet.balance;
+    if (balance == null) return null;
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    if (preferences == null ||
+        !preferences.isReady ||
+        preferences.hideAmounts) {
+      return BullUiLocalizations.of(context).amountHidden;
+    }
+    return '${_format(balance)} $unitLabel';
+  }
 
   void _pick(String id, {required bool from}) {
     widget.onEdit?.call();
@@ -124,7 +134,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           BullPickerItem<String>(
             value: wallet.id,
             label: wallet.label,
-            subtitle: _walletBalance(wallet, unitLabel),
+            subtitle: _walletBalance(context, wallet, unitLabel),
             leading: BullWalletBadge(kind: _badgeFor(wallet.kind), size: 28),
           ),
       ],
@@ -163,6 +173,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         (rawAmount.isNotEmpty || failure is SwapUnsupportedNetworkFailure);
     final copy = context.swapCopyForLocale;
     final unit = copy.settingsPayjoinSatsUnit;
+    final available = from == null ? null : _walletBalance(context, from, unit);
 
     return ArkSwapPage(
       title: copy.swapTransferTitle,
@@ -173,7 +184,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           rowKey: const ValueKey('transfer-from'),
           directionLabel: copy.swapFromLabel,
           name: from?.label,
-          balance: from == null ? null : _walletBalance(from, unit),
+          balance: available,
           badge: from == null ? null : _badgeFor(from.kind),
           onTap: widget.busy || from == null
               ? null
@@ -189,7 +200,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           rowKey: const ValueKey('transfer-to'),
           directionLabel: copy.swapToLabel,
           name: to.label,
-          balance: _walletBalance(to, unit),
+          balance: _walletBalance(context, to, unit),
           badge: _badgeFor(to.kind),
           onTap: widget.busy
               ? null
@@ -224,10 +235,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         semanticsLabel: copy.swapAmountLabel,
       ),
       balance:
-          '${copy.swapAvailableBalance} ${switch (from?.balance) {
-            final balance? => '${_format(balance)} $unit',
-            null => widget.busy ? '…' : copy.walletLoadFailed,
-          }}',
+          '${copy.swapAvailableBalance} ${available ?? (widget.busy ? '…' : copy.walletLoadFailed)}',
       error: showFailure
           ? switch (failure) {
               SwapUnsupportedNetworkFailure() => copy.swapArkRouteUnavailable,

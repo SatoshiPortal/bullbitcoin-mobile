@@ -4,7 +4,8 @@ import 'package:receive/src/domain/extensions/wallet_receive_extensions.dart';
 import 'package:receive/src/receive_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveNetworkMethod, ReceiveNetworkPage;
 
 class ReceiveNetworkSelection extends StatelessWidget {
   const ReceiveNetworkSelection({super.key, this.wallet, this.network});

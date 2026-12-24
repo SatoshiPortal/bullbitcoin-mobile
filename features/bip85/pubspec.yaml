@@ -6,6 +6,7 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  bip85_pages: any
   bull_ui:
   flutter:
     sdk: flutter
@@ -27,4 +28,3 @@ dev_dependencies:
   freezed: ^4.0.0
 flutter:
   uses-material-design: true
-  generate: true

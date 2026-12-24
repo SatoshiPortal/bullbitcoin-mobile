@@ -1,90 +1,49 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:flutter/widgets.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapServerEditorContent, SwapServerTestContent, SwapsSettingsPage;
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 class SwapSettingsFrame extends StatelessWidget {
   final AtlasEntry entry;
-  final bool autoSwapEnabled;
-  final bool devMode;
 
-  const SwapSettingsFrame({
-    required this.entry,
-    this.autoSwapEnabled = true,
-    this.devMode = false,
-    super.key,
-  });
+  const SwapSettingsFrame({required this.entry, super.key});
 
-  Future<void> _editServer(BuildContext context) {
+  Future<void> _editServer(BuildContext context, AtlasWalletSession session) {
     const host = 'api.boltz.exchange/v2';
-    var address = '';
-    var username = '';
-    var password = '';
-    var testing = false;
-    var tested = false;
+    session.resetSwapServer();
     return SwapServerEditorContent.show(
       context,
-      (_) => StatefulBuilder(
-        builder: (context, update) {
-          final canTest =
-              address.isEmpty && username.isEmpty && password.isEmpty;
-          return SwapServerEditorContent(
-            title: 'Swap server',
-            subtitle: 'The Boltz server used for trustless swaps on this network. Leave empty for the default.',
-            address: (
-              value: address,
-              hint: host,
-              onChanged: (value) => update(() => address = value),
-            ),
-            error: null,
-            authSubtitle: 'If the server asks for HTTP basic authentication, enter it here. Leave both empty otherwise.',
-            username: (
-              value: username,
-              hint: 'Username',
-              onChanged: (value) => update(() => username = value),
-            ),
-            password: (
-              value: password,
-              hint: 'Password',
-              onChanged: (value) => update(() => password = value),
-            ),
-            saveLabel: 'Save',
-            onSave: () => Navigator.pop(context),
-            resetLabel: 'Reset to default',
-            onReset: () => Navigator.pop(context),
-            connectionTest: SwapServerTestContent(
-              label: testing ? 'Testing…' : 'Test connection',
-              host: host,
-              testing: testing && canTest,
-              onTest: testing || !canTest
-                  ? null
-                  : () async {
-                      update(() {
-                        testing = true;
-                        tested = false;
-                      });
-                      await simulateAtlasRefresh();
-                      if (!context.mounted) return;
-                      update(() {
-                        testing = false;
-                        tested = true;
-                      });
-                    },
-              outcome: tested && canTest
-                  ? (
-                      answered: true,
-                      title: 'Connected',
-                      detail: 'The swap server accepted the request. Swaps can use it.',
-                    )
-                  : null,
-            ),
-          );
-        },
+      (sheet) => ListenableBuilder(
+        listenable: session,
+        builder: (_, _) => SwapServerEditorContent(
+          defaultHost: host,
+          address: (value: '', onChanged: (_) => session.editSwapServer()),
+          invalidAddress: false,
+          username: (value: '', onChanged: (_) => session.editSwapServer()),
+          password: (value: '', onChanged: (_) => session.editSwapServer()),
+          onSave: () => Navigator.pop(sheet),
+          onReset: () {
+            session.resetSwapServer();
+            Navigator.pop(sheet);
+          },
+          connectionTest: SwapServerTestContent(
+            host: host,
+            testing: session.swapServerTesting,
+            onTest: session.swapServerTesting || session.swapServerEdited
+                ? null
+                : session.testSwapServer,
+            outcome: session.swapServerEdited
+                ? null
+                : session.swapServerOutcome,
+          ),
+        ),
       ),
     );
   }
@@ -92,72 +51,56 @@ class SwapSettingsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) {
-      var enabled = autoSwapEnabled;
-      var fallback = false;
-      var providerIndex = 0;
-      return StatefulBuilder(
-        builder: (context, update) {
-          final routeUri = GoRouterState.of(context).uri;
-          final network = SettingsWalletFrame.networkFromUri(
-            routeUri.queryParameters.containsKey('walletNetwork')
-                ? routeUri
-                : Uri.base,
-          );
-          final includeAutoSwap = NetworkCapabilities.supports(
-            network,
-            NetworkCapability.automaticSwaps,
-          );
-          return SwapsSettingsPage(
-            title: 'Swaps',
-            onBack: () =>
-                AtlasLink.back(context, fallbackEntryId: 'settings-wallet'),
-            autoSwapHeading: 'Auto swap',
-            autoSwap: includeAutoSwap
-                ? (
-                    title: 'Auto swap',
-                    detail: 'Move funds from Instant (Liquid) to Bitcoin when the balance gets large',
-                    value: enabled,
-                    onChanged: (value) => update(() => enabled = value),
-                  )
-                : null,
-            autoSwapEditor: includeAutoSwap && enabled
-                ? (
-                    title: 'Auto swap settings',
-                    detail: 'Above 150,000 sats → keep 50,000 sats · max 1.5% · Secure Bitcoin',
-                    onTap: () => AtlasLink.open(context, 'move-autoswap'),
-                  )
-                : null,
-            routingHeading: 'Routing',
-            fallback: (
-              title: 'Fallback swap provider',
-              detail: 'Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.',
-              value: fallback,
-              onChanged: (value) => update(() => fallback = value),
-            ),
-            providerOverride: devMode
-                ? (
-                    title: 'Provider override',
-                    options: const ['Auto', 'Boltz only', 'Trusted only'],
-                    selectedIndex: providerIndex,
-                    onChanged: (index) => update(() => providerIndex = index),
-                  )
-                : null,
-            server: network == BitcoinNetwork.regtest
-                ? null
-                : (
-                    title: 'Swap server',
-                    detail: 'Default',
-                    onTap: () => _editServer(context),
-                  ),
-            recoveryHeading: 'Recovery',
-            recovery: (
-              title: 'Recover a swap',
-              detail: null,
-              onTap: () => AtlasLink.open(context, 'move-swap-restore'),
-            ),
-          );
-        },
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final session = AtlasWalletScope.of(context);
+      final routeUri = GoRouterState.of(context).uri;
+      final network = SettingsWalletFrame.networkFromUri(
+        routeUri.queryParameters.containsKey('walletNetwork')
+            ? routeUri
+            : Uri.base,
+      );
+      final includeAutoSwap = NetworkCapabilities.supports(
+        network,
+        NetworkCapability.automaticSwaps,
+      );
+      final enabled = session.swapAutoSwap;
+      return SwapsSettingsPage(
+        onBack: () =>
+            AtlasLink.back(context, fallbackEntryId: 'settings-wallet'),
+        autoSwap: includeAutoSwap
+            ? (
+                value: enabled,
+                onChanged: (value) => session.swapAutoSwap = value,
+              )
+            : null,
+        autoSwapEditor: includeAutoSwap && enabled
+            ? (
+                triggerBalanceSats: 150000,
+                targetBalanceSats: 50000,
+                feePercent: 1.5,
+                walletName: 'Secure Bitcoin',
+                onTap: () => AtlasLink.follow(
+                  context,
+                  AtlasNavigationAction.openAutoSwapEditor,
+                ),
+              )
+            : null,
+        fallback: (
+          value: session.swapFallback,
+          onChanged: (value) => session.swapFallback = value,
+        ),
+        providerOverride: variant == 'dev-mode'
+            ? (
+                selectedIndex: session.swapRouteOverride,
+                onChanged: (index) => session.swapRouteOverride = index,
+              )
+            : null,
+        server: network == BitcoinNetwork.regtest
+            ? null
+            : (customHost: null, onTap: () => _editServer(context, session)),
+        onRecover: () =>
+            AtlasLink.follow(context, AtlasNavigationAction.openSwapRestore),
       );
     },
   );

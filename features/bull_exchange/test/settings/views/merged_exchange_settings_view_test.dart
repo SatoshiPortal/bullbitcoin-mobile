@@ -11,7 +11,7 @@ import 'package:bull_exchange/src/settings/widgets/exchange_account_actions.dart
 import 'package:bull_exchange/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAccountDeletionSheet,
         ExchangeDeleteAccountEntry,
@@ -63,7 +63,6 @@ final class _AccessFixture {
     bool websiteOnly = false,
     ExchangeSettingsGroup? initialGroup,
     Widget accountDeletion = const Text('Delete account'),
-    Widget footer = const Text('Host footer'),
     VoidCallback? onSessionLostUnderAccountRoute,
     Future<Result<AccountInfo, ExchangeSettingsFailure>> Function()? readInfo,
   }) async {
@@ -131,7 +130,6 @@ final class _AccessFixture {
             onOpenRecipients: () async {},
             onOpenTransactions: () async {},
             onOpenDefaultWallets: () async {},
-            footer: footer,
           ),
         ),
       ),
@@ -227,10 +225,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final sheet = tester.widget<ExchangeAccountDeletionSheet>(
-        find.byType(ExchangeAccountDeletionSheet),
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExchangeAccountDeletionSheet),
+          matching: buttonLabeled('Delete Account'),
+        ),
       );
-      await tester.tap(buttonLabeled(sheet.confirmLabel));
       await tester.pumpAndSettle();
       expect(sent, 0);
     },
@@ -504,33 +504,35 @@ void main() {
     ) async {
       final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
       var redirects = 0;
-      final opener = Builder(
-        builder: (context) => TextButton(
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text('$label dialog'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Close'),
-                ),
-              ],
+      Future<void> open(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('$label dialog'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
             ),
-          ),
-          child: Text(label),
+          ],
         ),
+      );
+      final opener = Builder(
+        builder: (context) =>
+            TextButton(onPressed: () => open(context), child: Text(label)),
       );
 
       await fixture.mount(
         tester,
         websiteOnly: fromDeletion,
         accountDeletion: fromDeletion ? opener : const SizedBox.shrink(),
-        footer: fromDeletion ? const SizedBox.shrink() : opener,
         onSessionLostUnderAccountRoute: () => redirects++,
       );
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
+      if (fromDeletion) {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+      } else {
+        unawaited(open(tester.element(find.byType(ExchangeSettingsView))));
+      }
       await tester.pumpAndSettle();
       final dialogTitle = find.text('$label dialog');
       expect(dialogTitle, findsOneWidget);

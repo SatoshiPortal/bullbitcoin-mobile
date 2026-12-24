@@ -2,7 +2,8 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../generated/l10n/views_localizations.dart';
+import 'package:views_pages/views_pages.dart';
+
 import 'presentation/views_cubit.dart';
 import 'presentation/views_state.dart';
 

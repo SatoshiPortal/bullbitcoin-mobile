@@ -15,8 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart' show Environment, Language;
 import 'package:primitives/primitives.dart';
-import 'package:settings/settings.dart'
-    show SettingsLocalizations, TranslationWarningBottomSheet;
+import 'package:settings/settings.dart' show TranslationWarningBottomSheet;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';
 import 'package:wizard/src/domain/wizard_failure.dart';

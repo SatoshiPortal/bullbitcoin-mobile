@@ -128,6 +128,7 @@ bull_logs.tsv
 
 # Generated feature localizations
 /features/*/lib/generated/l10n/
+/features/*/pages/lib/generated/
 /packages/*/lib/generated/l10n/
 /features/fees/untranslated-messages.txt
 /features/wizard/lib/generated/

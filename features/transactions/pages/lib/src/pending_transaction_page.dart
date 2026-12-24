@@ -1,0 +1,175 @@
+import '../generated/l10n/transactions_localizations.dart';
+
+import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show Sats;
+
+import 'transaction_payment_text.dart';
+
+/// Presentation data for a transaction's ordered, observed milestones.
+BullPaymentProgress transactionPaymentProgress({
+  required List<String> steps,
+  required int completed,
+  BullPaymentStepState currentState = BullPaymentStepState.active,
+  int? sentStep,
+  int? skippedAt,
+  int? failedAt,
+  BullPaymentRefund? refund,
+}) => BullPaymentProgress(
+  steps: steps,
+  completed: completed,
+  currentState: currentState,
+  sentStep: sentStep,
+  skippedAt: skippedAt,
+  failedAt: failedAt,
+  refund: refund,
+);
+
+final class TransactionPaymentStatusData {
+  const TransactionPaymentStatusData({
+    required this.network,
+    required this.direction,
+    required this.phase,
+    required this.progress,
+    required this.status,
+    this.title,
+    this.fallbackChipLabel,
+    this.explanation,
+    this.amountSat,
+    this.amountSign,
+    this.fiatEquivalent,
+    this.fiatAmount,
+    this.amountQualifier,
+    this.refundCredit,
+  });
+
+  final BullPaymentNetwork network;
+  final BullPaymentDirection direction;
+  final BullPaymentPhase phase;
+  final BullPaymentProgress progress;
+  final TransactionPaymentText status;
+  final TransactionPaymentText? title;
+  final TransactionPaymentText? fallbackChipLabel;
+  final TransactionPaymentText? explanation;
+  final int? amountSat;
+  final BullAmountSign? amountSign;
+  final String? fiatEquivalent;
+  final String? fiatAmount;
+  final TransactionPaymentText? amountQualifier;
+
+  /// A refund's own amount, independent of the original payment amount.
+  final ({int sats, String? fiatEquivalent})? refundCredit;
+}
+
+/// The Status tab, from the observations already projected for the scene.
+class TransactionPaymentStatus extends StatelessWidget {
+  const TransactionPaymentStatus({
+    super.key,
+    required this.data,
+    required this.onClose,
+    this.bottom,
+  });
+
+  final TransactionPaymentStatusData data;
+
+  /// Null when leaving is refused: the close control then hides.
+  final VoidCallback? onClose;
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) => BullPaymentTransition(
+    network: data.network,
+    direction: data.direction,
+    title: data.title?.resolve(context),
+    headerBuilder: (context, title) => PreferredSize(
+      // The toolbar band alone: below the safe inset, with no progress strip to
+      // reserve (the details chrome adds its own AppBar bottom instead), so the
+      // Status and Details titles centre on the same line.
+      preferredSize: Size.fromHeight(
+        AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight,
+      ),
+      child: BullTopBar(title: title, onAction: onClose),
+    ),
+    phase: data.phase,
+    progress: data.progress,
+    status: data.status.resolve(context),
+    statusTag: data.status.resolve(context),
+    fallbackChipLabel: data.fallbackChipLabel?.resolve(context),
+    explanation: data.explanation?.resolve(context),
+    useStatusCaption: true,
+    amount: switch (data.progress.refund) {
+      BullPaymentRefund.done => switch (data.refundCredit) {
+        final credit? => BullAmount.statusHero(
+          magnitude: Sats.fromInt(credit.sats),
+          sign: BullAmountSign.credit,
+          fiatEquivalent: credit.fiatEquivalent,
+        ),
+        null => null,
+      },
+      BullPaymentRefund.available => null,
+      null => switch ((data.amountSat, data.fiatAmount)) {
+        (final sats?, _) => BullAmount.statusHero(
+          magnitude: Sats.fromInt(sats),
+          sign: _sign,
+          fiatEquivalent: data.fiatEquivalent,
+          qualifier: data.amountQualifier?.resolve(context),
+        ),
+        (_, final fiat?) => _FiatStatusAmount(
+          value: fiat,
+          sign: _sign,
+          qualifier: data.amountQualifier?.resolve(context),
+        ),
+        _ => null,
+      },
+    },
+    bottom: bottom,
+    onDone: () {},
+  );
+
+  BullAmountSign get _sign =>
+      data.amountSign ??
+      (data.direction == BullPaymentDirection.incoming
+          ? BullAmountSign.credit
+          : BullAmountSign.debit);
+}
+
+class _FiatStatusAmount extends StatelessWidget {
+  const _FiatStatusAmount({
+    required this.value,
+    required this.sign,
+    required this.qualifier,
+  });
+
+  final String value;
+  final BullAmountSign sign;
+  final String? qualifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    final visible =
+        preferences != null && preferences.isReady && !preferences.hideAmounts;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BullAmountHero(
+          compact: true,
+          amount: visible
+              ? value
+              : TransactionsLocalizations.of(context).amountHidden,
+          unit: null,
+          sign: visible ? sign : BullAmountSign.none,
+          muted: sign == BullAmountSign.none,
+        ),
+        if (qualifier case final note?)
+          Text(
+            note,
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+      ],
+    );
+  }
+}

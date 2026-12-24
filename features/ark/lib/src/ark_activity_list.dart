@@ -1,10 +1,7 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:intl/intl.dart';
 
-import 'presentation/ark_l10n.dart';
-import 'presentation/ark_movement_l10n.dart';
 import 'ark_amount.dart';
 import 'domain/ark_movement_direction.dart';
 import 'views/ark_movement_details_view.dart';
@@ -22,76 +19,40 @@ class ArkActivityList extends StatelessWidget {
     // A Board left before funding moved nothing, so it is not activity.
     : movements = movements.where((m) => !m.isUnfundedBoard).toList();
 
-  static String _day(BuildContext context, DateTime? time) {
-    final l10n = context.loc;
-    if (time == null) return l10n.walletActivityDateUnknown;
-    final local = time.toLocal();
-    final day = DateTime(local.year, local.month, local.day);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    if (day == today) return l10n.activityToday;
-    if (day == today.subtract(const Duration(days: 1))) {
-      return l10n.activityYesterday;
-    }
-    final locale = Localizations.localeOf(context).toString();
-    return day.year == now.year
-        ? DateFormat.MMMMd(locale).format(day)
-        : DateFormat.yMMMMd(locale).format(day);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l10n = context.loc;
-    final groups = <String, List<ArkActivityRowData>>{};
-    for (final (index, movement) in movements.indexed) {
-      final magnitude = formatArkObservedSats(context, movement.amount);
-      final sign =
-          !arkAmountsVisible(context) ||
-              movement.amount == null ||
-              movement.amount?.value == BigInt.zero ||
-              movement.status != ArkMovementStatus.successful
-          ? BullAmountSign.none
-          : switch (movement.displayDirection) {
-              ArkMovementDirection.incoming => BullAmountSign.credit,
-              ArkMovementDirection.outgoing => BullAmountSign.debit,
-              ArkMovementDirection.unknown => BullAmountSign.none,
-            };
-      final amount = bullSignedAmount(
-        magnitude,
-        sign,
-        locale: Localizations.localeOf(context).toString(),
-      );
-      final kind = movement.kind.toTranslated(context);
-      final status = movement.status.toTranslated(context);
-      final time = movement.createdAt;
-      final display =
-          movement.status == ArkMovementStatus.successful && time != null
-          ? bullTimeOfDay(context, time)
-          : status;
-      groups
-          .putIfAbsent(_day(context, movement.createdAt), () => [])
-          .add(
-            ArkActivityRowData(
-              index: index,
-              amount: amount,
-              kind: kind,
-              status: display,
-              semantics: '$amount, $kind, $status',
-              failed: movement.status == ArkMovementStatus.failed,
-              credit: sign == BullAmountSign.credit,
-            ),
-          );
-    }
     return ArkActivityPage(
       data: ArkActivityData(
-        groups: [
-          for (final group in groups.entries)
-            ArkActivityGroupData(label: group.key, rows: group.value),
+        hidden: !arkAmountsVisible(context),
+        rows: [
+          for (final (index, movement) in movements.indexed)
+            ArkActivityRowData(
+              index: index,
+              sats: movement.amount?.value,
+              direction: switch (movement.displayDirection) {
+                ArkMovementDirection.incoming => ArkMovementFlow.incoming,
+                ArkMovementDirection.outgoing => ArkMovementFlow.outgoing,
+                ArkMovementDirection.unknown => ArkMovementFlow.unknown,
+              },
+              kind: switch (movement.kind) {
+                ArkMovementKind.board => ArkMovementDisplayKind.board,
+                ArkMovementKind.payment => ArkMovementDisplayKind.payment,
+                ArkMovementKind.renewal => ArkMovementDisplayKind.renewal,
+                ArkMovementKind.exit => ArkMovementDisplayKind.exit,
+                ArkMovementKind.lightningReceive =>
+                  ArkMovementDisplayKind.lightningReceive,
+                ArkMovementKind.unknown => ArkMovementDisplayKind.unknown,
+              },
+              status: switch (movement.status) {
+                ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
+                ArkMovementStatus.successful =>
+                  ArkMovementDisplayStatus.successful,
+                ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
+                ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
+              },
+              createdAt: movement.createdAt,
+            ),
         ],
-      ),
-      copy: ArkActivityCopy(
-        empty: l10n.walletActivityEmptyTitle,
-        hint: l10n.walletActivityShowDetails,
       ),
       onOpen: (index) => Navigator.of(context).push(
         MaterialPageRoute<void>(

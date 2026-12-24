@@ -1,4 +1,4 @@
-import 'package:bip85/generated/l10n/bip85_localizations.dart';
+import 'package:bip85_pages/bip85_pages.dart';
 import 'package:bip85/src/bip85_derivation_widget.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'

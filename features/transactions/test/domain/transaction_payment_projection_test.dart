@@ -7,7 +7,7 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
-import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 import 'package:transactions/src/presentation/transaction_payment_animation.dart';

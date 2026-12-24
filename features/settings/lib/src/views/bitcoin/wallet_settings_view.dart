@@ -1,4 +1,9 @@
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show
+        SettingsListGroup,
+        SettingsListPage,
+        SettingsListRow,
+        SettingsListSection;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/settings_item.dart';

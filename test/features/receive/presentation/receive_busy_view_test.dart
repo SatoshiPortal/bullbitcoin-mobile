@@ -1,3 +1,4 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:bull_ui/bull_ui.dart'
     show BullQrCode, bullUiLocalizationsDelegate;
 import 'package:bull_ui/app_theme.dart';
@@ -29,6 +30,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: const [
+            ReceiveLocalizations.delegate,
             bullUiLocalizationsDelegate,
             ...appLocalizationsDelegates,
           ],

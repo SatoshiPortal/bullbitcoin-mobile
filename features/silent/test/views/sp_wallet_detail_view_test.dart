@@ -1,3 +1,5 @@
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionHistoryRow, TransactionsLocalizations;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountScope,
@@ -5,7 +7,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullRefreshIndicator,
         BullRefreshIndicatorState,
         bullUiLocalizationsDelegate;
-import 'package:bull_ui/pages.dart' show TransactionHistoryRow;
 
 import 'dart:async';
 
@@ -57,6 +58,7 @@ Widget _walletView(SpCubit cubit) => BlocProvider.value(
 Widget _buildPage({required SpCubit cubit}) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
+    TransactionsLocalizations.delegate,
     bullUiLocalizationsDelegate,
     ...SilentLocalizations.localizationsDelegates,
   ],
@@ -402,6 +404,7 @@ void main() {
         routerConfig: router,
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: const [
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...SilentLocalizations.localizationsDelegates,
         ],

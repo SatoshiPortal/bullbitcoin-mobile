@@ -128,6 +128,15 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("runner.os", key_line)
         self.assertIn("runner.arch", key_line)
         self.assertNotIn("github.sha", key_line)
+        for pattern in (
+            "features/*/pages/l10n.yaml",
+            "features/*/pages/lib/l10n/**",
+            "features/*/pages/localization/**",
+        ):
+            self.assertIn(pattern, key_line)
+            self.assertIn(pattern, next(line for line in buildrunner_step.splitlines()
+                                        if line.strip().startswith("restore-keys:")))
+        self.assertIn("features/*/pages/lib/generated/**", buildrunner_step)
 
         hooks_step = _extract_block(text, "- name: Restore Native Assets hook outputs")
         self.assertIn("id: hooks-cache", hooks_step)
@@ -170,6 +179,8 @@ class CiCacheKeysTest(unittest.TestCase):
             step = _extract_block(text, step_header)
             self.assertIn(f"steps.setup.outputs.{prefix}-key", step)
             self.assertIn(f"steps.setup.outputs.{prefix}-hit != 'true'", step)
+        self.assertIn("features/*/pages/lib/generated/**",
+                      _extract_block(text, "- name: Save build_runner cache"))
 
     def test_analyze_and_test_enables_prepare_cargo_cache_and_packs_l10n(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
@@ -183,6 +194,7 @@ class CiCacheKeysTest(unittest.TestCase):
             "'lib/generated/novlang/**'",
             "'features/*/lib/generated/l10n/**'",
             "'features/*/lib/generated/novlang/**'",
+            "'features/*/pages/lib/generated/**'",
             "'packages/*/lib/generated/l10n/**'",
             "'packages/*/lib/generated/novlang/**'",
         ):
@@ -197,6 +209,13 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("flutter-setup", host_checks)
         self.assertIn("run: make pr-governance-ci-test", host_checks)
         self.assertIn("run: make custody-ci-check", host_checks)
+        architecture_job = _extract_top_job(text, "checks-architecture")
+        self.assertIn("test/architecture/feature_pages_boundary_test.dart", architecture_job)
+        docs_scope = _extract_block(
+            _extract_top_job(DOCS_SITE_YML.read_text(encoding="utf-8"), "revision"),
+            "- name: Select one revision for both builders",
+        )
+        self.assertIn("features/*/pages/*", docs_scope)
 
         for job_id in (
             "checks-quality",

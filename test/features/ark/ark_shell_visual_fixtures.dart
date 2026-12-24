@@ -19,7 +19,7 @@ import 'package:bb_mobile/generated/novlang/novlang_quick_actions_localizations.
 import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';

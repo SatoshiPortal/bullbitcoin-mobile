@@ -1,3 +1,5 @@
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletHomeAppBar;
 import 'package:address_view/routes.dart' show AddressViewFeature;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -5,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:overview/overview.dart' show OverviewHomeController;
-import 'package:bull_ui/pages.dart' show WalletHomeAppBar;
 import 'package:overview/routes.dart' show WalletRoute;
 import 'package:announcements/setup.dart' show AnnouncementDismissals;
 import 'package:labels/labels.dart' show Labels;
@@ -16,7 +17,8 @@ import 'package:secrets/custody.dart';
 import 'package:provisioning/provisioning.dart';
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
-import 'package:swaps/swaps.dart' show SwapStore;
+import 'package:swaps/swaps.dart'
+    show BoltzSwaps, SwapRouting, SwapServerSettings, SwapStore;
 import 'package:sync/sync.dart'
     show
         PublicWalletDescriptor,
@@ -26,7 +28,6 @@ import 'package:sync/sync.dart'
         WalletKey,
         WalletLifecycleCapability;
 import 'package:sync/testing.dart' show MemoryFreezeStore;
-import 'package:swaps/swaps.dart' show BoltzSwaps;
 import 'package:transactions/routes.dart';
 import 'package:transactions/setup.dart';
 
@@ -83,7 +84,6 @@ import 'package:receive/setup.dart';
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:swap_feature/swap_feature.dart' show SwapFeature;
 import 'package:swap_feature/testing.dart' show swapSettingsRoute;
-import 'package:swaps/swaps.dart' show SwapRouting, SwapServerSettings;
 import 'package:secrets/testing.dart';
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
@@ -765,6 +765,7 @@ void main() {
               theme: ThemeData(extensions: testBullExtensions),
               localizationsDelegates: const [
                 ShortcutsLocalizations.delegate,
+                OverviewLocalizations.delegate,
                 bullUiLocalizationsDelegate,
                 ...appLocalizationsDelegates,
               ],

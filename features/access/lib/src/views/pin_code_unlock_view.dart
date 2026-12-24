@@ -2,7 +2,7 @@ import 'package:access/src/access_l10n.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
 import 'package:access/src/presentation/bloc/app_unlock_bloc.dart';
 import 'package:access/src/locator.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart' show PinUnlockPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -82,8 +82,6 @@ class PinCodeUnlockInputView extends StatelessWidget {
         canSubmit: state.canSubmit,
       ),
       builder: (context, props) => PinUnlockPage(
-        title: context.loc.appUnlockScreenTitle,
-        prompt: context.loc.appUnlockEnterPinMessage,
         pinField: BullPinDots(
           showLabel: context.loc.pinCodeShowPin,
           hideLabel: context.loc.pinCodeHidePin,
@@ -94,9 +92,8 @@ class PinCodeUnlockInputView extends StatelessWidget {
             AppUnlockPinCodeObscureToggled(),
           ),
         ),
-        submitLabel: context.loc.appUnlockButton,
-        scrambleHint: context.loc.pinCodeScrambleKeypadHint,
-        errorMessage: _errorMessage(context, props),
+        cooldownSeconds: props.timeoutSeconds,
+        failedAttempts: props.showError ? props.failedAttempts : 0,
         canPop: canPop,
         onBack: canPop ? () => context.pop() : null,
         padEnabled:
@@ -113,22 +110,6 @@ class PinCodeUnlockInputView extends StatelessWidget {
         onSubmit: () =>
             context.read<AppUnlockBloc>().add(const AppUnlockSubmitted()),
       ),
-    );
-  }
-
-  /// The cooldown line replaces the incorrect-PIN one: the last attempt was
-  /// never verified, so calling it incorrect would leak nothing but confuse the
-  /// user.
-  String? _errorMessage(BuildContext context, _UnlockViewProps props) {
-    if (props.timeoutSeconds > 0) {
-      return context.loc.appUnlockTryAgainIn(props.timeoutSeconds);
-    }
-    if (!props.showError || props.failedAttempts == 0) return null;
-    return context.loc.appUnlockIncorrectPinError(
-      props.failedAttempts,
-      props.failedAttempts == 1
-          ? context.loc.appUnlockAttemptSingular
-          : context.loc.appUnlockAttemptPlural,
     );
   }
 }

@@ -1,4 +1,5 @@
-import '../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
+
 import 'domain/wallet_details_failure.dart';
 import 'presentation/wallet_details_failure_l10n.dart';
 

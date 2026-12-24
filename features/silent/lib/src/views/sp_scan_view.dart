@@ -2,7 +2,13 @@ import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart'
     show BullFadingLinearProgress, BullShimmerBox, BullShimmerLine;
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpScanPage,
+        SpScanPhaseDisplay,
+        SpScanProgressSection,
+        SpScanStartSection,
+        SpScanStatusSection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:silent/src/domain/sp_config.dart';

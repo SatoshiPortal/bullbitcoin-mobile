@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/widgets/setup_step.dart';

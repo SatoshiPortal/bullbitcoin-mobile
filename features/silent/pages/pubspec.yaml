@@ -1,0 +1,24 @@
+name: silent_pages
+description: Presentational pages shared by the app and its developer atlas.
+publish_to: none
+environment:
+  sdk: 3.14.3
+  flutter: 3.50.3
+resolution: workspace
+flutter:
+  generate: true
+dependencies:
+  bull_ui: any
+  coins_pages: any
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.11.0
+  overview_pages: any
+  primitives: any
+  transactions_pages: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

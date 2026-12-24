@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show PhysicalBackupPage;
+import 'package:backups_pages/backups_pages.dart' show PhysicalBackupPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:screen_privacy/screen_privacy.dart';
