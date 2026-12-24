@@ -1,3 +1,4 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_location.dart';
@@ -200,7 +201,10 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
           debugShowCheckedModeBanner: false,
           theme: Theme.of(context),
           locale: Localizations.maybeLocaleOf(context) ?? const Locale('en'),
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: const [
+            ReceiveLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           supportedLocales: BullUiLocalizations.supportedLocales,
           routerConfig: _router,
           builder: (context, router) {

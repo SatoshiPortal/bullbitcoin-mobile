@@ -202,26 +202,6 @@ void main() {
     );
   });
 
-  testWidgets('ReceiveScaffoldPage uses transparent progress track', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      wrapTheme(
-        AppThemeType.dark,
-        ReceiveScaffoldPage(
-          onBack: () {},
-          loading: true,
-          networkSelection: const SizedBox.shrink(),
-          child: const SizedBox.shrink(),
-        ),
-      ),
-    );
-    final progress = tester.widget<BullFadingLinearProgress>(
-      find.byType(BullFadingLinearProgress),
-    );
-    expect(progress.backgroundColor, AppColors.dark.transparent);
-  });
-
   testWidgets('PhysicalBackupPage paints the themed background', (
     tester,
   ) async {

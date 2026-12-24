@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
-import 'package:receive/setup.dart' show ReceiveLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:receive/src/widgets/receive_network_selection.dart';
 
 /// Drives the real receive tab control inside a router shaped like the app's:

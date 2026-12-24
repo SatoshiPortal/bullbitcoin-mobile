@@ -228,5 +228,6 @@
   "bull_exchange__exchangeAccessCredentialUnreadable_apple": "আপনার অ্যাকাউন্টের লগইন তথ্য পড়া যায়নি। আবার চেষ্টা করুন বা অ্যাকাউন্টের অ্যাক্সেস রিসেট করুন।",
   "bull_exchange__exchangeAccessUnreadable_apple": "অ্যাকাউন্ট অ্যাক্সেসের সেটিংস পড়া যায়নি। আবার চেষ্টা করুন বা রিসেট করুন।",
   "bull_exchange__exchangeAccessReset_apple": "অ্যাকাউন্ট অ্যাক্সেস রিসেট করুন",
-  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "সাইন আউট সম্পূর্ণ হয়নি। অ্যাকাউন্টের ফিচার চালু করার আগে সাইন আউট সম্পন্ন করুন।"
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "সাইন আউট সম্পূর্ণ হয়নি। অ্যাকাউন্টের ফিচার চালু করার আগে সাইন আউট সম্পন্ন করুন।",
+  "receive__receiveSwapId_apple": "ট্রান্সফার ID"
 }

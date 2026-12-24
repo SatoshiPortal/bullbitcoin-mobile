@@ -55,7 +55,7 @@ catalogues:
     path: features/all_seed_view
     description: authenticated recovery phrase viewer
   receive:
-    path: features/receive
+    path: features/receive/pages
     description: Bitcoin, Liquid, Lightning and Payjoin receive screens
   wizard:
     path: features/wizard
@@ -79,6 +79,7 @@ catalogues:
     description: shared design-system labels (declared ahead of the keys that will move here)
 entries:
   - {catalogue: receive, key: receiveTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: receive, key: receiveSwapId, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapErrorAmountBelowMinimum, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapErrorAmountAboveMaximum, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapTransferTitle, store: apple, word: swap, euphemism: transfer}

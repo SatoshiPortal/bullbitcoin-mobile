@@ -13,16 +13,6 @@ import 'workspace_sources.dart';
 
 // Existing direct uses on develop. Entries and counts may only shrink.
 const _legacyReads = <(String, String), int>{
-  ('packages/bull_ui/lib/pages/receive/receive_qr_page.dart', 'receiveSwapId'):
-      1,
-  (
-    'packages/bull_ui/lib/pages/receive/receive_qr_page.dart',
-    'receiveTransferFee',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/receive/receive_qr_page.dart',
-    'swapTransferTitle',
-  ): 1,
   (
     'packages/bull_ui/lib/pages/send/payment_review_page.dart',
     'sendSlowPaymentWarningDescription',
@@ -227,13 +217,14 @@ void main() {
 
   test('skips excluded generated l10n but detects a real page read', () async {
     const root = 'test/architecture/fixtures/novlang/features/foo/pages/lib';
+    // Treat a stable kit message as overridden in this synthetic catalogue.
+    const key = 'paymentNetworkBitcoin';
     final generated = p.absolute('$root/generated/l10n/foo_localizations.dart');
     final collection = _analysisCollection();
-    expect(File(generated).readAsStringSync(), contains('swapTransferTitle'));
+    expect(File(generated).readAsStringSync(), contains(key));
     expect(() => collection.contextFor(generated), throwsStateError);
-    expect(
-      await _vocabularyOffenses([root], {'swapTransferTitle'}, collection),
-      ["('$root/src/foo_page.dart', 'swapTransferTitle'): 1,"],
-    );
+    expect(await _vocabularyOffenses([root], {key}, collection), [
+      "('$root/src/foo_page.dart', '$key'): 1,",
+    ]);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

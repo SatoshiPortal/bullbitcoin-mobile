@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart' show ReceiveScaffoldPage;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_polling.dart';

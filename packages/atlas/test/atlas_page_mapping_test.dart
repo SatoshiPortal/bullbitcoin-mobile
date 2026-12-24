@@ -5,6 +5,8 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveAmountPage, ReceiveQrPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

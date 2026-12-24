@@ -1,4 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
 
 String fooPageTitle(BuildContext context) =>
-    BullUiLocalizations.of(context).swapTransferTitle;
+    BullUiLocalizations.of(context).paymentNetworkBitcoin;
