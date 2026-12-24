@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1884611185;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1329610433;
 
 // Section: executor
 
@@ -4414,36 +4414,6 @@ fn wire__boltz__api__btc_ln__btc_ln_swap_refund_tx_size_impl(
         },
     )
 }
-fn wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    that: impl CstDecode<boltz::api::btc_ln::BtcLnSwap>,
-    electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "btc_ln_swap_server_lockup_spent",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let api_that = that.cst_decode();
-            let api_electrum_settings = electrum_settings.cst_decode();
-            move |context| async move {
-                transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
-                    (move || async move {
-                        let output_ok = boltz::api::btc_ln::BtcLnSwap::server_lockup_spent(
-                            &api_that,
-                            api_electrum_settings,
-                        )
-                        .await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
 fn wire__boltz__api__btc_ln__btc_ln_swap_to_json_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<boltz::api::btc_ln::BtcLnSwap>,
@@ -4955,39 +4925,6 @@ fn wire__boltz__api__chain_swap__chain_swap_refund_tx_size_impl(
                             &api_that,
                             api_refund_address,
                             api_try_cooperate,
-                            api_btc_electrum_settings,
-                            api_lbtc_electrum_settings,
-                        )
-                        .await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
-fn wire__boltz__api__chain_swap__chain_swap_server_lockup_spent_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    that: impl CstDecode<boltz::api::chain_swap::ChainSwap>,
-    btc_electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
-    lbtc_electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "chain_swap_server_lockup_spent",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let api_that = that.cst_decode();
-            let api_btc_electrum_settings = btc_electrum_settings.cst_decode();
-            let api_lbtc_electrum_settings = lbtc_electrum_settings.cst_decode();
-            move |context| async move {
-                transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
-                    (move || async move {
-                        let output_ok = boltz::api::chain_swap::ChainSwap::server_lockup_spent(
-                            &api_that,
                             api_btc_electrum_settings,
                             api_lbtc_electrum_settings,
                         )
@@ -6431,36 +6368,6 @@ fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_refund_tx_size_impl(
         },
     )
 }
-fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    that: impl CstDecode<boltz::api::lbtc_ln::LbtcLnSwap>,
-    electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "lbtc_ln_swap_server_lockup_spent",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let api_that = that.cst_decode();
-            let api_electrum_settings = electrum_settings.cst_decode();
-            move |context| async move {
-                transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
-                    (move || async move {
-                        let output_ok = boltz::api::lbtc_ln::LbtcLnSwap::server_lockup_spent(
-                            &api_that,
-                            api_electrum_settings,
-                        )
-                        .await?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
 fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_to_json_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<boltz::api::lbtc_ln::LbtcLnSwap>,
@@ -7633,7 +7540,6 @@ const _: fn() = || {
         let _: String = ClaimTx.tx_hex;
         let _: String = ClaimTx.txid;
         let _: u64 = ClaimTx.fee_sat;
-        let _: bool = ClaimTx.preimage_sent;
     }
     {
         let DecodedInvoice = None::<boltz::api::invoice::DecodedInvoice>.unwrap();
@@ -8756,12 +8662,10 @@ impl SseDecode for boltz::api::types::ClaimTx {
         let mut var_txHex = <String>::sse_decode(deserializer);
         let mut var_txid = <String>::sse_decode(deserializer);
         let mut var_feeSat = <u64>::sse_decode(deserializer);
-        let mut var_preimageSent = <bool>::sse_decode(deserializer);
         return boltz::api::types::ClaimTx {
             tx_hex: var_txHex,
             txid: var_txid,
             fee_sat: var_feeSat,
-            preimage_sent: var_preimageSent,
         };
     }
 }
@@ -11179,7 +11083,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<boltz::api::types::ClaimTx> {
             self.0.tx_hex.into_into_dart().into_dart(),
             self.0.txid.into_into_dart().into_dart(),
             self.0.fee_sat.into_into_dart().into_dart(),
-            self.0.preimage_sent.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13415,7 +13318,6 @@ impl SseEncode for boltz::api::types::ClaimTx {
         <String>::sse_encode(self.tx_hex, serializer);
         <String>::sse_encode(self.txid, serializer);
         <u64>::sse_encode(self.fee_sat, serializer);
-        <bool>::sse_encode(self.preimage_sent, serializer);
     }
 }
 
@@ -15621,7 +15523,6 @@ mod io {
                 tx_hex: self.tx_hex.cst_decode(),
                 txid: self.txid.cst_decode(),
                 fee_sat: self.fee_sat.cst_decode(),
-                preimage_sent: self.preimage_sent.cst_decode(),
             }
         }
     }
@@ -16836,7 +16737,6 @@ mod io {
                 tx_hex: core::ptr::null_mut(),
                 txid: core::ptr::null_mut(),
                 fee_sat: Default::default(),
-                preimage_sent: Default::default(),
             }
         }
     }
@@ -18959,19 +18859,6 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent(
-        port_: i64,
-        that: *mut wire_cst_btc_ln_swap,
-        electrum_settings: *mut wire_cst_electrum_settings,
-    ) {
-        wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spent_impl(
-            port_,
-            that,
-            electrum_settings,
-        )
-    }
-
-    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__btc_ln__btc_ln_swap_to_json(
         port_: i64,
         that: *mut wire_cst_btc_ln_swap,
@@ -19214,21 +19101,6 @@ mod io {
             that,
             refund_address,
             try_cooperate,
-            btc_electrum_settings,
-            lbtc_electrum_settings,
-        )
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__chain_swap__chain_swap_server_lockup_spent(
-        port_: i64,
-        that: *mut wire_cst_chain_swap,
-        btc_electrum_settings: *mut wire_cst_electrum_settings,
-        lbtc_electrum_settings: *mut wire_cst_electrum_settings,
-    ) {
-        wire__boltz__api__chain_swap__chain_swap_server_lockup_spent_impl(
-            port_,
-            that,
             btc_electrum_settings,
             lbtc_electrum_settings,
         )
@@ -19812,19 +19684,6 @@ mod io {
             port_,
             that,
             is_cooperative,
-            electrum_settings,
-        )
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent(
-        port_: i64,
-        that: *mut wire_cst_lbtc_ln_swap,
-        electrum_settings: *mut wire_cst_electrum_settings,
-    ) {
-        wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spent_impl(
-            port_,
-            that,
             electrum_settings,
         )
     }
@@ -21064,7 +20923,6 @@ mod io {
         tx_hex: *mut wire_cst_list_prim_u_8_strict,
         txid: *mut wire_cst_list_prim_u_8_strict,
         fee_sat: u64,
-        preimage_sent: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

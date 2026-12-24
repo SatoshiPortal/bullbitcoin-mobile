@@ -83,12 +83,8 @@ void main() {
   test('a signed claim and its mark reach the row in one write, before the '
       'claim is returned', () async {
     stubClaim(
-      () async => native.ClaimTx(
-        txHex: 'aa',
-        txid: 'bb',
-        feeSat: BigInt.from(200),
-        preimageSent: true,
-      ),
+      () async =>
+          native.ClaimTx(txHex: 'aa', txid: 'bb', feeSat: BigInt.from(200)),
     );
     SwapModel? rowWhenReturned;
 
@@ -105,7 +101,7 @@ void main() {
     );
     expect(signed, expected);
     expect(stores, hasLength(1));
-    final stored = rowWhenReturned!.toEntity() as LnReceiveSwap;
+    final stored = rowWhenReturned?.toEntity() as LnReceiveSwap;
     expect(stored.pendingClaim, expected);
     expect(stored.preimageSent, isTrue);
     verifyNever(() => storage.storeSwapBlob(any(), any(), any()));
@@ -147,12 +143,8 @@ void main() {
     () async {
       row = (unmarked as LnReceiveSwapModel).copyWith(preimageSent: true);
       stubClaim(
-        () async => native.ClaimTx(
-          txHex: 'aa',
-          txid: 'bb',
-          feeSat: BigInt.from(200),
-          preimageSent: true,
-        ),
+        () async =>
+            native.ClaimTx(txHex: 'aa', txid: 'bb', feeSat: BigInt.from(200)),
       );
 
       await claim();

@@ -275,30 +275,19 @@ class BoltzDatasource {
     String swapId,
     PendingClaim? signed,
   ) => _boltzStore.mutate(network, swapId, () async {
-    final marked = switch (await _boltzStore.fetchUnique({network}, swapId)) {
-      final LnReceiveSwapModel row => row.copyWith(
+    final row = await _boltzStore.fetchUnique({network}, swapId);
+    final marked = switch (row?.toEntity()) {
+      final swap_entity.LnReceiveSwap swap => swap.copyWith(
         preimageSent: true,
-        pendingClaimTx: signed?.txHex ?? row.pendingClaimTx,
-        pendingClaimTxid: signed?.txid ?? row.pendingClaimTxid,
-        pendingClaimFee: signed?.feeSat ?? row.pendingClaimFee,
-        pendingClaimAddress: signed?.address ?? row.pendingClaimAddress,
-        pendingClaimFailedBroadcasts: signed == null
-            ? row.pendingClaimFailedBroadcasts
-            : signed.failedBroadcasts,
+        pendingClaim: signed ?? swap.pendingClaim,
       ),
-      final ChainSwapModel row => row.copyWith(
+      final swap_entity.ChainSwap swap => swap.copyWith(
         preimageSent: true,
-        pendingClaimTx: signed?.txHex ?? row.pendingClaimTx,
-        pendingClaimTxid: signed?.txid ?? row.pendingClaimTxid,
-        pendingClaimFee: signed?.feeSat ?? row.pendingClaimFee,
-        pendingClaimAddress: signed?.address ?? row.pendingClaimAddress,
-        pendingClaimFailedBroadcasts: signed == null
-            ? row.pendingClaimFailedBroadcasts
-            : signed.failedBroadcasts,
+        pendingClaim: signed ?? swap.pendingClaim,
       ),
-      LnSendSwapModel() || null => null,
+      swap_entity.LnSendSwap() || null => null,
     };
-    if (marked != null) await _boltzStore.store(marked);
+    if (marked != null) await _boltzStore.store(SwapModel.fromEntity(marked));
   });
 
   /// A stored blob as this datasource reads it: pointed at the server it talks
@@ -1592,39 +1581,6 @@ class BoltzDatasource {
       ),
     );
     return size.toInt();
-  }
-
-  /// Whether Boltz's lockup of [swapId] is spent by a confirmed transaction,
-  /// read through the user's own servers only.
-  Future<bool> serverLockupSpent({
-    required String swapId,
-    required swap_entity.SwapType swapType,
-    required ElectrumConnection electrum,
-    required ElectrumConnection? counterpartyElectrum,
-  }) async {
-    final override = _electrumOverride(electrum);
-    switch (swapType) {
-      case swap_entity.SwapType.lightningToBitcoin:
-        final swap = await fetchBtcLnSwap(swapId);
-        return _typed(() => swap.serverLockupSpent(electrumSettings: override));
-      case swap_entity.SwapType.lightningToLiquid:
-        final swap = await fetchLbtcLnSwap(swapId);
-        return _typed(() => swap.serverLockupSpent(electrumSettings: override));
-      case swap_entity.SwapType.bitcoinToLiquid:
-      case swap_entity.SwapType.liquidToBitcoin:
-        final swap = await _requireChainSwap(swapId);
-        final counterparty = _electrumOverride(counterpartyElectrum);
-        final claimOnLiquid = swap.direction == ChainSwapDirection.btcToLbtc;
-        return _typed(
-          () => swap.serverLockupSpent(
-            btcElectrumSettings: claimOnLiquid ? counterparty : override,
-            lbtcElectrumSettings: claimOnLiquid ? override : counterparty,
-          ),
-        );
-      case swap_entity.SwapType.bitcoinToLightning:
-      case swap_entity.SwapType.liquidToLightning:
-        throw SwapsException('submarine swaps have no server lockup');
-    }
   }
 
   Future<int> getChainClaimTxSize({

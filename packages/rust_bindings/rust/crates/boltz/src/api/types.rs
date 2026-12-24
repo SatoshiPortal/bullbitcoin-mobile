@@ -504,13 +504,11 @@ pub struct VoutOutspend {
 }
 
 /// A signed claim, not yet broadcast: its transaction, txid and the fee it
-/// pays. `preimage_sent` is true once the preimage may have left the device,
-/// which a signed claim always means: the swap must never claim
-/// cooperatively again.
+/// pays. A signed claim always means the preimage may have left the device,
+/// so the swap must never claim cooperatively again.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClaimTx {
     pub tx_hex: String,
     pub txid: String,
     pub fee_sat: u64,
-    pub preimage_sent: bool,
 }

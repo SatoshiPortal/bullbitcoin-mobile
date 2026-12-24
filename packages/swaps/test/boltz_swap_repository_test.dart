@@ -309,14 +309,6 @@ void main() {
     walletTxs.clear();
     refreshedHistoryUnavailable = false;
     when(() => boltz.storage).thenReturn(storage);
-    when(
-      () => boltz.serverLockupSpent(
-        swapId: any(named: 'swapId'),
-        swapType: any(named: 'swapType'),
-        electrum: any(named: 'electrum'),
-        counterpartyElectrum: any(named: 'counterpartyElectrum'),
-      ),
-    ).thenAnswer((_) async => false);
     when(() => storage.fetchUnique(any(), any()))
         .thenAnswer((_) async => chainModel());
     stores.clear();
@@ -1004,7 +996,9 @@ void main() {
         verifyNeverSigned();
       });
 
-      test('that the node already holds is recorded under its txid', () async {
+      test('that the node already holds and the user\'s own server shows is '
+          'recorded under its txid', () async {
+        lockupChain.known = true;
         storedClaimIs(() => stored);
         when(
           () => boltz.broadcastChainSwapClaim(
@@ -1110,133 +1104,6 @@ void main() {
         );
       });
 
-      void stubLockupSpent(bool spent) => when(
-        () => boltz.serverLockupSpent(
-          swapId: any(named: 'swapId'),
-          swapType: any(named: 'swapType'),
-          electrum: any(named: 'electrum'),
-          counterpartyElectrum: any(named: 'counterpartyElectrum'),
-        ),
-      ).thenAnswer((_) async => spent);
-
-      void verifyLockupNeverRead() => verifyNever(
-        () => boltz.serverLockupSpent(
-          swapId: any(named: 'swapId'),
-          swapType: any(named: 'swapType'),
-          electrum: any(named: 'electrum'),
-          counterpartyElectrum: any(named: 'counterpartyElectrum'),
-        ),
-      );
-
-      test('waiting for the user ends in a refund of our lockup once '
-          'Boltz\'s lockup is spent without our claim', () async {
-        stubOutspends();
-        stubLockupSpent(true);
-        storedClaimIs(() => storedAfter(2));
-
-        final result = await repo(fastest: 600)
-            .claim(chainSwap(status: 'claimable'));
-
-        expect(result, isA<Err<String, SwapsFailure>>());
-        expect(
-          (result as Err<String, SwapsFailure>).failure,
-          isNot(isA<SwapsClaimAwaitsUserFailure>()),
-        );
-        final ended = stores.last as ChainSwapModel;
-        expect(ended.status, SwapStatus.refundable.name);
-        expect(ended.pendingClaimTx, isNull);
-        expect(ended.preimageSent, isTrue);
-      });
-
-      test('with nothing of ours locked, a spent lockup ends the swap as '
-          'failed', () async {
-        stubOutspends();
-        stubLockupSpent(true);
-        when(() => storage.fetchUnique(any(), any())).thenAnswer(
-          (_) async => chainModel(
-            status: 'claimable',
-            sendTxid: null,
-            pendingClaim: storedAfter(2),
-          ),
-        );
-
-        await repo(fastest: 600).claim(chainSwap(status: 'claimable'));
-
-        final ended = stores.last as ChainSwapModel;
-        expect(ended.status, SwapStatus.failed.name);
-        expect(ended.pendingClaimTx, isNull);
-      });
-
-      test('waiting for the user stays claimable while Boltz\'s lockup is '
-          'unspent', () async {
-        stubOutspends();
-        stubLockupSpent(false);
-        storedClaimIs(() => storedAfter(2));
-
-        final result = await repo(fastest: 600)
-            .claim(chainSwap(status: 'claimable'));
-
-        expect(
-          (result as Err<String, SwapsFailure>).failure,
-          isA<SwapsClaimAwaitsUserFailure>(),
-        );
-        expect(stores, isEmpty);
-      });
-
-      test('is never judged lost while its own fate cannot be read', () async {
-        stubOutspends();
-        stubLockupSpent(true);
-        lockupChain.lookupFails = true;
-        storedClaimIs(() => storedAfter(2));
-
-        final result = await repo(fastest: 600)
-            .claim(chainSwap(status: 'claimable'));
-
-        expect(
-          (result as Err<String, SwapsFailure>).failure,
-          isA<SwapsClaimAwaitsUserFailure>(),
-        );
-        verifyLockupNeverRead();
-        expect(stores, isEmpty);
-      });
-
-      test('the user\'s retry of a refused claim ends the swap once '
-          'Boltz\'s lockup is spent', () async {
-        stubLockupSpent(true);
-        storedClaimIs(() => storedAfter(2));
-        stubBroadcastFails(
-          'BroadcastRejected',
-          'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
-        );
-
-        final result = await repo(fastest: 600)
-            .claim(chainSwap(status: 'claimable'), scriptPathOnly: true);
-
-        expect(result, isA<Err<String, SwapsFailure>>());
-        expect(stores.last.status, SwapStatus.refundable.name);
-      });
-
-      test('an automatic refusal alone never ends the swap', () async {
-        stubOutspends();
-        stubLockupSpent(true);
-        storedClaimIs(() => stored);
-        stubBroadcastFails(
-          'BroadcastRejected',
-          'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
-        );
-
-        await expectLater(
-          repo(fastest: 600).claim(chainSwap(status: 'claimable')),
-          throwsA(isA<SwapsException>()),
-        );
-
-        verifyLockupNeverRead();
-        expect(
-          stores.where((row) => row.status != SwapStatus.claimable.name),
-          isEmpty,
-        );
-      });
-
       test('refused twice is broadcast again on the user\'s retry', () async {
         storedClaimIs(() => storedAfter(2));
         when(
@@ -1270,7 +1137,9 @@ void main() {
         'txn-already-in-mempool',
         'Txn-Already-Known',
       ]) {
-        test('that the node holds ("$wording") is recorded', () async {
+        test('that the node holds ("$wording") and the user\'s own server '
+            'shows is recorded', () async {
+          lockupChain.known = true;
           storedClaimIs(() => stored);
           stubBroadcastFails(
             'BroadcastRejected',
@@ -1300,6 +1169,25 @@ void main() {
 
         expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
         expect(stores.last.status, SwapStatus.completed.name);
+        expect(countedRefusals(), 0);
+      });
+
+      test('reported as already known but seen nowhere is kept, not '
+          'completed and not counted', () async {
+        stubOutspends();
+        storedClaimIs(() => stored);
+        stubBroadcastFails(
+          'BroadcastRejected',
+          'Electrum(Protocol(String("Transaction outputs already in utxo '
+              'set")))',
+        );
+
+        await expectLater(
+          repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+          throwsA(isA<SwapsException>()),
+        );
+
+        expect(stores, isEmpty);
         expect(countedRefusals(), 0);
       });
 
@@ -1444,6 +1332,7 @@ void main() {
         when(() => storage.store(any())).thenAnswer((inv) async {
           stores.add(inv.positionalArguments.first as SwapModel);
         });
+        lockupChain.known = true;
         stubBroadcastFails(
           'BroadcastRejected',
           'Electrum(Protocol(String("Transaction outputs already in utxo '

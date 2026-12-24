@@ -1,7 +1,7 @@
 use crate::client::no_redirect_client;
 use crate::handles::{
     claim_fee, claim_options, claim_with_script_path_retry, liquid_chain_client, liquid_client,
-    lockup_spent, refund_options, tx_hex, txid,
+    refund_options, tx_hex, txid,
 };
 use crate::sizing::{liquid_claim_size, liquid_refund_size};
 use crate::util::{
@@ -350,35 +350,6 @@ impl LbtcLnSwap {
             (response.onchain_amount > 0).then_some(response.onchain_amount),
         ))
     }
-    /// Whether Boltz's lockup is spent by a confirmed transaction, read
-    /// through the user's own server. False while it is unspent, not visible
-    /// or not confirmed yet. Our own confirmed claim spends it too: the
-    /// caller rules that out first.
-    pub async fn server_lockup_spent(
-        &self,
-        electrum_settings: Option<ElectrumSettings>,
-    ) -> Result<bool, BoltzError> {
-        if self.kind == SwapType::Submarine {
-            return Err(BoltzError::new(
-                "Input".to_string(),
-                "Submarine swaps have no server lockup".to_string(),
-            ));
-        }
-        let expected_amount = self
-            .expected_onchain_amount
-            .ok_or_else(BoltzError::missing_expected_amount)?;
-        let chain_client =
-            liquid_chain_client(self.liquid_chain()?, electrum_settings, &self.electrum_url)?;
-        let swap = ReverseSwap::from_script(SwapScript::from_liquid(self.script()?), &self.id)?;
-        lockup_spent(
-            swap.verify_server_lockup(
-                &chain_client,
-                expected_amount,
-                &claim_options(false, true, true),
-            )
-            .await,
-        )
-    }
     /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
     /// stored expected amount first; it may still be unconfirmed. A
     /// cooperative claim that fails after the preimage went to Boltz is
@@ -417,7 +388,7 @@ impl LbtcLnSwap {
             .await?;
         let keys: Keypair = self.keys.clone().try_into()?;
         let preimage: Preimage = self.preimage.clone().try_into()?;
-        let (tx, sent) =
+        let tx =
             claim_with_script_path_retry(cooperative, preimage_sent, accept_zero_conf, |options| {
                 let (swap, lockup, keys, preimage) = (&swap, &lockup, &keys, &preimage);
                 let (chain_client, boltz_client, out_address) =
@@ -443,7 +414,6 @@ impl LbtcLnSwap {
             tx_hex: tx_hex(&tx),
             txid: txid(&tx),
             fee_sat: claim_fee(&tx, lockup.amount_sat()),
-            preimage_sent: sent || preimage_sent,
         })
     }
     /// Used to refund a failed submarine swap.

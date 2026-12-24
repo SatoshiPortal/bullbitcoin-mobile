@@ -10,13 +10,13 @@ import 'data/auto_swap_settings_repository_impl.dart';
 import 'data/boltz_swap_repository.dart';
 import 'data/db/boltz_swaps_database.dart' show BoltzSwapsDatabase;
 import 'data/db/drift_swap_row_store.dart';
+import 'data/drift_zero_conf_setting_repository.dart';
 import 'data/swap_claim_fee.dart';
 import 'data/swap_integrations.dart';
 import 'data/swap_route_setting_repository_impl.dart';
 import 'data/swap_server_setting_repository_impl.dart';
 import 'data/swap_storage.dart';
 import 'data/swap_store_impl.dart';
-import 'data/zero_conf_setting_repository_impl.dart';
 import 'domain/auto_swap_settings_repository.dart';
 import 'domain/boltz_swaps.dart';
 import 'domain/entities/auto_swap.dart';
@@ -26,7 +26,6 @@ import 'domain/entities/swap_failure.dart';
 import 'domain/entities/swap_route.dart';
 import 'domain/entities/swap_server.dart';
 import 'domain/entities/zero_conf_policy.dart';
-import 'domain/repositories/zero_conf_setting_repository.dart';
 import 'domain/swap_resolver.dart';
 import 'domain/swap_routing.dart';
 import 'domain/swap_server_control.dart';
@@ -86,7 +85,7 @@ final class Swaps
   final SwapServerControl _servers;
   final AutoSwapSettingsRepository _autoSwap;
   final SwapRouting _routing;
-  final ZeroConfSettingRepository _zeroConf;
+  final DriftZeroConfSettingRepository _zeroConf;
   final SwitchableSwapEngine _engine;
   final SwapEngineSwitcher _switcher;
   final SwapWatcher watcher;
@@ -136,7 +135,7 @@ final class Swaps
       secrets: secrets.swapKeychain,
     );
     final keySource = SwapKeySource(secrets, defaultBitcoinFingerprint);
-    final zeroConf = ZeroConfSettingRepositoryImpl(database);
+    final zeroConf = DriftZeroConfSettingRepository(database);
     final electrumRunner = SwapElectrumRunner(electrum);
     final lockup = SyncLockupChain(
       connections,
@@ -178,10 +177,7 @@ final class Swaps
           liquidExplorerUrl: profile?.liquidExplorer.toString(),
           electrum: electrumRunner,
           lockupChain: lockup,
-          zeroConf: () async => switch (await zeroConf.read(environment)) {
-            Ok(:final value) => value,
-            Err() => ZeroConfPolicy.none,
-          },
+          zeroConf: () => zeroConf.readOrNone(environment),
           newAddressFor: newAddressFor,
           walletTx: walletTx,
           walletTxs: walletTxs,

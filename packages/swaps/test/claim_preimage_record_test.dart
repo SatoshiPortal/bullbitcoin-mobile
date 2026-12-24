@@ -3,12 +3,7 @@ import 'package:swaps/src/data/boltz_api.dart';
 import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:test/test.dart';
 
-final _tx = ClaimTx(
-  txHex: 'aa',
-  txid: 'bb',
-  feeSat: BigInt.from(200),
-  preimageSent: true,
-);
+final _tx = ClaimTx(txHex: 'aa', txid: 'bb', feeSat: BigInt.from(200));
 
 const _claim = PendingClaim(
   txHex: 'aa',

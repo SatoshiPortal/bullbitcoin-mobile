@@ -87,25 +87,21 @@ enum Chain {
 enum ChainSwapDirection { btcToLbtc, lbtcToBtc }
 
 /// A signed claim, not yet broadcast: its transaction, txid and the fee it
-/// pays. `preimage_sent` is true once the preimage may have left the device,
-/// which a signed claim always means: the swap must never claim
-/// cooperatively again.
+/// pays. A signed claim always means the preimage may have left the device,
+/// so the swap must never claim cooperatively again.
 class ClaimTx {
   final String txHex;
   final String txid;
   final BigInt feeSat;
-  final bool preimageSent;
 
   const ClaimTx({
     required this.txHex,
     required this.txid,
     required this.feeSat,
-    required this.preimageSent,
   });
 
   @override
-  int get hashCode =>
-      txHex.hashCode ^ txid.hashCode ^ feeSat.hashCode ^ preimageSent.hashCode;
+  int get hashCode => txHex.hashCode ^ txid.hashCode ^ feeSat.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -114,8 +110,7 @@ class ClaimTx {
           runtimeType == other.runtimeType &&
           txHex == other.txHex &&
           txid == other.txid &&
-          feeSat == other.feeSat &&
-          preimageSent == other.preimageSent;
+          feeSat == other.feeSat;
 }
 
 class ElectrumSettings {

@@ -1,20 +1,30 @@
 import 'package:drift/drift.dart';
+import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok, Result;
 
 import '../domain/entities/swap_failure.dart';
 import '../domain/entities/zero_conf_policy.dart';
-import '../domain/repositories/zero_conf_setting_repository.dart';
 import '../log.dart';
 import '../swap_diagnostic_category.dart';
 import 'db/boltz_swaps_database.dart'
     show BoltzSwapsDatabase, ZeroConfSettingsCompanion;
 
-class ZeroConfSettingRepositoryImpl implements ZeroConfSettingRepository {
+/// The user's zero-conf choice in the swaps database, kept apart for each
+/// environment.
+final class DriftZeroConfSettingRepository {
   final BoltzSwapsDatabase _database;
 
-  ZeroConfSettingRepositoryImpl(this._database);
+  DriftZeroConfSettingRepository(this._database);
 
-  @override
+  /// The choice the engine acts on: a store that cannot be read accepts
+  /// nothing unconfirmed, never the defaults.
+  Future<ZeroConfPolicy> readOrNone(NetworkEnv environment) async =>
+      switch (await read(environment)) {
+        Ok(:final value) => value,
+        Err() => ZeroConfPolicy.none,
+      };
+
+  @useResult
   Future<Result<ZeroConfPolicy, SwapsFailure>> read(
     NetworkEnv environment,
   ) async {
@@ -37,7 +47,7 @@ class ZeroConfSettingRepositoryImpl implements ZeroConfSettingRepository {
     }
   }
 
-  @override
+  @useResult
   Future<Result<void, SwapsFailure>> write(
     NetworkEnv environment,
     ZeroConfPolicy policy,

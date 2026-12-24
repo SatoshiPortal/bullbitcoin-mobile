@@ -89,16 +89,6 @@ pub(crate) fn claim_options(
         .with_claim_after_timeout(preimage_sent)
 }
 
-/// Reads a lockup verification as "is the lockup spent": only a confirmed
-/// spend says yes, and an error that says nothing about it stays an error.
-pub(crate) fn lockup_spent<T>(verified: Result<T, Error>) -> Result<bool, BoltzError> {
-    match verified {
-        Err(Error::LockupSpent) => Ok(true),
-        Ok(_) | Err(Error::LockupNotVisible | Error::LockupNotConfirmed) => Ok(false),
-        Err(e) => Err(e.into()),
-    }
-}
-
 pub(crate) fn refund_options(cooperative: bool) -> TransactionOptions {
     TransactionOptions::default().with_cooperative(cooperative)
 }
@@ -140,26 +130,25 @@ pub(crate) fn tx_hex(tx: &BtcLikeTransaction) -> String {
 /// Boltz, the same claim on the script path. A claim that started
 /// non-cooperative runs once.
 ///
-/// Returns the transaction and whether the preimage may have left the device:
-/// always for a signed claim, since Boltz co-signed with it or the witness
-/// carries it. An error from the script-path retry comes back as
-/// `PreimageSent` around it, so the caller still learns that the preimage
-/// went out.
+/// A signed claim always means the preimage may have left the device: Boltz
+/// co-signed with it or the witness carries it. An error from the
+/// script-path retry comes back as `PreimageSent` around it, so the caller
+/// still learns that the preimage went out.
 pub(crate) async fn claim_with_script_path_retry<F, Fut>(
     cooperative: bool,
     preimage_sent: bool,
     accept_zero_conf: bool,
     claim: F,
-) -> Result<(BtcLikeTransaction, bool), BoltzError>
+) -> Result<BtcLikeTransaction, BoltzError>
 where
     F: Fn(TransactionOptions) -> Fut,
     Fut: std::future::Future<Output = Result<BtcLikeTransaction, Error>>,
 {
     match claim(claim_options(cooperative, preimage_sent, accept_zero_conf)).await {
-        Ok(tx) => Ok((tx, true)),
+        Ok(tx) => Ok(tx),
         Err(Error::PreimageSent(_)) if cooperative => {
             match claim(claim_options(false, true, accept_zero_conf)).await {
-                Ok(tx) => Ok((tx, true)),
+                Ok(tx) => Ok(tx),
                 Err(retry) => Err(Error::PreimageSent(Box::new(retry)).into()),
             }
         }
@@ -207,33 +196,6 @@ mod tests {
         assert_eq!(txid(&tx), bitcoin.compute_txid().to_string());
     }
 
-    #[tokio::test]
-    async fn every_signed_claim_reports_the_preimage_sent() {
-        for cooperative in [true, false] {
-            let (_, preimage_sent) =
-                claim_with_script_path_retry(cooperative, false, false, |_| async {
-                    Ok(empty_tx())
-                })
-                .await
-                .unwrap();
-            assert!(preimage_sent);
-        }
-    }
-
-    #[test]
-    fn only_a_confirmed_spend_reads_as_a_spent_lockup() {
-        assert!(lockup_spent::<()>(Err(Error::LockupSpent)).unwrap());
-        assert!(!lockup_spent(Ok(())).unwrap());
-        assert!(!lockup_spent::<()>(Err(Error::LockupNotVisible)).unwrap());
-        assert!(!lockup_spent::<()>(Err(Error::LockupNotConfirmed)).unwrap());
-        assert_eq!(
-            lockup_spent::<()>(Err(Error::HTTP("down".into())))
-                .unwrap_err()
-                .kind,
-            "HTTP"
-        );
-    }
-
     #[test]
     fn an_unconfirmed_lockup_is_claimed_only_when_the_user_accepts_it() {
         let accepted = format!("{:?}", claim_options(true, false, true));
@@ -268,7 +230,7 @@ mod tests {
     #[tokio::test]
     async fn preimage_sent_retries_once_on_the_script_path() {
         let calls = AtomicUsize::new(0);
-        let (_, preimage_sent) = claim_with_script_path_retry(true, false, false, |options| {
+        claim_with_script_path_retry(true, false, false, |options| {
             let call = calls.fetch_add(1, Ordering::SeqCst);
             let cooperative = format!("{options:?}").contains("cooperative: true");
             async move {
@@ -281,7 +243,6 @@ mod tests {
         })
         .await
         .unwrap();
-        assert!(preimage_sent);
         assert_eq!(calls.load(Ordering::SeqCst), 2);
     }
 
