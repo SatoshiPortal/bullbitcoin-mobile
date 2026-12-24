@@ -1,13 +1,21 @@
 /// Presentational pages and shared copy.
 library;
 
-export 'src/bitbox_action_page.dart' show BitBoxActionPage;
-export 'src/ledger_action_page.dart' show LedgerActionPage;
-export 'src/show_psbt_page.dart' show ShowPsbtData, ShowPsbtPage;
-export 'src/signer_action_layout.dart'
+export 'src/show_psbt_page.dart'
+    show ShowPsbtPage, ShowPsbtQrBuilder, ShowPsbtQrCode;
+export 'src/bitbox_action_page.dart'
     show
-        SignerActionControl,
-        SignerActionCopy,
-        SignerActionStage,
-        SignerActionStatus,
-        SignerWalletTypeData;
+        BitBoxActionPage,
+        BitBoxOperation,
+        BitBoxOperationSuccessCopy,
+        BitBoxProblem,
+        BitBoxStage;
+export 'src/ledger_action_page.dart'
+    show
+        LedgerActionPage,
+        LedgerOperation,
+        LedgerProblem,
+        LedgerProblemCopy,
+        LedgerStage,
+        LedgerTransport;
+export 'generated/l10n/signers_localizations.dart';

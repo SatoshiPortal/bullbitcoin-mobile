@@ -81,6 +81,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullIdentifierSheet,
         BullListRow,
         BullMultiSegmented,
+        BullNotice,
+        BullPickerRow,
         BullQrCode,
         BullQrViewfinder,
         BullRefreshIndicator,
@@ -913,35 +915,157 @@ void main() {
     });
   }
 
-  testWidgets('signer fixture states can be selected without connecting', (
+  testWidgets('BitBox verify walks its registered stages from the page', (
     tester,
   ) async {
     const id = 'signers-bitbox-verify';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(BitBoxActionPage), findsOneWidget);
     expect(find.text('CONNECT YOUR BITBOX DEVICE'), findsOneWidget);
-    final start = tester.widget<BullButton>(find.byType(BullButton).first);
-    expect(start.label, 'Verify Address');
-    expect(start.disabled, isTrue);
+    expect(find.text('Scanning for Devices'), findsNothing);
 
-    // A busy phase animates its progress bar, so the frame never settles.
-    Future<void> settle() async {
-      await tester.pump();
+    await tester.tap(find.widgetWithText(BullButton, 'Verify Address'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Scanning for Devices'), findsOneWidget);
+    expect(_location(tester), '/bitbox-verify-address');
+    expect(tester.takeException(), isNull);
+
+    for (final (variant, text) in [
+      ('pairing', 'DEMO 0000'),
+      ('address-verification', 'Address to verify:'),
+      ('success', 'Address Verified Successfully'),
+    ]) {
+      await pumpVariant(tester, id, variant);
       await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(text), findsOneWidget, reason: variant);
     }
+  });
 
-    await tester.tap(find.text('Initial'));
+  testWidgets('a refused permission is left from the page and starts over', (
+    tester,
+  ) async {
+    const id = 'signers-bitbox-sign';
+    await pumpFrame(
+      tester,
+      frameOf(id)(entryOf(id)),
+      initialVariants: const {id: 'error-permission-denied'},
+    );
+    expect(find.text('Manage App Permissions'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'Start Signing'), findsNothing);
+
+    // Atlas simulates the user's return from system Settings.
+    await tester.tap(find.text('Manage App Permissions'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.widgetWithText(BullButton, 'Start Signing'), findsOneWidget);
+    expect(find.text('Manage App Permissions'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
+    expect(_location(tester), '/bitbox-sign-transaction');
+
+    await tester.tap(find.widgetWithText(BullButton, 'Start Signing'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Scanning for Devices'), findsOneWidget);
+  });
+
+  testWidgets('a failed BitBox scan restarts from Try Again', (tester) async {
+    const id = 'signers-bitbox-verify';
+    await pumpFrame(
+      tester,
+      frameOf(id)(entryOf(id)),
+      initialVariants: const {id: 'error'},
+    );
+    expect(find.text('Verify Address on BitBox Failed'), findsOneWidget);
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Verify Address on BitBox Failed'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'Verify Address'), findsOneWidget);
+  });
+
+  testWidgets('Ledger import selects the wallet type through the page', (
+    tester,
+  ) async {
+    const id = 'signers-ledger-import';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(LedgerActionPage), findsOneWidget);
+    BullPickerRow row(String title) =>
+        tester.widget<BullPickerRow>(find.widgetWithText(BullPickerRow, title));
+    expect(row('Segwit (BIP84)').selected, isTrue);
+    expect(row('Legacy (BIP44)').selected, isFalse);
+
+    await tester.tap(find.text('Legacy (BIP44)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Pairing code'));
-    await settle();
-    expect(find.text('DEMO 0000'), findsOneWidget);
-    expect(_location(tester), '/bitbox-verify-address');
+    expect(row('Legacy (BIP44)').selected, isTrue);
+    expect(row('Segwit (BIP84)').selected, isFalse);
 
-    await tester.tap(find.text('Pairing code').last);
-    await settle();
-    await tester.tap(find.text('Address verification'));
-    await settle();
+    await tester.tap(find.widgetWithText(BullButton, 'Start Import'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Scanning for Devices'), findsOneWidget);
+    expect(find.byType(BullPickerRow), findsNothing);
+    expect(_location(tester), '/ledger-import');
+  });
+
+  testWidgets('Ledger names its device and explains a blocked Bluetooth', (
+    tester,
+  ) async {
+    const id = 'signers-ledger-verify';
+    await pumpVariant(tester, id, 'connecting');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Connecting to Nano X'), findsOneWidget);
+
+    await pumpVariant(tester, id, 'processing');
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Address to verify:'), findsOneWidget);
-    expect(_location(tester), '/bitbox-verify-address');
+
+    await pumpVariant(tester, id, 'error-bluetooth-off');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(BullNotice), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
+
+    await tester.tap(find.text('Need Help?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ledger Troubleshooting'), findsOneWidget);
+  });
+
+  testWidgets('PSBT handoff frames a Coldcard Q with its QR, NFC and guide', (
+    tester,
+  ) async {
+    const id = 'signers-show-psbt';
+    final semantics = tester.ensureSemantics();
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    expect(find.byType(ShowPsbtPage), findsOneWidget);
+    expect(find.byType(BullQrCode), findsOneWidget);
+    expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
+    expect(find.text('Sign via NFC'), findsOneWidget);
+    expect(find.text('Instructions'), findsOneWidget);
+    expect(find.text("I'm done"), findsOneWidget);
+
+    for (final label in ['Sign via NFC', 'Instructions']) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+      expect(find.text('Not available in this preview'), findsOneWidget);
+      expect(_location(tester), '/show-psbt');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('PSBT handoff frames a QR signer without NFC', (tester) async {
+    const id = 'signers-show-psbt';
+    await pumpVariant(tester, id, 'jade');
+    expect(find.byType(BullQrCode), findsOneWidget);
+    expect(find.text('Sign via NFC'), findsNothing);
+    expect(find.text('Instructions'), findsOneWidget);
+
+    await pumpVariant(tester, id, 'no-device');
+    expect(find.byType(BullQrCode), findsNothing);
+    expect(find.text('Instructions'), findsNothing);
+    expect(find.text("I'm done"), findsOneWidget);
   });
 
   testWidgets('Ark settings links to the wallet and its receive page', (

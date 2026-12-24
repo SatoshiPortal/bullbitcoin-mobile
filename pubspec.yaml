@@ -124,6 +124,7 @@ dependencies:
   fees_pages: any
   label_editor_pages: any
   overview_pages: any
+  signers_pages: any
   scanning_pages: any
   send_pages: any
   silent_pages: any

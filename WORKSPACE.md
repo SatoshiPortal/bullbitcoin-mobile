@@ -412,6 +412,7 @@ flowchart TD
   pkg_bb_mobile --> pkg_send_pages
   pkg_bb_mobile --> pkg_settings_pages
   pkg_bb_mobile --> pkg_shortcuts_pages
+  pkg_bb_mobile --> pkg_signers_pages
   pkg_bb_mobile --> pkg_silent_pages
   pkg_bb_mobile --> pkg_transactions_pages
   pkg_bb_mobile --> pkg_views_pages
@@ -518,7 +519,7 @@ flowchart TD
 | [`send_pages`](features/send/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`settings_pages`](features/settings/pages/pubspec.yaml) | `bull_ui` | — |
 | [`shortcuts_pages`](features/shortcuts/pages/pubspec.yaml) | `bull_ui` | — |
-| [`signers_pages`](features/signers/pages/pubspec.yaml) | `bull_ui` | — |
+| [`signers_pages`](features/signers/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`silent_pages`](features/silent/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`swap_pages`](features/swap/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`transactions_pages`](features/transactions/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |

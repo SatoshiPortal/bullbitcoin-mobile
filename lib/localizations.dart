@@ -21,7 +21,7 @@ import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
 import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
-import 'package:signers/routes.dart' show SignersLocalizations;
+import 'package:signers_pages/signers_pages.dart' show SignersLocalizations;
 import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:material_ui/material_ui.dart';
