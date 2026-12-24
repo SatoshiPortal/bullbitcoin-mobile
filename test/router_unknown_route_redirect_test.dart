@@ -1,7 +1,7 @@
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/router.dart';
 import 'package:bull_exchange/bull_exchange.dart'
-    show ExchangeGuardedPaths, ExchangeRouteGuard;
+    show BullExchangeNavigation, ExchangeGuardedPaths, ExchangeRouteGuard;
 import 'package:bull_ui/app_theme.dart';
 import 'package:exchange/exchange.dart' show ExchangeAvailability;
 import 'package:flutter_test/flutter_test.dart';
@@ -70,10 +70,14 @@ void main() {
         ),
         GoRoute(path: '/buy', builder: (_, _) => const Text('BUY_SCREEN')),
         GoRoute(
-          path: '/exchange-auth',
+          path: BullExchangeNavigation.authPath,
           builder: (_, _) => const Text('EXCHANGE_AUTH'),
         ),
         GoRoute(path: '/valid', builder: (_, _) => const Text('VALID_SCREEN')),
+        GoRoute(
+          path: '/silent-trigger',
+          builder: (_, _) => const Text('SILENT_TRIGGER_SCREEN'),
+        ),
       ],
       errorBuilder: (context, state) {
         errorBuildCount++;
@@ -139,7 +143,8 @@ void main() {
       expect(find.text('WALLET_OVERVIEW'), findsOneWidget);
       expect(harness.router.state.uri.path, WalletRoute.walletHome.path);
 
-      await tester.binding.handlePopRoute();
+      expect(harness.router.canPop(), isFalse);
+      expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
 
       expect(harness.errorBuilds(), 0);
@@ -187,6 +192,8 @@ void main() {
 
     expect(harness.guardChecks(), 1);
     expect(find.text('BUY_SCREEN'), findsNothing);
+    expect(find.text('EXCHANGE_AUTH'), findsOneWidget);
+    expect(harness.errorBuilds(), 0);
   });
 
   testWidgets('valid routes and silent redirect remain unchanged', (
@@ -194,14 +201,20 @@ void main() {
   ) async {
     final harness = buildTestRouter(
       initialLocation: '/valid',
-      silentRedirect: (_, path) => path == '/silent-trigger' ? '/valid' : null,
+      silentRedirect: (_, path) =>
+          path == '/silent-trigger' ? WalletRoute.walletHome.path : null,
     );
     addTearDown(harness.router.dispose);
 
     await pumpRouterApp(tester, harness.router);
 
     expect(find.text('VALID_SCREEN'), findsOneWidget);
-    expect(harness.router.state.uri.path, '/valid');
+    harness.router.go('/silent-trigger');
+    await tester.pumpAndSettle();
+
+    expect(find.text('SILENT_TRIGGER_SCREEN'), findsNothing);
+    expect(find.text('WALLET_OVERVIEW'), findsOneWidget);
+    expect(harness.router.state.uri.path, WalletRoute.walletHome.path);
     expect(harness.errorBuilds(), 0);
   });
 
