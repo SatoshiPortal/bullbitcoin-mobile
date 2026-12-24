@@ -18,8 +18,4 @@ abstract interface class ShortcutsRepository {
   Future<Result<void, ShortcutsFailure>> save(ShortcutSelection selection);
   @useResult
   Future<Result<void, ShortcutsFailure>> reset();
-  @useResult
-  Future<Result<bool, ShortcutsFailure>> exchangePromptDismissed();
-  @useResult
-  Future<Result<void, ShortcutsFailure>> dismissExchangePrompt();
 }

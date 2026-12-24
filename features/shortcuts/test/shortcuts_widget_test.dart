@@ -1,6 +1,8 @@
 import 'customization_test.dart'
     show openEditor, localizations, semanticMove, homeValue;
 
+import 'dart:async';
+
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -19,6 +21,75 @@ import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'shortcuts_test.dart' show MemoryStorage;
 
 void main() {
+  testWidgets(
+    'a disabled Exchange leaves no shortcut, including in More and the editor',
+    (tester) async {
+      final storage = MemoryStorage()
+        ..value = '{"home":["history","exchange","transfer"],"more":[]}';
+      final entry = StreamController<bool>.broadcast();
+      final cubit = createShortcutsCubit(
+        storage: storage,
+        warning: (_) {},
+        exchangeVisible: Stream.value(false),
+        exchangeEntry: entry.stream,
+      );
+      addTearDown(entry.close);
+      addTearDown(cubit.close);
+      final invoked = <Shortcut>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: const [ShortcutsLocalizations.delegate],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ShortcutsRow(
+                cubit: cubit,
+                onAction: invoked.add,
+                onCustomize: () =>
+                    ShortcutsCustomizationSheet.show(context, cubit: cubit),
+              ),
+            ),
+          ),
+        ),
+      );
+      entry.add(false);
+      await tester.pumpAndSettle();
+      final exchange = find.byWidgetPredicate(
+        (widget) => widget is BullShortcut && widget.label == 'Exchange',
+      );
+      expect(exchange, findsNothing);
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      expect(find.text('Exchange'), findsNothing);
+      expect(find.text('Exchange is off'), findsNothing);
+      expect(find.bySemanticsLabel('Activate'), findsNothing);
+      expect(find.byTooltip('Dismiss'), findsNothing);
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ShortcutsCustomizationView), findsOne);
+      expect(find.byKey(const ValueKey('exchange')), findsNothing);
+      expect(find.text('Exchange'), findsNothing);
+      expect(find.bySemanticsLabel('Exchange'), findsNothing);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      entry.add(true);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<BullShortcut>(find.byType(BullShortcut))
+            .map((tile) => tile.label),
+        ['Activity', 'Exchange', 'Swap', 'More'],
+      );
+      expect(
+        storage.value,
+        '{"home":["history","exchange","transfer"],"more":[]}',
+      );
+      await tester.tap(exchange);
+      expect(invoked, [Shortcut.exchange]);
+    },
+  );
+
   for (final pinned in [false, true]) {
     testWidgets(
       'unread support messages show on ${pinned ? 'Support' : 'More'}',

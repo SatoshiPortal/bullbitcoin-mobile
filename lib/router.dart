@@ -26,7 +26,6 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeFeature,
         BullExchangeNavigation,
         BuyRoute,
-        ExchangeFailureL10n,
         ExchangeGuardedPaths,
         ExchangeSettingsHost,
         ExchangeSessionScope,
@@ -35,8 +34,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart'
     show BitcoinPriceFeature, HomeFiatBalance;
-import 'package:bull_ui/bull_ui.dart'
-    show BullBrandAssets, BullShareIdentifier, BullSnackBar;
+import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullShareIdentifier;
 import 'package:settings/settings.dart';
 import 'package:shortcuts/shortcuts.dart';
 import 'package:shortcuts/setup.dart';
@@ -273,6 +271,10 @@ class AppRouter {
     GoRoute(
       name: SettingsRoute.exchangeShortcuts.routeName,
       path: SettingsRoute.exchangeShortcuts.path,
+      redirect: (_, state) =>
+          locator<Exchange>().currentAccess is ExchangeAccessDisabled
+          ? state.namedLocation(SettingsRoute.shortcuts.routeName)
+          : null,
       pageBuilder: (_, state) => ShortcutsCustomizationSheetPage(
         key: state.pageKey,
         name: SettingsRoute.exchangeShortcuts.routeName,
@@ -311,32 +313,6 @@ class AppRouter {
       // Exchange home only: never offered on Wallet Home.
       case Shortcut.buy || Shortcut.sell:
         break;
-    }
-  }
-
-  static bool _activatingExchange = false;
-
-  static Future<void> _activateExchange(BuildContext context) async {
-    if (_activatingExchange) return;
-    _activatingExchange = true;
-    final Result<void, ExchangeFailure> result;
-    try {
-      result = await locator<Exchange>().enableAccess();
-    } finally {
-      _activatingExchange = false;
-    }
-    if (!context.mounted) return;
-    if (result case Err(:final failure)) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
-      return;
-    }
-    final signedIn = ExchangeAvailability.canManageAccount(
-      locator<Exchange>().currentAccess,
-    );
-    if (signedIn) {
-      context.pushNamed(BullExchangeNavigation.dashboardName);
-    } else {
-      context.goNamed(BullExchangeNavigation.authName);
     }
   }
 
@@ -553,8 +529,6 @@ class AppRouter {
               shortcuts: () => locator<ShortcutsFeature>().shortcuts,
               onShortcut: _openShortcut,
               onCustomizeShortcuts: customizeShortcuts,
-              exchangePrompt: () => locator<ShortcutsFeature>().exchangePrompt,
-              onActivateExchange: _activateExchange,
               watchUnreadSupportMessages:
                   ExchangeSessionScope.watchUnreadSupportMessages,
               networkWalletProvisioning:

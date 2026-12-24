@@ -61,7 +61,6 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
     this.badgeLabel,
     required this.onEdit,
     required this.onClose,
-    required this.footer,
   });
 
   final String title;
@@ -78,7 +77,6 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
   final String Function(int count)? badgeLabel;
   final VoidCallback onEdit;
   final VoidCallback onClose;
-  final Widget? footer;
 
   static Future<T?> show<T>({
     required BuildContext context,
@@ -90,17 +88,10 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
     title: title,
     close: BullSheetCloseAction(tooltip: closeLabel, onPressed: onClose),
     headerAction: BullTextLink(text: editLabel, bold: true, onTap: onEdit),
-    body: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    body: BullListGroup(
       children: [
-        BullListGroup(
-          children: [
-            for (final (i, action) in actions.indexed)
-              _row(context, action, i < captions.length ? captions[i] : null),
-          ],
-        ),
-        ?footer,
+        for (final (i, action) in actions.indexed)
+          _row(context, action, i < captions.length ? captions[i] : null),
       ],
     ),
   );

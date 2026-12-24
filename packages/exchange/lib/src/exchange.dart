@@ -56,7 +56,7 @@ import 'session/get_exchange_announcements_usecase.dart';
 import 'session/get_exchange_web_settings_usecase.dart';
 import 'session/update_exchange_preferences.dart';
 import 'domain/exchange_preferences_patch.dart';
-import 'session/watch_exchange_activation_offer.dart';
+import 'session/watch_exchange_wallet_shortcut.dart';
 import 'session/watch_exchange_notifications_usecase.dart';
 import 'session/watch_exchange_trading_visibility.dart';
 
@@ -718,18 +718,15 @@ final class Exchange {
     networkUnavailable: networkUnavailable,
   );
 
-  /// Whether the Exchange entry is available, or only the activation offer
-  /// when [onlyWhileOff] is true.
-  Stream<bool> watchActivationOffer({
+  /// Whether the Exchange shortcut can appear on Wallet Home.
+  Stream<bool> watchWalletShortcutVisibility({
     required ExchangePlatform platform,
     required bool Function() currentSuperuser,
     required Stream<bool> superuserChanges,
-    required bool onlyWhileOff,
-  }) => observeExchangeActivationOffer(
+  }) => observeExchangeWalletShortcut(
     platform: platform,
     currentSuperuser: currentSuperuser,
     superuserChanges: superuserChanges,
-    onlyWhileOff: onlyWhileOff,
     currentAccess: () => currentAccess,
     watchAccess: watchAccess,
     networkUnavailable: networkUnavailable,

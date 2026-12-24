@@ -1,16 +1,4 @@
 {
-  "exchangeOff": "Exchange is off",
-  "@exchangeOff": {
-    "description": "Exchange activation prompt in the More sheet."
-  },
-  "activate": "Activate",
-  "@activate": {
-    "description": "Exchange activation prompt in the More sheet."
-  },
-  "dismiss": "Dismiss",
-  "@dismiss": {
-    "description": "Exchange activation prompt in the More sheet."
-  },
   "pay": "Pay",
   "@pay": {},
   "transfer": "Swap",
