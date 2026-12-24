@@ -30,6 +30,7 @@ sealed class SyncFailure extends Failure {
     SyncSpendBlockedFailure() => 'spend_blocked',
     SyncProtectedInputsFailure() => 'protected_inputs',
     SyncInsufficientFundsFailure() => 'insufficient_funds',
+    SyncOutputBelowDustFailure() => 'output_below_dust',
     SyncNoSpendableInputsFailure() => 'no_spendable_inputs',
     SyncFeeRateTooLowFailure() => 'fee_rate_too_low',
     SyncConsolidationRequiredFailure() => 'consolidation_required',
@@ -158,6 +159,11 @@ final class SyncProtectedInputsFailure extends SyncSpendFailure {
 
 final class SyncInsufficientFundsFailure extends SyncSpendFailure {
   const SyncInsufficientFundsFailure();
+}
+
+/// A fixed Bitcoin output is below the minimum for its script.
+final class SyncOutputBelowDustFailure extends SyncSpendFailure {
+  const SyncOutputBelowDustFailure();
 }
 
 /// Every coin is excluded: frozen, reserved or excluded by the request.
