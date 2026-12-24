@@ -5,6 +5,8 @@ import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX, BullTopBar;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeLimitWaitingStatus;
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -244,7 +246,7 @@ void main() {
       matchesSemantics(label: labels.limitOrdersCreatedTitle, isHeader: true),
     );
     final left = tester.getTopLeft(title).dx;
-    expect(tester.getTopLeft(find.byType(LimitWaitingStatus)).dx, left);
+    expect(tester.getTopLeft(find.byType(ExchangeLimitWaitingStatus)).dx, left);
     expect(
       tester.getTopLeft(find.textContaining('index price reaches')).dx,
       left,

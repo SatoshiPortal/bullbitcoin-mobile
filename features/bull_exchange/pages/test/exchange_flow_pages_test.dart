@@ -1,0 +1,125 @@
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeLimitTargetPage,
+        ExchangeLocalizations,
+        ExchangeOrderAmountInput,
+        ExchangePayRecipientsPage,
+        ExchangeRecipientResults,
+        ExchangeRecipientTile,
+        ExchangeSecureFileUploadPage,
+        ExchangeUploadStatus;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  Future<void> mount(WidgetTester tester, Widget page) => tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: const [
+        ExchangeLocalizations.delegate,
+        ...bullUiLocalizationsDelegates,
+      ],
+      home: page,
+    ),
+  );
+
+  testWidgets('limit target keeps text editing in the visual page', (
+    tester,
+  ) async {
+    String? typed;
+    double? discount;
+    await mount(
+      tester,
+      ExchangeLimitTargetPage<String>(
+        currencyCode: 'CAD',
+        currency: 'CAD',
+        price: 90_000,
+        indexPrice: 100_000,
+        discount: 10,
+        choices: const [(value: 'CAD', label: 'CAD')],
+        onBack: () {},
+        onPriceTyped: (value) => typed = value,
+        onDiscountChanged: (value) => discount = value,
+      ),
+    );
+    final context = tester.element(
+      find.byType(ExchangeLimitTargetPage<String>),
+    );
+    final loc = ExchangeLocalizations.of(context);
+    await tester.enterText(find.byType(EditableText), '89500');
+    expect(typed, '89500');
+    await tester.tap(find.byTooltip(loc.limitOrdersDiscountMore));
+    expect(discount, 10.5);
+  });
+
+  testWidgets('synthetic amount stays read-only without a draft owner', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      const Scaffold(
+        body: ExchangeOrderAmountInput(
+          code: 'CAD',
+          decimals: 2,
+          initialText: '42',
+        ),
+      ),
+    );
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.readOnly, isTrue);
+    expect(field.controller.text, '42');
+  });
+
+  testWidgets('recipient body selects and its labeled action opens details', (
+    tester,
+  ) async {
+    final events = <String>[];
+    await mount(
+      tester,
+      ExchangePayRecipientsPage(
+        onBack: () {},
+        content: ExchangeRecipientResults(
+          count: 1,
+          itemBuilder: (context, _) => ExchangeRecipientTile(
+            flag: '🇨🇦',
+            name: 'Demo recipient',
+            details: '•••• 0042',
+            onTap: () => events.add('selected'),
+            onDetails: () => events.add('details'),
+          ),
+        ),
+      ),
+    );
+    final context = tester.element(find.byType(ExchangeRecipientTile));
+    final loc = ExchangeLocalizations.of(context);
+    await tester.tap(find.text('Demo recipient'));
+    await tester.tap(find.bySemanticsLabel(loc.recipientsShowDetails));
+    expect(events, ['selected', 'details']);
+  });
+
+  testWidgets('rejected upload offers a labeled reupload action', (
+    tester,
+  ) async {
+    var taps = 0;
+    await mount(
+      tester,
+      ExchangeSecureFileUploadPage(
+        status: ExchangeUploadStatus.rejected,
+        onBack: () {},
+        onUpload: () => taps++,
+      ),
+    );
+    final context = tester.element(find.byType(ExchangeSecureFileUploadPage));
+    final loc = ExchangeLocalizations.of(context);
+    expect(
+      find.text(loc.exchangeFileUploadStatusRejectedBadge),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.bySemanticsLabel(loc.exchangeFileUploadTapToReupload),
+    );
+    expect(taps, 1);
+  });
+}

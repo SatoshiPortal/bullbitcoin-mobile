@@ -1,7 +1,8 @@
-import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullSizes, BullThemeX, BullTypographyX;
 import 'package:material_ui/material_ui.dart';
+
+import '../generated/l10n/exchange_localizations.dart';
 
 /// A centered caption that accepts the terms ("By continuing you accept the
 /// terms."), with the terms word underlined; the whole line opens them.
@@ -18,7 +19,7 @@ class ExchangeAcceptTerms extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final link = context.loc.exchangeTermsLink;
+    final link = ExchangeLocalizations.of(context).exchangeTermsLink;
     final sentence = this.sentence(link);
     final at = sentence.indexOf(link);
     final style = context.bullType.caption.copyWith(

@@ -1,5 +1,3 @@
-import 'package:bull_exchange/src/widgets/exchange_no_balance.dart';
-
 import 'dart:async';
 
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
@@ -14,20 +12,22 @@ import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullDropdown,
         BullIcon,
         BullListRow,
         BullListRowDensity,
         BullNotice,
         BullNoticeTone,
-        BullPageShell,
-        BullPickerItem,
         BullShimmerLine,
         BullSpacing,
         BullSwitch,
         Gap;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountCaption, ExchangeAmountPage;
+    show
+        ExchangeAmountCaption,
+        ExchangeAmountPage,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole,
+        ExchangeUnfundedBuyPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:go_router/go_router.dart';
@@ -238,21 +238,23 @@ class _BuyEntryViewState extends State<BuyEntryView> {
   /// switches to its currency.
   Widget _paymentMethod(BuildContext context, AmountEditing editing) {
     final markets = amountMarkets(buyAmountPolicy, editing.context);
-    return BullDropdown<String>(
-      caption: context.loc.exchangePayWith,
-      sheetTitle: context.loc.exchangePayWith,
+    return ExchangeOrderBalanceChoice<String>(
+      role: ExchangeOrderBalanceRole.payWith,
       // The first row: no hairline above (prototype `.list`).
       topDivider: false,
       value: editing.draft.market.currency.code,
-      items: [
+      choices: [
         for (final market in markets)
-          BullPickerItem(
+          (
             value: market.currency.code,
             label: exchangeBalanceLabel(
               context,
               market.currency.code,
               editing.context.balanceOf(market.currency),
             ),
+            subtitle: null,
+            leading: null,
+            dividerBefore: false,
           ),
       ],
       onChanged: (code) {
@@ -270,13 +272,12 @@ class _BuyEntryViewState extends State<BuyEntryView> {
     final selected = entry.selectedWallet;
     final destination = entry.destination;
     return [
-      BullDropdown<String?>(
-        caption: context.loc.exchangeSendTo,
-        sheetTitle: context.loc.exchangeSendBitcoinTo,
+      ExchangeOrderBalanceChoice<String?>(
+        role: ExchangeOrderBalanceRole.sendTo,
         value: selected?.walletId,
-        items: [
+        choices: [
           for (final wallet in wallets)
-            BullPickerItem<String?>(
+            (
               value: wallet.walletId,
               label: wallet.displayLabel(context),
               subtitle: buyPayoutMethodLabel(
@@ -284,10 +285,12 @@ class _BuyEntryViewState extends State<BuyEntryView> {
                 isLiquid: wallet.rail == BtcNetwork.liquid,
               ),
               leading: ExchangeRailIcon(wallet.rail),
+              dividerBefore: false,
             ),
-          BullPickerItem<String?>(
+          (
             value: null,
             label: context.loc.buyConfirmExternalWallet,
+            subtitle: null,
             leading: const BullIcon(Icons.content_paste),
             dividerBefore: true,
           ),
@@ -333,19 +336,12 @@ class _NoFundedBalance extends StatelessWidget {
   final void Function(BuyFlowEvent event) onEvent;
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: context.loc.exchangeBuyTitle,
+  Widget build(BuildContext context) => ExchangeUnfundedBuyPage(
     onBack: () => onEvent(const BuyBackPressed()),
-    body: const SizedBox.shrink(),
-    footer: ExchangeNoBalance(
-      title: context.loc.buyInputInsufficientBalance,
-      message: context.loc.buyInputInsufficientBalanceMessage,
-      fundLabel: context.loc.buyInputFundAccount,
-      onFund: () => unawaited(
-        context
-            .push<void>(FundExchangeRoute.fundExchange.path)
-            .then((_) => onEvent(const BuyFundingReturned())),
-      ),
+    onFund: () => unawaited(
+      context
+          .push<void>(FundExchangeRoute.fundExchange.path)
+          .then((_) => onEvent(const BuyFundingReturned())),
     ),
   );
 }

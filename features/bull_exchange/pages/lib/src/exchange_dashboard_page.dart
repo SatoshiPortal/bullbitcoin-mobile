@@ -8,10 +8,8 @@ import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:overview_pages/overview_pages.dart' show WalletDetailAmountText;
 
 class ExchangeDashboardPage extends StatelessWidget {
-  final String depositButton;
-  final String withdrawButton;
   final Widget top;
-  final Widget announcements;
+  final Widget? announcements;
 
   /// Notices above the rows: failures and verification.
   final List<Widget> notices;
@@ -25,10 +23,8 @@ class ExchangeDashboardPage extends StatelessWidget {
   final VoidCallback onOpenSettings;
 
   const ExchangeDashboardPage({
-    required this.depositButton,
-    required this.withdrawButton,
     required this.top,
-    required this.announcements,
+    this.announcements,
     this.notices = const [],
     required this.rows,
     required this.onRefresh,
@@ -44,6 +40,7 @@ class ExchangeDashboardPage extends StatelessWidget {
       BullRefreshLineAnchor(builder: (line) => _buildDashboard(context, line));
 
   Widget _buildDashboard(BuildContext context, Widget line) {
+    final loc = ExchangeLocalizations.of(context);
     return Stack(
       children: [
         BullPullableBody(
@@ -61,7 +58,7 @@ class ExchangeDashboardPage extends StatelessWidget {
                   children: [
                     // The wallet home's gap under its shortcuts card.
                     const Gap(13),
-                    announcements,
+                    ?announcements,
                     for (final notice in notices) ...[
                       notice,
                       const Gap(BullSpacing.sm),
@@ -82,8 +79,8 @@ class ExchangeDashboardPage extends StatelessWidget {
                 vertical: 16.0,
               ),
               child: BullReceiveSendButtons(
-                receiveLabel: depositButton,
-                sendLabel: withdrawButton,
+                receiveLabel: loc.exchangeHomeDepositButton,
+                sendLabel: loc.exchangeHomeWithdrawButton,
                 onReceive: onDeposit,
                 onSend: onWithdraw,
                 sendIcon: Icons.arrow_upward,
@@ -147,9 +144,6 @@ class ExchangeDashboardPage extends StatelessWidget {
 /// balance over the patterned backdrop, the other currencies under it, and
 /// the shortcuts straddling the bottom edge.
 class ExchangeDashboardTop extends StatelessWidget {
-  /// The tracked label above the balance ("Exchange balance").
-  final String label;
-
   /// The main balance before display formatting.
   final double amount;
 
@@ -161,7 +155,6 @@ class ExchangeDashboardTop extends StatelessWidget {
   final Widget actions;
 
   const ExchangeDashboardTop({
-    required this.label,
     required this.amount,
     required this.currencyCode,
     this.others = const [],
@@ -230,7 +223,8 @@ class ExchangeDashboardTop extends StatelessWidget {
           children: [
             const Gap(_labelTopSpacing),
             Text(
-              label.toUpperCase(),
+              ExchangeLocalizations.of(context).exchangeHomeBalanceLabel
+                  .toUpperCase(),
               style: context.bullType.sectionLabel.copyWith(color: muted),
             ),
             const Gap(6),

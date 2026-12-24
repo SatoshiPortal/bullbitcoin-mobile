@@ -1,5 +1,5 @@
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAccountInfoPage;
+    show ExchangeAccountInfoPage, ExchangeVerificationLevel;
 
 import '../../exchange_l10n.dart';
 import '../domain/entities/account_info.dart';
@@ -34,25 +34,27 @@ class _AccountInfoViewState extends State<AccountInfoView> {
     final loc = context.loc;
     final signedOut = state.failure is ExchangeSettingsNotAuthenticatedFailure;
     return ExchangeAccountInfoPage(
-      title: loc.exchangeAccountInfoTitle,
       loading: state.isLoading,
       error: signedOut
           ? loc.exchangeSettingsSignedOut
           : state.failure?.toTranslated(context) ??
                 loc.exchangeAccountInfoLoadErrorMessage,
-      retryLabel: loc.retry,
-      copyLabel: loc.copyDialogButton,
       onRetry: signedOut
           ? null
           : context.read<AccountInfoCubit>().loadAccountInfo,
       onBack: () => context.pop(),
-      fields: [
-        if (info != null) ...[
-          (
-            label: loc.exchangeAccountInfoUserNumberLabel,
-            value: info.userNumber.toString(),
-            tone: null,
-            onCopy: () {
+      info: info == null
+          ? null
+          : (
+              userNumber: info.userNumber.toString(),
+              verification: exchangeVerification(info.verificationLevel),
+              email: info.email,
+              firstName: info.firstName,
+              lastName: info.lastName,
+            ),
+      onCopy: info == null
+          ? null
+          : () {
               Clipboard.setData(
                 ClipboardData(text: info.userNumber.toString()),
               );
@@ -61,56 +63,15 @@ class _AccountInfoViewState extends State<AccountInfoView> {
                 message: loc.exchangeAccountInfoUserNumberCopiedMessage,
               );
             },
-          ),
-          (
-            label: loc.exchangeAccountInfoVerificationLevelLabel,
-            value: _verificationLevelLabel(context, info.verificationLevel),
-            tone: exchangeVerificationTone(info.verificationLevel),
-            onCopy: null,
-          ),
-          (
-            label: loc.exchangeAccountInfoEmailLabel,
-            value: info.email,
-            tone: null,
-            onCopy: null,
-          ),
-          (
-            label: loc.exchangeAccountInfoFirstNameLabel,
-            value: info.firstName,
-            tone: null,
-            onCopy: null,
-          ),
-          (
-            label: loc.exchangeAccountInfoLastNameLabel,
-            value: info.lastName,
-            tone: null,
-            onCopy: null,
-          ),
-        ],
-      ],
     );
   }
-
-  String _verificationLevelLabel(
-    BuildContext context,
-    VerificationLevel level,
-  ) => switch (level) {
-    VerificationLevel.identityVerified =>
-      context.loc.exchangeAccountInfoVerificationIdentityVerified,
-    VerificationLevel.light =>
-      context.loc.exchangeAccountInfoVerificationLightVerification,
-    VerificationLevel.limited =>
-      context.loc.exchangeAccountInfoVerificationLimitedVerification,
-    VerificationLevel.notVerified =>
-      context.loc.exchangeAccountInfoVerificationNotVerified,
-  };
 }
 
-/// How a verification level reads at a glance; shared with the account page.
-BullStatusTone exchangeVerificationTone(VerificationLevel level) =>
+ExchangeVerificationLevel exchangeVerification(VerificationLevel level) =>
     switch (level) {
-      VerificationLevel.identityVerified => BullStatusTone.success,
-      VerificationLevel.light ||
-      VerificationLevel.limited => BullStatusTone.warning,
-      VerificationLevel.notVerified => BullStatusTone.neutral,
+      VerificationLevel.identityVerified =>
+        ExchangeVerificationLevel.identityVerified,
+      VerificationLevel.light => ExchangeVerificationLevel.light,
+      VerificationLevel.limited => ExchangeVerificationLevel.limited,
+      VerificationLevel.notVerified => ExchangeVerificationLevel.notVerified,
     };

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFieldAction,
@@ -13,6 +12,8 @@ import 'package:bull_ui/bull_ui.dart'
         Gap;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../generated/l10n/exchange_localizations.dart';
 
 /// One detail to copy into the user's bank (prototype `ex-sepa`): its step
 /// [number], what it is, its value and Copy.
@@ -93,7 +94,8 @@ class FundExchangeDetail extends StatelessWidget {
                     unawaited(Clipboard.setData(ClipboardData(text: value)));
                     BullSnackBar.show(
                       context,
-                      message: context.loc.copiedToClipboard,
+                      message: ExchangeLocalizations.of(context)
+                          .copiedToClipboard,
                     );
                   },
           ),

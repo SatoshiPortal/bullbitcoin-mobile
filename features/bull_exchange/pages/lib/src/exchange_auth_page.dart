@@ -1,79 +1,76 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/exchange_localizations.dart';
 import 'exchange_failure_panel.dart';
 
 class ExchangeAuthPage extends StatelessWidget {
   final bool busy;
   final Widget? content;
   final String? error;
-  final String? retryLabel;
   final VoidCallback? onExit;
   final VoidCallback? onRetry;
-  final ({String title, String message, String retryLabel})? _unavailable;
+  final bool _unavailable;
 
   const ExchangeAuthPage.loading({super.key})
     : busy = true,
       content = null,
       error = null,
-      retryLabel = null,
       onExit = null,
       onRetry = null,
-      _unavailable = null;
+      _unavailable = false;
 
   const ExchangeAuthPage.failure({
-    required String this.error,
-    required String this.retryLabel,
+    this.error,
     required this.onExit,
     required this.onRetry,
     super.key,
   }) : busy = false,
        content = null,
-       _unavailable = null;
+       _unavailable = false;
 
   const ExchangeAuthPage.browsing({required this.content, super.key})
     : busy = false,
       error = null,
-      retryLabel = null,
       onExit = null,
       onRetry = null,
-      _unavailable = null;
+      _unavailable = false;
 
   const ExchangeAuthPage.unavailable({
-    required String title,
-    required String message,
-    required String retryLabel,
     required this.onExit,
     required this.onRetry,
     super.key,
-  }) : _unavailable = (title: title, message: message, retryLabel: retryLabel),
+  }) : _unavailable = true,
        busy = false,
        content = null,
-       error = null,
-       retryLabel = null;
+       error = null;
 
   @override
   Widget build(BuildContext context) {
-    if (_unavailable case final unavailable?) {
+    final loc = ExchangeLocalizations.of(context);
+    if (_unavailable) {
       return BullScaffold(
         body: SafeArea(
           child: Column(
             children: [
-              BullTopBar(title: unavailable.title, onBack: onExit),
+              BullTopBar(
+                title: loc.exchangeAccessSettingsTitle,
+                onBack: onExit,
+              ),
               Padding(
                 padding: const EdgeInsets.all(BullSpacing.page),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      unavailable.message,
+                      loc.exchangeTradingUnavailable,
                       style: context.bullType.body.copyWith(
                         color: context.bull.textMuted,
                       ),
                     ),
                     const Gap(BullSpacing.md),
                     BullButton.primary(
-                      label: unavailable.retryLabel,
+                      label: loc.exchangeTradingRetry,
                       uppercase: true,
                       onPressed: onRetry,
                     ),
@@ -92,12 +89,12 @@ class ExchangeAuthPage extends StatelessWidget {
           children: [
             BullFadingLinearProgress(trigger: busy),
             Expanded(
-              child: switch ((error, retryLabel)) {
-                (final message?, final retry?) => ExchangeFailurePanel(
-                  message: message,
-                  retryLabel: retry,
+              child: switch (onRetry) {
+                final retry? => ExchangeFailurePanel(
+                  message: error ?? loc.oopsSomethingWentWrong,
+                  retryLabel: loc.retry,
                   onClose: onExit,
-                  onRetry: onRetry,
+                  onRetry: retry,
                 ),
                 _ => content ?? const SizedBox.shrink(),
               },
@@ -111,34 +108,49 @@ class ExchangeAuthPage extends StatelessWidget {
 
 /// Presents the login failure; the caller owns dismissal and retry.
 abstract final class ExchangeAuthLoginFailureDialog {
+  static Future<bool?> show(
+    BuildContext context, {
+    String? message,
+    bool useRootNavigator = true,
+  }) => BullDialog.show<bool>(
+    context: context,
+    useRootNavigator: useRootNavigator,
+    builder: (dialogContext) => build(
+      dialogContext,
+      message: message,
+      onAcknowledge: () => Navigator.of(dialogContext).pop(false),
+      onRetry: () => Navigator.of(dialogContext).pop(true),
+    ),
+  );
+
   // BullDialog must receive the AlertDialog directly to preserve its chrome.
   static AlertDialog build(
     BuildContext context, {
-    required String title,
-    required String message,
-    required String acknowledgeLabel,
-    required String retryLabel,
+    String? message,
     required VoidCallback onAcknowledge,
     required VoidCallback onRetry,
-  }) => AlertDialog(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(context.bullShapes.sheet),
-    ),
-    title: Text(title),
-    content: Text(message),
-    actions: [
-      BullButton.secondary(
-        label: acknowledgeLabel,
-        onPressed: onAcknowledge,
-        size: BullButtonSize.small,
-        compact: true,
+  }) {
+    final loc = ExchangeLocalizations.of(context);
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.bullShapes.sheet),
       ),
-      BullButton.secondary(
-        label: retryLabel,
-        onPressed: onRetry,
-        size: BullButtonSize.small,
-        compact: true,
-      ),
-    ],
-  );
+      title: Text(loc.exchangeAuthLoginFailedTitle),
+      content: Text(message ?? loc.exchangeAuthLoginFailedMessage),
+      actions: [
+        BullButton.secondary(
+          label: loc.exchangeAuthLoginFailedOkButton,
+          onPressed: onAcknowledge,
+          size: BullButtonSize.small,
+          compact: true,
+        ),
+        BullButton.secondary(
+          label: loc.retry,
+          onPressed: onRetry,
+          size: BullButtonSize.small,
+          compact: true,
+        ),
+      ],
+    );
+  }
 }

@@ -24,13 +24,13 @@ final class ExchangeLandingData {
 /// The signed-out exchange (`x-landing`) on the brand launch layout, without
 /// the app's exit policy or authentication route.
 class ExchangeLandingPage extends StatelessWidget {
-  final ExchangeLandingData data;
+  final ExchangeLandingData? data;
   final VoidCallback onSignIn;
   final VoidCallback onCreateAccount;
   final VoidCallback onExit;
 
   const ExchangeLandingPage({
-    required this.data,
+    this.data,
     required this.onSignIn,
     required this.onCreateAccount,
     required this.onExit,
@@ -40,30 +40,31 @@ class ExchangeLandingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = ExchangeLocalizations.of(context);
+    final data = this.data;
     return BullLaunchShell(
       logo: _LaunchBack(onExit: onExit),
-      headline: data.headline,
+      headline: data?.headline ?? loc.exchangeLandingHeadline,
       headlineSize: BullLaunchHeadlineSize.large,
-      subline: Text(data.subline),
+      subline: Text(data?.subline ?? loc.exchangeLandingSubline),
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BullButton.primary(
-            label: data.signInLabel,
+            label: data?.signInLabel ?? loc.exchangeLandingSignIn,
             uppercase: true,
             onPressed: onSignIn,
           ),
           const Gap(BullSpacing.sm),
           BullButton.onDark(
-            label: ExchangeLocalizations.of(context)
-                .exchangeLandingCreateAccount,
+            label: loc.exchangeLandingCreateAccount,
             uppercase: true,
             onPressed: onCreateAccount,
           ),
           const Gap(BullSpacing.sm),
           Text(
-            data.disclaimer,
+            data?.disclaimer ?? loc.exchangeLandingDisclaimerLegal,
             textAlign: TextAlign.center,
             style: context.bullType.caption.copyWith(
               color: colors.onPrimaryFixed.withValues(alpha: 0.65),

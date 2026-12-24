@@ -8,7 +8,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX;
 import 'package:material_ui/material_ui.dart';
 
-/// Field Manual chat composer (prototype `.composer`): attach, the message
+/// Chat composer (prototype `.composer`): attach, the message
 /// field and a red send button on a paper bar under a hairline.
 class SupportChatComposer extends StatelessWidget {
   const SupportChatComposer({

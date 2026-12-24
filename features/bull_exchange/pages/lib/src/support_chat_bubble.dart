@@ -2,7 +2,7 @@ import 'package:bull_ui/bull_ui.dart'
     show BullShapesX, BullSpacing, BullThemeX, BullTypographyX, Gap;
 import 'package:material_ui/material_ui.dart';
 
-/// Field Manual chat bubble colours (prototype `.bub`): the user's messages
+/// Chat bubble colours (prototype `.bub`): the user's messages
 /// are ink blocks, support replies are cards with a hairline.
 final class SupportChatBubbleColors {
   final Color background;
@@ -213,6 +213,7 @@ class SupportChatAttachmentChip extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: InkWell(
         onTap: enabled ? onTap : null,

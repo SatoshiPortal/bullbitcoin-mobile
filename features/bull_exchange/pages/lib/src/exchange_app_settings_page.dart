@@ -1,16 +1,11 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 
+import '../generated/l10n/exchange_localizations.dart';
+
 typedef ExchangePreferenceOption = ({String value, String label});
 
 class ExchangeAppSettingsPage extends StatelessWidget {
-  final String settingsAppSettingsTitle;
-  final String preferredLanguageLabel;
-  final String defaultCurrencyLabel;
-  final String validationWarning;
-  final String saveButton;
-  final String emailNotificationsLabel;
-  final String emailNotificationsDescription;
   final bool loading;
   final bool saving;
   final bool hasUnsetValues;
@@ -20,7 +15,6 @@ class ExchangeAppSettingsPage extends StatelessWidget {
   final String? saveError;
   final String? loadError;
   final bool showEditor;
-  final String retryLabel;
   final VoidCallback? onRetry;
   final VoidCallback onBack;
   final ValueChanged<String> onLanguage;
@@ -31,13 +25,6 @@ class ExchangeAppSettingsPage extends StatelessWidget {
   final List<ExchangePreferenceOption> currencies;
 
   const ExchangeAppSettingsPage({
-    required this.settingsAppSettingsTitle,
-    required this.preferredLanguageLabel,
-    required this.defaultCurrencyLabel,
-    required this.validationWarning,
-    required this.saveButton,
-    required this.emailNotificationsLabel,
-    required this.emailNotificationsDescription,
     this.loading = false,
     this.saving = false,
     this.hasUnsetValues = false,
@@ -47,7 +34,6 @@ class ExchangeAppSettingsPage extends StatelessWidget {
     this.saveError,
     this.loadError,
     this.showEditor = true,
-    required this.retryLabel,
     this.onRetry,
     required this.onBack,
     required this.onLanguage,
@@ -61,10 +47,13 @@ class ExchangeAppSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
     final colors = context.bull;
-    final problem = hasUnsetValues ? validationWarning : saveError;
+    final problem = hasUnsetValues
+        ? loc.exchangeAppSettingsValidationWarning
+        : saveError;
     return BullPageShell(
-      title: settingsAppSettingsTitle,
+      title: loc.settingsAppSettingsTitle,
       onBack: onBack,
       progress: BullFadingLinearProgress(trigger: loading),
       body: showEditor ? _editor(context) : _loadProblem(context),
@@ -87,7 +76,7 @@ class ExchangeAppSettingsPage extends StatelessWidget {
                   const Gap(BullSpacing.sm),
                 ],
                 BullButton.primary(
-                  label: saveButton,
+                  label: loc.exchangeAppSettingsSaveButton,
                   uppercase: true,
                   onPressed: (saving || hasUnsetValues) ? null : onSave,
                 ),
@@ -112,7 +101,10 @@ class ExchangeAppSettingsPage extends StatelessWidget {
         ),
         if (onRetry case final retry?) ...[
           const Gap(BullSpacing.md),
-          BullButton.secondary(label: retryLabel, onPressed: retry),
+          BullButton.secondary(
+            label: ExchangeLocalizations.of(context).retry,
+            onPressed: retry,
+          ),
         ],
       ],
     ],
@@ -120,35 +112,38 @@ class ExchangeAppSettingsPage extends StatelessWidget {
 
   /// The app settings' rows: the value on the right, picked in the same
   /// sheet ([showSettingsPickerSheet]).
-  Widget _editor(BuildContext context) => BullListGroup(
-    children: [
-      _picker(
-        context,
-        Icons.payments_outlined,
-        defaultCurrencyLabel,
-        currency,
-        currencies,
-        onCurrency,
-      ),
-      _picker(
-        context,
-        Icons.language,
-        preferredLanguageLabel,
-        language,
-        languages,
-        onLanguage,
-      ),
-      MergeSemantics(
-        child: BullListRow(
-          icon: Icons.mail_outline,
-          title: emailNotificationsLabel,
-          subtitle: emailNotificationsDescription,
-          density: BullListRowDensity.tall,
-          trailing: BullSwitch(value: emailEnabled, onChanged: onEmail),
+  Widget _editor(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return BullListGroup(
+      children: [
+        _picker(
+          context,
+          Icons.payments_outlined,
+          loc.exchangeAppSettingsDefaultCurrencyLabel,
+          currency,
+          currencies,
+          onCurrency,
         ),
-      ),
-    ],
-  );
+        _picker(
+          context,
+          Icons.language,
+          loc.exchangeAppSettingsPreferredLanguageLabel,
+          language,
+          languages,
+          onLanguage,
+        ),
+        MergeSemantics(
+          child: BullListRow(
+            icon: Icons.mail_outline,
+            title: loc.exchangeAppSettingsEmailNotificationsLabel,
+            subtitle: loc.exchangeAppSettingsEmailNotificationsDescription,
+            density: BullListRowDensity.tall,
+            trailing: BullSwitch(value: emailEnabled, onChanged: onEmail),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _picker(
     BuildContext context,

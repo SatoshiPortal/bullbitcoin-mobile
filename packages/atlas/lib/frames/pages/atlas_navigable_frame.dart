@@ -24,7 +24,8 @@ import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
 import 'package:onboarding_pages/onboarding_pages.dart'
     show OnboardingLocalizations;
-import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletHomeScaffold;
 import 'package:recoverbull_pages/recoverbull_pages.dart'
     show RecoverBullLocalizations;
 import 'package:scanning_pages/scanning_pages.dart' show ScanningLocalizations;
@@ -158,9 +159,11 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
     ];
   }
 
-  static Widget _exchangeShell(String id, Widget child) => id == 'exchange-kyc'
-      ? Scaffold(extendBodyBehindAppBar: true, body: child)
-      : child;
+  static Widget _exchangeShell(String id, Widget child) => switch (id) {
+    'exchange-dashboard' => WalletHomeScaffold(appBar: null, body: child),
+    'exchange-kyc' => Scaffold(extendBodyBehindAppBar: true, body: child),
+    _ => child,
+  };
 
   /// The other framed pages, so a link inside the phone can reach them.
   ///

@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/exchange_localizations.dart';
+
 /// A named figure with an optional caption, such as one currency's volume
 /// with its trade count, or one biller's total.
 typedef ExchangeStatRow = ({String label, String? caption, String value});
@@ -13,33 +15,15 @@ typedef ExchangeStatisticsData = ({
   List<ExchangeStatRow> billers,
 });
 
-typedef ExchangeStatisticsCopy = ({
-  String buySellRatioDesc,
-  String buy,
-  String sell,
-  String buyVolumeDesc,
-  String sellVolumeDesc,
-  String totalVolume,
-  String billerStats,
-});
-
 class ExchangeStatisticsPage extends StatelessWidget {
-  final String title;
-  final String retry;
-  final String noData;
   final ExchangeStatisticsData? data;
-  final ExchangeStatisticsCopy copy;
   final bool loading;
   final String? error;
   final VoidCallback onBack;
   final VoidCallback onRetry;
 
   const ExchangeStatisticsPage({
-    required this.title,
-    required this.retry,
-    required this.noData,
     this.data,
-    required this.copy,
     this.loading = false,
     this.error,
     required this.onBack,
@@ -49,13 +33,14 @@ class ExchangeStatisticsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BullPageShell(
-    title: title,
+    title: ExchangeLocalizations.of(context).exchangeStatisticsTitle,
     onBack: onBack,
     progress: BullFadingLinearProgress(trigger: loading),
     body: _content(context),
   );
 
   Widget _content(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
     final colors = context.bull;
     final type = context.bullType;
     if (loading && data == null) return const SizedBox.shrink();
@@ -73,7 +58,7 @@ class ExchangeStatisticsPage extends StatelessWidget {
             ),
           ),
           const Gap(BullSpacing.md),
-          BullButton.secondary(label: retry, onPressed: onRetry),
+          BullButton.secondary(label: loc.retry, onPressed: onRetry),
         ],
       );
     }
@@ -82,7 +67,7 @@ class ExchangeStatisticsPage extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: BullSpacing.lg),
         child: Text(
-          noData,
+          loc.exchangeStatisticsNoData,
           textAlign: TextAlign.center,
           style: type.body.copyWith(color: colors.textMuted),
         ),
@@ -103,22 +88,22 @@ class ExchangeStatisticsPage extends StatelessWidget {
                 style: type.bigAmount.copyWith(color: colors.text),
               ),
               Text(
-                copy.buySellRatioDesc,
+                loc.exchangeStatisticsBuySellRatioDesc,
                 style: type.body.copyWith(color: colors.textMuted),
               ),
             ],
           ),
         ),
         const Gap(BullSpacing.md),
-        _OrderStats(state: state, copy: copy),
+        _OrderStats(state: state),
         if (state.total.isNotEmpty) ...[
           const Gap(BullSpacing.lg),
-          BullSectionHeader(title: copy.totalVolume),
+          BullSectionHeader(title: loc.exchangeStatisticsTotalVolume),
           _StatList(rows: state.total),
         ],
         if (state.billers.isNotEmpty) ...[
           const Gap(BullSpacing.lg),
-          BullSectionHeader(title: copy.billerStats),
+          BullSectionHeader(title: loc.exchangeStatisticsBillerStats),
           _StatList(rows: state.billers),
         ],
         const Gap(BullSpacing.lg),
@@ -130,9 +115,7 @@ class ExchangeStatisticsPage extends StatelessWidget {
 /// Buy and sell figures behind one switch, as the prototype's tabs.
 final class _OrderStats extends StatefulWidget {
   final ExchangeStatisticsData state;
-  final ExchangeStatisticsCopy copy;
-
-  const _OrderStats({required this.state, required this.copy});
+  const _OrderStats({required this.state});
 
   @override
   State<_OrderStats> createState() => _OrderStatsState();
@@ -143,21 +126,25 @@ final class _OrderStatsState extends State<_OrderStats> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = widget.copy;
+    final loc = ExchangeLocalizations.of(context);
+    final buy = loc.exchangeBuyTitle;
+    final sell = loc.exchangeSellTitle;
     final rows = _sell ? widget.state.sell : widget.state.buy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BullTabs(
-          items: [copy.buy, copy.sell],
-          selected: _sell ? copy.sell : copy.buy,
-          onSelected: (value) => setState(() => _sell = value == copy.sell),
+          items: [buy, sell],
+          selected: _sell ? sell : buy,
+          onSelected: (value) => setState(() => _sell = value == sell),
         ),
         const Gap(BullSpacing.sm),
         if (rows.isNotEmpty) _StatList(rows: rows),
         const Gap(BullSpacing.xs),
         Text(
-          _sell ? copy.sellVolumeDesc : copy.buyVolumeDesc,
+          _sell
+              ? loc.exchangeStatisticsSellVolumeDesc
+              : loc.exchangeStatisticsBuyVolumeDesc,
           style: context.bullType.caption.copyWith(
             color: context.bull.textMuted,
           ),

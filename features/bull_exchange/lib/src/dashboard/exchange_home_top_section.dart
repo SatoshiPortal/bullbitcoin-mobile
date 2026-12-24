@@ -5,8 +5,6 @@ import 'package:exchange/exchange.dart' show UserBalance;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../exchange_l10n.dart';
-
 class ExchangeHomeTopSection extends StatelessWidget {
   const ExchangeHomeTopSection({
     required this.actions,
@@ -36,7 +34,6 @@ class ExchangeHomeTopSection extends StatelessWidget {
     ];
     final whole = NumberFormat('#,##0');
     return ExchangeDashboardTop(
-      label: context.loc.exchangeHomeBalanceLabel,
       amount: main?.amount ?? 0,
       currencyCode: main?.currencyCode ?? currency ?? '',
       others: [

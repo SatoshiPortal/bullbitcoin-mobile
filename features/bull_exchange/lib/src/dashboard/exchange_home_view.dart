@@ -103,8 +103,6 @@ class ExchangeHomeView extends StatelessWidget {
     final isFundingRestricted = summary.isFundingRestricted;
 
     return ExchangeDashboardPage(
-      depositButton: context.loc.exchangeHomeDepositButton,
-      withdrawButton: context.loc.exchangeHomeWithdrawButton,
       onRefresh: () async {
         onHomeRefresh();
         await refreshAccount();

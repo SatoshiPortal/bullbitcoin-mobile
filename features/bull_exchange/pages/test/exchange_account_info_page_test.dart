@@ -1,5 +1,8 @@
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAccountInfoPage, ExchangeLocalizations;
+    show
+        ExchangeAccountInfoPage,
+        ExchangeLocalizations,
+        ExchangeVerificationLevel;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,24 +23,15 @@ void main() {
           ],
           theme: ThemeData(extensions: testBullExtensions),
           home: ExchangeAccountInfoPage(
-            title: 'Account information',
-            retryLabel: 'Retry',
-            copyLabel: 'Copy',
             onBack: () {},
-            fields: [
-              (
-                label: 'User number',
-                value: '•••• 0042',
-                tone: null,
-                onCopy: () => copies++,
-              ),
-              (
-                label: 'Verification',
-                value: 'Identity verified',
-                tone: BullStatusTone.success,
-                onCopy: null,
-              ),
-            ],
+            onCopy: () => copies++,
+            info: (
+              userNumber: '•••• 0042',
+              verification: ExchangeVerificationLevel.identityVerified,
+              email: 'demo@example.invalid',
+              firstName: 'Demo',
+              lastName: 'Account',
+            ),
           ),
         ),
       );

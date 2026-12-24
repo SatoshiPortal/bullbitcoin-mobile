@@ -13,12 +13,6 @@ class ExchangeReferralsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeReferralsPage(
-      title: 'Referral Codes',
-      joinMissionTitle: 'Join the mission',
-      contactSupportMessage:
-          'Contact support to learn about our referral program',
-      applyToJoinMessage: 'Apply to join the program here',
-      missionLink: 'bullbitcoin.com/mission',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
       onMission: () {},
     ),

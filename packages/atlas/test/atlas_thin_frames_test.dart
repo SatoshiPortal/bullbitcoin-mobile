@@ -80,19 +80,6 @@ const Set<String> _ignoredUsageArguments = {'key'};
 ///   screen the app never ships.
 typedef _Violation = (String file, String symbol, String rule);
 
-/// The original composition debt under `lib/frames/pages/`. The expanded
-/// debt list is stored as TSV so it can be reviewed independently of the guard.
-///
-/// This baseline may only shrink:
-/// - Adding a new private visual widget, direct layout/drawing widget, `Bull*`
-///   composition or atlas-only bull_ui constructor/argument fails the test.
-/// - Removing an existing violation also fails until its entry is deleted from
-///   this set.
-const Set<_Violation> _allowedViolations = {
-  ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
-  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
-};
-
 void main() {
   test('checked fixtures reject local simulation and rendered copy', () {
     expect(
@@ -260,7 +247,8 @@ class AtlasOnlyCard {
       }
     }
 
-    final extraDebtFile = File(
+    // The baseline can only shrink; new and obsolete violations both fail.
+    final debtFile = File(
       p.join(
         framesDir.parent.parent.path,
         'test',
@@ -268,8 +256,8 @@ class AtlasOnlyCard {
         'atlas_frame_debt.tsv',
       ),
     );
-    final extraDebt = <_Violation>{
-      for (final line in extraDebtFile.readAsLinesSync())
+    final allowed = <_Violation>{
+      for (final line in debtFile.readAsLinesSync())
         if (line.isNotEmpty && !line.startsWith('#'))
           switch (line.split('\t')) {
             [final file, final symbol, final rule] => (file, symbol, rule),
@@ -278,7 +266,6 @@ class AtlasOnlyCard {
             ),
           },
     };
-    final allowed = {..._allowedViolations, ...extraDebt};
     expect(
       allowed.where((v) => p.posix.basename(v.$1).startsWith('send_')),
       isEmpty,

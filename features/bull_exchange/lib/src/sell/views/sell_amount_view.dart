@@ -4,10 +4,13 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/exchange_amount_text.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullDropdown, BullPickerItem;
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountCaption, ExchangeAmountPage;
+    show
+        ExchangeAmountCaption,
+        ExchangeAmountPage,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,19 +150,21 @@ class _SellAmountViewState extends State<SellAmountView> {
   /// Get paid in (prototype `ex-sell-to`): the balance the sale credits.
   Widget _currency(BuildContext context, AmountEditing editing) {
     final markets = amountMarkets(sellAmountPolicy, editing.context);
-    return BullDropdown<String>(
-      caption: context.loc.exchangeGetPaidIn,
-      sheetTitle: context.loc.exchangeGetPaidIn,
+    return ExchangeOrderBalanceChoice<String>(
+      role: ExchangeOrderBalanceRole.receiveIn,
       value: editing.draft.market.currency.code,
-      items: [
+      choices: [
         for (final market in markets)
-          BullPickerItem(
+          (
             value: market.currency.code,
             label: exchangeBalanceLabel(
               context,
               market.currency.code,
               editing.context.balanceOf(market.currency),
             ),
+            subtitle: null,
+            leading: null,
+            dividerBefore: false,
           ),
       ],
       onChanged: (code) {
@@ -190,24 +195,26 @@ class _SellAmountViewState extends State<SellAmountView> {
       for (final MapEntry(:key, value: source) in sources.entries)
         if (source case PayinFromExternal(:final rail)) (key: key, rail: rail),
     ];
-    return BullDropdown<String>(
-      caption: context.loc.exchangeSellFrom,
-      sheetTitle: context.loc.exchangeSellFrom,
+    return ExchangeOrderBalanceChoice<String>(
+      role: ExchangeOrderBalanceRole.from,
       // The first row: no hairline above (prototype `.list`).
       topDivider: false,
       value: sources.containsKey(selected) ? selected : null,
       hint: context.loc.sellWhichWalletQuestion,
-      items: [
+      choices: [
         for (final wallet in wallets)
-          BullPickerItem(
+          (
             value: _keyOf(wallet.source),
             label: _walletName(context, wallet),
+            subtitle: null,
             leading: ExchangeRailIcon(wallet.rail),
+            dividerBefore: false,
           ),
         for (final (index, (:key, :rail)) in externals.indexed)
-          BullPickerItem(
+          (
             value: key,
             label: context.loc.sellFromExternalWallet(_railName(context, rail)),
+            subtitle: null,
             leading: ExchangeRailIcon(rail),
             // Another wallet pays the order's address.
             dividerBefore: index == 0 && wallets.isNotEmpty,

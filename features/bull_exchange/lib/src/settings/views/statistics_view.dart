@@ -48,9 +48,6 @@ class _StatisticsViewState extends State<StatisticsView> {
         ),
     ];
     return ExchangeStatisticsPage(
-      title: context.loc.exchangeStatisticsTitle,
-      retry: context.loc.retry,
-      noData: context.loc.exchangeStatisticsNoData,
       onBack: () => context.pop(),
       onRetry: cubit.loadStatistics,
       loading: state.isLoading,
@@ -78,15 +75,6 @@ class _StatisticsViewState extends State<StatisticsView> {
                   ),
               ],
             ),
-      copy: (
-        buySellRatioDesc: loc.exchangeStatisticsBuySellRatioDesc,
-        buy: loc.exchangeBuyTitle,
-        sell: loc.exchangeSellTitle,
-        buyVolumeDesc: loc.exchangeStatisticsBuyVolumeDesc,
-        sellVolumeDesc: loc.exchangeStatisticsSellVolumeDesc,
-        totalVolume: loc.exchangeStatisticsTotalVolume,
-        billerStats: loc.exchangeStatisticsBillerStats,
-      ),
     );
   }
 }

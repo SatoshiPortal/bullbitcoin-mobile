@@ -7,7 +7,8 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeDashboardPage,
         ExchangeDashboardToggleTile,
         ExchangeDashboardTop,
-        ExchangeLimitOrdersRow;
+        ExchangeLimitOrdersRow,
+        ExchangeLocalizations;
 import 'package:shortcuts_pages/shortcuts_pages.dart' show WalletShortcutsCard;
 import 'package:bull_ui/bull_ui.dart' show BullIcons;
 import 'package:material_ui/material_ui.dart';
@@ -20,22 +21,27 @@ class ExchangeDashboardFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (context) => Scaffold(
-      body: ExchangeDashboardPage(
-        depositButton: 'Deposit',
-        withdrawButton: 'Withdraw',
-
+    builder: (context) {
+      final loc = ExchangeLocalizations.of(context);
+      return ExchangeDashboardPage(
         top: ExchangeDashboardTop(
-          label: 'Exchange balance',
           amount: 120504.84,
           currencyCode: 'CAD',
           others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
           actions: WalletShortcutsCard(
             actions: [
-              for (final (label, icon) in const [
-                ('Buy', BullIcons.currencyBitcoin),
-                ('Sell', BullIcons.paymentsOutlined),
-                ('Pay', BullIcons.receiptLong),
+              for (final (label, icon, route) in [
+                (
+                  loc.exchangeBuyTitle,
+                  BullIcons.currencyBitcoin,
+                  'exchange-buy',
+                ),
+                (
+                  loc.exchangeSellTitle,
+                  BullIcons.paymentsOutlined,
+                  'exchange-sell',
+                ),
+                (loc.payTitle, BullIcons.receiptLong, 'exchange-pay'),
               ])
                 (
                   label: label,
@@ -43,7 +49,7 @@ class ExchangeDashboardFrame extends StatelessWidget {
                   icon: icon,
                   disabled: false,
                   badgeCount: 0,
-                  onPressed: () {},
+                  onPressed: () => AtlasLink.open(context, route),
                 ),
             ],
             showMore: true,
@@ -55,35 +61,34 @@ class ExchangeDashboardFrame extends StatelessWidget {
         ),
         rows: [
           ExchangeDashboardToggleTile(
-            label: 'Recurring buy',
+            label: loc.exchangeRecurringBuyTitle,
             icon: Icons.repeat,
             value: false,
             onChanged: (_) => AtlasLink.open(context, 'exchange-dca'),
           ),
           ExchangeDashboardToggleTile(
-            label: 'Auto-buy',
+            label: loc.autoBuyTitle,
             icon: Icons.bolt,
-            caption: 'Buys each time you deposit',
+            caption: loc.autoBuyHomeCaption,
             value: false,
             onChanged: (_) => AtlasLink.open(context, 'exchange-auto-buy'),
           ),
           ExchangeLimitOrdersRow(
-            title: 'Limit orders',
-            caption: 'None open',
+            title: loc.limitOrdersTitle,
+            caption: loc.limitOrdersNoneOpen,
             onTap: () => AtlasLink.open(context, 'exchange-limit-create'),
           ),
         ],
-        announcements: const SizedBox.shrink(),
         onRefresh: simulateAtlasRefresh,
-        onDeposit: () {},
-        onWithdraw: () {},
+        onDeposit: () => AtlasLink.open(context, 'exchange-fund'),
+        onWithdraw: () => AtlasLink.open(context, 'exchange-withdraw'),
         onExit: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
         onOpenSettings: () => AtlasLink.open(
           context,
           'settings-hub',
           queryParameters: const {'accountReady': 'true'},
         ),
-      ),
-    ),
+      );
+    },
   );
 }
