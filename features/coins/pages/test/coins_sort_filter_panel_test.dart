@@ -1,8 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:coins_pages/coins_pages.dart' show CoinsSortFilterPanel;
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:bull_ui/testing.dart';
+import 'package:coins_pages/coins_pages.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets(
@@ -12,30 +11,19 @@ void main() {
       await tester.pumpWidget(
         wrapWithTheme(
           CoinsSortFilterPanel(
-            copy: (
-              title: 'Sort and filter',
-              sort: 'Sort',
-              sorts: const ['Newest', 'Oldest'],
-              keychain: 'Keychain',
-              keychains: const ['All', 'External'],
-              frozen: 'Status',
-              frozenStates: const ['All', 'Frozen'],
-              labels: 'Labels',
-              reset: 'Reset',
-              apply: 'Apply',
-            ),
             showKeychain: false,
             selection: (sort: 0, keychain: 0, frozen: 0, labels: const {'KYC'}),
             allLabels: const {'KYC'},
             onReset: () {},
             onApply: (_) {},
           ),
+          localizationsDelegates: const [CoinsLocalizations.delegate],
         ),
       );
 
       expect(
         find.ancestor(
-          of: find.text('Sort and filter'),
+          of: find.text('Sort & Filter'),
           matching: find.byWidgetPredicate(
             (w) => w is Semantics && w.properties.header == true,
           ),

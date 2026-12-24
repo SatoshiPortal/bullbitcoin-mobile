@@ -1,10 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/coins_localizations.dart';
+
 typedef CoinsSelectionActionsData = ({
-  String send,
-  String sweep,
-  String freeze,
-  String unfreeze,
   bool canSpend,
   bool canFreeze,
   bool canUnfreeze,
@@ -31,30 +29,31 @@ class CoinsSelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = CoinsLocalizations.of(context);
     return BullSelectionActionBar(
       actions: [
         if (data.canUnfreeze)
           BullButton.secondary(
-            label: data.unfreeze,
+            label: loc.coinsUnfreeze,
             uppercase: true,
             compact: true,
             onPressed: onUnfreeze,
           )
         else
           BullButton.secondary(
-            label: data.freeze,
+            label: loc.coinsFreeze,
             uppercase: true,
             compact: true,
             onPressed: data.canFreeze ? onFreeze : null,
           ),
         BullButton.secondary(
-          label: data.sweep,
+          label: loc.coinsSweep,
           uppercase: true,
           compact: true,
           onPressed: data.canSpend ? onSweep : null,
         ),
         BullButton.ink(
-          label: data.send,
+          label: loc.sendTitle,
           uppercase: true,
           compact: true,
           onPressed: data.canSpend ? onSend : null,

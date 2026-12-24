@@ -1,17 +1,12 @@
 {
-  "@@locale": "it",
-  "sendSelectedUtxosInsufficient": "Gli UTXO selezionate non coprono l'importo richiesto",
-  "addressCardCopiedMessage": "Indirizzo copiato negli appunti",
-  "selectAmountTitle": "Seleziona l'importo",
-  "closeDialogButton": "Chiudi",
-  "sendTitle": "Invia",
-  "cancel": "Annulla",
-  "typeLabel": "Tipo: ",
-  "addressLabel": "Indirizzo: ",
-  "oopsSomethingWentWrong": "Ops! Qualcosa non va",
-  "doneButton": "Fatto",
-  "coreWalletTransactionStatusConfirmed": "Confermato",
-  "amountRequestedLabel": "Quantità richiesta: {amount}",
+  "@@locale": "fi",
+  "addressCardCopiedMessage": "Osoite kopioitu leikepöydälle",
+  "sendTitle": "Lähetä",
+  "sendSelectedUtxosInsufficient": "Valitut UTXO:t eivät kata vaadittua määrää",
+  "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
+  "doneButton": "Valmis",
+  "selectAmountTitle": "Valitse määrä",
+  "amountRequestedLabel": "Pyydetty määrä: {amount}",
   "@amountRequestedLabel": {
     "placeholders": {
       "amount": {
@@ -19,11 +14,16 @@
       }
     }
   },
-  "coinsTitle": "Monete",
+  "addressLabel": "Osoite: ",
+  "typeLabel": "Tyyppi: ",
+  "closeDialogButton": "Sulje",
+  "cancel": "Peruuta",
+  "coreWalletTransactionStatusConfirmed": "Vahvistettu",
+  "coinsTitle": "Kolikot",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 moneta} other{{count} monete}}",
+  "coinsSummaryCoinsCount": "{count, plural, =1{1 kolikko} other{{count} kolikkoa}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -32,23 +32,23 @@
       }
     }
   },
-  "coinsFrozen": "Congelate",
+  "coinsFrozen": "Jäädytetty",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Disponibile",
+  "coinsSpendable": "Käytettävissä",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Nessuna congelata",
+  "coinsNoneFrozen": "Ei jäädytettyjä",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Ordina e filtra",
+  "coinsSortFilter": "Lajittele ja suodata",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} di {total} mostrate",
+  "coinsShownOf": "{visible}/{total} näkyvissä",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -60,7 +60,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 output non speso} other{{count} output non spesi}}",
+  "coinsUnspentOutputsCount": "{count, plural, =1{1 käyttämätön ulostulo} other{{count} käyttämätöntä ulostuloa}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -69,72 +69,72 @@
       }
     }
   },
-  "coinsClearAll": "Cancella tutto",
+  "coinsClearAll": "Tyhjennä kaikki",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Ordina",
-  "coinsSortAmountDesc": "Più grande",
+  "coinsSort": "Lajittelu",
+  "coinsSortAmountDesc": "Suurimmat",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Più piccolo",
+  "coinsSortAmountAsc": "Pienimmät",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Più recente",
+  "coinsSortDateNew": "Uusimmat",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Più vecchio",
+  "coinsSortDateOld": "Vanhimmat",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Keychain",
+  "coinsKeychain": "Avainketju",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Tutte",
+  "coinsKeychainAll": "Kaikki",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Ricezione",
+  "coinsKeychainReceive": "Vastaanota",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Resto",
+  "coinsKeychainChange": "Vaihtoraha",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Stato",
+  "coinsFrozenStatus": "Tila",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Tutte",
+  "coinsFrozenStatusAll": "Kaikki",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Congelate",
+  "coinsFrozenStatusFrozen": "Jäädytetyt",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Scongelate",
+  "coinsFrozenStatusUnfrozen": "Jäädyttämättömät",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Etichette",
+  "coinsLabels": "Tunnisteet",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Reimposta",
+  "coinsReset": "Nollaa",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Applica",
+  "coinsApply": "Käytä",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 selezionata} other{{count} selezionate}}",
+  "coinsSelectedCount": "{count, plural, =1{{count} valittu} other{{count} valittua}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -143,23 +143,23 @@
       }
     }
   },
-  "coinsSelectAll": "Seleziona tutto",
+  "coinsSelectAll": "Valitse kaikki",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Congela",
+  "coinsFreeze": "Jäädytä",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Scongela",
+  "coinsUnfreeze": "Vapauta",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Annulla",
+  "coinsUndo": "Kumoa",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{Congelare 1 moneta?} other{Congelare {count} monete?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, =1{Jäädytetäänkö 1 kolikko?} other{Jäädytetäänkö {count} kolikkoa?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -168,15 +168,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Le monete congelate non vengono usate quando invii. Scongelale quando vuoi.",
+  "coinsFreezeConfirmBody": "Jäädytettyjä kolikoita ei käytetä lähetettäessä. Vapauta ne milloin tahansa.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Congelare queste monete ti lascerà senza saldo disponibile.",
+  "coinsFreezeZeroWarning": "Näiden kolikoiden jäädyttäminen jättää sinut ilman käytettävissä olevaa saldoa.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 moneta congelata · esclusa dalla spesa} other{{count} monete congelate · escluse dalla spesa}}",
+  "coinsFrozenToast": "{count, plural, =1{1 kolikko jäädytetty · jätetty käytön ulkopuolelle} other{{count} kolikkoa jäädytetty · jätetty käytön ulkopuolelle}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -185,7 +185,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 moneta scongelata} other{{count} monete scongelate}}",
+  "coinsUnfrozenToast": "{count, plural, =1{1 kolikko vapautettu} other{{count} kolikkoa vapautettu}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -194,7 +194,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{1 conf} other{{count} conf}}",
+  "coinsConfsCount": "{count, plural, =1{1 vahv.} other{{count} vahv.}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -203,51 +203,51 @@
       }
     }
   },
-  "coinsPending": "In sospeso",
+  "coinsPending": "Odottaa",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Ancora nessuna moneta",
+  "coinsEmptyTitle": "Ei vielä kolikoita",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Le monete appariranno qui non appena riceverai dei bitcoin.",
+  "coinsEmptyBody": "Kolikot näkyvät täällä, kun vastaanotat bitcoinia.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Nessuna moneta corrispondente",
+  "coinsFilteredEmptyTitle": "Ei osumia",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Cancella filtri",
+  "coinsClearFilters": "Tyhjennä suodattimet",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Riprova",
+  "coinsErrorRetry": "Yritä uudelleen",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Tocca le monete per selezionarle, poi scegli un'azione",
+  "coinsSelectHint": "Valitse kolikot napauttamalla ja valitse sitten toiminto",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Impossibile caricare le tue monete. Trascina per aggiornare e riprovare.",
+  "coinsErrorLoadFailed": "Kolikoiden lataaminen epäonnistui. Päivitä vetämällä ja yritä uudelleen.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Impossibile congelare le monete selezionate. Riprova.",
+  "coinsErrorFreezeFailed": "Valittujen kolikoiden jäädyttäminen epäonnistui. Yritä uudelleen.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Impossibile scongelare le monete selezionate. Riprova.",
+  "coinsErrorUnfreezeFailed": "Valittujen kolikoiden vapauttaminen epäonnistui. Yritä uudelleen.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Qualcosa è andato storto. Riprova.",
+  "coinsErrorUnexpected": "Jotain meni pieleen. Yritä uudelleen.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} congelati",
+  "walletCoinsEntryFrozen": "{amount} jäädytetty",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -256,5 +256,9 @@
       }
     }
   },
-  "coinsSelectCoins": "Seleziona monete"
+  "coinsSelectCoins": "Valitse kolikot",
+  "coinsClose": "Sulje",
+  "coinsCancel": "Peruuta",
+  "coinsAddressCopied": "Osoite kopioitu leikepöydälle",
+  "coinsStatusConfirmed": "Vahvistettu"
 }

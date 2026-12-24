@@ -1,16 +1,16 @@
 {
-  "@@locale": "de",
-  "sendSelectedUtxosInsufficient": "Die ausgewählten UTXOs erreichen den erforderlichen Betrag nicht.",
-  "addressCardCopiedMessage": "Adresse in Zwischenablage kopiert",
-  "selectAmountTitle": "Betrag auswählen",
-  "closeDialogButton": "Schließen",
-  "sendTitle": "Senden",
-  "typeLabel": "Typ:",
-  "addressLabel": "Adresse: ",
-  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
-  "doneButton": "Fertig",
-  "coreWalletTransactionStatusConfirmed": "Bestätigt",
-  "amountRequestedLabel": "Betrag beantragt: {amount}",
+  "@@locale": "uk",
+  "coreWalletTransactionStatusConfirmed": "Підтвердження",
+  "sendTitle": "Відправити",
+  "addressCardCopiedMessage": "Адреса копіюється на буфер",
+  "sendSelectedUtxosInsufficient": "Вибраний utxos не покриває необхідну кількість",
+  "selectAmountTitle": "Оберіть розмір",
+  "closeDialogButton": "Закрити",
+  "typeLabel": "Тип: ",
+  "addressLabel": "Адреса: ",
+  "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
+  "doneButton": "Сонце",
+  "amountRequestedLabel": "{amount}",
   "@amountRequestedLabel": {
     "placeholders": {
       "amount": {
@@ -18,12 +18,11 @@
       }
     }
   },
-  "cancel": "Abbrechen",
-  "coinsTitle": "Coins",
+  "coinsTitle": "Монети",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 Coin} other{{count} Coins}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} монета} few{{count} монети} many{{count} монет} other{{count} монети}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -32,23 +31,23 @@
       }
     }
   },
-  "coinsFrozen": "Eingefroren",
+  "coinsFrozen": "Заморожено",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Verfügbar",
+  "coinsSpendable": "Доступно для витрат",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Nichts eingefroren",
+  "coinsNoneFrozen": "Нічого не заморожено",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Sortieren & Filtern",
+  "coinsSortFilter": "Сортування та фільтр",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} von {total} angezeigt",
+  "coinsShownOf": "Показано {visible} з {total}",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -60,7 +59,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 nicht ausgegebener Output} other{{count} nicht ausgegebene Outputs}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} невитрачений вихід} few{{count} невитрачені виходи} many{{count} невитрачених виходів} other{{count} невитрачених виходів}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -69,72 +68,72 @@
       }
     }
   },
-  "coinsClearAll": "Alle löschen",
+  "coinsClearAll": "Очистити все",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Sortieren",
-  "coinsSortAmountDesc": "Größte",
+  "coinsSort": "Сортування",
+  "coinsSortAmountDesc": "Більші",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Kleinste",
+  "coinsSortAmountAsc": "Менші",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Neueste",
+  "coinsSortDateNew": "Нові",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Älteste",
+  "coinsSortDateOld": "Старі",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Schlüsselbund",
+  "coinsKeychain": "Ланцюжок ключів",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Alle",
+  "coinsKeychainAll": "Усі",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Empfangen",
+  "coinsKeychainReceive": "Отримання",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Wechselgeld",
+  "coinsKeychainChange": "Решта",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Status",
+  "coinsFrozenStatus": "Статус",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Alle",
+  "coinsFrozenStatusAll": "Усі",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Eingefroren",
+  "coinsFrozenStatusFrozen": "Заморожені",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Nicht eingefroren",
+  "coinsFrozenStatusUnfrozen": "Незаморожені",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Bezeichnungen",
+  "coinsLabels": "Мітки",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Zurücksetzen",
+  "coinsReset": "Скинути",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Anwenden",
+  "coinsApply": "Застосувати",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 ausgewählt} other{{count} ausgewählt}}",
+  "coinsSelectedCount": "{count, plural, one{Вибрано {count}} few{Вибрано {count}} many{Вибрано {count}} other{Вибрано {count}}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -143,23 +142,23 @@
       }
     }
   },
-  "coinsSelectAll": "Alle auswählen",
+  "coinsSelectAll": "Вибрати все",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Einfrieren",
+  "coinsFreeze": "Заморозити",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Freigeben",
+  "coinsUnfreeze": "Розморозити",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Rückgängig",
+  "coinsUndo": "Скасувати",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{1 Coin einfrieren?} other{{count} Coins einfrieren?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Заморозити {count} монету?} few{Заморозити {count} монети?} many{Заморозити {count} монет?} other{Заморозити {count} монети?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -168,15 +167,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Eingefrorene Coins werden beim Senden nicht verwendet. Du kannst sie jederzeit freigeben.",
+  "coinsFreezeConfirmBody": "Заморожені монети не використовуються під час надсилання. Розморозьте їх будь-коли.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Das Einfrieren dieser Coins lässt dich ohne verfügbares Guthaben zurück.",
+  "coinsFreezeZeroWarning": "Заморожування цих монет залишить вас без доступного для витрат балансу.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 Coin eingefroren · von Ausgaben ausgeschlossen} other{{count} Coins eingefroren · von Ausgaben ausgeschlossen}}",
+  "coinsFrozenToast": "{count, plural, one{{count} монету заморожено · виключено з витрачання} few{{count} монети заморожено · виключено з витрачання} many{{count} монет заморожено · виключено з витрачання} other{{count} монети заморожено · виключено з витрачання}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -185,7 +184,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 Coin freigegeben} other{{count} Coins freigegeben}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} монету розморожено} few{{count} монети розморожено} many{{count} монет розморожено} other{{count} монети розморожено}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -194,7 +193,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{1 Best.} other{{count} Best.}}",
+  "coinsConfsCount": "{count, plural, one{{count} підтвердження} few{{count} підтвердження} many{{count} підтверджень} other{{count} підтвердження}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -203,51 +202,51 @@
       }
     }
   },
-  "coinsPending": "Ausstehend",
+  "coinsPending": "В очікуванні",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Noch keine Coins",
+  "coinsEmptyTitle": "Поки що немає монет",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Coins erscheinen hier, sobald du Bitcoin empfängst.",
+  "coinsEmptyBody": "Монети зʼявляться тут, щойно ви отримаєте біткоїн.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Keine passenden Coins",
+  "coinsFilteredEmptyTitle": "Немає відповідних монет",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Filter löschen",
+  "coinsClearFilters": "Очистити фільтри",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Erneut versuchen",
+  "coinsErrorRetry": "Повторити",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Tippe auf Coins, um sie auszuwählen, und wähle dann eine Aktion",
+  "coinsSelectHint": "Торкніться монет, щоб вибрати їх, потім виберіть дію",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Deine Coins konnten nicht geladen werden. Zum Aktualisieren ziehen, um es erneut zu versuchen.",
+  "coinsErrorLoadFailed": "Не вдалося завантажити ваші монети. Потягніть, щоб оновити та спробувати знову.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Die ausgewählten Coins konnten nicht eingefroren werden. Bitte versuch es erneut.",
+  "coinsErrorFreezeFailed": "Не вдалося заморозити вибрані монети. Будь ласка, спробуйте ще раз.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Die ausgewählten Coins konnten nicht aufgetaut werden. Bitte versuch es erneut.",
+  "coinsErrorUnfreezeFailed": "Не вдалося розморозити вибрані монети. Будь ласка, спробуйте ще раз.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
+  "coinsErrorUnexpected": "Щось пішло не так. Будь ласка, спробуйте ще раз.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} eingefroren",
+  "walletCoinsEntryFrozen": "{amount} заморожено",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -256,5 +255,8 @@
       }
     }
   },
-  "coinsSelectCoins": "Wähle Coins."
+  "coinsSelectCoins": "Виберіть монети",
+  "coinsClose": "Закрити",
+  "coinsAddressCopied": "Адреса копіюється на буфер",
+  "coinsStatusConfirmed": "Підтвердження"
 }

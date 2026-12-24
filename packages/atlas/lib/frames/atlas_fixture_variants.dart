@@ -1,3 +1,5 @@
+import 'package:atlas/frames/pages/coins_frame.dart'
+    show coinsVariantLabel, coinsVariantOf;
 import 'package:material_ui/material_ui.dart';
 
 /// Fixture controls belong to the viewer, outside the simulated phone.
@@ -68,6 +70,43 @@ abstract final class AtlasFixtureVariants {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
       'minimum': 'Minimum amount',
+    },
+    // The coins ticked, then the sort and the filters: each combination is a
+    // variant, spelled as `coinsVariantId` does. The menu lists the common
+    // ones; any other combination is reached from the page itself.
+    'accounts-coins': {
+      'ready': 'Coins',
+      'coins:pick=sample-savings': 'Savings coin selected',
+      'coins:pick=sample-change': 'Change coin selected',
+      'coins:pick=sample-reserve': 'Reserve coin selected',
+      'coins:pick=sample-change+sample-savings': 'Savings and change selected',
+      'coins:pick=sample-reserve+sample-savings':
+          'Savings and reserve selected',
+      'coins:pick=sample-change+sample-reserve+sample-savings':
+          'All coins selected',
+      'coins:pick=sample-cold': 'Cold storage coin selected',
+      'coins:pick=sample-liquid': 'Liquid coin selected',
+      'coins:pick=sample-imported': 'Imported coin selected',
+      'coins:sort=1': 'Smallest first',
+      'coins:sort=2': 'Newest first',
+      'coins:sort=3': 'Oldest first',
+      'coins:keychain=1': 'Receive coins',
+      'coins:keychain=2': 'Change coins',
+      'coins:frozen=1': 'Unfrozen coins',
+      'coins:frozen=2': 'Frozen coins',
+      'coins:keychain=1;frozen=1': 'Receive and unfrozen',
+      'coins:keychain=1;frozen=2': 'Receive and frozen',
+      'coins:keychain=2;frozen=1': 'Change and unfrozen',
+      'coins:keychain=2;frozen=2': 'Change and frozen',
+      'coins:sort=1;keychain=1': 'Smallest first, receive',
+      'coins:labels=Savings': 'Savings label',
+      'coins:labels=Change': 'Change label',
+      'coins:labels=Reserve': 'Reserve label',
+      'coins:labels=Reserve+Savings': 'Reserve and savings labels',
+      'coins:keychain=2;labels=Savings': 'Change and savings label',
+      'empty': 'No coins',
+      'loading': 'Loading',
+      'error': 'Error',
     },
     'receive-bitcoin': _receiveOnchain,
     'receive-liquid': _receiveOnchain,
@@ -153,8 +192,23 @@ abstract final class AtlasFixtureVariants {
         '';
   }
 
+  /// Whether [value] is a variant [entryId] registers: one of its fixed
+  /// variants, or a combination of the Coins list.
+  static bool isRegistered(String entryId, String value) =>
+      labels[entryId]?.containsKey(value) == true ||
+      (entryId == _coins && coinsVariantOf(value) != null);
+
+  /// What the viewer calls [value] among the variants of [entryId].
+  static String labelOf(String entryId, String value) =>
+      labels[entryId]?[value] ??
+      (entryId == _coins && coinsVariantOf(value) != null
+          ? coinsVariantLabel(value)
+          : value);
+
+  static const _coins = 'accounts-coins';
+
   static void select(BuildContext context, String entryId, String value) {
-    if (labels[entryId]?.containsKey(value) != true) return;
+    if (!isRegistered(entryId, value)) return;
     context.getInheritedWidgetOfExactType<AtlasFixtureSelection>()?.onSelected(
       entryId,
       value,

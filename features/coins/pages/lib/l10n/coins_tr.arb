@@ -1,29 +1,63 @@
 {
-  "@@locale": "fi",
-  "addressCardCopiedMessage": "Osoite kopioitu leikepöydälle",
-  "sendTitle": "Lähetä",
-  "sendSelectedUtxosInsufficient": "Valitut UTXO:t eivät kata vaadittua määrää",
-  "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
-  "doneButton": "Valmis",
-  "selectAmountTitle": "Valitse määrä",
-  "amountRequestedLabel": "Pyydetty määrä: {amount}",
+  "@@locale": "tr",
+  "sendSelectedUtxosInsufficient": "Seçilmiş utxos gerekli miktarda kapsamaz",
+  "@sendSelectedUtxosInsufficient": {
+    "description": "Error message when selected UTXOs don't cover the required amount"
+  },
+  "addressCardCopiedMessage": "Adresiniz panboard'a kopyalandı",
+  "@addressCardCopiedMessage": {
+    "description": "Success message when an address is copied to clipboard"
+  },
+  "selectAmountTitle": "Sayı miktarı seçin",
+  "@selectAmountTitle": {
+    "description": "Title for manual coin selection bottom sheet"
+  },
+  "closeDialogButton": "Close",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "sendTitle": "Send Send Send Gönder",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "typeLabel": "Tipi: ",
+  "@typeLabel": {
+    "description": "Label for address type (Receive/Change)"
+  },
+  "addressLabel": "Adres: ",
+  "@addressLabel": {
+    "description": "Label for UTXO address in coin selection tile"
+  },
+  "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "Done",
+  "@doneButton": {
+    "description": "Button to close advanced options bottom sheet"
+  },
+  "coreWalletTransactionStatusConfirmed": "Onaylandı",
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "amountRequestedLabel": "Para talep etti: {amount}",
   "@amountRequestedLabel": {
+    "description": "Shows the requested amount to send",
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "addressLabel": "Osoite: ",
-  "typeLabel": "Tyyppi: ",
-  "closeDialogButton": "Sulje",
-  "cancel": "Peruuta",
-  "coreWalletTransactionStatusConfirmed": "Vahvistettu",
-  "coinsTitle": "Kolikot",
+  "coinsTitle": "Coin'ler",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 kolikko} other{{count} kolikkoa}}",
+  "coinsSummaryCoinsCount": "{count, plural, =1{1 coin} other{{count} coin}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -32,23 +66,23 @@
       }
     }
   },
-  "coinsFrozen": "Jäädytetty",
+  "coinsFrozen": "Donduruldu",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Käytettävissä",
+  "coinsSpendable": "Harcanabilir",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Ei jäädytettyjä",
+  "coinsNoneFrozen": "Dondurulan yok",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Lajittele ja suodata",
+  "coinsSortFilter": "Sırala ve Filtrele",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible}/{total} näkyvissä",
+  "coinsShownOf": "{total} öğeden {visible} tanesi gösteriliyor",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -60,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 käyttämätön ulostulo} other{{count} käyttämätöntä ulostuloa}}",
+  "coinsUnspentOutputsCount": "{count, plural, =1{1 harcanmamış çıktı} other{{count} harcanmamış çıktı}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -69,72 +103,72 @@
       }
     }
   },
-  "coinsClearAll": "Tyhjennä kaikki",
+  "coinsClearAll": "Tümünü temizle",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Lajittelu",
-  "coinsSortAmountDesc": "Suurimmat",
+  "coinsSort": "Sırala",
+  "coinsSortAmountDesc": "En büyük",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Pienimmät",
+  "coinsSortAmountAsc": "En küçük",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Uusimmat",
+  "coinsSortDateNew": "En yeni",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Vanhimmat",
+  "coinsSortDateOld": "En eski",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Avainketju",
+  "coinsKeychain": "Anahtar zinciri",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Kaikki",
+  "coinsKeychainAll": "Tümü",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Vastaanota",
+  "coinsKeychainReceive": "Alma",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Vaihtoraha",
+  "coinsKeychainChange": "Para üstü",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Tila",
+  "coinsFrozenStatus": "Durum",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Kaikki",
+  "coinsFrozenStatusAll": "Tümü",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Jäädytetyt",
+  "coinsFrozenStatusFrozen": "Dondurulmuş",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Jäädyttämättömät",
+  "coinsFrozenStatusUnfrozen": "Dondurulmamış",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Tunnisteet",
+  "coinsLabels": "Etiketler",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Nollaa",
+  "coinsReset": "Sıfırla",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Käytä",
+  "coinsApply": "Uygula",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 valittu} other{{count} valittua}}",
+  "coinsSelectedCount": "{count, plural, =1{{count} seçildi} other{{count} seçildi}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -143,23 +177,23 @@
       }
     }
   },
-  "coinsSelectAll": "Valitse kaikki",
+  "coinsSelectAll": "Tümünü seç",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Jäädytä",
+  "coinsFreeze": "Dondur",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Vapauta",
+  "coinsUnfreeze": "Çöz",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Kumoa",
+  "coinsUndo": "Geri al",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{Jäädytetäänkö 1 kolikko?} other{Jäädytetäänkö {count} kolikkoa?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, =1{1 coin dondurulsun mu?} other{{count} coin dondurulsun mu?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -168,15 +202,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Jäädytettyjä kolikoita ei käytetä lähetettäessä. Vapauta ne milloin tahansa.",
+  "coinsFreezeConfirmBody": "Dondurulan coinler gönderirken kullanılmaz. İstediğiniz zaman çözebilirsiniz.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Näiden kolikoiden jäädyttäminen jättää sinut ilman käytettävissä olevaa saldoa.",
+  "coinsFreezeZeroWarning": "Bu coin'leri dondurmak harcanabilir bakiyenizi sıfırda bırakacaktır.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 kolikko jäädytetty · jätetty käytön ulkopuolelle} other{{count} kolikkoa jäädytetty · jätetty käytön ulkopuolelle}}",
+  "coinsFrozenToast": "{count, plural, =1{1 coin donduruldu · harcamanın dışında tutuldu} other{{count} coin donduruldu · harcamanın dışında tutuldu}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -185,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 kolikko vapautettu} other{{count} kolikkoa vapautettu}}",
+  "coinsUnfrozenToast": "{count, plural, =1{1 coin çözüldü} other{{count} coin çözüldü}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -194,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{1 vahv.} other{{count} vahv.}}",
+  "coinsConfsCount": "{count, plural, =1{1 onay} other{{count} onay}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -203,51 +237,51 @@
       }
     }
   },
-  "coinsPending": "Odottaa",
+  "coinsPending": "Beklemede",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Ei vielä kolikoita",
+  "coinsEmptyTitle": "Henüz coin yok",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Kolikot näkyvät täällä, kun vastaanotat bitcoinia.",
+  "coinsEmptyBody": "Bitcoin aldığınızda coin'ler burada görünecek.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Ei osumia",
+  "coinsFilteredEmptyTitle": "Eşleşen coin yok",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Tyhjennä suodattimet",
+  "coinsClearFilters": "Filtreleri temizle",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Yritä uudelleen",
+  "coinsErrorRetry": "Yeniden dene",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Valitse kolikot napauttamalla ja valitse sitten toiminto",
+  "coinsSelectHint": "Seçmek için coinlere dokunun, ardından bir işlem seçin",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Kolikoiden lataaminen epäonnistui. Päivitä vetämällä ja yritä uudelleen.",
+  "coinsErrorLoadFailed": "Coin'leriniz yüklenemedi. Yeniden denemek için aşağı çekip yenileyin.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Valittujen kolikoiden jäädyttäminen epäonnistui. Yritä uudelleen.",
+  "coinsErrorFreezeFailed": "Seçilen coin'ler dondurulamadı. Lütfen yeniden deneyin.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Valittujen kolikoiden vapauttaminen epäonnistui. Yritä uudelleen.",
+  "coinsErrorUnfreezeFailed": "Seçilen coin'lerin dondurması çözülemedi. Lütfen yeniden deneyin.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Jotain meni pieleen. Yritä uudelleen.",
+  "coinsErrorUnexpected": "Bir şeyler ters gitti. Lütfen yeniden deneyin.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} jäädytetty",
+  "walletCoinsEntryFrozen": "{amount} donduruldu",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -256,5 +290,9 @@
       }
     }
   },
-  "coinsSelectCoins": "Valitse kolikot"
+  "coinsSelectCoins": "Coins seçin",
+  "coinsClose": "Close",
+  "coinsCancel": "Cancel",
+  "coinsAddressCopied": "Adresiniz panboard'a kopyalandı",
+  "coinsStatusConfirmed": "Onaylandı"
 }

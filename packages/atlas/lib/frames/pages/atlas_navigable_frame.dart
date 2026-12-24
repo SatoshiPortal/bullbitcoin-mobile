@@ -4,6 +4,7 @@ import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show BitcoinPriceLocalizations;
 import 'package:btc_map_pages/btc_map_pages.dart' show BtcMapLocalizations;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:label_editor_pages/label_editor_pages.dart'
@@ -227,6 +228,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             Bip85Localizations.delegate,
             BitcoinPriceLocalizations.delegate,
             BtcMapLocalizations.delegate,
+            CoinsLocalizations.delegate,
             ExchangeLocalizations.delegate,
             FeesLocalizations.delegate,
             LabelEditorLocalizations.delegate,

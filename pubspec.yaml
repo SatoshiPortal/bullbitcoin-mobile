@@ -144,6 +144,7 @@ dependencies:
   announcements:
   backups:
   coins:
+  coins_pages: any
   bitcoin_price:
   receive:
   receive_pages:
@@ -227,7 +228,6 @@ dev_dependencies:
   all_seed_view_pages: any
   backups_pages: any
   btc_map_pages: any
-  coins_pages: any
   logs_pages: any
   network_pages: any
   onboarding_pages: any

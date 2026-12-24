@@ -1,26 +1,28 @@
 import 'package:bull_ui/bull_ui.dart';
 
-typedef CoinsSummaryData = ({
-  String totalLabel,
-  String total,
-  Widget? fiat,
-  String frozenLabel,
-  String frozen,
-  String frozenSubtitle,
-  bool hasFrozen,
-});
+import '../generated/l10n/coins_localizations.dart';
+import 'coins_fiat_line.dart';
+import 'coins_page.dart';
 
 /// The two-stat summary bar at the top of the Coins list (§14):
 /// left = total coins count + total amount; right = frozen amount + spendable.
 /// The frozen stat turns info-blue when any coin is frozen.
 class CoinsSummaryBar extends StatelessWidget {
-  const CoinsSummaryBar({super.key, required this.data});
+  const CoinsSummaryBar({
+    super.key,
+    required this.data,
+    required this.display,
+    required this.fiat,
+  });
 
   final CoinsSummaryData data;
+  final CoinsAmountDisplay display;
+  final CoinsFiatRate? fiat;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: colors.background,
@@ -35,8 +37,17 @@ class CoinsSummaryBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                BullStatTile(label: data.totalLabel, value: data.total),
-                ?data.fiat,
+                BullStatTile(
+                  label: loc.coinsSummaryCoinsCount(data.coinCount),
+                  value: coinsAmountText(data.totalSat, display),
+                ),
+                if (!display.hideAmounts)
+                  CoinsFiatLine(
+                    sats: data.totalSat,
+                    rate: fiat,
+                    summary: true,
+                    hidden: false,
+                  ),
               ],
             ),
           ),
@@ -48,9 +59,13 @@ class CoinsSummaryBar extends StatelessWidget {
           ),
           Expanded(
             child: BullStatTile(
-              label: data.frozenLabel,
-              value: data.frozen,
-              sub: data.frozenSubtitle,
+              label: loc.coinsFrozen,
+              value: data.hasFrozen
+                  ? coinsAmountText(data.frozenSat, display)
+                  : '—',
+              sub: data.hasFrozen
+                  ? '${coinsAmountText(data.totalSat - data.frozenSat, display)} ${loc.coinsSpendable.toLowerCase()}'
+                  : loc.coinsNoneFrozen,
               accent: data.hasFrozen ? colors.info : null,
             ),
           ),

@@ -1,18 +1,10 @@
-import 'package:coins_pages/coins_pages.dart'
-    show
-        CoinFilterChipData,
-        CoinRowData,
-        CoinsPage,
-        CoinsPageCopy,
-        CoinsPageStatus,
-        CoinsSummaryData,
-        FreezeConfirmDialog;
-import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show Brightness, MaterialApp, Size, Text, ThemeData;
+import 'package:material_ui/material_ui.dart' show MaterialApp, Size, ThemeData;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
   testWidgets('freeze confirmation announces its title and button names', (
@@ -21,16 +13,16 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
-        theme: testBullThemeData(Brightness.light),
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [
+          CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: BullUiLocalizations.supportedLocales,
         home: BullScaffold(
           body: FreezeConfirmDialog(
-            title: 'Freeze 1 coin?',
-            body: 'Frozen coins are excluded from spending.',
-            warning: null,
-            cancelLabel: 'Cancel',
-            confirmLabel: 'Freeze',
+            count: 1,
+            leavesNothingSpendable: false,
             onCancel: () {},
             onConfirm: () {},
           ),
@@ -51,6 +43,52 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     handle.dispose();
+  });
+
+  testWidgets('freeze confirmation words its count, body and warning', (
+    tester,
+  ) async {
+    Future<void> mount({required int count, required bool leavesNothing}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(extensions: testBullExtensions),
+            localizationsDelegates: [
+              CoinsLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
+            supportedLocales: BullUiLocalizations.supportedLocales,
+            home: BullScaffold(
+              body: FreezeConfirmDialog(
+                count: count,
+                leavesNothingSpendable: leavesNothing,
+                onCancel: () {},
+                onConfirm: () {},
+              ),
+            ),
+          ),
+        );
+
+    await mount(count: 2, leavesNothing: false);
+    expect(find.text('Freeze 2 coins?'), findsOneWidget);
+    expect(
+      find.text("Frozen coins aren't used when you send. Unfreeze any time."),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Freezing these coins will leave you with no spendable balance.',
+      ),
+      findsNothing,
+    );
+
+    await mount(count: 1, leavesNothing: true);
+    expect(find.text('Freeze 1 coin?'), findsOneWidget);
+    expect(
+      find.text(
+        'Freezing these coins will leave you with no spendable balance.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('coin rows and their alternatives are independently named', (
@@ -167,13 +205,21 @@ void main() {
   });
 
   for (final (status, labels, action) in [
-    (CoinsPageStatus.empty, [_copy.emptyTitle, _copy.emptyBody], null),
+    (
+      CoinsPageStatus.empty,
+      ['No coins yet', 'Coins will appear here once you receive bitcoin.'],
+      null,
+    ),
     (
       CoinsPageStatus.filteredEmpty,
-      [_copy.filteredEmptyTitle, _copy.resultCount, _copy.clearFilters],
-      _copy.clearFilters,
+      ['No coins match', '0 of 2 shown', 'Clear filters'],
+      'Clear filters',
     ),
-    (CoinsPageStatus.error, [_copy.error, _copy.retry], _copy.retry),
+    (
+      CoinsPageStatus.error,
+      ['Something went wrong. Please try again.', 'Retry'],
+      'Retry',
+    ),
     (CoinsPageStatus.loading, <String>[], null),
   ]) {
     testWidgets('coins shows ${status.name} instead of coin rows', (
@@ -187,7 +233,13 @@ void main() {
           tester,
           status: status,
           activeFilters: status == .filteredEmpty
-              ? [(label: 'Confirmed only', onRemove: () {})]
+              ? [
+                  (
+                    facet: CoinsFilterFacet.label,
+                    label: 'Confirmed only',
+                    onRemove: () {},
+                  ),
+                ]
               : const [],
           onClearFilters: () => clears++,
           onRefresh: () async {
@@ -238,39 +290,42 @@ void main() {
         tester,
         status: .ready,
         summary: (
-          totalLabel: '2 coins total',
-          total: '2,000 sats',
-          fiat: const Text('CA\$2.50'),
-          frozenLabel: 'Frozen balance',
-          frozen: '1,000 sats frozen',
-          frozenSubtitle: '1,000 sats spendable',
+          coinCount: 2,
+          totalSat: BigInt.from(2000),
+          frozenSat: BigInt.from(1000),
           hasFrozen: true,
         ),
+        fiat: (currency: 'CAD', rate: 125000),
         activeFilters: [
-          (label: 'Confirmed only', onRemove: () => actions.add('remove')),
+          (
+            facet: CoinsFilterFacet.label,
+            label: 'Confirmed only',
+            onRemove: () => actions.add('remove'),
+          ),
         ],
         onSortFilter: () => actions.add('sort'),
         onClearFilters: () => actions.add('clear'),
       );
       await tester.pumpAndSettle();
       for (final label in [
-        '2 COINS TOTAL',
+        '2 COINS',
         '2,000 sats',
-        'CA\$2.50',
-        'FROZEN BALANCE',
-        '1,000 sats frozen',
+        '2.50 CAD',
+        'FROZEN',
         '1,000 sats spendable',
-        _copy.resultCount,
+        '2 of 2 shown',
       ]) {
         expect(find.text(label), findsOneWidget);
       }
+      // The frozen stat and the two rows each write 1,000 sats.
+      expect(find.text('1,000 sats'), findsNWidgets(3));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
-      final sort = find.byTooltip(_copy.sortFilter);
+      final sort = find.byTooltip('Sort & Filter');
       expect(sort, findsOneWidget);
       await tester.tap(sort);
-      for (final label in ['Confirmed only', _copy.clearAll]) {
+      for (final label in ['Confirmed only', 'Clear all']) {
         final control = find.semantics.byLabel(label);
         expect(control, findsOne);
         tester.semantics.tap(control);
@@ -282,25 +337,6 @@ void main() {
   });
 }
 
-const CoinsPageCopy _copy = (
-  title: 'Coins',
-  sortFilter: 'Sort & Filter',
-  resultCount: '2 unspent outputs',
-  clearAll: 'Clear all',
-  selectedCount: '1 selected',
-  selectAll: 'Select all',
-  selectCoin: 'Select',
-  closeSelection: 'Close',
-  emptyTitle: 'No coins yet',
-  emptyBody: 'Receive bitcoin to see coins.',
-  filteredEmptyTitle: 'No coins match your filters',
-  clearFilters: 'Clear filters',
-  error: 'Could not load coins',
-  retry: 'Retry',
-  selectHint: 'Tap coins to select them, then choose an action',
-  frozen: 'Frozen',
-);
-
 void _noop() {}
 void _ignoreCoin(String _) {}
 Future<void> _noopRefresh() async {}
@@ -310,6 +346,7 @@ Future<void> _mountCoins(
   required CoinsPageStatus status,
   bool selecting = false,
   CoinsSummaryData? summary,
+  CoinsFiatRate? fiat,
   List<CoinFilterChipData> activeFilters = const [],
   VoidCallback onSortFilter = _noop,
   VoidCallback onClearFilters = _noop,
@@ -321,17 +358,25 @@ Future<void> _mountCoins(
 }) => tester.pumpWidget(
   MaterialApp(
     theme: ThemeData(extensions: testBullExtensions),
-    localizationsDelegates: bullUiLocalizationsDelegates,
+    localizationsDelegates: [
+      CoinsLocalizations.delegate,
+      ...bullUiLocalizationsDelegates,
+    ],
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: CoinsPage(
       status: status,
-      copy: _copy,
+      error: CoinsPageError.unexpected,
+      amountDisplay: (unit: BitcoinUnit.sats, hideAmounts: false),
+      fiat: fiat,
       summary: summary,
       selection: null,
       coins: [
         _coin('first', selected: selecting, frozen: false),
         _coin('second', selected: false, frozen: true),
       ],
+      selectedCount: selecting ? 1 : 0,
+      visibleCount: status == CoinsPageStatus.filteredEmpty ? 0 : 2,
+      totalCount: 2,
       activeFilterCount: activeFilters.length,
       activeFilters: activeFilters,
       selecting: selecting,
@@ -356,15 +401,12 @@ CoinRowData _coin(String id, {required bool selected, required bool frozen}) =>
     (
       id: id,
       amountSat: BigInt.from(1000),
-      amountText: '1,000 sats',
-      fiat: null,
       address: '$id address',
       labels: const [],
-      keychainLabel: null,
-      isReceive: false,
+      keychain: null,
+      isLiquid: false,
       confirmations: 2,
-      isPending: false,
-      status: '2 confs',
+      isConfirmed: true,
       isFrozen: frozen,
       selected: selected,
     );

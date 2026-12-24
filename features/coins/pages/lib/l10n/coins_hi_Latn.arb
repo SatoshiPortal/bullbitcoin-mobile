@@ -1,22 +1,34 @@
 {
-  "@@locale": "as",
-  "coreWalletTransactionStatusConfirmed": "নিশ্চিত হৈছে",
-  "addressCardCopiedMessage": "ঠিকনা ক্লিপব'ৰ্ডত কপি হৈছে",
-  "sendTitle": "প্ৰেৰণ কৰক",
-  "sendSelectedUtxosInsufficient": "বাছনি কৰা UTXO-সমূহে প্ৰয়োজনীয় পৰিমাণ পূৰণ কৰিবলৈ অপৰ্যাপ্ত",
-  "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",
+  "@@locale": "hi_Latn",
+  "coreWalletTransactionStatusConfirmed": "Confirmed",
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "addressCardCopiedMessage": "Address clipboard mein copy ho gaya",
+  "@addressCardCopiedMessage": {
+    "description": "Success message when an address is copied to clipboard"
+  },
+  "sendTitle": "Bhejo",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "sendSelectedUtxosInsufficient": "Chunne hue UTXOs zaruri rashi ke liye kaafi nahi hain",
+  "@sendSelectedUtxosInsufficient": {
+    "description": "Error message when selected UTXOs don't cover the required amount"
+  },
+  "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "doneButton": "সম্পন্ন",
+  "doneButton": "Ho Gaya",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "selectAmountTitle": "পৰিমাণ নিৰ্বাচন কৰক",
+  "selectAmountTitle": "Amount chuniye",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
   },
-  "amountRequestedLabel": "অনুৰোধকৃত পৰিমাণ: {amount}",
+  "amountRequestedLabel": "Maanga gaya amount: {amount}",
   "@amountRequestedLabel": {
     "description": "Shows the requested amount to send",
     "placeholders": {
@@ -25,27 +37,27 @@
       }
     }
   },
-  "addressLabel": "ঠিকনা: ",
+  "addressLabel": "Address: ",
   "@addressLabel": {
     "description": "Label for UTXO address in coin selection tile"
   },
-  "typeLabel": "ধৰণ: ",
+  "typeLabel": "Type: ",
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "closeDialogButton": "বন্ধ কৰক",
+  "closeDialogButton": "Band Karo",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "cancel": "বাতিল কৰক",
+  "cancel": "Cancel",
   "@cancel": {
     "description": "Generic cancel button label"
   },
-  "coinsTitle": "কইন",
+  "coinsTitle": "Coins",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{{count} টা কইন} other{{count} টা কইন}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} coin} other{{count} coins}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -54,23 +66,23 @@
       }
     }
   },
-  "coinsFrozen": "ফ্ৰীজ কৰা",
+  "coinsFrozen": "Frozen",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "খৰচযোগ্য",
+  "coinsSpendable": "Spendable",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "একোৱে ফ্ৰীজ কৰা নাই",
+  "coinsNoneFrozen": "Koi frozen nahi",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "সজোৱা আৰু ফিল্টাৰ",
+  "coinsSortFilter": "Sort aur Filter",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{total} টাৰ ভিতৰত {visible} টা দেখুৱাইছে",
+  "coinsShownOf": "{total} mein se {visible} dikhaye gaye",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -82,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{{count} টা খৰচ নকৰা আউটপুট} other{{count} টা খৰচ নকৰা আউটপুট}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} bina kharch hua output} other{{count} bina kharch hue outputs}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -91,72 +103,72 @@
       }
     }
   },
-  "coinsClearAll": "সকলো পৰিষ্কাৰ কৰক",
+  "coinsClearAll": "Sab clear karo",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "সজাওক",
-  "coinsSortAmountDesc": "সৰ্ববৃহৎ",
+  "coinsSort": "Kram",
+  "coinsSortAmountDesc": "Sabse bade",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "সৰ্বক্ষুদ্ৰ",
+  "coinsSortAmountAsc": "Sabse chhote",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "নতুন",
+  "coinsSortDateNew": "Naye",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "পুৰণি",
+  "coinsSortDateOld": "Purane",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "কীচেইন",
+  "coinsKeychain": "Keychain",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "সকলো",
+  "coinsKeychainAll": "Sab",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "গ্ৰহণ",
+  "coinsKeychainReceive": "Receive",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "চেঞ্জ",
+  "coinsKeychainChange": "Change",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "স্থিতি",
+  "coinsFrozenStatus": "Sthiti",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "সকলো",
+  "coinsFrozenStatusAll": "Sab",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "ফ্ৰীজ কৰা",
+  "coinsFrozenStatusFrozen": "Frozen",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "ফ্ৰীজ নকৰা",
+  "coinsFrozenStatusUnfrozen": "Unfrozen",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "লেবেল",
+  "coinsLabels": "Labels",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "ৰিছেট",
+  "coinsReset": "Reset",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "প্ৰয়োগ কৰক",
+  "coinsApply": "Apply karo",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, one{১ টা বাছনি কৰা হৈছে} other{{count} টা বাছনি কৰা হৈছে}}",
+  "coinsSelectedCount": "{count, plural, =0{{count} chune gaye} one{{count} chuna gaya} other{{count} chune gaye}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -165,23 +177,23 @@
       }
     }
   },
-  "coinsSelectAll": "সকলো বাছনি কৰক",
+  "coinsSelectAll": "Sab select karo",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "ফ্ৰীজ",
+  "coinsFreeze": "Freeze",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "আনফ্ৰীজ",
+  "coinsUnfreeze": "Unfreeze",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "আনডু",
+  "coinsUndo": "Undo",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{{count} টা কইন ফ্ৰীজ কৰিবনে?} other{{count} টা কইন ফ্ৰীজ কৰিবনে?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count} coin freeze karein?} other{{count} coins freeze karein?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -190,15 +202,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "পঠিওৱাৰ সময়ত ফ্ৰীজ কৰা কইন ব্যৱহাৰ নহয়। যিকোনো সময়ত আনফ্ৰীজ কৰক।",
+  "coinsFreezeConfirmBody": "Bhejte samay freeze kiye gaye coins istemal nahin hote. Kabhi bhi unfreeze karein.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "এই কইনবোৰ ফ্ৰীজ কৰিলে আপোনাৰ ওচৰত কোনো খৰচযোগ্য বেলেন্স নাথাকিব।",
+  "coinsFreezeZeroWarning": "In coins ko freeze karne se aapke paas koi spendable balance nahi bachega.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{{count} টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে} other{{count} টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে}}",
+  "coinsFrozenToast": "{count, plural, one{{count} coin frozen · spending se bahar} other{{count} coins frozen · spending se bahar}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -207,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{{count} টা কইন আনফ্ৰীজ কৰা হৈছে} other{{count} টা কইন আনফ্ৰীজ কৰা হৈছে}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} coin unfrozen · spending ke liye available} other{{count} coins unfrozen · spending ke liye available}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -216,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{{count} টা নিশ্চিতি} other{{count} টা নিশ্চিতি}}",
+  "coinsConfsCount": "{count, plural, one{{count} conf} other{{count} confs}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -225,51 +237,51 @@
       }
     }
   },
-  "coinsPending": "বিচাৰাধীন",
+  "coinsPending": "Pending",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "এতিয়ালৈকে কোনো কইন নাই",
+  "coinsEmptyTitle": "Abhi koi coin nahi",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "আপুনি বিটকইন গ্ৰহণ কৰাৰ পিছত কইনবোৰ ইয়াত দেখা যাব।",
+  "coinsEmptyBody": "Jab aap bitcoin receive karenge tab coins yahan dikhenge.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "কোনো কইন মিল নাখায়",
+  "coinsFilteredEmptyTitle": "Koi coin match nahi hua",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "ফিল্টাৰ পৰিষ্কাৰ কৰক",
+  "coinsClearFilters": "Filters clear karo",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "পুনৰ চেষ্টা কৰক",
+  "coinsErrorRetry": "Retry",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "বাছনি কৰিবলৈ কইনত টিপক, তাৰ পিছত এটা কাৰ্য বাছক",
+  "coinsSelectHint": "Chunne ke liye coins par tap karein, phir koi action chunein",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "আপোনাৰ কইন লোড কৰিব নোৱাৰিলে। পুনৰ চেষ্টা কৰিবলৈ টানি ৰিফ্ৰেছ কৰক।",
+  "coinsErrorLoadFailed": "Aapke coins load nahi ho sake. Dobara try karne ke liye pull to refresh karo.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "বাছনি কৰা কইনবোৰ ফ্ৰীজ কৰিব নোৱাৰিলে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+  "coinsErrorFreezeFailed": "Selected coins freeze nahi ho sake. Kripya dobara try karein.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "বাছনি কৰা কইনবোৰ আনফ্ৰীজ কৰিব নোৱাৰিলে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+  "coinsErrorUnfreezeFailed": "Selected coins unfreeze nahi ho sake. Kripya dobara try karein.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "কিবা ভুল হ'ল। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",
+  "coinsErrorUnexpected": "Kuch galat ho gaya. Kripya dobara try karein.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} জমা কৰা",
+  "walletCoinsEntryFrozen": "{amount} frozen",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -278,5 +290,9 @@
       }
     }
   },
-  "coinsSelectCoins": "কয়েন নিৰ্বাচন কৰক"
+  "coinsSelectCoins": "Coins Chuniye",
+  "coinsClose": "Band Karo",
+  "coinsCancel": "Cancel",
+  "coinsAddressCopied": "Address clipboard mein copy ho gaya",
+  "coinsStatusConfirmed": "Confirmed"
 }

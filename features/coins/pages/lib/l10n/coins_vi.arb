@@ -116,7 +116,7 @@
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{Đã chọn 1} other{Đã chọn {count}}}",
+  "coinsSelectedCount": "{count, plural, =1{Đã chọn {count}} other{Đã chọn {count}}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -249,5 +249,9 @@
   "typeLabel": "Loại: ",
   "closeDialogButton": "Đóng",
   "cancel": "Hủy",
-  "coinsSelectCoins": "Chọn coin"
+  "coinsSelectCoins": "Chọn coin",
+  "coinsClose": "Đóng",
+  "coinsCancel": "Hủy",
+  "coinsAddressCopied": "Đã sao chép địa chỉ vào bộ nhớ tạm",
+  "coinsStatusConfirmed": "Đã xác nhận"
 }

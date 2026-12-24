@@ -1,17 +1,21 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/coins_localizations.dart';
+import 'coins_fiat_line.dart';
+import 'coins_page.dart';
+
+/// The derivation branch of a Bitcoin coin; a Liquid coin has none.
+enum CoinKeychain { receive, change }
+
 typedef CoinRowData = ({
   String id,
   BigInt amountSat,
-  String amountText,
-  Widget? fiat,
   String address,
   List<String> labels,
-  String? keychainLabel,
-  bool isReceive,
+  CoinKeychain? keychain,
+  bool isLiquid,
   int confirmations,
-  bool isPending,
-  String status,
+  bool isConfirmed,
   bool isFrozen,
   bool selected,
 });
@@ -30,9 +34,9 @@ class UtxoTile extends StatelessWidget {
   const UtxoTile({
     super.key,
     required this.data,
+    required this.display,
+    required this.fiat,
     required this.selecting,
-    required this.selectLabel,
-    required this.frozenLabel,
     this.onOpen,
     required this.onLongPress,
     required this.onToggle,
@@ -40,9 +44,9 @@ class UtxoTile extends StatelessWidget {
   });
 
   final CoinRowData data;
+  final CoinsAmountDisplay display;
+  final CoinsFiatRate? fiat;
   final bool selecting;
-  final String selectLabel;
-  final String frozenLabel;
   final VoidCallback? onOpen;
 
   /// Long-press → enter selection (seeded with this coin).
@@ -57,6 +61,9 @@ class UtxoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
+    final amountText = _amountText;
+    final status = _status(loc);
 
     final selected = data.selected;
     // Selection shows only in the box; the accent marks a frozen coin.
@@ -89,7 +96,12 @@ class UtxoTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ExcludeSemantics(child: _line1(context)),
-                    ?data.fiat,
+                    CoinsFiatLine(
+                      sats: data.amountSat,
+                      rate: fiat,
+                      summary: false,
+                      hidden: display.hideAmounts,
+                    ),
                     // The address keeps its 48dp copy target, which also
                     // spaces it from the amount above.
                     _line3(context),
@@ -108,15 +120,15 @@ class UtxoTile extends StatelessWidget {
 
     // Frozen coins are selectable too: the bar then offers Unfreeze.
     final tap = selecting ? onToggle : onOpen;
-    final keychainLabel = data.keychainLabel;
+    final keychainLabel = _keychainLabel(loc);
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: [
-        data.amountText,
+        amountText,
         data.address,
-        data.status,
-        if (data.isFrozen) frozenLabel,
+        status,
+        if (data.isFrozen) loc.coinsFrozen,
         ?keychainLabel,
         ...data.labels,
       ].join(', '),
@@ -125,7 +137,8 @@ class UtxoTile extends StatelessWidget {
       enabled: tap == null ? null : true,
       onTap: tap,
       customSemanticsActions: {
-        if (!selecting) CustomSemanticsAction(label: selectLabel): onLongPress,
+        if (!selecting)
+          CustomSemanticsAction(label: loc.coinsSelectCoins): onLongPress,
       },
       child: GestureDetector(
         onTap: tap,
@@ -160,16 +173,32 @@ class UtxoTile extends StatelessWidget {
     );
   }
 
+  String get _amountText =>
+      display.hideAmounts ? '••••••' : coinsAmountText(data.amountSat, display);
+
+  String _status(CoinsLocalizations loc) => !data.isConfirmed
+      ? loc.coinsPending
+      : data.isLiquid
+      ? loc.coinsStatusConfirmed
+      : loc.coinsConfsCount(data.confirmations);
+
+  String? _keychainLabel(CoinsLocalizations loc) => switch (data.keychain) {
+    _ when data.isLiquid => null,
+    CoinKeychain.receive => loc.coinsKeychainReceive,
+    CoinKeychain.change => loc.coinsKeychainChange,
+    null => null,
+  };
+
   bool get _hasLine4 => data.isFrozen || data.labels.isNotEmpty;
 
   Widget _line1(BuildContext context) {
     final colors = context.bull;
-    final keychainLabel = data.keychainLabel;
+    final keychainLabel = _keychainLabel(CoinsLocalizations.of(context));
     return Row(
       children: [
         Expanded(
           child: Text(
-            data.amountText,
+            _amountText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             // Prototype `.li.tall .l`: semibold, tabular.
@@ -190,7 +219,7 @@ class UtxoTile extends StatelessWidget {
 
   Widget _keychainBadge(BuildContext context, String label) {
     final colors = context.bull;
-    final isReceive = data.isReceive;
+    final isReceive = data.keychain == CoinKeychain.receive;
     // Receive = bitcoin-orange text on orange@14%; Change = muted on muted@16%.
     final accent = isReceive ? colors.bitcoinOrange : colors.textMuted;
     return BullBadge(
@@ -218,7 +247,8 @@ class UtxoTile extends StatelessWidget {
 
   Widget _confPill(BuildContext context) {
     final colors = context.bull;
-    final pending = data.isPending;
+    final pending = !data.isConfirmed;
+    final status = _status(CoinsLocalizations.of(context));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -229,7 +259,7 @@ class UtxoTile extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         Text(
-          data.status,
+          status,
           style: context.bullType.caption.copyWith(
             fontWeight: pending ? FontWeight.w500 : FontWeight.w400,
             color: pending ? colors.warning : colors.textMuted,
@@ -250,7 +280,7 @@ class UtxoTile extends StatelessWidget {
       children: [
         if (data.isFrozen)
           BullPill(
-            label: frozenLabel,
+            label: CoinsLocalizations.of(context).coinsFrozen,
             icon: BullIcons.acUnit,
             iconSize: 11,
             background: colors.info.withValues(alpha: 0.14),

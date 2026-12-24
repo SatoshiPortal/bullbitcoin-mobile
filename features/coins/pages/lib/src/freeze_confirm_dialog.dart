@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 
+import '../generated/l10n/coins_localizations.dart';
+
 /// Freeze confirmation modal (prototype `wa-freeze`). Title, explanatory body, an
 /// optional [BullInfoBar] warning when freezing would drop the spendable
 /// balance to zero, and Cancel / Freeze buttons. Outcome is delivered via the
@@ -8,20 +10,14 @@ import 'package:material_ui/material_ui.dart' show WidgetBuilder;
 class FreezeConfirmDialog extends StatelessWidget {
   const FreezeConfirmDialog({
     super.key,
-    required this.title,
-    required this.body,
-    required this.warning,
-    required this.cancelLabel,
-    required this.confirmLabel,
+    required this.count,
+    required this.leavesNothingSpendable,
     required this.onCancel,
     required this.onConfirm,
   });
 
-  final String title;
-  final String body;
-  final String? warning;
-  final String cancelLabel;
-  final String confirmLabel;
+  final int count;
+  final bool leavesNothingSpendable;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
@@ -33,7 +29,8 @@ class FreezeConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final warning = this.warning;
+    final loc = CoinsLocalizations.of(context);
+    final warning = leavesNothingSpendable ? loc.coinsFreezeZeroWarning : null;
 
     // Prototype `wa-freeze`: the shared dialog shell, Freeze in ink.
     return Column(
@@ -44,13 +41,13 @@ class FreezeConfirmDialog extends StatelessWidget {
           namesRoute: true,
           header: true,
           child: Text(
-            title,
+            loc.coinsFreezeConfirmTitle(count),
             style: context.bullType.sheetTitle.copyWith(color: colors.text),
           ),
         ),
         const Gap(BullSpacing.sm),
         Text(
-          body,
+          loc.coinsFreezeConfirmBody,
           style: context.bullType.body.copyWith(color: colors.textSecondary),
         ),
         if (warning != null) ...[
@@ -62,7 +59,7 @@ class FreezeConfirmDialog extends StatelessWidget {
           children: [
             Expanded(
               child: BullButton.secondary(
-                label: cancelLabel,
+                label: loc.coinsCancel,
                 uppercase: true,
                 onPressed: onCancel,
               ),
@@ -70,7 +67,7 @@ class FreezeConfirmDialog extends StatelessWidget {
             const Gap(10),
             Expanded(
               child: BullButton.ink(
-                label: confirmLabel,
+                label: loc.coinsFreeze,
                 uppercase: true,
                 onPressed: onConfirm,
               ),

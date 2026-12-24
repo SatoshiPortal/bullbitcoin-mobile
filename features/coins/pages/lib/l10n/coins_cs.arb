@@ -1,11 +1,55 @@
 {
-  "@@locale": "hy",
-  "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
-  "coinsTitle": "Մետաղադրամներ",
+  "@@locale": "cs",
+  "coreWalletTransactionStatusConfirmed": "Potvrzení",
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "sendSelectedUtxosInsufficient": "Vybrané utxos nepokrývá požadovaná částka",
+  "@sendSelectedUtxosInsufficient": {
+    "description": "Error message when selected UTXOs don't cover the required amount"
+  },
+  "addressCardCopiedMessage": "Adresa kopírována do schránky",
+  "@addressCardCopiedMessage": {
+    "description": "Success message when an address is copied to clipboard"
+  },
+  "selectAmountTitle": "Vyberte částku",
+  "@selectAmountTitle": {
+    "description": "Title for manual coin selection bottom sheet"
+  },
+  "sendTitle": "Odeslat",
+  "@sendTitle": {
+    "description": "Title for the send screen"
+  },
+  "typeLabel": "Typ: ",
+  "@typeLabel": {
+    "description": "Label for address type (Receive/Change)"
+  },
+  "addressLabel": "Adresa: ",
+  "@addressLabel": {
+    "description": "Label for UTXO address in coin selection tile"
+  },
+  "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "amountRequestedLabel": "Požadovaná částka: {amount}",
+  "@amountRequestedLabel": {
+    "description": "Shows the requested amount to send",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDialogButton": "Zavřít",
+  "@closeDialogButton": {
+    "description": "Button to close the value display modal dialog"
+  },
+  "coinsTitle": "Mince",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{{count} մետաղադրամ} other{{count} մետաղադրամ}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} mince} few{{count} mince} many{{count} mince} other{{count} mincí}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -14,23 +58,23 @@
       }
     }
   },
-  "coinsFrozen": "Սառեցված",
+  "coinsFrozen": "Zmrazené",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Հասանելի",
+  "coinsSpendable": "K utracení",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Սառեցված չկա",
+  "coinsNoneFrozen": "Žádné zmrazené",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Դասավորել և զտել",
+  "coinsSortFilter": "Řazení a filtr",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{total}-ից {visible}-ը ցուցադրված է",
+  "coinsShownOf": "zobrazeno {visible} z {total}",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -42,7 +86,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{{count} չծախսված ելք} other{{count} չծախսված ելք}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} neutracený výstup} few{{count} neutracené výstupy} many{{count} neutraceného výstupu} other{{count} neutracených výstupů}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -51,72 +95,72 @@
       }
     }
   },
-  "coinsClearAll": "Մաքրել բոլորը",
+  "coinsClearAll": "Vymazat vše",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Դասավորել",
-  "coinsSortAmountDesc": "Մեծագույն",
+  "coinsSort": "Řazení",
+  "coinsSortAmountDesc": "Největší",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Փոքրագույն",
+  "coinsSortAmountAsc": "Nejmenší",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Նորագույն",
+  "coinsSortDateNew": "Nejnovější",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Հնագույն",
+  "coinsSortDateOld": "Nejstarší",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Բանալիների շղթա",
+  "coinsKeychain": "Klíčenka",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Բոլորը",
+  "coinsKeychainAll": "Vše",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Ստանալ",
+  "coinsKeychainReceive": "Příjem",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Մանր",
+  "coinsKeychainChange": "Výdaj",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Կարգավիճակ",
+  "coinsFrozenStatus": "Stav",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Բոլորը",
+  "coinsFrozenStatusAll": "Vše",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Սառեցված",
+  "coinsFrozenStatusFrozen": "Zmrazené",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Ապասառեցված",
+  "coinsFrozenStatusUnfrozen": "Nezmrazené",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Պիտակներ",
+  "coinsLabels": "Štítky",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Վերակայել",
+  "coinsReset": "Obnovit",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Կիրառել",
+  "coinsApply": "Použít",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 ընտրված} other{{count} ընտրված}}",
+  "coinsSelectedCount": "{count, plural, one{{count} vybraná} few{{count} vybrané} many{{count} vybrané} other{{count} vybraných}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -125,23 +169,23 @@
       }
     }
   },
-  "coinsSelectAll": "Ընտրել բոլորը",
+  "coinsSelectAll": "Vybrat vše",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Սառեցնել",
+  "coinsFreeze": "Zmrazit",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Ապասառեցնել",
+  "coinsUnfreeze": "Rozmrazit",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Հետարկել",
+  "coinsUndo": "Zpět",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{Սառեցնե՞լ {count} մետաղադրամ} other{Սառեցնե՞լ {count} մետաղադրամ}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Zmrazit {count} minci?} few{Zmrazit {count} mince?} many{Zmrazit {count} mince?} other{Zmrazit {count} mincí?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -150,15 +194,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Սառեցված մետաղադրամները ուղարկելիս չեն օգտագործվում։ Ապասառեցրեք ցանկացած պահի։",
+  "coinsFreezeConfirmBody": "Zmrazené mince se při odesílání nepoužívají. Rozmrazit je můžete kdykoli.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Այս մետաղադրամները սառեցնելը ձեզ կթողնի առանց հասանելի մնացորդի։",
+  "coinsFreezeZeroWarning": "Zmrazením těchto mincí zůstanete bez zůstatku k utracení.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{{count} մետաղադրամ սառեցվեց · բացառված է ծախսելուց} other{{count} մետաղադրամ սառեցվեց · բացառված է ծախսելուց}}",
+  "coinsFrozenToast": "{count, plural, one{{count} mince zmrazena · vyloučena z utrácení} few{{count} mince zmrazeny · vyloučeny z utrácení} many{{count} mince zmrazeno · vyloučeno z utrácení} other{{count} mincí zmrazeno · vyloučeno z utrácení}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -167,7 +211,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{{count} մետաղադրամ ապասառեցվեց} other{{count} մետաղադրամ ապասառեցվեց}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} mince rozmrazena} few{{count} mince rozmrazeny} many{{count} mince rozmrazeno} other{{count} mincí rozmrazeno}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -176,7 +220,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{{count} հաստ.} other{{count} հաստ.}}",
+  "coinsConfsCount": "{count, plural, one{{count} potvrzení} few{{count} potvrzení} many{{count} potvrzení} other{{count} potvrzení}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -185,51 +229,51 @@
       }
     }
   },
-  "coinsPending": "Սպասման մեջ",
+  "coinsPending": "Čeká se",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Դեռ մետաղադրամներ չկան",
+  "coinsEmptyTitle": "Zatím žádné mince",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Մետաղադրամները կհայտնվեն այստեղ, երբ բիթքոին ստանաք։",
+  "coinsEmptyBody": "Mince se zde zobrazí, jakmile přijmete bitcoin.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Համապատասխան մետաղադրամ չկա",
+  "coinsFilteredEmptyTitle": "Žádné odpovídající mince",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Մաքրել զտիչները",
+  "coinsClearFilters": "Vymazat filtry",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Կրկնել",
+  "coinsErrorRetry": "Zkusit znovu",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Հպեք մետաղադրամներին՝ դրանք ընտրելու համար, ապա ընտրեք գործողություն",
+  "coinsSelectHint": "Klepnutím vyberte mince a pak zvolte akci",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Չհաջողվեց բեռնել ձեր մետաղադրամները։ Քաշեք՝ թարմացնելու և կրկին փորձելու համար։",
+  "coinsErrorLoadFailed": "Nepodařilo se načíst vaše mince. Obnovte tažením dolů a zkuste to znovu.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Չհաջողվեց սառեցնել ընտրված մետաղադրամները։ Խնդրում ենք կրկին փորձել։",
+  "coinsErrorFreezeFailed": "Nepodařilo se zmrazit vybrané mince. Zkuste to prosím znovu.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Չհաջողվեց ապասառեցնել ընտրված մետաղադրամները։ Խնդրում ենք կրկին փորձել։",
+  "coinsErrorUnfreezeFailed": "Nepodařilo se rozmrazit vybrané mince. Zkuste to prosím znovu.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Ինչ-որ բան սխալ գնաց։ Խնդրում ենք կրկին փորձել։",
+  "coinsErrorUnexpected": "Něco se pokazilo. Zkuste to prosím znovu.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} սառեցված",
+  "walletCoinsEntryFrozen": "{amount} zmrazeno",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -238,16 +282,8 @@
       }
     }
   },
-  "coreWalletTransactionStatusConfirmed": "Հաստատված",
-  "addressCardCopiedMessage": "Հասցեն պատճենվեց սեղմատախտակին",
-  "sendTitle": "Ուղարկել",
-  "sendSelectedUtxosInsufficient": "Ընտրված utxo-ները չեն ծածկում պահանջվող գումարը",
-  "doneButton": "Պատրաստ է",
-  "selectAmountTitle": "Ընտրեք գումարը",
-  "amountRequestedLabel": "Պահանջված գումար․ {amount}",
-  "addressLabel": "Հասցե․ ",
-  "typeLabel": "Տեսակ․ ",
-  "closeDialogButton": "Փակել",
-  "cancel": "Չեղարկել",
-  "coinsSelectCoins": "Ընտրել մետաղադրամները"
+  "coinsSelectCoins": "Vyberte mince",
+  "coinsClose": "Zavřít",
+  "coinsAddressCopied": "Adresa kopírována do schránky",
+  "coinsStatusConfirmed": "Potvrzení"
 }

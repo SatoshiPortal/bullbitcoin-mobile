@@ -256,5 +256,9 @@
       }
     }
   },
-  "coinsSelectCoins": "Выберите монеты"
+  "coinsSelectCoins": "Выберите монеты",
+  "coinsClose": "Закрыть",
+  "coinsCancel": "Отмена",
+  "coinsAddressCopied": "Адрес, скопированный в буфер обмена",
+  "coinsStatusConfirmed": "Подтверждено"
 }

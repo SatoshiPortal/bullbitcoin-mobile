@@ -1,50 +1,50 @@
 {
-  "@@locale": "fa",
-  "cancel": "لغو",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
-  "sendSelectedUtxosInsufficient": "نسخه های انتخاب شده حاوی مقدار مورد نیاز نیستند",
+  "@@locale": "bn",
+  "sendSelectedUtxosInsufficient": "নির্বাচিত UTXO প্রয়োজনীয় পরিমাণ কভার করে না",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "addressCardCopiedMessage": "آدرس کپی شده برای Clipboard",
+  "addressCardCopiedMessage": "ঠিকানা ক্লিপবোর্ডে কপি করা হয়েছে",
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
   },
-  "selectAmountTitle": "انتخاب مقدار",
+  "selectAmountTitle": "পরিমাণ নির্বাচন করুন",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
   },
-  "closeDialogButton": "نزدیک",
+  "closeDialogButton": "বন্ধ",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sendTitle": "ارسال",
+  "sendTitle": "পাঠান",
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "typeLabel": "نوع: ",
+  "cancel": "বাতিল",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "typeLabel": "ধরন: ",
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "addressLabel": "آدرس: ",
+  "addressLabel": "ঠিকানা: ",
   "@addressLabel": {
     "description": "Label for UTXO address in coin selection tile"
   },
-  "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
+  "oopsSomethingWentWrong": "ওহ! কিছু ভুল হয়েছে",
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "doneButton": "انجام کارها",
+  "doneButton": "সম্পন্ন",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "coreWalletTransactionStatusConfirmed": "تایید",
+  "coreWalletTransactionStatusConfirmed": "নিশ্চিত",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "amountRequestedLabel": "درخواست: {amount}",
+  "amountRequestedLabel": "অনুরোধকৃত পরিমাণ: {amount}",
   "@amountRequestedLabel": {
     "description": "Shows the requested amount to send",
     "placeholders": {
@@ -53,11 +53,11 @@
       }
     }
   },
-  "coinsTitle": "سکه‌ها",
+  "coinsTitle": "কয়েন",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{{count} سکه} other{{count} سکه}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count}টি কয়েন} other{{count}টি কয়েন}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -66,23 +66,23 @@
       }
     }
   },
-  "coinsFrozen": "مسدودشده",
+  "coinsFrozen": "ফ্রোজেন",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "قابل خرج",
+  "coinsSpendable": "ব্যয়যোগ্য",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "هیچ‌کدام مسدود نشده",
+  "coinsNoneFrozen": "কোনোটি ফ্রোজেন নয়",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "مرتب‌سازی و فیلتر",
+  "coinsSortFilter": "সাজান ও ফিল্টার",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} از {total} نمایش داده شد",
+  "coinsShownOf": "{total}টির মধ্যে {visible}টি দেখানো হচ্ছে",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -94,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{{count} خروجی خرج‌نشده} other{{count} خروجی خرج‌نشده}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count}টি অব্যয়িত আউটপুট} other{{count}টি অব্যয়িত আউটপুট}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -103,72 +103,72 @@
       }
     }
   },
-  "coinsClearAll": "پاک کردن همه",
+  "coinsClearAll": "সব মুছুন",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "مرتب‌سازی",
-  "coinsSortAmountDesc": "بزرگ‌ترین",
+  "coinsSort": "সাজান",
+  "coinsSortAmountDesc": "বৃহত্তম",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "کوچک‌ترین",
+  "coinsSortAmountAsc": "ক্ষুদ্রতম",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "جدیدترین",
+  "coinsSortDateNew": "নতুনতম",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "قدیمی‌ترین",
+  "coinsSortDateOld": "পুরনোতম",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "زنجیره کلید",
+  "coinsKeychain": "কীচেইন",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "همه",
+  "coinsKeychainAll": "সব",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "دریافت",
+  "coinsKeychainReceive": "গ্রহণ",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "باقی‌مانده",
+  "coinsKeychainChange": "চেঞ্জ",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "وضعیت",
+  "coinsFrozenStatus": "অবস্থা",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "همه",
+  "coinsFrozenStatusAll": "সব",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "مسدودشده",
+  "coinsFrozenStatusFrozen": "ফ্রোজেন",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "مسدودنشده",
+  "coinsFrozenStatusUnfrozen": "আনফ্রোজেন",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "برچسب‌ها",
+  "coinsLabels": "লেবেল",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "بازنشانی",
+  "coinsReset": "রিসেট",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "اعمال",
+  "coinsApply": "প্রয়োগ করুন",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{۱ انتخاب‌شده} other{{count} انتخاب‌شده}}",
+  "coinsSelectedCount": "{count, plural, one{{count}টি নির্বাচিত} other{{count}টি নির্বাচিত}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -177,23 +177,23 @@
       }
     }
   },
-  "coinsSelectAll": "انتخاب همه",
+  "coinsSelectAll": "সব নির্বাচন করুন",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "مسدود کردن",
+  "coinsFreeze": "ফ্রিজ",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "رفع مسدودی",
+  "coinsUnfreeze": "আনফ্রিজ",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "واگرد",
+  "coinsUndo": "পূর্বাবস্থায় ফেরান",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{{count} سکه مسدود شود؟} other{{count} سکه مسدود شوند؟}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count}টি কয়েন ফ্রিজ করবেন?} other{{count}টি কয়েন ফ্রিজ করবেন?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -202,15 +202,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "سکه‌های مسدودشده هنگام ارسال استفاده نمی‌شوند. هر زمان خواستید آزادشان کنید.",
+  "coinsFreezeConfirmBody": "পাঠানোর সময় ফ্রিজ করা কয়েন ব্যবহার হয় না। যেকোনো সময় আনফ্রিজ করুন।",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "مسدود کردن این سکه‌ها شما را بدون موجودی قابل خرج باقی می‌گذارد.",
+  "coinsFreezeZeroWarning": "এই কয়েনগুলো ফ্রিজ করলে আপনার কোনো ব্যয়যোগ্য ব্যালেন্স থাকবে না।",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{{count} سکه مسدود شد · از خرج کردن مستثنا} other{{count} سکه مسدود شدند · از خرج کردن مستثنا}}",
+  "coinsFrozenToast": "{count, plural, one{{count}টি কয়েন ফ্রোজেন · ব্যয় থেকে বাদ} other{{count}টি কয়েন ফ্রোজেন · ব্যয় থেকে বাদ}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{{count} سکه رفع مسدودی شد} other{{count} سکه رفع مسدودی شدند}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count}টি কয়েন আনফ্রোজেন} other{{count}টি কয়েন আনফ্রোজেন}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -228,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{{count} تأیید} other{{count} تأیید}}",
+  "coinsConfsCount": "{count, plural, one{{count}টি নিশ্চিতকরণ} other{{count}টি নিশ্চিতকরণ}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -237,51 +237,51 @@
       }
     }
   },
-  "coinsPending": "در انتظار",
+  "coinsPending": "অপেক্ষমাণ",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "هنوز سکه‌ای نیست",
+  "coinsEmptyTitle": "এখনও কোনো কয়েন নেই",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "سکه‌ها پس از دریافت بیت‌کوین اینجا ظاهر می‌شوند.",
+  "coinsEmptyBody": "আপনি বিটকয়েন গ্রহণ করলে কয়েনগুলো এখানে দেখা যাবে।",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "هیچ سکه‌ای مطابقت ندارد",
+  "coinsFilteredEmptyTitle": "কোনো কয়েন মেলেনি",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "پاک کردن فیلترها",
+  "coinsClearFilters": "ফিল্টার মুছুন",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "تلاش مجدد",
+  "coinsErrorRetry": "পুনরায় চেষ্টা করুন",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "برای انتخاب سکه‌ها روی آن‌ها بزنید، سپس یک عملیات را انتخاب کنید",
+  "coinsSelectHint": "নির্বাচন করতে কয়েনে ট্যাপ করুন, তারপর একটি কাজ বেছে নিন",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "بارگیری سکه‌های شما ممکن نشد. برای تلاش مجدد به‌پایین بکشید تا تازه‌سازی شود.",
+  "coinsErrorLoadFailed": "আপনার কয়েন লোড করা যায়নি। আবার চেষ্টা করতে টেনে রিফ্রেশ করুন।",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "مسدود کردن سکه‌های انتخاب‌شده ممکن نشد. لطفاً دوباره تلاش کنید.",
+  "coinsErrorFreezeFailed": "নির্বাচিত কয়েনগুলো ফ্রিজ করা যায়নি। দয়া করে আবার চেষ্টা করুন।",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "رفع مسدودی سکه‌های انتخاب‌شده ممکن نشد. لطفاً دوباره تلاش کنید.",
+  "coinsErrorUnfreezeFailed": "নির্বাচিত কয়েনগুলো আনফ্রিজ করা যায়নি। দয়া করে আবার চেষ্টা করুন।",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.",
+  "coinsErrorUnexpected": "কিছু একটা ভুল হয়েছে। দয়া করে আবার চেষ্টা করুন।",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} مسدود شده",
+  "walletCoinsEntryFrozen": "{amount} জমাকৃত",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -290,5 +290,9 @@
       }
     }
   },
-  "coinsSelectCoins": "انتخاب سکه"
+  "coinsSelectCoins": "কয়েন নির্বাচন করুন",
+  "coinsClose": "বন্ধ",
+  "coinsCancel": "বাতিল",
+  "coinsAddressCopied": "ঠিকানা ক্লিপবোর্ডে কপি করা হয়েছে",
+  "coinsStatusConfirmed": "নিশ্চিত"
 }

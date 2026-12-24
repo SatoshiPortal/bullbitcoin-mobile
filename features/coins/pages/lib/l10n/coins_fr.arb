@@ -1,13 +1,13 @@
 {
-  "@@locale": "es",
-  "coreWalletTransactionStatusConfirmed": "Confirmado",
-  "addressCardCopiedMessage": "Dirección copiada al portapapeles",
-  "sendTitle": "Enviar",
-  "sendSelectedUtxosInsufficient": "Los UTXO seleccionados no cubren el monto requerido",
-  "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
-  "doneButton": "Hecho",
-  "selectAmountTitle": "Seleccionar monto",
-  "amountRequestedLabel": "Monto solicitado: {amount}",
+  "@@locale": "fr",
+  "coreWalletTransactionStatusConfirmed": "Confirmé",
+  "addressCardCopiedMessage": "Adresse copiée dans le presse-papiers",
+  "sendTitle": "Envoyer",
+  "sendSelectedUtxosInsufficient": "Les UTXO sélectionnés ne couvrent pas le montant requis",
+  "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
+  "doneButton": "Terminé",
+  "selectAmountTitle": "Sélectionner le montant",
+  "amountRequestedLabel": "Montant demandé : {amount}",
   "@amountRequestedLabel": {
     "placeholders": {
       "amount": {
@@ -15,15 +15,15 @@
       }
     }
   },
-  "addressLabel": "Dirección: ",
-  "typeLabel": "Tipo: ",
-  "closeDialogButton": "Cerrar",
-  "cancel": "Cancelar",
-  "coinsTitle": "Monedas",
+  "addressLabel": "Adresse : ",
+  "typeLabel": "Type : ",
+  "closeDialogButton": "Fermer",
+  "cancel": "Annuler",
+  "coinsTitle": "Pièces",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 moneda} other{{count} monedas}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} pièce} other{{count} pièces}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -32,7 +32,7 @@
       }
     }
   },
-  "coinsFrozen": "Congeladas",
+  "coinsFrozen": "Gelées",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
@@ -40,15 +40,15 @@
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Nada congelado",
+  "coinsNoneFrozen": "Aucune gelée",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Ordenar y filtrar",
+  "coinsSortFilter": "Trier et filtrer",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} de {total} mostradas",
+  "coinsShownOf": "{visible} sur {total} affichées",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -60,7 +60,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 salida no gastada} other{{count} salidas no gastadas}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} sortie non dépensée} other{{count} sorties non dépensées}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -69,72 +69,72 @@
       }
     }
   },
-  "coinsClearAll": "Borrar todo",
+  "coinsClearAll": "Tout effacer",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Ordenar",
-  "coinsSortAmountDesc": "Mayor",
+  "coinsSort": "Trier",
+  "coinsSortAmountDesc": "Plus grand",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Menor",
+  "coinsSortAmountAsc": "Plus petit",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Más reciente",
+  "coinsSortDateNew": "Plus récent",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Más antiguo",
+  "coinsSortDateOld": "Plus ancien",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Llavero",
+  "coinsKeychain": "Trousseau",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Todas",
+  "coinsKeychainAll": "Tous",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Recibir",
+  "coinsKeychainReceive": "Réception",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Cambio",
+  "coinsKeychainChange": "Monnaie",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Estado",
+  "coinsFrozenStatus": "Statut",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Todas",
+  "coinsFrozenStatusAll": "Tous",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Congeladas",
+  "coinsFrozenStatusFrozen": "Gelées",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Descongeladas",
+  "coinsFrozenStatusUnfrozen": "Dégelées",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Etiquetas",
+  "coinsLabels": "Étiquettes",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Restablecer",
+  "coinsReset": "Réinitialiser",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Aplicar",
+  "coinsApply": "Appliquer",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 seleccionada} other{{count} seleccionadas}}",
+  "coinsSelectedCount": "{count, plural, =1{{count} sélectionnée} other{{count} sélectionnées}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -143,23 +143,23 @@
       }
     }
   },
-  "coinsSelectAll": "Seleccionar todo",
+  "coinsSelectAll": "Tout sélectionner",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Congelar",
+  "coinsFreeze": "Geler",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Descongelar",
+  "coinsUnfreeze": "Dégeler",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Deshacer",
+  "coinsUndo": "Annuler",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{¿Congelar 1 moneda?} other{¿Congelar {count} monedas?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Geler {count} pièce ?} other{Geler {count} pièces ?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -168,15 +168,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Las monedas congeladas no se usan al enviar. Descongélalas cuando quieras.",
+  "coinsFreezeConfirmBody": "Les pièces gelées ne sont pas utilisées lors d'un envoi. Dégelez-les à tout moment.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Congelar estas monedas te dejará sin saldo disponible.",
+  "coinsFreezeZeroWarning": "Geler ces pièces vous laissera sans solde disponible.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 moneda congelada · excluida de los gastos} other{{count} monedas congeladas · excluidas de los gastos}}",
+  "coinsFrozenToast": "{count, plural, one{{count} pièce gelée · exclue des dépenses} other{{count} pièces gelées · exclues des dépenses}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -185,7 +185,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 moneda descongelada} other{{count} monedas descongeladas}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} pièce dégelée} other{{count} pièces dégelées}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -194,7 +194,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{1 conf.} other{{count} conf.}}",
+  "coinsConfsCount": "{count, plural, one{{count} conf} other{{count} confs}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -203,51 +203,51 @@
       }
     }
   },
-  "coinsPending": "Pendiente",
+  "coinsPending": "En attente",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Aún no hay monedas",
+  "coinsEmptyTitle": "Aucune pièce pour l'instant",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Las monedas aparecerán aquí cuando recibas bitcoin.",
+  "coinsEmptyBody": "Les pièces apparaîtront ici une fois que vous aurez reçu des bitcoins.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Ninguna moneda coincide",
+  "coinsFilteredEmptyTitle": "Aucune pièce correspondante",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Borrar filtros",
+  "coinsClearFilters": "Effacer les filtres",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Reintentar",
+  "coinsErrorRetry": "Réessayer",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Toca las monedas para seleccionarlas y luego elige una acción",
+  "coinsSelectHint": "Touchez des pièces pour les sélectionner, puis choisissez une action",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "No se pudieron cargar tus monedas. Desliza hacia abajo para actualizar e inténtalo de nuevo.",
+  "coinsErrorLoadFailed": "Impossible de charger vos pièces. Tirez pour actualiser et réessayer.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "No se pudieron congelar las monedas seleccionadas. Inténtalo de nuevo.",
+  "coinsErrorFreezeFailed": "Impossible de geler les pièces sélectionnées. Veuillez réessayer.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "No se pudieron descongelar las monedas seleccionadas. Inténtalo de nuevo.",
+  "coinsErrorUnfreezeFailed": "Impossible de dégeler les pièces sélectionnées. Veuillez réessayer.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Algo salió mal. Inténtalo de nuevo.",
+  "coinsErrorUnexpected": "Une erreur s'est produite. Veuillez réessayer.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} congelado",
+  "walletCoinsEntryFrozen": "{amount} gelé",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -256,6 +256,11 @@
       }
     }
   },
-  "coinsSweep": "Barrer",
-  "coinsSelectCoins": "Seleccionar Monedas"
+  "coinsSweep": "Tout transférer",
+  "coinsSelectCoins": "Sélectionner les pièces",
+  "coinsSweepTitle": "Transférer les fonds des pièces sélectionnées",
+  "coinsClose": "Fermer",
+  "coinsCancel": "Annuler",
+  "coinsAddressCopied": "Adresse copiée dans le presse-papiers",
+  "coinsStatusConfirmed": "Confirmé"
 }

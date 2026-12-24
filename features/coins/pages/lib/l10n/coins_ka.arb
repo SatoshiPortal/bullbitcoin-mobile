@@ -120,7 +120,7 @@
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 არჩეული} other{{count} არჩეული}}",
+  "coinsSelectedCount": "{count, plural, =1{{count} არჩეული} other{{count} არჩეული}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -252,5 +252,9 @@
   "typeLabel": "ტიპი: ",
   "closeDialogButton": "დახურვა",
   "cancel": "გაუქმება",
-  "coinsSelectCoins": "მონეტების არჩევა"
+  "coinsSelectCoins": "მონეტების არჩევა",
+  "coinsClose": "დახურვა",
+  "coinsCancel": "გაუქმება",
+  "coinsAddressCopied": "მისამართი დაკოპირდა",
+  "coinsStatusConfirmed": "დადასტურებულია"
 }

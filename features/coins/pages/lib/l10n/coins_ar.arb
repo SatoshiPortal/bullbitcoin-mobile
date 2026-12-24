@@ -290,5 +290,9 @@
       }
     }
   },
-  "coinsSelectCoins": "اختر العملات"
+  "coinsSelectCoins": "اختر العملات",
+  "coinsClose": "اقترب",
+  "coinsCancel": "إلغاء",
+  "coinsAddressCopied": "العنوان المنسخ من لوح مشبك",
+  "coinsStatusConfirmed": "تم تأكيدها"
 }

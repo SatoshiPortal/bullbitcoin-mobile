@@ -1,11 +1,29 @@
 {
-  "@@locale": "sw",
-  "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
-  "coinsTitle": "Sarafu",
+  "@@locale": "de",
+  "sendSelectedUtxosInsufficient": "Die ausgewählten UTXOs erreichen den erforderlichen Betrag nicht.",
+  "addressCardCopiedMessage": "Adresse in Zwischenablage kopiert",
+  "selectAmountTitle": "Betrag auswählen",
+  "closeDialogButton": "Schließen",
+  "sendTitle": "Senden",
+  "typeLabel": "Typ:",
+  "addressLabel": "Adresse: ",
+  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
+  "doneButton": "Fertig",
+  "coreWalletTransactionStatusConfirmed": "Bestätigt",
+  "amountRequestedLabel": "Betrag beantragt: {amount}",
+  "@amountRequestedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Abbrechen",
+  "coinsTitle": "Coins",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{sarafu 1} other{sarafu {count}}}",
+  "coinsSummaryCoinsCount": "{count, plural, =1{1 Coin} other{{count} Coins}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -14,23 +32,23 @@
       }
     }
   },
-  "coinsFrozen": "Zilizogandishwa",
+  "coinsFrozen": "Eingefroren",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Zinazoweza kutumika",
+  "coinsSpendable": "Verfügbar",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Hakuna iliyogandishwa",
+  "coinsNoneFrozen": "Nichts eingefroren",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Panga na Chuja",
+  "coinsSortFilter": "Sortieren & Filtern",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} kati ya {total} zimeonyeshwa",
+  "coinsShownOf": "{visible} von {total} angezeigt",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -42,7 +60,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{matokeo 1 ambayo hayajatumika} other{matokeo {count} ambayo hayajatumika}}",
+  "coinsUnspentOutputsCount": "{count, plural, =1{1 nicht ausgegebener Output} other{{count} nicht ausgegebene Outputs}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -51,72 +69,72 @@
       }
     }
   },
-  "coinsClearAll": "Futa zote",
+  "coinsClearAll": "Alle löschen",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Panga",
-  "coinsSortAmountDesc": "Kubwa zaidi",
+  "coinsSort": "Sortieren",
+  "coinsSortAmountDesc": "Größte",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Ndogo zaidi",
+  "coinsSortAmountAsc": "Kleinste",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Mpya zaidi",
+  "coinsSortDateNew": "Neueste",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Za zamani zaidi",
+  "coinsSortDateOld": "Älteste",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Mnyororo wa funguo",
+  "coinsKeychain": "Schlüsselbund",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Zote",
+  "coinsKeychainAll": "Alle",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Pokea",
+  "coinsKeychainReceive": "Empfangen",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Chenji",
+  "coinsKeychainChange": "Wechselgeld",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Hali",
+  "coinsFrozenStatus": "Status",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Zote",
+  "coinsFrozenStatusAll": "Alle",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Zilizogandishwa",
+  "coinsFrozenStatusFrozen": "Eingefroren",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Zisizogandishwa",
+  "coinsFrozenStatusUnfrozen": "Nicht eingefroren",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Lebo",
+  "coinsLabels": "Bezeichnungen",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Weka upya",
+  "coinsReset": "Zurücksetzen",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Tumia",
+  "coinsApply": "Anwenden",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 imechaguliwa} other{{count} zimechaguliwa}}",
+  "coinsSelectedCount": "{count, plural, =1{{count} ausgewählt} other{{count} ausgewählt}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -125,23 +143,23 @@
       }
     }
   },
-  "coinsSelectAll": "Chagua zote",
+  "coinsSelectAll": "Alle auswählen",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Gandisha",
+  "coinsFreeze": "Einfrieren",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Ondoa kugandishwa",
+  "coinsUnfreeze": "Freigeben",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Tendua",
+  "coinsUndo": "Rückgängig",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{Gandisha sarafu 1?} other{Gandisha sarafu {count}?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, =1{1 Coin einfrieren?} other{{count} Coins einfrieren?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -150,15 +168,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Sarafu zilizogandishwa hazitumiki unapotuma. Ziachilie wakati wowote.",
+  "coinsFreezeConfirmBody": "Eingefrorene Coins werden beim Senden nicht verwendet. Du kannst sie jederzeit freigeben.",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Kugandisha sarafu hizi kutakuacha bila salio linaloweza kutumika.",
+  "coinsFreezeZeroWarning": "Das Einfrieren dieser Coins lässt dich ohne verfügbares Guthaben zurück.",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{sarafu 1 imegandishwa · imeondolewa katika matumizi} other{sarafu {count} zimegandishwa · zimeondolewa katika matumizi}}",
+  "coinsFrozenToast": "{count, plural, =1{1 Coin eingefroren · von Ausgaben ausgeschlossen} other{{count} Coins eingefroren · von Ausgaben ausgeschlossen}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -167,7 +185,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{sarafu 1 imeondolewa kugandishwa} other{sarafu {count} zimeondolewa kugandishwa}}",
+  "coinsUnfrozenToast": "{count, plural, =1{1 Coin freigegeben} other{{count} Coins freigegeben}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -176,7 +194,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{uthibitisho 1} other{uthibitisho {count}}}",
+  "coinsConfsCount": "{count, plural, =1{1 Best.} other{{count} Best.}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -185,51 +203,51 @@
       }
     }
   },
-  "coinsPending": "Inasubiri",
+  "coinsPending": "Ausstehend",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Bado hakuna sarafu",
+  "coinsEmptyTitle": "Noch keine Coins",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "Sarafu zitaonekana hapa mara tu utakapopokea bitcoin.",
+  "coinsEmptyBody": "Coins erscheinen hier, sobald du Bitcoin empfängst.",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Hakuna sarafu inayolingana",
+  "coinsFilteredEmptyTitle": "Keine passenden Coins",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Futa vichujio",
+  "coinsClearFilters": "Filter löschen",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Jaribu tena",
+  "coinsErrorRetry": "Erneut versuchen",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Gusa sarafu ili kuzichagua, kisha chagua kitendo",
+  "coinsSelectHint": "Tippe auf Coins, um sie auszuwählen, und wähle dann eine Aktion",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Imeshindwa kupakia sarafu zako. Vuta ili kuonyesha upya na ujaribu tena.",
+  "coinsErrorLoadFailed": "Deine Coins konnten nicht geladen werden. Zum Aktualisieren ziehen, um es erneut zu versuchen.",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Imeshindwa kugandisha sarafu zilizochaguliwa. Tafadhali jaribu tena.",
+  "coinsErrorFreezeFailed": "Die ausgewählten Coins konnten nicht eingefroren werden. Bitte versuch es erneut.",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Imeshindwa kuondoa kugandishwa kwa sarafu zilizochaguliwa. Tafadhali jaribu tena.",
+  "coinsErrorUnfreezeFailed": "Die ausgewählten Coins konnten nicht aufgetaut werden. Bitte versuch es erneut.",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Hitilafu imetokea. Tafadhali jaribu tena.",
+  "coinsErrorUnexpected": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} iliyogandishwa",
+  "walletCoinsEntryFrozen": "{amount} eingefroren",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -238,16 +256,9 @@
       }
     }
   },
-  "coreWalletTransactionStatusConfirmed": "Imethibitishwa",
-  "addressCardCopiedMessage": "Anwani imenakiliwa",
-  "sendTitle": "Tuma",
-  "sendSelectedUtxosInsufficient": "UTXO zilizochaguliwa hazitoshelezi kiasi kinachohitajika",
-  "doneButton": "Imekamilika",
-  "selectAmountTitle": "Chagua kiasi",
-  "amountRequestedLabel": "Kiasi kilichoombwa: {amount}",
-  "addressLabel": "Anwani: ",
-  "typeLabel": "Aina: ",
-  "closeDialogButton": "Funga",
-  "cancel": "Ghairi",
-  "coinsSelectCoins": "Chagua Sarafu"
+  "coinsSelectCoins": "Wähle Coins.",
+  "coinsClose": "Schließen",
+  "coinsCancel": "Abbrechen",
+  "coinsAddressCopied": "Adresse in Zwischenablage kopiert",
+  "coinsStatusConfirmed": "Bestätigt"
 }

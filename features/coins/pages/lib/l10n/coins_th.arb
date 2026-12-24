@@ -1,46 +1,50 @@
 {
-  "@@locale": "pt_BR",
-  "sendSelectedUtxosInsufficient": "Utxos selecionados não cobre a quantidade necessária",
+  "@@locale": "th",
+  "sendSelectedUtxosInsufficient": "เลือก utxos ไม่ได้ครอบคลุมจํานวน",
   "@sendSelectedUtxosInsufficient": {
     "description": "Error message when selected UTXOs don't cover the required amount"
   },
-  "addressCardCopiedMessage": "Endereço copiado para clipboard",
+  "addressCardCopiedMessage": "ที่อยู่ไปยังคลิปบอร์ด",
   "@addressCardCopiedMessage": {
     "description": "Success message when an address is copied to clipboard"
   },
-  "selectAmountTitle": "Selecione o valor",
+  "selectAmountTitle": "เลือกจํานวน",
   "@selectAmountTitle": {
     "description": "Title for manual coin selection bottom sheet"
   },
-  "closeDialogButton": "Fechar",
+  "closeDialogButton": "ปิด",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "cancel": "Cancelar",
-  "@cancel": {
-    "description": "Generic cancel button label"
-  },
-  "sendTitle": "Enviar",
+  "sendTitle": "ส่ง",
   "@sendTitle": {
     "description": "Title for the send screen"
   },
-  "typeLabel": "Tipo: ",
+  "cancel": "ยกเลิก",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "typeLabel": "ประเภท: ",
   "@typeLabel": {
     "description": "Label for address type (Receive/Change)"
   },
-  "coreWalletTransactionStatusConfirmed": "Confirmado",
-  "@coreWalletTransactionStatusConfirmed": {
-    "description": "Display name for confirmed wallet transaction status"
-  },
-  "addressLabel": "Endereço: ",
+  "addressLabel": "ที่อยู่: ",
   "@addressLabel": {
     "description": "Label for UTXO address in coin selection tile"
   },
-  "doneButton": "Feito",
+  "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "doneButton": "อย่าลืม",
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "amountRequestedLabel": "Montante solicitado: {amount}",
+  "coreWalletTransactionStatusConfirmed": "ยืนยัน",
+  "@coreWalletTransactionStatusConfirmed": {
+    "description": "Display name for confirmed wallet transaction status"
+  },
+  "amountRequestedLabel": "ปริมาณ: {amount}",
   "@amountRequestedLabel": {
     "description": "Shows the requested amount to send",
     "placeholders": {
@@ -49,15 +53,11 @@
       }
     }
   },
-  "oopsSomethingWentWrong": "Oops! Algo correu mal",
-  "@oopsSomethingWentWrong": {
-    "description": "Error title when something goes wrong"
-  },
-  "coinsTitle": "Moedas",
+  "coinsTitle": "เหรียญ",
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{{count} moeda} other{{count} moedas}}",
+  "coinsSummaryCoinsCount": "{count, plural, =1{1 เหรียญ} other{{count} เหรียญ}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -66,23 +66,23 @@
       }
     }
   },
-  "coinsFrozen": "Congeladas",
+  "coinsFrozen": "ถูกแช่แข็ง",
   "@coinsFrozen": {
     "description": "Label for the frozen amount stat and frozen pill"
   },
-  "coinsSpendable": "Disponível",
+  "coinsSpendable": "ใช้ได้",
   "@coinsSpendable": {
     "description": "Label for the spendable amount sub-stat"
   },
-  "coinsNoneFrozen": "Nenhuma congelada",
+  "coinsNoneFrozen": "ไม่มีที่ถูกแช่แข็ง",
   "@coinsNoneFrozen": {
     "description": "Sub-text shown in the frozen stat when nothing is frozen"
   },
-  "coinsSortFilter": "Ordenar e filtrar",
+  "coinsSortFilter": "จัดเรียงและกรอง",
   "@coinsSortFilter": {
     "description": "Label for the sort & filter sheet button"
   },
-  "coinsShownOf": "{visible} de {total} exibidas",
+  "coinsShownOf": "แสดง {visible} จาก {total}",
   "@coinsShownOf": {
     "description": "Result count shown when the list is filtered",
     "placeholders": {
@@ -94,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{{count} saída não gasta} other{{count} saídas não gastas}}",
+  "coinsUnspentOutputsCount": "{count, plural, =1{1 เอาต์พุตที่ยังไม่ถูกใช้} other{{count} เอาต์พุตที่ยังไม่ถูกใช้}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -103,72 +103,72 @@
       }
     }
   },
-  "coinsClearAll": "Limpar tudo",
+  "coinsClearAll": "ล้างทั้งหมด",
   "@coinsClearAll": {
     "description": "Label for the clear-all-filters action"
   },
-  "coinsSort": "Ordenar",
-  "coinsSortAmountDesc": "Maior",
+  "coinsSort": "เรียงลำดับ",
+  "coinsSortAmountDesc": "มากสุด",
   "@coinsSortAmountDesc": {
     "description": "Sort option: amount descending"
   },
-  "coinsSortAmountAsc": "Menor",
+  "coinsSortAmountAsc": "น้อยสุด",
   "@coinsSortAmountAsc": {
     "description": "Sort option: amount ascending"
   },
-  "coinsSortDateNew": "Mais recente",
+  "coinsSortDateNew": "ใหม่สุด",
   "@coinsSortDateNew": {
     "description": "Sort option: newest first"
   },
-  "coinsSortDateOld": "Mais antigo",
+  "coinsSortDateOld": "เก่าสุด",
   "@coinsSortDateOld": {
     "description": "Sort option: oldest first"
   },
-  "coinsKeychain": "Conjunto de chaves",
+  "coinsKeychain": "พวงกุญแจ",
   "@coinsKeychain": {
     "description": "Label for the keychain filter segment"
   },
-  "coinsKeychainAll": "Todas",
+  "coinsKeychainAll": "ทั้งหมด",
   "@coinsKeychainAll": {
     "description": "Keychain filter option: all"
   },
-  "coinsKeychainReceive": "Receber",
+  "coinsKeychainReceive": "รับ",
   "@coinsKeychainReceive": {
     "description": "Keychain filter / badge: receive (external) keychain"
   },
-  "coinsKeychainChange": "Troco",
+  "coinsKeychainChange": "เงินทอน",
   "@coinsKeychainChange": {
     "description": "Keychain filter / badge: change (internal) keychain"
   },
-  "coinsFrozenStatus": "Status",
+  "coinsFrozenStatus": "สถานะ",
   "@coinsFrozenStatus": {
     "description": "Label for the frozen-status filter segment"
   },
-  "coinsFrozenStatusAll": "Todas",
+  "coinsFrozenStatusAll": "ทั้งหมด",
   "@coinsFrozenStatusAll": {
     "description": "Frozen-status filter option: all"
   },
-  "coinsFrozenStatusFrozen": "Congeladas",
+  "coinsFrozenStatusFrozen": "ถูกแช่แข็ง",
   "@coinsFrozenStatusFrozen": {
     "description": "Frozen-status filter option: frozen only"
   },
-  "coinsFrozenStatusUnfrozen": "Descongeladas",
+  "coinsFrozenStatusUnfrozen": "ไม่ถูกแช่แข็ง",
   "@coinsFrozenStatusUnfrozen": {
     "description": "Frozen-status filter option: unfrozen only"
   },
-  "coinsLabels": "Etiquetas",
+  "coinsLabels": "ป้ายกำกับ",
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Redefinir",
+  "coinsReset": "รีเซ็ต",
   "@coinsReset": {
     "description": "Reset filters button in the sort & filter sheet"
   },
-  "coinsApply": "Aplicar",
+  "coinsApply": "นำไปใช้",
   "@coinsApply": {
     "description": "Apply filters button in the sort & filter sheet"
   },
-  "coinsSelectedCount": "{count, plural, =1{1 selecionada} other{{count} selecionadas}}",
+  "coinsSelectedCount": "{count, plural, =1{เลือกแล้ว {count}} other{เลือกแล้ว {count}}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
     "placeholders": {
@@ -177,23 +177,23 @@
       }
     }
   },
-  "coinsSelectAll": "Selecionar todas",
+  "coinsSelectAll": "เลือกทั้งหมด",
   "@coinsSelectAll": {
     "description": "Selects all unfrozen visible coins"
   },
-  "coinsFreeze": "Congelar",
+  "coinsFreeze": "แช่แข็ง",
   "@coinsFreeze": {
     "description": "Freeze action label"
   },
-  "coinsUnfreeze": "Descongelar",
+  "coinsUnfreeze": "ยกเลิกการแช่แข็ง",
   "@coinsUnfreeze": {
     "description": "Unfreeze action label"
   },
-  "coinsUndo": "Desfazer",
+  "coinsUndo": "เลิกทำ",
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{Congelar {count} moeda?} other{Congelar {count} moedas?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, =1{แช่แข็ง 1 เหรียญหรือไม่?} other{แช่แข็ง {count} เหรียญหรือไม่?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -202,15 +202,15 @@
       }
     }
   },
-  "coinsFreezeConfirmBody": "Moedas congeladas não são usadas quando você envia. Descongele a qualquer momento.",
+  "coinsFreezeConfirmBody": "เหรียญที่ถูกแช่แข็งจะไม่ถูกใช้เมื่อส่ง ยกเลิกการแช่แข็งได้ทุกเมื่อ",
   "@coinsFreezeConfirmBody": {
     "description": "Body of the freeze confirmation dialog"
   },
-  "coinsFreezeZeroWarning": "Congelar essas moedas deixará você sem saldo disponível para gastar.",
+  "coinsFreezeZeroWarning": "การแช่แข็งเหรียญเหล่านี้จะทำให้คุณไม่มียอดคงเหลือที่ใช้ได้",
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{{count} moeda congelada · excluída dos gastos} other{{count} moedas congeladas · excluídas dos gastos}}",
+  "coinsFrozenToast": "{count, plural, =1{แช่แข็ง 1 เหรียญแล้ว · ถูกกันออกจากการใช้จ่าย} other{แช่แข็ง {count} เหรียญแล้ว · ถูกกันออกจากการใช้จ่าย}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{{count} moeda descongelada} other{{count} moedas descongeladas}}",
+  "coinsUnfrozenToast": "{count, plural, =1{ยกเลิกการแช่แข็ง 1 เหรียญแล้ว} other{ยกเลิกการแช่แข็ง {count} เหรียญแล้ว}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -228,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{{count} conf.} other{{count} confs.}}",
+  "coinsConfsCount": "{count, plural, =1{1 การยืนยัน} other{{count} การยืนยัน}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {
@@ -237,51 +237,51 @@
       }
     }
   },
-  "coinsPending": "Pendente",
+  "coinsPending": "รอดำเนินการ",
   "@coinsPending": {
     "description": "Confirmation pill text for an unconfirmed (0-conf) coin"
   },
-  "coinsEmptyTitle": "Ainda não há moedas",
+  "coinsEmptyTitle": "ยังไม่มีเหรียญ",
   "@coinsEmptyTitle": {
     "description": "Empty-state title when the wallet has no UTXOs"
   },
-  "coinsEmptyBody": "As moedas aparecerão aqui assim que você receber bitcoin.",
+  "coinsEmptyBody": "เหรียญจะปรากฏที่นี่เมื่อคุณได้รับบิตคอยน์",
   "@coinsEmptyBody": {
     "description": "Empty-state body when the wallet has no UTXOs"
   },
-  "coinsFilteredEmptyTitle": "Nenhuma moeda corresponde",
+  "coinsFilteredEmptyTitle": "ไม่มีเหรียญที่ตรงกัน",
   "@coinsFilteredEmptyTitle": {
     "description": "Title shown when filters exclude all coins"
   },
-  "coinsClearFilters": "Limpar filtros",
+  "coinsClearFilters": "ล้างตัวกรอง",
   "@coinsClearFilters": {
     "description": "Button to clear filters from the filtered-empty state"
   },
-  "coinsErrorRetry": "Tentar novamente",
+  "coinsErrorRetry": "ลองอีกครั้ง",
   "@coinsErrorRetry": {
     "description": "Retry button on the Coins error state"
   },
-  "coinsSelectHint": "Toque nas moedas para selecioná-las e depois escolha uma ação",
+  "coinsSelectHint": "แตะเหรียญเพื่อเลือก แล้วเลือกการดำเนินการ",
   "@coinsSelectHint": {
     "description": "Hint under the coin list: tap coins to select them, then use the Freeze, Sweep or Send buttons"
   },
-  "coinsErrorLoadFailed": "Não foi possível carregar suas moedas. Puxe para atualizar e tentar novamente.",
+  "coinsErrorLoadFailed": "ไม่สามารถโหลดเหรียญของคุณได้ ดึงลงเพื่อรีเฟรชและลองอีกครั้ง",
   "@coinsErrorLoadFailed": {
     "description": "Error message when loading UTXOs fails"
   },
-  "coinsErrorFreezeFailed": "Não foi possível congelar as moedas selecionadas. Tente novamente.",
+  "coinsErrorFreezeFailed": "ไม่สามารถแช่แข็งเหรียญที่เลือกได้ โปรดลองอีกครั้ง",
   "@coinsErrorFreezeFailed": {
     "description": "Error message when freezing fails"
   },
-  "coinsErrorUnfreezeFailed": "Não foi possível descongelar as moedas selecionadas. Tente novamente.",
+  "coinsErrorUnfreezeFailed": "ไม่สามารถยกเลิกการแช่แข็งเหรียญที่เลือกได้ โปรดลองอีกครั้ง",
   "@coinsErrorUnfreezeFailed": {
     "description": "Error message when unfreezing fails"
   },
-  "coinsErrorUnexpected": "Algo deu errado. Tente novamente.",
+  "coinsErrorUnexpected": "เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง",
   "@coinsErrorUnexpected": {
     "description": "Generic Coins error message for unexpected failures"
   },
-  "walletCoinsEntryFrozen": "{amount} congelado",
+  "walletCoinsEntryFrozen": "{amount} ถูกแช่แข็ง",
   "@walletCoinsEntryFrozen": {
     "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
     "placeholders": {
@@ -290,5 +290,9 @@
       }
     }
   },
-  "coinsSelectCoins": "Selecione moedas"
+  "coinsSelectCoins": "เลือกเหรียญ",
+  "coinsClose": "ปิด",
+  "coinsCancel": "ยกเลิก",
+  "coinsAddressCopied": "ที่อยู่ไปยังคลิปบอร์ด",
+  "coinsStatusConfirmed": "ยืนยัน"
 }

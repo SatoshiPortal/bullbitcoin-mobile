@@ -1,11 +1,10 @@
-import 'package:bull_ui/bull_ui.dart' show BullButton;
-
-import 'package:coins_pages/src/coins_selection_bar.dart'
-    show CoinsSelectionBar;
-
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullUiLocalizations, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
+import 'package:coins_pages/src/coins_selection_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
@@ -21,13 +20,14 @@ void main() {
         bool canUnfreeze = false,
       }) => MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [
+          CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        supportedLocales: BullUiLocalizations.supportedLocales,
         home: Scaffold(
           bottomNavigationBar: CoinsSelectionBar(
             data: (
-              send: 'Send',
-              sweep: 'Sweep',
-              freeze: 'Freeze',
-              unfreeze: 'Unfreeze',
               canSpend: !anyFrozen,
               canFreeze: canFreeze,
               canUnfreeze: canUnfreeze,

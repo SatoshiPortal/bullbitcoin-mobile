@@ -2,7 +2,7 @@ import 'package:bb_mobile/generated/novlang/novlang_send_localizations.dart';
 import 'package:access/access.dart'
     show Access, AccessPrivacyVeil, AppUnlockRouteData;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
-import 'package:coins/setup.dart' show CoinsLocalizations;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
 import 'package:startup/setup.dart';

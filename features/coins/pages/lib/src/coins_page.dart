@@ -1,39 +1,76 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 
+import '../generated/l10n/coins_localizations.dart';
 import 'coins_selection_bar.dart';
 import 'coins_summary_bar.dart';
 import 'utxo_tile.dart';
 
 enum CoinsPageStatus { loading, ready, empty, filteredEmpty, error }
 
-typedef CoinFilterChipData = ({String label, VoidCallback onRemove});
+/// What the list failed to do, worded by the page.
+enum CoinsPageError {
+  loadFailed,
+  freezeFailed,
+  unfreezeFailed,
+  somethingWentWrong,
+  unexpected,
+}
 
-typedef CoinsPageCopy = ({
-  String title,
-  String sortFilter,
-  String resultCount,
-  String clearAll,
-  String selectedCount,
-  String selectAll,
-  String selectCoin,
-  String closeSelection,
-  String emptyTitle,
-  String emptyBody,
-  String filteredEmptyTitle,
-  String clearFilters,
-  String error,
-  String retry,
-  String selectHint,
-  String frozen,
+/// The facet of the filter a chip removes. [label] names a coin label chip.
+enum CoinsFilterFacet { receive, change, frozen, unfrozen, label }
+
+typedef CoinFilterChipData = ({
+  CoinsFilterFacet facet,
+  String? label,
+  VoidCallback onRemove,
 });
+
+/// How amounts are written: the unit, and whether they are hidden.
+typedef CoinsAmountDisplay = ({BitcoinUnit unit, bool hideAmounts});
+
+/// The fiat price of one bitcoin, when the app has a valid quote.
+typedef CoinsFiatRate = ({String currency, double rate});
+
+/// The wallet's coin counts and amounts, summed by the host.
+typedef CoinsSummaryData = ({
+  int coinCount,
+  BigInt totalSat,
+  BigInt frozenSat,
+  bool hasFrozen,
+});
+
+/// The words for what the list failed to do.
+String coinsErrorText(CoinsLocalizations loc, CoinsPageError error) =>
+    switch (error) {
+      CoinsPageError.loadFailed => loc.coinsErrorLoadFailed,
+      CoinsPageError.freezeFailed => loc.coinsErrorFreezeFailed,
+      CoinsPageError.unfreezeFailed => loc.coinsErrorUnfreezeFailed,
+      CoinsPageError.somethingWentWrong => loc.oopsSomethingWentWrong,
+      CoinsPageError.unexpected => loc.coinsErrorUnexpected,
+    };
+
+/// The amount, unit and fiat conventions every row and the summary share.
+String coinsAmountText(BigInt sats, CoinsAmountDisplay display) =>
+    display.hideAmounts
+    ? '••••'
+    : display.unit == BitcoinUnit.btc
+    ? FormatAmount.btc(ConvertAmount.satsToBtc(sats.toInt()))
+    : FormatAmount.sats(sats.toInt());
 
 /// The Coins list. The host resolves selection, filtering and row actions.
 class CoinsPage extends StatelessWidget {
   final CoinsPageStatus status;
-  final CoinsPageCopy copy;
+  final CoinsPageError error;
+  final CoinsAmountDisplay amountDisplay;
+  final CoinsFiatRate? fiat;
   final CoinsSummaryData? summary;
   final CoinsSelectionActionsData? selection;
   final List<CoinRowData> coins;
+  final int selectedCount;
+  final int visibleCount;
+  final int totalCount;
   final int activeFilterCount;
   final List<CoinFilterChipData> activeFilters;
   final bool selecting;
@@ -54,10 +91,15 @@ class CoinsPage extends StatelessWidget {
   const CoinsPage({
     super.key,
     required this.status,
-    required this.copy,
+    required this.error,
+    required this.amountDisplay,
+    required this.fiat,
     required this.summary,
     required this.selection,
     required this.coins,
+    required this.selectedCount,
+    required this.visibleCount,
+    required this.totalCount,
     required this.activeFilterCount,
     required this.activeFilters,
     required this.selecting,
@@ -80,28 +122,42 @@ class CoinsPage extends StatelessWidget {
       status == CoinsPageStatus.ready ||
       status == CoinsPageStatus.filteredEmpty;
 
-  static void showAddressCopied(
-    BuildContext context, {
-    required String message,
-  }) => BullSnackBar.show(
+  static void showAddressCopied(BuildContext context) => BullSnackBar.show(
     context,
-    message: message,
+    message: CoinsLocalizations.of(context).coinsAddressCopied,
     leadingIcon: BullIcons.contentCopy,
   );
 
-  static void showFreezeResult(
+  /// Words a failure the host reports outside the list, as a snack bar.
+  static void showFailure(BuildContext context, CoinsPageError error) =>
+      BullSnackBar.show(
+        context,
+        message: coinsErrorText(CoinsLocalizations.of(context), error),
+      );
+
+  /// Reports coins frozen.
+  static void showFrozen(BuildContext context, {required int count}) =>
+      BullSnackBar.show(
+        context,
+        message: CoinsLocalizations.of(context).coinsFrozenToast(count),
+        leadingIcon: BullIcons.acUnit,
+      );
+
+  /// Reports coins unfrozen, with an undo that freezes them again.
+  static void showUnfrozen(
     BuildContext context, {
-    required String message,
-    required bool frozen,
-    String? actionLabel,
-    VoidCallback? onAction,
-  }) => BullSnackBar.show(
-    context,
-    message: message,
-    leadingIcon: frozen ? BullIcons.acUnit : BullIcons.lockOpen,
-    actionLabel: actionLabel,
-    onAction: onAction,
-  );
+    required int count,
+    required VoidCallback onUndo,
+  }) {
+    final loc = CoinsLocalizations.of(context);
+    BullSnackBar.show(
+      context,
+      message: loc.coinsUnfrozenToast(count),
+      leadingIcon: BullIcons.lockOpen,
+      actionLabel: loc.coinsUndo,
+      onAction: onUndo,
+    );
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -122,10 +178,15 @@ class CoinsPage extends StatelessWidget {
                 children: [
                   Column(
                     children: [
-                      if (summary != null) CoinsSummaryBar(data: summary),
+                      if (summary != null)
+                        CoinsSummaryBar(
+                          data: summary,
+                          display: amountDisplay,
+                          fiat: fiat,
+                        ),
                       if (_ready) _SubHeader(view: this),
                       Expanded(child: _Body(view: this)),
-                      if (_ready) _FooterHint(text: copy.selectHint),
+                      if (_ready) const _FooterHint(),
                     ],
                   ),
                   // Paint on top of the opaque summary, not behind it.
@@ -160,12 +221,13 @@ class _TopChrome extends StatelessWidget {
     if (view.selecting) {
       return _SelectionTopBar(view: view);
     }
+    final loc = CoinsLocalizations.of(context);
     return BullTopBar(
-      title: view.copy.title,
+      title: loc.coinsTitle,
       onBack: view.onBack,
       onAction: view._ready ? view.onSortFilter : null,
       actionIcon: BullIcons.tune,
-      actionTooltip: view.copy.sortFilter,
+      actionTooltip: loc.coinsSortFilter,
       actionBadge: view.activeFilterCount > 0,
     );
   }
@@ -179,12 +241,14 @@ class _SelectionTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
+    final selectedCount = loc.coinsSelectedCount(view.selectedCount);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
       child: Row(
         children: [
           _NamedTapTarget(
-            label: view.copy.closeSelection,
+            label: loc.coinsClose,
             onTap: view.onExitSelect,
             child: BullIcon(BullIcons.close, size: 24, color: colors.text),
           ),
@@ -193,10 +257,10 @@ class _SelectionTopBar extends StatelessWidget {
             // Prototype `wa-coins` bar title: tracked uppercase.
             child: Semantics(
               header: true,
-              label: view.copy.selectedCount,
+              label: selectedCount,
               child: ExcludeSemantics(
                 child: Text(
-                  view.copy.selectedCount.toUpperCase(),
+                  selectedCount.toUpperCase(),
                   textAlign: TextAlign.center,
                   style: context.bullType.caption.copyWith(
                     fontWeight: FontWeight.w700,
@@ -208,10 +272,10 @@ class _SelectionTopBar extends StatelessWidget {
             ),
           ),
           _NamedTapTarget(
-            label: view.copy.selectAll,
+            label: loc.coinsSelectAll,
             onTap: view.onSelectAll,
             child: Text(
-              view.copy.selectAll,
+              loc.coinsSelectAll,
               style: context.bullType.label.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colors.primaryText,
@@ -224,6 +288,15 @@ class _SelectionTopBar extends StatelessWidget {
   }
 }
 
+String _chipLabel(CoinsLocalizations loc, CoinFilterChipData chip) =>
+    switch (chip.facet) {
+      CoinsFilterFacet.receive => loc.coinsKeychainReceive,
+      CoinsFilterFacet.change => loc.coinsKeychainChange,
+      CoinsFilterFacet.frozen => loc.coinsFrozenStatusFrozen,
+      CoinsFilterFacet.unfrozen => loc.coinsFrozenStatusUnfrozen,
+      CoinsFilterFacet.label => chip.label ?? '',
+    };
+
 /// Sub-header: Sort & Filter button + result count + Sync + active chips.
 class _SubHeader extends StatelessWidget {
   const _SubHeader({required this.view});
@@ -233,7 +306,11 @@ class _SubHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
     final filtered = view.activeFilterCount > 0;
+    final resultCount = filtered
+        ? loc.coinsShownOf(view.visibleCount, view.totalCount)
+        : loc.coinsUnspentOutputsCount(view.totalCount);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -243,7 +320,7 @@ class _SubHeader extends StatelessWidget {
           Row(
             children: [
               _NamedTapTarget(
-                label: view.copy.sortFilter,
+                label: loc.coinsSortFilter,
                 selected: filtered,
                 onTap: view.onSortFilter,
                 child: Container(
@@ -273,7 +350,7 @@ class _SubHeader extends StatelessWidget {
                       const SizedBox(width: 6),
                       // Prototype `.chip`: tracked uppercase.
                       Text(
-                        view.copy.sortFilter.toUpperCase(),
+                        loc.coinsSortFilter.toUpperCase(),
                         style: context.bullType.caption.copyWith(
                           letterSpacing: 1,
                           color: filtered ? colors.primaryText : colors.text,
@@ -297,7 +374,7 @@ class _SubHeader extends StatelessWidget {
               // The count takes all the room the button leaves.
               Expanded(
                 child: Text(
-                  view.copy.resultCount,
+                  resultCount,
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -316,12 +393,15 @@ class _SubHeader extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 for (final chip in view.activeFilters)
-                  BullFilterChip(label: chip.label, onRemove: chip.onRemove),
+                  BullFilterChip(
+                    label: _chipLabel(loc, chip),
+                    onRemove: chip.onRemove,
+                  ),
                 _NamedTapTarget(
-                  label: view.copy.clearAll,
+                  label: loc.coinsClearAll,
                   onTap: view.onClearFilters,
                   child: Text(
-                    view.copy.clearAll,
+                    loc.coinsClearAll,
                     style: context.bullType.caption.copyWith(
                       color: colors.textMuted,
                       decoration: TextDecoration.underline,
@@ -351,7 +431,7 @@ class _Body extends StatelessWidget {
       case CoinsPageStatus.error:
         return _ErrorState(view: view);
       case CoinsPageStatus.empty:
-        return _EmptyState(copy: view.copy);
+        return const _EmptyState();
       case CoinsPageStatus.filteredEmpty:
         return _FilteredEmptyState(view: view);
       case CoinsPageStatus.ready:
@@ -377,11 +457,11 @@ class _UtxoList extends StatelessWidget {
           return UtxoTile(
             key: ValueKey(coin.id),
             data: coin,
+            display: view.amountDisplay,
+            fiat: view.fiat,
             // Prototype `wa-coins`: every coin carries its checkbox, and
             // [CoinsPage.selecting] only says whether any is ticked.
             selecting: true,
-            selectLabel: view.copy.selectCoin,
-            frozenLabel: view.copy.frozen,
             onLongPress: () => view.onSelect(coin.id),
             onToggle: () => view.onToggle(coin.id),
             onCopied: () => view.onAddressCopied(context),
@@ -432,13 +512,12 @@ class _LoadingSkeleton extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.copy});
-
-  final CoinsPageCopy copy;
+  const _EmptyState();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -462,7 +541,7 @@ class _EmptyState extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                copy.emptyTitle,
+                loc.coinsEmptyTitle,
                 textAlign: TextAlign.center,
                 style: context.bullType.body.copyWith(
                   fontWeight: FontWeight.w700,
@@ -472,7 +551,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              copy.emptyBody,
+              loc.coinsEmptyBody,
               textAlign: TextAlign.center,
               style: context.bullType.label.copyWith(
                 fontWeight: FontWeight.w400,
@@ -495,6 +574,7 @@ class _FilteredEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -506,7 +586,7 @@ class _FilteredEmptyState extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                view.copy.filteredEmptyTitle,
+                loc.coinsFilteredEmptyTitle,
                 textAlign: TextAlign.center,
                 style: context.bullType.label.copyWith(
                   fontWeight: FontWeight.w700,
@@ -516,12 +596,12 @@ class _FilteredEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             _NamedTapTarget(
-              label: view.copy.clearFilters,
+              label: loc.coinsClearFilters,
               onTap: view.onClearFilters,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                 child: Text(
-                  view.copy.clearFilters,
+                  loc.coinsClearFilters,
                   style: context.bullType.label.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colors.primaryText,
@@ -544,6 +624,7 @@ class _ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final loc = CoinsLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -551,14 +632,14 @@ class _ErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              view.copy.error,
+              coinsErrorText(loc, view.error),
               textAlign: TextAlign.center,
               style: context.bullType.body.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: 16),
             BullButton.primary(
               size: BullButtonSize.small,
-              label: view.copy.retry,
+              label: loc.coinsErrorRetry,
               onPressed: view.onRefresh,
             ),
           ],
@@ -569,13 +650,12 @@ class _ErrorState extends StatelessWidget {
 }
 
 class _FooterHint extends StatelessWidget {
-  const _FooterHint({required this.text});
-
-  final String text;
+  const _FooterHint();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    final text = CoinsLocalizations.of(context).coinsSelectHint;
     return SafeArea(
       top: false,
       child: Padding(

@@ -9,6 +9,8 @@ import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_desktop_only_frames.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
+import 'package:atlas/frames/pages/coins_frame.dart'
+    show coinsSubtotal, coinsVariantId, coinsVariantOf, coinsVariantPrefix;
 import 'package:atlas/frames/atlas_frame.dart';
 import 'package:atlas/frames/atlas_frames.dart';
 import 'package:atlas/frames/atlas_links.dart';
@@ -68,6 +70,7 @@ import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAddressCard,
+        bullUiLocalizationsDelegates,
         BullAmountInput,
         BullAmountScope,
         BullButton,
@@ -96,6 +99,8 @@ import 'package:coins_pages/coins_pages.dart'
     show
         CoinsEntryCard,
         CoinsEntrySubtitleText,
+        CoinsFilterFacet,
+        CoinsLocalizations,
         CoinsPage,
         CoinsSortFilterPanel,
         FreezeConfirmDialog;
@@ -342,6 +347,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(theme),
+        localizationsDelegates: const [
+          CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => AtlasFixtureSelection(
@@ -2046,10 +2055,9 @@ void main() {
     expect(find.text('** CAD'), findsOneWidget);
     await tester.tap(find.text('Manage coins'));
     await tester.pumpAndSettle();
-    var coins = tester.widget<CoinsPage>(find.byType(CoinsPage));
-    expect(coins.summary?.total, '••••');
-    expect(coins.summary?.fiat, isNull);
-    expect(coins.coins.map((coin) => coin.amountText), everyElement('••••••'));
+    expect(find.text('••••'), findsWidgets);
+    expect(find.text('••••••'), findsNWidgets(3));
+    expect(find.text('0.01248000 BTC'), findsNothing);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
@@ -2062,8 +2070,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Manage coins'));
     await tester.pumpAndSettle();
-    coins = tester.widget<CoinsPage>(find.byType(CoinsPage));
-    expect(coins.summary?.total, '0.01248000 BTC');
+    expect(find.text('0.01248000 BTC'), findsOneWidget);
     expect(find.text('1,560 CAD'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -3341,6 +3348,210 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('the Coins list ticks exactly the coins that are tapped', (
+    tester,
+  ) async {
+    final entry = entryOf('accounts-coins');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    CoinsPage coins() => tester.widget<CoinsPage>(find.byType(CoinsPage));
+    Set<String> ticked() => {
+      for (final coin in coins().coins)
+        if (coin.selected) coin.id,
+    };
+    coins().onSelect('sample-change');
+    await tester.pump();
+    expect(ticked(), {'sample-change'});
+    coins().onSelect('sample-savings');
+    await tester.pump();
+    expect(ticked(), {'sample-change', 'sample-savings'});
+    coins().onSelect('sample-change');
+    await tester.pump();
+    expect(ticked(), {'sample-savings'});
+    coins().onSelect('sample-change');
+    await tester.pump();
+    for (final sweep in [false, true]) {
+      (sweep ? coins().onSweep : coins().onSend)();
+      await tester.pumpAndSettle();
+      expect(_location(tester), '/send');
+      final args = GoRouterState.of(
+        tester.element(find.byType(SendAddressPage)),
+      ).extra;
+      expect(
+        args,
+        isA<SendRouteArgs<DemoWallet>>()
+            .having((args) => args.isSweep, 'sweep', sweep)
+            .having(
+              (args) => args.selectedOutpoints,
+              'exactly the ticked coins',
+              {
+                for (final coin in demoCoins[demoBitcoinWalletId] ?? [])
+                  if (coin.id != 'sample-reserve') coin.outpoint,
+              },
+            ),
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+    expect(ticked(), {'sample-change', 'sample-savings'});
+    coins().onSelect('sample-reserve');
+    await tester.pump();
+    expect(coins().selection?.canSpend, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('freezing warns only when no spendable coin would remain', (
+    tester,
+  ) async {
+    final entry = entryOf('accounts-coins');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    CoinsPage coins() => tester.widget<CoinsPage>(find.byType(CoinsPage));
+    const warning =
+        'Freezing these coins will leave you with no spendable balance.';
+    coins().onSelect('sample-change');
+    await tester.pump();
+    coins().onFreeze();
+    await tester.pumpAndSettle();
+    expect(find.text('Freeze 1 coin?'), findsOneWidget);
+    expect(find.text(warning), findsNothing);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    coins().onSelectAll();
+    await tester.pump();
+    coins().onFreeze();
+    await tester.pumpAndSettle();
+    expect(find.text('Freeze 2 coins?'), findsOneWidget);
+    expect(find.text(warning), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FreezeConfirmDialog),
+        matching: find.text('FREEZE'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final session = AtlasWalletScope.of(tester.element(find.byType(CoinsPage)));
+    expect(session.isFrozen(demoBitcoinWalletId, 'sample-savings'), isTrue);
+    expect(session.isFrozen(demoBitcoinWalletId, 'sample-change'), isTrue);
+    expect(
+      find.text('2 coins frozen · excluded from spending'),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(coins().selecting, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'the Coins sort survives filters and a chip removes only itself',
+    (tester) async {
+      final entry = entryOf('accounts-coins');
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      CoinsPage coins() => tester.widget<CoinsPage>(find.byType(CoinsPage));
+      List<String> ids() => [for (final coin in coins().coins) coin.id];
+      coins().onSortFilter();
+      await tester.pumpAndSettle();
+      final panel = tester.widget<CoinsSortFilterPanel>(
+        find.byType(CoinsSortFilterPanel),
+      );
+      panel.onApply((
+        sort: 1,
+        keychain: 1,
+        frozen: 1,
+        labels: {'Savings', 'Reserve'},
+      ));
+      await tester.pumpAndSettle();
+      expect(ids(), ['sample-savings']);
+      expect(coins().activeFilters.map((chip) => chip.facet), [
+        CoinsFilterFacet.receive,
+        CoinsFilterFacet.unfrozen,
+        CoinsFilterFacet.label,
+        CoinsFilterFacet.label,
+      ]);
+      coins().activeFilters[3].onRemove();
+      await tester.pumpAndSettle();
+      expect(coins().activeFilters.map((chip) => chip.label), [
+        null,
+        null,
+        'Reserve',
+      ]);
+      coins().activeFilters[0].onRemove();
+      await tester.pumpAndSettle();
+      expect(coins().activeFilters.map((chip) => chip.facet), [
+        CoinsFilterFacet.unfrozen,
+        CoinsFilterFacet.label,
+      ]);
+      coins().activeFilters[1].onRemove();
+      await tester.pumpAndSettle();
+      coins().activeFilters[0].onRemove();
+      await tester.pumpAndSettle();
+      // Smallest first, frozen last: the sort outlived every filter.
+      expect(ids(), ['sample-change', 'sample-savings', 'sample-reserve']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('the Coins states show neither coins nor actions', (
+    tester,
+  ) async {
+    final entry = entryOf('accounts-coins');
+    for (final state in ['empty', 'loading', 'error']) {
+      await pumpFrame(tester, frameOf(entry.id)(entry));
+      final context = tester.element(find.byType(CoinsPage));
+      AtlasFixtureVariants.select(context, entry.id, state);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      final page = tester.widget<CoinsPage>(find.byType(CoinsPage));
+      expect(page.coins, isEmpty, reason: state);
+      expect(page.selection, isNull, reason: state);
+      expect(find.text('SEND'), findsNothing, reason: state);
+      expect(find.text('1,178,000 sats'), findsNothing, reason: state);
+      expect(find.text('1,248,000 sats'), findsNothing, reason: state);
+      expect(page.summary?.totalSat ?? BigInt.zero, BigInt.zero);
+    }
+  });
+
+  test('every Coins combination spells one registered variant', () {
+    final menu = AtlasFixtureVariants.labels['accounts-coins'] ?? {};
+    for (final id in menu.keys) {
+      expect(AtlasFixtureVariants.isRegistered('accounts-coins', id), isTrue);
+      final variant = coinsVariantOf(id);
+      expect(variant, isNotNull, reason: id);
+      if (variant != null && id.startsWith(coinsVariantPrefix)) {
+        expect(coinsVariantId(variant.picked, variant.choice), id);
+      }
+    }
+    for (final id in [
+      'coins:',
+      'coins:pick=nothing',
+      'coins:pick=sample-savings+sample-change',
+      'coins:sort=0',
+      'coins:sort=9',
+      'coins:keychain=3',
+      'coins:labels=Unknown',
+      'coins:frozen=1;sort=1',
+      'unknown',
+    ]) {
+      expect(AtlasFixtureVariants.isRegistered('accounts-coins', id), isFalse);
+    }
+  });
+
+  test('the Coins subtotals equal the sum of the coins they name', () {
+    for (final entry in demoCoins.entries) {
+      final coins = entry.value;
+      for (var mask = 1; mask < (1 << coins.length); mask++) {
+        final named = [
+          for (var i = 0; i < coins.length; i++)
+            if (mask & (1 << i) != 0) coins[i],
+        ];
+        expect(
+          coinsSubtotal([for (final coin in named) coin.id]),
+          BigInt.from(named.fold<int>(0, (sum, coin) => sum + coin.sats)),
+          reason: '${entry.key} $mask',
+        );
+      }
+    }
+  });
 
   testWidgets('only wallet transactions offer an address explorer action', (
     tester,
