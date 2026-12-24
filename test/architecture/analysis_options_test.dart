@@ -54,26 +54,52 @@ File _nearestOptions(String directory) {
   }
 }
 
+Iterable<String> _nestedOptions(String root) sync* {
+  Iterable<String> scan(Directory directory) sync* {
+    if (!directory.existsSync()) return;
+    for (final entry in directory.listSync(followLinks: false)) {
+      final name = p.basename(entry.path);
+      if (entry is File && name == _optionsFile) {
+        yield p.relative(entry.path, from: root);
+      } else if (entry is Directory &&
+          name != '.dart_tool' &&
+          name != 'build' &&
+          !(name == 'fixtures' &&
+              p.split(p.relative(entry.path, from: root)).contains('test'))) {
+        yield* scan(entry);
+      }
+    }
+  }
+
+  for (final path in ['lib', 'packages', 'features']) {
+    yield* scan(Directory(p.join(root, path)));
+  }
+}
+
+Iterable<String> _optionViolations(String root, Iterable<String> paths) sync* {
+  for (final path in paths) {
+    final file = File(p.join(root, path));
+    final options = loadYaml(file.readAsStringSync()) as YamlMap;
+    for (final error in _weakenedOptions(
+      options,
+      inheritsRoot:
+          path != _optionsFile && _inheritsRoot(options, p.dirname(path)),
+    )) {
+      yield '$path: $error';
+    }
+  }
+}
+
 void main() {
   test('workspace members enforce the root analyzer boundary errors', () {
     final members = workspaceMembers();
     expect(members, isNotEmpty);
-    final violations = <String>[];
     final files = {
       for (final directory in ['.', ...members.values])
         _nearestOptions(directory).path,
+      ..._nestedOptions('.'),
     };
-    for (final path in files) {
-      final file = File(path);
-      final options = loadYaml(file.readAsStringSync()) as YamlMap;
-      for (final error in _weakenedOptions(
-        options,
-        inheritsRoot:
-            path != _optionsFile && _inheritsRoot(options, p.dirname(path)),
-      )) {
-        violations.add('${file.path}: $error');
-      }
-    }
+    final violations = _optionViolations('.', files.toList()..sort()).toList();
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 
@@ -92,6 +118,31 @@ linter:
 ''') as YamlMap;
     expect(_inheritsRoot(options, 'features/owner/pages'), isTrue);
     expect(_weakenedOptions(options, inheritsRoot: true), hasLength(3));
+  });
+
+  test('checks nested options but ignores build and test fixtures', () {
+    final root = Directory.systemTemp.createTempSync('analysis-options-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    const nested = 'packages/owner/lib/src/analysis_options.yaml';
+    for (final path in [
+      nested,
+      'packages/owner/.dart_tool/analysis_options.yaml',
+      'features/owner/build/lib/analysis_options.yaml',
+      'features/owner/test/architecture/fixtures/lib/analysis_options.yaml',
+    ]) {
+      File(p.join(root.path, path))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('''
+include: ../../../../analysis_options.yaml
+analyzer:
+  errors:
+    implementation_imports: warning
+''');
+    }
+    expect(_nestedOptions(root.path), [nested]);
+    expect(_optionViolations(root.path, [nested]), [
+      '$nested: analyzer.errors.implementation_imports must be error',
+    ]);
   });
 
   test('recognizes equivalent explicit configuration without an include', () {

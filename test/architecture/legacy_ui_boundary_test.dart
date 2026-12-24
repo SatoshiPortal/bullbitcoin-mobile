@@ -25,8 +25,12 @@ Iterable<File> _dartSources(Directory directory) sync* {
 }
 
 Iterable<File> _inScopeSources(String root, Iterable<String> members) sync* {
+  final seen = <String>{};
   for (final path in {'lib', 'test', 'integration_test', 'tools', ...members}) {
-    yield* _dartSources(Directory(p.join(root, path)));
+    for (final file in _dartSources(Directory(p.join(root, path)))) {
+      final normalized = p.normalize(file.path);
+      if (seen.add(normalized)) yield File(normalized);
+    }
   }
 }
 
@@ -63,6 +67,7 @@ void main() {
         'integration_test/app_test.dart',
         'tools/app_icons/bin/main.dart',
         'features/declared/test/widget_test.dart',
+        'features/declared/pages/lib/page.dart',
         'packages/declared/example/lib/main.dart',
       ];
       for (final path in [
@@ -79,6 +84,8 @@ void main() {
       }
       final sources = _inScopeSources(root.path, [
         'features/declared',
+        'features/declared/pages',
+        'features/declared/./pages',
         'packages/declared',
       ]);
       expect(
