@@ -10,14 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'shortcuts_test.dart' show MemoryStorage;
 
-const defaults = [
-  Shortcut.support,
-  Shortcut.priceHistory,
-  Shortcut.transfer,
-  Shortcut.toggleAmounts,
-];
-const available = {...defaults, Shortcut.map};
-
 class DelayedStorage extends MemoryStorage {
   final ready = Completer<String?>();
   @override

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullShortcutBar, BullShimmerBox, BullSpacing, BullThemeX, Gap;
+    show BullShortcutBar, BullShimmerBox, BullSpacing, Gap;
 import 'package:material_ui/material_ui.dart';
 
 import 'home_hero_backdrop.dart';
@@ -13,10 +13,6 @@ class WalletHomeTopSection extends StatelessWidget {
     required this.isLoading,
     required this.hideAmounts,
     this.fiat,
-    required this.showChart,
-    required this.chart,
-    required this.onCloseChart,
-    required this.closeChartLabel,
   });
 
   final Widget actions;
@@ -24,17 +20,9 @@ class WalletHomeTopSection extends StatelessWidget {
   final bool isLoading;
   final bool? hideAmounts;
   final Widget? fiat;
-  final bool showChart;
-  final Widget chart;
-  final VoidCallback onCloseChart;
-  final String closeChartLabel;
 
   /// Minimum height of the dark area behind the balance.
   static const double _balanceAreaHeight = 208;
-
-  /// Height of the price chart when it replaces the balance: the Exchange
-  /// home's, which fits the chart's price header and plot without overflow.
-  static const double _chartHeight = 264;
 
   /// Distance from the top of the dark area down to the balance.
   static const double _balanceTopSpacing = 112;
@@ -69,7 +57,7 @@ class WalletHomeTopSection extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _balanceAreaHeight),
-              child: _content(context),
+              child: _amounts(),
             ),
             const SizedBox(height: _actionsTopSpacing),
             Padding(
@@ -82,51 +70,9 @@ class WalletHomeTopSection extends StatelessWidget {
     );
   }
 
-  Widget _content(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      transitionBuilder: (child, animation) {
-        return SlideTransition(
-          position:
-              Tween<Offset>(
-                begin: const Offset(1.0, 0.0),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-              ),
-          child: child,
-        );
-      },
-      child: showChart
-          ? SizedBox(
-              key: const ValueKey('chart'),
-              height: _chartHeight,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: chart),
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + kToolbarHeight,
-                    left: 8,
-                    child: IconButton(
-                      tooltip: closeChartLabel,
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: context.bull.onPrimary,
-                      ),
-                      onPressed: onCloseChart,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : _amounts(context),
-    );
-  }
-
-  Widget _amounts(BuildContext context) {
+  Widget _amounts() {
     final total = totalSat;
     return SizedBox(
-      key: const ValueKey('amounts'),
       width: double.infinity,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),

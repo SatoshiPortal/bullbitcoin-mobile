@@ -290,8 +290,6 @@ void main() {
             currencyCode: 'CAD',
             others: ['EUR 317', '+2'],
             actions: SizedBox.shrink(),
-            showChart: false,
-            chart: SizedBox.shrink(),
           ),
           announcements: const SizedBox.shrink(),
           rows: [
@@ -307,8 +305,6 @@ void main() {
             ),
           ],
           onRefresh: () async => refreshes++,
-          chartVisible: (_) => false,
-          onHideChart: (_) {},
           onDeposit: () => deposits++,
           onWithdraw: () => withdrawals++,
           onExit: _noop,

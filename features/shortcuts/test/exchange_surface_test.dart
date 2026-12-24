@@ -69,7 +69,6 @@ void main() {
       Shortcut.transfer,
       Shortcut.history,
       Shortcut.support,
-      Shortcut.priceHistory,
     ]);
   });
 
@@ -151,9 +150,10 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    for (final label in ['Swap', 'Activity', 'Support', 'Price history']) {
+    for (final label in ['Swap', 'Activity', 'Support']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    expect(find.text('Price history'), findsNothing);
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     expect(picked, [Shortcut.history]);

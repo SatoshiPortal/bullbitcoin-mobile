@@ -57,7 +57,6 @@ flowchart TD
   pkg_bull_ark --> pkg_address_view
   pkg_bull_ark --> pkg_scanning
   pkg_bull_exchange --> pkg_address_view
-  pkg_bull_exchange --> pkg_bitcoin_price
   pkg_bull_exchange --> pkg_coins
   pkg_bull_exchange --> pkg_fees_feature
   pkg_bull_exchange --> pkg_transactions

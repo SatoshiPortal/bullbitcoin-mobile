@@ -19,7 +19,3 @@ final class BitcoinPricePreferencesFailure extends BitcoinPriceFailure {
 final class BitcoinPriceUnexpectedFailure extends BitcoinPriceFailure {
   const BitcoinPriceUnexpectedFailure([super.logMessage]);
 }
-
-final class PriceChartLoadFailure extends BitcoinPriceFailure {
-  const PriceChartLoadFailure();
-}

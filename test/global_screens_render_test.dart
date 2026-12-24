@@ -143,7 +143,6 @@ void main() {
                 bitcoinPrice: 125000,
                 availableCurrencies: const ['CAD', 'USD'],
               ),
-              BitcoinPriceFixture.chart(),
             ],
             child: MaterialApp.router(
               debugShowCheckedModeBanner: false,
