@@ -116,15 +116,15 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 
 ### Setup scenes
 
-Use `BullPaymentTransition` with `appSetup` or `walletSetup` and matching typed details in `BullPaymentProgress.setup`. The caller owns the observations, localized labels, rail steps and navigation. Setup displays a localized “Set up” heading and STORAGE or WALLET chip instead of the payment descriptor and technical status tag.
+Use `BullPaymentTransition` with `appSetup` or `walletSetup` and matching typed details in `BullPaymentProgress.setup`. The caller owns the observations, localized labels, rail steps and navigation. Setup displays a localized “Set up” heading and DATABASE or WALLET chip instead of the payment descriptor and technical status tag.
 
 `BullAppSetupScene` takes ordered owner IDs, labels, phases and owner states `pending`, `inFlight`, `admitted` or `failed`; `BullSetupArchFailure` identifies a centre or crown failure. `BullWalletSetupScene` takes ordered account IDs, labels, accents and states `absent`, `creating`, `ready` or `failed`; its secret and backup states also represent failure. Admission origin and whether an account already existed remain caller-owned facts.
 
-Use stable, unique, nonempty IDs. Duplicate or empty IDs trigger programmer assertions in debug and a degraded fault pose in release. Labels and the success badge are positioned against scene geometry and frame brackets; dense account lists remain within the frame.
+Use stable, unique, nonempty IDs. Duplicate or empty IDs trigger programmer assertions in debug and a degraded fault pose in release. Labels and the wallet setup success badge are positioned against scene geometry and frame brackets. Dense account lists remain within the frame.
 
 The canvas is excluded from semantics. Supply a localized, actionable announcement through `status`; the rail announces its own step summary. Failure actions remain owned by the caller and can use the `bottom` slot.
 
-On success the scene plays a short finale without flashing or redrawing acquired wallet marks, stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately; the caller owns any additional hold.
+On app setup success, the arch fills outward from the keystone, both pillars fill together and the pendulum settles, glows and stays white. If storage was already ready and no owner events arrived, the painter draws a decorative arch on success without changing the observed progress. Wallet setup retains its success badge. Each scene stops its ticker and calls `onDone` once. Reduced motion shows the final pose immediately. The caller controls any additional hold.
 
 The animation palette is the same in light and dark themes.
 
@@ -143,3 +143,5 @@ The animations live in `lib/src/animations/`, one file per scene:
 The scenes are parts of `payment_scenes.dart`, which chooses the scene for a network and keeps the drawing helpers several scenes use. To redraw a scene with the same states, change only its file and keep its function name and signature. A new network, new steps or a longer finale also touch the dispatch, the step labels, `payment_node_layout.dart` geometry or the timing in `bull_payment_animation.dart`. The library shares one reduced-motion flag and the setup caches, so a scene is not a pure function.
 
 To see every state of a scene without a backend, open the `[Animations]` folders of `bull_ui_catalogue`: they play the real widgets, freeze any instant and lay out key frames. They paint through `package:bull_ui/preview.dart`, a library for catalogues and tests only that is not exported by `bull_ui.dart`.
+
+When changing a setup finale, keep the ticker and frozen frames on the shared `setupSettled` rule. Check the live and scrubbed poses in `test/preview_test.dart` and include the relevant instants in the catalogue storyboard.

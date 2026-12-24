@@ -16,6 +16,12 @@ Future<void> pumpStoryboard(WidgetTester tester, Widget storyboard) async {
   );
 }
 
+BullAppSetupScene appScene(BullPaymentProgress? progress) {
+  final scene = progress?.setup;
+  if (scene is BullAppSetupScene) return scene;
+  fail('Expected the app setup scene.');
+}
+
 void main() {
   group('auto replay', () {
     testWidgets('plays every beat in order, then starts over', (tester) async {
@@ -103,6 +109,47 @@ void main() {
       });
     }
 
+    test('app setup builds the arch before finalizing and ends on Ready', () {
+      final script = animationPaymentScript(
+        BullPaymentNetwork.appSetup,
+        pause: 0,
+      );
+      final states = script.beats.map((beat) => beat.state).toList();
+      expect(states.map((s) => animationStatus(s.phase, s.progress)), [
+        'Preparing migration',
+        'Preparing migration',
+        'Preparing your app...',
+        'Wallet inventory',
+        'Finalizing',
+        'Ready',
+      ]);
+      final scenes = states.map((s) => appScene(s.progress));
+      expect(scenes.map((s) => s.admitted), [0, 0, 6, 12, 12, 12]);
+      for (final scene in scenes.skip(4)) {
+        expect(scene.phases, hasLength(2));
+        expect(scene.phases.last.indeterminate, isTrue);
+        expect(scene.phases.last.state, BullSetupPhaseState.active);
+      }
+      expect(script.length - script.beats.last.at, greaterThanOrEqualTo(2.585));
+    });
+
+    test('failed database setup keeps the failed stone and status', () {
+      final progress = animationProgress(
+        BullPaymentNetwork.appSetup,
+        BullPaymentPhase.failed,
+        failedAt: 1,
+      );
+      final scene = appScene(progress);
+      expect(
+        scene.owners[scene.focusedIndex].state,
+        BullSetupOwnerState.failed,
+      );
+      expect(
+        animationStatus(BullPaymentPhase.failed, progress),
+        'Database paused',
+      );
+    });
+
     test('a connection run searches, probes and connects', () {
       final poses = animationConnectionScript().beats.map((b) => b.state.pose);
       expect(poses.first, BullConnectionPose.idle);
@@ -135,6 +182,38 @@ void main() {
   });
 
   group('storyboards', () {
+    testWidgets('a database failure leaves the successful arch visible', (
+      tester,
+    ) async {
+      const network = BullPaymentNetwork.appSetup;
+      const phase = BullPaymentPhase.failed;
+      await pumpStoryboard(
+        tester,
+        animationPaymentStoryboard((
+          network: network,
+          phase: phase,
+          direction: BullPaymentDirection.outgoing,
+          progress: animationProgress(network, phase, failedAt: 1),
+        )),
+      );
+      final cards = tester.widgetList<BullPaymentScenePreview>(
+        find.byType(BullPaymentScenePreview, skipOffstage: false),
+      );
+      final pulse = cards.singleWhere(
+        (card) =>
+            card.phase == BullPaymentPhase.success && card.elapsed == 1.855,
+      );
+      final scene = appScene(pulse.progress);
+      expect(scene.fault, isFalse);
+      expect(scene.phases.last.indeterminate, isTrue);
+      expect(
+        cards
+            .where((card) => card.phase == phase)
+            .every((card) => appScene(card.progress).fault),
+        isTrue,
+      );
+    });
+
     for (final network in BullPaymentNetwork.values) {
       testWidgets('payment storyboard of ${network.name}', (tester) async {
         await pumpStoryboard(
@@ -152,6 +231,10 @@ void main() {
           findsNWidgets(16),
         );
         expect(find.text('failed · 2.4 s', skipOffstage: false), findsOne);
+        if (network == BullPaymentNetwork.appSetup) {
+          expect(find.text('success · 1.295 s', skipOffstage: false), findsOne);
+          expect(find.text('success · 1.855 s', skipOffstage: false), findsOne);
+        }
       });
     }
 
