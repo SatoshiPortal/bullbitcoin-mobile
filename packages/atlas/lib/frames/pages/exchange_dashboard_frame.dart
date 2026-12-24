@@ -29,8 +29,8 @@ class ExchangeDashboardFrame extends StatelessWidget {
           actions: WalletShortcutsCard(
             actions: [
               for (final (label, icon) in const [
-                ('Buy', BullIcons.addCircleOutline),
-                ('Sell', BullIcons.sell),
+                ('Buy', BullIcons.currencyBitcoin),
+                ('Sell', BullIcons.paymentsOutlined),
                 ('Pay', BullIcons.receiptLong),
               ])
                 (

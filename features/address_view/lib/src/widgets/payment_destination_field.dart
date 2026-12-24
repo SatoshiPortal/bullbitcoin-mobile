@@ -29,6 +29,10 @@ class PaymentDestinationField extends StatefulWidget {
   final String? error;
   final TextInputType? keyboardType;
 
+  /// Shows a recognised address whole, on as many lines as it needs, where
+  /// the user has to verify every character before funds go to it.
+  final bool fullAddress;
+
   const PaymentDestinationField({
     super.key,
     required this.value,
@@ -44,6 +48,7 @@ class PaymentDestinationField extends StatefulWidget {
     this.enabled = true,
     this.error,
     this.keyboardType,
+    this.fullAddress = false,
   });
 
   @override
@@ -161,6 +166,7 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
               destination.address,
               clipboardText: destination.raw,
               style: context.bullType.body,
+              wrap: widget.fullAddress,
             ),
       kind: destination?.amountSat != null
           ? context.loc.destinationAmountFromQr(
@@ -177,6 +183,7 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
                       )
                     : context.loc.sendErrorInvalidAddressOrInvoice
               : null),
+      wrapValidAddress: widget.fullAddress,
     );
   }
 }

@@ -30,17 +30,19 @@ LimitOrderRate limitOrderRate({double indexPrice = 100000}) => LimitOrderRate(
 LimitOrder limitOrder({
   String id = 'lo-1',
   LimitOrderStatus status = LimitOrderStatus.active,
+  String address = 'bc1qexample',
+  double limitPrice = 90000,
 }) => LimitOrder(
   id: id,
   number: 'LO-1',
   fiatAmount: 100,
   currencyCode: 'CAD',
-  limitPrice: 90000,
+  limitPrice: limitPrice,
   estimatedBtcAmount: 0.0011,
   status: status,
   createdAt: DateTime.utc(2026, 9, 1),
   expiresAt: DateTime.utc(2026, 12, 1),
-  address: 'bc1qexample',
+  address: address,
 );
 
 const limitSession = ExchangeSession(
@@ -56,10 +58,11 @@ const limitOtherSession = ExchangeSession(
 
 const limitBitcoinAddress = 'bc1qdefault';
 
-DefaultWallets limitDefaultWallets() => const DefaultWallets(
-  bitcoin: DefaultWallet(
-    recipientId: 'r-btc',
-    walletType: BtcNetwork.bitcoin,
-    address: limitBitcoinAddress,
-  ),
-);
+DefaultWallets limitDefaultWallets({String address = limitBitcoinAddress}) =>
+    DefaultWallets(
+      bitcoin: DefaultWallet(
+        recipientId: 'r-btc',
+        walletType: BtcNetwork.bitcoin,
+        address: address,
+      ),
+    );

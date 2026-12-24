@@ -69,6 +69,45 @@ void main() {
     },
   );
 
+  group('a default address can be verified in full', () {
+    const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
+    final payoutState = applyDca(dcaLoadingState, [
+      DcaContextLoaded(
+        1,
+        ReadGot(
+          dcaContextWith(
+            wallets: const DefaultWallets(
+              bitcoin: DefaultWallet(
+                walletType: BtcNetwork.bitcoin,
+                address: address,
+                isDefault: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+      const DcaAmountChanged(
+        AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+      ),
+      const DcaAmountChanged(AmountTyped('10')),
+      const DcaFrequencyPicked(DcaBuyFrequency.weekly),
+      const DcaContinuePressed(),
+    ]).state;
+
+    testWidgets('on the review, from its row', (tester) async {
+      final review = applyDca(payoutState, const [
+        DcaPayoutChosen(
+          DcaPayout(BtcNetwork.bitcoin, address, isDefault: true),
+        ),
+      ]).state;
+      await _pump(tester, review, []);
+      expect(find.text(address), findsNothing);
+      await tester.tap(find.text('bc1qa7j…usc2v2p'));
+      await tester.pumpAndSettle();
+      expect(find.text(address), findsOneWidget);
+    });
+  });
+
   testWidgets('done says what buys how often, and goes back to exchange', (
     tester,
   ) async {

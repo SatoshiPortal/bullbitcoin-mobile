@@ -1,4 +1,4 @@
-import 'package:bull_exchange/src/btc_network_l10n.dart';
+import 'package:bull_exchange/src/limit_orders/widgets/limit_order_full_value_row.dart';
 import 'package:bull_exchange/src/widgets/exchange_no_balance.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
@@ -761,14 +761,10 @@ class LimitReviewView extends StatelessWidget {
               displayValue: value,
               mutedLabel: true,
             ),
-          BullDetailsTableItem(
-            label: context.loc.exchangeSendTo,
-            displayValue:
-                '${exchangeNetworkName(context, request.destination.rail)} · '
-                '${bullShortIdentifier(request.destination.address)}',
-            copyValue: request.destination.address,
-            copiedMessage: context.loc.copiedToClipboard,
-            mutedLabel: true,
+          limitOrderFullValueRow(
+            context,
+            context.loc.exchangeSendTo,
+            request.destination.address,
           ),
           BullDetailsTableItem(
             label: context.loc.limitOrdersOpenUntil,
@@ -810,33 +806,58 @@ class LimitDoneView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: false,
-    // Prototype `ex-limit-done`: the order waits for the price.
-    child: BullSuccessScreen(
-      title: context.loc.limitOrdersTitle,
-      headline: context.loc.limitOrdersCreatedTitle,
-      icon: const LimitWaitingStatus(),
-      onClose: () => onEvent(const LimitDonePressed()),
-      message: Text(
-        context.loc.limitOrdersCreatedMessage(
-          FormatAmount.fiat(order.fiatAmount, order.currencyCode),
-          FormatAmount.fiat(order.limitPrice, order.currencyCode),
-        ),
-        textAlign: TextAlign.center,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) onEvent(const LimitDonePressed());
+    },
+    // Prototype `ex-limit-done`: no bar; the state, the title and what the
+    // order does from the left edge, the way out pinned to the bottom.
+    child: BullPageShell(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Gap(BullSpacing.xxl),
+          const LimitWaitingStatus(),
+          const Gap(BullSpacing.sm),
+          Semantics(
+            header: true,
+            child: Text(
+              context.loc.limitOrdersCreatedTitle,
+              style: context.bullType.doneTitle.copyWith(
+                color: context.bull.text,
+              ),
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          Text(
+            context.loc.limitOrdersCreatedMessage(
+              FormatAmount.fiat(order.fiatAmount, order.currencyCode),
+              FormatAmount.fiat(order.limitPrice, order.currencyCode),
+            ),
+            style: context.bullType.body.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+        ],
       ),
-      actions: [
-        BullButton.primary(
-          label: context.loc.limitOrdersBackToExchange,
-          uppercase: true,
-          onPressed: () => onEvent(const LimitDonePressed()),
-        ),
-        BullTextLink(
-          text: context.loc.limitOrdersViewOrder,
-          bold: true,
-          uppercase: true,
-          textAlign: TextAlign.center,
-          onTap: () => onEvent(const LimitViewOrderPressed()),
-        ),
-      ],
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullButton.primary(
+            label: context.loc.limitOrdersBackToExchange,
+            uppercase: true,
+            onPressed: () => onEvent(const LimitDonePressed()),
+          ),
+          const Gap(BullSpacing.sm),
+          BullTextLink(
+            text: context.loc.limitOrdersViewOrder,
+            bold: true,
+            uppercase: true,
+            textAlign: TextAlign.center,
+            onTap: () => onEvent(const LimitViewOrderPressed()),
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -36,8 +36,8 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
     'map': ('Map', 'Map', BullIcons.map),
     'transfer': ('Swap', 'Swap', BullIcons.swapHoriz),
     'history': ('History', 'History', BullIcons.history),
-    'buy': ('Buy', 'Buy', BullIcons.addCircleOutline),
-    'sell': ('Sell', 'Sell', BullIcons.sell),
+    'buy': ('Buy', 'Buy', BullIcons.currencyBitcoin),
+    'sell': ('Sell', 'Sell', BullIcons.paymentsOutlined),
   };
   List<String> get _defaults => widget.exchange
       ? const ['buy', 'sell', 'pay']

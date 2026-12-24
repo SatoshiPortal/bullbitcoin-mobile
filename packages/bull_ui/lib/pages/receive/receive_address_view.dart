@@ -1,7 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Truncated text; the caller owns clipboard and explorer operations.
+/// Text truncated in its middle to fit one line, or shown whole on as many
+/// lines as it needs when [wrap]; the caller owns clipboard and explorer
+/// operations.
 class ReceiveAddressText extends StatelessWidget {
   const ReceiveAddressText(
     this.data, {
@@ -9,6 +11,7 @@ class ReceiveAddressText extends StatelessWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.wrap = false,
     required this.onOpen,
     required this.onCopy,
   });
@@ -17,6 +20,10 @@ class ReceiveAddressText extends StatelessWidget {
   final TextStyle? style;
   final Color? color;
   final TextAlign? textAlign;
+
+  /// Shows [data] whole, wrapped, where every character has to be readable
+  /// in place (an address to verify before paying to it).
+  final bool wrap;
   final VoidCallback onOpen;
   final VoidCallback onCopy;
 
@@ -41,25 +48,27 @@ class ReceiveAddressText extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: onOpen,
         onLongPress: onCopy,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final truncated = _fitToWidth(
-              data,
-              effectiveStyle,
-              constraints.maxWidth,
-            );
-            final label = BullText(
-              truncated,
-              style: effectiveStyle,
-              maxLines: 1,
-              overflow: TextOverflow.clip,
-              textAlign: textAlign,
-            );
-            return constraints.minHeight == 0
-                ? label
-                : Align(alignment: Alignment.centerLeft, child: label);
-          },
-        ),
+        child: wrap
+            ? BullText(data, style: effectiveStyle, textAlign: textAlign)
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  final truncated = _fitToWidth(
+                    data,
+                    effectiveStyle,
+                    constraints.maxWidth,
+                  );
+                  final label = BullText(
+                    truncated,
+                    style: effectiveStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    textAlign: textAlign,
+                  );
+                  return constraints.minHeight == 0
+                      ? label
+                      : Align(alignment: Alignment.centerLeft, child: label);
+                },
+              ),
       ),
     );
   }

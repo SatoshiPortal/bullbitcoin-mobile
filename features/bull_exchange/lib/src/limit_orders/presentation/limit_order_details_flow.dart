@@ -17,17 +17,27 @@ final class DetailsLoading extends LimitDetailsState {
   final String orderId;
   final int attempt;
 
-  const DetailsLoading(this.session, this.orderId, this.attempt);
+  /// The opener's copy of the order is known to be out of date.
+  final bool stale;
+
+  const DetailsLoading(
+    this.session,
+    this.orderId,
+    this.attempt, {
+    this.stale = false,
+  });
 
   @override
   bool operator ==(Object other) =>
       other is DetailsLoading &&
       other.session == session &&
       other.orderId == orderId &&
-      other.attempt == attempt;
+      other.attempt == attempt &&
+      other.stale == stale;
 
   @override
-  int get hashCode => Object.hash(DetailsLoading, session, orderId, attempt);
+  int get hashCode =>
+      Object.hash(DetailsLoading, session, orderId, attempt, stale);
 }
 
 /// The read failed (or the order is not found); Retry reads again.
@@ -37,7 +47,16 @@ final class DetailsFailed extends LimitDetailsState {
   final int attempt;
   final ReadProblem problem;
 
-  const DetailsFailed(this.session, this.orderId, this.attempt, this.problem);
+  /// The opener's copy of the order is known to be out of date.
+  final bool stale;
+
+  const DetailsFailed(
+    this.session,
+    this.orderId,
+    this.attempt,
+    this.problem, {
+    this.stale = false,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -45,11 +64,12 @@ final class DetailsFailed extends LimitDetailsState {
       other.session == session &&
       other.orderId == orderId &&
       other.attempt == attempt &&
-      other.problem == problem;
+      other.problem == problem &&
+      other.stale == stale;
 
   @override
   int get hashCode =>
-      Object.hash(DetailsFailed, session, orderId, attempt, problem);
+      Object.hash(DetailsFailed, session, orderId, attempt, problem, stale);
 }
 
 final class DetailsShown extends LimitDetailsState {
@@ -58,7 +78,11 @@ final class DetailsShown extends LimitDetailsState {
   /// Never [CancelSessionEnded]: that ends the flow.
   final LimitCancelState cancel;
 
-  const DetailsShown(this.session, this.cancel);
+  /// The opener's copy of the order is known to be out of date: the refresh
+  /// read something else than what the opener's row shows.
+  final bool stale;
+
+  const DetailsShown(this.session, this.cancel, {this.stale = false});
 
   LimitOrder get order => cancel.order;
 
@@ -66,10 +90,11 @@ final class DetailsShown extends LimitDetailsState {
   bool operator ==(Object other) =>
       other is DetailsShown &&
       other.session == session &&
-      other.cancel == cancel;
+      other.cancel == cancel &&
+      other.stale == stale;
 
   @override
-  int get hashCode => Object.hash(DetailsShown, session, cancel);
+  int get hashCode => Object.hash(DetailsShown, session, cancel, stale);
 }
 
 /// The session the details opened with ended. The only exit is Close.
@@ -171,20 +196,42 @@ final class DetailsCancelEffect extends LimitDetailsEffect {
 typedef LimitDetailsNext = StepNext<LimitDetailsState, LimitDetailsEffect>;
 
 /// The details of [orderId] for [session]; without one they have ended.
-LimitDetailsNext limitDetailsStart(ExchangeSession? session, String orderId) =>
-    switch (session) {
-      final session? => LimitDetailsNext(DetailsLoading(session, orderId, 1), [
-        DetailsRead(orderId, 1),
-      ]),
-      null => const LimitDetailsNext(DetailsSessionEnded(changed: false)),
-    };
+///
+/// The order the opener already holds ([known]: the one just created, or the
+/// list's row) is shown at once while a read refreshes it, so the details
+/// never wait on the network to appear.
+LimitDetailsNext limitDetailsStart(
+  ExchangeSession? session,
+  String orderId, {
+  LimitOrder? known,
+}) => switch ((session, known)) {
+  (final session?, final order?) when order.id == orderId => LimitDetailsNext(
+    DetailsShown(session, CancelIdle(order)),
+    [DetailsRead(orderId, 1)],
+  ),
+  (final session?, _) => LimitDetailsNext(DetailsLoading(session, orderId, 1), [
+    DetailsRead(orderId, 1),
+  ]),
+  (null, _) => const LimitDetailsNext(DetailsSessionEnded(changed: false)),
+};
 
+/// Whether the opener must read its orders again: the order was cancelled
+/// here, or the refresh contradicted the copy the details opened with.
 bool _changed(LimitDetailsState state) => switch (state) {
   DetailsShown(cancel: CancelDone()) => true,
   DetailsSessionEnded(:final changed) ||
   DetailsClosed(:final changed) => changed,
-  DetailsShown() || DetailsLoading() || DetailsFailed() => false,
+  DetailsShown(:final stale) ||
+  DetailsLoading(:final stale) ||
+  DetailsFailed(:final stale) => stale,
 };
+
+/// Whether [fresh] differs from [known] in what the opener's row shows.
+bool _rowChanged(LimitOrder known, LimitOrder fresh) =>
+    fresh.status != known.status ||
+    fresh.limitPrice != known.limitPrice ||
+    fresh.fiatAmount != known.fiatAmount ||
+    fresh.currencyCode != known.currencyCode;
 
 ExchangeSession? _sessionOf(LimitDetailsState state) => switch (state) {
   DetailsLoading(:final session) ||
@@ -193,20 +240,24 @@ ExchangeSession? _sessionOf(LimitDetailsState state) => switch (state) {
   DetailsSessionEnded() || DetailsClosed() => null,
 };
 
-LimitDetailsNext _cancelNext(ExchangeSession session, LimitCancelNext next) =>
-    switch (next.state) {
-      // The cancel may have gone through: the list reads again.
-      CancelSessionEnded() => LimitDetailsNext(
-        const DetailsSessionEnded(changed: true),
-      ),
-      CancelIdle() ||
-      CancelSending() ||
-      CancelChecking() ||
-      CancelUnverified() ||
-      CancelDone() => LimitDetailsNext(DetailsShown(session, next.state), [
-        for (final effect in next.effects) DetailsCancelEffect(effect),
-      ]),
-    };
+LimitDetailsNext _cancelNext(
+  ExchangeSession session,
+  LimitCancelNext next, {
+  required bool stale,
+}) => switch (next.state) {
+  // The cancel may have gone through: the list reads again.
+  CancelSessionEnded() => LimitDetailsNext(
+    const DetailsSessionEnded(changed: true),
+  ),
+  CancelIdle() ||
+  CancelSending() ||
+  CancelChecking() ||
+  CancelUnverified() ||
+  CancelDone() => LimitDetailsNext(
+    DetailsShown(session, next.state, stale: stale),
+    [for (final effect in next.effects) DetailsCancelEffect(effect)],
+  ),
+};
 
 LimitDetailsNext transitionLimitDetails(
   LimitDetailsState state,
@@ -220,55 +271,120 @@ LimitDetailsNext transitionLimitDetails(
   }
   return switch ((state, event)) {
     (
-      DetailsLoading(:final session, :final orderId, :final attempt),
+      DetailsLoading(
+        :final session,
+        :final orderId,
+        :final attempt,
+        :final stale,
+      ),
       DetailsLoaded(attempt: final answered, :final read),
     )
         when answered == attempt =>
       switch (read) {
         ReadGot(value: final order) => LimitDetailsNext(
-          DetailsShown(session, CancelIdle(order)),
+          DetailsShown(session, CancelIdle(order), stale: stale),
         ),
-        ReadSessionRejected() => const LimitDetailsNext(
-          DetailsSessionEnded(changed: false),
+        ReadSessionRejected() => LimitDetailsNext(
+          DetailsSessionEnded(changed: stale),
         ),
         ReadMissing() ||
         ReadUnreachable() ||
         ReadMalformed() => LimitDetailsNext(
-          DetailsFailed(session, orderId, attempt, ReadProblem.of(read)!),
+          DetailsFailed(
+            session,
+            orderId,
+            attempt,
+            ReadProblem.of(read)!,
+            stale: stale,
+          ),
         ),
       },
     (DetailsLoading() || DetailsFailed(), DetailsBackPressed()) =>
-      const LimitDetailsNext(DetailsClosed(changed: false)),
+      LimitDetailsNext(DetailsClosed(changed: _changed(state))),
     (
       DetailsLoading(),
       DetailsLoaded() || DetailsRetryPressed() || DetailsCancelChanged(),
     ) =>
       LimitDetailsNext.stay(state),
     (
-      DetailsFailed(:final session, :final orderId, :final attempt),
+      DetailsFailed(
+        :final session,
+        :final orderId,
+        :final attempt,
+        :final stale,
+      ),
       DetailsRetryPressed(),
     ) =>
-      LimitDetailsNext(DetailsLoading(session, orderId, attempt + 1), [
-        DetailsRead(orderId, attempt + 1),
-      ]),
+      LimitDetailsNext(
+        DetailsLoading(session, orderId, attempt + 1, stale: stale),
+        [DetailsRead(orderId, attempt + 1)],
+      ),
     (DetailsFailed(), DetailsLoaded() || DetailsCancelChanged()) =>
       LimitDetailsNext.stay(state),
     (
-      DetailsShown(:final session, :final cancel),
+      DetailsShown(:final session, :final cancel, :final stale),
       DetailsCancelChanged(:final event),
     ) =>
-      _stepped(state, transitionLimitCancel(cancel, event), cancel, session),
-    (DetailsShown(:final session, :final cancel), DetailsRetryPressed()) =>
+      _stepped(
+        state,
+        transitionLimitCancel(cancel, event),
+        cancel,
+        session,
+        stale: stale,
+      ),
+    (
+      DetailsShown(:final session, :final cancel, :final stale),
+      DetailsRetryPressed(),
+    ) =>
       _stepped(
         state,
         transitionLimitCancel(cancel, const CancelRetryPressed()),
         cancel,
         session,
+        stale: stale,
       ),
     (DetailsShown(:final cancel), DetailsBackPressed()) =>
       limitCancelRunning(cancel)
           ? LimitDetailsNext.stay(state)
           : LimitDetailsNext(DetailsClosed(changed: _changed(state))),
+    // The refresh of an order shown from the opener, until a cancel starts
+    // (which reads the order itself). It replaces the order; an order that
+    // is gone or a rejected session ends what is shown, as on a first read;
+    // a read that did not get through keeps it. An order that is gone, or
+    // whose row is no longer the opener's, makes the opener read again.
+    (
+      DetailsShown(
+        :final session,
+        :final stale,
+        cancel: CancelIdle(:final order, attempt: 0, problem: null),
+      ),
+      DetailsLoaded(:final attempt, :final read),
+    ) =>
+      switch (read) {
+        ReadGot(value: final fresh) when fresh.id == order.id =>
+          LimitDetailsNext(
+            DetailsShown(
+              session,
+              CancelIdle(fresh),
+              stale: stale || _rowChanged(order, fresh),
+            ),
+          ),
+        ReadMissing() => LimitDetailsNext(
+          DetailsFailed(
+            session,
+            order.id,
+            attempt,
+            const ReadProblemMissing(),
+            stale: true,
+          ),
+        ),
+        ReadSessionRejected() => LimitDetailsNext(
+          DetailsSessionEnded(changed: stale),
+        ),
+        ReadGot() ||
+        ReadUnreachable() ||
+        ReadMalformed() => LimitDetailsNext.stay(state),
+      },
     (DetailsShown(), DetailsLoaded()) => LimitDetailsNext.stay(state),
     (DetailsSessionEnded(:final changed), DetailsBackPressed()) =>
       LimitDetailsNext(DetailsClosed(changed: changed)),
@@ -301,7 +417,8 @@ LimitDetailsNext _stepped(
   LimitDetailsState state,
   LimitCancelNext next,
   LimitCancelState current,
-  ExchangeSession session,
-) => identical(next.state, current) && next.effects.isEmpty
+  ExchangeSession session, {
+  required bool stale,
+}) => identical(next.state, current) && next.effects.isEmpty
     ? LimitDetailsNext.stay(state)
-    : _cancelNext(session, next);
+    : _cancelNext(session, next, stale: stale);
