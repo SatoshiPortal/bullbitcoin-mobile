@@ -20,8 +20,25 @@ final class ExchangePayFrame extends StatelessWidget {
         return exchangeOrderFixture(context, entry, AtlasExchangeOrder.pay);
       }
       final loc = ExchangeLocalizations.of(context);
-      void toAmount() =>
-          AtlasFixtureVariants.select(context, entry.id, 'entry');
+      void select(String value) =>
+          AtlasFixtureVariants.select(context, entry.id, value);
+      void toAmount() => select('entry');
+      final method = loc.fundExchangeMethodEmailETransfer;
+      if (variant == 'details') {
+        return ExchangePayRecipientsPage(
+          step: ExchangeRecipientsStep.details,
+          onBack: () => select('recipients'),
+          content: ExchangeRecipientDetailsContent(
+            name: atlasExchangeRecipient,
+            method: loc.recipientsTypeInteracEmail,
+            accountFields: [
+              (label: loc.recipientsInfoEmail, value: 'recipient@example.com'),
+            ],
+            country: loc.recipientsJurisdictionCanada,
+            onUse: toAmount,
+          ),
+        );
+      }
       return ExchangePayRecipientsPage(
         onBack: () =>
             AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard'),
@@ -33,9 +50,9 @@ final class ExchangePayFrame extends StatelessWidget {
             itemBuilder: (context, _) => ExchangeRecipientTile(
               flag: '🇨🇦',
               name: atlasExchangeRecipient,
-              details: loc.fundExchangeMethodEmailETransfer,
+              details: method,
               onTap: toAmount,
-              onDetails: toAmount,
+              onDetails: () => select('details'),
             ),
           ),
         ),

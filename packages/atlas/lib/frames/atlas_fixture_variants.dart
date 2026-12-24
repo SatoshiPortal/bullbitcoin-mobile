@@ -693,6 +693,7 @@ abstract final class AtlasFixtureVariants {
       'recipients': 'Recipients',
       'empty': 'No recipients',
       'loading': 'Loading recipients',
+      'details': 'Recipient details',
       'entry': 'Amount',
       'review': 'Review',
     },
