@@ -62,7 +62,6 @@ bull-ui-src-import	packages/bull_ui/lib/pages/coins/coins_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/exchange/exchange_dashboard_page.dart	1
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/log_settings_page.dart	2
 bull-ui-src-import	packages/bull_ui/lib/pages/settings/settings_list_page.dart	1
-bull-ui-src-import	packages/bull_ui/lib/pages/tools/price_chart_content.dart	1
 raw-overlay	packages/atlas/lib/frames/atlas_notice.dart	1
 raw-text-form-field	features/fees/lib/src/custom_fee_list_item.dart	1
 raw-text-form-field	features/recoverbull/lib/src/views/password_input_view.dart	1

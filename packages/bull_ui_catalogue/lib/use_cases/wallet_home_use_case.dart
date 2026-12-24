@@ -34,10 +34,6 @@ Widget walletHomeUseCase(BuildContext context) {
           totalSat: loading ? null : 2950000,
           isLoading: loading,
           hideAmounts: hidden,
-          showChart: false,
-          chart: const SizedBox.shrink(),
-          closeChartLabel: 'Back to balance',
-          onCloseChart: () {},
         ),
         wallets: WalletCardList(
           unavailableLabel: 'Balance unavailable',

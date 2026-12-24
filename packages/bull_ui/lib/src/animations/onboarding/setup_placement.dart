@@ -190,7 +190,7 @@ class _SetupPlacement {
         canvas,
         phase,
         elapsed,
-        .4,
+        setupImpactAt,
         palette,
         steps,
         key: layoutKey,

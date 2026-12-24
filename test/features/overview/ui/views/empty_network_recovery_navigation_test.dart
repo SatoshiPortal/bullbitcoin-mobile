@@ -134,7 +134,6 @@ void main() {
           providers: [
             RepositoryProvider<Consolidation>.value(value: _Consolidation()),
             BitcoinPriceFixture.prices(loadingPrice: true),
-            BitcoinPriceFixture.chart(),
           ],
           child: MaterialApp.router(
             theme: AppTheme.themeData(AppThemeType.light),

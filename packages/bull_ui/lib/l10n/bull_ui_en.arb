@@ -264,7 +264,7 @@
     "description": "Payment status heading for an Ark unilateral exit."
   },
   "setupHeader": "Set up",
-  "setupStorageChip": "STORAGE",
+  "setupStorageChip": "DATABASE",
   "setupWalletChip": "WALLET",
   "amountFlipTo": "Enter amount in {currency}",
   "@amountFlipTo": {

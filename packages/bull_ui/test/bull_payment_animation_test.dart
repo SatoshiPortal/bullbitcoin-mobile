@@ -498,6 +498,7 @@ void main() {
       '${network.name} resumes its finale after background and offstage pauses',
       (tester) async {
         var calls = 0;
+        var impacts = 0;
         Widget scene({required bool visible, bool reduced = false}) =>
             MaterialApp(
               home: TickerMode(
@@ -512,6 +513,7 @@ void main() {
                       completed: 1,
                       setup: setupDetails(network),
                     ),
+                    onImpact: () => impacts++,
                     onDone: () => calls++,
                   ),
                 ),
@@ -529,20 +531,27 @@ void main() {
           AppLifecycleState.resumed,
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 99));
+        expect(impacts, 0);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(impacts, 1);
+        await tester.pump(const Duration(milliseconds: 200));
         await tester.pumpWidget(scene(visible: false));
         expect(tester.binding.transientCallbackCount, 0);
         await tester.pump(const Duration(seconds: 2));
         expect(calls, 0);
         await tester.pumpWidget(scene(visible: true));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 299));
+        // 600 ms of foreground time has already elapsed.
+        final remaining = network == BullPaymentNetwork.appSetup ? 1985 : 300;
+        await tester.pump(Duration(milliseconds: remaining - 1));
         expect(calls, 0);
         await tester.pump(const Duration(milliseconds: 1));
         expect(calls, 1);
         expect(tester.binding.transientCallbackCount, 0);
         await tester.pumpWidget(scene(visible: true, reduced: true));
         expect(calls, 1);
+        expect(impacts, 1);
       },
     );
 

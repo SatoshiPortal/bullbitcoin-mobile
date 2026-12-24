@@ -486,7 +486,7 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **Shortcuts feature (`features/shortcuts`).** The feature composes the layout editor, its action catalogue and its existing SharedPreferences store. Callers provide action availability and navigation at composition.
 
-**Bitcoin Price feature (`features/bitcoin_price`).** `BitcoinPriceFeature.mount` composes live fiat display, the embedded chart and a separate history route. The feature reads Preferences and obtains quotes and history from `bull_pricer`. Consumers use the published display widgets and navigation. The fiat balance picker calls the Settings-owned write via a callback.
+**Bitcoin Price feature (`features/bitcoin_price`).** `BitcoinPriceFeature.mount` composes the live fiat display. The feature reads Preferences and obtains Bitcoin quotes from `bull_pricer`. Consumers use the published display widgets and quote API. The fiat balance picker calls the Settings-owned write via a callback.
 
 **Views feature (`features/views`).** The member owns the screens of the multiple views of one installation: the list of the views a session opened, creation, renaming, deletion, the background-sync switch of the view in use and the switcher. `ViewsFeature.mount` contributes one typed route and the switcher, and contributes nothing while the build gate (`BULL_MULTI_VIEW`, read by `secrets` as `multiViewSupported`) is closed, which is the state of every release build. It decides no access: `secrets` decides which views a session opened and what each reaches, and the member reads the answer through `SecretsInventory.openedViews`. Setting a PIN on a view, moving a seed between views and the entries in Settings and on the home screen arrive with the activation.
 

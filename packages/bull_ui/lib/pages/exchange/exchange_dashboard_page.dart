@@ -19,8 +19,6 @@ class ExchangeDashboardPage extends StatelessWidget {
   /// The rows of one hairline list: Recurring buy, Auto-buy, Limit orders.
   final List<Widget> rows;
   final Future<void> Function() onRefresh;
-  final bool Function(BuildContext) chartVisible;
-  final void Function(BuildContext) onHideChart;
   final VoidCallback onDeposit;
   final VoidCallback onWithdraw;
   final VoidCallback onExit;
@@ -34,8 +32,6 @@ class ExchangeDashboardPage extends StatelessWidget {
     this.notices = const [],
     required this.rows,
     required this.onRefresh,
-    required this.chartVisible,
-    required this.onHideChart,
     required this.onDeposit,
     required this.onWithdraw,
     required this.onExit,
@@ -99,66 +95,46 @@ class ExchangeDashboardPage extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          child: Builder(
-            builder: (context) {
-              final showChart = chartVisible(context);
-
-              final bar = AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                centerTitle: true,
-                leading: Padding(
-                  // 48 dp targets keep the back arrow where it was at 16.
-                  padding: EdgeInsets.only(left: showChart ? 16.0 : 4.0),
-                  child: showChart
-                      ? IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .backButtonTooltip,
-                          icon: Icon(
-                            Icons.arrow_back,
-                            color: context.bull.onPrimary,
-                            size: 24,
-                          ),
-                          onPressed: () => onHideChart(context),
-                        )
-                      // Aligned, the button keeps its 48 dp target instead
-                      // of stretching over the whole leading slot.
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: BackButton(
-                            color: context.bull.onPrimary,
-                            onPressed: onExit,
-                          ),
-                        ),
+          child: BullRefreshLineAnchor.below(
+            AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+              leading: Padding(
+                // 48 dp targets keep the back arrow where it was at 16.
+                padding: const EdgeInsets.only(left: 4.0),
+                // Aligned, the button keeps its 48 dp target instead
+                // of stretching over the whole leading slot.
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: BackButton(
+                    color: context.bull.onPrimary,
+                    onPressed: onExit,
+                  ),
                 ),
-                leadingWidth: 56,
-                actionsIconTheme: IconThemeData(
+              ),
+              leadingWidth: 56,
+              actionsIconTheme: IconThemeData(
+                color: context.bull.onPrimary,
+                size: 24,
+              ),
+              // 8 + the 48 dp settings target keep its icon 16 from the edge.
+              actionsPadding: const EdgeInsets.only(right: 8),
+              actions: [
+                IconButton(
+                  tooltip: BullUiLocalizations.of(context).exchangeAccountTitle,
+                  onPressed: onOpenSettings,
+                  iconSize: 24,
                   color: context.bull.onPrimary,
-                  size: 24,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size.square(BullSizes.touchTarget),
+                    padding: const EdgeInsets.all(12),
+                  ),
+                  icon: const Icon(Icons.person_outline),
                 ),
-                // 8 + the 48 dp settings target keep its icon 16 from the edge.
-                actionsPadding: const EdgeInsets.only(right: 8),
-                actions: showChart
-                    ? null
-                    : [
-                        IconButton(
-                          tooltip: BullUiLocalizations.of(context)
-                              .exchangeAccountTitle,
-                          onPressed: onOpenSettings,
-                          iconSize: 24,
-                          color: context.bull.onPrimary,
-                          style: IconButton.styleFrom(
-                            minimumSize: const Size.square(
-                              BullSizes.touchTarget,
-                            ),
-                            padding: const EdgeInsets.all(12),
-                          ),
-                          icon: const Icon(Icons.person_outline),
-                        ),
-                      ],
-              );
-              return BullRefreshLineAnchor.below(bar, line);
-            },
+              ],
+            ),
+            line,
           ),
         ),
       ],
@@ -182,8 +158,6 @@ class ExchangeDashboardTop extends StatelessWidget {
   /// The other balances ("EUR 317"), and a "+N" for those left out.
   final List<String> others;
   final Widget actions;
-  final Widget chart;
-  final bool showChart;
 
   const ExchangeDashboardTop({
     required this.label,
@@ -191,8 +165,6 @@ class ExchangeDashboardTop extends StatelessWidget {
     required this.currencyCode,
     this.others = const [],
     required this.actions,
-    required this.chart,
-    required this.showChart,
     super.key,
   });
 
@@ -200,9 +172,6 @@ class ExchangeDashboardTop extends StatelessWidget {
   /// wallet home's, whose balance carries a fiat line this one lacks, so the
   /// backdrop ends and the shortcuts sit at the same place on both homes.
   static const double _balanceAreaHeight = 227;
-
-  /// Height of the price chart when it replaces the balance.
-  static const double _chartHeight = 264;
 
   /// Distance from the top of the dark area down to the label.
   static const double _labelTopSpacing = 92;
@@ -232,28 +201,9 @@ class ExchangeDashboardTop extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _balanceAreaHeight),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, animation) => SlideTransition(
-                  position:
-                      Tween<Offset>(
-                        begin: const Offset(1.0, 0.0),
-                        end: Offset.zero,
-                      ).animate(
-                        CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeInOut,
-                        ),
-                      ),
-                  child: child,
-                ),
-                child: showChart
-                    ? SizedBox(
-                        key: const ValueKey('chart'),
-                        height: _chartHeight,
-                        child: chart,
-                      )
-                    : _balance(context),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [_balance(context)],
               ),
             ),
             const SizedBox(height: _actionsTopSpacing),
@@ -270,7 +220,6 @@ class ExchangeDashboardTop extends StatelessWidget {
   Widget _balance(BuildContext context) {
     final muted = context.bull.walletHeroMuted;
     return SizedBox(
-      key: const ValueKey('balances'),
       width: double.infinity,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),

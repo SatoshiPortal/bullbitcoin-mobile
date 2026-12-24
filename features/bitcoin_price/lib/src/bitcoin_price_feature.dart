@@ -1,6 +1,4 @@
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
-import 'package:bitcoin_price/src/presentation/cubit/price_chart_cubit.dart';
-import 'package:bitcoin_price/src/embedded_chart_scope.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
@@ -10,24 +8,21 @@ import 'package:primitives/primitives.dart';
 import 'domain/bitcoin_price_failure.dart';
 
 import 'domain/usecases/get_bitcoin_price_usecase.dart';
-import 'domain/usecases/get_price_history_usecase.dart';
 import 'domain/usecases/read_price_currency_usecase.dart';
 import 'domain/usecases/watch_bitcoin_price_amount_display_usecase.dart';
 import 'domain/usecases/watch_price_currency_usecase.dart';
 
-/// Composes the shared fiat display and independent chart sessions.
+/// Composes the shared live fiat display.
 final class BitcoinPriceFeature {
   final BitcoinPriceBloc Function() _createPrices;
-  final PriceChartCubit Function() _createChart;
 
-  const BitcoinPriceFeature._(this._createPrices, this._createChart);
+  const BitcoinPriceFeature._(this._createPrices);
 
   factory BitcoinPriceFeature.mount({
     required ActiveEnvironmentReader environment,
     required AmountDisplayPreferencesReader amountDisplay,
     required RuntimeDisplayPreferencesReader display,
     IndexPriceReader? getIndexPrice,
-    PriceHistoryReader? getPriceHistory,
   }) {
     final readCurrency = ReadPriceCurrencyUsecase(display);
     return BitcoinPriceFeature._(
@@ -42,25 +37,12 @@ final class BitcoinPriceFeature {
         ),
         watchPriceCurrencyUsecase: WatchPriceCurrencyUsecase(display),
       ),
-      () => PriceChartCubit(
-        getPriceHistoryUsecase: GetPriceHistoryUsecase(
-          getPriceHistory: getPriceHistory ?? Pricer.getPriceHistory,
-        ),
-        readPriceCurrencyUsecase: readCurrency,
-      ),
     );
   }
 
   Widget providePrices({required Widget child}) => BlocProvider(
     create: (_) => _createPrices()..add(const BitcoinPriceStarted()),
     child: child,
-  );
-
-  /// Provides the chart a home shows in place of its balance; it closes
-  /// whenever the user navigates elsewhere.
-  Widget provideEmbeddedChart({required Widget child}) => BlocProvider(
-    create: (_) => _createChart(),
-    child: EmbeddedChartScope(child: child),
   );
 
   static String? watchFiatAmount(
@@ -91,14 +73,4 @@ final class BitcoinPriceFeature {
     BuildContext context,
     String currencyCode,
   ) => context.read<BitcoinPriceBloc>().quoteInCurrency(currencyCode);
-
-  static bool watchChartVisible(BuildContext context) =>
-      context.select((PriceChartCubit cubit) => cubit.state.showChart);
-
-  static Future<Result<void, BitcoinPriceFailure>> showChart(
-    BuildContext context,
-  ) => context.read<PriceChartCubit>().showChart();
-
-  static void hideChart(BuildContext context) =>
-      context.read<PriceChartCubit>().hideChart();
 }

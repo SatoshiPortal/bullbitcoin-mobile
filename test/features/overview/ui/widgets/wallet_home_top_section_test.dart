@@ -24,8 +24,6 @@ Future<void> _pump(
   WidgetTester tester, {
   int? total = 12345,
   bool? hide = false,
-  bool chart = false,
-  VoidCallback? closeChart,
   double scale = 1,
 }) async {
   await tester.pumpWidget(
@@ -75,10 +73,6 @@ Future<void> _pump(
                             onCurrencyChanged: (_, _) {},
                             forceHideAmounts: hide ?? true,
                           ),
-                    showChart: chart,
-                    chart: const Text('Price history'),
-                    closeChartLabel: 'Back to balance',
-                    onCloseChart: closeChart ?? () {},
                     actions: Builder(
                       builder: (context) => SizedBox(
                         key: _actionsKey,
@@ -144,20 +138,6 @@ void main() {
       );
     }
   });
-
-  testWidgets(
-    'chart replaces the amounts and closes via its translated label',
-    (tester) async {
-      var closed = false;
-      await _pump(tester);
-      await _pump(tester, chart: true, closeChart: () => closed = true);
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('Price history'), findsOneWidget);
-      expect(find.byType(BullAmount), findsNothing);
-      await tester.tap(find.byTooltip('Back to balance'));
-      expect(closed, isTrue);
-    },
-  );
 
   testWidgets('uses the bitcoin pattern background in the header backdrop', (
     tester,

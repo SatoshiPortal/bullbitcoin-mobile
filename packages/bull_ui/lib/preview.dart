@@ -20,7 +20,9 @@ import 'src/animations/payment_scenes.dart'
         PaymentSceneText,
         PaymentScenes,
         paintRecoverBullConnection,
-        paintRecoverBullVault;
+        paintRecoverBullVault,
+        settledSceneElapsed,
+        setupSettled;
 import 'src/animations/recoverbull/vault_timeline.dart';
 
 PaymentAnimationPalette _palette(BuildContext context) =>
@@ -119,19 +121,14 @@ class _PaymentPreviewPainter extends CustomPainter {
     final progress = preview.progress;
     final reduced = preview.reduced;
     final phase = preview.phase;
-    // The same still pose as BullPaymentAnimation: reduced motion, or a setup
-    // that failed or has played its short success finale.
     final settled =
-        reduced ||
-        preview.network.isSetup &&
-            (phase == BullPaymentPhase.failed ||
-                phase == BullPaymentPhase.success && preview.elapsed >= .9);
+        reduced || setupSettled(preview.network, phase, preview.elapsed);
     PaymentScenes().paint(
       canvas,
       size,
       network: preview.network,
       phase: phase,
-      elapsed: settled ? 3 : preview.elapsed,
+      elapsed: settled ? settledSceneElapsed : preview.elapsed,
       time: settled ? 0 : preview.elapsed,
       roll: 0,
       springRoll: 0,
@@ -149,7 +146,7 @@ class _PaymentPreviewPainter extends CustomPainter {
       exchange: progress?.exchange,
       exchangeMark: preview.exchangeMark,
       text: text,
-      reduced: reduced,
+      reduced: settled,
       framed: preview.framed,
       sentElapsed: preview.sentElapsed,
     );

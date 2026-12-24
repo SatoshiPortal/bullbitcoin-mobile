@@ -409,6 +409,7 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
         child: BullSegmented(
           key: const Key('mnemonicLengthPicker'),
           outlined: true,
+          height: BullSizes.touchTarget,
           items: labels.keys.toSet(),
           initialValue: '${length.words}',
           onSelected: (label) {

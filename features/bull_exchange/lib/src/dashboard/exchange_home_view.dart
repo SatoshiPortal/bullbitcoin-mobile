@@ -9,7 +9,6 @@ import 'exchange_home_kyc_card.dart';
 import 'exchange_home_top_section.dart';
 import '../session/exchange_state.dart';
 
-import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -119,8 +118,6 @@ class ExchangeHomeView extends StatelessWidget {
         balances: state.displayBalances,
         currency: summary.currency,
       ),
-      chartVisible: BitcoinPriceFeature.watchChartVisible,
-      onHideChart: BitcoinPriceFeature.hideChart,
       notices: [
         if (getUserSummaryFailure != null)
           BullNotice(

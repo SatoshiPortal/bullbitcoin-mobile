@@ -52,6 +52,45 @@ void main() {
     }
   });
 
+  for (final surface in ShortcutsSurface.values) {
+    for (final (section, raw) in [
+      (
+        'home',
+        '{"home":["support","priceHistory","history"],'
+            '"more":["transfer","pay"]}',
+      ),
+      (
+        'more',
+        '{"home":["support","history"],'
+            '"more":["transfer","priceHistory","pay"]}',
+      ),
+    ]) {
+      test(
+        'ignores retired price history in ${surface.name} $section',
+        () async {
+          final key = surface.storageKey;
+          final storage = _KeyedStorage()..values[key] = raw;
+          final warnings = <String>[];
+          final cubit = createShortcutsCubit(
+            storage: storage,
+            warning: warnings.add,
+            exchangeVisible: Stream.value(true),
+            defaults: surface.defaults,
+            surface: surface,
+          );
+          addTearDown(cubit.close);
+
+          final selection = await cubit.load();
+
+          expect(selection?.actions, [Shortcut.support, Shortcut.history]);
+          expect(selection?.more, [Shortcut.transfer, Shortcut.pay]);
+          expect(warnings, isEmpty);
+          expect(storage.values[key], raw);
+        },
+      );
+    }
+  }
+
   test('the Exchange home offers its own actions, trading first', () async {
     final cubit = _exchange(_KeyedStorage());
     addTearDown(cubit.close);
@@ -69,7 +108,6 @@ void main() {
       Shortcut.transfer,
       Shortcut.history,
       Shortcut.support,
-      Shortcut.priceHistory,
     ]);
   });
 
@@ -151,9 +189,10 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    for (final label in ['Swap', 'Activity', 'Support', 'Price history']) {
+    for (final label in ['Swap', 'Activity', 'Support']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    expect(find.text('Price history'), findsNothing);
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
     expect(picked, [Shortcut.history]);
