@@ -89,11 +89,15 @@ final class AccessSettingsEnableRequested extends ExchangeAccessSettingsEvent {
 }
 
 final class AccessSettingsSignOutRequested extends ExchangeAccessSettingsEvent {
-  const AccessSettingsSignOutRequested();
+  final ExchangeAccess expected;
+
+  const AccessSettingsSignOutRequested(this.expected);
 }
 
 final class AccessSettingsDisableRequested extends ExchangeAccessSettingsEvent {
-  const AccessSettingsDisableRequested();
+  final ExchangeAccess expected;
+
+  const AccessSettingsDisableRequested(this.expected);
 }
 
 final class AccessSettingsRetryRequested extends ExchangeAccessSettingsEvent {

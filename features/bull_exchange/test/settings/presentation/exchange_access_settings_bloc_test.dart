@@ -42,11 +42,11 @@ void main() {
     await _settle();
     expect(bloc.state, isA<AccessSettingsWorking>());
     bloc
-      ..add(const AccessSettingsSignOutRequested())
+      ..add(AccessSettingsSignOutRequested(current))
       ..add(const AccessSettingsEnableRequested());
     await _settle();
     verify(() => set.execute(true)).called(1);
-    verifyNever(() => set.execute(false));
+    verifyNever(set.signOut);
     current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
     pending.complete(const Ok(null));
     await _settle();
@@ -81,7 +81,7 @@ void main() {
     () async {
       when(set.signOut)
           .thenAnswer((_) async => const Err(ExchangeSessionClearFailure()));
-      bloc.add(const AccessSettingsSignOutRequested());
+      bloc.add(AccessSettingsSignOutRequested(current));
       await _settle();
       await _settle();
       expect(

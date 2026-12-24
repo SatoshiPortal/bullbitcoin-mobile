@@ -84,16 +84,11 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         cancel: loc.cancel,
         turnOff: reset ? loc.exchangeAccessDisableConfirm : loc.exchangeLogOut,
       );
-      // The sheet may have been open during session invalidation. Do not
-      // apply an old confirmation to a different session or access state.
-      if (confirmed == true &&
-          mounted &&
-          !bloc.isClosed &&
-          sameAccess(access, bloc.state.access)) {
+      if (confirmed == true && mounted && !bloc.isClosed) {
         bloc.add(
           reset
-              ? const AccessSettingsDisableRequested()
-              : const AccessSettingsSignOutRequested(),
+              ? AccessSettingsDisableRequested(access)
+              : AccessSettingsSignOutRequested(access),
         );
       }
     } finally {
@@ -235,7 +230,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                   if (value) {
                     bloc.add(const AccessSettingsEnableRequested());
                   } else {
-                    bloc.add(const AccessSettingsDisableRequested());
+                    bloc.add(AccessSettingsDisableRequested(access));
                   }
                 }
               : null,

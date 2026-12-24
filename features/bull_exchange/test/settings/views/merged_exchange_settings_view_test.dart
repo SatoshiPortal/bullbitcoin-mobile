@@ -191,29 +191,37 @@ void main() {
     expect(fixture.signIns, 1);
   });
 
-  testWidgets('a logout confirmation cannot sign out a replacement session', (
-    tester,
-  ) async {
-    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
-    const replacement = ExchangeSession(
-      environment: _environment,
-      epoch: 2,
-      sessionId: 'replacement',
+  for (final updateDelivered in [true, false]) {
+    testWidgets(
+      'a logout confirmation cannot sign out a replacement session (stream delivered: $updateDelivered)',
+      (tester) async {
+        final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+        const replacement = ExchangeSession(
+          environment: _environment,
+          epoch: 2,
+          sessionId: 'replacement',
+        );
+        await fixture.mount(tester);
+        await tester.tap(logOut);
+        await tester.pumpAndSettle();
+        expect(find.text('Log out of the Exchange?'), findsOneWidget);
+
+        const access = ExchangeAccessSignedIn(replacement);
+        if (updateDelivered) {
+          fixture.emit(access);
+          await tester.pumpAndSettle();
+        } else {
+          fixture.access = access;
+        }
+        await tester.tap(confirmLogOut);
+        await tester.pumpAndSettle();
+
+        expect(fixture.logouts, 0);
+        expect(fixture.access.signedInSession, replacement);
+        expect(toggle, findsNothing);
+      },
     );
-    await fixture.mount(tester);
-    await tester.tap(logOut);
-    await tester.pumpAndSettle();
-    expect(find.text('Log out of the Exchange?'), findsOneWidget);
-
-    fixture.emit(const ExchangeAccessSignedIn(replacement));
-    await tester.pumpAndSettle();
-    await tester.tap(confirmLogOut);
-    await tester.pumpAndSettle();
-
-    expect(fixture.logouts, 0);
-    expect(fixture.access.signedInSession, replacement);
-    expect(toggle, findsNothing);
-  });
+  }
 
   testWidgets('a replacement session never displays the former profile', (
     tester,
