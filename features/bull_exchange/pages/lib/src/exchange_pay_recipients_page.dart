@@ -97,6 +97,106 @@ final class ExchangeRecipientTile extends StatelessWidget {
   );
 }
 
+/// The resolved body of the details step, shared by recipient pickers and Atlas.
+final class ExchangeRecipientDetailsContent extends StatelessWidget {
+  final String? name;
+  final String? label;
+  final String method;
+  final List<({String label, String value})> accountFields;
+  final String country;
+  final VoidCallback? onUse;
+
+  const ExchangeRecipientDetailsContent({
+    super.key,
+    required this.name,
+    this.label,
+    required this.method,
+    required this.accountFields,
+    required this.country,
+    required this.onUse,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    final name = this.name;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (name != null) ...[
+                  Text(name, style: context.bullType.pageTitle),
+                  const Gap(BullSpacing.md),
+                ],
+                BullDetailsTable(
+                  framed: false,
+                  items: [
+                    if (label case final value? when value.isNotEmpty)
+                      BullDetailsTableItem(
+                        label: loc.recipientsInfoLabel,
+                        displayValue: value,
+                      ),
+                    BullDetailsTableItem(
+                      label: loc.recipientsPayoutMethod,
+                      displayValue: method,
+                    ),
+                    for (final field in accountFields)
+                      if (field.value.isNotEmpty)
+                        BullDetailsTableItem(
+                          label: field.label,
+                          displayWidget: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  field.value,
+                                  textAlign: TextAlign.end,
+                                  style: context.bullType.mono,
+                                ),
+                              ),
+                              BullCopyAction(
+                                label: loc.copyDialogButton,
+                                onCopy: () => copyWithFeedback(
+                                  context,
+                                  field.value,
+                                  loc.copiedToClipboard,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    if (name != null)
+                      BullDetailsTableItem(
+                        label: loc.recipientsFieldName,
+                        displayValue: name,
+                      ),
+                    BullDetailsTableItem(
+                      label: loc.recipientsCountry,
+                      displayValue: country,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Gap(BullSpacing.md),
+        BullButton.primary(
+          label: loc.recipientsContinue,
+          uppercase: true,
+          onPressed: onUse,
+        ),
+        const Gap(BullSpacing.md),
+      ],
+    );
+  }
+}
+
 final class ExchangeAddRecipientButton extends StatelessWidget {
   final VoidCallback? onPressed;
 

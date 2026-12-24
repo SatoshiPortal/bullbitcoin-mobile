@@ -72,6 +72,7 @@ export 'src/exchange_order_amount_input.dart'
 export 'src/exchange_pay_recipients_page.dart'
     show
         ExchangePayRecipientsPage,
+        ExchangeRecipientDetailsContent,
         ExchangeRecipientResults,
         ExchangeRecipientTile,
         ExchangeRecipientsListLayout,
