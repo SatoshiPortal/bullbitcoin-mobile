@@ -168,13 +168,13 @@ atlas-run:
 
 # The web build publishes the atlas structure — flows, entries, placeholders —
 # as static HTML, so the routing map can ship in the project documentation. It
-# also compiles every real page frame: the frames are `bull_ui` pages now, so a
-# plugin or feature dependency under packages/bull_ui/lib/pages/ fails here. That
-# makes this build the portability check CI runs, not a documentation artefact
-# only.
+# also compiles every real page frame from the feature-owned visual members and
+# the frozen legacy kit, then verifies the web plugins Flutter actually registers.
+# This is a portability check CI runs, not only a documentation artefact.
 atlas-web:
-	@echo "🗺️  Building the app atlas for web (bull_ui pages only)"
+	@echo "🗺️  Building the app atlas for web (shared visual pages)"
 	@cd packages/atlas && fvm flutter build web --release
+	@fvm dart packages/atlas/tool/check_web_plugin_registrant.dart
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
 .PHONY: atlas-web-site catalogue-web catalogue-registry-check
@@ -254,50 +254,25 @@ gen-l10n = bash -o pipefail -c '$(SITE_FLUTTER) gen-l10n | awk "$$1"' -- \
 	 skip_blank && !NF { next } \
 	 { skip_blank = 0; print }'
 
+gen-feature-l10n = (dir=features/$(1); \
+	if [ -f "$$dir/pages/l10n.yaml" ]; then dir="$$dir/pages"; fi; \
+	cd "$$dir" && $(gen-l10n))
+
 translations:
 	@echo "🌐 Generating translations files"
 	@$(MAKE) novlang-translations
 	@$(gen-l10n)
-	@(cd features/announcements && $(gen-l10n))
-	@(cd features/views && $(gen-l10n))
-	@(cd features/bitcoin_price && $(gen-l10n))
-	@(cd features/btc_map && $(gen-l10n))
-	@(cd features/bull_exchange && $(gen-l10n))
-	@(cd features/logs && $(gen-l10n))
-	@(cd features/shortcuts && $(gen-l10n))
-	@(cd features/signers && $(gen-l10n))
-	@(cd features/scanning && $(gen-l10n))
-	@(cd features/mnemonic_entry && $(gen-l10n))
-	@(cd features/backups && $(gen-l10n))
-	@(cd features/backup_metadata && $(gen-l10n))
-	@(cd features/access && $(gen-l10n))
-	@(cd features/startup && $(gen-l10n))
-	@(cd features/legacy_rescue && $(gen-l10n))
-	@(cd features/bip85 && $(gen-l10n))
-	@(cd features/all_seed_view && $(gen-l10n))
-	@(cd features/silent && $(gen-l10n))
-	@(cd features/swap && $(gen-l10n))
-	@(cd features/wallet_import && $(gen-l10n))
-	@(cd features/transactions && $(gen-l10n))
-	@(cd features/send && $(gen-l10n))
-	@(cd features/address_view && $(gen-l10n))
-	@(cd features/receive && $(gen-l10n))
-	@(cd features/coins && $(gen-l10n))
-	@(cd features/label_editor && $(gen-l10n))
-	@(cd features/fees && $(gen-l10n))
-	@(cd features/network && $(gen-l10n))
-	@(cd features/settings && $(gen-l10n))
-	@(cd features/wizard && $(gen-l10n))
-	@(cd features/onboarding && $(gen-l10n))
 	@(cd packages/notifications && $(gen-l10n))
-	@$(MAKE) recoverbull-translations
+	@for config in features/*/l10n.yaml features/*/pages/l10n.yaml; do \
+		[ -f "$$config" ] || continue; \
+		(cd "$${config%/l10n.yaml}" && $(gen-l10n)) || exit $$?; \
+	done
 	@$(MAKE) bull-ui-translations
-	@$(MAKE) ark-translations
 	@$(MAKE) novlang-bridge
 
 .PHONY: ark-translations
 ark-translations:
-	@(cd features/ark && $(gen-l10n))
+	@$(call gen-feature-l10n,ark)
 
 .PHONY: bull-ui-translations
 bull-ui-translations:
@@ -316,7 +291,7 @@ novlang-bridge:
 
 .PHONY: recoverbull-translations
 recoverbull-translations:
-	@(cd features/recoverbull && $(gen-l10n))
+	@$(call gen-feature-l10n,recoverbull)
 
 hooks:
 	@CURRENT_HOOKS_PATH=$$(git config --local core.hooksPath); \

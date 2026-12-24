@@ -6,7 +6,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:path/path.dart' as p;
 
 /// UI consistency ratchet gate over production Dart sources under `lib/`,
-/// `packages/*/lib/`, and `features/*/lib/`.
+/// `packages/*/lib/`, `features/*/lib/`, and `features/*/pages/lib/`.
 ///
 /// Counts violations per `(rule, relativePath)` (no line numbers):
 /// - `tools/ui_consistency_baseline.tsv`: **ceiling-only** allowlist. Increases
@@ -375,6 +375,9 @@ List<String> _productionDartFiles(String root) {
     for (final member in parent.listSync(followLinks: false)) {
       if (member is Directory) {
         roots.add(Directory('${member.path}/lib'));
+        if (group == 'features') {
+          roots.add(Directory('${member.path}/pages/lib'));
+        }
       }
     }
   }

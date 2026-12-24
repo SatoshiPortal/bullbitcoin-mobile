@@ -93,6 +93,7 @@ jobs:
             **/*.gen.dart
             **/*.gr.dart
             **/*.config.dart
+            features/*/pages/lib/generated/**
             !packages/bull_ui_catalogue/lib/main.directories.g.dart
           key: ${{ steps.setup.outputs.buildrunner-cache-key }}
 

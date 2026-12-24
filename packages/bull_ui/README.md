@@ -61,26 +61,26 @@ import 'package:bull_ui/bull_ui.dart';
 It re-exports a curated `show` list of `package:flutter/widgets.dart` layout/foundation
 symbols plus every `Bull*` component and the theme. Internals live under `lib/src/`.
 
-The screens the app and the dev atlas share are a second library, `package:bull_ui/pages.dart`; see [Pages](#pages).
+Feature screens shared by the app and dev viewers live with their feature, not in the kit. The legacy `package:bull_ui/pages.dart` barrel and `lib/pages/` tree are frozen pending removal.
 
 ## Pages
 
-`package:bull_ui/pages.dart` publishes the presentational `*Page` widgets that the app and the dev atlas (`packages/atlas`) render from the same source.
+Each feature publishes new shared screens in `features/<dir>/pages/` through `package:<owner>_pages/<owner>_pages.dart`. The root shell and runtime features can use that library. Within `packages/`, only the dev-only Atlas and Widgetbook may use it; `bull_ui` must not import it even in tests.
 
 ### `Page` vs `View`
 
 The UI is split into two layers across the package boundary:
 
-- **`*Page` (`packages/bull_ui/lib/pages/`)** — the pure visual screen. Shared pages own their localized copy through `bull_ui` localizations and format raw presentation values through `primitives`, with no bloc, business state, use case, storage or navigation. Ephemeral local widget state (focus, scroll, reveal toggles — see `ReceiveQrPage`, `SettingsSearchPage`) remains allowed inside a `StatefulWidget` per `AGENTS.md` rule #5. Embedded sub-components exported by `pages.dart` keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`) rather than `*Page`.
+- **`*Page` (`features/<dir>/pages/lib/src/`)** — the pure visual screen, without bloc, business state, use case, storage or navigation. Ephemeral widget state such as focus, scroll or reveal remains allowed. Keep one feature catalogue in `pages/` when it has `l10n.yaml`; `BullUiLocalizations` is for generic kit copy, not store-constrained feature vocabulary. Embedded sub-components keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`).
 - **`*View` (`features/<feature>/lib/src/`, grouped in `views/` once two or more exist)** — the routed feature view (the MVVM *View* observing the bloc/cubit *ViewModel*): it maps feature state and classified failures to presentation data and states, owns `PopScope` and navigation, builds sealed or platform-specific widget slots, and mounts a `*Page`. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit alongside them in `lib/src/` with no `ui/` wrapper folder (`AGENTS.md` rule #14). Several `*View`s can mount the same `*Page` with different data and events (for example, `ChoosePinCodeView` and `ConfirmPinCodeView` both mount `PinEntryPage`).
 
-Note the SDK overlap: Flutter also defines `abstract class Page<T>` (used by GoRouter's `NoTransitionPage`) and `class View extends StatefulWidget` (`package:flutter/widgets.dart`), so this rule applies to compound suffixes (`*Page` in `bull_ui/pages.dart`, `*View` in `features/`) while keeping `View` aligned with Flutter's MVVM vocabulary.
+The names are compound suffixes: Flutter's own `Page<T>` and `View` are unrelated.
 
 Callers supply typed data, presentation states, callbacks and sealed or platform-specific widget slots. Generic components continue to accept localized labels from their callers. Business decisions, failure classification, services and navigation remain with the owning feature. A page never reads a locator, stream or repository.
 
 Shared pages draw their fixed brand artwork from `BullBrandAssets`, so the app and atlas use the same package assets. Callers supply actions, not alternative images or copy for fixed marks.
 
-Everything under `lib/pages/` must compile for the browser, because the atlas renders these pages in a web build. `test/pages/dependencies_test.dart` restricts the packages a page may import, and CI runs `make atlas-web`, which compiles the atlas and therefore this whole directory for the web: that build is the check that proves portability, and the import guard is the fast local approximation. Add a page here only when the atlas has a frame for it; otherwise keep the view with its feature.
+Only the existing paths may remain under the legacy `lib/pages/`; the kit's `test/pages/dependencies_test.dart` enforces this freeze. The [visual-member boundary](../../test/architecture/feature_pages_boundary_test.dart) guards the new members. Their kit imports must go through `bull_ui.dart`, never `app_theme.dart`, `pages.dart` or kit internals. `make atlas-web` verifies browser compilation of the atlas and the pages it mounts.
 
 ## Components
 

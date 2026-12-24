@@ -1,6 +1,10 @@
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import 'architecture/workspace_sources.dart';
 
 // A workspace member is reached only through the libraries directly under its
 // lib/: the analyzer's implementation_imports lint covers lib/src only, so an
@@ -44,29 +48,40 @@ const _knownExceptions = <String, Set<String>>{
   },
 };
 
-final _directive = RegExp(r'^\s*(?:import|export)\s+[^;]+;', multiLine: true);
-final _packageUri = RegExp(r'''['"]package:([a-z0-9_]+)/([^'"]+)['"]''');
+Iterable<String> _sourceUris(String source) => parseString(
+  content: source,
+  throwIfDiagnostics: false,
+).unit.directives.expand(directiveUris);
 
-Iterable<RegExpMatch> _packageImports(String source) => _directive
-    .allMatches(source)
-    .expand((directive) => _packageUri.allMatches(directive.group(0) ?? ''));
-
-Map<String, String> _workspaceMembers() {
-  final lines = File('pubspec.yaml').readAsLinesSync();
-  final start = lines.indexWhere((line) => line.startsWith('workspace:'));
-  final members = <String, String>{};
-  for (final line in lines.skip(start + 1)) {
-    if (line.trim().isEmpty || line.trimLeft().startsWith('#')) continue;
-    final directory = RegExp(r'^\s+-\s+(\S+)\s*$').firstMatch(line)?.group(1);
-    if (directory == null) break;
-    final name = RegExp(
-      r'^name:\s*(\S+)',
-      multiLine: true,
-    ).firstMatch(File('$directory/pubspec.yaml').readAsStringSync())?.group(1);
-    if (name == null) fail('$directory/pubspec.yaml has no name');
-    members[name] = directory;
+bool _violatesPagesBoundary(
+  String source,
+  String text,
+  Map<String, String> members,
+) {
+  final uri = Uri.parse(text);
+  final segments = uri.pathSegments;
+  final sourceMember = sourceOwner(source, members);
+  final String? targetMember;
+  if (uri.scheme == 'package' && segments.isNotEmpty) {
+    targetMember = segments.first;
+  } else if (!uri.hasScheme || uri.scheme == 'file') {
+    final target = File(source).absolute.uri.resolveUri(uri).toFilePath();
+    targetMember = sourceOwner(p.relative(target), members);
+  } else {
+    return false;
   }
-  return members;
+  if (targetMember == null ||
+      !targetMember.endsWith('_pages') ||
+      sourceMember == targetMember) {
+    return false;
+  }
+  final sourceRoot = members[sourceMember] ?? '';
+  return text != 'package:$targetMember/$targetMember.dart' ||
+      (sourceRoot.startsWith('packages/') &&
+          !const {
+            'packages/atlas',
+            'packages/bull_ui_catalogue',
+          }.contains(sourceRoot));
 }
 
 void main() {
@@ -74,18 +89,45 @@ void main() {
     const source =
         "import 'stub.dart' if (dart.library.io) 'package:bb_mobile/app.dart';\n"
         "export 'package:primitives/primitives.dart' if (dart.library.io) 'package:bb_mobile/init.dart';";
-    expect(_packageImports(source).map((match) => match.group(1)), [
-      'bb_mobile',
-      'primitives',
-      'bb_mobile',
+    expect(_sourceUris(source), [
+      'stub.dart',
+      'package:bb_mobile/app.dart',
+      'package:primitives/primitives.dart',
+      'package:bb_mobile/init.dart',
     ]);
+  });
+  test('nested pages are owned separately and never imported by kit tests', () {
+    const members = {
+      'receive': 'features/receive',
+      'receive_pages': 'features/receive/pages',
+      'bull_ui': 'packages/bull_ui',
+    };
+    const source = 'features/receive/pages/lib/src/page.dart';
+    expect(sourceOwner(source, members), 'receive_pages');
+    expect(
+      _violatesPagesBoundary(
+        'packages/bull_ui/test/page_test.dart',
+        'package:receive_pages/receive_pages.dart',
+        members,
+      ),
+      isTrue,
+    );
+    expect(
+      _violatesPagesBoundary(
+        'features/receive/lib/view.dart',
+        '../pages/lib/receive_pages.dart',
+        members,
+      ),
+      isTrue,
+    );
   });
   test(
     'workspace members are imported only through their public libraries',
     () {
-      final members = _workspaceMembers();
+      final members = workspaceMembers();
       expect(members, isNotEmpty);
       final violations = <String>[];
+      final manifestByRoot = <String, Map<Object?, Object?>>{};
       final files =
           Process.runSync('git', [
                 'ls-files',
@@ -98,14 +140,40 @@ void main() {
               .split('\n')
               .where((path) => path.isNotEmpty && File(path).existsSync());
       for (final path in files) {
-        final owner = members.entries
-            .where((member) => path.startsWith('${member.value}/'))
-            .map((member) => member.key)
-            .firstOrNull;
-        for (final match in _packageImports(File(path).readAsStringSync())) {
-          final package = match.group(1);
-          final libraryPath = match.group(2) ?? '';
-          final uri = 'package:$package/$libraryPath';
+        final owner = sourceOwner(path, members);
+        for (final uri in _sourceUris(File(path).readAsStringSync())) {
+          if (_violatesPagesBoundary(path, uri, members)) {
+            violations.add('$path: $uri');
+            continue;
+          }
+          if (!uri.startsWith('package:')) continue;
+          final segments = Uri.parse(uri).pathSegments;
+          if (segments.isEmpty) continue;
+          final package = segments.first;
+          final libraryPath = segments.skip(1).join('/');
+          if (package.endsWith('_pages') && package != owner) {
+            final root = members[owner] ?? '.';
+            final manifest = manifestByRoot.putIfAbsent(
+              root,
+              () => readPubspec(root),
+            );
+            final inLibrary = path.startsWith(
+              root == '.' ? 'lib/' : '$root/lib/',
+            );
+            final sections = inLibrary
+                ? ['dependencies']
+                : ['dependencies', 'dev_dependencies'];
+            if (!members.containsKey(package) ||
+                !sections.any(
+                  (section) =>
+                      (manifest[section] as Map?)?.containsKey(package) ??
+                      false,
+                )) {
+              violations.add(
+                '$path: $uri must name a direct workspace dependency',
+              );
+            }
+          }
           final crossesMember =
               members.containsKey(package) &&
               package != owner &&

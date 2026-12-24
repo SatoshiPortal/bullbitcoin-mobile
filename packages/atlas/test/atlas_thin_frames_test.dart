@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
+import 'page_libraries.dart';
 
 /// Infrastructure files inside `lib/frames/pages/` that host the nested router
 /// or the page-frame registry rather than a screen fixture.
@@ -795,6 +796,7 @@ _AppUsage _workspaceUsage() {
           file.readAsStringSync(),
           path: p.relative(file.path, from: root),
         ),
+      ...exportedPageClasses(),
     },
     _constructorsUsedIn(
       _appCorpusFiles(root).map((file) => file.readAsStringSync()),
@@ -831,11 +833,10 @@ Iterable<File> _dartFiles(Directory directory) => directory.existsSync()
           .where((file) => file.path.endsWith('.dart'))
     : const [];
 
-/// `.dart` files under one member's own `lib/` directory.
+/// Libraries of runtime, foundation and nested visual members, not examples.
 Iterable<File> _libraryDartFiles(Directory member, String root) =>
     _dartFiles(member).where(
-      (file) => p.posix
-          .joinAll(p.split(p.relative(file.path, from: root)))
-          .split('/')
-          .contains('lib'),
+      (file) => RegExp(
+        r'^(?:features/[^/]+/(?:pages/)?|packages/[^/]+/)lib/',
+      ).hasMatch(p.posix.joinAll(p.split(p.relative(file.path, from: root)))),
     );

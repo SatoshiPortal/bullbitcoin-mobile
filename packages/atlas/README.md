@@ -154,11 +154,11 @@ make atlas-registry     # fvm dart packages/atlas/tool/generate_registry.dart
 make atlas-graph        # resolve navigation and emit Dart data for the viewer
 ```
 
-`make atlas` prepares what the web build reads and builds it: `deps` resolves the workspace and `translations` writes the gitignored localizations the `bull_ui` pages import. The web build reads the committed navigation graph.
+`make atlas` resolves the workspace, generates the gitignored localizations used by shared pages, and builds them for the web. The web build reads the committed navigation graph.
 
 The graph pass reads the app’s routing table and static navigation calls; the viewer imports only the generated action bindings, not the site inventory. The Send bindings match app call sites, not destination strings. A destination must match one covered manifest route before the viewer can follow it. The Coldcard reader is a verified overlay, not a route; the native recipient scanner and dynamic or ambiguous destinations without a verified frame are shown as unavailable. The generator prints separate counts for resolved, unresolved, ambiguous and unframed sites. Run `make atlas-graph` and commit `lib/atlas_navigation.g.dart` after changes to its inputs. `make atlas-check` checks freshness without writing.
 
-The Send amount previews keep the app's enabled Max and Advanced settings controls where applicable. These callbacks are inert: the Bitcoin whole-balance and settings sheets are Send-private widgets, not shared `bull_ui` pages, and Liquid Max is a wallet operation rather than a sheet.
+The Send amount previews keep the app's enabled Max and Advanced settings controls where applicable. These callbacks are inert: the Bitcoin whole-balance and settings sheets stay private to the Send runtime rather than joining the feature-owned visual tier (`features/send/pages/`), and Liquid Max is a wallet operation rather than a sheet.
 It stops at the bundle in `packages/atlas/build/web`; serving it is `python3 -m http.server` in that directory.
 `atlas-run` stays out of this path on purpose, since it needs a desktop session, and so does `atlas-registry`, which only changes after an edit to the manifest.
 
@@ -213,29 +213,12 @@ returns the frame of one manifest entry or null when this build has none, and
 one of two implementations with
 `import 'atlas_frames_web.dart' if (dart.library.io) 'atlas_frames_io.dart'`:
 
-- **Web tier** (`atlas_frames_web.dart`, the default branch): the frames of
-  `lib/frames/pages/atlas_pages.dart`, which are `bull_ui` pages from
-  `package:bull_ui/pages.dart` and therefore compile for the browser, and
-  `atlasHasDesktopFrames = false`. It
-  imports no app feature package, so the entrypoint, the manifest registry, the
-  flow rail, the entry list, the phone frame, the page frames and the
-  placeholders compile to static HTML and can be published in the
-  documentation. A placeholder adds `AtlasPlaceholderCard.desktopHintCopy` —
-  `This frame needs the desktop build — make atlas-run.` — only when
-  `lib/frames/atlas_desktop_only_frames.dart` lists that id, because the
-  desktop tier is the only build that has it. Every other entry says it has no
-  frame yet: both tiers show the same card.
-- **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): the page frames
-  and, if needed in the future, frames with native dependencies. Today it
-  uses the same map as web. This is `make atlas-run`.
+- **Web tier** (`atlas_frames_web.dart`, the default branch): serves the shared frames from `lib/frames/pages/atlas_pages.dart` with `atlasHasDesktopFrames = false`. A placeholder directs readers to the desktop viewer only when its ID is in `lib/frames/atlas_desktop_only_frames.dart`.
+- **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): currently serves the same fixture map with `atlasHasDesktopFrames = true`. Launch it with `make atlas-run`.
 
-`make atlas-web` builds the web tier into `packages/atlas/build/web`, and CI
-runs it: since every real frame is a `bull_ui` page, that build is also the
-portability check for `packages/bull_ui/lib/pages/`. `test/atlas_tiers_test.dart` walks the web
-closure from `lib/main.dart` with `package:analyzer` and fails on any package
-outside the web allowlist (`flutter`, `atlas`, `bull_ui`,
-`go_router`, `material_ui`, `primitives`), so a frame that needs an app feature
-can only be attached in the desktop file.
+Both tiers render the same feature-owned visual `*Page`s as the app through `package:<owner>_pages/<owner>_pages.dart`. The legacy `bull_ui/pages.dart` barrel is permitted only while its frozen sources are migrated. Neither tier imports runtime features or the app shell. Fixtures supply resolved data and safe stand-ins for sealed or native `Widget` slots that the app's `*View` provides.
+
+`make atlas-web` proves browser compilation. `test/atlas_tiers_test.dart` checks both tiers' source boundaries, the web import closure, and the exact transitive web plugin implementations: `sensors_plus`, `share_plus`, and `url_launcher_web`. Review any change to that set. Atlas and `bull_ui_catalogue` are the only dev viewers allowed to consume visual members from `packages/`; production code depends on neither viewer.
 
 ### The registry
 
@@ -250,19 +233,9 @@ in-process and fails on a stale registry; there is nothing to skip.
 
 A frame is one builder in a map plus the widget it builds:
 
-1. Write the widget under `packages/atlas/lib/frames/<flow>/`. A frame that
-   needs an app feature goes there and is attached on the desktop tier only; a
-   `bull_ui` page goes under `lib/frames/pages/` and both tiers attach it. Either way it must build from fixtures alone: no `GetIt` locator, no
-   bootstrap, no network. `wallet_home_frame.dart` renders `WalletHomePage`
-   from resolved fixture data without an Overview controller or fiat quotes.
-2. Register it by manifest id in
-   `packages/atlas/lib/frames/pages/atlas_pages.dart` (a `bull_ui` page) or
-   in `packages/atlas/lib/frames/atlas_frames_io.dart` (anything that imports
-   an app feature) — never in `atlas_frames_web.dart`, which must stay free of
-   feature imports.
-3. Keep the existing copy strings in the fixture file, not in the viewer. They are
-   hard-coded English: an atlas frame proves a screen's structure and semantics,
-   never the shipped copy, which stays in the owning feature's `context.loc`.
+1. Write a thin frame under `packages/atlas/lib/frames/pages/`. It builds from fixtures alone: no locator, bootstrap, network, or production state. For example, `wallet_home_frame.dart` supplies resolved data to `WalletHomePage` without an Overview controller.
+2. Register the builder by manifest ID in `packages/atlas/lib/frames/pages/atlas_pages.dart`.
+3. Keep fixture-only text in the fixture, not the viewer. The shipped feature copy comes from its single catalogue (`features/<dir>/pages/l10n.yaml` when present), not the kit's generic strings.
 
 The Atlas bundles `cupertino_icons` for the shared QR scanner close icon. The Atlas is a separate Flutter root, so it cannot rely on the production app to supply that font.
 
@@ -300,5 +273,5 @@ desktop tier can attach is listed in
 placeholder: it renders `AtlasExcludedCard` with its `note` and the error
 colour, because an exclusion is a decision with a reason.
 
-The framed entries are the ids `atlas_pages.dart` registers, plus the feature-backed frames in `atlas_frames_io.dart` on the desktop tier; those two maps are the list, so this file does not repeat it. Wallet home links to Send, Settings, the Bitcoin receive entry, each fixture wallet's detail location and Swap. Destinations without frames show their manifest path and a Back button; they do not pretend to execute a real wallet flow.
+The framed entries are the IDs `atlas_pages.dart` registers. Wallet home links to Send, Settings, the Bitcoin receive entry, each fixture wallet's detail location and Swap. Destinations without frames show their manifest path and a Back button; they do not pretend to execute a real wallet flow.
 
