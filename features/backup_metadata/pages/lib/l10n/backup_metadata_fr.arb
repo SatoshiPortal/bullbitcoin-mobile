@@ -4,17 +4,17 @@
   "restoreRegistryRefused": "La liste BIP85 de cette sauvegarde ne correspond pas à celle de ce téléphone : elle n'a pas été restaurée.",
   "restoreLabelsFailed": "Tes étiquettes et tes pièces gelées n'ont pas pu être restaurées.",
   "retryRestore": "Réessayer",
-  "walletsRestored": "{count, plural, one{1 nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
-  "registryRestored": "{count, plural, one{1 enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
+  "walletsRestored": "{count, plural, one{{count} nom et date de portefeuille restaurés} other{{count} noms et dates de portefeuilles restaurés}}",
+  "registryRestored": "{count, plural, one{{count} enfant BIP85 restauré} other{{count} enfants BIP85 restaurés}}",
   "dataBackupFlagTitle": "Sauvegarde des données",
-  "restoreFilteredFields": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
-  "excludedRecords": "{count, plural, one{1 champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifie le texte local avant la prochaine sauvegarde.",
-  "labelsRejected": "{count, plural, one{1 libellé n’a pas pu être restauré.} other{{count} libellés n’ont pas pu être restaurés.}}",
-  "freezePending": "{count, plural, one{1 pièce n’a pas encore été trouvée.} other{{count} pièces n’ont pas encore été trouvées.}}",
-  "freezeFailed": "{count, plural, one{1 pièce n’a pas pu être gelée.} other{{count} pièces n’ont pas pu être gelées.}}",
+  "restoreFilteredFields": "{count, plural, one{{count} champ de texte ressemblait à un secret et a été filtré lors de la lecture de cette archive.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la lecture de cette archive.}} Une note ordinaire peut ressembler à une phrase de récupération. Ce nombre ne comprend pas les champs omis avant la création de l’archive.",
+  "excludedRecords": "{count, plural, one{{count} champ de texte ressemblait à un secret et a été filtré lors de la préparation de la sauvegarde.} other{{count} champs de texte ressemblaient à des secrets et ont été filtrés lors de la préparation de la sauvegarde.}} Une note ordinaire peut ressembler à une phrase de récupération. Si nécessaire, modifie le texte local avant la prochaine sauvegarde.",
+  "labelsRejected": "{count, plural, one{{count} libellé n’a pas pu être restauré.} other{{count} libellés n’ont pas pu être restaurés.}}",
+  "freezePending": "{count, plural, one{{count} pièce n’a pas encore été trouvée.} other{{count} pièces n’ont pas encore été trouvées.}}",
+  "freezeFailed": "{count, plural, one{{count} pièce n’a pas pu être gelée.} other{{count} pièces n’ont pas pu être gelées.}}",
   "retryFreezes": "Réessayer de geler les pièces",
-  "restoredAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce gelée} other{{coins} pièces gelées}}",
-  "pendingAmounts": "{labels, plural, one{1 libellé} other{{labels} libellés}} · {coins, plural, one{1 pièce en attente} other{{coins} pièces en attente}}",
+  "restoredAmounts": "{labels, plural, one{{labels} libellé} other{{labels} libellés}} · {coins, plural, one{{coins} pièce gelée} other{{coins} pièces gelées}}",
+  "pendingAmounts": "{labels, plural, one{{labels} libellé} other{{labels} libellés}} · {coins, plural, one{{coins} pièce en attente} other{{coins} pièces en attente}}",
   "failureNotReady": "Ouvre BULL et réessaie une fois le démarrage terminé.",
   "failureStalePlan": "Tes libellés ont changé. Vérifie à nouveau la sauvegarde avant de restaurer.",
   "failureTooLarge": "Cette sauvegarde est trop volumineuse.",
@@ -24,7 +24,7 @@
   "failureUnexpected": "Une erreur est survenue. Réessaie.",
   "defaultBitcoinWallet": "Portefeuille Bitcoin par défaut",
   "unnamedWallet": "Portefeuille sans nom",
-  "unattributedLabels": "{count, plural, one{1 libellé sans portefeuille n’est pas sauvegardé.} other{{count} libellés sans portefeuille ne sont pas sauvegardés.}}",
+  "unattributedLabels": "{count, plural, one{{count} libellé sans portefeuille n’est pas sauvegardé.} other{{count} libellés sans portefeuille ne sont pas sauvegardés.}}",
   "backUpWallet": "Sauvegarder {wallet}",
   "unsupported": "Ce portefeuille n’est pas encore pris en charge.",
   "googleDrive": "Google Drive",
@@ -150,7 +150,7 @@
     }
   },
   "statusUpToDate": "Activée · À jour",
-  "statusWaiting": "Activée · {count, plural, one{1 portefeuille en attente} other{{count} portefeuilles en attente}}",
+  "statusWaiting": "Activée · {count, plural, one{{count} portefeuille en attente} other{{count} portefeuilles en attente}}",
   "@statusWaiting": {
     "placeholders": {
       "count": {
@@ -161,7 +161,7 @@
   "statusBackingUp": "Sauvegarde en cours…",
   "statusUnavailable": "Temporairement indisponible",
   "actionNeeded": "Action requise",
-  "barWaiting": "Changements en attente pour {count, plural, one{1 portefeuille} other{{count} portefeuilles}}. BULL les enregistre tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
+  "barWaiting": "Changements en attente pour {count, plural, one{{count} portefeuille} other{{count} portefeuilles}}. BULL les enregistre tant qu’il est ouvert et déverrouillé. Dernière copie vérifiée {when}.",
   "@barWaiting": {
     "placeholders": {
       "count": {
@@ -257,7 +257,7 @@
   },
   "restorePreviewTitle": "Aperçu de la restauration",
   "changesSection": "Changements",
-  "labelsToAdd": "{count, plural, one{1 étiquette à ajouter} other{{count} étiquettes à ajouter}}",
+  "labelsToAdd": "{count, plural, one{{count} étiquette à ajouter} other{{count} étiquettes à ajouter}}",
   "@labelsToAdd": {
     "placeholders": {
       "count": {
@@ -265,7 +265,7 @@
       }
     }
   },
-  "coinsToFreeze": "{count, plural, one{1 pièce à geler} other{{count} pièces à geler}}",
+  "coinsToFreeze": "{count, plural, one{{count} pièce à geler} other{{count} pièces à geler}}",
   "@coinsToFreeze": {
     "placeholders": {
       "count": {
@@ -273,7 +273,7 @@
       }
     }
   },
-  "alreadySame": "{count, plural, one{1 déjà identique} other{{count} déjà identiques}}",
+  "alreadySame": "{count, plural, one{{count} déjà identique} other{{count} déjà identiques}}",
   "@alreadySame": {
     "placeholders": {
       "count": {
@@ -281,7 +281,7 @@
       }
     }
   },
-  "differentCount": "{count, plural, one{1 différente} other{{count} différentes}}",
+  "differentCount": "{count, plural, one{{count} différente} other{{count} différentes}}",
   "@differentCount": {
     "placeholders": {
       "count": {
@@ -310,7 +310,7 @@
   "nothingDeleted": "Rien n’est supprimé sur ce téléphone. Ta phrase de récupération n’est pas dans ce fichier.",
   "restoredTitle": "Données restaurées",
   "restoredPartialTitle": "Restauré, avec éléments en attente",
-  "differencesKept": "{count, plural, one{1 étiquette gardée comme sur ce téléphone.} other{{count} étiquettes gardées comme sur ce téléphone.}}",
+  "differencesKept": "{count, plural, one{{count} étiquette gardée comme sur ce téléphone.} other{{count} étiquettes gardées comme sur ce téléphone.}}",
   "@differencesKept": {
     "placeholders": {
       "count": {
@@ -356,7 +356,7 @@
   "metadataBackupAlertTitle": "La sauvegarde des métadonnées demande ton attention",
   "metadataBackupAlertBody": "BULL n’a pas pu enregistrer les dernières données de ton portefeuille. Ouvre BULL pour vérifier ta sauvegarde.",
   "statusOff": "Désactivée",
-  "restoreUnmatchedAccounts": "{count, plural, one{1 compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}",
+  "restoreUnmatchedAccounts": "{count, plural, one{{count} compte de cette archive ne correspond à aucun portefeuille de ce téléphone et n’a pas été restauré.} other{{count} comptes de cette archive ne correspondent à aucun portefeuille de ce téléphone et n’ont pas été restaurés.}}",
   "summaryEnabled": "Activée",
   "summaryDetails": "{place} · Dernière sauvegarde {when}",
   "summaryDetailsNoBackup": "{place} · Pas encore de sauvegarde"
