@@ -563,6 +563,12 @@ abstract final class AtlasFixtureVariants {
       'below-min': 'Below the minimum',
       'above-max': 'Above the maximum',
     },
+    'receive-lightning-amount': {
+      'ready': 'Amount ready',
+      'empty': 'No amount',
+      'below-min': 'Below the minimum',
+      'above-max': 'Above the maximum',
+    },
     'receive-lightning-qr': {
       'standard': 'Standard fees',
       'high-fees': 'High provider fee',
@@ -618,6 +624,18 @@ abstract final class AtlasFixtureVariants {
     'settings-service-status': {
       'initial': 'Initial result',
       'refreshed': 'Refreshed result',
+    },
+    'accounts-addresses': {
+      'receive': 'Receive addresses',
+      'change': 'Change addresses',
+    },
+    'accounts-wallet': {'ready': 'Wallet detail', 'syncing': 'Syncing history'},
+    'home-wallet': {
+      'ready': 'Wallet home',
+      'bitcoin-offline': 'Bitcoin server unavailable',
+      'liquid-offline': 'Liquid server unavailable',
+      'servers-offline': 'Both servers unavailable',
+      'unavailable': 'Wallet load warning',
     },
     'settings-hub': {
       'signed-out': 'Signed out',

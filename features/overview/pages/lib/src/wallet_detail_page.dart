@@ -20,9 +20,9 @@ class WalletDetailPage extends StatelessWidget {
   const WalletDetailPage({
     super.key,
     required this.wallet,
-    required this.settingsTooltip,
+    this.settingsTooltip,
     required this.onSettings,
-    required this.unavailableMessage,
+    this.unavailableMessage,
     this.scopeHistory = _unscoped,
     required this.onRefresh,
     required this.balanceCard,
@@ -30,17 +30,17 @@ class WalletDetailPage extends StatelessWidget {
     required this.coinsEntry,
     required this.liquidDisclosure,
     required this.history,
-    required this.receiveLabel,
-    required this.sendLabel,
+    this.receiveLabel,
+    this.sendLabel,
     required this.onReceive,
     required this.onSend,
     this.syncingIndicator,
   });
 
   final WalletDetailData wallet;
-  final String settingsTooltip;
+  final String? settingsTooltip;
   final VoidCallback? onSettings;
-  final String unavailableMessage;
+  final String? unavailableMessage;
   final Widget Function(Widget child) scopeHistory;
   final Future<void> Function(BuildContext context) onRefresh;
   final WidgetBuilder balanceCard;
@@ -48,8 +48,8 @@ class WalletDetailPage extends StatelessWidget {
   final WidgetBuilder coinsEntry;
   final WidgetBuilder liquidDisclosure;
   final WidgetBuilder history;
-  final String receiveLabel;
-  final String sendLabel;
+  final String? receiveLabel;
+  final String? sendLabel;
   final VoidCallback? onReceive;
   final VoidCallback? onSend;
   final Widget? syncingIndicator;
@@ -65,10 +65,14 @@ class WalletDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WalletDetailScaffold(
     walletName: wallet.name,
-    settingsTooltip: settingsTooltip,
+    settingsTooltip:
+        settingsTooltip ??
+        OverviewLocalizations.of(context).settingsWalletSettingsTitle,
     onSettings: onSettings,
     isLoading: wallet.isLoading,
-    unavailableMessage: unavailableMessage,
+    unavailableMessage:
+        unavailableMessage ??
+        OverviewLocalizations.of(context).walletLoadFailed,
     tone: _tone,
     body: wallet.balanceSat == null
         ? null
@@ -121,16 +125,16 @@ class WalletEmptySlot extends StatelessWidget {
 class WalletPaymentActions extends StatelessWidget {
   const WalletPaymentActions({
     super.key,
-    required this.receiveLabel,
-    required this.sendLabel,
+    this.receiveLabel,
+    this.sendLabel,
     required this.onReceive,
     required this.onSend,
     this.receiveEnabled = true,
     this.sendIcon = BullIcons.cropFree,
   });
 
-  final String receiveLabel;
-  final String sendLabel;
+  final String? receiveLabel;
+  final String? sendLabel;
   final VoidCallback onReceive;
   final VoidCallback? onSend;
   final bool receiveEnabled;
@@ -138,8 +142,9 @@ class WalletPaymentActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BullReceiveSendButtons(
-    receiveLabel: receiveLabel,
-    sendLabel: sendLabel,
+    receiveLabel:
+        receiveLabel ?? OverviewLocalizations.of(context).walletButtonReceive,
+    sendLabel: sendLabel ?? OverviewLocalizations.of(context).walletButtonSend,
     onReceive: onReceive,
     onSend: onSend,
     receiveEnabled: receiveEnabled,
@@ -149,20 +154,17 @@ class WalletPaymentActions extends StatelessWidget {
 
 /// The selected Liquid wallet's inline risk link and its full disclosure.
 class WalletLiquidDisclosure extends StatelessWidget {
-  const WalletLiquidDisclosure({
-    super.key,
-    required this.label,
-    required this.whyLabel,
-  });
+  const WalletLiquidDisclosure({super.key, this.label, this.whyLabel});
 
-  final String label;
-  final String whyLabel;
+  final String? label;
+  final String? whyLabel;
 
   @override
   Widget build(BuildContext context) {
-    final why = whyLabel;
     final colors = context.bull;
     final loc = OverviewLocalizations.of(context);
+    final label = this.label ?? loc.walletDetailLiquidNote;
+    final why = whyLabel ?? loc.walletDetailLiquidWhy;
     void open() => BullDisclosureSheet.show(
       context,
       title: loc.liquidRiskDisclosureTitle,

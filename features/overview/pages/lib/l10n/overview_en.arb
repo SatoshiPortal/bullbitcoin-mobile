@@ -19,5 +19,127 @@
   "liquidRiskDisclosureTitle": "Instant Payments Wallet Liquid Bitcoin Risk Disclosure",
   "@liquidRiskDisclosureTitle": {
     "description": "Title for the Liquid Bitcoin risk disclosure bottom sheet"
+  },
+  "settingsScreenTitle": "Settings",
+  "@settingsScreenTitle": {
+    "description": "The title of the settings screen"
+  },
+  "onboardingBullBitcoin": "Bull Bitcoin",
+  "@onboardingBullBitcoin": {
+    "description": "Brand name displayed in onboarding"
+  },
+  "settingsWalletSettingsTitle": "Wallet Settings",
+  "@settingsWalletSettingsTitle": {
+    "description": "Title of the wallet settings screen"
+  },
+  "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
+  "@globalDefaultBitcoinWalletLabel": {
+    "description": "Default label for Bitcoin wallets when used as the default wallet"
+  },
+  "globalDefaultLiquidWalletLabel": "Instant payments",
+  "@globalDefaultLiquidWalletLabel": {
+    "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
+  },
+  "walletTypeBitcoinNetwork": "Bitcoin network",
+  "@walletTypeBitcoinNetwork": {
+    "description": "Subtitle of a wallet card on the home screen: a Bitcoin wallet"
+  },
+  "walletTypeLiquidAndLightning": "Liquid and Lightning",
+  "@walletTypeLiquidAndLightning": {
+    "description": "Subtitle of a wallet card on the home screen: a Liquid wallet, which also pays Lightning"
+  },
+  "walletTypeWatchOnly": "Watch-Only",
+  "@walletTypeWatchOnly": {
+    "description": "Subtitle of a wallet card on the home screen: a wallet without signing keys"
+  },
+  "walletButtonReceive": "Receive",
+  "@walletButtonReceive": {
+    "description": "Button label to receive funds"
+  },
+  "walletButtonSend": "Send",
+  "@walletButtonSend": {
+    "description": "Button label to send funds"
+  },
+  "walletButtonCoins": "Manage coins",
+  "@walletButtonCoins": {
+    "description": "Wallet-detail entry button/tile label opening the Coins (UTXO) view"
+  },
+  "walletLoadFailed": "Your wallets could not be loaded. Check your connection and try again.",
+  "@walletLoadFailed": {
+    "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
+  },
+  "walletDetailLiquidNote": "For spending. Keep savings in Bitcoin.",
+  "@walletDetailLiquidNote": {
+    "description": "Short spending and savings advice on the Liquid wallet detail"
+  },
+  "walletDetailLiquidWhy": "Why?",
+  "@walletDetailLiquidWhy": {
+    "description": "Link opening the Liquid Bitcoin risk disclosure on the wallet detail"
+  },
+  "walletWarningElectrumBitcoinDown": "Bitcoin server unavailable",
+  "@walletWarningElectrumBitcoinDown": {
+    "description": "Wallet home warning when the bitcoin electrum server fails to sync (#1895)."
+  },
+  "walletWarningElectrumLiquidDown": "Liquid server unavailable",
+  "@walletWarningElectrumLiquidDown": {
+    "description": "Wallet home warning when the liquid electrum server fails to sync (#1895)."
+  },
+  "walletWarningElectrumBothDown": "Bitcoin and Liquid servers unavailable",
+  "@walletWarningElectrumBothDown": {
+    "description": "Wallet home warning when both electrum servers fail to sync (#1895)."
+  },
+  "walletWarningElectrumAction": "Tap to configure your server settings",
+  "@walletWarningElectrumAction": {
+    "description": "Wallet home warning description pointing at electrum server settings (#1895)."
+  },
+  "walletLoadFailedRetryHint": "Pull down to refresh and try again",
+  "@walletLoadFailedRetryHint": {
+    "description": "Description under the wallet-home load-failure card for local read failures, where the electrum server settings are not the remedy (#1895)."
+  },
+  "transactionListLoadingTransactions": "Loading transactions…",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListPending": "Pending",
+  "@transactionListPending": {
+    "description": "Date label for the pending transactions group"
+  },
+  "transactionListToday": "Today",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Yesterday",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionListNoTransactions": "No transactions yet.",
+  "@transactionListNoTransactions": {
+    "description": "Message displayed when there are no transactions"
+  },
+  "txDetailsSent": "Sent",
+  "@txDetailsSent": {
+    "description": "Transaction details: Sent"
+  },
+  "txDetailsReceived": "Received",
+  "@txDetailsReceived": {
+    "description": "Transaction details: Received"
+  },
+  "coinsSummaryCoinsCount": "{count, plural, =1{1 coin} other{{count} coins}}",
+  "@coinsSummaryCoinsCount": {
+    "description": "Coin count in the summary bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletCoinsEntryFrozen": "{amount} frozen",
+  "@walletCoinsEntryFrozen": {
+    "description": "Frozen-amount clause in the wallet-detail Manage coins entry subtitle, e.g. '0.0133 BTC frozen'",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

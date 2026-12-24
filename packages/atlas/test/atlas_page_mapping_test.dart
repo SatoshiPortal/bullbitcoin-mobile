@@ -174,6 +174,7 @@ const Map<String, Type> _expectedPages = {
   // Receive
   'receive-bitcoin': ReceiveQrPage,
   'receive-lightning': ReceiveAmountPage,
+  'receive-lightning-amount': ReceiveAmountPage,
   'receive-lightning-qr': ReceiveQrPage,
   'receive-liquid': ReceiveQrPage,
 

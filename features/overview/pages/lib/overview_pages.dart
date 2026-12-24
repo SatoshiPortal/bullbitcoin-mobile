@@ -3,6 +3,7 @@ library;
 
 export 'src/home_warning_carousel.dart'
     show
+        HomeElectrumWarning,
         HomeNetworkWarning,
         HomeWarningCarousel,
         HomeWarningCopy,

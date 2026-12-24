@@ -2,7 +2,11 @@ import 'package:bull_ui/bull_ui.dart'
     show BullCarousel, BullInfoCard, BullSizes, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/overview_localizations.dart';
+
 enum HomeWarningDestination { electrum, tor, swap }
+
+enum HomeElectrumWarning { bitcoin, liquid, both }
 
 typedef HomeWarningCopy = ({String title, String description});
 typedef HomeNetworkWarning = ({
@@ -29,6 +33,32 @@ class HomeWarningCarousel extends StatelessWidget {
     required this.backup,
     required this.onOpen,
   });
+
+  static HomeNetworkWarning electrumWarning(
+    BuildContext context,
+    HomeElectrumWarning warning,
+  ) {
+    final copy = OverviewLocalizations.of(context);
+    return (
+      copy: (
+        title: switch (warning) {
+          HomeElectrumWarning.bitcoin => copy.walletWarningElectrumBitcoinDown,
+          HomeElectrumWarning.liquid => copy.walletWarningElectrumLiquidDown,
+          HomeElectrumWarning.both => copy.walletWarningElectrumBothDown,
+        },
+        description: copy.walletWarningElectrumAction,
+      ),
+      destination: HomeWarningDestination.electrum,
+    );
+  }
+
+  static HomeWarningCopy walletLoadWarning(BuildContext context) {
+    final copy = OverviewLocalizations.of(context);
+    return (
+      title: copy.walletLoadFailed,
+      description: copy.walletLoadFailedRetryHint,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

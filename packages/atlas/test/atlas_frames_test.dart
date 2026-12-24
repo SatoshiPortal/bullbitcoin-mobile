@@ -760,6 +760,7 @@ void main() {
     'signers-show-psbt': ShowPsbtPage,
     'receive-bitcoin': ReceiveQrPage,
     'receive-lightning': ReceiveAmountPage,
+    'receive-lightning-amount': ReceiveAmountPage,
     'receive-lightning-qr': ReceiveQrPage,
     'receive-liquid': ReceiveQrPage,
     'send-broadcast': BroadcastSignedTxPage,
@@ -5387,14 +5388,18 @@ void main() {
     },
   );
 
-  testWidgets(
-    'the unused nested Lightning amount route has no interactive preview',
-    (tester) async {
-      final entry = entryOf('receive-lightning-amount');
-      expect(entry.status, 'placeholder');
-      expect(atlasPageFrames, isNot(contains(entry.id)));
-    },
-  );
+  testWidgets('the nested Lightning amount preview returns to the QR route', (
+    tester,
+  ) async {
+    final entry = entryOf('receive-lightning-amount');
+    expect(entry.status, 'covered');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    expect(find.byType(ReceiveAmountPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/receive/lightning/qr');
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+  });
 
   testWidgets('the invoice keeps app copy, row order and QR geometry', (
     tester,

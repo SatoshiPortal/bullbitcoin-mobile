@@ -1,19 +1,18 @@
 import 'package:overview_pages/overview_pages.dart'
-    show HomeWarningCarousel, HomeWarningCopy, HomeWarningDestination;
+    show
+        HomeElectrumWarning,
+        HomeWarningCarousel,
+        HomeWarningCopy,
+        HomeWarningDestination;
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/home_network_warnings.dart';
 import '../domain/overview_load_failure.dart';
 
 typedef HomeWarningsCopy = ({
-  String bitcoinDown,
-  String liquidDown,
-  String bothDown,
-  String electrumAction,
   HomeWarningCopy tor,
   HomeWarningCopy swap,
   String balancesMayBeStale,
-  String loadFailed,
   String cannotDeleteDefaultWallet,
   String cannotDeleteWithOngoingSwaps,
   String walletNotFound,
@@ -52,37 +51,54 @@ class OverviewHomeWarnings extends StatelessWidget {
               copy: copy.tor,
               destination: HomeWarningDestination.tor,
             ),
-            WalletWarningAction.electrumSettings => (
-              copy: (
-                title: switch (warning.reason) {
-                  ElectrumServerDown.bitcoin => copy.bitcoinDown,
-                  ElectrumServerDown.liquid => copy.liquidDown,
-                  ElectrumServerDown.both => copy.bothDown,
+            WalletWarningAction.electrumSettings =>
+              HomeWarningCarousel.electrumWarning(
+                context,
+                switch (warning.reason) {
+                  ElectrumServerDown.bitcoin => HomeElectrumWarning.bitcoin,
+                  ElectrumServerDown.liquid => HomeElectrumWarning.liquid,
+                  ElectrumServerDown.both => HomeElectrumWarning.both,
                 },
-                description: copy.electrumAction,
               ),
-              destination: HomeWarningDestination.electrum,
-            ),
           },
       ],
       swap: swapServerUnreachable ? copy.swap : null,
-      load: failure == null
-          ? null
-          : (title: _failureTitle(failure), description: copy.retryHint),
+      load: _loadWarning(context, failure),
       swaps: swaps,
       backup: backup,
       onOpen: onOpen,
     );
   }
 
-  String _failureTitle(OverviewLoadFailure failure) => switch (failure) {
-    OverviewLoadFailure.balancesMayBeStale => copy.balancesMayBeStale,
-    OverviewLoadFailure.loadFailed => copy.loadFailed,
-    OverviewLoadFailure.cannotDeleteDefaultWallet =>
-      copy.cannotDeleteDefaultWallet,
-    OverviewLoadFailure.cannotDeleteWithOngoingSwaps =>
-      copy.cannotDeleteWithOngoingSwaps,
-    OverviewLoadFailure.walletNotFound => copy.walletNotFound,
-    OverviewLoadFailure.unexpected => copy.unexpected,
-  };
+  HomeWarningCopy? _loadWarning(
+    BuildContext context,
+    OverviewLoadFailure? failure,
+  ) {
+    return switch (failure) {
+      null => null,
+      OverviewLoadFailure.loadFailed => HomeWarningCarousel.walletLoadWarning(
+        context,
+      ),
+      OverviewLoadFailure.balancesMayBeStale => (
+        title: copy.balancesMayBeStale,
+        description: copy.retryHint,
+      ),
+      OverviewLoadFailure.cannotDeleteDefaultWallet => (
+        title: copy.cannotDeleteDefaultWallet,
+        description: copy.retryHint,
+      ),
+      OverviewLoadFailure.cannotDeleteWithOngoingSwaps => (
+        title: copy.cannotDeleteWithOngoingSwaps,
+        description: copy.retryHint,
+      ),
+      OverviewLoadFailure.walletNotFound => (
+        title: copy.walletNotFound,
+        description: copy.retryHint,
+      ),
+      OverviewLoadFailure.unexpected => (
+        title: copy.unexpected,
+        description: copy.retryHint,
+      ),
+    };
+  }
 }

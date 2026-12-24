@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '29c1f93211206d00dd794870b6a9c3828a69fed39834432a3e66837799058574';
+    'af61f3c7d7e5981072d8cc52fdc2da4d8285bb87499a6f47ff51a1bf0c7a7785';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -120,8 +120,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'lightningAmount',
     path: '/receive/lightning/qr/amount',
     source: 'features/receive/lib/src/receive_router.dart:248',
-    status: 'placeholder',
-    note: 'Declared but not opened by Receive. Edit amount pops the invoice to the original amount entry.',
+    status: 'covered',
+    note: 'Direct-entry preview. Edit amount pops the invoice to the original amount entry.',
   ),
   AtlasEntry(
     id: 'receive-liquid',

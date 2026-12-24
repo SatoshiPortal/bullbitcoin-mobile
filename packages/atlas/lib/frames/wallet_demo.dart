@@ -1,6 +1,9 @@
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show WalletFiatCurrency;
-import 'package:primitives/primitives.dart' show FormatAmount, Outpoint;
+import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:overview_pages/overview_pages.dart';
+import 'package:primitives/primitives.dart'
+    show ConvertAmount, FormatAmount, Outpoint;
 
 typedef DemoWallet = ({
   String id,
@@ -11,43 +14,70 @@ typedef DemoWallet = ({
   bool watchOnly,
 });
 
-final demoWallets = <DemoWallet>[
-  _wallet(
-    id: 'atlas-btc',
-    title: 'Secure Bitcoin',
-    description: 'Bitcoin network',
+const _watchOnlyFixture = ('atlas-cold', 'Cold storage', 42000);
+
+final demoWallets = localizedDemoWallets(
+  lookupOverviewLocalizations(const Locale('en')),
+);
+
+List<DemoWallet> localizedDemoWallets(OverviewLocalizations copy) => [
+  (
+    id: demoBitcoinWalletId,
+    title: copy.globalDefaultBitcoinWalletLabel,
+    description: copy.walletTypeBitcoinNetwork,
+    sats: 1248000,
+    liquid: false,
+    watchOnly: false,
   ),
-  _wallet(
-    id: 'atlas-lbtc',
-    title: 'Instant payments',
-    description: 'Liquid and Lightning',
+  (
+    id: demoLiquidWalletId,
+    title: copy.globalDefaultLiquidWalletLabel,
+    description: copy.walletTypeLiquidAndLightning,
+    sats: 375000,
     liquid: true,
+    watchOnly: false,
   ),
-  _wallet(
-    id: 'atlas-cold',
-    title: 'Cold storage',
-    description: 'Watch-Only',
+  (
+    id: _watchOnlyFixture.$1,
+    title: _watchOnlyFixture.$2,
+    description: copy.walletTypeWatchOnly,
+    sats: _watchOnlyFixture.$3,
+    liquid: false,
     watchOnly: true,
   ),
 ];
 
-DemoWallet _wallet({
-  required String id,
-  required String title,
-  required String description,
-  bool liquid = false,
-  bool watchOnly = false,
-}) => (
-  id: id,
-  title: title,
-  description: description,
-  sats: (demoCoins[id] ?? const <DemoCoin>[]).fold(
-    0,
-    (sum, coin) => sum + coin.sats,
-  ),
-  liquid: liquid,
-  watchOnly: watchOnly,
-);
+const demoWalletTotalSats = 1665000;
+
+int demoFrozenBalance(String? walletId, bool Function(String coinId) frozen) =>
+    switch (walletId) {
+      demoBitcoinWalletId => switch ((
+        frozen('sample-savings'),
+        frozen('sample-change'),
+        frozen('sample-reserve'),
+      )) {
+        (true, true, true) => 1248000,
+        (true, true, false) => 1230000,
+        (true, false, true) => 1196000,
+        (false, true, true) => 70000,
+        (true, false, false) => 1178000,
+        (false, true, false) => 52000,
+        (false, false, true) => 18000,
+        _ => 0,
+      },
+      demoColdWalletId => frozen('sample-cold') ? 42000 : 0,
+      demoLiquidWalletId => frozen('sample-liquid') ? 375000 : 0,
+      demoSavingsWalletId => switch ((
+        frozen('sample-imported'),
+        frozen('sample-imported-change'),
+      )) {
+        (true, true) => 146000,
+        (true, false) => 125000,
+        (false, true) => 21000,
+        _ => 0,
+      },
+      _ => 0,
+    };
 
 DemoWallet? demoWallet(String? id) =>
     demoWallets.where((wallet) => wallet.id == id).firstOrNull;
@@ -70,7 +100,15 @@ const demoSavingsWalletId = 'atlas-savings';
 // These display-only mainnet-shaped addresses have invalid checksums.
 const demoBitcoinSavingsAddress = 'bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4fq';
 
-const demoCoins = <String, List<DemoCoin>>{
+const _coinLabels = (
+  'Savings',
+  'Change',
+  'Reserve',
+  'Cold storage',
+  'Instant payments',
+);
+
+final demoCoins = <String, List<DemoCoin>>{
   demoBitcoinWalletId: [
     (
       id: 'sample-savings',
@@ -81,7 +119,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 1178000,
       address: demoBitcoinSavingsAddress,
-      label: 'Savings',
+      label: _coinLabels.$1,
       depth: 12,
       isReceive: true,
     ),
@@ -94,7 +132,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 52000,
       address: 'bc1qqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxyecswq',
-      label: 'Change',
+      label: _coinLabels.$2,
       depth: 0,
       isReceive: false,
     ),
@@ -107,7 +145,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 18000,
       address: 'bc1qqgpqyqszqgpqyqszqgpqyqszqgpqyqsz4deszq',
-      label: 'Reserve',
+      label: _coinLabels.$3,
       depth: 6,
       isReceive: true,
     ),
@@ -122,7 +160,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 42000,
       address: 'bc1qqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcr5ac3gq',
-      label: 'Cold storage',
+      label: _coinLabels.$4,
       depth: 36,
       isReceive: true,
     ),
@@ -137,7 +175,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 375000,
       address: 'lq1pqvxwxl7pckz6p4vq0dh7dv8ae3lha97w4wjqls8p508xc2jus85sf3xgkzdkm3qdgmckph0a303qvnfyxsffyszy8s2w5ev5ys93xx0we046p4uqlt2q',
-      label: 'Instant payments',
+      label: _coinLabels.$5,
       depth: 28,
       isReceive: true,
     ),
@@ -152,7 +190,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 125000,
       address: 'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
-      label: 'Savings',
+      label: _coinLabels.$1,
       depth: 10,
       isReceive: true,
     ),
@@ -165,7 +203,7 @@ const demoCoins = <String, List<DemoCoin>>{
       ),
       sats: 21000,
       address: 'bc1qpyysjzgfpyysjzgfpyysjzgfpyysjzgftp2y2q',
-      label: 'Change',
+      label: _coinLabels.$2,
       depth: 3,
       isReceive: false,
     ),
@@ -175,18 +213,10 @@ const demoCoins = <String, List<DemoCoin>>{
 typedef DemoAddress = ({String value, int sats, bool used});
 
 List<DemoAddress> demoAddresses(String? walletId, {required bool receive}) {
-  final balances = <String, int>{};
-  for (final coin in demoCoins[walletId] ?? const <DemoCoin>[]) {
-    if (coin.isReceive != receive) continue;
-    balances.update(
-      coin.address,
-      (sats) => sats + coin.sats,
-      ifAbsent: () => coin.sats,
-    );
-  }
   return [
-    for (final entry in balances.entries)
-      (value: entry.key, sats: entry.value, used: true),
+    for (final coin in demoCoins[walletId] ?? const <DemoCoin>[])
+      if (coin.isReceive == receive)
+        (value: coin.address, sats: coin.sats, used: true),
     if (receive)
       for (final value in switch (walletId) {
         demoBitcoinWalletId => const [
@@ -210,17 +240,19 @@ List<DemoAddress> demoAddresses(String? walletId, {required bool receive}) {
   ];
 }
 
-const demoWalletUnavailable =
-    'Your wallets could not be loaded. Check your connection and try again.';
+const _currencies = [
+  ('USD', '🇺🇸'),
+  ('CAD', '🇨🇦'),
+  ('MXN', '🇲🇽'),
+  ('CRC', '🇨🇷'),
+  ('EUR', '🇪🇺'),
+  ('ARS', '🇦🇷'),
+  ('COP', '🇨🇴'),
+];
 
-const demoWalletCurrencies = <WalletFiatCurrency>[
-  (code: 'USD', label: '🇺🇸 USD'),
-  (code: 'CAD', label: '🇨🇦 CAD'),
-  (code: 'MXN', label: '🇲🇽 MXN'),
-  (code: 'CRC', label: '🇨🇷 CRC'),
-  (code: 'EUR', label: '🇪🇺 EUR'),
-  (code: 'ARS', label: '🇦🇷 ARS'),
-  (code: 'COP', label: '🇨🇴 COP'),
+final demoWalletCurrencies = <WalletFiatCurrency>[
+  for (final (code, flag) in _currencies)
+    (code: code, label: [flag, code].join(' ')),
 ];
 
 /// Illustrative fiat per BTC; the selected quote is shared across all balances.
@@ -237,10 +269,12 @@ double demoWalletPrice(String currency) => switch (currency) {
 String demoWalletQuote(int sats, String currency) {
   final rate = demoWalletPrice(currency);
   return FormatAmount.fiat(
-    sats * rate / 100000000,
+    ConvertAmount.satsToFiat(sats, rate),
     currency,
   ).replaceFirst(RegExp(r'\.00 (?=[A-Z]{3}$)'), ' ');
 }
 
-String demoWalletQuoteAmount(int sats, String currency) =>
-    FormatAmount.fiat(sats * demoWalletPrice(currency) / 100000000, '').trim();
+String demoWalletQuoteAmount(int sats, String currency) => FormatAmount.fiat(
+  ConvertAmount.satsToFiat(sats, demoWalletPrice(currency)),
+  '',
+).trim();
