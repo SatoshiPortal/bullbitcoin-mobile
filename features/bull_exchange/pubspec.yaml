@@ -9,7 +9,6 @@ environment:
 
 dependencies:
   address_view:
-  bitcoin_price:
   bip21_uri: ^2.2.0
   bloc_concurrency: ^0.3.0
   bull_logger:

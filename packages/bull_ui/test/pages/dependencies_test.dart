@@ -115,7 +115,6 @@ const Set<String> _fmInternalImportAllowlist = {
 const Set<String> _deferredUntilFmBarrelExport = {
   'lib/pages/coins/coins_page.dart',
   'lib/pages/exchange/exchange_dashboard_page.dart',
-  'lib/pages/tools/price_chart_content.dart',
 };
 
 void main() {

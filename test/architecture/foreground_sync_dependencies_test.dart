@@ -34,7 +34,7 @@ const _allowedTargets = <String, String>{
   'ark': 'address_view scanning',
   'all_seed_view': 'access',
   'backups': 'access label_editor physical_backup_verification recoverbull',
-  'bull_exchange': 'address_view bitcoin_price coins fees transactions',
+  'bull_exchange': 'address_view coins fees transactions',
   'coins': 'address_view bitcoin_price',
   'network': 'recoverbull silent',
   'onboarding': 'mnemonic_entry recoverbull wallet_import',

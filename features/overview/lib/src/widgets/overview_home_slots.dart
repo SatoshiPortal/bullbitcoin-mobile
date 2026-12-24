@@ -5,9 +5,8 @@ import 'package:primitives/primitives.dart' show LiquidNetwork;
 
 import '../presentation/overview_home_state.dart';
 
-/// Resolves the Home balance and fiat/chart presentation from display state.
-WalletHomeTopSection overviewHomeHeader(
-  BuildContext context, {
+/// Resolves the Home balance and live fiat display from display state.
+WalletHomeTopSection overviewHomeHeader({
   required Widget actions,
   required int? totalSat,
   required bool isLoading,
@@ -27,10 +26,6 @@ WalletHomeTopSection overviewHomeHeader(
           onCurrencyChanged: onCurrencyChanged,
           fieldManual: true,
         ),
-  showChart: BitcoinPriceFeature.watchChartVisible(context),
-  chart: const PriceChartWidget(),
-  onCloseChart: () => BitcoinPriceFeature.hideChart(context),
-  closeChartLabel: MaterialLocalizations.of(context).backButtonTooltip,
 );
 
 /// Renders Ark's Home card with Overview's wallet-card presentation.

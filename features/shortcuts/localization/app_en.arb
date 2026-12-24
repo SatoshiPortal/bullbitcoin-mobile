@@ -37,8 +37,6 @@
   "@loading": {},
   "support": "Support",
   "@support": {},
-  "priceHistory": "Price",
-  "@priceHistory": {},
   "quickActionTrade": "Exchange",
   "@quickActionTrade": {},
   "onHome": "On Home",
@@ -55,10 +53,6 @@
   },
   "close": "Close",
   "@close": {
-    "description": "Wallet shortcut customization."
-  },
-  "priceHistoryFull": "Price history",
-  "@priceHistoryFull": {
     "description": "Wallet shortcut customization."
   },
   "saving": "Saving…",

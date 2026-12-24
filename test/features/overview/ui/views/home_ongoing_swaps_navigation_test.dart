@@ -125,7 +125,6 @@ void main() {
             currency: 'CAD',
             bitcoinPrice: 100000,
           ),
-          BitcoinPriceFixture.chart(),
         ],
         child: MaterialApp.router(
           routerConfig: router,

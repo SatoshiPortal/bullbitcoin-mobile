@@ -666,10 +666,6 @@ void main() {
     },
   );
 
-  test('chart price uses the active currency number format', () {
-    expect(formatChartPrice(126510.0), '126,510.00');
-  });
-
   _settingsTest('server headings and unavailable add action are announced', (
     tester,
   ) async {

@@ -33,7 +33,8 @@ import 'package:bull_exchange/bull_exchange.dart'
         ExchangeRouteGuard,
         PayRoute,
         SellRoute;
-import 'package:bitcoin_price/bitcoin_price.dart';
+import 'package:bitcoin_price/bitcoin_price.dart'
+    show BitcoinPriceFeature, HomeFiatBalance;
 import 'package:bull_ui/bull_ui.dart'
     show BullBrandAssets, BullShareIdentifier, BullSnackBar;
 import 'package:settings/settings.dart';
@@ -242,9 +243,6 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
-      // As on Wallet Home, the chart replaces the balances.
-      case Shortcut.priceHistory:
-        unawaited(BitcoinPriceFeature.showChart(context));
       // Wallet Home only: never offered on the Exchange home.
       case Shortcut.map || Shortcut.exchange || Shortcut.toggleAmounts:
         break;
@@ -304,9 +302,6 @@ class AppRouter {
         TransactionsNavigation.openHistory(context);
       case Shortcut.support:
         Support.contactSupport(context);
-      // As on the Exchange home, the chart replaces the balance.
-      case Shortcut.priceHistory:
-        unawaited(BitcoinPriceFeature.showChart(context));
       case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
       case Shortcut.exchange:
@@ -494,7 +489,7 @@ class AppRouter {
           final tabIndex =
               location.startsWith(BullExchangeNavigation.dashboardPath) ? 1 : 0;
 
-          final shell = PopScope(
+          return PopScope(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
               context.goNamed(WalletRoute.walletHome.name);
@@ -507,9 +502,6 @@ class AppRouter {
                 body: child,
               ),
             ),
-          );
-          return locator<BitcoinPriceFeature>().provideEmbeddedChart(
-            child: shell,
           );
         },
         routes: [

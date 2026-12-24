@@ -59,7 +59,6 @@ import 'package:bull_exchange/bull_exchange.dart'
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSender;
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/router.dart';
-import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkFacade, ArkAccountId;
 import 'package:shortcuts/shortcuts.dart';
@@ -398,13 +397,6 @@ void main() {
       locator.registerSingleton<Electrum>(electrum);
       locator.registerSingleton<ActiveEnvironmentReader>(preferences);
       locator.registerSingleton(
-        BitcoinPriceFeature.mount(
-          environment: preferences,
-          amountDisplay: preferences,
-          display: preferences,
-        ),
-      );
-      locator.registerSingleton(
         CoinsFeature.mount<String>(
           inventory: inventoryFixture.inventory,
           loadWallet: (_) async =>
@@ -584,7 +576,6 @@ void main() {
         await locator.unregister<SwapFeature>();
         await locator.unregister<ImportFeature>();
         await locator.unregister<OnboardingFeature>();
-        await locator.unregister<BitcoinPriceFeature>();
         await locator.unregister<CoinsFeature>();
         await locator.unregister<SilentFeature>();
         await locator.unregister<TransactionsFeature>();
@@ -772,7 +763,6 @@ void main() {
               currency: 'CAD',
               bitcoinPrice: 100000,
             ),
-            BitcoinPriceFixture.chart(),
           ],
           child: ExchangeSessionScope(
             exchange: locator.call<Exchange>,

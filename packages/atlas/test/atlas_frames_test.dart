@@ -1646,7 +1646,6 @@ void main() {
       'Pay',
       'Exchange',
       'Hide amounts',
-      'Price history',
       'Map',
     ]);
     expect(find.text('Balance, orders, recurring buy'), findsOneWidget);
@@ -1835,10 +1834,6 @@ void main() {
   ) async {
     final entry = entryOf('home-wallet');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final header = tester.widget<WalletHomeTopSection>(
-      find.byType(WalletHomeTopSection),
-    );
-    expect(header.chart, isA<WalletEmptySlot>());
     tester
         .widget<WalletFiatBalance>(find.byType(WalletFiatBalance))
         .onCurrencyChanged('CAD');
@@ -3741,7 +3736,6 @@ void main() {
         'Pay',
         'Exchange',
         'Hide',
-        'Price',
         'Map',
       ]);
       final history = tester.getSemantics(find.bySemanticsLabel('History'));

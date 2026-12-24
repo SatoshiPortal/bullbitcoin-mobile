@@ -232,7 +232,6 @@ class ArkShellVisualFixtures {
           currency: 'CAD',
           bitcoinPrice: 100000,
         ),
-        BitcoinPriceFixture.chart(),
       ],
       child: Builder(
         builder: (context) => Localizations.override(
