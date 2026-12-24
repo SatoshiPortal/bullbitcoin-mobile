@@ -32,17 +32,12 @@ without_git_context() (
 )
 
 if $has_dart; then
-  # Prefer the checkout's SDK, then ask FVM to resolve the pinned version.
-  if [[ -x "$REPO_ROOT/.fvm/flutter_sdk/bin/flutter" ]]; then
-    FLUTTER=("$REPO_ROOT/.fvm/flutter_sdk/bin/flutter")
-    DART=("$REPO_ROOT/.fvm/flutter_sdk/bin/dart")
-  elif command -v fvm >/dev/null 2>&1; then
-    FLUTTER=(fvm flutter)
-    DART=(fvm dart)
-  else
-    echo "No pinned Flutter SDK found. Install fvm or link .fvm/flutter_sdk." >&2
+  if ! command -v fvm >/dev/null 2>&1; then
+    echo "fvm is required for staged Dart checks (pinned SDK in .fvmrc). Install fvm and retry." >&2
     exit 1
   fi
+  FLUTTER=(fvm flutter)
+  DART=(fvm dart)
 
   check_staged_format() {
     local path
