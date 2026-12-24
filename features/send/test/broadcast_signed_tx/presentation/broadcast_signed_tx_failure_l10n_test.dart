@@ -1,10 +1,14 @@
-import 'package:send_pages/send_pages.dart';
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_failure_l10n.dart';
-import 'package:send/setup.dart' show SendLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+const _delegates = [
+  SendLocalizations.delegate,
+  ...bullUiLocalizationsDelegates,
+];
 
 void main() {
   testWidgets('finalization failure maps to its localized message', (
@@ -13,7 +17,7 @@ void main() {
     late String message;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: _delegates,
         supportedLocales: SendLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
@@ -44,7 +48,7 @@ void main() {
     late List<String> messages;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: _delegates,
         supportedLocales: SendLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
