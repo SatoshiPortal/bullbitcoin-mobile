@@ -270,8 +270,8 @@ void main() {
           );
           expect(tester.takeException(), isNull);
 
-          // Evaluate the full tree. Only the known auxiliary keys and length
-          // selector may fail; their failures must not hide any new failures.
+          // Evaluate the full tree. Only the two known auxiliary keys may
+          // fail the label guideline; every target must meet the size guideline.
           final labels =
               (await labeledTapTargetGuideline.evaluate(tester)).reason ?? '';
           final unnamed = RegExp(r'SemanticsNode#(\d+)\(')
@@ -289,15 +289,7 @@ void main() {
               hasLength(1),
             );
           }
-          final sizes =
-              (await androidTapTargetGuideline.evaluate(tester)).reason ?? '';
-          expect(
-            RegExp('expected tap target size').allMatches(sizes),
-            hasLength(5),
-          );
-          for (final length in [12, 15, 18, 21, 24]) {
-            expect(sizes, contains('label: "$length"'));
-          }
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         },
       );
     }
