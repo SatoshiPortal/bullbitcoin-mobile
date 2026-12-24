@@ -200,7 +200,7 @@ This is fields-first on purpose: our domain, value, and error types are defined 
 
 ## UI Kit — reuse first, build the kit as you go
 
-The shared design-system package [`bull_ui`](packages/bull_ui/README.md) owns reusable `Bull*` components and generic kit copy, not feature screens or vocabulary. Use `package:bull_ui/bull_ui.dart` for widgets and design tokens. The shell selects its theme from `package:bull_ui/app_theme.dart`; visual members never import that library, `bull_ui/src`, or the legacy `bull_ui/pages.dart`. The legacy `packages/bull_ui/lib/pages/` tree is frozen pending removal.
+The shared design-system package [`bull_ui`](packages/bull_ui/README.md) owns reusable `Bull*` components and generic kit copy, not feature screens or vocabulary. Use `package:bull_ui/bull_ui.dart` for widgets and design tokens. The shell selects its theme from `package:bull_ui/app_theme.dart`; visual members never import that library or `bull_ui/src`. The kit's former page tree and barrel are retired; do not recreate them.
 
 A runtime feature is `features/<dir>/`; its visual member is `features/<dir>/pages/`. Name the latter `<dir without a leading bull_>_pages` (`features/bull_exchange/pages` is `exchange_pages`). Declare `resolution: workspace` and list it in root `workspace:`. Its only public library is `package:<owner>_pages/<owner>_pages.dart`; put other Dart files under `lib/src/` or `lib/generated/`. The shell and runtime features may consume this barrel. Production packages must not depend on or import pages members, even in tests.
 

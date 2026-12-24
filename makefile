@@ -168,8 +168,8 @@ atlas-run:
 
 # The web build publishes the atlas structure — flows, entries, placeholders —
 # as static HTML, so the routing map can ship in the project documentation. It
-# also compiles every real page frame from the feature-owned visual members and
-# the frozen legacy kit, then verifies the web plugins Flutter actually registers.
+# also compiles every real page frame from the feature-owned visual members,
+# then verifies the web plugins Flutter actually registers.
 # This is a portability check CI runs, not only a documentation artefact.
 atlas-web:
 	@echo "🗺️  Building the app atlas for web (shared visual pages)"

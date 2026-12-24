@@ -28,8 +28,8 @@ English template. These commands export missing German messages from `receive`
 and preview applying the reviewed translations.
 
 ```sh
-fvm dart tools/arb.dart missing-detail de --catalog features/receive
-fvm dart tools/arb.dart fill de --catalog features/receive --translations-file /path/to/reviewed-de.json --dry-run
+fvm dart tools/arb.dart missing-detail de --catalog features/receive/pages
+fvm dart tools/arb.dart fill de --catalog features/receive/pages --translations-file /path/to/reviewed-de.json --dry-run
 ```
 
 The `dead` command searches the app's source tree and is available for the root
@@ -104,7 +104,7 @@ The same tool contains the deterministic migration: `fvm dart tools/typography_r
 
 ## UI consistency ratchet
 
-`make bull-ui-check` runs `tools/ui_consistency_gate.dart` over production Dart sources under `lib/`, `packages/*/lib/`, `features/*/lib/`, and `features/*/pages/lib/` (excluding generated files and `build/`, `.dart_tool/`, `generated/`, `vendor/`, `target/` relative directories). Visual feature members may import the public `bull_ui.dart` barrel, never `app_theme.dart` or `bull_ui/src`.
+`make bull-ui-check` runs `tools/ui_consistency_gate.dart` over production Dart sources under `lib/`, `packages/*/lib/`, `features/*/lib/`, and `features/*/pages/lib/` (excluding generated files and `build/`, `.dart_tool/`, `generated/`, `vendor/`, `target/` relative directories). Visual feature members import the kit through its public `bull_ui.dart` barrel; feature pages have no source tree or barrel in the kit.
 
 Rules enforced per `(rule, relativePath)`:
 

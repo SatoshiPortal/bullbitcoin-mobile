@@ -61,7 +61,7 @@ import 'package:bull_ui/bull_ui.dart';
 It re-exports a curated `show` list of `package:flutter/widgets.dart` layout/foundation
 symbols plus every `Bull*` component and the theme. Internals live under `lib/src/`.
 
-Feature screens shared by the app and dev viewers live with their feature, not in the kit. The legacy `package:bull_ui/pages.dart` barrel and `lib/pages/` tree are frozen pending removal.
+Feature screens shared by the app and dev viewers live with their feature, not in the kit.
 
 ## Pages
 
@@ -80,7 +80,7 @@ Callers supply typed data, presentation states, callbacks and sealed or platform
 
 Shared pages draw their fixed brand artwork from `BullBrandAssets`, so the app and atlas use the same package assets. Callers supply actions, not alternative images or copy for fixed marks.
 
-Only the existing paths may remain under the legacy `lib/pages/`; the kit's `test/pages/dependencies_test.dart` enforces this freeze. The [visual-member boundary](../../test/architecture/feature_pages_boundary_test.dart) guards the new members. Their kit imports must go through `bull_ui.dart`, never `app_theme.dart`, `pages.dart` or kit internals. `make atlas-web` verifies browser compilation of the atlas and the pages it mounts.
+The [visual-member boundary](../../test/architecture/feature_pages_boundary_test.dart) guards page members and prevents the former kit page tree and barrel from returning. Visual members import the kit through `bull_ui.dart`, never `app_theme.dart` or kit internals. `make atlas-web` verifies browser compilation of the atlas and the pages it mounts.
 
 ## Components
 
