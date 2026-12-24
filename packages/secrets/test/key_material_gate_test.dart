@@ -258,6 +258,49 @@ class ExtendedPubkey {
     );
   });
 
+  test(
+    'the bindings gate resolves and checks excluded generated parts',
+    () async {
+      final root = Directory('${fixture.path}/excluded_bindings')..createSync();
+      final bindings = Directory('${root.path}/packages/rust_bindings/lib')
+        ..createSync(recursive: true);
+      File('${root.path}/analysis_options.yaml').writeAsStringSync('''
+analyzer:
+  exclude:
+    - '**/*.freezed.dart'
+''');
+      File('${bindings.path}/clean.dart')
+          .writeAsStringSync("part 'clean.freezed.dart';");
+      File('${bindings.path}/clean.freezed.dart')
+          .writeAsStringSync("part of 'clean.dart';\nObject? safeValue;");
+      File('${bindings.path}/consumer.dart').writeAsStringSync('''
+import 'package:secrets/secrets.dart';
+part 'consumer.freezed.dart';
+''');
+      File(
+        '${bindings.path}/consumer.freezed.dart',
+      ).writeAsStringSync("part of 'consumer.dart';\nSecret? forbiddenValue;");
+
+      final report = await checkKeyMaterial(root.path);
+      expect(
+        report.violations,
+        contains(
+          startsWith(
+            'packages/rust_bindings/lib/consumer.freezed.dart: reaches ',
+          ),
+        ),
+      );
+      expect(
+        report.violations,
+        isNot(
+          contains(
+            startsWith('packages/rust_bindings/lib/clean.freezed.dart:'),
+          ),
+        ),
+      );
+    },
+  );
+
   test('only the generated bridge of rust_bindings is left unscanned', () {
     final root = Directory.systemTemp.createTempSync('key_material_roots_');
     addTearDown(() => root.deleteSync(recursive: true));
