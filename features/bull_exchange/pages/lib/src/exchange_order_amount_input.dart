@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart' show TextRange, TextSelection;
 
 import '../generated/l10n/exchange_localizations.dart';
 
@@ -6,7 +7,9 @@ import '../generated/l10n/exchange_localizations.dart';
 final class ExchangeOrderAmountInput extends StatefulWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
-  final String initialText;
+
+  /// Committed draft text when the input owns its controller.
+  final String draftText;
   final String code;
   final int decimals;
   final String? equivalent;
@@ -19,7 +22,7 @@ final class ExchangeOrderAmountInput extends StatefulWidget {
   const ExchangeOrderAmountInput({
     this.controller,
     this.focusNode,
-    this.initialText = '',
+    this.draftText = '',
     required this.code,
     required this.decimals,
     this.equivalent,
@@ -43,14 +46,14 @@ final class _ExchangeOrderAmountInputState
   TextEditingController _controller() {
     final existing = _owned;
     if (existing != null) return existing;
-    final created = TextEditingController(text: widget.initialText);
+    final created = TextEditingController(text: widget.draftText);
     created.addListener(_changed);
     return _owned = created;
   }
 
   void _changed() {
     final text = _owned?.text;
-    if (text != null && text != widget.initialText) widget.onTyped?.call(text);
+    if (text != null && text != widget.draftText) widget.onTyped?.call(text);
   }
 
   @override
@@ -63,11 +66,23 @@ final class _ExchangeOrderAmountInputState
   void didUpdateWidget(covariant ExchangeOrderAmountInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     final owned = _owned;
-    if (owned != null &&
-        widget.initialText != oldWidget.initialText &&
-        owned.text != widget.initialText) {
-      owned.text = widget.initialText;
+    final draft = widget.draftText;
+    if (widget.controller != null || owned == null || owned.text == draft) {
+      return;
     }
+    // The draft owner may have rejected an edit without changing its text.
+    final value = owned.value;
+    final selection = value.selection;
+    owned.value = value.copyWith(
+      text: draft,
+      selection: selection.isValid
+          ? selection.copyWith(
+              baseOffset: selection.baseOffset.clamp(0, draft.length),
+              extentOffset: selection.extentOffset.clamp(0, draft.length),
+            )
+          : TextSelection.collapsed(offset: draft.length),
+      composing: TextRange.empty,
+    );
   }
 
   @override

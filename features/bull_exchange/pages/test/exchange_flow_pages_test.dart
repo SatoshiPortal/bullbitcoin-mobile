@@ -63,7 +63,7 @@ void main() {
         body: ExchangeOrderAmountInput(
           code: 'CAD',
           decimals: 2,
-          initialText: '42',
+          draftText: '42',
         ),
       ),
     );
@@ -71,6 +71,31 @@ void main() {
     expect(field.readOnly, isTrue);
     expect(field.controller.text, '42');
   });
+
+  testWidgets(
+    'a rejected edit resyncs to an unchanged draft and clamps caret',
+    (tester) async {
+      final edits = <String>[];
+      Widget amount() => Scaffold(
+        body: ExchangeOrderAmountInput(
+          code: 'CAD',
+          decimals: 2,
+          draftText: '42',
+          onTyped: edits.add,
+        ),
+      );
+      await mount(tester, amount());
+      final field = find.byType(EditableText);
+      await tester.enterText(field, '1234');
+      expect(edits, ['1234']);
+
+      await mount(tester, amount());
+      final controller = tester.widget<EditableText>(field).controller;
+      expect(controller.text, '42');
+      expect(controller.selection, const TextSelection.collapsed(offset: 2));
+      expect(edits, ['1234']);
+    },
+  );
 
   testWidgets('recipient body selects and its labeled action opens details', (
     tester,

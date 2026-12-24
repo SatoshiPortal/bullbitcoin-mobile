@@ -115,7 +115,7 @@ Widget exchangeOrderFixture(
     amount: ExchangeOrderAmountInput(
       code: sell ? 'sats' : 'CAD',
       decimals: sell ? 0 : 2,
-      initialText: sell ? '100000' : '120.00',
+      draftText: sell ? '100000' : '120.00',
       error: error != null,
     ),
     caption: recurring

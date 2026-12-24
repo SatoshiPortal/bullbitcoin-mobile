@@ -63,7 +63,7 @@ class WithdrawAmountView extends StatelessWidget {
       // flow's event, never implied.
       onBack: () => onEvent(const WithdrawBackPressed()),
       amount: ExchangeOrderAmountInput(
-        initialText: editing.draft.text,
+        draftText: editing.draft.text,
         code: inFiat ? market.currency.code : BitcoinUnit.sats.code,
         decimals: inFiat ? market.currency.decimals : BitcoinUnit.sats.decimals,
         equivalent: exchangeAmountEquivalent(editing, BitcoinUnit.sats),
