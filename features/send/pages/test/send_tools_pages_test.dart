@@ -8,7 +8,6 @@ import 'package:send_pages/send_pages.dart'
         ConsolidationPageStatus,
         ReplaceByFeePage,
         SendLocalizations;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -22,7 +21,7 @@ Widget _wrapSendPage(Widget child) => wrapWithTheme(
 );
 
 void main() {
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     testWidgets('broadcast input actions work in $theme', (tester) async {
       var cameras = 0;
       tester.view.physicalSize = const Size(390, 844);
@@ -30,7 +29,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(theme),
+          theme: testBullThemeData(theme),
           localizationsDelegates: const [
             SendLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
@@ -74,7 +73,7 @@ void main() {
     testWidgets('broadcast input fits large text in $theme', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(theme),
+          theme: testBullThemeData(theme),
           localizationsDelegates: const [
             SendLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
@@ -97,14 +96,14 @@ void main() {
     });
   }
 
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     testWidgets('consolidation review order and large text in $theme', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(theme),
+          theme: testBullThemeData(theme),
           localizationsDelegates: const [
             SendLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
@@ -251,7 +250,7 @@ void main() {
     Intl.defaultLocale = 'en_US';
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         locale: const Locale('fr'),
         supportedLocales: BullUiLocalizations.supportedLocales,
         localizationsDelegates: const [

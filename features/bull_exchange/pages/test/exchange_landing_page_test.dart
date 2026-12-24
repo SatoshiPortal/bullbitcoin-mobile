@@ -5,7 +5,6 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeLocalizations,
         ExchangeWebsiteOnlyData,
         ExchangeWebsiteOnlyPage;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +64,7 @@ void main() {
     }
   });
 
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     testWidgets('the landing names its controls in $theme', (tester) async {
       final semantics = tester.ensureSemantics();
       try {
@@ -83,7 +82,7 @@ void main() {
               onCreateAccount: () => creates++,
               onExit: () => exits++,
             ),
-            theme: AppTheme.themeData(theme),
+            theme: testBullThemeData(theme),
           ),
         );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

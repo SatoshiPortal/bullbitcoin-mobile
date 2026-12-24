@@ -5,13 +5,18 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionHistoryRowData,
         TransactionHistoryStatusData,
         TransactionsLocalizations;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show CustomPaint, LinearProgressIndicator, MaterialApp, Size, WidgetBuilder;
+    show
+        Brightness,
+        CustomPaint,
+        LinearProgressIndicator,
+        MaterialApp,
+        Size,
+        WidgetBuilder;
 
 TransactionHistoryPage _page({
   Map<int, List<WidgetBuilder>>? itemsByDay,
@@ -43,14 +48,14 @@ TransactionHistoryPage _page({
 );
 
 void main() {
-  for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+  for (final theme in Brightness.values) {
     testWidgets(
       'initial loading shows the decorative refresh mark in ${theme.name}',
       (tester) async {
         final semantics = tester.ensureSemantics();
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.themeData(theme),
+            theme: testBullThemeData(theme),
             localizationsDelegates: const [
               TransactionsLocalizations.delegate,
               ...bullUiLocalizationsDelegates,
@@ -83,7 +88,7 @@ void main() {
         expect(indicator.backgroundColor, bull.surfaceContainerHighest);
         expect(
           indicator.color,
-          theme == AppThemeType.dark ? bull.primaryText : bull.primary,
+          theme == Brightness.dark ? bull.primaryText : bull.primary,
         );
         semantics.dispose();
       },

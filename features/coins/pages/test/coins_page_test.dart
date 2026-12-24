@@ -7,11 +7,12 @@ import 'package:coins_pages/coins_pages.dart'
         CoinsPageStatus,
         CoinsSummaryData,
         FreezeConfirmDialog;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Size, Text;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, MaterialApp, Size, Text, ThemeData;
 
 void main() {
   testWidgets('freeze confirmation announces its title and button names', (
@@ -20,7 +21,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         localizationsDelegates: bullUiLocalizationsDelegates,
         supportedLocales: BullUiLocalizations.supportedLocales,
         home: BullScaffold(
@@ -319,7 +320,7 @@ Future<void> _mountCoins(
   Future<void> Function() onRefresh = _noopRefresh,
 }) => tester.pumpWidget(
   MaterialApp(
-    theme: AppTheme.themeData(AppThemeType.light),
+    theme: ThemeData(extensions: testBullExtensions),
     localizationsDelegates: bullUiLocalizationsDelegates,
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: CoinsPage(

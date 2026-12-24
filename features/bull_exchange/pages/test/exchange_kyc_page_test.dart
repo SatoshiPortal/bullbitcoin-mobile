@@ -1,6 +1,6 @@
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeKycPage, ExchangeLocalizations;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +16,7 @@ void main() {
     try {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(AppThemeType.light),
+          theme: ThemeData(extensions: testBullExtensions),
           localizationsDelegates: const [
             ExchangeLocalizations.delegate,
             ...bullUiLocalizationsDelegates,

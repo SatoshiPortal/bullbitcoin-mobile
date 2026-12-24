@@ -15,7 +15,7 @@ import 'package:wallet_import_pages/wallet_import_pages.dart'
         ImportWatchOnlyIssue,
         ImportWatchOnlyPage,
         ScanWatchOnlyPage;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFadingLinearProgress,
@@ -40,7 +40,7 @@ void main() {
   Future<void> pumpPage(WidgetTester tester, Widget page) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: const [
           ImportLocalizations.delegate,
           ...bullUiLocalizationsDelegates,

@@ -1,20 +1,19 @@
 import 'package:transactions_pages/transactions_pages.dart'
     show ExportTransactionsPage, TransactionsLocalizations;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     testWidgets('date controls keep their order at large text in $theme', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(theme),
+          theme: testBullThemeData(theme),
           localizationsDelegates: const [
             TransactionsLocalizations.delegate,
             ...bullUiLocalizationsDelegates,

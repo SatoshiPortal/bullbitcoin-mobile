@@ -1,4 +1,4 @@
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeAccountDeletionSheet, ExchangeDeletionRequestedSheet;
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +35,7 @@ void main() {
       try {
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.themeData(AppThemeType.light),
+            theme: testBullThemeData(Brightness.light),
             home: Scaffold(body: sheet),
           ),
         );

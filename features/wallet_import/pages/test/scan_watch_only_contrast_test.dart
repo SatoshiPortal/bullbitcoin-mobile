@@ -1,13 +1,14 @@
 import 'package:wallet_import_pages/wallet_import_pages.dart'
     show ImportLocalizations, ScanWatchOnlyPage;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, MaterialApp, Scaffold;
 
 void main() {
-  Widget wrapTheme(AppThemeType type, Widget child) => MaterialApp(
-    theme: AppTheme.themeData(type),
+  Widget wrapTheme(Brightness brightness, Widget child) => MaterialApp(
+    theme: testBullThemeData(brightness),
     localizationsDelegates: const [
       ImportLocalizations.delegate,
       ...bullUiLocalizationsDelegates,
@@ -21,7 +22,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       wrapTheme(
-        AppThemeType.light,
+        Brightness.light,
         ScanWatchOnlyPage(
           scanner: const SizedBox.expand(),
           onBack: () {},
@@ -30,7 +31,10 @@ void main() {
         ),
       ),
     );
-    final text = tester.widget<Text>(find.text('xpub1234'));
-    expect(text.style?.color, AppColors.light.onPrimaryFixed);
+    final text = find.text('xpub1234');
+    expect(
+      tester.widget<Text>(text).style?.color,
+      tester.element(text).bull.onPrimaryFixed,
+    );
   });
 }

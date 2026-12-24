@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'src/theme/app_theme.dart';
+
 export 'src/inputs/bull_qr_viewfinder.dart'
     show QrViewfinderPainter, QrViewfinderStaticPainter;
 
@@ -79,6 +81,12 @@ final testBullExtensions = bullUiExtensions(
   colors: testBullTheme,
   brightness: Brightness.light,
   typography: testBullTypography,
+);
+
+/// The real light or OLED theme for tests that cover contrast or app chrome.
+/// Prefer [testBullExtensions] when the test does not depend on those tokens.
+ThemeData testBullThemeData(Brightness brightness) => AppTheme.themeData(
+  brightness == Brightness.dark ? AppThemeType.dark : AppThemeType.light,
 );
 
 /// Wraps [child] in a `MaterialApp` carrying [testBullExtensions] and any

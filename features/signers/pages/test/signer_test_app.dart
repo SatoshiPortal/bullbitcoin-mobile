@@ -1,7 +1,7 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Size;
+import 'package:material_ui/material_ui.dart' show MaterialApp, Size, ThemeData;
 
 Future<void> mountSigner(
   WidgetTester tester,
@@ -13,7 +13,7 @@ Future<void> mountSigner(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.themeData(AppThemeType.light),
+      theme: ThemeData(extensions: testBullExtensions),
       localizationsDelegates: bullUiLocalizationsDelegates,
       supportedLocales: BullUiLocalizations.supportedLocales,
       locale: locale,

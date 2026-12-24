@@ -1,13 +1,14 @@
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeLocalizations, ExchangeSuccessIcon;
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons, MaterialApp, Scaffold;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, Icons, MaterialApp, Scaffold;
 
 void main() {
-  Widget wrapTheme(AppThemeType type, Widget child) => MaterialApp(
-    theme: AppTheme.themeData(type),
+  Widget wrapTheme(Brightness brightness, Widget child) => MaterialApp(
+    theme: testBullThemeData(brightness),
     localizationsDelegates: const [
       ExchangeLocalizations.delegate,
       ...bullUiLocalizationsDelegates,
@@ -16,16 +17,16 @@ void main() {
     home: Scaffold(body: child),
   );
 
-  for (final (type, colors) in [
-    (AppThemeType.light, AppColors.light),
-    (AppThemeType.dark, AppColors.dark),
-  ]) {
+  for (final type in Brightness.values) {
     testWidgets('ExchangeSuccessIcon uses onSuccess ($type)', (tester) async {
       await tester.pumpWidget(
         wrapTheme(type, const ExchangeSuccessIcon(Icons.bolt)),
       );
-      final icon = tester.widget<BullIcon>(find.byType(BullIcon));
-      expect(icon.color, colors.onSuccess);
+      final icon = find.byType(BullIcon);
+      expect(
+        tester.widget<BullIcon>(icon).color,
+        tester.element(icon).bull.onSuccess,
+      );
     });
   }
 }

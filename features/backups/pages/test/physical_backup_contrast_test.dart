@@ -1,13 +1,13 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:backups_pages/backups_pages.dart' show PhysicalBackupPage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show AppBar, MaterialApp, Scaffold;
+    show AppBar, Brightness, MaterialApp, Scaffold;
 
 void main() {
-  Widget wrapTheme(AppThemeType type, Widget child) => MaterialApp(
-    theme: AppTheme.themeData(type),
+  Widget wrapTheme(Brightness brightness, Widget child) => MaterialApp(
+    theme: testBullThemeData(brightness),
     localizationsDelegates: bullUiLocalizationsDelegates,
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: Scaffold(body: child),
@@ -18,16 +18,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       wrapTheme(
-        AppThemeType.dark,
+        Brightness.dark,
         PhysicalBackupPage(appBar: AppBar(), body: const Text('Words')),
       ),
     );
+    final screen = find.byType(PhysicalBackupPage);
     final scaffold = tester.widget<Scaffold>(
-      find.descendant(
-        of: find.byType(PhysicalBackupPage),
-        matching: find.byType(Scaffold),
-      ),
+      find.descendant(of: screen, matching: find.byType(Scaffold)),
     );
-    expect(scaffold.backgroundColor, AppColors.dark.background);
+    expect(scaffold.backgroundColor, tester.element(screen).bull.background);
   });
 }

@@ -3,7 +3,7 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionPaymentStatus,
         TransactionPaymentStatusData,
         TransactionsLocalizations;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +12,11 @@ import 'package:primitives/primitives.dart';
 void main() {
   Future<void> pumpStatus(
     WidgetTester tester, {
-    required AppThemeType theme,
+    required Brightness theme,
     required bool hideAmounts,
   }) => tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.themeData(theme),
+      theme: testBullThemeData(theme),
       localizationsDelegates: const [
         TransactionsLocalizations.delegate,
         ...bullUiLocalizationsDelegates,
@@ -55,7 +55,7 @@ void main() {
     ),
   );
 
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     testWidgets('status amount and outline use OLED ink in $theme', (
       tester,
     ) async {
@@ -77,7 +77,7 @@ void main() {
       final retry = tester.element(find.text('Retry'));
       expect(
         amount.bull.text,
-        AppTheme.themeData(AppThemeType.dark).extension<BullTheme>()?.text,
+        testBullThemeData(Brightness.dark).extension<BullTheme>()?.text,
       );
       expect(retry.bull.text, amount.bull.text);
       final changeUnit = find.byTooltip('Show this amount in BTC');
@@ -91,7 +91,7 @@ void main() {
   testWidgets('privacy settings mask the signed value and its quote', (
     tester,
   ) async {
-    await pumpStatus(tester, theme: AppThemeType.light, hideAmounts: true);
+    await pumpStatus(tester, theme: Brightness.light, hideAmounts: true);
 
     expect(find.textContaining('100,016'), findsNothing);
     expect(find.textContaining('60.41 USD', findRichText: true), findsNothing);

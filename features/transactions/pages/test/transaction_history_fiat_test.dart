@@ -5,7 +5,7 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionHistoryRowData,
         TransactionHistoryStatusData,
         TransactionsLocalizations;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +18,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(AppThemeType.light),
+          theme: ThemeData(extensions: testBullExtensions),
           locale: Locale(locale),
           supportedLocales: const [Locale('en'), Locale('fi')],
           localizationsDelegates: const [
@@ -71,7 +71,7 @@ void main() {
       title: 'Funding',
     );
     return MaterialApp(
-      theme: AppTheme.themeData(AppThemeType.light),
+      theme: ThemeData(extensions: testBullExtensions),
       localizationsDelegates: const [
         TransactionsLocalizations.delegate,
         bullUiLocalizationsDelegate,

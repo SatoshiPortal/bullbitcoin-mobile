@@ -1,8 +1,8 @@
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Locale, MaterialApp, Semantics, Size;
+    show Locale, MaterialApp, Semantics, Size, ThemeData;
 
 void expectOneRefreshAction(WidgetTester tester) {
   final actions = tester
@@ -25,7 +25,7 @@ Future<void> mountArk(
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
-      theme: AppTheme.themeData(AppThemeType.light),
+      theme: ThemeData(extensions: testBullExtensions),
       localizationsDelegates: bullUiLocalizationsDelegates,
       supportedLocales: BullUiLocalizations.supportedLocales,
       home: page,

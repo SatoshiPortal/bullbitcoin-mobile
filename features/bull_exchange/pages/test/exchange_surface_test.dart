@@ -9,7 +9,7 @@ import 'package:exchange_pages/exchange_pages.dart'
 
 import 'dart:ui' show Tristate;
 
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final (theme, scale) in [
-    for (final theme in AppThemeType.values)
+    for (final theme in Brightness.values)
       for (final scale in [1.0, 2.0]) (theme, scale),
   ]) {
     Future<void> pump(WidgetTester tester, Widget home) {
@@ -26,7 +26,7 @@ void main() {
       addTearDown(tester.view.reset);
       return tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.themeData(theme),
+          theme: testBullThemeData(theme),
           localizationsDelegates: const [
             ExchangeLocalizations.delegate,
             ...bullUiLocalizationsDelegates,

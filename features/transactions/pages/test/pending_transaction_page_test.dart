@@ -3,7 +3,7 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionPaymentStatus,
         TransactionPaymentStatusData,
         TransactionsLocalizations;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullPaymentProgress, bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +16,7 @@ void main() {
     var closed = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: const [
           TransactionsLocalizations.delegate,
           ...bullUiLocalizationsDelegates,

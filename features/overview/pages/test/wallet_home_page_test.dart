@@ -12,7 +12,7 @@ import 'package:overview_pages/overview_pages.dart'
 import 'dart:async';
 import 'dart:ui' show SemanticsAction, SemanticsFlags, Tristate;
 
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +27,7 @@ void main() {
     final work = Completer<void>();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         localizationsDelegates: const [
           OverviewLocalizations.delegate,
           ...bullUiLocalizationsDelegates,
@@ -117,7 +117,7 @@ void main() {
     const actionsKey = ValueKey('payment actions');
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         home: Scaffold(
           body: ValueListenableBuilder(
             valueListenable: active,
@@ -212,7 +212,7 @@ void main() {
     var hidden = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         localizationsDelegates: const [
           OverviewLocalizations.delegate,
           ...bullUiLocalizationsDelegates,
@@ -381,7 +381,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.dark),
+        theme: testBullThemeData(Brightness.dark),
         localizationsDelegates: const [
           OverviewLocalizations.delegate,
           bullUiLocalizationsDelegate,

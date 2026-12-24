@@ -7,14 +7,14 @@ import 'package:transactions_pages/transactions_pages.dart'
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullUiLocalizations, bullUiLocalizationsDelegates;
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  for (final theme in AppThemeType.values) {
+  for (final theme in Brightness.values) {
     for (final pending in [true, false]) {
       final screen = pending ? 'pending' : 'details';
       testWidgets(
@@ -24,7 +24,7 @@ void main() {
           Future<void> refresh() => work.future;
           await tester.pumpWidget(
             MaterialApp(
-              theme: AppTheme.themeData(theme)
+              theme: testBullThemeData(theme)
                   .copyWith(platform: TargetPlatform.android),
               localizationsDelegates: const [
                 TransactionsLocalizations.delegate,

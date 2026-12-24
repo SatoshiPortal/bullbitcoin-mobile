@@ -4,14 +4,14 @@ import 'package:send_pages/send_pages.dart'
         SendAddressInput,
         SendAddressPage,
         SendLocalizations;
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final locale in BullUiLocalizations.supportedLocales) {
-    for (final theme in AppThemeType.values) {
+    for (final theme in Brightness.values) {
       testWidgets('$locale $theme renders typed recipient state', (
         tester,
       ) async {
@@ -23,7 +23,7 @@ void main() {
         const amount = 1000;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.themeData(theme),
+            theme: testBullThemeData(theme),
             locale: locale,
             supportedLocales: BullUiLocalizations.supportedLocales,
             localizationsDelegates: const [
@@ -82,7 +82,7 @@ void main() {
     final values = <String>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: testBullThemeData(Brightness.light),
         localizationsDelegates: const [
           SendLocalizations.delegate,
           ...bullUiLocalizationsDelegates,

@@ -3,7 +3,7 @@ import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:coins_pages/src/coins_selection_bar.dart'
     show CoinsSelectionBar;
 
-import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +20,7 @@ void main() {
         bool canFreeze = true,
         bool canUnfreeze = false,
       }) => MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: ThemeData(extensions: testBullExtensions),
         home: Scaffold(
           bottomNavigationBar: CoinsSelectionBar(
             data: (
