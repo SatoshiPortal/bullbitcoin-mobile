@@ -82,6 +82,45 @@ class _FixtureFailure implements Exception {
 }
 
 void main() {
+  for (final (label, stored, resolveFirst) in [
+    (
+      'explicitly off at startup',
+      '{"enabled":false,"signOutPending":false}',
+      false,
+    ),
+    (
+      'explicitly off after resolve',
+      '{"enabled":false,"signOutPending":false}',
+      true,
+    ),
+    ('unset at startup', '{"enabled":null,"signOutPending":false}', false),
+    ('corrupt at startup', 'invalid journal', false),
+    ('corrupt after resolve', 'invalid journal', true),
+  ]) {
+    test(
+      'logout clears credentials without enabling Exchange: $label',
+      () async {
+        final store = _Store(enabled: null, pending: false)
+          ..preference = stored;
+        final lifecycle = store.open();
+        if (resolveFirst) {
+          final resolved = await lifecycle.resolve();
+          expect(
+            resolved,
+            stored == 'invalid journal' ? isA<Err>() : isA<Ok>(),
+          );
+        }
+        final logout = lifecycle.signOut();
+        expect(lifecycle.current, isA<ExchangeAccessSignOutIncomplete>());
+        expect(await logout, isA<Ok>());
+        expect(store.deletions, [false, true]);
+        expect(store.remaining, isEmpty);
+        expect(lifecycle.current, const ExchangeAccessDisabled());
+        expect(store.saved, {'enabled': false, 'signOutPending': false});
+      },
+    );
+  }
+
   for (final resolving in [false, true]) {
     test(
       'an unresolved logout preserves pending disable (resolving=$resolving)',

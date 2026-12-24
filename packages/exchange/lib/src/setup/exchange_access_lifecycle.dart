@@ -430,17 +430,18 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     if (cleanup.readPersistedIntent) {
       // Read independently of the operation queue, just like the early
       // write: an unrelated environment read must not delay the journal.
+      var enabled = false;
       try {
-        final saved = await _read();
-        if (!current()) return false;
-        if (saved.pending && saved.enabled != true) {
-          cleanup.target = ExchangeCleanupTarget.disabled;
-          _apply(AccessSignOutStarted(cleanup.target));
-        }
-        cleanup.readPersistedIntent = false;
+        enabled = (await _read()).enabled == true;
       } on Exception {
-        return false;
+        // An unreadable preference must not block credential cleanup.
       }
+      if (!current()) return false;
+      if (!enabled) {
+        cleanup.target = ExchangeCleanupTarget.disabled;
+        _apply(AccessSignOutStarted(cleanup.target));
+      }
+      cleanup.readPersistedIntent = false;
     }
     return _write(cleanup.enabled, pending: true, admit: current);
   }
@@ -458,9 +459,6 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         (earlyJournal != null && await earlyJournal) ||
         await _journalCleanup(cleanup);
     if (!current()) return superseded;
-    if (cleanup.readPersistedIntent) {
-      return const Err(ExchangeSessionClearFailure());
-    }
     final disconnected = await _attempt(_disconnectNotifications);
     var mainCleared = false;
     var testCleared = false;
@@ -502,8 +500,11 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
   }
 
   @override
-  Future<Result<void, ExchangeFailure>> signOut() =>
-      _requestCleanup(ExchangeCleanupTarget.signedOut);
+  Future<Result<void, ExchangeFailure>> signOut() => _requestCleanup(
+    _current is ExchangeAccessDisabled
+        ? ExchangeCleanupTarget.disabled
+        : ExchangeCleanupTarget.signedOut,
+  );
 
   @override
   Future<Result<void, ExchangeFailure>> disableAccess() =>
