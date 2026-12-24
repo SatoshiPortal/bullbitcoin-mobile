@@ -320,11 +320,15 @@ void main() {
           'Keep _expectedPages in 1-to-1 sync with atlasPageFrames '
           '(${atlasPageFrames.length} entries).',
     );
-    final exported = exportedPageClasses();
+    final exported = {
+      ...exportedPageClasses(),
+      // These settings lists use the same generic kit layout as the app.
+      '$SettingsListPage',
+    };
     expect(
       _expectedPages.values.map((type) => '$type').toSet().difference(exported),
       isEmpty,
-      reason: 'Expected pages must be exported from their owner barrel.',
+      reason: 'Expected pages must be exported from their owner or the kit.',
     );
   });
 

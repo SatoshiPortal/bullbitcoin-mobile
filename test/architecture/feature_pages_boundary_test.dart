@@ -206,6 +206,52 @@ Set<String> _blockedByCycle(Map<String, Set<String>> graph) {
 }
 
 void main() {
+  test('legacy page locations stay retired', () {
+    for (final path in [
+      'packages/bull_ui/lib/pages',
+      'packages/bull_ui/lib/pages.dart',
+    ]) {
+      expect(
+        FileSystemEntity.typeSync(path, followLinks: false),
+        FileSystemEntityType.notFound,
+        reason: path,
+      );
+    }
+    expect(File('packages/bull_pages/pubspec.yaml').existsSync(), isFalse);
+  });
+
+  test('reviewed cross-pages edges are used by production sources', () {
+    final members = workspaceMembers();
+    final used = <String, Set<String>>{};
+    for (final entry in members.entries) {
+      final owner = entry.key;
+      if (!featurePagesPath.hasMatch(entry.value)) continue;
+      final lib = Directory('${entry.value}/lib');
+      for (final file in lib.listSync(recursive: true).whereType<File>()) {
+        if (!file.path.endsWith('.dart') || file.path.contains('/generated/')) {
+          continue;
+        }
+        final unit = parseString(
+          content: file.readAsStringSync(),
+          path: file.path,
+        ).unit;
+        for (final directive in unit.directives) {
+          for (final value in directiveUris(directive)) {
+            final uri = Uri.tryParse(value);
+            if (uri == null || uri.scheme != 'package') continue;
+            final target = uri.pathSegments.firstOrNull;
+            if (target != null &&
+                target != owner &&
+                target.endsWith('_pages')) {
+              (used[owner] ??= {}).add(target);
+            }
+          }
+        }
+      }
+    }
+    expect(used, kAllowedCrossPagesEdges);
+  });
+
   test(
     'visual members only use approved direct dependencies and public APIs',
     () {
