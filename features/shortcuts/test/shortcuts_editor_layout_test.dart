@@ -2,6 +2,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shortcuts/shortcuts.dart';
 
 void main() {
+  test('a dormant middle pin keeps its original slot or returns in More', () {
+    const visible = {Shortcut.history, Shortcut.transfer, Shortcut.support};
+    final stored = ShortcutSelection([
+      Shortcut.history,
+      Shortcut.exchange,
+      Shortcut.transfer,
+    ]);
+    final enabled = {...visible, Shortcut.exchange};
+    expect(
+      ShortcutsLayout.resolve(available: enabled, selection: stored).primary,
+      [Shortcut.history, Shortcut.exchange, Shortcut.transfer],
+    );
+    final edited = ShortcutsEditorLayout(
+      selection: stored,
+      available: visible,
+    ).moveToHome(Shortcut.support);
+
+    // Explicit pins use the available slots; a returning dormant pin must
+    // never eject one, even when it used to sit in the middle of Home.
+    final restored = ShortcutsLayout.resolve(
+      available: enabled,
+      selection: edited,
+    );
+    expect(restored.primary, [
+      Shortcut.history,
+      Shortcut.transfer,
+      Shortcut.support,
+    ]);
+    expect(restored.more, contains(Shortcut.exchange));
+  });
+
   test(
     'successive edits preserve a hidden trailing pin without losing a new pin',
     () {

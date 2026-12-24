@@ -51,13 +51,31 @@ final class ShortcutsEditorLayout {
       nextHome.remove(displaced);
       nextMore.insert(0, displaced);
     }
+    final pins = _replaceAvailable(
+      _selection.actions,
+      nextHome,
+      fillBeforeTrailingPins: true,
+    );
+    final savedHome = <Shortcut>[];
+    final dormantOverflow = <Shortcut>[];
+    var freeSlots = ShortcutsLayout.maximumHomeActions - nextHome.length;
+    for (final pin in pins) {
+      if (_available.contains(pin)) {
+        savedHome.add(pin);
+      } else if (freeSlots > 0) {
+        savedHome.add(pin);
+        freeSlots--;
+      } else {
+        // A hidden pin cannot displace an action edited into a visible slot.
+        dormantOverflow.add(pin);
+      }
+    }
     return ShortcutSelection(
-      _replaceAvailable(
-        _selection.actions,
-        nextHome,
-        fillBeforeTrailingPins: true,
-      ),
-      more: _replaceAvailable(_selection.more, nextMore),
+      savedHome,
+      more: [
+        ..._replaceAvailable(_selection.more, nextMore),
+        ...dormantOverflow,
+      ],
     );
   }
 
