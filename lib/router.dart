@@ -445,17 +445,46 @@ class AppRouter {
     return locator<GoRouter>();
   }
 
+  static bool _isUnknownRouteError(GoException? error) =>
+      error?.message.startsWith('no routes for location:') ?? false;
+
+  @visibleForTesting
+  static Future<OnEnterResult> guardOnEnter(
+    BuildContext context,
+    GoRouterState current,
+    GoRouterState next,
+    GoRouter router, {
+    required ExchangeRouteGuard exchangeGuard,
+  }) {
+    if (_isUnknownRouteError(next.error)) {
+      return Future.value(const Allow());
+    }
+    return exchangeGuard.onEnter(context, current, next, router);
+  }
+
+  @visibleForTesting
+  static String? resolveRedirect(
+    BuildContext context,
+    GoRouterState state, {
+    required bool isArkDisabled,
+    required String? Function(BuildContext, String) silentRedirect,
+  }) {
+    if (_isUnknownRouteError(state.error)) {
+      return WalletRoute.walletHome.path;
+    }
+    final path = state.uri.path;
+    if (arkHostPaths.contains(path) && isArkDisabled) {
+      return WalletRoute.walletHome.path;
+    }
+    return silentRedirect(context, path);
+  }
+
   static GoRouter _createRouter({
     required BullExchangeFeature exchange,
     required AnnouncementsFeature announcements,
     required SendRoutes send,
-  }) => GoRouter(
-    refreshListenable: Listenable.merge([
-      locator.maybeGet<ArkExperimental>()?.effective,
-      locator<SilentFeature>().experimental?.effective,
-    ]),
-    navigatorKey: rootNavigatorKey,
-    onEnter: ExchangeRouteGuard(
+  }) {
+    final exchangeGuard = ExchangeRouteGuard(
       navigatorKey: rootNavigatorKey,
       checkAvailability: locator<Exchange>().guardTradingEntry,
       resolveAccess: locator<Exchange>().resolveAccess,
@@ -463,184 +492,201 @@ class AppRouter {
       paths:
           ExchangeGuardedPaths.mounted +
           ExchangeGuardedPaths.settingsUnder(SettingsNavigation.homePath),
-    ).onEnter,
-    initialLocation: WalletRoute.walletHome.path,
-    // Breadcrumbs only — `enableAutoTransactions: false` skips the
-    // performance/TTID instrumentation so we stay within the
-    // error-reporting scope (consent-gated) rather than perf tracing.
-    observers: [SentryNavigatorObserver(enableAutoTransactions: false)],
-    redirect: (context, state) {
-      final path = state.uri.path;
-      if (arkHostPaths.contains(path) &&
-          locator.maybeGet<ArkExperimental>()?.effective.value == false) {
-        return WalletRoute.walletHome.path;
-      }
-      return locator<SilentFeature>().redirect(context, path);
-    },
-    routes: [
-      // An admitted regtest Ark profile serves the feature; others stay closed.
-      ...(locator.isRegistered<ArkForegroundHost>()
-          ? locator<ArkForegroundHost>().routes
-          : createArkUnavailableRoutes()),
-      ShellRoute(
-        notifyRootObserver: true,
-        builder: (context, state, child) {
-          final location = state.uri.toString();
-          final tabIndex =
-              location.startsWith(BullExchangeNavigation.dashboardPath) ? 1 : 0;
+    );
+    return GoRouter(
+      refreshListenable: Listenable.merge([
+        locator.maybeGet<ArkExperimental>()?.effective,
+        locator<SilentFeature>().experimental?.effective,
+      ]),
+      navigatorKey: rootNavigatorKey,
+      onEnter: (context, current, next, router) => guardOnEnter(
+        context,
+        current,
+        next,
+        router,
+        exchangeGuard: exchangeGuard,
+      ),
+      initialLocation: WalletRoute.walletHome.path,
+      // Breadcrumbs only — `enableAutoTransactions: false` skips the
+      // performance/TTID instrumentation so we stay within the
+      // error-reporting scope (consent-gated) rather than perf tracing.
+      observers: [SentryNavigatorObserver(enableAutoTransactions: false)],
+      redirect: (context, state) => resolveRedirect(
+        context,
+        state,
+        isArkDisabled:
+            locator.maybeGet<ArkExperimental>()?.effective.value == false,
+        silentRedirect: locator<SilentFeature>().redirect,
+      ),
+      routes: [
+        // An admitted regtest Ark profile serves the feature; others stay closed.
+        ...(locator.isRegistered<ArkForegroundHost>()
+            ? locator<ArkForegroundHost>().routes
+            : createArkUnavailableRoutes()),
+        ShellRoute(
+          notifyRootObserver: true,
+          builder: (context, state, child) {
+            final location = state.uri.toString();
+            final tabIndex =
+                location.startsWith(BullExchangeNavigation.dashboardPath)
+                ? 1
+                : 0;
 
-          return PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              context.goNamed(WalletRoute.walletHome.name);
-            },
-            child: withBackupWarning(
-              WalletHomeScaffold(
-                // The app bar of the exchange tab is rendered by the
-                // ExchangeHomeView itself, as an overlay.
-                appBar: tabIndex == 0 ? walletHomeAppBar() : null,
-                body: child,
-              ),
-            ),
-          );
-        },
-        routes: [
-          OverviewRouter.walletHomeRoute(
-            arkHost: locator.isRegistered<ArkForegroundHost>()
-                ? locator<ArkForegroundHost>()
-                : null,
-            shortcuts: () => locator<ShortcutsFeature>().shortcuts,
-            onShortcut: _openShortcut,
-            onCustomizeShortcuts: customizeShortcuts,
-            exchangePrompt: () => locator<ShortcutsFeature>().exchangePrompt,
-            onActivateExchange: _activateExchange,
-            watchUnreadSupportMessages:
-                ExchangeSessionScope.watchUnreadSupportMessages,
-            networkWalletProvisioning: locator.call<NetworkWalletProvisioning>,
-            announcements: () => announcements.carousel(),
-          ),
-          ?exchange.dashboardRoute,
-          ...exchange.routes,
-        ],
-      ),
-      ?exchange.authRoute,
-      ?exchange.supportChatRoute,
-      locator<OnboardingFeature>().route,
-      ...locator<AccessFeature>().routes.root,
-      ...locator<ViewsFeature>().routes,
-      OverviewRouter.walletDetailRoute(
-        scopeWalletHistory: locator<TransactionsFeature>().scopeWalletHistory,
-        loadCoinSummary: (id) => locator<Coins>().summary(id),
-        onOpenCoins: (context, key) => CoinsNavigation.open(context, key),
-      ),
-      send.consolidation,
-      SettingsFeature.mount(
-        exchange: locator.call<Exchange>,
-        settings: locator.call<Settings>,
-        readFeeSourceLabel: locator<FeesFeature>().selectedSourceLabel,
-        dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
-            ? locator<BackupMetadataFeature>().availability
-            : null,
-        appSettingsRoutes: locator<NetworkFeature>().routes.appSettings,
-        status: locator<NetworkFeature>().status,
-        childRoutes: settingsChildren(
-          shortcuts: () => locator<ShortcutsFeature>().shortcuts,
-          exchangeShortcuts: () =>
-              locator<ShortcutsFeature>().exchangeShortcuts,
-          swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
-          autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
-          addressRoutes: [locator<AddressViewFeature>().route],
-          accessRoutes: locator<AccessFeature>().routes.settings,
-          seedViewRoute: locator<AllSeedViewFeature>().route,
-          exchangeSettingsRoutes: exchange.settingsRoutes,
-          backupRoutes: [
-            BackupsFeature.mount(
-              secrets: () => locator<Secrets>(),
-              inventory: () => locator<SecretsInventory>(),
-              environment: () => locator<ActiveEnvironmentReader>(),
-              records: (_) => locator<RecoverBullWalletBackups>(),
-              vaultStatus: (context) =>
-                  locator<RecoverBullFacade>().status(context),
-              successImage: BullBrandAssets.success,
-              onTestSucceeded: _onBackupTestSucceeded,
-              onExportTransactions: TransactionsNavigation.openExport,
-              dataBackup: locator.isRegistered<BackupMetadataFeature>()
-                  ? (context, {required restore}) =>
-                        locator<BackupMetadataFeature>().page(
-                          onClose: () => context.pop(),
-                          startInRestore: restore,
-                          onRestoreCompleted: () => context.pop(true),
-                        )
-                  : null,
-              dataBackupSummary: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().settingsSummary
-                  : null,
-              dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().summary
-                  : null,
-              dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
-                  ? locator<BackupMetadataFeature>().availability
-                  : null,
-            ).route,
-          ],
-          walletRoutes: [
-            SettingsFeature.walletDetails(
-              inventory: locator<SecretsInventory>(),
-              devices: locator<SignerDevices>(),
-              native: locator<Sync>(),
-              swaps: locator<SwapStore>(),
-              orders: locator<OrderSwaps>(),
-              references: locator<SeedReferences>(),
-              secrets: locator<Secrets>(),
-              discover: (walletId) => locator<OverviewSynchronization>()
-                  .coordinator
-                  .discoverWallet(walletId),
-              onDeleted: (context) {
-                unawaited(refreshMountedWallets());
+            return PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
                 context.goNamed(WalletRoute.walletHome.name);
               },
+              child: withBackupWarning(
+                WalletHomeScaffold(
+                  // The app bar of the exchange tab is rendered by the
+                  // ExchangeHomeView itself, as an overlay.
+                  appBar: tabIndex == 0 ? walletHomeAppBar() : null,
+                  body: child,
+                ),
+              ),
+            );
+          },
+          routes: [
+            OverviewRouter.walletHomeRoute(
+              arkHost: locator.isRegistered<ArkForegroundHost>()
+                  ? locator<ArkForegroundHost>()
+                  : null,
+              shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+              onShortcut: _openShortcut,
+              onCustomizeShortcuts: customizeShortcuts,
+              exchangePrompt: () => locator<ShortcutsFeature>().exchangePrompt,
+              onActivateExchange: _activateExchange,
+              watchUnreadSupportMessages:
+                  ExchangeSessionScope.watchUnreadSupportMessages,
+              networkWalletProvisioning:
+                  locator.call<NetworkWalletProvisioning>,
+              announcements: () => announcements.carousel(),
             ),
+            ?exchange.dashboardRoute,
+            ...exchange.routes,
           ],
         ),
-      ).route,
-      ...locator<TransactionsFeature>().routes,
-      locator<ReceiveFeature>().route,
-      send.payment,
-      locator<CoinsFeature>().route,
-      ...locator<SwapFeature>().routes,
-      ...exchange.buyRoutes,
-      ...exchange.fundingRoutes,
-      ?exchange.sellRoute,
-      ?exchange.withdrawalRoute,
-      ?exchange.payRoute,
-      send.broadcastSignedTx,
-      ...locator<SignersFeature>().routes,
-      ?exchange.dcaRoute,
-      ?exchange.autoBuy,
-      ?exchange.limitOrderCreate,
-      ?exchange.limitOrderDetails,
-      send.replaceByFee,
-      locator<Bip85Feature>().route,
-      ...locator<NetworkFeature>().routes.root,
-      ...locator<FeesFeature>().routes,
-      ...locator<SilentFeature>().routes,
-      ...locator<ImportFeature>().routes,
-      locator<RecoverBullFeature>().route(
-        copiedMessage: (context) => context.loc.copiedToClipboard,
-        onRecovered: (context) {
-          unawaited(refreshMountedWallets());
-          router.goNamed(WalletRoute.walletHome.name);
-        },
-        onTested: _onBackupTestSucceeded,
-        onOpenTorSettings: (context) =>
-            NetworkNavigation.open(context, section: NetworkSection.tor),
-        onOpenDataBackup: BackupsNavigation.openDataBackup,
-        onOpenDataRestore: (context) =>
-            BackupsNavigation.openDataBackup(context, restore: true),
-      ),
-      ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
-      BtcMapFeature.route,
-    ],
-    errorBuilder: (context, state) => const RouteErrorView(),
-  );
+        ?exchange.authRoute,
+        ?exchange.supportChatRoute,
+        locator<OnboardingFeature>().route,
+        ...locator<AccessFeature>().routes.root,
+        ...locator<ViewsFeature>().routes,
+        OverviewRouter.walletDetailRoute(
+          scopeWalletHistory: locator<TransactionsFeature>().scopeWalletHistory,
+          loadCoinSummary: (id) => locator<Coins>().summary(id),
+          onOpenCoins: (context, key) => CoinsNavigation.open(context, key),
+        ),
+        send.consolidation,
+        SettingsFeature.mount(
+          exchange: locator.call<Exchange>,
+          settings: locator.call<Settings>,
+          readFeeSourceLabel: locator<FeesFeature>().selectedSourceLabel,
+          dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
+              ? locator<BackupMetadataFeature>().availability
+              : null,
+          appSettingsRoutes: locator<NetworkFeature>().routes.appSettings,
+          status: locator<NetworkFeature>().status,
+          childRoutes: settingsChildren(
+            shortcuts: () => locator<ShortcutsFeature>().shortcuts,
+            exchangeShortcuts: () =>
+                locator<ShortcutsFeature>().exchangeShortcuts,
+            swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
+            autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
+            addressRoutes: [locator<AddressViewFeature>().route],
+            accessRoutes: locator<AccessFeature>().routes.settings,
+            seedViewRoute: locator<AllSeedViewFeature>().route,
+            exchangeSettingsRoutes: exchange.settingsRoutes,
+            backupRoutes: [
+              BackupsFeature.mount(
+                secrets: () => locator<Secrets>(),
+                inventory: () => locator<SecretsInventory>(),
+                environment: () => locator<ActiveEnvironmentReader>(),
+                records: (_) => locator<RecoverBullWalletBackups>(),
+                vaultStatus: (context) =>
+                    locator<RecoverBullFacade>().status(context),
+                successImage: BullBrandAssets.success,
+                onTestSucceeded: _onBackupTestSucceeded,
+                onExportTransactions: TransactionsNavigation.openExport,
+                dataBackup: locator.isRegistered<BackupMetadataFeature>()
+                    ? (context, {required restore}) =>
+                          locator<BackupMetadataFeature>().page(
+                            onClose: () => context.pop(),
+                            startInRestore: restore,
+                            onRestoreCompleted: () => context.pop(true),
+                          )
+                    : null,
+                dataBackupSummary: locator.isRegistered<BackupMetadataFeature>()
+                    ? locator<BackupMetadataFeature>().settingsSummary
+                    : null,
+                dataBackupChanges: locator.isRegistered<BackupMetadataFeature>()
+                    ? locator<BackupMetadataFeature>().summary
+                    : null,
+                dataBackupAvailable:
+                    locator.isRegistered<BackupMetadataFeature>()
+                    ? locator<BackupMetadataFeature>().availability
+                    : null,
+              ).route,
+            ],
+            walletRoutes: [
+              SettingsFeature.walletDetails(
+                inventory: locator<SecretsInventory>(),
+                devices: locator<SignerDevices>(),
+                native: locator<Sync>(),
+                swaps: locator<SwapStore>(),
+                orders: locator<OrderSwaps>(),
+                references: locator<SeedReferences>(),
+                secrets: locator<Secrets>(),
+                discover: (walletId) => locator<OverviewSynchronization>()
+                    .coordinator
+                    .discoverWallet(walletId),
+                onDeleted: (context) {
+                  unawaited(refreshMountedWallets());
+                  context.goNamed(WalletRoute.walletHome.name);
+                },
+              ),
+            ],
+          ),
+        ).route,
+        ...locator<TransactionsFeature>().routes,
+        locator<ReceiveFeature>().route,
+        send.payment,
+        locator<CoinsFeature>().route,
+        ...locator<SwapFeature>().routes,
+        ...exchange.buyRoutes,
+        ...exchange.fundingRoutes,
+        ?exchange.sellRoute,
+        ?exchange.withdrawalRoute,
+        ?exchange.payRoute,
+        send.broadcastSignedTx,
+        ...locator<SignersFeature>().routes,
+        ?exchange.dcaRoute,
+        ?exchange.autoBuy,
+        ?exchange.limitOrderCreate,
+        ?exchange.limitOrderDetails,
+        send.replaceByFee,
+        locator<Bip85Feature>().route,
+        ...locator<NetworkFeature>().routes.root,
+        ...locator<FeesFeature>().routes,
+        ...locator<SilentFeature>().routes,
+        ...locator<ImportFeature>().routes,
+        locator<RecoverBullFeature>().route(
+          copiedMessage: (context) => context.loc.copiedToClipboard,
+          onRecovered: (context) {
+            unawaited(refreshMountedWallets());
+            router.goNamed(WalletRoute.walletHome.name);
+          },
+          onTested: _onBackupTestSucceeded,
+          onOpenTorSettings: (context) =>
+              NetworkNavigation.open(context, section: NetworkSection.tor),
+          onOpenDataBackup: BackupsNavigation.openDataBackup,
+          onOpenDataRestore: (context) =>
+              BackupsNavigation.openDataBackup(context, restore: true),
+        ),
+        ...LabelEditorFeature.mount(labels: () => locator<Labels>()).routes,
+        BtcMapFeature.route,
+      ],
+      errorBuilder: (context, state) => const RouteErrorView(),
+    );
+  }
 }
