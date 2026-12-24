@@ -44,18 +44,21 @@ final _sendMessages = <String, String Function(SendLocalizations, int)>{
   'coinsSelectedCount': (l10n, count) => l10n.coinsSelectedCount(count),
 };
 
-/// Messages that legitimately carry no number, as `(key, locale, count)`.
+/// Messages that legitimately carry no number, as `(catalogue, key, locale, count)`.
 ///
 /// A `null` locale exempts every locale for that key and count.
-const _exemptions = <(String, String?, int)>{
+const _exemptions = <(String, String, String?, int)>{
   // The reference English branch is `=0{Complete}`: a finished payment shows
   // its step count as a word, and every locale inherits or translates that.
-  ('paymentStepsLeft', null, 0),
+  ('bull_ui', 'paymentStepsLeft', null, 0),
   // Arabic spells the selected count out ("تم تحديد عنصر واحد") instead of
   // rendering `{count}`; that is an editorial choice, not a formatting gap.
-  ('coinsSelectedCount', 'ar', 0),
-  ('coinsSelectedCount', 'ar', 1),
-  ('coinsSelectedCount', 'ar', 2),
+  ('bull_ui', 'coinsSelectedCount', 'ar', 0),
+  ('bull_ui', 'coinsSelectedCount', 'ar', 1),
+  ('bull_ui', 'coinsSelectedCount', 'ar', 2),
+  ('send', 'coinsSelectedCount', 'ar', 0),
+  ('send', 'coinsSelectedCount', 'ar', 1),
+  ('send', 'coinsSelectedCount', 'ar', 2),
 };
 
 final _plural = RegExp(r'\{[^,{}]+,\s*plural\s*,');
@@ -95,14 +98,17 @@ Iterable<String> _digitRuns(String text) => RegExp(
   unicode: true,
 ).allMatches(text).map((match) => match.group(0) ?? '');
 
-bool _isExempt(String key, String localeName, int count) => _exemptions.any(
-  (exemption) =>
-      exemption.$1 == key &&
-      (exemption.$2 == null || exemption.$2 == localeName) &&
-      exemption.$3 == count,
-);
+bool _isExempt(String catalogue, String key, String localeName, int count) =>
+    _exemptions.any(
+      (exemption) =>
+          exemption.$1 == catalogue &&
+          exemption.$2 == key &&
+          (exemption.$3 == null || exemption.$3 == localeName) &&
+          exemption.$4 == count,
+    );
 
 void _expectCount({
+  required String catalogue,
   required Locale locale,
   required Map<String, String Function(int)> messages,
 }) {
@@ -110,7 +116,7 @@ void _expectCount({
   final violations = <String>[];
   for (final entry in messages.entries) {
     for (final count in _counts) {
-      if (_isExempt(entry.key, localeName, count)) continue;
+      if (_isExempt(catalogue, entry.key, localeName, count)) continue;
       final text = entry.value(count);
       final expected = {count.toString(), _formatted(count, localeName)};
       if (_digitRuns(text).any(expected.contains)) continue;
@@ -145,6 +151,7 @@ void main() {
     test('bull_ui $locale renders the count in every plural branch', () async {
       final l10n = await BullUiLocalizations.delegate.load(locale);
       _expectCount(
+        catalogue: 'bull_ui',
         locale: locale,
         messages: {
           for (final entry in _bullUiMessages.entries)
@@ -158,6 +165,7 @@ void main() {
     test('send $locale renders the count in every plural branch', () async {
       final l10n = await SendLocalizations.delegate.load(locale);
       _expectCount(
+        catalogue: 'send',
         locale: locale,
         messages: {
           for (final entry in _sendMessages.entries)

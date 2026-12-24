@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'legacy_page_paths.dart';
+
 /// The packages a page may depend on.
 ///
 /// `lib/pages/` is the tier the app and the dev atlas render from the same
@@ -126,26 +128,25 @@ void main() {
       : cwd;
   final pagesRoot = p.join(packageRoot, 'lib', 'pages');
 
-  test('the pages live inside the design system, not in their own member', () {
-    expect(
-      Directory(pagesRoot).existsSync(),
-      isTrue,
-      reason: 'The bull_ui page sources must be next to the pages barrel.',
-    );
+  test('the legacy page directory can only shrink', () {
     // A member exists when it declares itself: an empty directory left behind
     // by a checkout or a stale `.dart_tool` is not the member coming back.
     expect(
       File(p.join(packageRoot, '..', 'bull_pages', 'pubspec.yaml'))
           .existsSync(),
       isFalse,
-      reason:
-          'A page is bull_ui presentation: one home, one barrel '
-          '(package:bull_ui/pages.dart), one dependency set.',
+      reason: 'A page belongs to its feature, never to a global pages member.',
     );
+    final pages = Directory(pagesRoot);
+    final files = {
+      if (pages.existsSync())
+        for (final file in pages.listSync(recursive: true).whereType<File>())
+          p.posix.joinAll(p.split(p.relative(file.path, from: packageRoot))),
+    };
     expect(
-      File(p.join(packageRoot, 'lib', 'pages.dart')).existsSync(),
-      isTrue,
-      reason: 'Consumers import package:bull_ui/pages.dart, never lib/pages/.',
+      files.difference(legacyPagePaths),
+      isEmpty,
+      reason: 'Add new screens to features/<owner>/pages, not the legacy kit.',
     );
   });
 

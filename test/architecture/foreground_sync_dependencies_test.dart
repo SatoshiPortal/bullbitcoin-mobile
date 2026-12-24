@@ -6,6 +6,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'workspace_sources.dart';
+
 // Source-edge baseline generated once from 4c3385e6c (2026-11-07).
 // These edges include legacy violations, not architectural permission.
 // This baseline includes the reviewed network-owner moves and captured-network
@@ -51,13 +53,16 @@ const _allowedTargets = <String, String>{
   'wizard': 'bull_exchange settings',
 };
 
-String? _owner(String path) {
+String? _owner(String path, Map<String, String> members) {
   final parts = p.split(path);
   if (parts.length > 3 && parts[0] == 'lib' && parts[1] == 'features') {
     return parts[2];
   }
-  if (parts.length > 3 && parts[0] == 'features' && parts[2] == 'lib') {
-    return parts[1];
+  final owner = sourceOwner(path, members);
+  if (owner == null) return null;
+  final directory = members[owner] ?? '';
+  if (directory.startsWith('features/') && p.isWithin('$directory/lib', path)) {
+    return featurePagesPath.hasMatch(directory) ? owner : p.basename(directory);
   }
   return null;
 }
@@ -81,6 +86,7 @@ Map<String, String> _edges(
   Map<String, String> sources,
   Map<String, String> packages,
 ) {
+  final members = packages.map((name, root) => MapEntry(name, p.dirname(root)));
   final dependencies = <String, List<String>>{};
   final exports = <String, List<String>>{};
   for (final entry in sources.entries) {
@@ -108,7 +114,7 @@ Map<String, String> _edges(
   }
   final edges = <String, String>{};
   for (final entry in dependencies.entries) {
-    final owner = _owner(entry.key);
+    final owner = _owner(entry.key, members);
     if (owner == null) continue;
     final pending = entry.value.map((target) => [entry.key, target]).toList();
     final seen = <String>{};
@@ -116,8 +122,10 @@ Map<String, String> _edges(
       final chain = pending.removeLast();
       final target = chain.last;
       if (!seen.add(target)) continue;
-      final other = _owner(target);
-      if (other != null && other != owner) {
+      final other = _owner(target, members);
+      // The visual-member boundary checks declarations and its DAG separately.
+      // Keep following exports: re-exporting a runtime feature remains guarded.
+      if (other != null && other != owner && !other.endsWith('_pages')) {
         edges.putIfAbsent('$owner -> $other', () => chain.join(' -> '));
       }
       for (final exported in exports[target] ?? <String>[]) {
@@ -179,6 +187,24 @@ void main() {
         'catalogue -> logs',
       ]),
     );
+  });
+
+  test('visual members have the nearest owner and cannot reach runtimes', () {
+    final edges = _edges(
+      {
+        'features/receive/lib/receive.dart':
+            "import 'package:receive_pages/receive_pages.dart';",
+        'features/receive/pages/lib/receive_pages.dart':
+            "export 'src/page.dart';",
+        'features/receive/pages/lib/src/page.dart': "import 'page_web.dart' if (dart.library.io) 'package:receive/receive.dart';",
+        'features/receive/pages/lib/src/page_web.dart': '',
+      },
+      {
+        'receive': 'features/receive/lib',
+        'receive_pages': 'features/receive/pages/lib',
+      },
+    );
+    expect(edges.keys, ['receive_pages -> receive']);
   });
 
   test(
