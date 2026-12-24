@@ -497,5 +497,6 @@
   "sendUseThisFee": "यह शुल्क इस्तेमाल करें",
   "sendAvailableAmount": "{amount} उपलब्ध",
   "sendToRecipient": "{recipient} को",
-  "sendNext": "आगे"
+  "sendNext": "आगे",
+  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।"
 }

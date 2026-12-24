@@ -492,5 +492,6 @@
   "sendUseThisFee": "Χρήση αυτής της χρέωσης",
   "sendAvailableAmount": "{amount} διαθέσιμα",
   "sendToRecipient": "Προς {recipient}",
-  "sendNext": "Επόμενο"
+  "sendNext": "Επόμενο",
+  "sendErrorAmountBelowDust": "Το ποσό είναι μικρότερο από το ελάχιστο επιτρεπόμενο για αυτή τη συναλλαγή."
 }

@@ -401,5 +401,6 @@
   "receiveNoteErrorForbiddenWhitespace": "Ghi chú không được chứa ngắt dòng hoặc tab",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này."
 }

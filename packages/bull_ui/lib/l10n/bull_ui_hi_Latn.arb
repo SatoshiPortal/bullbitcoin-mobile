@@ -1021,5 +1021,6 @@
   "receiveNoteErrorForbiddenWhitespace": "Note mein line break ya tab nahin ho sakte",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "Is len-den ke liye jitni kam se kam rashi ki anumati hai, usse yeh rashi kam hai."
 }

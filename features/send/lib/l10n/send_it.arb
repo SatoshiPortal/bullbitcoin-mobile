@@ -228,5 +228,6 @@
   "sendUseThisFee": "Usa questa commissione",
   "sendAvailableAmount": "{amount} disponibili",
   "sendToRecipient": "A {recipient}",
-  "sendNext": "Avanti"
+  "sendNext": "Avanti",
+  "sendErrorAmountBelowDust": "L’importo è inferiore al minimo consentito per questa transazione."
 }

@@ -970,5 +970,6 @@
   "receiveNoteErrorForbiddenWhitespace": "หมายเหตุไม่สามารถมีการขึ้นบรรทัดใหม่หรือแท็บได้",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้"
 }

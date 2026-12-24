@@ -207,5 +207,6 @@
   "sendUseThisFee": "使用此手续费",
   "sendAvailableAmount": "可用 {amount}",
   "sendToRecipient": "发送至 {recipient}",
-  "sendNext": "下一步"
+  "sendNext": "下一步",
+  "sendErrorAmountBelowDust": "金额低于此交易允许的最低金额。"
 }

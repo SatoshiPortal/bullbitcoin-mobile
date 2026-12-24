@@ -495,5 +495,6 @@
   "sendUseThisFee": "استخدم هذه الرسوم",
   "sendAvailableAmount": "{amount} متاح",
   "sendToRecipient": "إلى {recipient}",
-  "sendNext": "التالي"
+  "sendNext": "التالي",
+  "sendErrorAmountBelowDust": "المبلغ أقل من الحد الأدنى المسموح به لهذه المعاملة."
 }

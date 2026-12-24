@@ -200,5 +200,6 @@
   "sendUseThisFee": "Використати цю комісію",
   "sendAvailableAmount": "{amount} доступно",
   "sendToRecipient": "Кому: {recipient}",
-  "sendNext": "Далі"
+  "sendNext": "Далі",
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
 }

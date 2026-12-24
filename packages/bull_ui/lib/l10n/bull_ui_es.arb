@@ -709,5 +709,6 @@
   "receiveNoteErrorForbiddenWhitespace": "La nota no puede contener saltos de línea ni tabulaciones",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción."
 }

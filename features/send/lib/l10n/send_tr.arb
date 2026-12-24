@@ -484,5 +484,6 @@
   "sendUseThisFee": "Bu ücreti kullan",
   "sendAvailableAmount": "{amount} kullanılabilir",
   "sendToRecipient": "Alıcı: {recipient}",
-  "sendNext": "İleri"
+  "sendNext": "İleri",
+  "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında."
 }

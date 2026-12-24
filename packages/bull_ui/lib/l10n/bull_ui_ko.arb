@@ -875,5 +875,6 @@
   "receiveNoteErrorForbiddenWhitespace": "메모에는 줄바꿈이나 탭을 사용할 수 없습니다",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "금액이 이 거래에 허용되는 최소 금액보다 적습니다."
 }

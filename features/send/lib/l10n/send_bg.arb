@@ -444,5 +444,6 @@
   "sendUseThisFee": "Използвай тази такса",
   "sendAvailableAmount": "{amount} налични",
   "sendToRecipient": "До {recipient}",
-  "sendNext": "Напред"
+  "sendNext": "Напред",
+  "sendErrorAmountBelowDust": "Сумата е под минимално разрешената за тази трансакция."
 }

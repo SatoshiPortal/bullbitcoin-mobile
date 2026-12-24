@@ -2034,6 +2034,9 @@ class SendAmountConfirmButton extends StatelessWidget {
       (SendCubit cubit) =>
           !cubit.state.usesRecipientList || cubit.state.hasValidRecipientDrafts,
     );
+    final amountBelowDust = context.select(
+      (SendCubit cubit) => cubit.state.failure is SendAmountBelowDustFailure,
+    );
     final usesRecipientList = context.select(
       (SendCubit cubit) => cubit.state.usesRecipientList,
     );
@@ -2045,6 +2048,7 @@ class SendAmountConfirmButton extends StatelessWidget {
           (amountConfirmedClicked ||
               creatingSwap ||
               loadingBestWallet ||
+              amountBelowDust ||
               !context.select(
                 (SendCubit cubit) => cubit.state.hasValidAmountEntry,
               ) ||

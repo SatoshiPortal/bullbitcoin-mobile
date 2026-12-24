@@ -1018,5 +1018,6 @@
   "receiveNoteErrorForbiddenWhitespace": "নোটে লাইন ব্রেক বা ট্যাব থাকতে পারবে না",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "পরিমাণটি এই লেনদেনের জন্য অনুমোদিত সর্বনিম্ন পরিমাণের চেয়ে কম।"
 }

@@ -187,5 +187,6 @@
   "sendUseThisFee": "Dùng mức phí này",
   "sendAvailableAmount": "{amount} khả dụng",
   "sendToRecipient": "Đến {recipient}",
-  "sendNext": "Tiếp"
+  "sendNext": "Tiếp",
+  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này."
 }

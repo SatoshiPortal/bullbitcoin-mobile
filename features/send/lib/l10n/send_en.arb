@@ -1173,5 +1173,9 @@
   "sendNext": "Next",
   "@sendNext": {
     "description": "Button that leaves the send amount step for the review"
+  },
+  "sendErrorAmountBelowDust": "Amount is below the minimum allowed for this transaction.",
+  "@sendErrorAmountBelowDust": {
+    "description": "The Bitcoin transaction builder rejected a recipient amount below the minimum allowed for its output."
   }
 }

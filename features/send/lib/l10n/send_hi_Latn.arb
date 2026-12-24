@@ -500,5 +500,6 @@
   "sendUseThisFee": "Yeh fee istemaal karein",
   "sendAvailableAmount": "{amount} available",
   "sendToRecipient": "{recipient} ko",
-  "sendNext": "Aage"
+  "sendNext": "Aage",
+  "sendErrorAmountBelowDust": "Is len-den ke liye jitni kam se kam rashi ki anumati hai, usse yeh rashi kam hai."
 }

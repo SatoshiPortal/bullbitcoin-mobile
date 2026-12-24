@@ -470,5 +470,6 @@
   "receiveNoteErrorForbiddenWhitespace": "Заметка не может содержать переносы строк или табуляции",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
 }

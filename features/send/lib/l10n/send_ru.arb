@@ -221,5 +221,6 @@
   "sendUseThisFee": "Использовать эту комиссию",
   "sendAvailableAmount": "{amount} доступно",
   "sendToRecipient": "Кому: {recipient}",
-  "sendNext": "Далее"
+  "sendNext": "Далее",
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
 }

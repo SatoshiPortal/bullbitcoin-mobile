@@ -384,5 +384,6 @@
   "sendUseThisFee": "এই মাচুল ব্যৱহাৰ কৰক",
   "sendAvailableAmount": "{amount} উপলব্ধ",
   "sendToRecipient": "{recipient} লৈ",
-  "sendNext": "পৰৱৰ্তী"
+  "sendNext": "পৰৱৰ্তী",
+  "sendErrorAmountBelowDust": "পৰিমাণটো এই লেনদেনৰ বাবে অনুমোদিত ন্যূনতম পৰিমাণতকৈ কম।"
 }

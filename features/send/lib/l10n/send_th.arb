@@ -456,5 +456,6 @@
   "sendUseThisFee": "ใช้ค่าธรรมเนียมนี้",
   "sendAvailableAmount": "{amount} ที่ใช้ได้",
   "sendToRecipient": "ถึง {recipient}",
-  "sendNext": "ถัดไป"
+  "sendNext": "ถัดไป",
+  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้"
 }

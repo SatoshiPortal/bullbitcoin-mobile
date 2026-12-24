@@ -208,5 +208,6 @@
   "sendUseThisFee": "ამ საკომისიოს გამოყენება",
   "sendAvailableAmount": "{amount} ხელმისაწვდომია",
   "sendToRecipient": "ადრესატი: {recipient}",
-  "sendNext": "შემდეგი"
+  "sendNext": "შემდეგი",
+  "sendErrorAmountBelowDust": "თანხა ამ ტრანზაქციისთვის დაშვებულ მინიმუმზე ნაკლებია."
 }

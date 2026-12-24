@@ -499,5 +499,6 @@
   "sendUseThisFee": "এই ফি ব্যবহার করুন",
   "sendAvailableAmount": "{amount} উপলব্ধ",
   "sendToRecipient": "{recipient}-কে",
-  "sendNext": "পরবর্তী"
+  "sendNext": "পরবর্তী",
+  "sendErrorAmountBelowDust": "পরিমাণটি এই লেনদেনের জন্য অনুমোদিত সর্বনিম্ন পরিমাণের চেয়ে কম।"
 }

@@ -416,5 +416,6 @@
   "sendUseThisFee": "Použít tento poplatek",
   "sendAvailableAmount": "{amount} k dispozici",
   "sendToRecipient": "Komu: {recipient}",
-  "sendNext": "Další"
+  "sendNext": "Další",
+  "sendErrorAmountBelowDust": "Částka je nižší než povolené minimum pro tuto transakci."
 }

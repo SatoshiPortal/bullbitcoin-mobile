@@ -401,5 +401,6 @@
   "receiveNoteErrorForbiddenWhitespace": "Kumbukumbu haiwezi kuwa na mistari mipya au vichupo",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
 }

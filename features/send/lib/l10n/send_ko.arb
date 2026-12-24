@@ -396,5 +396,6 @@
   "sendUseThisFee": "이 수수료 사용",
   "sendAvailableAmount": "{amount} 사용 가능",
   "sendToRecipient": "받는 사람 {recipient}",
-  "sendNext": "다음"
+  "sendNext": "다음",
+  "sendErrorAmountBelowDust": "금액이 이 거래에 허용되는 최소 금액보다 적습니다."
 }

@@ -892,5 +892,6 @@
   "receiveNoteErrorForbiddenWhitespace": "টোকাত লাইন ব্ৰেক বা টেব থাকিব নোৱাৰে",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "পৰিমাণটো এই লেনদেনৰ বাবে অনুমোদিত ন্যূনতম পৰিমাণতকৈ কম।"
 }

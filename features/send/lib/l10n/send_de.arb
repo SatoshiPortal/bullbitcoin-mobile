@@ -227,5 +227,6 @@
   "sendUseThisFee": "Diese Gebühr verwenden",
   "sendAvailableAmount": "{amount} verfügbar",
   "sendToRecipient": "An {recipient}",
-  "sendNext": "Weiter"
+  "sendNext": "Weiter",
+  "sendErrorAmountBelowDust": "Dein Betrag liegt unter dem Mindestbetrag für diese Transaktion."
 }

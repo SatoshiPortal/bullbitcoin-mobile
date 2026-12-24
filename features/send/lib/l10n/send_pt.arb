@@ -215,5 +215,6 @@
   "sendUseThisFee": "Usar esta taxa",
   "sendAvailableAmount": "{amount} disponíveis",
   "sendToRecipient": "Para {recipient}",
-  "sendNext": "Seguinte"
+  "sendNext": "Seguinte",
+  "sendErrorAmountBelowDust": "O montante é inferior ao mínimo permitido para esta transação."
 }

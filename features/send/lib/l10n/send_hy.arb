@@ -187,5 +187,6 @@
   "sendUseThisFee": "Օգտագործել այս վճարը",
   "sendAvailableAmount": "{amount} հասանելի",
   "sendToRecipient": "{recipient}-ին",
-  "sendNext": "Հաջորդը"
+  "sendNext": "Հաջորդը",
+  "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։"
 }

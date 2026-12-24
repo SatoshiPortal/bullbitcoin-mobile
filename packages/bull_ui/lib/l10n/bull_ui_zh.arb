@@ -433,5 +433,6 @@
   "receiveNoteErrorForbiddenWhitespace": "备注不能包含换行符或制表符",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "金额低于此交易允许的最低金额。"
 }

@@ -477,5 +477,6 @@
   "receiveNoteErrorForbiddenWhitespace": "La nota non può contenere interruzioni di riga o tabulazioni",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "L’importo è inferiore al minimo consentito per questa transazione."
 }

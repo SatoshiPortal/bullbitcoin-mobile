@@ -867,5 +867,6 @@
   "receiveNoteErrorForbiddenWhitespace": "Poznámka nesmí obsahovat konce řádků ani tabulátory",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "Částka je nižší než povolené minimum pro tuto transakci."
 }

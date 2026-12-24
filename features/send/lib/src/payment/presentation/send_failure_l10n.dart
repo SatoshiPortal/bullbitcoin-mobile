@@ -49,6 +49,9 @@ extension SendFailureL10n on SendFailure {
     SendInsufficientFundsForFeesFailure() => const SendPaymentIssue.message(
       .insufficientFees,
     ),
+    SendAmountBelowDustFailure() => const SendPaymentIssue.message(
+      .amountBelowDust,
+    ),
     SendRelaunchRequiredFailure() => const SendPaymentIssue.message(
       .relaunchRequired,
     ),
@@ -136,6 +139,7 @@ extension SendFailureL10n on SendFailure {
       context.loc.sendErrorAddressNetworkMismatch,
     SendInsufficientFundsForFeesFailure() =>
       context.loc.sendErrorInsufficientFundsForFees,
+    SendAmountBelowDustFailure() => context.loc.sendErrorAmountBelowDust,
     SendRelaunchRequiredFailure() => context.loc.networkRelaunchRequiredError,
     SendSelectedCoinsUnavailableFailure() =>
       context.loc.sendErrorSelectedCoinsUnavailable,

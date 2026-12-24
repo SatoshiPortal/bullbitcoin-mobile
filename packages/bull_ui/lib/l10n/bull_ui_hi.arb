@@ -1018,5 +1018,6 @@
   "receiveNoteErrorForbiddenWhitespace": "नोट में लाइन ब्रेक या टैब नहीं हो सकते",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।"
 }

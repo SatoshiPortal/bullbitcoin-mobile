@@ -218,5 +218,6 @@
   "sendUseThisFee": "Käytä tätä maksua",
   "sendAvailableAmount": "{amount} käytettävissä",
   "sendToRecipient": "Vastaanottaja {recipient}",
-  "sendNext": "Seuraava"
+  "sendNext": "Seuraava",
+  "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän."
 }

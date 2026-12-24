@@ -187,5 +187,6 @@
   "sendUseThisFee": "Tumia ada hii",
   "sendAvailableAmount": "{amount} zinapatikana",
   "sendToRecipient": "Kwa {recipient}",
-  "sendNext": "Endelea"
+  "sendNext": "Endelea",
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
 }

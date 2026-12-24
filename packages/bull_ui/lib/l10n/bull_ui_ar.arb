@@ -1011,5 +1011,6 @@
   "receiveNoteErrorForbiddenWhitespace": "لا يمكن أن تحتوي الملاحظة على أسطر جديدة أو علامات جدولة",
   "@receiveNoteErrorForbiddenWhitespace": {
     "description": "Shown when the note contains a control character. Used instead of the forbidden-character message, which would render the character itself and so show nothing visible."
-  }
+  },
+  "sendErrorAmountBelowDust": "المبلغ أقل من الحد الأدنى المسموح به لهذه المعاملة."
 }
