@@ -1,15 +1,9 @@
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionDetailsTextRow,
-        TransactionDetailsViewPage,
-        TransactionsLocalizations;
-
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:bull_ui/bull_ui.dart'
-    show BullUiLocalizations, bullUiLocalizationsDelegates;
-import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/testing.dart' show testBullThemeData;
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,20 +24,22 @@ void main() {
                 TransactionsLocalizations.delegate,
                 ...bullUiLocalizationsDelegates,
               ],
-              supportedLocales: BullUiLocalizations.supportedLocales,
+              supportedLocales: TransactionsLocalizations.supportedLocales,
               home: TransactionDetailsViewPage(
-                title: pending ? 'Bitcoin transaction' : 'Liquid transaction',
+                title: TransactionDetailsTitle.kind(
+                  pending ? .bitcoinPayment : .liquidPayment,
+                ),
                 fromHistory: !pending,
                 onClose: () {},
                 onRefresh: refresh,
                 rows: [
                   TransactionDetailsTextRow(
-                    label: 'Status',
+                    label: const TransactionDetailsLabel.kind(.status),
                     value: pending ? 'Pending in the mempool' : 'Confirmed',
                   ),
-                  const TransactionDetailsTextRow(
-                    label: 'Amount',
-                    value: '10,000 sats',
+                  const TransactionDetailsAmountRow(
+                    label: TransactionDetailsLabel.kind(.payinAmount),
+                    amount: TransactionDetailsAmount.sats(10000),
                   ),
                 ],
               ),

@@ -1,15 +1,13 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show ArkClaimRecoveryCopy, ArkClaimRecoveryData, ArkClaimRecoveryPage;
 
-import '../presentation/ark_claim_recovery_cubit.dart';
-import '../presentation/ark_failure_l10n.dart';
-import '../presentation/ark_l10n.dart';
 import '../ark_amount.dart';
 import '../ark_review.dart';
+import '../presentation/ark_claim_recovery_cubit.dart';
+import '../presentation/ark_failure_l10n.dart';
 
 class ArkClaimRecoveryView extends StatefulWidget {
   final ArkClaimRecoveryCubit cubit;
@@ -62,9 +60,11 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
     };
     return ArkClaimRecoveryPage(
       data: ArkClaimRecoveryData(
+        claimTxid: selection?.summary.txid,
+        netSats: selection?.summary.net.value,
+        hidden: !amountsVisible,
         rows: [
           if (selection != null) ...[
-            arkReviewCopy(context, l10n.claimTxid, selection.summary.txid),
             ArkReviewAddress(
               label: l10n.claimDestination,
               address: selection.summary.destination,
@@ -118,24 +118,6 @@ class _ArkClaimRecoveryViewState extends State<ArkClaimRecoveryView> {
           _ => null,
         },
       ),
-      copy: ArkClaimRecoveryCopy(
-        signedClaimRecovery: l10n.signedClaimRecovery,
-        reannounceSignedClaim: l10n.reannounceSignedClaim,
-        refresh: l10n.refresh,
-        loadingLabel: l10n.loading,
-      ),
-      hero: selection == null
-          ? null
-          : BullAmountHero(
-              amount: amountsVisible
-                  ? formatArkSatsMagnitude(context, selection.summary.net)
-                  : l10n.hiddenAmount,
-              unit: l10n.satsUnit,
-              sign: amountsVisible
-                  ? BullAmountSign.credit
-                  : BullAmountSign.none,
-              status: l10n.netInSats,
-            ),
       onBack: () => Navigator.pop(context),
       onConfirm:
           state is ArkClaimRecoveryReady || state is ArkClaimRecoverySubmitting

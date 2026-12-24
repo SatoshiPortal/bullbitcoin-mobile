@@ -4,9 +4,9 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullInputText, BullThemeX, BullTypographyX;
-import 'package:exchange_pages/exchange_pages.dart' show ExchangeAmountPage;
+import 'package:bull_ui/bull_ui.dart' show BullButton, BullInputText;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAmountPage, ExchangeOrderAccountCaption;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,11 +98,7 @@ class _PayAmountViewState extends State<PayAmountView> {
     ].join(' · ');
     return ExchangeAmountPage(
       title: payTitle(context, widget.recipient),
-      header: Text(
-        account,
-        textAlign: TextAlign.center,
-        style: context.bullType.caption.copyWith(color: context.bull.textMuted),
-      ),
+      header: ExchangeOrderAccountCaption(account: account),
       onBack: () => widget.onEvent(const PayBackPressed()),
       // The recipient is paid in their currency.
       amount: ExchangeAmountField(

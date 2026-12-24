@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/access_localizations.dart';
+import 'package:access_pages/access_pages.dart';
 
 extension AccessLocalizationX on BuildContext {
   AccessLocalizations get loc => AccessLocalizations.of(this);

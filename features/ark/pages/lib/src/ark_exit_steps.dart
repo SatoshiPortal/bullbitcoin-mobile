@@ -1,6 +1,32 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
 enum ArkExitStepState { done, current, upcoming }
+
+enum ArkExitDisplayStatus {
+  none,
+  pending,
+  claimable,
+  submitted,
+  claimed,
+  failed,
+  unknown,
+}
+
+String arkExitDisplayStatusLabel(
+  ArkLocalizations loc,
+  ArkExitDisplayStatus status,
+) => switch (status) {
+  ArkExitDisplayStatus.none => loc.arkExitStatusNone,
+  ArkExitDisplayStatus.pending => loc.arkExitStatusPending,
+  ArkExitDisplayStatus.claimable => loc.arkExitStatusClaimable,
+  ArkExitDisplayStatus.submitted => loc.arkExitStatusSubmitted,
+  ArkExitDisplayStatus.claimed => loc.arkExitStatusClaimed,
+  ArkExitDisplayStatus.failed => loc.arkExitStatusFailed,
+  ArkExitDisplayStatus.unknown => loc.arkExitStatusUnknown,
+};
 
 class ArkExitStep {
   final String title;
@@ -14,17 +40,77 @@ class ArkExitStep {
   });
 }
 
+List<ArkExitStep>? arkExitStepsFor(
+  ArkLocalizations loc, {
+  required ArkExitDisplayStatus status,
+  required bool hasClaimableHeight,
+  int? delayBlocksLeft,
+}) {
+  if (status == ArkExitDisplayStatus.unknown ||
+      status == ArkExitDisplayStatus.failed ||
+      status == ArkExitDisplayStatus.none) {
+    return null;
+  }
+  final pending = status == ArkExitDisplayStatus.pending;
+  final unrolling = pending && !hasClaimableHeight;
+  final delaying = pending && hasClaimableHeight;
+  final delayDetail = !pending
+      ? loc.arkExitStepDelayDone
+      : !hasClaimableHeight
+      ? loc.arkExitStepDelayUnknown
+      : delayBlocksLeft != null && delayBlocksLeft > 0
+      ? loc.exitStepDelayBlocksLeft(delayBlocksLeft)
+      : loc.arkExitStepDelayWaiting;
+  return [
+    ArkExitStep(
+      title: loc.arkExitStepStarted,
+      detail: loc.arkExitStepStartedDetail,
+      state: ArkExitStepState.done,
+    ),
+    ArkExitStep(
+      title: loc.arkExitStepUnrolling,
+      detail: unrolling
+          ? loc.arkExitStepUnrollingPending
+          : loc.arkExitStepUnrollingDone,
+      state: unrolling ? ArkExitStepState.current : ArkExitStepState.done,
+    ),
+    ArkExitStep(
+      title: loc.arkExitStepDelay,
+      detail: delayDetail,
+      state: switch ((unrolling, delaying)) {
+        (true, _) => ArkExitStepState.upcoming,
+        (_, true) => ArkExitStepState.current,
+        _ => ArkExitStepState.done,
+      },
+    ),
+    ArkExitStep(
+      title: loc.arkExitStepClaim,
+      detail: switch (status) {
+        ArkExitDisplayStatus.claimable => loc.arkExitStepClaimReady,
+        ArkExitDisplayStatus.submitted => loc.arkExitStepClaimSubmitted,
+        ArkExitDisplayStatus.claimed => loc.arkExitStepClaimed,
+        _ => loc.arkExitStepClaimUpcoming,
+      },
+      state: switch (status) {
+        ArkExitDisplayStatus.claimed => ArkExitStepState.done,
+        ArkExitDisplayStatus.claimable ||
+        ArkExitDisplayStatus.submitted => ArkExitStepState.current,
+        _ => ArkExitStepState.upcoming,
+      },
+    ),
+  ];
+}
+
 /// Vertical timeline of an exit's observed stages. Every stage exposes its
 /// state in the semantics label, not only through colour.
 class ArkExitSteps extends StatelessWidget {
   final List<ArkExitStep> steps;
 
-  final ArkExitStepsCopy copy;
-
-  const ArkExitSteps({super.key, required this.steps, required this.copy});
+  const ArkExitSteps({super.key, required this.steps});
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final colors = context.bull;
     return Container(
       padding: const EdgeInsets.all(BullSpacing.md),
@@ -40,9 +126,9 @@ class ArkExitSteps extends StatelessWidget {
               container: true,
               label:
                   '${step.title}, ${switch (step.state) {
-                    ArkExitStepState.done => copy.exitStepDoneSemantics,
-                    ArkExitStepState.current => copy.exitStepCurrentSemantics,
-                    ArkExitStepState.upcoming => copy.exitStepUpcomingSemantics,
+                    ArkExitStepState.done => loc.arkExitStepDoneSemantics,
+                    ArkExitStepState.current => loc.arkExitStepCurrentSemantics,
+                    ArkExitStepState.upcoming => loc.arkExitStepUpcomingSemantics,
                   }}. ${step.detail}',
               excludeSemantics: true,
               child: IntrinsicHeight(
@@ -156,16 +242,4 @@ class _Marker extends StatelessWidget {
       ),
     };
   }
-}
-
-final class ArkExitStepsCopy {
-  final String exitStepDoneSemantics;
-  final String exitStepCurrentSemantics;
-  final String exitStepUpcomingSemantics;
-
-  const ArkExitStepsCopy({
-    required this.exitStepDoneSemantics,
-    required this.exitStepCurrentSemantics,
-    required this.exitStepUpcomingSemantics,
-  });
 }

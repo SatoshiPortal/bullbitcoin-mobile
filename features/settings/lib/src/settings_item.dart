@@ -1,6 +1,7 @@
 import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
 import 'package:primitives/primitives.dart';
+import 'package:ark_pages/ark_pages.dart' show arkLocalizationsForLanguage;
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:settings/src/l10n.dart';
@@ -21,8 +22,7 @@ import 'package:silent/silent.dart';
 import 'package:silent/localizations.dart';
 import 'package:swap_feature/swap_feature.dart' show SwapNavigation;
 import 'package:transactions/routes.dart';
-import 'package:settings/generated/l10n/settings_localizations.dart';
-import 'package:settings/generated/l10n/settings_localizations_en.dart';
+import 'package:settings_pages/settings_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

@@ -2,7 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 
 typedef CoinSelectionRowData = ({
   ({String txId, int vout}) id,
-  String amount,
+  String? amount,
   String? fiat,
   String address,
   String? addressType,
@@ -24,7 +24,9 @@ typedef CoinSelectionCopy = ({
 
 /// Presents a selection controlled by the calling feature.
 class CoinSelectionContent extends StatelessWidget {
-  final String total;
+  static const hiddenAmount = '••••••';
+
+  final String? total;
   final String? totalFiat;
   final List<CoinSelectionRowData> coins;
   final CoinSelectionCopy copy;
@@ -33,7 +35,7 @@ class CoinSelectionContent extends StatelessWidget {
   final bool showInsufficient;
 
   /// Renders the displayed address, including any accessible actions it offers.
-  final Widget Function(String address, TextStyle style, Color color)
+  final Widget Function(String address, TextStyle style, Color color)?
   addressBuilder;
 
   const CoinSelectionContent({
@@ -44,7 +46,7 @@ class CoinSelectionContent extends StatelessWidget {
     required this.copy,
     required this.onDone,
     required this.onClose,
-    required this.addressBuilder,
+    this.addressBuilder,
     required this.showInsufficient,
   });
 
@@ -81,7 +83,7 @@ class CoinSelectionContent extends StatelessWidget {
           ),
           const Gap(32),
           BullText(
-            total,
+            total ?? hiddenAmount,
             style: type.headline.copyWith(color: colors.secondary),
           ),
           if (totalFiat != null) ...[
@@ -123,7 +125,9 @@ class CoinSelectionContent extends StatelessWidget {
                     Semantics(
                       key: ValueKey(coin.id),
                       container: true,
-                      label: '$amount, ${coin.address}',
+                      label: amount == null
+                          ? coin.address
+                          : '$amount, ${coin.address}',
                       checked: coin.selected,
                       button: true,
                       onTap: coin.onToggle,
@@ -136,7 +140,12 @@ class CoinSelectionContent extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                BullText(amount, style: type.headline),
+                                Expanded(
+                                  child: BullText(
+                                    amount ?? hiddenAmount,
+                                    style: type.headline,
+                                  ),
+                                ),
                                 BullCheckbox(
                                   checked: coin.selected,
                                   onChanged: null,
@@ -162,11 +171,13 @@ class CoinSelectionContent extends StatelessWidget {
                         BullText(copy.address, style: type.caption),
                         const Gap(4),
                         Expanded(
-                          child: addressBuilder(
-                            coin.address,
-                            type.label,
-                            colors.onSurface,
-                          ),
+                          child:
+                              addressBuilder?.call(
+                                coin.address,
+                                type.label,
+                                colors.onSurface,
+                              ) ??
+                              BullText(coin.address, style: type.label),
                         ),
                         if (addressType != null) ...[
                           const Gap(8),

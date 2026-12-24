@@ -49,7 +49,8 @@ surfacing dead route definitions.
 | `name` | The resolved `name:` argument, `null` when the constructor declares none (Ark host routes) or for shells. |
 | `path` | The **full** path the entry is reachable at. A constructor that writes a relative segment (`path: 'logs'`) is recorded as `/settings/logs`. |
 | `source` | `file:line` of the constructor. Matching uses `name`/`path` (routes) or the cited line, then file order (shells). The check requires the cited **file** to exist and to declare the record's constructor; the line is advisory — when it has drifted, the check prints a warning naming the constructor's current line instead of failing, so moving code above a constructor never forces a manifest edit. |
-| `status` | `covered` (a screen with a frame or linked preview), `placeholder` (an entry not yet presented, such as a flow shell), `excluded` (cannot be presented; a `note` is then required). |
+| `status` | `covered` (a screen with a frame or linked preview), `placeholder` (an unframed screen), `shell` (a pathless structural container), `excluded` (cannot be presented; a `note` is then required). |
+| `primaryChild` | For `shell` records only: the stable ID of a representative covered screen with a path. |
 | `note` | The limits of a preview, why an entry is a placeholder or excluded, or what a shell hosts. |
 
 Entries are ordered by `flow` (in the order above), then by `path`; shells in
@@ -116,10 +117,7 @@ them, and the guard neither knows nor checks them:
 - **Overlays** — `BullBottomSheet.show`, `BullDialog` and `showDialog`; 75
   call sites, none addressable.
 
-Routes that *are* listed but marked `excluded` or `placeholder` because a
-viewer could not frame them:
-
-- **Flow shells and host-dependent routes** — some exchange flow routes and the host-supplied support chat are listed as `placeholder` with the reason.
+Structural `ShellRoute` containers are listed with status `shell`, not as unframed screens. Their `primaryChild` identifies a representative covered screen; the container itself has no frame.
 
 The atlas covers the native `/settings/exchange-security` screen and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`, and `/ledger-*` and `/bitbox-*` with fixture observations of the signer pages.
 

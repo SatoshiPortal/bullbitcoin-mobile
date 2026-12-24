@@ -1,17 +1,14 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/access_localizations.dart';
+
 enum PinEntryStep { choose, confirm }
 
 /// The two PIN entry steps share the same layout and keypad.
 class PinEntryPage extends StatelessWidget {
   final PinEntryStep step;
-  final String title;
-  final String? prompt;
-  final String? description;
-  final String? errorMessage;
-  final String submitLabel;
-  final String scrambleHint;
+  final bool showMismatch;
 
   /// The caller owns the PIN field, including what it draws when revealed.
   /// No PIN value is passed to this page.
@@ -24,12 +21,7 @@ class PinEntryPage extends StatelessWidget {
   const PinEntryPage({
     super.key,
     required this.step,
-    required this.title,
-    this.prompt,
-    this.description,
-    this.errorMessage,
-    required this.submitLabel,
-    required this.scrambleHint,
+    this.showMismatch = false,
     required this.pinField,
     required this.onBack,
     required this.onDigit,
@@ -39,15 +31,21 @@ class PinEntryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final prompt = this.prompt;
-    final description = this.description;
-    final error = errorMessage;
+    final loc = AccessLocalizations.of(context);
+    final choosing = step == PinEntryStep.choose;
+    final prompt = choosing ? null : loc.pinCodeConfirmTitle;
+    final description = choosing ? loc.pinCodeCreateDescription : null;
+    final submitLabel = choosing ? loc.pinCodeContinue : loc.pinCodeConfirm;
+    final error = showMismatch ? loc.pinCodeMismatchError : null;
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(onBack: onBack, title: title),
+        flexibleSpace: BullTopBar(
+          onBack: onBack,
+          title: loc.pinCodeCreateButton,
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -119,7 +117,7 @@ class PinEntryPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
               child: BullPinPad(
-                scrambleHint: scrambleHint,
+                scrambleHint: loc.pinCodeScrambleKeypadHint,
                 onDigit: onDigit,
                 onBackspace: onBackspace,
               ),

@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:swap_pages/swap_pages.dart' show SwapConfirmPage;
+import 'package:swap_pages/swap_pages.dart'
+    show SwapConfirmPage, SwapLocalizations;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,10 @@ void main() {
       MaterialApp.router(
         theme: AppTheme.themeData(AppThemeType.dark),
         locale: const Locale('en'),
-        localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...BullUiLocalizations.localizationsDelegates,
+        ],
         builder: (_, child) => MediaQuery(
           data: MediaQueryData(
             size: tester.view.physicalSize / tester.view.devicePixelRatio,

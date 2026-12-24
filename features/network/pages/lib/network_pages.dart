@@ -1,51 +1,64 @@
 /// Presentational pages and shared copy.
 library;
 
+export 'generated/l10n/network_localizations.dart';
+export 'src/electrum_add_server_sheet.dart' show ElectrumAddServerSheet;
 export 'src/electrum_advanced_sheet.dart'
-    show
-        ElectrumAdvancedCopy,
-        ElectrumAdvancedDraft,
-        ElectrumAdvancedFieldCopy,
-        ElectrumAdvancedSheet;
+    show ElectrumAdvancedDraft, ElectrumAdvancedSheet;
+export 'src/mempool_add_server_sheet.dart'
+    show MempoolAddServerSheet, MempoolServerInputError;
+export 'src/network_server_feedback.dart'
+    show confirmElectrumServerDeletion, confirmMempoolServerDeletion;
 export 'src/network_server_sheet.dart'
     show
-        ElectrumEncryptionDraft,
         NetworkOnionHint,
         NetworkServerEncryptionOption,
-        NetworkServerFailureNotice,
-        NetworkServerForm,
         NetworkServerHelp,
         NetworkServerIntroduction,
-        NetworkServerSheetHeader,
         NetworkServerSubmitButton,
         NetworkServerUrlField,
-        showNetworkServerSheet,
-        updateElectrumEncryption;
+        showNetworkServerSheet;
 export 'src/network_settings_page.dart'
     show
         ElectrumServerListContent,
         MempoolServerListContent,
         NetworkAddServerButton,
+        NetworkChain,
         NetworkServerBody,
         NetworkServerBottomBar,
+        NetworkServerFamily,
         NetworkServerStatus,
         NetworkServerTile,
         NetworkServerTileData,
         NetworkSettingsPage,
+        ServiceAvailability,
         ServiceIndicator,
         ServiceStatusBody,
         ServiceStatusItemData,
+        ServiceStatusKind,
+        ServiceStatusPage,
         ServiceStatusRow;
 export 'src/tor_settings_page.dart'
     show
-        TorConnectionStatus,
-        TorPortInputSheet,
-        TorProxySheet,
-        TorRowData,
-        TorSettingsContent,
-        TorSettingsPage,
         TorSettingsSheet,
+        TorProxyPort,
+        TorPortInputSheet,
+        TorSettingsPage,
+        TorSettingsContent,
+        TorStatusVisual,
+        TorStatusReason,
+        TorStatusRoute,
+        TorStatusEmbeddedRoute,
+        TorStatusOrbotRoute,
+        TorStatusAttemptedRoute,
+        TorStatusKeptRoute,
+        TorProxyAttemptState,
+        TorProxyAttempt,
+        TorStatusAction,
         TorStatusActionData,
         TorStatusData,
+        TorConnectionStatus,
+        TorTransportChoice,
         TorTransportSheet,
+        TorProxySheet,
         showTorSettingsSheet;

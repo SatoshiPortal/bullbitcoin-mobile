@@ -3,21 +3,17 @@ import 'package:bull_ui/bull_ui.dart' show BullCarousel, BullInfoCard;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
-import 'package:overview_pages/overview_pages.dart' show HomeWarningDestination;
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, OverviewLocalizations;
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../../support/overview_home_harness.dart';
 
 const _copy = (
-  bitcoinDown: 'Bitcoin unavailable',
-  liquidDown: 'Liquid unavailable',
-  bothDown: 'Both unavailable',
-  electrumAction: 'Electrum settings',
   tor: (title: 'Tor unavailable', description: 'Tor settings'),
   swap: (title: 'Swap unavailable', description: 'Swap settings'),
   balancesMayBeStale: 'Balances may be stale',
-  loadFailed: 'Load failed',
   cannotDeleteDefaultWallet: 'Default wallet',
   cannotDeleteWithOngoingSwaps: 'Ongoing swaps',
   walletNotFound: 'Wallet not found',
@@ -46,6 +42,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: const [OverviewLocalizations.delegate],
         home: Scaffold(
           body: ValueListenableBuilder<OverviewHomeState>(
             valueListenable: h.controller,
@@ -61,7 +58,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Bitcoin unavailable'), findsOneWidget);
+    expect(find.text('Bitcoin server unavailable'), findsOneWidget);
     final warningsBefore = h.controller.current.networkWarnings;
     final card = tester.widget<BullInfoCard>(find.byType(BullInfoCard).first);
     card.onTap?.call();
@@ -69,7 +66,7 @@ void main() {
     await tester.pump();
     expect(destinations, [HomeWarningDestination.electrum]);
     expect(h.controller.current.networkWarnings, warningsBefore);
-    expect(find.text('Bitcoin unavailable'), findsOneWidget);
+    expect(find.text('Bitcoin server unavailable'), findsOneWidget);
     expect(
       tester.widget<BullCarousel>(find.byType(BullCarousel)).children,
       hasLength(1),

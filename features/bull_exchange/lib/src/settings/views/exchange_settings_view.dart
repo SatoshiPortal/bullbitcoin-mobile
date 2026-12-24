@@ -59,16 +59,9 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
   Future<void> _confirmSignOut(ExchangeAccess access) async {
     if (_confirming) return;
     final bloc = context.read<ExchangeAccessSettingsBloc>();
-    final loc = context.loc;
     _confirming = true;
     try {
-      final confirmed = await ExchangeDisableSheet.show(
-        context,
-        title: loc.exchangeAccessDisableTitle,
-        message: loc.exchangeAccessDisableBody,
-        cancel: loc.cancel,
-        turnOff: loc.exchangeAccessDisableConfirm,
-      );
+      final confirmed = await ExchangeDisableSheet.showTurnOff(context);
       // The sheet may have been open during session invalidation. Do not
       // apply an old confirmation to a different session or access state.
       if (confirmed == true &&
@@ -200,9 +193,6 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         };
 
         return ExchangeSettingsPage(
-          title: loc.exchangeSettingsTitle,
-          switchTitle: loc.exchangeAccessSettingsLabel,
-          switchSubtitle: loc.exchangeAccessSettingsOnHint,
           enabled: access.isEnabled,
           onChanged: canChange
               ? (value) {

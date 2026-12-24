@@ -21,10 +21,6 @@ const _torDown = WalletWarning(
 );
 
 HomeWarningsCopy _copy(BuildContext context) => (
-  bitcoinDown: context.loc.walletWarningElectrumBitcoinDown,
-  liquidDown: context.loc.walletWarningElectrumLiquidDown,
-  bothDown: context.loc.walletWarningElectrumBothDown,
-  electrumAction: context.loc.walletWarningElectrumAction,
   tor: (
     title: context.loc.torSettingsExternalProxyUnavailable,
     description: context.loc.torSettingsExternalProxyUnavailableDescription,
@@ -34,7 +30,6 @@ HomeWarningsCopy _copy(BuildContext context) => (
     description: context.loc.walletWarningSwapServerAction,
   ),
   balancesMayBeStale: context.loc.walletBalancesMayBeStale,
-  loadFailed: context.loc.walletLoadFailed,
   cannotDeleteDefaultWallet: context.loc.walletDeletionErrorDefaultWallet,
   cannotDeleteWithOngoingSwaps: context.loc.walletDeletionErrorOngoingSwaps,
   walletNotFound: context.loc.walletDeletionErrorWalletNotFound,

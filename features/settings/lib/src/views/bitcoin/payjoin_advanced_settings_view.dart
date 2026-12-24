@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:settings_pages/settings_pages.dart' show PayjoinAdvancedPage;
-import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,15 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// in sats, the expiry in minutes (stored in seconds).
 ///
 /// Fields auto-save with a debounce (no Save button, matching the autoswap
-/// settings screen — and so typing `86400` doesn't persist `86`, `864` and
-/// `8640` as transiently live settings on the way). They are seeded from the
-/// persisted value exactly once in [initState] — deliberately NOT re-synced
-/// from [SettingsCubit] on every rebuild, so navigating away and back can
-/// never reset a custom value the user already typed. Note the controller +
-/// `value:` mirror handed to [BullInputText]: its didUpdateWidget resyncs the
-/// text when `value` diverges from the controller, so `value` must always be
-/// read from the controller itself at build time — never from a stale
-/// snapshot.
+/// settings screen) so intermediate edits are not persisted.
 class PayjoinAdvancedSettingsView extends StatefulWidget {
   const PayjoinAdvancedSettingsView({super.key});
 
@@ -40,14 +31,12 @@ class _PayjoinAdvancedSettingsViewState
   static final _maximumExpireMinutes =
       PayjoinPolicy.maximumSessionLifetime.inMinutes;
 
-  late String _minAmountText;
-  late String _expireText;
+  late final int _initialMinimum;
+  late final int _initialExpiry;
   Timer? _minAmountDebounce;
   Timer? _expireDebounce;
   int? _pendingMinAmount;
   int? _pendingExpireAfterSec;
-  String? _minAmountError;
-  String? _expireError;
   late final SettingsCubit _settingsCubit;
 
   @override
@@ -55,12 +44,11 @@ class _PayjoinAdvancedSettingsViewState
     super.initState();
     _settingsCubit = context.read<SettingsCubit>();
     final settings = _settingsCubit.state;
-    _minAmountText = settings.payjoinMinAmountSat.toString();
+    _initialMinimum = settings.payjoinMinAmountSat;
     // Rounded: the previous screen took seconds, so a stored value is not
     // always a whole number of minutes.
-    _expireText = (settings.payjoinExpireAfterSec / Duration.secondsPerMinute)
-        .round()
-        .toString();
+    _initialExpiry =
+        (settings.payjoinExpireAfterSec / Duration.secondsPerMinute).round();
   }
 
   @override
@@ -78,58 +66,21 @@ class _PayjoinAdvancedSettingsViewState
     super.dispose();
   }
 
-  void _onMinAmountChanged(String value) {
-    _minAmountText = value;
+  void _onMinAmountChanged(int? amountSat) {
     _minAmountDebounce?.cancel();
-    _pendingMinAmount = null;
-    // An empty field is "still typing", not an invalid value: clear any
-    // error and don't persist anything.
-    if (value.isEmpty) {
-      setState(() => _minAmountError = null);
-      return;
-    }
-    final amountSat = int.tryParse(value);
-    if (amountSat == null ||
-        amountSat < PayjoinPolicy.minimumAllowedAmount.value.toInt() ||
-        amountSat > PayjoinPolicy.maximumAllowedAmount.value.toInt()) {
-      setState(
-        () => _minAmountError = context.loc.settingsPayjoinMinAmountRangeError(
-          PayjoinPolicy.minimumAllowedAmount.value.toInt(),
-          PayjoinPolicy.maximumAllowedAmount.value.toInt(),
-        ),
-      );
-      return;
-    }
-    setState(() => _minAmountError = null);
     _pendingMinAmount = amountSat;
+    if (amountSat == null) return;
     _minAmountDebounce = Timer(_debounceDuration, () {
       _pendingMinAmount = null;
       _settingsCubit.setPayjoinMinAmount(amountSat);
     });
   }
 
-  void _onExpireChanged(String value) {
-    _expireText = value;
+  void _onExpireChanged(int? expireMinutes) {
     _expireDebounce?.cancel();
     _pendingExpireAfterSec = null;
-    if (value.isEmpty) {
-      setState(() => _expireError = null);
-      return;
-    }
-    final expireMinutes = int.tryParse(value);
-    if (expireMinutes == null ||
-        expireMinutes < _minimumExpireMinutes ||
-        expireMinutes > _maximumExpireMinutes) {
-      setState(
-        () => _expireError = context.loc.settingsPayjoinExpireMinutesRangeError(
-          _minimumExpireMinutes,
-          _maximumExpireMinutes,
-        ),
-      );
-      return;
-    }
+    if (expireMinutes == null) return;
     final expireAfterSec = expireMinutes * Duration.secondsPerMinute;
-    setState(() => _expireError = null);
     _pendingExpireAfterSec = expireAfterSec;
     _expireDebounce = Timer(_debounceDuration, () {
       _pendingExpireAfterSec = null;
@@ -138,36 +89,26 @@ class _PayjoinAdvancedSettingsViewState
   }
 
   @override
-  Widget build(BuildContext context) {
-    final loc = context.loc;
-    return PayjoinAdvancedPage(
-      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
-          ? () => Navigator.maybePop(context)
-          : null,
-      title: loc.settingsPayjoinAdvancedTitle,
-      doneLabel: loc.doneButton,
-      minimum: (
-        title: loc.settingsPayjoinMinAmountTitle,
-        description: loc.settingsPayjoinMinAmountDescription,
-        value: _minAmountText,
-        suffix: loc.settingsPayjoinSatsUnit,
-        error: _minAmountError,
-        onChanged: _onMinAmountChanged,
-      ),
-      expiry: (
-        title: loc.settingsPayjoinExpireTitle,
-        description: loc.settingsPayjoinExpireMinutesDescription,
-        value: _expireText,
-        suffix: loc.settingsPayjoinMinutesUnit,
-        error: _expireError,
-        onChanged: _onExpireChanged,
-      ),
-      serversTitle: loc.settingsPayjoinServersTitle,
-      // Authority keeps a non-default port; the path follows when a server has one.
-      servers: [
-        for (final server in PayjoinConstants.serverUrls)
-          '${server.authority}${server.path == '/' ? '' : server.path}',
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PayjoinAdvancedPage(
+    onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+        ? () => Navigator.maybePop(context)
+        : null,
+    minimumInput: (
+      initial: _initialMinimum,
+      min: PayjoinPolicy.minimumAllowedAmount.value.toInt(),
+      max: PayjoinPolicy.maximumAllowedAmount.value.toInt(),
+      onValue: _onMinAmountChanged,
+    ),
+    expiryInput: (
+      initial: _initialExpiry,
+      min: _minimumExpireMinutes,
+      max: _maximumExpireMinutes,
+      onValue: _onExpireChanged,
+    ),
+    // Authority keeps a non-default port; the path follows when a server has one.
+    servers: [
+      for (final server in PayjoinConstants.serverUrls)
+        '${server.authority}${server.path == '/' ? '' : server.path}',
+    ],
+  );
 }

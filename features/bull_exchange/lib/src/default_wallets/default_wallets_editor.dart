@@ -148,9 +148,7 @@ class _EditorContent extends StatelessWidget {
     final builder = footerBuilder;
     return ExchangeDefaultWalletsEditor(
       padding: padding ?? _defaultPadding,
-      description: (showDescription ?? true)
-          ? context.loc.exchangeBitcoinWalletsDescription
-          : null,
+      showDescription: showDescription ?? true,
       rows: [
         for (final type in const [
           BtcNetwork.bitcoin,

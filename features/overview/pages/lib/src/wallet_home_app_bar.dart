@@ -2,8 +2,10 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/overview_localizations.dart';
+
 class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String settingsTooltip;
+  final String? settingsTooltip;
   final VoidCallback onOpenSettings;
   final ({String label, VoidCallback onActivated})? logoActivation;
   final ValueChanged<int>? onLogoRemainingTaps;
@@ -11,7 +13,7 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   const WalletHomeAppBar({
     super.key,
-    required this.settingsTooltip,
+    this.settingsTooltip,
     required this.onOpenSettings,
     this.logoActivation,
     this.onLogoRemainingTaps,
@@ -61,7 +63,9 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       actionsPadding: const EdgeInsets.only(right: 8),
       actions: [
         IconButton(
-          tooltip: settingsTooltip,
+          tooltip:
+              settingsTooltip ??
+              OverviewLocalizations.of(context).settingsScreenTitle,
           onPressed: onOpenSettings,
           iconSize: 24,
           color: colors.onPrimary,

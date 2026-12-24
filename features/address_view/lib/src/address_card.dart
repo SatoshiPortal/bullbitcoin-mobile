@@ -29,7 +29,7 @@ class AddressCard extends StatelessWidget {
     usageLabel: isUsed
         ? context.loc.addressCardUsedLabel
         : context.loc.addressCardUnusedLabel,
-    indexLabel: '${context.loc.addressCardIndexLabel}$index',
+    indexLabel: AddressDetailCard.localizedIndex(context, index),
     balanceLabel: context.loc.addressCardBalanceLabel,
     address: AddressViewer(
       address,

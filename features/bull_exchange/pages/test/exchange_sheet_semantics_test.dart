@@ -1,6 +1,9 @@
 import 'package:bull_ui/testing.dart';
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAccountDeletionSheet, ExchangeDeletionRequestedSheet;
+    show
+        ExchangeAccountDeletionSheet,
+        ExchangeDeletionRequestedSheet,
+        ExchangeLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,25 +12,10 @@ void main() {
   const confirmationTitle = 'Delete Account';
 
   for (final (title, sheet) in [
-    (
-      deletionTitle,
-      ExchangeDeletionRequestedSheet(
-        title: deletionTitle,
-        description: 'The request is pending.',
-        closeLabel: 'Close',
-        onClose: () {},
-      ),
-    ),
+    (deletionTitle, ExchangeDeletionRequestedSheet(onClose: () {})),
     (
       confirmationTitle,
-      ExchangeAccountDeletionSheet(
-        title: confirmationTitle,
-        description: 'Confirm your request for account deletion.',
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Delete',
-        onCancel: () {},
-        onConfirm: () {},
-      ),
+      ExchangeAccountDeletionSheet(onCancel: () {}, onConfirm: () {}),
     ),
   ]) {
     testWidgets('$title names its sheet route as a heading', (tester) async {
@@ -35,6 +23,7 @@ void main() {
       try {
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: const [ExchangeLocalizations.delegate],
             theme: testBullThemeData(Brightness.light),
             home: Scaffold(body: sheet),
           ),

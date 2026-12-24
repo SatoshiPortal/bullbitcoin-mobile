@@ -1,18 +1,16 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart';
-import 'package:exchange_pages/exchange_pages.dart' show ExchangeDisableSheet;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAccountOverviewPage, ExchangeDisableSheet;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart' show Icon, Icons, Navigator;
+import 'package:material_ui/material_ui.dart';
 
 import '../../exchange_l10n.dart';
-import '../domain/entities/account_info.dart';
 import '../presentation/account_info_cubit.dart';
-import '../presentation/account_info_state.dart';
 import '../presentation/exchange_access_settings_bloc.dart';
 import '../presentation/exchange_access_settings_machine.dart';
 import '../presentation/exchange_settings_copy.dart';
-import 'account_info_view.dart' show exchangeVerificationTone;
+import 'account_info_view.dart' show exchangeVerification;
 import 'exchange_settings_view.dart'
     show exchangeSettingsIconOf, openExchangeSettingsItem;
 
@@ -102,6 +100,8 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
     final loc = context.loc;
     final access = context.watch<ExchangeAccessSettingsBloc>().state;
     final busy = access is AccessSettingsWorking;
+    final account = context.watch<AccountInfoCubit>().state;
+    final info = account.accountInfo;
     final logOutFailed =
         access is AccessSettingsFailed &&
         access.attempt == ExchangeAccessAttempt.signOut;
@@ -113,143 +113,35 @@ class _ExchangeAccountViewState extends State<ExchangeAccountView> {
           next is AccessSettingsSucceeded &&
           next.attempt == ExchangeAccessAttempt.signOut,
       listener: (_, _) => widget.onLoggedOut(),
-      child: BullPageShell(
-        title: context.kitLoc.exchangeAccountTitle,
-        onBack: () => Navigator.of(context).pop(),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Profile(
-              state: context.watch<AccountInfoCubit>().state,
-              onTap: busy
-                  ? null
-                  : () => unawaited(_open(ExchangeSettingsItem.information)),
-            ),
-            const Gap(BullSpacing.xs),
-            BullListGroup(
-              children: [
-                for (final item in ExchangeAccountView.items)
-                  // The settings hub's row: standard density.
-                  BullListRow(
-                    icon: exchangeSettingsIconOf(item),
-                    title: item.title(loc),
-                    showChevron: true,
-                    onTap: busy ? null : () => unawaited(_open(item)),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        footer: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (logOutFailed) ...[
-              Text(
-                loc.settingsErrorSavingSetting,
-                textAlign: TextAlign.center,
-                style: context.bullType.caption.copyWith(
-                  color: context.bull.error,
-                ),
+      child: ExchangeAccountOverviewPage(
+        info: info == null
+            ? null
+            : (
+                userNumber: info.userNumber.toString(),
+                verification: exchangeVerification(info.verificationLevel),
+                email: info.email,
+                firstName: info.firstName,
+                lastName: info.lastName,
               ),
-              const Gap(BullSpacing.xs),
-            ],
-            BullTextLink(
-              text: loc.exchangeLogOut,
-              bold: true,
-              textAlign: TextAlign.center,
-              onTap: () {
-                if (!busy) unawaited(_confirmLogOut());
-              },
+        loading: account.isLoading,
+        logOutFailed: logOutFailed,
+        onBack: () => Navigator.of(context).pop(),
+        onProfile: busy
+            ? null
+            : () => unawaited(_open(ExchangeSettingsItem.information)),
+        onLogOut: () {
+          if (!busy) unawaited(_confirmLogOut());
+        },
+        rows: [
+          for (final item in ExchangeAccountView.items)
+            (
+              icon: exchangeSettingsIconOf(item),
+              label: item.title(loc),
+              subtitle: null,
+              onTap: busy ? null : () => unawaited(_open(item)),
             ),
-          ],
-        ),
+        ],
       ),
-    );
-  }
-}
-
-/// The signed-in person: name, user number and verification, opening
-/// Account information.
-class _Profile extends StatelessWidget {
-  final AccountInfoState state;
-  final VoidCallback? onTap;
-
-  const _Profile({required this.state, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    final avatar = Container(
-      width: BullSizes.touchTarget,
-      height: BullSizes.touchTarget,
-      color: colors.surfaceContainer,
-      alignment: Alignment.center,
-      child: Icon(Icons.person_outline, color: colors.text),
-    );
-    final info = state.accountInfo;
-    if (info == null && state.isLoading) {
-      return Semantics(
-        label: context.loc.detailsLoading,
-        liveRegion: true,
-        child: ExcludeSemantics(
-          child: SizedBox(
-            height: BullSizes.rowTall,
-            child: Row(
-              children: [
-                avatar,
-                const Gap(BullSpacing.sm + BullSpacing.xs),
-                const Expanded(child: BullShimmerLine(height: 16, width: 160)),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    final name = info == null
-        ? context.loc.exchangeAccountInfoTitle
-        : '${info.firstName} ${info.lastName}'.trim();
-    return BullListRow(
-      leading: avatar,
-      title: name.isEmpty ? context.loc.exchangeAccountInfoTitle : name,
-      subtitle: info == null
-          ? null
-          : context.loc.exchangeAccountUserNumber(info.userNumber.toString()),
-      density: BullListRowDensity.tall,
-      trailing: info == null ? null : _VerificationPill(info.verificationLevel),
-      showChevron: true,
-      onTap: onTap,
-    );
-  }
-}
-
-class _VerificationPill extends StatelessWidget {
-  final VerificationLevel level;
-
-  const _VerificationPill(this.level);
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = context.loc;
-    final colors = context.bull;
-    final label = switch (level) {
-      VerificationLevel.identityVerified => loc.exchangeAccountVerified,
-      VerificationLevel.light => loc.exchangeKycLevelLight,
-      VerificationLevel.limited => loc.exchangeKycLevelLimited,
-      VerificationLevel.notVerified =>
-        loc.exchangeAccountInfoVerificationNotVerified,
-    };
-    final tone = exchangeVerificationTone(level);
-    final background = switch (tone) {
-      BullStatusTone.success => colors.successContainer,
-      BullStatusTone.warning => colors.warningContainer,
-      BullStatusTone.error => colors.errorContainer,
-      BullStatusTone.neutral => colors.surfaceContainer,
-    };
-    return BullBadge(
-      label: label,
-      uppercase: true,
-      background: background,
-      foreground: tone.textColor(context),
     );
   }
 }

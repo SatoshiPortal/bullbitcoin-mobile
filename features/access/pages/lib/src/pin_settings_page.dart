@@ -1,15 +1,13 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/access_localizations.dart';
+
 /// The PIN management page, with actions resolved by the caller.
 class PinSettingsPage extends StatelessWidget {
-  final String title;
-  final String heading;
-  final String description;
-  final String editLabel;
-  final String removeLabel;
-  final String backupLabel;
   final String? backupWarning;
+  final bool backupRequired;
+  final bool isPinSet;
   final VoidCallback onBack;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
@@ -17,13 +15,9 @@ class PinSettingsPage extends StatelessWidget {
 
   const PinSettingsPage({
     super.key,
-    required this.title,
-    required this.heading,
-    required this.description,
-    required this.editLabel,
-    required this.removeLabel,
-    required this.backupLabel,
     this.backupWarning,
+    this.backupRequired = false,
+    required this.isPinSet,
     required this.onBack,
     required this.onEdit,
     required this.onRemove,
@@ -32,14 +26,23 @@ class PinSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warning = backupWarning;
+    final loc = AccessLocalizations.of(context);
+    final editLabel = isPinSet
+        ? loc.pinCodeChangeButton
+        : loc.pinCodeCreateButton;
+    final warning =
+        backupWarning ??
+        (backupRequired ? loc.pinCodeBackupRequiredWarning : null);
     final colors = context.bull;
     final type = context.bullType;
     return BullScaffold(
       appBar: AppBar(
         forceMaterialTransparency: true,
         automaticallyImplyLeading: false,
-        flexibleSpace: BullTopBar(onBack: onBack, title: title),
+        flexibleSpace: BullTopBar(
+          onBack: onBack,
+          title: loc.pinCodeSecurityPinTitle,
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -55,13 +58,13 @@ class PinSettingsPage extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      heading,
+                      loc.pinCodeManageTitle,
                       style: type.pageTitle.copyWith(color: colors.onSurface),
                     ),
                   ),
                   const Gap(BullSpacing.xs),
                   Text(
-                    description,
+                    loc.pinCodeCreateDescription,
                     style: type.body.copyWith(color: colors.textMuted),
                   ),
                   if (warning != null) ...[
@@ -83,7 +86,7 @@ class PinSettingsPage extends StatelessWidget {
                 children: [
                   if (warning != null) ...[
                     BullButton.primary(
-                      label: backupLabel,
+                      label: loc.backupSettingsStartBackup,
                       uppercase: true,
                       onPressed: onBackUp,
                     ),
@@ -97,7 +100,7 @@ class PinSettingsPage extends StatelessWidget {
                   if (onRemove != null) ...[
                     const Gap(BullSpacing.sm),
                     BullButton.primary(
-                      label: removeLabel,
+                      label: loc.pinCodeRemoveButton,
                       uppercase: true,
                       onPressed: onRemove,
                     ),

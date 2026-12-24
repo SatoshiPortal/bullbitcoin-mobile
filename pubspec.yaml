@@ -124,6 +124,9 @@ dependencies:
   fees_pages: any
   label_editor_pages: any
   overview_pages: any
+  signers_pages: any
+  shortcuts_pages: any
+  settings_pages: any
   scanning_pages: any
   send_pages: any
   silent_pages: any
@@ -132,6 +135,7 @@ dependencies:
   wallet_import_pages: any
   send:
   all_seed_view:
+  all_seed_view_pages: any
   bip85:
   access:
   startup:
@@ -144,6 +148,7 @@ dependencies:
   announcements:
   backups:
   coins:
+  coins_pages: any
   bitcoin_price:
   receive:
   receive_pages:
@@ -151,6 +156,7 @@ dependencies:
   label_editor:
   network:
   onboarding:
+  onboarding_pages: any
   mnemonic_entry:
   scanning:
   settings:
@@ -158,9 +164,11 @@ dependencies:
   silent:
   ark:
   bull_ark:
+  ark_pages: any
   fees:
   fees_feature:
   swap_feature:
+  swap_pages: any
   legacy_rescue:
   material_ui: ^1.11.0
   flutter:
@@ -224,15 +232,11 @@ dependencies:
   transactions:
 
 dev_dependencies:
-  all_seed_view_pages: any
   backups_pages: any
   btc_map_pages: any
-  coins_pages: any
   logs_pages: any
   network_pages: any
-  onboarding_pages: any
-  settings_pages: any
-  shortcuts_pages: any
+  recoverbull_pages: any
   physical_backup_verification:
   bbx_api:
   file_system:

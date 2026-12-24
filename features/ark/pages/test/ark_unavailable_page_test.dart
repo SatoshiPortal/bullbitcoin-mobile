@@ -1,5 +1,4 @@
-import 'package:ark_pages/ark_pages.dart'
-    show ArkUnavailableData, ArkUnavailablePage;
+import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -9,14 +8,11 @@ void main() {
     tester,
   ) async {
     var actions = 0;
-    await mountArk(
-      tester,
-      ArkUnavailablePage(
-        data: const ArkUnavailableData(title: 'Ark', message: 'No Ark runtime'),
-        onBack: () => actions++,
-      ),
+    await mountArk(tester, ArkUnavailablePage(onBack: () => actions++));
+    expect(
+      find.text('This Ark action is unavailable in this build.'),
+      findsOneWidget,
     );
-    expect(find.text('No Ark runtime'), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     expect(actions, 1);

@@ -1,53 +1,114 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:intl/intl.dart';
+
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+import 'ark_vtxos_page.dart';
+
+const _blocksPerDay = 144;
 
 final class ArkVtxoDetailsData {
-  final String amount;
-  final String headline;
-  final String? warning;
-  final String? note;
-  final bool noteWarning;
-  final bool canRenew;
+  final String id;
+  final String? anchor;
+  final BigInt sats;
+  final bool hidden;
   final ArkVtxoDetailTone tone;
-  final List<ArkVtxoDetailRowData> rows;
+  final ArkVtxoStateKind state;
+  final bool renewing;
+  final int expiryHeight;
+  final int? blocksLeft;
+  final int renewalThresholdBlocks;
+  final DateTime? createdAt;
+  final ArkVtxoWarningKind? warning;
+  final bool canRenew;
+
+  /// Opens the system share sheet for the VTXO id, or null when unavailable.
+  final VoidCallback? onShareId;
+
+  /// Opens the system share sheet for the anchor point, or null.
+  final VoidCallback? onShareAnchor;
+
+  /// Opens the anchor transaction in the explorer, or null when unsupported.
+  final VoidCallback? onAnchorExplorer;
 
   const ArkVtxoDetailsData({
-    required this.amount,
-    required this.headline,
-    required this.warning,
-    required this.note,
-    required this.noteWarning,
-    required this.canRenew,
+    required this.id,
+    required this.anchor,
+    required this.sats,
+    required this.hidden,
     required this.tone,
-    required this.rows,
-  });
-}
-
-final class ArkVtxoDetailsCopy {
-  final String vtxoDetails;
-  final String vtxosRenew;
-
-  const ArkVtxoDetailsCopy({
-    required this.vtxoDetails,
-    required this.vtxosRenew,
+    required this.state,
+    required this.renewing,
+    required this.expiryHeight,
+    required this.blocksLeft,
+    required this.renewalThresholdBlocks,
+    required this.createdAt,
+    required this.warning,
+    required this.canRenew,
+    this.onShareId,
+    this.onShareAnchor,
+    this.onAnchorExplorer,
   });
 }
 
 class ArkVtxoDetailsPage extends StatelessWidget {
   final ArkVtxoDetailsData data;
-  final ArkVtxoDetailsCopy copy;
   final VoidCallback onBack;
   final VoidCallback? onRenew;
 
   const ArkVtxoDetailsPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.onBack,
     required this.onRenew,
   });
 
+  String _short(String value) => value.length <= 20
+      ? value
+      : '${value.substring(0, 8)}…${value.substring(value.length - 6)}';
+
+  BullDetailsTableItem _row(
+    BuildContext context, {
+    required String label,
+    required String value,
+    String? copyValue,
+    String copiedMessage = '',
+    VoidCallback? onShare,
+    VoidCallback? onExplorer,
+  }) {
+    if (copyValue == null) {
+      return BullDetailsTableItem(label: label, displayValue: value);
+    }
+    final loc = arkLocalizationsOf(context);
+    return BullDetailsTableItem(
+      label: label,
+      displayWidget: BullTextLink(
+        text: value,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $value',
+        copyValue: copyValue,
+        copiedMessage: copiedMessage,
+        onLongPressHint: loc.arkCopy,
+        onTap: () => BullIdentifierSheet.show(
+          context,
+          title: label,
+          value: copyValue,
+          copyLabel: loc.arkCopy,
+          copiedMessage: copiedMessage,
+          shareLabel: onShare == null ? null : loc.arkDetailsShare,
+          onShare: onShare,
+          explorerLabel: onExplorer == null
+              ? null
+              : loc.arkDetailsViewInExplorer,
+          onExplorer: onExplorer,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final colors = context.bull;
     final statusColor = switch (data.tone) {
       ArkVtxoDetailTone.expired => colors.error,
@@ -56,10 +117,36 @@ class ArkVtxoDetailsPage extends StatelessWidget {
       ArkVtxoDetailTone.active => colors.text,
       ArkVtxoDetailTone.other => colors.textMuted,
     };
+    final blocks = data.blocksLeft;
+    final headline = switch (data.tone) {
+      ArkVtxoDetailTone.locked => loc.arkVtxosLocked,
+      ArkVtxoDetailTone.expiring => loc.arkVtxosExpiring,
+      ArkVtxoDetailTone.expired => loc.arkVtxosExpired,
+      ArkVtxoDetailTone.active when blocks != null => loc.arkVtxosExpiresIn(
+        arkVtxoAboutBlocks(loc, blocks),
+      ),
+      ArkVtxoDetailTone.active ||
+      ArkVtxoDetailTone.other => arkVtxoStateLabel(loc, data.state),
+    };
+    final note = switch (data.tone) {
+      _ when data.renewing => null,
+      ArkVtxoDetailTone.expiring => loc.arkVtxosRenewNoteDue(
+        data.renewalThresholdBlocks.toString(),
+      ),
+      ArkVtxoDetailTone.active => loc.vtxosRenewNote(
+        (data.renewalThresholdBlocks / _blocksPerDay).ceil().clamp(1, 365),
+      ),
+      ArkVtxoDetailTone.expired => loc.arkVtxosExpiredNote,
+      ArkVtxoDetailTone.locked => loc.arkVtxosLockedNote,
+      ArkVtxoDetailTone.other => null,
+    };
+    final noteWarning =
+        data.tone == ArkVtxoDetailTone.expiring ||
+        data.tone == ArkVtxoDetailTone.expired;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullTopBar(title: copy.vtxoDetails, onBack: onBack),
+        BullTopBar(title: loc.arkVtxoDetails, onBack: onBack),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -71,7 +158,8 @@ class ArkVtxoDetailsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (data.warning case final message?) ...[
+                if (arkVtxoWarningLabel(loc, data.warning)
+                    case final message?) ...[
                   BullText(
                     message,
                     role: BullTextRole.label,
@@ -79,55 +167,78 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                   ),
                   const Gap(BullSpacing.sm),
                 ],
-
                 const Gap(BullSpacing.sm),
-                BullText(data.amount, role: BullTextRole.display),
-                const Gap(BullSpacing.xxs),
                 BullText(
-                  data.headline,
-                  role: BullTextRole.body,
-                  color: statusColor,
+                  arkObservedSatsText(context, data.sats, hidden: data.hidden),
+                  role: BullTextRole.display,
                 ),
+                const Gap(BullSpacing.xxs),
+                BullText(headline, role: BullTextRole.body, color: statusColor),
                 const Gap(BullSpacing.lg),
                 BullDetailsTable(
                   framed: false,
                   items: [
-                    for (final row in data.rows)
-                      switch ((row.copyValue, row.copyLabel)) {
-                        (final String value, final String copyLabel) =>
-                          BullDetailsTableItem(
-                            label: row.label,
-                            displayWidget: BullTextLink(
-                              text: row.displayValue,
-                              textAlign: TextAlign.end,
-                              semanticsLabel:
-                                  '${row.label}: ${row.displayValue}',
-                              copyValue: value,
-                              copiedMessage: row.copiedMessage,
-                              onLongPressHint: copyLabel,
-                              onTap: () => BullIdentifierSheet.show(
-                                context,
-                                title: row.label,
-                                value: value,
-                                copyLabel: copyLabel,
-                                copiedMessage: row.copiedMessage,
-                                shareLabel: row.shareLabel,
-                                onShare: row.onShare,
-                                explorerLabel: row.explorerLabel,
-                                onExplorer: row.onExplorer,
-                              ),
-                            ),
-                          ),
-                        _ => BullDetailsTableItem(
-                          label: row.label,
-                          displayValue: row.displayValue,
+                    _row(
+                      context,
+                      label: loc.arkState,
+                      value: data.tone == ArkVtxoDetailTone.expired
+                          ? loc.arkVtxosExpired
+                          : data.renewing
+                          ? loc.arkLockedState
+                          : arkVtxoStateLabel(loc, data.state),
+                    ),
+                    _row(
+                      context,
+                      label: loc.arkVtxosExpires,
+                      value: loc.arkVtxosBlockHeight(
+                        data.expiryHeight.toString(),
+                      ),
+                    ),
+                    _row(
+                      context,
+                      label: loc.arkVtxosBlocksLeft,
+                      value: switch (blocks) {
+                        null => loc.arkUnknown,
+                        <= 0 => '0',
+                        final left => loc.arkVtxosBlocksLeftValue(
+                          left.toString(),
+                          arkVtxoAboutBlocks(loc, left),
                         ),
                       },
+                    ),
+                    if (data.createdAt case final created?)
+                      _row(
+                        context,
+                        label: loc.arkVtxoCreated,
+                        value: DateFormat.yMMMMd(
+                          Localizations.localeOf(context).toString(),
+                        ).add_jm().format(created.toLocal()),
+                      ),
+                    _row(
+                      context,
+                      label: loc.arkVtxosId,
+                      value: _short(data.id),
+                      copyValue: data.id,
+                      copiedMessage: loc.arkVtxosIdCopied,
+                      onShare: data.onShareId,
+                    ),
+                    _row(
+                      context,
+                      label: loc.arkVtxosAnchorPoint,
+                      value: switch (data.anchor) {
+                        final anchor? => _short(anchor),
+                        null => loc.arkUnknown,
+                      },
+                      copyValue: data.anchor,
+                      copiedMessage: loc.arkVtxosAnchorCopied,
+                      onShare: data.onShareAnchor,
+                      onExplorer: data.onAnchorExplorer,
+                    ),
                   ],
                 ),
-                if (data.note case final note?) ...[
+                if (note != null) ...[
                   const Gap(BullSpacing.md),
-                  if (data.noteWarning)
+                  if (noteWarning)
                     BullNotice(
                       body: note,
                       tone: data.tone == ArkVtxoDetailTone.expired
@@ -154,7 +265,7 @@ class ArkVtxoDetailsPage extends StatelessWidget {
               BullSpacing.md,
             ),
             child: BullButton.primary(
-              label: copy.vtxosRenew,
+              label: loc.arkVtxosRenew,
               uppercase: true,
               onPressed: onRenew,
             ),
@@ -165,27 +276,3 @@ class ArkVtxoDetailsPage extends StatelessWidget {
 }
 
 enum ArkVtxoDetailTone { active, expiring, expired, locked, other }
-
-final class ArkVtxoDetailRowData {
-  final String label;
-  final String displayValue;
-  final String? copyValue;
-  final String copiedMessage;
-  final String? copyLabel;
-  final String? shareLabel;
-  final VoidCallback? onShare;
-  final String? explorerLabel;
-  final VoidCallback? onExplorer;
-
-  const ArkVtxoDetailRowData({
-    required this.label,
-    required this.displayValue,
-    this.copyValue,
-    this.copiedMessage = '',
-    this.copyLabel,
-    this.shareLabel,
-    this.onShare,
-    this.explorerLabel,
-    this.onExplorer,
-  });
-}

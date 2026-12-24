@@ -15,9 +15,8 @@ final class SignerActionCopy {
   });
 }
 
-/// A missing action is not rendered. A supplied label with no callback can
-/// represent an unavailable action in the atlas.
-typedef SignerActionControl = ({String label, VoidCallback? onPressed});
+/// A missing action is not rendered.
+typedef SignerActionControl = ({String label, VoidCallback onPressed});
 
 /// How far the device operation has got, for the status row's dot.
 enum SignerActionStage { idle, busy, success, failure }
@@ -46,7 +45,7 @@ class SignerActionLayout extends StatelessWidget {
   final String? notice;
   final Widget? details;
   final SignerWalletTypeData? walletType;
-  final VoidCallback? onBack;
+  final VoidCallback onBack;
   final SignerActionControl? primary;
   final SignerActionControl? permissions;
   final SignerActionControl? help;
@@ -153,23 +152,11 @@ class SignerActionLayout extends StatelessWidget {
                 ],
                 if (help case final action?)
                   Center(
-                    child: action.onPressed == null
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: BullSpacing.sm,
-                            ),
-                            child: Text(
-                              action.label,
-                              style: type.body.copyWith(
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          )
-                        : BullTextLink(
-                            text: action.label,
-                            onTap: action.onPressed ?? () {},
-                            textAlign: TextAlign.center,
-                          ),
+                    child: BullTextLink(
+                      text: action.label,
+                      onTap: action.onPressed,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
               ],
             ),

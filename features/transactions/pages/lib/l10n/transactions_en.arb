@@ -1360,5 +1360,13 @@
   "amountHidden": "**",
   "@amountHidden": {
     "description": "Shared Bitcoin amount control."
+  },
+  "activityEmptyBuy": "Buy Bitcoin",
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  },
+  "transactionDetailsRetry": "Retry",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
   }
 }

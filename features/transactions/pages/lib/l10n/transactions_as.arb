@@ -288,5 +288,7 @@
   "activityReset": "ৰিছেট",
   "activityApply": "প্ৰয়োগ কৰক",
   "activityReceive": "গ্ৰহণ কৰক",
-  "activityExchangeRail": "এক্সচেঞ্জ"
+  "activityExchangeRail": "এক্সচেঞ্জ",
+  "activityEmptyBuy": "Bitcoin কিনক",
+  "transactionDetailsRetry": "পুনৰ চেষ্টা কৰক"
 }

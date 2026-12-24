@@ -5,12 +5,10 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart' show StringFormatting;
 
 class ExchangeDefaultWalletsPage extends StatelessWidget {
-  final String title;
   final Widget editor;
   final VoidCallback onBack;
 
   const ExchangeDefaultWalletsPage({
-    required this.title,
     required this.editor,
     required this.onBack,
     super.key,
@@ -22,7 +20,11 @@ class ExchangeDefaultWalletsPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            BullTopBar(title: title, onBack: onBack),
+            BullTopBar(
+              title: ExchangeLocalizations.of(context)
+                  .exchangeBitcoinWalletsTitle,
+              onBack: onBack,
+            ),
             Expanded(child: editor),
           ],
         ),
@@ -45,13 +47,13 @@ typedef ExchangeDefaultWalletRow = ({
 /// per rail with its address shortened, or "Not set" and a red "Add".
 class ExchangeDefaultWalletsEditor extends StatelessWidget {
   final List<ExchangeDefaultWalletRow> rows;
-  final String? description;
+  final bool showDescription;
   final EdgeInsetsGeometry padding;
   final Widget? footer;
 
   const ExchangeDefaultWalletsEditor({
     required this.rows,
-    this.description,
+    this.showDescription = false,
     this.padding = const EdgeInsets.symmetric(
       horizontal: BullSpacing.page,
       vertical: BullSpacing.sm,
@@ -69,9 +71,10 @@ class ExchangeDefaultWalletsEditor extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (description case final description?) ...[
+              if (showDescription) ...[
                 Text(
-                  description,
+                  ExchangeLocalizations.of(context)
+                      .exchangeBitcoinWalletsDescription,
                   style: context.bullType.body.copyWith(
                     color: context.bull.textMuted,
                   ),
@@ -132,6 +135,22 @@ class ExchangeDefaultWalletsEditor extends StatelessWidget {
       ),
     );
   }
+}
+
+final class ExchangeDefaultWalletsContinueButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+
+  const ExchangeDefaultWalletsContinueButton({
+    required this.onPressed,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullButton.primary(
+    uppercase: true,
+    label: ExchangeLocalizations.of(context).continueButton,
+    onPressed: onPressed,
+  );
 }
 
 /// Prototype `ex-payout-edit`: one rail's address field (with its own paste

@@ -2,22 +2,22 @@ import 'dart:async';
 
 import 'package:ark/ark.dart'
     show ArkOperation, ArkOperationKind, ArkOperationStatus;
+import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
 import 'package:bull_ark/ark_setup.dart'
     show
         ArkBoardBelowMinimumFailure,
         ArkOperationBusyFailure,
         ArkReviewExpiredFailure,
         ArkSubmissionUncertainFailure;
+import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/prepare_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_board_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
 import 'package:bull_ark/src/views/ark_board_amount_view.dart';
-import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
-import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
@@ -319,6 +319,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Boarding started'), findsOneWidget);
     expect(find.text('990 sats'), findsOneWidget);
+  });
+
+  testWidgets('the success screen hides what reaches Ark with amounts hidden', (
+    tester,
+  ) async {
+    final rig = Rig()
+      ..funding.confirmed = Ok(
+        submitted(ArkOperationStatus.pending, id: 'original-operation'),
+      );
+    await review(tester, rig, hideAmounts: true);
+    button(tester, 'Confirm').onPressed();
+    await tester.pump();
+    await tester.tapAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Boarding started'), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsOneWidget);
+    expect(find.textContaining('990'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(BullSuccessScreen),
+        matching: find.text('••••'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Details shows the credit once and pins Status', (tester) async {

@@ -15,6 +15,7 @@ dependencies:
   send_pages: any
   address_view:
   bull_ark:
+  ark_pages: any
   bitcoin_base: ^8.0.0
   bull_logger:
   bull_payjoin:

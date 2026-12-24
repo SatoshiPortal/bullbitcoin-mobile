@@ -1,5 +1,9 @@
 import 'package:address_view_pages/address_view_pages.dart'
-    show AddressDetailCard, AddressesPage;
+    show
+        AddressDetailCard,
+        AddressesPage,
+        AddressesTab,
+        AddressViewLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,23 +15,20 @@ void main() {
       final semantics = tester.ensureSemantics();
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
-      String selected = 'Receive';
+      var selected = AddressesTab.receive;
       await tester.pumpWidget(
         wrapWithTheme(
           StatefulBuilder(
             builder: (_, setState) => AddressesPage(
-              title: 'Addresses',
-              receiveLabel: 'Receive',
-              changeLabel: 'Change',
+              isLiquid: false,
               selectedTab: selected,
               onTabSelected: (tab) => setState(() => selected = tab),
-              emptyMessage: 'No addresses found',
-              errorMessage: selected == 'Receive'
+              errorMessage: selected == AddressesTab.receive
                   ? 'Could not load more addresses'
                   : null,
               loading: false,
               scrollController: scroll,
-              itemCount: selected == 'Receive' ? 1 : 0,
+              itemCount: selected == AddressesTab.receive ? 1 : 0,
               itemBuilder: (_, _) => const AddressDetailCard(
                 usageLabel: 'Used',
                 indexLabel: 'Index: 0',
@@ -37,6 +38,7 @@ void main() {
               ),
             ),
           ),
+          localizationsDelegates: const [AddressViewLocalizations.delegate],
         ),
       );
 

@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:network_pages/network_pages.dart' show TorSettingsSheet;
+import 'package:network_pages/network_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../network_l10n.dart';
 import '../presentation/tor_settings_cubit.dart';
 import 'tor_settings_panel.dart';
 
@@ -24,8 +23,6 @@ final class TorSettingsBottomSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => TorSettingsSheet(
-    title: context.loc.torSettingsTitle,
-    panel: const TorSettingsPanel(),
-  );
+  Widget build(BuildContext context) =>
+      TorSettingsSheet(panel: const TorSettingsPanel());
 }

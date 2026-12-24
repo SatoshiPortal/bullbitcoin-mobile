@@ -698,5 +698,13 @@
   "activityReset": "Obnovit",
   "activityApply": "Použít",
   "activityReceive": "Přijmout",
-  "activityExchangeRail": "Burza"
+  "activityExchangeRail": "Burza",
+  "activityEmptyBuy": "Koupit Bitcoin",
+  "transactionDetailsRetry": "Zkusit znovu",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

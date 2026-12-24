@@ -1,8 +1,13 @@
+import '../generated/l10n/address_view_localizations.dart';
+
 import 'package:bull_ui/bull_ui.dart'
     show BullAmount, BullSpacing, BullThemeX, BullTypographyX, Gap;
 import 'package:material_ui/material_ui.dart';
 
 class AddressDetailCard extends StatelessWidget {
+  static String localizedIndex(BuildContext context, int index) =>
+      '${AddressViewLocalizations.of(context).addressCardIndexLabel}$index';
+
   const AddressDetailCard({
     super.key,
     required this.usageLabel,

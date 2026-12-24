@@ -1,7 +1,5 @@
 import 'package:background_tasks/background_tasks.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:settings_pages/settings_pages.dart'
-    show BackgroundPermissionsSection, PermissionConsentRow;
 import 'package:settings/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show BullInfoBar, BullListRow, BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';

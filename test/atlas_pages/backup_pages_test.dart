@@ -1,8 +1,14 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:all_seed_view_pages/all_seed_view_pages.dart'
-    show SeedViewerPage;
+    show AllSeedViewLocalizations, SeedViewerPage;
 import 'package:backups_pages/backups_pages.dart'
-    show BackupSettingsPage, EncryptedVaultPage, PhysicalBackupPage;
+    show
+        BackupsLocalizations,
+        BackupPageStatus,
+        BackupSettingsPage,
+        EncryptedVaultPage,
+        PhysicalBackupInstructions,
+        PhysicalBackupPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,12 +36,22 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: const [
+          ...bullUiLocalizationsDelegates,
+          AllSeedViewLocalizations.delegate,
+          BackupsLocalizations.delegate,
+        ],
         theme: theme ?? ThemeData(extensions: testBullExtensions),
         home: page,
       ),
     );
   }
+
+  BackupsLocalizations backups(WidgetTester tester, Type page) =>
+      BackupsLocalizations.of(tester.element(find.byType(page)));
+
+  AllSeedViewLocalizations seeds(WidgetTester tester) =>
+      AllSeedViewLocalizations.of(tester.element(find.byType(SeedViewerPage)));
 
   Future<void> checkTargets(WidgetTester tester) async {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -49,25 +65,14 @@ void main() {
     await pump(
       tester,
       BackupSettingsPage(
-        title: 'Backup',
-        moneySection: 'Money backup',
-        dataSection: 'Data backup',
         phrase: (
-          label: 'Recovery phrase',
-          status: 'Tested',
-          statusTone: BullStatusTone.success,
+          status: BackupPageStatus.tested,
           onOpen: () => actions.add('start'),
         ),
         vault: (
-          label: 'Encrypted vault',
-          status: 'Unknown',
-          statusTone: BullStatusTone.warning,
+          status: BackupPageStatus.unknown,
           onOpen: () => actions.add('vault'),
         ),
-        testLabel: 'Test Backup',
-        vaultKeyLabel: 'View Vault Key',
-        labelsLabel: 'Labels',
-        transactionsLabel: 'Transactions',
         onBack: () => actions.add('back'),
         onTest: () => actions.add('test'),
         onLabels: () => actions.add('labels'),
@@ -75,21 +80,32 @@ void main() {
         historicalWarning: const Text('Historical backup'),
       ),
     );
+    final copy = backups(tester, BackupSettingsPage);
     expect(
-      find.bySemanticsLabel(RegExp(r'Recovery phrase\s+Tested')),
+      find.bySemanticsLabel(
+        RegExp(
+          '${RegExp.escape(copy.backupSettingsPhysicalBackup)}\\s+${RegExp.escape(copy.backupSettingsTested)}',
+        ),
+      ),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel(RegExp(r'Encrypted vault\s+Unknown')),
+      find.bySemanticsLabel(
+        RegExp(
+          '${RegExp.escape(copy.backupSettingsEncryptedVault)}\\s+${RegExp.escape(copy.coreScreensUnknown)}',
+        ),
+      ),
       findsOneWidget,
     );
     expect(find.text('Historical backup'), findsOneWidget);
-    expect(find.text('View Vault Key'), findsNothing);
+    expect(find.text(copy.backupSettingsViewVaultKey), findsNothing);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Money backup')),
-      matchesSemantics(isHeader: true, label: 'Money backup'),
+      tester.getSemantics(
+        find.bySemanticsLabel(copy.backupSettingsMoneySection),
+      ),
+      matchesSemantics(isHeader: true, label: copy.backupSettingsMoneySection),
     );
-    await tester.tap(find.bySemanticsLabel('Test Backup'));
+    await tester.tap(find.bySemanticsLabel(copy.backupSettingsTestBackup));
     await tester.tap(find.byTooltip('Back'));
     expect(actions, ['test', 'back']);
     await checkTargets(tester);
@@ -101,30 +117,29 @@ void main() {
     var revealed = false;
     await pump(
       tester,
-      SeedViewerPage(
-        title: 'Seed Viewer',
-        revealLabel: 'Show Seeds',
-        onReveal: () => revealed = true,
-        onBack: () {},
-      ),
+      SeedViewerPage(onReveal: () => revealed = true, onBack: () {}),
     );
-    await tester.tap(find.bySemanticsLabel('Show Seeds'));
+    await tester.tap(
+      find.bySemanticsLabel(seeds(tester).allSeedViewShowSeedsButton),
+    );
     expect(revealed, isTrue);
-    expect(find.bySemanticsLabel('Show Seeds'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(seeds(tester).allSeedViewShowSeedsButton),
+      findsOneWidget,
+    );
     await checkTargets(tester);
   });
 
   _semanticsTest('an empty inventory never offers reveal', (tester) async {
-    await pump(
-      tester,
-      const SeedViewerPage(
-        title: 'Seed Viewer',
-        emptyMessage: 'No seeds found.',
-        revealLabel: 'Show Seeds',
-      ),
+    await pump(tester, const SeedViewerPage(empty: true));
+    expect(
+      find.bySemanticsLabel(seeds(tester).allSeedViewNoSeedsFound),
+      findsOneWidget,
     );
-    expect(find.bySemanticsLabel('No seeds found.'), findsOneWidget);
-    expect(find.bySemanticsLabel('Show Seeds'), findsNothing);
+    expect(
+      find.bySemanticsLabel(seeds(tester).allSeedViewShowSeedsButton),
+      findsNothing,
+    );
     await checkTargets(tester);
   });
 
@@ -136,23 +151,30 @@ void main() {
         tester,
         PhysicalBackupPage(
           appBar: AppBar(title: const Text('Test Daily wallet')),
-          body: PhysicalBackupPage.instructions(
-            heading: 'Write down your recovery phrase',
-            warning: 'Store it somewhere safe.',
-            lastTest: 'Last backup test: yesterday',
-            sealedContent: const ExcludeSemantics(child: Text('Sealed slot')),
+          body: const PhysicalBackupInstructions(
+            lastTestTimestamp: 'yesterday',
+            sealedContent: ExcludeSemantics(child: Text('Sealed slot')),
           ),
-          nextLabel: 'Next',
+          showNext: true,
           onNext: () => next++,
         ),
       );
       expect(find.text('Sealed slot'), findsOneWidget);
       expect(find.bySemanticsLabel('Sealed slot'), findsNothing);
       expect(
-        find.bySemanticsLabel('Last backup test: yesterday'),
+        find.bySemanticsLabel(
+          backups(
+            tester,
+            PhysicalBackupPage,
+          ).testBackupLastBackupTest('yesterday'),
+        ),
         findsOneWidget,
       );
-      await tester.tap(find.bySemanticsLabel('Next'));
+      await tester.tap(
+        find.bySemanticsLabel(
+          backups(tester, PhysicalBackupPage).testBackupNext,
+        ),
+      );
       expect(next, 1);
       await checkTargets(tester);
     },
@@ -165,14 +187,7 @@ void main() {
     await pump(
       tester,
       EncryptedVaultPage(
-        title: 'Encrypted vault',
-        description: 'Anonymous backup with strong encryption.',
-        status: 'Not tested',
-        statusTone: BullStatusTone.error,
-        startBackupLabel: 'Create Vault',
-        testLabel: 'Test Vault',
-        vaultKeyLabel: 'Show Vault Key',
-        settingsLabel: 'Key Server',
+        status: BackupPageStatus.notTested,
         onBack: () => actions.add('back'),
         onStartBackup: () => actions.add('create'),
         onTest: () => actions.add('test'),
@@ -180,17 +195,18 @@ void main() {
         onOpenSettings: () => actions.add('server'),
       ),
     );
+    final copy = backups(tester, EncryptedVaultPage);
     final rowYs = [
-      tester.getCenter(find.text('Create Vault')).dy,
-      tester.getCenter(find.text('Test Vault')).dy,
-      tester.getCenter(find.text('Show Vault Key')).dy,
-      tester.getCenter(find.text('Key Server')).dy,
+      tester.getCenter(find.text(copy.encryptedVaultCreateButton)).dy,
+      tester.getCenter(find.text(copy.encryptedVaultTestButton)).dy,
+      tester.getCenter(find.text(copy.encryptedVaultShowKeyButton)).dy,
+      tester.getCenter(find.text(copy.encryptedVaultKeyServerButton)).dy,
     ];
     expect(rowYs, orderedEquals([...rowYs]..sort()));
-    await tester.tap(find.bySemanticsLabel('Create Vault'));
-    await tester.tap(find.bySemanticsLabel('Test Vault'));
-    await tester.tap(find.bySemanticsLabel('Show Vault Key'));
-    await tester.tap(find.bySemanticsLabel('Key Server'));
+    await tester.tap(find.bySemanticsLabel(copy.encryptedVaultCreateButton));
+    await tester.tap(find.bySemanticsLabel(copy.encryptedVaultTestButton));
+    await tester.tap(find.bySemanticsLabel(copy.encryptedVaultShowKeyButton));
+    await tester.tap(find.bySemanticsLabel(copy.encryptedVaultKeyServerButton));
     await tester.tap(find.byTooltip('Back'));
     expect(actions, ['create', 'test', 'key', 'server', 'back']);
     await checkTargets(tester);
@@ -217,25 +233,8 @@ void main() {
         await pump(
           tester,
           BackupSettingsPage(
-            title: 'Backup',
-            moneySection: 'Money backup',
-            dataSection: 'Data backup',
-            phrase: (
-              label: 'Recovery phrase',
-              status: 'Tested',
-              statusTone: BullStatusTone.success,
-              onOpen: () {},
-            ),
-            vault: (
-              label: 'Encrypted vault',
-              status: 'Not tested',
-              statusTone: BullStatusTone.error,
-              onOpen: () {},
-            ),
-            testLabel: 'Test Backup',
-            vaultKeyLabel: 'View Vault Key',
-            labelsLabel: 'Labels',
-            transactionsLabel: 'Transactions',
+            phrase: (status: BackupPageStatus.tested, onOpen: () {}),
+            vault: (status: BackupPageStatus.notTested, onOpen: () {}),
             onBack: () {},
             onLabels: () {},
             onTransactions: () {},
@@ -250,12 +249,19 @@ void main() {
         );
 
         final colors = tester.element(find.byType(BackupSettingsPage)).bull;
+        final copy = backups(tester, BackupSettingsPage);
         expect(
-          tester.widget<Text>(find.text('Tested')).style?.color,
+          tester
+              .widget<Text>(find.text(copy.backupSettingsTested))
+              .style
+              ?.color,
           colors.success,
         );
         expect(
-          tester.widget<Text>(find.text('Not tested')).style?.color,
+          tester
+              .widget<Text>(find.text(copy.backupSettingsNotTested))
+              .style
+              ?.color,
           colors.error,
         );
         expect(tester.widget<Text>(find.text('On')).style?.color, colors.text);
@@ -263,25 +269,8 @@ void main() {
         await pump(
           tester,
           BackupSettingsPage(
-            title: 'Backup',
-            moneySection: 'Money backup',
-            dataSection: 'Data backup',
-            phrase: (
-              label: 'Recovery phrase',
-              status: 'Not tested',
-              statusTone: BullStatusTone.error,
-              onOpen: () {},
-            ),
-            vault: (
-              label: 'Encrypted vault',
-              status: 'Unknown',
-              statusTone: BullStatusTone.warning,
-              onOpen: () {},
-            ),
-            testLabel: 'Test Backup',
-            vaultKeyLabel: 'View Vault Key',
-            labelsLabel: 'Labels',
-            transactionsLabel: 'Transactions',
+            phrase: (status: BackupPageStatus.notTested, onOpen: () {}),
+            vault: (status: BackupPageStatus.unknown, onOpen: () {}),
             onBack: () {},
             onLabels: () {},
             onTransactions: () {},
@@ -290,11 +279,14 @@ void main() {
         );
 
         expect(
-          tester.widget<Text>(find.text('Not tested')).style?.color,
+          tester
+              .widget<Text>(find.text(copy.backupSettingsNotTested))
+              .style
+              ?.color,
           colors.error,
         );
         expect(
-          tester.widget<Text>(find.text('Unknown')).style?.color,
+          tester.widget<Text>(find.text(copy.coreScreensUnknown)).style?.color,
           colors.warning,
         );
         expect(colors.warning, isNot(colors.success));
@@ -306,22 +298,17 @@ void main() {
       'encrypted vault colors status dot and text for Tested, Not tested and Unknown in $themeType',
       (tester) async {
         final theme = AppTheme.themeData(themeType);
-        final cases = <(String, BullStatusTone, Color Function(BullTheme))>[
-          ('Tested', BullStatusTone.success, (c) => c.success),
-          ('Not tested', BullStatusTone.error, (c) => c.error),
-          ('Unknown', BullStatusTone.warning, (c) => c.warning),
+        final cases = <(BackupPageStatus, Color Function(BullTheme))>[
+          (BackupPageStatus.tested, (c) => c.success),
+          (BackupPageStatus.notTested, (c) => c.error),
+          (BackupPageStatus.unknown, (c) => c.warning),
         ];
 
-        for (final (label, tone, expectedColor) in cases) {
+        for (final (status, expectedColor) in cases) {
           await pump(
             tester,
             EncryptedVaultPage(
-              title: 'Encrypted vault',
-              description: 'Anonymous backup with strong encryption.',
-              status: label,
-              statusTone: tone,
-              startBackupLabel: 'Create Vault',
-              settingsLabel: 'Key Server',
+              status: status,
               onBack: () {},
               onStartBackup: () {},
               onOpenSettings: () {},
@@ -331,6 +318,7 @@ void main() {
 
           final colors = tester.element(find.byType(EncryptedVaultPage)).bull;
           final expected = expectedColor(colors);
+          final label = status.label(backups(tester, EncryptedVaultPage));
           expect(statusDotColor(tester), expected, reason: label);
           expect(
             tester.widget<Text>(find.text(label)).style?.color,

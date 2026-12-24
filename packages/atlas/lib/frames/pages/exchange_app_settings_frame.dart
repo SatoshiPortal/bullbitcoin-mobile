@@ -14,35 +14,31 @@ class ExchangeAppSettingsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeAppSettingsPage(
-      settingsAppSettingsTitle: 'Preferences',
-      preferredLanguageLabel: 'Preferred Language',
-      defaultCurrencyLabel: 'Default Currency',
-      validationWarning:
-          'Please set both language and currency preferences before saving.',
-      saveButton: 'Save',
-      emailNotificationsLabel: 'Email Notifications',
-      emailNotificationsDescription:
-          'Receive email notifications for orders and account updates',
-      retryLabel: 'Retry',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       language: 'EN',
       currency: 'CAD',
       emailEnabled: true,
-      languages: const [
-        (value: 'EN', label: 'English'),
-        (value: 'FR', label: 'French'),
-        (value: 'ES', label: 'Spanish'),
-        (value: 'IT', label: 'Italian'),
+      languages: [
+        for (final language in const {
+          'EN': 'English',
+          'FR': 'French',
+          'ES': 'Spanish',
+          'IT': 'Italian',
+        }.entries)
+          (value: language.key, label: language.value),
       ],
-      currencies: const [
-        (value: 'USD', label: 'USD'),
-        (value: 'CAD', label: 'CAD'),
-        (value: 'CRC', label: 'CRC'),
-        (value: 'EUR', label: 'EUR'),
-        (value: 'MXN', label: 'MXN'),
-        (value: 'ARS', label: 'ARS'),
-        (value: 'COP', label: 'COP'),
+      currencies: [
+        for (final code in const [
+          'USD',
+          'CAD',
+          'CRC',
+          'EUR',
+          'MXN',
+          'ARS',
+          'COP',
+        ])
+          (value: code, label: code),
       ],
       onLanguage: (_) {},
       onCurrency: (_) {},

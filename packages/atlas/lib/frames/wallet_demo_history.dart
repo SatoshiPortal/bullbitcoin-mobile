@@ -2,7 +2,11 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
 import 'package:transactions_pages/transactions_pages.dart'
-    show TransactionHistoryRowData, TransactionHistoryStatusData;
+    show
+        TransactionHistoryNetwork,
+        TransactionHistoryRowData,
+        TransactionHistoryState,
+        TransactionHistoryStatusData;
 import 'package:material_ui/material_ui.dart';
 
 typedef DemoTransaction = ({
@@ -57,7 +61,7 @@ List<DemoTransaction> demoTransactions(DateTime clock) {
               coin.id,
               walletId,
               coin.sats,
-              coin.depth == 0 ? null : Duration(hours: 6 + i),
+              coin.depth == 0 ? null : Duration(hours: 6, minutes: i),
               coin.address,
             ),
     tx(
@@ -87,7 +91,7 @@ Map<int, List<DemoTransaction>> groupDemoTransactions(
 int _day(DemoTransaction tx, DateTime clock) {
   final date = tx.confirmedAt;
   return (date == null
-          ? DateTime(clock.year, clock.month, clock.day + 1)
+          ? DateTime(clock.year, clock.month, clock.day, 24)
           : DateTime(date.year, date.month, date.day))
       .millisecondsSinceEpoch;
 }
@@ -102,13 +106,19 @@ TransactionHistoryRowData demoTransactionRow(
   return TransactionHistoryRowData(
     key: ValueKey(tx.id),
     direction: tx.sats < 0 ? .outgoing : .incoming,
-    networkLabel: liquid ? 'Liquid' : 'Bitcoin',
+    networkLabel:
+        (liquid
+                ? TransactionHistoryNetwork.liquid
+                : TransactionHistoryNetwork.bitcoin)
+            .label(context),
     signedSats: tx.sats,
     status: date == null
-        ? const TransactionHistoryStatusData('Pending')
+        ? TransactionHistoryStatusData(
+            TransactionHistoryState.pending.label(context),
+          )
         : TransactionHistoryStatusData(
             bullTimeAgo(context, date, clock: clock),
-            stateLabel: 'Confirmed',
+            stateLabel: TransactionHistoryState.confirmed.label(context),
           ),
     onTap: () => AtlasLink.open(
       context,

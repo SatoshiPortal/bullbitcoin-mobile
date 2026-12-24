@@ -1,11 +1,13 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_fiat.dart';
+
 /// The signed amount of an observed Ark transaction, with resolved display data.
 class ArkDetailsAmountHero extends StatelessWidget {
   final String amount;
   final String unit;
   final BullAmountSign sign;
-  final String? fiat;
+  final ArkFiat? fiat;
   final String? status;
 
   const ArkDetailsAmountHero({
@@ -22,7 +24,7 @@ class ArkDetailsAmountHero extends StatelessWidget {
     amount: amount,
     unit: unit,
     sign: sign,
-    fiat: fiat,
+    fiat: fiat?.text(context),
     status: status,
   );
 }

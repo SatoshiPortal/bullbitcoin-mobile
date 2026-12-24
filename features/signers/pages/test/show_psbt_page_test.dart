@@ -1,5 +1,5 @@
-import 'package:signers_pages/signers_pages.dart'
-    show ShowPsbtData, ShowPsbtPage;
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
+import 'package:signers_pages/signers_pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,15 +12,15 @@ void main() {
       final actions = <String>[];
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [
+            SignersLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           theme: ThemeData(extensions: testBullExtensions),
           home: ShowPsbtPage(
-            data: const ShowPsbtData(
-              title: 'Sign transaction',
-              doneLabel: "I'm done",
-              nfcLabel: 'Sign via NFC',
-              instructionsLabel: 'Instructions',
-            ),
-            qr: withOptions ? const Text('QR slot') : null,
+            qrBuilder: withOptions
+                ? (context, label) => Text('QR slot: $label')
+                : null,
             onBack: () => actions.add('back'),
             onDone: () => actions.add('done'),
             onNfc: withOptions ? () => actions.add('nfc') : null,
@@ -30,7 +30,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('QR slot'), withOptions ? findsOneWidget : findsNothing);
+      expect(
+        find.text('QR slot: QR Code'),
+        withOptions ? findsOneWidget : findsNothing,
+      );
       if (withOptions) {
         await tester.tap(find.text('Sign via NFC'));
         await tester.tap(find.text('Instructions'));

@@ -1,67 +1,42 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/bull_ui.dart';
-import 'package:network_pages/network_pages.dart'
-    show NetworkSettingsPage, ServiceIndicator, ServiceStatusBody;
-import 'package:material_ui/material_ui.dart' show Icons, StatefulBuilder;
+import 'package:material_ui/material_ui.dart';
+import 'package:network_pages/network_pages.dart';
 
-class SettingsServiceStatusFrame extends StatefulWidget {
+class SettingsServiceStatusFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SettingsServiceStatusFrame({required this.entry, super.key});
 
   @override
-  State<SettingsServiceStatusFrame> createState() =>
-      _SettingsServiceStatusFrameState();
-}
-
-class _SettingsServiceStatusFrameState
-    extends State<SettingsServiceStatusFrame> {
-  final indicator = GlobalKey<BullRefreshIndicatorState>();
-  String checked = '09:43';
-
-  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) => NetworkSettingsPage(
-        title: 'Status',
+    entry: entry,
+    builder: (context) {
+      final state = AtlasFixtureVariants.of(context, entry.id);
+      return ServiceStatusPage(
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-        body: ServiceStatusBody(
-          indicatorKey: indicator,
-          onRefresh: () async {
-            await simulateAtlasRefresh();
-            if (context.mounted) setPageState(() => checked = '09:44');
-          },
-          items: [
-            for (final label in const [
-              'Internet connection',
-              'Bitcoin Electrum',
-              'Liquid Electrum',
-              'Payjoin',
-              'Exchange rates',
-              'Mempool',
-              'Tor',
-              'RecoverBull',
-            ])
-              (
-                label: label,
-                status: label == 'Tor' ? 'Offline' : 'Online',
-                indicator: label == 'Tor'
-                    ? ServiceIndicator.offline
-                    : ServiceIndicator.online,
-              ),
-          ],
-          lastChecked: 'Last checked: $checked',
-          footer: SettingsListRow(
-            title: 'Logs',
-            icon: Icons.article_outlined,
-            onTap: () => AtlasLink.open(context, 'settings-logs'),
-          ),
-        ),
-      ),
-    ),
+        onOpenLogs: () => AtlasLink.open(context, 'settings-logs'),
+        onRefresh: () async {
+          await simulateAtlasRefresh();
+          if (context.mounted) {
+            AtlasFixtureVariants.select(context, entry.id, 'refreshed');
+          }
+        },
+        services: const {
+          ServiceStatusKind.internet: ServiceAvailability.online,
+          ServiceStatusKind.bitcoin: ServiceAvailability.online,
+          ServiceStatusKind.liquid: ServiceAvailability.online,
+          ServiceStatusKind.payjoin: ServiceAvailability.online,
+          ServiceStatusKind.prices: ServiceAvailability.online,
+          ServiceStatusKind.mempool: ServiceAvailability.online,
+          ServiceStatusKind.tor: ServiceAvailability.offline,
+          ServiceStatusKind.recoverBull: ServiceAvailability.online,
+        },
+        checkedTime: state == 'refreshed' ? '09:44' : '09:43',
+      );
+    },
   );
 }

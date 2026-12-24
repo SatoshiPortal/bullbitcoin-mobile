@@ -1,5 +1,4 @@
-import 'package:ark_pages/ark_pages.dart'
-    show ArkNextRoundCard, ArkSettingsCopy, ArkSettingsData, ArkSettingsPage;
+import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -13,23 +12,7 @@ void main() {
       tester,
       ArkSettingsPage(
         data: const ArkSettingsData(enabled: true, busy: false, failure: null),
-        copy: const ArkSettingsCopy(
-          title: 'Ark',
-          settingsOffTitle: 'Ark is off',
-          settingsOffBody: 'Enable Ark',
-          settingsWalletRow: 'Ark wallet',
-          arkInfo: 'Ark info',
-          vtxos: 'VTXOs',
-          boardToArk: 'Board to Ark',
-          exits: 'Exits',
-          backgroundNotice: 'Background notice',
-          unavailable: 'Unavailable',
-          retry: 'Retry',
-        ),
-        nextRound: const ArkNextRoundCard(
-          label: 'Next round',
-          value: 'in 3 min.',
-        ),
+        nextRound: const ArkNextRoundCard(status: ArkNextRoundInMinutes(3)),
         onBack: () {},
         onRetry: () {},
         onToggle: (_) {},

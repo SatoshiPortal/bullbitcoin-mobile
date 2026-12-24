@@ -1,5 +1,6 @@
 import 'package:overview_pages/overview_pages.dart'
     show
+        HomeElectrumWarning,
         HomeWarningCarousel,
         HomeWarningDestination,
         OverviewLocalizations,
@@ -248,13 +249,10 @@ void main() {
                   ),
                 ),
                 warnings: HomeWarningCarousel(
-                  network: const [
-                    (
-                      copy: (
-                        title: 'Bitcoin server unreachable',
-                        description: 'Open Electrum settings',
-                      ),
-                      destination: HomeWarningDestination.electrum,
+                  network: [
+                    HomeWarningCarousel.electrumWarning(
+                      context,
+                      HomeElectrumWarning.bitcoin,
                     ),
                   ],
                   swap: null,
@@ -316,8 +314,11 @@ void main() {
       RegExp(r'Bitcoin wallet[\s\S]*21,000 sats'),
     );
     final silent = find.bySemanticsLabel(RegExp(r'^Silent Payments'));
+    final copy = OverviewLocalizations.of(
+      tester.element(find.byType(HomeWarningCarousel)),
+    );
     final warning = find.bySemanticsLabel(
-      'Bitcoin server unreachable\nOpen Electrum settings',
+      '${copy.walletWarningElectrumBitcoinDown}\n${copy.walletWarningElectrumAction}',
     );
     expect(wallet, findsOneWidget);
     expect(silent, findsOneWidget);

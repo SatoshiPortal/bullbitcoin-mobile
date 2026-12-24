@@ -1,14 +1,20 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+import 'ark_request_failure.dart';
+
 final class ArkPaymentData {
   final ArkPaymentPageStep step;
   final bool editable;
   final bool unavailable;
   final bool scanFailed;
-  final String? failure;
-  final String amount;
+  final ArkRequestFailure? failure;
+  final String input;
   final String destination;
-  final String balance;
+  final BigInt? balanceSats;
+  final bool hidden;
 
   const ArkPaymentData({
     required this.step,
@@ -16,59 +22,15 @@ final class ArkPaymentData {
     required this.unavailable,
     required this.scanFailed,
     required this.failure,
-    required this.amount,
+    required this.input,
     required this.destination,
-    required this.balance,
-  });
-}
-
-final class ArkPaymentCopy {
-  final String send;
-  final String continueAction;
-  final String confirm;
-  final String unavailable;
-  final String retry;
-  final String recipientAddress;
-  final String paymentAddressHint;
-  final String paymentPaste;
-  final String paymentScan;
-  final String paymentClear;
-  final String cameraUnavailable;
-  final String title;
-  final String satsUnit;
-  final String amountLabel;
-  final String walletLabel;
-  final String balanceLabel;
-  final String maxAmount;
-  final String maxPaymentUnavailable;
-  final String loadingLabel;
-
-  const ArkPaymentCopy({
-    required this.send,
-    required this.continueAction,
-    required this.confirm,
-    required this.unavailable,
-    required this.retry,
-    required this.recipientAddress,
-    required this.paymentAddressHint,
-    required this.paymentPaste,
-    required this.paymentScan,
-    required this.paymentClear,
-    required this.cameraUnavailable,
-    required this.title,
-    required this.satsUnit,
-    required this.amountLabel,
-    required this.walletLabel,
-    required this.balanceLabel,
-    required this.maxAmount,
-    required this.maxPaymentUnavailable,
-    required this.loadingLabel,
+    required this.balanceSats,
+    required this.hidden,
   });
 }
 
 class ArkPaymentPage extends StatelessWidget {
   final ArkPaymentData data;
-  final ArkPaymentCopy copy;
   final Widget? fiat;
   final List<Widget> review;
   final VoidCallback onBack;
@@ -82,7 +44,6 @@ class ArkPaymentPage extends StatelessWidget {
   const ArkPaymentPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.fiat,
     required this.review,
     required this.onBack,
@@ -96,27 +57,25 @@ class ArkPaymentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     if (data.step == ArkPaymentPageStep.submitting) {
       return BullPageShell(
-        title: copy.send,
+        title: loc.arkSend,
         onBack: onBack,
         scrollable: false,
-        body: BullDetailsSkeleton(
-          loadingLabel: copy.loadingLabel,
-          actionCount: 1,
-        ),
+        body: BullDetailsSkeleton(loadingLabel: loc.arkLoading, actionCount: 1),
       );
     }
     if (data.step == ArkPaymentPageStep.review) {
       return BullPageShell(
-        title: copy.send,
+        title: loc.arkSend,
         onBack: onBack,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (data.unavailable)
               BullNotice(
-                body: copy.unavailable,
+                body: loc.arkUnavailable,
                 tone: BullNoticeTone.error,
                 tinted: true,
               ),
@@ -125,11 +84,11 @@ class ArkPaymentPage extends StatelessWidget {
         ),
         footer: switch ((data.unavailable, review.isNotEmpty)) {
           (true, _) => BullActionStack(
-            primary: BullStackAction(label: copy.retry, onPressed: onRetry),
+            primary: BullStackAction(label: loc.arkRetry, onPressed: onRetry),
           ),
           (false, true) => BullActionStack(
             primary: BullStackAction(
-              label: copy.confirm,
+              label: loc.arkConfirm,
               onPressed: onContinue,
             ),
           ),
@@ -142,7 +101,7 @@ class ArkPaymentPage extends StatelessWidget {
       bottomNavigationBar: data.step == ArkPaymentPageStep.amount
           ? _footer(
               BullButton.primary(
-                label: copy.continueAction,
+                label: loc.arkContinueAction,
                 onPressed: onContinue,
               ),
             )
@@ -151,11 +110,11 @@ class ArkPaymentPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullTopBar(title: copy.send, onBack: onBack),
+            BullTopBar(title: loc.arkSend, onBack: onBack),
             Expanded(
               child: data.step == ArkPaymentPageStep.address
-                  ? _addressForm()
-                  : _amountForm(context),
+                  ? _addressForm(context, loc)
+                  : _amountForm(context, loc),
             ),
           ],
         ),
@@ -163,7 +122,7 @@ class ArkPaymentPage extends StatelessWidget {
     );
   }
 
-  Widget _addressForm() {
+  Widget _addressForm(BuildContext context, ArkLocalizations loc) {
     // The app's send address step: one destination field with paste, scan
     // and clear, and Continue pinned below.
     return Column(
@@ -178,30 +137,33 @@ class ArkPaymentPage extends StatelessWidget {
             ),
             child: BullPaymentDestinationInput(
               key: const ValueKey('ark-payment-address'),
-              label: copy.recipientAddress,
+              label: loc.arkRecipientAddress,
               value: data.destination,
-              hint: copy.paymentAddressHint,
+              hint: loc.arkPaymentAddressHint,
               enabled: data.editable,
               onChanged: onAddress,
-              pasteLabel: copy.paymentPaste,
-              scanLabel: copy.paymentScan,
-              clearLabel: copy.paymentClear,
+              pasteLabel: loc.arkPaymentPaste,
+              scanLabel: loc.arkPaymentScan,
+              clearLabel: loc.arkPaymentClear,
               onClear: () => onAddress(''),
               onPaste: onPaste,
               onScan: onScan,
-              error: data.failure,
-              helper: data.scanFailed ? copy.cameraUnavailable : null,
+              error: data.failure?.text(context),
+              helper: data.scanFailed ? loc.arkCameraUnavailable : null,
             ),
           ),
         ),
         _footer(
-          BullButton.primary(label: copy.continueAction, onPressed: onContinue),
+          BullButton.primary(
+            label: loc.arkContinueAction,
+            onPressed: onContinue,
+          ),
         ),
       ],
     );
   }
 
-  Widget _amountForm(BuildContext context) {
+  Widget _amountForm(BuildContext context, ArkLocalizations loc) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
       child: Column(
@@ -213,15 +175,15 @@ class ArkPaymentPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
             color: context.bull.surface,
             alignment: Alignment.centerLeft,
-            child: BullText(copy.title, role: BullTextRole.body),
+            child: BullText(loc.arkTitle, role: BullTextRole.body),
           ),
           const Gap(BullSpacing.xl),
           BullInputText(
             key: const ValueKey('ark-payment-amount'),
-            semanticLabel: copy.amountLabel,
-            value: data.amount,
+            semanticLabel: loc.arkAmountLabel,
+            value: data.input,
             hint: '0',
-            suffixText: copy.satsUnit,
+            suffixText: loc.arkSatsUnit,
             digitsOnly: true,
             onlyNumbers: true,
             hideBorder: true,
@@ -234,7 +196,7 @@ class ArkPaymentPage extends StatelessWidget {
             const Gap(BullSpacing.xs),
             // Refused: why, in red, as the app shows it.
             BullText(
-              failure,
+              failure.text(context),
               role: BullTextRole.body,
               fontWeight: FontWeight.w500,
               color: context.bull.error,
@@ -250,28 +212,36 @@ class ArkPaymentPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _labelled(context, copy.walletLabel, copy.title),
+                    _labelled(context, loc.arkWalletLabel, loc.arkTitle),
                     const Gap(BullSpacing.xs),
-                    _labelled(context, copy.balanceLabel, data.balance),
+                    _labelled(
+                      context,
+                      loc.arkBalanceLabel,
+                      arkObservedSatsText(
+                        context,
+                        data.balanceSats,
+                        hidden: data.hidden,
+                      ),
+                    ),
                   ],
                 ),
               ),
               BullText(
-                copy.maxAmount.toUpperCase(),
+                loc.arkMaxAmount.toUpperCase(),
                 role: BullTextRole.label,
                 color: context.bull.textMuted,
               ),
               const Gap(BullSpacing.sm),
               // Max stays off until a current fee quote can bound it.
               Semantics(
-                label: copy.maxAmount,
+                label: loc.arkMaxAmount,
                 child: const BullSwitch(value: false, onChanged: null),
               ),
             ],
           ),
           const Gap(BullSpacing.xs),
           BullText(
-            copy.maxPaymentUnavailable,
+            loc.arkMaxPaymentUnavailable,
             role: BullTextRole.caption,
             color: context.bull.textMuted,
             textAlign: TextAlign.end,

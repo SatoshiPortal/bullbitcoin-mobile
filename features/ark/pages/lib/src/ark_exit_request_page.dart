@@ -1,12 +1,17 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
 final class ArkExitRequestData {
   final bool claim;
   final bool ready;
   final bool selectedOnly;
   final bool consumed;
   final List<String> ids;
-  final String value;
+  final BigInt? valueSats;
+  final bool hidden;
   final String destination;
   final String maximum;
   final List<ArkExitChoiceData> eligible;
@@ -18,7 +23,8 @@ final class ArkExitRequestData {
     required this.selectedOnly,
     required this.consumed,
     required this.ids,
-    required this.value,
+    required this.valueSats,
+    required this.hidden,
     required this.destination,
     required this.maximum,
     required this.eligible,
@@ -26,65 +32,8 @@ final class ArkExitRequestData {
   });
 }
 
-final class ArkExitRequestCopy {
-  final String exitChooseAtLeastOne;
-  final String exitAllEligible;
-  final String exitSelected;
-  final String exitSendFundsTo;
-  final String exitBitcoinAddress;
-  final String claimDestination;
-  final String exitFeesTitle;
-  final String exitFeesAfterReview;
-  final String exitMaximumClaimFee;
-  final String exitChooseVtxos;
-  final String exitClearAll;
-  final String exitSelectAll;
-  final String exitEstimatedTotalFees;
-  final String exitBroadcastFees;
-  final String exitBroadcastFeesNote;
-  final String exitClaimFee;
-  final String exitClaimFeeNote;
-  final String exitEstimatedToReceive;
-  final String exitFeesEstimateNote;
-  final String confirm;
-  final String title;
-  final String intro;
-  final String count;
-  final String value;
-  final String loadingLabel;
-
-  const ArkExitRequestCopy({
-    required this.exitChooseAtLeastOne,
-    required this.exitAllEligible,
-    required this.exitSelected,
-    required this.exitSendFundsTo,
-    required this.exitBitcoinAddress,
-    required this.claimDestination,
-    required this.exitFeesTitle,
-    required this.exitFeesAfterReview,
-    required this.exitMaximumClaimFee,
-    required this.exitChooseVtxos,
-    required this.exitClearAll,
-    required this.exitSelectAll,
-    required this.exitEstimatedTotalFees,
-    required this.exitBroadcastFees,
-    required this.exitBroadcastFeesNote,
-    required this.exitClaimFee,
-    required this.exitClaimFeeNote,
-    required this.exitEstimatedToReceive,
-    required this.exitFeesEstimateNote,
-    required this.confirm,
-    required this.title,
-    required this.intro,
-    required this.count,
-    required this.value,
-    required this.loadingLabel,
-  });
-}
-
 class ArkExitRequestPage extends StatelessWidget {
   final ArkExitRequestData data;
-  final ArkExitRequestCopy copy;
   final VoidCallback onBack;
   final VoidCallback onContinue;
   final ValueChanged<bool> onSelectMode;
@@ -96,7 +45,6 @@ class ArkExitRequestPage extends StatelessWidget {
   const ArkExitRequestPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.onBack,
     required this.onContinue,
     required this.onSelectMode,
@@ -108,6 +56,18 @@ class ArkExitRequestPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final title = data.claim ? loc.arkExitClaimTitle : loc.arkNewEmergencyExit;
+    final intro = data.claim ? loc.arkExitClaimBody : loc.arkExitChooseBody;
+    final confirm = data.claim ? loc.arkExitReviewClaim : loc.arkExitReviewExit;
+    final countLabel = data.claim
+        ? loc.arkExitClaimCount
+        : data.selectedOnly
+        ? loc.arkExitSelected
+        : loc.arkExitAvailableVtxos;
+    final valueLabel = data.selectedOnly
+        ? loc.arkExitSelectedValue
+        : loc.arkExitAvailableValue;
     return BullScaffold(
       backgroundColor: context.bull.background,
       bottomNavigationBar: SafeArea(
@@ -124,14 +84,14 @@ class ArkExitRequestPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BullButton.primary(
-                label: copy.confirm,
+                label: confirm,
                 uppercase: true,
                 onPressed: data.ready ? onContinue : null,
               ),
               if (!data.claim && data.ids.isEmpty) ...[
                 const Gap(BullSpacing.xs),
                 BullText(
-                  copy.exitChooseAtLeastOne,
+                  loc.arkExitChooseAtLeastOne,
                   role: BullTextRole.caption,
                   color: context.bull.textMuted,
                   textAlign: TextAlign.center,
@@ -153,47 +113,51 @@ class ArkExitRequestPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BullTopBar(
-                title: copy.title,
+                title: title,
                 titleWidget: Semantics(
                   header: true,
-                  child: BullText(copy.title, role: BullTextRole.title),
+                  child: BullText(title, role: BullTextRole.title),
                 ),
                 onBack: onBack,
               ),
               BullText(
-                copy.intro,
+                intro,
                 role: BullTextRole.body,
                 color: context.bull.textMuted,
               ),
               const Gap(BullSpacing.md),
               if (!data.claim) ...[
                 BullSegmented(
-                  items: {copy.exitAllEligible, copy.exitSelected},
+                  items: {loc.arkExitAllEligible, loc.arkExitSelected},
                   height: BullSpacing.xxl,
                   disabledItems: data.consumed
-                      ? {copy.exitAllEligible, copy.exitSelected}
+                      ? {loc.arkExitAllEligible, loc.arkExitSelected}
                       : const {},
                   initialValue: data.selectedOnly
-                      ? copy.exitSelected
-                      : copy.exitAllEligible,
+                      ? loc.arkExitSelected
+                      : loc.arkExitAllEligible,
                   onSelected: (value) =>
-                      onSelectMode(value == copy.exitSelected),
+                      onSelectMode(value == loc.arkExitSelected),
                 ),
                 const Gap(BullSpacing.md),
                 if (data.selectedOnly) ...[
-                  _chooser(context),
+                  _chooser(context, loc),
                   const Gap(BullSpacing.md),
                 ],
               ],
               BullDetailsTable(
                 items: [
                   BullDetailsTableItem(
-                    label: copy.count,
+                    label: countLabel,
                     displayValue: data.ids.length.toString(),
                   ),
                   BullDetailsTableItem(
-                    label: copy.value,
-                    displayValue: data.value,
+                    label: valueLabel,
+                    displayValue: arkObservedSatsText(
+                      context,
+                      data.valueSats,
+                      hidden: data.hidden,
+                    ),
                   ),
                 ],
               ),
@@ -208,17 +172,17 @@ class ArkExitRequestPage extends StatelessWidget {
               ],
               if (data.claim) ...[
                 const Gap(BullSpacing.md),
-                _section(context, copy.exitSendFundsTo, [
+                _section(context, loc.arkExitSendFundsTo, [
                   BullText(
-                    copy.exitBitcoinAddress,
+                    loc.arkExitBitcoinAddress,
                     role: BullTextRole.label,
                     color: context.bull.textMuted,
                   ),
                   const Gap(BullSpacing.xxs),
                   BullInputText(
-                    semanticLabel: copy.exitBitcoinAddress,
+                    semanticLabel: loc.arkExitBitcoinAddress,
                     value: data.destination,
-                    hint: copy.claimDestination,
+                    hint: loc.arkClaimDestination,
                     disabled: data.consumed,
                     autocorrect: false,
                     enableSuggestions: false,
@@ -226,23 +190,23 @@ class ArkExitRequestPage extends StatelessWidget {
                   ),
                 ]),
                 const Gap(BullSpacing.md),
-                _section(context, copy.exitFeesTitle, [
+                _section(context, loc.arkExitFeesTitle, [
                   BullText(
-                    copy.exitFeesAfterReview,
+                    loc.arkExitFeesAfterReview,
                     role: BullTextRole.caption,
                     color: context.bull.textMuted,
                   ),
                   const Gap(BullSpacing.sm),
                   BullText(
-                    copy.exitMaximumClaimFee,
+                    loc.arkExitMaximumClaimFee,
                     role: BullTextRole.label,
                     color: context.bull.textMuted,
                   ),
                   const Gap(BullSpacing.xxs),
                   BullInputText(
-                    semanticLabel: copy.exitMaximumClaimFee,
+                    semanticLabel: loc.arkExitMaximumClaimFee,
                     value: data.maximum,
-                    hint: copy.exitMaximumClaimFee,
+                    hint: loc.arkExitMaximumClaimFee,
                     digitsOnly: true,
                     onlyNumbers: true,
                     disabled: data.consumed,
@@ -251,7 +215,7 @@ class ArkExitRequestPage extends StatelessWidget {
                 ]),
               ] else ...[
                 const Gap(BullSpacing.md),
-                _fees(context),
+                _fees(context, loc),
               ],
             ],
           ),
@@ -260,7 +224,7 @@ class ArkExitRequestPage extends StatelessWidget {
     );
   }
 
-  Widget _chooser(BuildContext context) {
+  Widget _chooser(BuildContext context, ArkLocalizations loc) {
     final eligible = data.eligible;
     final allSelected =
         eligible.isNotEmpty && eligible.every((v) => v.selected);
@@ -285,14 +249,16 @@ class ArkExitRequestPage extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: BullText(
-                      copy.exitChooseVtxos,
+                      loc.arkExitChooseVtxos,
                       role: BullTextRole.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 BullButton.primary(
-                  label: allSelected ? copy.exitClearAll : copy.exitSelectAll,
+                  label: allSelected
+                      ? loc.arkExitClearAll
+                      : loc.arkExitSelectAll,
                   size: BullButtonSize.small,
                   uppercase: true,
                   onPressed: data.consumed || eligible.isEmpty
@@ -323,13 +289,19 @@ class ArkExitRequestPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         BullText(
-                          vtxo.amount,
+                          arkObservedSatsText(
+                            context,
+                            vtxo.sats,
+                            hidden: data.hidden,
+                          ),
                           role: BullTextRole.body,
                           fontWeight: FontWeight.w600,
                         ),
-                        if (vtxo.expiry case final expiry?)
+                        if (vtxo.blocksLeft case final blocks?)
                           BullText(
-                            expiry,
+                            blocks > 0
+                                ? loc.exitVtxoExpiresIn(blocks)
+                                : loc.arkExitVtxoExpired,
                             role: BullTextRole.caption,
                             color: context.bull.textMuted,
                           ),
@@ -379,7 +351,7 @@ class ArkExitRequestPage extends StatelessWidget {
           ],
         ),
       );
-  Widget _fees(BuildContext context) {
+  Widget _fees(BuildContext context, ArkLocalizations loc) {
     final colors = context.bull;
     final fees = data.fees;
     return Container(
@@ -392,21 +364,21 @@ class ArkExitRequestPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BullText(
-            copy.exitEstimatedTotalFees,
+            loc.arkExitEstimatedTotalFees,
             role: BullTextRole.label,
             color: colors.textMuted,
           ),
           const Gap(BullSpacing.xxs),
-          if (fees.total case final total?)
+          if (fees.totalSats case final total?)
             BullText(
-              total,
+              arkObservedSatsText(context, total, hidden: data.hidden),
               role: BullTextRole.title,
               fontWeight: FontWeight.w700,
             ),
           if (fees.loading) ...[
             const Gap(BullSpacing.xs),
             Semantics(
-              label: copy.loadingLabel,
+              label: loc.arkLoading,
               liveRegion: true,
               child: const BullFadingLinearProgress(trigger: true),
             ),
@@ -426,24 +398,39 @@ class ArkExitRequestPage extends StatelessWidget {
           if (fees.breakdown case final breakdown?) ...[
             const Gap(BullSpacing.sm),
             _FeeLine(
-              label: copy.exitBroadcastFees,
-              note: copy.exitBroadcastFeesNote,
-              value: breakdown.broadcast,
+              label: loc.arkExitBroadcastFees,
+              note: loc.arkExitBroadcastFeesNote,
+              value: arkObservedSatsText(
+                context,
+                breakdown.broadcast,
+                hidden: data.hidden,
+              ),
             ),
             const Gap(BullSpacing.sm),
             _FeeLine(
-              label: copy.exitClaimFee,
-              note: copy.exitClaimFeeNote,
-              value: breakdown.claim,
+              label: loc.arkExitClaimFee,
+              note: loc.arkExitClaimFeeNote,
+              value: arkObservedSatsText(
+                context,
+                breakdown.claim,
+                hidden: data.hidden,
+              ),
             ),
             const Gap(BullSpacing.sm),
             Container(height: 1, color: colors.outlineVariant),
             const Gap(BullSpacing.sm),
-            _FeeLine(label: copy.exitEstimatedToReceive, value: breakdown.net),
+            _FeeLine(
+              label: loc.arkExitEstimatedToReceive,
+              value: arkObservedSatsText(
+                context,
+                breakdown.net,
+                hidden: data.hidden,
+              ),
+            ),
           ],
           const Gap(BullSpacing.xs),
           BullText(
-            copy.exitFeesEstimateNote,
+            loc.arkExitFeesEstimateNote,
             role: BullTextRole.caption,
             color: colors.textMuted,
           ),
@@ -455,27 +442,27 @@ class ArkExitRequestPage extends StatelessWidget {
 
 final class ArkExitChoiceData {
   final String id;
-  final String amount;
-  final String? expiry;
+  final BigInt? sats;
+  final int? blocksLeft;
   final bool selected;
 
   const ArkExitChoiceData({
     required this.id,
-    required this.amount,
-    required this.expiry,
+    required this.sats,
+    required this.blocksLeft,
     required this.selected,
   });
 }
 
 final class ArkExitEstimateData {
   final bool loading;
-  final String? total;
+  final BigInt? totalSats;
   final String? failure;
-  final ({String broadcast, String claim, String net})? breakdown;
+  final ({BigInt broadcast, BigInt? claim, BigInt net})? breakdown;
 
   const ArkExitEstimateData({
     required this.loading,
-    required this.total,
+    required this.totalSats,
     required this.failure,
     required this.breakdown,
   });

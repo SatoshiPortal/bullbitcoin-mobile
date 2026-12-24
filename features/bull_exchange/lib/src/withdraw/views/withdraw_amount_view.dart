@@ -1,20 +1,25 @@
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullDropdown, BullPickerItem;
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountCaption, ExchangeAmountPage;
+    show
+        ExchangeAmountCaption,
+        ExchangeAmountPage,
+        ExchangeOrderAmountInput,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The amount step of the withdraw flow while it is editing: the currency of
 /// a funded balance and the fiat amount. The step checks it on Continue.
-class WithdrawAmountView extends StatefulWidget {
+class WithdrawAmountView extends StatelessWidget {
   const WithdrawAmountView({
     super.key,
     required this.open,
@@ -27,49 +32,13 @@ class WithdrawAmountView extends StatefulWidget {
   final void Function(WithdrawFlowEvent event) onEvent;
 
   @override
-  State<WithdrawAmountView> createState() => _WithdrawAmountViewState();
-}
-
-class _WithdrawAmountViewState extends State<WithdrawAmountView> {
-  late final TextEditingController _amount = TextEditingController(
-    text: widget.editing.draft.text,
-  );
-  final FocusNode _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _amount.addListener(_typed);
-  }
-
-  @override
-  void didUpdateWidget(WithdrawAmountView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final text = widget.editing.draft.text;
-    if (text != _amount.text) _amount.text = text;
-  }
-
-  void _typed() {
-    if (_amount.text == widget.editing.draft.text) return;
-    widget.onEvent(WithdrawAmountChanged(AmountTyped(_amount.text)));
-  }
-
-  @override
-  void dispose() {
-    _amount.removeListener(_typed);
-    _amount.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final editing = widget.editing;
     final market = editing.draft.market;
+    final inFiat = editing.draft.unit == AmountUnit.fiat;
     final balance = editing.context.balanceOf(market.currency);
     final markets = amountMarkets(
       withdrawAmountPolicy,
-      widget.open.context.amountContext,
+      open.context.amountContext,
     );
     final problem = editing.problem;
     final quote = editing.quote;
@@ -92,24 +61,24 @@ class _WithdrawAmountViewState extends State<WithdrawAmountView> {
       title: context.loc.exchangeWithdrawTitle,
       // The flow's first page: its navigator can't pop it, so Back is the
       // flow's event, never implied.
-      onBack: () => widget.onEvent(const WithdrawBackPressed()),
-      amount: ExchangeAmountField(
-        editing: editing,
-        unit: BitcoinUnit.sats,
-        controller: _amount,
-        focusNode: _focus,
-        onFlip: null,
+      onBack: () => onEvent(const WithdrawBackPressed()),
+      amount: ExchangeOrderAmountInput(
+        draftText: editing.draft.text,
+        code: inFiat ? market.currency.code : BitcoinUnit.sats.code,
+        decimals: inFiat ? market.currency.decimals : BitcoinUnit.sats.decimals,
+        equivalent: exchangeAmountEquivalent(editing, BitcoinUnit.sats),
+        onTyped: (text) => onEvent(WithdrawAmountChanged(AmountTyped(text))),
         error: error != null,
       ),
       // Prototype `ex-withdraw`: "of $120,504.84 · Max".
       caption: ExchangeAmountCaption(
         error: error,
         text: context.loc.exchangeAmountOf(
-          FormatAmount.fiat(balance, market.currency.code, simpleFormat: true),
+          context.formatExchangeBalance(balance, market.currency.code),
         ),
         maxLabel: context.loc.buyMax,
         onMax: balance > 0
-            ? () => widget.onEvent(
+            ? () => onEvent(
                 WithdrawAmountChanged(
                   AmountTyped(
                     balance.toStringAsFixed(market.currency.decimals),
@@ -119,26 +88,28 @@ class _WithdrawAmountViewState extends State<WithdrawAmountView> {
             : null,
       ),
       rows: [
-        BullDropdown<String>(
-          caption: context.loc.exchangeSellFrom,
-          sheetTitle: context.loc.exchangeSellFrom,
+        ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.from,
           // The first row: no hairline above (prototype `.list`).
           topDivider: false,
           value: market.currency.code,
-          items: [
+          choices: [
             for (final market in markets)
-              BullPickerItem(
+              (
                 value: market.currency.code,
                 label: exchangeBalanceLabel(
                   context,
                   market.currency.code,
                   editing.context.balanceOf(market.currency),
                 ),
+                subtitle: null,
+                leading: null,
+                dividerBefore: false,
               ),
           ],
           onChanged: (code) {
             if (ExchangeCatalog.parse(code) case KnownCurrency(:final market)) {
-              widget.onEvent(WithdrawAmountChanged(AmountMarketChosen(market)));
+              onEvent(WithdrawAmountChanged(AmountMarketChosen(market)));
             }
           },
         ),
@@ -150,16 +121,13 @@ class _WithdrawAmountViewState extends State<WithdrawAmountView> {
       actionLabel: context.loc.withdrawAmountContinue,
       onAction: over != null
           ? null
-          : () => widget.onEvent(
-              const WithdrawAmountChanged(AmountContinuePressed()),
-            ),
+          : () => onEvent(const WithdrawAmountChanged(AmountContinuePressed())),
       secondaryActions: [
         if (quote is RateFailed)
           BullButton.secondary(
             label: context.loc.retry,
-            onPressed: () => widget.onEvent(
-              const WithdrawAmountChanged(AmountRateRetryPressed()),
-            ),
+            onPressed: () =>
+                onEvent(const WithdrawAmountChanged(AmountRateRetryPressed())),
           ),
       ],
     );

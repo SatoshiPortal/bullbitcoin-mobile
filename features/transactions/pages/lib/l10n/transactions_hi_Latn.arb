@@ -761,5 +761,13 @@
   "activityReset": "Reset karo",
   "activityApply": "Apply karo",
   "activityReceive": "Prapt Karo",
-  "activityExchangeRail": "Exchange"
+  "activityExchangeRail": "Exchange",
+  "activityEmptyBuy": "Bitcoin Kharido",
+  "transactionDetailsRetry": "Dobara Try Karo",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

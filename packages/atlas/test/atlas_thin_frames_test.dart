@@ -80,81 +80,6 @@ const Set<String> _ignoredUsageArguments = {'key'};
 ///   screen the app never ships.
 typedef _Violation = (String file, String symbol, String rule);
 
-/// The original composition debt under `lib/frames/pages/`. The expanded
-/// debt list is stored as TSV so it can be reviewed independently of the guard.
-///
-/// This baseline may only shrink:
-/// - Adding a new private visual widget, direct layout/drawing widget, `Bull*`
-///   composition or atlas-only bull_ui constructor/argument fails the test.
-/// - Removing an existing violation also fails until its entry is deleted from
-///   this set.
-const Set<_Violation> _allowedViolations = {
-  ('activity_pending_frame.dart', 'BullPaymentProgress', 'bull-composition'),
-  (
-    'activity_transaction_details_frame.dart',
-    'BullPaymentProgress',
-    'bull-composition',
-  ),
-  ('backup_physical_test_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('backup_physical_test_frame.dart', 'Text', 'direct-layout-widget'),
-  ('backup_recoverbull_frame.dart', 'BullText', 'bull-composition'),
-  ('backup_recoverbull_frame.dart', '_SettingsFixture', 'private-visual-class'),
-  ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
-  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
-  ('onboarding_physical_recovery_frame.dart', 'BullButton', 'bull-composition'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'BullSegmented',
-    'bull-composition',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'BullText', 'bull-composition'),
-  ('onboarding_physical_recovery_frame.dart', 'Column', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Container',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Expanded',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'Padding',
-    'direct-layout-widget',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'Row', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'SingleChildScrollView',
-    'direct-layout-widget',
-  ),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    'SizedBox',
-    'direct-layout-widget',
-  ),
-  ('onboarding_physical_recovery_frame.dart', 'Text', 'direct-layout-widget'),
-  (
-    'onboarding_physical_recovery_frame.dart',
-    '_RecoveryFormFixture',
-    'private-visual-class',
-  ),
-  ('pin_settings_frame.dart', 'BullPinDots', 'bull-composition'),
-  ('pin_settings_frame.dart', '_PinSettingsFixture', 'private-visual-class'),
-  ('pin_unlock_frame.dart', 'BullPinDots', 'bull-composition'),
-  ('pin_unlock_frame.dart', '_UnlockFixture', 'private-visual-class'),
-  ('signers_fixture.dart', 'BullInstructionsSheet', 'bull-composition'),
-  ('signers_fixture.dart', 'BullText', 'bull-composition'),
-  ('signers_fixture.dart', 'Column', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Expanded', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Row', 'direct-layout-widget'),
-  ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
-  ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
-  ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
-};
-
 void main() {
   test('checked fixtures reject local simulation and rendered copy', () {
     expect(
@@ -322,7 +247,8 @@ class AtlasOnlyCard {
       }
     }
 
-    final extraDebtFile = File(
+    // The baseline can only shrink; new and obsolete violations both fail.
+    final debtFile = File(
       p.join(
         framesDir.parent.parent.path,
         'test',
@@ -330,8 +256,8 @@ class AtlasOnlyCard {
         'atlas_frame_debt.tsv',
       ),
     );
-    final extraDebt = <_Violation>{
-      for (final line in extraDebtFile.readAsLinesSync())
+    final allowed = <_Violation>{
+      for (final line in debtFile.readAsLinesSync())
         if (line.isNotEmpty && !line.startsWith('#'))
           switch (line.split('\t')) {
             [final file, final symbol, final rule] => (file, symbol, rule),
@@ -340,7 +266,6 @@ class AtlasOnlyCard {
             ),
           },
     };
-    final allowed = {..._allowedViolations, ...extraDebt};
     expect(
       allowed.where((v) => p.posix.basename(v.$1).startsWith('send_')),
       isEmpty,

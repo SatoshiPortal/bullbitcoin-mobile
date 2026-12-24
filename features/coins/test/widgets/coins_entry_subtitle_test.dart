@@ -1,9 +1,9 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:coins/setup.dart';
-import 'package:coins/coins.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:coins/coins.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 Future<void> _pump(WidgetTester tester, BitcoinUnit unit, int frozen) {

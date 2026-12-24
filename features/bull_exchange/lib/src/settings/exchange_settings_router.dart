@@ -211,9 +211,6 @@ class ExchangeSettingsRouter {
     if (!_supportsExchange(config.networkOf(context))) {
       final loc = context.loc;
       return ExchangeSettingsPage(
-        title: loc.exchangeSettingsTitle,
-        switchTitle: loc.exchangeAccessSettingsLabel,
-        switchSubtitle: loc.exchangeAccessSettingsOnHint,
         enabled: false,
         onChanged: null,
         onBack: () => context.pop(),

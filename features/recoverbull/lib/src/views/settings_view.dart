@@ -1,9 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:recoverbull_pages/recoverbull_pages.dart'
-    show
-        RecoverBullSettingsCopy,
-        RecoverBullSettingsData,
-        RecoverBullSettingsPage;
+    show RecoverBullSettingsData, RecoverBullSettingsPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/recoverbull_server_url.dart';
@@ -41,7 +38,6 @@ class SettingsView extends StatelessWidget {
     final cubit = context.watch<VaultFlowCubit>();
     final state = cubit.state;
     final settings = state.settings;
-    final loc = context.loc;
     return RecoverBullSettingsPage(
       data: RecoverBullSettingsData(
         url: settings?.server.toString() ?? '',
@@ -49,17 +45,6 @@ class SettingsView extends StatelessWidget {
         busy: state.busy,
         monitoringEnabled: settings?.monitoringEnabled,
         failure: state.failure?.toTranslated(context),
-      ),
-      copy: RecoverBullSettingsCopy(
-        title: loc.recoverbullSettingsTitle,
-        tor: loc.torTitle,
-        serverUrl: loc.recoverbullSettingsKeyServerUrl,
-        urlHint: loc.recoverbullSettingsUrlHint,
-        edit: loc.recoverbullSettingsEdit,
-        monitoring: loc.recoverbullMonitoringTitle,
-        cancel: loc.recoverbullSettingsCancel,
-        save: loc.recoverbullSettingsSave,
-        learnMore: loc.recoverbullLearnMore,
       ),
       monitoringPanel: monitoring == null
           ? null

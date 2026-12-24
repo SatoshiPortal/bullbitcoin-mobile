@@ -1,21 +1,14 @@
 import 'dart:async';
 
-import 'domain/service_status.dart';
-import '../network_l10n.dart';
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
+import 'package:material_ui/material_ui.dart';
+import 'package:network_pages/network_pages.dart';
+import 'package:primitives/primitives.dart' show Err, Ok, Result;
+
 import 'domain/network_failure.dart';
+import 'domain/service_status.dart';
 import 'presentation/network_failure_l10n.dart';
 import 'status_session.dart';
-
-import 'package:bull_ui/bull_ui.dart'
-    show BullRefreshIndicatorState, SettingsListRow;
-import 'package:network_pages/network_pages.dart'
-    show
-        NetworkSettingsPage,
-        ServiceIndicator,
-        ServiceStatusBody,
-        ServiceStatusItemData;
-import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show Err, Ok, Result;
 
 class ServiceStatusView extends StatefulWidget {
   final NetworkStatus status;
@@ -52,82 +45,55 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
   @override
   Widget build(BuildContext context) {
     final logs = widget.logs?.call(context);
-    return NetworkSettingsPage(
-      onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
-          ? () => Navigator.maybePop(context)
-          : null,
-      title: context.loc.statusCheckTitle,
-      body: StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
-        stream: _updates,
-        builder: (context, update) {
-          final serviceStatus = switch (update.data) {
-            Ok(:final value) => value.services,
-            _ => _session.snapshot.services,
-          };
-          final failure = switch (update.data) {
-            Err(:final failure) => failure,
-            _ => null,
-          };
-
-          final loc = context.loc;
-          ServiceStatusItemData item(ServiceStatusInfo service, String label) =>
-              (
-                label: label,
-                status: switch (service.status) {
-                  ServiceStatus.online => loc.statusCheckOnline,
-                  ServiceStatus.offline => loc.statusCheckOffline,
-                  ServiceStatus.unknown => loc.statusCheckUnknown,
-                  ServiceStatus.disabled => loc.statusCheckDisabled,
-                },
-                indicator: switch (service.status) {
-                  ServiceStatus.online => ServiceIndicator.online,
-                  ServiceStatus.offline => ServiceIndicator.offline,
-                  ServiceStatus.unknown ||
-                  ServiceStatus.disabled => ServiceIndicator.muted,
-                },
-              );
-
-          final lastChecked = serviceStatus.lastChecked;
-          return ServiceStatusBody(
-            indicatorKey: _refreshIndicatorKey,
-            onRefresh: () async {
-              final _ = await _session.check();
-            },
-            error: failure?.toTranslated(context),
-            items: [
-              item(
-                serviceStatus.internetConnection,
-                loc.statusCheckInternetConnection,
-              ),
-              item(
-                serviceStatus.bitcoinElectrum,
-                loc.statusCheckBitcoinElectrum,
-              ),
-              item(serviceStatus.liquidElectrum, loc.statusCheckLiquidElectrum),
-              item(serviceStatus.payjoin, loc.statusCheckPayjoin),
-              item(serviceStatus.pricer, loc.statusCheckPricer),
-              item(serviceStatus.mempool, loc.statusCheckMempool),
-              if (serviceStatus.silent case final silent?)
-                item(silent, loc.statusCheckSilentPayments),
-              item(serviceStatus.tor, loc.statusCheckTor),
-              item(serviceStatus.recoverbull, loc.statusCheckRecoverBull),
-            ],
-            lastChecked: lastChecked == null
-                ? null
-                : loc.statusCheckLastChecked(_formatDateTime(lastChecked)),
-            outdatedMessage: failure != null && lastChecked != null
-                ? loc.statusCheckResultsMayBeOutdated
-                : null,
-            footer: logs == null
-                ? null
-                : SettingsListRow(
-                    title: logs.label,
-                    icon: Icons.article_outlined,
-                    onTap: logs.onOpen,
-                  ),
-          );
-        },
-      ),
+    return StreamBuilder<Result<StatusSnapshot, NetworkFailure>>(
+      stream: _updates,
+      builder: (context, update) {
+        final services = switch (update.data) {
+          Ok(:final value) => value.services,
+          _ => _session.snapshot.services,
+        };
+        final failure = switch (update.data) {
+          Err(:final failure) => failure,
+          _ => null,
+        };
+        ServiceAvailability availability(ServiceStatusInfo service) =>
+            switch (service.status) {
+              ServiceStatus.online => ServiceAvailability.online,
+              ServiceStatus.offline => ServiceAvailability.offline,
+              ServiceStatus.unknown => ServiceAvailability.unknown,
+              ServiceStatus.disabled => ServiceAvailability.disabled,
+            };
+        final lastChecked = services.lastChecked;
+        return ServiceStatusPage(
+          onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
+              ? () => Navigator.maybePop(context)
+              : null,
+          onOpenLogs: logs?.onOpen,
+          logsLabel: logs?.label,
+          indicatorKey: _refreshIndicatorKey,
+          onRefresh: () async {
+            final _ = await _session.check();
+          },
+          error: failure?.toTranslated(context),
+          checkedTime: lastChecked == null
+              ? null
+              : _formatDateTime(lastChecked),
+          services: {
+            ServiceStatusKind.internet: availability(
+              services.internetConnection,
+            ),
+            ServiceStatusKind.bitcoin: availability(services.bitcoinElectrum),
+            ServiceStatusKind.liquid: availability(services.liquidElectrum),
+            ServiceStatusKind.payjoin: availability(services.payjoin),
+            ServiceStatusKind.prices: availability(services.pricer),
+            ServiceStatusKind.mempool: availability(services.mempool),
+            if (services.silent case final silent?)
+              ServiceStatusKind.silentPayments: availability(silent),
+            ServiceStatusKind.tor: availability(services.tor),
+            ServiceStatusKind.recoverBull: availability(services.recoverbull),
+          },
+        );
+      },
     );
   }
 }

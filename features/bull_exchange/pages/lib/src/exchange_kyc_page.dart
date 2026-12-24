@@ -6,7 +6,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'exchange_failure_panel.dart';
 
 typedef _KycFailure = ({
-  String message,
+  String? message,
   VoidCallback onClose,
   VoidCallback onRetry,
 });
@@ -23,7 +23,7 @@ final class ExchangeKycPage extends StatelessWidget {
       _failure = null;
 
   const ExchangeKycPage.failure({
-    required String message,
+    String? message,
     required VoidCallback onClose,
     required VoidCallback onRetry,
     super.key,
@@ -37,6 +37,7 @@ final class ExchangeKycPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,8 +46,8 @@ final class ExchangeKycPage extends StatelessWidget {
           Expanded(
             child: switch (_failure) {
               final failure? => ExchangeFailurePanel(
-                message: failure.message,
-                retryLabel: ExchangeLocalizations.of(context).exchangeKycRetry,
+                message: failure.message ?? loc.oopsSomethingWentWrong,
+                retryLabel: loc.exchangeKycRetry,
                 onClose: failure.onClose,
                 onRetry: failure.onRetry,
               ),

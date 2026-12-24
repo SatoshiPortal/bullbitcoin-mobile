@@ -1,11 +1,41 @@
+import '../generated/l10n/transactions_localizations.dart';
+
 import 'package:bull_ui/bull_ui.dart';
 
-typedef TransactionHistoryFilterCopy = ({
-  String title,
-  String walletActivity,
-  String exchangeOrders,
-  String reset,
-});
+/// The activity filter options, named by what they filter rather than by their
+/// translated label: the sheet owns the wording in every locale.
+enum TransactionHistoryFilterKind {
+  all,
+  send,
+  receive,
+  transfer,
+  payjoin,
+  sell,
+  buy,
+  withdraw,
+  pay,
+  funding,
+  reward,
+  refund;
+
+  String label(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
+    return switch (this) {
+      all => loc.transactionFilterAll,
+      send => loc.transactionFilterSend,
+      receive => loc.transactionFilterReceive,
+      transfer => loc.transactionFilterTransfer,
+      payjoin => loc.transactionFilterPayjoin,
+      sell => loc.transactionFilterSell,
+      buy => loc.transactionFilterBuy,
+      withdraw => loc.transactionFilterWithdraw,
+      pay => loc.transactionFilterPay,
+      funding => loc.transactionFilterFunding,
+      reward => loc.transactionFilterReward,
+      refund => loc.transactionFilterRefund,
+    };
+  }
+}
 
 /// Multi-select activity filters that apply immediately on tap.
 ///
@@ -13,9 +43,8 @@ typedef TransactionHistoryFilterCopy = ({
 class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
   final Set<T> selected;
   final T all;
-  final Map<T, String> walletTypes;
-  final Map<T, String> orderTypes;
-  final TransactionHistoryFilterCopy copy;
+  final Map<T, TransactionHistoryFilterKind> walletTypes;
+  final Map<T, TransactionHistoryFilterKind> orderTypes;
   final ValueChanged<Set<T>> onChanged;
 
   const TransactionHistoryFilterSheet._({
@@ -23,7 +52,6 @@ class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
     required this.all,
     required this.walletTypes,
     required this.orderTypes,
-    required this.copy,
     required this.onChanged,
   });
 
@@ -31,9 +59,8 @@ class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
     required BuildContext context,
     required Set<T> selected,
     required T all,
-    required Map<T, String> walletTypes,
-    required Map<T, String> orderTypes,
-    required TransactionHistoryFilterCopy copy,
+    required Map<T, TransactionHistoryFilterKind> walletTypes,
+    required Map<T, TransactionHistoryFilterKind> orderTypes,
     required ValueChanged<Set<T>> onChanged,
   }) => BullBottomSheet.show<void>(
     context: context,
@@ -42,7 +69,6 @@ class TransactionHistoryFilterSheet<T extends Object> extends StatefulWidget {
       all: all,
       walletTypes: walletTypes,
       orderTypes: orderTypes,
-      copy: copy,
       onChanged: onChanged,
     ),
   );
@@ -91,7 +117,7 @@ class _TransactionHistoryFilterSheetState<T extends Object>
 
   @override
   Widget build(BuildContext context) {
-    final copy = widget.copy;
+    final loc = TransactionsLocalizations.of(context);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -108,19 +134,22 @@ class _TransactionHistoryFilterSheetState<T extends Object>
             Semantics(
               header: true,
               namesRoute: true,
-              child: Text(copy.title, style: context.bullType.sheetTitle),
+              child: Text(
+                loc.activityFilters,
+                style: context.bullType.sheetTitle,
+              ),
             ),
             if (widget.walletTypes.isNotEmpty) ...[
-              BullSectionHeader(title: copy.walletActivity),
+              BullSectionHeader(title: loc.activityWallet),
               _segmentedOptions(context, widget.walletTypes),
             ],
             if (widget.orderTypes.isNotEmpty) ...[
-              BullSectionHeader(title: copy.exchangeOrders),
+              BullSectionHeader(title: loc.activityOrders),
               _segmentedOptions(context, widget.orderTypes),
             ],
             const Gap(BullSpacing.md),
             BullButton.secondary(
-              label: copy.reset,
+              label: loc.activityReset,
               onPressed: _isAll ? null : _reset,
               height: BullSizes.touchTarget,
               wrapLabel: true,
@@ -131,7 +160,10 @@ class _TransactionHistoryFilterSheetState<T extends Object>
     );
   }
 
-  Widget _segmentedOptions(BuildContext context, Map<T, String> map) {
+  Widget _segmentedOptions(
+    BuildContext context,
+    Map<T, TransactionHistoryFilterKind> map,
+  ) {
     final labelStyle = context.bullType.caption.copyWith(
       fontWeight: FontWeight.w500,
     );
@@ -144,7 +176,7 @@ class _TransactionHistoryFilterSheetState<T extends Object>
           if (_isSelected(options[i].key)) '$i',
       },
       onToggled: (id) => _toggle(options[int.parse(id)].key),
-      labelBuilder: (id) => options[int.parse(id)].value,
+      labelBuilder: (id) => options[int.parse(id)].value.label(context),
       labelStyle: labelStyle,
       height: BullSizes.touchTarget,
       fitLabels: true,

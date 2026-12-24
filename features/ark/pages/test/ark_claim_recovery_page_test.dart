@@ -1,6 +1,6 @@
-import 'package:bull_ui/bull_ui.dart';
 import 'package:ark_pages/ark_pages.dart'
-    show ArkClaimRecoveryCopy, ArkClaimRecoveryData, ArkClaimRecoveryPage;
+    show ArkClaimRecoveryData, ArkClaimRecoveryPage;
+import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -21,18 +21,18 @@ void main() {
             ),
           ],
           loading: false,
+          hidden: false,
           failure: null,
           outcome: null,
         ),
-        copy: _copy,
         onBack: () {},
         onRefresh: () {},
         onConfirm: () => actions++,
       ),
     );
     expect(find.text('atlas-claim'), findsOneWidget);
-    expect(find.bySemanticsLabel('Reannounce claim'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Reannounce claim'));
+    expect(find.bySemanticsLabel('Resubmit this signed claim'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Resubmit this signed claim'));
     expect(actions, 1);
   });
 
@@ -52,10 +52,10 @@ void main() {
               BullDetailsTableItem(label: 'Claim txid', displayValue: 'claim'),
             ],
             loading: true,
+            hidden: false,
             failure: null,
             outcome: refresh ? 'Completed' : null,
           ),
-          copy: _copy,
           onBack: () {},
           onRefresh: () {},
           onConfirm: confirm ? () {} : null,
@@ -65,10 +65,10 @@ void main() {
       expect(find.byType(BullFadingLinearProgress), findsOneWidget);
       final loader = tester
           .widgetList<Semantics>(find.byType(Semantics))
-          .singleWhere((node) => node.properties.label == 'Loading Ark');
+          .singleWhere((node) => node.properties.label == 'Loading Ark…');
       expect(loader.properties.liveRegion, isTrue);
       expect(
-        find.bySemanticsLabel('Reannounce claim'),
+        find.bySemanticsLabel('Resubmit this signed claim'),
         confirm ? findsOneWidget : findsNothing,
       );
       expect(
@@ -78,10 +78,3 @@ void main() {
     });
   }
 }
-
-const _copy = ArkClaimRecoveryCopy(
-  signedClaimRecovery: 'Signed claim recovery',
-  reannounceSignedClaim: 'Reannounce claim',
-  refresh: 'Refresh',
-  loadingLabel: 'Loading Ark',
-);

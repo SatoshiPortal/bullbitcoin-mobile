@@ -1,99 +1,134 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 import 'package:material_ui/material_ui.dart'
-    show AppBar, BackButton, Divider, PreferredSize, Scaffold, Size;
+    show
+        AppBar,
+        BackButton,
+        Divider,
+        MaterialLocalizations,
+        PreferredSize,
+        Scaffold,
+        Size;
 
-typedef SwapFeeLine = ({String label, String value});
-typedef SwapFeeDetails = ({
-  String title,
-  List<SwapFeeLine> rows,
-  SwapFeeLine total,
-  List<SwapFeeLine> afterTotal,
-  String explanation,
+import '../generated/l10n/swap_localizations.dart';
+
+enum SwapConfirmAction { confirm, continueToDetails, retry }
+
+enum SwapFeeLineKind {
+  lockupNetworkFee,
+  receiveNetworkFee,
+  refundNetworkFee,
+  serverNetworkFees,
+  transferFee,
+  quoteAdjustment,
+  originalFunding,
+  totalDebit,
+  receiveAmount,
+  expectedCredit,
+}
+
+/// One fee line in sats; the page formats it and chooses the sign.
+typedef SwapFeeItem = ({SwapFeeLineKind kind, int sats});
+
+typedef SwapFeeBreakdown = ({
+  List<SwapFeeItem> rows,
+  int? totalSats,
+  List<SwapFeeItem> afterTotal,
 });
 
 typedef SwapConfirmDestination = ({
   String address,
-  String copyLabel,
-  String shareLabel,
   VoidCallback onShare,
-  String explorerLabel,
   VoidCallback? onExplorer,
 });
 
 typedef SwapConfirmInternalReview = ({
-  String? amount,
-  String unit,
-  bool amountsHidden,
-  String? fiat,
-  String qualifier,
-  String fromLabel,
-  String? debit,
-  String toLabel,
-  String destination,
-  String idLabel,
+  int? amountSats,
+  BitcoinUnit unit,
+  ({String currency, double rate})? fiat,
+  String? fromWalletName,
+  int? debitSats,
+  String? destinationWalletName,
   String? id,
-  String copiedMessage,
-  String feesLabel,
-  SwapFeeDetails? fees,
-  String loadingLabel,
+  SwapFeeBreakdown? fees,
   List<({String title, String body})> warnings,
 });
 
 class SwapConfirmPage extends StatelessWidget {
-  final String title;
-  final String transferLabel;
+  final bool external;
   final String amount;
   final String? conversion;
   final bool confirming;
   final VoidCallback? onBack;
   final Widget details;
   final ({String title, String message})? error;
-  final String actionLabel;
+  final SwapConfirmAction action;
   final VoidCallback? onAction;
-  final ({String label, VoidCallback onPressed})? secondary;
+  final VoidCallback? onSecondaryContinue;
   final SwapConfirmInternalReview? internalReview;
-  final BullAmountSign reviewSign;
   final SwapConfirmDestination? reviewDestination;
   final List<Widget> reviewExtraRows;
 
   const SwapConfirmPage({
     super.key,
-    required this.title,
-    required this.transferLabel,
+    required this.external,
     required this.amount,
     this.conversion,
     this.confirming = false,
     this.onBack,
     this.details = const SizedBox.shrink(),
     this.error,
-    required this.actionLabel,
+    this.action = SwapConfirmAction.confirm,
     this.onAction,
-    this.secondary,
+    this.onSecondaryContinue,
     this.internalReview,
-    this.reviewSign = BullAmountSign.credit,
     this.reviewDestination,
     this.reviewExtraRows = const [],
   });
 
+  String _actionLabel(SwapLocalizations copy) => switch (action) {
+    SwapConfirmAction.confirm => copy.coreScreensConfirmButton,
+    SwapConfirmAction.continueToDetails => copy.swapContinueButton,
+    SwapConfirmAction.retry => copy.retry,
+  };
+
+  String _feeLabel(
+    SwapLocalizations copy,
+    SwapFeeLineKind kind,
+  ) => switch (kind) {
+    SwapFeeLineKind.lockupNetworkFee => copy.txDetailsLockupNetworkFee,
+    SwapFeeLineKind.receiveNetworkFee => copy.transactionLabelReceiveNetworkFee,
+    SwapFeeLineKind.refundNetworkFee => copy.txDetailsRefundNetworkFee,
+    SwapFeeLineKind.serverNetworkFees => copy.transactionLabelServerNetworkFees,
+    SwapFeeLineKind.transferFee => copy.transactionDetailLabelTransferFee,
+    SwapFeeLineKind.quoteAdjustment => copy.swapReviewQuoteAdjustment,
+    SwapFeeLineKind.originalFunding => copy.txDetailsOriginalFunding,
+    SwapFeeLineKind.totalDebit => copy.swapReviewTotalDebit,
+    SwapFeeLineKind.receiveAmount => copy.coreScreensReceiveAmountLabel,
+    SwapFeeLineKind.expectedCredit => copy.txDetailsExpectedCredit,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final copy = SwapLocalizations.of(context);
     if (internalReview case final review?) {
-      return _buildInternal(context, review);
+      return _buildInternal(context, copy, review);
     }
-    return _buildLegacy(context);
+    return _buildLegacy(context, copy);
   }
 
   Widget _buildInternal(
     BuildContext context,
+    SwapLocalizations copy,
     SwapConfirmInternalReview review,
   ) {
-    if (confirming && onAction == null && secondary == null) {
+    if (confirming && onAction == null && onSecondaryContinue == null) {
       return BullPageShell(
-        title: title,
+        title: copy.swapConfirmTransferTitle,
         onBack: onBack,
         scrollable: false,
         body: BullDetailsSkeleton(
-          loadingLabel: review.loadingLabel,
+          loadingLabel: copy.txDetailsLoading,
           actionCount: 1,
         ),
       );
@@ -101,24 +136,74 @@ class SwapConfirmPage extends StatelessWidget {
 
     final id = review.id;
     final fees = review.fees;
+    // Amounts follow the app-wide hide setting, as the review always did.
+    final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
+    final hidden =
+        snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
+    final locale = bullDateLocale(context);
+    String sats(int value, BullAmountSign sign) {
+      final amount = hidden
+          ? BullUiLocalizations.of(context).amountHidden
+          : bullSignedAmount(
+              bullSatsMagnitude(value.abs(), .sats, locale),
+              sign,
+            );
+      return '$amount ${BitcoinUnit.sats.code}';
+    }
+
+    String signed(int value) =>
+        sats(value, value < 0 ? BullAmountSign.credit : BullAmountSign.debit);
+    String? totalText(int? value) => value == null ? null : signed(value);
+    String afterTotal(SwapFeeItem row) => switch (row.kind) {
+      SwapFeeLineKind.receiveAmount => sats(row.sats, BullAmountSign.none),
+      SwapFeeLineKind.expectedCredit => sats(row.sats, BullAmountSign.credit),
+      SwapFeeLineKind.originalFunding => signed(row.sats),
+      _ => sats(row.sats, BullAmountSign.debit),
+    };
+    final totalFees = totalText(fees?.totalSats);
+    final fromLabel = switch (review.fromWalletName) {
+      final name? => copy.txDetailsFromWallet(name),
+      null => copy.coreScreensFromLabel,
+    };
+    final toLabel = copy.coreScreensToLabel;
+    final destinationName =
+        review.destinationWalletName ?? copy.swapRescueAmountUnknown;
+    final idLabel = copy.swapRescueTransferId;
+    final feesLabel = copy.swapConfirmFees;
+    final qualifier = external
+        ? copy.coreScreensExternalTransfer
+        : copy.txDetailsExpectedCredit;
+    final reviewSign = external ? BullAmountSign.debit : BullAmountSign.credit;
+
     return BullPageShell(
-      title: title,
+      title: copy.swapConfirmTransferTitle,
       onBack: onBack,
       body: Column(
         crossAxisAlignment: .stretch,
         children: [
           const Gap(BullSpacing.lg),
-          if (review.amount case final amount?)
+          if (review.amountSats case final amountSats?)
             BullAmountHero(
-              amount: amount,
-              unit: review.unit,
-              sign: review.amountsHidden ? BullAmountSign.none : reviewSign,
-              fiat: review.fiat,
-              status: review.qualifier,
+              amount: hidden
+                  ? BullUiLocalizations.of(context).amountHidden
+                  : bullSatsMagnitude(amountSats, review.unit, locale),
+              unit: review.unit.code.toUpperCase(),
+              sign: hidden ? BullAmountSign.none : reviewSign,
+              fiat: switch (review.fiat) {
+                (:final currency, :final rate) when currency.isNotEmpty =>
+                  FormatAmount.reviewFiat(
+                    amountSats,
+                    currency,
+                    rate: rate,
+                    showAmount: !hidden,
+                  ),
+                _ => null,
+              },
+              status: qualifier,
             )
           else
             const Center(child: BullShimmerLine(width: 160, height: 40)),
-          if (conversion case final text? when !review.amountsHidden)
+          if (conversion case final text? when !hidden)
             Padding(
               padding: const EdgeInsets.only(top: BullSpacing.xs),
               child: Text(
@@ -132,53 +217,72 @@ class SwapConfirmPage extends StatelessWidget {
           BullDetailsTable(
             framed: false,
             items: [
-              _reviewRow(context, review.fromLabel, review.debit, wide: true),
+              _reviewRow(
+                context,
+                fromLabel,
+                review.debitSats == null
+                    ? null
+                    : sats(review.debitSats ?? 0, BullAmountSign.debit),
+                wide: true,
+              ),
               if (reviewDestination case final destination?)
                 BullDetailsTableItem(
-                  label: review.toLabel,
+                  label: toLabel,
                   mutedLabel: true,
-                  displayWidget: _destinationLink(context, review, destination),
+                  displayWidget: _destinationLink(
+                    context,
+                    copy,
+                    toLabel,
+                    destination,
+                  ),
                 )
               else
-                _reviewRow(context, review.toLabel, review.destination),
+                _reviewRow(context, toLabel, destinationName),
               if (id != null)
                 BullDetailsTableItem(
-                  label: review.idLabel,
+                  label: idLabel,
                   mutedLabel: true,
                   displayWidget: BullCopyValue(
                     value: id,
                     text: bullShortIdentifier(id),
-                    semanticsLabel:
-                        '${review.idLabel}: ${bullShortIdentifier(id)}',
+                    semanticsLabel: '$idLabel: ${bullShortIdentifier(id)}',
                     textAlign: .end,
-                    copiedMessage: review.copiedMessage,
+                    copiedMessage: copy.copiedToClipboard,
                   ),
                 ),
               ...reviewExtraRows,
               if (fees != null)
                 BullDetailsTableItem(
-                  label: review.feesLabel,
+                  label: feesLabel,
                   mutedLabel: true,
                   displayWidget: BullTextLink(
-                    text: fees.total.value,
-                    semanticsLabel: '${review.feesLabel}: ${fees.total.value}',
+                    text: totalFees ?? copy.swapRescueAmountUnknown,
+                    semanticsLabel:
+                        '$feesLabel: ${totalFees ?? copy.swapRescueAmountUnknown}',
                     textAlign: .end,
                     onTap: () => BullBottomSheet.show<void>(
                       context: context,
                       child: BullFeeSheet(
-                        title: fees.title,
-                        rows: [for (final row in fees.rows) _feeLine(row)],
-                        total: _feeLine(fees.total),
-                        afterTotal: [
-                          for (final row in fees.afterTotal) _feeLine(row),
+                        title: copy.txDetailsFeeDetails,
+                        rows: [
+                          for (final row in fees.rows)
+                            _feeLine(copy, row, signed(row.sats)),
                         ],
-                        explanation: fees.explanation,
+                        total: BullFeeLine(
+                          label: copy.txDetailsTotalFees,
+                          value: totalFees ?? copy.swapRescueAmountUnknown,
+                        ),
+                        afterTotal: [
+                          for (final row in fees.afterTotal)
+                            _feeLine(copy, row, afterTotal(row)),
+                        ],
+                        explanation: copy.txDetailsFeeExplanation,
                       ),
                     ),
                   ),
                 )
               else
-                _reviewRow(context, review.feesLabel, null),
+                _reviewRow(context, feesLabel, null),
             ],
           ),
           Divider(height: BullSizes.borderHairline, color: context.bull.border),
@@ -204,10 +308,16 @@ class SwapConfirmPage extends StatelessWidget {
         ],
       ),
       footer: BullActionStack(
-        primary: BullStackAction(label: actionLabel, onPressed: onAction),
+        primary: BullStackAction(
+          label: _actionLabel(copy),
+          onPressed: onAction,
+        ),
         secondary: [
-          if (secondary case final action?)
-            BullStackAction(label: action.label, onPressed: action.onPressed),
+          if (onSecondaryContinue case final onSecondary?)
+            BullStackAction(
+              label: copy.swapContinueButton,
+              onPressed: onSecondary,
+            ),
         ],
       ),
     );
@@ -215,35 +325,39 @@ class SwapConfirmPage extends StatelessWidget {
 
   Widget _destinationLink(
     BuildContext context,
-    SwapConfirmInternalReview review,
+    SwapLocalizations copy,
+    String toLabel,
     SwapConfirmDestination destination,
   ) {
     final short = bullShortIdentifier(destination.address);
     return BullTextLink(
       text: short,
       textAlign: .end,
-      semanticsLabel: '${review.toLabel}: $short',
+      semanticsLabel: '$toLabel: $short',
       copyValue: destination.address,
-      copiedMessage: review.copiedMessage,
-      onLongPressHint: destination.copyLabel,
+      copiedMessage: copy.copiedToClipboard,
+      onLongPressHint: MaterialLocalizations.of(context).copyButtonLabel,
       onTap: () => BullIdentifierSheet.show(
         context,
-        title: review.toLabel,
+        title: toLabel,
         value: destination.address,
-        copyLabel: destination.copyLabel,
-        copiedMessage: review.copiedMessage,
-        shareLabel: destination.shareLabel,
+        copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+        copiedMessage: copy.copiedToClipboard,
+        shareLabel: copy.swapReviewShare,
         onShare: destination.onShare,
         explorerLabel: destination.onExplorer == null
             ? null
-            : destination.explorerLabel,
+            : copy.swapReviewViewInExplorer,
         onExplorer: destination.onExplorer,
       ),
     );
   }
 
-  BullFeeLine _feeLine(SwapFeeLine line) =>
-      BullFeeLine(label: line.label, value: line.value);
+  BullFeeLine _feeLine(
+    SwapLocalizations copy,
+    SwapFeeItem line,
+    String value,
+  ) => BullFeeLine(label: _feeLabel(copy, line.kind), value: value);
 
   Widget _reviewRow(
     BuildContext context,
@@ -263,9 +377,9 @@ class SwapConfirmPage extends StatelessWidget {
           ),
   );
 
-  Widget _buildLegacy(BuildContext context) => Scaffold(
+  Widget _buildLegacy(BuildContext context, SwapLocalizations copy) => Scaffold(
     appBar: AppBar(
-      title: Text(title),
+      title: Text(copy.swapConfirmTransferTitle),
       leading: onBack == null ? null : BackButton(onPressed: onBack),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
@@ -281,7 +395,9 @@ class SwapConfirmPage extends StatelessWidget {
             children: [
               const Gap(8),
               Text(
-                transferLabel,
+                external
+                    ? copy.coreScreensExternalTransfer
+                    : copy.coreScreensInternalTransfer,
                 textAlign: .center,
                 style: context.bullType.body.copyWith(
                   color: context.bull.textMuted,
@@ -343,12 +459,12 @@ class SwapConfirmPage extends StatelessWidget {
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            BullButton.primary(label: actionLabel, onPressed: onAction),
-            if (secondary case final secondary?) ...[
+            BullButton.primary(label: _actionLabel(copy), onPressed: onAction),
+            if (onSecondaryContinue case final onSecondary?) ...[
               const Gap(8),
               BullButton.secondary(
-                label: secondary.label,
-                onPressed: secondary.onPressed,
+                label: copy.swapContinueButton,
+                onPressed: onSecondary,
               ),
             ],
           ],

@@ -3,6 +3,8 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart'
     show TransactionDetailsViewRow;
 
+import '../generated/l10n/backup_metadata_localizations.dart';
+
 enum BackupMetadataManagementState {
   upToDate,
   waiting,
@@ -12,24 +14,28 @@ enum BackupMetadataManagementState {
   sharedKey,
 }
 
-typedef BackupMetadataFactData = ({String label, String value});
-
 final class BackupMetadataManagementData {
   const BackupMetadataManagementData({
-    required this.title,
     required this.state,
-    required this.headline,
-    required this.facts,
-    this.notice,
-    this.excludedNotice,
+    required this.place,
+    required this.folder,
+    required this.accountName,
+    required this.lastVerified,
+    required this.wallets,
+    required this.walletsWaiting,
+    required this.sharedKeyWallet,
+    required this.excluded,
   });
 
-  final String title;
   final BackupMetadataManagementState state;
-  final String headline;
-  final List<BackupMetadataFactData> facts;
-  final String? notice;
-  final String? excludedNotice;
+  final String place;
+  final bool folder;
+  final String? accountName;
+  final String? lastVerified;
+  final List<String> wallets;
+  final int walletsWaiting;
+  final String? sharedKeyWallet;
+  final int excluded;
 }
 
 /// The metadata backup entry when a backup location is already configured.
@@ -37,12 +43,6 @@ class BackupMetadataManagementPage extends StatelessWidget {
   const BackupMetadataManagementPage({
     super.key,
     required this.data,
-    required this.backUpLabel,
-    required this.reconnectLabel,
-    required this.changeWalletsLabel,
-    required this.changeLocationLabel,
-    required this.restoreLabel,
-    required this.turnOffLabel,
     required this.onBack,
     required this.onBackUpNow,
     required this.onChooseAgain,
@@ -50,16 +50,9 @@ class BackupMetadataManagementPage extends StatelessWidget {
     required this.onChangeLocation,
     required this.onRestore,
     required this.onTurnOff,
-    this.sharedKeyHelp,
   });
 
   final BackupMetadataManagementData data;
-  final String backUpLabel;
-  final String reconnectLabel;
-  final String changeWalletsLabel;
-  final String changeLocationLabel;
-  final String restoreLabel;
-  final String turnOffLabel;
   final VoidCallback onBack;
   final VoidCallback onBackUpNow;
   final VoidCallback onChooseAgain;
@@ -67,11 +60,43 @@ class BackupMetadataManagementPage extends StatelessWidget {
   final VoidCallback onChangeLocation;
   final VoidCallback onRestore;
   final VoidCallback onTurnOff;
-  final Widget? sharedKeyHelp;
+
+  Widget _sharedKeyHelp(BackupMetadataLocalizations copy) => BullDisclosureLink(
+    label: copy.learnMore,
+    semanticLabel: copy.learnMore,
+    title: copy.sharedKeyTitle,
+    body: copy.sharedKeyBody,
+    closeLabel: copy.close,
+  );
 
   @override
   Widget build(BuildContext context) {
     final state = data.state;
+    final copy = BackupMetadataLocalizations.of(context);
+    final when = data.lastVerified ?? copy.factNone;
+    final account = data.accountName?.trim();
+    final headline = switch (state) {
+      .upToDate => copy.statusUpToDate,
+      .waiting => copy.statusWaiting(data.walletsWaiting),
+      .backingUp => copy.statusBackingUp,
+      .unavailable => copy.statusUnavailable,
+      .accessRemoved || .sharedKey => copy.actionNeeded,
+    };
+    final notice = switch (state) {
+      .upToDate => null,
+      .waiting => copy.barWaiting(data.walletsWaiting, when),
+      .backingUp => copy.barBackingUp,
+      .unavailable => copy.barUnavailable(data.place, when),
+      .accessRemoved => copy.barAccessRemoved(data.place),
+      .sharedKey => copy.barSharedKey(data.sharedKeyWallet ?? ''),
+    };
+    final facts = [
+      (label: copy.factLocation, value: data.place),
+      if (!data.folder && account != null && account.isNotEmpty)
+        (label: copy.factAccount, value: account),
+      (label: copy.factLastVerified, value: when),
+      (label: copy.factWallets, value: data.wallets.join(', ')),
+    ];
     final colors = context.bull;
     final headlineColor = switch (state) {
       .upToDate => colors.success,
@@ -85,23 +110,25 @@ class BackupMetadataManagementPage extends StatelessWidget {
     final footer = switch (state) {
       .backingUp => null,
       .accessRemoved => BullButton.primary(
-        label: reconnectLabel,
+        label: data.folder
+            ? copy.chooseFolderAgain
+            : copy.reconnect(data.place),
         uppercase: true,
         onPressed: onChooseAgain,
       ),
       .sharedKey => BullButton.primary(
-        label: changeWalletsLabel,
+        label: copy.changeWallets,
         uppercase: true,
         onPressed: onChangeWallets,
       ),
       _ => BullButton.primary(
-        label: backUpLabel,
+        label: state == .upToDate ? copy.backUpNow : copy.retry,
         uppercase: true,
         onPressed: onBackUpNow,
       ),
     };
     return BullPageShell(
-      title: data.title,
+      title: copy.metadataBackupBar,
       onBack: onBack,
       footer: footer,
       body: Column(
@@ -110,14 +137,14 @@ class BackupMetadataManagementPage extends StatelessWidget {
           const Gap(BullSpacing.sm),
           Semantics(
             header: true,
-            label: data.headline,
+            label: headline,
             excludeSemantics: true,
             child: Text(
-              data.headline.toUpperCase(),
+              headline.toUpperCase(),
               style: context.bullType.pageTitle.copyWith(color: headlineColor),
             ),
           ),
-          if (data.notice case final notice?) ...[
+          if (notice != null) ...[
             const Gap(BullSpacing.xs),
             Text(
               notice,
@@ -125,7 +152,7 @@ class BackupMetadataManagementPage extends StatelessWidget {
             ),
           ],
           const Gap(BullSpacing.md),
-          for (final fact in data.facts)
+          for (final fact in facts)
             TransactionDetailsViewRow(
               label: fact.label,
               value: Text(
@@ -136,9 +163,12 @@ class BackupMetadataManagementPage extends StatelessWidget {
                 ),
               ),
             ),
-          if (data.excludedNotice case final notice?) ...[
+          if (data.excluded > 0) ...[
             const Gap(BullSpacing.md),
-            BullNotice(tone: BullNoticeTone.warning, body: notice),
+            BullNotice(
+              tone: BullNoticeTone.warning,
+              body: copy.excludedRecords(data.excluded),
+            ),
           ],
           if (state != .backingUp) ...[
             const Gap(BullSpacing.md),
@@ -147,17 +177,17 @@ class BackupMetadataManagementPage extends StatelessWidget {
                 children: [
                   BullListRow(
                     icon: BullIcons.accountBalanceWallet,
-                    title: changeWalletsLabel,
+                    title: copy.changeWallets,
                     onTap: onChangeWallets,
                   ),
                   BullListRow(
                     icon: BullIcons.accountTree,
-                    title: changeLocationLabel,
+                    title: copy.changeLocation,
                     onTap: onChangeLocation,
                   ),
                   BullListRow(
                     icon: BullIcons.history,
-                    title: restoreLabel,
+                    title: copy.restore,
                     onTap: onRestore,
                   ),
                 ],
@@ -165,10 +195,10 @@ class BackupMetadataManagementPage extends StatelessWidget {
               const Gap(BullSpacing.sm),
             ],
             if (state == .sharedKey) ...[
-              ?sharedKeyHelp,
+              _sharedKeyHelp(copy),
               const Gap(BullSpacing.sm),
             ],
-            BullTextLink(text: turnOffLabel, onTap: onTurnOff),
+            BullTextLink(text: copy.turnOff, onTap: onTurnOff),
           ],
         ],
       ),

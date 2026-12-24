@@ -4,8 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullRefreshIndicator, BullRefreshIndicatorState;
-import 'package:network_pages/network_pages.dart'
-    show NetworkAddServerButton, NetworkServerTile;
+import 'package:network_pages/network_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,9 +53,15 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (data.title, data.statusLabel, data.badgeLabel, data.showDragHandle),
-      ('mempool.bullbitcoin.com', 'Online', 'Encrypted', false),
+      (data.host, data.encrypted, data.showDragHandle),
+      ('mempool.bullbitcoin.com', true, false),
     );
+    for (final text in ['Online', 'Encrypted']) {
+      expect(
+        find.descendant(of: tile, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
     expect(tester.getRect(tile).left, 20);
     expect(tester.getSize(tile).width, 350);
     expect(

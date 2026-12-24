@@ -1,15 +1,12 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show ArkNextRoundCard, ArkSettingsCopy, ArkSettingsData, ArkSettingsPage;
 
-import '../../generated/l10n/ark_localizations.dart';
-import '../presentation/ark_l10n.dart';
+import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_next_round_cubit.dart';
 import '../presentation/ark_settings_cubit.dart';
-import '../presentation/ark_failure_l10n.dart';
 
 Object _configuration(ArkAccountConfig config) => (
   config.id,
@@ -118,7 +115,6 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
     final owner = widget.cubit;
     final state = owner.state;
     final settings = state.settings;
@@ -140,21 +136,8 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
         busy: state.busy,
         failure: state.failure?.toTranslated(context),
       ),
-      copy: ArkSettingsCopy(
-        title: l10n.title,
-        settingsOffTitle: l10n.settingsOffTitle,
-        settingsOffBody: l10n.settingsOffBody,
-        settingsWalletRow: l10n.settingsWalletRow,
-        arkInfo: l10n.arkInfo,
-        vtxos: l10n.vtxos,
-        boardToArk: l10n.boardToArk,
-        exits: l10n.exits,
-        backgroundNotice: l10n.backgroundNotice,
-        unavailable: l10n.unavailable,
-        retry: l10n.retry,
-      ),
       nextRound: settings?.enabled == true
-          ? _NextRoundCard(label: l10n.nextRound, rounds: widget.nextRound)
+          ? _NextRoundCard(rounds: widget.nextRound)
           : null,
       onBack: () => Navigator.pop(context),
       onRetry: owner.load,
@@ -180,10 +163,9 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
 }
 
 class _NextRoundCard extends StatefulWidget {
-  final String label;
   final ArkNextRoundCubit? rounds;
 
-  const _NextRoundCard({required this.label, required this.rounds});
+  const _NextRoundCard({required this.rounds});
 
   @override
   State<_NextRoundCard> createState() => _NextRoundCardState();
@@ -238,29 +220,26 @@ class _NextRoundCardState extends State<_NextRoundCard> {
     super.dispose();
   }
 
-  String _value(ArkLocalizations l10n) {
+  ArkNextRoundStatus _status() {
     final rounds = widget.rounds;
     switch (rounds?.state) {
       case ArkNextRoundKnown(:final start) when rounds != null:
         final left = start.difference(rounds.now()).inSeconds;
-        if (left <= 0) return l10n.nextRoundNow;
-        if (left < 60) return l10n.nextRoundSeconds(left);
-        return l10n.nextRoundMinutes((left / 60).ceil());
+        if (left <= 0) return const ArkNextRoundNow();
+        if (left < 60) return ArkNextRoundInSeconds(left);
+        return ArkNextRoundInMinutes((left / 60).ceil());
       case ArkNextRoundLoading():
-        return l10n.loading;
+        return const ArkNextRoundPending();
       case ArkNextRoundKnown() ||
           ArkNextRoundIdle() ||
           ArkNextRoundUnavailable() ||
           null:
-        return l10n.unknown;
+        return const ArkNextRoundUnknown();
     }
   }
 
   @override
-  Widget build(BuildContext context) => ArkNextRoundCard(
-    label: widget.label,
-    value: _value(arkLocalizationsOf(context)),
-  );
+  Widget build(BuildContext context) => ArkNextRoundCard(status: _status());
 }
 
 /// The direct-connection consent: one sentence, then the exact servers the

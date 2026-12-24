@@ -2,7 +2,8 @@ import 'package:bb_mobile/generated/novlang/novlang_send_localizations.dart';
 import 'package:access/access.dart'
     show Access, AccessPrivacyVeil, AppUnlockRouteData;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
-import 'package:coins/setup.dart' show CoinsLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
 import 'package:startup/setup.dart';
@@ -21,6 +22,7 @@ import 'package:bb_mobile/generated/novlang/novlang_label_editor_localizations.d
 import 'package:bb_mobile/generated/novlang/novlang_receive_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_swap_localizations.dart';
+import 'package:bb_mobile/generated/novlang/novlang_transactions_localizations.dart';
 import 'package:network/setup.dart' show NetworkLocalizations;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeSessionScope;
 import 'package:btc_map/btc_map.dart';
@@ -258,6 +260,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangSendLocalizationsDelegate(novlangPolicy),
                         SendLocalizations.delegate,
                         CoinsLocalizations.delegate,
+                        const ArkFallbackDelegate(),
                         NovlangReceiveLocalizationsDelegate(novlangPolicy),
                         AddressViewLocalizations.delegate,
                         NovlangLabelEditorLocalizationsDelegate(novlangPolicy),
@@ -267,6 +270,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangBitcoinPriceLocalizationsDelegate(novlangPolicy),
                         NovlangSettingsLocalizationsDelegate(novlangPolicy),
                         NovlangSwapLocalizationsDelegate(novlangPolicy),
+                        NovlangTransactionsLocalizationsDelegate(novlangPolicy),
                         NovlangExchangeLocalizationsDelegate(novlangPolicy),
                         NovlangOnboardingLocalizationsDelegate(novlangPolicy),
                         NovlangBullUiLocalizationsDelegate(

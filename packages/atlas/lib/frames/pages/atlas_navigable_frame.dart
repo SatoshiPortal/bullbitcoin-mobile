@@ -1,14 +1,33 @@
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show ShortcutsLocalizations;
+import 'package:logs_pages/logs_pages.dart' show LogsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
+import 'package:network_pages/network_pages.dart' show NetworkLocalizations;
+import 'package:signers_pages/signers_pages.dart' show SignersLocalizations;
+import 'package:access_pages/access_pages.dart' show AccessLocalizations;
 import 'package:address_view_pages/address_view_pages.dart'
     show AddressViewLocalizations;
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show AllSeedViewLocalizations;
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataLocalizations;
+import 'package:backups_pages/backups_pages.dart' show BackupsLocalizations;
 import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show BitcoinPriceLocalizations;
 import 'package:btc_map_pages/btc_map_pages.dart' show BtcMapLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
-import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show OnboardingLocalizations;
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletHomeScaffold;
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullLocalizations;
 import 'package:scanning_pages/scanning_pages.dart' show ScanningLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
 import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
@@ -140,9 +159,11 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
     ];
   }
 
-  static Widget _exchangeShell(String id, Widget child) => id == 'exchange-kyc'
-      ? Scaffold(extendBodyBehindAppBar: true, body: child)
-      : child;
+  static Widget _exchangeShell(String id, Widget child) => switch (id) {
+    'exchange-dashboard' => WalletHomeScaffold(appBar: null, body: child),
+    'exchange-kyc' => Scaffold(extendBodyBehindAppBar: true, body: child),
+    _ => child,
+  };
 
   /// The other framed pages, so a link inside the phone can reach them.
   ///
@@ -223,17 +244,30 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
           locale: Localizations.maybeLocaleOf(context) ?? const Locale('en'),
           localizationsDelegates: const [
             ReceiveLocalizations.delegate,
+            AccessLocalizations.delegate,
             AddressViewLocalizations.delegate,
+            AllSeedViewLocalizations.delegate,
+            BackupMetadataLocalizations.delegate,
+            BackupsLocalizations.delegate,
             Bip85Localizations.delegate,
             BitcoinPriceLocalizations.delegate,
             BtcMapLocalizations.delegate,
+            CoinsLocalizations.delegate,
+            ArkFallbackDelegate(),
             ExchangeLocalizations.delegate,
             FeesLocalizations.delegate,
             LabelEditorLocalizations.delegate,
+            OnboardingLocalizations.delegate,
             OverviewLocalizations.delegate,
+            RecoverBullLocalizations.delegate,
             ScanningLocalizations.delegate,
             SendLocalizations.delegate,
             SilentLocalizations.delegate,
+            SignersLocalizations.delegate,
+            NetworkLocalizations.delegate,
+            SettingsLocalizations.delegate,
+            LogsLocalizations.delegate,
+            ShortcutsLocalizations.delegate,
             SwapLocalizations.delegate,
             TransactionsLocalizations.delegate,
             ViewsLocalizations.delegate,

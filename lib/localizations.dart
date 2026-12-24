@@ -2,7 +2,8 @@ import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
 import 'package:views_pages/views_pages.dart' show ViewsLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
-import 'package:coins/setup.dart' show CoinsLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:transactions_pages/transactions_pages.dart'
     show TransactionsLocalizations;
 import 'package:backups/backups.dart';
@@ -20,14 +21,14 @@ import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
 import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
-import 'package:signers/routes.dart' show SignersLocalizations;
+import 'package:signers_pages/signers_pages.dart' show SignersLocalizations;
 import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:onboarding/onboarding.dart';
 import 'package:scanning_pages/scanning_pages.dart' show ScanningLocalizations;
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 
 export 'package:bb_mobile/generated/l10n/localization.dart'
     show AppLocalizations, lookupAppLocalizations;
@@ -45,6 +46,7 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AddressViewLocalizations.delegate,
   SendLocalizations.delegate,
   CoinsLocalizations.delegate,
+  ArkFallbackDelegate(),
   BackupsFeature.localizationsDelegate,
   ReceiveLocalizations.delegate,
   AnnouncementsLocalizations.delegate,

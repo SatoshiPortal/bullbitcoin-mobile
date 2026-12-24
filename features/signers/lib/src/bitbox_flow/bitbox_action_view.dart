@@ -2,16 +2,10 @@ import 'dart:io' show Platform;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:signers_pages/signers_pages.dart'
-    show
-        BitBoxActionPage,
-        SignerActionCopy,
-        SignerActionStage,
-        SignerActionStatus;
+import 'package:signers_pages/signers_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:primitives/primitives.dart'
     show NetworkEnv, Err, Ok, Result, ScriptType;
@@ -28,12 +22,11 @@ import 'package:signers/src/bitbox_flow/domain/dispose_bitbox_connections_usecas
 import 'package:signers/src/bitbox_flow/domain/read_bitbox_account_usecase.dart';
 import 'package:signers/src/bitbox_flow/domain/sign_psbt_bitbox_usecase.dart';
 import 'package:signers/src/bitbox_flow/domain/verify_address_bitbox_usecase.dart';
-import 'package:signers/src/bitbox_flow/presentation/bitbox_failure_l10n.dart';
+import 'package:signers/src/bitbox_flow/presentation/bitbox_failure_problem.dart';
 import 'package:signers/src/bitbox_flow/presentation/cubit/bitbox_operation_cubit.dart';
 import 'package:signers/src/bitbox_flow/presentation/cubit/bitbox_operation_state.dart';
 import 'package:signers/src/ledger_flow/domain/signer_account.dart';
 import 'package:signers/src/signer_device.dart';
-import 'package:signers/src/signers_l10n.dart';
 
 bool get _usesBluetoothTransport => !Platform.isAndroid;
 
@@ -112,7 +105,7 @@ class _BitBoxActionBodyState extends State<_BitBoxActionBody> {
       if (state.isSuccess) {
         BullSnackBar.show(
           context,
-          message: widget.action.toSuccessText(context),
+          message: widget.action.operation.successTitle(context),
         );
         if (widget.action == const BitBoxAction.importWallet()) {
           if (state.result is SignerAccount && state.connectedDevice != null) {
@@ -126,97 +119,39 @@ class _BitBoxActionBodyState extends State<_BitBoxActionBody> {
       }
     },
     builder: (context, state) {
-      final loc = context.loc;
       final cubit = context.read<BitBoxOperationCubit>();
-      final address =
+      final verifying =
           state.isShowingAddressVerification &&
-              widget.action == const BitBoxAction.verifyAddress()
-          ? state.result as String?
-          : null;
+          widget.action == const BitBoxAction.verifyAddress();
       return ScreenAwakeScope(
         enabled: !state.isInitial && !state.isSuccess && !state.isError,
         child: BitBoxActionPage(
-          copy: SignerActionCopy(
-            title: widget.action.toTitle(context),
-            headline: loc.bitboxScreenConnectDevice,
-            detail: _usesBluetoothTransport
-                ? loc.bitboxScreenConnectSubtextBluetooth
-                : loc.bitboxScreenConnectSubtext,
-          ),
-          status: _statusFor(context, state),
+          operation: widget.action.operation,
           stage: switch (state.status) {
-            BitBoxOperationStatus.initial => SignerActionStage.idle,
-            BitBoxOperationStatus.scanning ||
-            BitBoxOperationStatus.connecting ||
-            BitBoxOperationStatus.processing ||
-            BitBoxOperationStatus.showingPairingCode ||
-            BitBoxOperationStatus.waitingForPassword ||
+            BitBoxOperationStatus.initial => BitBoxStage.initial,
+            BitBoxOperationStatus.scanning => BitBoxStage.scanning,
+            BitBoxOperationStatus.connecting => BitBoxStage.connecting,
+            BitBoxOperationStatus.processing => BitBoxStage.processing,
+            BitBoxOperationStatus.showingPairingCode => BitBoxStage.pairingCode,
+            BitBoxOperationStatus.waitingForPassword => BitBoxStage.password,
             BitBoxOperationStatus.showingAddressVerification =>
-              SignerActionStage.busy,
-            BitBoxOperationStatus.success => SignerActionStage.success,
-            BitBoxOperationStatus.error => SignerActionStage.failure,
+              BitBoxStage.addressVerification,
+            BitBoxOperationStatus.success => BitBoxStage.success,
+            BitBoxOperationStatus.error => BitBoxStage.error,
           },
-          address: address == null
-              ? null
-              : (
-                  label: loc.bitboxScreenAddressToVerify,
-                  value: address,
-                  instruction: loc.bitboxScreenVerifyOnDevice,
-                ),
+          problem: state.failure?.problem,
+          bluetooth: _usesBluetoothTransport,
+          address: verifying ? state.result as String? : null,
           pairingCode: state.isShowingPairingCode
-              ? (
-                  value: state.result?.toString() ?? '',
-                  instruction: loc.bitboxScreenWaitingConfirmation,
-                )
+              ? state.result?.toString() ?? ''
               : null,
-          walletType:
-              widget.action == const BitBoxAction.importWallet() &&
-                  state.isInitial
-              ? (
-                  label: loc.bitboxScreenSelectWalletType,
-                  selected: _selectedScriptType.name,
-                  onSelected: (value) => setState(
-                    () => _selectedScriptType = ScriptType.fromName(value),
-                  ),
-                  options: [
-                    (
-                      value: ScriptType.bip84.name,
-                      title: loc.bitboxScreenSegwitBip84,
-                      subtitle: loc.bitboxScreenSegwitBip84Subtitle,
-                    ),
-                    (
-                      value: ScriptType.bip49.name,
-                      title: loc.bitboxScreenNestedSegwitBip49,
-                      subtitle: loc.bitboxScreenNestedSegwitBip49Subtitle,
-                    ),
-                  ],
-                )
-              : null,
+          scriptType: _selectedScriptType,
+          onScriptTypeSelected: (value) =>
+              setState(() => _selectedScriptType = value),
           onBack: () => Navigator.of(context).pop(),
-          primary: switch (state.status) {
-            BitBoxOperationStatus.initial => (
-              label: widget.action.toButtonText(context),
-              onPressed: () => _executeAction(context),
-            ),
-            BitBoxOperationStatus.error => (
-              label: loc.bitboxScreenTryAgainButton,
-              onPressed: cubit.reset,
-            ),
-            _ => null,
-          },
-          permissions:
-              state.isError && state.failure is PermissionDeniedBitBoxFailure
-              ? (
-                  label: loc.bitboxScreenManagePermissionsButton,
-                  onPressed: _openAppSettings,
-                )
-              : null,
-          help: state.isInitial || state.isError
-              ? (
-                  label: loc.bitboxScreenNeedHelpButton,
-                  onPressed: () => _showInstructions(context),
-                )
-              : null,
+          onStart: () => _executeAction(context),
+          onRetry: cubit.reset,
+          onOpenSettings: _openAppSettings,
         ),
       );
     },
@@ -355,105 +290,11 @@ class _BitBoxActionBodyState extends State<_BitBoxActionBody> {
     });
   }
 
-  void _showInstructions(BuildContext context) {
-    final loc = context.loc;
-    final bluetooth = _usesBluetoothTransport;
-    BullInstructionsSheet.show(
-      context,
-      title: bluetooth
-          ? loc.bitboxScreenTroubleshootingBluetoothTitle
-          : loc.bitboxScreenTroubleshootingTitle,
-      subtitle: bluetooth
-          ? loc.bitboxScreenTroubleshootingBluetoothSubtitle
-          : loc.bitboxScreenTroubleshootingSubtitle,
-      closeTooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-      instructions: [
-        loc.bitboxScreenTroubleshootingStep1,
-        if (bluetooth) ...[
-          loc.bitboxScreenTroubleshootingBluetoothStep1,
-          loc.bitboxScreenTroubleshootingBluetoothStep2,
-          loc.bitboxScreenTroubleshootingBluetoothStep3,
-        ] else ...[
-          loc.bitboxScreenTroubleshootingStep2,
-          loc.bitboxScreenTroubleshootingStep3,
-        ],
-      ],
-    );
-  }
-
   Future<void> _openAppSettings() async {
     try {
       await openAppSettings();
     } catch (e) {
       log.warning('Could not open app settings', error: e.runtimeType);
     }
-  }
-
-  /// The live status under the instructions; none before the user starts.
-  SignerActionStatus? _statusFor(
-    BuildContext context,
-    BitBoxOperationState state,
-  ) {
-    final loc = context.loc;
-    return switch (state.status) {
-      BitBoxOperationStatus.initial => null,
-      BitBoxOperationStatus.scanning => (
-        title: loc.bitboxScreenScanning,
-        detail: _usesBluetoothTransport
-            ? loc.bitboxScreenScanningSubtextBluetooth
-            : loc.bitboxScreenScanningSubtext,
-      ),
-      BitBoxOperationStatus.connecting => (
-        title: loc.bitboxScreenConnecting,
-        detail: loc.bitboxScreenConnectingSubtext,
-      ),
-      BitBoxOperationStatus.processing => (
-        title: widget.action.toProcessingText(context),
-        detail: widget.action.toProcessingSubText(context),
-      ),
-      BitBoxOperationStatus.showingPairingCode => (
-        title: loc.bitboxScreenPairingCode,
-        detail: loc.bitboxScreenPairingCodeSubtext,
-      ),
-      BitBoxOperationStatus.waitingForPassword => (
-        title: loc.bitboxScreenEnterPassword,
-        detail: loc.bitboxScreenEnterPasswordSubtext,
-      ),
-      BitBoxOperationStatus.showingAddressVerification => (
-        title: loc.bitboxScreenVerifyAddress,
-        detail: loc.bitboxScreenVerifyAddressSubtext,
-      ),
-      BitBoxOperationStatus.success => (
-        title: widget.action.toSuccessText(context),
-        detail: widget.action.toSuccessSubText(context),
-      ),
-      BitBoxOperationStatus.error => (
-        title: loc.bitboxScreenActionFailed(widget.action.toTitle(context)),
-        detail: _getErrorTextForState(context, state),
-      ),
-    };
-  }
-
-  String _getErrorTextForState(
-    BuildContext context,
-    BitBoxOperationState state,
-  ) {
-    if (_usesBluetoothTransport) {
-      switch (state.failure) {
-        case PermissionDeniedBitBoxFailure():
-          return context.loc.bitboxErrorBluetoothPermissionDenied;
-        case BluetoothUnavailableBitBoxFailure():
-          return context.loc.bitboxErrorBluetoothUnavailable;
-        case NoDevicesFoundBitBoxFailure():
-          return context.loc.bitboxErrorNoBleDevicesFound;
-        case MultipleDevicesFoundBitBoxFailure():
-          return context.loc.bitboxErrorMultipleBleDevicesFound;
-        default:
-          break;
-      }
-    }
-
-    return state.failure?.toTranslated(context) ??
-        context.loc.bitboxScreenUnknownError;
   }
 }

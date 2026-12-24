@@ -11,39 +11,43 @@ import 'package:bull_ui/bull_ui.dart'
         SettingsPageBar;
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/address_view_localizations.dart';
+import 'address_change_notice.dart';
+
+enum AddressesTab { receive, change }
+
 class AddressesPage extends StatelessWidget {
   const AddressesPage({
     super.key,
-    required this.title,
-    required this.receiveLabel,
-    required this.changeLabel,
     required this.selectedTab,
     required this.onTabSelected,
-    required this.emptyMessage,
+    required this.isLiquid,
     required this.loading,
-    required this.scrollController,
+    this.scrollController,
     required this.itemCount,
     required this.itemBuilder,
     this.errorMessage,
   });
 
-  final String title;
-  final String receiveLabel;
-  final String changeLabel;
-  final String selectedTab;
-  final ValueChanged<String> onTabSelected;
-  final String emptyMessage;
+  final AddressesTab selectedTab;
+  final ValueChanged<AddressesTab> onTabSelected;
+  final bool isLiquid;
   final bool loading;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
+    final copy = AddressViewLocalizations.of(context);
+    final labels = {
+      AddressesTab.receive: copy.addressViewReceiveType,
+      AddressesTab.change: copy.addressViewChangeType,
+    };
     return BullScaffold(
       appBar: SettingsPageBar(
-        title: title,
+        title: copy.addressViewAddressesTitle,
         onBack: () => Navigator.maybePop(context),
       ),
       body: SafeArea(
@@ -60,9 +64,25 @@ class AddressesPage extends StatelessWidget {
                 BullSpacing.md,
               ),
               child: BullSegmented(
-                items: {receiveLabel, changeLabel},
-                initialValue: selectedTab,
-                onSelected: onTabSelected,
+                items: labels.values.toSet(),
+                initialValue:
+                    labels[selectedTab] ?? copy.addressViewReceiveType,
+                onSelected: (value) {
+                  final tab = value == copy.addressViewChangeType
+                      ? AddressesTab.change
+                      : AddressesTab.receive;
+                  if (tab == AddressesTab.change && isLiquid) {
+                    AddressChangeNotice.show(
+                      context,
+                      child: AddressChangeNotice(
+                        title: copy.comingSoonTitle,
+                        description: copy.addressViewChangeAddressesDescription,
+                        okLabel: copy.okButton,
+                      ),
+                    );
+                  }
+                  onTabSelected(tab);
+                },
                 height: kMinInteractiveDimension,
               ),
             ),
@@ -75,6 +95,7 @@ class AddressesPage extends StatelessWidget {
 
   Widget _list(BuildContext context) {
     final colors = context.bull;
+    final copy = AddressViewLocalizations.of(context);
     final error = errorMessage;
     if (itemCount == 0) {
       if (loading) return const _AddressesSkeleton();
@@ -83,7 +104,9 @@ class AddressesPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(BullSpacing.page),
           child: Text(
-            emptyMessage,
+            selectedTab == AddressesTab.change && isLiquid
+                ? copy.addressViewChangeAddressesComingSoon
+                : copy.addressViewNoAddressesFound,
             style: context.bullType.body.copyWith(color: colors.textMuted),
             textAlign: TextAlign.center,
           ),

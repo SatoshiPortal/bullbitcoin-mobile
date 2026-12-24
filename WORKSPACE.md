@@ -393,6 +393,7 @@ flowchart TD
   pkg_backups --> pkg_backups_pages
   pkg_bb_mobile --> pkg_address_view_pages
   pkg_bb_mobile --> pkg_all_seed_view_pages
+  pkg_bb_mobile --> pkg_ark_pages
   pkg_bb_mobile --> pkg_backups_pages
   pkg_bb_mobile --> pkg_bip85_pages
   pkg_bb_mobile --> pkg_bitcoin_price_pages
@@ -406,11 +407,14 @@ flowchart TD
   pkg_bb_mobile --> pkg_onboarding_pages
   pkg_bb_mobile --> pkg_overview_pages
   pkg_bb_mobile --> pkg_receive_pages
+  pkg_bb_mobile --> pkg_recoverbull_pages
   pkg_bb_mobile --> pkg_scanning_pages
   pkg_bb_mobile --> pkg_send_pages
   pkg_bb_mobile --> pkg_settings_pages
   pkg_bb_mobile --> pkg_shortcuts_pages
+  pkg_bb_mobile --> pkg_signers_pages
   pkg_bb_mobile --> pkg_silent_pages
+  pkg_bb_mobile --> pkg_swap_pages
   pkg_bb_mobile --> pkg_transactions_pages
   pkg_bb_mobile --> pkg_views_pages
   pkg_bb_mobile --> pkg_wallet_import_pages
@@ -434,10 +438,12 @@ flowchart TD
   pkg_receive --> pkg_receive_pages
   pkg_receive --> pkg_settings_pages
   pkg_scanning --> pkg_scanning_pages
+  pkg_send --> pkg_ark_pages
   pkg_send --> pkg_overview_pages
   pkg_send --> pkg_scanning_pages
   pkg_send --> pkg_send_pages
   pkg_send --> pkg_silent_pages
+  pkg_settings --> pkg_ark_pages
   pkg_settings --> pkg_receive_pages
   pkg_settings --> pkg_settings_pages
   pkg_shortcuts --> pkg_shortcuts_pages
@@ -450,6 +456,7 @@ flowchart TD
   pkg_wallet_import --> pkg_scanning_pages
   pkg_wallet_import --> pkg_wallet_import_pages
   pkg_wizard --> pkg_exchange_pages
+  pkg_wizard --> pkg_settings_pages
 ```
 
 ## Features → packages
@@ -514,7 +521,7 @@ flowchart TD
 | [`send_pages`](features/send/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`settings_pages`](features/settings/pages/pubspec.yaml) | `bull_ui` | — |
 | [`shortcuts_pages`](features/shortcuts/pages/pubspec.yaml) | `bull_ui` | — |
-| [`signers_pages`](features/signers/pages/pubspec.yaml) | `bull_ui` | — |
+| [`signers_pages`](features/signers/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`silent_pages`](features/silent/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`swap_pages`](features/swap/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`transactions_pages`](features/transactions/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |

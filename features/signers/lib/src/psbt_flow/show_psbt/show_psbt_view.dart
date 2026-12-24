@@ -3,8 +3,7 @@ import 'package:signers/src/signers_l10n.dart';
 import 'package:signers/src/psbt_flow/show_animated_qr/show_animated_qr_widget.dart';
 import 'package:signers/src/psbt_flow/show_psbt/device_instructions.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:signers_pages/signers_pages.dart'
-    show ShowPsbtData, ShowPsbtPage;
+import 'package:signers_pages/signers_pages.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -57,24 +56,19 @@ class ShowPsbtView extends StatelessWidget {
     }
 
     return ShowPsbtPage(
-      data: ShowPsbtData(
-        title: loc.psbtFlowSignTransaction,
-        doneLabel: loc.psbtFlowDone,
-        nfcLabel: loc.psbtFlowSignViaNfc,
-        instructionsLabel: loc.psbtFlowInstructions,
-      ),
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
       onDone: finish,
-      qr: device == null || device.supportedQrType == QrType.none
+      qrBuilder: device == null || device.supportedQrType == QrType.none
           ? null
-          : ShowAnimatedQrWidget(
+          : (context, semanticsLabel) => ShowAnimatedQrWidget(
               key: ValueKey('${psbt.hashCode}_${device.supportedQrType}'),
               services: services,
               psbt: psbt,
               qrType: device.supportedQrType,
               showSlider: device.supportedQrType == QrType.urqr,
+              semanticsLabel: semanticsLabel,
             ),
       onNfc: canSignViaNfc && device != null
           ? () => writeNfc(

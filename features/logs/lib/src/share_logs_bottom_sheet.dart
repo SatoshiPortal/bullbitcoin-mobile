@@ -1,6 +1,4 @@
-import 'package:bull_logs/generated/l10n/logs_localizations.dart';
-import 'package:logs_pages/logs_pages.dart'
-    show LogsShareContent, showLogsSettingsSheet;
+import 'package:logs_pages/logs_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showLogsShareSheet({
@@ -8,12 +6,9 @@ Future<void> showLogsShareSheet({
   required VoidCallback onShare,
   required VoidCallback onExport,
 }) async {
-  final loc = LogsLocalizations.of(context);
   await showLogsSettingsSheet(
     context,
     LogsShareContent(
-      shareLabel: loc.logsShareOptionShare,
-      exportLabel: loc.logsShareOptionExport,
       onShare: () {
         Navigator.of(context).pop();
         onShare();

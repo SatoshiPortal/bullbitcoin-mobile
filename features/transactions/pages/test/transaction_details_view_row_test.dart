@@ -1,13 +1,11 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'transactions_test_app.dart';
+
 import 'package:bull_ui/bull_ui.dart'
     show BullIdentifierSheet, BullTextLink, BullTypography, bullShortIdentifier;
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionDetailsIdentifierRow,
-        TransactionDetailsRowsList,
-        TransactionDetailsViewRow;
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show FontLoader, SystemChannels;
@@ -18,6 +16,7 @@ void main() {
   setUpAll(() async {
     final font = [
       File('assets/fonts/GolosText.ttf'),
+      File('../../assets/fonts/GolosText.ttf'),
       File('../../../assets/fonts/GolosText.ttf'),
     ].firstWhere((file) => file.existsSync());
     await (FontLoader(
@@ -70,14 +69,12 @@ void main() {
       const fullTxid =
           '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
       await tester.pumpWidget(
-        wrapWithTheme(
+        wrapTransactionTheme(
           const TransactionDetailsRowsList(
             items: [
               TransactionDetailsIdentifierRow(
-                label: 'Transaction ID',
+                label: TransactionDetailsLabel.kind(.transactionId),
                 value: fullTxid,
-                copyLabel: 'Copy',
-                copiedMessage: 'Copied to clipboard',
                 transactionId: true,
               ),
             ],

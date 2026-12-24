@@ -38,21 +38,30 @@ import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAcceleratePage,
         ExchangeAccountInfoPage,
+        ExchangeAccountOverviewPage,
+        ExchangeAmountPage,
         ExchangeAppSettingsPage,
         ExchangeAuthPage,
+        ExchangeAutoBuyPage,
         ExchangeDashboardPage,
         ExchangeDefaultWalletsPage,
+        ExchangeFundMethodsPage,
         ExchangeKycPage,
         ExchangeLandingPage,
+        ExchangeLimitIntroPage,
+        ExchangeLimitOrderDetailsPage,
+        ExchangePayRecipientsPage,
         ExchangeReferralsPage,
+        ExchangeSecureFileUploadPage,
         ExchangeSecurityPage,
         ExchangeSettingsPage,
-        ExchangeStatisticsPage;
+        ExchangeStatisticsPage,
+        ExchangeSupportLoginPage;
 import 'package:fees_pages/fees_pages.dart' show FeeSourcePage;
 import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
 import 'package:logs_pages/logs_pages.dart' show LogSettingsPage;
 import 'package:network_pages/network_pages.dart'
-    show NetworkSettingsPage, TorSettingsPage;
+    show NetworkSettingsPage, ServiceStatusPage, TorSettingsPage;
 import 'package:onboarding_pages/onboarding_pages.dart'
     show
         OnboardingPhysicalRecoveryPage,
@@ -125,7 +134,7 @@ import 'package:path/path.dart' as p;
 import '../tool/atlas_paths.dart';
 import 'page_libraries.dart';
 
-/// Maps every manifest entry in [atlasPageFrames] (118 ids) to the exact
+/// Maps every manifest entry in [atlasPageFrames] to the exact
 /// shared page widget it must mount.
 ///
 /// One line per manifest id. Shared frames (Ark, Activity details, Hardware
@@ -174,6 +183,7 @@ const Map<String, Type> _expectedPages = {
   // Receive
   'receive-bitcoin': ReceiveQrPage,
   'receive-lightning': ReceiveAmountPage,
+  'receive-lightning-amount': ReceiveAmountPage,
   'receive-lightning-qr': ReceiveQrPage,
   'receive-liquid': ReceiveQrPage,
 
@@ -220,7 +230,7 @@ const Map<String, Type> _expectedPages = {
   'settings-wallet': SettingsListPage,
   'settings-electrum': NetworkSettingsPage,
   'settings-mempool': NetworkSettingsPage,
-  'settings-service-status': NetworkSettingsPage,
+  'settings-service-status': ServiceStatusPage,
   'settings-shortcuts': ShortcutsSettingsPage,
   'settings-exchange-shortcuts': ShortcutsSettingsPage,
   'settings-logs': LogSettingsPage,
@@ -252,17 +262,29 @@ const Map<String, Type> _expectedPages = {
   // Exchange
   'exchange-buy-accelerate': ExchangeAcceleratePage,
   'exchange-access': ExchangeSettingsPage,
+  'exchange-account': ExchangeAccountOverviewPage,
   'exchange-account-info': ExchangeAccountInfoPage,
   'exchange-app-settings': ExchangeAppSettingsPage,
   'exchange-auth': ExchangeAuthPage,
+  'exchange-auto-buy': ExchangeAutoBuyPage,
+  'exchange-buy': ExchangeAmountPage,
   'exchange-dashboard': ExchangeDashboardPage,
+  'exchange-dca': ExchangeAmountPage,
   'exchange-default-wallets': ExchangeDefaultWalletsPage,
+  'exchange-fund': ExchangeFundMethodsPage<String>,
   'exchange-kyc': ExchangeKycPage,
   'exchange-landing': ExchangeLandingPage,
+  'exchange-limit-create': ExchangeLimitIntroPage,
+  'exchange-limit-details': ExchangeLimitOrderDetailsPage,
+  'exchange-pay': ExchangePayRecipientsPage,
   'exchange-referrals': ExchangeReferralsPage,
+  'exchange-secure-upload': ExchangeSecureFileUploadPage,
   'exchange-security': ExchangeSecurityPage,
+  'exchange-sell': ExchangeAmountPage,
   'exchange-settings': ExchangeSettingsPage,
   'exchange-statistics': ExchangeStatisticsPage,
+  'exchange-support-chat': ExchangeSupportLoginPage,
+  'exchange-withdraw': ExchangeAmountPage,
 
   // Tools
   'tools-bip85': Bip85Page,
@@ -326,7 +348,10 @@ void main() {
       '$SettingsListPage',
     };
     expect(
-      _expectedPages.values.map((type) => '$type').toSet().difference(exported),
+      _expectedPages.values
+          .map((type) => '$type'.split('<').first)
+          .toSet()
+          .difference(exported),
       isEmpty,
       reason: 'Expected pages must be exported from their owner or the kit.',
     );

@@ -739,5 +739,13 @@
   "activityReset": "Redefinir",
   "activityApply": "Aplicar",
   "activityReceive": "Receber",
-  "activityExchangeRail": "Troca"
+  "activityExchangeRail": "Troca",
+  "activityEmptyBuy": "Comprar Bitcoin",
+  "transactionDetailsRetry": "Tentar novamente",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

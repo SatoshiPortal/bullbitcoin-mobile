@@ -1,42 +1,75 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
+/// Mainnet target spacing; the estimates it feeds are always shown with `~`.
+const _blocksPerHour = 6;
+const _blocksPerDay = 144;
+
+enum ArkVtxoFilterKind { all, active, expiring, expired, locked }
+
+enum ArkVtxoStateKind {
+  spendable,
+  locked,
+  spent,
+  exited,
+  unknown,
+  abandonedBoard,
+}
+
+enum ArkVtxoWarningKind { stale, recovery, incomplete }
+
+String arkVtxoAboutBlocks(ArkLocalizations loc, int blocks) =>
+    blocks < _blocksPerDay
+    ? loc.vtxosAboutHours(
+        (blocks / _blocksPerHour).round().clamp(1, _blocksPerDay),
+      )
+    : loc.vtxosAboutDays((blocks / _blocksPerDay).round());
+
+String arkVtxoStateLabel(ArkLocalizations loc, ArkVtxoStateKind state) =>
+    switch (state) {
+      ArkVtxoStateKind.spendable => loc.arkSpendableState,
+      ArkVtxoStateKind.locked => loc.arkLockedState,
+      ArkVtxoStateKind.spent => loc.arkSpentState,
+      ArkVtxoStateKind.exited => loc.arkExitedState,
+      ArkVtxoStateKind.unknown => loc.arkUnknownState,
+      ArkVtxoStateKind.abandonedBoard => loc.arkAbandonedBoardState,
+    };
+
+String? arkVtxoWarningLabel(
+  ArkLocalizations loc,
+  ArkVtxoWarningKind? warning,
+) => switch (warning) {
+  ArkVtxoWarningKind.stale => loc.arkStale,
+  ArkVtxoWarningKind.recovery => loc.arkRecovery,
+  ArkVtxoWarningKind.incomplete => loc.arkVtxosIncomplete,
+  null => null,
+};
+
 final class ArkVtxosData {
-  final String? warning;
-  final String? emptyLabel;
-  final String noneLabel;
+  final bool hidden;
+  final ArkVtxoWarningKind? warning;
+  final bool isEmpty;
+  final ArkVtxoFilterKind activeFilter;
   final List<ArkVtxoFilterData> filters;
   final ArkVtxoSummaryData? summary;
   final List<ArkVtxoRowData> rows;
 
   const ArkVtxosData({
+    required this.hidden,
     required this.warning,
-    required this.emptyLabel,
-    required this.noneLabel,
+    required this.isEmpty,
+    required this.activeFilter,
     required this.filters,
     required this.summary,
     required this.rows,
   });
 }
 
-final class ArkVtxosCopy {
-  final String vtxosTotalInArk;
-  final String vtxosEmptyBody;
-  final String vtxosBoardToArk;
-  final String vtxos;
-  final String filterTooltip;
-
-  const ArkVtxosCopy({
-    required this.vtxosTotalInArk,
-    required this.vtxosEmptyBody,
-    required this.vtxosBoardToArk,
-    required this.vtxos,
-    required this.filterTooltip,
-  });
-}
-
 class ArkVtxosPage extends StatelessWidget {
   final ArkVtxosData data;
-  final ArkVtxosCopy copy;
   final Widget? details;
   final VoidCallback onBack;
   final VoidCallback? onBoard;
@@ -46,13 +79,35 @@ class ArkVtxosPage extends StatelessWidget {
   const ArkVtxosPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.details,
     required this.onBack,
     required this.onBoard,
     required this.onOpenFilters,
     required this.onOpen,
   });
+
+  String _noneLabel(ArkLocalizations loc) => switch (data.activeFilter) {
+    ArkVtxoFilterKind.all => loc.arkVtxosNoneAll,
+    ArkVtxoFilterKind.active => loc.arkVtxosNoneActive,
+    ArkVtxoFilterKind.expiring => loc.arkVtxosNoneExpiring,
+    ArkVtxoFilterKind.expired => loc.arkVtxosNoneExpired,
+    ArkVtxoFilterKind.locked => loc.arkVtxosNoneLocked,
+  };
+
+  String _rowStatus(ArkLocalizations loc, ArkVtxoRowData row) {
+    final blocks = row.blocksLeft;
+    return switch (row.tone) {
+      ArkVtxoTone.locked => loc.arkVtxosLocked,
+      ArkVtxoTone.expired => loc.arkVtxosExpired,
+      ArkVtxoTone.expiring when blocks != null => loc.arkVtxosExpiringIn(
+        arkVtxoAboutBlocks(loc, blocks),
+      ),
+      ArkVtxoTone.normal when blocks != null => loc.arkVtxosExpiresIn(
+        arkVtxoAboutBlocks(loc, blocks),
+      ),
+      _ => arkVtxoStateLabel(loc, row.state),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +117,8 @@ class ArkVtxosPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _warning(BuildContext context) => [
-    if (data.warning case final message?) ...[
+  List<Widget> _warning(BuildContext context, ArkLocalizations loc) => [
+    if (arkVtxoWarningLabel(loc, data.warning) case final message?) ...[
       BullText(
         message,
         role: BullTextRole.label,
@@ -73,19 +128,37 @@ class ArkVtxosPage extends StatelessWidget {
     ],
   ];
 
-  Widget _summary(BuildContext context, ArkVtxoSummaryData summary) {
-    final detail = summary.detail;
+  Widget _summary(
+    BuildContext context,
+    ArkLocalizations loc,
+    ArkVtxoSummaryData summary,
+  ) {
+    final detail = switch ((summary.liveCount, summary.nextExpiryBlocks)) {
+      (final count?, final next?) => loc.vtxosCountNextExpiry(
+        count,
+        arkVtxoAboutBlocks(loc, next),
+      ),
+      (final count?, null) => loc.vtxosCount(count),
+      (null, _) => null,
+    };
     return Semantics(
       container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BullText(summary.total, role: BullTextRole.display),
+          BullText(
+            arkObservedSatsText(
+              context,
+              summary.totalSats,
+              hidden: data.hidden,
+            ),
+            role: BullTextRole.display,
+          ),
           const Gap(BullSpacing.xxs),
           BullText(
             detail == null
-                ? copy.vtxosTotalInArk
-                : '${copy.vtxosTotalInArk} · $detail',
+                ? loc.arkVtxosTotalInArk
+                : '${loc.arkVtxosTotalInArk} · $detail',
             role: BullTextRole.body,
             color: context.bull.textMuted,
           ),
@@ -94,16 +167,22 @@ class ArkVtxosPage extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, ArkVtxoRowData row) {
+  Widget _row(BuildContext context, ArkLocalizations loc, ArkVtxoRowData row) {
     final color = switch (row.tone) {
       ArkVtxoTone.expired => context.bull.error,
       ArkVtxoTone.expiring => context.bull.warning,
       _ => context.bull.textMuted,
     };
-    final dot = row.tone == ArkVtxoTone.normal ? null : color;
+    final dot = switch (row.tone) {
+      ArkVtxoTone.normal || ArkVtxoTone.other => null,
+      _ => color,
+    };
+    final status = _rowStatus(loc, row);
+    final amount = arkObservedSatsText(context, row.sats, hidden: data.hidden);
+    final semantics = loc.arkVtxosRowSemantics(amount, status);
     return Semantics(
       button: true,
-      label: row.semantics,
+      label: semantics,
       onTap: () => onOpen(row.id),
       excludeSemantics: true,
       child: GestureDetector(
@@ -121,7 +200,7 @@ class ArkVtxosPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       BullText(
-                        row.amount,
+                        amount,
                         role: BullTextRole.body,
                         fontWeight: FontWeight.w600,
                       ),
@@ -141,7 +220,7 @@ class ArkVtxosPage extends StatelessWidget {
                           ],
                           Flexible(
                             child: BullText(
-                              row.status,
+                              status,
                               role: BullTextRole.caption,
                               color: color,
                               maxLines: 1,
@@ -162,7 +241,7 @@ class ArkVtxosPage extends StatelessWidget {
     );
   }
 
-  Widget _list(BuildContext context) {
+  Widget _list(BuildContext context, ArkLocalizations loc) {
     final values = data.rows;
     if (values.isEmpty) {
       return Padding(
@@ -171,7 +250,7 @@ class ArkVtxosPage extends StatelessWidget {
           vertical: BullSpacing.xl,
         ),
         child: BullText(
-          data.noneLabel,
+          _noneLabel(loc),
           role: BullTextRole.body,
           textAlign: TextAlign.center,
           color: context.bull.textMuted,
@@ -183,13 +262,13 @@ class ArkVtxosPage extends StatelessWidget {
         for (final (index, vtxo) in values.indexed) ...[
           if (index > 0)
             Container(height: 1, color: context.bull.outlineVariant),
-          _row(context, vtxo),
+          _row(context, loc, vtxo),
         ],
       ],
     );
   }
 
-  Widget _empty(BuildContext context) => Padding(
+  Widget _empty(BuildContext context, ArkLocalizations loc) => Padding(
     padding: const EdgeInsets.symmetric(
       horizontal: BullSpacing.xl,
       vertical: BullSpacing.xxl,
@@ -215,7 +294,9 @@ class ArkVtxosPage extends StatelessWidget {
         Semantics(
           header: true,
           child: BullText(
-            data.emptyLabel ?? data.noneLabel,
+            data.activeFilter == ArkVtxoFilterKind.all
+                ? loc.arkVtxosEmptyAll
+                : _noneLabel(loc),
             role: BullTextRole.subtitle,
             fontWeight: FontWeight.w600,
             textAlign: TextAlign.center,
@@ -223,7 +304,7 @@ class ArkVtxosPage extends StatelessWidget {
         ),
         const Gap(BullSpacing.xs),
         BullText(
-          copy.vtxosEmptyBody,
+          loc.arkVtxosEmptyBody,
           role: BullTextRole.body,
           textAlign: TextAlign.center,
           color: context.bull.textMuted,
@@ -231,7 +312,7 @@ class ArkVtxosPage extends StatelessWidget {
         if (onBoard case final board?) ...[
           const Gap(BullSpacing.lg),
           BullButton.secondary(
-            label: copy.vtxosBoardToArk,
+            label: loc.arkVtxosBoardToArk,
             onPressed: board,
             size: BullButtonSize.small,
             compact: true,
@@ -242,21 +323,23 @@ class ArkVtxosPage extends StatelessWidget {
   );
 
   Widget _listView(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final showFilter = data.filters.isNotEmpty;
     final hasActiveFilter =
-        showFilter && data.filters.any((f) => f.selected && f.index != 0);
+        showFilter &&
+        data.filters.any((f) => f.selected && f.kind != ArkVtxoFilterKind.all);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BullTopBar(
-          title: copy.vtxos,
+          title: loc.arkVtxos,
           onBack: onBack,
           onAction: showFilter ? onOpenFilters : null,
           actionIcon: showFilter ? BullIcons.tune : null,
-          actionTooltip: showFilter ? copy.filterTooltip : null,
+          actionTooltip: showFilter ? loc.arkVtxosFilter : null,
           actionBadge: hasActiveFilter,
         ),
-        if (data.emptyLabel != null) ...[
+        if (data.isEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
               BullSpacing.page,
@@ -266,7 +349,7 @@ class ArkVtxosPage extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [..._warning(context)],
+              children: [..._warning(context, loc)],
             ),
           ),
           // The empty state sits in the middle of the space left under the
@@ -276,7 +359,7 @@ class ArkVtxosPage extends StatelessWidget {
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(child: _empty(context)),
+                  child: Center(child: _empty(context, loc)),
                 ),
               ),
             ),
@@ -293,11 +376,11 @@ class ArkVtxosPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ..._warning(context),
+                  ..._warning(context, loc),
                   if (data.summary case final summary?) ...[
-                    _summary(context, summary),
+                    _summary(context, loc, summary),
                     const Gap(BullSpacing.md),
-                    _list(context),
+                    _list(context, loc),
                   ],
                 ],
               ),
@@ -309,68 +392,77 @@ class ArkVtxosPage extends StatelessWidget {
 }
 
 final class ArkVtxoFilterData {
-  final int index;
-  final String label;
+  final ArkVtxoFilterKind kind;
+  final int count;
   final bool selected;
 
   const ArkVtxoFilterData({
-    required this.index,
-    required this.label,
+    required this.kind,
+    required this.count,
     required this.selected,
   });
 }
 
 final class ArkVtxoSummaryData {
-  final String total;
-  final String? detail;
+  final BigInt? totalSats;
+  final int? liveCount;
+  final int? nextExpiryBlocks;
 
-  const ArkVtxoSummaryData({required this.total, required this.detail});
+  const ArkVtxoSummaryData({
+    required this.totalSats,
+    required this.liveCount,
+    required this.nextExpiryBlocks,
+  });
 }
 
 final class ArkVtxoRowData {
   final String id;
-  final String amount;
-  final String status;
-  final String semantics;
+  final BigInt sats;
   final ArkVtxoTone tone;
+  final int? blocksLeft;
+  final ArkVtxoStateKind state;
 
   const ArkVtxoRowData({
     required this.id,
-    required this.amount,
-    required this.status,
-    required this.semantics,
+    required this.sats,
     required this.tone,
+    required this.blocksLeft,
+    required this.state,
   });
 }
 
-enum ArkVtxoTone { normal, expiring, expired, locked }
+/// How a row is drawn: [other] is a VTXO whose state, not its expiry, is shown.
+enum ArkVtxoTone { normal, expiring, expired, locked, other }
+
+String _vtxoFilterLabel(ArkLocalizations loc, ArkVtxoFilterData filter) =>
+    loc.arkVtxosFilterCount(switch (filter.kind) {
+      ArkVtxoFilterKind.all => loc.arkVtxoAll,
+      ArkVtxoFilterKind.active => loc.arkVtxosFilterActive,
+      ArkVtxoFilterKind.expiring => loc.arkVtxosFilterExpiring,
+      ArkVtxoFilterKind.expired => loc.arkVtxoExpired,
+      ArkVtxoFilterKind.locked => loc.arkVtxosFilterLocked,
+    }, filter.count);
 
 /// Shared filter sheet for the VTXOs inventory, used by both the feature view
 /// and the atlas frame.
+/// [onSelected] receives the [ArkVtxoFilterKind.index] of the chosen filter.
 class ArkVtxosFilterSheet extends StatelessWidget {
-  final String title;
   final List<ArkVtxoFilterData> filters;
   final ValueChanged<int> onSelected;
 
   const ArkVtxosFilterSheet({
     super.key,
-    required this.title,
     required this.filters,
     required this.onSelected,
   });
 
   static Future<void> show(
     BuildContext context, {
-    required String title,
     required List<ArkVtxoFilterData> filters,
     required ValueChanged<int> onSelected,
   }) => BullBottomSheet.show<void>(
     context: context,
-    child: ArkVtxosFilterSheet(
-      title: title,
-      filters: filters,
-      onSelected: onSelected,
-    ),
+    child: ArkVtxosFilterSheet(filters: filters, onSelected: onSelected),
   );
 
   @override
@@ -380,25 +472,26 @@ class ArkVtxosFilterSheet extends StatelessWidget {
       Navigator.pop(context);
     }
 
+    final loc = arkLocalizationsOf(context);
     return BullSheetContent(
-      title: title,
+      title: loc.arkVtxosFilter,
       body: BullListGroup(
         children: [
           for (final filter in filters)
             Semantics(
               container: true,
               excludeSemantics: true,
-              label: filter.label,
+              label: _vtxoFilterLabel(loc, filter),
               button: true,
               enabled: true,
               focusable: true,
               selected: filter.selected,
               inMutuallyExclusiveGroup: true,
-              onTap: () => select(filter.index),
+              onTap: () => select(filter.kind.index),
               child: BullListRow(
-                title: filter.label,
+                title: _vtxoFilterLabel(loc, filter),
                 showChevron: false,
-                onTap: () => select(filter.index),
+                onTap: () => select(filter.kind.index),
                 trailing: filter.selected
                     ? const BullIcon(BullIcons.check, size: 20)
                     : null,

@@ -1,5 +1,4 @@
-import '../generated/l10n/transactions_localizations.dart'
-    show TransactionsLocalizations;
+import '../generated/l10n/transactions_localizations.dart';
 
 import 'dart:ui' show SemanticsRole;
 
@@ -49,10 +48,6 @@ class TransactionHistoryStatusData {
 }
 
 typedef TransactionHistoryEmptyData = ({
-  String title,
-  String description,
-  String receiveLabel,
-  String buyLabel,
   VoidCallback onReceive,
   VoidCallback onBuy,
 });
@@ -241,13 +236,6 @@ class TransactionHistoryRow extends StatelessWidget {
 }
 
 class TransactionHistoryPage extends StatelessWidget {
-  final String title;
-  final String filterLabel;
-  final String loadingMessage;
-  final String pendingLabel;
-  final String todayLabel;
-  final String yesterdayLabel;
-  final String emptyMessage;
   final TransactionHistoryEmptyData empty;
   final String? errorMessage;
   final bool hasActivity;
@@ -265,13 +253,6 @@ class TransactionHistoryPage extends StatelessWidget {
 
   const TransactionHistoryPage({
     super.key,
-    required this.title,
-    required this.filterLabel,
-    required this.loadingMessage,
-    required this.pendingLabel,
-    required this.todayLabel,
-    required this.yesterdayLabel,
-    required this.emptyMessage,
     required this.empty,
     required this.hasActivity,
     required this.isFilterActive,
@@ -287,6 +268,7 @@ class TransactionHistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
     final failure = errorMessage;
     final notice = this.notice;
     final loading = itemsByDay == null && failure == null;
@@ -299,7 +281,7 @@ class TransactionHistoryPage extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Semantics(
-            label: loading ? loadingMessage : null,
+            label: loading ? loc.transactionListLoadingTransactions : null,
             liveRegion: loading,
             role: loading ? SemanticsRole.loadingSpinner : null,
             excludeSemantics: true,
@@ -345,11 +327,13 @@ class TransactionHistoryPage extends StatelessWidget {
           BullTransactionsByDayList<WidgetBuilder>(
             itemsByDay: itemsByDay,
             itemBuilder: (context, buildRow) => buildRow(context),
-            loadingMessage: loadingMessage,
-            pendingLabel: pendingLabel,
-            todayLabel: todayLabel,
-            yesterdayLabel: yesterdayLabel,
-            emptyMessage: emptyMessage,
+            loadingMessage: loc.transactionListLoadingTransactions,
+            pendingLabel: loc.transactionListPending,
+            todayLabel: loc.transactionListToday,
+            yesterdayLabel: loc.transactionListYesterday,
+            emptyMessage: isFilterActive
+                ? loc.activityNoMatches
+                : loc.transactionListNoTransactions,
             header: listHeader,
             sliver: true,
             flat: true,
@@ -368,10 +352,10 @@ class TransactionHistoryPage extends StatelessWidget {
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: BullTopBar(
-          title: title,
+          title: loc.activityTitle,
           onBack: onBack,
           trailing: _FilterAction(
-            label: filterLabel,
+            label: loc.activityFilters,
             active: isFilterActive,
             onPressed: filter,
           ),
@@ -445,53 +429,58 @@ class _EmptyActivity extends StatelessWidget {
   const _EmptyActivity(this.data);
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border.all(color: context.bull.outline, width: 1.5),
-                borderRadius: BorderRadius.circular(context.bullShapes.button),
-              ),
-              child: BullIcon(
-                BullIcons.schedule,
-                size: 24,
-                color: context.bull.textMuted,
+  Widget build(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(color: context.bull.outline, width: 1.5),
+                  borderRadius: BorderRadius.circular(
+                    context.bullShapes.button,
+                  ),
+                ),
+                child: BullIcon(
+                  BullIcons.schedule,
+                  size: 24,
+                  color: context.bull.textMuted,
+                ),
               ),
             ),
-          ),
-          const Gap(18),
-          Semantics(
-            header: true,
-            child: Text(
-              data.title,
-              style: context.bullType.sheetTitle,
-              textAlign: TextAlign.center,
-            ),
-          ),
-          const Gap(10),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: Text(
-              data.description,
-              style: context.bullType.label.copyWith(
-                fontWeight: FontWeight.w400,
-                color: context.bull.textMuted,
+            const Gap(18),
+            Semantics(
+              header: true,
+              child: Text(
+                loc.activityEmptyTitle,
+                style: context.bullType.sheetTitle,
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
-          ),
-        ],
+            const Gap(10),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Text(
+                loc.activityEmptyBody,
+                style: context.bullType.label.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: context.bull.textMuted,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _EmptyActivityActions extends StatelessWidget {
@@ -500,31 +489,34 @@ class _EmptyActivityActions extends StatelessWidget {
   const _EmptyActivityActions(this.data);
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    minimum: const EdgeInsets.fromLTRB(20, 12, 20, 30),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullButton.primary(
-          label: data.receiveLabel,
-          onPressed: data.onReceive,
-          iconData: BullIcons.arrowDownward,
-          iconFirst: true,
-          height: 54,
-          uppercase: true,
-          wrapLabel: true,
-        ),
-        const Gap(10),
-        BullButton.secondary(
-          label: data.buyLabel,
-          onPressed: data.onBuy,
-          height: 54,
-          uppercase: true,
-          wrapLabel: true,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullButton.primary(
+            label: loc.activityReceive,
+            onPressed: data.onReceive,
+            iconData: BullIcons.arrowDownward,
+            iconFirst: true,
+            height: 54,
+            uppercase: true,
+            wrapLabel: true,
+          ),
+          const Gap(10),
+          BullButton.secondary(
+            label: loc.activityEmptyBuy,
+            onPressed: data.onBuy,
+            height: 54,
+            uppercase: true,
+            wrapLabel: true,
+          ),
+        ],
+      ),
+    );
+  }
 }

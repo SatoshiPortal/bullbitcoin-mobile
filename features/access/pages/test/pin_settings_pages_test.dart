@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:access_pages/access_pages.dart'
-    show PinEntryPage, PinEntryStep, PinSettingsPage;
+    show AccessLocalizations, PinEntryPage, PinEntryStep, PinSettingsPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +24,10 @@ void main() {
       extensions: testBullExtensions,
       textTheme: testBullTypography.toTextTheme(),
     ),
-    localizationsDelegates: bullUiLocalizationsDelegates,
+    localizationsDelegates: [
+      AccessLocalizations.delegate,
+      ...bullUiLocalizationsDelegates,
+    ],
     home: page,
   );
 
@@ -74,12 +77,7 @@ void main() {
     await tester.pumpWidget(
       app(
         PinSettingsPage(
-          title: 'Security PIN',
-          heading: 'Manage your security PIN',
-          description: 'Protect access to your wallet.',
-          editLabel: 'Change PIN',
-          removeLabel: 'Remove Security PIN',
-          backupLabel: 'Start Backup',
+          isPinSet: true,
           onBack: () {},
           onEdit: () => changes++,
           onRemove: () => removals++,
@@ -88,7 +86,7 @@ void main() {
       ),
     );
 
-    checkHeading(tester, 'Security PIN');
+    checkHeading(tester, 'PIN');
     checkHeading(tester, 'Manage your security PIN');
     checkBack(tester);
     checkAction(tester, 'Change PIN', enabled: true);
@@ -102,19 +100,35 @@ void main() {
   });
 
   testWithSemantics(
+    'a configured PIN still says Change when removal is unavailable',
+    (tester) async {
+      await tester.pumpWidget(
+        app(
+          PinSettingsPage(
+            isPinSet: true,
+            onBack: () {},
+            onEdit: () {},
+            onRemove: null,
+            onBackUp: () {},
+          ),
+        ),
+      );
+
+      checkAction(tester, 'Change PIN', enabled: true);
+      expect(find.bySemanticsLabel('Create PIN'), findsNothing);
+      expect(find.bySemanticsLabel('Remove Security PIN'), findsNothing);
+    },
+  );
+
+  testWithSemantics(
     'PIN management exposes a blocked create and backup action',
     (tester) async {
       var backups = 0;
       await tester.pumpWidget(
         app(
           PinSettingsPage(
-            title: 'Security PIN',
-            heading: 'Manage your security PIN',
-            description: 'Protect access to your wallet.',
-            editLabel: 'Create PIN',
-            removeLabel: 'Remove Security PIN',
-            backupLabel: 'Start Backup',
-            backupWarning: 'Back up your wallet before creating a PIN.',
+            isPinSet: false,
+            backupRequired: true,
             onBack: () {},
             onEdit: null,
             onRemove: null,
@@ -125,7 +139,9 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          RegExp(r'(^|\n)Back up your wallet before creating a PIN\.(\n|$)'),
+          RegExp(
+            r'(^|\n)Please complete a wallet backup before setting a PIN(\n|$)',
+          ),
         ),
         findsOneWidget,
       );
@@ -143,7 +159,6 @@ void main() {
       '${step.name} names controls without exposing the entry',
       (tester) async {
         final choosing = step == PinEntryStep.choose;
-        final prompt = choosing ? 'Create new pin' : 'Confirm new pin';
         final submit = choosing ? 'Continue' : 'Confirm';
         // A generated glyph exercises the reveal path without storing a PIN
         // in the test or including entered data in assertion diagnostics.
@@ -154,12 +169,7 @@ void main() {
         Widget page({required bool obscure, required bool eligible}) => app(
           PinEntryPage(
             step: step,
-            title: 'Authentication',
-            prompt: prompt,
-            description: choosing ? 'Protect access to your wallet.' : null,
-            errorMessage: choosing ? null : 'PINs do not match',
-            submitLabel: submit,
-            scrambleHint: 'Scramble the digits on every tap',
+            showMismatch: !choosing,
             pinField: Builder(
               builder: (_) => BullPinDots(
                 value: sample,
@@ -182,8 +192,17 @@ void main() {
           matching: find.byType(Text),
         );
         expect(fieldText.evaluate().isEmpty, isTrue);
-        checkHeading(tester, 'Authentication');
-        checkHeading(tester, prompt);
+        checkHeading(tester, 'Create PIN');
+        if (choosing) {
+          expect(
+            find.text(
+              'Your PIN protects access to your wallet and settings. Keep it memorable.',
+            ),
+            findsOneWidget,
+          );
+        } else {
+          checkHeading(tester, 'Confirm new pin');
+        }
         checkBack(tester);
         checkAction(tester, submit, enabled: false);
         checkAction(tester, 'Show PIN', enabled: true);

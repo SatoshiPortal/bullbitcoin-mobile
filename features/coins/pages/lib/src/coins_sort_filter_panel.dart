@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/coins_localizations.dart';
+
 typedef CoinsSortFilterChoice = ({
   int sort,
   int keychain,
@@ -7,24 +9,10 @@ typedef CoinsSortFilterChoice = ({
   Set<String> labels,
 });
 
-typedef CoinsSortFilterCopy = ({
-  String title,
-  String sort,
-  List<String> sorts,
-  String keychain,
-  List<String> keychains,
-  String frozen,
-  List<String> frozenStates,
-  String labels,
-  String reset,
-  String apply,
-});
-
 /// Edits a draft of the resolved choices; the caller applies it on confirm.
 class CoinsSortFilterPanel extends StatefulWidget {
   const CoinsSortFilterPanel({
     super.key,
-    required this.copy,
     required this.selection,
     required this.allLabels,
     required this.onApply,
@@ -32,7 +20,6 @@ class CoinsSortFilterPanel extends StatefulWidget {
     this.showKeychain = true,
   });
 
-  final CoinsSortFilterCopy copy;
   final CoinsSortFilterChoice selection;
   final Set<String> allLabels;
   final ValueChanged<CoinsSortFilterChoice> onApply;
@@ -55,7 +42,23 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final copy = widget.copy;
+    final loc = CoinsLocalizations.of(context);
+    final sorts = [
+      loc.coinsSortAmountDesc,
+      loc.coinsSortAmountAsc,
+      loc.coinsSortDateNew,
+      loc.coinsSortDateOld,
+    ];
+    final keychains = [
+      loc.coinsKeychainAll,
+      loc.coinsKeychainReceive,
+      loc.coinsKeychainChange,
+    ];
+    final frozenStates = [
+      loc.coinsFrozenStatusAll,
+      loc.coinsFrozenStatusUnfrozen,
+      loc.coinsFrozenStatusFrozen,
+    ];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -68,46 +71,45 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
           Semantics(
             header: true,
             child: Text(
-              copy.title,
+              loc.coinsSortFilter,
               style: context.bullType.sheetTitle.copyWith(color: colors.text),
             ),
           ),
           const SizedBox(height: 16),
 
           // Prototype `wa-coin-filter`: four short options in one segment.
-          _sectionLabel(context, copy.sort),
+          _sectionLabel(context, loc.coinsSort),
           BullSegmented(
             outlined: true,
-            items: copy.sorts.toSet(),
-            initialValue: copy.sorts[_sort],
-            onSelected: (value) =>
-                setState(() => _sort = copy.sorts.indexOf(value)),
+            items: sorts.toSet(),
+            initialValue: sorts[_sort],
+            onSelected: (value) => setState(() => _sort = sorts.indexOf(value)),
           ),
           const SizedBox(height: 20),
 
           if (widget.showKeychain) ...[
-            _sectionLabel(context, copy.keychain),
+            _sectionLabel(context, loc.coinsKeychain),
             BullSegmented(
               outlined: true,
-              items: copy.keychains.toSet(),
-              initialValue: copy.keychains[_keychain],
+              items: keychains.toSet(),
+              initialValue: keychains[_keychain],
               onSelected: (value) =>
-                  setState(() => _keychain = copy.keychains.indexOf(value)),
+                  setState(() => _keychain = keychains.indexOf(value)),
             ),
             const SizedBox(height: 20),
           ],
-          _sectionLabel(context, copy.frozen),
+          _sectionLabel(context, loc.coinsFrozenStatus),
           BullSegmented(
             outlined: true,
-            items: copy.frozenStates.toSet(),
-            initialValue: copy.frozenStates[_frozen],
+            items: frozenStates.toSet(),
+            initialValue: frozenStates[_frozen],
             onSelected: (value) =>
-                setState(() => _frozen = copy.frozenStates.indexOf(value)),
+                setState(() => _frozen = frozenStates.indexOf(value)),
           ),
 
           if (widget.allLabels.isNotEmpty) ...[
             const SizedBox(height: 20),
-            _sectionLabel(context, copy.labels),
+            _sectionLabel(context, loc.coinsLabels),
             Wrap(
               spacing: 8,
               runSpacing: 0,
@@ -147,7 +149,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
             children: [
               Expanded(
                 child: BullButton.secondary(
-                  label: copy.reset,
+                  label: loc.coinsReset,
                   uppercase: true,
                   onPressed: () {
                     widget.onReset();
@@ -157,7 +159,7 @@ class _CoinsSortFilterPanelState extends State<CoinsSortFilterPanel> {
               const SizedBox(width: 12),
               Expanded(
                 child: BullButton.primary(
-                  label: copy.apply,
+                  label: loc.coinsApply,
                   uppercase: true,
                   onPressed: () {
                     widget.onApply((

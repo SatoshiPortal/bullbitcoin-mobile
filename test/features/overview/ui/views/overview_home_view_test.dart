@@ -24,14 +24,9 @@ const pickerCopy = (
   silentDescription: 'Experimental',
 );
 const warningCopy = (
-  bitcoinDown: 'BTC down',
-  liquidDown: 'Liquid down',
-  bothDown: 'Both down',
-  electrumAction: 'Electrum',
   tor: (title: 'Tor down', description: 'Tor'),
   swap: (title: 'Swap down', description: 'Swap'),
   balancesMayBeStale: 'Stale',
-  loadFailed: 'Failed',
   cannotDeleteDefaultWallet: 'Default',
   cannotDeleteWithOngoingSwaps: 'Swaps',
   walletNotFound: 'Missing',
@@ -157,7 +152,7 @@ void main() {
     expect(find.text('total:12'), findsOneWidget);
     expect(find.text('announcements'), findsOneWidget);
     expect(find.text('backup'), findsOneWidget);
-    expect(find.text('BTC down'), findsOneWidget);
+    expect(find.text('Bitcoin server unavailable'), findsOneWidget);
     expect(find.text('empty'), findsNothing);
 
     final picker = tester.widget<WalletPicker>(find.byType(WalletPicker));

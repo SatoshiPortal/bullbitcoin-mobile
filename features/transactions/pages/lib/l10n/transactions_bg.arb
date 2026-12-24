@@ -706,5 +706,13 @@
   "activityReset": "Нулиране",
   "activityApply": "Приложи",
   "activityReceive": "Получаване",
-  "activityExchangeRail": "Борса"
+  "activityExchangeRail": "Борса",
+  "activityEmptyBuy": "Купи Биткойн",
+  "transactionDetailsRetry": "Повтори",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

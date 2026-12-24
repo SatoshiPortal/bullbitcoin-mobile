@@ -284,5 +284,10 @@
   "activityReset": "Nollaa",
   "activityApply": "Käytä",
   "activityReceive": "Vastaanota",
-  "activityExchangeRail": "Pörssi"
+  "activityExchangeRail": "Pörssi",
+  "activityEmptyBuy": "Osta bitcoinia",
+  "transactionDetailsRetry": "Yritä uudelleen",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

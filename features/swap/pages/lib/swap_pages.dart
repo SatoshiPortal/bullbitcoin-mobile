@@ -1,37 +1,60 @@
-/// Presentational pages and shared copy.
+/// Swap presentation: the swap pages and the whole swap localization catalogue.
 library;
 
+export 'generated/l10n/swap_localizations.dart';
 export 'src/ark_swap_page.dart' show ArkSwapPage;
 export 'src/autoswap_settings_page.dart'
-    show AutoSwapFieldData, AutoSwapSettingsPage, AutoSwapWalletFieldData;
+    show
+        AutoSwapMaxFeeFieldData,
+        AutoSwapSettingsPage,
+        AutoSwapTargetFieldData,
+        AutoSwapTriggerFieldData,
+        AutoSwapWalletFieldData,
+        AutoSwapWalletOption;
 export 'src/swap_advanced_options_content.dart' show SwapAdvancedOptionsContent;
 export 'src/swap_confirm_page.dart'
     show
+        SwapConfirmAction,
         SwapConfirmDestination,
         SwapConfirmInternalReview,
         SwapConfirmPage,
-        SwapFeeDetails,
-        SwapFeeLine;
+        SwapFeeBreakdown,
+        SwapFeeItem,
+        SwapFeeLineKind;
 export 'src/swap_page.dart'
     show
+        SwapAmountAboveMaximum,
+        SwapAmountBelowMinimum,
+        SwapAmountError,
         SwapAmountField,
+        SwapAmountInsufficientFunds,
         SwapAvailableBalance,
         SwapCurrencyQuote,
         SwapFormErrorContent,
         SwapPage,
         SwapWalletOption,
         SwapWalletPairField;
-export 'src/swap_rescue_page.dart' show SwapRescueDetails, SwapRescuePage;
-export 'src/swap_restore_page.dart' show SwapRestorePage, SwapRestoreRowData;
+export 'src/swap_rescue_page.dart'
+    show
+        SwapRescueDetails,
+        SwapRescuePage,
+        SwapRescueWalletOption,
+        SwapRescueWarningKind;
+export 'src/swap_restore_page.dart'
+    show SwapRestoreKind, SwapRestorePage, SwapRestoreRowData;
 export 'src/swap_server_editor_content.dart'
-    show SwapServerEditorContent, SwapServerEditorField, SwapServerTestContent;
+    show
+        SwapServerEditorContent,
+        SwapServerEditorField,
+        SwapServerTestContent,
+        SwapServerTestOutcome;
 export 'src/swaps_settings_page.dart'
     show
-        SwapSettingAction,
-        SwapSettingChoice,
-        SwapSettingToggle,
+        SwapAutoSwapEditorData,
+        SwapProviderOverrideData,
+        SwapServerSettingData,
+        SwapSettingToggleData,
         SwapsSettingsPage;
-export 'generated/l10n/swap_localizations.dart';
 // The app's generated Novlang delegate subclasses these locale implementations.
 export 'generated/l10n/swap_localizations_ar.dart';
 export 'generated/l10n/swap_localizations_as.dart';

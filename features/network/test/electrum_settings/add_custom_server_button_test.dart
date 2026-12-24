@@ -1,7 +1,7 @@
 import '../fixtures.dart';
 
 import 'package:network/src/electrum_settings/widgets/add_custom_server_button.dart';
-import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:network_pages/network_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

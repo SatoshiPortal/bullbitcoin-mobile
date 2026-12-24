@@ -10,7 +10,7 @@ import 'package:settings_pages/settings_pages.dart'
     show confirmSettingsChangeInSheet;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ark/ark_ui.dart' show arkLocalizationsOf;
+import 'package:ark_pages/ark_pages.dart' show arkLocalizationsOf;
 import 'package:silent/silent.dart' show SilentAvailability, SilentNavigation;
 
 import '../developer_switches.dart';

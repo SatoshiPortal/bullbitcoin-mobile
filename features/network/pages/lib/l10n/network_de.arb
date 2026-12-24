@@ -1,0 +1,277 @@
+{
+  "torSettingsPortHint": "9050",
+  "electrumTimeoutPositiveError": "Timeout muss positiv sein.",
+  "mempoolSettingsCustomServer": "Eigener Server",
+  "electrumServerAlreadyExists": "Dieser Server existiert bereits",
+  "electrumServerUnreachable": "Server ist nicht erreichbar. Überprüfe die Adresse und versuche es erneut.",
+  "electrumTitle": "Electrum-Server-Einstellungen",
+  "electrumTimeoutWarning": "Dein Timeout ({timeoutValue} Sekunden) ist niedriger als der empfohlene Wert ({recommended} Sekunden) für diesen Stop-Gap.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumNetworkLiquid": "Liquid",
+  "electrumEmptyFieldError": "Dieses Feld darf nicht leer sein",
+  "electrumServerOnline": "Online",
+  "torSettingsStatusConnected": "Tor ist bereit",
+  "statusCheckUnknown": "Unbekannt",
+  "mempoolCustomServerBottomSheetDescription": "Gib die URL des benutzerdefinierten Mempool-Servers ein. Der Server wird vor dem Speichern überprüft.",
+  "electrumAddCustomServer": "Benutzerdefinierten Server hinzufügen",
+  "mempoolSettingsTitle": "Mempool-Server",
+  "torSettingsConnectionStatus": "Verbindung",
+  "torSettingsPortValidationEmpty": "Bitte gib eine Portnummer ein.",
+  "statusCheckOffline": "Offline",
+  "mempoolCustomServerDeleteMessage": "Bist du sicher, dass du diesen benutzerdefinierten Mempool-Server löschen möchtest? Anschließend wird der Standardserver verwendet.",
+  "electrumValidateDomain": "Gültige Domain",
+  "electrumInvalidRetryError": "Ungültiger Wiederholungswert: {value}.",
+  "@electrumInvalidRetryError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsPortNumber": "Portnummer",
+  "electrumReset": "Zurücksetzen",
+  "electrumStopGapNegativeError": "Stop-Gap kann nicht negativ sein.",
+  "electrumLoadFailedError": "Server konnten nicht geladen werden.",
+  "@electrumLoadFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumAdvancedOptions": "Erweiterte Optionen",
+  "mempoolCustomServerDeleteTitle": "Benutzerdefinierten Server löschen?",
+  "electrumStopGap": "Stop Gap",
+  "electrumServerOffline": "Offline",
+  "electrumStopGapTooHighError": "Stop Gap scheint zu hoch zu sein. Maximal {maxStopGap}.",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeoutTooHighError": "Timeout scheint zu hoch zu sein (maximal {maxTimeout} Sekunden).",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumDragToReorder": "Halte einen Server gedrückt und ziehe ihn, um seine Priorität zu ändern.",
+  "electrumInvalidStopGapError": "Ungültiger Stop Gap-Wert: {value}.",
+  "@electrumInvalidStopGapError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumInvalidTimeoutError": "Ungültiger Timeout-Wert: {value}.",
+  "@electrumInvalidTimeoutError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Löschen",
+  "mempoolSettingsDefaultServer": "Standard-Server",
+  "electrumTestnet": "Testnet",
+  "mempoolCustomServerAdd": "Benutzerdefinierten Server hinzufügen",
+  "statusCheckOnline": "Online",
+  "electrumCloseTooltip": "Schließen",
+  "electrumServerNotUsed": "Nicht verwendet",
+  "electrumRetryCountEmptyError": "Wiederholungen kann nicht leer sein.",
+  "torSettingsDescConnecting": "Tor-Verbindung wird aufgebaut",
+  "torSettingsPortValidationInvalid": "Bitte gib eine gültige Nummer ein.",
+  "electrumDeleteFailedError": "Fehler beim Löschen des benutzerdefinierten Servers",
+  "@electrumDeleteFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumDeleteServerTitle": "Benutzerdefinierten Server löschen",
+  "electrumMainnet": "Mainnet",
+  "statusCheckLastChecked": "Zuletzt überprüft: {time}",
+  "@statusCheckLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsPortDisplay": "Port: {port}",
+  "@torSettingsPortDisplay": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "electrumSavePriorityFailedError": "Fehler beim Speichern der Serverpriorität",
+  "@electrumSavePriorityFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumDefaultServers": "Standardserver",
+  "mempoolCustomServerUrlEmpty": "Bitte gib eine Server-URL ein.",
+  "electrumFormatError": "Verwende das Host:Port-Format (z.B. example.com:50001).",
+  "electrumDefaultServersInfo": "Um deine Privatsphäre zu schützen, werden Standardserver nicht verwendet, wenn benutzerdefinierte Server konfiguriert sind.",
+  "electrumProtocolError": "Protokoll nicht enthalten (ssl:// oder tcp://).",
+  "torSettingsProxyPort": "SOCKS5-Port",
+  "electrumAddServer": "Server hinzufügen",
+  "electrumStopGapEmptyError": "Stop Gap kann nicht leer sein.",
+  "torSettingsStatusUnknown": "Tor ist noch nicht verbunden",
+  "electrumAddFailedError": "Fehler beim Hinzufügen des benutzerdefinierten Servers",
+  "@electrumAddFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsStatusConnecting": "Wird verbunden…",
+  "electrumDeletePrivacyNotice": "Datenschutzerklärung:\n\nDurch die Verwendung deiner eigenen Node wird sichergestellt, dass keine Dritten deine IP-Adresse mit deinen Transaktionen in Verbindung bringen können. Durch das Löschen deines letzten benutzerdefinierten Servers stellst du eine Verbindung zu einem Bull Bitcoin-Server her.\n",
+  "electrumDelete": "Löschen",
+  "statusCheckTitle": "Status",
+  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
+  "doneButton": "Fertig",
+  "electrumNetworkBitcoin": "Bitcoin",
+  "electrumInvalidNumberError": "Bitte gib eine gültige Nummer ein.",
+  "electrumRetryCount": "Wiederholungen",
+  "electrumCustomServers": "Benutzerdefinierter Electrum-Server",
+  "electrumTimeout": "Zeitüberschreitung (Sekunden)",
+  "electrumSaveFailedError": "Erweiterte Optionen konnten nicht gespeichert werden.",
+  "electrumLiquidSslInfo": "Es sollte kein Protokoll angegeben werden, SSL wird automatisch verwendet.",
+  "electrumRetryCountNegativeError": "Wiederholungen kann nicht negativ sein.",
+  "electrumDeleteConfirmation": "Möchtest du diesen Server wirklich löschen?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsTitle": "Tor-Einstellungen",
+  "electrumEnableSsl": "SSL aktivieren",
+  "torSettingsPortValidationRange": "Port muss zwischen 1 und 65535 sein",
+  "electrumTimeoutEmptyError": "Timeout kann nicht leer sein.",
+  "torSettingsDescConnected": "Tor-Proxy läuft und ist bereit",
+  "torSettingsDescDisconnected": "Tor-Proxy läuft nicht",
+  "save": "Speichern",
+  "electrumCancel": "Abbrechen",
+  "torSettingsSaveButton": "Speichern",
+  "electrumUnknownError": "Es ist ein Fehler aufgetreten.",
+  "cancel": "Abbrechen",
+  "electrumStopGapHighWarning": "Hohe Stop-Gap-Werte verlängern die Synchronisationszeit erheblich. Lass die App im Vordergrund geöffnet, bis die Synchronisation abgeschlossen ist — Ein Wechsel in den Hintergrund kann sie unterbrechen.",
+  "mempoolServerStatusOnline": "Online",
+  "mempoolServerStatusOffline": "Offline",
+  "mempoolServerStatusChecking": "Wird geprüft…",
+  "mempoolServerStatusUnknown": "Unbekannt",
+  "mempoolCustomServerSaveFailed": "Server konnte nicht gespeichert werden",
+  "mempoolCustomServerInfoDescription": "Mempool-Server werden für die Gebührenschätzung und zum Öffnen des Block-Explorers beim Anzeigen von Transaktionsdetails verwendet.",
+  "mempoolCustomServerUseSsl": "SSL verwenden",
+  "mempoolCustomServerSslAutoDetected": "(Automatisch erkannt)",
+  "mempoolCustomServerSslHelpText": "Für lokale Server (.local, private IPs) und Tor-Server (.onion) ist SSL in der Regel deaktiviert. Öffentliche IPs und Domains sollten SSL verwenden.",
+  "mempoolErrorSameAsDefault": "Diese URL ist dieselbe wie die des Standardservers. Bitte verwende eine andere URL.",
+  "mempoolErrorConnectionTimeout": "Zeitüberschreitung bei der Verbindung. Der Server ist möglicherweise langsam oder nicht erreichbar.",
+  "mempoolErrorHostNotFound": "Dieser Server konnte nicht gefunden werden. Bitte überprüfe die URL und versuche es erneut.",
+  "mempoolErrorConnectionFailed": "Verbindung zum Server nicht möglich. Überprüfe deine Netzwerkverbindung und versuche es erneut.",
+  "mempoolErrorNotMempoolServer": "Diese URL scheint kein Mempool-Server zu sein. Bitte überprüfe die Adresse.",
+  "mempoolErrorServerUnavailable": "Der Server ist nicht verfügbar. Bitte versuch es später erneut.",
+  "mempoolErrorServerError": "Beim Server ist ein Fehler aufgetreten. Bitte versuch es später erneut.",
+  "mempoolErrorInvalidResponse": "Der Server hat eine ungültige Antwort zurückgegeben.",
+  "mempoolErrorInvalidUrl": "Ungültige Server-URL. Gib eine gültige Domain oder IP-Adresse ein.",
+  "mempoolErrorSaveServerFailed": "Server konnte nicht gespeichert werden",
+  "mempoolErrorLoadFailed": "Mempool-Serverdaten konnten nicht geladen werden",
+  "mempoolErrorDeleteFailed": "Fehler beim Löschen des benutzerdefinierten Servers",
+  "statusCheckDisabled": "Deaktiviert",
+  "torSettingsStatusCensored": "Verbindung scheint gefiltert",
+  "torSettingsDescCensored": "Tor konnte das Netzwerk nicht erreichen. Das deutet oft auf eine gefilterte Verbindung hin.",
+  "torSettingsBootstrapProgress": "Verbindung wird hergestellt… {percent} %",
+  "torSettingsEmbeddedTitle": "Integriertes Tor",
+  "torSettingsEmbeddedDescription": "Tor wird für RecoverBull und Bitcoin-Electrum-Server mit .onion-Adresse verwendet. Der übrige Bull-Datenverkehr läuft direkt.",
+  "torSettingsTransportMode": "Verbindungsmethode",
+  "torSettingsModeAutomatic": "Automatisch",
+  "torSettingsModeDirect": "Direkt",
+  "torSettingsModeSnowflake": "Snowflake",
+  "torSettingsModeAutomaticDescription": "Versucht zunächst, eine direkte Tor-Verbindung herzustellen, und verwendet Snowflake, wenn das Netzwerk Tor zu blockieren scheint.",
+  "torSettingsModeDirectDescription": "Stellt ohne zusätzliches Transportprotokoll eine direkte Verbindung zum Tor-Netzwerk her.",
+  "torSettingsModeSnowflakeDescription": "Nutzt von Freiwilligen betriebene Snowflake-Proxys, um Tor aus einem gefilterten Netzwerk zu erreichen.",
+  "torSettingsActiveTransport": "Aktiver Transport: {transport}",
+  "mempoolErrorNetworkMismatch": "Dieser Server verwendet ein anderes Bitcoin-Netzwerk.",
+  "statusCheckNoDefaultWalletError": "Keine Standard-Bitcoin-Wallet gefunden. Bitte lege eine Standard-Wallet fest und versuche es erneut.",
+  "statusCheckResultsMayBeOutdated": "Die Ergebnisse könnten veraltet sein",
+  "torSettingsExternalProxyReachable": "Proxy erreichbar",
+  "torSettingsExternalProxyChecking": "Proxy wird geprüft",
+  "torSettingsExternalProxyUnavailable": "SOCKS5-Proxy nicht verfügbar",
+  "torSettingsExternalProxyUnavailableDescription": "Bull konnte keine Verbindung zum konfigurierten SOCKS5-Proxy herstellen.",
+  "torSettingsExternalProxyNotChecked": "Proxy nicht geprüft",
+  "torSettingsRetry": "Erneut versuchen",
+  "torSettingsLearnAboutOrbot": "Mehr über Orbot erfahren",
+  "torSettingsOrbotLinkFailed": "Die Orbot-Website konnte nicht geöffnet werden.",
+  "torSettingsLocalProxyPortHelper": "Häufig verwendeter lokaler SOCKS5-Port: 9050",
+  "mempoolErrorOnionRouteUnavailable": "Der .onion-Server ist nicht erreichbar. Prüfe, ob deine Tor-Verbindung verfügbar ist, und versuche es erneut.",
+  "electrumConfiguredExternalTorUnavailable": "Dein konfigurierter Tor-Proxy ist nicht verfügbar. Öffne die Tor-Einstellungen, um die Verbindung wiederherzustellen.",
+  "electrumOpenTorSettings": "Tor-Einstellungen öffnen",
+  "torSettingsProxyAttemptPort": "Versuchter Port: {port}",
+  "torSettingsProxyAttemptWithActivePort": "Versuchter Port: {attemptedPort} · Aktiver Port: {activePort}",
+  "torTitle": "Tor",
+  "electrumOnionUsesTorDescription": "Die Verbindung zu diesem .onion-Server wird über Tor geleitet.",
+  "torSettingsStatusNoInternetOrBlocked": "Kein Internet oder zensiertes Netzwerk",
+  "torSettingsDescNoInternetOrBlocked": "Dieses Netzwerk hat keinen Internetzugang oder blockiert Tor.",
+  "serverEncrypted": "Verschlüsselt",
+  "serverUnencrypted": "Unverschlüsselt",
+  "torSettingsOptions": "Einstellungen",
+  "torSettingsExternalProxyTitle": "Externer Proxy (Orbot)",
+  "torSettingsProxySelected": "Ausgewählt",
+  "torSettingsProxyNotSelected": "Nicht ausgewählt",
+  "torSettingsModeRecommended": "Automatisch · empfohlen",
+  "torSettingsConnect": "Verbinden",
+  "torSettingsVerify": "Prüfen",
+  "torSettingsRetryOrbot": "Orbot erneut versuchen",
+  "torSettingsSnowflakeAdvice": "Probiere Snowflake unter „Erweitert“ aus.",
+  "torSettingsOrbotVpnNote": "Im VPN-Modus kann Orbot den gesamten Datenverkehr der App über Tor leiten.",
+  "torSettingsProxyKeptPort": "Bisheriger Port: {port}",
+  "torSettingsHelp": "Hilfe",
+  "onionConnecting": "Verbindung läuft",
+  "onionVerifying": "Prüfung läuft",
+  "onionConnected": "Verbunden",
+  "onionProblem": "Problem",
+  "onionConnectingTitle": "Verbindung mit Tor wird hergestellt",
+  "onionVerifyingTitle": "Deine Server werden geprüft",
+  "onionVerified": "Server geprüft",
+  "onionVerifiedDescription": "Deine Server sind über Tor erreichbar.",
+  "onionNotChecked": "Deine Server wurden noch nicht geprüft.",
+  "onionVerificationFailed": "Deine Server konnten nicht geprüft werden",
+  "onionWrongNetwork": "Falsches Netzwerk",
+  "onionUnreachable": "Nicht erreichbar",
+  "onionEditServer": "Server bearbeiten",
+  "onionUseDefault": "Bull-Bitcoin-Standardserver verwenden",
+  "onionEditFailed": "Gib eine gültige .onion-Serveradresse ein und versuch es erneut.",
+  "networkServersInUse": "In Verwendung",
+  "networkServerDefault": "Standard",
+  "electrumServersIntro": "Deine Wallet synchronisiert über diese Server. Füge deinen eigenen hinzu, um nicht auf unsere angewiesen zu sein.",
+  "electrumStopGapDescription": "Leere Adressen, die vor dem Stopp geprüft werden",
+  "electrumServerAddressHint": "host:port, z. B. example.com:50001",
+  "mempoolServerCancel": "Abbrechen",
+  "mempoolServerDelete": "Löschen",
+  "networkServerSave": "Speichern",
+  "logSettingsLogsTitle": "Protokolle"
+}

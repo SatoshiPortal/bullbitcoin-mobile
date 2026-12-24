@@ -1,72 +1,91 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
-class ArkReceiveAmountField extends StatelessWidget {
-  final TextEditingController controller;
+import 'ark_fiat.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+import 'ark_request_failure.dart';
+import 'ark_review_facts.dart';
+
+class ArkReceiveAmountField extends StatefulWidget {
+  final String input;
   final bool readOnly;
-  final String equivalent;
+  final ArkFiat? equivalent;
   final ValueChanged<String> onAmountChanged;
 
   const ArkReceiveAmountField({
     super.key,
-    required this.controller,
+    required this.input,
     required this.readOnly,
     required this.equivalent,
     required this.onAmountChanged,
   });
 
   @override
+  State<ArkReceiveAmountField> createState() => _ArkReceiveAmountFieldState();
+}
+
+class _ArkReceiveAmountFieldState extends State<ArkReceiveAmountField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.input,
+  );
+
+  @override
+  void didUpdateWidget(ArkReceiveAmountField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.input != oldWidget.input && widget.input != _controller.text) {
+      _controller.text = widget.input;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => BullAmountInput(
     canonicalUnit: BitcoinUnit.sats,
-    amountController: controller,
+    amountController: _controller,
     framed: true,
-    readOnly: readOnly,
-    amountEquivalent: equivalent,
-    onEntryChanged: (entry) => onAmountChanged(entry.sats?.toString() ?? ''),
+    readOnly: widget.readOnly,
+    amountEquivalent: widget.equivalent?.text(context, approximate: true) ?? '',
+    onEntryChanged: (entry) =>
+        widget.onAmountChanged(entry.sats?.toString() ?? ''),
   );
 }
+
+enum ArkReceiveDestinationKind { ark, lightning, unknown }
 
 final class ArkReceiveData {
   final bool lightning;
   final bool loading;
   final String? destination;
-  final String? failure;
-  final String destinationLabel;
-  final String qrLabel;
+  final ArkReceiveDestinationKind? destinationKind;
+  final ArkRequestFailure? failure;
+  final bool hidden;
+  final int? feeSats;
+  final int? netSats;
+  final ArkFiat? netFiat;
+  final DateTime? expiresAt;
 
   const ArkReceiveData({
     required this.lightning,
     required this.loading,
     required this.destination,
+    required this.destinationKind,
     required this.failure,
-    required this.destinationLabel,
-    required this.qrLabel,
-  });
-}
-
-final class ArkReceiveCopy {
-  final String receive;
-  final String receiveTabArk;
-  final String receiveTabLightning;
-  final String amountLabel;
-  final String unavailable;
-  final String generate;
-
-  const ArkReceiveCopy({
-    required this.receive,
-    required this.receiveTabArk,
-    required this.receiveTabLightning,
-    required this.amountLabel,
-    required this.unavailable,
-    required this.generate,
+    required this.hidden,
+    this.feeSats,
+    this.netSats,
+    this.netFiat,
+    this.expiresAt,
   });
 }
 
 class ArkReceivePage extends StatelessWidget {
   final ArkReceiveData data;
-  final ArkReceiveCopy copy;
   final Widget? amountInput;
-  final Widget? facts;
   final VoidCallback onBack;
   final ValueChanged<bool> onSelect;
   final ValueChanged<String> onCopy;
@@ -75,9 +94,7 @@ class ArkReceivePage extends StatelessWidget {
   const ArkReceivePage({
     super.key,
     required this.data,
-    required this.copy,
     required this.amountInput,
-    required this.facts,
     required this.onBack,
     required this.onSelect,
     required this.onCopy,
@@ -86,7 +103,19 @@ class ArkReceivePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final destination = data.destination;
+    final destinationLabel =
+        data.destinationKind == ArkReceiveDestinationKind.lightning
+        ? loc.arkReceiveInvoiceLabel
+        : loc.arkReceiveAddressLabel;
+    final qrLabel = switch (data.destinationKind) {
+      ArkReceiveDestinationKind.ark => loc.arkAddress,
+      ArkReceiveDestinationKind.lightning => loc.arkLightningInvoice,
+      ArkReceiveDestinationKind.unknown || null => loc.arkUnknown,
+    };
+    final hasFacts =
+        data.feeSats != null || data.netSats != null || data.expiresAt != null;
     return BullScaffold(
       backgroundColor: context.bull.background,
       body: SafeArea(
@@ -98,10 +127,10 @@ class ArkReceivePage extends StatelessWidget {
                 bottom: BullSpacing.sm,
               ),
               child: BullTopBar(
-                title: copy.receive,
+                title: loc.arkReceive,
                 titleWidget: Semantics(
                   header: true,
-                  child: BullText(copy.receive, role: BullTextRole.subtitle),
+                  child: BullText(loc.arkReceive, role: BullTextRole.subtitle),
                 ),
                 onBack: onBack,
               ),
@@ -110,13 +139,13 @@ class ArkReceivePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
               child: BullSegmented(
-                items: {copy.receiveTabArk, copy.receiveTabLightning},
+                items: {loc.arkReceiveTabArk, loc.arkReceiveTabLightning},
                 height: BullSpacing.xxl,
                 initialValue: data.lightning
-                    ? copy.receiveTabLightning
-                    : copy.receiveTabArk,
+                    ? loc.arkReceiveTabLightning
+                    : loc.arkReceiveTabArk,
                 onSelected: (label) =>
-                    onSelect(label == copy.receiveTabLightning),
+                    onSelect(label == loc.arkReceiveTabLightning),
               ),
             ),
             Expanded(
@@ -134,7 +163,7 @@ class ArkReceivePage extends StatelessWidget {
                     if (data.lightning && data.destination == null) ...[
                       // The app's Lightning amount: its label, then the
                       // framed amount input with its fiat equivalent.
-                      Text(copy.amountLabel, style: context.bullType.body),
+                      Text(loc.arkAmountLabel, style: context.bullType.body),
                       const Gap(6),
                       ?amountInput,
                       const Gap(BullSpacing.md),
@@ -142,7 +171,7 @@ class ArkReceivePage extends StatelessWidget {
                     // Refused: why, in red, as the app shows it.
                     if (data.failure case final failure?) ...[
                       BullText(
-                        failure,
+                        failure.text(context),
                         role: BullTextRole.body,
                         fontWeight: FontWeight.w500,
                         color: context.bull.error,
@@ -165,10 +194,10 @@ class ArkReceivePage extends StatelessWidget {
                                   child: BullQrCode(
                                     data: destination,
                                     size: side,
-                                    semanticsLabel: data.qrLabel,
+                                    semanticsLabel: qrLabel,
                                     errorBuilder: (context) => Center(
                                       child: BullText(
-                                        copy.unavailable,
+                                        loc.arkUnavailable,
                                         role: BullTextRole.body,
                                         color: context.bull.error,
                                         textAlign: TextAlign.center,
@@ -183,7 +212,7 @@ class ArkReceivePage extends StatelessWidget {
                       // As the app shows a receive address: its label, then
                       // one line in a bordered tile; a tap copies it.
                       Text(
-                        data.destinationLabel,
+                        destinationLabel,
                         style: context.bullType.body.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
@@ -218,9 +247,38 @@ class ArkReceivePage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (facts case final rows?) ...[
+                      if (hasFacts) ...[
                         const Gap(BullSpacing.md),
-                        rows,
+                        ArkReviewFacts(
+                          children: [
+                            if (data.feeSats case final fee?)
+                              ArkReviewFact(
+                                label: loc.arkFeeInSats,
+                                value: data.hidden
+                                    ? loc.arkHiddenAmount
+                                    : fee.toString(),
+                              ),
+                            if (data.netSats case final net?)
+                              ArkReviewFact(
+                                label: loc.arkNetInSats,
+                                value: data.hidden
+                                    ? loc.arkHiddenAmount
+                                    : net.toString(),
+                                detail: switch (data.netFiat) {
+                                  final fiat? when !data.hidden => fiat.text(
+                                    context,
+                                    approximate: true,
+                                  ),
+                                  _ => null,
+                                },
+                              ),
+                            if (data.expiresAt case final expiry?)
+                              ArkReviewFact(
+                                label: loc.arkInvoiceExpires,
+                                value: expiry.toLocal().toString(),
+                              ),
+                          ],
+                        ),
                       ],
                     ],
                   ],
@@ -237,7 +295,7 @@ class ArkReceivePage extends StatelessWidget {
                   BullSpacing.md,
                 ),
                 child: BullButton.primary(
-                  label: copy.generate,
+                  label: loc.arkGenerate,
                   onPressed: onGenerate,
                 ),
               ),

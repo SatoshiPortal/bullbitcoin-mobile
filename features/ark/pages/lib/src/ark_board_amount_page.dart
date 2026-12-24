@@ -1,10 +1,17 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
+enum ArkBoardAmountIssue { invalid, insufficient }
+
 final class ArkBoardAmountData {
-  final String available;
-  final String amount;
+  final BigInt? availableSats;
+  final bool hidden;
+  final String input;
+  final ArkBoardAmountIssue? issue;
   final String? amountError;
-  final String? minimumText;
+  final int? minimumSats;
   final String? failure;
   final bool minimumMissed;
   final bool busy;
@@ -12,10 +19,12 @@ final class ArkBoardAmountData {
   final bool unavailable;
 
   const ArkBoardAmountData({
-    required this.available,
-    required this.amount,
+    required this.availableSats,
+    required this.hidden,
+    required this.input,
+    required this.issue,
     required this.amountError,
-    required this.minimumText,
+    required this.minimumSats,
     required this.failure,
     required this.minimumMissed,
     required this.busy,
@@ -24,33 +33,8 @@ final class ArkBoardAmountData {
   });
 }
 
-final class ArkBoardAmountCopy {
-  final String continueAction;
-  final String boardToArk;
-  final String boardIntro;
-  final String availableOnchain;
-  final String amountToMove;
-  final String satsUnit;
-  final String maxAmount;
-  final String nativeUnavailable;
-  final String loadingLabel;
-
-  const ArkBoardAmountCopy({
-    required this.continueAction,
-    required this.boardToArk,
-    required this.boardIntro,
-    required this.availableOnchain,
-    required this.amountToMove,
-    required this.satsUnit,
-    required this.maxAmount,
-    required this.nativeUnavailable,
-    required this.loadingLabel,
-  });
-}
-
 class ArkBoardAmountPage extends StatelessWidget {
   final ArkBoardAmountData data;
-  final ArkBoardAmountCopy copy;
   final Widget? fiat;
   final VoidCallback onBack;
   final VoidCallback? onContinue;
@@ -59,7 +43,6 @@ class ArkBoardAmountPage extends StatelessWidget {
   const ArkBoardAmountPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.fiat,
     required this.onBack,
     required this.onContinue,
@@ -68,6 +51,11 @@ class ArkBoardAmountPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final minimumText = switch (data.minimumSats) {
+      final minimum? => loc.arkBoardMinimum(minimum),
+      null => null,
+    };
     return BullScaffold(
       backgroundColor: context.bull.background,
       bottomNavigationBar: SafeArea(
@@ -80,7 +68,7 @@ class ArkBoardAmountPage extends StatelessWidget {
             BullSpacing.lg,
           ),
           child: BullButton.primary(
-            label: copy.continueAction,
+            label: loc.arkContinueAction,
             uppercase: true,
             height: 56,
             onPressed: onContinue,
@@ -97,16 +85,19 @@ class ArkBoardAmountPage extends StatelessWidget {
                 bottom: BullSpacing.sm,
               ),
               child: BullTopBar(
-                title: copy.boardToArk,
+                title: loc.arkBoardToArk,
                 titleWidget: Semantics(
                   header: true,
-                  child: BullText(copy.boardToArk, role: BullTextRole.subtitle),
+                  child: BullText(
+                    loc.arkBoardToArk,
+                    role: BullTextRole.subtitle,
+                  ),
                 ),
                 onBack: onBack,
               ),
             ),
             Semantics(
-              label: data.busy ? copy.loadingLabel : null,
+              label: data.busy ? loc.arkLoading : null,
               liveRegion: data.busy,
               child: BullFadingLinearProgress(trigger: data.busy),
             ),
@@ -122,7 +113,7 @@ class ArkBoardAmountPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     BullText(
-                      copy.boardIntro,
+                      loc.arkBoardIntro,
                       role: BullTextRole.body,
                       color: context.bull.textMuted,
                     ),
@@ -142,28 +133,35 @@ class ArkBoardAmountPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: BullText(
-                              copy.availableOnchain,
+                              loc.arkAvailableOnchain,
                               role: BullTextRole.label,
                               color: context.bull.textMuted,
                             ),
                           ),
                           const Gap(BullSpacing.sm),
-                          BullText(data.available, role: BullTextRole.subtitle),
+                          BullText(
+                            arkObservedSatsText(
+                              context,
+                              data.availableSats,
+                              hidden: data.hidden,
+                            ),
+                            role: BullTextRole.subtitle,
+                          ),
                         ],
                       ),
                     ),
                     const Gap(BullSpacing.md),
                     BullText(
-                      copy.amountToMove,
+                      loc.arkAmountToMove,
                       role: BullTextRole.label,
                       fontWeight: FontWeight.w700,
                     ),
                     const Gap(BullSpacing.xs),
                     BullInputText(
-                      semanticLabel: copy.amountToMove,
-                      value: data.amount,
+                      semanticLabel: loc.arkAmountToMove,
+                      value: data.input,
                       hint: '0',
-                      suffixText: copy.satsUnit,
+                      suffixText: loc.arkSatsUnit,
                       style: context.bullType.headline,
                       digitsOnly: true,
                       onlyNumbers: true,
@@ -171,7 +169,7 @@ class ArkBoardAmountPage extends StatelessWidget {
                       rightIcon: Padding(
                         padding: const EdgeInsets.all(BullSpacing.xxs),
                         child: BullButton.primary(
-                          label: copy.maxAmount,
+                          label: loc.arkMaxAmount,
                           size: BullButtonSize.small,
                           uppercase: true,
                           compact: true,
@@ -185,9 +183,17 @@ class ArkBoardAmountPage extends StatelessWidget {
                     const Gap(BullSpacing.xs),
                     ?fiat,
                     for (final (text, isError) in [
-                      if (data.amountError case final error?) (error, true),
-                      if (data.minimumText case final text?)
-                        (text, data.minimumMissed),
+                      if (switch (data.issue) {
+                            ArkBoardAmountIssue.invalid =>
+                              loc.arkBoardAmountInvalid,
+                            ArkBoardAmountIssue.insufficient =>
+                              loc.arkInsufficient,
+                            null => data.amountError,
+                          }
+                          case final error?)
+                        (error, true),
+                      if (minimumText != null)
+                        (minimumText, data.minimumMissed),
                     ])
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -223,7 +229,7 @@ class ArkBoardAmountPage extends StatelessWidget {
                     if (data.unavailable) ...[
                       const Gap(BullSpacing.md),
                       BullText(
-                        copy.nativeUnavailable,
+                        loc.arkNativeUnavailable,
                         role: BullTextRole.body,
                         fontWeight: FontWeight.w500,
                         color: context.bull.error,

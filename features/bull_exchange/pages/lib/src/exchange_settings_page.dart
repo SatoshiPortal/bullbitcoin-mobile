@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/exchange_localizations.dart';
+
 typedef ExchangeSettingsEntry = ({
   IconData icon,
   String label,
@@ -24,20 +26,15 @@ typedef ExchangeSettingsNotice = ({
 });
 
 final class ExchangeDeleteAccountEntry extends StatelessWidget {
-  final String label;
   final VoidCallback? onTap;
 
-  const ExchangeDeleteAccountEntry({
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
+  const ExchangeDeleteAccountEntry({required this.onTap, super.key});
 
   @override
   Widget build(BuildContext context) => BullListRow(
     icon: Icons.delete_forever,
     iconColor: context.bull.error,
-    title: label,
+    title: ExchangeLocalizations.of(context).exchangeSettingsDeleteAccountTitle,
     titleColor: context.bull.error,
     density: BullListRowDensity.compact,
     onTap: onTap,
@@ -45,9 +42,6 @@ final class ExchangeDeleteAccountEntry extends StatelessWidget {
 }
 
 class ExchangeSettingsPage extends StatelessWidget {
-  final String title;
-  final String switchTitle;
-  final String switchSubtitle;
   final bool enabled;
   final ValueChanged<bool>? onChanged;
   final VoidCallback? onBack;
@@ -58,9 +52,6 @@ class ExchangeSettingsPage extends StatelessWidget {
   final Widget? footer;
 
   const ExchangeSettingsPage({
-    required this.title,
-    required this.switchTitle,
-    required this.switchSubtitle,
     required this.enabled,
     required this.onChanged,
     this.onBack,
@@ -74,15 +65,17 @@ class ExchangeSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BullPageShell(
-    title: title,
+    title: ExchangeLocalizations.of(context).exchangeSettingsTitle,
     onBack: onBack,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MergeSemantics(
           child: BullListRow(
-            title: switchTitle,
-            subtitle: switchSubtitle,
+            title: ExchangeLocalizations.of(context)
+                .exchangeAccessSettingsLabel,
+            subtitle: ExchangeLocalizations.of(context)
+                .exchangeAccessSettingsOnHint,
             density: BullListRowDensity.tall,
             trailing: BullSwitch(value: enabled, onChanged: onChanged),
           ),
@@ -147,78 +140,94 @@ class ExchangeSettingsPage extends StatelessWidget {
 }
 
 final class ExchangeAccountDeletionSheet extends StatelessWidget {
-  final String title;
-  final String description;
-  final String cancelLabel;
-  final String confirmLabel;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
   const ExchangeAccountDeletionSheet({
-    required this.title,
-    required this.description,
-    required this.cancelLabel,
-    required this.confirmLabel,
     required this.onCancel,
     required this.onConfirm,
     super.key,
   });
 
-  @override
-  Widget build(BuildContext context) => _ExchangeAccountNotice(
-    icon: Icons.delete_forever,
-    title: title,
-    description: description,
-    actions: Row(
-      children: [
-        Expanded(
-          child: BullButton.secondary(
-            size: BullButtonSize.small,
-            label: cancelLabel,
-            onPressed: onCancel,
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        Expanded(
-          child: BullButton.primary(
-            size: BullButtonSize.small,
-            label: confirmLabel,
-            onPressed: onConfirm,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-final class ExchangeDeletionRequestedSheet extends StatelessWidget {
-  final String title;
-  final String description;
-  final String closeLabel;
-  final VoidCallback onClose;
-
-  const ExchangeDeletionRequestedSheet({
-    required this.title,
-    required this.description,
-    required this.closeLabel,
-    required this.onClose,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) => _ExchangeAccountNotice(
-    icon: Icons.check_circle_outline,
-    title: title,
-    description: description,
-    actions: SizedBox(
-      width: double.infinity,
-      child: BullButton.secondary(
-        size: BullButtonSize.small,
-        label: closeLabel,
-        onPressed: onClose,
+  /// Close before running the confirmed action.
+  static Future<void> show(
+    BuildContext context, {
+    required Future<void> Function() onConfirm,
+  }) => BullBottomSheet.show<void>(
+    context: context,
+    child: Builder(
+      builder: (context) => ExchangeAccountDeletionSheet(
+        onCancel: () => Navigator.of(context).pop(),
+        onConfirm: () async {
+          Navigator.of(context).pop();
+          await onConfirm();
+        },
       ),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return _ExchangeAccountNotice(
+      icon: Icons.delete_forever,
+      title: loc.deleteAccountConfirmationTitle,
+      description: loc.deleteAccountConfirmationDescription,
+      actions: Row(
+        children: [
+          Expanded(
+            child: BullButton.secondary(
+              size: BullButtonSize.small,
+              label: loc.deleteAccountConfirmationCancel,
+              onPressed: onCancel,
+            ),
+          ),
+          const Gap(BullSpacing.sm),
+          Expanded(
+            child: BullButton.primary(
+              size: BullButtonSize.small,
+              label: loc.deleteAccountConfirmationDelete,
+              onPressed: onConfirm,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class ExchangeDeletionRequestedSheet extends StatelessWidget {
+  final VoidCallback onClose;
+
+  const ExchangeDeletionRequestedSheet({required this.onClose, super.key});
+
+  static Future<void> show(BuildContext context) => BullBottomSheet.show<void>(
+    context: context,
+    isDismissible: false,
+    child: Builder(
+      builder: (context) => ExchangeDeletionRequestedSheet(
+        onClose: () => Navigator.of(context).pop(),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return _ExchangeAccountNotice(
+      icon: Icons.check_circle_outline,
+      title: loc.deleteAccountSuccessTitle,
+      description: loc.deleteAccountSuccessDescription,
+      actions: SizedBox(
+        width: double.infinity,
+        child: BullButton.secondary(
+          size: BullButtonSize.small,
+          label: loc.deleteAccountSuccessClose,
+          onPressed: onClose,
+        ),
+      ),
+    );
+  }
 }
 
 final class _ExchangeAccountNotice extends StatelessWidget {
@@ -291,6 +300,17 @@ class ExchangeDisableSheet extends StatelessWidget {
     required this.onCancel,
     required this.onTurnOff,
   });
+
+  static Future<bool?> showTurnOff(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return show(
+      context,
+      title: loc.exchangeAccessDisableTitle,
+      message: loc.exchangeAccessDisableBody,
+      cancel: loc.cancel,
+      turnOff: loc.exchangeAccessDisableConfirm,
+    );
+  }
 
   static Future<bool?> show(
     BuildContext context, {

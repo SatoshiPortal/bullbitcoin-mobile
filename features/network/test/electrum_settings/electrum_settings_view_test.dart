@@ -5,15 +5,13 @@ import '../fixtures.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullRefreshIndicator, BullRefreshIndicatorState;
-import 'package:network_pages/network_pages.dart'
-    show NetworkAddServerButton, NetworkServerTile;
+import 'package:network_pages/network_pages.dart';
 import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/electrum_settings/widgets/server_list_item.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
-import 'package:network/generated/l10n/network_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,23 +98,17 @@ void main() {
     final button = find.byType(NetworkAddServerButton);
     final data = tester.widget<NetworkServerTile>(tile).server;
     expect(
-      (
-        data.title,
-        data.originLabel,
-        data.statusLabel,
-        data.badgeLabel,
-        data.showDragHandle,
-      ),
-      (
-        'fulcrum.bullbitcoin.com:50002',
-        'Default',
-        'Online',
-        'Encrypted',
-        false,
-      ),
+      (data.host, data.isDefault, data.encrypted, data.showDragHandle),
+      ('fulcrum.bullbitcoin.com:50002', true, true, false),
     );
+    for (final text in ['Default', 'Online', 'Encrypted']) {
+      expect(
+        find.descendant(of: tile, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
     expect(
-      tester.widget<NetworkServerTile>(tiles.last).server.title,
+      tester.widget<NetworkServerTile>(tiles.last).server.host,
       'wes.bullbitcoin.com:50002',
     );
     expect(tester.getRect(tile).left, 20);

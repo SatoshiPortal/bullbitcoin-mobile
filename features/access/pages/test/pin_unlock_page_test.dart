@@ -1,4 +1,5 @@
-import 'package:access_pages/access_pages.dart' show PinUnlockPage;
+import 'package:access_pages/access_pages.dart'
+    show AccessLocalizations, PinUnlockPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,10 @@ void main() {
       extensions: testBullExtensions,
       textTheme: testBullTypography.toTextTheme(),
     ),
+    localizationsDelegates: [
+      AccessLocalizations.delegate,
+      ...bullUiLocalizationsDelegates,
+    ],
     home: page,
   );
 
@@ -23,8 +28,6 @@ void main() {
     await tester.pumpWidget(
       app(
         PinUnlockPage(
-          title: 'Unlock Bull',
-          prompt: 'Enter your PIN',
           pinField: BullPinDots(
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
@@ -33,8 +36,6 @@ void main() {
             semanticLabel: 'Enter your PIN',
             onToggleObscure: () => toggles++,
           ),
-          submitLabel: 'Unlock',
-          scrambleHint: 'Scramble keypad',
           padEnabled: true,
           canSubmit: true,
           onDigit: digits.add,
@@ -44,8 +45,8 @@ void main() {
       ),
     );
 
-    expect(find.text('UNLOCK BULL'), findsOneWidget);
-    expect(find.text('Enter your PIN'), findsOneWidget);
+    expect(find.text('AUTHENTICATION'), findsOneWidget);
+    expect(find.text('Enter your pin code to unlock'), findsOneWidget);
 
     await tester.tap(find.text('3'));
     await tester.tap(find.text('4'));
@@ -74,8 +75,6 @@ void main() {
     await tester.pumpWidget(
       app(
         PinUnlockPage(
-          title: 'Unlock Bull',
-          prompt: 'Enter your PIN',
           pinField: BullPinDots(
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
@@ -84,8 +83,6 @@ void main() {
             semanticLabel: 'Enter your PIN',
             onToggleObscure: () {},
           ),
-          submitLabel: 'Unlock',
-          scrambleHint: 'Scramble keypad',
           padEnabled: false,
           canSubmit: false,
           onDigit: (_) => digits++,
@@ -100,12 +97,10 @@ void main() {
     expect((digits, submits), (0, 0));
   });
 
-  testWidgets('only the copy the caller passes is shown', (tester) async {
+  testWidgets('a cooldown shows its localized countdown', (tester) async {
     await tester.pumpWidget(
       app(
         PinUnlockPage(
-          title: 'Unlock Bull',
-          prompt: 'Enter your PIN',
           pinField: BullPinDots(
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
@@ -114,9 +109,7 @@ void main() {
             semanticLabel: 'Enter your PIN',
             onToggleObscure: () {},
           ),
-          submitLabel: 'Unlock',
-          scrambleHint: 'Scramble keypad',
-          errorMessage: 'Try again in 5 seconds',
+          cooldownSeconds: 5,
           onDigit: (_) {},
           onBackspace: () {},
           onSubmit: () {},
@@ -124,7 +117,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Try again in 5 seconds'), findsOneWidget);
+    expect(
+      find.text('Too many failed attempts. Try again in 5 s.'),
+      findsOneWidget,
+    );
     // No back button unless the caller says the route may pop.
     expect(find.byTooltip('Back'), findsNothing);
   });
@@ -136,8 +132,6 @@ void main() {
     await tester.pumpWidget(
       app(
         PinUnlockPage(
-          title: 'Unlock Bull',
-          prompt: 'Enter your PIN',
           pinField: BullPinDots(
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
@@ -146,8 +140,6 @@ void main() {
             semanticLabel: 'Enter your PIN',
             onToggleObscure: () {},
           ),
-          submitLabel: 'Unlock',
-          scrambleHint: 'Scramble keypad',
           canPop: true,
           onBack: () => backs++,
           onDigit: (_) {},
@@ -170,8 +162,6 @@ void main() {
     await tester.pumpWidget(
       app(
         PinUnlockPage(
-          title: 'Authentication',
-          prompt: 'Enter your pin code to unlock',
           pinField: BullPinDots(
             showLabel: 'Show PIN',
             hideLabel: 'Hide PIN',
@@ -180,8 +170,6 @@ void main() {
             semanticLabel: 'Enter your pin code to unlock',
             onToggleObscure: () {},
           ),
-          submitLabel: 'Unlock',
-          scrambleHint: 'Scramble the digits on every tap',
           canSubmit: true,
           onDigit: (_) {},
           onBackspace: () {},

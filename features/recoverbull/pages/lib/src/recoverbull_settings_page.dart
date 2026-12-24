@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/recoverbull_localizations.dart';
+
 final class RecoverBullSettingsData {
   const RecoverBullSettingsData({
     required this.url,
@@ -17,51 +19,25 @@ final class RecoverBullSettingsData {
   final String? failure;
 }
 
-final class RecoverBullSettingsCopy {
-  const RecoverBullSettingsCopy({
-    required this.title,
-    required this.tor,
-    required this.serverUrl,
-    required this.urlHint,
-    required this.edit,
-    required this.monitoring,
-    required this.cancel,
-    required this.save,
-    required this.learnMore,
-  });
-
-  final String title;
-  final String tor;
-  final String serverUrl;
-  final String urlHint;
-  final String edit;
-  final String monitoring;
-  final String cancel;
-  final String save;
-  final String learnMore;
-}
-
 /// The default RecoverBull route, without its nested flow or monitoring cubit.
 class RecoverBullSettingsPage extends StatefulWidget {
   const RecoverBullSettingsPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.onBack,
     required this.onLearnMore,
     required this.onSave,
-    required this.validateUrl,
+    this.validateUrl,
     this.monitoringPanel,
     this.onOpenTorSettings,
     this.onMonitoringChanged,
   });
 
   final RecoverBullSettingsData data;
-  final RecoverBullSettingsCopy copy;
   final VoidCallback onBack;
   final VoidCallback onLearnMore;
   final Future<bool> Function(String) onSave;
-  final String? Function(String?) validateUrl;
+  final String? Function(String?)? validateUrl;
   final Widget? monitoringPanel;
   final VoidCallback? onOpenTorSettings;
   final ValueChanged<bool>? onMonitoringChanged;
@@ -91,14 +67,14 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
-    final copy = widget.copy;
+    final copy = RecoverBullLocalizations.of(context);
     final colors = context.bull;
     final listRows = <Widget>[
       if (data.monitoringEnabled case final enabled?)
         MergeSemantics(
           child: BullListRow(
             icon: Icons.visibility_outlined,
-            title: copy.monitoring,
+            title: copy.recoverbullMonitoringTitle,
             trailing: BullSwitch(
               value: enabled,
               onChanged: widget.onMonitoringChanged,
@@ -106,11 +82,18 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
           ),
         ),
       if (widget.onOpenTorSettings case final openTor?)
-        SettingsListRow(icon: Icons.vpn_lock, title: copy.tor, onTap: openTor),
+        SettingsListRow(
+          icon: Icons.vpn_lock,
+          title: copy.torTitle,
+          onTap: openTor,
+        ),
     ];
 
     return BullScaffold(
-      appBar: SettingsPageBar(title: copy.title, onBack: widget.onBack),
+      appBar: SettingsPageBar(
+        title: copy.recoverbullSettingsTitle,
+        onBack: widget.onBack,
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -134,12 +117,14 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                         mainAxisAlignment: .spaceBetween,
                         children: [
                           Expanded(
-                            child: BullSectionHeader(title: copy.serverUrl),
+                            child: BullSectionHeader(
+                              title: copy.recoverbullSettingsKeyServerUrl,
+                            ),
                           ),
                           if (!_isEditing && data.canEdit) ...[
                             const Gap(BullSpacing.xs),
                             BullButton.secondary(
-                              label: copy.edit,
+                              label: copy.recoverbullSettingsEdit,
                               onPressed: data.busy
                                   ? null
                                   : () {
@@ -155,15 +140,19 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                       const Gap(BullSpacing.xs),
                       if (_isEditing)
                         Semantics(
-                          label: copy.serverUrl,
+                          label: copy.recoverbullSettingsKeyServerUrl,
                           child: TextFormField(
                             controller: _urlController,
-                            validator: widget.validateUrl,
+                            validator:
+                                widget.validateUrl ??
+                                (value) => value == null || value.trim().isEmpty
+                                    ? copy.recoverbullSettingsUrlRequired
+                                    : null,
                             maxLines: null,
                             autofocus: true,
                             style: context.bullType.body,
                             decoration: InputDecoration(
-                              hintText: copy.urlHint,
+                              hintText: copy.recoverbullSettingsUrlHint,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(
                                   context.bullShapes.input,
@@ -224,7 +213,7 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                         children: [
                           Expanded(
                             child: BullButton.secondary(
-                              label: copy.cancel,
+                              label: copy.recoverbullSettingsCancel,
                               onPressed: () =>
                                   setState(() => _isEditing = false),
                             ),
@@ -232,7 +221,7 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                           const Gap(BullSpacing.xs),
                           Expanded(
                             child: BullButton.primary(
-                              label: copy.save,
+                              label: copy.recoverbullSettingsSave,
                               onPressed: data.busy ? null : _save,
                             ),
                           ),
@@ -242,7 +231,7 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                     ],
                     Semantics(
                       button: true,
-                      label: copy.learnMore,
+                      label: copy.recoverbullLearnMore,
                       onTap: widget.onLearnMore,
                       child: GestureDetector(
                         excludeFromSemantics: true,
@@ -263,7 +252,7 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                                 ),
                                 const Gap(BullSpacing.xs),
                                 BullText(
-                                  copy.learnMore,
+                                  copy.recoverbullLearnMore,
                                   style: context.bullType.label.copyWith(
                                     color: colors.primaryText,
                                     fontWeight: FontWeight.w700,
@@ -284,4 +273,15 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
       ),
     );
   }
+}
+
+/// The advisory notice is shared with the runtime monitoring panel.
+class RecoverBullUnknownMonitoringNotice extends StatelessWidget {
+  const RecoverBullUnknownMonitoringNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) => BullText(
+    RecoverBullLocalizations.of(context).recoverbullMonitoringUnknown,
+    style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  );
 }

@@ -737,5 +737,13 @@
   "activityReset": "Sıfırla",
   "activityApply": "Uygula",
   "activityReceive": "Al",
-  "activityExchangeRail": "Borsa"
+  "activityExchangeRail": "Borsa",
+  "activityEmptyBuy": "Bitcoin satın alın",
+  "transactionDetailsRetry": "Tekrar dene",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

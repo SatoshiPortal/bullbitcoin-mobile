@@ -1,25 +1,17 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/funding/presentation/funding_rail_copy.dart';
-import 'package:bull_exchange/src/funding/widgets/fund_exchange_detail.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullListGroup,
-        BullNotice,
-        BullQrCode,
-        BullSpacing,
-        BullText,
-        BullThemeX,
-        BullTypographyX,
-        Gap;
+import 'package:bull_ui/bull_ui.dart' show BullNotice, BullNoticeTone;
 import 'package:exchange/funding.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeFundInstruction, ExchangeFundInstructions;
 import 'package:material_ui/material_ui.dart';
 
-/// The one instructions screen body for every rail (composition §3.2): the
-/// rail's copy around the server's values, as rows, a QR code or a link.
-/// It is only built with instructions the exchange gave; there is no
-/// placeholder value (FUND-1).
+/// Adapts the server's instruction variants to the shared presentation.
 class FundingInstructionsView extends StatelessWidget {
+  final FundingRail rail;
+  final FundingInstructions instructions;
+  final void Function(Uri link) onOpenLink;
+
   const FundingInstructionsView({
     super.key,
     required this.rail,
@@ -27,106 +19,48 @@ class FundingInstructionsView extends StatelessWidget {
     required this.onOpenLink,
   });
 
-  final FundingRail rail;
-  final FundingInstructions instructions;
-  final void Function(Uri link) onOpenLink;
-
   @override
   Widget build(BuildContext context) {
     final copy = rail.instructionsCopy(context);
-    final subtitle = context.bullType.body.copyWith(
-      color: context.bull.textSecondary,
-    );
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        BullText(copy.title, style: context.bullType.pageTitle),
-        const Gap(16.0),
-        for (final paragraph in copy.intro) ...[
-          RichText(
-            text: TextSpan(
-              children: [
-                for (final part in paragraph)
-                  TextSpan(
-                    text: part.text,
-                    style: part.bold
-                        ? subtitle.copyWith(fontWeight: .bold)
-                        : subtitle,
-                  ),
-              ],
-            ),
-          ),
-          const Gap(16.0),
-        ],
-        for (final step in copy.steps)
-          BullText(step, style: context.bullType.body),
-        if (copy.steps.isNotEmpty) const Gap(16.0),
-        if (copy.notice case final notice?) ...[
-          _Notice(text: notice),
-          const Gap(24.0),
-        ],
-        ...switch (instructions) {
-          FundingInstructionRows(:final rows) => [
-            BullListGroup(
-              children: [
-                for (final (index, row) in rows.indexed)
-                  FundExchangeDetail(
-                    number: index + 1,
-                    label: copy.fields[row.field]!.label,
-                    helpText: copy.fields[row.field]!.help,
-                    value: row.value,
-                  ),
-              ],
-            ),
-            for (final row in rows)
-              if (copy.fields[row.field]!.notice case final notice?) ...[
-                const Gap(BullSpacing.sm),
-                _Notice(text: notice),
-              ],
-            if (copy.note case final note?) ...[
-              const Gap(BullSpacing.md),
-              _Notice(text: note),
-            ],
-          ],
-          FundingInstructionQr(:final payload) => [
-            Center(
-              child: Column(
-                children: [
-                  BullText(
-                    copy.fields[InstructionField.transferCode]!.label,
-                    style: context.bullType.body,
-                    textAlign: .center,
-                  ),
-                  const Gap(8.0),
-                  BullQrCode(
-                    data: payload,
-                    size: 250,
-                    semanticsLabel:
-                        copy.fields[InstructionField.transferCode]!.label,
-                  ),
-                  const Gap(24.0),
-                ],
-              ),
-            ),
-          ],
-          FundingInstructionLink(:final link) => [
-            BullButton.primary(
-              label: context.loc.fundExchangeCopOpenPaymentLink,
-              iconData: Icons.open_in_new,
-              onPressed: () => onOpenLink(link),
-            ),
-          ],
-        },
+    final rows = <ExchangeFundInstruction>[];
+    ({String caption, String payload})? qr;
+    VoidCallback? open;
+    switch (instructions) {
+      case FundingInstructionRows(rows: final source):
+        for (final row in source) {
+          final field = copy.fields[row.field];
+          if (field == null) return _unavailable(context);
+          rows.add((
+            label: field.label,
+            value: row.value,
+            help: field.help,
+            notice: field.notice,
+          ));
+        }
+      case FundingInstructionQr(:final payload):
+        final field = copy.fields[InstructionField.transferCode];
+        if (field == null) return _unavailable(context);
+        qr = (caption: field.label, payload: payload);
+      case FundingInstructionLink(:final link):
+        open = () => onOpenLink(link);
+    }
+    return ExchangeFundInstructions(
+      heading: copy.title,
+      intro: [
+        for (final paragraph in copy.intro)
+          [for (final part in paragraph) (text: part.text, bold: part.bold)],
       ],
+      steps: copy.steps,
+      notice: copy.notice,
+      note: instructions is FundingInstructionRows ? copy.note : null,
+      rows: rows,
+      qr: qr,
+      onOpenLink: open,
     );
   }
-}
 
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => BullNotice(body: text);
+  Widget _unavailable(BuildContext context) => BullNotice(
+    body: context.loc.oopsSomethingWentWrong,
+    tone: BullNoticeTone.error,
+  );
 }

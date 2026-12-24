@@ -59,6 +59,18 @@ final class BitcoinPriceFeature {
     );
   }
 
+  /// The selected currency and its price per bitcoin, once a valid quote is
+  /// known, for pages that convert amounts themselves.
+  static ({String currency, double rate})? watchFiatRate(
+    BuildContext context,
+  ) => context.select((BitcoinPriceBloc? bloc) {
+    final state = bloc?.state;
+    final rate = state?.bitcoinPrice;
+    final code = state?.currency;
+    if (rate == null || !(rate > 0) || code == null) return null;
+    return (currency: code, rate: rate);
+  });
+
   static List<String>? watchCurrencies(BuildContext context) =>
       context.select((BitcoinPriceBloc bloc) => bloc.state.availableCurrencies);
 

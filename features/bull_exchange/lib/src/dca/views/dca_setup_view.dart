@@ -1,32 +1,26 @@
-import 'package:bull_exchange/src/widgets/exchange_no_balance.dart';
-
 import 'dart:async';
 
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/dca/views/dca_review_view.dart'
     show dcaFrequencyLabel;
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullBottomSheet,
-        BullButton,
-        BullPageShell,
-        BullPickerSheet,
-        BullSectionHeader,
-        BullSegmented,
-        BullSpacing,
-        Gap;
+    show BullBottomSheet, BullButton, BullPickerSheet;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountCaption, ExchangeAmountPage;
+    show
+        ExchangeAmountPage,
+        ExchangeRecurringBuyCaption,
+        ExchangeUnfundedBuyPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The DCA amount (fiat, in a funded balance) and frequency.
 class DcaSetupView extends StatefulWidget {
@@ -127,7 +121,7 @@ class _DcaSetupViewState extends State<DcaSetupView> {
     final error = switch ((editing.problem, shortfall)) {
       (final problem?, _) => problem.toTranslated(context, currency.code),
       (null, final available?) => context.loc.exchangeAmountOverBalance(
-        FormatAmount.fiat(available, currency.code, simpleFormat: true),
+        context.formatExchangeBalance(available, currency.code),
       ),
       _ => null,
     };
@@ -147,36 +141,23 @@ class _DcaSetupViewState extends State<DcaSetupView> {
       ),
       // Prototype `ex-dca-amount`: the balance it is paid from under the
       // amount, then how often, right below it.
-      caption: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExchangeAmountCaption(
-            error: error,
-            text: context.loc.dcaFromBalance(
-              exchangeBalanceLabel(
-                context,
-                currency.code,
-                editing.context.balanceOf(currency),
-              ),
-            ),
-          ),
-          const Gap(BullSpacing.xl),
-          BullSectionHeader(title: context.loc.exchangeHowOften),
-          BullSegmented(
-            items: frequencies,
-            initialValue: setup.frequency?.name,
-            outlined: true,
-            fitLabels: true,
-            labelBuilder: (name) =>
-                dcaFrequencyLabel(context, DcaBuyFrequency.values.byName(name)),
-            onSelected: (name) {
-              FocusManager.instance.primaryFocus?.unfocus();
-              widget.onEvent(
-                DcaFrequencyPicked(DcaBuyFrequency.values.byName(name)),
-              );
-            },
-          ),
-        ],
+      caption: ExchangeRecurringBuyCaption(
+        error: error,
+        balance: exchangeBalanceLabel(
+          context,
+          currency.code,
+          editing.context.balanceOf(currency),
+        ),
+        frequencies: frequencies,
+        selected: setup.frequency?.name,
+        frequencyLabel: (name) =>
+            dcaFrequencyLabel(context, DcaBuyFrequency.values.byName(name)),
+        onFrequency: (name) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          widget.onEvent(
+            DcaFrequencyPicked(DcaBuyFrequency.values.byName(name)),
+          );
+        },
       ),
       notices: [
         if (setup.frequencyMissing)
@@ -209,19 +190,13 @@ class _NoFundedBalance extends StatelessWidget {
   final void Function(DcaFlowEvent event) onEvent;
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: context.loc.exchangeRecurringBuyTitle,
+  Widget build(BuildContext context) => ExchangeUnfundedBuyPage(
+    recurring: true,
     onBack: () => onEvent(const DcaBackPressed()),
-    body: const SizedBox.shrink(),
-    footer: ExchangeNoBalance(
-      title: context.loc.dcaSetupInsufficientBalance,
-      message: context.loc.dcaSetupInsufficientBalanceMessage,
-      fundLabel: context.loc.dcaSetupFundAccount,
-      onFund: () => unawaited(
-        context
-            .push<void>(FundExchangeRoute.fundExchange.path)
-            .then((_) => onEvent(const DcaFundingReturned())),
-      ),
+    onFund: () => unawaited(
+      context
+          .push<void>(FundExchangeRoute.fundExchange.path)
+          .then((_) => onEvent(const DcaFundingReturned())),
     ),
   );
 }

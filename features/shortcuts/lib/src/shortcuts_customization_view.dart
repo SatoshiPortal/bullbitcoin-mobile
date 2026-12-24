@@ -2,14 +2,6 @@ import 'package:bull_ui/bull_ui.dart';
 
 import 'dart:async';
 
-import 'package:shortcuts_pages/shortcuts_pages.dart'
-    show
-        ShortcutsDropZone,
-        ShortcutsEditor,
-        ShortcutsEditorEmptySlot,
-        ShortcutsEditorMoreTile,
-        ShortcutsEditorTile,
-        ShortcutsSettingsPage;
 import 'package:material_ui/material_ui.dart'
     show
         BorderRadiusGeometry,
@@ -23,6 +15,14 @@ import 'package:material_ui/material_ui.dart'
         Route,
         RoundedRectangleBorder,
         ShapeBorder;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show
+        ShortcutsDropZone,
+        ShortcutsEditor,
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorMoreTile,
+        ShortcutsEditorTile,
+        ShortcutsSettingsPage;
 
 import '../public/shortcuts.dart';
 import 'shortcut_presentation.dart';
@@ -222,14 +222,8 @@ class _ShortcutsCustomizationViewState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = ShortcutsLocalizations.of(context);
     final current = draft;
     return ShortcutsSettingsPage(
-      title: l10n.title,
-      loadingLabel: l10n.loading,
-      savingLabel: l10n.saving,
-      resetLabel: l10n.reset,
-      closeLabel: l10n.close,
       saving: saving,
       editor: current == null ? null : _editor(context, current),
       onClose: () => Navigator.pop(context),

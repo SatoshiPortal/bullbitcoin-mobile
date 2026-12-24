@@ -715,5 +715,13 @@
   "activityReset": "รีเซ็ต",
   "activityApply": "นำไปใช้",
   "activityReceive": "รับ",
-  "activityExchangeRail": "บริการซื้อขาย"
+  "activityExchangeRail": "บริการซื้อขาย",
+  "activityEmptyBuy": "ซื้อ Bitcoin",
+  "transactionDetailsRetry": "ลองอีกครั้ง",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

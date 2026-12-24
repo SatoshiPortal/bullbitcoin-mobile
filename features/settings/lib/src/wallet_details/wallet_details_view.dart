@@ -1,11 +1,10 @@
 import 'package:address_view/address_view.dart';
-import 'package:settings_pages/settings_pages.dart'
-    show WalletDetailsFieldData, WalletDetailsPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
-import '../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
+
 import 'domain/wallet_details.dart';
 import 'presentation/wallet_details_cubit.dart';
 import 'presentation/wallet_details_failure_l10n.dart';

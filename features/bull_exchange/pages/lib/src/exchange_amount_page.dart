@@ -2,6 +2,61 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show FocusScope, Form, FormState, WrapAlignment, WrapCrossAlignment;
 
+import '../generated/l10n/exchange_localizations.dart';
+
+final class ExchangeOrderAccountCaption extends StatelessWidget {
+  final String account;
+
+  const ExchangeOrderAccountCaption({required this.account, super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    account,
+    textAlign: TextAlign.center,
+    style: context.bullType.caption.copyWith(color: context.bull.textMuted),
+  );
+}
+
+final class ExchangeRecurringBuyCaption extends StatelessWidget {
+  final String balance;
+  final String? error;
+  final Set<String> frequencies;
+  final String? selected;
+  final String Function(String) frequencyLabel;
+  final ValueChanged<String> onFrequency;
+
+  const ExchangeRecurringBuyCaption({
+    required this.balance,
+    this.error,
+    required this.frequencies,
+    this.selected,
+    required this.frequencyLabel,
+    required this.onFrequency,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExchangeAmountCaption(error: error, text: loc.dcaFromBalance(balance)),
+        const Gap(BullSpacing.xl),
+        BullSectionHeader(title: loc.exchangeHowOften),
+        BullSegmented(
+          items: frequencies,
+          initialValue: selected,
+          outlined: true,
+          fitLabels: true,
+          labelBuilder: frequencyLabel,
+          onSelected: onFrequency,
+        ),
+      ],
+    );
+  }
+}
+
 /// The amount line under an exchange amount: what the amount can reach, then
 /// Max when there is one (prototype `ex-buy`, `ex-withdraw`). An [error],
 /// such as an amount over the balance, goes in red under it.

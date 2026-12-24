@@ -7,7 +7,8 @@ import 'package:preferences/preferences.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
+
 import '../domain/entities/encrypted_vault.dart' as domain;
 import '../domain/entities/recoverbull_flow.dart';
 import '../domain/recoverbull_environment_port.dart';

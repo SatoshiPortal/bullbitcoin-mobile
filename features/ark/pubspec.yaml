@@ -12,8 +12,6 @@ dependencies:
   fees:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   intl: any
   ark:
   secrets:
@@ -43,5 +41,3 @@ dev_dependencies:
   test: ^1.32.0
   flutter_test:
     sdk: flutter
-flutter:
-  generate: true

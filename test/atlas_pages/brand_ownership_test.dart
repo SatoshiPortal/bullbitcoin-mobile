@@ -2,9 +2,9 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBrandAssets, BullSuccessAnimation;
 import 'package:backups_pages/backups_pages.dart'
-    show BackupOptionData, BackupOptionsPage;
+    show BackupsLocalizations, BackupOptionsPage;
 import 'package:onboarding_pages/onboarding_pages.dart'
-    show OnboardingSplashPage;
+    show OnboardingLocalizations, OnboardingSplashPage;
 import 'package:overview_pages/overview_pages.dart' show WalletHomeAppBar;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +20,12 @@ const _success = 'assets/animations/success_tick.gif';
 void _noop() {}
 
 void main() {
+  setUpAll(() async {
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
+  });
+
   for (final theme in AppThemeType.values) {
     for (final (name, build, renderedAssets, packagedAssets) in [
       ('onboarding splash', _splash, [_lightLogo], [_lightLogo]),
@@ -32,7 +38,14 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
-          MaterialApp(theme: AppTheme.themeData(theme), home: build()),
+          MaterialApp(
+            localizationsDelegates: const [
+              BackupsLocalizations.delegate,
+              OnboardingLocalizations.delegate,
+            ],
+            theme: AppTheme.themeData(theme),
+            home: build(),
+          ),
         );
         for (final asset in renderedAssets) {
           final images = tester.widgetList<Image>(find.byType(Image));
@@ -81,9 +94,6 @@ void main() {
 
 Widget _splash() => const OnboardingSplashPage(
   loading: false,
-  headline: 'Own your money',
-  createLabel: 'Create wallet',
-  recoverLabel: 'Import wallet',
   onCreate: _noop,
   onRecover: _noop,
 );
@@ -93,18 +103,7 @@ Widget _wallet() => const Scaffold(
 );
 
 Widget _backup() => const BackupOptionsPage(
-  title: 'Backup',
-  importanceWarning: 'Make a backup of your wallet.',
-  encrypted: BackupOptionData(
-    title: 'Encrypted',
-    description: 'Store an encrypted backup.',
-    onTap: _noop,
-  ),
-  physical: BackupOptionData(
-    title: 'Physical',
-    description: 'Write down the words.',
-    onTap: _noop,
-  ),
-  helpLabel: 'Help',
+  onEncrypted: _noop,
+  onPhysical: _noop,
   onBack: _noop,
 );

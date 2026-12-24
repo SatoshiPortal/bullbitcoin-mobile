@@ -31,22 +31,17 @@ class ExchangeAuthFrame extends StatelessWidget {
       return switch (variant) {
         'loading' => const ExchangeAuthPage.loading(),
         'failure' => ExchangeAuthPage.failure(
-          error: 'Oops! Something went wrong',
-          retryLabel: 'Retry',
           onExit: exit,
           onRetry: () =>
               AtlasFixtureVariants.select(context, entry.id, 'loading'),
         ),
         'browsing' => browsing,
-        'login-failure' => AtlasExchangeLoginFailure(
+        'login-failure' => atlasExchangeLoginFailure(
           onDismissed: (_) =>
               AtlasFixtureVariants.select(context, entry.id, 'browsing'),
           child: browsing,
         ),
         _ => ExchangeAuthPage.unavailable(
-          title: 'BULL Exchange',
-          message: 'Trading is unavailable.',
-          retryLabel: 'Retry',
           onExit: () => context.go(AtlasLink.locationOf('home-wallet')),
           onRetry: () =>
               AtlasFixtureVariants.select(context, entry.id, 'loading'),

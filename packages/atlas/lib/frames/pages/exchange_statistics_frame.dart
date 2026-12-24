@@ -15,9 +15,6 @@ class ExchangeStatisticsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeStatisticsPage(
-      title: 'Statistics',
-      noData: 'No statistics available',
-      retry: 'Retry',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       onRetry: () {},
@@ -51,15 +48,6 @@ class ExchangeStatisticsFrame extends StatelessWidget {
             value: _sampleBiller.volume,
           ),
         ],
-      ),
-      copy: (
-        buySellRatioDesc: 'Percentage of total volume from buying vs selling',
-        buy: 'Buy',
-        sell: 'Sell',
-        buyVolumeDesc: 'Total amount spent buying bitcoin',
-        sellVolumeDesc: 'Total amount received from selling bitcoin',
-        totalVolume: 'Total Trading Volume',
-        billerStats: 'Biller Statistics',
       ),
     ),
   );

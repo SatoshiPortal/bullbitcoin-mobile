@@ -132,18 +132,14 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
                   context.read<AllSeedViewCubit>().unlock(grant),
             );
           }
-          final copy = context.loc;
           final canShowContent =
               !state.loading &&
               state.failure is! AllSeedViewFetchFailure &&
               state.allSeeds.isNotEmpty &&
               state.seedsVisible;
           return SeedViewerPage(
-            title: copy.allSeedViewTitle,
             onBack: () => Navigator.of(context).maybePop(),
-            loadingMessage: state.loading
-                ? copy.allSeedViewLoadingMessage
-                : null,
+            loading: state.loading,
             fetchError: switch (state.failure) {
               final AllSeedViewFetchFailure failure => failure.toTranslated(
                 context,
@@ -151,13 +147,8 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
               _ => null,
             },
             // An unreadable inventory is not evidence that there are no seeds.
-            emptyMessage: state.allSeeds.isNotEmpty
-                ? null
-                : state.unreadableEntries > 0
-                ? copy.allSeedViewUnreadableEntries(state.unreadableEntries)
-                : copy.allSeedViewNoSeedsFound,
-            unreadable: state.unreadableEntries > 0,
-            revealLabel: copy.allSeedViewShowSeedsButton,
+            empty: state.allSeeds.isEmpty,
+            unreadableEntries: state.unreadableEntries,
             onReveal: () => _showWarningDialog(context),
             revealedContent: canShowContent
                 ? Builder(
@@ -239,13 +230,7 @@ class _AllSeedViewViewState extends State<AllSeedViewView>
   }
 
   Future<void> _showWarningDialog(BuildContext context) async {
-    final confirmed = await SeedViewerPage.showConfirmSheet(
-      context: context,
-      title: context.loc.allSeedViewSecurityWarningTitle,
-      message: context.loc.allSeedViewSecurityWarningMessage,
-      cancelLabel: context.loc.cancel,
-      confirmLabel: context.loc.allSeedViewIUnderstandButton,
-    );
+    final confirmed = await SeedViewerPage.showRevealWarning(context);
     if (confirmed && context.mounted) {
       context.read<AllSeedViewCubit>().showSeeds();
     }

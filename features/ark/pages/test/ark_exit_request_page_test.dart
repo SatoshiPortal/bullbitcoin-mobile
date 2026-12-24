@@ -1,12 +1,6 @@
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkExitChoiceData,
-        ArkExitEstimateData,
-        ArkExitRequestCopy,
-        ArkExitRequestData,
-        ArkExitRequestPage;
-import 'package:flutter_test/flutter_test.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullCheckbox;
+import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
 
@@ -18,56 +12,30 @@ void main() {
       await mountArk(
         tester,
         ArkExitRequestPage(
-          data: const ArkExitRequestData(
+          data: ArkExitRequestData(
             claim: false,
             ready: true,
             selectedOnly: true,
             consumed: false,
             ids: ['atlas-vtxo'],
-            value: '200,000 sats',
+            valueSats: BigInt.from(200000),
+            hidden: false,
             destination: '',
             maximum: '',
             eligible: [
               ArkExitChoiceData(
                 id: 'atlas-vtxo',
-                amount: '200,000 sats',
-                expiry: null,
+                sats: BigInt.from(200000),
+                blocksLeft: null,
                 selected: true,
               ),
             ],
             fees: ArkExitEstimateData(
               loading: false,
-              total: '400 sats',
+              totalSats: BigInt.from(400),
               failure: null,
               breakdown: null,
             ),
-          ),
-          copy: const ArkExitRequestCopy(
-            exitChooseAtLeastOne: 'Select at least one',
-            exitAllEligible: 'All eligible',
-            exitSelected: 'Selected',
-            exitSendFundsTo: 'Send funds to',
-            exitBitcoinAddress: 'Bitcoin address',
-            claimDestination: 'Claim destination',
-            exitFeesTitle: 'Fees',
-            exitFeesAfterReview: 'Fees after review',
-            exitMaximumClaimFee: 'Maximum claim fee',
-            exitChooseVtxos: 'Choose VTXOs',
-            exitClearAll: 'Clear all',
-            exitSelectAll: 'Select all',
-            exitEstimatedTotalFees: 'Estimated total fees',
-            exitBroadcastFees: 'Broadcast fees',
-            exitBroadcastFeesNote: 'Broadcast note',
-            exitClaimFee: 'Claim fee',
-            exitClaimFeeNote: 'Claim note',
-            exitEstimatedToReceive: 'Estimated to receive',
-            exitFeesEstimateNote: 'Estimate only',
-            confirm: 'Review exit',
-            title: 'New exit',
-            intro: 'Choose what to exit',
-            count: 'Count',
-            value: 'Value',
-            loadingLabel: 'Loading Ark…',
           ),
           onBack: () {},
           onContinue: () {},
@@ -98,4 +66,50 @@ void main() {
       expect(toggled, [('atlas-vtxo', false)]);
     },
   );
+
+  testWidgets('hidden amounts mask the value, the fees and the estimated net', (
+    tester,
+  ) async {
+    await mountArk(
+      tester,
+      ArkExitRequestPage(
+        data: ArkExitRequestData(
+          claim: false,
+          ready: true,
+          selectedOnly: false,
+          consumed: false,
+          ids: const ['atlas-vtxo'],
+          valueSats: BigInt.from(200000),
+          hidden: true,
+          destination: '',
+          maximum: '',
+          eligible: const [],
+          fees: ArkExitEstimateData(
+            loading: false,
+            totalSats: BigInt.from(1200),
+            failure: null,
+            breakdown: (
+              broadcast: BigInt.from(800),
+              claim: BigInt.from(400),
+              net: BigInt.from(198800),
+            ),
+          ),
+        ),
+        onBack: () {},
+        onContinue: () {},
+        onSelectMode: (_) {},
+        onSelectAll: (_) {},
+        onSelectVtxo: (_, _) {},
+        onDestination: (_) {},
+        onMaximum: (_) {},
+      ),
+    );
+    expect(find.textContaining('200,000'), findsNothing);
+    expect(find.textContaining('1,200'), findsNothing);
+    expect(find.textContaining('800'), findsNothing);
+    expect(find.textContaining('400'), findsNothing);
+    expect(find.textContaining('198,800'), findsNothing);
+    // The value, the total, the broadcast fee, the claim fee and the net.
+    expect(find.text('••••'), findsNWidgets(5));
+  });
 }

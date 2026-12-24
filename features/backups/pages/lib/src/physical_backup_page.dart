@@ -1,25 +1,29 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/backups_localizations.dart';
+
 class PhysicalBackupPage extends StatelessWidget {
   const PhysicalBackupPage({
     super.key,
     required this.appBar,
     required this.body,
-    this.nextLabel,
+    this.showNext = false,
     this.onNext,
   });
 
   final PreferredSizeWidget appBar;
   final Widget body;
-  final String? nextLabel;
+  final bool showNext;
   final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: context.bull.background,
     appBar: appBar,
-    body: switch (nextLabel) {
+    body: switch (showNext
+        ? BackupsLocalizations.of(context).testBackupNext
+        : null) {
       final label? => Column(
         children: [
           Expanded(child: SingleChildScrollView(child: body)),
@@ -38,14 +42,14 @@ class PhysicalBackupPage extends StatelessWidget {
     },
   );
 
-  /// Arranges the non-secret instructions around an app-owned sealed widget.
+  /// Arranges the challenge prompt around an app-owned sealed widget.
   static Widget instructions({
     required String heading,
     required String warning,
     String? lastTest,
     required Widget sealedContent,
     Widget? safetyNotice,
-  }) => _PhysicalBackupInstructions(
+  }) => _PhysicalBackupInstructionsLayout(
     heading: heading,
     warning: warning,
     lastTest: lastTest,
@@ -54,8 +58,37 @@ class PhysicalBackupPage extends StatelessWidget {
   );
 }
 
-class _PhysicalBackupInstructions extends StatelessWidget {
-  const _PhysicalBackupInstructions({
+/// The localized write-down instructions surround an opaque, caller-owned slot.
+class PhysicalBackupInstructions extends StatelessWidget {
+  const PhysicalBackupInstructions({
+    super.key,
+    this.lastTestTimestamp,
+    required this.sealedContent,
+    this.safetyNotice,
+  });
+
+  final String? lastTestTimestamp;
+  final Widget sealedContent;
+  final Widget? safetyNotice;
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = BackupsLocalizations.of(context);
+    final timestamp = lastTestTimestamp;
+    return _PhysicalBackupInstructionsLayout(
+      heading: copy.testBackupWriteDownPhrase,
+      warning: copy.testBackupStoreItSafe,
+      lastTest: timestamp == null
+          ? null
+          : copy.testBackupLastBackupTest(timestamp),
+      sealedContent: sealedContent,
+      safetyNotice: safetyNotice,
+    );
+  }
+}
+
+class _PhysicalBackupInstructionsLayout extends StatelessWidget {
+  const _PhysicalBackupInstructionsLayout({
     required this.heading,
     required this.warning,
     required this.lastTest,
@@ -102,6 +135,41 @@ class _PhysicalBackupInstructions extends StatelessWidget {
           ?safetyNotice,
         ],
       ),
+    );
+  }
+}
+
+/// The app composes any wallet selection action outside this toolbar.
+class PhysicalBackupBar extends StatelessWidget implements PreferredSizeWidget {
+  const PhysicalBackupBar({
+    super.key,
+    this.walletName,
+    this.onBack,
+    this.walletPicker,
+  });
+
+  final String? walletName;
+  final VoidCallback? onBack;
+  final Widget? walletPicker;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = BackupsLocalizations.of(context);
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: onBack,
+      ),
+      title: Text(
+        copy.testBackupWalletTitle(
+          walletName ?? copy.globalDefaultBitcoinWalletLabel,
+        ),
+      ),
+      actions: [?walletPicker],
     );
   }
 }

@@ -71,13 +71,7 @@ void main() {
         try {
           await pump(
             tester,
-            ExchangeAuthPage.unavailable(
-              title: 'BULL Exchange',
-              message: 'Trading is unavailable.',
-              retryLabel: 'Retry',
-              onExit: () {},
-              onRetry: () {},
-            ),
+            ExchangeAuthPage.unavailable(onExit: () {}, onRetry: () {}),
           );
           final heading = find.bySemanticsLabel('BULL Exchange');
           final message = find.text('Trading is unavailable.');
@@ -108,12 +102,7 @@ void main() {
       const message = 'Could not load sign-in. Tap to retry.';
       await pump(
         tester,
-        ExchangeAuthPage.failure(
-          error: message,
-          retryLabel: 'Retry',
-          onExit: () {},
-          onRetry: () {},
-        ),
+        ExchangeAuthPage.failure(error: message, onExit: () {}, onRetry: () {}),
       );
       _expectFailureChrome(tester, message, closeExtent: 48);
       expect(tester.takeException(), isNull);
@@ -157,9 +146,6 @@ void main() {
           await pump(
             tester,
             ExchangeSettingsPage(
-              title: 'Exchange',
-              switchTitle: 'Exchange features',
-              switchSubtitle: 'Turning this off signs you out',
               enabled: true,
               onChanged: (_) {},
               sections: [
@@ -182,10 +168,7 @@ void main() {
                   ],
                 ),
               ],
-              accountActions: ExchangeDeleteAccountEntry(
-                label: 'Delete Account',
-                onTap: () {},
-              ),
+              accountActions: ExchangeDeleteAccountEntry(onTap: () {}),
               onBack: () {},
             ),
           );
@@ -245,10 +228,6 @@ void main() {
             tester,
             Scaffold(
               body: ExchangeAccountDeletionSheet(
-                title: 'Delete Account',
-                description: 'Confirm your request for account deletion.',
-                cancelLabel: 'Cancel',
-                confirmLabel: 'Delete Account',
                 onCancel: () => canceled++,
                 onConfirm: () => confirmed++,
               ),

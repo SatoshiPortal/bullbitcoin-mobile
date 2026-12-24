@@ -185,9 +185,6 @@ void main() {
     await _mount(
       tester,
       ExchangeSettingsPage(
-        title: 'Exchange',
-        switchTitle: 'Exchange features',
-        switchSubtitle: 'Turning this off signs you out',
         signIn: (label: 'Sign in', onPressed: () => signIns++),
         enabled: true,
         onBack: _noop,
@@ -221,18 +218,10 @@ void main() {
     await _mount(
       tester,
       ExchangeAppSettingsPage(
-        settingsAppSettingsTitle: 'App settings',
-        preferredLanguageLabel: 'Language',
-        defaultCurrencyLabel: 'Currency',
-        validationWarning: 'Fill all settings',
-        saveButton: 'Save',
-        emailNotificationsLabel: 'Email alerts',
-        emailNotificationsDescription: 'Receive status updates',
         language: 'en',
         currency: 'CAD',
         emailEnabled: true,
         hasUnsetValues: true,
-        retryLabel: 'Retry',
         onBack: _noop,
         onLanguage: (_) {},
         onCurrency: (_) {},
@@ -243,8 +232,8 @@ void main() {
       ),
     );
     for (final (title, value) in [
-      ('Language', 'English'),
-      ('Currency', 'CAD'),
+      ('Preferred Language', 'English'),
+      ('Default Currency', 'CAD'),
     ]) {
       final row = find.bySemanticsLabel(RegExp('^$title\\s+$value\$'));
       expect(row, findsOneWidget);
@@ -258,7 +247,7 @@ void main() {
     expect(find.byType(BullPickerSheet<PickerChoice<String>>), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    final toggle = find.bySemanticsLabel(RegExp('^Email alerts'));
+    final toggle = find.bySemanticsLabel(RegExp('^Email Notifications'));
     expect(toggle, findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isTrue);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
@@ -275,14 +264,11 @@ void main() {
     await _mount(
       tester,
       ExchangeAuthPage.unavailable(
-        title: 'Exchange access',
-        message: 'Trading is unavailable',
-        retryLabel: 'Retry',
         onExit: () => exits++,
         onRetry: () => retries++,
       ),
     );
-    expect(find.text('Trading is unavailable'), findsOneWidget);
+    expect(find.text('Trading is unavailable.'), findsOneWidget);
     await _guidelines(tester);
     await tester.tap(find.byTooltip('Back'));
     await tester.tap(find.bySemanticsLabel('Retry'));
@@ -300,10 +286,7 @@ void main() {
         tester,
         Scaffold(
           body: ExchangeDashboardPage(
-            depositButton: 'Deposit',
-            withdrawButton: 'Withdraw',
             top: const ExchangeDashboardTop(
-              label: 'Exchange balance',
               amount: 250,
               currencyCode: 'CAD',
               actions: SizedBox.shrink(),
@@ -340,10 +323,7 @@ void main() {
       tester,
       Scaffold(
         body: ExchangeDashboardPage(
-          depositButton: 'Deposit',
-          withdrawButton: 'Withdraw',
           top: const ExchangeDashboardTop(
-            label: 'Exchange balance',
             amount: 250,
             currencyCode: 'CAD',
             others: ['EUR 317', '+2'],
@@ -415,10 +395,9 @@ void main() {
     await _mount(
       tester,
       ExchangeDefaultWalletsPage(
-        title: 'Default wallets',
         onBack: () => backs++,
         editor: ExchangeDefaultWalletsEditor(
-          description: 'Choose a destination',
+          showDescription: true,
           rows: [
             (
               icon: BullIcons.currencyBitcoin,
@@ -490,18 +469,10 @@ void main() {
     var opens = 0;
     await _mount(
       tester,
-      ExchangeReferralsPage(
-        title: 'Referrals',
-        joinMissionTitle: 'Join the mission',
-        contactSupportMessage: 'Contact support',
-        applyToJoinMessage: 'Apply to join',
-        missionLink: 'Mission',
-        onBack: _noop,
-        onMission: () => opens++,
-      ),
+      ExchangeReferralsPage(onBack: _noop, onMission: () => opens++),
     );
     await _guidelines(tester);
-    await tester.tap(find.bySemanticsLabel('Mission'));
+    await tester.tap(find.bySemanticsLabel('bullbitcoin.com/mission'));
     expect(opens, 1);
   });
 
@@ -512,9 +483,6 @@ void main() {
     await _mount(
       tester,
       ExchangeSettingsPage(
-        title: 'Exchange',
-        switchTitle: 'Exchange features',
-        switchSubtitle: 'Turning this off signs you out',
         enabled: true,
         onChanged: (_) {},
         onBack: _noop,
@@ -552,25 +520,13 @@ void main() {
     await _mount(
       tester,
       ExchangeStatisticsPage(
-        title: 'Statistics',
-        retry: 'Retry',
-        noData: 'No statistics',
         error: 'Could not load statistics',
         onBack: _noop,
         onRetry: () => retries++,
-        copy: const (
-          buySellRatioDesc: 'Ratio description',
-          buy: 'Buy',
-          sell: 'Sell',
-          buyVolumeDesc: 'Buy volume',
-          sellVolumeDesc: 'Sell volume',
-          totalVolume: 'Total volume',
-          billerStats: 'Billers',
-        ),
       ),
     );
     expect(find.text('Could not load statistics'), findsOneWidget);
-    expect(find.text('No statistics'), findsNothing);
+    expect(find.text('No statistics available'), findsNothing);
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Retry'));
     expect(retries, 1);

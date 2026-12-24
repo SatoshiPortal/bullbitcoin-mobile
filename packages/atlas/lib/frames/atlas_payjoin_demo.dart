@@ -1,5 +1,5 @@
 import 'package:settings_pages/settings_pages.dart'
-    show PayjoinDisclaimerContent;
+    show PayjoinDisclaimerContent, SettingsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 /// Demo policy only: keep receiving and its consent separate, just as the app
@@ -26,15 +26,17 @@ final class AtlasPayjoinDemo extends ChangeNotifier {
     notifyListeners();
   }
 
-  static Future<bool?> showDisclaimer(BuildContext context) =>
-      PayjoinDisclaimerContent.show(
-        context: context,
-        title: 'Payjoin disclaimer',
-        privacyGainExplanation: 'Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.',
-        directoryLeakExplanation: 'If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.',
-        okLabel: 'OK',
-        onAccept: (context) => Navigator.of(context).pop(true),
-      );
+  static Future<bool?> showDisclaimer(BuildContext context) {
+    final copy = SettingsLocalizations.of(context);
+    return PayjoinDisclaimerContent.show(
+      context: context,
+      title: copy.settingsPayjoinDisclaimerTitle,
+      privacyGainExplanation: copy.settingsPayjoinPrivacyGainExplanation,
+      directoryLeakExplanation: copy.settingsPayjoinV1DirectoryLeakExplanation,
+      okLabel: copy.okButton,
+      onAccept: (context) => Navigator.of(context).pop(true),
+    );
+  }
 }
 
 final class AtlasPayjoinScope extends InheritedNotifier<AtlasPayjoinDemo> {

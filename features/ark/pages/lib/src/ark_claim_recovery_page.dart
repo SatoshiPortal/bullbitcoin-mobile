@@ -1,37 +1,31 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart';
+import 'ark_review_facts.dart';
+
 final class ArkClaimRecoveryData {
   final List<Widget> rows;
   final bool loading;
   final String? failure;
   final String? outcome;
+  final String? claimTxid;
+  final BigInt? netSats;
+  final bool hidden;
 
   const ArkClaimRecoveryData({
     required this.rows,
     required this.loading,
     required this.failure,
     required this.outcome,
-  });
-}
-
-final class ArkClaimRecoveryCopy {
-  final String signedClaimRecovery;
-  final String reannounceSignedClaim;
-  final String refresh;
-  final String loadingLabel;
-
-  const ArkClaimRecoveryCopy({
-    required this.signedClaimRecovery,
-    required this.reannounceSignedClaim,
-    required this.refresh,
-    required this.loadingLabel,
+    this.claimTxid,
+    this.netSats,
+    required this.hidden,
   });
 }
 
 class ArkClaimRecoveryPage extends StatelessWidget {
   final ArkClaimRecoveryData data;
-  final ArkClaimRecoveryCopy copy;
-  final Widget? hero;
   final VoidCallback onBack;
   final VoidCallback onRefresh;
   final VoidCallback? onConfirm;
@@ -39,8 +33,6 @@ class ArkClaimRecoveryPage extends StatelessWidget {
   const ArkClaimRecoveryPage({
     super.key,
     required this.data,
-    required this.copy,
-    this.hero,
     required this.onBack,
     required this.onRefresh,
     required this.onConfirm,
@@ -48,35 +40,54 @@ class ArkClaimRecoveryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showSkeleton = data.loading && data.rows.isEmpty;
+    final loc = arkLocalizationsOf(context);
+    final rows = [
+      if (data.claimTxid case final txid?)
+        ArkReviewCopyRow(
+          label: loc.claimTxid,
+          value: txid,
+          copiedMessage: loc.copied,
+        ),
+      ...data.rows,
+    ];
+    final showSkeleton = data.loading && rows.isEmpty;
     final refresh = data.failure != null || data.outcome != null;
     final confirm = onConfirm;
     final refreshAction = BullStackAction(
-      label: copy.refresh,
+      label: loc.refresh,
       onPressed: onRefresh,
     );
     return BullPageShell(
-      title: copy.signedClaimRecovery,
+      title: loc.signedClaimRecovery,
       onBack: onBack,
       progress: data.loading && !showSkeleton
           ? Semantics(
-              label: copy.loadingLabel,
+              label: loc.loading,
               liveRegion: true,
               child: const BullFadingLinearProgress(trigger: true),
             )
           : null,
       scrollable: !showSkeleton,
       body: showSkeleton
-          ? BullDetailsSkeleton(loadingLabel: copy.loadingLabel, actionCount: 1)
+          ? BullDetailsSkeleton(loadingLabel: loc.loading, actionCount: 1)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (hero case final amount?) ...[
-                  amount,
+                if (data.netSats case final amount?) ...[
+                  BullAmountHero(
+                    amount: data.hidden
+                        ? loc.hiddenAmount
+                        : arkSatsMagnitude(context, amount),
+                    unit: loc.satsUnit,
+                    sign: data.hidden
+                        ? BullAmountSign.none
+                        : BullAmountSign.credit,
+                    status: loc.netInSats,
+                  ),
                   const Gap(BullSpacing.lg),
                 ],
-                if (data.rows.isNotEmpty)
-                  BullDetailsTable(framed: false, items: data.rows),
+                if (rows.isNotEmpty)
+                  BullDetailsTable(framed: false, items: rows),
                 if (data.failure case final failure?)
                   BullNotice(
                     body: failure,
@@ -95,7 +106,7 @@ class ArkClaimRecoveryPage extends StatelessWidget {
           ? confirm != null
                 ? BullActionStack(
                     primary: BullStackAction(
-                      label: copy.reannounceSignedClaim,
+                      label: loc.reannounceSignedClaim,
                       onPressed: data.loading ? null : confirm,
                     ),
                     secondary: [if (refresh) refreshAction],

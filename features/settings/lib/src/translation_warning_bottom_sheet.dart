@@ -1,6 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 
-import '../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';

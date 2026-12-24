@@ -280,5 +280,7 @@
   "activityReset": "Đặt lại",
   "activityApply": "Áp dụng",
   "activityReceive": "Nhận",
-  "activityExchangeRail": "Sàn giao dịch"
+  "activityExchangeRail": "Sàn giao dịch",
+  "activityEmptyBuy": "Mua Bitcoin",
+  "transactionDetailsRetry": "Thử lại"
 }

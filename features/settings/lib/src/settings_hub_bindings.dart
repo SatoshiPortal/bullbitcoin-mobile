@@ -5,7 +5,7 @@ import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:settings/generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
 
 import 'settings_menu.dart';
 

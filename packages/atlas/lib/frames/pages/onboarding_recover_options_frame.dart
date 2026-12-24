@@ -14,9 +14,6 @@ class OnboardingRecoverOptionsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => OnboardingRecoverOptionsPage(
-      title: 'Restore your wallet',
-      encryptedBackupTitle: 'Encrypted vault',
-      physicalBackupTitle: 'Recovery phrase',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'start-onboarding'),
       onEncryptedBackup: () {},

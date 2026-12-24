@@ -3,7 +3,6 @@ import 'package:exchange/exchange.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../exchange_l10n.dart';
 import '../exchange_landing_navigation.dart';
 import '../support_chat/exchange_support_chat_navigation.dart';
 import 'exchange_auth_view.dart';
@@ -110,9 +109,6 @@ class _AuthAccessGate extends StatelessWidget {
         return child;
       }
       return ExchangeAuthPage.unavailable(
-        title: context.loc.exchangeAccessSettingsTitle,
-        message: context.loc.exchangeTradingUnavailable,
-        retryLabel: context.loc.exchangeTradingRetry,
         onExit: () => onExit(context),
         onRetry: () => host.retryAccess(context),
       );

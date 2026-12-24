@@ -1,16 +1,7 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkVtxoFilterData,
-        ArkVtxoRowData,
-        ArkVtxoSummaryData,
-        ArkVtxoTone,
-        ArkVtxosCopy,
-        ArkVtxosData,
-        ArkVtxosFilterSheet,
-        ArkVtxosPage;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Builder, Size;
+import 'package:material_ui/material_ui.dart' show Builder, Semantics, Size;
 
 import 'ark_test_app.dart';
 
@@ -23,34 +14,37 @@ void main() {
     await mountArk(
       tester,
       ArkVtxosPage(
-        data: const ArkVtxosData(
+        data: ArkVtxosData(
+          hidden: false,
           warning: null,
-          emptyLabel: null,
-          noneLabel: 'No VTXOs',
-          filters: [
-            ArkVtxoFilterData(index: 0, label: 'All (1)', selected: true),
-            ArkVtxoFilterData(index: 1, label: 'Active (1)', selected: false),
+          isEmpty: false,
+          activeFilter: ArkVtxoFilterKind.all,
+          filters: const [
+            ArkVtxoFilterData(
+              kind: ArkVtxoFilterKind.all,
+              count: 1,
+              selected: true,
+            ),
+            ArkVtxoFilterData(
+              kind: ArkVtxoFilterKind.active,
+              count: 1,
+              selected: false,
+            ),
           ],
           summary: ArkVtxoSummaryData(
-            total: '125,000 sats',
-            detail: 'Expires tomorrow',
+            totalSats: BigInt.from(125000),
+            liveCount: 1,
+            nextExpiryBlocks: 144,
           ),
           rows: [
             ArkVtxoRowData(
               id: 'atlas-vtxo',
-              amount: '125,000 sats',
-              status: 'Active',
-              semantics: '125,000 sats, Active',
+              sats: BigInt.from(125000),
               tone: ArkVtxoTone.normal,
+              blocksLeft: 144,
+              state: ArkVtxoStateKind.spendable,
             ),
           ],
-        ),
-        copy: const ArkVtxosCopy(
-          vtxosTotalInArk: 'Total in Ark',
-          vtxosEmptyBody: 'No funds',
-          vtxosBoardToArk: 'Board to Ark',
-          vtxos: 'VTXOs',
-          filterTooltip: 'Filter',
         ),
         details: null,
         onBack: () {},
@@ -59,49 +53,116 @@ void main() {
         onOpen: opened.add,
       ),
     );
-    expect(find.textContaining('Expires tomorrow'), findsOneWidget);
-    expect(find.bySemanticsLabel('125,000 sats, Active'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('125,000 sats, Active'));
+    expect(
+      find.text('Total in Ark · 1 VTXO · Next expiry in ~1 day'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('125,000 sats, Expires in ~1 day. Show details'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.bySemanticsLabel('125,000 sats, Expires in ~1 day. Show details'),
+    );
     await tester.tap(find.byTooltip('Filter'));
     expect(opened, ['atlas-vtxo']);
     expect(selected, [1]);
   });
 
+  ArkVtxosPage unknownPage({bool hidden = false, int sats = 125000}) =>
+      ArkVtxosPage(
+        data: ArkVtxosData(
+          hidden: hidden,
+          warning: null,
+          isEmpty: false,
+          activeFilter: ArkVtxoFilterKind.all,
+          filters: const [],
+          summary: ArkVtxoSummaryData(
+            totalSats: BigInt.from(sats),
+            liveCount: 0,
+            nextExpiryBlocks: null,
+          ),
+          rows: [
+            ArkVtxoRowData(
+              id: 'atlas-vtxo',
+              sats: BigInt.from(sats),
+              tone: ArkVtxoTone.other,
+              blocksLeft: 144,
+              state: ArkVtxoStateKind.unknown,
+            ),
+          ],
+        ),
+        details: null,
+        onBack: () {},
+        onBoard: null,
+        onOpenFilters: () {},
+        onOpen: (_) {},
+      );
+
+  testWidgets('a VTXO of another state shows its state, not an expiry', (
+    tester,
+  ) async {
+    await mountArk(tester, unknownPage());
+    final labels = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .map((s) => s.properties.label)
+        .whereType<String>()
+        .where((l) => l.startsWith('125,000 sats'))
+        .toList();
+    expect(labels, isNotEmpty);
+    for (final label in labels) {
+      expect(label, isNot(contains('Expir')));
+    }
+  });
+
+  testWidgets('hidden amounts show the placeholder in the list', (
+    tester,
+  ) async {
+    await mountArk(tester, unknownPage(hidden: true));
+    expect(find.textContaining('125'), findsNothing);
+    expect(find.text('••••'), findsWidgets);
+  });
+
+  for (final locale in arkAmountLocales) {
+    testWidgets('amounts keep ASCII digits in $locale', (tester) async {
+      await mountArk(tester, unknownPage(sats: 1234567), locale: locale);
+      expect(
+        find.textContaining(arkExpectedGrouping(locale, 1234567)),
+        findsWidgets,
+      );
+    });
+  }
+
   testWidgets('French filters stay accessible at 360dp', (tester) async {
     final semantics = tester.ensureSemantics();
     final selected = <int>[];
-    const filters = [
-      ArkVtxoFilterData(index: 0, label: 'Tous 20', selected: false),
-      ArkVtxoFilterData(index: 1, label: 'Actifs 20', selected: false),
-      ArkVtxoFilterData(index: 2, label: 'Bientôt expirés 12', selected: true),
-      ArkVtxoFilterData(index: 3, label: 'Expirés 20', selected: false),
-      ArkVtxoFilterData(index: 4, label: 'Verrouillés 20', selected: false),
+    const counts = [20, 20, 12, 20, 20];
+    final filters = [
+      for (final kind in ArkVtxoFilterKind.values)
+        ArkVtxoFilterData(
+          kind: kind,
+          count: counts[kind.index],
+          selected: kind == ArkVtxoFilterKind.expiring,
+        ),
     ];
     await mountArk(
       tester,
       Builder(
         builder: (context) => ArkVtxosPage(
-          data: const ArkVtxosData(
+          data: ArkVtxosData(
+            hidden: false,
             warning: null,
-            emptyLabel: null,
-            noneLabel: 'Aucun VTXO',
+            isEmpty: false,
+            activeFilter: ArkVtxoFilterKind.expiring,
             filters: filters,
             summary: null,
-            rows: [],
-          ),
-          copy: const ArkVtxosCopy(
-            vtxosTotalInArk: 'Total dans Ark',
-            vtxosEmptyBody: 'Aucun fonds',
-            vtxosBoardToArk: 'Transférer vers Ark',
-            vtxos: 'VTXO',
-            filterTooltip: 'Filtrer',
+            rows: const [],
           ),
           details: null,
-          onBack: _inert,
+          onBack: () {},
           onBoard: null,
           onOpenFilters: () => ArkVtxosFilterSheet.show(
             context,
-            title: 'Filtrer',
             filters: filters,
             onSelected: selected.add,
           ),
@@ -126,9 +187,7 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await tester.tap(find.bySemanticsLabel('Bientôt expirés 12'));
     await tester.pumpAndSettle();
-    expect(selected, [2]);
+    expect(selected, [ArkVtxoFilterKind.expiring.index]);
     semantics.dispose();
   });
 }
-
-void _inert() {}

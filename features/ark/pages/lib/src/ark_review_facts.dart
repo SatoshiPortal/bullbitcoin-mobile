@@ -1,11 +1,106 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_amount_text.dart';
+import 'ark_fiat.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
+class ArkPaymentReviewSummary extends StatelessWidget {
+  final BigInt netSats;
+  final ArkFiat? fiat;
+  final String? destination;
+  final bool isInvoice;
+  final BigInt feeSats;
+  final BigInt totalDebitSats;
+  final bool hidden;
+  final VoidCallback onShare;
+  final VoidCallback? onExplorer;
+
+  const ArkPaymentReviewSummary({
+    super.key,
+    required this.netSats,
+    required this.fiat,
+    required this.destination,
+    required this.isInvoice,
+    required this.feeSats,
+    required this.totalDebitSats,
+    required this.hidden,
+    required this.onShare,
+    this.onExplorer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    String debit(BigInt sats) => hidden
+        ? loc.arkHiddenAmount
+        : bullSignedAmount(
+            loc.arkWalletBalance(arkSatsMagnitude(context, sats)),
+            sats == BigInt.zero ? BullAmountSign.none : BullAmountSign.debit,
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArkReviewAmount(
+          amount: hidden
+              ? loc.arkHiddenAmount
+              : arkSatsMagnitude(context, netSats),
+          unit: loc.arkSatsUnit,
+          sign: hidden ? BullAmountSign.none : BullAmountSign.debit,
+          fiat: hidden ? null : fiat,
+          approximateFiat: true,
+        ),
+        ArkReviewTable(
+          items: [
+            ArkReviewRow(label: loc.arkFromLabel, value: loc.arkTitle),
+            if (destination case final value?)
+              if (isInvoice)
+                ArkReviewCopyRow(
+                  label: loc.arkToLabel,
+                  value: value,
+                  copiedMessage: loc.arkCopied,
+                )
+              else
+                ArkReviewAddressRow(
+                  label: loc.arkToLabel,
+                  address: value,
+                  copyLabel: loc.arkCopy,
+                  copiedMessage: loc.arkCopied,
+                  shareLabel: loc.arkDetailsShare,
+                  onShare: onShare,
+                  explorerLabel: onExplorer == null
+                      ? null
+                      : loc.arkDetailsViewInExplorer,
+                  onExplorer: onExplorer,
+                )
+            else
+              ArkReviewRow(label: loc.arkToLabel, value: loc.arkUnknown),
+            ArkReviewFeeRow(
+              label: loc.arkSendReviewFees,
+              value: debit(feeSats),
+              total: debit(feeSats),
+              title: loc.arkTxDetailsFeeDetails,
+              totalLabel: loc.arkTxDetailsTotalFees,
+              lines: [(label: loc.arkNetworkFees, value: debit(feeSats))],
+              explanation: loc.arkTxDetailsFeeExplanation,
+            ),
+            ArkReviewRow(
+              label: loc.arkSendTotalDebited,
+              value: debit(totalDebitSats),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// The amount and spacing preceding the facts of a reviewed Ark operation.
 class ArkReviewAmount extends StatelessWidget {
   final String amount;
   final String unit;
   final BullAmountSign sign;
-  final String? fiat;
+  final ArkFiat? fiat;
+  final bool approximateFiat;
   final String? status;
 
   const ArkReviewAmount({
@@ -14,6 +109,7 @@ class ArkReviewAmount extends StatelessWidget {
     required this.unit,
     required this.sign,
     required this.fiat,
+    this.approximateFiat = false,
     this.status,
   });
 
@@ -24,7 +120,7 @@ class ArkReviewAmount extends StatelessWidget {
       amount: amount,
       unit: unit,
       sign: sign,
-      fiat: fiat,
+      fiat: fiat?.text(context, approximate: approximateFiat),
       status: status,
     ),
   );
