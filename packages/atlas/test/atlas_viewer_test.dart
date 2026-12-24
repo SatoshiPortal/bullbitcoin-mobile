@@ -8,6 +8,7 @@ import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_location_match.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart' show ReceiveQrPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

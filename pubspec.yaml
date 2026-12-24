@@ -15,6 +15,7 @@ workspace:
   - features/bitcoin_price
   - features/bull_exchange
   - features/receive
+  - features/receive/pages
   - features/send
   - packages/labels
   - packages/legacy_storage
@@ -104,6 +105,7 @@ dependencies:
   coins:
   bitcoin_price:
   receive:
+  receive_pages:
   labels:
   label_editor:
   network:

@@ -281,6 +281,23 @@ flowchart TD
   pkg_sync --> pkg_secrets
 ```
 
+## Visual feature pages and their consumers
+
+```mermaid
+flowchart TD
+  pkg_receive_pages["receive_pages"]
+  pkg_atlas["atlas"]
+  pkg_bb_mobile["bb_mobile"]
+  pkg_bull_ui_catalogue["bull_ui_catalogue"]
+  pkg_receive["receive"]
+  pkg_settings["settings"]
+  pkg_atlas --> pkg_receive_pages
+  pkg_bb_mobile --> pkg_receive_pages
+  pkg_bull_ui_catalogue --> pkg_receive_pages
+  pkg_receive --> pkg_receive_pages
+  pkg_settings --> pkg_receive_pages
+```
+
 ## Features → packages
 
 | Feature | Runtime packages | Dev packages |
@@ -320,3 +337,4 @@ flowchart TD
 | [`views`](features/views/pubspec.yaml) | `bull_ui`, `primitives`, `secrets` | — |
 | [`wallet_import`](features/wallet_import/pubspec.yaml) | `bull_logger`, `bull_ui`, `electrum`, `preferences`, `primitives`, `provisioning`, `satoshifier`, `screen_privacy`, `secrets`, `sync` | `rust_bindings` |
 | [`wizard`](features/wizard/pubspec.yaml) | `background_tasks`, `bull_logger`, `bull_pricer`, `bull_reporting`, `bull_ui`, `electrum`, `exchange`, `mempool`, `notifications`, `novlang`, `preferences`, `primitives` | — |
+| [`receive_pages`](features/receive/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |

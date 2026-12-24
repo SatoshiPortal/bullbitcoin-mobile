@@ -74,3 +74,4 @@ dev_dependencies:
   freezed: ^4.0.0
   legacy_storage:
   mocktail: ^1.0.4
+  receive_pages:

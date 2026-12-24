@@ -308,48 +308,6 @@ export 'pages/receive/receive_address_view.dart'
         ReceiveAddressText,
         ReceiveAddressDetailDialog,
         ReceiveAddressDetailCopy;
-export 'pages/receive/receive_advanced_settings_sheet.dart'
-    show
-        ReceiveAdvancedSettingsTile,
-        ReceiveAdvancedSettingsSheet,
-        ReceiveNoteError,
-        ReceiveNoteForbiddenCharacter,
-        ReceiveNoteTooLong,
-        ReceiveWalletChoice,
-        ReceiveNewAddressTile,
-        ReceivePayjoinSubtitle,
-        ReceivePayjoinTile,
-        ReceiveWalletField,
-        ReceiveAddressNumberRow;
-export 'pages/receive/receive_address_sheet.dart' show ReceiveAddressSheet;
-export 'pages/receive/receive_amount_page.dart'
-    show
-        ReceiveAmountAction,
-        ReceiveAmountLimitWarning,
-        ReceiveAmountLimits,
-        ReceiveAmountPage;
-export 'pages/receive/receive_controls.dart'
-    show
-        ReceiveAmountField,
-        ReceiveAmountQuote,
-        ReceiveAmountRequestRow,
-        ReceiveAmountRequestSheet,
-        ReceiveInvoicePreview,
-        ReceiveLiquidDisclosure,
-        showReceiveCopiedMessage;
-export 'pages/receive/receive_qr_page.dart'
-    show
-        ReceiveAmountData,
-        ReceiveFeeItem,
-        ReceiveFeeKind,
-        ReceiveFeeReferenceKind,
-        ReceiveFeeWarning,
-        ReceiveFeeWarningKind,
-        ReceiveFeesSection,
-        ReceiveInvoiceData,
-        ReceiveQrPage;
-export 'pages/receive/receive_scaffold_page.dart'
-    show ReceiveNetworkMethod, ReceiveNetworkPage, ReceiveScaffoldPage;
 export 'pages/send/broadcast_scan_nfc_page.dart' show BroadcastScanNfcPage;
 export 'pages/send/broadcast_scan_qr_page.dart'
     show BroadcastScanProgress, BroadcastScanQrPage;

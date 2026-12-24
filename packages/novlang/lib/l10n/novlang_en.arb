@@ -957,5 +957,9 @@
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Sign-out is incomplete. Finish signing out before enabling account features.",
   "@bull_exchange__exchangeAccessLogoutIncomplete_apple": {
     "description": "Exchange access recovery and navigation"
+  },
+  "receive__receiveSwapId_apple": "Transfer ID",
+  "@receive__receiveSwapId_apple": {
+    "description": "Apple (App Store) wording for the Receive catalogue key receiveSwapId."
   }
 }

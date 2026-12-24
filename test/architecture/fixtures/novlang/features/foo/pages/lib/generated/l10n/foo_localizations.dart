@@ -1,3 +1,3 @@
 abstract class FooLocalizations {
-  String get swapTransferTitle;
+  String get paymentNetworkBitcoin;
 }

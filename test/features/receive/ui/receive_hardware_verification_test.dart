@@ -1,11 +1,12 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:signers/routes.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv, ScriptType;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, NetworkEnv, ScriptType;
 import 'package:signers/signers.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:address_view/address_view.dart';
 import 'package:receive/testing.dart';
 import 'package:receive/receive.dart' show ReceiveWallet;
-import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,6 +83,7 @@ void main() {
               routerConfig: router,
               theme: AppTheme.themeData(AppThemeType.light),
               localizationsDelegates: const [
+                ReceiveLocalizations.delegate,
                 bullUiLocalizationsDelegate,
                 ...appLocalizationsDelegates,
               ],

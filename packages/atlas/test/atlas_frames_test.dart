@@ -27,6 +27,19 @@ import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveAddressSheet,
+        ReceiveAdvancedSettingsSheet,
+        ReceiveAmountField,
+        ReceiveAmountPage,
+        ReceiveAmountRequestRow,
+        ReceiveAmountRequestSheet,
+        ReceiveFeesSection,
+        ReceiveNetworkMethod,
+        ReceiveNetworkPage,
+        ReceivePayjoinTile,
+        ReceiveQrPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show

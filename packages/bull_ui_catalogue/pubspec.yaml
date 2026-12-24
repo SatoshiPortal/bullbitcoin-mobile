@@ -13,6 +13,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  receive_pages: any
   material_ui: ^1.11.0
   flutter:
     sdk: flutter

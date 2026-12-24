@@ -228,5 +228,6 @@
   "bull_exchange__exchangeAccessCredentialUnreadable_apple": "اطلاعات ورود به حساب شما خوانده نشد. دوباره تلاش کنید یا دسترسی به حساب را بازنشانی کنید.",
   "bull_exchange__exchangeAccessUnreadable_apple": "تنظیمات دسترسی به حساب خوانده نشد. دوباره تلاش کنید یا آن را بازنشانی کنید.",
   "bull_exchange__exchangeAccessReset_apple": "بازنشانی دسترسی به حساب",
-  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "خروج از حساب کامل نشده است. پیش از فعال‌کردن امکانات حساب، خروج را کامل کنید."
+  "bull_exchange__exchangeAccessLogoutIncomplete_apple": "خروج از حساب کامل نشده است. پیش از فعال‌کردن امکانات حساب، خروج را کامل کنید.",
+  "receive__receiveSwapId_apple": "شناسه انتقال"
 }

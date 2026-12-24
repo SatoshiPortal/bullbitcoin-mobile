@@ -3,7 +3,8 @@ import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceivePayjoinSubtitle, ReceivePayjoinTile;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// The global Payjoin setting, preserving eligibility and the enable disclaimer.
