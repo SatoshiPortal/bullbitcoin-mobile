@@ -201,7 +201,10 @@ class ExchangeDashboardTop extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _balanceAreaHeight),
-              child: _balance(context),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [_balance(context)],
+              ),
             ),
             const SizedBox(height: _actionsTopSpacing),
             Padding(

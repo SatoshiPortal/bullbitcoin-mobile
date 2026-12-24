@@ -11,7 +11,8 @@ void _noop() {}
 Future<void> _mount(WidgetTester tester, Widget page) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: bullUiLocalizationsDelegates,
@@ -269,6 +270,44 @@ void main() {
     expect(exits, 1);
     expect(retries, 1);
   });
+
+  for (final inset in [47.0, 59.0]) {
+    _testPage('dashboard balance clears the back button at a $inset dp inset', (
+      tester,
+    ) async {
+      tester.view.padding = FakeViewPadding(top: inset);
+      addTearDown(tester.view.resetPadding);
+      await _mount(
+        tester,
+        Scaffold(
+          body: ExchangeDashboardPage(
+            depositButton: 'Deposit',
+            withdrawButton: 'Withdraw',
+            top: const ExchangeDashboardTop(
+              label: 'Exchange balance',
+              amount: 250,
+              currencyCode: 'CAD',
+              actions: SizedBox.shrink(),
+            ),
+            announcements: const SizedBox.shrink(),
+            rows: const [],
+            onRefresh: () async {},
+            onDeposit: _noop,
+            onWithdraw: _noop,
+            onExit: _noop,
+            onOpenSettings: _noop,
+          ),
+        ),
+      );
+      final back = find.byType(BackButton);
+      final label = find.text('EXCHANGE BALANCE');
+      expect(tester.getSize(back).height, 48);
+      expect(
+        tester.getTopLeft(label).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(back).dy),
+      );
+    });
+  }
 
   _testPage('dashboard displays resolved balances and fixed money actions', (
     tester,
