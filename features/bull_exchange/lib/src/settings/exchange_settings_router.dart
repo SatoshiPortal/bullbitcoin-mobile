@@ -237,15 +237,25 @@ class ExchangeSettingsRouter {
             context.goNamed(ExchangeAccessSettingsNavigation.name),
         onSessionLostOnPage: () {
           final router = GoRouter.of(context);
-          if (state.name == ExchangeSettingsRoute.account.name &&
-              router.routerDelegate.currentConfiguration.uri.path ==
-                  BullExchangeNavigation.dashboardPath) {
-            // Replace the dead dashboard stack while preserving this URL.
-            router.goNamed(
-              ExchangeSettingsRoute.account.name,
-              queryParameters: state.uri.queryParameters,
-            );
+          final configuration = router.routerDelegate.currentConfiguration;
+          final page = configuration.lastOrNull;
+          if (state.name != ExchangeSettingsRoute.account.name ||
+              page is! ImperativeRouteMatch ||
+              page.route.name != state.name) {
+            return;
           }
+          final dashboard = _dashboardMatch(configuration.matches);
+          if (dashboard == null) return;
+          if (dashboard is ImperativeRouteMatch) {
+            // Keep the previous live stack and the very same settings page.
+            router.restore(configuration.remove(dashboard).push(page));
+            return;
+          }
+          // A directly opened dashboard has no live previous stack.
+          router.goNamed(
+            ExchangeSettingsRoute.account.name,
+            queryParameters: state.uri.queryParameters,
+          );
         },
         createAccountInfo: () => AccountInfoCubit(
           getAccountInfoUsecase: GetAccountInfoUsecase(exchange: exchange()),
@@ -259,6 +269,21 @@ class ExchangeSettingsRouter {
         onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),
       ),
     );
+  }
+
+  static RouteMatch? _dashboardMatch(List<RouteMatchBase> matches) {
+    for (final match in matches) {
+      if (match is RouteMatch &&
+          match.route.name == BullExchangeNavigation.dashboardName) {
+        return match;
+      }
+      if (match is ShellRouteMatch) {
+        if (_dashboardMatch(match.matches) case final dashboard?) {
+          return dashboard;
+        }
+      }
+    }
+    return null;
   }
 
   static ExchangeAccessSettingsBloc _accessBloc(Exchange Function() exchange) {
