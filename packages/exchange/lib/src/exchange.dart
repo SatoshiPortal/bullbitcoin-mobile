@@ -875,7 +875,13 @@ final class Exchange {
   Future<Result<void, ExchangeFailure>> signOut() async =>
       await _access?.signOut() ?? const Err(ExchangeSessionClearFailure());
 
-  /// Sends the account deletion request to support, then signs out only if
+  /// Clears the local session and disables Exchange on this device.
+  @useResult
+  Future<Result<void, ExchangeFailure>> disableAccess() async =>
+      await _access?.disableAccess() ??
+      const Err(ExchangeSessionClearFailure());
+
+  /// Sends the account deletion request to support, then disables access only if
   /// the account still belongs to the session that sent it.
   @useResult
   Future<Result<ExchangeAccountDeletionOutcome, ExchangeFailure>>
@@ -902,7 +908,7 @@ final class Exchange {
         ),
       });
     }
-    return (await access.signOut()).map(
+    return (await access.disableAccess()).map(
       (_) => ExchangeAccountDeletionOutcome.completed,
     );
   }

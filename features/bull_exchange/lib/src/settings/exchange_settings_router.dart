@@ -260,7 +260,7 @@ class ExchangeSettingsRouter {
       current: () => exchange().currentAccess,
       watch: () => exchange().watchAccess(),
       enable: () => exchange().enableAccess(),
-      signOut: () => exchange().signOut(),
+      signOut: () => exchange().disableAccess(),
       resolve: () => exchange().resolveAccess(),
     );
     return ExchangeAccessSettingsBloc(

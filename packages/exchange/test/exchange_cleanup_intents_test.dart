@@ -1,0 +1,176 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:exchange/exchange.dart';
+import 'package:exchange/setup.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart';
+
+enum _Boundary { journal, notifications, mainnet, testnet, cookies, complete }
+
+class _Store implements ExchangeCredentials {
+  final List<bool> deletions = [];
+  final Set<bool> remaining = {false, true};
+  String? preference;
+  _Boundary? failure;
+  bool environmentFails = false;
+  Future<void> Function()? disconnect;
+
+  _Store({required bool? enabled, required bool pending})
+    : preference = jsonEncode({'enabled': enabled, 'signOutPending': pending});
+
+  Object? get saved => jsonDecode(preference ?? '{}');
+
+  ExchangeAccessLifecycle open() => ExchangeAccessLifecycle.open(
+    apiKeyRepository: this,
+    readEnvironment: () async {
+      if (environmentFails) throw const _FixtureFailure();
+      return true;
+    },
+    platformAllowed: () async => true,
+    disconnectNotifications: () async {
+      if (failure == _Boundary.notifications) throw const _FixtureFailure();
+      await disconnect?.call();
+    },
+    clearCookies: () async {
+      if (failure == _Boundary.cookies) throw const _FixtureFailure();
+    },
+    readPreference: () async => preference,
+    writePreference: (encoded) async {
+      final pending = switch (jsonDecode(encoded)) {
+        {'signOutPending': true} => true,
+        _ => false,
+      };
+      if (failure == (pending ? _Boundary.journal : _Boundary.complete)) {
+        return false;
+      }
+      preference = encoded;
+      return true;
+    },
+  );
+
+  @override
+  Future<Result<String?, ExchangeFailure>> readActiveApiKey({
+    required bool isTestnet,
+  }) async => const Ok(null);
+
+  @override
+  Future<Result<void, ExchangeFailure>> saveApiKey(
+    ExchangeApiKey apiKey, {
+    required bool isTestnet,
+  }) async => throw StateError('Unexpected credential write');
+
+  @override
+  Future<Result<void, ExchangeFailure>> deleteApiKey({
+    required bool isTestnet,
+  }) async {
+    deletions.add(isTestnet);
+    if (failure == (isTestnet ? _Boundary.testnet : _Boundary.mainnet)) {
+      return const Err(ExchangeApiKeyDeleteFailure());
+    }
+    remaining.remove(isTestnet);
+    return const Ok(null);
+  }
+}
+
+class _FixtureFailure implements Exception {
+  const _FixtureFailure();
+}
+
+void main() {
+  for (final target in ExchangeCleanupTarget.values) {
+    final enabled = target == ExchangeCleanupTarget.signedOut;
+    final settled = enabled
+        ? const ExchangeAccessSignedOut(ExchangeEnvironment.testnet)
+        : const ExchangeAccessDisabled();
+
+    for (final boundary in _Boundary.values) {
+      test('$target recovers after $boundary fails', () async {
+        final store = _Store(enabled: true, pending: false)..failure = boundary;
+        final lifecycle = store.open();
+        expect(await lifecycle.resolve(), isA<Ok>());
+        final outcome = await (enabled
+            ? lifecycle.signOut()
+            : lifecycle.disableAccess());
+        expect(outcome, isA<Err>());
+        expect(lifecycle.current, ExchangeAccessSignOutIncomplete(target));
+        expect(store.deletions, [false, true]);
+        store.failure = null;
+        if (boundary == _Boundary.journal) {
+          // No durable intent was acknowledged; in-process retry retains it.
+          expect(await lifecycle.resolve(), isA<Ok>());
+          expect(lifecycle.current, settled);
+        } else {
+          expect(store.saved, {'enabled': enabled, 'signOutPending': true});
+          final restarted = store.open();
+          expect(await restarted.resolve(), isA<Ok>());
+          expect(restarted.current, settled);
+        }
+        expect(store.remaining, isEmpty);
+        expect(store.saved, {'enabled': enabled, 'signOutPending': false});
+        final completedRestart = store.open();
+        final deletions = store.deletions.length;
+        expect(await completedRestart.resolve(), isA<Ok>());
+        expect(completedRestart.current, settled);
+        expect(store.deletions, hasLength(deletions));
+      });
+    }
+  }
+
+  test('legacy null pending target remains disabled on restart', () async {
+    final store = _Store(enabled: null, pending: true);
+    final lifecycle = store.open();
+    expect(await lifecycle.resolve(), isA<Ok>());
+    expect(lifecycle.current, const ExchangeAccessDisabled());
+    expect(store.saved, {'enabled': false, 'signOutPending': false});
+  });
+
+  test('unreadable completion environment keeps logout pending', () async {
+    final store = _Store(enabled: true, pending: false);
+    final lifecycle = store.open();
+    expect(await lifecycle.resolve(), isA<Ok>());
+    store.environmentFails = true;
+    expect(await lifecycle.signOut(), isA<Err>());
+    expect(
+      lifecycle.current,
+      const ExchangeAccessSignOutIncomplete(ExchangeCleanupTarget.signedOut),
+    );
+    expect(store.saved, {'enabled': true, 'signOutPending': true});
+    store.environmentFails = false;
+    expect(await lifecycle.resolve(), isA<Ok>());
+    expect(
+      lifecycle.current,
+      const ExchangeAccessSignedOut(ExchangeEnvironment.testnet),
+    );
+  });
+
+  for (final disableFirst in [false, true]) {
+    test('disable wins when disableFirst=$disableFirst', () async {
+      final entered = Completer<void>();
+      final resume = Completer<void>();
+      final store = _Store(enabled: true, pending: false)
+        ..disconnect = () async {
+          if (!entered.isCompleted) entered.complete();
+          await resume.future;
+        };
+      final lifecycle = store.open();
+      expect(await lifecycle.resolve(), isA<Ok>());
+      final first = disableFirst
+          ? lifecycle.disableAccess()
+          : lifecycle.signOut();
+      await entered.future;
+      final second = disableFirst
+          ? lifecycle.signOut()
+          : lifecycle.disableAccess();
+      expect(lifecycle.current, const ExchangeAccessSignOutIncomplete());
+      expect(await lifecycle.enable(), isA<Err>());
+      expect(await lifecycle.enable(forSupport: true), isA<Err>());
+      resume.complete();
+      expect(await first, disableFirst ? isA<Ok>() : isA<Err>());
+      expect(await second, isA<Ok>());
+      expect(lifecycle.current, const ExchangeAccessDisabled());
+      expect(store.saved, {'enabled': false, 'signOutPending': false});
+      expect(store.remaining, isEmpty);
+    });
+  }
+}

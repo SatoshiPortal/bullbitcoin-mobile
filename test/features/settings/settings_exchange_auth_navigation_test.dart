@@ -404,7 +404,7 @@ void main() {
     addTearDown(changes.close);
     when(() => lifecycle.current).thenAnswer((_) => current);
     when(lifecycle.watch).thenAnswer((_) => changes.stream);
-    when(lifecycle.signOut).thenAnswer((_) async {
+    when(lifecycle.disableAccess).thenAnswer((_) async {
       current = const ExchangeAccessDisabled();
       return const Ok(null);
     });
@@ -477,7 +477,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(loc.exchangeAccessDisableConfirm));
     await tester.pumpAndSettle();
-    verify(lifecycle.signOut).called(1);
+    verify(lifecycle.disableAccess).called(1);
     expect(find.byType(ExchangeSettingsView), findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
     expect(find.text(loc.exchangeAccessSignIn.toUpperCase()), findsNothing);

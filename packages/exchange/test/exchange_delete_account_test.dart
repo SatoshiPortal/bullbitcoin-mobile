@@ -64,7 +64,7 @@ void main() {
       (await exchange.deleteAccount() as Err).failure,
       isA<ExchangeAccountDeletionRequestFailure>(),
     );
-    verifyNever(access.signOut);
+    verifyNever(access.disableAccess);
   });
 
   test('a signed-out account never requests deletion', () async {
@@ -75,7 +75,7 @@ void main() {
       isA<ExchangeNotAuthenticatedFailure>(),
     );
     verifyZeroInteractions(request);
-    verifyNever(access.signOut);
+    verifyNever(access.disableAccess);
   });
 
   test('an unsupported active network does not sign out', () async {
@@ -86,13 +86,13 @@ void main() {
       (await exchange.deleteAccount() as Err).failure,
       isA<ExchangeUnsupportedNetworkFailure>(),
     );
-    verifyNever(access.signOut);
+    verifyNever(access.disableAccess);
   });
 
   test('a sign-out failure is returned', () async {
     when(() => request.send(text: 'I want to delete my account'))
         .thenAnswer((_) async => const Ok(null));
-    when(access.signOut)
+    when(access.disableAccess)
         .thenAnswer((_) async => const Err(ExchangeSessionClearFailure()));
     expect(
       (await exchange.deleteAccount() as Err).failure,
@@ -103,7 +103,7 @@ void main() {
   test('a completed request and sign-out report completion', () async {
     when(() => request.send(text: 'I want to delete my account'))
         .thenAnswer((_) async => const Ok(null));
-    when(access.signOut).thenAnswer((_) async => const Ok(null));
+    when(access.disableAccess).thenAnswer((_) async => const Ok(null));
     expect(
       (await exchange.deleteAccount() as Ok).value,
       ExchangeAccountDeletionOutcome.completed,
@@ -118,6 +118,6 @@ void main() {
     epoch++;
     pending.complete(const Ok(null));
     expect((await result as Ok).value, ExchangeAccountDeletionOutcome.stale);
-    verifyNever(access.signOut);
+    verifyNever(access.disableAccess);
   });
 }
