@@ -99,6 +99,7 @@ import 'package:bull_ui/bull_ui.dart'
         bullShortIdentifier;
 import 'package:coins_pages/coins_pages.dart'
     show
+        CoinSelectionContent,
         CoinsEntryCard,
         CoinsEntrySubtitleText,
         CoinsFilterFacet,
@@ -121,6 +122,7 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeFundMethodsPage,
         ExchangeKycPage,
         ExchangeLandingPage,
+        ExchangeLocalizations,
         ExchangeLimitIntroPage,
         ExchangeLimitOrderDetailsPage,
         ExchangeLimitOrdersRow,
@@ -237,6 +239,7 @@ import 'package:swap_pages/swap_pages.dart'
         SwapAmountInsufficientFunds,
         SwapConfirmPage,
         SwapFeeLineKind,
+        SwapLocalizations,
         SwapPage,
         SwapRescuePage,
         SwapRestorePage,
@@ -6201,6 +6204,39 @@ void main() {
     ]);
   });
 
+  testWidgets('swap opens manual coin selection over advanced options', (
+    tester,
+  ) async {
+    final entry = entryOf('move-swap');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Advanced Options'));
+    await tester.pumpAndSettle();
+    final options = find.byType(SwapAdvancedOptionsContent);
+    final loc = SwapLocalizations.of(tester.element(options));
+    await tester.tap(find.text(loc.sendSelectCoinsManually));
+    await tester.pumpAndSettle();
+
+    final picker = find.byType(CoinSelectionContent);
+    expect(picker, findsOneWidget);
+    final row = tester.widget<CoinSelectionContent>(picker).coins.single;
+    await tester.tap(find.byKey(ValueKey(row.id)));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CoinSelectionContent>(picker).coins.single.selected,
+      isTrue,
+    );
+    await tester.tap(
+      find.descendant(
+        of: picker,
+        matching: find.byTooltip(loc.closeDialogButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
+    expect(options, findsOneWidget);
+  });
+
   testWidgets('swap reviews MAX after reversing and exact credit without RBF', (
     tester,
   ) async {
@@ -6598,6 +6634,31 @@ void main() {
           .matchedLocation,
       entry.path,
     );
+  });
+
+  testWidgets('pay recipient details do not select the recipient', (
+    tester,
+  ) async {
+    final entry = entryOf('exchange-pay');
+    await pumpFrame(tester, frameOf(entry.id)(entry));
+    final recipients = find.byType(ExchangePayRecipientsPage);
+    final loc = ExchangeLocalizations.of(tester.element(recipients));
+    final details = find.byTooltip(loc.recipientsShowDetails);
+
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    expect(find.text(loc.recipientsDetailTitle.toUpperCase()), findsOneWidget);
+    expect(find.text('recipient@example.com'), findsOneWidget);
+    expect(find.byType(ExchangeAmountPage), findsNothing);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(details, findsOneWidget);
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    await tester.tap(_button(loc.recipientsContinue));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExchangeAmountPage), findsOneWidget);
   });
 
   testWidgets('signed-in settings opens Recipients at Pay', (tester) async {
