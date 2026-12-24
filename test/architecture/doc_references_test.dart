@@ -21,8 +21,9 @@ void main() {
   }
 
   setUp(() {
-    root = Directory.systemTemp.createTempSync('doc-references-');
-    addTearDown(() => root.deleteSync(recursive: true));
+    final fixture = Directory.systemTemp.createTempSync('doc-references-');
+    addTearDown(() => fixture.deleteSync(recursive: true));
+    root = fixture;
     write('makefile', '''
 checks: lint
 lint:
