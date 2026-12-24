@@ -52,7 +52,11 @@ final class ShortcutsEditorLayout {
       nextMore.insert(0, displaced);
     }
     return ShortcutSelection(
-      _replaceAvailable(_selection.actions, nextHome),
+      _replaceAvailable(
+        _selection.actions,
+        nextHome,
+        fillBeforeTrailingPins: true,
+      ),
       more: _replaceAvailable(_selection.more, nextMore),
     );
   }
@@ -86,11 +90,20 @@ final class ShortcutsEditorLayout {
 
   List<Shortcut> _replaceAvailable(
     List<Shortcut> original,
-    List<Shortcut> replacement,
-  ) {
+    List<Shortcut> replacement, {
+    bool fillBeforeTrailingPins = false,
+  }) {
     final result = <Shortcut>[];
     var index = 0;
-    for (final action in original) {
+    final lastVisible = original.lastIndexWhere(_available.contains);
+    for (final (slot, action) in original.indexed) {
+      if (fillBeforeTrailingPins &&
+          lastVisible >= 0 &&
+          slot == lastVisible + 1) {
+        // Fill new visible slots before a trailing dormant pin.
+        result.addAll(replacement.skip(index));
+        index = replacement.length;
+      }
       if (!_available.contains(action)) {
         result.add(action);
       } else if (index < replacement.length) {
