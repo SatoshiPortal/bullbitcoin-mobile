@@ -247,9 +247,10 @@ runs:
           **/*.gen.dart
           **/*.gr.dart
           **/*.config.dart
+          features/*/pages/lib/generated/**
           !packages/bull_ui_catalogue/lib/main.directories.g.dart
-        key: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}-${{ steps.cache-date.outputs.utc }}
-        restore-keys: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}-
+        key: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'features/*/pages/l10n.yaml', 'features/*/pages/lib/l10n/**', 'features/*/pages/localization/**') }}-${{ steps.cache-date.outputs.utc }}
+        restore-keys: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'features/*/pages/l10n.yaml', 'features/*/pages/lib/l10n/**', 'features/*/pages/localization/**') }}-
 
     # A restored snapshot can reference outputs of files deleted since it was saved (e.g. a source removed from a workspace package): build_runner then aborts with InvalidOutputException instead of rebuilding. Retry once from scratch so a stale snapshot never breaks the job.
     # build_runner runs the Native Assets hooks, which compile every Rust crate

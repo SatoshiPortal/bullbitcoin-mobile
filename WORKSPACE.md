@@ -4,7 +4,7 @@
 
 The source of truth is the root `workspace:` list and each member's `pubspec.yaml`. Run `make workspace-graph` from the repository root after `make deps`; CI checks the result with `make workspace-graph-check`.
 
-An arrow points from the consumer to its direct dependency. Each graph shows declarations within one layer, including development dependencies; the table shows feature-to-package dependencies by scope. The root app shell and its legacy source imports are not graphed. See [Architecture](ARCHITECTURE.md#workspace-dependency-rules) for the rules and [Dependencies](DEPENDENCIES.md) for external dependencies.
+An arrow points from the consumer to its direct dependency. The graphs show declarations, including development dependencies; the table shows feature-to-package dependencies by scope. The root app shell and its legacy source imports are not graphed. See [Architecture](ARCHITECTURE.md#workspace-dependency-rules) for the rules and [Dependencies](DEPENDENCIES.md) for external dependencies.
 
 ## Features → features
 
