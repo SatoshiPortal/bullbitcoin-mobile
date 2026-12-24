@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show WalletShortcutsCard, WalletShortcutsMoreSheet;
 
 import '../public/shortcuts.dart';
 import 'shortcut_presentation.dart';

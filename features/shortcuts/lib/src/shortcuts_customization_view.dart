@@ -15,6 +15,14 @@ import 'package:material_ui/material_ui.dart'
         Route,
         RoundedRectangleBorder,
         ShapeBorder;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show
+        ShortcutsDropZone,
+        ShortcutsEditor,
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorMoreTile,
+        ShortcutsEditorTile,
+        ShortcutsSettingsPage;
 
 import '../public/shortcuts.dart';
 import 'shortcut_presentation.dart';
