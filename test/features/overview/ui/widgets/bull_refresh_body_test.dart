@@ -14,7 +14,7 @@ void main() {
         var waits = 0;
         Widget build(bool refreshing) => MaterialApp(
           home: Scaffold(
-            body: WalletRefreshBody(
+            body: BullRefreshBody(
               isRefreshing: refreshing,
               waitForRefresh: () {
                 waits++;
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: WalletRefreshBody(
+          body: BullRefreshBody(
             isRefreshing: false,
             showProgress: false,
             waitForRefresh: () async {

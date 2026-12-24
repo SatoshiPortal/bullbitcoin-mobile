@@ -220,6 +220,7 @@ export 'src/feedback/bull_countdown.dart';
 export 'src/feedback/bull_error_state.dart';
 export 'src/feedback/bull_async_status.dart';
 export 'src/feedback/bull_fading_linear_progress.dart';
+export 'src/feedback/bull_refresh_body.dart' show BullRefreshBody;
 export 'src/feedback/bull_refresh_indicator.dart'
     show BullPullableBody, BullRefreshIndicator, BullRefreshIndicatorState;
 export 'src/feedback/nfc_polling_animation.dart';
@@ -305,7 +306,6 @@ export 'src/overlays/bull_sheet_content.dart';
 export 'src/localization/bull_ui_localizations_delegate.dart';
 
 export 'src/layout/home_hero_backdrop.dart' show HomeHeroBackdrop;
-export 'src/feedback/wallet_refresh_body.dart' show WalletRefreshBody;
 export 'src/inputs/qr_scanner_surface.dart' show QrScannerSurface;
 export 'src/layout/settings_list_page.dart'
     show

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountLocalUnitScope, BullThemeX, WalletRefreshBody;
+    show BullAmountLocalUnitScope, BullRefreshBody, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
 /// The wallet home layout, with a pinned header and payment actions.
@@ -58,7 +58,7 @@ class WalletHomePage extends StatelessWidget {
                 child: SizedBox(height: headerBackgroundHeight(context)),
               ),
             ),
-            WalletRefreshBody(
+            BullRefreshBody(
               isRefreshing: isRefreshing,
               waitForRefresh: waitForRefresh,
               onRefresh: onRefresh,

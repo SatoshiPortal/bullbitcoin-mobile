@@ -74,7 +74,7 @@ class WalletDetailPage extends StatelessWidget {
         ? null
         : scopeHistory(
             Builder(
-              builder: (context) => WalletRefreshBody.pullOnly(
+              builder: (context) => BullRefreshBody.pullOnly(
                 onRefresh: () => onRefresh(context),
                 showProgress: false,
                 slowPlane: WalletDetailHero(

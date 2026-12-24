@@ -294,7 +294,7 @@ class TransactionHistoryPage extends StatelessWidget {
         !loading && !hasActivity && failure == null && notice == null;
     final filter = hasActivity ? onFilter : null;
     final colors = context.bull;
-    final body = WalletRefreshBody.pullOnly(
+    final body = BullRefreshBody.pullOnly(
       onRefresh: onRefresh,
       slivers: [
         SliverToBoxAdapter(

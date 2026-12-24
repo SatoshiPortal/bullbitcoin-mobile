@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
 /// Shows foreground work without turning an automatic refresh into a pull.
-class WalletRefreshBody extends StatefulWidget {
+class BullRefreshBody extends StatefulWidget {
   final bool isRefreshing;
   final Future<void> Function() waitForRefresh;
   final Future<void> Function() onRefresh;
@@ -13,7 +13,7 @@ class WalletRefreshBody extends StatefulWidget {
   /// Whether the pull draws a global line instead of the page's progress bars.
   final bool showProgress;
 
-  const WalletRefreshBody({
+  const BullRefreshBody({
     super.key,
     required this.isRefreshing,
     required this.waitForRefresh,
@@ -26,7 +26,7 @@ class WalletRefreshBody extends StatefulWidget {
   });
 
   /// Runs only the requested pull, without joining a foreground refresh.
-  const WalletRefreshBody.pullOnly({
+  const BullRefreshBody.pullOnly({
     super.key,
     required this.onRefresh,
     required this.slivers,
@@ -38,10 +38,10 @@ class WalletRefreshBody extends StatefulWidget {
        bottomInset = 0;
 
   @override
-  State<WalletRefreshBody> createState() => _WalletRefreshBodyState();
+  State<BullRefreshBody> createState() => _BullRefreshBodyState();
 }
 
-class _WalletRefreshBodyState extends State<WalletRefreshBody> {
+class _BullRefreshBodyState extends State<BullRefreshBody> {
   final _indicatorKey = GlobalKey<BullRefreshIndicatorState>();
   bool _showingExistingRefresh = false;
 
@@ -52,7 +52,7 @@ class _WalletRefreshBodyState extends State<WalletRefreshBody> {
   }
 
   @override
-  void didUpdateWidget(WalletRefreshBody oldWidget) {
+  void didUpdateWidget(BullRefreshBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isRefreshing && widget.isRefreshing) _showRefresh();
   }
