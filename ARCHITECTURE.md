@@ -93,7 +93,7 @@ The entry method is **`execute(...)`** — the codebase convention (not `call`),
 
 The repository is the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Default to a **concrete `final class <Noun>Repository`** in `data/<noun>_repository.dart` — do not add a 1-to-1 `abstract interface class` + `*Impl` pair for a single internal implementation ("in case we swap it later" is obsolete).
 
-A use case may import its own member's concrete repository from `data/`. Domain code can import domain libraries from `package:primitives/`; it does not import wire models, DTOs, datasources, UI/Flutter, Drift/SQLite persistence, or FFI. Because `final class` cannot be implemented from `test/`, unit-test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam (in-memory Drift/SQLite does **not** justify an interface).
+A use case may import its own member's concrete repository from `data/`. Domain code can import shared domain libraries from `package:primitives/`, but not wire models, DTOs, datasources, or infrastructure/SDK library types (such as UI/Flutter, Drift/SQLite persistence, or FFI). Because `final class` cannot be implemented from `test/`, unit-test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam (in-memory Drift/SQLite does **not** justify an interface).
 
 Introduce an `abstract interface class` only when it earns its keep (AGENTS.md rule #6):
 - **Cross-member dependency inversion (port)** to keep the workspace graph acyclic;
@@ -214,7 +214,7 @@ Reach for a `Port` only when no entity is being owned and an inversion boundary 
 - `domain/<feature>_failure.dart` — the feature's sealed `Failure` family (Flutter-free); its `toTranslated(context)` lives in a `presentation/<feature>_failure_l10n.dart` extension, never on the failure itself.
 - `data/datasources/` — wrappers around one external system and its protocol/lifecycle; private to their repository.
 - `data/<noun>_repository.dart` (or `<noun>_repository_impl.dart`) — concrete `final class` repository (default), or implementation of an earned `domain/repositories/` contract.
-- `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a file only once it earns one (rule #14), inline/extension when trivial.
+- `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a named file for a nontrivial mapper (rule #14), inline/extension when trivial.
 - `presentation/` — bloc/cubit + state + event. The ViewModel: holds UI state, exposes intents, calls use-cases. Thin — no business decisions.
 - `views/` & `widgets/` — routed `*View` widgets and feature-local widgets, either flat in `lib/src/` or in the member's canonical subfolders (AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
 - `lib/<member>.dart` — the member's consumer entry library. Capability implementations live under `lib/src/` and can use an internal `public/` directory.
@@ -238,7 +238,7 @@ features/<feature>/lib/
     data/
       datasources/    # one external system each, private to the repo
       models/         # wire/persistence model, separate from the entity
-      mappers/        # model ↔ entity (a file only once it earns one)
+      mappers/        # model ↔ entity (a named file for a nontrivial mapper)
       <noun>_repository.dart   # concrete final class (or _impl.dart for an earned contract)
     presentation/     # bloc/cubit, state, events and failure translation
     views/            # routed *View widgets (or <noun>_view.dart in src/)
