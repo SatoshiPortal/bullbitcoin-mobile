@@ -12,11 +12,57 @@ const _criticalErrors = {
   'invalid_use_of_internal_member',
 };
 
+// Exclusions are a reviewed allowlist, not a blacklist of broad glob syntax:
+// a new glob must not silently make a handwritten source invisible.
+const _memberExcludes = {
+  'build/**',
+  'lib/generated/**',
+  '**/*.g.dart',
+  '**/*.freezed.dart',
+  '**/*.drift.dart',
+};
+const _scopedExcludes = {
+  _optionsFile: {
+    'android/**',
+    'ios/**',
+    'linux/**',
+    'tools/app_icons/**',
+    'tools/docs_site/**',
+    'features/**/lib/generated/**',
+    'packages/notifications/lib/generated/**',
+    'lib/**/*.g.dart',
+    'lib/**/*.freezed.dart',
+    'pubspec.yaml',
+  },
+  'packages/atlas/analysis_options.yaml': {'linux/**', 'web/**'},
+  'packages/bull_tor/analysis_options.yaml': {'ios/**'},
+  'packages/bull_ui_catalogue/analysis_options.yaml': {'web/**'},
+  'packages/onion/analysis_options.yaml': {
+    'lib/src/rust/',
+    'android/**',
+    'ios/**',
+  },
+};
+
 Iterable<String> _weakenedOptions(
   YamlMap options, {
   required bool inheritsRoot,
+  String path = _optionsFile,
 }) sync* {
   final analyzer = options['analyzer'];
+  final excludes = analyzer is YamlMap ? analyzer['exclude'] : null;
+  if (excludes != null) {
+    if (excludes is! YamlList) {
+      yield 'analyzer.exclude must be a list of reviewed patterns';
+    } else {
+      for (final pattern in excludes) {
+        if (!_memberExcludes.contains(pattern) &&
+            !(_scopedExcludes[path]?.contains(pattern) ?? false)) {
+          yield 'analyzer.exclude pattern is not reviewed: $pattern';
+        }
+      }
+    }
+  }
   final errors = analyzer is YamlMap ? analyzer['errors'] : null;
   for (final name in _criticalErrors) {
     if (errors is YamlMap && errors.containsKey(name)) {
@@ -82,6 +128,7 @@ Iterable<String> _optionViolations(String root, Iterable<String> paths) sync* {
     final options = loadYaml(file.readAsStringSync()) as YamlMap;
     for (final error in _weakenedOptions(
       options,
+      path: path,
       inheritsRoot:
           path != _optionsFile && _inheritsRoot(options, p.dirname(path)),
     )) {
@@ -118,6 +165,40 @@ linter:
 ''') as YamlMap;
     expect(_inheritsRoot(options, 'features/owner/pages'), isTrue);
     expect(_weakenedOptions(options, inheritsRoot: true), hasLength(3));
+  });
+
+  test('rejects arbitrary source exclusions, even in inheriting options', () {
+    final options = loadYaml('''
+analyzer:
+  exclude:
+    - build/**
+    - lib/generated/**
+    - "**/*.g.dart"
+    - lib/**
+    - lib/src/**
+    - src/**
+    - "**/*.dart"
+    - "*"
+    - lib/src/rust/
+''') as YamlMap;
+    expect(
+      _weakenedOptions(
+        options,
+        inheritsRoot: true,
+        path: 'packages/owner/analysis_options.yaml',
+      ),
+      [
+        for (final pattern in [
+          'lib/**',
+          'lib/src/**',
+          'src/**',
+          '**/*.dart',
+          '*',
+          'lib/src/rust/',
+        ])
+          'analyzer.exclude pattern is not reviewed: $pattern',
+      ],
+    );
   });
 
   test('checks nested options but ignores build and test fixtures', () {
