@@ -44,15 +44,66 @@ final class ExchangeDeleteAccountEntry extends StatelessWidget {
   );
 }
 
+final class ExchangeSettingsProfile extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final ({String label, BullStatusTone tone})? verification;
+  final VoidCallback? onTap;
+
+  const ExchangeSettingsProfile({
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.verification,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    return BullListRow(
+      leading: Container(
+        width: BullSizes.touchTarget,
+        height: BullSizes.touchTarget,
+        color: colors.surfaceContainer,
+        alignment: Alignment.center,
+        child: Icon(Icons.person_outline, color: colors.text),
+      ),
+      title: title,
+      subtitle: subtitle,
+      density: BullListRowDensity.tall,
+      trailing: switch (verification) {
+        final badge? => BullBadge(
+          label: badge.label,
+          uppercase: true,
+          foreground: badge.tone.textColor(context),
+          background: switch (badge.tone) {
+            BullStatusTone.success => colors.successContainer,
+            BullStatusTone.warning => colors.warningContainer,
+            BullStatusTone.error => colors.errorContainer,
+            BullStatusTone.neutral => colors.surfaceContainer,
+          },
+        ),
+        null => null,
+      },
+      showChevron: true,
+      onTap: onTap,
+    );
+  }
+}
+
 class ExchangeSettingsPage extends StatelessWidget {
   final String title;
   final String switchTitle;
-  final String switchSubtitle;
+  final String? switchSubtitle;
+  final bool showSwitch;
   final bool enabled;
   final ValueChanged<bool>? onChanged;
   final VoidCallback? onBack;
   final List<ExchangeSettingsNotice> notices;
   final ExchangeSettingsAction? signIn;
+  final ExchangeSettingsAction? logOut;
+  final Widget? profile;
   final List<ExchangeSettingsSection> sections;
   final Widget? accountActions;
   final Widget? footer;
@@ -63,9 +114,12 @@ class ExchangeSettingsPage extends StatelessWidget {
     required this.switchSubtitle,
     required this.enabled,
     required this.onChanged,
+    this.showSwitch = true,
     this.onBack,
     this.notices = const [],
     this.signIn,
+    this.logOut,
+    this.profile,
     this.sections = const [],
     this.accountActions,
     this.footer,
@@ -76,17 +130,31 @@ class ExchangeSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     title: title,
     onBack: onBack,
+    footerActions: [
+      if (logOut ?? signIn case final action?) _primary(action),
+      for (final notice in notices) ...[
+        if (notice.primary case final action?) _primary(action),
+        if (notice.secondary case final action?)
+          BullButton.secondary(
+            label: action.label,
+            onPressed: action.onPressed,
+            wrapLabel: true,
+          ),
+      ],
+      ?footer,
+    ],
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MergeSemantics(
-          child: BullListRow(
-            title: switchTitle,
-            subtitle: switchSubtitle,
-            density: BullListRowDensity.tall,
-            trailing: BullSwitch(value: enabled, onChanged: onChanged),
+        if (showSwitch)
+          MergeSemantics(
+            child: BullListRow(
+              title: switchTitle,
+              subtitle: switchSubtitle,
+              density: BullListRowDensity.tall,
+              trailing: BullSwitch(value: enabled, onChanged: onChanged),
+            ),
           ),
-        ),
         for (final notice in notices) ...[
           const Gap(BullSpacing.sm),
           Semantics(
@@ -99,30 +167,8 @@ class ExchangeSettingsPage extends StatelessWidget {
               },
             ),
           ),
-          if (notice.primary case final action?) ...[
-            const Gap(BullSpacing.sm),
-            BullButton.primary(
-              label: action.label,
-              uppercase: true,
-              onPressed: action.onPressed,
-            ),
-          ],
-          if (notice.secondary case final action?) ...[
-            const Gap(BullSpacing.sm),
-            BullButton.secondary(
-              label: action.label,
-              onPressed: action.onPressed,
-            ),
-          ],
         ],
-        if (signIn case final action?) ...[
-          const Gap(BullSpacing.lg),
-          BullButton.primary(
-            label: action.label,
-            uppercase: true,
-            onPressed: action.onPressed,
-          ),
-        ],
+        ?profile,
         for (final section in sections) ...[
           BullSectionHeader(key: section.key, title: section.title),
           BullListGroup(
@@ -132,17 +178,23 @@ class ExchangeSettingsPage extends StatelessWidget {
                   icon: entry.icon,
                   title: entry.label,
                   subtitle: entry.subtitle,
-                  density: BullListRowDensity.compact,
+                  showChevron: true,
                   onTap: entry.onTap,
                 ),
             ],
           ),
         ],
         ?accountActions,
-        if (footer case final footer?) ...[const Gap(BullSpacing.lg), footer],
         const Gap(BullSpacing.lg),
       ],
     ),
+  );
+
+  Widget _primary(ExchangeSettingsAction action) => BullButton.primary(
+    label: action.label,
+    uppercase: true,
+    wrapLabel: true,
+    onPressed: action.onPressed,
   );
 }
 

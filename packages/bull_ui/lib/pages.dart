@@ -201,6 +201,7 @@ export 'pages/exchange/exchange_settings_page.dart'
         ExchangeSettingsEntry,
         ExchangeSettingsNotice,
         ExchangeSettingsPage,
+        ExchangeSettingsProfile,
         ExchangeSettingsSection;
 export 'pages/exchange/exchange_statistics_page.dart'
     show
