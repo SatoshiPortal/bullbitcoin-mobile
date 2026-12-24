@@ -21,6 +21,8 @@ class AtlasWalletSession extends ChangeNotifier {
   int _swapRouteOverride = 0;
   String _swapRescueWallet = 'liquid';
   bool _swapRbf = true;
+  bool _swapCoinSelected = false;
+  bool _swapDraftCoinSelected = false;
   String _swapTypedAmount = '';
   String _swapTypedAddress = '';
   SwapServerTestOutcome? _swapServerOutcome;
@@ -44,6 +46,7 @@ class AtlasWalletSession extends ChangeNotifier {
   int get swapRouteOverride => _swapRouteOverride;
   String get swapRescueWallet => _swapRescueWallet;
   bool get swapRbf => _swapRbf;
+  bool get swapDraftCoinSelected => _swapDraftCoinSelected;
   SwapServerTestOutcome? get swapServerOutcome => _swapServerOutcome;
   bool get swapServerTesting => _swapServerTesting;
 
@@ -122,6 +125,15 @@ class AtlasWalletSession extends ChangeNotifier {
     _swapRbf = value;
     notifyListeners();
   }
+
+  void openSwapCoinSelection() => _swapDraftCoinSelected = _swapCoinSelected;
+
+  void toggleSwapCoin() {
+    _swapDraftCoinSelected = !_swapDraftCoinSelected;
+    notifyListeners();
+  }
+
+  void confirmSwapCoinSelection() => _swapCoinSelected = _swapDraftCoinSelected;
 
   set swapRescueWallet(String value) {
     if (_swapRescueWallet == value) return;

@@ -11,6 +11,7 @@ import 'package:address_view_pages/address_view_pages.dart'
         PaymentDestinationContent,
         ReceiveAddressText;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinSelectionContent;
 import 'package:swap_pages/swap_pages.dart'
     show
         SwapAdvancedOptionsContent,
@@ -190,7 +191,8 @@ class SwapFrame extends StatelessWidget {
                     builder: (sheet, _) => SwapAdvancedOptionsContent(
                       rbfEnabled: session.swapRbf,
                       onRbfChanged: (value) => session.swapRbf = value,
-                      onSelectCoins: () {},
+                      onSelectCoins: () =>
+                          _showCoinSelection(sheet, session, form.amountSats),
                       onClose: () => Navigator.pop(sheet),
                     ),
                   ),
@@ -218,4 +220,69 @@ class SwapFrame extends StatelessWidget {
       );
     },
   );
+
+  Future<void> _showCoinSelection(
+    BuildContext context,
+    AtlasWalletSession session,
+    int requested,
+  ) {
+    final loc = SwapLocalizations.of(context);
+    final balance = SwapQuoteFixture.balance(false);
+    session.openSwapCoinSelection();
+    return SwapAdvancedOptionsContent.show(
+      context,
+      ListenableBuilder(
+        listenable: session,
+        builder: (sheet, _) {
+          final hidden = session.hideAmounts;
+          final selected = session.swapDraftCoinSelected;
+          final total = selected ? balance : 0;
+          final canSubmit = total >= requested;
+          void close() => Navigator.pop(sheet);
+          String fiat(int sats) => FormatAmount.fiat(
+            ConvertAmount.satsToFiat(sats, swapDemoCadPerBitcoin),
+            'CAD',
+          );
+          return CoinSelectionContent(
+            total: hidden ? null : FormatAmount.sats(total),
+            totalFiat: hidden ? null : fiat(total),
+            coins: [
+              (
+                id: (txId: 'swap-demo-coin', vout: 0),
+                amount: hidden ? null : FormatAmount.sats(balance),
+                fiat: hidden ? null : fiat(balance),
+                address: swapDemoBitcoinAddress,
+                addressType: loc.coinsKeychainReceive,
+                selected: selected,
+                status: null,
+                labels: null,
+                onToggle: session.toggleSwapCoin,
+              ),
+            ],
+            copy: (
+              title: loc.selectAmountTitle,
+              close: loc.closeDialogButton,
+              requested: loc.amountRequestedLabel(
+                hidden
+                    ? CoinSelectionContent.hiddenAmount
+                    : FormatAmount.sats(requested),
+              ),
+              insufficient: loc.sendSelectedUtxosInsufficient,
+              address: loc.addressLabel,
+              type: loc.typeLabel,
+              done: loc.doneButton,
+            ),
+            showInsufficient: !canSubmit,
+            onClose: close,
+            onDone: canSubmit
+                ? () {
+                    session.confirmSwapCoinSelection();
+                    close();
+                  }
+                : null,
+          );
+        },
+      ),
+    );
+  }
 }

@@ -35,7 +35,7 @@ class CoinSelectionContent extends StatelessWidget {
   final bool showInsufficient;
 
   /// Renders the displayed address, including any accessible actions it offers.
-  final Widget Function(String address, TextStyle style, Color color)
+  final Widget Function(String address, TextStyle style, Color color)?
   addressBuilder;
 
   const CoinSelectionContent({
@@ -46,7 +46,7 @@ class CoinSelectionContent extends StatelessWidget {
     required this.copy,
     required this.onDone,
     required this.onClose,
-    required this.addressBuilder,
+    this.addressBuilder,
     required this.showInsufficient,
   });
 
@@ -140,9 +140,11 @@ class CoinSelectionContent extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                BullText(
-                                  amount ?? hiddenAmount,
-                                  style: type.headline,
+                                Expanded(
+                                  child: BullText(
+                                    amount ?? hiddenAmount,
+                                    style: type.headline,
+                                  ),
                                 ),
                                 BullCheckbox(
                                   checked: coin.selected,
@@ -169,11 +171,13 @@ class CoinSelectionContent extends StatelessWidget {
                         BullText(copy.address, style: type.caption),
                         const Gap(4),
                         Expanded(
-                          child: addressBuilder(
-                            coin.address,
-                            type.label,
-                            colors.onSurface,
-                          ),
+                          child:
+                              addressBuilder?.call(
+                                coin.address,
+                                type.label,
+                                colors.onSurface,
+                              ) ??
+                              BullText(coin.address, style: type.label),
                         ),
                         if (addressType != null) ...[
                           const Gap(8),
