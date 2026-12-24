@@ -2,12 +2,18 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/dca/dca_flow_shell.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullPickerSheet, BullSegmented, bullUiLocalizationsDelegate;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullPickerSheet,
+        BullSegmented,
+        bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 import '../support/button_finder.dart';
 import 'dca_fixtures.dart';
@@ -25,8 +31,9 @@ Widget _field({
 Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   DcaFlowState state,
-  List<DcaFlowEvent> events,
-) async {
+  List<DcaFlowEvent> events, {
+  bool hideAmounts = false,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
@@ -35,9 +42,17 @@ Future<ExchangeLocalizations> _pump(
         bullUiLocalizationsDelegate,
       ],
       supportedLocales: ExchangeLocalizations.supportedLocales,
-      home: Navigator(
-        pages: dcaPagesFor(state, payoutField: _field, onEvent: events.add),
-        onDidRemovePage: (_) {},
+      home: BullAmountScope(
+        snapshot: BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: hideAmounts,
+          isReady: true,
+        ),
+        writeUnit: (_) async => true,
+        child: Navigator(
+          pages: dcaPagesFor(state, payoutField: _field, onEvent: events.add),
+          onDidRemovePage: (_) {},
+        ),
       ),
     ),
   );
@@ -126,17 +141,26 @@ void main() {
   testWidgets('over the balance says so in red under it and holds Next', (
     tester,
   ) async {
+    final handle = tester.ensureSemantics();
     final events = <DcaFlowEvent>[];
     final over = applyDca(dcaSetupState, const [
       DcaAmountChanged(AmountTyped('500')),
     ]).state;
     final labels = await _pump(tester, over, events);
 
-    final message = find.textContaining(
-      labels.exchangeAmountOverBalance('').trim(),
-    );
-    expect(message, findsOneWidget);
+    final balance = FormatAmount.fiat(100, 'CAD', simpleFormat: true);
+    final visible = labels.exchangeAmountOverBalance(balance);
+    expect(find.text(visible), findsOneWidget);
+    expect(find.bySemanticsLabel(visible), findsOneWidget);
+
+    await _pump(tester, over, events, hideAmounts: true);
+    final hidden = labels.exchangeAmountOverBalance('**');
+    expect(find.text(hidden), findsOneWidget);
+    expect(find.bySemanticsLabel(hidden), findsOneWidget);
+    expect(find.textContaining(balance), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(RegExp.escape(balance))), findsNothing);
     await tester.tap(buttonLabeled(labels.payNext));
     expect(events, isEmpty);
+    handle.dispose();
   });
 }
