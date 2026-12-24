@@ -20,6 +20,12 @@ const _success = 'assets/animations/success_tick.gif';
 void _noop() {}
 
 void main() {
+  setUpAll(() async {
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
+  });
+
   for (final theme in AppThemeType.values) {
     for (final (name, build, renderedAssets, packagedAssets) in [
       ('onboarding splash', _splash, [_lightLogo], [_lightLogo]),
