@@ -15,6 +15,7 @@ class _Store implements ExchangeCredentials {
   _Boundary? failure;
   bool environmentFails = false;
   Future<void> Function()? disconnect;
+  Future<void> Function()? beforeRead;
 
   _Store({required bool? enabled, required bool pending})
     : preference = jsonEncode({'enabled': enabled, 'signOutPending': pending});
@@ -35,7 +36,10 @@ class _Store implements ExchangeCredentials {
     clearCookies: () async {
       if (failure == _Boundary.cookies) throw const _FixtureFailure();
     },
-    readPreference: () async => preference,
+    readPreference: () async {
+      await beforeRead?.call();
+      return preference;
+    },
     writePreference: (encoded) async {
       final pending = switch (jsonDecode(encoded)) {
         {'signOutPending': true} => true,
@@ -78,6 +82,39 @@ class _FixtureFailure implements Exception {
 }
 
 void main() {
+  for (final resolving in [false, true]) {
+    test(
+      'an unresolved logout preserves pending disable (resolving=$resolving)',
+      () async {
+        final store = _Store(enabled: false, pending: true);
+        final readEntered = Completer<void>();
+        final releaseRead = Completer<void>();
+        if (resolving) {
+          store.beforeRead = () {
+            if (!readEntered.isCompleted) readEntered.complete();
+            return releaseRead.future;
+          };
+        }
+        final lifecycle = store.open();
+        final startup = resolving ? lifecycle.resolve() : null;
+        if (resolving) await readEntered.future;
+        final logout = lifecycle.signOut();
+        expect(lifecycle.current, isA<ExchangeAccessSignOutIncomplete>());
+        await Future<void>.delayed(Duration.zero);
+        final beforeRelease = store.saved;
+        releaseRead.complete();
+        await startup;
+        final outcome = await logout;
+        expect(outcome, isA<Ok>());
+        if (resolving) {
+          expect(beforeRelease, {'enabled': false, 'signOutPending': true});
+        }
+        expect(lifecycle.current, const ExchangeAccessDisabled());
+        expect(store.saved, {'enabled': false, 'signOutPending': false});
+      },
+    );
+  }
+
   for (final target in ExchangeCleanupTarget.values) {
     final enabled = target == ExchangeCleanupTarget.signedOut;
     final settled = enabled

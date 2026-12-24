@@ -89,10 +89,11 @@ abstract interface class ExchangeAccessLifecycle {
 }
 
 final class _PendingCleanup {
-  final ExchangeCleanupTarget target;
+  ExchangeCleanupTarget target;
+  bool readPersistedIntent;
   Future<Result<void, ExchangeFailure>>? running;
 
-  _PendingCleanup(this.target);
+  _PendingCleanup(this.target, {this.readPersistedIntent = false});
 
   bool get enabled => target == ExchangeCleanupTarget.signedOut;
 }
@@ -431,6 +432,24 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     const superseded = Err<void, ExchangeFailure>(
       ExchangeOperationStaleFailure(),
     );
+    if (cleanup.readPersistedIntent && current()) {
+      // Revoke access on submission, but do not write a weaker intent until
+      // the journal can rule out an unfinished disable from a previous run.
+      try {
+        final saved = await _read();
+        if (!current()) return superseded;
+        if (saved.pending && saved.enabled != true) {
+          cleanup.target = ExchangeCleanupTarget.disabled;
+          _apply(AccessSignOutStarted(cleanup.target));
+        }
+        cleanup.readPersistedIntent = false;
+      } on Exception {
+        return current()
+            ? const Err(ExchangeSessionClearFailure())
+            : superseded;
+      }
+    }
+    if (!current()) return superseded;
     final journaled =
         (earlyJournal != null && await earlyJournal) ||
         await _write(cleanup.enabled, pending: true, admit: current);
@@ -494,13 +513,21 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     }
     ++_generation;
     ++_authenticationGeneration;
-    final cleanup = _PendingCleanup(target);
-    _pendingCleanup = cleanup;
-    final journal = _write(
-      cleanup.enabled,
-      pending: true,
-      admit: () => identical(_pendingCleanup, cleanup),
+    final cleanup = _PendingCleanup(
+      target,
+      readPersistedIntent:
+          target == ExchangeCleanupTarget.signedOut &&
+          (_current is ExchangeAccessResolving ||
+              _current is ExchangeAccessUnreadable),
     );
+    _pendingCleanup = cleanup;
+    final journal = cleanup.readPersistedIntent
+        ? null
+        : _write(
+            cleanup.enabled,
+            pending: true,
+            admit: () => identical(_pendingCleanup, cleanup),
+          );
     final running = _serial(() async {
       try {
         return await _signOutCleanup(cleanup, earlyJournal: journal);
