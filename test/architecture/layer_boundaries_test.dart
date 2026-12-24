@@ -22,14 +22,21 @@ const _dependencySections = {
 const _legacyViolations = <String>[
   'features/access/lib/src/domain/access_lock_controller.dart: domain-to-sdk -> package:flutter/widgets.dart',
   'features/access/lib/src/domain/access_lock_policy.dart: domain-to-sdk -> package:flutter/widgets.dart',
+  'features/address_view/lib/address_view.dart: presentation-to-data -> features/address_view/lib/src/data/sync_address_repository.dart',
   'features/backup_metadata/lib/src/domain/usecases/back_up_to_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/domain/usecases/restore_from_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/views/data_backup_flag_row.dart: presentation-to-data -> features/backup_metadata/lib/src/data/data_backup_availability.dart',
   'features/bull_exchange/lib/src/support_chat/views/exchange_support_chat_view.dart: presentation-to-data -> features/bull_exchange/lib/src/support_chat/data/attachment_picker_repository_impl.dart',
   'features/overview/lib/src/domain/overview_detail_controller.dart: domain-to-sdk -> package:flutter/foundation.dart',
+  'features/receive/lib/src/domain/usecases/get_receive_address_at_index_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
+  'features/receive/lib/src/domain/usecases/next_unused_receive_address_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
+  'features/receive/lib/src/domain/usecases/prepare_receive_address_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
   'features/recoverbull/lib/src/domain/usecases/pick_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/read_folder_vaults_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/save_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
+  'features/send/lib/src/payment/domain/usecases/create_send_cross_chain_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
+  'features/send/lib/src/payment/domain/usecases/create_send_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
+  'features/swap/lib/src/domain/usecases/create_receive_order_swap_usecase.dart: domain-to-presentation -> features/address_view/lib/address_view.dart',
   'packages/swaps/lib/src/domain/boltz_swaps.dart: domain-to-sdk -> package:flutter/widgets.dart',
 ];
 
@@ -38,6 +45,18 @@ bool _isFeature(String? directory) =>
 
 bool _isPackage(String? directory) =>
     directory != null && p.split(directory).first == 'packages';
+
+bool _isPagesMember(String? directory) =>
+    directory != null && featurePagesPath.hasMatch(directory);
+
+bool _isPresentationPath(List<String> parts, {required bool isPagesMember}) {
+  if (isPagesMember) return true;
+  final folders = parts.take(parts.length - 1);
+  if (folders.any(_presentation.contains)) return true;
+  if (folders.contains('domain') || folders.contains('data')) return false;
+  final name = parts.last;
+  return const ['_view.dart', '_widget.dart', '_page.dart'].any(name.endsWith);
+}
 
 String _lib(String directory) => p.normalize(p.join(directory, 'lib'));
 
@@ -52,12 +71,15 @@ Iterable<String> _manifestViolations(
   Map<Object?, Object?> manifest,
 ) sync* {
   final directory = members[owner];
-  if (!_isPackage(directory) || _viewers.contains(owner)) return;
+  if (directory == null || _viewers.contains(owner)) return;
   for (final section in _dependencySections) {
     final declarations = manifest[section];
     if (declarations is! Map) continue;
     for (final dependency in declarations.keys.whereType<String>()) {
-      if (_isFeature(members[dependency])) {
+      if (_viewers.contains(dependency)) {
+        yield '$directory/pubspec.yaml: production-to-viewer -> $section:$dependency';
+      }
+      if (_isPackage(directory) && _isFeature(members[dependency])) {
         yield '$directory/pubspec.yaml: package-to-feature -> $section:$dependency';
       }
     }
@@ -82,11 +104,23 @@ final class _Boundaries {
           path: path,
           throwIfDiagnostics: false,
         ).unit;
-        return unit.declarations.whereType<ClassDeclaration>().any(
+        if (unit.directives.any((directive) => directive is ExportDirective)) {
+          return false;
+        }
+        final classes = unit.declarations.whereType<ClassDeclaration>();
+        if (classes.any((declaration) {
+          final name = declaration.namePart.typeName.lexeme;
+          return !name.startsWith('_') &&
+              const ['Datasource', 'Model', 'Mapper'].any(name.endsWith);
+        })) {
+          return false;
+        }
+        return classes.any(
           (declaration) =>
               declaration.namePart.typeName.lexeme.toLowerCase() == className &&
+              declaration.finalKeyword != null &&
               declaration.abstractKeyword == null &&
-              declaration.sealedKeyword == null,
+              declaration.implementsClause == null,
         );
       });
 
@@ -117,11 +151,10 @@ final class _Boundaries {
     final name = sourceParts.last;
     final folders = sourceParts.take(sourceParts.length - 1);
     final domain = folders.contains('domain');
-    final presentation =
-        folders.any(_presentation.contains) ||
-        (sourceParts.length == 2 &&
-            sourceParts.first == 'src' &&
-            (name.endsWith('_view.dart') || name.endsWith('_widget.dart')));
+    final presentation = _isPresentationPath(
+      sourceParts,
+      isPagesMember: _isPagesMember(directory),
+    );
     final usecase =
         domain &&
         (name.endsWith('_usecase.dart') ||
@@ -134,7 +167,11 @@ final class _Boundaries {
     ).unit;
     for (final directive in unit.directives) {
       for (final reference in directiveUris(directive)) {
-        final uri = Uri.parse(reference);
+        final uri = Uri.tryParse(reference);
+        if (uri == null) {
+          yield '$source: malformed-directive-uri -> $reference';
+          continue;
+        }
         final package = uri.scheme == 'package'
             ? uri.pathSegments.firstOrNull
             : null;
@@ -167,7 +204,11 @@ final class _Boundaries {
 
         final parts = p.split(p.relative(target, from: targetLib));
         final targetFolders = parts.take(parts.length - 1);
-        if (domain && targetFolders.any(_presentation.contains)) {
+        if (domain &&
+            _isPresentationPath(
+              parts,
+              isPagesMember: _isPagesMember(targetDirectory),
+            )) {
           yield '$source: domain-to-presentation -> $target';
         }
         if (!targetFolders.contains('data')) continue;
@@ -230,6 +271,7 @@ void main() {
 
   const members = {
     'owner': 'features/owner',
+    'owner_pages': 'features/owner/pages',
     'tracker': 'packages/tracker',
     'atlas': 'packages/atlas',
     'bull_ui_catalogue': 'packages/bull_ui_catalogue',
@@ -276,6 +318,7 @@ export '../data/x_repository.dart';
       'features/owner/lib/src/presentation/state.dart',
       'features/owner/lib/src/standalone_view.dart',
       'features/owner/lib/src/standalone_widget.dart',
+      'features/owner/lib/src/sub/x_view.dart',
     ]) {
       expect(
         boundaries.violations(
@@ -295,6 +338,63 @@ export '../data/x_repository.dart';
         [contains('presentation-to-data')],
       );
     }
+  });
+
+  test('the repository exception does not expose other data types', () {
+    for (final content in [
+      'class XRepository {}',
+      'base class XRepository {}',
+      'mixin class XRepository {}',
+      'abstract final class XRepository {}',
+      'sealed class XRepository {}',
+      'final class XRepository implements IXRepository {}',
+      "export 'x_datasource.dart'; final class XRepository {}",
+      for (final suffix in ['Datasource', 'Model', 'Mapper'])
+        'final class XRepository {} class X$suffix {}',
+    ]) {
+      final check = _Boundaries(
+        'app_shell',
+        members,
+        readSource: (_) => content,
+      );
+      expect(
+        check.violations(
+          'owner',
+          'features/owner/lib/src/domain/read_usecase.dart',
+          "import '../data/x_repository.dart';",
+        ),
+        [contains('domain-to-data')],
+        reason: content,
+      );
+    }
+  });
+
+  test('domain cannot import standalone presentation in any directory', () {
+    expect(
+      boundaries.violations(
+        'owner',
+        'features/owner/lib/src/domain/entity.dart',
+        '''
+import '../standalone_view.dart';
+import '../sub/x_widget.dart';
+import '../x_page.dart';
+''',
+      ),
+      [for (var i = 0; i < 3; i++) contains('domain-to-presentation')],
+    );
+  });
+
+  test('malformed directive URIs are reported without aborting the scan', () {
+    expect(
+      boundaries.violations('tracker', 'packages/tracker/lib/api.dart', '''
+import 'http://[';
+import 'package:owner/owner.dart';
+'''),
+      [
+        'packages/tracker/lib/api.dart: malformed-directive-uri -> http://[',
+        contains('package-to-feature'),
+      ],
+    );
   });
 
   test('domain rejects SDK, persistence and presentation imports', () {
@@ -360,4 +460,57 @@ export 'package:app_shell/app.dart';
       );
     },
   );
+
+  test('visual members belong to features, not to viewers', () {
+    for (final section in _dependencySections) {
+      final pages = {
+        section: {'owner_pages': null},
+      };
+      final viewers = {
+        section: {'atlas': null, 'bull_ui_catalogue': null},
+      };
+      expect(_manifestViolations('tracker', members, pages), [
+        'packages/tracker/pubspec.yaml: package-to-feature -> $section:owner_pages',
+      ]);
+      expect(_manifestViolations('atlas', members, pages), isEmpty);
+      for (final owner in ['owner', 'owner_pages', 'tracker']) {
+        expect(_manifestViolations(owner, members, viewers), [
+          '${members[owner]}/pubspec.yaml: production-to-viewer -> $section:atlas',
+          '${members[owner]}/pubspec.yaml: production-to-viewer -> $section:bull_ui_catalogue',
+        ]);
+      }
+    }
+
+    const directive = "import 'package:owner_pages/src/home_page.dart';";
+    expect(
+      boundaries.violations(
+        'tracker',
+        'packages/tracker/lib/api.dart',
+        directive,
+      ),
+      [contains('package-to-feature')],
+    );
+    expect(
+      boundaries.violations('atlas', 'packages/atlas/lib/api.dart', directive),
+      isEmpty,
+    );
+    expect(
+      boundaries.violations(
+        'owner',
+        'features/owner/lib/src/domain/entity.dart',
+        "import 'package:owner_pages/pages.dart';",
+      ),
+      [contains('domain-to-presentation')],
+    );
+    for (final name in ['home_page.dart', 'page_helpers.dart']) {
+      expect(
+        boundaries.violations(
+          'owner_pages',
+          'features/owner/pages/lib/src/$name',
+          "import 'package:owner/src/data/x.dart';",
+        ),
+        [contains('presentation-to-data')],
+      );
+    }
+  });
 }
