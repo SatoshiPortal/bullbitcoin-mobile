@@ -1,6 +1,9 @@
 import 'package:atlas/frames/pages/activity_filter_fixture.dart';
 import 'package:atlas/frames/pages/settings_server_variants.dart';
 import 'package:atlas/frames/pages/settings_tor_variants.dart';
+import 'package:atlas/frames/pages/settings_state_fixture.dart';
+import 'package:atlas/frames/pages/settings_shortcuts_frame.dart';
+import 'package:atlas/frames/pages/settings_logs_frame.dart';
 import 'package:atlas/frames/pages/coins_frame.dart'
     show coinsVariantLabel, coinsVariantOf;
 import 'package:material_ui/material_ui.dart';
@@ -608,6 +611,10 @@ abstract final class AtlasFixtureVariants {
     'settings-electrum': electrumVariantLabels,
     'settings-mempool': mempoolVariantLabels,
     'settings-tor': torVariantLabels,
+    'settings-shortcuts': ShortcutsFrameState.labels,
+    'settings-exchange-shortcuts': ShortcutsFrameState.labels,
+    'settings-logs': LogsFrameState.labels,
+    ...SettingsStateFixture.variantLabels,
     'settings-service-status': {
       'initial': 'Initial result',
       'refreshed': 'Refreshed result',
@@ -731,6 +738,31 @@ abstract final class AtlasFixtureVariants {
           label: mempoolVariantLabel,
         ),
         'settings-tor': (isValid: isTorVariant, label: torVariantLabel),
+        for (final entryId in [
+          'settings-app',
+          'settings-danger-zone',
+          'settings-payjoin',
+          'settings-permissions',
+        ])
+          entryId: (
+            isValid: (value) => SettingsStateFixture.isValid(entryId, value),
+            label: SettingsStateFixture.label,
+          ),
+        for (final entryId in [
+          'settings-shortcuts',
+          'settings-exchange-shortcuts',
+        ])
+          entryId: (
+            isValid: (value) => ShortcutsFrameState.accepts(
+              value,
+              exchange: entryId == 'settings-exchange-shortcuts',
+            ),
+            label: (_) => 'Customized shortcuts',
+          ),
+        'settings-logs': (
+          isValid: LogsFrameState.accepts,
+          label: (_) => 'Filtered logs',
+        ),
       };
 
   /// The choices of [entryId], with [current] when it is a composition the

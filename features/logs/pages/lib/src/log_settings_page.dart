@@ -1,11 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/logs_localizations.dart';
+
 class LogSettingsPage extends StatelessWidget {
-  final String title;
   final Widget progress;
-  final String deleteLabel;
-  final String shareLabel;
   final Widget filter;
   final Widget viewer;
   final VoidCallback onDelete;
@@ -14,10 +13,7 @@ class LogSettingsPage extends StatelessWidget {
 
   const LogSettingsPage({
     super.key,
-    required this.title,
     required this.progress,
-    required this.deleteLabel,
-    required this.shareLabel,
     required this.filter,
     required this.viewer,
     required this.onDelete,
@@ -39,7 +35,10 @@ class LogSettingsPage extends StatelessWidget {
       foregroundColor: context.bull.onSurface,
       surfaceTintColor: context.bull.background,
       scrolledUnderElevation: 0,
-      title: Text(title, style: TextStyle(color: context.bull.onSurface)),
+      title: Text(
+        LogsLocalizations.of(context).logSettingsLogsTitle,
+        style: TextStyle(color: context.bull.onSurface),
+      ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(3),
         child: progress,
@@ -47,14 +46,14 @@ class LogSettingsPage extends StatelessWidget {
       actions: [
         IconButton(
           key: const ValueKey('logs-delete'),
-          tooltip: deleteLabel,
+          tooltip: LogsLocalizations.of(context).logsViewerDeleteButton,
           icon: const Icon(Icons.delete_outline),
           onPressed: onDelete,
         ),
         filter,
         IconButton(
           key: const ValueKey('logs-share'),
-          tooltip: shareLabel,
+          tooltip: LogsLocalizations.of(context).logsViewerShareButton,
           icon: const Icon(Icons.share),
           onPressed: onShare,
         ),
@@ -91,27 +90,29 @@ typedef LogLineData = ({
 });
 
 class LogsList extends StatelessWidget {
-  final String count;
+  final String? count;
   final bool expandAll;
-  final String wrapLabel;
-  final String collapseLabel;
+  final String? wrapLabel;
+  final String? collapseLabel;
   final VoidCallback onToggleWrap;
   final int lineCount;
+  final int? totalCount;
   final LogLineData Function(int index) lineAt;
   final Future<void> Function() onRefresh;
-  final String emptyMessage;
+  final String? emptyMessage;
 
   const LogsList({
     super.key,
-    required this.count,
+    this.count,
     required this.expandAll,
-    required this.wrapLabel,
-    required this.collapseLabel,
+    this.wrapLabel,
+    this.collapseLabel,
     required this.onToggleWrap,
     required this.lineCount,
+    this.totalCount,
     required this.lineAt,
     required this.onRefresh,
-    required this.emptyMessage,
+    this.emptyMessage,
   });
 
   @override
@@ -126,7 +127,11 @@ class LogsList extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    count,
+                    count ??
+                        LogsLocalizations.of(context).logsViewerShowingCount(
+                          lineCount,
+                          totalCount ?? lineCount,
+                        ),
                     style: context.bullType.label
                         .copyWith(fontWeight: FontWeight.w400)
                         .copyWith(color: context.bull.textMuted),
@@ -136,7 +141,11 @@ class LogsList extends StatelessWidget {
                   key: const ValueKey('logs-wrap-all'),
                   onTap: onToggleWrap,
                   icon: expandAll ? Icons.compress : Icons.wrap_text,
-                  label: expandAll ? collapseLabel : wrapLabel,
+                  label: expandAll
+                      ? collapseLabel ??
+                            LogsLocalizations.of(context).logsViewerCollapseAll
+                      : wrapLabel ??
+                            LogsLocalizations.of(context).logsViewerWrapAll,
                 ),
               ],
             ),
@@ -151,7 +160,12 @@ class LogsList extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 48),
                         child: Text(
-                          emptyMessage,
+                          emptyMessage ??
+                              ((totalCount ?? lineCount) == 0
+                                  ? LogsLocalizations.of(context)
+                                        .logsViewerEmpty
+                                  : LogsLocalizations.of(context)
+                                        .logsViewerNoMatches),
                           style: context.bullType.body.copyWith(
                             color: context.bull.textMuted,
                           ),
@@ -183,13 +197,13 @@ class LogsList extends StatelessWidget {
 }
 
 class LogsFilterButton extends StatelessWidget {
-  final String label;
+  final String? label;
   final bool active;
   final VoidCallback onPressed;
 
   const LogsFilterButton({
     super.key,
-    required this.label,
+    this.label,
     required this.active,
     required this.onPressed,
   });
@@ -197,7 +211,7 @@ class LogsFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     key: const ValueKey('logs-filter'),
-    tooltip: label,
+    tooltip: label ?? LogsLocalizations.of(context).logsViewerFilter,
     icon: Icon(
       Icons.tune,
       color: active ? context.bull.primary : context.bull.onSurface,

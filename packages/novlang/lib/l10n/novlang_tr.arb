@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Maks. Transfer Ücreti",
   "swap__autoswapMaxFeeInfoText_apple": "Toplam transfer ücreti belirlenen yüzdenin üzerindeyse otomatik transfer engellenecektir",
   "swap__coreScreensExternalTransfer_apple": "Harici Transfer",
-  "swap__coreScreensInternalTransfer_apple": "İç Transfer"
+  "swap__coreScreensInternalTransfer_apple": "İç Transfer",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Devam eden transferleri olan bir cüzdanı silemezsiniz."
 }

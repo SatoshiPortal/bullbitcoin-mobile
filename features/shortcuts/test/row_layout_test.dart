@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullListRow, BullShortcut, BullShortcutBar;
-import 'package:shortcuts_pages/shortcuts_pages.dart'
-    show WalletShortcutsCard, WalletShortcutsMoreSheet;
 import 'package:bull_ui/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

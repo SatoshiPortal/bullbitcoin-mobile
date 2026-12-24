@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Ada ya Juu Zaidi ya Uhamisho",
   "swap__autoswapMaxFeeInfoText_apple": "Ikiwa jumla ya ada ya uhamisho ni zaidi ya asilimia iliyowekwa, uhamisho kiotomatiki utazuiwa",
   "swap__coreScreensExternalTransfer_apple": "Uhamisho wa Nje",
-  "swap__coreScreensInternalTransfer_apple": "Uhamisho wa Ndani"
+  "swap__coreScreensInternalTransfer_apple": "Uhamisho wa Ndani",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Huwezi kufuta pochi yenye uhamisho unaoendelea."
 }

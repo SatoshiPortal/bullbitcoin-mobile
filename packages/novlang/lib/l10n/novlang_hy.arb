@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Փոխանցման առավելագույն վճար",
   "swap__autoswapMaxFeeInfoText_apple": "Եթե ընդհանուր փոխանցման վճարը գերազանցում է սահմանված տոկոսը, ինքնաշխատ փոխանցումը կարգելափակվի",
   "swap__coreScreensExternalTransfer_apple": "Արտաքին փոխանցում",
-  "swap__coreScreensInternalTransfer_apple": "Ներքին փոխանցում"
+  "swap__coreScreensInternalTransfer_apple": "Ներքին փոխանցում",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Դուք չեք կարող ջնջել ընթացիկ փոխանցումներ ունեցող դրամապանակը։"
 }

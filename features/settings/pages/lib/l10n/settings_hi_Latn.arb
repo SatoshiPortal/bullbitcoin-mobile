@@ -385,5 +385,12 @@
   "settingsHubExchangeOff": "Band",
   "settingsSearchFeeSourceKeywords": "fee ka source",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Password dikhayein",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Password chhupayein"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Password chhupayein",
+  "settingsPayjoinDisclaimerTitle": "Payjoin Disclaimer",
+  "okButton": "OK",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "Lenden",
+  "backupSettingsMetadataTitle": "Metadata"
 }

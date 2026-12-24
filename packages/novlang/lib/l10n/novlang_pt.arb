@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Taxa máxima de transferência",
   "swap__autoswapMaxFeeInfoText_apple": "Se a taxa total da transferência estiver acima da porcentagem definida, a transferência automática será bloqueada",
   "swap__coreScreensExternalTransfer_apple": "Transferência externa",
-  "swap__coreScreensInternalTransfer_apple": "Transferência interna"
+  "swap__coreScreensInternalTransfer_apple": "Transferência interna",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Você não pode excluir uma carteira com transferências em andamento."
 }

@@ -204,5 +204,9 @@
   "settingsHubExchangeOff": "Inativo",
   "settingsSearchFeeSourceKeywords": "fonte das comissões",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar palavra-passe",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar palavra-passe"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar palavra-passe",
+  "settingsPayjoinDisclaimerTitle": "Aviso sobre Payjoin",
+  "okButton": "ESTÁ BEM",
+  "consolidationRowTransactions": "Transações",
+  "backupSettingsMetadataTitle": "Metadados"
 }

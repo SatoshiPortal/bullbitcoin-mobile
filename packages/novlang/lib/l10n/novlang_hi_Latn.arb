@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Max Transfer Fee",
   "swap__autoswapMaxFeeInfoText_apple": "Agar total transfer fee set percentage se upar ho, toh auto-transfer rok diya jayega",
   "swap__coreScreensExternalTransfer_apple": "External Transfer",
-  "swap__coreScreensInternalTransfer_apple": "Internal Transfer"
+  "swap__coreScreensInternalTransfer_apple": "Internal Transfer",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Jis wallet mein transfers chal rahe hain, use delete nahi kiya ja sakta."
 }

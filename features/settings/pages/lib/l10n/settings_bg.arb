@@ -339,5 +339,12 @@
   "settingsHubExchangeOff": "Изключено",
   "settingsSearchFeeSourceKeywords": "източник на таксите",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Показване на паролата",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скриване на паролата"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скриване на паролата",
+  "settingsPayjoinDisclaimerTitle": "Уведомление за Payjoin",
+  "okButton": "ОК",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "Транзакции",
+  "backupSettingsMetadataTitle": "Метаданни"
 }

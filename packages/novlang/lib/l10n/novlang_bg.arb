@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Максимална такса за прехвърляне",
   "swap__autoswapMaxFeeInfoText_apple": "Ако общата такса за прехвърляне надвишава зададения процент, автоматичното прехвърляне ще бъде блокирано",
   "swap__coreScreensExternalTransfer_apple": "Външно прехвърляне",
-  "swap__coreScreensInternalTransfer_apple": "Вътрешно прехвърляне"
+  "swap__coreScreensInternalTransfer_apple": "Вътрешно прехвърляне",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Не можете да изтриете портфейл с текущи прехвърляния."
 }

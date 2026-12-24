@@ -1,19 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        Clip,
-        Material,
-        MaterialLocalizations,
-        ModalRoute,
-        PopupRoute,
-        RoundedRectangleBorder;
+    show Clip, Material, ModalRoute, PopupRoute, RoundedRectangleBorder;
+
+import '../generated/l10n/shortcuts_localizations.dart';
 
 class ShortcutsSettingsPage extends StatelessWidget {
-  final String title;
-  final String loadingLabel;
-  final String savingLabel;
-  final String resetLabel;
-  final String? closeLabel;
   final bool saving;
   final Widget? editor;
   final VoidCallback onClose;
@@ -21,11 +12,6 @@ class ShortcutsSettingsPage extends StatelessWidget {
 
   const ShortcutsSettingsPage({
     super.key,
-    required this.title,
-    required this.loadingLabel,
-    required this.savingLabel,
-    required this.resetLabel,
-    this.closeLabel,
     required this.saving,
     required this.editor,
     required this.onClose,
@@ -40,19 +26,16 @@ class ShortcutsSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = editor;
+    final copy = ShortcutsLocalizations.of(context);
     final sheetContent = BullSheetContent(
-      title: title,
+      title: copy.title,
       namesRoute: true,
-      close: BullSheetCloseAction(
-        tooltip:
-            closeLabel ?? MaterialLocalizations.of(context).closeButtonTooltip,
-        onPressed: onClose,
-      ),
+      close: BullSheetCloseAction(tooltip: copy.close, onPressed: onClose),
       body:
           content ??
           Padding(
             padding: const EdgeInsets.symmetric(vertical: BullSpacing.lg),
-            child: Center(child: BullText(loadingLabel, style: null)),
+            child: Center(child: BullText(copy.loading, style: null)),
           ),
       footer: content == null
           ? null
@@ -67,12 +50,12 @@ class ShortcutsSettingsPage extends StatelessWidget {
                     child: saving
                         ? Semantics(
                             liveRegion: true,
-                            child: BullText(savingLabel, style: null),
+                            child: BullText(copy.saving, style: null),
                           )
                         : const SizedBox.shrink(),
                   ),
                   BullButton.secondary(
-                    label: resetLabel,
+                    label: copy.reset,
                     onPressed: saving ? null : onReset,
                   ),
                 ],

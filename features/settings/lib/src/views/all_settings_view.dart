@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart'
     show SettingsInlineLabel, copyWithFeedback;
-import 'package:settings_pages/settings_pages.dart'
-    show SettingsHubEntry, SettingsHubPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
+
 import '../domain/watch_settings_service_health_usecase.dart';
 import '../settings.dart';
 import '../settings_menu.dart';

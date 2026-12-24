@@ -174,5 +174,9 @@
   "settingsHubExchangeOff": "Tắt",
   "settingsSearchFeeSourceKeywords": "nguồn phí",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Hiển thị mật khẩu",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ẩn mật khẩu"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ẩn mật khẩu",
+  "settingsPayjoinDisclaimerTitle": "Lưu ý về Payjoin",
+  "okButton": "OK",
+  "consolidationRowTransactions": "Giao dịch",
+  "backupSettingsMetadataTitle": "Siêu dữ liệu"
 }

@@ -3315,10 +3315,10 @@ void main() {
   ) async {
     await pumpFrame(tester, frameOf('settings-hub')(entryOf('settings-hub')));
 
-    expect(find.text('Security PIN'), findsNothing);
+    expect(find.text('PIN'), findsNothing);
     await tester.tap(find.text('App'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Security PIN'));
+    await tester.tap(find.text('PIN'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/pin-code');
     expect(find.byType(PinSettingsPage), findsOneWidget);
@@ -4372,7 +4372,7 @@ void main() {
           .toList();
       final defaults = actionLabels();
       expect(defaults, [
-        'History',
+        'Activity',
         'Swap',
         'Support',
         'More',
@@ -4381,7 +4381,7 @@ void main() {
         'Hide',
         'Map',
       ]);
-      final history = tester.getSemantics(find.bySemanticsLabel('History'));
+      final activity = tester.getSemantics(find.bySemanticsLabel('Activity'));
       final move = CustomSemanticsAction.getIdentifier(
         const CustomSemanticsAction(label: 'Move to More'),
       );
@@ -4389,11 +4389,11 @@ void main() {
         const CustomSemanticsAction(label: 'Move down'),
       );
       expect(
-        history.getSemanticsData().customSemanticsActionIds,
+        activity.getSemanticsData().customSemanticsActionIds,
         containsAll([move, moveDown]),
       );
-      history.owner?.performAction(
-        history.id,
+      activity.owner?.performAction(
+        activity.id,
         SemanticsAction.customAction,
         move,
       );
@@ -4423,7 +4423,7 @@ void main() {
     const id = 'settings-mempool';
     Iterable<String> serverTitles() => tester
         .widgetList<NetworkServerTile>(find.byType(NetworkServerTile))
-        .map((tile) => tile.server.title);
+        .map((tile) => tile.server.host);
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     await tester.tap(find.bySemanticsLabel('Add Custom Server'));
     await tester.pumpAndSettle();
@@ -4553,7 +4553,7 @@ void main() {
         'Bitcoin unit',
         'Amount input',
         'Shortcuts',
-        'Security PIN',
+        'PIN',
         'Screen Privacy',
         'Tor',
         'Permissions',
@@ -4687,7 +4687,7 @@ void main() {
     expect(page.search('quick actions').map((result) => result.title), [
       'Shortcuts',
     ]);
-    expect(page.search('sécurity').first.title, 'Security PIN');
+    expect(page.search('sécurity').first.title, 'PIN');
     expect(page.search('mempool').map((result) => result.title), [
       'Mempool server',
       'Fee estimates',
@@ -4700,7 +4700,7 @@ void main() {
     final input = find.byKey(const Key('settings-search-field'));
     await tester.enterText(input, 'sécurity');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Security PIN'));
+    await tester.tap(find.text('PIN'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('start-pin-settings').path);
   });

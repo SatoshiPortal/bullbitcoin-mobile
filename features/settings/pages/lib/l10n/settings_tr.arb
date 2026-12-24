@@ -354,5 +354,12 @@
   "settingsHubExchangeOff": "Kapalı",
   "settingsSearchFeeSourceKeywords": "ücret kaynağı",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Parolayı göster",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Parolayı gizle"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Parolayı gizle",
+  "settingsPayjoinDisclaimerTitle": "Payjoin bilgilendirmesi",
+  "okButton": "TAMAM TAMAM",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "İşlemler",
+  "backupSettingsMetadataTitle": "Meta veriler"
 }

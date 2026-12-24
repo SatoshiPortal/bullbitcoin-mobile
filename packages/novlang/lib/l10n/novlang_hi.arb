@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "अधिकतम ट्रांसफ़र शुल्क",
   "swap__autoswapMaxFeeInfoText_apple": "यदि कुल ट्रांसफ़र शुल्क निर्धारित प्रतिशत से अधिक है, तो ऑटो-ट्रांसफ़र रोक दिया जाएगा",
   "swap__coreScreensExternalTransfer_apple": "बाहरी ट्रांसफ़र",
-  "swap__coreScreensInternalTransfer_apple": "आंतरिक ट्रांसफ़र"
+  "swap__coreScreensInternalTransfer_apple": "आंतरिक ट्रांसफ़र",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "आप चल रहे ट्रांसफ़र वाला वॉलेट नहीं हटा सकते।"
 }

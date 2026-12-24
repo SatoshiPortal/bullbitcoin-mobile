@@ -354,5 +354,12 @@
   "settingsHubExchangeOff": "Inativo",
   "settingsSearchFeeSourceKeywords": "fonte das taxas",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar senha",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar senha"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar senha",
+  "settingsPayjoinDisclaimerTitle": "Aviso sobre Payjoin",
+  "okButton": "ESTÁ BEM",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "Transações",
+  "backupSettingsMetadataTitle": "Metadados"
 }

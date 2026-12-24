@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Максимальная комиссия за перевод",
   "swap__autoswapMaxFeeInfoText_apple": "Если общая комиссия за перевод превышает заданный процент, автоперевод будет заблокирован",
   "swap__coreScreensExternalTransfer_apple": "Внешний перевод",
-  "swap__coreScreensInternalTransfer_apple": "Внутренний перевод"
+  "swap__coreScreensInternalTransfer_apple": "Внутренний перевод",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Вы не можете удалить кошелёк с текущими переводами."
 }

@@ -354,5 +354,12 @@
   "settingsHubExchangeOff": "Ανενεργό",
   "settingsSearchFeeSourceKeywords": "πηγή τελών",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Εμφάνιση κωδικού πρόσβασης",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Απόκρυψη κωδικού πρόσβασης"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Απόκρυψη κωδικού πρόσβασης",
+  "settingsPayjoinDisclaimerTitle": "Ενημέρωση για το Payjoin",
+  "okButton": "ΕΝΤΆΞΕΙ",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "Συναλλαγές",
+  "backupSettingsMetadataTitle": "Μεταδεδομένα"
 }

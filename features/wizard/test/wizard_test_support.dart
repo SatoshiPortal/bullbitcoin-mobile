@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 
 class FakeWizardRepository implements WizardRepository {
   WizardChoices? pending;

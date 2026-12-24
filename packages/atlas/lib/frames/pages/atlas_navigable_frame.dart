@@ -1,3 +1,7 @@
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show ShortcutsLocalizations;
+import 'package:logs_pages/logs_pages.dart' show LogsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 import 'package:network_pages/network_pages.dart' show NetworkLocalizations;
 import 'package:signers_pages/signers_pages.dart' show SignersLocalizations;
 import 'package:access_pages/access_pages.dart' show AccessLocalizations;
@@ -258,6 +262,9 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             SilentLocalizations.delegate,
             SignersLocalizations.delegate,
             NetworkLocalizations.delegate,
+            SettingsLocalizations.delegate,
+            LogsLocalizations.delegate,
+            ShortcutsLocalizations.delegate,
             SwapLocalizations.delegate,
             TransactionsLocalizations.delegate,
             ViewsLocalizations.delegate,

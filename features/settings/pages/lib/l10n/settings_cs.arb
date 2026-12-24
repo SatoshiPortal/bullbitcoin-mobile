@@ -290,5 +290,8 @@
   "settingsHubExchangeOff": "Vypnuto",
   "settingsSearchFeeSourceKeywords": "zdroj poplatků",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Zobrazit heslo",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Skrýt heslo"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Skrýt heslo",
+  "settingsPayjoinDisclaimerTitle": "Upozornění k Payjoin",
+  "consolidationRowTransactions": "Transakce",
+  "backupSettingsMetadataTitle": "Metadata"
 }

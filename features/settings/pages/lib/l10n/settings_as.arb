@@ -234,5 +234,12 @@
   "settingsHubExchangeOff": "বন্ধ",
   "settingsSearchFeeSourceKeywords": "মাচুলৰ উৎস",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "পাছৱৰ্ড দেখুৱাওক",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "পাছৱৰ্ড লুকুৱাওক"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "পাছৱৰ্ড লুকুৱাওক",
+  "settingsPayjoinDisclaimerTitle": "Payjoin দাবীত্যাগ",
+  "okButton": "ঠিক আছে",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "লেনদেন",
+  "backupSettingsMetadataTitle": "মেটাডেটা"
 }

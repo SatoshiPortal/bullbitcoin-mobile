@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import '../generated/l10n/shortcuts_localizations.dart';
+
 typedef WalletShortcut = ({
   String label,
   String semanticLabel,
@@ -14,7 +16,6 @@ class WalletShortcutsCard extends StatelessWidget {
   const WalletShortcutsCard({
     super.key,
     required this.actions,
-    required this.moreLabel,
     required this.showMore,
     required this.loading,
     required this.moreBadgeCount,
@@ -23,7 +24,6 @@ class WalletShortcutsCard extends StatelessWidget {
   });
 
   final List<WalletShortcut> actions;
-  final String moreLabel;
   final bool showMore;
   final bool loading;
   final int moreBadgeCount;
@@ -36,7 +36,7 @@ class WalletShortcutsCard extends StatelessWidget {
       for (final action in actions) _actionButton(action, onCustomize),
       if (showMore)
         BullShortcut(
-          label: moreLabel,
+          label: ShortcutsLocalizations.of(context).more,
           icon: BullIcons.moreHoriz,
           outlined: true,
           disabled: loading,
@@ -53,29 +53,19 @@ class WalletShortcutsCard extends StatelessWidget {
 class WalletShortcutsMoreSheet extends StatelessWidget {
   const WalletShortcutsMoreSheet({
     super.key,
-    required this.title,
-    required this.editLabel,
-    required this.closeLabel,
     required this.actions,
     this.captions = const [],
-    this.badgeLabel,
     required this.onEdit,
     required this.onClose,
     required this.footer,
   });
 
-  final String title;
-  final String editLabel;
-  final String closeLabel;
   final List<WalletShortcut> actions;
 
   /// What each action does: `captions[i]` describes `actions[i]`; null or
   /// missing shows the name alone.
   final List<String?> captions;
 
-  /// The pill for an action's unread count ("2 new"); without it the count
-  /// alone is shown.
-  final String Function(int count)? badgeLabel;
   final VoidCallback onEdit;
   final VoidCallback onClose;
   final Widget? footer;
@@ -87,9 +77,16 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BullSheetContent(
-    title: title,
-    close: BullSheetCloseAction(tooltip: closeLabel, onPressed: onClose),
-    headerAction: BullTextLink(text: editLabel, bold: true, onTap: onEdit),
+    title: ShortcutsLocalizations.of(context).more,
+    close: BullSheetCloseAction(
+      tooltip: ShortcutsLocalizations.of(context).close,
+      onPressed: onClose,
+    ),
+    headerAction: BullTextLink(
+      text: ShortcutsLocalizations.of(context).edit,
+      bold: true,
+      onTap: onEdit,
+    ),
     body: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +114,7 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
       showChevron: false,
       trailing: count > 0
           ? BullBadge(
-              label: badgeLabel?.call(count) ?? '$count',
+              label: ShortcutsLocalizations.of(context).newCount(count),
               uppercase: true,
               background: context.bull.primary,
               foreground: context.bull.onPrimary,

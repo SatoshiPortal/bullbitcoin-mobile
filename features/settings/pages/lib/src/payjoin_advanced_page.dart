@@ -1,31 +1,33 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-typedef PayjoinThreshold = ({
+import '../generated/l10n/settings_localizations.dart';
+
+typedef _PayjoinThreshold = ({
   String title,
   String description,
-  String value,
   String suffix,
   String? error,
   ValueChanged<String> onChanged,
 });
 
+typedef PayjoinThresholdInput = ({
+  int initial,
+  int min,
+  int max,
+  ValueChanged<int?> onValue,
+});
+
 class PayjoinAdvancedPage extends StatefulWidget {
-  final String title;
-  final String doneLabel;
-  final PayjoinThreshold minimum;
-  final PayjoinThreshold expiry;
-  final String serversTitle;
+  final PayjoinThresholdInput minimumInput;
+  final PayjoinThresholdInput expiryInput;
   final List<String> servers;
   final VoidCallback? onBack;
 
   const PayjoinAdvancedPage({
     super.key,
-    required this.title,
-    required this.doneLabel,
-    required this.minimum,
-    required this.expiry,
-    required this.serversTitle,
+    required this.minimumInput,
+    required this.expiryInput,
     required this.servers,
     this.onBack,
   });
@@ -43,8 +45,12 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
   @override
   void initState() {
     super.initState();
-    _minimumController = TextEditingController(text: widget.minimum.value);
-    _expiryController = TextEditingController(text: widget.expiry.value);
+    _minimumController = TextEditingController(
+      text: widget.minimumInput.initial.toString(),
+    );
+    _expiryController = TextEditingController(
+      text: widget.expiryInput.initial.toString(),
+    );
   }
 
   @override
@@ -57,45 +63,94 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
   }
 
   @override
-  Widget build(BuildContext context) => BullPageShell(
-    title: widget.title,
-    onBack: widget.onBack,
-    scrollable: false,
-    body: BullKeyboardActions(
-      doneText: widget.doneLabel,
-      child: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullListGroup(
-              children: [
-                _threshold(
-                  context,
-                  widget.minimum,
-                  controller: _minimumController,
-                  focusNode: _minimumNode,
-                ),
-                _threshold(
-                  context,
-                  widget.expiry,
-                  controller: _expiryController,
-                  focusNode: _expiryNode,
-                ),
-              ],
-            ),
-            BullSectionHeader(title: widget.serversTitle),
-            BullListGroup(
-              children: [
-                for (final server in widget.servers) _server(context, server),
-              ],
-            ),
-            const Gap(BullSpacing.lg),
-          ],
+  Widget build(BuildContext context) {
+    final copy = SettingsLocalizations.of(context);
+    final minimum = _localizedThreshold(
+      widget.minimumInput,
+      _minimumController,
+      title: copy.settingsPayjoinMinAmountTitle,
+      description: copy.settingsPayjoinMinAmountDescription,
+      suffix: copy.settingsPayjoinSatsUnit,
+      rangeError: copy.settingsPayjoinMinAmountRangeError,
+    );
+    final expiry = _localizedThreshold(
+      widget.expiryInput,
+      _expiryController,
+      title: copy.settingsPayjoinExpireTitle,
+      description: copy.settingsPayjoinExpireMinutesDescription,
+      suffix: copy.settingsPayjoinMinutesUnit,
+      rangeError: copy.settingsPayjoinExpireMinutesRangeError,
+    );
+    return BullPageShell(
+      title: copy.settingsPayjoinAdvancedTitle,
+      onBack: widget.onBack,
+      scrollable: false,
+      body: BullKeyboardActions(
+        doneText: copy.doneButton,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BullListGroup(
+                children: [
+                  _threshold(
+                    context,
+                    minimum,
+                    controller: _minimumController,
+                    focusNode: _minimumNode,
+                  ),
+                  _threshold(
+                    context,
+                    expiry,
+                    controller: _expiryController,
+                    focusNode: _expiryNode,
+                  ),
+                ],
+              ),
+              BullSectionHeader(title: copy.settingsPayjoinServersTitle),
+              BullListGroup(
+                children: [
+                  for (final server in widget.servers) _server(context, server),
+                ],
+              ),
+              const Gap(BullSpacing.lg),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  _PayjoinThreshold _localizedThreshold(
+    PayjoinThresholdInput input,
+    TextEditingController controller, {
+    required String title,
+    required String description,
+    required String suffix,
+    required String Function(int, int) rangeError,
+  }) {
+    int? accepted(String value) {
+      final number = int.tryParse(value);
+      return number != null && number >= input.min && number <= input.max
+          ? number
+          : null;
+    }
+
+    final value = controller.text;
+    return (
+      title: title,
+      description: description,
+      suffix: suffix,
+      error: value.isNotEmpty && accepted(value) == null
+          ? rangeError(input.min, input.max)
+          : null,
+      onChanged: (value) {
+        setState(() {});
+        input.onValue(accepted(value));
+      },
+    );
+  }
 
   /// Prototype `.list.mono > .li.compact`: a read-only host per row.
   Widget _server(BuildContext context, String server) => ConstrainedBox(
@@ -115,10 +170,10 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
   );
 
   /// Prototype `.li`: title and caption on the left, a compact unit field on
-  /// the right, the caller's range error under the caption.
+  /// the right, the range error under the caption.
   Widget _threshold(
     BuildContext context,
-    PayjoinThreshold data, {
+    _PayjoinThreshold data, {
     required TextEditingController controller,
     required FocusNode focusNode,
   }) {
@@ -164,7 +219,7 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
             SizedBox(
               width: BullSizes.inlineField,
               child: BullInputText(
-                value: data.value,
+                value: controller.text,
                 controller: controller,
                 focusNode: focusNode,
                 semanticLabel: data.title,

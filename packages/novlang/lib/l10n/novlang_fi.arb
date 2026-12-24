@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Suurin siirtokulu",
   "swap__autoswapMaxFeeInfoText_apple": "Jos siirron kokonaiskulu ylittää asetetun prosenttiosuuden, automaattinen siirto estetään",
   "swap__coreScreensExternalTransfer_apple": "Ulkoinen siirto",
-  "swap__coreScreensInternalTransfer_apple": "Sisäinen siirto"
+  "swap__coreScreensInternalTransfer_apple": "Sisäinen siirto",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Et voi poistaa lompakkoa, jossa on käynnissä olevia siirtoja."
 }

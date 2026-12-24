@@ -298,5 +298,8 @@
   "settingsHubExchangeOff": "꺼짐",
   "settingsSearchFeeSourceKeywords": "수수료 출처",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "비밀번호 표시",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "비밀번호 숨기기"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "비밀번호 숨기기",
+  "settingsPayjoinDisclaimerTitle": "Payjoin 고지사항",
+  "consolidationRowTransactions": "거래",
+  "backupSettingsMetadataTitle": "메타데이터"
 }

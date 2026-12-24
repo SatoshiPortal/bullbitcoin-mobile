@@ -350,5 +350,12 @@
   "settingsHubExchangeOff": "متوقف",
   "settingsSearchFeeSourceKeywords": "مصدر الرسوم",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "إظهار كلمة المرور",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "إخفاء كلمة المرور"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "إخفاء كلمة المرور",
+  "settingsPayjoinDisclaimerTitle": "إخلاء مسؤولية Payjoin",
+  "okButton": "حسنا",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "المعاملات",
+  "backupSettingsMetadataTitle": "البيانات الوصفية"
 }

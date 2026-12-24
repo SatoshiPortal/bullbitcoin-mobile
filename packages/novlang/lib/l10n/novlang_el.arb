@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Μέγιστο τέλος μεταφοράς",
   "swap__autoswapMaxFeeInfoText_apple": "Εάν το συνολικό τέλος μεταφοράς είναι πάνω από το καθορισμένο ποσοστό, η αυτόματη μεταφορά θα αποκλειστεί",
   "swap__coreScreensExternalTransfer_apple": "Εξωτερική μεταφορά",
-  "swap__coreScreensInternalTransfer_apple": "Εσωτερική μεταφορά"
+  "swap__coreScreensInternalTransfer_apple": "Εσωτερική μεταφορά",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Δεν μπορείτε να διαγράψετε ένα πορτοφόλι με μεταφορές σε εξέλιξη."
 }

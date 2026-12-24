@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Comisión Máxima de Transferencia",
   "swap__autoswapMaxFeeInfoText_apple": "Si la comisión total de transferencia supera el porcentaje establecido, la transferencia automática será bloqueada",
   "swap__coreScreensExternalTransfer_apple": "Transferencia externa",
-  "swap__coreScreensInternalTransfer_apple": "Transferencia interna"
+  "swap__coreScreensInternalTransfer_apple": "Transferencia interna",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "No se puede eliminar una billetera con transferencias en curso."
 }

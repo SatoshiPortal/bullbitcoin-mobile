@@ -174,5 +174,9 @@
   "settingsHubExchangeOff": "გამორთულია",
   "settingsSearchFeeSourceKeywords": "საკომისიოს წყარო",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "პაროლის ჩვენება",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "პაროლის დამალვა"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "პაროლის დამალვა",
+  "settingsPayjoinDisclaimerTitle": "Payjoin-ის გაფრთხილება",
+  "okButton": "კარგი",
+  "consolidationRowTransactions": "ტრანზაქციები",
+  "backupSettingsMetadataTitle": "მეტამონაცემები"
 }

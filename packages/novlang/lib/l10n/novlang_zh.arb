@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "最高转账费用",
   "swap__autoswapMaxFeeInfoText_apple": "如果转账总费用高于设定的百分比，自动转账将被阻止",
   "swap__coreScreensExternalTransfer_apple": "外部转账",
-  "swap__coreScreensInternalTransfer_apple": "内部转账"
+  "swap__coreScreensInternalTransfer_apple": "内部转账",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "您无法删除有进行中转账的钱包。"
 }

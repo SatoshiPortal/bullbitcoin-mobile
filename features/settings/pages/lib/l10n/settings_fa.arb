@@ -354,5 +354,12 @@
   "settingsHubExchangeOff": "خاموش",
   "settingsSearchFeeSourceKeywords": "منبع کارمزد",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "نمایش گذرواژه",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "پنهان کردن گذرواژه"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "پنهان کردن گذرواژه",
+  "settingsPayjoinDisclaimerTitle": "اطلاعیه Payjoin",
+  "okButton": "OK",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "تراکنش‌ها",
+  "backupSettingsMetadataTitle": "فراداده"
 }

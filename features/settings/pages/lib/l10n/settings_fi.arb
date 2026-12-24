@@ -205,5 +205,9 @@
   "settingsHubExchangeOff": "Ei käytössä",
   "settingsSearchFeeSourceKeywords": "kulujen lähde",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Näytä salasana",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Piilota salasana"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Piilota salasana",
+  "settingsPayjoinDisclaimerTitle": "Payjoin-huomautus",
+  "okButton": "OK",
+  "consolidationRowTransactions": "Tapahtumat",
+  "backupSettingsMetadataTitle": "Metatiedot"
 }

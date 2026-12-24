@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "الحد الأقصى لرسوم التحويل",
   "swap__autoswapMaxFeeInfoText_apple": "إذا كان إجمالي رسوم التحويل أعلى من النسبة المحددة، فسيتم حظر التحويل التلقائي",
   "swap__coreScreensExternalTransfer_apple": "تحويل خارجي",
-  "swap__coreScreensInternalTransfer_apple": "تحويل داخلي"
+  "swap__coreScreensInternalTransfer_apple": "تحويل داخلي",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "لا يمكنك حذف محفظة بها تحويلات جارية."
 }

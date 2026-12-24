@@ -224,5 +224,11 @@
   "settingsHubExchangeOff": "Disattivato",
   "settingsSearchFeeSourceKeywords": "fonte delle commissioni",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostra password",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Nascondi password"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Nascondi password",
+  "settingsPayjoinPrivacyGainExplanation": "Il Payjoin aumenta molto la privacy contro l'analisi della blockchain: smentisce il presupposto che tutti gli input di una transazione appartengano alla stessa persona. In cambio c'è un rischio: accettando un Payjoin, riveli uno dei tuoi UTXO alla controparte.",
+  "settingsPayjoinV1DirectoryLeakExplanation": "Se la controparte usa una versione meno recente del Payjoin (v1) invece di quella attuale (v2), lo stesso UTXO può essere rivelato anche alla directory Payjoin, un servizio terzo usato per coordinare il Payjoin.",
+  "settingsPayjoinDisclaimerTitle": "Avviso su Payjoin",
+  "okButton": "OK",
+  "consolidationRowTransactions": "Transazioni",
+  "backupSettingsMetadataTitle": "Metadati"
 }

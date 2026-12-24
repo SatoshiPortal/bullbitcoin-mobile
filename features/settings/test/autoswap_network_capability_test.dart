@@ -1,5 +1,4 @@
 import 'package:settings/testing.dart';
-import 'package:settings/generated/l10n/settings_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 

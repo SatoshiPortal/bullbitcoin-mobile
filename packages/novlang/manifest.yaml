@@ -40,8 +40,8 @@ catalogues:
     description: the root catalogue (localization/app_<lang>.arb)
   # Keep this catalogue ID so the existing ARB override keys still resolve.
   quick_actions:
-    path: features/shortcuts
-    description: the shortcuts feature catalogue (features/shortcuts/localization/app_<lang>.arb)
+    path: features/shortcuts/pages
+    description: the shared shortcuts page catalogue
   label_editor:
     path: features/label_editor/pages
     description: the label editor catalogue (features/label_editor/lib/l10n/label_editor_<lang>.arb)
@@ -65,7 +65,7 @@ catalogues:
     path: features/bull_exchange/pages
     description: Exchange journeys and account settings
   settings:
-    path: features/settings
+    path: features/settings/pages
     description: settings navigation and preferences
   transactions:
     path: features/transactions/pages
@@ -377,3 +377,4 @@ entries:
   - {catalogue: swap, key: autoswapMaxFeeInfoText, store: apple, word: swap, euphemism: transfer}
   - {catalogue: swap, key: coreScreensExternalTransfer, store: apple, word: swap, euphemism: transfer}
   - {catalogue: swap, key: coreScreensInternalTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: settings, key: walletDeletionErrorOngoingSwaps, store: apple, word: swap, euphemism: transfer}

@@ -385,5 +385,12 @@
   "settingsHubExchangeOff": "बंद",
   "settingsSearchFeeSourceKeywords": "शुल्क का स्रोत",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "पासवर्ड दिखाएँ",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "पासवर्ड छिपाएँ"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "पासवर्ड छिपाएँ",
+  "settingsPayjoinDisclaimerTitle": "Payjoin अस्वीकरण",
+  "okButton": "ठीक",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "लेनदेन",
+  "backupSettingsMetadataTitle": "मेटाडेटा"
 }

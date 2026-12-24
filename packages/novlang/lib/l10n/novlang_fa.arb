@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "حداکثر هزینه انتقال",
   "swap__autoswapMaxFeeInfoText_apple": "اگر کل هزینه انتقال بالاتر از درصد تعیین شده باشد، انتقال خودکار مسدود خواهد شد",
   "swap__coreScreensExternalTransfer_apple": "انتقال خارجی",
-  "swap__coreScreensInternalTransfer_apple": "انتقال داخلی"
+  "swap__coreScreensInternalTransfer_apple": "انتقال داخلی",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "شما نمی‌توانید کیف پولی را که انتقال‌های در حال انجام دارد حذف کنید."
 }

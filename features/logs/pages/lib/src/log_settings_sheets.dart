@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../generated/l10n/logs_localizations.dart';
 
 typedef LogsSeverityChoice = ({
   String id,
@@ -14,26 +18,26 @@ Future<void> showLogsSettingsSheet(BuildContext context, Widget content) =>
 
 class LogsFilterContent extends StatelessWidget {
   final List<LogsSeverityChoice> severities;
-  final String dateLabel;
+  final String? dateLabel;
   final VoidCallback onDate;
-  final String clearDateLabel;
+  final String? clearDateLabel;
   final VoidCallback? onClearDate;
   final TextEditingController controller;
   final String query;
   final ValueChanged<String> onQuery;
-  final String searchHint;
+  final String? searchHint;
 
   const LogsFilterContent({
     super.key,
     required this.severities,
-    required this.dateLabel,
+    this.dateLabel,
     required this.onDate,
-    required this.clearDateLabel,
+    this.clearDateLabel,
     required this.onClearDate,
     required this.controller,
     required this.query,
     required this.onQuery,
-    required this.searchHint,
+    this.searchHint,
   });
 
   @override
@@ -66,14 +70,18 @@ class LogsFilterContent extends StatelessWidget {
                 child: BullButton.secondary(
                   size: BullButtonSize.small,
                   width: double.infinity,
-                  label: dateLabel,
+                  label:
+                      dateLabel ??
+                      LogsLocalizations.of(context).logsViewerFilterByDate,
                   onPressed: onDate,
                 ),
               ),
               if (onClearDate case final clear?) ...[
                 const Gap(4),
                 IconButton(
-                  tooltip: clearDateLabel,
+                  tooltip:
+                      clearDateLabel ??
+                      LogsLocalizations.of(context).logsViewerClearFilter,
                   onPressed: clear,
                   icon: Icon(Icons.clear, color: context.bull.primary),
                 ),
@@ -86,7 +94,9 @@ class LogsFilterContent extends StatelessWidget {
             controller: controller,
             value: query,
             onChanged: onQuery,
-            hint: searchHint,
+            hint:
+                searchHint ??
+                LogsLocalizations.of(context).logsViewerSearchHint,
           ),
         ],
       ),
@@ -95,15 +105,15 @@ class LogsFilterContent extends StatelessWidget {
 }
 
 class LogsShareContent extends StatelessWidget {
-  final String shareLabel;
-  final String exportLabel;
+  final String? shareLabel;
+  final String? exportLabel;
   final VoidCallback onShare;
   final VoidCallback onExport;
 
   const LogsShareContent({
     super.key,
-    required this.shareLabel,
-    required this.exportLabel,
+    this.shareLabel,
+    this.exportLabel,
     required this.onShare,
     required this.onExport,
   });
@@ -117,12 +127,15 @@ class LogsShareContent extends StatelessWidget {
       children: [
         BullSettingsEntryItem(
           icon: Icons.share_sharp,
-          title: shareLabel,
+          title:
+              shareLabel ?? LogsLocalizations.of(context).logsShareOptionShare,
           onTap: onShare,
         ),
         BullSettingsEntryItem(
           icon: Icons.file_download_outlined,
-          title: exportLabel,
+          title:
+              exportLabel ??
+              LogsLocalizations.of(context).logsShareOptionExport,
           onTap: onExport,
         ),
       ],
@@ -131,19 +144,19 @@ class LogsShareContent extends StatelessWidget {
 }
 
 class LogsDeleteContent extends StatelessWidget {
-  final String title;
-  final String message;
-  final String deleteLabel;
-  final String cancelLabel;
+  final String? title;
+  final String? message;
+  final String? deleteLabel;
+  final String? cancelLabel;
   final VoidCallback onDelete;
   final VoidCallback onCancel;
 
   const LogsDeleteContent({
     super.key,
-    required this.title,
-    required this.message,
-    required this.deleteLabel,
-    required this.cancelLabel,
+    this.title,
+    this.message,
+    this.deleteLabel,
+    this.cancelLabel,
     required this.onDelete,
     required this.onCancel,
   });
@@ -160,14 +173,15 @@ class LogsDeleteContent extends StatelessWidget {
         children: [
           const Gap(16),
           Text(
-            title,
+            title ?? LogsLocalizations.of(context).logsViewerDeleteTitle,
             style: context.bullType.subtitle
                 .copyWith(fontWeight: FontWeight.w500)
                 .copyWith(color: context.bull.onSurface),
           ),
           const Gap(16),
           Text(
-            message,
+            message ??
+                LogsLocalizations.of(context).logsViewerDeleteConfirmation,
             style: context.bullType.body.copyWith(
               color: context.bull.onSurface,
             ),
@@ -179,12 +193,16 @@ class LogsDeleteContent extends StatelessWidget {
               BullButton.primary(
                 size: BullButtonSize.small,
                 onPressed: onDelete,
-                label: deleteLabel,
+                label:
+                    deleteLabel ??
+                    LogsLocalizations.of(context).logsViewerDeleteButton,
               ),
               BullButton.secondary(
                 size: BullButtonSize.small,
                 onPressed: onCancel,
-                label: cancelLabel,
+                label:
+                    cancelLabel ??
+                    LogsLocalizations.of(context).logsViewerCancelButton,
               ),
             ],
           ),
@@ -195,3 +213,61 @@ class LogsDeleteContent extends StatelessWidget {
 }
 
 const logsSearchDebounceDuration = Duration(milliseconds: 120);
+
+/// Keeps the query draft and debounce inside the shared filter sheet. The host
+/// supplies the search operation and continues to own applied filter state.
+class DebouncedLogsFilterContent extends StatefulWidget {
+  final List<LogsSeverityChoice> severities;
+  final String? dateLabel;
+  final VoidCallback onDate;
+  final VoidCallback? onClearDate;
+  final String initialQuery;
+  final ValueChanged<String> onQuery;
+
+  const DebouncedLogsFilterContent({
+    super.key,
+    required this.severities,
+    this.dateLabel,
+    required this.onDate,
+    this.onClearDate,
+    this.initialQuery = '',
+    required this.onQuery,
+  });
+
+  @override
+  State<DebouncedLogsFilterContent> createState() =>
+      _DebouncedLogsFilterContentState();
+}
+
+class _DebouncedLogsFilterContentState
+    extends State<DebouncedLogsFilterContent> {
+  late final _query = TextEditingController(text: widget.initialQuery);
+  Timer? _pending;
+
+  @override
+  void dispose() {
+    final pending = _pending;
+    final flush = pending?.isActive ?? false;
+    pending?.cancel();
+    if (flush) widget.onQuery(_query.text);
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LogsFilterContent(
+    severities: widget.severities,
+    dateLabel: widget.dateLabel,
+    onDate: widget.onDate,
+    onClearDate: widget.onClearDate,
+    controller: _query,
+    query: _query.text,
+    onQuery: (value) {
+      _pending?.cancel();
+      _pending = Timer(logsSearchDebounceDuration, () {
+        _pending = null;
+        widget.onQuery(value);
+      });
+    },
+  );
+}

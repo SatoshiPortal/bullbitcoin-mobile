@@ -3,14 +3,23 @@ import 'dart:io';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:logs_pages/logs_pages.dart'
-    show LogLine, LogSettingsPage, LogsFilterButton, LogsList, LogsLoadProgress;
+    show
+        LogLine,
+        LogSettingsPage,
+        LogsFilterButton,
+        LogsList,
+        LogsLoadProgress,
+        LogsLocalizations;
 import 'package:network_pages/network_pages.dart'
     show
         ElectrumServerListContent,
         MempoolServerListContent,
         NetworkAddServerButton,
+        NetworkChain,
+        NetworkLocalizations,
         NetworkServerBody,
         NetworkServerBottomBar,
+        NetworkServerFamily,
         NetworkServerStatus,
         NetworkServerTile,
         NetworkSettingsPage,
@@ -19,18 +28,19 @@ import 'package:network_pages/network_pages.dart'
         ServiceStatusRow,
         TorProxySheet,
         TorSettingsContent,
-        TorSettingsPage;
+        TorSettingsPage,
+        TorTransportChoice;
 import 'package:settings_pages/settings_pages.dart'
     show
         BackgroundPermissionsSection,
         PayjoinAdvancedPage,
         PayjoinDisclaimerContent,
         PayjoinSettingsPage,
-        PayjoinThreshold,
         PermissionsPage,
+        SettingsLocalizations,
         SettingsSearchPage;
 import 'package:shortcuts_pages/shortcuts_pages.dart'
-    show ShortcutsSettingsPage;
+    show ShortcutsLocalizations, ShortcutsSettingsPage;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +54,14 @@ import 'package:material_ui/material_ui.dart'
         TextField,
         TextScaler,
         ThemeData;
+
+const _delegates = [
+  ...bullUiLocalizationsDelegates,
+  NetworkLocalizations.delegate,
+  SettingsLocalizations.delegate,
+  LogsLocalizations.delegate,
+  ShortcutsLocalizations.delegate,
+];
 
 void _settingsTest(String description, WidgetTesterCallback body) {
   testWidgets(description, (tester) async {
@@ -62,7 +80,7 @@ Future<void> _pump(WidgetTester tester, Widget view) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: bullUiLocalizationsDelegates,
+      localizationsDelegates: _delegates,
       theme: ThemeData(
         extensions: testBullExtensions,
         textTheme: testBullTypography.toTextTheme(),
@@ -232,39 +250,38 @@ void main() {
     expect((next, advanced), (false, true));
   });
 
-  _settingsTest('advanced Payjoin keeps both named fields and caller errors', (
+  _settingsTest('advanced Payjoin keeps named fields and range errors', (
     tester,
   ) async {
-    PayjoinThreshold threshold(String name, String? error) => (
-      title: name,
-      description: '$name description',
-      value: '10',
-      suffix: 'sats',
-      error: error,
-      onChanged: (_) {},
-    );
+    final expiryValues = <int?>[];
     await _pump(
       tester,
       PayjoinAdvancedPage(
-        title: 'Advanced Payjoin Settings',
-        doneLabel: 'Done',
-        minimum: threshold('Minimum amount', null),
-        expiry: threshold('Session expiry', 'Must be between 1 and 60 minutes'),
-        serversTitle: 'Servers',
+        minimumInput: (initial: 10, min: 1, max: 100, onValue: (_) {}),
+        expiryInput: (initial: 10, min: 1, max: 60, onValue: expiryValues.add),
         servers: const ['https://relay.example'],
       ),
     );
     expect(find.bySemanticsLabel('Minimum amount'), findsOneWidget);
     expect(find.bySemanticsLabel('Session expiry'), findsOneWidget);
-    expect(find.text('Must be between 1 and 60 minutes'), findsOneWidget);
     expect(find.text('https://relay.example'), findsOneWidget);
     // Field Manual chrome: the shared top bar, and each threshold as one row
     // with its field beside the title.
     expect(find.byType(BullTopBar), findsOneWidget);
     final field = tester.getRect(find.byType(TextField).first);
-    final caption = tester.getRect(find.text('Minimum amount description'));
+    final caption = tester.getRect(
+      find.text('Below this, payments are received normally'),
+    );
     expect(field.left, greaterThan(caption.right));
     expect(field.center.dy, inInclusiveRange(caption.top - 40, caption.bottom));
+    final expiry = find.byType(TextField).last;
+    await tester.enterText(expiry, '61');
+    await tester.pump();
+    expect(find.text('Must be between 1 and 60 minutes'), findsOneWidget);
+    await tester.enterText(expiry, '20');
+    await tester.pump();
+    expect(find.text('Must be between 1 and 60 minutes'), findsNothing);
+    expect(expiryValues, [null, 20]);
   });
 
   _settingsTest('Payjoin disclaimer heads the sheet with Cancel and OK', (
@@ -333,24 +350,23 @@ void main() {
     await _pump(
       tester,
       TorSettingsPage(
-        title: 'Tor Settings',
         onBack: () {},
         panel: TorSettingsContent(
-          connectionTitle: 'Connection',
           status: const Text('Ready'),
-          settingsTitle: 'Settings',
-          proxy: (
-            title: 'External proxy (Orbot)',
-            subtitle: null,
-            onTap: () => opened = true,
-          ),
-          routingNote: 'Built-in routing',
+          external: false,
+          port: 9050,
+          mode: TorTransportChoice.automatic,
+          onEditProxy: () => opened = true,
+          onPickTransport: () {},
         ),
       ),
     );
     expect(find.bySemanticsLabel('Ready'), findsOneWidget);
-    expect(find.bySemanticsLabel('External proxy (Orbot)'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('External proxy (Orbot)'));
+    final proxy = find.bySemanticsLabel(
+      RegExp(r'^External proxy \(Orbot\)\s+Not selected · Port: 9050$'),
+    );
+    expect(proxy, findsOneWidget);
+    await tester.tap(proxy);
     expect(opened, isTrue);
   });
 
@@ -361,10 +377,7 @@ void main() {
     await _pump(
       tester,
       LogSettingsPage(
-        title: 'Logs',
         progress: const SizedBox(height: 3),
-        deleteLabel: 'Delete',
-        shareLabel: 'Share',
         filter: LogsFilterButton(
           label: 'Filter logs',
           active: false,
@@ -402,11 +415,6 @@ void main() {
     Future<void> pump({required bool saving}) async => _pump(
       tester,
       ShortcutsSettingsPage(
-        title: 'Shortcuts',
-        loadingLabel: 'Loading',
-        savingLabel: 'Saving…',
-        resetLabel: 'Restore defaults',
-        closeLabel: 'Close',
         saving: saving,
         editor: const Text('On Home'),
         onClose: () => closed = true,
@@ -447,11 +455,6 @@ void main() {
             onPressed: () => ShortcutsSettingsPage.show<void>(
               context: context,
               child: ShortcutsSettingsPage(
-                title: 'Shortcuts',
-                loadingLabel: 'Loading',
-                savingLabel: 'Saving…',
-                resetLabel: 'Restore defaults',
-                closeLabel: 'Close',
                 saving: false,
                 editor: const Text('On Home'),
                 onClose: () => Navigator.pop(context),
@@ -483,7 +486,7 @@ void main() {
 
         Future<void> pumpThemed(Widget view) => tester.pumpWidget(
           MaterialApp(
-            localizationsDelegates: bullUiLocalizationsDelegates,
+            localizationsDelegates: _delegates,
             theme: AppTheme.themeData(themeType),
             home: view,
           ),
@@ -518,47 +521,35 @@ void main() {
         var added = false;
         var advanced = false;
         await pumpThemed(
-          NetworkSettingsPage(
-            title: 'Electrum Server',
+          NetworkSettingsPage.electrum(
             busy: false,
+            onBack: null,
             bottom: NetworkServerBottomBar(
               button: NetworkAddServerButton(
-                label: 'Add Custom Server',
-                semanticLabel: 'Add Custom Server',
+                family: NetworkServerFamily.electrum,
                 onPressed: () => added = true,
               ),
             ),
             body: NetworkServerBody(
               onRefresh: () async {},
-              chains: const {'Bitcoin', 'Liquid'},
-              selectedChain: 'Bitcoin',
+              selectedChain: NetworkChain.bitcoin,
               onChainSelected: (_) {},
-              advancedLabel: 'Advanced Options',
               onAdvanced: () => advanced = true,
               children: [
                 ElectrumServerListContent(
-                  inUseTitle: 'In use',
-                  intro: 'Your wallet syncs through these servers.',
-                  defaultsTitle: 'Default Servers',
-                  customTitle: 'Custom Servers',
-                  defaultsNotice: 'Custom servers override defaults',
-                  reorderLabel: 'Drag to reorder',
                   onReorder: (_, _) {},
                   custom: const [],
                   defaults: const [
                     NetworkServerTile(
                       server: (
-                        title: 'ssl://electrum.example:50002',
+                        host: 'electrum.example:50002',
+                        family: NetworkServerFamily.electrum,
                         status: NetworkServerStatus.online,
-                        statusLabel: 'Online',
                         encrypted: true,
-                        badgeLabel: 'Encrypted',
-                        originLabel: 'Default',
+                        isDefault: true,
                         showDragHandle: false,
                         disabled: false,
-                        disabledLabel: 'Not used',
                         onDelete: null,
-                        deleteTooltip: null,
                       ),
                     ),
                   ],
@@ -570,7 +561,7 @@ void main() {
         expect(find.text('IN USE'), findsOneWidget);
         expect(find.text('Default Servers'), findsNothing);
         expect(
-          find.text('Your wallet syncs through these servers.'),
+          find.textContaining('Your wallet syncs through these servers.'),
           findsOneWidget,
         );
         await tester.tap(find.bySemanticsLabel('Add Custom Server'));
@@ -580,17 +571,9 @@ void main() {
         await pumpThemed(
           BullScaffold(
             body: TorProxySheet(
-              title: 'External proxy (Orbot)',
-              embeddedLabel: 'Embedded Tor',
-              externalLabel: 'Orbot',
-              portTitle: 'SOCKS5 port',
-              portSubtitle: '9050',
+              port: 9050,
               onEditPort: () {},
-              helpTitle: 'Help',
-              learnAboutOrbotLabel: 'Learn about Orbot',
               onLearnAboutOrbot: () {},
-              orbotVpnNote: 'Orbot VPN mode is not required.',
-              saveLabel: 'Save',
               initialExternal: false,
               onSave: (_) {},
             ),
@@ -599,14 +582,14 @@ void main() {
         expect(find.text('Embedded Tor'), findsOneWidget);
         expect(find.text('Orbot'), findsOneWidget);
         expect(find.text('Learn about Orbot'), findsOneWidget);
-        expect(find.text('Orbot VPN mode is not required.'), findsOneWidget);
+        expect(
+          find.text('Orbot’s VPN mode can route all app traffic through Tor.'),
+          findsOneWidget,
+        );
 
         await pumpThemed(
           LogSettingsPage(
-            title: 'Logs',
             progress: const LogsLoadProgress(loading: false),
-            deleteLabel: 'Delete',
-            shareLabel: 'Share',
             filter: LogsFilterButton(
               label: 'Filter logs',
               active: false,
@@ -651,7 +634,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: _delegates,
           theme: AppTheme.themeData(AppThemeType.light),
           home: Builder(
             builder: (context) => MediaQuery(
@@ -699,20 +682,13 @@ void main() {
   ) async {
     await _pump(
       tester,
-      const NetworkSettingsPage(
-        title: 'Mempool Server',
-        body: MempoolServerListContent(
-          inUseTitle: 'In use',
-          intro: 'Used for fee estimates.',
-          defaultTitle: 'Default Server',
-          defaultServer: null,
-          customTitle: 'Custom Server',
-          customServer: null,
-        ),
+      const NetworkSettingsPage.mempool(
+        busy: false,
+        onBack: null,
+        body: MempoolServerListContent(defaultServer: null, customServer: null),
         bottom: NetworkServerBottomBar(
           button: NetworkAddServerButton(
-            label: 'Add Custom Server',
-            semanticLabel: 'Add Custom Server',
+            family: NetworkServerFamily.mempool,
             enabled: false,
             onPressed: null,
           ),
@@ -739,7 +715,7 @@ void main() {
     (tester) async {
       String selected = 'sats';
       Widget buildRow({required double textScale}) => MaterialApp(
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: _delegates,
         theme: AppTheme.themeData(AppThemeType.light),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

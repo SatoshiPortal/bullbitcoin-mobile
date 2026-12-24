@@ -174,5 +174,9 @@
   "settingsHubExchangeOff": "Անջատված",
   "settingsSearchFeeSourceKeywords": "միջնորդավճարի աղբյուր",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Ցուցադրել գաղտնաբառը",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Թաքցնել գաղտնաբառը"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Թաքցնել գաղտնաբառը",
+  "settingsPayjoinDisclaimerTitle": "Payjoin-ի նախազգուշացում",
+  "okButton": "Լավ",
+  "consolidationRowTransactions": "Գործարքներ",
+  "backupSettingsMetadataTitle": "Մետատվյալներ"
 }

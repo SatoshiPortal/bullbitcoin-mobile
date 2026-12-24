@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Frais de Transfert Maximum",
   "swap__autoswapMaxFeeInfoText_apple": "Si les frais de transfert totaux dépassent le pourcentage défini, le transfert automatique sera bloqué",
   "swap__coreScreensExternalTransfer_apple": "Transfert externe",
-  "swap__coreScreensInternalTransfer_apple": "Transfert interne"
+  "swap__coreScreensInternalTransfer_apple": "Transfert interne",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Vous ne pouvez pas supprimer un portefeuille avec des transferts en cours."
 }

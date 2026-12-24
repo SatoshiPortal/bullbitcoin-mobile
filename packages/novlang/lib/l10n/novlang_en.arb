@@ -1233,5 +1233,9 @@
   "swap__coreScreensInternalTransfer_apple": "Internal Transfer",
   "@swap__coreScreensInternalTransfer_apple": {
     "description": "Apple (App Store) wording for the root catalogue key coreScreensInternalTransfer."
+  },
+  "settings__walletDeletionErrorOngoingSwaps_apple": "You cannot delete a wallet with ongoing transfers.",
+  "@settings__walletDeletionErrorOngoingSwaps_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key walletDeletionErrorOngoingSwaps."
   }
 }

@@ -2,8 +2,10 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/frames/pages/settings_state_fixture.dart';
 import 'package:settings_pages/settings_pages.dart'
     show
+        SettingsLocalizations,
         BackgroundPermissionsSection,
         PermissionConsentRow,
         PermissionsPage,
@@ -11,71 +13,43 @@ import 'package:settings_pages/settings_pages.dart'
         showRestartRequiredDialog,
         showSettingsFeedback;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Icons, StateSetter, StatefulBuilder;
+import 'package:material_ui/material_ui.dart' show Icons;
 
-class SettingsPermissionsFrame extends StatefulWidget {
+class SettingsPermissionsFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SettingsPermissionsFrame({required this.entry, super.key});
 
-  @override
-  State<SettingsPermissionsFrame> createState() =>
-      _SettingsPermissionsFrameState();
-}
-
-class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
-  static const _restart = 'Close and reopen the app to apply this change.';
-  bool statistics = false;
-  bool reports = false;
-  bool background = true;
-  bool notifications = false;
-
   Future<void> _setReports(
     BuildContext context,
-    StateSetter updatePage,
+    ValueChanged<bool> updateReports,
     bool value,
   ) async {
+    final copy = SettingsLocalizations.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
     if (value) {
       final accepted = await showErrorReportingConsent(
         context,
-        title: 'Error Reporting Program',
-        paragraphs: const [
-          (
-            text: 'Help us improve Bull by contributing to our error reporting program.',
-            emphasized: false,
-          ),
-          (
-            text: 'Bull Bitcoin sends minimized error reports containing app version, device and operating-system metadata, and a random installation identifier when something breaks. Wallet and transaction payloads are removed. The app may also send diagnostic logs.',
-            emphasized: true,
-          ),
-          (
-            text: 'This lets us see how many users each bug affects and prioritize fixes accordingly, without it, we have no way to measure impact.',
-            emphasized: false,
-          ),
-          (
-            text: "Reports go only to Bull's server, never to third parties.",
-            emphasized: false,
-          ),
-          (
-            text:
-                'Bull Bitcoin is open source, so you can verify what is sent.',
-            emphasized: true,
-          ),
+        title: copy.errorReportingProgramTitle,
+        paragraphs: [
+          (text: copy.errorReportingProgramDescriptionP1, emphasized: false),
+          (text: copy.errorReportingProgramDescriptionP2, emphasized: true),
+          (text: copy.errorReportingProgramDescriptionP3, emphasized: false),
+          (text: copy.errorReportingProgramDescriptionP4, emphasized: false),
+          (text: copy.errorReportingProgramDescriptionP5, emphasized: true),
         ],
-        cancelLabel: 'Cancel',
-        acceptLabel: 'Accept',
+        cancelLabel: copy.walletDeletionConfirmationCancelButton,
+        acceptLabel: copy.errorReportingAcceptButton,
       );
-      if (accepted != true || !mounted || !navigator.mounted) return;
+      if (accepted != true || !navigator.mounted) return;
     }
     if (!context.mounted) return;
-    updatePage(() => reports = value);
+    updateReports(value);
     await showRestartRequiredDialog(
       navigator.context,
-      title: 'Restart required',
-      message: _restart,
-      closeLabel: 'Close the app',
+      title: copy.networkRestartDialogTitle,
+      message: copy.errorReportingRestartSnackbar,
+      closeLabel: copy.networkRestartDialogAction,
       onClose: navigator.pop,
     );
   }
@@ -87,47 +61,62 @@ class _SettingsPermissionsFrameState extends State<SettingsPermissionsFrame> {
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) => PermissionsPage(
-        title: 'Permissions',
+    entry: entry,
+    builder: (context) {
+      final copy = SettingsLocalizations.of(context);
+      final state = SettingsStateFixture.read(context, entry.id);
+      final notifications = state['notifications'] == 'on';
+      void select(String key, bool value) => SettingsStateFixture.select(
+        context,
+        entry.id,
+        state,
+        {key: SettingsStateFixture.flag(value)},
+      );
+      return PermissionsPage(
+        title: copy.permissionsTitle,
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         consents: [
           PermissionConsentRow(
             icon: Icons.bar_chart,
-            title: 'Share usage statistics',
-            subtitle: 'A daily signal that counts active users.',
-            value: statistics,
+            title: copy.statisticsConsentTitle,
+            subtitle: copy.statisticsConsentDescription,
+            value: state['statistics'] == 'on',
             onChanged: (value) {
-              setPageState(() => statistics = value);
-              showSettingsFeedback(context, message: _restart);
+              select('statistics', value);
+              showSettingsFeedback(
+                context,
+                message: copy.errorReportingRestartSnackbar,
+              );
             },
           ),
           PermissionConsentRow(
             icon: Icons.bug_report_outlined,
-            title: 'Send error reports',
-            subtitle: 'Send anonymized error reports and diagnostic logs to help fix issues.',
-            value: reports,
-            onChanged: (value) => _setReports(context, setPageState, value),
+            title: copy.errorReportingConsentTitle,
+            subtitle: copy.errorReportingConsentDescription,
+            value: state['reports'] == 'on',
+            onChanged: (value) => _setReports(
+              context,
+              (value) => select('reports', value),
+              value,
+            ),
           ),
         ],
         backgroundTasks: BackgroundPermissionsSection(
-          backgroundTitle: 'Background Tasks',
-          notificationsTitle: 'Notifications',
-          enabled: background,
+          backgroundTitle: copy.backgroundTasksTitle,
+          notificationsTitle: copy.notificationsTitle,
+          enabled: state['background'] == 'on',
           allowed: notifications,
           blockedMessage: notifications
               ? null
-              : 'Notifications are blocked in system settings.',
-          openSettingsLabel: 'Open system settings',
-          onBackgroundChanged: (value) =>
-              setPageState(() => background = value),
+              : copy.notificationsBlockedMessage,
+          openSettingsLabel: copy.openSystemSettings,
+          onBackgroundChanged: (value) => select('background', value),
           onNotificationsChanged: (value) => value
-              ? setPageState(() => notifications = true)
+              ? select('notifications', true)
               : _openSystemSettings(context),
           onOpenSettings: () => _openSystemSettings(context),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

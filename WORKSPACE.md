@@ -455,6 +455,7 @@ flowchart TD
   pkg_wallet_import --> pkg_scanning_pages
   pkg_wallet_import --> pkg_wallet_import_pages
   pkg_wizard --> pkg_exchange_pages
+  pkg_wizard --> pkg_settings_pages
 ```
 
 ## Features → packages

@@ -342,5 +342,12 @@
   "settingsHubExchangeOff": "ปิด",
   "settingsSearchFeeSourceKeywords": "แหล่งข้อมูลค่าธรรมเนียม",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "แสดงรหัสผ่าน",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "ซ่อนรหัสผ่าน"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "ซ่อนรหัสผ่าน",
+  "settingsPayjoinDisclaimerTitle": "ข้อควรทราบเกี่ยวกับ Payjoin",
+  "okButton": "ตกลง",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "consolidationRowTransactions": "ธุรกรรม",
+  "backupSettingsMetadataTitle": "ข้อมูลกำกับ"
 }

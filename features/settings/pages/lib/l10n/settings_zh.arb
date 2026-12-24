@@ -200,5 +200,9 @@
   "settingsHubExchangeOff": "已关闭",
   "settingsSearchFeeSourceKeywords": "手续费来源",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "显示密码",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "隐藏密码"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "隐藏密码",
+  "settingsPayjoinDisclaimerTitle": "Payjoin 说明",
+  "okButton": "OK",
+  "consolidationRowTransactions": "交易",
+  "backupSettingsMetadataTitle": "元数据"
 }

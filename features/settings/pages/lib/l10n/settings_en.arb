@@ -848,5 +848,33 @@
   "exchangeTestnetBasicAuthHidePasswordTooltip": "Hide password",
   "@exchangeTestnetBasicAuthHidePasswordTooltip": {
     "description": "Tooltip for the button that hides the password in the testnet exchange credentials dialog"
+  },
+  "settingsPayjoinPrivacyGainExplanation": "Payjoin is a major privacy gain against blockchain analysis: it breaks the assumption that every input in a transaction belongs to the same person. The trade-off is a risk: accepting a payjoin reveals one of your UTXOs to your counterparty.",
+  "@settingsPayjoinPrivacyGainExplanation": {
+    "description": "First disclosure paragraph on the payjoin settings screen: the privacy benefit and the UTXO-exposure risk it trades against"
+  },
+  "settingsPayjoinV1DirectoryLeakExplanation": "If your counterparty uses an older payjoin version (v1) rather than the current one (v2), that same UTXO may also be revealed to the payjoin directory — a third-party relay used to coordinate the payjoin.",
+  "@settingsPayjoinV1DirectoryLeakExplanation": {
+    "description": "Second disclosure paragraph on the payjoin settings screen: a v1 (non-v2) counterparty leaks the same UTXO to the payjoin directory"
+  },
+  "settingsPayjoinDisclaimerTitle": "Payjoin disclaimer",
+  "@settingsPayjoinDisclaimerTitle": {
+    "description": "Title of the one-time payjoin disclaimer pop-up (also reachable from the payjoin settings screen)."
+  },
+  "okButton": "OK",
+  "@okButton": {
+    "description": "Button to dismiss coming soon message"
+  },
+  "swapSettingsTitle": "Swaps",
+  "@swapSettingsTitle": {
+    "description": "Title of the swap settings page and its row in wallet settings"
+  },
+  "consolidationRowTransactions": "Transactions",
+  "@consolidationRowTransactions": {
+    "description": "Row label for the number of transactions the consolidation will take"
+  },
+  "backupSettingsMetadataTitle": "Metadata",
+  "@backupSettingsMetadataTitle": {
+    "description": "Title of the encrypted metadata backup row"
   }
 }

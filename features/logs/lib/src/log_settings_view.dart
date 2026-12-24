@@ -1,6 +1,4 @@
-import 'package:bull_logs/generated/l10n/logs_localizations.dart';
-import 'package:logs_pages/logs_pages.dart'
-    show LogSettingsPage, LogsFilterButton, LogsLoadProgress;
+import 'package:logs_pages/logs_pages.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/share_logs_bottom_sheet.dart';
 import 'package:bull_logs/src/presentation/logs_cubit.dart';
@@ -27,12 +25,12 @@ final class _LogSettingsView extends StatelessWidget {
     onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
         ? () => Navigator.maybePop(context)
         : null,
-    title: LogsLocalizations.of(context).logSettingsLogsTitle,
+
     progress: BlocSelector<LogsCubit, LogsState, bool>(
       selector: (state) => state.status == LogsStatus.loading,
       builder: (context, loading) => LogsLoadProgress(loading: loading),
     ),
-    deleteLabel: LogsLocalizations.of(context).logsViewerDeleteButton,
+
     onDelete: () => showConfirmDeleteLogsBottomSheet(context),
     filter: BlocBuilder<LogsCubit, LogsState>(
       buildWhen: (previous, current) =>
@@ -41,7 +39,6 @@ final class _LogSettingsView extends StatelessWidget {
           previous.startDate != current.startDate ||
           previous.endDate != current.endDate,
       builder: (context, state) => LogsFilterButton(
-        label: LogsLocalizations.of(context).logsViewerFilter,
         active:
             state.query.isNotEmpty ||
             state.severities.isNotEmpty ||
@@ -50,7 +47,7 @@ final class _LogSettingsView extends StatelessWidget {
         onPressed: () => showLogsFilterSheet(context),
       ),
     ),
-    shareLabel: LogsLocalizations.of(context).logsViewerShareButton,
+
     onShare: () => _showShareSheet(context),
     viewer: const LogsViewerWidget(),
   );

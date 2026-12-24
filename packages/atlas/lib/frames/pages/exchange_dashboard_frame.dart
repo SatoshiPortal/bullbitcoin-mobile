@@ -46,7 +46,6 @@ class ExchangeDashboardFrame extends StatelessWidget {
                   onPressed: () {},
                 ),
             ],
-            moreLabel: 'More',
             showMore: true,
             loading: false,
             moreBadgeCount: 0,

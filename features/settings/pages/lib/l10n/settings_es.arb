@@ -238,5 +238,12 @@
   "settingsHubExchangeOff": "Desactivado",
   "settingsSearchFeeSourceKeywords": "fuente de comisiones|Fuente de comisiones de Bitcoin",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Mostrar contraseña",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar contraseña"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Ocultar contraseña",
+  "settingsPayjoinPrivacyGainExplanation": "Payjoin supone una gran mejora de privacidad frente al análisis de la blockchain: rompe la suposición de que todas las entradas de una transacción pertenecen a la misma persona. A cambio, conlleva un riesgo: aceptar un payjoin revela uno de tus UTXO a tu contraparte.",
+  "settingsPayjoinV1DirectoryLeakExplanation": "Si tu contraparte usa una versión antigua de payjoin (v1) en lugar de la actual (v2), ese mismo UTXO también puede quedar expuesto al directorio de payjoin, un relé de terceros que se usa para coordinar el payjoin.",
+  "settingsPayjoinDisclaimerTitle": "Aviso sobre Payjoin",
+  "okButton": "Aceptar",
+  "swapSettingsTitle": "Intercambios",
+  "consolidationRowTransactions": "Transacciones",
+  "backupSettingsMetadataTitle": "Metadatos"
 }

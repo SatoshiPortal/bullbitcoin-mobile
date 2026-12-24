@@ -55,7 +55,7 @@ void main() {
 
       await tap('App');
       expect(location(), AtlasLink.locationOf('settings-app'));
-      await tap('Security PIN');
+      await tap('PIN');
       expect(find.byType(PinSettingsPage), findsOneWidget);
       expect(location(), '/settings/pin-code');
       expect(

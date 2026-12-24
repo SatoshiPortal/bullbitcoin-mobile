@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Phí chuyển khoản tối đa",
   "swap__autoswapMaxFeeInfoText_apple": "Nếu tổng phí chuyển khoản vượt quá phần trăm đã đặt, chuyển tiền tự động sẽ bị chặn",
   "swap__coreScreensExternalTransfer_apple": "Chuyển khoản ra ngoài",
-  "swap__coreScreensInternalTransfer_apple": "Chuyển khoản nội bộ"
+  "swap__coreScreensInternalTransfer_apple": "Chuyển khoản nội bộ",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Bạn không thể xóa ví đang có khoản chuyển đang thực hiện."
 }

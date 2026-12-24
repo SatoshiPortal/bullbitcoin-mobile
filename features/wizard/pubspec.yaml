@@ -30,6 +30,7 @@ dependencies:
   preferences:
   primitives:
   settings:
+  settings_pages:
   shared_preferences: ^2.3.0
 
 dev_dependencies:

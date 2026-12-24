@@ -194,5 +194,11 @@
   "settingsHubExchangeOff": "Aus",
   "settingsSearchFeeSourceKeywords": "Gebührenquelle",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Passwort anzeigen",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Passwort verbergen"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Passwort verbergen",
+  "settingsPayjoinPrivacyGainExplanation": "Payjoin bietet einen erheblichen Schutz vor Blockchain-Analysen: Es widerlegt die Annahme, dass alle Eingänge einer Transaktion derselben Person gehören. Der Nachteil ist ein Datenschutzrisiko: Wenn du einen Payjoin annimmst, wird einer deiner UTXOs gegenüber der Gegenpartei offengelegt.",
+  "settingsPayjoinV1DirectoryLeakExplanation": "Wenn deine Gegenpartei eine ältere Payjoin-Version (v1) statt der aktuellen Version (v2) verwendet, kann derselbe UTXO auch gegenüber dem Payjoin-Verzeichnis offengelegt werden – einem Drittanbieter-Relay zur Koordination des Payjoins.",
+  "settingsPayjoinDisclaimerTitle": "Payjoin-Hinweis",
+  "okButton": "OK",
+  "consolidationRowTransactions": "Transaktionen",
+  "backupSettingsMetadataTitle": "Metadaten"
 }

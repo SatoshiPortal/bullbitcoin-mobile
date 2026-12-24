@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Max. poplatek za převod",
   "swap__autoswapMaxFeeInfoText_apple": "Pokud celkový poplatek za převod překročí nastavené procento, automatický převod bude zablokován",
   "swap__coreScreensExternalTransfer_apple": "Externí převod",
-  "swap__coreScreensInternalTransfer_apple": "Interní převod"
+  "swap__coreScreensInternalTransfer_apple": "Interní převod",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Nemůžete smazat peněženku s probíhajícími převody."
 }

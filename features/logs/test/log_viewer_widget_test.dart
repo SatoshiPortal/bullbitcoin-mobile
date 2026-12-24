@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:logs_pages/logs_pages.dart' show LogLine, LogsList;
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
 import 'package:bull_logs/src/domain/repositories/logs_repository.dart';
@@ -13,7 +12,7 @@ import 'package:bull_logs/src/presentation/logs_cubit.dart';
 import 'package:bull_logs/src/presentation/logs_state.dart';
 import 'package:bull_logs/src/log_settings_view.dart';
 import 'package:bull_logs/src/log_viewer_widget.dart';
-import 'package:bull_logs/generated/l10n/logs_localizations.dart';
+import 'package:logs_pages/logs_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';

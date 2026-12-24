@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Макс. комісія переказу",
   "swap__autoswapMaxFeeInfoText_apple": "Якщо загальна комісія переказу перевищує встановлений відсоток, автопереказ буде заблоковано",
   "swap__coreScreensExternalTransfer_apple": "Зовнішній переказ",
-  "swap__coreScreensInternalTransfer_apple": "Внутрішній переказ"
+  "swap__coreScreensInternalTransfer_apple": "Внутрішній переказ",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Не можна видалити гаманець із поточними переказами."
 }

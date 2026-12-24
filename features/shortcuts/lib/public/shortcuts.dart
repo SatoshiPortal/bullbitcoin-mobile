@@ -11,4 +11,4 @@ export '../src/shortcuts_customization_view.dart';
 
 export 'package:primitives/primitives.dart' show Result, Ok, Err;
 
-export '../generated/l10n/shortcuts_localizations.dart';
+export 'package:shortcuts_pages/shortcuts_pages.dart';

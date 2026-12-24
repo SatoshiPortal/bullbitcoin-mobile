@@ -125,6 +125,8 @@ dependencies:
   label_editor_pages: any
   overview_pages: any
   signers_pages: any
+  shortcuts_pages: any
+  settings_pages: any
   scanning_pages: any
   send_pages: any
   silent_pages: any
@@ -234,8 +236,6 @@ dev_dependencies:
   logs_pages: any
   network_pages: any
   recoverbull_pages: any
-  settings_pages: any
-  shortcuts_pages: any
   physical_backup_verification:
   bbx_api:
   file_system:

@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "Maximale Transfergebühr",
   "swap__autoswapMaxFeeInfoText_apple": "Wenn die gesamte Transfergebühr über dem festgelegten Prozentsatz liegt, wird der Auto-Transfer blockiert.",
   "swap__coreScreensExternalTransfer_apple": "Externer Transfer",
-  "swap__coreScreensInternalTransfer_apple": "Interner Transfer"
+  "swap__coreScreensInternalTransfer_apple": "Interner Transfer",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "Du kannst keine Wallet löschen, in der noch Transfers laufen."
 }

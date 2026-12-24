@@ -204,5 +204,9 @@
   "settingsHubExchangeOff": "Выключено",
   "settingsSearchFeeSourceKeywords": "источник комиссий",
   "exchangeTestnetBasicAuthShowPasswordTooltip": "Показать пароль",
-  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скрыть пароль"
+  "exchangeTestnetBasicAuthHidePasswordTooltip": "Скрыть пароль",
+  "settingsPayjoinDisclaimerTitle": "Предупреждение о Payjoin",
+  "okButton": "ХОРОШО",
+  "consolidationRowTransactions": "Транзакции",
+  "backupSettingsMetadataTitle": "Метаданные"
 }

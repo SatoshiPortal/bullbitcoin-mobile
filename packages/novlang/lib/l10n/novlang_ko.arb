@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "최대 이체 수수료",
   "swap__autoswapMaxFeeInfoText_apple": "총 이체 수수료가 설정한 비율보다 높으면 자동 이체가 차단됩니다",
   "swap__coreScreensExternalTransfer_apple": "외부 이체",
-  "swap__coreScreensInternalTransfer_apple": "내부 이체"
+  "swap__coreScreensInternalTransfer_apple": "내부 이체",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "진행 중인 이체가 있는 지갑은 삭제할 수 없습니다."
 }

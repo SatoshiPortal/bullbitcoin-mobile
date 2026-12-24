@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "ค่าธรรมเนียมการโอนสูงสุด",
   "swap__autoswapMaxFeeInfoText_apple": "หากค่าธรรมเนียมการโอนรวมสูงกว่าเปอร์เซ็นต์ที่ตั้งไว้ การโอนอัตโนมัติจะถูกบล็อก",
   "swap__coreScreensExternalTransfer_apple": "การโอนภายนอก",
-  "swap__coreScreensInternalTransfer_apple": "การโอนภายใน"
+  "swap__coreScreensInternalTransfer_apple": "การโอนภายใน",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "คุณไม่สามารถลบกระเป๋าเงินที่มีการโอนอยู่ระหว่างดำเนินการได้"
 }

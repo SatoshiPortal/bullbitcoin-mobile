@@ -292,5 +292,6 @@
   "swap__autoswapMaxFeeLabel_apple": "সৰ্বাধিক ট্ৰান্সফাৰ ফী",
   "swap__autoswapMaxFeeInfoText_apple": "মুঠ ট্ৰান্সফাৰ ফী নিৰ্ধাৰিত শতাংশতকৈ বেছি হ'লে স্বয়ংক্ৰিয় ট্ৰান্সফাৰ অৱৰুদ্ধ কৰা হ'ব",
   "swap__coreScreensExternalTransfer_apple": "বাহ্যিক ট্ৰান্সফাৰ",
-  "swap__coreScreensInternalTransfer_apple": "অভ্যন্তৰীণ ট্ৰান্সফাৰ"
+  "swap__coreScreensInternalTransfer_apple": "অভ্যন্তৰীণ ট্ৰান্সফাৰ",
+  "settings__walletDeletionErrorOngoingSwaps_apple": "চলি থকা ট্ৰান্সফাৰ থকা ৱালেট মচিব নোৱাৰি।"
 }
