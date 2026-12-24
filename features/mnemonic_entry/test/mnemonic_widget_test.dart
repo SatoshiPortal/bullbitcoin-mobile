@@ -464,6 +464,43 @@ void main() {
   });
 
   group('MnemonicWidget page', () {
+    testWidgets('each word count is a named 48 dp tap target', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await pumpWidget(tester, onSubmit: (_) {});
+      final picker = find.byKey(const Key('mnemonicLengthPicker'));
+      Finder choice(String count) =>
+          find.descendant(of: picker, matching: find.bySemanticsLabel(count));
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      var selected = '12';
+      for (final count in ['15', '18', '21', '24', '12']) {
+        final target = choice(count);
+        expect(
+          tester.getSemantics(target),
+          isSemantics(
+            label: count,
+            isButton: true,
+            isEnabled: true,
+            isSelected: false,
+            hasTapAction: true,
+            isInMutuallyExclusiveGroup: true,
+          ),
+        );
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        expect(tester.getSemantics(target), isSemantics(isSelected: true));
+        expect(
+          tester.getSemantics(choice(selected)),
+          isSemantics(isSelected: false),
+        );
+        expect(find.byType(TextField), findsNWidgets(int.parse(count)));
+        selected = count;
+      }
+    });
+
     testWidgets('the word count is a segmented control of every length', (
       tester,
     ) async {
