@@ -1,3 +1,4 @@
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullIcon, BullIcons, BullSpacing, BullThemeX, BullTypographyX;
@@ -155,6 +156,8 @@ String exchangeBalanceLabel(
   BuildContext context,
   String currency,
   double balance,
-) =>
-    '${context.loc.exchangeBalanceOf(currency)} · '
-    '${FormatAmount.fiat(balance, currency, simpleFormat: true)}';
+) {
+  final label = context.loc.exchangeBalanceOf(currency);
+  if (context.exchangeBalancesHidden) return label;
+  return '$label · ${context.formatExchangeBalance(balance, currency)}';
+}

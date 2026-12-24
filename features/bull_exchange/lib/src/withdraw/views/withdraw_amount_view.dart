@@ -1,3 +1,4 @@
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
@@ -14,7 +15,7 @@ import 'package:exchange_pages/exchange_pages.dart'
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The amount step of the withdraw flow while it is editing: the currency of
 /// a funded balance and the fiat amount. The step checks it on Continue.
@@ -73,7 +74,7 @@ class WithdrawAmountView extends StatelessWidget {
       caption: ExchangeAmountCaption(
         error: error,
         text: context.loc.exchangeAmountOf(
-          FormatAmount.fiat(balance, market.currency.code, simpleFormat: true),
+          context.formatExchangeBalance(balance, market.currency.code),
         ),
         maxLabel: context.loc.buyMax,
         onMax: balance > 0

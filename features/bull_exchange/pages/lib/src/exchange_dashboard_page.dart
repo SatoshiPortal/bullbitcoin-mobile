@@ -150,6 +150,8 @@ class ExchangeDashboardTop extends StatelessWidget {
   /// The main balance's currency code, drawn as its unit.
   final String currencyCode;
 
+  final bool hideAmounts;
+
   /// The other balances ("EUR 317"), and a "+N" for those left out.
   final List<String> others;
   final Widget actions;
@@ -157,6 +159,7 @@ class ExchangeDashboardTop extends StatelessWidget {
   const ExchangeDashboardTop({
     required this.amount,
     required this.currencyCode,
+    this.hideAmounts = false,
     this.others = const [],
     required this.actions,
     super.key,
@@ -230,7 +233,7 @@ class ExchangeDashboardTop extends StatelessWidget {
             const Gap(6),
             MergeSemantics(
               child: WalletDetailAmountText(
-                amount: FormatAmount.fiatMagnitude(amount),
+                amount: hideAmounts ? '**' : FormatAmount.fiatMagnitude(amount),
                 unit: currencyCode,
               ),
             ),
