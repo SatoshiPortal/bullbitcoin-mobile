@@ -529,7 +529,9 @@ class _SwapAmountFieldState extends State<SwapAmountField> {
   @override
   void didUpdateWidget(SwapAmountField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.inputText != _controller.text) {
+    // A rejected edit can leave the parent's canonical amount unchanged.
+    if (widget.inputText != oldWidget.inputText &&
+        widget.inputText != _controller.text) {
       _controller.text = widget.inputText;
     }
   }
