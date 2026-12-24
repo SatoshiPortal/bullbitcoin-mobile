@@ -267,11 +267,11 @@ jobs:
           retention-days: 3
           compression-level: 0
 
-  # Keep Markdown-only pull requests out of application preparation and tests.
-  # The standalone checker also backs the Flutter architecture test below.
+  # Run the standalone checker even when Markdown-only pull requests skip
+  # application preparation and tests. It also backs the architecture test.
   docs-references:
     needs: [classification, action-pins, readiness]
-    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'false' }}
+    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' }}
     name: Documentation references
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -478,9 +478,8 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make atlas-test
 
-      # Every real atlas frame is a `bull_ui` page, so this build compiles the
-      # shared page tier for the browser. It is the portability check the
-      # package-level import guard can only approximate.
+      # Real atlas frames use pages from `<owner>_pages` visual members, so
+      # this build checks browser portability beyond the package import guard.
       - name: The atlas and its pages must compile for the web
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make atlas-web
@@ -799,6 +798,10 @@ jobs:
             echo "PR readiness result was ${READINESS_RESULT}, expected success" >&2
             exit 1
           }
+          [[ "$DOCS_REFERENCES_RESULT" == success ]] || {
+            echo "Documentation references result was ${DOCS_REFERENCES_RESULT}, expected success" >&2
+            exit 1
+          }
 
           case "$RUN_APP_CHECKS" in
             true)
@@ -862,10 +865,6 @@ jobs:
               }
               ;;
             false)
-              [[ "$DOCS_REFERENCES_RESULT" == success ]] || {
-                echo "Documentation references result was ${DOCS_REFERENCES_RESULT}, expected success" >&2
-                exit 1
-              }
               [[ "$HOST_CHECKS_RESULT" == skipped && "$PREPARE_RESULT" == skipped && "$CHECKS_QUALITY_RESULT" == skipped && "$CHECKS_ARCHITECTURE_RESULT" == skipped && "$CHECKS_ATLAS_RESULT" == skipped && "$CHECKS_AOT_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_DESKTOP_RESULT" == skipped && "$INTEGRATION_REGTEST_RESULT" == skipped && "$INTEGRATION_PAYJOIN_RESULT" == skipped ]] || {
                 echo "Docs-only PR expected every application job to be skipped; got host=${HOST_CHECKS_RESULT}, prepare=${PREPARE_RESULT}, quality=${CHECKS_QUALITY_RESULT}, architecture=${CHECKS_ARCHITECTURE_RESULT}, atlas=${CHECKS_ATLAS_RESULT}, aot=${CHECKS_AOT_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration-desktop=${INTEGRATION_DESKTOP_RESULT}, integration-regtest=${INTEGRATION_REGTEST_RESULT}, integration-payjoin=${INTEGRATION_PAYJOIN_RESULT}" >&2
                 exit 1
