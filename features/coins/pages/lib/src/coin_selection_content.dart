@@ -2,7 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 
 typedef CoinSelectionRowData = ({
   ({String txId, int vout}) id,
-  String amount,
+  String? amount,
   String? fiat,
   String address,
   String? addressType,
@@ -24,7 +24,9 @@ typedef CoinSelectionCopy = ({
 
 /// Presents a selection controlled by the calling feature.
 class CoinSelectionContent extends StatelessWidget {
-  final String total;
+  static const hiddenAmount = '••••••';
+
+  final String? total;
   final String? totalFiat;
   final List<CoinSelectionRowData> coins;
   final CoinSelectionCopy copy;
@@ -81,7 +83,7 @@ class CoinSelectionContent extends StatelessWidget {
           ),
           const Gap(32),
           BullText(
-            total,
+            total ?? hiddenAmount,
             style: type.headline.copyWith(color: colors.secondary),
           ),
           if (totalFiat != null) ...[
@@ -123,7 +125,9 @@ class CoinSelectionContent extends StatelessWidget {
                     Semantics(
                       key: ValueKey(coin.id),
                       container: true,
-                      label: '$amount, ${coin.address}',
+                      label: amount == null
+                          ? coin.address
+                          : '$amount, ${coin.address}',
                       checked: coin.selected,
                       button: true,
                       onTap: coin.onToggle,
@@ -136,7 +140,10 @@ class CoinSelectionContent extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                BullText(amount, style: type.headline),
+                                BullText(
+                                  amount ?? hiddenAmount,
+                                  style: type.headline,
+                                ),
                                 BullCheckbox(
                                   checked: coin.selected,
                                   onChanged: null,
