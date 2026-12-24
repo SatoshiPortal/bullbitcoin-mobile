@@ -292,5 +292,10 @@
   "activityReset": "Zurücksetzen",
   "activityApply": "Anwenden",
   "activityReceive": "Empfangen",
-  "activityExchangeRail": "Handel"
+  "activityExchangeRail": "Handel",
+  "activityEmptyBuy": "Bitcoin kaufen",
+  "transactionDetailsRetry": "Erneut versuchen",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

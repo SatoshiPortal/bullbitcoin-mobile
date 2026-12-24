@@ -1,12 +1,6 @@
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionHistoryPage,
-        TransactionHistoryRow,
-        TransactionHistoryRowData,
-        TransactionHistoryStatusData,
-        TransactionsLocalizations;
+import 'package:bull_ui/testing.dart' show testBullThemeData;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/testing.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -18,26 +12,14 @@ import 'package:material_ui/material_ui.dart'
         Size,
         WidgetBuilder;
 
+import 'transactions_test_app.dart';
+
 TransactionHistoryPage _page({
   Map<int, List<WidgetBuilder>>? itemsByDay,
   bool hasActivity = false,
   String? errorMessage,
 }) => TransactionHistoryPage(
-  title: 'Activity',
-  filterLabel: 'Filters',
-  loadingMessage: 'Loading transactions…',
-  pendingLabel: 'Pending',
-  todayLabel: 'Today',
-  yesterdayLabel: 'Yesterday',
-  emptyMessage: 'No matches',
-  empty: (
-    title: 'No activity yet',
-    description: 'Activity appears here',
-    receiveLabel: 'Receive',
-    buyLabel: 'Buy Bitcoin',
-    onReceive: () {},
-    onBuy: () {},
-  ),
+  empty: (onReceive: () {}, onBuy: () {}),
   hasActivity: hasActivity,
   isFilterActive: hasActivity,
   itemsByDay: itemsByDay,
@@ -48,7 +30,7 @@ TransactionHistoryPage _page({
 );
 
 void main() {
-  for (final theme in Brightness.values) {
+  for (final theme in [Brightness.light, Brightness.dark]) {
     testWidgets(
       'initial loading shows the decorative refresh mark in ${theme.name}',
       (tester) async {
@@ -97,7 +79,7 @@ void main() {
 
   testWidgets('an error replaces loading and empty activity', (tester) async {
     await tester.pumpWidget(
-      wrapWithTheme(_page(errorMessage: 'Could not load')),
+      wrapTransactionTheme(_page(errorMessage: 'Could not load')),
     );
     expect(find.text('Could not load'), findsOneWidget);
     expect(find.text('No activity yet'), findsNothing);
@@ -115,9 +97,9 @@ void main() {
     'an empty filter result retains the filter without empty activity actions',
     (tester) async {
       await tester.pumpWidget(
-        wrapWithTheme(_page(itemsByDay: const {}, hasActivity: true)),
+        wrapTransactionTheme(_page(itemsByDay: const {}, hasActivity: true)),
       );
-      expect(find.text('No matches'), findsOneWidget);
+      expect(find.text('No transactions match this filter.'), findsOneWidget);
       expect(find.byTooltip('Filters'), findsOneWidget);
       expect(find.text('No activity yet'), findsNothing);
       expect(find.text('Receive'), findsNothing);
@@ -135,7 +117,7 @@ void main() {
     var opens = 0;
     var refreshes = 0;
     await tester.pumpWidget(
-      wrapWithTheme(
+      wrapTransactionTheme(
         BullAmountScope(
           snapshot: const BullAmountSnapshot(
             unit: .sats,
@@ -144,21 +126,7 @@ void main() {
           ),
           writeUnit: (_) async => false,
           child: TransactionHistoryPage(
-            title: 'Activity',
-            filterLabel: 'Filters',
-            loadingMessage: 'Loading transactions…',
-            pendingLabel: 'Pending',
-            todayLabel: 'Today',
-            yesterdayLabel: 'Yesterday',
-            emptyMessage: 'No matches',
-            empty: (
-              title: 'No activity yet',
-              description: 'Activity appears here',
-              receiveLabel: 'Receive',
-              buyLabel: 'Buy Bitcoin',
-              onReceive: () {},
-              onBuy: () {},
-            ),
+            empty: (onReceive: () {}, onBuy: () {}),
             hasActivity: true,
             isFilterActive: true,
             itemsByDay: {

@@ -67,6 +67,9 @@ catalogues:
   settings:
     path: features/settings
     description: settings navigation and preferences
+  transactions:
+    path: features/transactions/pages
+    description: Activity and transaction details
   swap:
     path: features/swap/pages
     description: swap recovery and transfer screens
@@ -321,3 +324,42 @@ entries:
   - {catalogue: send, euphemism: transfer, key: sendSwapId, store: apple, word: swap}
   - {catalogue: send, euphemism: transfer, key: swapErrorRouteUnavailableGeneric, store: apple, word: swap}
   - {catalogue: send, euphemism: transfer, key: transactionDetailLabelTransferFee, store: apple, word: swap}
+  - {catalogue: transactions, key: coreSwapsChainPending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainPaid, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionFilterTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionListOngoingTransfersTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionListOngoingTransfersDescription, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionSwapDoNotUninstall, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferId, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferStatus, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionSwapOpenWithin24h, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceivePending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveCompleted, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendPending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCompletedRefunded, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCompletedSuccess, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendFailedRefunding, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCompletedRefunded, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCompletedSuccess, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainFailedRefunding, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelExchangeRate, store: apple, word: exchange rate, euphemism: rate}
+  - {catalogue: transactions, key: transactionDetailLabelSwapId, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelSwapStatus, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferFees, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelSwapFees, store: apple, word: swap, euphemism: transfer}

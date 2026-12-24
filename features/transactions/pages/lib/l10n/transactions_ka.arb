@@ -325,5 +325,7 @@
   "activityReset": "გადატვირთვა",
   "activityApply": "გამოყენება",
   "activityReceive": "მიღება",
-  "activityExchangeRail": "გაცვლა"
+  "activityExchangeRail": "გაცვლა",
+  "activityEmptyBuy": "Bitcoin-ის ყიდვა",
+  "transactionDetailsRetry": "ხელახლა ცდა"
 }

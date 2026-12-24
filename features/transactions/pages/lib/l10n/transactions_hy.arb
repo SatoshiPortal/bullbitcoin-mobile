@@ -280,5 +280,7 @@
   "activityReset": "Վերակայել",
   "activityApply": "Կիրառել",
   "activityReceive": "Ստանալ",
-  "activityExchangeRail": "Փոխանակում"
+  "activityExchangeRail": "Փոխանակում",
+  "activityEmptyBuy": "Գնել Bitcoin",
+  "transactionDetailsRetry": "Կրկին փորձել"
 }

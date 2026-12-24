@@ -738,5 +738,13 @@
   "activityReset": "إعادة تعيين",
   "activityApply": "تطبيق",
   "activityReceive": "الاستلام",
-  "activityExchangeRail": "الصرف"
+  "activityExchangeRail": "الصرف",
+  "activityEmptyBuy": "شراء بيتكوين",
+  "transactionDetailsRetry": "إعادة المحاولة",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

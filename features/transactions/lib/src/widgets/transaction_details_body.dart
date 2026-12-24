@@ -1,19 +1,10 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionDetailsAction,
-        TransactionDetailsHeroData,
-        TransactionDetailsNote,
-        TransactionDetailsNotes,
-        TransactionDetailsNotice,
-        TransactionDetailsViewPage,
-        transactionDetailsBitcoinHero;
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/labels.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 
@@ -40,7 +31,7 @@ class TransactionDetailsBody extends StatefulWidget {
   final VoidCallback? onClose;
   final bool fromHistory;
   final VoidCallback? onStatus;
-  final String? waitingMessage;
+  final TransactionDetailsNoticeText? waitingMessage;
   final VoidCallback? retryWaiting;
 
   const TransactionDetailsBody({
@@ -68,7 +59,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
   VoidCallback? get onClose => widget.onClose;
   bool get fromHistory => widget.fromHistory;
   VoidCallback? get onStatus => widget.onStatus;
-  String? get waitingMessage => widget.waitingMessage;
+  TransactionDetailsNoticeText? get waitingMessage => widget.waitingMessage;
   VoidCallback? get retryWaiting => widget.retryWaiting;
 
   @override
@@ -89,10 +80,10 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     final order = tx?.order;
     final payjoin = tx?.payjoin;
     final title = pending != null
-        ? pending.isLiquid
-              ? loc.txDetailsLiquidPayment
-              : loc.txDetailsBitcoinPayment
-        : model.titleText(context);
+        ? TransactionDetailsTitle.kind(
+            pending.isLiquid ? .liquidPayment : .bitcoinPayment,
+          )
+        : model.detailsTitle(context);
     final pendingAmount = pending?.amountSat;
     final amount =
         model.hero ??
@@ -108,9 +99,9 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     final actionList = <TransactionDetailsAction>[
       if (swap != null && swap.requiresAction)
         (
-          label: swap.nextAction == SwapAction.refund
-              ? loc.txDetailsRetryRefund
-              : loc.txDetailsRetryClaim,
+          kind: swap.nextAction == SwapAction.refund
+              ? .retryRefund
+              : .retryClaim,
           onPressed: state.retryingSwap
               ? null
               : () {
@@ -123,36 +114,33 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 },
         ),
       if (model.canAddNote)
-        (
-          label: loc.transactionDetailAddNote,
-          onPressed: () => _addNote(context),
-        ),
-      if (retryWaiting case final retry?) (label: loc.retry, onPressed: retry),
+        (kind: .addNote, onPressed: () => _addNote(context)),
+      if (retryWaiting case final retry?) (kind: .retry, onPressed: retry),
       if (payjoin is PayjoinSenderSession && payjoin.canRetryProposal)
         (
-          label: loc.retry,
+          kind: .retry,
           onPressed: state.isRetryingPayjoinProposal
               ? null
               : cubit.retryPayjoinProposal,
         ),
       if (model.canSpeedUp && walletTx != null)
         (
-          label: loc.transactionDetailAccelerate,
+          kind: .accelerate,
           onPressed: () =>
               actions.accelerateWalletTransaction(context, walletTx),
         ),
       if (onStatus case final showStatus?)
-        (label: loc.paymentStatusViewStatus, onPressed: showStatus),
+        (kind: .viewStatus, onPressed: showStatus),
       if (order is FiatPaymentOrder &&
           order.payoutMethod == OrderPaymentMethod.sinpe &&
           order.payoutCurrency == 'CRC')
         (
-          label: loc.payViewReceipt,
+          kind: .viewReceipt,
           onPressed: () => actions.showReceipt(context, order),
         ),
       if (order != null && askAboutOrder != null)
         (
-          label: loc.txDetailsAskAboutOrder,
+          kind: .askAboutOrder,
           onPressed: () => askAboutOrder(
             context,
             '${loc.transactionDetailLabelOrderNumber}: ${order.orderNumber}',
@@ -166,9 +154,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       fromHistory: fromHistory,
       busy: state.retryingSwap || state.isBroadcastingPayjoinOriginalTx,
       loading: loading,
-      loadingLabel: waitingMessage ?? loc.txDetailsLoading,
+      loadingMessage: waitingMessage,
       errorMessage: pending == null ? failure?.toTranslated(context) : null,
-      retryLabel: loc.retry,
       onRetry: cubit.refresh,
       onRefresh: cubit.refresh,
       hero: amount == null ? null : _heroData(context, amount, order),
@@ -198,12 +185,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                   TransactionDetailsNote(
                     key: ValueKey(label.id),
                     note: label.label,
-                    label: loc.transactionNoteHint,
-                    deleteLabel: MaterialLocalizations.of(context)
-                        .deleteButtonTooltip,
                     onDelete: () => _deleteNote(context, label),
-                    copiedMessage: loc.copiedToClipboard,
-                    copyLabel: loc.txDetailsCopy,
                   ),
             ],
           ),
@@ -231,30 +213,39 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         : null;
     final swapFailure = state.swapRetryFailure;
     final payjoinFailure = state.payjoinProposalRetryFailure;
-    final messages = [
+    TransactionDetailsNoticeText? text(String message) => message.trim().isEmpty
+        ? null
+        : TransactionDetailsNoticeText.text(message);
+    final messages = <TransactionDetailsNoticeText>[
       ?waitingMessage,
       if (model.transaction?.isOngoingSwap == true) ...[
-        loc.transactionSwapDoNotUninstall,
+        const TransactionDetailsNoticeText.kind(.swapDoNotUninstall),
         if (model.transaction?.isChainSwap == true)
-          loc.transactionSwapOpenWithin24h,
+          const TransactionDetailsNoticeText.kind(.swapOpenWithin24h),
       ],
       if (swap != null && !model.isRefund && !swap.swapCompleted)
-        swap.getDisplayMessage(context),
-      if (swapFailure != null) swapFailure.toTranslated(context),
+        ?swap.detailsNotice(context),
+      if (swapFailure != null) ?text(swapFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession && payjoin.spendFailure != null)
-        payjoinFailure?.toTranslated(context) ?? loc.transactionPayjoinPaused,
+        ?text(
+          payjoinFailure?.toTranslated(context) ?? loc.transactionPayjoinPaused,
+        ),
       if (payjoin is PayjoinSenderSession &&
           payjoinStatus == PayjoinStatus.aborted)
-        loc.transactionPayjoinSentWithout,
-      switch (receiverOutcome) {
-        PayjoinReceiverOutcome.receivedWithoutPayjoin =>
+        const TransactionDetailsNoticeText.kind(.payjoinSentWithout),
+      ?switch (receiverOutcome) {
+        PayjoinReceiverOutcome.receivedWithoutPayjoin => text(
           loc.receivePayjoinFallbackCompletedSubtext,
-        PayjoinReceiverOutcome.expired => loc.receivePayjoinExpiredSubtext,
-        PayjoinReceiverOutcome.expiredWithoutPayment =>
+        ),
+        PayjoinReceiverOutcome.expired => text(
+          loc.receivePayjoinExpiredSubtext,
+        ),
+        PayjoinReceiverOutcome.expiredWithoutPayment => text(
           loc.receivePayjoinExpiredNoPayment,
-        null || PayjoinReceiverOutcome.none => '',
+        ),
+        null || PayjoinReceiverOutcome.none => null,
       },
-    ].where((message) => message.trim().isNotEmpty).toSet();
+    ];
     final countdownVisible = switch (payjoin) {
       final PayjoinReceiverSession receiver => payjoinReceiverCountdownVisible(
         receiver,
@@ -268,7 +259,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     };
     if (messages.isEmpty && !countdownVisible) return null;
     return TransactionDetailsNotice(
-      message: messages.join('\n\n'),
+      messages: messages,
       tone: isFailedSwap || swapFailure != null || payjoinFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
@@ -286,12 +277,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
 
   Future<void> _addNote(BuildContext context) async {
     final cubit = context.read<TransactionDetailsCubit>();
-    final loc = context.loc;
     final note = await TransactionDetailsViewPage.editNote(
       context,
-      title: loc.transactionNoteAddTitle,
-      inputLabel: loc.transactionNoteHint,
-      saveLabel: loc.txDetailsSave,
       suggestionsFuture: cubit.fetchDistinctLabels(),
     );
     if (note == null || !context.mounted) return;
@@ -363,18 +350,14 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
               }),
       );
     }
-    return (
-      magnitude: hidden
-          ? BullUiLocalizations.of(context).amountHidden
-          : detailsFiatAmount(context, amount.magnitude, amount.currency),
-      unit: hidden ? amount.currency : null,
-      sign: hidden ? BullAmountSign.none : detailsAmountSign(amount.sign),
+    return transactionDetailsCurrencyHero(
+      context,
+      amount: amount.magnitude,
+      currency: amount.currency,
+      sign: detailsAmountSign(amount.sign),
       muted: muted,
-      fiat: null,
       status: qualifier,
       statusTone: tone,
-      unitTooltip: null,
-      onToggleUnit: null,
     );
   }
 }

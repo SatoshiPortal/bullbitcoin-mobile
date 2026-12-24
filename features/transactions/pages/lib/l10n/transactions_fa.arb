@@ -739,5 +739,13 @@
   "activityReset": "بازنشانی",
   "activityApply": "اعمال",
   "activityReceive": "دریافت",
-  "activityExchangeRail": "صرافی"
+  "activityExchangeRail": "صرافی",
+  "activityEmptyBuy": "خرید Bitcoin",
+  "transactionDetailsRetry": "تلاش مجدد",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

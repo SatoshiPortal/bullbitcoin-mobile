@@ -254,5 +254,9 @@
   "activityReset": "Скинути",
   "activityApply": "Застосувати",
   "activityReceive": "Отримати",
-  "activityExchangeRail": "Обмін"
+  "activityExchangeRail": "Обмін",
+  "transactionDetailsRetry": "Повторити",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

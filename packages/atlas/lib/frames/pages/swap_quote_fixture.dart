@@ -73,6 +73,10 @@ final class SwapQuoteFixture {
   int get credit => lockupAmount - _fixedFees - _providerFee(lockupAmount);
   int get totalFees => debit - credit;
 
+  int get providerFee => _providerFee(lockupAmount);
+  int get adjustedCredit => credit - 17;
+  int get adjustedTotalFees => totalFees + 17;
+
   List<SwapFeeLine> get feeLines => [
     (label: 'Lockup network fee', value: swapDemoDebit(lockupFee(fromLiquid))),
     (label: 'Receive network fee', value: swapDemoDebit(claimFee)),

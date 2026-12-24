@@ -280,5 +280,7 @@
   "activityReset": "Weka upya",
   "activityApply": "Tumia",
   "activityReceive": "Pokea",
-  "activityExchangeRail": "Soko la kubadilishana"
+  "activityExchangeRail": "Soko la kubadilishana",
+  "activityEmptyBuy": "Nunua Bitcoin",
+  "transactionDetailsRetry": "Jaribu Tena"
 }

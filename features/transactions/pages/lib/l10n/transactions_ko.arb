@@ -608,5 +608,13 @@
   "activityReset": "초기화",
   "activityApply": "적용",
   "activityReceive": "받기",
-  "activityExchangeRail": "거래소"
+  "activityExchangeRail": "거래소",
+  "activityEmptyBuy": "Bitcoin 구매",
+  "transactionDetailsRetry": "다시 시도",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

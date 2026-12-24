@@ -5,6 +5,8 @@ import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'transactions_test_app.dart';
+
 void main() {
   for (final theme in Brightness.values) {
     testWidgets('date controls keep their order at large text in $theme', (
@@ -61,7 +63,7 @@ void main() {
     final taps = <String>[];
     Future<void> pump({required bool loading}) async {
       await tester.pumpWidget(
-        wrapWithTheme(
+        wrapTransactionTheme(
           ExportTransactionsPage(
             title: 'Transaction History',
             description: 'Export all transactions',

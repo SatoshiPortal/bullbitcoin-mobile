@@ -738,5 +738,13 @@
   "activityReset": "Επαναφορά",
   "activityApply": "Εφαρμογή",
   "activityReceive": "Παραλαβή",
-  "activityExchangeRail": "Ανταλλαγή συναλλάγματος"
+  "activityExchangeRail": "Ανταλλαγή συναλλάγματος",
+  "activityEmptyBuy": "Αγοράστε Bitcoin Bitcoin",
+  "transactionDetailsRetry": "Επανάληψη",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

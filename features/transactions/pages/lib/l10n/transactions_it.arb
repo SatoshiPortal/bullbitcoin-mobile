@@ -294,5 +294,10 @@
   "activityReset": "Reimposta",
   "activityApply": "Applica",
   "activityReceive": "Ricevi",
-  "activityExchangeRail": "Exchange"
+  "activityExchangeRail": "Exchange",
+  "activityEmptyBuy": "Acquista Bitcoin",
+  "transactionDetailsRetry": "Riprova",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

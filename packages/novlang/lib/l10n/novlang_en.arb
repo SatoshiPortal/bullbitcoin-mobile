@@ -1011,5 +1011,161 @@
   "send__transactionDetailLabelTransferFee_apple": "Transfer Fee",
   "@send__transactionDetailLabelTransferFee_apple": {
     "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferFee."
+  },
+  "transactions__coreSwapsChainPending_apple": "Transfer is not yet initialized.",
+  "@transactions__coreSwapsChainPending_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainPending."
+  },
+  "transactions__coreSwapsChainPaid_apple": "Waiting for transfer provider's payment to receive confirmation. This may take a while to complete.",
+  "@transactions__coreSwapsChainPaid_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainPaid."
+  },
+  "transactions__coreSwapsChainFailed_apple": "Transfer Failed.",
+  "@transactions__coreSwapsChainFailed_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainFailed."
+  },
+  "transactions__transactionFilterTransfer_apple": "Transfer",
+  "@transactions__transactionFilterTransfer_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionFilterTransfer."
+  },
+  "transactions__transactionListOngoingTransfersTitle_apple": "Ongoing Transfers",
+  "@transactions__transactionListOngoingTransfersTitle_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionListOngoingTransfersTitle."
+  },
+  "transactions__transactionListOngoingTransfersDescription_apple": "These transfers are currently in progress. Your funds are secure and will be available when the transfer completes.",
+  "@transactions__transactionListOngoingTransfersDescription_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionListOngoingTransfersDescription."
+  },
+  "transactions__transactionSwapDoNotUninstall_apple": "Do not uninstall the app until the transfer completes.",
+  "@transactions__transactionSwapDoNotUninstall_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDoNotUninstall."
+  },
+  "transactions__transactionDetailLabelTransferId_apple": "Transfer ID",
+  "@transactions__transactionDetailLabelTransferId_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferId."
+  },
+  "transactions__transactionDetailLabelTransferStatus_apple": "Transfer status",
+  "@transactions__transactionDetailLabelTransferStatus_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferStatus."
+  },
+  "transactions__transactionDetailLabelTransferFee_apple": "Transfer Fee",
+  "@transactions__transactionDetailLabelTransferFee_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferFee."
+  },
+  "transactions__transactionSwapOpenWithin24h_apple": "Open the app within 24 hours to complete your transfer.",
+  "@transactions__transactionSwapOpenWithin24h_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionSwapOpenWithin24h."
+  },
+  "transactions__coreSwapsLnReceivePending_apple": "Transfer is not yet initialized.",
+  "@transactions__coreSwapsLnReceivePending_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceivePending."
+  },
+  "transactions__coreSwapsLnReceiveClaimable_apple": "Transfer is ready to be claimed.",
+  "@transactions__coreSwapsLnReceiveClaimable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveClaimable."
+  },
+  "transactions__coreSwapsLnReceiveRefundable_apple": "Transfer is ready to be refunded.",
+  "@transactions__coreSwapsLnReceiveRefundable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveRefundable."
+  },
+  "transactions__coreSwapsLnReceiveCanCoop_apple": "Transfer will complete momentarily.",
+  "@transactions__coreSwapsLnReceiveCanCoop_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveCanCoop."
+  },
+  "transactions__coreSwapsLnReceiveCompleted_apple": "Transfer is completed.",
+  "@transactions__coreSwapsLnReceiveCompleted_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveCompleted."
+  },
+  "transactions__coreSwapsLnReceiveExpired_apple": "Transfer Expired.",
+  "@transactions__coreSwapsLnReceiveExpired_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveExpired."
+  },
+  "transactions__coreSwapsLnReceiveFailed_apple": "Transfer Failed.",
+  "@transactions__coreSwapsLnReceiveFailed_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnReceiveFailed."
+  },
+  "transactions__coreSwapsLnSendPending_apple": "Transfer is not yet initialized.",
+  "@transactions__coreSwapsLnSendPending_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendPending."
+  },
+  "transactions__coreSwapsLnSendClaimable_apple": "Transfer is ready to be claimed.",
+  "@transactions__coreSwapsLnSendClaimable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendClaimable."
+  },
+  "transactions__coreSwapsLnSendRefundable_apple": "Transfer is ready to be refunded.",
+  "@transactions__coreSwapsLnSendRefundable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendRefundable."
+  },
+  "transactions__coreSwapsLnSendCanCoop_apple": "Transfer will complete momentarily.",
+  "@transactions__coreSwapsLnSendCanCoop_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendCanCoop."
+  },
+  "transactions__coreSwapsLnSendCompletedRefunded_apple": "Transfer has been refunded.",
+  "@transactions__coreSwapsLnSendCompletedRefunded_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendCompletedRefunded."
+  },
+  "transactions__coreSwapsLnSendCompletedSuccess_apple": "Transfer is completed successfully.",
+  "@transactions__coreSwapsLnSendCompletedSuccess_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendCompletedSuccess."
+  },
+  "transactions__coreSwapsLnSendExpired_apple": "Transfer Expired",
+  "@transactions__coreSwapsLnSendExpired_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendExpired."
+  },
+  "transactions__coreSwapsLnSendFailedRefunding_apple": "Transfer will be refunded shortly.",
+  "@transactions__coreSwapsLnSendFailedRefunding_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendFailedRefunding."
+  },
+  "transactions__coreSwapsLnSendFailed_apple": "Transfer Failed.",
+  "@transactions__coreSwapsLnSendFailed_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsLnSendFailed."
+  },
+  "transactions__coreSwapsChainClaimable_apple": "Transfer is ready to be claimed.",
+  "@transactions__coreSwapsChainClaimable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainClaimable."
+  },
+  "transactions__coreSwapsChainRefundable_apple": "Transfer is ready to be refunded.",
+  "@transactions__coreSwapsChainRefundable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainRefundable."
+  },
+  "transactions__coreSwapsChainCanCoop_apple": "Transfer will complete momentarily.",
+  "@transactions__coreSwapsChainCanCoop_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainCanCoop."
+  },
+  "transactions__coreSwapsChainCompletedRefunded_apple": "Transfer has been refunded.",
+  "@transactions__coreSwapsChainCompletedRefunded_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainCompletedRefunded."
+  },
+  "transactions__coreSwapsChainCompletedSuccess_apple": "Transfer is completed successfully.",
+  "@transactions__coreSwapsChainCompletedSuccess_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainCompletedSuccess."
+  },
+  "transactions__coreSwapsChainExpired_apple": "Transfer Expired",
+  "@transactions__coreSwapsChainExpired_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainExpired."
+  },
+  "transactions__coreSwapsChainFailedRefunding_apple": "Transfer will be refunded shortly.",
+  "@transactions__coreSwapsChainFailedRefunding_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key coreSwapsChainFailedRefunding."
+  },
+  "transactions__transactionDetailLabelExchangeRate_apple": "Rate",
+  "@transactions__transactionDetailLabelExchangeRate_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelExchangeRate."
+  },
+  "transactions__transactionDetailLabelSwapId_apple": "Transfer ID",
+  "@transactions__transactionDetailLabelSwapId_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelSwapId."
+  },
+  "transactions__transactionDetailLabelSwapStatus_apple": "Transfer status",
+  "@transactions__transactionDetailLabelSwapStatus_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelSwapStatus."
+  },
+  "transactions__transactionDetailLabelTransferFees_apple": "Transfer fees",
+  "@transactions__transactionDetailLabelTransferFees_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferFees."
+  },
+  "transactions__transactionDetailLabelSwapFees_apple": "Transfer fees",
+  "@transactions__transactionDetailLabelSwapFees_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelSwapFees."
   }
 }

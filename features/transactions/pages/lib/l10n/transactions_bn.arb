@@ -761,5 +761,13 @@
   "activityReset": "রিসেট",
   "activityApply": "প্রয়োগ করুন",
   "activityReceive": "গ্রহণ করুন",
-  "activityExchangeRail": "বিনিময়"
+  "activityExchangeRail": "বিনিময়",
+  "activityEmptyBuy": "Bitcoin কিনুন",
+  "transactionDetailsRetry": "পুনরায় চেষ্টা করুন",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  },
+  "@activityEmptyBuy": {
+    "description": "Screen title for buying Bitcoin"
+  }
 }

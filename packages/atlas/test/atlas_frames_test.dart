@@ -231,14 +231,20 @@ import 'package:swap_pages/swap_pages.dart'
 import 'package:transactions_pages/transactions_pages.dart'
     show
         ExportTransactionsSheet,
+        TransactionDetailsFeeLine,
         TransactionDetailsFeeRow,
         TransactionDetailsIdentifierRow,
         TransactionDetailsStatusSwitcher,
         TransactionDetailsViewPage,
         TransactionHistoryDirection,
+        TransactionHistoryEntryRow,
+        TransactionHistoryFilterKind,
+        TransactionHistoryFilterSheet,
+        TransactionHistoryNetwork,
         TransactionHistoryPage,
         TransactionHistoryRow,
         TransactionPaymentStatus,
+        TransactionPaymentText,
         WalletHistorySyncIndicator;
 import 'package:views_pages/views_pages.dart' show ViewsPage;
 import 'package:wallet_import_pages/wallet_import_pages.dart'
@@ -341,11 +347,12 @@ void main() {
     WidgetTester tester,
     Widget frame, {
     AppThemeType theme = AppThemeType.light,
+    Map<String, String> initialVariants = const {},
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final variants = <String, String>{};
+    final variants = Map.of(initialVariants);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(theme),
@@ -398,7 +405,7 @@ void main() {
       (widget) => widget is BullFadingLinearProgress && widget.trigger,
     );
     expect(progress, findsOneWidget);
-    expect(find.byType(TransactionHistoryRow), findsNothing);
+    expect(find.byType(TransactionHistoryEntryRow), findsNothing);
     final filter = find.byWidgetPredicate(
       (widget) => widget is IconButton && widget.tooltip == 'Filters',
     );
@@ -988,11 +995,11 @@ void main() {
       expect(find.text('Pending in the mempool'), findsOneWidget);
       expect(find.text('Waiting for the transaction'), findsOneWidget);
 
-      await tester.tap(find.text('VIEW STATUS'));
+      await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
 
-      await tester.tap(find.text('VIEW DETAILS'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       expect(find.text('Secure Bitcoin'), findsOneWidget);
       expect(_location(tester), entry.path);
@@ -1046,7 +1053,7 @@ void main() {
           expect(find.byType(ExportTransactionsSheet), findsOneWidget);
           await tester.tap(find.text('Start date'));
           await tester.pumpAndSettle();
-          expect(find.byType(DatePickerDialog), findsOneWidget);
+          expect(find.byType(CalendarDatePicker), findsOneWidget);
           await tester.tap(find.text('OK'));
           await tester.pumpAndSettle();
           expect(find.text('Any'), findsOneWidget);
@@ -2116,11 +2123,20 @@ void main() {
         .rows
         .whereType<TransactionDetailsIdentifierRow>();
     expect(
-      identifiers.singleWhere((row) => row.label == 'Transaction ID').value,
+      identifiers
+          .singleWhere(
+            (row) =>
+                row.label.resolve(tester.element(details)) == 'Transaction ID',
+          )
+          .value,
       tx.txId,
     );
     expect(
-      identifiers.singleWhere((row) => row.label == 'Address').value,
+      identifiers
+          .singleWhere(
+            (row) => row.label.resolve(tester.element(details)) == 'Address',
+          )
+          .value,
       tx.address,
     );
     await tester.tap(find.byTooltip('Close'));
@@ -2129,20 +2145,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
-    final byDay = tester
-        .widget<TransactionHistoryPage>(find.byType(TransactionHistoryPage))
-        .itemsByDay;
-    final context = tester.element(find.byType(TransactionHistoryPage));
-    final activityRow = byDay?.values
-        .expand((rows) => rows)
-        .map((build) => build(context))
-        .whereType<TransactionHistoryRow>()
-        .singleWhere((row) => row.key == walletRow.key)
-        .data;
-    expect(activityRow?.direction, walletRow.direction);
-    expect(activityRow?.networkLabel, walletRow.networkLabel);
-    expect(activityRow?.signedSats, walletRow.signedSats);
-    expect(activityRow?.status.label, walletRow.status.label);
+    final activityRow = tester.widget<TransactionHistoryEntryRow>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TransactionHistoryEntryRow &&
+            widget.rowKey == walletRow.key,
+      ),
+    );
+    expect(activityRow.direction, walletRow.direction);
+    expect(activityRow.network, TransactionHistoryNetwork.liquid);
+    expect(activityRow.signedSats, walletRow.signedSats);
+    expect(
+      activityRow.status
+          .resolve(tester.element(find.byType(TransactionHistoryPage)))
+          .label,
+      walletRow.status.label,
+    );
+    expect(find.textContaining('Liquid · '), findsOneWidget);
   });
 
   testWidgets('broadcast opens the NFC sheet separately from scanner routes', (
@@ -2481,13 +2500,7 @@ void main() {
     final entry = entryOf('send-replace-by-fee');
     final history = entryOf('activity-list');
     await pumpFrame(tester, frameOf(history.id)(history));
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is TransactionHistoryRow &&
-            widget.key == const ValueKey('sample-pending'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey('sample-pending')));
     await tester.pumpAndSettle();
     final callerPath = _location(tester);
     expect(callerPath, '/transaction/sample-pending');
@@ -2908,7 +2921,7 @@ void main() {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(find.text('Aborted'), findsOneWidget);
 
-      await tester.tap(find.text('VIEW STATUS'));
+      await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
       expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
@@ -2918,7 +2931,7 @@ void main() {
         greaterThanOrEqualTo(48),
       );
 
-      await tester.tap(find.text('VIEW DETAILS'));
+      await tester.tap(find.text('DETAILS'));
       await tester.pump();
       expect(find.text('Aborted'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -2944,13 +2957,7 @@ void main() {
       '/transactions',
     );
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is TransactionHistoryRow &&
-            widget.key == const ValueKey('sample-pending'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey('sample-pending')));
     await tester.pumpAndSettle();
     expect(_location(tester), '/transaction/sample-pending');
     expect(find.byType(TransactionDetailsViewPage), findsOneWidget);
@@ -2983,6 +2990,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.routerDelegate.currentConfiguration.uri.path, '/wallet');
   });
+
+  for (final (variant, any, dates) in [
+    ('ready', 2, <String>[]),
+    ('start', 1, ['Jan 15, 2024']),
+    ('end', 1, ['Jun 30, 2024']),
+    ('range', 0, ['Jan 15, 2024', 'Jun 30, 2024']),
+  ]) {
+    testWidgets('the Activity export sheet shows the $variant date range', (
+      tester,
+    ) async {
+      await pumpVariant(tester, 'activity-export', variant);
+      await tester.pumpAndSettle();
+      expect(find.byType(ExportTransactionsSheet), findsOneWidget);
+      expect(find.text('Any'), findsNWidgets(any));
+      for (final date in dates) {
+        expect(find.text(date), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('the Activity export sheet clears a chosen range', (
+    tester,
+  ) async {
+    const id = 'activity-export';
+    await pumpFrame(
+      tester,
+      frameOf(id)(entryOf(id)),
+      initialVariants: const {id: 'range'},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 15, 2024'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear text').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 15, 2024'), findsNothing);
+    expect(find.text('Jun 30, 2024'), findsOneWidget);
+    expect(find.text('Any'), findsOneWidget);
+  });
+
+  testWidgets('the history behind the export sheet reopens its filter sheet', (
+    tester,
+  ) async {
+    const id = 'activity-export';
+    await pumpFrame(tester, frameOf(id)(entryOf(id)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BullButton, 'EXPORT CSV'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sell').last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    final sheet = tester
+        .widget<TransactionHistoryFilterSheet<TransactionHistoryFilterKind>>(
+          find.byType(
+            TransactionHistoryFilterSheet<TransactionHistoryFilterKind>,
+          ),
+        );
+    expect(sheet.selected, {
+      TransactionHistoryFilterKind.send,
+      TransactionHistoryFilterKind.sell,
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final id in ['activity-list', 'activity-export']) {
+    testWidgets('$id applies combined Send and Receive history filters', (
+      tester,
+    ) async {
+      await pumpFrame(tester, frameOf(id)(entryOf(id)));
+      await tester.pumpAndSettle();
+      if (id == 'activity-export') {
+        await tester.tap(find.widgetWithText(BullButton, 'EXPORT CSV'));
+        await tester.pumpAndSettle();
+      }
+
+      final sent = find.byKey(const ValueKey('sample-pending'));
+      final received = find.byKey(const ValueKey('sample-receive'));
+      expect(sent, findsOneWidget);
+      expect(received, findsOneWidget);
+      Future<void> toggle(String label) async {
+        await tester.tap(find.byTooltip('Filters'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+      }
+
+      await toggle('Send');
+      expect(sent, findsOneWidget);
+      expect(received, findsNothing);
+      await toggle('Receive');
+      expect(sent, findsOneWidget);
+      expect(received, findsOneWidget);
+      await toggle('Send');
+      expect(sent, findsNothing);
+      expect(received, findsOneWidget);
+      if (id == 'activity-export') {
+        await toggle('Buy');
+        expect(received, findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a navigation outside the framed route says so', (tester) async {
     final entry = entryOf('send-payment');
@@ -3609,13 +3725,8 @@ void main() {
   ) async {
     final entry = entryOf('activity-exchange');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    Finder order(String type) => find.byWidgetPredicate(
-      (widget) =>
-          widget is TransactionHistoryRow &&
-          widget.key == ValueKey('exchange-$type'),
-    );
-    final sell = order('Sell');
-    final buy = order('Buy');
+    final sell = find.byKey(const ValueKey('atlas-sell'));
+    final buy = find.byKey(const ValueKey('atlas-buy'));
     expect(sell, findsOneWidget);
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();

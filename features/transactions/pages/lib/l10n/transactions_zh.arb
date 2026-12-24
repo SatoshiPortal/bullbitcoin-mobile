@@ -266,5 +266,10 @@
   "activityReset": "重置",
   "activityApply": "应用",
   "activityReceive": "收款",
-  "activityExchangeRail": "交换"
+  "activityExchangeRail": "交换",
+  "activityEmptyBuy": "采购",
+  "transactionDetailsRetry": "重试",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

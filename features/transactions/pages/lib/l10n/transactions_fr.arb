@@ -347,5 +347,10 @@
   "activityApply": "Appliquer",
   "activityReceive": "Recevoir",
   "activityExchangeRail": "Échange",
-  "amountHidden": "**"
+  "amountHidden": "**",
+  "activityEmptyBuy": "Acheter du Bitcoin",
+  "transactionDetailsRetry": "Réessayer",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

@@ -1,10 +1,6 @@
 import 'dart:async';
 
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionDetailsAction,
-        TransactionDetailsStatusSwitcher,
-        TransactionPaymentStatusData;
+import 'package:transactions_pages/transactions_pages.dart';
 
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
@@ -300,9 +296,9 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
         detailsState.transaction == null &&
         (failure == null || failure is TransactionNotFoundFailure);
     final expired = _broadcastSyncAttempts >= _maxBroadcastSyncAttempts;
-    final waitingMessage = expired
-        ? context.loc.transactionBroadcastWaitExpired
-        : context.loc.transactionBroadcastWaiting;
+    final waitingMessage = TransactionDetailsNoticeText.kind(
+      expired ? .broadcastWaitExpired : .broadcastWaiting,
+    );
     void retryBroadcastSync() => setState(() => _broadcastSyncAttempts = 0);
     final animation =
         transactionPaymentAnimation(
@@ -321,11 +317,13 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                 phase: BullPaymentPhase.sending,
                 // Each step in its own words: waiting until the broadcast
                 // returns, then in the mempool until the wallet loads it.
-                status: notBroadcastYet
-                    ? context.loc.transactionBroadcastWaiting
-                    : expired
-                    ? context.loc.transactionBroadcastWaitExpired
-                    : context.loc.paymentStatusPendingMempool,
+                status: .word(
+                  notBroadcastYet
+                      ? .broadcastWaiting
+                      : expired
+                      ? .broadcastWaitExpired
+                      : .pendingMempool,
+                ),
                 progress: directPaymentProgress(
                   steps: [
                     context.loc.paymentStatusSigning,
@@ -388,10 +386,6 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
             showRetry: false,
           )
         : null;
-    final TransactionDetailsAction detailsAction = (
-      label: context.loc.paymentStatusViewDetails,
-      onPressed: () => _showStatus(false),
-    );
 
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
@@ -418,8 +412,6 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
           child: TransactionDetailsStatusSwitcher(
             showingStatus: showingStatus,
             awaitingInitialStatus: awaitingInitialStatus,
-            statusTitle: context.loc.txDetailsStatusTitle,
-            loadingLabel: context.loc.txDetailsLoading,
             onClose: onClose,
             statusData: animation != null && _statusHasOpened
                 ? (widget.projectStatus?.call(context, animation) ??
@@ -436,7 +428,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                       ))
                 : null,
             statusBottom: payjoinRecoveryBottom,
-            detailsAction: detailsAction,
+            onViewDetails: () => _showStatus(false),
             details: TransactionDetailsBody(
               model: TransactionDetailsModel(
                 waiting ? detailsState.copyWith(failure: null) : detailsState,

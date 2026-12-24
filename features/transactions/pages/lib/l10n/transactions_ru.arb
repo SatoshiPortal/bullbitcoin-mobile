@@ -285,5 +285,10 @@
   "activityReset": "Сбросить",
   "activityApply": "Применить",
   "activityReceive": "Получить",
-  "activityExchangeRail": "Обмен"
+  "activityExchangeRail": "Обмен",
+  "activityEmptyBuy": "Купить Bitcoin",
+  "transactionDetailsRetry": "Повторить",
+  "@transactionDetailsRetry": {
+    "description": "Generic retry button label"
+  }
 }

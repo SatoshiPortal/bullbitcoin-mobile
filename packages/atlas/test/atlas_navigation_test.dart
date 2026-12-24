@@ -41,6 +41,11 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        AtlasNavigationAction.openReceive,
+        AtlasNavigationAction.openBuy,
+        AtlasNavigationAction.askAboutOrder,
+        AtlasNavigationAction.writeSignerNfc,
+        AtlasNavigationAction.showSignerInstructions,
       ],
     );
     // The Views sheets are real app call sites the atlas does not frame.
@@ -110,6 +115,23 @@ void host(BuildContext context) {
       status: AtlasNavigationStatus.resolved,
       target: 'settings-payjoin',
     ));
+  });
+
+  test('Activity and Swap links only follow verified app destinations', () {
+    for (final (action, target) in [
+      (AtlasNavigationAction.openTransactionDetails, 'activity-transaction'),
+      (AtlasNavigationAction.openOrderDetails, 'activity-order'),
+      (AtlasNavigationAction.openSwapRestore, 'move-swap-restore'),
+      (AtlasNavigationAction.openSwapRescue, 'move-swap-rescue'),
+      (AtlasNavigationAction.openAutoSwapEditor, 'move-autoswap'),
+      (AtlasNavigationAction.confirmSwap, 'move-swap-confirm'),
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.push,
+        status: AtlasNavigationStatus.resolved,
+        target: target,
+      ));
+    }
   });
 
   test('navigation generation is deterministic and committed', () {

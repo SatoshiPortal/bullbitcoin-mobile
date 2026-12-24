@@ -1,10 +1,11 @@
+import 'package:atlas/frames/pages/activity_filter_fixture.dart';
 import 'package:atlas/frames/pages/coins_frame.dart'
     show coinsVariantLabel, coinsVariantOf;
 import 'package:material_ui/material_ui.dart';
 
 /// Fixture controls belong to the viewer, outside the simulated phone.
 abstract final class AtlasFixtureVariants {
-  static const labels = {
+  static final labels = {
     'start-pin-settings': {
       'unset': 'No PIN set',
       'configured': 'PIN set',
@@ -71,13 +72,51 @@ abstract final class AtlasFixtureVariants {
       'external-valid': 'Recognized external address',
       'external-invalid': 'Invalid external address',
     },
-    'activity-list': {'ready': 'Activity', 'loading': 'Loading'},
+    'activity-list': {
+      'ready': 'Activity',
+      'loading': 'Loading',
+      'empty': 'No activity yet',
+      ..._activityWalletFilters,
+    },
+    // The history behind the export sheet, reached once the sheet is closed.
+    // No entry carries this id: only the filter sheet selects its variants.
+    'activity-export-list': {'ready': 'Activity', ..._activityWalletFilters},
+    'activity-export': {
+      'ready': 'Any dates',
+      'start': 'Start date chosen',
+      'end': 'End date chosen',
+      'range': 'Date range chosen',
+      'loading': 'Exporting',
+    },
+    'activity-exchange': {
+      'ready': 'Orders',
+      'sell': 'Sell filter',
+      'buy': 'Buy filter',
+      'sell-buy': 'Sell and Buy filters',
+      'no-match': 'No match',
+    },
+    'activity-pending': _activityPendingDetails,
+    'activity-transaction': _activityDetails,
+    // The funding order every entry opens on: its hero is in a currency, so
+    // only the note changes it.
+    'activity-order': {'details': 'Details', 'details-note': 'With a note'},
+    // The Bitcoin orders the exchange history opens. No entry carries this id:
+    // the order details select it once the order is a purchase or a sale.
+    'activity-order-bitcoin': _activityOrderDetails,
+    'activity-order-swap': _activityOrderDetails,
+    'activity-payjoin': _activityDetails,
+    'activity-payjoin-tx': _activityDetails,
     'activity-swap': {
       'pending': 'Sending lockup',
       'funded': 'Lockup sent',
       'completed': 'Confirmed',
       'completed-adjusted': 'Confirmed with adjusted fees',
       'failed': 'Failed',
+      'pending-btc': 'Sending lockup, in BTC',
+      'funded-btc': 'Lockup sent, in BTC',
+      'completed-btc': 'Confirmed, in BTC',
+      'completed-adjusted-btc': 'Confirmed with adjusted fees, in BTC',
+      'failed-btc': 'Failed, in BTC',
     },
     'receive-lightning': {
       'ready': 'Amount ready',
@@ -232,6 +271,70 @@ abstract final class AtlasFixtureVariants {
     },
   };
 
+  /// The choices of [entryId], with [current] when it is a composition the
+  /// listed starting points do not include.
+  static Map<String, String>? options(String? entryId, String? current) {
+    final listed = labels[entryId];
+    if (listed == null || current == null || listed.containsKey(current)) {
+      return listed;
+    }
+    if (entryId == null || !isRegistered(entryId, current)) return listed;
+    return {current: labelOf(entryId, current), ...listed};
+  }
+
+  /// The selection of [entryId] as the scope of [scope] holds it now, without
+  /// depending on it.
+  static String? latest(BuildContext scope, String entryId) {
+    final selection = scope
+        .getElementForInheritedWidgetOfExactType<AtlasFixtureSelection>()
+        ?.widget;
+    return (selection is AtlasFixtureSelection
+            ? selection.values[entryId]
+            : null) ??
+        labels[entryId]?.keys.first;
+  }
+
+  static const _filteredLists = {
+    'activity-list',
+    'activity-export-list',
+    'activity-exchange',
+  };
+
+  static const _activityWalletFilters = {
+    'send': 'Send filter',
+    'receive': 'Receive filter',
+    'send-receive': 'Send and Receive filters',
+    'sell': 'Sell filter',
+    'buy': 'Buy filter',
+    'no-match': 'No match',
+  };
+
+  // The screen shown, the unit and the note are independent of each other.
+  static const _activityDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+    'status-note': 'Payment status with a note',
+    'status-btc-note': 'Payment status, other unit with a note',
+  };
+
+  static const _activityPendingDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'status': 'Payment status',
+    'status-btc': 'Payment status, other unit',
+  };
+
+  static const _activityOrderDetails = {
+    'details': 'Details',
+    'details-btc': 'Details in the other unit',
+    'details-note': 'Details with a note',
+    'details-btc-note': 'Details in the other unit with a note',
+  };
+
   static const _receiveOnchain = {
     'first': 'First address',
     'second': 'Next address',
@@ -254,7 +357,15 @@ abstract final class AtlasFixtureVariants {
     'sign-out-incomplete': 'Sign-out incomplete',
   };
 
-  static String of(BuildContext context, String entryId, {String? fallback}) {
+  /// The variant of [entryId] in use. [menuOf] names the entry whose variant
+  /// menu lists these variants when the frame is mounted for another entry's
+  /// page, so the viewer's menu drives what the reviewer is looking at.
+  static String of(
+    BuildContext context,
+    String entryId, {
+    String? fallback,
+    String? menuOf,
+  }) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<AtlasFixtureSelection>();
     final reportFallback = scope?.onFallback;
@@ -263,24 +374,63 @@ abstract final class AtlasFixtureVariants {
         if (context.mounted) reportFallback(entryId, fallback);
       });
     }
+    final reportMenu = scope?.onMenu;
+    if (menuOf != null && reportMenu != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) reportMenu(menuOf, entryId);
+      });
+    }
     return scope?.values[entryId] ??
         fallback ??
         labels[entryId]?.keys.first ??
         '';
   }
 
+  /// Builds overlay content that follows the selected variant of [entryId].
+  ///
+  /// A modal route can sit above the selection scope, where [of] finds no
+  /// selection. This reads the scope from [scope], the frame's own context,
+  /// and rebuilds the content whenever the selection changes.
+  static Widget following(
+    BuildContext scope,
+    String entryId,
+    Widget Function(BuildContext context, String variant) builder,
+  ) {
+    final element = scope
+        .getElementForInheritedWidgetOfExactType<AtlasFixtureSelection>();
+    return Builder(
+      builder: (context) {
+        if (element != null) context.dependOnInheritedElement(element);
+        final selection = element?.widget;
+        final value = selection is AtlasFixtureSelection
+            ? selection.values[entryId]
+            : null;
+        return builder(context, value ?? labels[entryId]?.keys.first ?? '');
+      },
+    );
+  }
+
   /// Whether [value] is a variant [entryId] registers: one of its fixed
-  /// variants, or a combination of the Coins list.
+  /// variants, a valid composition, or a filter selection on one of the
+  /// filtered Activity lists.
   static bool isRegistered(String entryId, String value) =>
       labels[entryId]?.containsKey(value) == true ||
-      (entryId == _coins && coinsVariantOf(value) != null);
+      (entryId == _coins && coinsVariantOf(value) != null) ||
+      (_filteredLists.contains(entryId) &&
+          activityFilterSelection(value) != null);
 
   /// What the viewer calls [value] among the variants of [entryId].
-  static String labelOf(String entryId, String value) =>
-      labels[entryId]?[value] ??
-      (entryId == _coins && coinsVariantOf(value) != null
-          ? coinsVariantLabel(value)
-          : value);
+  static String labelOf(String entryId, String value) {
+    final fixed = labels[entryId]?[value];
+    if (fixed != null) return fixed;
+    if (entryId == _coins && coinsVariantOf(value) != null) {
+      return coinsVariantLabel(value);
+    }
+    final kinds = activityFilterSelection(value);
+    return kinds == null || !_filteredLists.contains(entryId)
+        ? value
+        : 'Filters: ${kinds.map((kind) => kind.name).join(', ')}';
+  }
 
   static const _coins = 'accounts-coins';
 
@@ -298,10 +448,13 @@ final class AtlasFixtureSelection extends InheritedWidget {
   final void Function(String entryId, String value) onSelected;
   final void Function(String entryId, String value)? onFallback;
 
+  final void Function(String entryId, String variantsId)? onMenu;
+
   const AtlasFixtureSelection({
     required this.values,
     required this.onSelected,
     this.onFallback,
+    this.onMenu,
     required super.child,
     super.key,
   });

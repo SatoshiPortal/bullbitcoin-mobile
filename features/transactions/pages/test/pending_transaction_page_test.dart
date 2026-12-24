@@ -1,11 +1,7 @@
-import 'package:transactions_pages/transactions_pages.dart'
-    show
-        TransactionPaymentStatus,
-        TransactionPaymentStatusData,
-        TransactionsLocalizations;
-import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/testing.dart' show testBullThemeData;
 import 'package:bull_ui/bull_ui.dart'
     show BullPaymentProgress, bullUiLocalizationsDelegates;
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +12,7 @@ void main() {
     var closed = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(extensions: testBullExtensions),
+        theme: testBullThemeData(Brightness.light),
         localizationsDelegates: const [
           TransactionsLocalizations.delegate,
           ...bullUiLocalizationsDelegates,
@@ -37,7 +33,9 @@ void main() {
                 sentStep: 1,
                 currentState: .broadcast,
               ),
-              status: 'Pending in the mempool',
+              status: const TransactionPaymentText.word(
+                TransactionPaymentWord.pendingMempool,
+              ),
             ),
             onClose: () => closed = true,
           ),

@@ -1,7 +1,12 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart'
-    show TransactionDetailsTextRow, TransactionDetailsViewPage;
+    show
+        TransactionDetailsLabel,
+        TransactionDetailsTextRow,
+        TransactionDetailsTitle,
+        TransactionDetailsViewPage,
+        TransactionsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,14 +19,21 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: refreshFrameTheme(),
+        localizationsDelegates: const [
+          TransactionsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         home: TransactionDetailsViewPage(
-          title: 'Pending',
+          title: const TransactionDetailsTitle.text('Pending'),
           fromHistory: false,
           busy: true,
           onRefresh: simulateAtlasRefresh,
           onClose: () {},
           rows: const [
-            TransactionDetailsTextRow(label: 'Status', value: 'Working'),
+            TransactionDetailsTextRow(
+              label: TransactionDetailsLabel.text('Status'),
+              value: 'Working',
+            ),
           ],
         ),
       ),

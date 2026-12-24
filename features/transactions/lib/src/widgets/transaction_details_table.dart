@@ -349,7 +349,7 @@ class TransactionDetailsTable extends StatelessWidget {
                 ? context.loc.transactionDetailLabelRefunded
                 : swap.status.displayName(context),
             expansion: TransactionDetailsExplanation(
-              message: swap.getDisplayMessage(context),
+              message: swap.detailsNotice(context)?.resolve(context) ?? '',
               maxLines: 5,
             ),
           ),

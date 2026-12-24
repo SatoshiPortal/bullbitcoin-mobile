@@ -89,14 +89,6 @@ typedef _Violation = (String file, String symbol, String rule);
 /// - Removing an existing violation also fails until its entry is deleted from
 ///   this set.
 const Set<_Violation> _allowedViolations = {
-  ('activity_pending_frame.dart', 'BullPaymentProgress', 'bull-composition'),
-  (
-    'activity_transaction_details_frame.dart',
-    'BullPaymentProgress',
-    'bull-composition',
-  ),
-  ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
-  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
   ('signers_fixture.dart', 'BullInstructionsSheet', 'bull-composition'),
   ('signers_fixture.dart', 'BullText', 'bull-composition'),
   ('signers_fixture.dart', 'Column', 'direct-layout-widget'),
@@ -105,6 +97,8 @@ const Set<_Violation> _allowedViolations = {
   ('signers_fixture.dart', 'Text', 'direct-layout-widget'),
   ('signers_show_psbt_frame.dart', 'BullQrCode', 'bull-composition'),
   ('signers_show_psbt_frame.dart', 'Column', 'direct-layout-widget'),
+  ('exchange_dashboard_frame.dart', 'Scaffold', 'direct-layout-widget'),
+  ('exchange_dashboard_frame.dart', 'SizedBox', 'direct-layout-widget'),
 };
 
 void main() {
