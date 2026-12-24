@@ -34,6 +34,8 @@ class AppBarWidget extends StatelessWidget {
       walletPicker: wallets.length > 1
           ? IconButton(
               icon: const Icon(CupertinoIcons.chevron_down),
+              tooltip: context.loc.testBackupSelectWallet,
+              style: IconButton.styleFrom(minimumSize: const Size.square(48)),
               onPressed: () async {
                 final bloc = context.read<TestWalletBackupBloc>();
                 final selectedId = selectedWallet?.id;
@@ -84,6 +86,10 @@ Future<BackupWallet?> _showWalletPicker({
                   const Spacer(),
                   IconButton(
                     icon: Icon(Icons.close, color: context.bull.secondary),
+                    tooltip: context.loc.closeDialogButton,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size.square(48),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],

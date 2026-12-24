@@ -249,5 +249,6 @@
   "passphraseIncorrect": "عبارة المرور غير صحيحة.",
   "passphraseWordsIncompleteWarning": "هذه الكلمات وحدها لا تستعيد هذه المحفظة. احتفظ بعبارة المرور منفصلة.",
   "backupSettingsMetadataTitle": "البيانات الوصفية",
-  "backupSettingsTransactionsTitle": "المعاملات"
+  "backupSettingsTransactionsTitle": "المعاملات",
+  "testBackupSelectWallet": "اختر محفظة"
 }

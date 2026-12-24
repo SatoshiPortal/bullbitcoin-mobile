@@ -81,5 +81,6 @@
   "passphraseIncorrect": "არასწორი საიდუმლო ფრაზა.",
   "passphraseWordsIncompleteWarning": "მხოლოდ ეს სიტყვები ვერ აღადგენს ამ საფულეს. შეინახეთ საიდუმლო ფრაზა ცალკე.",
   "backupSettingsMetadataTitle": "მეტამონაცემები",
-  "backupSettingsTransactionsTitle": "ტრანზაქციები"
+  "backupSettingsTransactionsTitle": "ტრანზაქციები",
+  "testBackupSelectWallet": "აირჩიეთ საფულე"
 }

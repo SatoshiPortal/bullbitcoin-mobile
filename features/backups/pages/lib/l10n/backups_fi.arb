@@ -106,5 +106,6 @@
   "passphraseIncorrect": "Väärä suojaussana.",
   "passphraseWordsIncompleteWarning": "Pelkät nämä sanat eivät palauta tätä lompakkoa. Säilytä suojaussana erikseen.",
   "backupSettingsMetadataTitle": "Metatiedot",
-  "backupSettingsTransactionsTitle": "Transaktiot"
+  "backupSettingsTransactionsTitle": "Transaktiot",
+  "testBackupSelectWallet": "Valitse lompakko"
 }

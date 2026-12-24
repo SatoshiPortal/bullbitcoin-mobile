@@ -249,5 +249,6 @@
   "passphraseIncorrect": "عبارت عبور نادرست است.",
   "passphraseWordsIncompleteWarning": "این واژه‌ها به‌تنهایی نمی‌توانند این کیف پول را بازیابی کنند. عبارت عبور را جداگانه نگه دارید.",
   "backupSettingsMetadataTitle": "فراداده",
-  "backupSettingsTransactionsTitle": "معاملات"
+  "backupSettingsTransactionsTitle": "معاملات",
+  "testBackupSelectWallet": "یک کیف پول را انتخاب کنید"
 }

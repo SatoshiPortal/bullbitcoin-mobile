@@ -347,5 +347,9 @@
   "encryptedVaultKeyServerButton": "Key Server",
   "@encryptedVaultKeyServerButton": {
     "description": "Action row to open RecoverBull key server settings"
+  },
+  "testBackupSelectWallet": "Select a wallet",
+  "@testBackupSelectWallet": {
+    "description": "Tooltip for opening the wallet picker while testing a backup"
   }
 }

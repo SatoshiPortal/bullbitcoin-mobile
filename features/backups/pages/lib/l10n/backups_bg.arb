@@ -246,5 +246,6 @@
   "passphraseIncorrect": "Грешна паролна фраза.",
   "passphraseWordsIncompleteWarning": "Само тези думи не могат да възстановят този портфейл. Пазете паролната фраза отделно.",
   "backupSettingsMetadataTitle": "Метаданни",
-  "backupSettingsTransactionsTitle": "Транзакции"
+  "backupSettingsTransactionsTitle": "Транзакции",
+  "testBackupSelectWallet": "Изберете портфейл"
 }

@@ -105,5 +105,6 @@
   "passphraseIncorrect": "Falsche Passphrase.",
   "passphraseWordsIncompleteWarning": "Diese Wörter allein können diese Wallet nicht wiederherstellen. Bewahre deine Passphrase getrennt auf.",
   "backupSettingsMetadataTitle": "Metadaten",
-  "backupSettingsTransactionsTitle": "Transaktionen"
+  "backupSettingsTransactionsTitle": "Transaktionen",
+  "testBackupSelectWallet": "Wallet auswählen"
 }

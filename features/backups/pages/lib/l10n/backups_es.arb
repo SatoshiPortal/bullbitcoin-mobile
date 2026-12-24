@@ -106,5 +106,6 @@
   "backupWarningTitle": "RESPALDA TU BILLETERA AHORA",
   "backupSettingsDataSection": "Copia de seguridad de datos",
   "backupSettingsMetadataTitle": "Metadatos",
-  "backupSettingsTransactionsTitle": "Transacciones"
+  "backupSettingsTransactionsTitle": "Transacciones",
+  "testBackupSelectWallet": "Seleccione una billetera"
 }

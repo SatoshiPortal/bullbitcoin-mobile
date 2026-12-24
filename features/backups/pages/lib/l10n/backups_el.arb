@@ -249,5 +249,6 @@
   "passphraseIncorrect": "Λανθασμένη φράση πρόσβασης.",
   "passphraseWordsIncompleteWarning": "Αυτές οι λέξεις μόνες τους δεν μπορούν να επαναφέρουν αυτό το πορτοφόλι. Κρατήστε τη φράση πρόσβασης ξεχωριστά.",
   "backupSettingsMetadataTitle": "Μεταδεδομένα",
-  "backupSettingsTransactionsTitle": "Συναλλαγές"
+  "backupSettingsTransactionsTitle": "Συναλλαγές",
+  "testBackupSelectWallet": "Επιλέξτε πορτοφόλι"
 }

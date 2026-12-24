@@ -81,5 +81,6 @@
   "passphraseIncorrect": "Cụm mật khẩu không đúng.",
   "passphraseWordsIncompleteWarning": "Chỉ những từ này không thể khôi phục ví. Hãy giữ cụm mật khẩu riêng.",
   "backupSettingsMetadataTitle": "Siêu dữ liệu",
-  "backupSettingsTransactionsTitle": "Giao dịch"
+  "backupSettingsTransactionsTitle": "Giao dịch",
+  "testBackupSelectWallet": "Chọn một ví"
 }

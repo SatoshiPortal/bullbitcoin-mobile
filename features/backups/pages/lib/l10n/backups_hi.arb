@@ -250,5 +250,6 @@
   "passphraseIncorrect": "गलत पैसफल।",
   "passphraseWordsIncompleteWarning": "ये शब्द अकेले इस वॉलेट को पुनर्स्थापित नहीं कर सकते। अपना पैसफल अलग रखें।",
   "backupSettingsMetadataTitle": "मेटाडेटा",
-  "backupSettingsTransactionsTitle": "लेनदेन"
+  "backupSettingsTransactionsTitle": "लेनदेन",
+  "testBackupSelectWallet": "एक वॉलेट चुनें"
 }

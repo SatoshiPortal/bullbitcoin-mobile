@@ -225,5 +225,6 @@
   "passphraseIncorrect": "Nesprávná heslová fráze.",
   "passphraseWordsIncompleteWarning": "Samotná tato slova tuto peněženku neobnoví. Uchovávejte heslovou frázi zvlášť.",
   "backupSettingsMetadataTitle": "Metadata",
-  "backupSettingsTransactionsTitle": "Transakce"
+  "backupSettingsTransactionsTitle": "Transakce",
+  "testBackupSelectWallet": "Vyberte peněženku"
 }

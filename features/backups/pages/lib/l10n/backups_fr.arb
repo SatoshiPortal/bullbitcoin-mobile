@@ -110,5 +110,6 @@
   "encryptedVaultCreateButton": "Créer un coffre",
   "encryptedVaultTestButton": "Tester le coffre",
   "encryptedVaultShowKeyButton": "Afficher la clé du coffre",
-  "encryptedVaultKeyServerButton": "Serveur de clés"
+  "encryptedVaultKeyServerButton": "Serveur de clés",
+  "testBackupSelectWallet": "Sélectionnez un portefeuille"
 }

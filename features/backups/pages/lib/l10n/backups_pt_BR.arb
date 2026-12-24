@@ -249,5 +249,6 @@
   "passphraseIncorrect": "Passphrase incorreta.",
   "passphraseWordsIncompleteWarning": "Estas palavras sozinhas não restauram esta carteira. Guarde sua passphrase separadamente.",
   "backupSettingsMetadataTitle": "Metadados",
-  "backupSettingsTransactionsTitle": "Transações"
+  "backupSettingsTransactionsTitle": "Transações",
+  "testBackupSelectWallet": "Selecione uma carteira"
 }

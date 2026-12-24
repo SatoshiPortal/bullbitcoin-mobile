@@ -98,5 +98,6 @@
   "passphraseIncorrect": "Неправильна парольна фраза.",
   "passphraseWordsIncompleteWarning": "Лише ці слова не відновлять цей гаманець. Зберігайте парольну фразу окремо.",
   "backupSettingsMetadataTitle": "Метадані",
-  "backupSettingsTransactionsTitle": "Транзакції"
+  "backupSettingsTransactionsTitle": "Транзакції",
+  "testBackupSelectWallet": "Виберіть гаманець"
 }

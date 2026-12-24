@@ -105,5 +105,6 @@
   "passphraseIncorrect": "Passphrase errata.",
   "passphraseWordsIncompleteWarning": "Queste parole da sole non possono ripristinare questo portafoglio. Conserva la passphrase separatamente.",
   "backupSettingsMetadataTitle": "Metadati",
-  "backupSettingsTransactionsTitle": "Transazioni"
+  "backupSettingsTransactionsTitle": "Transazioni",
+  "testBackupSelectWallet": "Seleziona un portafoglio"
 }

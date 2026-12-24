@@ -250,5 +250,6 @@
   "passphraseIncorrect": "ভুল পাসফ্রেজ।",
   "passphraseWordsIncompleteWarning": "একা এই শব্দগুলো এই ওয়ালেট পুনরুদ্ধার করতে পারে না। আপনার পাসফ্রেজ আলাদাভাবে রাখুন।",
   "backupSettingsMetadataTitle": "মেটাডেটা",
-  "backupSettingsTransactionsTitle": "লেনদেনসমূহ"
+  "backupSettingsTransactionsTitle": "লেনদেনসমূহ",
+  "testBackupSelectWallet": "একটি ওয়ালেট নির্বাচন করুন"
 }
