@@ -7,6 +7,7 @@ import '../generated/l10n/access_localizations.dart';
 class PinSettingsPage extends StatelessWidget {
   final String? backupWarning;
   final bool backupRequired;
+  final bool isPinSet;
   final VoidCallback onBack;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
@@ -16,6 +17,7 @@ class PinSettingsPage extends StatelessWidget {
     super.key,
     this.backupWarning,
     this.backupRequired = false,
+    required this.isPinSet,
     required this.onBack,
     required this.onEdit,
     required this.onRemove,
@@ -25,9 +27,9 @@ class PinSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AccessLocalizations.of(context);
-    final editLabel = onRemove == null
-        ? loc.pinCodeCreateButton
-        : loc.pinCodeChangeButton;
+    final editLabel = isPinSet
+        ? loc.pinCodeChangeButton
+        : loc.pinCodeCreateButton;
     final warning =
         backupWarning ??
         (backupRequired ? loc.pinCodeBackupRequiredWarning : null);

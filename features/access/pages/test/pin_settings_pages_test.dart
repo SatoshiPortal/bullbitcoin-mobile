@@ -77,6 +77,7 @@ void main() {
     await tester.pumpWidget(
       app(
         PinSettingsPage(
+          isPinSet: true,
           onBack: () {},
           onEdit: () => changes++,
           onRemove: () => removals++,
@@ -99,12 +100,34 @@ void main() {
   });
 
   testWithSemantics(
+    'a configured PIN still says Change when removal is unavailable',
+    (tester) async {
+      await tester.pumpWidget(
+        app(
+          PinSettingsPage(
+            isPinSet: true,
+            onBack: () {},
+            onEdit: () {},
+            onRemove: null,
+            onBackUp: () {},
+          ),
+        ),
+      );
+
+      checkAction(tester, 'Change PIN', enabled: true);
+      expect(find.bySemanticsLabel('Create PIN'), findsNothing);
+      expect(find.bySemanticsLabel('Remove Security PIN'), findsNothing);
+    },
+  );
+
+  testWithSemantics(
     'PIN management exposes a blocked create and backup action',
     (tester) async {
       var backups = 0;
       await tester.pumpWidget(
         app(
           PinSettingsPage(
+            isPinSet: false,
             backupRequired: true,
             onBack: () {},
             onEdit: null,

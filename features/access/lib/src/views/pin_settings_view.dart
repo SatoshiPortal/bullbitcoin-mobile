@@ -19,6 +19,7 @@ class PinSettingsView extends StatelessWidget {
     final backupRequired = state.status == PinCodeSettingStatus.backupRequired;
 
     return PinSettingsPage(
+      isPinSet: isPinCodeSet,
       backupRequired: backupRequired,
       backupWarning: backupRequired
           ? state.failure?.toTranslated(context)

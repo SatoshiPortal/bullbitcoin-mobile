@@ -26,6 +26,7 @@ class PinSettingsFrame extends StatelessWidget {
       };
       if (step == null) {
         return PinSettingsPage(
+          isPinSet: variant == 'configured',
           backupRequired: variant == 'backup-required',
           onBack: () => AtlasLink.back(context),
           onEdit: variant == 'backup-required' ? null : () => select('choose'),
