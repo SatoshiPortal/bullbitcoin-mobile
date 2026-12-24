@@ -158,5 +158,9 @@
   "networkServerDefault": "Լռելյայն",
   "electrumServersIntro": "Ձեր դրամապանակը համաժամացվում է այս սերվերների միջոցով։ Ավելացրեք ձեր սերվերը՝ մերոնցից չկախվելու համար։",
   "electrumStopGapDescription": "Դատարկ հասցեներ, որոնք ստուգվում են մինչև կանգ առնելը",
-  "electrumServerAddressHint": "host:port, օր.՝ example.com:50001"
+  "electrumServerAddressHint": "host:port, օր.՝ example.com:50001",
+  "mempoolServerCancel": "Չեղարկել",
+  "mempoolServerDelete": "Ջնջել",
+  "networkServerSave": "Պահպանել",
+  "logSettingsLogsTitle": "Մատյաններ"
 }

@@ -461,5 +461,18 @@
   "networkServerDefault": "Varsayılan",
   "electrumServersIntro": "Cüzdanınız bu sunucular üzerinden eşitlenir. Bizimkilere bağımlı kalmamak için kendi sunucunuzu ekleyin.",
   "electrumStopGapDescription": "Durmadan önce kontrol edilen boş adresler",
-  "electrumServerAddressHint": "host:port, örn. example.com:50001"
+  "electrumServerAddressHint": "host:port, örn. example.com:50001",
+  "mempoolServerCancel": "Cancel",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "Delete",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "Kaydet",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "Logs"
 }

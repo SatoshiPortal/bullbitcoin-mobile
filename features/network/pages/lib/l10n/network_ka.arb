@@ -164,5 +164,12 @@
   "networkServerDefault": "ნაგულისხმევი",
   "electrumServersIntro": "თქვენი საფულე ამ სერვერების მეშვეობით სინქრონიზდება. დაამატეთ საკუთარი, რომ ჩვენსაზე არ იყოთ დამოკიდებული.",
   "electrumStopGapDescription": "ცარიელი მისამართები, რომლებიც გაჩერებამდე მოწმდება",
-  "electrumServerAddressHint": "host:port, მაგ. example.com:50001"
+  "electrumServerAddressHint": "host:port, მაგ. example.com:50001",
+  "mempoolServerCancel": "გაუქმება",
+  "mempoolServerDelete": "წაშლა",
+  "networkServerSave": "შენახვა",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "ჟურნალები"
 }

@@ -248,5 +248,9 @@
   "networkServerDefault": "默认",
   "electrumServersIntro": "你的钱包通过这些服务器同步。添加自己的服务器，就不必依赖我们的服务器。",
   "electrumStopGapDescription": "停止前检查的空地址数量",
-  "electrumServerAddressHint": "host:port，例如 example.com:50001"
+  "electrumServerAddressHint": "host:port，例如 example.com:50001",
+  "mempoolServerCancel": "Cancel",
+  "mempoolServerDelete": "删除",
+  "networkServerSave": "Save",
+  "logSettingsLogsTitle": "记录"
 }

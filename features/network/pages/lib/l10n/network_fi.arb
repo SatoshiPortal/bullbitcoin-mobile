@@ -253,5 +253,9 @@
   "networkServerDefault": "Oletus",
   "electrumServersIntro": "Lompakkosi synkronoituu näiden palvelimien kautta. Lisää oma palvelimesi, niin et ole riippuvainen meidän palvelimistamme.",
   "electrumStopGapDescription": "Tyhjät osoitteet, jotka tarkistetaan ennen pysähtymistä",
-  "electrumServerAddressHint": "host:port, esim. example.com:50001"
+  "electrumServerAddressHint": "host:port, esim. example.com:50001",
+  "mempoolServerCancel": "Peruuta",
+  "mempoolServerDelete": "Poista",
+  "networkServerSave": "Tallenna",
+  "logSettingsLogsTitle": "Lokitiedot"
 }

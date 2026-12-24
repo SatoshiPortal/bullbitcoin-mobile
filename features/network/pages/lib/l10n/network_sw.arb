@@ -158,5 +158,9 @@
   "networkServerDefault": "Chaguo-msingi",
   "electrumServersIntro": "Pochi yako husawazishwa kupitia seva hizi. Ongeza yako ili usitegemee zetu.",
   "electrumStopGapDescription": "Anwani tupu zinazokaguliwa kabla ya kusimama",
-  "electrumServerAddressHint": "host:port, mf. example.com:50001"
+  "electrumServerAddressHint": "host:port, mf. example.com:50001",
+  "mempoolServerCancel": "Ghairi",
+  "mempoolServerDelete": "Futa",
+  "networkServerSave": "Hifadhi",
+  "logSettingsLogsTitle": "Kumbukumbu"
 }

@@ -471,5 +471,18 @@
   "networkServerDefault": "डिफ़ॉल्ट",
   "electrumServersIntro": "आपका वॉलेट इन सर्वरों के ज़रिए सिंक होता है। हमारे सर्वरों पर निर्भर न रहने के लिए अपना सर्वर जोड़ें।",
   "electrumStopGapDescription": "रुकने से पहले जाँचे जाने वाले खाली पते",
-  "electrumServerAddressHint": "host:port, जैसे example.com:50001"
+  "electrumServerAddressHint": "host:port, जैसे example.com:50001",
+  "mempoolServerCancel": "रद्द करना",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "डिलीट",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "सहेजें",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "लॉग"
 }

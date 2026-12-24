@@ -458,5 +458,18 @@
   "networkServerDefault": "ডিফল্ট",
   "electrumServersIntro": "আপোনাৰ ৱালেট এই চাৰ্ভাৰসমূহৰ জৰিয়তে ছিংক হয়। আমাৰ চাৰ্ভাৰৰ ওপৰত নিৰ্ভৰ নকৰিবলৈ নিজৰ চাৰ্ভাৰ যোগ কৰক।",
   "electrumStopGapDescription": "বন্ধ হোৱাৰ আগতে পৰীক্ষা কৰা খালী ঠিকনাৰ সংখ্যা",
-  "electrumServerAddressHint": "host:port, যেনে example.com:50001"
+  "electrumServerAddressHint": "host:port, যেনে example.com:50001",
+  "mempoolServerCancel": "বাতিল কৰক",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "মচক",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "সংৰক্ষণ কৰক",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "লগসমূহ"
 }

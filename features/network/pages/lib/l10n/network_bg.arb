@@ -188,5 +188,9 @@
   "networkServerDefault": "По подразбиране",
   "electrumServersIntro": "Портфейлът ти се синхронизира през тези сървъри. Добави свой, за да не разчиташ на нашите.",
   "electrumStopGapDescription": "Празни адреси, проверявани преди спиране",
-  "electrumServerAddressHint": "host:port, напр. example.com:50001"
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "mempoolServerCancel": "Отказ",
+  "mempoolServerDelete": "Изтрий",
+  "networkServerSave": "Запази",
+  "logSettingsLogsTitle": "Логове"
 }

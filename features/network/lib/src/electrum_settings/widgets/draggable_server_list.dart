@@ -1,14 +1,10 @@
-import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog;
-
-import '../../network_l10n.dart';
 import 'electrum_servers_error_card.dart';
 import 'server_list_item.dart';
 import '../presentation/electrum_settings_bloc.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:network_pages/network_pages.dart'
-    show ElectrumServerListContent;
+import 'package:network_pages/network_pages.dart';
 
 class DraggableServerList extends StatelessWidget {
   const DraggableServerList({super.key});
@@ -27,9 +23,6 @@ class DraggableServerList extends StatelessWidget {
       (ElectrumSettingsBloc bloc) => bloc.state.electrumServersError,
     );
     return ElectrumServerListContent(
-      inUseTitle: context.loc.networkServersInUse,
-      intro: context.loc.electrumServersIntro,
-      defaultsTitle: context.loc.electrumDefaultServers,
       defaults: [
         for (final server in defaultServers)
           ServerListItem(
@@ -38,9 +31,6 @@ class DraggableServerList extends StatelessWidget {
             disabled: customServers.isNotEmpty,
           ),
       ],
-      customTitle: context.loc.electrumCustomServers,
-      defaultsNotice: context.loc.electrumDefaultServersInfo,
-      reorderLabel: context.loc.electrumDragToReorder,
       onReorder: (oldIndex, newIndex) {
         context.read<ElectrumSettingsBloc>().add(
           ElectrumCustomServersPrioritized(
@@ -56,16 +46,10 @@ class DraggableServerList extends StatelessWidget {
             server: server,
             isDraggable: true,
             onDelete: () async {
-              final isConfirmed = await BullConfirmDialog.show(
+              final isConfirmed = await confirmElectrumServerDeletion(
                 context,
-                title: context.loc.electrumDeleteServerTitle,
-                message: [
-                  if (customServers.length == 1)
-                    context.loc.electrumDeletePrivacyNotice,
-                  context.loc.electrumDeleteConfirmation(server.url),
-                ].join('\n\n'),
-                confirmLabel: context.loc.electrumDelete,
-                cancelLabel: context.loc.electrumCancel,
+                url: server.url,
+                isLast: customServers.length == 1,
               );
               if (isConfirmed && context.mounted) {
                 context.read<ElectrumSettingsBloc>().add(

@@ -1,3 +1,4 @@
+import 'package:network_pages/network_pages.dart' show NetworkLocalizations;
 import 'package:signers_pages/signers_pages.dart' show SignersLocalizations;
 import 'package:access_pages/access_pages.dart' show AccessLocalizations;
 import 'package:address_view_pages/address_view_pages.dart'
@@ -256,6 +257,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             SendLocalizations.delegate,
             SilentLocalizations.delegate,
             SignersLocalizations.delegate,
+            NetworkLocalizations.delegate,
             SwapLocalizations.delegate,
             TransactionsLocalizations.delegate,
             ViewsLocalizations.delegate,

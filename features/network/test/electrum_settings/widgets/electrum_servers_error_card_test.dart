@@ -4,7 +4,7 @@ import '../../fixtures.dart';
 
 import 'package:network/src/electrum_settings/widgets/electrum_servers_error_card.dart';
 import 'package:network/src/tor_settings/tor_settings_router.dart';
-import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:network_pages/network_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

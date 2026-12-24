@@ -449,5 +449,17 @@
   "networkServerDefault": "ค่าเริ่มต้น",
   "electrumServersIntro": "กระเป๋าเงินของคุณซิงค์ผ่านเซิร์ฟเวอร์เหล่านี้ เพิ่มเซิร์ฟเวอร์ของคุณเองเพื่อไม่ต้องพึ่งเซิร์ฟเวอร์ของเรา",
   "electrumStopGapDescription": "จำนวนที่อยู่ว่างที่ตรวจสอบก่อนหยุด",
-  "electrumServerAddressHint": "host:port เช่น example.com:50001"
+  "electrumServerAddressHint": "host:port เช่น example.com:50001",
+  "mempoolServerCancel": "ยกเลิก",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "ลบ",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "บันทึก",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  }
 }

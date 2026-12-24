@@ -525,5 +525,18 @@
   "networkServerDefault": "Default",
   "electrumServersIntro": "Aapka wallet in servers ke zariye sync hota hai. Hamare servers par nirbhar na rehne ke liye apna server jodein.",
   "electrumStopGapDescription": "Rukne se pehle check kiye jaane wale khaali addresses",
-  "electrumServerAddressHint": "host:port, jaise example.com:50001"
+  "electrumServerAddressHint": "host:port, jaise example.com:50001",
+  "mempoolServerCancel": "Cancel",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "Delete",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "Save",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "Logs"
 }

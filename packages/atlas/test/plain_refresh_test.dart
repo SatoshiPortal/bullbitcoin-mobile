@@ -58,11 +58,7 @@ void main() {
       find.byType(BullAmountHero).first,
       find.byType(AppBar),
     ),
-    (
-      'settings-service-status',
-      find.text('Internet connection'),
-      find.text('STATUS'),
-    ),
+    ('settings-service-status', find.text('Internet'), find.text('STATUS')),
     ('settings-electrum', find.byType(BullTabs), find.text('ELECTRUM SERVER')),
     ('settings-mempool', find.byType(BullTabs), find.text('MEMPOOL SERVER')),
     (

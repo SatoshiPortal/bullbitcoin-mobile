@@ -269,5 +269,9 @@
   "networkServerDefault": "Predefinito",
   "electrumServersIntro": "Il tuo portafoglio si sincronizza tramite questi server. Aggiungi il tuo per non dipendere dai nostri.",
   "electrumStopGapDescription": "Indirizzi vuoti controllati prima di fermarsi",
-  "electrumServerAddressHint": "host:port, ad es. example.com:50001"
+  "electrumServerAddressHint": "host:port, ad es. example.com:50001",
+  "mempoolServerCancel": "Annulla",
+  "mempoolServerDelete": "Elimina",
+  "networkServerSave": "Salva",
+  "logSettingsLogsTitle": "Log"
 }

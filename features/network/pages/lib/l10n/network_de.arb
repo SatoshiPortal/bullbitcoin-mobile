@@ -269,5 +269,9 @@
   "networkServerDefault": "Standard",
   "electrumServersIntro": "Deine Wallet synchronisiert über diese Server. Füge deinen eigenen hinzu, um nicht auf unsere angewiesen zu sein.",
   "electrumStopGapDescription": "Leere Adressen, die vor dem Stopp geprüft werden",
-  "electrumServerAddressHint": "host:port, z. B. example.com:50001"
+  "electrumServerAddressHint": "host:port, z. B. example.com:50001",
+  "mempoolServerCancel": "Abbrechen",
+  "mempoolServerDelete": "Löschen",
+  "networkServerSave": "Speichern",
+  "logSettingsLogsTitle": "Protokolle"
 }

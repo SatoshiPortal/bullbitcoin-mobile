@@ -158,5 +158,9 @@
   "networkServerDefault": "Mặc định",
   "electrumServersIntro": "Ví của bạn đồng bộ qua các máy chủ này. Hãy thêm máy chủ của riêng bạn để không phụ thuộc vào máy chủ của chúng tôi.",
   "electrumStopGapDescription": "Số địa chỉ trống được kiểm tra trước khi dừng",
-  "electrumServerAddressHint": "host:port, ví dụ example.com:50001"
+  "electrumServerAddressHint": "host:port, ví dụ example.com:50001",
+  "mempoolServerCancel": "Hủy",
+  "mempoolServerDelete": "Xóa",
+  "networkServerSave": "Lưu",
+  "logSettingsLogsTitle": "Nhật ký"
 }

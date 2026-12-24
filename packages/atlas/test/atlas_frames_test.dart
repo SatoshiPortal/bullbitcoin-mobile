@@ -134,16 +134,17 @@ import 'package:logs_pages/logs_pages.dart'
         LogsShareContent;
 import 'package:network_pages/network_pages.dart'
     show
+        ElectrumAddServerSheet,
         ElectrumAdvancedSheet,
         ElectrumServerListContent,
         NetworkAddServerButton,
         NetworkServerEncryptionOption,
         NetworkServerHelp,
         NetworkServerIntroduction,
-        NetworkServerSheetHeader,
         NetworkServerTile,
         NetworkServerUrlField,
         NetworkSettingsPage,
+        ServiceStatusPage,
         ServiceStatusRow,
         TorPortInputSheet,
         TorSettingsPage,
@@ -793,7 +794,7 @@ void main() {
     'settings-permissions': PermissionsPage,
     'settings-shortcuts': ShortcutsSettingsPage,
     'settings-search': SettingsSearchPage,
-    'settings-service-status': NetworkSettingsPage,
+    'settings-service-status': ServiceStatusPage,
     'settings-tor': TorSettingsPage,
     'settings-wallet': SettingsListPage,
     'tools-sp-coins': SpCoinsPage,
@@ -4105,7 +4106,7 @@ void main() {
       expect(
         tester
             .widgetList<NetworkServerTile>(tiles)
-            .map((tile) => tile.server.title),
+            .map((tile) => tile.server.host),
         hosts,
       );
       expect(tester.getRect(tile).left, 20);
@@ -4118,7 +4119,7 @@ void main() {
       expect(tester.getSize(button).width, 350);
       await tester.tap(find.text('LIQUID'));
       await tester.pumpAndSettle();
-      expect(tester.widget<NetworkServerTile>(tiles).server.title, liquid);
+      expect(tester.widget<NetworkServerTile>(tiles).server.host, liquid);
     });
   }
 
@@ -4131,9 +4132,9 @@ void main() {
       find.byType(ServiceStatusRow),
     );
     expect(rows.map((row) => row.label), [
-      'Internet connection',
-      'Bitcoin Electrum',
-      'Liquid Electrum',
+      'Internet',
+      'Bitcoin',
+      'Liquid',
       'Payjoin',
       'Exchange rates',
       'Mempool',
@@ -4267,8 +4268,9 @@ void main() {
       ]) {
         await tester.tap(find.bySemanticsLabel('Add Custom Server'));
         await tester.pumpAndSettle();
-        expect(find.byType(NetworkServerSheetHeader), findsOneWidget);
+        expect(find.byType(ElectrumAddServerSheet), findsOneWidget);
         await tester.enterText(find.byType(TextFormField), host);
+        await tester.pump();
         await tester.tap(find.text('Add Server'));
         await tester.pumpAndSettle();
       }
@@ -4297,7 +4299,7 @@ void main() {
       expect(
         tester
             .widgetList<NetworkServerTile>(tiles)
-            .map((tile) => tile.server.title)
+            .map((tile) => tile.server.host)
             .take(2),
         ['electrum-two.example:50002', 'electrum-one.example:50002'],
       );
@@ -4321,7 +4323,7 @@ void main() {
     const id = 'settings-electrum';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
     Finder tileFor(String host) => find.byWidgetPredicate(
-      (widget) => widget is NetworkServerTile && widget.server.title == host,
+      (widget) => widget is NetworkServerTile && widget.server.host == host,
     );
 
     for (final (host, encrypted, badge) in [
@@ -4434,6 +4436,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Please enter a server URL'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'not-a-domain');
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(
@@ -4474,6 +4477,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text("This field can't be empty"), findsOneWidget);
       await tester.enterText(field, 'ssl://node.example:50002');
+      await tester.pump();
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(
@@ -4481,6 +4485,7 @@ void main() {
         findsOneWidget,
       );
       await tester.enterText(field, 'node.example');
+      await tester.pump();
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(
@@ -4733,8 +4738,8 @@ void main() {
         'Active transport: Direct',
         'SETTINGS',
         'External proxy (Orbot)',
-        'Advanced',
-        'Connection method · Automatic',
+        'Connection method',
+        'Automatic',
       ],
     ),
     ('settings-logs', ['Logs', 'Showing 3 of 3 logs', 'Wrap all']),
@@ -4752,7 +4757,7 @@ void main() {
   ) async {
     const id = 'settings-tor';
     await pumpFrame(tester, frameOf(id)(entryOf(id)));
-    await tester.tap(find.text('Advanced'));
+    await tester.tap(find.text('Connection method'));
     await tester.pumpAndSettle();
     expect(find.text('Automatic · recommended'), findsOneWidget);
     expect(
@@ -4763,7 +4768,7 @@ void main() {
     );
     await tester.tap(find.text('Snowflake'));
     await tester.pumpAndSettle();
-    expect(find.text('Connection method · Snowflake'), findsOneWidget);
+    expect(find.text('Snowflake'), findsOneWidget);
     expect(find.text('Active transport: Snowflake'), findsOneWidget);
 
     await tester.tap(find.text('External proxy (Orbot)'));
@@ -4791,7 +4796,7 @@ void main() {
     expect(find.text('Proxy not checked'), findsOneWidget);
     expect(find.text('Orbot · Port: 9150'), findsOneWidget);
     expect(find.text('VERIFY'), findsOneWidget);
-    expect(find.text('Advanced'), findsNothing);
+    expect(find.text('Connection method'), findsNothing);
   });
 
   testWidgets('Regtest wallet settings keeps swaps but no Ark entry', (

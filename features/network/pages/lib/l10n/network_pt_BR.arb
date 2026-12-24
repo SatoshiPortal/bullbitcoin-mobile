@@ -461,5 +461,18 @@
   "networkServerDefault": "Padrão",
   "electrumServersIntro": "Sua carteira sincroniza por meio destes servidores. Adicione o seu para não depender dos nossos.",
   "electrumStopGapDescription": "Endereços vazios verificados antes de parar",
-  "electrumServerAddressHint": "host:port, p. ex. example.com:50001"
+  "electrumServerAddressHint": "host:port, p. ex. example.com:50001",
+  "mempoolServerCancel": "Cancelar",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "Excluir",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "Salvar",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "Logs"
 }

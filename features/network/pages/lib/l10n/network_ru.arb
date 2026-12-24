@@ -252,5 +252,9 @@
   "networkServerDefault": "По умолчанию",
   "electrumServersIntro": "Кошелёк синхронизируется через эти серверы. Добавьте свой, чтобы не зависеть от наших.",
   "electrumStopGapDescription": "Пустые адреса, проверяемые перед остановкой",
-  "electrumServerAddressHint": "host:port, напр. example.com:50001"
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "mempoolServerCancel": "Отмена",
+  "mempoolServerDelete": "Удалить",
+  "networkServerSave": "Сохранить",
+  "logSettingsLogsTitle": "Журналы"
 }

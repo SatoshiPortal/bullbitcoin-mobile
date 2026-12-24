@@ -461,5 +461,18 @@
   "networkServerDefault": "افتراضي",
   "electrumServersIntro": "تتم مزامنة محفظتك عبر هذه الخوادم. أضف خادمك الخاص حتى لا تعتمد على خوادمنا.",
   "electrumStopGapDescription": "عدد العناوين الفارغة التي تُفحص قبل التوقف",
-  "electrumServerAddressHint": "host:port، مثال: example.com:50001"
+  "electrumServerAddressHint": "host:port، مثال: example.com:50001",
+  "mempoolServerCancel": "إلغاء",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "تحذف",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "أنقذ",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "اللوز"
 }

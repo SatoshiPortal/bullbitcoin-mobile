@@ -52,7 +52,7 @@ import 'package:fees_pages/fees_pages.dart' show FeeSourcePage;
 import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
 import 'package:logs_pages/logs_pages.dart' show LogSettingsPage;
 import 'package:network_pages/network_pages.dart'
-    show NetworkSettingsPage, TorSettingsPage;
+    show NetworkSettingsPage, ServiceStatusPage, TorSettingsPage;
 import 'package:onboarding_pages/onboarding_pages.dart'
     show
         OnboardingPhysicalRecoveryPage,
@@ -220,7 +220,7 @@ const Map<String, Type> _expectedPages = {
   'settings-wallet': SettingsListPage,
   'settings-electrum': NetworkSettingsPage,
   'settings-mempool': NetworkSettingsPage,
-  'settings-service-status': NetworkSettingsPage,
+  'settings-service-status': ServiceStatusPage,
   'settings-shortcuts': ShortcutsSettingsPage,
   'settings-exchange-shortcuts': ShortcutsSettingsPage,
   'settings-logs': LogSettingsPage,

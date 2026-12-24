@@ -483,5 +483,18 @@
   "networkServerDefault": "ডিফল্ট",
   "electrumServersIntro": "আপনার ওয়ালেট এই সার্ভারগুলোর মাধ্যমে সিঙ্ক হয়। আমাদের সার্ভারের ওপর নির্ভর না করতে নিজের সার্ভার যোগ করুন।",
   "electrumStopGapDescription": "থামার আগে যতগুলো খালি ঠিকানা পরীক্ষা করা হয়",
-  "electrumServerAddressHint": "host:port, যেমন example.com:50001"
+  "electrumServerAddressHint": "host:port, যেমন example.com:50001",
+  "mempoolServerCancel": "বাতিল",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "মুছে ফেলুন",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "সংরক্ষণ করুন",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "লগসমূহ"
 }

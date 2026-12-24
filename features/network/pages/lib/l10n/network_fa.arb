@@ -461,5 +461,18 @@
   "networkServerDefault": "پیش‌فرض",
   "electrumServersIntro": "کیف پول شما از طریق این سرورها همگام‌سازی می‌شود. برای اینکه به سرورهای ما وابسته نباشید، سرور خودتان را اضافه کنید.",
   "electrumStopGapDescription": "تعداد آدرس‌های خالی که پیش از توقف بررسی می‌شوند",
-  "electrumServerAddressHint": "host:port، مثلاً example.com:50001"
+  "electrumServerAddressHint": "host:port، مثلاً example.com:50001",
+  "mempoolServerCancel": "لغو",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "حذف",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "Save",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "Logs"
 }

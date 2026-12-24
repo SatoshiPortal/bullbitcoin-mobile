@@ -283,5 +283,9 @@
   "networkServerDefault": "Predeterminado",
   "electrumServersIntro": "Tu billetera se sincroniza a través de estos servidores. Añade el tuyo para no depender de los nuestros.",
   "electrumStopGapDescription": "Direcciones vacías comprobadas antes de detenerse",
-  "electrumServerAddressHint": "host:port, p. ej. example.com:50001"
+  "electrumServerAddressHint": "host:port, p. ej. example.com:50001",
+  "mempoolServerCancel": "Cancelar",
+  "mempoolServerDelete": "Eliminar",
+  "networkServerSave": "Guardar",
+  "logSettingsLogsTitle": "Registros"
 }

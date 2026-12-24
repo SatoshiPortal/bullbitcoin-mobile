@@ -1,12 +1,10 @@
-import '../network_l10n.dart';
 import 'widgets/add_custom_server_button.dart';
 import 'widgets/draggable_server_list.dart';
 import 'widgets/set_advanced_options_bottom_sheet.dart';
 import 'widgets/tor_proxy_error_banner.dart';
 import 'presentation/electrum_settings_bloc.dart';
 
-import 'package:network_pages/network_pages.dart'
-    show NetworkServerBody, NetworkServerBottomBar, NetworkSettingsPage;
+import 'package:network_pages/network_pages.dart';
 import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,8 +33,7 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
       bloc.add(ElectrumSettingsLoaded(isLiquid: bloc.state.isLiquid));
     }
 
-    return NetworkSettingsPage(
-      title: context.loc.electrumTitle,
+    return NetworkSettingsPage.electrum(
       onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
           ? () => Navigator.maybePop(context)
           : null,
@@ -48,21 +45,12 @@ class _ElectrumSettingsViewState extends State<ElectrumSettingsView> {
           reload();
           await bloc.stream.firstWhere((state) => !state.isLoadingData);
         },
-        chains: {
-          context.loc.electrumNetworkBitcoin,
-          context.loc.electrumNetworkLiquid,
-        },
-        selectedChain: isLiquid
-            ? context.loc.electrumNetworkLiquid
-            : context.loc.electrumNetworkBitcoin,
+        selectedChain: isLiquid ? NetworkChain.liquid : NetworkChain.bitcoin,
         onChainSelected: (value) {
           context.read<ElectrumSettingsBloc>().add(
-            ElectrumSettingsLoaded(
-              isLiquid: value == context.loc.electrumNetworkLiquid,
-            ),
+            ElectrumSettingsLoaded(isLiquid: value == NetworkChain.liquid),
           );
         },
-        advancedLabel: context.loc.electrumAdvancedOptions,
         onAdvanced: () => SetAdvancedOptionsBottomSheet.show(context),
         children: const [TorProxyErrorBanner(), DraggableServerList()],
       ),

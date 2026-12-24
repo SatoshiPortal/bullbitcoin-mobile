@@ -461,5 +461,18 @@
   "networkServerDefault": "Προεπιλογή",
   "electrumServersIntro": "Το πορτοφόλι σου συγχρονίζεται μέσω αυτών των διακομιστών. Πρόσθεσε τον δικό σου για να μη βασίζεσαι στους δικούς μας.",
   "electrumStopGapDescription": "Κενές διευθύνσεις που ελέγχονται πριν από τη διακοπή",
-  "electrumServerAddressHint": "host:port, π.χ. example.com:50001"
+  "electrumServerAddressHint": "host:port, π.χ. example.com:50001",
+  "mempoolServerCancel": "Ακύρωση",
+  "@mempoolServerCancel": {
+    "description": "Generic cancel button label"
+  },
+  "mempoolServerDelete": "Διαγράψτε",
+  "@mempoolServerDelete": {
+    "description": "Generic delete button label"
+  },
+  "networkServerSave": "Εξοικονομήστε",
+  "@networkServerSave": {
+    "description": "Generic save button label"
+  },
+  "logSettingsLogsTitle": "Logs"
 }

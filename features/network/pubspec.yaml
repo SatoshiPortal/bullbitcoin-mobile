@@ -10,7 +10,6 @@ environment:
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:

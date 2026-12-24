@@ -1,4 +1,6 @@
 import 'package:atlas/frames/pages/activity_filter_fixture.dart';
+import 'package:atlas/frames/pages/settings_server_variants.dart';
+import 'package:atlas/frames/pages/settings_tor_variants.dart';
 import 'package:atlas/frames/pages/coins_frame.dart'
     show coinsVariantLabel, coinsVariantOf;
 import 'package:material_ui/material_ui.dart';
@@ -603,6 +605,13 @@ abstract final class AtlasFixtureVariants {
     'receive-bitcoin': _receiveOnchain,
     'receive-liquid': _receiveOnchain,
     'tools-views': {'personal': 'Personal in use', 'work': 'Work in use'},
+    'settings-electrum': electrumVariantLabels,
+    'settings-mempool': mempoolVariantLabels,
+    'settings-tor': torVariantLabels,
+    'settings-service-status': {
+      'initial': 'Initial result',
+      'refreshed': 'Refreshed result',
+    },
     'settings-hub': {
       'signed-out': 'Signed out',
       'signed-in': 'Signed in',
@@ -704,6 +713,25 @@ abstract final class AtlasFixtureVariants {
       'review-invoice': 'Review invoice',
     },
   };
+
+  /// Entries whose states are compositions of dimensions: the viewer lists the
+  /// starting points in [labels], and every valid composition is also
+  /// selectable. [label] names a composition, and fails on an invalid one.
+  static final _composed =
+      <
+        String,
+        ({bool Function(String) isValid, String Function(String) label})
+      >{
+        'settings-electrum': (
+          isValid: isElectrumVariant,
+          label: electrumVariantLabel,
+        ),
+        'settings-mempool': (
+          isValid: isMempoolVariant,
+          label: mempoolVariantLabel,
+        ),
+        'settings-tor': (isValid: isTorVariant, label: torVariantLabel),
+      };
 
   /// The choices of [entryId], with [current] when it is a composition the
   /// listed starting points do not include.
@@ -876,6 +904,7 @@ abstract final class AtlasFixtureVariants {
   /// filtered Activity lists.
   static bool isRegistered(String entryId, String value) =>
       labels[entryId]?.containsKey(value) == true ||
+      _composed[entryId]?.isValid(value) == true ||
       (entryId == _coins && coinsVariantOf(value) != null) ||
       (_filteredLists.contains(entryId) &&
           activityFilterSelection(value) != null);
@@ -884,6 +913,10 @@ abstract final class AtlasFixtureVariants {
   static String labelOf(String entryId, String value) {
     final fixed = labels[entryId]?[value];
     if (fixed != null) return fixed;
+    final composed = _composed[entryId];
+    if (composed != null && composed.isValid(value)) {
+      return composed.label(value);
+    }
     if (entryId == _coins && coinsVariantOf(value) != null) {
       return coinsVariantLabel(value);
     }

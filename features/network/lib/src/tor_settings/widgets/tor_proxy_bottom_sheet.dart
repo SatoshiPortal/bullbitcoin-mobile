@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:network_pages/network_pages.dart'
-    show TorPortInputSheet, TorProxySheet, showTorSettingsSheet;
+import 'package:network_pages/network_pages.dart';
 import 'package:material_ui/material_ui.dart' show Builder;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -33,23 +32,11 @@ final class _TorProxyBottomSheetState extends State<TorProxyBottomSheet> {
   late int _port = widget.port;
 
   Future<void> _editPort() async {
-    final loc = context.loc;
     final port = await showTorSettingsSheet<int>(
       context,
       Builder(
         builder: (context) => TorPortInputSheet(
           currentPort: _port,
-          copy: (
-            title: loc.torSettingsProxyPort,
-            number: loc.torSettingsPortNumber,
-            hint: loc.torSettingsPortHint,
-            helper: loc.torSettingsLocalProxyPortHelper,
-            empty: loc.torSettingsPortValidationEmpty,
-            invalid: loc.torSettingsPortValidationInvalid,
-            range: loc.torSettingsPortValidationRange,
-            done: loc.doneButton,
-            save: loc.torSettingsSaveButton,
-          ),
           onSave: (port) => Navigator.pop(context, port),
         ),
       ),
@@ -73,19 +60,10 @@ final class _TorProxyBottomSheetState extends State<TorProxyBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     return TorProxySheet(
-      title: loc.torSettingsExternalProxyTitle,
-      embeddedLabel: loc.torSettingsEmbeddedTitle,
-      externalLabel: 'Orbot',
-      portTitle: loc.torSettingsProxyPort,
-      portSubtitle: _port.toString(),
+      port: _port,
       onEditPort: _editPort,
-      helpTitle: loc.torSettingsHelp,
-      learnAboutOrbotLabel: loc.torSettingsLearnAboutOrbot,
       onLearnAboutOrbot: _learnAboutOrbot,
-      orbotVpnNote: loc.torSettingsOrbotVpnNote,
-      saveLabel: loc.torSettingsSaveButton,
       initialExternal: widget.external,
       onSave: (external) => Navigator.pop(context, (external, _port)),
     );

@@ -242,5 +242,7 @@
   "networkServerDefault": "Типовий",
   "electrumServersIntro": "Гаманець синхронізується через ці сервери. Додайте власний, щоб не залежати від наших.",
   "electrumStopGapDescription": "Порожні адреси, які перевіряються перед зупинкою",
-  "electrumServerAddressHint": "host:port, напр. example.com:50001"
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "mempoolServerDelete": "Видалення",
+  "networkServerSave": "Зберегти"
 }
