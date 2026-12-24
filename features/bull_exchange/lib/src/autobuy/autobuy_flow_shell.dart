@@ -28,7 +28,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullTopBar,
         BullTypographyX,
         Gap;
-import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeReviewPage;
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
     show ExchangeAmountProblem;
 import 'package:exchange/exchange.dart';

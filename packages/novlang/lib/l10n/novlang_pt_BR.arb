@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Não foi possível ler as configurações de acesso à conta. Tente novamente ou redefina as configurações.",
   "bull_exchange__exchangeAccessReset_apple": "Redefinir o acesso à conta",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "A saída da conta não foi concluída. Termine de sair antes de ativar os recursos da conta.",
-  "receive__receiveSwapId_apple": "ID da transferência"
+  "receive__receiveSwapId_apple": "ID da transferência",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Cotação indisponível. Tente novamente mais tarde.",
+  "send__sendErrorAmountAboveMaximum_apple": "Valor acima do limite máximo de transferência: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Valor abaixo do limite mínimo de transferência: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "O valor está abaixo dos limites de transferência",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Carteiras de hardware não podem ser usadas para transferências.",
+  "send__sendErrorSwapCreationFailed_apple": "Falha ao criar a transferência.",
+  "send__sendSlowPaymentWarningDescription_apple": "As transferências Bitcoin levarão tempo para serem confirmadas.",
+  "send__sendSwapId_apple": "ID da transferência",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Esta transferência não está disponível.",
+  "send__transactionDetailLabelTransferFee_apple": "Taxa de transferência"
 }

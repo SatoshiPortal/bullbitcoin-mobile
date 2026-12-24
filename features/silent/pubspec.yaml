@@ -8,6 +8,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  silent_pages: any
   bull_logger:
   bull_ui:
   flutter:
@@ -31,6 +32,7 @@ dependencies:
   url_launcher: ^6.3.2
 
 dev_dependencies:
+  transactions_pages: any
   bip39_mnemonic: ^4.1.0
   build_runner: ^2.10.4
   fake_async: ^1.3.3
@@ -41,4 +43,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  generate: true

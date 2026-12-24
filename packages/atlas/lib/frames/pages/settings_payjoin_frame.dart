@@ -2,7 +2,8 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show PayjoinSettingsPage, PayjoinSwitchData;
 import 'package:material_ui/material_ui.dart';
 
 class SettingsPayjoinFrame extends StatefulWidget {

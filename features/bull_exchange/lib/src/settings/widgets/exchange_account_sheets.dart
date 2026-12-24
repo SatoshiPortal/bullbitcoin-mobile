@@ -1,7 +1,8 @@
 import '../../exchange_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAccountDeletionSheet, ExchangeDeletionRequestedSheet;
 import 'package:material_ui/material_ui.dart' show Builder;
 
 abstract final class ExchangeAccountSheets {

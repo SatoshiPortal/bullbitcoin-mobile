@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDisableSheet, ExchangeSettingsNotice, ExchangeSettingsPage;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'

@@ -2,7 +2,7 @@ import '../../network_l10n.dart';
 import 'add_custom_server_bottom_sheet.dart';
 import '../presentation/electrum_settings_bloc.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart' show NetworkAddServerButton;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

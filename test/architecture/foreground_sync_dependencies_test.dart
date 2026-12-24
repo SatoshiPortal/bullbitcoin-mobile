@@ -50,7 +50,7 @@ const _allowedTargets = <String, String>{
   'swap': 'address_view ark coins fees receive send signers transactions',
   'transactions': 'bitcoin_price label_editor',
   'wallet_import': 'mnemonic_entry scanning signers',
-  'wizard': 'bull_exchange settings',
+  'wizard': 'settings',
 };
 
 String? _owner(String path, Map<String, String> members) {

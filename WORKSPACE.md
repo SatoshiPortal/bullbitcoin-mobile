@@ -124,7 +124,6 @@ flowchart TD
   pkg_wallet_import --> pkg_mnemonic_entry
   pkg_wallet_import --> pkg_scanning
   pkg_wallet_import --> pkg_signers
-  pkg_wizard --> pkg_bull_exchange
   pkg_wizard --> pkg_settings
 ```
 
@@ -285,17 +284,172 @@ flowchart TD
 
 ```mermaid
 flowchart TD
+  pkg_access_pages["access_pages"]
+  pkg_address_view_pages["address_view_pages"]
+  pkg_all_seed_view_pages["all_seed_view_pages"]
+  pkg_ark_pages["ark_pages"]
+  pkg_backup_metadata_pages["backup_metadata_pages"]
+  pkg_backups_pages["backups_pages"]
+  pkg_bip85_pages["bip85_pages"]
+  pkg_bitcoin_price_pages["bitcoin_price_pages"]
+  pkg_btc_map_pages["btc_map_pages"]
+  pkg_coins_pages["coins_pages"]
+  pkg_exchange_pages["exchange_pages"]
+  pkg_fees_pages["fees_pages"]
+  pkg_label_editor_pages["label_editor_pages"]
+  pkg_logs_pages["logs_pages"]
+  pkg_network_pages["network_pages"]
+  pkg_onboarding_pages["onboarding_pages"]
+  pkg_overview_pages["overview_pages"]
   pkg_receive_pages["receive_pages"]
+  pkg_recoverbull_pages["recoverbull_pages"]
+  pkg_scanning_pages["scanning_pages"]
+  pkg_send_pages["send_pages"]
+  pkg_settings_pages["settings_pages"]
+  pkg_shortcuts_pages["shortcuts_pages"]
+  pkg_signers_pages["signers_pages"]
+  pkg_silent_pages["silent_pages"]
+  pkg_swap_pages["swap_pages"]
+  pkg_transactions_pages["transactions_pages"]
+  pkg_views_pages["views_pages"]
+  pkg_wallet_import_pages["wallet_import_pages"]
+  pkg_access["access"]
+  pkg_address_view["address_view"]
+  pkg_all_seed_view["all_seed_view"]
   pkg_atlas["atlas"]
+  pkg_backup_metadata["backup_metadata"]
+  pkg_backups["backups"]
   pkg_bb_mobile["bb_mobile"]
+  pkg_bip85["bip85"]
+  pkg_bitcoin_price["bitcoin_price"]
+  pkg_btc_map["btc_map"]
+  pkg_bull_ark["bull_ark"]
+  pkg_bull_exchange["bull_exchange"]
+  pkg_bull_logs["bull_logs"]
+  pkg_bull_recoverbull["bull_recoverbull"]
   pkg_bull_ui_catalogue["bull_ui_catalogue"]
+  pkg_coins["coins"]
+  pkg_fees_feature["fees_feature"]
+  pkg_label_editor["label_editor"]
+  pkg_network["network"]
+  pkg_onboarding["onboarding"]
+  pkg_overview["overview"]
+  pkg_physical_backup_verification["physical_backup_verification"]
   pkg_receive["receive"]
+  pkg_scanning["scanning"]
+  pkg_send["send"]
   pkg_settings["settings"]
+  pkg_shortcuts["shortcuts"]
+  pkg_signers["signers"]
+  pkg_silent["silent"]
+  pkg_swap_feature["swap_feature"]
+  pkg_transactions["transactions"]
+  pkg_views["views"]
+  pkg_wallet_import["wallet_import"]
+  pkg_wizard["wizard"]
+  pkg_ark_pages --> pkg_bitcoin_price_pages
+  pkg_ark_pages --> pkg_overview_pages
+  pkg_ark_pages --> pkg_transactions_pages
+  pkg_backup_metadata_pages --> pkg_transactions_pages
+  pkg_coins_pages --> pkg_overview_pages
+  pkg_exchange_pages --> pkg_overview_pages
+  pkg_silent_pages --> pkg_coins_pages
+  pkg_silent_pages --> pkg_overview_pages
+  pkg_silent_pages --> pkg_transactions_pages
+  pkg_wallet_import_pages --> pkg_scanning_pages
+  pkg_access --> pkg_access_pages
+  pkg_address_view --> pkg_address_view_pages
+  pkg_all_seed_view --> pkg_all_seed_view_pages
+  pkg_atlas --> pkg_access_pages
+  pkg_atlas --> pkg_address_view_pages
+  pkg_atlas --> pkg_all_seed_view_pages
+  pkg_atlas --> pkg_ark_pages
+  pkg_atlas --> pkg_backup_metadata_pages
+  pkg_atlas --> pkg_backups_pages
+  pkg_atlas --> pkg_bip85_pages
+  pkg_atlas --> pkg_bitcoin_price_pages
+  pkg_atlas --> pkg_btc_map_pages
+  pkg_atlas --> pkg_coins_pages
+  pkg_atlas --> pkg_exchange_pages
+  pkg_atlas --> pkg_fees_pages
+  pkg_atlas --> pkg_label_editor_pages
+  pkg_atlas --> pkg_logs_pages
+  pkg_atlas --> pkg_network_pages
+  pkg_atlas --> pkg_onboarding_pages
+  pkg_atlas --> pkg_overview_pages
   pkg_atlas --> pkg_receive_pages
+  pkg_atlas --> pkg_recoverbull_pages
+  pkg_atlas --> pkg_scanning_pages
+  pkg_atlas --> pkg_send_pages
+  pkg_atlas --> pkg_settings_pages
+  pkg_atlas --> pkg_shortcuts_pages
+  pkg_atlas --> pkg_signers_pages
+  pkg_atlas --> pkg_silent_pages
+  pkg_atlas --> pkg_swap_pages
+  pkg_atlas --> pkg_transactions_pages
+  pkg_atlas --> pkg_views_pages
+  pkg_atlas --> pkg_wallet_import_pages
+  pkg_backup_metadata --> pkg_backup_metadata_pages
+  pkg_backups --> pkg_backups_pages
+  pkg_bb_mobile --> pkg_address_view_pages
+  pkg_bb_mobile --> pkg_all_seed_view_pages
+  pkg_bb_mobile --> pkg_backups_pages
+  pkg_bb_mobile --> pkg_bip85_pages
+  pkg_bb_mobile --> pkg_bitcoin_price_pages
+  pkg_bb_mobile --> pkg_btc_map_pages
+  pkg_bb_mobile --> pkg_coins_pages
+  pkg_bb_mobile --> pkg_exchange_pages
+  pkg_bb_mobile --> pkg_fees_pages
+  pkg_bb_mobile --> pkg_label_editor_pages
+  pkg_bb_mobile --> pkg_logs_pages
+  pkg_bb_mobile --> pkg_network_pages
+  pkg_bb_mobile --> pkg_onboarding_pages
+  pkg_bb_mobile --> pkg_overview_pages
   pkg_bb_mobile --> pkg_receive_pages
+  pkg_bb_mobile --> pkg_scanning_pages
+  pkg_bb_mobile --> pkg_send_pages
+  pkg_bb_mobile --> pkg_settings_pages
+  pkg_bb_mobile --> pkg_shortcuts_pages
+  pkg_bb_mobile --> pkg_silent_pages
+  pkg_bb_mobile --> pkg_transactions_pages
+  pkg_bb_mobile --> pkg_views_pages
+  pkg_bb_mobile --> pkg_wallet_import_pages
+  pkg_bip85 --> pkg_bip85_pages
+  pkg_bitcoin_price --> pkg_bitcoin_price_pages
+  pkg_btc_map --> pkg_btc_map_pages
+  pkg_bull_ark --> pkg_ark_pages
+  pkg_bull_exchange --> pkg_exchange_pages
+  pkg_bull_logs --> pkg_logs_pages
+  pkg_bull_recoverbull --> pkg_recoverbull_pages
+  pkg_bull_recoverbull --> pkg_transactions_pages
+  pkg_bull_ui_catalogue --> pkg_overview_pages
   pkg_bull_ui_catalogue --> pkg_receive_pages
+  pkg_coins --> pkg_coins_pages
+  pkg_fees_feature --> pkg_fees_pages
+  pkg_label_editor --> pkg_label_editor_pages
+  pkg_network --> pkg_network_pages
+  pkg_onboarding --> pkg_onboarding_pages
+  pkg_overview --> pkg_overview_pages
+  pkg_physical_backup_verification --> pkg_backups_pages
   pkg_receive --> pkg_receive_pages
+  pkg_receive --> pkg_settings_pages
+  pkg_scanning --> pkg_scanning_pages
+  pkg_send --> pkg_overview_pages
+  pkg_send --> pkg_scanning_pages
+  pkg_send --> pkg_send_pages
+  pkg_send --> pkg_silent_pages
   pkg_settings --> pkg_receive_pages
+  pkg_settings --> pkg_settings_pages
+  pkg_shortcuts --> pkg_shortcuts_pages
+  pkg_signers --> pkg_signers_pages
+  pkg_silent --> pkg_silent_pages
+  pkg_silent --> pkg_transactions_pages
+  pkg_swap_feature --> pkg_swap_pages
+  pkg_transactions --> pkg_transactions_pages
+  pkg_views --> pkg_views_pages
+  pkg_wallet_import --> pkg_scanning_pages
+  pkg_wallet_import --> pkg_wallet_import_pages
+  pkg_wizard --> pkg_exchange_pages
 ```
 
 ## Features → packages
@@ -337,4 +491,32 @@ flowchart TD
 | [`views`](features/views/pubspec.yaml) | `bull_ui`, `primitives`, `secrets` | — |
 | [`wallet_import`](features/wallet_import/pubspec.yaml) | `bull_logger`, `bull_ui`, `electrum`, `preferences`, `primitives`, `provisioning`, `satoshifier`, `screen_privacy`, `secrets`, `sync` | `rust_bindings` |
 | [`wizard`](features/wizard/pubspec.yaml) | `background_tasks`, `bull_logger`, `bull_pricer`, `bull_reporting`, `bull_ui`, `electrum`, `exchange`, `mempool`, `notifications`, `novlang`, `preferences`, `primitives` | — |
+| [`access_pages`](features/access/pages/pubspec.yaml) | `bull_ui` | — |
+| [`address_view_pages`](features/address_view/pages/pubspec.yaml) | `bull_ui` | — |
+| [`all_seed_view_pages`](features/all_seed_view/pages/pubspec.yaml) | `bull_ui` | — |
+| [`ark_pages`](features/ark/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`backup_metadata_pages`](features/backup_metadata/pages/pubspec.yaml) | `bull_ui` | — |
+| [`backups_pages`](features/backups/pages/pubspec.yaml) | `bull_ui` | — |
+| [`bip85_pages`](features/bip85/pages/pubspec.yaml) | `bull_ui` | — |
+| [`bitcoin_price_pages`](features/bitcoin_price/pages/pubspec.yaml) | `bull_ui` | — |
+| [`btc_map_pages`](features/btc_map/pages/pubspec.yaml) | `bull_ui` | — |
+| [`coins_pages`](features/coins/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`exchange_pages`](features/bull_exchange/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`fees_pages`](features/fees/pages/pubspec.yaml) | `bull_ui` | — |
+| [`label_editor_pages`](features/label_editor/pages/pubspec.yaml) | `bull_ui` | — |
+| [`logs_pages`](features/logs/pages/pubspec.yaml) | `bull_ui` | — |
+| [`network_pages`](features/network/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`onboarding_pages`](features/onboarding/pages/pubspec.yaml) | `bull_ui` | — |
+| [`overview_pages`](features/overview/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
 | [`receive_pages`](features/receive/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`recoverbull_pages`](features/recoverbull/pages/pubspec.yaml) | `bull_ui` | — |
+| [`scanning_pages`](features/scanning/pages/pubspec.yaml) | `bull_ui` | — |
+| [`send_pages`](features/send/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`settings_pages`](features/settings/pages/pubspec.yaml) | `bull_ui` | — |
+| [`shortcuts_pages`](features/shortcuts/pages/pubspec.yaml) | `bull_ui` | — |
+| [`signers_pages`](features/signers/pages/pubspec.yaml) | `bull_ui` | — |
+| [`silent_pages`](features/silent/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`swap_pages`](features/swap/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`transactions_pages`](features/transactions/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |
+| [`views_pages`](features/views/pages/pubspec.yaml) | `bull_ui` | — |
+| [`wallet_import_pages`](features/wallet_import/pages/pubspec.yaml) | `bull_ui`, `primitives` | — |

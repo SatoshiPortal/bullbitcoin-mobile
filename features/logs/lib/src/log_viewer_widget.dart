@@ -1,6 +1,15 @@
+import 'package:bull_ui/bull_ui.dart';
+
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:logs_pages/logs_pages.dart'
+    show
+        LogsDeleteContent,
+        LogsFilterContent,
+        LogsList,
+        logsSearchDebounceDuration,
+        showLogsSettingsSheet;
+
 import 'package:bull_logs/generated/l10n/logs_localizations.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
@@ -9,7 +18,6 @@ import 'package:bull_logs/src/presentation/logs_state.dart';
 
 import 'presentation/logs_failure_l10n.dart';
 
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -246,7 +254,7 @@ Future<void> showConfirmDeleteLogsBottomSheet(BuildContext context) async {
         context.pop();
         switch (result) {
           case Ok():
-            showSettingsFeedback(context, message: loc.logsDeletedMessage);
+            BullSnackBar.show(context, message: loc.logsDeletedMessage);
           case Err(:final failure):
             BullSnackBar.show(context, message: failure.toTranslated(context));
         }

@@ -1,4 +1,4 @@
-import 'package:send/generated/l10n/send_localizations.dart';
+import 'package:send_pages/send_pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:primitives/primitives.dart' show PaymentNetwork;
 

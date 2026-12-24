@@ -8,8 +8,8 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  exchange_pages: any
   background_tasks:
-  bull_exchange:
   bull_logger:
   bull_reporting:
   bull_pricer:

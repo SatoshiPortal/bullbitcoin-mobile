@@ -4,7 +4,14 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart'
     show copyReceiveFixture;
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show
+        AddressChangeNotice,
+        AddressDetailBalance,
+        AddressDetailCard,
+        AddressesPage,
+        ReceiveAddressDetailDialog,
+        ReceiveAddressText;
 import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

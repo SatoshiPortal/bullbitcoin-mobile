@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "একাউণ্টৰ প্ৰৱেশ ছেটিংছ পঢ়িব পৰা নগ’ল। পুনৰ চেষ্টা কৰক বা পুনৰ ছেট কৰক।",
   "bull_exchange__exchangeAccessReset_apple": "একাউণ্টৰ প্ৰৱেশ পুনৰ ছেট কৰক",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "ছাইন আউট সম্পূৰ্ণ হোৱা নাই। একাউণ্টৰ সুবিধাসমূহ সক্ষম কৰাৰ আগতে ছাইন আউট সম্পূৰ্ণ কৰক।",
-  "receive__receiveSwapId_apple": "ট্ৰান্সফাৰ আইডি"
+  "receive__receiveSwapId_apple": "ট্ৰান্সফাৰ আইডি",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "ৰেট উপলব্ধ নহয়। অনুগ্ৰহ কৰি পিছত পুনৰ চেষ্টা কৰক।",
+  "send__sendErrorAmountAboveMaximum_apple": "পৰিমাণ সৰ্বাধিক ট্ৰান্সফাৰ সীমাতকৈ বেছি: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "পৰিমাণ ন্যূনতম ট্ৰান্সফাৰ সীমাতকৈ কম: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "পৰিমাণ ট্ৰান্সফাৰ সীমাতকৈ কম",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "ট্ৰান্সফাৰ ৰ বাবে হাৰ্ডৱেৰ ৱালেট ব্যৱহাৰ কৰিব নোৱাৰি।",
+  "send__sendErrorSwapCreationFailed_apple": "ট্ৰান্সফাৰ সৃষ্টি কৰিব পৰা নগ'ল।",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin ট্ৰান্সফাৰ নিশ্চিত হ'বলৈ সময় লাগিব।",
+  "send__sendSwapId_apple": "ট্ৰান্সফাৰ আইডি",
+  "send__swapErrorRouteUnavailableGeneric_apple": "এই ট্ৰান্সফাৰ উপলব্ধ নহয়।",
+  "send__transactionDetailLabelTransferFee_apple": "ট্ৰান্সফাৰ ফী"
 }

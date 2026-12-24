@@ -6,6 +6,7 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  access_pages: any
   bull_logger:
   bull_ui:
   flutter:

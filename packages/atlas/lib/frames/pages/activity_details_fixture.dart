@@ -1,5 +1,6 @@
 import 'package:atlas/frames/atlas_identifier_actions.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionDetailsFeeRow, TransactionDetailsIdentifierRow;
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
 const activitySampleTxId =

@@ -4,7 +4,14 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/activity_details_fixture.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionDetailsNotice,
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsTextRow,
+        TransactionDetailsViewPage,
+        TransactionPaymentStatusData,
+        transactionDetailsBitcoinHero;
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 import 'package:primitives/primitives.dart';
 

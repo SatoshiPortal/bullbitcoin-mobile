@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:transactions/testing.dart';
 
 /// Orders that are not a Buy, a Sell or a Pay keep the generic network scene

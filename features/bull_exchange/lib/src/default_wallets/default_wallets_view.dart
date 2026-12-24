@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDefaultWalletsPage;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/default_wallets/default_wallets_editor.dart';

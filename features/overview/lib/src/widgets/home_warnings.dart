@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningCarousel, HomeWarningCopy, HomeWarningDestination;
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/home_network_warnings.dart';

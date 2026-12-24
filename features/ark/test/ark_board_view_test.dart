@@ -17,7 +17,7 @@ import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
-import 'package:bull_ui/pages.dart' show ArkBoardPage, ArkReviewFact;
+import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,

@@ -6,6 +6,7 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  transactions_pages: any
   ark:
   bitcoin_price:
   bull_logger:
@@ -42,5 +43,3 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.0
   mocktail: ^1.0.4
-flutter:
-  generate: true

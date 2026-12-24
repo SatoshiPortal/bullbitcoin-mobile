@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show SettingsListRow;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:primitives/primitives.dart';

@@ -24,10 +24,10 @@ const Set<String> _forbiddenPrivateSuperclasses = {
   'StatelessWidget',
 };
 
-/// Flutter layout and drawing widgets that belong in `package:bull_ui/pages.dart`
+/// Flutter layout and drawing widgets that belong in feature-owned pages
 /// rather than in an atlas page frame.
 ///
-/// A thin page frame only instantiates its `bull_ui` page with deterministic
+/// A thin page frame only instantiates its feature-owned page with deterministic
 /// fixture data and callbacks; composing scaffolds, boxes, text, icons, images,
 /// lists or custom painters in Atlas lets the catalog drift from the app.
 const Set<String> _forbiddenDirectWidgets = {
@@ -355,7 +355,7 @@ class AtlasOnlyCard {
       isEmpty,
       reason:
           'New Atlas-only presentation or simulation in packages/atlas/lib/frames/ is '
-          'forbidden. A frame mounts its package:bull_ui/pages.dart page with '
+          'forbidden. A frame mounts its feature-owned page with '
           'deterministic fixture data: it may not compose kit components '
           '(`bull-composition`), and every bull_ui type, constructor and named '
           'argument it uses (`atlas-only-usage`) must already be used by the app '
@@ -783,9 +783,7 @@ _AppUsage _usageOf({
 /// as proof) along with `bull_ui_catalogue`. `packages/bull_ui` is excluded
 /// too, because a component composed only inside another bull_ui component
 /// proves nothing about the app using it, and that chain is exactly how
-/// Atlas-only presentation hides. The one exception is `packages/bull_ui/lib/
-/// pages/`: those are the screens the app mounts and the frames render, so
-/// their internal composition is app usage.
+/// Atlas-only presentation hides. Feature page sources are included in the app corpus.
 _AppUsage _workspaceUsage() {
   final root = atlasRepositoryRoot;
   final bullUiLib = Directory(p.join(root, 'packages', 'bull_ui', 'lib'));
@@ -809,9 +807,6 @@ Iterable<File> _appCorpusFiles(String root) {
     ..._dartFiles(Directory(p.join(root, 'lib'))),
     ..._libraryDartFiles(Directory(p.join(root, 'features')), root),
     ..._libraryDartFiles(Directory(p.join(root, 'packages')), root),
-    ..._dartFiles(
-      Directory(p.join(root, 'packages', 'bull_ui', 'lib', 'pages')),
-    ),
   ];
   return candidates.where((file) {
     final relative = p.posix.joinAll(
@@ -819,9 +814,7 @@ Iterable<File> _appCorpusFiles(String root) {
     );
     if (relative.startsWith('packages/atlas/')) return false;
     if (relative.startsWith('packages/bull_ui_catalogue/')) return false;
-    if (relative.startsWith('packages/bull_ui/')) {
-      return relative.startsWith('packages/bull_ui/lib/pages/');
-    }
+    if (relative.startsWith('packages/bull_ui/')) return false;
     return true;
   });
 }

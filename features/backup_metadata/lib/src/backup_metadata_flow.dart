@@ -1,6 +1,7 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataManagementState, BackupPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;

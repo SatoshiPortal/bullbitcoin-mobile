@@ -2,7 +2,7 @@ import 'package:backups/src/backups_l10n.dart';
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_ui/bull_ui.dart' show BullStatusTone;
-import 'package:bull_ui/pages.dart';
+import 'package:backups_pages/backups_pages.dart' show EncryptedVaultPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,7 +1,15 @@
+import 'package:bull_ui/bull_ui.dart';
+
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show
+        ShortcutsDropZone,
+        ShortcutsEditor,
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorMoreTile,
+        ShortcutsEditorTile,
+        ShortcutsSettingsPage;
 import 'package:material_ui/material_ui.dart'
     show
         BorderRadiusGeometry,
@@ -188,11 +196,11 @@ class _ShortcutsCustomizationViewState
     if (restored == false || feedback.mounted == false) return;
     final version = undoVersion;
     final revision = cubit.state.revision;
-    showShortcutsRestored(
+    BullSnackBar.showOnOverlay(
       feedback,
       message: l10n.defaultsRestored,
-      undoLabel: l10n.undo,
-      onUndo: () async {
+      actionLabel: l10n.undo,
+      onAction: () async {
         if (version != undoVersion ||
             saving ||
             revision != cubit.state.revision) {

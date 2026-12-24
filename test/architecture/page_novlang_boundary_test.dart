@@ -11,46 +11,8 @@ import 'package:yaml/yaml.dart';
 
 import 'workspace_sources.dart';
 
-// Existing direct uses on develop. Entries and counts may only shrink.
-const _legacyReads = <(String, String), int>{
-  (
-    'packages/bull_ui/lib/pages/send/payment_review_page.dart',
-    'sendSlowPaymentWarningDescription',
-  ): 1,
-  ('packages/bull_ui/lib/pages/send/payment_review_page.dart', 'sendSwapId'): 1,
-  (
-    'packages/bull_ui/lib/pages/send/payment_review_page.dart',
-    'transactionDetailLabelTransferFee',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'bitcoinPriceExchangeRateUnavailable',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'sendErrorAmountAboveMaximum',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'sendErrorAmountBelowMinimum',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'sendErrorAmountBelowSwapLimits',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'sendErrorHardwareWalletCannotSwap',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'sendErrorSwapCreationFailed',
-  ): 1,
-  (
-    'packages/bull_ui/lib/pages/send/send_payment_issue.dart',
-    'swapErrorRouteUnavailableGeneric',
-  ): 1,
-};
+// No feature may read store-overridden vocabulary from the shared kit.
+const _legacyReads = <(String, String), int>{};
 
 class _KitVocabularyReads extends RecursiveAstVisitor<void> {
   final Set<String> overriddenKeys;
@@ -196,7 +158,6 @@ void main() {
         if (entry['catalogue'] != 'bull_ui') entry['key'] as String,
     };
     final roots = [
-      'packages/bull_ui/lib/pages',
       for (final path in workspaceMembers().values.where(
         featurePagesPath.hasMatch,
       ))

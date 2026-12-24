@@ -1,7 +1,8 @@
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show bullTimeAgo;
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionHistoryRowData, TransactionHistoryStatusData;
 import 'package:material_ui/material_ui.dart';
 
 typedef DemoTransaction = ({

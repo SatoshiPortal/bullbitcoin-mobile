@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletCard, WalletCardKind;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
@@ -35,6 +36,7 @@ Future<void> _pumpCard(
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: const [
+        OverviewLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...appLocalizationsDelegates,
       ],

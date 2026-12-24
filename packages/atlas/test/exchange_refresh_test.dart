@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BullPatternBackground;
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeDashboardTop;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'refresh_frame_checks.dart';

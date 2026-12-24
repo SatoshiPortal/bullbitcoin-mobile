@@ -1,0 +1,55 @@
+{
+  "@@locale": "th",
+  "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
+  "bip85NoDefaultWalletError": "ไม่พบกระเป๋าสตางค์ Bitcoin เริ่มต้น โปรดตั้งค่ากระเป๋าสตางค์เริ่มต้นแล้วลองอีกครั้ง",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+  "bip85RevokeTitle": "เพิกถอนรายการนี้หรือไม่?",
+  "bip85RevokeMessage": "รายการนี้จะถูกทำเครื่องหมายว่าเพิกถอนในรายการ คุณสามารถเปิดใช้งานใหม่ได้ในภายหลัง",
+  "bip85RevokeButton": "เพิกถอน",
+  "bip85CancelButton": "ยกเลิก",
+  "bip85CopyButton": "คัดลอก",
+  "bip85CopySemanticLabel": "คัดลอกเอนโทรปีที่สร้างขึ้น",
+  "bip85ActivateTooltip": "เปิดใช้งานการสร้างคีย์",
+  "bip85RevokeTooltip": "เพิกถอนการสร้างคีย์",
+  "bip85EditAliasTooltip": "แก้ไขนามแฝง",
+  "bip85SaveAliasTooltip": "บันทึกนามแฝง",
+  "bip85ShowEntropyTooltip": "แสดงเอนโทรปีที่สร้างขึ้น",
+  "bip85HideEntropyTooltip": "ซ่อนเอนโทรปีที่สร้างขึ้น",
+  "bip85DetailsLink": "รายละเอียด",
+  "bip85DetailsTitle": "รายละเอียดการสร้าง",
+  "bip85AliasLabel": "ชื่อเรียก",
+  "bip85AliasHint": "กรอกชื่อเรียก",
+  "bip85NoAlias": "ไม่มี",
+  "bip85PathLabel": "เส้นทางการสร้าง",
+  "bip85TypeLabel": "ประเภท",
+  "bip85IndexLabel": "ดัชนี",
+  "bip85StatusLabel": "สถานะ",
+  "bip85EntropyLabel": "เอนโทรปีที่สร้างขึ้น",
+  "bip85StatusActive": "ใช้งานอยู่",
+  "bip85StatusInactive": "ไม่ได้ใช้งาน",
+  "bip85StatusRevoked": "ถูกเพิกถอน",
+  "bip85ActivateButton": "เปิดใช้งานอีกครั้ง",
+  "bip85TypeDice": "ลูกเต๋า",
+  "bip85TypeBackupMoney": "สำรองกระเป๋าเงิน",
+  "bip85TypeBackupData": "สำรองข้อมูล",
+  "bip85ExperimentalWarning": "การทดลอง\nสํารองข้อมูลเส้นทางของคุณ",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "ถัดไป",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "ถัดไป Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 การกําหนดข้อมูล",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "กำลังโหลด"
+}

@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeDashboardPage;
 
 import '../exchange_l10n.dart';
 import '../autobuy/autobuy_mount.dart';

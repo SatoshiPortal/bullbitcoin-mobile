@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart' show BullAlertCard, BullSizes;
-import 'package:bull_ui/pages.dart' show WalletDetailConsolidationNotice;
+import 'package:overview_pages/overview_pages.dart'
+    show WalletDetailConsolidationNotice;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

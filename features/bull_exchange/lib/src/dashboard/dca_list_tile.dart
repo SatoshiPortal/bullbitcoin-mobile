@@ -5,7 +5,8 @@ import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog;
-import 'package:bull_ui/pages.dart' show ExchangeDashboardToggleTile;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDashboardToggleTile;
 
 /// Prototype `ex-dash`: the Recurring buy row, with its amount and
 /// frequency while it runs.

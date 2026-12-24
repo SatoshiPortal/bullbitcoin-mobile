@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Der Kontozugriff konnte nicht gelesen werden. Versuche es erneut oder setze ihn zurück.",
   "bull_exchange__exchangeAccessReset_apple": "Kontozugriff zurücksetzen",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Deine Abmeldung ist noch nicht abgeschlossen. Schließe sie ab, bevor du die Kontofunktionen wieder aktivierst.",
-  "receive__receiveSwapId_apple": "Transfer-ID"
+  "receive__receiveSwapId_apple": "Transfer-ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Kurs nicht verfügbar. Bitte später erneut versuchen.",
+  "send__sendErrorAmountAboveMaximum_apple": "Betrag oberhalb des maximalen Transferlimits: {maxLimit} Sats.",
+  "send__sendErrorAmountBelowMinimum_apple": "Betrag unterhalb des Mindesttransferlimits: {minLimit} Sats.",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Betrag liegt unter den Transferlimits",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Hardware-Wallets können nicht für Transfers verwendet werden.",
+  "send__sendErrorSwapCreationFailed_apple": "Transfer konnte nicht erstellt werden.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin-Transfers benötigen einige Zeit, um bestätigt zu werden.",
+  "send__sendSwapId_apple": "Transfer-ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Dieser Transfer ist nicht verfügbar.",
+  "send__transactionDetailLabelTransferFee_apple": "Transfergebühr"
 }

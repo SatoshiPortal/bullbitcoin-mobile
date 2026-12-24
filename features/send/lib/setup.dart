@@ -16,7 +16,8 @@ import 'src/payment/send_router.dart';
 import 'src/replace_by_fee/router.dart';
 import 'src/consolidation/consolidation_router.dart';
 
-export 'generated/l10n/send_localizations.dart' show SendLocalizations;
+export 'package:send_pages/send_pages.dart' show SendLocalizations;
+
 export 'src/payment/send_payment_dependencies.dart'
     show SendPaymentDependencies;
 

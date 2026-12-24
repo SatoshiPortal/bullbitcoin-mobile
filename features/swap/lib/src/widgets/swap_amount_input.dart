@@ -2,7 +2,7 @@ import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapAmountField;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SwapAmountInput extends StatelessWidget {

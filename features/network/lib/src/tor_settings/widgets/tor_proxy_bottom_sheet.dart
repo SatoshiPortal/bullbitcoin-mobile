@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show TorPortInputSheet, TorProxySheet, showTorSettingsSheet;
 import 'package:material_ui/material_ui.dart' show Builder;
 import 'package:url_launcher/url_launcher.dart';
 

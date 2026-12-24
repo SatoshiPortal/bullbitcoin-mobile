@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatCurrency;
 import 'package:primitives/primitives.dart' show FormatAmount, Outpoint;
 
 typedef DemoWallet = ({

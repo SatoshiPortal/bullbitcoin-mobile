@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/send_localizations.dart';
+import 'package:send_pages/send_pages.dart';
 
 extension SendLocalizationsContext on BuildContext {
   SendLocalizations get loc => SendLocalizations.of(this);

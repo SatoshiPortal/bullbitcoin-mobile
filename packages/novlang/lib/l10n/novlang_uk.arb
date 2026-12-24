@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Не вдалося прочитати налаштування доступу до облікового запису. Спробуйте ще раз або скиньте налаштування.",
   "bull_exchange__exchangeAccessReset_apple": "Скинути доступ до облікового запису",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Вихід з облікового запису не завершено. Завершіть вихід, перш ніж увімкнути функції облікового запису.",
-  "receive__receiveSwapId_apple": "ID переказу"
+  "receive__receiveSwapId_apple": "ID переказу",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Курс недоступний. Будь ласка, спробуйте пізніше.",
+  "send__sendErrorAmountAboveMaximum_apple": "Сума більша за максимальний ліміт переказу: {maxLimit} сат",
+  "send__sendErrorAmountBelowMinimum_apple": "Сума менша за мінімальний ліміт переказу: {minLimit} сат",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Сума менша за ліміти переказу",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Апаратні гаманці не можна використовувати для переказів.",
+  "send__sendErrorSwapCreationFailed_apple": "Не вдалося створити переказ.",
+  "send__sendSlowPaymentWarningDescription_apple": "Підтвердження переказів Bitcoin потребуватиме часу.",
+  "send__sendSwapId_apple": "ID переказу",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Цей переказ недоступний.",
+  "send__transactionDetailLabelTransferFee_apple": "Комісія переказу"
 }

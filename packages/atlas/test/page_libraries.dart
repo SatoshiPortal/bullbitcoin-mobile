@@ -32,12 +32,9 @@ Map<String, String> pageMembers() =>
     featureMembers()
       ..removeWhere((_, path) => !path.endsWith(p.join('pages', 'lib')));
 
-/// The public classes actually reachable from the legacy and owner barrels.
+/// The public classes reachable from the feature-owned page barrels.
 Set<String> exportedPageClasses() {
-  final libraries = {
-    'bull_ui': p.join(atlasRepositoryRoot, 'packages', 'bull_ui', 'lib'),
-    ...pageMembers(),
-  };
+  final libraries = pageMembers();
   Set<String> exportedBy(String file, Set<String> active) {
     if (!active.add(file)) return {};
     final unit = parseString(
@@ -87,14 +84,6 @@ Set<String> exportedPageClasses() {
 
   return {
     for (final entry in libraries.entries)
-      if (entry.key != 'bull_ui' ||
-          File(p.join(entry.value, 'pages.dart')).existsSync())
-        ...exportedBy(
-          p.join(
-            entry.value,
-            entry.key == 'bull_ui' ? 'pages.dart' : '${entry.key}.dart',
-          ),
-          {},
-        ),
+      ...exportedBy(p.join(entry.value, '${entry.key}.dart'), {}),
   };
 }

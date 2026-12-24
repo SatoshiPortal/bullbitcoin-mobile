@@ -6,10 +6,16 @@ import 'domain/network_failure.dart';
 import 'presentation/network_failure_l10n.dart';
 import 'status_session.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullRefreshIndicatorState, SettingsListRow;
+import 'package:network_pages/network_pages.dart'
+    show
+        NetworkSettingsPage,
+        ServiceIndicator,
+        ServiceStatusBody,
+        ServiceStatusItemData;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Err, Ok, Result;
-import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 
 class ServiceStatusView extends StatefulWidget {
   final NetworkStatus status;

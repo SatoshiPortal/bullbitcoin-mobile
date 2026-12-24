@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapRescuePage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

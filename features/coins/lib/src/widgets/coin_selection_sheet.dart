@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinSelectionContent;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
 

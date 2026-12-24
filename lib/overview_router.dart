@@ -2,7 +2,8 @@ import 'package:backups/backups.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, WalletLiquidDisclosure;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:coins/coins.dart';

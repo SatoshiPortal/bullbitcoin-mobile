@@ -2,7 +2,8 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/signers_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:signers_pages/signers_pages.dart'
+    show LedgerActionPage, SignerActionCopy, SignerActionStage;
 
 class SignersLedgerFrame extends StatelessWidget {
   final AtlasEntry entry;

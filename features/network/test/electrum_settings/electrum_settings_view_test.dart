@@ -5,7 +5,8 @@ import '../fixtures.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullRefreshIndicator, BullRefreshIndicatorState;
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show NetworkAddServerButton, NetworkServerTile;
 import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/electrum_settings_view.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';

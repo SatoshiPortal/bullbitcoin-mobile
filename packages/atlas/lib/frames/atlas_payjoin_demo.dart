@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show PayjoinDisclaimerContent;
 import 'package:material_ui/material_ui.dart';
 
 /// Demo policy only: keep receiving and its consent separate, just as the app

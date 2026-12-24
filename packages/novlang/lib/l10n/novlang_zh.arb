@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "无法读取账户访问设置。请重试或重置设置。",
   "bull_exchange__exchangeAccessReset_apple": "重置账户访问权限",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "退出登录尚未完成。请先完成退出登录，再开启账户功能。",
-  "receive__receiveSwapId_apple": "转账 ID"
+  "receive__receiveSwapId_apple": "转账 ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "汇率不可用。请稍后重试。",
+  "send__sendErrorAmountAboveMaximum_apple": "金额高于最高转账限额：{maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "金额低于最低转账限额：{minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "金额低于转账限额",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "硬件钱包无法用于转账。",
+  "send__sendErrorSwapCreationFailed_apple": "创建转账失败。",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin 转账需要一些时间才能确认。",
+  "send__sendSwapId_apple": "转账 ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "此转账不可用。",
+  "send__transactionDetailLabelTransferFee_apple": "转账费用"
 }

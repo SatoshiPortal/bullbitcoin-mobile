@@ -500,7 +500,6 @@ class _UiConsistencyVisitor extends RecursiveAstVisitor<void> {
       relativePath.startsWith('packages/bull_ui/lib/src/') ||
       relativePath == 'packages/bull_ui/lib/bull_ui.dart' ||
       relativePath == 'packages/bull_ui/lib/app_theme.dart' ||
-      relativePath == 'packages/bull_ui/lib/pages.dart' ||
       relativePath == 'packages/bull_ui/lib/preview.dart' ||
       relativePath == 'packages/bull_ui/lib/testing.dart';
 

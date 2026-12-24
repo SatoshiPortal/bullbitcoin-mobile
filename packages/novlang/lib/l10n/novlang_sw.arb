@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Mipangilio ya ufikiaji wa akaunti haikuweza kusomwa. Jaribu tena au iweke upya.",
   "bull_exchange__exchangeAccessReset_apple": "Weka upya ufikiaji wa akaunti",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Kuondoka kwenye akaunti hakujakamilika. Kamilisha kuondoka kabla ya kuwasha vipengele vya akaunti.",
-  "receive__receiveSwapId_apple": "Kitambulisho cha Uhamisho"
+  "receive__receiveSwapId_apple": "Kitambulisho cha Uhamisho",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Kiwango hakipatikani. Tafadhali jaribu tena baadaye.",
+  "send__sendErrorAmountAboveMaximum_apple": "Kiasi kinazidi kikomo cha juu cha uhamisho: sats {maxLimit}",
+  "send__sendErrorAmountBelowMinimum_apple": "Kiasi kiko chini ya kikomo cha chini cha uhamisho: sats {minLimit}",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Kiasi kiko chini ya vikomo vya uhamisho",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Pochi za maunzi haziwezi kutumika kwa uhamisho.",
+  "send__sendErrorSwapCreationFailed_apple": "Imeshindwa kuunda uhamisho.",
+  "send__sendSlowPaymentWarningDescription_apple": "Uhamisho wa Bitcoin utachukua muda kuthibitishwa.",
+  "send__sendSwapId_apple": "Kitambulisho cha Uhamisho",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Uhamisho huu haupatikani.",
+  "send__transactionDetailLabelTransferFee_apple": "Ada ya Uhamisho"
 }

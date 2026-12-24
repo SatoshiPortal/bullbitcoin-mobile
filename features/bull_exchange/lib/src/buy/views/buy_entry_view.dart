@@ -26,7 +26,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSpacing,
         BullSwitch,
         Gap;
-import 'package:bull_ui/pages.dart'
+import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeAmountCaption, ExchangeAmountPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';

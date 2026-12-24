@@ -15,6 +15,11 @@ const _exemptions =
       ('send_pages', 'coinsSelectedCount', 'ar', 'one'),
       ('send_pages', 'coinsSelectedCount', 'ar', 'two'),
       ('swap_pages', 'swapRestoreActionable', null, '=0'),
+      // Preserve existing singular copy that spells out one or uses a local digit.
+      ('exchange_pages', 'exchangeStatisticsTradeCountValue', 'ar', '=1'),
+      ('silent_pages', 'silentBlindbitBehindWarning', 'de', '=1'),
+      ('swap_pages', 'swapRestoreActionable', 'ar', '=1'),
+      ('swap_pages', 'swapRestoreActionable', 'bn', 'one'),
     };
 
 final _plural = RegExp(r'\{(\w+)\s*,\s*plural\s*,');

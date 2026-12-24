@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "खाते की पहुँच सेटिंग पढ़ी नहीं जा सकीं। फिर से प्रयास करें या उन्हें रीसेट करें।",
   "bull_exchange__exchangeAccessReset_apple": "खाते की पहुँच रीसेट करें",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "साइन आउट पूरा नहीं हुआ है। खाते की सुविधाएँ चालू करने से पहले साइन आउट पूरा करें।",
-  "receive__receiveSwapId_apple": "ट्रांसफ़र ID"
+  "receive__receiveSwapId_apple": "ट्रांसफ़र ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "दर अनुपलब्ध है। कृपया बाद में पुनः प्रयास करें।",
+  "send__sendErrorAmountAboveMaximum_apple": "अधिकतम ट्रांसफ़र सीमा से अधिक राशि: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "न्यूनतम ट्रांसफ़र सीमा से कम राशि: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "राशि ट्रांसफ़र सीमा से कम है",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "हार्डवेयर वॉलेट का उपयोग ट्रांसफ़रों के लिए नहीं किया जा सकता।",
+  "send__sendErrorSwapCreationFailed_apple": "ट्रांसफ़र बनाने में विफल।",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin ट्रांसफ़र की पुष्टि में समय लगेगा।",
+  "send__sendSwapId_apple": "ट्रांसफ़र ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "यह ट्रांसफ़र उपलब्ध नहीं है।",
+  "send__transactionDetailLabelTransferFee_apple": "ट्रांसफ़र शुल्क"
 }

@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "ไม่สามารถอ่านการตั้งค่าการเข้าถึงบัญชีได้ ลองอีกครั้งหรือรีเซ็ตการตั้งค่า",
   "bull_exchange__exchangeAccessReset_apple": "รีเซ็ตการเข้าถึงบัญชี",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "การออกจากระบบยังไม่เสร็จสิ้น ออกจากระบบให้เรียบร้อยก่อนเปิดฟีเจอร์บัญชี",
-  "receive__receiveSwapId_apple": "ID การโอน"
+  "receive__receiveSwapId_apple": "ID การโอน",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "ไม่มีอัตราให้ใช้งาน โปรดลองอีกครั้งในภายหลัง",
+  "send__sendErrorAmountAboveMaximum_apple": "จำนวนเงินสูงกว่าขีดจำกัดการโอนสูงสุด: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "จำนวนเงินต่ำกว่าขีดจำกัดการโอนขั้นต่ำ: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "จำนวนเงินต่ำกว่าขีดจำกัดการโอน",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "ไม่สามารถใช้ฮาร์ดแวร์วอลเล็ตสำหรับการโอนได้",
+  "send__sendErrorSwapCreationFailed_apple": "สร้างการโอนไม่สำเร็จ",
+  "send__sendSlowPaymentWarningDescription_apple": "การโอน Bitcoin จะใช้เวลายืนยันสักครู่",
+  "send__sendSwapId_apple": "ID การโอน",
+  "send__swapErrorRouteUnavailableGeneric_apple": "การโอนนี้ไม่พร้อมใช้งาน",
+  "send__transactionDetailLabelTransferFee_apple": "ค่าธรรมเนียมการโอน"
 }

@@ -1,9 +1,36 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullConfirmDialog, BullRefreshIndicatorState;
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/settings_tor_frame.dart';
-import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show
+        ElectrumAdvancedDraft,
+        ElectrumAdvancedSheet,
+        ElectrumEncryptionDraft,
+        ElectrumServerListContent,
+        MempoolServerListContent,
+        NetworkAddServerButton,
+        NetworkOnionHint,
+        NetworkServerBody,
+        NetworkServerBottomBar,
+        NetworkServerEncryptionOption,
+        NetworkServerFailureNotice,
+        NetworkServerForm,
+        NetworkServerHelp,
+        NetworkServerIntroduction,
+        NetworkServerSheetHeader,
+        NetworkServerStatus,
+        NetworkServerSubmitButton,
+        NetworkServerTile,
+        NetworkServerUrlField,
+        NetworkSettingsPage,
+        TorSettingsSheet,
+        showNetworkServerSheet,
+        showTorSettingsSheet,
+        updateElectrumEncryption;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
@@ -250,7 +277,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         _customForChain.firstWhere((server) => server.host == host).enableSsl
         ? 'ssl'
         : 'tcp';
-    final confirmed = await confirmSettingsChange(
+    final confirmed = await BullConfirmDialog.show(
       context,
       title: electrum ? 'Delete Custom Server' : 'Delete Custom Server?',
       message: electrum

@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:signers_pages/signers_pages.dart'
+    show SignerActionControl, SignerWalletTypeData;
 import 'package:material_ui/material_ui.dart'
     show DropdownButton, DropdownMenuItem, Material, MaterialLocalizations;
 

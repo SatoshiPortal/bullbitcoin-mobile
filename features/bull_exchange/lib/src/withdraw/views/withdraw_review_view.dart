@@ -5,7 +5,7 @@ import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountHero, BullDetailsTableItem, BullStackAction;
-import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';

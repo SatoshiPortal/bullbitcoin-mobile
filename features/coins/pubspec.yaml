@@ -6,6 +6,7 @@ environment:
   sdk: "3.14.3"
 resolution: workspace
 dependencies:
+  coins_pages: any
   address_view:
   bitcoin_price:
   bull_logger:

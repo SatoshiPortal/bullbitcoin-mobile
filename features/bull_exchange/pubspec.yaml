@@ -8,6 +8,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  exchange_pages: any
   address_view:
   bip21_uri: ^2.2.0
   bloc_concurrency: ^0.3.0
@@ -61,6 +62,3 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.0
   mocktail: ^1.0.4
-
-flutter:
-  generate: true

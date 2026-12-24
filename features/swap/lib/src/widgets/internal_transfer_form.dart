@@ -1,5 +1,5 @@
 import 'package:bull_ark/bull_ark.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show ArkSwapPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:swaps/order_swaps.dart';

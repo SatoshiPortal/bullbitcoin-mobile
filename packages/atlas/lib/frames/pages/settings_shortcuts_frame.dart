@@ -1,8 +1,16 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show
+        ShortcutsDropZone,
+        ShortcutsEditor,
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorMoreTile,
+        ShortcutsEditorTile,
+        ShortcutsSettingsPage;
 
 class SettingsShortcutsFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -68,11 +76,11 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
       home = _defaults;
       more = _moreOrder.where((item) => !home.contains(item)).toList();
     });
-    showShortcutsRestored(
+    BullSnackBar.showOnOverlay(
       overlay,
       message: 'Default actions restored.',
-      undoLabel: 'Undo',
-      onUndo: () {
+      actionLabel: 'Undo',
+      onAction: () {
         if (!mounted || _revision != revision) return;
         setState(() {
           home = previousHome;

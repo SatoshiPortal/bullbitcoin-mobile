@@ -1,13 +1,13 @@
+import 'package:send_pages/send_pages.dart'
+    show BroadcastSignedTxPage, ConsolidationPage, SendLocalizations;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:satoshifier/bbqr.dart';
-import 'package:send/setup.dart' show SendLocalizations;
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
@@ -25,6 +25,7 @@ void main() {
   Widget app(Widget home) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
     localizationsDelegates: [
+      SendLocalizations.delegate,
       bullUiLocalizationsDelegate,
       ...SendLocalizations.localizationsDelegates,
     ],

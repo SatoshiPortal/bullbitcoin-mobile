@@ -1,6 +1,8 @@
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDisableSheet, ExchangeLocalizations;
+
 import 'dart:async';
 
-import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/settings/domain/entities/account_info.dart';
 import 'package:bull_exchange/src/settings/domain/manage_exchange_access_usecase.dart';
 import 'package:bull_exchange/src/settings/domain/usecases/get_account_info_usecase.dart';
@@ -9,7 +11,6 @@ import 'package:bull_exchange/src/settings/presentation/exchange_access_settings
 import 'package:bull_exchange/src/settings/views/exchange_account_view.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ExchangeDisableSheet;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,7 @@ void main() {
         locale: const Locale('en'),
         localizationsDelegates: const [
           ...ExchangeLocalizations.localizationsDelegates,
+          ExchangeLocalizations.delegate,
           bullUiLocalizationsDelegate,
         ],
         supportedLocales: ExchangeLocalizations.supportedLocales,

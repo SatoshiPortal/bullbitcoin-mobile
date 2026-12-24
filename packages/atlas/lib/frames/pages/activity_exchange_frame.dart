@@ -4,7 +4,13 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/transaction_history_frame.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionHistoryFilterSheet,
+        TransactionHistoryPage,
+        TransactionHistoryRow,
+        TransactionHistoryRowData,
+        TransactionHistoryStatusData;
 import 'package:material_ui/material_ui.dart'
     show StatefulBuilder, TimeOfDay, WidgetBuilder;
 

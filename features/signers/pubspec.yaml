@@ -6,6 +6,7 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  signers_pages: any
   secrets:
   legacy_storage:
   drift: ^2.35.4

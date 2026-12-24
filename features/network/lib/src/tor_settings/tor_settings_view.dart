@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart' show TorSettingsPage;
 
 import '../network_l10n.dart';
 import 'public/tor_settings_panel.dart';

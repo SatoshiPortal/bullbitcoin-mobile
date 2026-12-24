@@ -1,0 +1,55 @@
+{
+  "@@locale": "bg",
+  "oopsSomethingWentWrong": "Опа! Нещо се обърка",
+  "retry": "Повтори",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "amountLabel": "Сума",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "viewerTapToCopy": "Натиснете за копиране",
+  "transactionViewerTitle": "ID на транзакция",
+  "viewerCopyLink": "Копиране на връзка",
+  "cancel": "Отказ",
+  "delete": "Изтрий",
+  "save": "Запази",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Монети",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Копирано в клипборда",
+  "copyDialogButton": "Копирай",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "QR код",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "Преглед на outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Входящо плащане",
+  "silentPaymentSourceSp": "Тихо плащане",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Споделяне",
+  "silentTransactionStatus": "Статус",
+  "transactionListLoadingTransactions": "Зареждане на транзакции...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Днес",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Вчера",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "В очакване",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "Виж в експлорър"
+}

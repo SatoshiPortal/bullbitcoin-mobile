@@ -2,7 +2,7 @@ import 'domain/entities/swap_wallet.dart';
 
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/swap_localizations.dart';
+import 'package:swap_pages/swap_pages.dart';
 
 SwapLocalizations swapCopy(String localeName) {
   final tag = localeName.replaceAll('_', '-').toLowerCase();

@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart' show SendFrozenBalance, SendPaymentIssue;
+import 'package:send_pages/send_pages.dart'
+    show SendFrozenBalance, SendPaymentIssue;
 import 'package:send/src/send_localizations.dart';
 import 'package:send/src/payment/presentation/payment_network_l10n.dart';
 import 'package:send/src/payment/domain/send_failure.dart';

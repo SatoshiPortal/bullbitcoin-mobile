@@ -8,7 +8,7 @@ import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:backups/src/app_bar_widget.dart';
 import 'package:backups/src/views/verify_mnemonic_view.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backups_pages/backups_pages.dart' show PhysicalBackupPage;
 import 'package:access/access.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';

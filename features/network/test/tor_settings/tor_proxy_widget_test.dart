@@ -1,6 +1,6 @@
 import '../fixtures.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart' show TorConnectionStatus;
 import 'package:network/generated/l10n/network_localizations.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/src/tor_settings/widgets/tor_proxy_widget.dart';

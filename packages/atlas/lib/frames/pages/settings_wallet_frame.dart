@@ -3,8 +3,14 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BuildContext, StatelessWidget, Widget;
-import 'package:bull_ui/pages.dart';
+    show
+        BuildContext,
+        SettingsListGroup,
+        SettingsListPage,
+        SettingsListRow,
+        SettingsListSection,
+        StatelessWidget,
+        Widget;
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 import 'package:primitives/primitives.dart';
 

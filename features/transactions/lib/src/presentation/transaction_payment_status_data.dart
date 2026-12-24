@@ -1,6 +1,7 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show TransactionPaymentStatusData;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionPaymentStatusData;
 import 'package:intl/intl.dart';
 
 import 'transaction_payment_animation.dart';

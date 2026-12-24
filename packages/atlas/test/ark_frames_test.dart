@@ -1,7 +1,25 @@
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullFeeSheet, BullIdentifierSheet;
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkBoardAmountPage,
+        ArkBoardPage,
+        ArkExitRequestPage,
+        ArkInformationPage,
+        ArkMovementDetailsPage,
+        ArkOperationReviewPage,
+        ArkPaymentPage,
+        ArkPaymentPageStep,
+        ArkReceivePage,
+        ArkReviewAddressRow,
+        ArkReviewFact,
+        ArkReviewTable,
+        ArkVtxoDetailTone,
+        ArkVtxoDetailsPage,
+        ArkVtxoTone,
+        ArkVtxosData,
+        ArkVtxosPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

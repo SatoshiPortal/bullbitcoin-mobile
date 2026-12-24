@@ -2,7 +2,14 @@ import 'dart:async';
 
 import 'package:ark/ark.dart' show ArkDestinationKind;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkReceiveAmountField,
+        ArkReceiveCopy,
+        ArkReceiveData,
+        ArkReceivePage,
+        ArkReviewFact,
+        ArkReviewFacts;
 import 'package:primitives/primitives.dart' show Sats;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 

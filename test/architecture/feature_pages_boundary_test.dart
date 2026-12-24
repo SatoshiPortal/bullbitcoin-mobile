@@ -8,7 +8,14 @@ import 'package:yaml/yaml.dart';
 import 'workspace_sources.dart';
 
 /// Reviewed direct dependencies between visual members, not runtime features.
-const kAllowedCrossPagesEdges = <String, Set<String>>{};
+const kAllowedCrossPagesEdges = <String, Set<String>>{
+  'ark_pages': {'bitcoin_price_pages', 'overview_pages', 'transactions_pages'},
+  'backup_metadata_pages': {'transactions_pages'},
+  'coins_pages': {'overview_pages'},
+  'exchange_pages': {'overview_pages'},
+  'silent_pages': {'coins_pages', 'overview_pages', 'transactions_pages'},
+  'wallet_import_pages': {'scanning_pages'},
+};
 
 const _foundations = {
   'flutter',
@@ -309,6 +316,7 @@ void main() {
 import 'package:receive/receive.dart';
 import 'dart:io';
 export 'package:bull_ui/bull_ui.dart' if (dart.library.io) 'package:bull_ui/src/widget.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:coins_pages/coins_pages.dart';
 part '../../lib/src/escape.dart';
 ''';
@@ -322,6 +330,7 @@ part '../../lib/src/escape.dart';
             'package:receive/receive.dart',
             'dart:io',
             'package:bull_ui/src/widget.dart',
+            'package:bull_ui/pages.dart',
             'package:coins_pages/coins_pages.dart',
             '../../lib/src/escape.dart',
           ])

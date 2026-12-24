@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων πρόσβασης στον λογαριασμό. Δοκίμασε ξανά ή επανάφερέ τες.",
   "bull_exchange__exchangeAccessReset_apple": "Επαναφορά πρόσβασης στον λογαριασμό",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Η αποσύνδεση δεν ολοκληρώθηκε. Ολοκλήρωσε την αποσύνδεση πριν ενεργοποιήσεις τις λειτουργίες του λογαριασμού.",
-  "receive__receiveSwapId_apple": "ID μεταφοράς"
+  "receive__receiveSwapId_apple": "ID μεταφοράς",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Η ισοτιμία δεν είναι διαθέσιμη. Δοκιμάστε ξανά αργότερα.",
+  "send__sendErrorAmountAboveMaximum_apple": "Ποσό πάνω από το μέγιστο όριο μεταφοράς: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Ποσό κάτω από το ελάχιστο όριο μεταφοράς: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Το ποσό είναι κάτω από τα όρια μεταφοράς",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Τα hardware πορτοφόλια δεν μπορούν να χρησιμοποιηθούν για μεταφορές.",
+  "send__sendErrorSwapCreationFailed_apple": "Αποτυχία δημιουργίας μεταφοράς.",
+  "send__sendSlowPaymentWarningDescription_apple": "Οι μεταφορές Bitcoin θα χρειαστούν χρόνο για να επιβεβαιωθούν.",
+  "send__sendSwapId_apple": "ID μεταφοράς",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Αυτή η μεταφορά δεν είναι διαθέσιμη.",
+  "send__transactionDetailLabelTransferFee_apple": "Τέλος μεταφοράς"
 }

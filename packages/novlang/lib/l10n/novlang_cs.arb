@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Nastavení přístupu k účtu se nepodařilo načíst. Zkus to znovu nebo nastavení obnov.",
   "bull_exchange__exchangeAccessReset_apple": "Obnovit přístup k účtu",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Odhlášení není dokončeno. Dokonči je, než zapneš funkce účtu.",
-  "receive__receiveSwapId_apple": "ID převodu"
+  "receive__receiveSwapId_apple": "ID převodu",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Kurz není dostupný. Zkuste to prosím později.",
+  "send__sendErrorAmountAboveMaximum_apple": "Částka nad maximálním limitem převodu: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Částka pod minimálním limitem převodu: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Částka je pod limity převodu",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Hardwarové peněženky nelze pro převody použít.",
+  "send__sendErrorSwapCreationFailed_apple": "Převod se nepodařilo vytvořit.",
+  "send__sendSlowPaymentWarningDescription_apple": "Potvrzení bitcoinových převodů nějakou dobu potrvá.",
+  "send__sendSwapId_apple": "ID převodu",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Tento převod není k dispozici.",
+  "send__transactionDetailLabelTransferFee_apple": "Poplatek za převod"
 }

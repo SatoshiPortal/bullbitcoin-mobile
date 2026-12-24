@@ -3,7 +3,21 @@ import 'dart:async';
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkVtxoDetailRowData,
+        ArkVtxoDetailTone,
+        ArkVtxoDetailsCopy,
+        ArkVtxoDetailsData,
+        ArkVtxoDetailsPage,
+        ArkVtxoFilterData,
+        ArkVtxoRowData,
+        ArkVtxoSummaryData,
+        ArkVtxoTone,
+        ArkVtxosCopy,
+        ArkVtxosData,
+        ArkVtxosFilterSheet,
+        ArkVtxosPage;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart' show Sats;
 

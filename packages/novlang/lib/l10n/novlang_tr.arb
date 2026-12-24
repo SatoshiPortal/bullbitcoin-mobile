@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Hesap erişimi ayarları okunamadı. Tekrar deneyin veya ayarları sıfırlayın.",
   "bull_exchange__exchangeAccessReset_apple": "Hesap erişimini sıfırla",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Oturum kapatma işlemi tamamlanmadı. Hesap özelliklerini açmadan önce oturumu kapatın.",
-  "receive__receiveSwapId_apple": "Transfer ID"
+  "receive__receiveSwapId_apple": "Transfer ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Oran kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+  "send__sendErrorAmountAboveMaximum_apple": "Tutar maksimum transfer limitinin üzerinde: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Tutar minimum transfer limitinin altında: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Tutar transfer limitlerinin altında",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Donanım cüzdanları transferler için kullanılamaz.",
+  "send__sendErrorSwapCreationFailed_apple": "Transfer oluşturulamadı.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin transferlerinin onaylanması zaman alacaktır.",
+  "send__sendSwapId_apple": "Transfer ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Bu transfer kullanılamıyor.",
+  "send__transactionDetailLabelTransferFee_apple": "Transfer Ücreti"
 }

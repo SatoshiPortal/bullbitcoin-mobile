@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Impossibile leggere le impostazioni di accesso all'account. Riprova o ripristinale.",
   "bull_exchange__exchangeAccessReset_apple": "Ripristina l'accesso all'account",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "La disconnessione non è stata completata. Completa la disconnessione prima di attivare le funzioni dell'account.",
-  "receive__receiveSwapId_apple": "ID trasferimento"
+  "receive__receiveSwapId_apple": "ID trasferimento",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Tasso non disponibile. Riprova più tardi.",
+  "send__sendErrorAmountAboveMaximum_apple": "Importo sopra il limite massimo di trasferimento: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Importo sotto il limite minimo di trasferimento: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "L'importo è inferiore ai limiti di trasferimento",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "I portafogli hardware non possono essere utilizzati per i trasferimenti.",
+  "send__sendErrorSwapCreationFailed_apple": "Impossibile creare il trasferimento.",
+  "send__sendSlowPaymentWarningDescription_apple": "I trasferimenti Bitcoin richiedono un po' di tempo per essere confermati.",
+  "send__sendSwapId_apple": "ID trasferimento",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Questo trasferimento non è disponibile.",
+  "send__transactionDetailLabelTransferFee_apple": "Commissione di trasferimento"
 }
