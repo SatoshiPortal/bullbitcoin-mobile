@@ -139,6 +139,7 @@ const Map<String, Type> _expectedPages = {
   // Exchange
   'exchange-buy-accelerate': ExchangeAcceleratePage,
   'exchange-access': ExchangeSettingsPage,
+  'exchange-account': ExchangeSettingsPage,
   'exchange-account-info': ExchangeAccountInfoPage,
   'exchange-app-settings': ExchangeAppSettingsPage,
   'exchange-auth': ExchangeAuthPage,

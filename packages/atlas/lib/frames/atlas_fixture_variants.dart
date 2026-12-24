@@ -100,6 +100,7 @@ abstract final class AtlasFixtureVariants {
       'unavailable': 'Unavailable',
     },
     'exchange-access': _exchangeSettings,
+    'exchange-account': _exchangeSettings,
     'tools-sp-header-validation': {
       'syncing': 'Syncing headers',
       'failed': 'Header verification failed',

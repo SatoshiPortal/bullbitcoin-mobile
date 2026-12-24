@@ -254,7 +254,7 @@ void main() {
     await tester.tap(find.text('Exchange'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('exchange-access').path);
-    expect(find.text('Account information'), findsOneWidget);
+    expect(find.text('Maya Finch'), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -600,6 +600,7 @@ void main() {
     'move-autoswap': AutoSwapSettingsPage,
     'exchange-buy-accelerate': ExchangeAcceleratePage,
     'exchange-access': ExchangeSettingsPage,
+    'exchange-account': ExchangeSettingsPage,
     'exchange-account-info': ExchangeAccountInfoPage,
     'exchange-app-settings': ExchangeAppSettingsPage,
     'exchange-auth': ExchangeAuthPage,
@@ -5840,7 +5841,7 @@ void main() {
   });
 
   const exchangeSettingsLinks = {
-    'Account information': 'exchange-account-info',
+    'Maya Finch': 'exchange-account-info',
     'Preferences': 'exchange-app-settings',
     'Default Bitcoin wallets': 'exchange-default-wallets',
     'Referrals': 'exchange-referrals',
@@ -5913,12 +5914,9 @@ void main() {
     final entry = entryOf('exchange-settings');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     final rows = find.byType(BullListRow);
-    final titles = tester
-        .widgetList<BullListRow>(rows)
-        .map((row) => row.title)
-        .skip(1); // The exchange switch row comes first.
+    final titles = tester.widgetList<BullListRow>(rows).map((row) => row.title);
     expect(titles, [
-      'Account information',
+      'Maya Finch',
       'Security',
       'Statistics',
       'Referrals',
@@ -5928,7 +5926,7 @@ void main() {
       'Preferences',
       'Secure file upload',
     ]);
-    for (final label in ['Account information', 'Secure file upload']) {
+    for (final label in ['Maya Finch', 'Secure file upload']) {
       final row = find.widgetWithText(BullListRow, label);
       await tester.ensureVisible(row);
       expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
@@ -6035,7 +6033,10 @@ void main() {
       await tester.tap(find.text('Signed out').last);
       await tester.pumpAndSettle();
       expect(find.text('Account information'), findsNothing);
-      await tester.tap(_button('Sign in or create an account'));
+      final signIn = _button('Sign in or create an account');
+      await tester.ensureVisible(signIn);
+      await tester.pumpAndSettle();
+      await tester.tap(signIn);
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf('exchange-auth').path);
     },
@@ -6222,27 +6223,31 @@ void main() {
     expect(find.byType(ExchangeLimitOrdersRow), findsOneWidget);
     await tester.tap(find.byTooltip('Exchange account'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/settings');
-    await tester.tap(find.text('Exchange'));
-    await tester.pumpAndSettle();
-    final settings = entryOf('exchange-access');
+    final settings = entryOf('exchange-account');
     expect(_location(tester), settings.path);
-    expect(find.text('Account information'), findsOneWidget);
+    expect(find.text('Maya Finch'), findsOneWidget);
     final toggle = find.byType(BullSwitch);
-    await tester.tap(toggle);
+    expect(toggle, findsNothing);
+    await tester.tap(_button('Log out'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Cancel'));
+    await tester.pumpAndSettle();
+    expect(toggle, findsNothing);
+    await tester.tap(_button('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out of the Exchange?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ExchangeDisableSheet),
+        matching: _button('Log out'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(tester.widget<BullSwitch>(toggle).value, isTrue);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.text('Turn off Exchange?'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Turn off'));
-    await tester.pumpAndSettle();
     expect(tester.widget<BullSwitch>(toggle).value, isFalse);
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    expect(_button('Sign in or create an account'), findsOneWidget);
+    expect(_button('Sign in or create an account'), findsNothing);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings');
@@ -6291,8 +6296,6 @@ void main() {
       final entry = entryOf('exchange-access');
       await pumpFrame(tester, frameOf(entry.id)(entry));
       await tester.tap(find.byType(BullSwitch));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Turn off'));
       await tester.pumpAndSettle();
       expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
 

@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '29c1f93211206d00dd794870b6a9c3828a69fed39834432a3e66837799058574';
+    'bf560d98a8ad113ef78761f41e6fca3a9383574f95d10d7a8aad1d46330f5fa2';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1192,13 +1192,12 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
   AtlasEntry(
     id: 'exchange-account',
     flow: 'exchange',
-    title: 'Exchange account',
+    title: 'Exchange settings from dashboard',
     kind: 'route',
     name: 'account',
     path: '/settings/exchange-account',
     source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:90',
-    status: 'placeholder',
-    note: 'The account page the exchange home opens; its feature view reads the account from the exchange and has no atlas frame yet.',
+    status: 'covered',
   ),
   AtlasEntry(
     id: 'exchange-account-info',

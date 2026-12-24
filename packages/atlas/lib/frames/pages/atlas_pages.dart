@@ -195,6 +195,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'move-autoswap': (entry) => AutoSwapSettingsFrame(entry: entry),
   'exchange-buy-accelerate': (entry) => ExchangeAccelerateFrame(entry: entry),
   'exchange-access': (entry) => ExchangeSettingsFrame(entry: entry),
+  'exchange-account': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-account-info': (entry) => ExchangeAccountInfoFrame(entry: entry),
   'exchange-app-settings': (entry) => ExchangeAppSettingsFrame(entry: entry),
   'exchange-auth': (entry) => ExchangeAuthFrame(entry: entry),

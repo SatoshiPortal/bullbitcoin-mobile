@@ -3,7 +3,7 @@ import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
+import 'package:bull_ui/bull_ui.dart' show BullInfoTone, BullStatusTone;
 import 'package:bull_ui/pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +38,10 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
       final variant = AtlasFixtureVariants.of(
         context,
         entry.id,
-        fallback: ready || entry.id == 'exchange-settings'
+        fallback:
+            ready ||
+                entry.id == 'exchange-settings' ||
+                entry.id == 'exchange-account'
             ? 'signed-in'
             : 'signed-out',
       );
@@ -60,7 +63,8 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
           return ExchangeSettingsPage(
             title: 'Exchange',
             switchTitle: 'Exchange features',
-            switchSubtitle: 'Turning this off signs you out',
+            switchSubtitle: websiteOnly ? null : 'Show Exchange on Wallet Home',
+            showSwitch: preview != _Preview.signedIn,
             enabled:
                 preview == _Preview.signedIn || preview == _Preview.signedOut,
             onChanged:
@@ -68,18 +72,16 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                     preview == _Preview.incomplete ||
                     (websiteOnly && preview == _Preview.disabled)
                 ? null
-                : (enabled) async {
-                    if (enabled) {
-                      update(_Preview.signedOut);
-                      return;
-                    }
-                    final confirmed = await _confirmTurnOff(context);
-                    if (context.mounted && confirmed == true) {
-                      update(_Preview.disabled);
-                    }
-                  },
-            onBack: () =>
-                AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+                : (enabled) =>
+                      update(enabled ? _Preview.signedOut : _Preview.disabled),
+            onBack: () {
+              if (entry.id == 'exchange-account' &&
+                  preview != _Preview.signedIn) {
+                context.go(AtlasLink.locationOf('settings-hub'));
+              } else {
+                AtlasLink.back(context, fallbackEntryId: 'settings-hub');
+              }
+            },
             notices: [
               if (preview == _Preview.incomplete)
                 (
@@ -125,6 +127,35 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                     ),
                   )
                 : null,
+            logOut: preview == _Preview.signedIn
+                ? (
+                    label: 'Log out',
+                    onPressed: () async {
+                      final confirmed = await ExchangeDisableSheet.show(
+                        context,
+                        title: 'Log out of the Exchange?',
+                        message: 'You will be logged out of the Exchange on this device. Existing orders, AutoBuy and recurring buys are not cancelled.',
+                        cancel: 'Cancel',
+                        turnOff: 'Log out',
+                      );
+                      if (context.mounted && confirmed == true) {
+                        update(_Preview.signedOut);
+                      }
+                    },
+                  )
+                : null,
+            profile: preview == _Preview.signedIn && !websiteOnly
+                ? ExchangeSettingsProfile(
+                    title: 'Maya Finch',
+                    subtitle: 'User 70421836',
+                    verification: (
+                      label: 'Verified',
+                      tone: BullStatusTone.success,
+                    ),
+                    onTap: () =>
+                        AtlasLink.open(context, 'exchange-account-info'),
+                  )
+                : null,
             sections: preview == _Preview.signedIn && !websiteOnly
                 ? _sections(context)
                 : const [],
@@ -146,7 +177,8 @@ Future<bool?> _confirmTurnOff(BuildContext context) =>
     ExchangeDisableSheet.show(
       context,
       title: 'Turn off Exchange?',
-      message: 'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
+      message:
+          'Resetting turns off Exchange and clears the sign-in on this device.',
       cancel: 'Cancel',
       turnOff: 'Turn off',
     );
@@ -168,11 +200,6 @@ List<ExchangeSettingsSection> _sections(BuildContext context) {
       key: null,
       title: 'Account',
       entries: [
-        row(
-          'Account information',
-          Icons.account_circle_outlined,
-          'exchange-account-info',
-        ),
         row(
           'Security',
           Icons.security,
@@ -200,12 +227,7 @@ List<ExchangeSettingsSection> _sections(BuildContext context) {
       key: null,
       title: 'Account settings',
       entries: [
-        row(
-          'Preferences',
-          Icons.settings_outlined,
-          'exchange-app-settings',
-          subtitle: 'Language, currency, email',
-        ),
+        row('Preferences', Icons.settings_outlined, 'exchange-app-settings'),
         row('Secure file upload', Icons.upload_file, 'exchange-secure-upload'),
       ],
     ),
