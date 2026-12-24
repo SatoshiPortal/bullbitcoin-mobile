@@ -35,6 +35,7 @@ class BullPaymentDestinationInput extends StatefulWidget {
     this.removeLabel,
     this.keyboardType = TextInputType.text,
     this.enabled = true,
+    this.wrapValidAddress = false,
   }) : assert(onRemove == null || removeLabel != null),
        assert(label == null || inlineLabel == null);
 
@@ -70,6 +71,10 @@ class BullPaymentDestinationInput extends StatefulWidget {
   final String? removeLabel;
   final TextInputType keyboardType;
   final bool enabled;
+
+  /// Lets the field grow so [validAddress] shows whole on as many lines as
+  /// it needs, where the default keeps it on one line.
+  final bool wrapValidAddress;
 
   @override
   State<BullPaymentDestinationInput> createState() =>
@@ -288,6 +293,8 @@ class _BullPaymentDestinationInputState
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: leadingPrefix == null ? 16 : 0,
+                    top: widget.wrapValidAddress ? 12 : 0,
+                    bottom: widget.wrapValidAddress ? 12 : 0,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,8 +304,10 @@ class _BullPaymentDestinationInputState
                         style: context.bullType.body.copyWith(
                           color: colors.text,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: widget.wrapValidAddress ? null : 1,
+                        overflow: widget.wrapValidAddress
+                            ? TextOverflow.clip
+                            : TextOverflow.ellipsis,
                         child: IgnorePointer(
                           ignoring: !widget.enabled,
                           child: widget.validAddress ?? const SizedBox(),
@@ -369,7 +378,12 @@ class _BullPaymentDestinationInputState
           )
         else
           Container(
-            height: 56,
+            constraints: BoxConstraints(
+              minHeight: 56,
+              maxHeight: widget.wrapValidAddress && valid
+                  ? double.infinity
+                  : 56,
+            ),
             decoration: BoxDecoration(
               // Fields share the card white (prototype `.field`).
               color: colors.cardBackground,

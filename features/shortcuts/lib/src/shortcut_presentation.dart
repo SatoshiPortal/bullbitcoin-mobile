@@ -12,7 +12,6 @@ extension ShortcutPresentation on Shortcut {
         Shortcut.map => l10n.map,
         Shortcut.history => l10n.history,
         Shortcut.support => l10n.support,
-        Shortcut.priceHistory => l10n.priceHistory,
         Shortcut.exchange => l10n.quickActionTrade,
         Shortcut.buy => l10n.buy,
         Shortcut.sell => l10n.sell,
@@ -22,7 +21,6 @@ extension ShortcutPresentation on Shortcut {
       switch (this) {
         Shortcut.toggleAmounts =>
           amountsHidden ? l10n.showAmounts : l10n.hideAmounts,
-        Shortcut.priceHistory => l10n.priceHistoryFull,
         Shortcut.transfer => l10n.transfer,
         Shortcut.support => l10n.supportFull,
         _ => label(l10n, amountsHidden: amountsHidden),
@@ -37,7 +35,6 @@ extension ShortcutPresentation on Shortcut {
     Shortcut.map ||
     Shortcut.history ||
     Shortcut.support ||
-    Shortcut.priceHistory ||
     Shortcut.toggleAmounts ||
     Shortcut.buy => null,
   };
@@ -49,9 +46,8 @@ extension ShortcutPresentation on Shortcut {
     Shortcut.map => BullIcons.map,
     Shortcut.history => BullIcons.history,
     Shortcut.support => BullIcons.supportAgent,
-    Shortcut.priceHistory => BullIcons.showChart,
     Shortcut.exchange => BullIcons.candlestickChart,
-    Shortcut.buy => BullIcons.addCircleOutline,
-    Shortcut.sell => BullIcons.sell,
+    Shortcut.buy => BullIcons.currencyBitcoin,
+    Shortcut.sell => BullIcons.paymentsOutlined,
   };
 }

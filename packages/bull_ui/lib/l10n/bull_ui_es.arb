@@ -59,7 +59,7 @@
   "paymentTitleReceive": "Recibir",
   "paymentTitleExit": "Salida",
   "setupHeader": "Configurar",
-  "setupStorageChip": "ALMACENAMIENTO",
+  "setupStorageChip": "BASE DE DATOS",
   "setupWalletChip": "CARTERA",
   "amountFlipTo": "Introducir el importe en {currency}",
   "consolidationScreenTitle": "Consolidar",

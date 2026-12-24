@@ -32,32 +32,22 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
     'exchange': ('Exchange', 'Exchange', BullIcons.candlestickChart),
     'toggleAmounts': ('Hide', 'Hide amounts', BullIcons.currencyBitcoin),
     'support': ('Support', 'Support', BullIcons.supportAgent),
-    'priceHistory': ('Price', 'Price history', BullIcons.showChart),
     'map': ('Map', 'Map', BullIcons.map),
     'transfer': ('Swap', 'Swap', BullIcons.swapHoriz),
     'history': ('History', 'History', BullIcons.history),
-    'buy': ('Buy', 'Buy', BullIcons.addCircleOutline),
-    'sell': ('Sell', 'Sell', BullIcons.sell),
+    'buy': ('Buy', 'Buy', BullIcons.currencyBitcoin),
+    'sell': ('Sell', 'Sell', BullIcons.paymentsOutlined),
   };
   List<String> get _defaults => widget.exchange
       ? const ['buy', 'sell', 'pay']
       : const ['history', 'transfer', 'support'];
   List<String> get _moreOrder => widget.exchange
-      ? const [
-          'transfer',
-          'history',
-          'support',
-          'priceHistory',
-          'buy',
-          'sell',
-          'pay',
-        ]
+      ? const ['transfer', 'history', 'support', 'buy', 'sell', 'pay']
       : const [
           'pay',
           'exchange',
           'toggleAmounts',
           'support',
-          'priceHistory',
           'map',
           'transfer',
           'history',

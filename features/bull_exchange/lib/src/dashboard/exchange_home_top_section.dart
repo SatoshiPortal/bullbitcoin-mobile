@@ -2,7 +2,6 @@ import 'package:bull_ui/pages.dart';
 
 import 'package:exchange/exchange.dart' show UserBalance;
 
-import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,8 +45,6 @@ class ExchangeHomeTopSection extends StatelessWidget {
         if (others.length > _maxOthers) '+${others.length - _maxOthers}',
       ],
       actions: actions,
-      showChart: BitcoinPriceFeature.watchChartVisible(context),
-      chart: const PriceChartWidget(),
     );
   }
 }

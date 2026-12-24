@@ -195,4 +195,52 @@ void main() {
     expect(ListShown(_orders(4), 1).canCreate, isTrue);
     expect(ListShown(_orders(maximumActiveLimitOrders), 1).canCreate, isFalse);
   });
+
+  test('only the read after a new order knows the list misses it', () {
+    final shownEmpty = _apply(_loading, const [ListLoaded(1, ReadGot([]))]);
+    // A notification (one arrives for each cancelled order) or any other
+    // read leaves the empty list as the best known.
+    expect(
+      _apply(shownEmpty, const [ListRefreshRequested()]),
+      isA<ListRefreshing>().having((s) => s.created, 'created', isFalse),
+    );
+    expect(
+      _apply(_cancelling, [
+        ListCancelAllAnswered(_cancelling.attempt, const CancelAllDone()),
+      ]),
+      isA<ListRefreshing>().having((s) => s.created, 'created', isFalse),
+    );
+    // After a new order it is known to miss it, also when a notification
+    // arrives during that read.
+    expect(
+      _apply(shownEmpty, const [
+        ListRefreshRequested(created: true),
+        ListRefreshRequested(),
+      ]),
+      isA<ListRefreshing>().having((s) => s.created, 'created', isTrue),
+    );
+  });
+
+  test('an empty list whose read failed loads when read again', () {
+    final failedEmpty = _apply(_loading, const [
+      ListLoaded(1, ReadGot([])),
+      ListRefreshRequested(created: true),
+      ListLoaded(2, ReadUnreachable('down', isNetwork: true)),
+    ]);
+    expect(
+      failedEmpty,
+      isA<ListShown>()
+          .having((s) => s.orders, 'orders', isEmpty)
+          .having((s) => s.problem, 'problem', isA<ListRefreshFailed>()),
+    );
+    // Retry, or a notification: it is not known to be empty, so it loads.
+    for (final event in const <LimitOrdersListEvent>[
+      ListRetryPressed(),
+      ListRefreshRequested(),
+    ]) {
+      final next = transitionLimitOrdersList(failedEmpty, event);
+      expect(next.state, const ListLoading(3));
+      expect(next.effects, const [ListFetch(3)]);
+    }
+  });
 }

@@ -50,7 +50,7 @@ catalogues:
     description: the wallet home announcements catalogue
   bitcoin_price:
     path: features/bitcoin_price
-    description: fiat display and price charts
+    description: live Bitcoin quotes and fiat display
   all_seed_view:
     path: features/all_seed_view
     description: authenticated recovery phrase viewer

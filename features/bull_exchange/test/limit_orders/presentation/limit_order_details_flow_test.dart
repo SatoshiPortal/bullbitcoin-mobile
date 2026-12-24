@@ -1,6 +1,7 @@
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_cancel.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
 import 'package:exchange/exchange.dart';
+import 'package:exchange/steps.dart' show ReadProblemMissing;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../limit_order_fixtures.dart';
@@ -57,6 +58,7 @@ const _moves = <(String, String), Type>{
   ('failed', 'retry'): DetailsLoading,
   ('failed', 'back'): DetailsClosed,
   ('failed', 'session'): DetailsSessionEnded,
+  ('shown', 'loaded'): DetailsShown,
   ('shown', 'cancel'): DetailsShown,
   ('shown', 'back'): DetailsClosed,
   ('shown', 'session'): DetailsSessionEnded,
@@ -155,5 +157,152 @@ void main() {
       transitionLimitDetails(ended, const DetailsBackPressed()).state,
       const DetailsClosed(changed: true),
     );
+  });
+
+  group('an order the opener already holds', () {
+    final executed = limitOrder(status: LimitOrderStatus.executed);
+
+    test('is shown at once while a read refreshes it', () {
+      final start = limitDetailsStart(limitSession, _active.id, known: _active);
+      expect(start.state, DetailsShown(limitSession, CancelIdle(_active)));
+      expect(start.effects, [DetailsRead(_active.id, 1)]);
+    });
+
+    test('for another order is ignored and the details load', () {
+      final start = limitDetailsStart(limitSession, 'other', known: _active);
+      expect(start.state, isA<DetailsLoading>());
+    });
+
+    test('is replaced by the refreshed order', () {
+      final shown = limitDetailsStart(
+        limitSession,
+        _active.id,
+        known: _active,
+      ).state;
+      final next = transitionLimitDetails(
+        shown,
+        DetailsLoaded(1, ReadGot(executed)),
+      );
+      // Its status is no longer the list's: the list reads again on Back.
+      expect(
+        next.state,
+        DetailsShown(limitSession, CancelIdle(executed), stale: true),
+      );
+      expect(next.effects, isEmpty);
+    });
+
+    test('stays shown when the refresh fails', () {
+      final shown = limitDetailsStart(
+        limitSession,
+        _active.id,
+        known: _active,
+      ).state;
+      final next = transitionLimitDetails(
+        shown,
+        const DetailsLoaded(1, ReadUnreachable('down', isNetwork: true)),
+      );
+      expect(identical(next.state, shown), isTrue);
+    });
+
+    test('that is gone says so, and Retry reads again', () {
+      final shown = limitDetailsStart(
+        limitSession,
+        _active.id,
+        known: _active,
+      ).state;
+      final missing = transitionLimitDetails(
+        shown,
+        const DetailsLoaded(1, ReadMissing()),
+      ).state;
+      expect(
+        missing,
+        DetailsFailed(
+          limitSession,
+          _active.id,
+          1,
+          const ReadProblemMissing(),
+          stale: true,
+        ),
+      );
+      final retry = transitionLimitDetails(
+        missing,
+        const DetailsRetryPressed(),
+      );
+      expect(retry.state, isA<DetailsLoading>());
+      expect(retry.effects, [DetailsRead(_active.id, 2)]);
+    });
+
+    test('ends with the session its refresh was refused for', () {
+      final shown = limitDetailsStart(
+        limitSession,
+        _active.id,
+        known: _active,
+      ).state;
+      expect(
+        transitionLimitDetails(
+          shown,
+          const DetailsLoaded(
+            1,
+            ReadSessionRejected(ExchangeSessionRejection.server),
+          ),
+        ).state,
+        const DetailsSessionEnded(changed: false),
+      );
+    });
+
+    test('makes the opener read again when the refresh contradicts it', () {
+      LimitDetailsState shownWith(ExchangeRead<LimitOrder> read) =>
+          transitionLimitDetails(
+            limitDetailsStart(limitSession, _active.id, known: _active).state,
+            DetailsLoaded(1, read),
+          ).state;
+      LimitDetailsState back(LimitDetailsState state) =>
+          transitionLimitDetails(state, const DetailsBackPressed()).state;
+
+      // The same row: the list was right.
+      expect(
+        back(shownWith(ReadGot(limitOrder()))),
+        const DetailsClosed(changed: false),
+      );
+      // Another price under the same status, another status, or gone: the
+      // list's row is out of date.
+      expect(
+        back(shownWith(ReadGot(limitOrder(limitPrice: 91000)))),
+        const DetailsClosed(changed: true),
+      );
+      expect(
+        back(shownWith(ReadGot(executed))),
+        const DetailsClosed(changed: true),
+      );
+      final missing = shownWith(const ReadMissing());
+      expect(back(missing), const DetailsClosed(changed: true));
+      // Retry keeps knowing it, whatever the read then says.
+      final retried = _apply(missing, const [
+        DetailsRetryPressed(),
+        DetailsLoaded(2, ReadUnreachable('down', isNetwork: true)),
+      ]);
+      expect(back(retried), const DetailsClosed(changed: true));
+    });
+
+    test('keeps a missing or refused read out of a running cancel', () {
+      for (final read in const <ExchangeRead<LimitOrder>>[
+        ReadMissing(),
+        ReadSessionRejected(ExchangeSessionRejection.server),
+      ]) {
+        final next = transitionLimitDetails(
+          _cancelling,
+          DetailsLoaded(1, read),
+        );
+        expect(identical(next.state, _cancelling), isTrue);
+      }
+    });
+
+    test('is not replaced once a cancel started', () {
+      final next = transitionLimitDetails(
+        _cancelling,
+        DetailsLoaded(1, ReadGot(executed)),
+      );
+      expect(identical(next.state, _cancelling), isTrue);
+    });
   });
 }

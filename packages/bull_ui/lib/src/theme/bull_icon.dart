@@ -14,6 +14,7 @@ abstract final class BullIcons {
   static const IconData showChart = Icons.show_chart;
   static const IconData shoppingCart = Icons.shopping_cart;
   static const IconData payments = Icons.payments;
+  static const IconData paymentsOutlined = Icons.payments_outlined;
   static const IconData swapHoriz = Icons.swap_horiz;
   static const IconData swapVert = Icons.swap_vert;
   static const IconData map = Icons.map;

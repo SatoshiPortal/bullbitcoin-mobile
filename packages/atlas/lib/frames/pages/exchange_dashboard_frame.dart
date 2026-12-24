@@ -24,13 +24,11 @@ class ExchangeDashboardFrame extends StatelessWidget {
           amount: 120504.84,
           currencyCode: 'CAD',
           others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
-          chart: const SizedBox.shrink(),
-          showChart: false,
           actions: WalletShortcutsCard(
             actions: [
               for (final (label, icon) in const [
-                ('Buy', BullIcons.addCircleOutline),
-                ('Sell', BullIcons.sell),
+                ('Buy', BullIcons.currencyBitcoin),
+                ('Sell', BullIcons.paymentsOutlined),
                 ('Pay', BullIcons.receiptLong),
               ])
                 (
@@ -72,8 +70,6 @@ class ExchangeDashboardFrame extends StatelessWidget {
         ],
         announcements: const SizedBox.shrink(),
         onRefresh: simulateAtlasRefresh,
-        chartVisible: (_) => false,
-        onHideChart: (_) {},
         onDeposit: () {},
         onWithdraw: () {},
         onExit: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),

@@ -61,7 +61,6 @@ abstract final class OverviewRouter {
                   required bool isLoading,
                   required bool? hideAmounts,
                 }) => overviewHomeHeader(
-                  context,
                   actions: WalletShortcuts(
                     shortcuts: shortcuts(),
                     onAction: onShortcut,

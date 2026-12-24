@@ -8,11 +8,9 @@ import 'package:primitives/primitives.dart';
 
 import 'src/domain/bitcoin_price_failure.dart';
 import 'src/domain/usecases/get_bitcoin_price_usecase.dart';
-import 'src/domain/usecases/get_price_history_usecase.dart';
 import 'src/domain/usecases/read_price_currency_usecase.dart';
 import 'src/domain/usecases/watch_price_currency_usecase.dart';
 import 'src/presentation/bloc/bitcoin_price_bloc.dart';
-import 'src/presentation/cubit/price_chart_cubit.dart';
 
 abstract final class BitcoinPriceFixture {
   static BlocProvider<StateStreamableSource<Object?>> prices({
@@ -32,19 +30,6 @@ abstract final class BitcoinPriceFixture {
       ),
     ),
   );
-
-  static BlocProvider<StateStreamableSource<Object?>> chart() =>
-      BlocProvider<PriceChartCubit>(
-        create: (_) => PriceChartCubit(
-          getPriceHistoryUsecase: GetPriceHistoryUsecase(
-            getPriceHistory: ({required network, required currency}) async =>
-                const Err(PricerNetworkFailure()),
-          ),
-          readPriceCurrencyUsecase: const ReadPriceCurrencyUsecase(
-            _FixturePreferences(),
-          ),
-        ),
-      );
 }
 
 final class _FixturePrices extends BitcoinPriceBloc {

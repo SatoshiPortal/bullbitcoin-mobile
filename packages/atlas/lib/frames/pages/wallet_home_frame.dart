@@ -64,11 +64,6 @@ class WalletHomeFrame extends StatelessWidget {
               onCurrencyChanged: (currency) => display.currency = currency,
               fieldManual: true,
             ),
-            showChart: false,
-            chart: const WalletEmptySlot(),
-            onCloseChart: () {},
-            closeChartLabel: MaterialLocalizations.of(context)
-                .backButtonTooltip,
           ),
           wallets: WalletCardList(
             unavailableLabel: demoWalletUnavailable,
@@ -157,14 +152,6 @@ class WalletHomeFrame extends StatelessWidget {
                 semanticLabel: display.hideAmounts
                     ? 'Show amounts'
                     : 'Hide amounts',
-              ),
-              // The app swaps the chart into this header; the frame keeps
-              // its balance.
-              _action(
-                'Price',
-                BullIcons.showChart,
-                () => Navigator.pop(sheetContext),
-                semanticLabel: 'Price history',
               ),
               link('Map', BullIcons.map, 'tools-map'),
             ],
