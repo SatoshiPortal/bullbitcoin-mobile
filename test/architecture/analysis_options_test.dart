@@ -11,6 +11,15 @@ const _criticalErrors = {
   'implementation_imports',
   'invalid_use_of_internal_member',
 };
+const _standardIncludes = {
+  'package:lints/recommended.yaml',
+  'package:flutter_lints/flutter.yaml',
+};
+// Separate Dart projects with their own pubspec and no workspace imports.
+const _standaloneTools = {
+  'tools/app_icons/analysis_options.yaml',
+  'tools/docs_site/analysis_options.yaml',
+};
 
 // Exclusions are a reviewed allowlist, not a blacklist of broad glob syntax:
 // a new glob must not silently make a handwritten source invisible.
@@ -49,6 +58,13 @@ Iterable<String> _weakenedOptions(
   required bool inheritsRoot,
   String path = _optionsFile,
 }) sync* {
+  final include = options['include'];
+  for (final value in include is YamlList ? include : [?include]) {
+    if (value is! String ||
+        !(_standardIncludes.contains(value) || _includesRoot(value, path))) {
+      yield 'include is not reviewed: $value';
+    }
+  }
   final analyzer = options['analyzer'];
   final excludes = analyzer is YamlMap ? analyzer['exclude'] : null;
   if (excludes != null) {
@@ -63,6 +79,8 @@ Iterable<String> _weakenedOptions(
       }
     }
   }
+  if (_standaloneTools.contains(path) && !inheritsRoot) return;
+
   final errors = analyzer is YamlMap ? analyzer['errors'] : null;
   for (final name in _criticalErrors) {
     if (errors is YamlMap && errors.containsKey(name)) {
@@ -83,12 +101,16 @@ Iterable<String> _weakenedOptions(
   if (!enabled) yield 'linter.rules.$lint must be enabled';
 }
 
+bool _includesRoot(String include, String path) =>
+    path != _optionsFile &&
+    p.normalize(p.join(p.dirname(path), include)) == _optionsFile;
+
 // Lists of includes are merged in order. Requiring the root last keeps
 // optional lint bundles (e.g. flutter_lints) from weakening its guard.
-bool _inheritsRoot(YamlMap options, String directory) {
+bool _inheritsRoot(YamlMap options, String path) {
   final include = options['include'];
   final last = include is YamlList ? include.lastOrNull : include;
-  return last is String && p.normalize(p.join(directory, last)) == _optionsFile;
+  return last is String && _includesRoot(last, path);
 }
 
 File _nearestOptions(String directory) {
@@ -117,7 +139,7 @@ Iterable<String> _nestedOptions(String root) sync* {
     }
   }
 
-  for (final path in ['lib', 'packages', 'features']) {
+  for (final path in ['lib', 'packages', 'features', 'tools', 'test']) {
     yield* scan(Directory(p.join(root, path)));
   }
 }
@@ -129,8 +151,7 @@ Iterable<String> _optionViolations(String root, Iterable<String> paths) sync* {
     for (final error in _weakenedOptions(
       options,
       path: path,
-      inheritsRoot:
-          path != _optionsFile && _inheritsRoot(options, p.dirname(path)),
+      inheritsRoot: _inheritsRoot(options, path),
     )) {
       yield '$path: $error';
     }
@@ -163,8 +184,12 @@ linter:
   rules:
     implementation_imports: false
 ''') as YamlMap;
-    expect(_inheritsRoot(options, 'features/owner/pages'), isTrue);
-    expect(_weakenedOptions(options, inheritsRoot: true), hasLength(3));
+    const path = 'features/owner/pages/analysis_options.yaml';
+    expect(_inheritsRoot(options, path), isTrue);
+    expect(
+      _weakenedOptions(options, inheritsRoot: true, path: path),
+      hasLength(3),
+    );
   });
 
   test('rejects arbitrary source exclusions, even in inheriting options', () {
@@ -201,12 +226,30 @@ analyzer:
     );
   });
 
+  test('rejects an unreviewed include even when the root is included last', () {
+    final options = loadYaml('''
+include:
+  - extra_options.yaml
+  - package:flutter_lints/flutter.yaml
+  - ../../analysis_options.yaml
+''') as YamlMap;
+    const path = 'packages/owner/analysis_options.yaml';
+    expect(_inheritsRoot(options, path), isTrue);
+    expect(_weakenedOptions(options, inheritsRoot: true, path: path), [
+      'include is not reviewed: extra_options.yaml',
+    ]);
+  });
+
   test('checks nested options but ignores build and test fixtures', () {
     final root = Directory.systemTemp.createTempSync('analysis-options-');
     addTearDown(() => root.deleteSync(recursive: true));
     const nested = 'packages/owner/lib/src/analysis_options.yaml';
+    const tool = 'tools/sample/analysis_options.yaml';
+    const tests = 'test/architecture/analysis_options.yaml';
     for (final path in [
       nested,
+      tool,
+      tests,
       'packages/owner/.dart_tool/analysis_options.yaml',
       'features/owner/build/lib/analysis_options.yaml',
       'features/owner/test/architecture/fixtures/lib/analysis_options.yaml',
@@ -220,7 +263,7 @@ analyzer:
     implementation_imports: warning
 ''');
     }
-    expect(_nestedOptions(root.path), [nested]);
+    expect(_nestedOptions(root.path), [nested, tool, tests]);
     expect(_optionViolations(root.path, [nested]), [
       '$nested: analyzer.errors.implementation_imports must be error',
     ]);
