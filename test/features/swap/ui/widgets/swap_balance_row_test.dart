@@ -3,6 +3,7 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/testing.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullInlineTextButton, bullUiLocalizationsDelegate;
@@ -40,6 +41,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: const [
             bullUiLocalizationsDelegate,
+            SwapLocalizations.delegate,
             ...appLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
