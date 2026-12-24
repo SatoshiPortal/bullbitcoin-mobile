@@ -1,23 +1,16 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkExitChoiceData,
-        ArkExitEstimateData,
-        ArkExitRequestCopy,
-        ArkExitRequestData,
-        ArkExitRequestPage;
 import 'package:primitives/primitives.dart';
 
-import '../domain/ark_failure.dart';
-import '../domain/ark_exit_candidates.dart';
-import '../presentation/ark_failure_l10n.dart';
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_operation_cubit.dart';
 import '../ark_amount.dart';
 import '../ark_exit_start_sheet.dart';
+import '../domain/ark_exit_candidates.dart';
+import '../domain/ark_failure.dart';
+import '../presentation/ark_failure_l10n.dart';
+import '../presentation/ark_operation_cubit.dart';
 
 /// Collects one foreground intent; the native quote revalidates all authority.
 class ArkExitRequestView extends StatefulWidget {
@@ -260,7 +253,6 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
     final rendered = widget;
     final revision = _revision;
     final ids = _ids;
@@ -279,7 +271,8 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
         selectedOnly: _selectedOnly,
         consumed: _consumed,
         ids: ids,
-        value: formatArkObservedSats(context, _value()),
+        valueSats: _value()?.value,
+        hidden: !arkAmountsVisible(context),
         destination: _destination,
         maximum: _maximum,
         eligible: [
@@ -288,19 +281,15 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
               ArkExitChoiceData(
                 id: vtxo.id,
                 selected: _selected.contains(vtxo.id),
-                amount: formatArkObservedSats(context, vtxo.amount),
-                expiry: tip == null
-                    ? null
-                    : vtxo.expiryHeight > tip
-                    ? l10n.exitVtxoExpiresIn(vtxo.expiryHeight - tip)
-                    : l10n.exitVtxoExpired,
+                sats: vtxo.amount.value,
+                blocksLeft: tip == null ? null : vtxo.expiryHeight - tip,
               ),
         ],
         fees: ArkExitEstimateData(
           loading: estimateState is ArkOperationLoading,
-          total: quote == null || claimFee == null
+          totalSats: quote == null || claimFee == null
               ? null
-              : formatArkSats(context, Sats(quote.fee.value + claimFee.value)),
+              : quote.fee.value + claimFee.value,
           failure: switch (estimateState) {
             ArkOperationFailed(:final failure) => failure.toTranslated(context),
             _ => null,
@@ -308,42 +297,11 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
           breakdown: quote == null
               ? null
               : (
-                  broadcast: formatArkSats(context, quote.fee),
-                  claim: formatArkObservedSats(context, claimFee),
-                  net: formatArkSats(context, quote.net),
+                  broadcast: quote.fee.value,
+                  claim: claimFee?.value,
+                  net: quote.net.value,
                 ),
         ),
-      ),
-      copy: ArkExitRequestCopy(
-        exitChooseAtLeastOne: l10n.exitChooseAtLeastOne,
-        exitAllEligible: l10n.exitAllEligible,
-        exitSelected: l10n.exitSelected,
-        exitSendFundsTo: l10n.exitSendFundsTo,
-        exitBitcoinAddress: l10n.exitBitcoinAddress,
-        claimDestination: l10n.claimDestination,
-        exitFeesTitle: l10n.exitFeesTitle,
-        exitFeesAfterReview: l10n.exitFeesAfterReview,
-        exitMaximumClaimFee: l10n.exitMaximumClaimFee,
-        exitChooseVtxos: l10n.exitChooseVtxos,
-        exitClearAll: l10n.exitClearAll,
-        exitSelectAll: l10n.exitSelectAll,
-        exitEstimatedTotalFees: l10n.exitEstimatedTotalFees,
-        exitBroadcastFees: l10n.exitBroadcastFees,
-        exitBroadcastFeesNote: l10n.exitBroadcastFeesNote,
-        exitClaimFee: l10n.exitClaimFee,
-        exitClaimFeeNote: l10n.exitClaimFeeNote,
-        exitEstimatedToReceive: l10n.exitEstimatedToReceive,
-        exitFeesEstimateNote: l10n.exitFeesEstimateNote,
-        title: claim ? l10n.exitClaimTitle : l10n.newEmergencyExit,
-        intro: claim ? l10n.exitClaimBody : l10n.exitChooseBody,
-        confirm: claim ? l10n.exitReviewClaim : l10n.exitReviewExit,
-        count: claim
-            ? l10n.exitClaimCount
-            : _selectedOnly
-            ? l10n.exitSelected
-            : l10n.exitAvailableVtxos,
-        value: _selectedOnly ? l10n.exitSelectedValue : l10n.exitAvailableValue,
-        loadingLabel: l10n.loading,
       ),
       onBack: () => Navigator.pop(context),
       onContinue: () => claim

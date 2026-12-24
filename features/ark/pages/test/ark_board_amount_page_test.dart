@@ -1,5 +1,4 @@
-import 'package:ark_pages/ark_pages.dart'
-    show ArkBoardAmountCopy, ArkBoardAmountData, ArkBoardAmountPage;
+import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -12,27 +11,18 @@ void main() {
     await mountArk(
       tester,
       ArkBoardAmountPage(
-        data: const ArkBoardAmountData(
-          available: '200,000 sats',
-          amount: '1000',
+        data: ArkBoardAmountData(
+          availableSats: BigInt.from(200000),
+          hidden: false,
+          issue: null,
+          input: '1000',
           amountError: null,
-          minimumText: 'Minimum: 1,000 sats',
+          minimumSats: 1000,
           failure: null,
           minimumMissed: false,
           busy: false,
           inputDisabled: false,
           unavailable: false,
-        ),
-        copy: const ArkBoardAmountCopy(
-          continueAction: 'Continue',
-          boardToArk: 'Board to Ark',
-          boardIntro: 'Move funds into Ark',
-          availableOnchain: 'Available on-chain',
-          amountToMove: 'Amount to move',
-          satsUnit: 'sats',
-          maxAmount: 'Max',
-          nativeUnavailable: 'Unavailable',
-          loadingLabel: 'Loading Ark…',
         ),
         fiat: null,
         onBack: () {},

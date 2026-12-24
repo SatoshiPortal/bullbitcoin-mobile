@@ -2,6 +2,7 @@ import 'package:bb_mobile/generated/novlang/novlang_send_localizations.dart';
 import 'package:access/access.dart'
     show Access, AccessPrivacyVeil, AppUnlockRouteData;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
 import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
@@ -258,6 +259,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangSendLocalizationsDelegate(novlangPolicy),
                         SendLocalizations.delegate,
                         CoinsLocalizations.delegate,
+                        const ArkFallbackDelegate(),
                         NovlangReceiveLocalizationsDelegate(novlangPolicy),
                         AddressViewLocalizations.delegate,
                         NovlangLabelEditorLocalizationsDelegate(novlangPolicy),

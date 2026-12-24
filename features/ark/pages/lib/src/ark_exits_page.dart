@@ -1,70 +1,36 @@
 import 'package:bull_ui/bull_ui.dart';
-
-import 'ark_exit_steps.dart'
-    show ArkExitStep, ArkExitStepState, ArkExitSteps, ArkExitStepsCopy;
-
 import 'package:material_ui/material_ui.dart'
     show SliverPadding, SliverToBoxAdapter;
+
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_exit_steps.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
 
 final class ArkExitsData {
   final bool online;
   final bool empty;
   final bool available;
-  final List<String> notes;
-  final String? waiting;
+  final bool hidden;
+  final bool stale;
+  final bool recovery;
+  final BigInt? waitingSats;
   final List<ArkExitRowData> rows;
 
   const ArkExitsData({
     required this.online,
     required this.empty,
     required this.available,
-    required this.notes,
-    required this.waiting,
+    required this.hidden,
+    required this.stale,
+    required this.recovery,
+    required this.waitingSats,
     required this.rows,
-  });
-}
-
-final class ArkExitsCopy {
-  final String startEmergencyExit;
-  final String exits;
-  final String exitListTitle;
-  final String noEmergencyExits;
-  final String noEmergencyExitsBody;
-  final String emergencyOnlyTitle;
-  final String emergencyOnlyBody;
-  final String emergencySendInstead;
-  final String exitServerOnline;
-  final String exitServerOffline;
-  final String exitSendOnChain;
-  final String exitDone;
-  final String claimTxid;
-  final String copyLabel;
-  final String copied;
-  final ArkExitStepsCopy steps;
-
-  const ArkExitsCopy({
-    required this.startEmergencyExit,
-    required this.exits,
-    required this.exitListTitle,
-    required this.noEmergencyExits,
-    required this.noEmergencyExitsBody,
-    required this.emergencyOnlyTitle,
-    required this.emergencyOnlyBody,
-    required this.emergencySendInstead,
-    required this.exitServerOnline,
-    required this.exitServerOffline,
-    required this.exitSendOnChain,
-    required this.exitDone,
-    required this.claimTxid,
-    required this.copyLabel,
-    required this.copied,
-    required this.steps,
   });
 }
 
 class ArkExitsPage extends StatelessWidget {
   final ArkExitsData data;
-  final ArkExitsCopy copy;
   final ArkExitDetailData? detail;
   final VoidCallback onBack;
   final VoidCallback onNewExit;
@@ -75,7 +41,6 @@ class ArkExitsPage extends StatelessWidget {
   const ArkExitsPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.detail,
     required this.onBack,
     required this.onNewExit,
@@ -86,6 +51,7 @@ class ArkExitsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final exit = detail;
     return BullScaffold(
       backgroundColor: context.bull.background,
@@ -100,12 +66,12 @@ class ArkExitsPage extends StatelessWidget {
           ),
           child: detail == null
               ? BullButton.primary(
-                  label: copy.startEmergencyExit,
+                  label: loc.arkStartEmergencyExit,
                   uppercase: true,
                   onPressed: data.available ? onNewExit : null,
                 )
               : BullButton.primary(
-                  label: copy.exitDone,
+                  label: loc.arkExitDone,
                   uppercase: true,
                   onPressed: onBack,
                 ),
@@ -115,7 +81,7 @@ class ArkExitsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullTopBar(title: copy.exits, onBack: onBack),
+            BullTopBar(title: loc.arkExits, onBack: onBack),
             Expanded(
               child: BullPullableBody(
                 onRefresh: onRefresh,
@@ -139,8 +105,8 @@ class ArkExitsPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: exit == null
-                            ? _home(context)
-                            : _details(context, exit),
+                            ? _home(context, loc)
+                            : _details(context, loc, exit),
                       ),
                     ),
                   ),
@@ -191,7 +157,11 @@ class ArkExitsPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _details(BuildContext context, ArkExitDetailData detail) {
+  List<Widget> _details(
+    BuildContext context,
+    ArkLocalizations loc,
+    ArkExitDetailData detail,
+  ) {
     final steps = detail.steps;
     return [
       const Gap(BullSpacing.md),
@@ -202,7 +172,7 @@ class ArkExitsPage extends StatelessWidget {
           tinted: true,
         )
       else
-        ArkExitSteps(steps: steps, copy: copy.steps),
+        ArkExitSteps(steps: steps),
       if (detail.stale case final stale?) _ExitNote(stale),
       // The claim transaction is the one fact the steps can't show.
       if (detail.claimTxid case final txid?) ...[
@@ -211,20 +181,20 @@ class ArkExitsPage extends StatelessWidget {
           framed: false,
           items: [
             BullDetailsTableItem(
-              label: copy.claimTxid,
+              label: loc.arkClaimTxid,
               displayWidget: BullTextLink(
                 text: txid.short,
-                semanticsLabel: '${copy.claimTxid}: ${txid.short}',
+                semanticsLabel: '${loc.arkClaimTxid}: ${txid.short}',
                 textAlign: TextAlign.end,
                 copyValue: txid.full,
-                copiedMessage: copy.copied,
-                onLongPressHint: copy.copyLabel,
+                copiedMessage: loc.arkCopied,
+                onLongPressHint: loc.arkCopy,
                 onTap: () => BullIdentifierSheet.show(
                   context,
-                  title: copy.claimTxid,
+                  title: loc.arkClaimTxid,
                   value: txid.full,
-                  copyLabel: copy.copyLabel,
-                  copiedMessage: copy.copied,
+                  copyLabel: loc.arkCopy,
+                  copiedMessage: loc.arkCopied,
                   splitTransactionId: true,
                 ),
               ),
@@ -235,7 +205,7 @@ class ArkExitsPage extends StatelessWidget {
     ];
   }
 
-  List<Widget> _home(BuildContext context) {
+  List<Widget> _home(BuildContext context, ArkLocalizations loc) {
     final colors = context.bull;
     return [
       const Gap(BullSpacing.sm),
@@ -247,7 +217,7 @@ class ArkExitsPage extends StatelessWidget {
           const Gap(BullSpacing.xs),
           Expanded(
             child: BullText(
-              data.online ? copy.exitServerOnline : copy.exitServerOffline,
+              data.online ? loc.arkExitServerOnline : loc.arkExitServerOffline,
               role: BullTextRole.label,
               fontWeight: FontWeight.w600,
             ),
@@ -258,19 +228,19 @@ class ArkExitsPage extends StatelessWidget {
       Semantics(
         header: true,
         child: BullText(
-          copy.emergencyOnlyTitle.toUpperCase(),
+          loc.arkEmergencyOnlyTitle.toUpperCase(),
           role: BullTextRole.display,
         ),
       ),
       const Gap(BullSpacing.xs),
       BullText(
-        copy.emergencyOnlyBody,
+        loc.arkEmergencyOnlyBody,
         role: BullTextRole.body,
         color: colors.textMuted,
       ),
       const Gap(BullSpacing.xxs),
       BullText(
-        copy.emergencySendInstead,
+        loc.arkEmergencySendInstead,
         role: BullTextRole.body,
         color: colors.textMuted,
       ),
@@ -279,20 +249,26 @@ class ArkExitsPage extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: BullButton.secondary(
-            label: copy.exitSendOnChain,
+            label: loc.arkExitSendOnChain,
             size: BullButtonSize.small,
             compact: true,
             onPressed: sendOnChain,
           ),
         ),
       ],
-      for (final note in data.notes) _ExitNote(note),
-      if (data.waiting case final message?) ...[
+      if (data.stale) _ExitNote(loc.arkStale),
+      if (data.recovery) _ExitNote(loc.arkRecovery),
+      if (data.waitingSats case final sats?) ...[
         const Gap(BullSpacing.sm),
-        BullNotice(body: message, tone: BullNoticeTone.warning),
+        BullNotice(
+          body: loc.arkExitWaitingForFunds(
+            arkObservedSatsText(context, sats, hidden: data.hidden),
+          ),
+          tone: BullNoticeTone.warning,
+        ),
       ],
       const Gap(BullSpacing.lg),
-      BullSectionHeader(title: copy.exitListTitle),
+      BullSectionHeader(title: loc.arkExitListTitle),
       const Gap(BullSpacing.xs),
       if (data.empty)
         Padding(
@@ -300,14 +276,14 @@ class ArkExitsPage extends StatelessWidget {
           child: Column(
             children: [
               BullText(
-                copy.noEmergencyExits,
+                loc.arkNoEmergencyExits,
                 role: BullTextRole.body,
                 fontWeight: FontWeight.w600,
                 textAlign: TextAlign.center,
               ),
               const Gap(BullSpacing.xxs),
               BullText(
-                copy.noEmergencyExitsBody,
+                loc.arkNoEmergencyExitsBody,
                 role: BullTextRole.body,
                 color: colors.textMuted,
                 textAlign: TextAlign.center,
@@ -322,7 +298,11 @@ class ArkExitsPage extends StatelessWidget {
             for (final (index, exit) in data.rows.indexed) ...[
               if (index > 0)
                 Container(height: 1, color: context.bull.outlineVariant),
-              _ExitRow(row: exit, onTap: () => onDetails(exit.id)),
+              _ExitRow(
+                row: exit,
+                hidden: data.hidden,
+                onTap: () => onDetails(exit.id),
+              ),
             ],
           ],
         ),
@@ -355,12 +335,22 @@ class _ExitNote extends StatelessWidget {
 
 class _ExitRow extends StatelessWidget {
   final ArkExitRowData row;
+  final bool hidden;
   final VoidCallback onTap;
 
-  const _ExitRow({required this.row, required this.onTap});
+  const _ExitRow({
+    required this.row,
+    required this.hidden,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final status = arkExitDisplayStatusLabel(loc, row.status);
+    final countLabel = loc.exitVtxoCount(row.vtxoCount);
+    final amount = arkObservedSatsText(context, row.sats, hidden: hidden);
+    final semantics = loc.arkExitRowSemantics(amount, status);
     final statusColor = switch (row.tone) {
       ArkExitTone.failed => context.bull.error,
       ArkExitTone.warning => context.bull.warning,
@@ -368,7 +358,7 @@ class _ExitRow extends StatelessWidget {
     };
     return Semantics(
       button: true,
-      label: row.semantics,
+      label: semantics,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -385,9 +375,9 @@ class _ExitRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BullText(row.amount, role: BullTextRole.subtitle),
+                      BullText(amount, role: BullTextRole.subtitle),
                       BullText(
-                        row.countLabel,
+                        countLabel,
                         role: BullTextRole.caption,
                         color: context.bull.textMuted,
                       ),
@@ -395,7 +385,7 @@ class _ExitRow extends StatelessWidget {
                   ),
                 ),
                 BullText(
-                  row.status,
+                  status,
                   role: BullTextRole.caption,
                   color: statusColor,
                 ),
@@ -443,18 +433,16 @@ class _ExitStatusBadge extends StatelessWidget {
 
 final class ArkExitRowData {
   final String id;
-  final String amount;
-  final String status;
-  final String semantics;
-  final String countLabel;
+  final BigInt? sats;
+  final ArkExitDisplayStatus status;
+  final int vtxoCount;
   final ArkExitTone tone;
 
   const ArkExitRowData({
     required this.id,
-    required this.amount,
+    required this.sats,
     required this.status,
-    required this.semantics,
-    required this.countLabel,
+    required this.vtxoCount,
     required this.tone,
   });
 }

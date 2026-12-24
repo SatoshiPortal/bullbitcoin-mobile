@@ -1,5 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
 final class ArkSettingsData {
   final bool? enabled;
   final bool busy;
@@ -12,37 +14,36 @@ final class ArkSettingsData {
   });
 }
 
-final class ArkSettingsCopy {
-  final String title;
-  final String settingsOffTitle;
-  final String settingsOffBody;
-  final String settingsWalletRow;
-  final String arkInfo;
-  final String vtxos;
-  final String boardToArk;
-  final String exits;
-  final String backgroundNotice;
-  final String unavailable;
-  final String retry;
+sealed class ArkNextRoundStatus {
+  const ArkNextRoundStatus();
+}
 
-  const ArkSettingsCopy({
-    required this.title,
-    required this.settingsOffTitle,
-    required this.settingsOffBody,
-    required this.settingsWalletRow,
-    required this.arkInfo,
-    required this.vtxos,
-    required this.boardToArk,
-    required this.exits,
-    required this.backgroundNotice,
-    required this.unavailable,
-    required this.retry,
-  });
+final class ArkNextRoundNow extends ArkNextRoundStatus {
+  const ArkNextRoundNow();
+}
+
+final class ArkNextRoundInSeconds extends ArkNextRoundStatus {
+  final int seconds;
+
+  const ArkNextRoundInSeconds(this.seconds);
+}
+
+final class ArkNextRoundInMinutes extends ArkNextRoundStatus {
+  final int minutes;
+
+  const ArkNextRoundInMinutes(this.minutes);
+}
+
+final class ArkNextRoundPending extends ArkNextRoundStatus {
+  const ArkNextRoundPending();
+}
+
+final class ArkNextRoundUnknown extends ArkNextRoundStatus {
+  const ArkNextRoundUnknown();
 }
 
 class ArkSettingsPage extends StatelessWidget {
   final ArkSettingsData data;
-  final ArkSettingsCopy copy;
   final Widget? nextRound;
   final VoidCallback onBack;
   final VoidCallback onRetry;
@@ -56,7 +57,6 @@ class ArkSettingsPage extends StatelessWidget {
   const ArkSettingsPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.nextRound,
     required this.onBack,
     required this.onRetry,
@@ -70,6 +70,7 @@ class ArkSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     return BullScaffold(
       backgroundColor: context.bull.background,
       bottomNavigationBar: data.enabled == true
@@ -86,7 +87,7 @@ class ArkSettingsPage extends StatelessWidget {
                   child: SizedBox(
                     height: 48,
                     child: Center(
-                      child: BullTextLink(text: copy.exits, onTap: exits),
+                      child: BullTextLink(text: loc.arkExits, onTap: exits),
                     ),
                   ),
                 ),
@@ -98,7 +99,7 @@ class ArkSettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullTopBar(title: copy.title, onBack: onBack),
+            BullTopBar(title: loc.arkTitle, onBack: onBack),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
@@ -127,9 +128,9 @@ class ArkSettingsPage extends StatelessWidget {
                         child: BullListGroup(
                           children: [
                             BullListRow(
-                              title: copy.title,
+                              title: loc.arkTitle,
                               trailing: Semantics(
-                                label: copy.title,
+                                label: loc.arkTitle,
                                 child: BullSwitch(
                                   value: enabled,
                                   onChanged: onToggle,
@@ -140,15 +141,15 @@ class ArkSettingsPage extends StatelessWidget {
                             if (enabled) ...[
                               ?nextRound,
                               BullListRow(
-                                title: copy.settingsWalletRow,
+                                title: loc.arkSettingsWalletRow,
                                 onTap: onAccount,
                               ),
-                              BullListRow(title: copy.vtxos, onTap: onVtxos),
+                              BullListRow(title: loc.arkVtxos, onTap: onVtxos),
                               BullListRow(
-                                title: copy.boardToArk,
+                                title: loc.arkBoardToArk,
                                 onTap: onBoard,
                               ),
-                              BullListRow(title: copy.arkInfo, onTap: onInfo),
+                              BullListRow(title: loc.arkInfo, onTap: onInfo),
                             ],
                           ],
                         ),
@@ -162,22 +163,22 @@ class ArkSettingsPage extends StatelessWidget {
                             BullSpacing.zero,
                           ),
                           child: BullText(
-                            copy.backgroundNotice,
+                            loc.arkBackgroundNotice,
                             role: BullTextRole.caption,
                             color: context.bull.textMuted,
                           ),
                         )
                       else
                         _OffState(
-                          title: copy.settingsOffTitle,
-                          body: copy.settingsOffBody,
+                          title: loc.arkSettingsOffTitle,
+                          body: loc.arkSettingsOffBody,
                         ),
                     ] else
                       _LoadingOrRetry(
                         loading: data.busy,
                         onRetry: onRetry,
-                        unavailable: copy.unavailable,
-                        retry: copy.retry,
+                        unavailable: loc.arkUnavailable,
+                        retry: loc.arkRetry,
                       ),
                   ],
                 ),
@@ -192,14 +193,26 @@ class ArkSettingsPage extends StatelessWidget {
 
 /// Displays the countdown text resolved by the feature's round observer.
 class ArkNextRoundCard extends StatelessWidget {
-  final String label;
-  final String value;
+  final ArkNextRoundStatus status;
 
-  const ArkNextRoundCard({super.key, required this.label, required this.value});
+  const ArkNextRoundCard({super.key, required this.status});
 
   @override
-  Widget build(BuildContext context) =>
-      BullListRow(title: label, value: value, showChevron: false);
+  Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final value = switch (status) {
+      ArkNextRoundNow() => loc.arkNextRoundNow,
+      ArkNextRoundInSeconds(:final seconds) => loc.arkNextRoundSeconds(seconds),
+      ArkNextRoundInMinutes(:final minutes) => loc.arkNextRoundMinutes(minutes),
+      ArkNextRoundPending() => loc.arkLoading,
+      ArkNextRoundUnknown() => loc.arkUnknown,
+    };
+    return BullListRow(
+      title: loc.arkNextRound,
+      value: value,
+      showChevron: false,
+    );
+  }
 }
 
 class _OffState extends StatelessWidget {

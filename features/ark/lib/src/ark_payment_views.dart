@@ -1,9 +1,6 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'presentation/ark_l10n.dart';
-
-import 'package:ark_pages/ark_pages.dart' show ArkReviewFacts;
 
 /// The Status | Details frame of a sent Ark payment or Board, as the emergency
 /// exit screen has: the payment animation is the status, and the facts the

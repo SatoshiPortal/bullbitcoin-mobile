@@ -159,6 +159,7 @@ dependencies:
   silent:
   ark:
   bull_ark:
+  ark_pages: any
   fees:
   fees_feature:
   swap_feature:

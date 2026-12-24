@@ -1,13 +1,8 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkInformationCopy,
-        ArkInformationData,
-        ArkInformationPage,
-        ArkInformationRowData,
-        ArkInformationSectionData;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import 'ark_test_app.dart';
 
@@ -30,25 +25,11 @@ void main() {
     await mountArk(
       tester,
       ArkInformationPage(
-        data: const ArkInformationData(
-          sections: [
-            ArkInformationSectionData(
-              title: 'Servers',
-              rows: [
-                ArkInformationRowData(
-                  label: 'Ark server',
-                  displayValue: 'ark.example',
-                  copyValue: 'https://ark.example',
-                ),
-              ],
-            ),
-          ],
-        ),
-        copy: const ArkInformationCopy(
-          arkInfo: 'Ark info',
-          backgroundNotice: 'Background notice',
-          copyLabel: 'Copy',
-          copied: 'Copied',
+        data: ArkInformationData(
+          arkUrl: Uri.parse('https://ark.example'),
+          primaryEsploraUrl: Uri.parse('https://esplora.example'),
+          hasServerInfo: true,
+          renewalThresholdBlocks: 1008,
         ),
         onBack: () {},
       ),
@@ -65,7 +46,40 @@ void main() {
     );
     expect(clipboard, ['https://ark.example']);
     await tester.pump();
-    expect(find.text('Copied'), findsOneWidget);
+    expect(find.text('Copied to clipboard'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
   });
+
+  for (final locale in arkAmountLocales) {
+    testWidgets('limits and timings keep their formatting in $locale', (
+      tester,
+    ) async {
+      await mountArk(
+        tester,
+        ArkInformationPage(
+          data: ArkInformationData(
+            arkUrl: Uri.parse('https://ark.example'),
+            primaryEsploraUrl: Uri.parse('https://esplora.example'),
+            hasServerInfo: true,
+            minimumBoardSats: BigInt.from(1234567),
+            vtxoLifetimeBlocks: 123456,
+            renewalThresholdBlocks: 1008,
+          ),
+          onBack: () {},
+        ),
+        locale: locale,
+      );
+      // Sats keep ASCII digits; block counts use the language's own digits.
+      expect(
+        find.textContaining(arkExpectedGrouping(locale, 1234567)),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          NumberFormat.decimalPattern(locale.toString()).format(123456),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 }

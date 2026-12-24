@@ -1,5 +1,4 @@
-import 'package:ark_pages/ark_pages.dart'
-    show ArkAccountCopy, ArkAccountData, ArkAccountPage;
+import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -18,19 +17,10 @@ void main() {
             enabled: enabled,
             hasSnapshot: true,
             loading: false,
-            balance: '125,000',
-            unit: 'SATS',
-            qualifier: 'Last observation',
-            attention: enabled ? null : 'Ark payments are off',
-          ),
-          copy: const ArkAccountCopy(
-            receive: 'Receive',
-            send: 'Send',
-            title: 'Ark',
-            walletArkSettings: 'Ark settings',
-            vtxos: 'VTXOs',
-            unavailable: 'Unavailable',
-            tryAgain: 'Try again',
+            sats: BigInt.from(125000),
+            hidden: false,
+            qualifier: ArkAccountQualifier.stale,
+            attention: enabled ? null : ArkAccountAttention.offFunded,
           ),
           activity: null,
           fiat: null,
@@ -46,7 +36,10 @@ void main() {
       expect(find.text('125,000'), findsOneWidget);
       expect(find.text('SATS'), findsOneWidget);
       expectOneRefreshAction(tester);
-      expect(find.text('Last observation'), findsOneWidget);
+      expect(
+        find.text('Last observed data. Refresh before reviewing a payment.'),
+        findsOneWidget,
+      );
       for (final label in ['Send', 'Receive']) {
         final action = find.bySemanticsLabel(label);
         expect(action, findsOneWidget);
@@ -66,7 +59,11 @@ void main() {
       }
       expect(actions, enabled ? ['send', 'receive'] : isEmpty);
       if (!enabled) {
-        await tester.tap(find.bySemanticsLabel('Ark payments are off'));
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Ark is off for new payments. Existing funds still need renewal and recovery remains available.',
+          ),
+        );
         expect(actions, ['vtxos']);
       }
       await tester.tap(find.byTooltip('Ark settings'));

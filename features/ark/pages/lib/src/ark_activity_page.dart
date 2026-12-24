@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-
+import 'package:intl/intl.dart';
 import 'package:transactions_pages/transactions_pages.dart'
     show
         TransactionHistoryDirection,
@@ -7,43 +7,79 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionHistoryRowData,
         TransactionHistoryStatusData;
 
-final class ArkActivityData {
-  final List<ArkActivityGroupData> groups;
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
 
-  const ArkActivityData({required this.groups});
+enum ArkMovementDisplayKind {
+  board,
+  payment,
+  renewal,
+  exit,
+  lightningReceive,
+  unknown,
 }
 
-final class ArkActivityCopy {
-  final String empty;
-  final String hint;
+enum ArkMovementDisplayStatus { pending, successful, failed, unknown }
 
-  const ArkActivityCopy({required this.empty, required this.hint});
+enum ArkMovementFlow { incoming, outgoing, unknown }
+
+final class ArkActivityData {
+  final List<ArkActivityRowData> rows;
+  final bool hidden;
+
+  const ArkActivityData({required this.rows, required this.hidden});
 }
 
 class ArkActivityPage extends StatelessWidget {
   final ArkActivityData data;
-  final ArkActivityCopy copy;
   final ValueChanged<int> onOpen;
 
-  const ArkActivityPage({
-    super.key,
-    required this.data,
-    required this.copy,
-    required this.onOpen,
-  });
+  const ArkActivityPage({super.key, required this.data, required this.onOpen});
+
+  /// The day heading of [time]: Today, Yesterday, then the date.
+  static String _day(
+    BuildContext context,
+    ArkLocalizations loc,
+    DateTime? time,
+    DateTime now,
+  ) {
+    if (time == null) return loc.arkWalletActivityDateUnknown;
+    final local = time.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    final today = DateTime(now.year, now.month, now.day);
+    if (day == today) return loc.arkActivityToday;
+    if (day == today.subtract(const Duration(days: 1))) {
+      return loc.arkActivityYesterday;
+    }
+    final locale = Localizations.localeOf(context).toString();
+    return day.year == now.year
+        ? DateFormat.MMMMd(locale).format(day)
+        : DateFormat.yMMMMd(locale).format(day);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (data.groups.isEmpty) return _ArkActivityEmpty(copy.empty);
+    final loc = arkLocalizationsOf(context);
+    if (data.rows.isEmpty) {
+      return _ArkActivityEmpty(loc.arkWalletActivityEmptyTitle);
+    }
+    final now = DateTime.now();
+    final groups = <String, List<ArkActivityRowData>>{};
+    for (final row in data.rows) {
+      groups
+          .putIfAbsent(_day(context, loc, row.createdAt, now), () => [])
+          .add(row);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final group in data.groups) ...[
-          BullSectionHeader(title: group.label),
-          for (final movement in group.rows)
+        for (final group in groups.entries) ...[
+          BullSectionHeader(title: group.key),
+          for (final movement in group.value)
             ArkActivityTile(
               data: movement,
-              hint: copy.hint,
+              hidden: data.hidden,
               onTap: () => onOpen(movement.index),
             ),
           const Gap(BullSpacing.md),
@@ -74,22 +110,61 @@ class _ArkActivityEmpty extends StatelessWidget {
 /// opens its details, styled like the app's transaction details.
 class ArkActivityTile extends StatelessWidget {
   final ArkActivityRowData data;
-  final String hint;
+  final bool hidden;
   final VoidCallback onTap;
 
   const ArkActivityTile({
     super.key,
     required this.data,
-    required this.hint,
+    required this.hidden,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final kind = switch (data.kind) {
+      ArkMovementDisplayKind.board => loc.arkMovementBoard,
+      ArkMovementDisplayKind.payment => loc.arkMovementPayment,
+      ArkMovementDisplayKind.renewal => loc.arkMovementRenewal,
+      ArkMovementDisplayKind.exit => loc.arkMovementExit,
+      ArkMovementDisplayKind.lightningReceive =>
+        loc.arkMovementLightningReceipt,
+      ArkMovementDisplayKind.unknown => loc.arkUnknownState,
+    };
+    final status = switch (data.status) {
+      ArkMovementDisplayStatus.pending => loc.arkOperationPending,
+      ArkMovementDisplayStatus.successful => loc.arkOperationCompleted,
+      ArkMovementDisplayStatus.failed => loc.arkOperationFailed,
+      ArkMovementDisplayStatus.unknown => loc.arkUnknownState,
+    };
+    final displayStatus = switch (data.createdAt) {
+      final createdAt?
+          when data.status == ArkMovementDisplayStatus.successful =>
+        bullTimeOfDay(context, createdAt),
+      _ => status,
+    };
+    final sats = data.sats;
+    final sign =
+        hidden ||
+            sats == null ||
+            sats == BigInt.zero ||
+            data.status != ArkMovementDisplayStatus.successful
+        ? BullAmountSign.none
+        : switch (data.direction) {
+            ArkMovementFlow.incoming => BullAmountSign.credit,
+            ArkMovementFlow.outgoing => BullAmountSign.debit,
+            ArkMovementFlow.unknown => BullAmountSign.none,
+          };
+    final amount = bullSignedAmount(
+      arkObservedSatsText(context, sats, hidden: hidden),
+      sign,
+      locale: Localizations.localeOf(context).toString(),
+    );
     return Semantics(
       button: true,
-      label: data.semantics,
-      hint: hint,
+      label: '$amount, $kind, $status',
+      hint: loc.arkWalletActivityShowDetails,
       onTap: onTap,
       excludeSemantics: true,
       child: TransactionHistoryRow(
@@ -98,47 +173,38 @@ class ArkActivityTile extends StatelessWidget {
           direction: TransactionHistoryDirection.transfer,
           networkLabel: '',
           amount: BullText(
-            data.amount,
+            amount,
             role: BullTextRole.body,
             fontWeight: FontWeight.w700,
-            color: data.credit ? context.bull.success : null,
+            color: sign == BullAmountSign.credit ? context.bull.success : null,
             textAlign: TextAlign.end,
           ),
           status: TransactionHistoryStatusData(
-            data.status,
-            isFailed: data.failed,
+            displayStatus,
+            isFailed: data.status == ArkMovementDisplayStatus.failed,
           ),
           onTap: onTap,
         ),
-        title: data.kind,
+        title: kind,
       ),
     );
   }
 }
 
-final class ArkActivityGroupData {
-  final String label;
-  final List<ArkActivityRowData> rows;
-
-  const ArkActivityGroupData({required this.label, required this.rows});
-}
-
 final class ArkActivityRowData {
   final int index;
-  final String amount;
-  final String kind;
-  final String status;
-  final String semantics;
-  final bool failed;
-  final bool credit;
+  final BigInt? sats;
+  final ArkMovementFlow direction;
+  final ArkMovementDisplayKind kind;
+  final ArkMovementDisplayStatus status;
+  final DateTime? createdAt;
 
   const ArkActivityRowData({
     required this.index,
-    required this.amount,
+    required this.sats,
+    required this.direction,
     required this.kind,
     required this.status,
-    required this.semantics,
-    required this.failed,
-    this.credit = false,
+    required this.createdAt,
   });
 }

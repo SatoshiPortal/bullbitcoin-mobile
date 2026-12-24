@@ -1,46 +1,115 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+import '../generated/l10n/ark_localizations.dart';
+import 'ark_amount_text.dart';
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
+/// Roughly one bitcoin block every ten minutes.
+const _blocksPerDay = 144;
 
 final class ArkInformationData {
-  final List<ArkInformationSectionData> sections;
+  final Uri arkUrl;
+  final Uri primaryEsploraUrl;
+  final Uri? fallbackEsploraUrl;
+  final bool hasServerInfo;
+  final String? serverPublicKey;
+  final BigInt? minimumBoardSats;
+  final BigInt? maximumVtxoSats;
+  final int? boardConfirmations;
+  final int? vtxoLifetimeBlocks;
+  final int? roundIntervalSeconds;
+  final int renewalThresholdBlocks;
 
-  const ArkInformationData({required this.sections});
-}
-
-final class ArkInformationCopy {
-  final String arkInfo;
-  final String backgroundNotice;
-  final String copyLabel;
-  final String copied;
-
-  const ArkInformationCopy({
-    required this.arkInfo,
-    required this.backgroundNotice,
-    required this.copyLabel,
-    required this.copied,
+  const ArkInformationData({
+    required this.arkUrl,
+    required this.primaryEsploraUrl,
+    this.fallbackEsploraUrl,
+    required this.hasServerInfo,
+    this.serverPublicKey,
+    this.minimumBoardSats,
+    this.maximumVtxoSats,
+    this.boardConfirmations,
+    this.vtxoLifetimeBlocks,
+    this.roundIntervalSeconds,
+    required this.renewalThresholdBlocks,
   });
 }
 
 class ArkInformationPage extends StatelessWidget {
   final ArkInformationData data;
-  final ArkInformationCopy copy;
   final VoidCallback onBack;
 
   const ArkInformationPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.onBack,
   });
 
+  BullDetailsTableItem _item(
+    BuildContext context,
+    ArkLocalizations loc, {
+    required String label,
+    required String displayValue,
+    String? copyValue,
+  }) {
+    if (copyValue == null) {
+      return BullDetailsTableItem(label: label, displayValue: displayValue);
+    }
+    return BullDetailsTableItem(
+      label: label,
+      displayWidget: BullTextLink(
+        text: displayValue,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $displayValue',
+        copyValue: copyValue,
+        copiedMessage: loc.arkCopied,
+        onLongPressHint: loc.arkCopy,
+        onTap: () => BullIdentifierSheet.show(
+          context,
+          title: label,
+          value: copyValue,
+          copyLabel: loc.arkCopy,
+          copiedMessage: loc.arkCopied,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
+    final locale = Localizations.localeOf(context).toString();
+    String sats(BigInt? amount) => amount == null
+        ? loc.arkUnknown
+        : loc.arkWalletBalance(arkSatsMagnitude(context, amount));
+    String grouped(int value) =>
+        bullSatsMagnitude(value, BitcoinUnit.sats, locale);
+    String blocks(int? count) {
+      if (count == null) return loc.arkUnknown;
+      final days = (count / _blocksPerDay).round();
+      if (days < 1) return loc.infoBlocks(count);
+      return loc.infoBlocksDays(grouped(count), days);
+    }
+
+    String seconds(int? value) {
+      if (value == null) return loc.arkUnknown;
+      if (value < 60 || value % 60 != 0) {
+        return loc.arkInfoSeconds(grouped(value));
+      }
+      return loc.arkInfoSecondsMinutes(grouped(value), grouped(value ~/ 60));
+    }
+
+    final publicKey = data.serverPublicKey;
+    final maximumVtxo = data.maximumVtxoSats;
+
     return BullScaffold(
       backgroundColor: context.bull.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BullTopBar(title: copy.arkInfo, onBack: () => onBack()),
+            BullTopBar(title: loc.arkInfo, onBack: () => onBack()),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
@@ -52,42 +121,110 @@ class ArkInformationPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final section in data.sections)
-                      _Section(
-                        title: section.title,
-                        footer: section.footer,
-                        items: [
-                          for (final row in section.rows)
-                            if (row.copyValue case final value?)
-                              BullDetailsTableItem(
-                                label: row.label,
-                                displayWidget: BullTextLink(
-                                  text: row.displayValue,
-                                  textAlign: TextAlign.end,
-                                  semanticsLabel:
-                                      '${row.label}: ${row.displayValue}',
-                                  copyValue: value,
-                                  copiedMessage: copy.copied,
-                                  onLongPressHint: copy.copyLabel,
-                                  onTap: () => BullIdentifierSheet.show(
-                                    context,
-                                    title: row.label,
-                                    value: value,
-                                    copyLabel: copy.copyLabel,
-                                    copiedMessage: copy.copied,
-                                  ),
-                                ),
-                              )
-                            else
-                              BullDetailsTableItem(
-                                label: row.label,
-                                displayValue: row.displayValue,
-                              ),
-                        ],
-                      ),
+                    _Section(
+                      title: loc.arkInfoServerSection,
+                      items: [
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkServer,
+                          displayValue: data.arkUrl.host,
+                          copyValue: data.arkUrl.toString(),
+                        ),
+                      ],
+                    ),
+                    // Not in the design: the chain providers carry the same
+                    // privacy exposure as the Ark server, so they stay visible.
+                    _Section(
+                      title: loc.arkInfoChainSection,
+                      footer: loc.arkPrivacy,
+                      items: [
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkPrimaryChainSource,
+                          displayValue: data.primaryEsploraUrl.host,
+                          copyValue: data.primaryEsploraUrl.toString(),
+                        ),
+                        if (data.fallbackEsploraUrl case final fallback?)
+                          _item(
+                            context,
+                            loc,
+                            label: loc.arkFallbackChainSource,
+                            displayValue: fallback.host,
+                            copyValue: fallback.toString(),
+                          ),
+                      ],
+                    ),
+                    _Section(
+                      title: loc.arkInfoKeysSection,
+                      items: [
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoServerPublicKey,
+                          displayValue: !data.hasServerInfo || publicKey == null
+                              ? loc.arkUnknown
+                              : _shortKey(publicKey),
+                          copyValue: data.hasServerInfo ? publicKey : null,
+                        ),
+                      ],
+                    ),
+                    _Section(
+                      title: loc.arkInfoLimitsSection,
+                      items: [
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoMinimumBoard,
+                          displayValue: sats(data.minimumBoardSats),
+                        ),
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoMaximumVtxo,
+                          displayValue: !data.hasServerInfo
+                              ? loc.arkUnknown
+                              : maximumVtxo != null
+                              ? sats(maximumVtxo)
+                              : loc.arkInfoNoLimit,
+                        ),
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoRequiredConfirmations,
+                          displayValue:
+                              data.boardConfirmations?.toString() ??
+                              loc.arkUnknown,
+                        ),
+                      ],
+                    ),
+                    _Section(
+                      title: loc.arkInfoTimingSection,
+                      items: [
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoVtxoLifetime,
+                          displayValue: blocks(data.vtxoLifetimeBlocks),
+                        ),
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoRoundInterval,
+                          displayValue: seconds(data.roundIntervalSeconds),
+                        ),
+                        _item(
+                          context,
+                          loc,
+                          label: loc.arkInfoAutoRenew,
+                          displayValue: blocks(data.renewalThresholdBlocks),
+                        ),
+                      ],
+                    ),
                     const Gap(BullSpacing.md),
                     BullText(
-                      copy.backgroundNotice,
+                      loc.arkBackgroundNotice,
                       role: BullTextRole.caption,
                       color: context.bull.textMuted,
                     ),
@@ -102,29 +239,9 @@ class ArkInformationPage extends StatelessWidget {
   }
 }
 
-final class ArkInformationRowData {
-  final String label;
-  final String displayValue;
-  final String? copyValue;
-
-  const ArkInformationRowData({
-    required this.label,
-    required this.displayValue,
-    this.copyValue,
-  });
-}
-
-final class ArkInformationSectionData {
-  final String title;
-  final List<ArkInformationRowData> rows;
-  final String? footer;
-
-  const ArkInformationSectionData({
-    required this.title,
-    required this.rows,
-    this.footer,
-  });
-}
+String _shortKey(String key) => key.length <= 16
+    ? key
+    : '${key.substring(0, 6)}…${key.substring(key.length - 6)}';
 
 class _SectionTitle extends StatelessWidget {
   final String title;

@@ -35,6 +35,7 @@ const _exemptions =
       ('coins_pages', 'coinsConfsCount', 'ar', 'zero'),
       ('coins_pages', 'coinsConfsCount', 'ar', 'one'),
       ('coins_pages', 'coinsConfsCount', 'ar', 'two'),
+      ('ark_pages', 'vtxosRenewNote', null, '=1'),
       ('swap_pages', 'swapRestoreActionable', null, '=0'),
       // Preserve existing singular copy that spells out one or uses a local digit.
       ('exchange_pages', 'exchangeStatisticsTradeCountValue', 'ar', '=1'),

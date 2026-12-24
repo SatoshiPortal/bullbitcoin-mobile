@@ -1,6 +1,5 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show ArkOperationReviewCopy, ArkOperationReviewData, ArkOperationReviewPage;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -14,18 +13,12 @@ void main() {
       tester,
       ArkOperationReviewPage(
         data: const ArkOperationReviewData(
+          isPayment: false,
           loading: false,
           unavailable: false,
           canConfirm: true,
           failure: null,
           rows: [BullDetailsTableItem(label: 'Fee', displayValue: '40 sats')],
-        ),
-        copy: const ArkOperationReviewCopy(
-          title: 'Review',
-          review: 'Retry review',
-          confirm: 'Confirm',
-          unavailable: 'Unavailable',
-          loadingLabel: 'Loading Ark',
         ),
         header: const [],
         onBack: () {},
@@ -38,4 +31,31 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Confirm'));
     expect(actions, 1);
   });
+
+  for (final (isPayment, title) in [(true, 'Send'), (false, 'Review')]) {
+    for (final (loading, failure) in [(true, null), (false, 'Refused')]) {
+      testWidgets('the $title title holds while loading=$loading', (
+        tester,
+      ) async {
+        await mountArk(
+          tester,
+          ArkOperationReviewPage(
+            data: ArkOperationReviewData(
+              isPayment: isPayment,
+              loading: loading,
+              unavailable: false,
+              canConfirm: false,
+              failure: failure,
+              rows: const [],
+            ),
+            header: const [],
+            onBack: () {},
+            onRetry: null,
+            onConfirm: null,
+          ),
+        );
+        expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, title);
+      });
+    }
+  }
 }

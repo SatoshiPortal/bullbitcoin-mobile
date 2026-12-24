@@ -393,6 +393,7 @@ flowchart TD
   pkg_backups --> pkg_backups_pages
   pkg_bb_mobile --> pkg_address_view_pages
   pkg_bb_mobile --> pkg_all_seed_view_pages
+  pkg_bb_mobile --> pkg_ark_pages
   pkg_bb_mobile --> pkg_backups_pages
   pkg_bb_mobile --> pkg_bip85_pages
   pkg_bb_mobile --> pkg_bitcoin_price_pages
@@ -434,10 +435,12 @@ flowchart TD
   pkg_receive --> pkg_receive_pages
   pkg_receive --> pkg_settings_pages
   pkg_scanning --> pkg_scanning_pages
+  pkg_send --> pkg_ark_pages
   pkg_send --> pkg_overview_pages
   pkg_send --> pkg_scanning_pages
   pkg_send --> pkg_send_pages
   pkg_send --> pkg_silent_pages
+  pkg_settings --> pkg_ark_pages
   pkg_settings --> pkg_receive_pages
   pkg_settings --> pkg_settings_pages
   pkg_shortcuts --> pkg_shortcuts_pages

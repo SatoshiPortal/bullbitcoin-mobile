@@ -1,6 +1,6 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
 import 'package:bull_ark/src/ark_renew_sheet.dart';
+import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountSnapshot, BullButton, Center;
@@ -62,15 +62,18 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    final r = Rig();
-    await r.ready(amount: 100000);
-    await open(tester, r.cubit, hideAmounts: true);
-    expect(find.text('••••'), findsNWidgets(3));
-    final amounts = RegExp(r'100,000|99,900|100 sats|CAD');
-    expect(find.textContaining(amounts), findsNothing);
-    expect(find.bySemanticsLabel(amounts), findsNothing);
-    expect(sheetButton(tester, 'Renew').disabled, false);
+    try {
+      final r = Rig();
+      await r.ready(amount: 100000);
+      await open(tester, r.cubit, hideAmounts: true);
+      expect(find.text('••••'), findsNWidgets(3));
+      final amounts = RegExp(r'100,000|99,900|100 sats|CAD');
+      expect(find.textContaining(amounts), findsNothing);
+      expect(find.bySemanticsLabel(amounts), findsNothing);
+      expect(sheetButton(tester, 'Renew').disabled, false);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('the sheet shows the amount, renew fee and amount after fee', (

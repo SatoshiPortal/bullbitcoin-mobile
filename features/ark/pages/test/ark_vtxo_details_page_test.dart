@@ -1,49 +1,81 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkVtxoDetailRowData,
-        ArkVtxoDetailTone,
-        ArkVtxoDetailsCopy,
-        ArkVtxoDetailsData,
-        ArkVtxoDetailsPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
 
+ArkVtxoDetailsPage _page({
+  int sats = 125000,
+  bool hidden = false,
+  DateTime? createdAt,
+  VoidCallback? onRenew,
+}) => ArkVtxoDetailsPage(
+  data: ArkVtxoDetailsData(
+    id: 'atlas-vtxo',
+    anchor: 'atlas-anchor',
+    sats: BigInt.from(sats),
+    hidden: hidden,
+    tone: ArkVtxoDetailTone.expiring,
+    state: ArkVtxoStateKind.spendable,
+    renewing: false,
+    expiryHeight: 720,
+    blocksLeft: 288,
+    renewalThresholdBlocks: 1008,
+    createdAt: createdAt,
+    warning: null,
+    canRenew: true,
+  ),
+  onBack: () {},
+  onRenew: onRenew,
+);
+
 void main() {
+  testWidgets('hidden VTXO amounts show the placeholder', (tester) async {
+    await mountArk(tester, BullScaffold(body: _page(hidden: true)));
+    expect(find.text('••••'), findsWidgets);
+    expect(find.textContaining('125'), findsNothing);
+  });
+
+  testWidgets('the creation date follows the app language', (tester) async {
+    await mountArk(
+      tester,
+      BullScaffold(body: _page(createdAt: DateTime(2026, 7, 14, 9, 30))),
+      locale: const Locale('it'),
+    );
+    expect(find.textContaining('luglio 2026'), findsOneWidget);
+  });
+
+  for (final locale in arkAmountLocales) {
+    testWidgets('the amount keeps ASCII digits in $locale', (tester) async {
+      await mountArk(
+        tester,
+        BullScaffold(body: _page(sats: 1234567)),
+        locale: locale,
+      );
+      expect(
+        find.textContaining(arkExpectedGrouping(locale, 1234567)),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('the VTXO detail exposes its resolved warning and renew action', (
     tester,
   ) async {
     var requests = 0;
     await mountArk(
       tester,
-      BullScaffold(
-        body: ArkVtxoDetailsPage(
-          data: const ArkVtxoDetailsData(
-            amount: '125,000 sats',
-            headline: 'Expiring',
-            warning: null,
-            note: 'Renew to extend expiry',
-            noteWarning: true,
-            canRenew: true,
-            tone: ArkVtxoDetailTone.expiring,
-            rows: [
-              ArkVtxoDetailRowData(label: 'State', displayValue: 'Expiring'),
-            ],
-          ),
-          copy: const ArkVtxoDetailsCopy(
-            vtxoDetails: 'VTXO details',
-            vtxosRenew: 'Renew',
-          ),
-          onBack: () {},
-          onRenew: () => requests++,
-        ),
-      ),
+      BullScaffold(body: _page(onRenew: () => requests++)),
     );
 
     expect(find.text('125,000 sats'), findsOneWidget);
-    expect(find.text('Renew to extend expiry'), findsOneWidget);
+    expect(
+      find.text(
+        'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
+      ),
+      findsOneWidget,
+    );
     final renew = find.bySemanticsLabel('Renew');
     expect(renew, findsOneWidget);
     await tester.tap(renew);
@@ -69,31 +101,24 @@ void main() {
     );
     await mountArk(
       tester,
-      const BullScaffold(
+      BullScaffold(
         body: ArkVtxoDetailsPage(
           data: ArkVtxoDetailsData(
-            amount: '125,000 sats',
-            headline: 'Active',
-            warning: null,
-            note: null,
-            noteWarning: false,
-            canRenew: false,
+            id: id,
+            anchor: null,
+            sats: BigInt.from(125000),
+            hidden: false,
             tone: ArkVtxoDetailTone.active,
-            rows: [
-              ArkVtxoDetailRowData(
-                label: 'VTXO ID',
-                displayValue: '9f52dc08…4ef1:0',
-                copyValue: id,
-                copiedMessage: 'VTXO ID copied',
-                copyLabel: 'Copy',
-              ),
-            ],
+            state: ArkVtxoStateKind.spendable,
+            renewing: false,
+            expiryHeight: 720,
+            blocksLeft: 288,
+            renewalThresholdBlocks: 1008,
+            createdAt: null,
+            warning: null,
+            canRenew: false,
           ),
-          copy: ArkVtxoDetailsCopy(
-            vtxoDetails: 'VTXO details',
-            vtxosRenew: 'Renew',
-          ),
-          onBack: _inert,
+          onBack: () {},
           onRenew: null,
         ),
       ),
@@ -114,5 +139,3 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 }
-
-void _inert() {}

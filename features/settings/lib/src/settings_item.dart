@@ -1,6 +1,7 @@
 import 'package:all_seed_view/all_seed_view.dart';
 import 'package:access/access.dart';
 import 'package:primitives/primitives.dart';
+import 'package:ark_pages/ark_pages.dart' show arkLocalizationsForLanguage;
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
 import 'package:settings/src/l10n.dart';

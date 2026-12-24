@@ -2,38 +2,14 @@ import 'dart:async';
 
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show
-        ArkVtxoDetailRowData,
-        ArkVtxoDetailTone,
-        ArkVtxoDetailsCopy,
-        ArkVtxoDetailsData,
-        ArkVtxoDetailsPage,
-        ArkVtxoFilterData,
-        ArkVtxoRowData,
-        ArkVtxoSummaryData,
-        ArkVtxoTone,
-        ArkVtxosCopy,
-        ArkVtxosData,
-        ArkVtxosFilterSheet,
-        ArkVtxosPage;
-import 'package:intl/intl.dart';
-import 'package:primitives/primitives.dart' show Sats;
 
-import '../../generated/l10n/ark_localizations.dart';
-import '../presentation/ark_l10n.dart';
 import '../ark_amount.dart';
-
-enum _VtxoFilter { all, active, expiring, expired, locked }
 
 /// How a VTXO reads on this screen. [other] covers states the snapshot cannot
 /// place on the expiry timeline (spent, exited, unknown, or no current tip).
 enum _VtxoKind { active, expiring, expired, locked, other }
-
-/// Mainnet target spacing; the estimates it feeds are always shown with `~`.
-const _blocksPerHour = 6;
-const _blocksPerDay = 144;
 
 class ArkVtxosView extends StatefulWidget {
   final ArkSnapshot snapshot;
@@ -59,7 +35,7 @@ class ArkVtxosView extends StatefulWidget {
 }
 
 class _ArkVtxosViewState extends State<ArkVtxosView> {
-  _VtxoFilter _filter = _VtxoFilter.all;
+  ArkVtxoFilterKind _filter = ArkVtxoFilterKind.all;
   String? _detailsId;
 
   /// The inventory can be trusted: fresh, complete, recovered, with a tip.
@@ -93,7 +69,7 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.snapshot.account != widget.snapshot.account) {
       _detailsId = null;
-      _filter = _VtxoFilter.all;
+      _filter = ArkVtxoFilterKind.all;
     }
     if (_uniqueVtxo(_detailsId) == null) _detailsId = null;
   }
@@ -172,28 +148,22 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         .toList();
   }
 
-  bool _matches(ArkVtxo vtxo, _VtxoFilter filter) => switch (filter) {
-    _VtxoFilter.all => true,
-    _VtxoFilter.active => _kind(vtxo) == _VtxoKind.active,
-    _VtxoFilter.expiring => _kind(vtxo) == _VtxoKind.expiring,
-    _VtxoFilter.expired => _kind(vtxo) == _VtxoKind.expired,
-    _VtxoFilter.locked => _kind(vtxo) == _VtxoKind.locked,
+  bool _matches(ArkVtxo vtxo, ArkVtxoFilterKind filter) => switch (filter) {
+    ArkVtxoFilterKind.all => true,
+    ArkVtxoFilterKind.active => _kind(vtxo) == _VtxoKind.active,
+    ArkVtxoFilterKind.expiring => _kind(vtxo) == _VtxoKind.expiring,
+    ArkVtxoFilterKind.expired => _kind(vtxo) == _VtxoKind.expired,
+    ArkVtxoFilterKind.locked => _kind(vtxo) == _VtxoKind.locked,
   };
 
-  String _state(ArkLocalizations l10n, ArkVtxo vtxo) => switch (vtxo.state) {
-    ArkVtxoState.spendable => l10n.spendableState,
-    ArkVtxoState.locked => l10n.lockedState,
-    ArkVtxoState.spent => l10n.spentState,
-    ArkVtxoState.exited => l10n.exitedState,
-    ArkVtxoState.unknown => l10n.unknownState,
-    ArkVtxoState.abandonedBoard => l10n.abandonedBoardState,
+  ArkVtxoStateKind _stateKind(ArkVtxo vtxo) => switch (vtxo.state) {
+    ArkVtxoState.spendable => ArkVtxoStateKind.spendable,
+    ArkVtxoState.locked => ArkVtxoStateKind.locked,
+    ArkVtxoState.spent => ArkVtxoStateKind.spent,
+    ArkVtxoState.exited => ArkVtxoStateKind.exited,
+    ArkVtxoState.unknown => ArkVtxoStateKind.unknown,
+    ArkVtxoState.abandonedBoard => ArkVtxoStateKind.abandonedBoard,
   };
-
-  String _about(ArkLocalizations l10n, int blocks) => blocks < _blocksPerDay
-      ? l10n.vtxosAboutHours(
-          (blocks / _blocksPerHour).round().clamp(1, _blocksPerDay),
-        )
-      : l10n.vtxosAboutDays((blocks / _blocksPerDay).round());
 
   /// When the movement that produced [vtxo] happened. Funds recovered from
   /// the server have no local history, so their creation time is unknown.
@@ -203,70 +173,28 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       .nonNulls
       .firstOrNull;
 
-  /// One-line status under a row's amount.
-  String _rowStatus(ArkLocalizations l10n, ArkVtxo vtxo) {
-    final blocks = _blocksLeft(vtxo);
-    return switch (_kind(vtxo)) {
-      _VtxoKind.locked => l10n.vtxosLocked,
-      _VtxoKind.expired => l10n.vtxosExpired,
-      _VtxoKind.expiring when blocks != null => l10n.vtxosExpiringIn(
-        _about(l10n, blocks),
-      ),
-      _VtxoKind.active when blocks != null => l10n.vtxosExpiresIn(
-        _about(l10n, blocks),
-      ),
-      _ => _state(l10n, vtxo),
-    };
-  }
-
-  String _short(String value) => value.length <= 20
-      ? value
-      : '${value.substring(0, 8)}…${value.substring(value.length - 6)}';
-
-  String _filterLabel(ArkLocalizations l10n, _VtxoFilter filter) =>
-      switch (filter) {
-        _VtxoFilter.all => l10n.vtxoAll,
-        _VtxoFilter.active => l10n.vtxosFilterActive,
-        _VtxoFilter.expiring => l10n.vtxosFilterExpiring,
-        _VtxoFilter.expired => l10n.vtxoExpired,
-        _VtxoFilter.locked => l10n.vtxosFilterLocked,
-      };
-
-  String _noneLabel(ArkLocalizations l10n) => switch (_filter) {
-    _VtxoFilter.all => l10n.vtxosNoneAll,
-    _VtxoFilter.active => l10n.vtxosNoneActive,
-    _VtxoFilter.expiring => l10n.vtxosNoneExpiring,
-    _VtxoFilter.expired => l10n.vtxosNoneExpired,
-    _VtxoFilter.locked => l10n.vtxosNoneLocked,
-  };
-
   /// What limits the data shown, as a quiet grey line: never a bare
   /// "Unavailable", and nothing while a renewal is simply under way.
-  String? _warnings(ArkLocalizations l10n, ArkSnapshot snapshot) {
+  ArkVtxoWarningKind? _warning(ArkSnapshot snapshot) {
     return snapshot.stale
-        ? l10n.stale
+        ? ArkVtxoWarningKind.stale
         : snapshot.recovery != ArkRecoveryStatus.complete
-        ? l10n.recovery
+        ? ArkVtxoWarningKind.recovery
         : !_observed(snapshot)
-        ? l10n.vtxosIncomplete
+        ? ArkVtxoWarningKind.incomplete
         : null;
   }
 
-  Widget _details(ArkLocalizations l10n, ArkVtxo vtxo) {
+  Widget _details(ArkVtxo vtxo) {
     final snapshot = widget.snapshot;
     final kind = _kind(vtxo);
     final blocks = _blocksLeft(vtxo);
     final eligible = _eligible(snapshot).contains(vtxo.id);
-    final canRenew =
-        (kind == _VtxoKind.active || kind == _VtxoKind.expiring) &&
-        !_renewing(vtxo);
-    final account = snapshot.account;
     final renewing = _renewing(vtxo);
-    final headline = switch (kind) {
-      _VtxoKind.locked => l10n.vtxosLocked,
-      _VtxoKind.expiring => l10n.vtxosExpiring,
-      _ => _rowStatus(l10n, vtxo),
-    };
+    final canRenew =
+        (kind == _VtxoKind.active || kind == _VtxoKind.expiring) && !renewing;
+    final account = snapshot.account;
+    final created = _createdAt(snapshot, vtxo);
     final anchor = vtxo.anchor;
     final anchorSeparator = anchor?.lastIndexOf(':') ?? -1;
     final anchorTransaction = anchor != null && anchorSeparator > 0
@@ -277,31 +205,15 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         : AddressIdentifierSheet.transactionExplorerAction(
             context,
             transactionId: anchorTransaction,
-            network: snapshot.account.network,
-            failureMessage: l10n.unavailable,
+            network: account.network,
+            failureMessage: context.loc.unavailable,
           );
-    final note = switch (kind) {
-      // "Renewing" above says it all; the round needs nothing from the user.
-      _ when renewing => null,
-      // Action needed: the app's warning card.
-      _VtxoKind.expiring => l10n.vtxosRenewNoteDue(
-        widget.renewalThresholdBlocks.toString(),
-      ),
-      _VtxoKind.active => l10n.vtxosRenewNote(
-        (widget.renewalThresholdBlocks / _blocksPerDay).ceil().clamp(1, 365),
-      ),
-      _VtxoKind.expired => l10n.vtxosExpiredNote,
-      _VtxoKind.locked => l10n.vtxosLockedNote,
-      _VtxoKind.other => null,
-    };
     return ArkVtxoDetailsPage(
       data: ArkVtxoDetailsData(
-        amount: formatArkObservedSats(context, vtxo.amount),
-        headline: headline,
-        warning: _warnings(l10n, snapshot),
-        note: note,
-        noteWarning: kind == _VtxoKind.expiring || kind == _VtxoKind.expired,
-        canRenew: canRenew,
+        id: vtxo.id,
+        anchor: vtxo.anchor,
+        sats: vtxo.amount.value,
+        hidden: !arkAmountsVisible(context),
         tone: switch (kind) {
           _VtxoKind.active => ArkVtxoDetailTone.active,
           _VtxoKind.expiring => ArkVtxoDetailTone.expiring,
@@ -309,79 +221,28 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
           _VtxoKind.locked => ArkVtxoDetailTone.locked,
           _VtxoKind.other => ArkVtxoDetailTone.other,
         },
-        rows: [
-          ArkVtxoDetailRowData(
-            label: l10n.state,
-            // A VTXO being renewed cannot be spent until its round.
-            displayValue: kind == _VtxoKind.expired
-                ? l10n.vtxosExpired
-                : renewing
-                ? l10n.lockedState
-                : _state(l10n, vtxo),
+        state: _stateKind(vtxo),
+        renewing: renewing,
+        expiryHeight: vtxo.expiryHeight,
+        blocksLeft: blocks,
+        renewalThresholdBlocks: widget.renewalThresholdBlocks,
+        createdAt: created,
+        warning: _warning(snapshot),
+        canRenew: canRenew,
+        onShareId: AddressIdentifierSheet.shareAction(
+          context,
+          address: vtxo.id,
+          failureMessage: context.loc.unavailable,
+        ),
+        onShareAnchor: switch (anchor) {
+          final value? => AddressIdentifierSheet.shareAction(
+            context,
+            address: value,
+            failureMessage: context.loc.unavailable,
           ),
-          ArkVtxoDetailRowData(
-            label: l10n.vtxosExpires,
-            displayValue: l10n.vtxosBlockHeight(vtxo.expiryHeight.toString()),
-          ),
-          ArkVtxoDetailRowData(
-            label: l10n.vtxosBlocksLeft,
-            displayValue: switch (blocks) {
-              null => l10n.unknown,
-              <= 0 => '0',
-              final left => l10n.vtxosBlocksLeftValue(
-                left.toString(),
-                _about(l10n, left),
-              ),
-            },
-          ),
-          if (_createdAt(snapshot, vtxo) case final created?)
-            ArkVtxoDetailRowData(
-              label: l10n.vtxoCreated,
-              displayValue: DateFormat.yMMMMd(
-                Localizations.localeOf(context).toString(),
-              ).add_jm().format(created.toLocal()),
-            ),
-          ArkVtxoDetailRowData(
-            label: l10n.vtxosId,
-            displayValue: _short(vtxo.id),
-            copyValue: vtxo.id,
-            copiedMessage: l10n.vtxosIdCopied,
-            copyLabel: l10n.copy,
-            shareLabel: l10n.detailsShare,
-            onShare: AddressIdentifierSheet.shareAction(
-              context,
-              address: vtxo.id,
-              failureMessage: l10n.unavailable,
-            ),
-          ),
-          ArkVtxoDetailRowData(
-            label: l10n.vtxosAnchorPoint,
-            displayValue: switch (vtxo.anchor) {
-              final anchor? => _short(anchor),
-              null => l10n.unknown,
-            },
-            copyValue: vtxo.anchor,
-            copiedMessage: l10n.vtxosAnchorCopied,
-            copyLabel: l10n.copy,
-            shareLabel: l10n.detailsShare,
-            onShare: switch (vtxo.anchor) {
-              final value? => AddressIdentifierSheet.shareAction(
-                context,
-                address: value,
-                failureMessage: l10n.unavailable,
-              ),
-              null => null,
-            },
-            explorerLabel: onAnchorExplorer == null
-                ? null
-                : l10n.detailsViewInExplorer,
-            onExplorer: onAnchorExplorer,
-          ),
-        ],
-      ),
-      copy: ArkVtxoDetailsCopy(
-        vtxoDetails: l10n.vtxoDetails,
-        vtxosRenew: l10n.vtxosRenew,
+          null => null,
+        },
+        onAnchorExplorer: onAnchorExplorer,
       ),
       onBack: _closeDetails,
       onRenew: eligible ? () => unawaited(_renew(account, vtxo.id)) : null,
@@ -390,7 +251,6 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = arkLocalizationsOf(context);
     final snapshot = widget.snapshot;
     final details = _uniqueVtxo(_detailsId);
     final shown = _shown(snapshot);
@@ -414,30 +274,26 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         .whereType<int>()
         .fold<int?>(null, (min, b) => min == null || b < min ? b : min);
     ArkVtxoRowData row(ArkVtxo vtxo) {
-      final amount = formatArkObservedSats(context, vtxo.amount);
-      final status = _rowStatus(l10n, vtxo);
       return ArkVtxoRowData(
         id: vtxo.id,
-        amount: amount,
-        status: status,
-        semantics: l10n.vtxosRowSemantics(amount, status),
+        sats: vtxo.amount.value,
         tone: switch (_kind(vtxo)) {
           _VtxoKind.expiring => ArkVtxoTone.expiring,
           _VtxoKind.expired => ArkVtxoTone.expired,
           _VtxoKind.locked => ArkVtxoTone.locked,
-          _ => ArkVtxoTone.normal,
+          _VtxoKind.other => ArkVtxoTone.other,
+          _VtxoKind.active => ArkVtxoTone.normal,
         },
+        blocksLeft: _blocksLeft(vtxo),
+        state: _stateKind(vtxo),
       );
     }
 
     final filters = [
-      for (final filter in _VtxoFilter.values)
+      for (final filter in ArkVtxoFilterKind.values)
         ArkVtxoFilterData(
-          index: filter.index,
-          label: l10n.vtxosFilterCount(
-            _filterLabel(l10n, filter),
-            shown.where((v) => _matches(v, filter)).length,
-          ),
+          kind: filter,
+          count: shown.where((v) => _matches(v, filter)).length,
           selected: _filter == filter,
         ),
     ];
@@ -449,48 +305,28 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       },
       child: ArkVtxosPage(
         data: ArkVtxosData(
-          warning: _warnings(l10n, snapshot),
-          emptyLabel: shown.isEmpty && _observed(snapshot)
-              ? (_filter == _VtxoFilter.all
-                    ? l10n.vtxosEmptyAll
-                    : _noneLabel(l10n))
-              : null,
-          noneLabel: _noneLabel(l10n),
+          hidden: !arkAmountsVisible(context),
+          warning: _warning(snapshot),
+          isEmpty: shown.isEmpty && _observed(snapshot),
+          activeFilter: _filter,
           filters: filters,
           summary: shown.isEmpty
               ? null
               : ArkVtxoSummaryData(
-                  total: formatArkObservedSats(
-                    context,
-                    knowable ? Sats(total) : null,
-                  ),
-                  detail: !knowable
-                      ? null
-                      : next == null
-                      ? l10n.vtxosCount(live.length)
-                      : l10n.vtxosCountNextExpiry(
-                          live.length,
-                          _about(l10n, next),
-                        ),
+                  totalSats: knowable ? total : null,
+                  liveCount: knowable ? live.length : null,
+                  nextExpiryBlocks: knowable ? next : null,
                 ),
           rows: values.map(row).toList(),
         ),
-        copy: ArkVtxosCopy(
-          vtxosTotalInArk: l10n.vtxosTotalInArk,
-          vtxosEmptyBody: l10n.vtxosEmptyBody,
-          vtxosBoardToArk: l10n.vtxosBoardToArk,
-          vtxos: l10n.vtxos,
-          filterTooltip: l10n.vtxosFilter,
-        ),
-        details: details == null ? null : _details(l10n, details),
+        details: details == null ? null : _details(details),
         onBack: () => Navigator.maybePop(context),
         onBoard: widget.onBoard,
         onOpenFilters: () => ArkVtxosFilterSheet.show(
           context,
-          title: l10n.vtxosFilter,
           filters: filters,
           onSelected: (index) =>
-              setState(() => _filter = _VtxoFilter.values[index]),
+              setState(() => _filter = ArkVtxoFilterKind.values[index]),
         ),
         onOpen: (id) => _openDetails(snapshot.account, id),
       ),

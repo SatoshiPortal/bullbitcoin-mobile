@@ -13,6 +13,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullAmountHero,
+        BullAmountSnapshot,
         BullAmountSign,
         BullCopyValue,
         BullDetailsTableItem,
@@ -185,6 +186,40 @@ void main() {
     expect(button(tester, 'Confirm').disabled, false);
     expect(r.client.calls, ['quote']);
   });
+  testWidgets('payment review keeps the Send title while loading and failed', (
+    tester,
+  ) async {
+    final r = Rig(
+      request: ArkQuoteRequest.payment(
+        destination: ArkPaymentDestination(
+          kind: ArkDestinationKind.ark,
+          value: 'reviewed-destination',
+        ),
+        amount: Sats.fromInt(1000),
+      ),
+    );
+    r.client.quoteReply = Completer();
+    final loading = r.cubit.load();
+    await tester.pumpWidget(app(r.screen));
+    await pumpState(tester);
+    expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Send');
+    r.client.quoteReply?.complete(const Err(ArkUnavailableFailure()));
+    await loading;
+    await pumpState(tester);
+    expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Send');
+  });
+
+  testWidgets('an operation that is not a payment keeps the Review title', (
+    tester,
+  ) async {
+    final r = Rig(request: ArkQuoteRequest.exitProgress(feeRate: FeeRate(2)));
+    r.client.quoteReply = Completer();
+    unawaited(r.cubit.load());
+    await tester.pumpWidget(app(r.screen));
+    await pumpState(tester);
+    expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Review');
+  });
+
   testWidgets(
     'incomplete progression quote keeps defensive confirm without a net hero',
     (tester) async {
@@ -202,6 +237,63 @@ void main() {
       expect(r.ids, 0);
     },
   );
+
+  for (final hidden in [false, true]) {
+    testWidgets(
+      'an exit progression review ${hidden ? 'masks' : 'shows'} the reserve, '
+      'the maximum fee and the net amount',
+      (tester) async {
+        final r = Rig(
+          request: ArkQuoteRequest.exitProgress(feeRate: FeeRate(2)),
+        );
+        final base = reviewed(r.cubit.account);
+        r.cubit.emit(
+          ArkOperationReview(
+            ArkQuote(
+              id: base.id,
+              account: base.account,
+              generation: base.generation,
+              chainSource: base.chainSource,
+              configGeneration: base.configGeneration,
+              kind: base.kind,
+              amount: base.amount,
+              fee: base.fee,
+              net: base.net,
+              selectedIds: base.selectedIds,
+              observedTip: base.observedTip,
+              validUntil: base.validUntil,
+              feeRate: FeeRate(2),
+              confirmedReserveExposure: Sats.fromInt(777),
+              maxClaimFee: Sats.fromInt(1234),
+            ),
+          ),
+        );
+        await tester.pumpWidget(
+          app(
+            r.screen,
+            amountPreferences: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hidden,
+              isReady: true,
+            ),
+          ),
+        );
+        await pumpState(tester);
+        final shown = details(tester);
+        expect(
+          shown['Confirmed reserve at risk (sats)'],
+          hidden ? '••••' : '777',
+        );
+        expect(shown['Maximum claim fee (sats)'], hidden ? '••••' : '1234');
+        expect(shown['Net amount (sats)'], hidden ? '••••' : '900');
+        if (hidden) {
+          for (final amount in ['777', '1234', '900']) {
+            expect(find.textContaining(amount), findsNothing);
+          }
+        }
+      },
+    );
+  }
 
   testWidgets(
     'review keeps quote net, header and confirm footer at phone size',

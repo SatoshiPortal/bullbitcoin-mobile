@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show ArkExitSteps, ArkExitStepState, ArkExitsPage;
+import 'package:ark_pages/ark_pages.dart' show ArkExitSteps, ArkExitStepState;
 import 'package:bull_ark/src/views/ark_exits_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
@@ -975,34 +974,25 @@ void main() {
         await tester.pumpWidget(
           app(Harness(view(rows: rows)).screen, language: language),
         );
-        final statuses = tester
-            .widget<ArkExitsPage>(find.byType(ArkExitsPage))
-            .data
-            .rows
-            .map((row) => row.status)
-            .toSet();
-        expect(
-          statuses,
-          language == 'en'
-              ? {
-                  'Unknown',
-                  'No exit observed',
-                  'Pending',
-                  'Claimable',
-                  'Claiming',
-                  'Claimed',
-                  'Failed',
-                }
-              : {
-                  'Inconnu',
-                  'Aucune sortie observée',
-                  'En attente',
-                  'Récupérable',
-                  'Récupération',
-                  'Récupéré',
-                  'Échec',
-                },
-        );
+        final statuses = language == 'en'
+            ? {
+                'Unknown',
+                'No exit observed',
+                'Pending',
+                'Claimable',
+                'Claiming',
+                'Claimed',
+                'Failed',
+              }
+            : {
+                'Inconnu',
+                'Aucune sortie observée',
+                'En attente',
+                'Récupérable',
+                'Récupération',
+                'Récupéré',
+                'Échec',
+              };
         for (final status in statuses) {
           expect(find.text(status), findsOneWidget);
         }

@@ -1,3 +1,4 @@
+import 'package:ark_pages/ark_pages.dart' show arkLocalizationsOf;
 import 'package:bull_ark/ark_ui.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

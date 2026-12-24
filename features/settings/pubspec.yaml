@@ -23,6 +23,7 @@ dependencies:
   bip85:
   bitcoin_price:
   bull_ark:
+  ark_pages: any
   bull_exchange:
   bull_logger:
   bull_payjoin:

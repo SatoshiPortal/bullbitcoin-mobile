@@ -2,6 +2,7 @@ import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
 import 'package:views_pages/views_pages.dart' show ViewsLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
 import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:transactions_pages/transactions_pages.dart'
     show TransactionsLocalizations;
@@ -45,6 +46,7 @@ const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AddressViewLocalizations.delegate,
   SendLocalizations.delegate,
   CoinsLocalizations.delegate,
+  ArkFallbackDelegate(),
   BackupsFeature.localizationsDelegate,
   ReceiveLocalizations.delegate,
   AnnouncementsLocalizations.delegate,

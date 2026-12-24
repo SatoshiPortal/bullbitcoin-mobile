@@ -1,6 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
 
+import 'ark_l10n.dart' show arkLocalizationsOf;
+
 final class ArkOperationReviewData {
+  final bool isPayment;
   final bool loading;
   final bool unavailable;
   final bool canConfirm;
@@ -8,6 +11,7 @@ final class ArkOperationReviewData {
   final List<Widget> rows;
 
   const ArkOperationReviewData({
+    required this.isPayment,
     required this.loading,
     required this.unavailable,
     required this.canConfirm,
@@ -16,25 +20,8 @@ final class ArkOperationReviewData {
   });
 }
 
-final class ArkOperationReviewCopy {
-  final String confirm;
-  final String title;
-  final String review;
-  final String unavailable;
-  final String loadingLabel;
-
-  const ArkOperationReviewCopy({
-    required this.confirm,
-    required this.title,
-    required this.review,
-    required this.unavailable,
-    required this.loadingLabel,
-  });
-}
-
 class ArkOperationReviewPage extends StatelessWidget {
   final ArkOperationReviewData data;
-  final ArkOperationReviewCopy copy;
   final List<Widget> header;
   final VoidCallback onBack;
   final VoidCallback? onRetry;
@@ -43,7 +30,6 @@ class ArkOperationReviewPage extends StatelessWidget {
   const ArkOperationReviewPage({
     super.key,
     required this.data,
-    required this.copy,
     required this.header,
     required this.onBack,
     required this.onRetry,
@@ -52,19 +38,20 @@ class ArkOperationReviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = arkLocalizationsOf(context);
     final failure =
-        data.failure ?? (data.unavailable ? copy.unavailable : null);
+        data.failure ?? (data.unavailable ? loc.arkUnavailable : null);
     final (label, action) = switch ((onConfirm, onRetry)) {
-      (final confirm?, _) => (copy.confirm, data.canConfirm ? confirm : null),
-      (null, final retry?) => (copy.review, retry),
+      (final confirm?, _) => (loc.arkConfirm, data.canConfirm ? confirm : null),
+      (null, final retry?) => (loc.arkReview, retry),
       _ => (null, null),
     };
     return BullPageShell(
-      title: copy.title,
+      title: data.isPayment ? loc.arkSend : loc.arkReview,
       onBack: onBack,
       scrollable: !data.loading,
       body: data.loading
-          ? BullDetailsSkeleton(loadingLabel: copy.loadingLabel, actionCount: 1)
+          ? BullDetailsSkeleton(loadingLabel: loc.arkLoading, actionCount: 1)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

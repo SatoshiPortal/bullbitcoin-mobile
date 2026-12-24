@@ -1,23 +1,20 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:ark_pages/ark_pages.dart'
-    show ArkBoardData, ArkBoardPage, ArkBoardReviewData, ArkReviewFact;
 
-import '../domain/ark_board_preparation.dart';
-import '../domain/ark_display_data_port.dart';
-import '../domain/ark_fee_breakdown.dart';
-import '../presentation/ark_board_cubit.dart';
-import '../domain/ark_failure.dart';
-import '../presentation/ark_failure_l10n.dart';
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_operation_status_l10n.dart';
 import '../ark_amount.dart';
-import 'ark_board_amount_view.dart';
 import '../ark_payment_progress_policy.dart';
 import '../ark_payment_views.dart';
-import '../ark_review.dart';
+import '../domain/ark_board_preparation.dart';
+import '../domain/ark_display_data_port.dart';
+import '../domain/ark_failure.dart';
+import '../domain/ark_fee_breakdown.dart';
+import '../presentation/ark_board_cubit.dart';
+import '../presentation/ark_failure_l10n.dart';
+import '../presentation/ark_operation_status_l10n.dart';
+import 'ark_board_amount_view.dart';
 
 class ArkBoardView extends StatefulWidget {
   final ArkBoardCubit cubit;
@@ -201,37 +198,39 @@ class _ArkBoardViewState extends State<ArkBoardView> {
     ArkBoardReviewed reviewed, {
     bool busy = false,
   }) {
-    final l10n = arkLocalizationsOf(context);
     final p = reviewed.preparation;
+    final display = widget.displayData?.account == owner.config.id
+        ? widget.displayData
+        : null;
+    final defaultSource =
+        display != null &&
+        display.walletId == p.sourceWalletId &&
+        display.walletName is ArkDefaultSourceWallet;
+    final sourceName = switch (display) {
+      ArkDisplayData(
+        :final walletId,
+        walletName: ArkNamedSourceWallet(:final name),
+      )
+          when walletId == p.sourceWalletId && name.trim().isNotEmpty =>
+        name,
+      _ => null,
+    };
     return ArkBoardPage(
       data: ArkBoardData(
-        title: l10n.boardToArk,
-        loadingLabel: l10n.loading,
         busy: busy,
         hidden: !arkAmountsVisible(context),
         review: ArkBoardReviewData(
-          amount: formatArkSatsMagnitude(context, p.net),
-          unit: l10n.satsUnit,
-          fiat: arkFiatText(
-            context,
-            p.net,
-            widget.displayData?.account == owner.config.id
-                ? widget.displayData?.price
-                : null,
-            approximate: true,
-          ),
-          confirm: reviewed.failure is ArkReviewExpiredFailure && !busy
-              ? l10n.retry
-              : l10n.confirm,
+          netSats: p.net.value,
+          fiat: arkFiat(context, p.net, display?.price),
+          retryConfirm: reviewed.failure is ArkReviewExpiredFailure,
           failure: reviewed.failure?.toTranslated(context),
+          sourceName: sourceName,
+          defaultSourceWallet: defaultSource,
+          totalFeeSats: p.totalFee.value,
+          minerFeeSats: p.minerFee.value,
+          arkFeeSats: p.arkFee.value,
+          totalDebitSats: p.sourceDebit.value,
         ),
-      ),
-      facts: boardFacts(
-        context,
-        p,
-        widget.displayData?.account == owner.config.id
-            ? widget.displayData
-            : null,
       ),
       onBack: () => Navigator.pop(context),
       onConfirm: busy || _animations == null
@@ -475,12 +474,10 @@ class _ArkBoardViewState extends State<ArkBoardView> {
       case (ArkBoardBusy() || ArkBoardPending(), _):
         return ArkBoardPage(
           data: ArkBoardData(
-            title: arkLocalizationsOf(context).boardToArk,
-            loadingLabel: arkLocalizationsOf(context).loading,
             busy: false,
+            hidden: !arkAmountsVisible(context),
             review: null,
           ),
-          facts: const [],
           onBack: () => Navigator.pop(context),
           onConfirm: null,
         );
@@ -501,37 +498,6 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         return _views(_success(operation), operation);
     }
   }
-}
-
-/// Facts shown when reviewing a Board before submitting it.
-List<Widget> boardFacts(
-  BuildContext context,
-  ArkBoardPreparation p,
-  ArkDisplayData? displayData,
-) {
-  final l10n = arkLocalizationsOf(context);
-  return [
-    arkReviewRow(l10n.fromLabel, _boardSourceName(context, p, displayData)),
-    arkReviewRow(l10n.toLabel, l10n.title),
-    arkReviewFees(
-      context,
-      total: p.totalFee,
-      lines: [
-        (
-          label: l10n.networkFees,
-          value: arkReviewAmount(context, p.minerFee, BullAmountSign.debit),
-        ),
-        (
-          label: l10n.boardArkFee,
-          value: arkReviewAmount(context, p.arkFee, BullAmountSign.debit),
-        ),
-      ],
-    ),
-    arkReviewRow(
-      l10n.sendTotalDebited,
-      arkReviewAmount(context, p.sourceDebit, BullAmountSign.debit),
-    ),
-  ];
 }
 
 String _boardSourceName(

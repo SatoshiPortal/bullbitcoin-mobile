@@ -5,14 +5,14 @@ import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_account_selection_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_preferences_repository.dart';
-import 'package:bull_ark/src/domain/usecases/load_ark_settings_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/enable_ark_usecase.dart';
-import 'package:bull_ark/src/domain/usecases/set_ark_enabled_usecase.dart';
+import 'package:bull_ark/src/domain/usecases/load_ark_settings_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_next_round_usecase.dart';
+import 'package:bull_ark/src/domain/usecases/set_ark_enabled_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_settings_cubit.dart';
 import 'package:bull_ark/src/views/ark_settings_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart' show BullSwitch, BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,6 +96,11 @@ class Fixture {
   );
   Widget app() => MaterialApp(
     theme: ThemeData(extensions: testBullExtensions),
+    localizationsDelegates: const [
+      BullUiLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: BullUiLocalizations.supportedLocales,
     home: ArkSettingsView(
       cubit: cubit,
       onOpenAccount: (_) => opened.add('account'),

@@ -1,6 +1,8 @@
+import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart'
     show Locale, MaterialApp, Semantics, Size, ThemeData;
 
@@ -24,11 +26,34 @@ Future<void> mountArk(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      locale: locale,
       theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: bullUiLocalizationsDelegates,
+      locale: locale,
+      localizationsDelegates: [
+        ArkLocalizations.delegate,
+        ...bullUiLocalizationsDelegates,
+      ],
       supportedLocales: BullUiLocalizations.supportedLocales,
       home: page,
     ),
+  );
+}
+
+/// Locales whose digits or separators differ from English, in the languages
+/// Ark's amounts must keep ASCII digits for.
+const arkAmountLocales = [
+  Locale('ar'),
+  Locale('bn'),
+  Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
+];
+
+/// The amount Ark showed before it moved into bull_ui: ASCII digits grouped
+/// with the locale's separator.
+String arkExpectedGrouping(Locale locale, int sats) {
+  final separator = NumberFormat.decimalPattern(locale.toString())
+      .symbols
+      .GROUP_SEP;
+  return sats.toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => separator,
   );
 }
