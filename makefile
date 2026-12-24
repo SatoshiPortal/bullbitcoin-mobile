@@ -126,6 +126,10 @@ workspace-graph:
 workspace-graph-check:
 	@fvm dart tools/workspace_graph.dart --check
 
+.PHONY: workspace-cycles-check
+workspace-cycles-check:
+	@fvm dart run melos list --cycles
+
 # The app atlas manifest (packages/atlas/manifest.yaml) must list every GoRoute
 # and ShellRoute constructor of the app under lib/ and features/, and no entry
 # the code no longer declares; packages/ is never scanned.
@@ -203,7 +207,7 @@ atlas-test:
 	@echo "🗺️  Route atlas tests (manifest, registry, viewer)"
 	@cd packages/atlas && fvm flutter test
 
-checks: app-icons-check docs-site-check workspace-graph-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test repro-stamps-test unit-test
+checks: app-icons-check docs-site-check workspace-graph-check workspace-cycles-check atlas-check analyze bull-ui-check native-write-check custody-check secrets-api-docs-check sync-api-docs-check fix-check format-check rustc-pins-test repro-stamps-test unit-test
 
 # Supply-chain regression gate: every external GitHub Actions `uses:` reference
 # must stay pinned to a full commit SHA (mutable tags can be repointed).

@@ -1,4 +1,6 @@
-include: package:flutter_lints/flutter.yaml
+include:
+  - package:flutter_lints/flutter.yaml
+  - ../../analysis_options.yaml
 
 # This is a dev-only catalogue app, not the design-system package. We relax the
 # documentation / const-perfection lints that bull_ui itself is held to — the

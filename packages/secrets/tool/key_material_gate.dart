@@ -6,6 +6,9 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../tools/workspace_pubspec.dart';
 
 /// A resolved-symbol boundary, not a whole-program secret-flow analysis.
 ///
@@ -44,12 +47,9 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   final files = productionDartFiles(root);
   final violations = <String>[];
   for (final path in bindingsDartFiles(root)) {
-    final result = await collection
-        .contextFor(path)
-        .currentSession
-        .getResolvedUnit(path);
+    final result = await _resolveUnit(collection, path);
     final relative = path.substring(root.length + 1);
-    if (result is! ResolvedUnitResult) {
+    if (result == null) {
       violations.add('$relative: unresolved unit (bindings boundary)');
       continue;
     }
@@ -62,11 +62,8 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   }
   for (final path in files) {
     final relative = path.substring(root.length + 1);
-    final result = await collection
-        .contextFor(path)
-        .currentSession
-        .getResolvedUnit(path);
-    if (result is! ResolvedUnitResult) {
+    final result = await _resolveUnit(collection, path);
+    if (result == null) {
       violations.add('$relative: unresolved unit');
       continue;
     }
@@ -81,8 +78,76 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   return KeyMaterialReport(files.length, violations.toSet().toList()..sort());
 }
 
+Future<ResolvedUnitResult?> _resolveUnit(
+  AnalysisContextCollection collection,
+  String path,
+) async {
+  // The standalone analyzer can exclude generated files; the custody policy
+  // cannot. Use the most specific containing context even for excluded files.
+  final contexts =
+      collection.contexts
+          .where(
+            (context) => path.startsWith('${context.contextRoot.root.path}/'),
+          )
+          .toList()
+        ..sort(
+          (a, b) =>
+              b.contextRoot.root.path.length - a.contextRoot.root.path.length,
+        );
+  final context = contexts.firstOrNull;
+  if (context == null) return null;
+  final session = context.currentSession;
+  if (!context.contextRoot.isAnalyzed(path)) {
+    final parsed = session.getParsedUnit(path);
+    if (parsed is ParsedUnitResult) {
+      final parts = parsed.unit.directives.whereType<PartOfDirective>();
+      if (parts.isNotEmpty) {
+        // An excluded part resolved on its own loses the owning library's
+        // imports. Resolve the library so every use in the part is still seen.
+        final uri = parts.singleOrNull?.uri?.stringValue;
+        if (uri == null) return null;
+        final parsedUri = Uri.tryParse(uri);
+        if (parsedUri == null) return null;
+        final String? library;
+        try {
+          library = switch (parsedUri) {
+            Uri(scheme: 'package') => session.uriConverter.uriToPath(parsedUri),
+            Uri(scheme: 'file') => parsedUri.toFilePath(),
+            Uri(hasScheme: false, hasAuthority: false) => File(
+              path,
+            ).parent.uri.resolveUri(parsedUri).toFilePath(),
+            _ => null,
+          };
+        } on UnsupportedError {
+          return null;
+        }
+        if (library == null) return null;
+        final resolved = await session.getResolvedLibrary(library);
+        return resolved is ResolvedLibraryResult
+            ? resolved.unitWithPath(path)
+            : null;
+      }
+    }
+  }
+  final resolved = await session.getResolvedUnit(path);
+  return resolved is ResolvedUnitResult ? resolved : null;
+}
+
 List<String> productionDartFiles(String root) {
   final roots = <Directory>[Directory('$root/lib')];
+  final pubspec = File('$root/pubspec.yaml');
+  if (pubspec.existsSync()) {
+    final workspace = readWorkspacePubspec(root)['workspace'];
+    if (workspace is List) {
+      for (final member in workspace.whereType<String>()) {
+        final directory = p.normalize(p.join(root, member));
+        if (p.isWithin(root, directory) &&
+            directory != p.join(root, 'packages', 'secrets')) {
+          roots.add(Directory(p.join(directory, 'lib')));
+        }
+      }
+    }
+  }
   for (final group in ['packages', 'features']) {
     final parent = Directory('$root/$group');
     if (!parent.existsSync()) continue;
@@ -95,11 +160,14 @@ List<String> productionDartFiles(String root) {
       }
     }
   }
-  return [
+  final uniqueRoots = {
+    for (final directory in roots) p.normalize(directory.path): directory,
+  };
+  final files = <String>{
     // Audit signing too: it must use the language-aware seed, never BDK words.
     if (File('$root/$_bitcoinSignerPath').existsSync())
       '$root/$_bitcoinSignerPath',
-    for (final directory in roots)
+    for (final directory in uniqueRoots.values)
       if (directory.existsSync())
         for (final file in directory.listSync(
           recursive: true,
@@ -118,8 +186,9 @@ List<String> productionDartFiles(String root) {
                   .any(
                     (part) => ['generated', 'vendor', 'build'].contains(part),
                   ))
-            file.path,
-  ]..sort();
+            p.normalize(file.path),
+  };
+  return files.toList()..sort();
 }
 
 /// A flutter_rust_bridge output file of rust_bindings, recognized by the
