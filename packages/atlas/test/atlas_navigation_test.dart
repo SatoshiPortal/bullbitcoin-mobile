@@ -42,8 +42,6 @@ void host(BuildContext context) {
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
         AtlasNavigationAction.openReceive,
-        AtlasNavigationAction.openBuy,
-        AtlasNavigationAction.askAboutOrder,
         AtlasNavigationAction.writeSignerNfc,
         AtlasNavigationAction.showSignerInstructions,
       ],
@@ -88,6 +86,19 @@ void host(BuildContext context) {
       atlasNavigation[AtlasNavigationAction.finishImport]?.kind,
       AtlasNavigationKind.go,
     );
+  });
+
+  test('generated Exchange links resolve to the newly framed routes', () {
+    expect(atlasNavigation[AtlasNavigationAction.openBuy], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'exchange-buy',
+    ));
+    expect(atlasNavigation[AtlasNavigationAction.askAboutOrder], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'exchange-support-chat',
+    ));
   });
 
   test('generated Receive links replace the page in place and push the QR', () {

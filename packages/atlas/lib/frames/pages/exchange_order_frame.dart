@@ -1,0 +1,171 @@
+import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
+import 'package:atlas/frames/atlas_links.dart';
+import 'package:exchange_pages/exchange_pages.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
+
+enum AtlasExchangeOrder { buy, sell, recurring, withdraw, pay }
+
+const _payoutAddress = 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
+const atlasExchangeRecipient = 'Demo recipient';
+
+/// Resolved fixture data for the same order pages the app mounts.
+Widget exchangeOrderFixture(
+  BuildContext context,
+  AtlasEntry entry,
+  AtlasExchangeOrder order,
+) {
+  final loc = ExchangeLocalizations.of(context);
+  final variant = AtlasFixtureVariants.of(context, entry.id);
+  final buy = order == AtlasExchangeOrder.buy;
+  final sell = order == AtlasExchangeOrder.sell;
+  final recurring = order == AtlasExchangeOrder.recurring;
+  final withdraw = order == AtlasExchangeOrder.withdraw;
+  final pay = order == AtlasExchangeOrder.pay;
+  final title = switch (order) {
+    AtlasExchangeOrder.buy => loc.exchangeBuyTitle,
+    AtlasExchangeOrder.sell => loc.exchangeSellTitle,
+    AtlasExchangeOrder.recurring => loc.exchangeRecurringBuyTitle,
+    AtlasExchangeOrder.withdraw => loc.exchangeWithdrawTitle,
+    AtlasExchangeOrder.pay => loc.payTitle,
+  };
+  final amount = FormatAmount.fiat(120, 'CAD');
+  final balance = loc.exchangeBalanceOf('CAD');
+  void select(String state) =>
+      AtlasFixtureVariants.select(context, entry.id, state);
+  void exit() => AtlasLink.back(context, fallbackEntryId: 'exchange-dashboard');
+  void backToEntry() => select('entry');
+  if (variant == 'no-balance' && (buy || recurring)) {
+    return ExchangeUnfundedBuyPage(
+      recurring: recurring,
+      onBack: exit,
+      onFund: () => AtlasLink.open(context, 'exchange-fund'),
+    );
+  }
+  if (variant == 'review') {
+    if (recurring) {
+      return ExchangeRecurringBuyReviewPage(
+        amount: amount,
+        frequency: loc.exchangeEveryWeek,
+        currency: 'CAD',
+        network: loc.dcaConfirmNetworkBitcoin,
+        address: _payoutAddress,
+        onBack: backToEntry,
+      );
+    }
+    if (withdraw) {
+      return ExchangeWithdrawalReviewPage(
+        amount: amount,
+        currency: 'CAD',
+        accountLabel: loc.withdrawConfirmBankAccount,
+        account: '•••• 0042',
+        recipient: atlasExchangeRecipient,
+        onBack: backToEntry,
+      );
+    }
+    return ExchangeQuoteReviewPage(
+      title: title,
+      rows: [
+        if (buy) (loc.exchangePayWith, balance),
+        if (sell) (loc.exchangeGetPaidIn, balance),
+        if (pay) (loc.payRecipientName, atlasExchangeRecipient),
+      ],
+      hero: ExchangePaymentReviewAmount(amount: amount),
+      orderReference: '0042',
+      confirmLabel: pay ? loc.exchangePayAmount(amount) : null,
+      canConfirm: false,
+      onConfirm: () {},
+      onRetry: backToEntry,
+      onBack: backToEntry,
+    );
+  }
+  final error = variant == 'error'
+      ? (sell ? loc.sellMaxUnavailable : loc.exchangeAmountOverBalance(amount))
+      : null;
+  final wallet = loc.globalDefaultBitcoinWalletLabel;
+  ExchangeOrderBalanceChoice<String> choice(
+    ExchangeOrderBalanceRole role,
+    String value,
+    String label, {
+    bool topDivider = true,
+  }) => ExchangeOrderBalanceChoice(
+    role: role,
+    value: value,
+    choices: [
+      (
+        value: value,
+        label: label,
+        subtitle: null,
+        leading: null,
+        dividerBefore: false,
+      ),
+    ],
+    topDivider: topDivider,
+  );
+  return ExchangeAmountPage(
+    title: title,
+    onBack: pay && variant == 'entry' ? () => select('recipients') : exit,
+    header: pay
+        ? ExchangeOrderAccountCaption(
+            account:
+                '$atlasExchangeRecipient · ${loc.fundExchangeMethodEmailETransfer}',
+          )
+        : null,
+    amount: ExchangeOrderAmountInput(
+      code: sell ? 'sats' : 'CAD',
+      decimals: sell ? 0 : 2,
+      initialText: sell ? '100000' : '120.00',
+      error: error != null,
+    ),
+    caption: recurring
+        ? ExchangeRecurringBuyCaption(
+            balance: balance,
+            error: error,
+            frequencies: const {'hourly', 'daily', 'weekly', 'monthly'},
+            selected: 'weekly',
+            frequencyLabel: (name) => switch (name) {
+              'hourly' => loc.dcaConfirmFrequencyHourly,
+              'daily' => loc.dcaConfirmFrequencyDaily,
+              'weekly' => loc.dcaConfirmFrequencyWeekly,
+              _ => loc.dcaConfirmFrequencyMonthly,
+            },
+            onFrequency: (_) {},
+          )
+        : ExchangeAmountCaption(error: error),
+    rows: [
+      if (buy) ...[
+        choice(
+          ExchangeOrderBalanceRole.payWith,
+          'CAD',
+          balance,
+          topDivider: false,
+        ),
+        choice(ExchangeOrderBalanceRole.sendTo, 'wallet', wallet),
+      ],
+      if (sell) ...[
+        choice(
+          ExchangeOrderBalanceRole.from,
+          'wallet',
+          wallet,
+          topDivider: false,
+        ),
+        choice(ExchangeOrderBalanceRole.receiveIn, 'CAD', balance),
+      ],
+      if (withdraw)
+        choice(
+          ExchangeOrderBalanceRole.from,
+          'CAD',
+          balance,
+          topDivider: false,
+        ),
+    ],
+    actionLabel: switch (order) {
+      AtlasExchangeOrder.recurring => loc.dcaSetupContinue,
+      AtlasExchangeOrder.withdraw => loc.withdrawAmountContinue,
+      AtlasExchangeOrder.pay => loc.continueButton,
+      _ => loc.exchangeReviewButton,
+    },
+    onAction: error == null ? () => select('review') : null,
+  );
+}

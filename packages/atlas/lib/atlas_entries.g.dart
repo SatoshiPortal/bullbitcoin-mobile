@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'af61f3c7d7e5981072d8cc52fdc2da4d8285bb87499a6f47ff51a1bf0c7a7785';
+    '0a0cf5631cd73747fdff70c929e969531ddb3cf33542fad77f57bc59683a7553';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1035,8 +1035,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'autoBuy',
     path: '/auto-buy',
     source: 'features/bull_exchange/lib/src/autobuy/autobuy_mount.dart:29',
-    status: 'placeholder',
-    note: 'Imperative page stack: the signed-in account summary determines Auto-buy eligibility and current settings; activation writes and re-reads account preferences.',
+    status: 'covered',
+    note: 'The preview uses fixture account eligibility and default wallets; it does not activate or write account preferences.',
   ),
   AtlasEntry(
     id: 'exchange-buy',
@@ -1046,8 +1046,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'buy',
     path: '/buy',
     source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:15',
-    status: 'placeholder',
-    note: 'Imperative page stack: entry needs the signed-in account summary and available payout wallets; review requires an Exchange quote and order.',
+    status: 'covered',
+    note: 'The preview uses fixture balances, payout wallets and a quote; it does not create an Exchange order.',
   ),
   AtlasEntry(
     id: 'exchange-buy-accelerate',
@@ -1067,8 +1067,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'dca',
     path: '/dca',
     source: 'features/bull_exchange/lib/src/dca/mount_dca.dart:9',
-    status: 'placeholder',
-    note: 'Imperative page stack: setup requires the signed-in account summary and default payout wallets; confirmation creates a recurring order on Exchange.',
+    status: 'covered',
+    note: 'The preview uses fixture balances and default payout wallets; it does not create a recurring order.',
   ),
   AtlasEntry(
     id: 'exchange-dashboard',
@@ -1087,7 +1087,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'exchangeAuth',
     path: '/exchange/auth',
-    source: 'features/bull_exchange/lib/src/auth/exchange_auth_route.dart:18',
+    source: 'features/bull_exchange/lib/src/auth/exchange_auth_route.dart:17',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1120,8 +1120,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'supportChat',
     path: '/exchange/support-chat',
     source: 'features/bull_exchange/lib/src/support_chat/exchange_support_chat_router.dart:21',
-    status: 'placeholder',
-    note: 'The authenticated thread is loaded from Exchange and attaching images needs the platform picker. The signed-out route shows a login gate, not the chat.',
+    status: 'covered',
+    note: 'The preview shows the sign-in gate and a fixture thread without loading messages or opening the platform picker.',
   ),
   AtlasEntry(
     id: 'exchange-fund',
@@ -1132,8 +1132,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/fund-exchange',
     source:
         'features/bull_exchange/lib/src/funding/fund_exchange_router.dart:20',
-    status: 'placeholder',
-    note: 'Imperative page stack: the authenticated funding account determines which regional methods are available, and Exchange returns the deposit instructions.',
+    status: 'covered',
+    note: 'The preview shows fixture regional funding methods and deposit instructions without reading the account.',
   ),
   AtlasEntry(
     id: 'exchange-limit-details',
@@ -1142,9 +1142,9 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'details',
     path: '/limit-orders/:orderId',
-    source: 'features/bull_exchange/lib/src/limit_orders/limit_orders_management.dart:12',
-    status: 'placeholder',
-    note: 'Direct detail route: the displayed order and available actions depend on the authenticated Exchange lookup by order ID.',
+    source: 'features/bull_exchange/lib/src/limit_orders/limit_orders_management.dart:13',
+    status: 'covered',
+    note: 'The preview uses a fixture order ID and status, without looking up or cancelling a real order.',
   ),
   AtlasEntry(
     id: 'exchange-limit-create',
@@ -1154,8 +1154,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'create',
     path: '/limit-orders/create',
     source: 'features/bull_exchange/lib/src/limit_orders/limit_order_creation_route.dart:12',
-    status: 'placeholder',
-    note: 'Imperative page stack: the account balance and eligible payout wallets determine entry; review and submission need an Exchange rate and order creation.',
+    status: 'covered',
+    note: 'The preview shows the introduction, target price and no-balance state without creating an order.',
   ),
   AtlasEntry(
     id: 'exchange-pay',
@@ -1165,8 +1165,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'pay',
     path: '/pay',
     source: 'features/bull_exchange/lib/src/pay/mount_pay.dart:11',
-    status: 'placeholder',
-    note: 'Imperative page stack: the signed-in account determines available payment markets and recipients; review requires an Exchange quote and order.',
+    status: 'covered',
+    note: 'The preview uses fixture recipients and quote data; it does not create an Exchange order.',
   ),
   AtlasEntry(
     id: 'exchange-sell',
@@ -1176,8 +1176,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'sell',
     path: '/sell',
     source: 'features/bull_exchange/lib/src/sell/mount_sell.dart:13',
-    status: 'placeholder',
-    note: 'Imperative page stack: the signed-in account determines available fiat markets; review requires an Exchange quote and order.',
+    status: 'covered',
+    note: 'The preview uses fixture markets and a quote; it does not create an Exchange order.',
   ),
   AtlasEntry(
     id: 'exchange-access',
@@ -1197,8 +1197,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'account',
     path: '/settings/exchange-account',
     source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:90',
-    status: 'placeholder',
-    note: 'The account page the exchange home opens; its feature view reads the account from the exchange and has no atlas frame yet.',
+    status: 'covered',
+    note: 'The preview shows fixture account and sign-out states without reading the account or signing out.',
   ),
   AtlasEntry(
     id: 'exchange-account-info',
@@ -1279,8 +1279,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'secureFileUpload',
     path: '/settings/secure-file-upload',
     source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:166',
-    status: 'placeholder',
-    note: 'Exchange supplies the authenticated document status. Upload needs the platform file picker and an authenticated document submission.',
+    status: 'covered',
+    note: 'The preview shows fixture document statuses without opening the platform picker or submitting a document.',
   ),
   AtlasEntry(
     id: 'exchange-withdraw',
@@ -1290,8 +1290,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'withdraw',
     path: '/withdraw',
     source: 'features/bull_exchange/lib/src/withdraw/withdraw_router.dart:25',
-    status: 'placeholder',
-    note: 'Imperative page stack: the signed-in account supplies fiat balances and payout options; confirmation requires an Exchange withdrawal order.',
+    status: 'covered',
+    note: 'The preview uses fixture balances and payout choices; it does not create a withdrawal.',
   ),
   AtlasEntry(
     id: 'signers-bitbox-import',
@@ -1376,7 +1376,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Onboarding root shell',
     kind: 'shell',
     source: 'features/onboarding/lib/src/onboarding_feature.dart:101',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Provides the OnboardingBloc to every onboarding route.',
   ),
   AtlasEntry(
@@ -1385,7 +1385,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Onboarding flow shell',
     kind: 'shell',
     source: 'features/onboarding/lib/src/onboarding_feature.dart:113',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Owns the onboarding navigator key and nests /onboarding/splash, /onboarding/recover-options and /onboarding/recover-from-physical.',
   ),
   AtlasEntry(
@@ -1394,7 +1394,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Receive flow shell',
     kind: 'shell',
     source: 'features/receive/lib/src/receive_router.dart:159',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Hosts /receive/bitcoin, /receive/lightning (with its qr and amount children) and /receive/liquid.',
   ),
   AtlasEntry(
@@ -1403,7 +1403,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Broadcast flow shell',
     kind: 'shell',
     source: 'features/send/lib/src/broadcast_signed_tx/router.dart:48',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Hosts /broadcast-signed-tx and its scan-qr and scan-nfc children.',
   ),
   AtlasEntry(
@@ -1412,8 +1412,8 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Silent payments shell',
     kind: 'shell',
     source: 'features/silent/lib/src/sp_router.dart:108',
-    status: 'placeholder',
-    note: 'Hosts /sp-setup and the seven /sp-* session routes.',
+    status: 'shell',
+    note: 'Hosts the seven /sp-* session routes. /sp-setup is mounted separately.',
   ),
   AtlasEntry(
     id: 'shell-import-mnemonic',
@@ -1421,7 +1421,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Mnemonic import shell',
     kind: 'shell',
     source: 'features/wallet_import/lib/src/mnemonic/mnemonic_routes.dart:23',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Hosts /import-mnemonic-home and /select-script-type.',
   ),
   AtlasEntry(
@@ -1431,7 +1431,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'shell',
     source:
         'features/wallet_import/lib/src/watch_only/watch_only_routes.dart:14',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Hosts /import-watch-only and /import-watch-only-scanner.',
   ),
   AtlasEntry(
@@ -1440,7 +1440,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Root tab shell',
     kind: 'shell',
     source: 'lib/router.dart:490',
-    status: 'placeholder',
+    status: 'shell',
     note: 'Hosts the wallet home and exchange dashboard tabs, the shared app bar and the back-to-home pop.',
   ),
 ];

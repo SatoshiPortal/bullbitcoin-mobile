@@ -17,17 +17,29 @@ import 'package:atlas/frames/pages/backup_seed_viewer_frame.dart';
 import 'package:atlas/frames/pages/backup_settings_frame.dart';
 import 'package:atlas/frames/pages/coins_frame.dart';
 import 'package:atlas/frames/pages/exchange_accelerate_frame.dart';
+import 'package:atlas/frames/pages/exchange_account_frame.dart';
 import 'package:atlas/frames/pages/exchange_account_info_frame.dart';
 import 'package:atlas/frames/pages/exchange_app_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_auth_frame.dart';
+import 'package:atlas/frames/pages/exchange_auto_buy_frame.dart';
+import 'package:atlas/frames/pages/exchange_buy_frame.dart';
 import 'package:atlas/frames/pages/exchange_dashboard_frame.dart';
+import 'package:atlas/frames/pages/exchange_dca_frame.dart';
 import 'package:atlas/frames/pages/exchange_default_wallets_frame.dart';
+import 'package:atlas/frames/pages/exchange_fund_frame.dart';
 import 'package:atlas/frames/pages/exchange_kyc_frame.dart';
 import 'package:atlas/frames/pages/exchange_landing_frame.dart';
+import 'package:atlas/frames/pages/exchange_limit_create_frame.dart';
+import 'package:atlas/frames/pages/exchange_limit_details_frame.dart';
+import 'package:atlas/frames/pages/exchange_pay_frame.dart';
 import 'package:atlas/frames/pages/exchange_referrals_frame.dart';
+import 'package:atlas/frames/pages/exchange_secure_upload_frame.dart';
 import 'package:atlas/frames/pages/exchange_security_frame.dart';
+import 'package:atlas/frames/pages/exchange_sell_frame.dart';
 import 'package:atlas/frames/pages/exchange_settings_frame.dart';
 import 'package:atlas/frames/pages/exchange_statistics_frame.dart';
+import 'package:atlas/frames/pages/exchange_support_chat_frame.dart';
+import 'package:atlas/frames/pages/exchange_withdraw_frame.dart';
 import 'package:atlas/frames/pages/import_hardware_frame.dart';
 import 'package:atlas/frames/pages/import_hardware_list_frame.dart';
 import 'package:atlas/frames/pages/import_home_frame.dart';
@@ -198,18 +210,30 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'move-autoswap': (entry) => AutoSwapSettingsFrame(entry: entry),
   'exchange-buy-accelerate': (entry) => ExchangeAccelerateFrame(entry: entry),
   'exchange-access': (entry) => ExchangeSettingsFrame(entry: entry),
+  'exchange-account': (entry) => ExchangeAccountFrame(entry: entry),
   'exchange-account-info': (entry) => ExchangeAccountInfoFrame(entry: entry),
   'exchange-app-settings': (entry) => ExchangeAppSettingsFrame(entry: entry),
   'exchange-auth': (entry) => ExchangeAuthFrame(entry: entry),
+  'exchange-auto-buy': (entry) => ExchangeAutoBuyFrame(entry: entry),
+  'exchange-buy': (entry) => ExchangeBuyFrame(entry: entry),
   'exchange-dashboard': (entry) => ExchangeDashboardFrame(entry: entry),
+  'exchange-dca': (entry) => ExchangeDcaFrame(entry: entry),
   'exchange-default-wallets': (entry) =>
       ExchangeDefaultWalletsFrame(entry: entry),
+  'exchange-fund': (entry) => ExchangeFundFrame(entry: entry),
   'exchange-kyc': (entry) => ExchangeKycFrame(entry: entry),
   'exchange-landing': (entry) => ExchangeLandingFrame(entry: entry),
+  'exchange-limit-create': (entry) => ExchangeLimitCreateFrame(entry: entry),
+  'exchange-limit-details': (entry) => ExchangeLimitDetailsFrame(entry: entry),
+  'exchange-pay': (entry) => ExchangePayFrame(entry: entry),
   'exchange-referrals': (entry) => ExchangeReferralsFrame(entry: entry),
+  'exchange-secure-upload': (entry) => ExchangeSecureUploadFrame(entry: entry),
   'exchange-security': (entry) => ExchangeSecurityFrame(entry: entry),
+  'exchange-sell': (entry) => ExchangeSellFrame(entry: entry),
   'exchange-settings': (entry) => ExchangeSettingsFrame(entry: entry),
   'exchange-statistics': (entry) => ExchangeStatisticsFrame(entry: entry),
+  'exchange-support-chat': (entry) => ExchangeSupportChatFrame(entry: entry),
+  'exchange-withdraw': (entry) => ExchangeWithdrawFrame(entry: entry),
   'backup-settings': (entry) => BackupSettingsFrame(entry: entry),
   'backup-encrypted-vault': (entry) => BackupEncryptedVaultFrame(entry: entry),
   'backup-data-backup': (entry) => BackupDataFrame(entry: entry),

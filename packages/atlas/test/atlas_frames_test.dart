@@ -110,18 +110,29 @@ import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAcceleratePage,
         ExchangeAccountInfoPage,
+        ExchangeAccountOverviewPage,
+        ExchangeAmountPage,
         ExchangeAppSettingsPage,
         ExchangeAuthPage,
+        ExchangeAutoBuyPage,
         ExchangeDashboardPage,
         ExchangeDashboardToggleTile,
         ExchangeDefaultWalletsPage,
+        ExchangeFundMethodsPage,
         ExchangeKycPage,
         ExchangeLandingPage,
+        ExchangeLimitIntroPage,
+        ExchangeLimitOrderDetailsPage,
         ExchangeLimitOrdersRow,
+        ExchangePayRecipientsPage,
+        ExchangeQuoteReviewPage,
         ExchangeReferralsPage,
+        ExchangeSecureFileUploadPage,
         ExchangeSecurityPage,
         ExchangeSettingsPage,
-        ExchangeStatisticsPage;
+        ExchangeStatisticsPage,
+        ExchangeSupportChatPage,
+        ExchangeSupportLoginPage;
 import 'package:fees_pages/fees_pages.dart' show FeeSourceOption, FeeSourcePage;
 import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
 import 'package:logs_pages/logs_pages.dart'
@@ -815,17 +826,29 @@ void main() {
     'move-autoswap': AutoSwapSettingsPage,
     'exchange-buy-accelerate': ExchangeAcceleratePage,
     'exchange-access': ExchangeSettingsPage,
+    'exchange-account': ExchangeAccountOverviewPage,
     'exchange-account-info': ExchangeAccountInfoPage,
     'exchange-app-settings': ExchangeAppSettingsPage,
     'exchange-auth': ExchangeAuthPage,
+    'exchange-auto-buy': ExchangeAutoBuyPage,
+    'exchange-buy': ExchangeAmountPage,
     'exchange-dashboard': ExchangeDashboardPage,
+    'exchange-dca': ExchangeAmountPage,
     'exchange-default-wallets': ExchangeDefaultWalletsPage,
+    'exchange-fund': ExchangeFundMethodsPage<String>,
     'exchange-kyc': ExchangeKycPage,
     'exchange-landing': ExchangeLandingPage,
+    'exchange-limit-create': ExchangeLimitIntroPage,
+    'exchange-limit-details': ExchangeLimitOrderDetailsPage,
+    'exchange-pay': ExchangePayRecipientsPage,
     'exchange-referrals': ExchangeReferralsPage,
+    'exchange-secure-upload': ExchangeSecureFileUploadPage,
     'exchange-security': ExchangeSecurityPage,
+    'exchange-sell': ExchangeAmountPage,
     'exchange-settings': ExchangeSettingsPage,
     'exchange-statistics': ExchangeStatisticsPage,
+    'exchange-support-chat': ExchangeSupportLoginPage,
+    'exchange-withdraw': ExchangeAmountPage,
     'backup-settings': BackupSettingsPage,
     'backup-encrypted-vault': EncryptedVaultPage,
     'backup-seed-viewer': SeedViewerPage,
@@ -858,6 +881,8 @@ void main() {
     'activity-order-swap': '/transaction/order-swap/atlas-order-swap',
     'activity-payjoin': '/transaction/payjoin/atlas-payjoin',
     'activity-payjoin-tx': '/transaction/payjoin/tx/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+    'exchange-buy-accelerate': '/buy/demo-order-1/accelerate',
+    'exchange-limit-details': '/limit-orders/atlas-limit-order',
     'backup-data-backup': '/settings/backup-settings/data-backup',
     'backup-encrypted-vault': '/settings/backup-settings/encrypted-vault',
     'backup-recoverbull': '/recoverbull-flows',
@@ -900,12 +925,7 @@ void main() {
         expect(_location(tester), entryOf(id).path);
       }
       if (id.startsWith('exchange-')) {
-        expect(
-          _location(tester),
-          id == 'exchange-buy-accelerate'
-              ? '/buy/demo-order-1/accelerate'
-              : entryOf(id).path,
-        );
+        expect(_location(tester), accessPaths[id] ?? entryOf(id).path);
       }
       if (id.startsWith('tools-sp-') ||
           id.startsWith('move-') ||
@@ -6941,8 +6961,30 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(_location(tester), createOrder.path);
-    expect(find.text('Not framed by the atlas'), findsOneWidget);
+    expect(find.byType(ExchangeLimitIntroPage), findsOneWidget);
   });
+
+  for (final (id, variant, page) in [
+    ('exchange-buy', 'review', ExchangeQuoteReviewPage),
+    ('exchange-support-chat', 'thread', ExchangeSupportChatPage),
+  ]) {
+    testWidgets('$id mounts the selected $variant fixture', (tester) async {
+      final entry = entryOf(id);
+      await pumpFrame(
+        tester,
+        AtlasFixtureSelection(
+          values: {id: variant},
+          onSelected: (_, _) {},
+          child: frameOf(id)(entry),
+        ),
+      );
+      expect(
+        AtlasFixtureVariants.options(id, variant)?.keys,
+        contains(variant),
+      );
+      expect(find.byType(page), findsOneWidget);
+    });
+  }
 
   testWidgets('Exchange preview keeps unreadable distinct from signed out', (
     tester,
