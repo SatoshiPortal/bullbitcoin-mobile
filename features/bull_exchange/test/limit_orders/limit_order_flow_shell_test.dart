@@ -2,13 +2,20 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_flow.dart';
 import 'package:bull_exchange/src/limit_orders/limit_order_flow_shell.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX, BullTopBar;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        BullThemeX,
+        BullTopBar;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeLimitWaitingStatus;
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 import '../support/button_finder.dart';
 
@@ -40,9 +47,11 @@ final _destination = _apply(_intro, [
   LimitTargetRateArrived(ExchangeCatalog.cad, 1, ReadGot(limitOrderRate())),
   const LimitContinuePressed(),
 ]);
-final _review = _apply(_destination, const [
+final _amount = _apply(_destination, const [
   LimitDestinationChanged(PickChose(_btcOption)),
   LimitContinuePressed(),
+]);
+final _review = _apply(_amount, const [
   LimitAmountChanged(AmountTyped('200')),
   LimitContinuePressed(),
 ]);
@@ -63,20 +72,29 @@ Widget _payoutField({
 Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   LimitFlowState state,
-  List<LimitFlowEvent> events,
-) async {
+  List<LimitFlowEvent> events, {
+  bool hideAmounts = false,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
       localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
       supportedLocales: ExchangeLocalizations.supportedLocales,
-      home: limitPageFor(
-        state,
-        payoutField: _payoutField,
-        onEvent: events.add,
-        onFund: () {},
-        onManageDefaultWallets: () {},
-        onOpenKyc: () {},
+      home: BullAmountScope(
+        snapshot: BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: hideAmounts,
+          isReady: true,
+        ),
+        writeUnit: (_) async => true,
+        child: limitPageFor(
+          state,
+          payoutField: _payoutField,
+          onEvent: events.add,
+          onFund: () {},
+          onManageDefaultWallets: () {},
+          onOpenKyc: () {},
+        ),
       ),
     ),
   );
@@ -90,6 +108,27 @@ BullButton _buttonWidget(WidgetTester tester, String label) =>
     tester.widget<BullButton>(buttonLabeled(label));
 
 void main() {
+  testWidgets('masks the available balance in the amount header', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final labels = await _pump(tester, _amount, []);
+    expect(find.byType(LimitAmountView), findsOneWidget);
+
+    final balance = FormatAmount.fiat(500, 'CAD');
+    final visible = labels.limitOrdersAvailableBalance(balance);
+    expect(find.text(visible), findsOneWidget);
+    expect(find.bySemanticsLabel(visible), findsOneWidget);
+
+    await _pump(tester, _amount, [], hideAmounts: true);
+    final hidden = labels.limitOrdersAvailableBalance('**');
+    expect(find.text(hidden), findsOneWidget);
+    expect(find.bySemanticsLabel(hidden), findsOneWidget);
+    expect(find.textContaining(balance), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(RegExp.escape(balance))), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('the intro continues as an event', (tester) async {
     final events = <LimitFlowEvent>[];
     final labels = await _pump(tester, _intro, events);
