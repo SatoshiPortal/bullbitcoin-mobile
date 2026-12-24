@@ -3,9 +3,8 @@ import 'dart:async';
 import '../domain/exchange_access.dart';
 import '../domain/exchange_availability.dart';
 
-/// Whether the platform and the network let the user reach the exchange, or,
-/// with [onlyWhileOff], whether it is switched off there and could be
-/// activated.
+/// Whether enabled access can appear on Wallet Home, or, with [onlyWhileOff],
+/// whether to offer activation for explicitly disabled access instead.
 Stream<bool> observeExchangeActivationOffer({
   required ExchangePlatform platform,
   required bool Function() currentSuperuser,
@@ -31,7 +30,7 @@ Stream<bool> observeExchangeActivationOffer({
     final offered =
         network &&
         allowed &&
-        (!onlyWhileOff || access is ExchangeAccessDisabled);
+        (onlyWhileOff ? access is ExchangeAccessDisabled : access.isEnabled);
     if (active && !controller.isClosed && offered != lastValue) {
       lastValue = offered;
       controller.add(offered);

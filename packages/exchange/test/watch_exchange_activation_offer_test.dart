@@ -76,7 +76,7 @@ void main() {
     await sub.cancel();
   });
 
-  test('the entry stays reachable whatever the exchange access', () async {
+  test('entry follows enabled access independently of trading', () async {
     final values = <bool>[];
     final sub = exchange
         .watchActivationOffer(
@@ -87,9 +87,29 @@ void main() {
         )
         .listen(values.add);
     await _settle();
-    access.add(const ExchangeAccessSignedIn(_testSession));
-    await _settle();
-    expect(values, [true]);
+    expect(values, [false]);
+    for (final (state, visible) in <(ExchangeAccess, bool)>[
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (const ExchangeAccessSignedIn(_testSession), true),
+      (const ExchangeAccessExpiring(_testSession), true),
+      (
+        const ExchangeAccessCredentialUnreadable(ExchangeEnvironment.mainnet),
+        true,
+      ),
+      (const ExchangeAccessResolving(), false),
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (const ExchangeAccessUnreadable(), false),
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (
+        const ExchangeAccessSignOutIncomplete(ExchangeCleanupTarget.signedOut),
+        false,
+      ),
+      (const ExchangeAccessDisabled(), false),
+    ]) {
+      access.add(state);
+      await _settle();
+      expect(values.last, visible, reason: '${state.runtimeType}');
+    }
     await sub.cancel();
   });
 

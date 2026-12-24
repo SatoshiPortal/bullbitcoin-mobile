@@ -158,6 +158,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     Shortcut? chosen;
     await tester.pumpWidget(

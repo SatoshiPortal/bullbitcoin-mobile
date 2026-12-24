@@ -305,9 +305,7 @@ class AppRouter {
       case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
       case Shortcut.exchange:
-        if (locator<Exchange>().currentAccess is ExchangeAccessDisabled) {
-          unawaited(_activateExchange(context));
-        } else {
+        if (locator<Exchange>().currentAccess.isEnabled) {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
       // Exchange home only: never offered on Wallet Home.
