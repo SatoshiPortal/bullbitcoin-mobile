@@ -267,6 +267,30 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+  # Keep Markdown-only pull requests out of application preparation and tests.
+  # The standalone checker also backs the Flutter architecture test below.
+  docs-references:
+    needs: [classification, action-pins, readiness]
+    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' && needs.classification.outputs.run_app_checks == 'false' }}
+    name: Documentation references
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the pinned Dart SDK
+        id: dart-sdk
+        run: |
+          version=$(sed -nE 's/^  sdk: "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Set up standalone Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-sdk.outputs.version }}
+      - name: Check Markdown links, anchors and make goals
+        run: dart tools/doc_references.dart
+
   # Host-only checks need neither Flutter setup nor codegen and run in parallel
   # with preparation. Keep governance and custody in separate steps so one
   # failure never masks the other.
@@ -389,6 +413,7 @@ jobs:
         run: |
           fvm flutter test --no-pub \
             test/architecture/analysis_options_test.dart \
+            test/architecture/doc_references_test.dart \
             test/architecture/layer_boundaries_test.dart \
             test/architecture/legacy_ui_boundary_test.dart \
             test/architecture/pre_commit_sdk_test.dart
@@ -736,7 +761,7 @@ jobs:
   ci:
     name: All checks
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
+    needs: [classification, action-pins, readiness, docs-references, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
     runs-on: ubuntu-24.04
     steps:
       - name: Require the expected checks
@@ -745,6 +770,7 @@ jobs:
           RUN_APP_CHECKS: ${{ needs.classification.outputs.run_app_checks }}
           ACTION_PINS_RESULT: ${{ needs.action-pins.result }}
           READINESS_RESULT: ${{ needs.readiness.result }}
+          DOCS_REFERENCES_RESULT: ${{ needs.docs-references.result }}
           HOST_CHECKS_RESULT: ${{ needs.host-checks.result }}
           PREPARE_RESULT: ${{ needs.prepare-x64.result }}
           CHECKS_QUALITY_RESULT: ${{ needs.checks-quality.result }}
@@ -836,6 +862,10 @@ jobs:
               }
               ;;
             false)
+              [[ "$DOCS_REFERENCES_RESULT" == success ]] || {
+                echo "Documentation references result was ${DOCS_REFERENCES_RESULT}, expected success" >&2
+                exit 1
+              }
               [[ "$HOST_CHECKS_RESULT" == skipped && "$PREPARE_RESULT" == skipped && "$CHECKS_QUALITY_RESULT" == skipped && "$CHECKS_ARCHITECTURE_RESULT" == skipped && "$CHECKS_ATLAS_RESULT" == skipped && "$CHECKS_AOT_RESULT" == skipped && "$UNIT_TESTS_RESULT" == skipped && "$MULTI_VIEW_RESULT" == skipped && "$INTEGRATION_DESKTOP_RESULT" == skipped && "$INTEGRATION_REGTEST_RESULT" == skipped && "$INTEGRATION_PAYJOIN_RESULT" == skipped ]] || {
                 echo "Docs-only PR expected every application job to be skipped; got host=${HOST_CHECKS_RESULT}, prepare=${PREPARE_RESULT}, quality=${CHECKS_QUALITY_RESULT}, architecture=${CHECKS_ARCHITECTURE_RESULT}, atlas=${CHECKS_ATLAS_RESULT}, aot=${CHECKS_AOT_RESULT}, unit-tests=${UNIT_TESTS_RESULT}, unit-multiview=${MULTI_VIEW_RESULT}, integration-desktop=${INTEGRATION_DESKTOP_RESULT}, integration-regtest=${INTEGRATION_REGTEST_RESULT}, integration-payjoin=${INTEGRATION_PAYJOIN_RESULT}" >&2
                 exit 1

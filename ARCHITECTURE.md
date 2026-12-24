@@ -34,6 +34,8 @@ The codebase has **two coexisting patterns**, which is expected mid-migration:
 
 **Documentation-only PRs still produce the final `All checks` status.** The `CI` workflow ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) classifies changed files and aggregates the applicable checks for non-draft PRs. Ordinary documentation changes skip application preparation, application checks and integrations. Changes to `WORKSPACE.md` or `DEPENDENCIES.md` deliberately trigger application checks so CI validates the generated dependency inventories.
 
+Documentation-only PRs run the standalone **Documentation references** job after classification, action-pin and readiness checks. It validates local links, headings and make goals with the pinned Dart SDK, without Flutter setup, code generation or Rust builds. Application PRs run the same validator through [the architecture test](test/architecture/doc_references_test.dart); **Host checks** remains application-only.
+
 This split mapped almost 1:1 onto the melos target (see Monorepo Migration): `lib/core/<domain>` → `packages/<domain>` (shared data + domain, no UI), `lib/features/<feature>` → `features/<feature>` (presentation + ui). The migration was mostly a **relocation**, not a rewrite.
 
 ## 🚪 Entry points & code tour
