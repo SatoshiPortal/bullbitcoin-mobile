@@ -407,6 +407,7 @@ flowchart TD
   pkg_bb_mobile --> pkg_onboarding_pages
   pkg_bb_mobile --> pkg_overview_pages
   pkg_bb_mobile --> pkg_receive_pages
+  pkg_bb_mobile --> pkg_recoverbull_pages
   pkg_bb_mobile --> pkg_scanning_pages
   pkg_bb_mobile --> pkg_send_pages
   pkg_bb_mobile --> pkg_settings_pages

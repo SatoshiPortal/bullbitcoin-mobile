@@ -1,8 +1,7 @@
 /// Presentational pages and shared copy.
 library;
 
-export 'src/backup_metadata_intro_page.dart'
-    show BackupMetadataIntroData, BackupMetadataIntroPage;
+export 'src/backup_metadata_intro_page.dart' show BackupMetadataIntroPage;
 export 'src/backup_metadata_layout.dart'
     show
         BackupActions,
@@ -16,7 +15,7 @@ export 'src/backup_metadata_layout.dart'
         BackupSwitchRow;
 export 'src/backup_metadata_management_page.dart'
     show
-        BackupMetadataFactData,
         BackupMetadataManagementData,
         BackupMetadataManagementPage,
         BackupMetadataManagementState;
+export 'generated/l10n/backup_metadata_localizations.dart';

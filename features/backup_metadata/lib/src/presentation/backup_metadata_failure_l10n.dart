@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
+
 import '../domain/backup_metadata_failure.dart';
 
 extension BackupMetadataFailureL10n on BackupMetadataFailure {

@@ -1,7 +1,7 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:intl/intl.dart';
 
-import '../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
 
 String backupDestinationLabel(
   BackupMetadataLocalizations l10n,

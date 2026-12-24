@@ -1,9 +1,13 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/backups_localizations.dart';
+
+import 'backup_help_sheet.dart';
+
 /// One backup option of [BackupOptionsPage].
-final class BackupOptionData {
-  const BackupOptionData({
+final class _BackupOptionData {
+  const _BackupOptionData({
     required this.title,
     required this.description,
     required this.onTap,
@@ -25,47 +29,44 @@ final class BackupOptionData {
 
 /// The backup options screen as a pure page.
 ///
-/// The owning feature resolves the copy and the destinations: the
-/// encrypted vault and the physical backup each arrive as a
-/// [BackupOptionData], and [help] is the sheet opened by [helpLabel]. Nothing
-/// here reads a recovery flow or a bloc, so the same widget renders in the app
-/// and in the dev atlas.
+/// The feature and Atlas supply the destinations. Localized option and help
+/// copy come from the same catalog in both environments.
 class BackupOptionsPage extends StatelessWidget {
   const BackupOptionsPage({
     super.key,
-    required this.title,
-    required this.importanceWarning,
-    required this.encrypted,
-    required this.physical,
-    required this.helpLabel,
+    this.verify = false,
     required this.onBack,
-    this.help,
+    required this.onEncrypted,
+    required this.onPhysical,
   });
 
-  /// Top-bar title.
-  final String title;
-
-  /// The warning above the options, already translated.
-  final String importanceWarning;
-
-  /// The encrypted-vault option.
-  final BackupOptionData encrypted;
-
-  /// The physical-backup option.
-  final BackupOptionData physical;
-
-  /// Label of the link that explains how to choose.
-  final String helpLabel;
+  final bool verify;
+  final VoidCallback onEncrypted;
+  final VoidCallback onPhysical;
 
   /// Pops the route.
   final VoidCallback onBack;
 
-  /// Content of the help sheet; the link is hidden when this is null.
-  final Widget? help;
+  _BackupOptionData _encryptedOption(BackupsLocalizations loc) =>
+      _BackupOptionData(
+        title: loc.backupWalletEncryptedVaultTitle,
+        description: loc.backupWalletEncryptedVaultDescription,
+        tag: loc.backupWalletEncryptedVaultTag,
+        onTap: onEncrypted,
+      );
+
+  _BackupOptionData _physicalOption(BackupsLocalizations loc) =>
+      _BackupOptionData(
+        title: loc.backupWalletPhysicalBackupTitle,
+        description: loc.backupWalletPhysicalBackupDescription,
+        tag: loc.backupWalletPhysicalBackupTag,
+        onTap: onPhysical,
+      );
 
   @override
   Widget build(BuildContext context) {
-    final help = this.help;
+    final loc = BackupsLocalizations.of(context);
+    final title = verify ? loc.testBackupTitle : loc.backupWalletTitle;
     final colors = context.bull;
     return BullScaffold(
       appBar: PreferredSize(
@@ -78,28 +79,29 @@ class BackupOptionsPage extends StatelessWidget {
           children: [
             const Gap(BullSpacing.sm),
             BullText(
-              importanceWarning,
+              loc.backupWalletImportanceWarning,
               style: context.bullType.body.copyWith(color: colors.textMuted),
               maxLines: 5,
             ),
             const Gap(BullSpacing.lg),
             BullListGroup(
               children: [
-                _OptionListRow(option: encrypted),
-                _OptionListRow(option: physical),
+                _OptionListRow(option: _encryptedOption(loc)),
+                _OptionListRow(option: _physicalOption(loc)),
               ],
             ),
             const Gap(BullSpacing.md),
-            if (help != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BullTextLink(
-                  text: helpLabel,
-                  bold: true,
-                  onTap: () =>
-                      BullBottomSheet.show(context: context, child: help),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BullTextLink(
+                text: loc.backupWalletHowToDecide,
+                bold: true,
+                onTap: () => BullBottomSheet.show(
+                  context: context,
+                  child: const BackupHelpSheet(),
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -110,7 +112,7 @@ class BackupOptionsPage extends StatelessWidget {
 class _OptionListRow extends StatelessWidget {
   const _OptionListRow({required this.option});
 
-  final BackupOptionData option;
+  final _BackupOptionData option;
 
   @override
   Widget build(BuildContext context) {

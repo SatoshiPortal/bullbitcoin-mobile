@@ -1,6 +1,11 @@
 import 'package:access_pages/access_pages.dart' show AccessLocalizations;
 import 'package:address_view_pages/address_view_pages.dart'
     show AddressViewLocalizations;
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show AllSeedViewLocalizations;
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataLocalizations;
+import 'package:backups_pages/backups_pages.dart' show BackupsLocalizations;
 import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show BitcoinPriceLocalizations;
@@ -12,6 +17,8 @@ import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:label_editor_pages/label_editor_pages.dart'
     show LabelEditorLocalizations;
 import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullLocalizations;
 import 'package:scanning_pages/scanning_pages.dart' show ScanningLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
 import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
@@ -228,6 +235,9 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             ReceiveLocalizations.delegate,
             AccessLocalizations.delegate,
             AddressViewLocalizations.delegate,
+            AllSeedViewLocalizations.delegate,
+            BackupMetadataLocalizations.delegate,
+            BackupsLocalizations.delegate,
             Bip85Localizations.delegate,
             BitcoinPriceLocalizations.delegate,
             BtcMapLocalizations.delegate,
@@ -237,6 +247,7 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
             FeesLocalizations.delegate,
             LabelEditorLocalizations.delegate,
             OverviewLocalizations.delegate,
+            RecoverBullLocalizations.delegate,
             ScanningLocalizations.delegate,
             SendLocalizations.delegate,
             SilentLocalizations.delegate,

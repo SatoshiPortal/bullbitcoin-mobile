@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/l10n/all_seed_view_localizations.dart';
+
 /// The locked-down presentation shell. Any revealed content and its privacy
 /// lifecycle are owned by the app and are not part of the preview.
 class SeedViewerPage extends StatelessWidget {
@@ -20,25 +22,32 @@ class SeedViewerPage extends StatelessWidget {
     confirmLabel: confirmLabel,
   );
 
+  static Future<bool> showRevealWarning(BuildContext context) {
+    final copy = AllSeedViewLocalizations.of(context);
+    return showConfirmSheet(
+      context: context,
+      title: copy.allSeedViewSecurityWarningTitle,
+      message: copy.allSeedViewSecurityWarningMessage,
+      cancelLabel: copy.cancel,
+      confirmLabel: copy.allSeedViewIUnderstandButton,
+    );
+  }
+
   const SeedViewerPage({
     super.key,
-    required this.title,
-    this.loadingMessage,
+    this.loading = false,
     this.fetchError,
-    this.emptyMessage,
-    this.unreadable = false,
-    this.revealLabel,
+    this.empty = false,
+    this.unreadableEntries = 0,
     this.onReveal,
     this.onBack,
     this.revealedContent,
   });
 
-  final String title;
-  final String? loadingMessage;
+  final bool loading;
   final String? fetchError;
-  final String? emptyMessage;
-  final bool unreadable;
-  final String? revealLabel;
+  final bool empty;
+  final int unreadableEntries;
   final VoidCallback? onReveal;
   final VoidCallback? onBack;
   final Widget? revealedContent;
@@ -48,13 +57,17 @@ class SeedViewerPage extends StatelessWidget {
     appBar: AppBar(
       forceMaterialTransparency: true,
       automaticallyImplyLeading: false,
-      flexibleSpace: BullTopBar(onBack: onBack, title: title),
+      flexibleSpace: BullTopBar(
+        onBack: onBack,
+        title: AllSeedViewLocalizations.of(context).allSeedViewTitle,
+      ),
     ),
     body: _body(context),
   );
 
   Widget _body(BuildContext context) {
-    if (loadingMessage case final message?) {
+    final copy = AllSeedViewLocalizations.of(context);
+    if (loading) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -69,7 +82,7 @@ class SeedViewerPage extends StatelessWidget {
                     const BullMnemonicWordsShimmer(),
                     const Gap(BullSpacing.md),
                     BullText(
-                      message,
+                      copy.allSeedViewLoadingMessage,
                       style: context.bullType.body,
                       color: context.bull.onSurface.withValues(alpha: 0.7),
                       textAlign: .center,
@@ -91,7 +104,11 @@ class SeedViewerPage extends StatelessWidget {
         ),
       );
     }
-    if (emptyMessage case final message?) {
+    if (empty) {
+      final unreadable = unreadableEntries > 0;
+      final message = unreadable
+          ? copy.allSeedViewUnreadableEntries(unreadableEntries)
+          : copy.allSeedViewNoSeedsFound;
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -118,7 +135,7 @@ class SeedViewerPage extends StatelessWidget {
               ),
             ),
           ),
-          if (revealLabel case final label?)
+          if (onReveal != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 BullSpacing.page,
@@ -127,7 +144,7 @@ class SeedViewerPage extends StatelessWidget {
                 BullSpacing.lg,
               ),
               child: BullButton.primary(
-                label: label,
+                label: copy.allSeedViewShowSeedsButton,
                 uppercase: true,
                 onPressed: onReveal,
               ),

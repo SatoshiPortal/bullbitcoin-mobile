@@ -52,7 +52,7 @@ catalogues:
     path: features/bitcoin_price/pages
     description: live Bitcoin quotes and fiat display
   all_seed_view:
-    path: features/all_seed_view
+    path: features/all_seed_view/pages
     description: authenticated recovery phrase viewer
   receive:
     path: features/receive/pages

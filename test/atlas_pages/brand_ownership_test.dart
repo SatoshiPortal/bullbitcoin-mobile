@@ -2,7 +2,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBrandAssets, BullSuccessAnimation;
 import 'package:backups_pages/backups_pages.dart'
-    show BackupOptionData, BackupOptionsPage;
+    show BackupsLocalizations, BackupOptionsPage;
 import 'package:onboarding_pages/onboarding_pages.dart'
     show OnboardingSplashPage;
 import 'package:overview_pages/overview_pages.dart' show WalletHomeAppBar;
@@ -32,7 +32,11 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
-          MaterialApp(theme: AppTheme.themeData(theme), home: build()),
+          MaterialApp(
+            localizationsDelegates: const [BackupsLocalizations.delegate],
+            theme: AppTheme.themeData(theme),
+            home: build(),
+          ),
         );
         for (final asset in renderedAssets) {
           final images = tester.widgetList<Image>(find.byType(Image));
@@ -93,18 +97,7 @@ Widget _wallet() => const Scaffold(
 );
 
 Widget _backup() => const BackupOptionsPage(
-  title: 'Backup',
-  importanceWarning: 'Make a backup of your wallet.',
-  encrypted: BackupOptionData(
-    title: 'Encrypted',
-    description: 'Store an encrypted backup.',
-    onTap: _noop,
-  ),
-  physical: BackupOptionData(
-    title: 'Physical',
-    description: 'Write down the words.',
-    onTap: _noop,
-  ),
-  helpLabel: 'Help',
+  onEncrypted: _noop,
+  onPhysical: _noop,
   onBack: _noop,
 );

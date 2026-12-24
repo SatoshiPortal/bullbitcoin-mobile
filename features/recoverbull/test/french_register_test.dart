@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('the French strings address the reader with tu, never vous', () {
     final arb = jsonDecode(
-      File('lib/l10n/recoverbull_fr.arb').readAsStringSync(),
+      File('pages/lib/l10n/recoverbull_fr.arb').readAsStringSync(),
     ) as Map<String, Object?>;
     final formal = RegExp(
       r'\b(vous|votre|vos|veuillez)\b|-vous\b',

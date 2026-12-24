@@ -1,7 +1,9 @@
 /// Presentation API for the host router and its adapters.
 library;
 
-export 'generated/l10n/backup_metadata_localizations.dart';
+export 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataLocalizations, lookupBackupMetadataLocalizations;
+
 export 'src/backup_metadata_localizations_delegate.dart';
 export 'src/backup_metadata_feature.dart'
     show FolderCopyPreviewOutcome, chooseAnotherFolderCopy;

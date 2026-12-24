@@ -64,9 +64,7 @@ class VerifyMnemonicView extends StatelessWidget {
         return PhysicalBackupPage(
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(kToolbarHeight),
-            child: AppBarWidget(
-              title: context.loc.testBackupWalletTitle(walletName),
-            ),
+            child: AppBarWidget(walletName: walletName),
           ),
           body: switch (wallet) {
             null => switch (state.failure) {

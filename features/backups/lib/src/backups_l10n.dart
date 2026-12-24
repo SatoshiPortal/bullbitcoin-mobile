@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/backups_localizations.dart';
+import 'package:backups_pages/backups_pages.dart';
+
 import 'domain/backup_wallet.dart';
 
 extension BackupsL10n on BuildContext {

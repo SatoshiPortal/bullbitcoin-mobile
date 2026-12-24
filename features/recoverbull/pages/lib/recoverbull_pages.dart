@@ -3,6 +3,7 @@ library;
 
 export 'src/recoverbull_settings_page.dart'
     show
-        RecoverBullSettingsCopy,
         RecoverBullSettingsData,
-        RecoverBullSettingsPage;
+        RecoverBullSettingsPage,
+        RecoverBullUnknownMonitoringNotice;
+export 'generated/l10n/recoverbull_localizations.dart';

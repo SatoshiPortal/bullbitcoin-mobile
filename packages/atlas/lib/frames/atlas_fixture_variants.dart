@@ -20,6 +20,10 @@ abstract final class AtlasFixtureVariants {
       'incorrect': 'Incorrect PIN',
       'cooldown': 'Cooldown',
     },
+    'backup-recoverbull': {
+      'monitoring-on': 'Monitoring on',
+      'monitoring-off': 'Monitoring off',
+    },
     'import-home': {
       'with-hardware': 'With hardware',
       'no-hardware': 'Without hardware',

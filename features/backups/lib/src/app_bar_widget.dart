@@ -1,4 +1,5 @@
 import 'package:backups/src/backups_l10n.dart';
+import 'package:backups_pages/backups_pages.dart' show PhysicalBackupBar;
 import 'package:backups/src/domain/backup_wallet.dart';
 import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -15,9 +16,9 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:go_router/go_router.dart';
 
 class AppBarWidget extends StatelessWidget {
-  const AppBarWidget({super.key, required this.title});
+  const AppBarWidget({super.key, required this.walletName});
 
-  final String title;
+  final String walletName;
 
   @override
   PreferredSizeWidget build(BuildContext context) {
@@ -27,35 +28,31 @@ class AppBarWidget extends StatelessWidget {
         .state
         .selectedWallet;
 
-    return AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () => context.pop(),
-      ),
-      title: Text(title),
-      actions: [
-        if (wallets.length > 1)
-          IconButton(
-            icon: const Icon(CupertinoIcons.chevron_down),
-            onPressed: () async {
-              final bloc = context.read<TestWalletBackupBloc>();
-              final selectedId = selectedWallet?.id;
-              final selectedIndex = wallets.indexWhere(
-                (w) => w.id == selectedId,
-              );
+    return PhysicalBackupBar(
+      onBack: () => context.pop(),
+      walletName: walletName,
+      walletPicker: wallets.length > 1
+          ? IconButton(
+              icon: const Icon(CupertinoIcons.chevron_down),
+              onPressed: () async {
+                final bloc = context.read<TestWalletBackupBloc>();
+                final selectedId = selectedWallet?.id;
+                final selectedIndex = wallets.indexWhere(
+                  (w) => w.id == selectedId,
+                );
 
-              final selection = await _showWalletPicker(
-                context: context,
-                wallets: wallets,
-                initialIndex: selectedIndex,
-              );
+                final selection = await _showWalletPicker(
+                  context: context,
+                  wallets: wallets,
+                  initialIndex: selectedIndex,
+                );
 
-              if (selection != null && !bloc.isClosed) {
-                bloc.add(WalletSelected(wallet: selection));
-              }
-            },
-          ),
-      ],
+                if (selection != null && !bloc.isClosed) {
+                  bloc.add(WalletSelected(wallet: selection));
+                }
+              },
+            )
+          : null,
     );
   }
 }

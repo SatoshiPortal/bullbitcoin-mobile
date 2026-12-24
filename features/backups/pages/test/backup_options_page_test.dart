@@ -1,15 +1,17 @@
 import 'package:backups_pages/backups_pages.dart'
-    show BackupHelpCopy, BackupHelpSheet, BackupOptionData, BackupOptionsPage;
+    show BackupsLocalizations, BackupOptionsPage, lookupBackupsLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  final copy = lookupBackupsLocalizations(const Locale('en'));
   Widget app(Widget page) => MaterialApp(
     theme: ThemeData(
       extensions: testBullExtensions,
       textTheme: testBullTypography.toTextTheme(),
     ),
+    localizationsDelegates: [BackupsLocalizations.delegate],
     home: page,
   );
 
@@ -17,24 +19,12 @@ void main() {
     void Function()? onEncrypted,
     void Function()? onPhysical,
     void Function()? onBack,
-    Widget? help,
+    bool verify = false,
   }) => BackupOptionsPage(
-    title: 'Backup your wallet',
-    importanceWarning: 'Without a backup you lose your funds.',
-    encrypted: BackupOptionData(
-      title: 'Encrypted vault',
-      description: 'Stored off the device, for when this phone is gone.',
-      tag: 'Recommended',
-      onTap: onEncrypted ?? () {},
-    ),
-    physical: BackupOptionData(
-      title: 'Physical backup',
-      description: 'Words on paper, for when the vault is unreachable.',
-      onTap: onPhysical ?? () {},
-    ),
-    helpLabel: 'How to decide',
+    verify: verify,
+    onEncrypted: onEncrypted ?? () {},
+    onPhysical: onPhysical ?? () {},
     onBack: onBack ?? () {},
-    help: help,
   );
 
   testWidgets('each option reports its own tap and the bar pops', (
@@ -60,45 +50,30 @@ void main() {
     expect(backs, 1);
   });
 
-  testWidgets('the help link opens the sheet it was given', (tester) async {
-    await tester.pumpWidget(
-      app(
-        page(
-          help: const BackupHelpSheet(
-            copy: BackupHelpCopy(
-              title: 'How to decide',
-              closeLabel: 'Close',
-              losePhysical: 'Without the paper, the vault alone must work.',
-              encryptedVault: 'The vault needs your password and a server.',
-              physicalRecommendation: 'Paper: ',
-              physicalRecommendationText: 'keeps working offline.',
-              encryptedRecommendation: 'Vault: ',
-              encryptedRecommendationText: 'survives a lost phone.',
-              moreInfo: 'Read the documentation for the full list.',
-            ),
-          ),
-        ),
-      ),
-    );
+  testWidgets('the help link opens the localized help sheet', (tester) async {
+    await tester.pumpWidget(app(page()));
 
-    await tester.tap(find.text('How to decide'));
+    await tester.tap(find.text(copy.backupWalletHowToDecide));
     await tester.pumpAndSettle();
     expect(
-      find.text('Without the paper, the vault alone must work.'),
+      find.text(copy.backupWalletHowToDecideBackupLosePhysical),
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip(copy.closeDialogButton));
     await tester.pumpAndSettle();
     expect(
-      find.text('Without the paper, the vault alone must work.'),
+      find.text(copy.backupWalletHowToDecideBackupLosePhysical),
       findsNothing,
     );
   });
 
-  testWidgets('the help link is hidden without a sheet', (tester) async {
-    await tester.pumpWidget(app(page()));
-    expect(find.text('How to decide'), findsNothing);
+  testWidgets('the verify route uses its localized title and keeps help', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(page(verify: true)));
+    expect(find.text(copy.testBackupTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(copy.backupWalletHowToDecide), findsOneWidget);
   });
 
   // AGENTS.md "Accessibility": a card is one named button, not a title plus a
@@ -109,21 +84,21 @@ void main() {
 
     for (final (title, description, tag) in [
       (
-        'Encrypted vault',
-        'Stored off the device, for when this phone is gone.',
-        'Recommended',
+        copy.backupWalletEncryptedVaultTitle,
+        copy.backupWalletEncryptedVaultDescription,
+        copy.backupWalletEncryptedVaultTag,
       ),
       (
-        'Physical backup',
-        'Words on paper, for when the vault is unreachable.',
-        null,
+        copy.backupWalletPhysicalBackupTitle,
+        copy.backupWalletPhysicalBackupDescription,
+        copy.backupWalletPhysicalBackupTag,
       ),
     ]) {
       final buttons = find.bySemanticsLabel(RegExp(title));
       expect(buttons, findsOneWidget, reason: '$title names one node');
       final node = tester.getSemantics(buttons);
       final data = node.getSemanticsData();
-      expect(data.label, [title, description, ?tag].join('\n'));
+      expect(data.label, [title, description, tag].join('\n'));
       expect(data.tooltip, isEmpty);
       expect(node, isSemantics(isButton: true, hasTapAction: true));
     }

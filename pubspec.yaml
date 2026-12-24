@@ -132,6 +132,7 @@ dependencies:
   wallet_import_pages: any
   send:
   all_seed_view:
+  all_seed_view_pages: any
   bip85:
   access:
   startup:
@@ -226,12 +227,12 @@ dependencies:
   transactions:
 
 dev_dependencies:
-  all_seed_view_pages: any
   backups_pages: any
   btc_map_pages: any
   logs_pages: any
   network_pages: any
   onboarding_pages: any
+  recoverbull_pages: any
   settings_pages: any
   shortcuts_pages: any
   physical_backup_verification:

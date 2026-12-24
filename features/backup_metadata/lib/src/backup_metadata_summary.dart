@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:primitives/primitives.dart';
 
-import '../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
+
 import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_summary.dart';
 import 'backup_metadata_format.dart';
