@@ -5,13 +5,16 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'workspace_sources.dart';
+
 /// A workspace member's production library. The shell's own files directly
 /// under `lib/` compose members and may import the shell, so they are not
 /// subjects here; the legacy `lib/features` member home still is, whenever it
 /// exists.
 bool _isMemberLibrary(String path) =>
     path.startsWith('lib/features/') ||
-    RegExp(r'^(features|packages)/[^/]+/lib/').hasMatch(path);
+    RegExp(r'^(?:features/[^/]+/(?:pages/)?|packages/[^/]+/)lib/')
+        .hasMatch(path);
 
 void main() {
   test('the Send workspace member does not import the app shell', () {
@@ -72,15 +75,7 @@ void main() {
         }
         final unit = parseString(content: file.readAsStringSync()).unit;
         for (final directive in unit.directives) {
-          final uris = <String?>[
-            if (directive is UriBasedDirective) directive.uri.stringValue,
-            if (directive is ImportDirective)
-              ...directive.configurations.map((c) => c.uri.stringValue),
-            if (directive is ExportDirective)
-              ...directive.configurations.map((c) => c.uri.stringValue),
-            if (directive is PartOfDirective) directive.uri?.stringValue,
-          ];
-          for (final uri in uris.whereType<String>()) {
+          for (final uri in directiveUris(directive)) {
             final String target;
             if (uri.startsWith('package:bb_mobile/')) {
               if (path.startsWith('packages/') ||

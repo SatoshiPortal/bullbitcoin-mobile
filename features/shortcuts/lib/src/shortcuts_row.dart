@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show WalletShortcutsCard, WalletShortcutsMoreSheet;
 
 import '../public/shortcuts.dart';
 import 'shortcut_presentation.dart';
@@ -90,7 +91,6 @@ class _ShortcutsRowState extends State<ShortcutsRow> {
             onPressed: () => widget.onAction(action),
           ),
       ],
-      moreLabel: l10n.more,
       showMore: layout.more.isNotEmpty,
       loading: loading,
       moreBadgeCount: layout.more.contains(Shortcut.support)
@@ -169,13 +169,9 @@ class _MoreSheet extends StatelessWidget {
       void edit() => Navigator.pop(context, const _MoreChoice.edit());
       final prompt = exchangePrompt;
       return WalletShortcutsMoreSheet(
-        title: l10n.more,
-        editLabel: l10n.edit,
-        closeLabel: l10n.close,
         onEdit: edit,
         onClose: () => Navigator.pop(context),
         captions: [for (final action in actions) action.caption(l10n)],
-        badgeLabel: l10n.newCount,
         actions: [
           for (final action in actions)
             (

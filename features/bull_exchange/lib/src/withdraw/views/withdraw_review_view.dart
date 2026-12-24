@@ -3,9 +3,8 @@ import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart'
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/withdraw/presentation/withdraw_flow.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountHero, BullDetailsTableItem, BullStackAction;
-import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeWithdrawalReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,44 +77,24 @@ class WithdrawReviewView extends StatelessWidget {
     final amount = FormatAmount.fiat(order.payoutAmount, order.payoutCurrency);
     // Prototype `ex-withdraw-review`: the amount to the bank, the account
     // and the action naming the amount.
-    return ExchangeReviewPage(
-      title: context.loc.exchangeWithdrawTitle,
+    return ExchangeWithdrawalReviewPage(
       // The review is the only page of its state: Back is the flow's.
       onBack: () => onEvent(const WithdrawBackPressed()),
       busy: busy,
-      hero: BullAmountHero(
-        amount: amount,
-        unit: null,
-        fiat: context.loc.exchangeWithdrawToBank,
-      ),
-      rows: [
-        BullDetailsTableItem(
-          label: account.label,
-          displayValue: account.value,
-          mutedLabel: true,
-        ),
-        BullDetailsTableItem(
-          label: context.loc.withdrawConfirmRecipientName,
-          displayValue: onRail.displayName ?? '-',
-          mutedLabel: true,
-        ),
-        BullDetailsTableItem(
-          label: context.loc.exchangeSellFrom,
-          displayValue: context.loc.exchangeBalanceOf(order.payoutCurrency),
-          mutedLabel: true,
-        ),
-      ],
+      amount: amount,
+      currency: order.payoutCurrency,
+      accountLabel: account.label,
+      account: account.value,
+      recipient: onRail.displayName ?? '-',
       below: [
         if (notice != null) ExchangeProgressNotice(notice),
         if (problem != null) ExchangeAmountProblem(problem),
       ],
-      action: BullStackAction(
-        label: switch (confirm) {
-          ConfirmUnverified() || ConfirmVerifying() => label,
-          _ => context.loc.exchangeWithdrawAmount(amount),
-        },
-        onPressed: busy ? null : () => onEvent(const WithdrawConfirmPressed()),
-      ),
+      confirmLabel: switch (confirm) {
+        ConfirmUnverified() || ConfirmVerifying() => label,
+        _ => null,
+      },
+      onConfirm: busy ? null : () => onEvent(const WithdrawConfirmPressed()),
     );
   }
 }

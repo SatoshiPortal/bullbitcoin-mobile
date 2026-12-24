@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart' show BroadcastSignedTxIssue;
+import 'package:send_pages/send_pages.dart' show BroadcastSignedTxIssue;
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 
 /// User-facing, localized message for each [BroadcastSignedTxFailure]. The

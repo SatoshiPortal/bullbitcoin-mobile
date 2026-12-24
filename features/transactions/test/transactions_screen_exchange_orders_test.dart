@@ -1,3 +1,4 @@
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
-import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/src/views/transactions_view.dart';
 import 'package:transactions/testing.dart';
 
@@ -53,6 +53,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: [
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...TransactionsLocalizations.localizationsDelegates,
         ],

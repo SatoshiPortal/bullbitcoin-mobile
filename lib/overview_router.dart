@@ -2,7 +2,8 @@ import 'package:backups/backups.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkHomeCard;
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, WalletLiquidDisclosure;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:coins/coins.dart';
@@ -61,7 +62,6 @@ abstract final class OverviewRouter {
                   required bool isLoading,
                   required bool? hideAmounts,
                 }) => overviewHomeHeader(
-                  context,
                   actions: WalletShortcuts(
                     shortcuts: shortcuts(),
                     onAction: onShortcut,
@@ -310,10 +310,6 @@ WalletPickerCopy _pickerCopy(BuildContext context) => (
 );
 
 HomeWarningsCopy _warningsCopy(BuildContext context) => (
-  bitcoinDown: context.loc.walletWarningElectrumBitcoinDown,
-  liquidDown: context.loc.walletWarningElectrumLiquidDown,
-  bothDown: context.loc.walletWarningElectrumBothDown,
-  electrumAction: context.loc.walletWarningElectrumAction,
   tor: (
     title: context.loc.torSettingsExternalProxyUnavailable,
     description: context.loc.torSettingsExternalProxyUnavailableDescription,
@@ -323,7 +319,6 @@ HomeWarningsCopy _warningsCopy(BuildContext context) => (
     description: context.loc.walletWarningSwapServerAction,
   ),
   balancesMayBeStale: context.loc.walletBalancesMayBeStale,
-  loadFailed: context.loc.walletLoadFailed,
   cannotDeleteDefaultWallet: context.loc.walletDeletionErrorDefaultWallet,
   cannotDeleteWithOngoingSwaps: context.loc.walletDeletionErrorOngoingSwaps,
   walletNotFound: context.loc.walletDeletionErrorWalletNotFound,

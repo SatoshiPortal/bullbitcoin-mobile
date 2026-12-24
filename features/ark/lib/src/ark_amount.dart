@@ -1,26 +1,17 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart'
-    show ArkDetailsAmountHero, ArkFiatEquivalent;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
 import 'domain/ark_fee_breakdown.dart';
-import 'presentation/ark_l10n.dart';
 
 /// Locale-aware satoshi text, preserving the integer without floating conversion.
 String formatArkSats(BuildContext context, Sats amount) =>
     context.loc.walletBalance(formatArkSatsMagnitude(context, amount));
 
-String formatArkSatsMagnitude(BuildContext context, Sats amount) {
-  final separator = NumberFormat.decimalPattern(
-    Localizations.localeOf(context).toString(),
-  ).symbols.GROUP_SEP;
-  return amount.value.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => separator,
-  );
-}
+String formatArkSatsMagnitude(BuildContext context, Sats amount) =>
+    arkSatsMagnitude(context, amount.value);
 
 bool arkAmountsVisible(BuildContext context) {
   final preferences = BullAmountScope.maybeOf(context)?.snapshot;
@@ -107,37 +98,24 @@ Future<void> showArkDetailsFees(
   );
 }
 
-/// A display equivalent from the host's network-scoped price observation.
-/// [amount] in the observed fiat currency, or null while the price is
-/// unknown, amounts are hidden, or the value cannot be computed.
+/// The fiat equivalent from the host's network-scoped price observation, as
+/// the raw value and currency the pages format.
+/// Null while the price is unknown, amounts are hidden, or the value cannot be
+/// computed.
+ArkFiat? arkFiat(BuildContext context, Sats amount, BitcoinPrice? price) {
+  if (price == null || !arkAmountsVisible(context)) return null;
+  final value = price.fiatValueOf(amount.value);
+  if (!value.isFinite) return null;
+  return ArkFiat(value: value, currencyCode: price.currency.code);
+}
+
+/// [arkFiat] formatted for a view that still builds its own text.
 String? arkFiatText(
   BuildContext context,
   Sats amount,
   BitcoinPrice? price, {
   bool approximate = false,
-}) {
-  final quote = arkFiatQuote(context, amount, price);
-  if (quote == null) return null;
-  final fiat = context.loc.fiatAmount(quote.amount, quote.currencyCode);
-  return approximate ? context.loc.walletApproximateAmount(fiat) : fiat;
-}
-
-({String amount, String currencyCode})? arkFiatQuote(
-  BuildContext context,
-  Sats amount,
-  BitcoinPrice? price,
-) {
-  if (price == null || !arkAmountsVisible(context)) return null;
-  final value = price.fiatValueOf(amount.value);
-  if (!value.isFinite) return null;
-  return (
-    amount: NumberFormat(
-      '#,##0.00',
-      Localizations.localeOf(context).toString(),
-    ).format(value),
-    currencyCode: price.currency.code,
-  );
-}
+}) => arkFiat(context, amount, price)?.text(context, approximate: approximate);
 
 /// The signed hero of a Detail view; no number is rendered for an unknown leg.
 class ArkDetailsAmount extends StatelessWidget {
@@ -164,7 +142,7 @@ class ArkDetailsAmount extends StatelessWidget {
           : context.loc.hiddenAmount,
       unit: BitcoinUnit.sats.code.toUpperCase(),
       sign: visible ? sign : BullAmountSign.none,
-      fiat: arkFiatText(context, amount, price),
+      fiat: arkFiat(context, amount, price),
       status: qualifier,
     );
   }
@@ -192,8 +170,13 @@ class ArkFiatAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = arkFiatText(context, amount, price, approximate: approximate);
-    if (text == null) return const SizedBox.shrink();
-    return ArkFiatEquivalent(value: text, color: color, chip: chip);
+    final fiat = arkFiat(context, amount, price);
+    if (fiat == null) return const SizedBox.shrink();
+    return ArkFiatEquivalent(
+      value: fiat,
+      approximate: approximate,
+      color: color,
+      chip: chip,
+    );
   }
 }

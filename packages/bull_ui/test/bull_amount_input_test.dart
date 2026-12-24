@@ -9,6 +9,58 @@ import 'package:primitives/primitives.dart';
 void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
 
+  testWidgets('the hero currency link is a 48 dp tap target', (tester) async {
+    final canonical = TextEditingController(text: '25000');
+    addTearDown(canonical.dispose);
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullAmountInput(
+          canonicalUnit: BitcoinUnit.sats,
+          amountController: canonical,
+          hero: true,
+          defaultCurrencyCode: 'CAD',
+          currencies: [
+            BullAmountCurrency(
+              code: 'CAD',
+              decimals: 2,
+              price: 125000,
+              priceAt: quotedAt,
+            ),
+            const BullAmountCurrency(code: 'EUR', decimals: 2),
+          ],
+        ),
+      ),
+    );
+
+    final currency = find.bySemanticsLabel('Currency: Bitcoin');
+    final target = tester.getSemantics(currency);
+    expect(
+      target,
+      isSemantics(
+        label: 'Currency: Bitcoin',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // Tap inside the target but outside the visible currency label.
+    await tester.tapAt(
+      tester.getRect(currency).centerLeft + const Offset(1, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No price available'), findsOneWidget);
+    await tester.tap(find.text('EUR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter amount in'), findsOneWidget);
+    expect(canonical.text, '25000');
+    await tester.tap(find.text('CAD').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Currency: CAD'), findsOneWidget);
+    expect(canonical.text, '25000');
+  });
+
   testWidgets('typing across the centering threshold keeps the text client', (
     tester,
   ) async {

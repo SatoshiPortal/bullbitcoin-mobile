@@ -16,7 +16,8 @@ import 'package:secrets/metadata_backup.dart'
 import 'package:secrets/secrets.dart' show Secrets;
 import 'package:secrets/storage.dart' show SecretsInventory;
 
-import '../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
+
 import 'backup_metadata_locator.dart';
 import 'data/backup_folder_grant_store.dart';
 import 'data/backup_metadata_store.dart';

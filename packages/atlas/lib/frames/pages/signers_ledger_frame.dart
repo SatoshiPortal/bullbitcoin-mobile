@@ -1,8 +1,10 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
+import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/signers_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:signers_pages/signers_pages.dart';
 
 class SignersLedgerFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -11,122 +13,46 @@ class SignersLedgerFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final action = switch (entry.id) {
-      'signers-ledger-import' => SignerFixtureAction.importWallet,
-      'signers-ledger-sign' => SignerFixtureAction.sign,
-      'signers-ledger-verify' => SignerFixtureAction.verify,
+    final operation = switch (entry.id) {
+      'signers-ledger-import' => LedgerOperation.importWallet,
+      'signers-ledger-sign' => LedgerOperation.signTransaction,
+      'signers-ledger-verify' => LedgerOperation.verifyAddress,
       _ => throw StateError('Not a Ledger fixture: ${entry.id}'),
     };
     return AtlasNavigableFrame(
       entry: entry,
-      builder: (_) => SignerFixture(
-        phases: const [
-          SignerFixturePhase.initial,
-          SignerFixturePhase.scanning,
-          SignerFixturePhase.connecting,
-          SignerFixturePhase.processing,
-          SignerFixturePhase.success,
-          SignerFixturePhase.error,
-        ],
-        walletTypes: const [
-          ...signerWalletTypes,
-          (
-            value: 'bip44',
-            title: 'Legacy (BIP44)',
-            subtitle: 'P2PKH - Older format',
-          ),
-        ],
-        builder: (_, fixture) => _page(action, fixture),
-      ),
-    );
-  }
-
-  Widget _page(SignerFixtureAction action, SignerFixtureState fixture) {
-    final title = switch (action) {
-      SignerFixtureAction.importWallet => 'Import Ledger Wallet',
-      SignerFixtureAction.sign => 'Sign Transaction',
-      SignerFixtureAction.verify => 'Verify Address on Ledger',
-    };
-    final (headline, detail) = switch (fixture.phase) {
-      SignerFixturePhase.initial => (
-        'Connect Your Ledger Device',
-        'Make sure your Ledger is unlocked with the Bitcoin app opened and Bluetooth enabled.',
-      ),
-      SignerFixturePhase.scanning => (
-        'Scanning for Devices',
-        'Looking for Ledger devices nearby…',
-      ),
-      SignerFixturePhase.connecting => (
-        'Connecting to Nano X',
-        'Establishing secure connection…',
-      ),
-      SignerFixturePhase.processing => switch (action) {
-        SignerFixtureAction.importWallet => (
-          'Importing Wallet',
-          'Setting up your watch-only wallet…',
-        ),
-        SignerFixtureAction.sign => (
-          'Signing Transaction',
-          'Please confirm the transaction on your Ledger device…',
-        ),
-        SignerFixtureAction.verify => (
-          'Showing address on Ledger…',
-          'Please confirm the address on your Ledger device.',
-        ),
+      builder: (context) {
+        final variant = AtlasFixtureVariants.of(context, entry.id);
+        final fixture = ledgerFixtures[variant];
+        if (fixture == null) {
+          throw StateError('Unknown Ledger variant: $variant');
+        }
+        void show(String value) =>
+            AtlasFixtureVariants.select(context, entry.id, value);
+        return LedgerActionPage(
+          operation: operation,
+          stage: fixture.stage,
+          problem: fixture.problem,
+          transport: LedgerTransport.androidBluetoothOrUsb,
+          deviceName: fixture.stage == LedgerStage.connecting
+              ? signerFixtureLedgerName
+              : null,
+          address:
+              operation == LedgerOperation.verifyAddress &&
+                  fixture.stage == LedgerStage.processing
+              ? signerFixtureAddress
+              : null,
+          scriptType: fixture.scriptType,
+          onScriptTypeSelected: (type) =>
+              show(signerScriptTypeVariants[type] ?? 'initial'),
+          onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
+          onStart: () => show('scanning'),
+          onRetry: () => show('initial'),
+          // The atlas has no system Settings, so Manage Permissions only
+          // simulates the user's return: it resets to the initial variant.
+          onOpenSettings: () => show('initial'),
+        );
       },
-      SignerFixturePhase.success => switch (action) {
-        SignerFixtureAction.importWallet => (
-          'Wallet Imported Successfully',
-          'Your Ledger wallet has been imported successfully.',
-        ),
-        SignerFixtureAction.sign => (
-          'Transaction Signed Successfully',
-          'Your transaction has been signed successfully.',
-        ),
-        SignerFixtureAction.verify => (
-          'Verifying address on Ledger…',
-          'The address has been verified on your Ledger device.',
-        ),
-      },
-      SignerFixturePhase.error => (
-        '$title Failed',
-        'No Ledger devices found. Make sure your device is powered on and has Bluetooth enabled.',
-      ),
-      _ => throw StateError('Not a Ledger phase: ${fixture.phase}'),
-    };
-    return LedgerActionPage(
-      copy: SignerActionCopy(
-        title: title,
-        headline: 'Connect Your Ledger Device',
-        detail: 'Make sure your Ledger is unlocked with the Bitcoin app opened and Bluetooth enabled.',
-      ),
-      status: fixture.initial ? null : (title: headline, detail: detail),
-      stage: switch (fixture.phase) {
-        SignerFixturePhase.initial => SignerActionStage.idle,
-        SignerFixturePhase.success => SignerActionStage.success,
-        SignerFixturePhase.error => SignerActionStage.failure,
-        _ => SignerActionStage.busy,
-      },
-      address:
-          action == SignerFixtureAction.verify &&
-              fixture.phase == SignerFixturePhase.processing
-          ? (label: 'Address to verify:', value: signerFixtureAddress)
-          : null,
-      walletType: action == SignerFixtureAction.importWallet && fixture.initial
-          ? fixture.walletType
-          : null,
-      primary: fixture.primary(action),
-      help: fixture.help(
-        title: 'Ledger Troubleshooting',
-        subtitle: 'First, make sure your Ledger device is unlocked and the Bitcoin app is opened. If your device still doesn’t connect with the app, try the following:',
-        instructions: const [
-          'Restart your Ledger device.',
-          'Make sure your phone has Bluetooth turned on and permitted.',
-          'Make sure your Ledger has Bluetooth turned on.',
-          'Make sure you have installed the latest version of the Bitcoin app from Ledger Live.',
-          'Make sure your Ledger device is using the latest firmware, you can update the firmware using the Ledger Live desktop app.',
-        ],
-      ),
     );
   }
 }

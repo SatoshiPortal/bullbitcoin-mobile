@@ -1,5 +1,6 @@
 import 'package:receive/receive.dart' show PayjoinDisclaimerDialog;
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show PayjoinSettingsPage, PayjoinSwitchData;
 import 'package:settings/src/l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';

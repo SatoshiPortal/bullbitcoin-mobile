@@ -1,4 +1,5 @@
-export 'generated/l10n/silent_localizations.dart'
+export 'package:silent_pages/silent_pages.dart'
     show SilentLocalizations, lookupSilentLocalizations;
+
 export 'src/presentation/silent_l10n.dart'
     show SilentLocalizationsX, silentCopy;

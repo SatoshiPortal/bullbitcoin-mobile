@@ -266,23 +266,23 @@ void main() {
             locale: Locale(locale),
           );
           final l10n = localizations(tester);
-          final price = find.byKey(const ValueKey('priceHistory'));
+          final support = find.byKey(const ValueKey('support'));
           expect(
-            find.descendant(of: price, matching: find.text(l10n.priceHistory)),
+            find.descendant(of: support, matching: find.text(l10n.support)),
             findsOneWidget,
           );
           final node = tester.getSemantics(
             find
                 .descendant(
-                  of: price,
+                  of: support,
                   matching: find.byType(Semantics),
                   matchRoot: true,
                 )
                 .first,
           );
-          expect(node.label, l10n.priceHistoryFull);
+          expect(node.label, l10n.supportFull);
           expect(
-            find.descendant(of: price, matching: find.byType(BullIcon)),
+            find.descendant(of: support, matching: find.byType(BullIcon)),
             findsOneWidget,
           );
         } finally {

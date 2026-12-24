@@ -1,12 +1,11 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
 
 import 'ark_amount.dart';
-import 'presentation/ark_l10n.dart';
 
 class ArkReviewAddress extends StatelessWidget {
   final String label;
@@ -112,44 +111,33 @@ List<Widget> arkPaymentReview(
 }) {
   final loc = context.loc;
   final visible = arkAmountsVisible(context);
-  return [
-    ArkReviewAmount(
-      amount: visible
-          ? formatArkSatsMagnitude(context, quote.net)
-          : loc.hiddenAmount,
-      unit: loc.satsUnit,
-      sign: visible ? BullAmountSign.debit : BullAmountSign.none,
-      fiat: arkFiatText(context, quote.net, price, approximate: true),
-    ),
-    ArkReviewTable(
-      items: [
-        arkReviewRow(loc.fromLabel, loc.title),
-        if (quote.destination case final value?)
-          arkReviewDestination(
-            context,
-            loc.toLabel,
-            value,
-            quote.destinationKind ?? destinationKind,
-            quote.account.network,
-          )
-        else
-          arkReviewRow(loc.toLabel, loc.unknown),
-        arkReviewFees(
+  final kind = quote.destinationKind ?? destinationKind;
+  final destination = quote.destination;
+  final onExplorer = destination != null && kind == ArkDestinationKind.bitcoin
+      ? AddressIdentifierSheet.explorerAction(
           context,
-          total: quote.fee,
-          lines: [
-            (
-              label: loc.networkFees,
-              value: arkReviewAmount(context, quote.fee, BullAmountSign.debit),
+          address: destination,
+          network: quote.account.network,
+          failureMessage: loc.unavailable,
+        )
+      : null;
+  return [
+    ArkPaymentReviewSummary(
+      netSats: quote.net.value,
+      fiat: arkFiat(context, quote.net, price),
+      destination: destination,
+      isInvoice: kind == ArkDestinationKind.bolt11,
+      feeSats: quote.fee.value,
+      totalDebitSats: quote.amount.value,
+      hidden: !visible,
+      onShare: destination == null
+          ? () {}
+          : AddressIdentifierSheet.shareAction(
+              context,
+              address: destination,
+              failureMessage: loc.unavailable,
             ),
-          ],
-          explanation: loc.txDetailsFeeExplanation,
-        ),
-        arkReviewRow(
-          loc.sendTotalDebited,
-          arkReviewAmount(context, quote.amount, BullAmountSign.debit),
-        ),
-      ],
+      onExplorer: onExplorer,
     ),
   ];
 }

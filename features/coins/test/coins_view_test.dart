@@ -3,21 +3,20 @@ import 'dart:ui' show ImageByteFormat;
 
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullTopBar;
-import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullTopBar, bullUiLocalizationsDelegates;
+import 'package:coins/src/coins_route_view.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
-import 'package:coins/src/coins_route_view.dart';
-import 'package:coins/setup.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:coins/testing.dart';
+import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-
-import 'package:coins/testing.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 
 class _MockCoinsCubit extends Mock implements CoinsCubit {}
 
@@ -50,6 +49,7 @@ void main() {
               .copyWith(platform: TargetPlatform.android),
           localizationsDelegates: [
             CoinsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CoinsLocalizations.supportedLocales,
@@ -167,6 +167,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: [
             CoinsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: CoinsLocalizations.supportedLocales,
@@ -206,6 +207,7 @@ void main() {
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: [
           CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: CoinsLocalizations.supportedLocales,

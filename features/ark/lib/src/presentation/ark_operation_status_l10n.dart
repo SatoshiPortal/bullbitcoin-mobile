@@ -1,7 +1,6 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-
-import 'ark_l10n.dart';
 
 /// Reports the backend status, not an independently verified chain outcome.
 extension ArkOperationStatusL10n on ArkOperationStatus {

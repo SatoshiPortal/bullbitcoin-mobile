@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveAmountAction, ReceiveAmountLimitWarning, ReceiveAmountPage;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';

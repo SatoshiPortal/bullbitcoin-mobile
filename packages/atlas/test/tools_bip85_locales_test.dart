@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:atlas/frames/pages/tools_bip85_frame.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Page;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

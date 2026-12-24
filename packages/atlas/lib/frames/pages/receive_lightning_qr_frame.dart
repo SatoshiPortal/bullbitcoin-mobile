@@ -3,7 +3,18 @@ import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveFeeKind,
+        ReceiveFeeReferenceKind,
+        ReceiveFeeWarning,
+        ReceiveFeeWarningKind,
+        ReceiveFeesSection,
+        ReceiveInvoiceData,
+        ReceiveInvoicePreview,
+        ReceiveLiquidDisclosure,
+        ReceiveNetworkMethod,
+        ReceiveQrPage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 

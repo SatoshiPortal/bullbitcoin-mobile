@@ -81,7 +81,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullButton;
-import 'package:bull_ui/pages.dart' show PaymentReviewPage;
+import 'package:send_pages/send_pages.dart' show PaymentReviewPage;
 import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:send/src/payment/views/send_view.dart';
 import 'package:mocktail/mocktail.dart';

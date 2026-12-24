@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart' show PermissionConsentRow;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/widgets/error_reporting_confirmation_bottom_sheet.dart';

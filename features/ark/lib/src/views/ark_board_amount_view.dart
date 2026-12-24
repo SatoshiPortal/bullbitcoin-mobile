@@ -1,14 +1,12 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart';
 
+import '../ark_amount.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_failure.dart';
 import '../presentation/ark_failure_l10n.dart';
-import '../ark_amount.dart';
-
-import '../presentation/ark_l10n.dart';
 
 /// Input handoff only; no source wallet, fee estimate or funding authority.
 class ArkBoardAmountView extends StatefulWidget {
@@ -124,7 +122,6 @@ class _ArkBoardAmountViewState extends State<ArkBoardAmountView> {
     final rendered = widget;
     final epoch = _epoch;
     final raw = _amount;
-    final l10n = context.loc;
     final id = rendered.config.id;
     final display = rendered.displayData;
     final source = display?.account == id ? display : null;
@@ -151,18 +148,18 @@ class _ArkBoardAmountViewState extends State<ArkBoardAmountView> {
     final belowMinimum =
         amount != null && minimum != null && amount.value < minimum.value;
     final refusedBelowMinimum = failure is ArkBoardBelowMinimumFailure;
-    final String? amountError = raw.isNotEmpty && amount == null
-        ? l10n.boardAmountInvalid
+    final issue = raw.isNotEmpty && amount == null
+        ? ArkBoardAmountIssue.invalid
         : insufficient
-        ? l10n.insufficient
-        : belowMinimum || refusedBelowMinimum
+        ? ArkBoardAmountIssue.insufficient
+        : null;
+    final String? amountError = belowMinimum || refusedBelowMinimum
         ? null // The minimum line below turns red instead.
         : amountFailure?.toTranslated(context);
-    final minimumText = switch ((minimum, failure)) {
-      (final minimum?, _) => l10n.boardMinimum(minimum.value.toInt()),
-      (null, ArkBoardBelowMinimumFailure(:final minimum)) => l10n.boardMinimum(
+    final minimumSats = switch ((minimum, failure)) {
+      (final minimum?, _) => minimum.value.toInt(),
+      (null, ArkBoardBelowMinimumFailure(:final minimum)) =>
         minimum.value.toInt(),
-      ),
       _ => null,
     };
     final minimumMissed =
@@ -176,26 +173,17 @@ class _ArkBoardAmountViewState extends State<ArkBoardAmountView> {
         !belowMinimum;
     return ArkBoardAmountPage(
       data: ArkBoardAmountData(
-        available: formatArkObservedSats(context, available),
-        amount: raw,
+        availableSats: available?.value,
+        hidden: !arkAmountsVisible(context),
+        input: raw,
+        issue: issue,
         amountError: amountError,
-        minimumText: minimumText,
+        minimumSats: minimumSats,
         minimumMissed: minimumMissed,
         failure: otherFailure?.toTranslated(context),
         busy: rendered.busy,
         inputDisabled: _consumed || rendered.busy,
         unavailable: rendered.onReviewRequest == null,
-      ),
-      copy: ArkBoardAmountCopy(
-        continueAction: l10n.continueAction,
-        boardToArk: l10n.boardToArk,
-        boardIntro: l10n.boardIntro,
-        availableOnchain: l10n.availableOnchain,
-        amountToMove: l10n.amountToMove,
-        satsUnit: l10n.satsUnit,
-        maxAmount: l10n.maxAmount,
-        nativeUnavailable: l10n.nativeUnavailable,
-        loadingLabel: l10n.loading,
       ),
       fiat: amount == null
           ? null

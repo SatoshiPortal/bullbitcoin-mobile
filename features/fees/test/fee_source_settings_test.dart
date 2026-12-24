@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fees_feature.dart';
+import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -188,7 +189,10 @@ Widget _settings(Fees fees, {Locale locale = const Locale('en')}) {
     theme: ThemeData(extensions: testBullExtensions),
     locale: locale,
     supportedLocales: [locale],
-    localizationsDelegates: bullUiLocalizationsDelegates,
+    localizationsDelegates: const [
+      FeesLocalizations.delegate,
+      ...bullUiLocalizationsDelegates,
+    ],
     routerConfig: router,
   );
 }

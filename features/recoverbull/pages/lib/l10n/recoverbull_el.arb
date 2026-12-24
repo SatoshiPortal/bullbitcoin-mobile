@@ -1,0 +1,498 @@
+{
+  "@@locale": "el",
+  "recoverbullGoogleDriveNoBackupsFound": "Δεν βρέθηκαν αντίγραφα ασφαλείας",
+  "@recoverbullGoogleDriveNoBackupsFound": {
+    "description": "Message displayed when no backups are found in Google Drive"
+  },
+  "recoverbullGoogleDriveScreenTitle": "Google Drive Vaults",
+  "@recoverbullGoogleDriveScreenTitle": {
+    "description": "Screen title for Google Drive vaults management"
+  },
+  "recoverbullVaultKeyInput": "Vault Key",
+  "@recoverbullVaultKeyInput": {
+    "description": "Input field label for vault key entry"
+  },
+  "recoverbullSwitchToPassword": "Επιλέξτε έναν κωδικό αντ 'αυτού",
+  "@recoverbullSwitchToPassword": {
+    "description": "Button text to switch from PIN to password input"
+  },
+  "recoverbullLongestStep": "Αυτό είναι το πιο χρονοβόρο βήμα. Η πρώτη εκκίνηση μπορεί να ξεπεράσει το ένα λεπτό.",
+  "recoverbullVaultImportedSuccess": "Το θύλακα σας εισήχθη με επιτυχία",
+  "@recoverbullVaultImportedSuccess": {
+    "description": "Success message after vault import"
+  },
+  "recoverbullPasswordTooShort": "Το Password πρέπει να είναι τουλάχιστον 6 χαρακτήρες",
+  "@recoverbullPasswordTooShort": {
+    "description": "Validation error for passwords under minimum length"
+  },
+  "recoverbullSecureBackup": "Εξασφαλίστε το εφεδρικό σας",
+  "@recoverbullSecureBackup": {
+    "description": "Screen title for backup security setup"
+  },
+  "backupWalletHowToDecideVaultCloudRecommendationText": "θέλετε να βεβαιωθείτε ότι ποτέ δεν χάνετε την πρόσβαση στο αρχείο σας, ακόμη και αν χάσετε τις συσκευές σας.",
+  "@backupWalletHowToDecideVaultCloudRecommendationText": {
+    "description": "Recommendation text for when to use cloud storage"
+  },
+  "recoverbullPassword": "Password",
+  "@recoverbullPassword": {
+    "description": "Label for password input type"
+  },
+  "recoverbullReenterRequired": "Εισεγάγετε το {inputType}",
+  "@recoverbullReenterRequired": {
+    "description": "Label for confirmation input field",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWalletHowToDecideVaultCustomRecommendationText": "είστε σίγουροι ότι δεν θα χάσετε το αρχείο θύλακα και θα εξακολουθεί να είναι προσβάσιμο αν χάσετε το τηλέφωνό σας.",
+  "@backupWalletHowToDecideVaultCustomRecommendationText": {
+    "description": "Recommendation text for when to use custom location"
+  },
+  "recoverbullSelectGoogleDrive": "Google Drive",
+  "@recoverbullSelectGoogleDrive": {
+    "description": "Name label for Google Drive backup provider option"
+  },
+  "recoverbullEnterInput": "Εισάγετε το {inputType}",
+  "@recoverbullEnterInput": {
+    "description": "Input field label prompting for PIN or password",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSettingsUrlRequired": "Απαιτείται URL",
+  "recoverbullServerUsingCustom": "Χρήση προσαρμοσμένου διακομιστή",
+  "recoverbullSettingsKeyServerUrl": "URL διακομιστή κλειδιών",
+  "recoverbullKeyServer": "Key Server ",
+  "@recoverbullKeyServer": {
+    "description": "Label for key server connection status"
+  },
+  "recoverbullGoogleDriveDeleteVaultTitle": "Διαγράψτε Vault",
+  "@recoverbullGoogleDriveDeleteVaultTitle": {
+    "description": "Title for delete vault confirmation dialog"
+  },
+  "recoverbullGoogleDriveCancelButton": "Ακύρωση",
+  "@recoverbullGoogleDriveCancelButton": {
+    "description": "Cancel button text for delete confirmation dialog"
+  },
+  "recoverbullSelectCustomLocationProvider": "Προσαρμοσμένη τοποθεσία",
+  "@recoverbullSelectCustomLocationProvider": {
+    "description": "Name label for custom location backup provider option"
+  },
+  "recoverbullFailed": "Φθάνατο",
+  "@recoverbullFailed": {
+    "description": "Status label indicating operation failure"
+  },
+  "recoverbullConnectionFailed": "Η σύνδεση απέτυχε",
+  "@recoverbullConnectionFailed": {
+    "description": "Status label indicating connection failure"
+  },
+  "backupWalletHowToDecideVaultCustomRecommendation": "Προσαρμοσμένη τοποθεσία: ",
+  "@backupWalletHowToDecideVaultCustomRecommendation": {
+    "description": "Bold label for custom location recommendation"
+  },
+  "recoverbullSwitchToPIN": "Επιλέξτε ένα PIN αντ 'αυτού",
+  "@recoverbullSwitchToPIN": {
+    "description": "Button text to switch from password to PIN input"
+  },
+  "recoverbullPleaseWait": "Παρακαλώ περιμένετε ενώ θα καθιερώσουμε μια ασφαλή σύνδεση...",
+  "@recoverbullPleaseWait": {
+    "description": "Message shown during connection establishment"
+  },
+  "recoverbullPhaseNetworkInfo": "Λήψη πληροφοριών δικτύου",
+  "recoverbullReenterConfirm": "Σας παρακαλούμε να ξαναμπείτε στο {inputType} για να επιβεβαιώσετε.",
+  "@recoverbullReenterConfirm": {
+    "description": "Instruction to re-enter PIN or password for confirmation",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullPasswordMismatch": "Οι κωδικοί δεν ταιριάζουν",
+  "@recoverbullPasswordMismatch": {
+    "description": "Validation error when passwords don't match"
+  },
+  "recoverbullErrorDecryptFailed": "Απειλήθηκε να αποκρυπτογραφήσει το θύλακα",
+  "@recoverbullErrorDecryptFailed": {
+    "description": "Error message when vault decryption fails"
+  },
+  "recoverbullTestSuccessDescription": "Μπορείτε να ανακτήσετε την πρόσβαση σε ένα χαμένο πορτοφόλι Bitcoin",
+  "@recoverbullTestSuccessDescription": {
+    "description": "Description shown after successful recovery test"
+  },
+  "recoverbullPasswordRequired": "Το Password απαιτείται",
+  "@recoverbullPasswordRequired": {
+    "description": "Validation error when password field is empty"
+  },
+  "recoverbullEnterToView": "Παρακαλώ μπείτε στο {inputType} για να δείτε το κλειδί σας.",
+  "@recoverbullEnterToView": {
+    "description": "Instruction to enter PIN or password to view vault key",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSelectQuickAndEasy": "Γρήγορη και εύκολη",
+  "@recoverbullSelectQuickAndEasy": {
+    "description": "Description tag for Google Drive and iCloud provider options"
+  },
+  "recoverbullTorClockSkewed": "Το ρολόι της συσκευής είναι λάθος, οπότε το Tor δεν μπορεί να επαληθεύσει τα πιστοποιητικά των κόμβων. Ελέγξτε την ημερομηνία και την ώρα.",
+  "recoverbullGoogleDriveDeleteConfirmation": "Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτό το backup; Αυτή η δράση δεν μπορεί να ακυρωθεί.",
+  "@recoverbullGoogleDriveDeleteConfirmation": {
+    "description": "Confirmation message for deleting a vault backup"
+  },
+  "recoverbullSelectVaultProvider": "Επιλέξτε Vault Provider",
+  "@recoverbullSelectVaultProvider": {
+    "description": "Screen title for vault provider selection"
+  },
+  "recoverbullContinue": "Συνεχίστε να συνεχίζετε",
+  "@recoverbullContinue": {
+    "description": "Button text to proceed to next step"
+  },
+  "recoverbullSettingsSave": "Αποθήκευση",
+  "recoverbullEnterToTest": "Παρακαλώ μπείτε στο {inputType} για να δοκιμάσετε το θύλακα σας.",
+  "@recoverbullEnterToTest": {
+    "description": "Instruction to enter PIN or password to test vault recovery",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWalletHowToDecideVaultCloudSecurity": "Οι πάροχοι αποθήκευσης Cloud όπως η Google ή η Apple δεν θα έχουν πρόσβαση στο Bitcoin σας επειδή ο κωδικός κρυπτογράφησης είναι πολύ ισχυρός. Μπορούν μόνο να έχουν πρόσβαση στο Bitcoin σας στην απίθανη περίπτωση που συνεργάζονται με τον βασικό διακομιστή (η online υπηρεσία που αποθηκεύει τον κωδικό κρυπτογράφησης). Εάν ο βασικός διακομιστής ποτέ χακαριστεί, το Bitcoin σας θα μπορούσε να είναι σε κίνδυνο με το cloud Google ή Apple.",
+  "@backupWalletHowToDecideVaultCloudSecurity": {
+    "description": "Explanation of cloud storage security in vault location decision help modal"
+  },
+  "recoverbullTorCantStart": "Το Tor δεν μπόρεσε να συνδεθεί αυτή τη στιγμή. Δοκιμάστε ξανά.",
+  "recoverbullDecryptVault": "Decrypt Monkey",
+  "@recoverbullDecryptVault": {
+    "description": "Button text to decrypt the selected vault"
+  },
+  "recoverbullSettingsUrlMustBeOnion": "Το URL πρέπει να τελειώνει σε .onion",
+  "recoverbullServerConfirmTitle": "Διακομιστής ανάκτησης θησαυροφυλακίου",
+  "recoverbullTestCompletedTitle": "Το Test ολοκληρώθηκε με επιτυχία!",
+  "@recoverbullTestCompletedTitle": {
+    "description": "Success title after completing backup test"
+  },
+  "recoverbullSettingsEdit": "Επεξεργασία",
+  "recoverbullPIN": "PIN",
+  "@recoverbullPIN": {
+    "description": "Label for PIN input type"
+  },
+  "recoverbullSettingsUrlInvalid": "Μη έγκυρο URL",
+  "recoverbullCheckingConnection": "Έλεγχος σύνδεσης για RecoverBull",
+  "@recoverbullCheckingConnection": {
+    "description": "Screen title while checking connection status"
+  },
+  "recoverbullErrorInvalidCredentials": "Λάθος κωδικό πρόσβασης για αυτό το αρχείο αντιγράφων ασφαλείας",
+  "@recoverbullErrorInvalidCredentials": {
+    "description": "Error message when wrong password is entered for vault"
+  },
+  "recoverbullGoBackEdit": "«Πηγαίνετε και επεξεργαστείτε",
+  "@recoverbullGoBackEdit": {
+    "description": "Button text to return to previous screen for editing"
+  },
+  "recoverbullGoogleDriveExportButton": "Εξαγωγή εξαγωγών",
+  "@recoverbullGoogleDriveExportButton": {
+    "description": "Export button text for vault backup"
+  },
+  "recoverbullSeeMoreVaults": "Δείτε περισσότερα θησαυροφυλάκια",
+  "@recoverbullSeeMoreVaults": {
+    "description": "Button text to view additional vault options"
+  },
+  "recoverbullServerCustomWarning": "Χρησιμοποιείτε έναν προσαρμοσμένο διακομιστή RecoverBull. Βεβαιωθείτε ότι εμπιστεύεστε αυτόν τον διακομιστή.",
+  "recoverbullTestRecovery": "Ανάκτηση",
+  "@recoverbullTestRecovery": {
+    "description": "Button text to initiate recovery test"
+  },
+  "recoverbullServerUrlLabel": "URL διακομιστή:",
+  "recoverbullTorNetwork": "Tor Network",
+  "@recoverbullTorNetwork": {
+    "description": "Label for Tor network connection status"
+  },
+  "recoverbullSettingsTitle": "Ρυθμίσεις RecoverBull",
+  "recoverbullRecoverBullServer": "RecoverBull Server",
+  "@recoverbullRecoverBullServer": {
+    "description": "Label for RecoverBull server connection status"
+  },
+  "recoverbullTorOffline": "Φαίνεται ότι δεν υπάρχει σύνδεση στο διαδίκτυο.",
+  "recoverbullServerUsingDefault": "Χρήση προεπιλεγμένου διακομιστή",
+  "recoverbullTestBackupDescription": "Τώρα ας δοκιμάσουμε το εφεδρικό σας για να βεβαιωθείτε ότι όλα έγιναν σωστά.",
+  "@recoverbullTestBackupDescription": {
+    "description": "Description message before testing backup"
+  },
+  "recoverbullEncryptedVaultCreated": "Η κρυπτογράφηση Vault δημιουργήθηκε!",
+  "@recoverbullEncryptedVaultCreated": {
+    "description": "Success message title after vault creation"
+  },
+  "recoverbullEnterVaultKeyInstead": "Εισάγετε ένα κλειδί θησαυρού αντί",
+  "@recoverbullEnterVaultKeyInstead": {
+    "description": "Button text to switch to manual vault key entry"
+  },
+  "recoverbullSettingsUrlHint": "http://example.onion",
+  "recoverbullLearnMore": "Μάθετε περισσότερα για το RecoverBull",
+  "recoverbullConfirm": "Επιβεβαίωση",
+  "@recoverbullConfirm": {
+    "description": "Button text to confirm an action"
+  },
+  "recoverbullWaiting": "Περιμένοντας",
+  "@recoverbullWaiting": {
+    "description": "Status label indicating waiting state"
+  },
+  "backupWalletHowToDecideVaultMoreInfo": "Επισκεφθείτε το ανάκτησηbull.com για περισσότερες πληροφορίες.",
+  "@backupWalletHowToDecideVaultMoreInfo": {
+    "description": "Link text to external resource about vault locations"
+  },
+  "recoverbullVaultSelected": "Vault Selected",
+  "@recoverbullVaultSelected": {
+    "description": "Screen title after vault has been selected"
+  },
+  "recoverbullSettingsCancel": "Ακύρωση",
+  "backupWalletHowToDecideVaultCloudRecommendation": "Google ή Google Apple Cloud: ",
+  "@backupWalletHowToDecideVaultCloudRecommendation": {
+    "description": "Bold label for cloud storage recommendation"
+  },
+  "recoverbullConnected": "Connected",
+  "@recoverbullConnected": {
+    "description": "Status label indicating successful connection"
+  },
+  "recoverbullGoogleDriveDeleteButton": "Διαγράψτε",
+  "@recoverbullGoogleDriveDeleteButton": {
+    "description": "Delete button text for vault backup"
+  },
+  "recoverbullVaultKey": "Vault Key",
+  "@recoverbullVaultKey": {
+    "description": "Screen title and label for vault key"
+  },
+  "recoverbullErrorConnectionFailed": "Απέτυχε να συνδεθεί με τον βασικό διακομιστή-στόχο. Παρακαλώ δοκιμάστε ξανά αργότερα!",
+  "@recoverbullErrorConnectionFailed": {
+    "description": "Error message when server connection fails"
+  },
+  "recoverbullSelectTakeYourTime": "Πάρτε το χρόνο σας",
+  "@recoverbullSelectTakeYourTime": {
+    "description": "Description tag for custom location provider option"
+  },
+  "recoverbullConfirmInput": "Επιβεβαίωση {inputType}",
+  "@recoverbullConfirmInput": {
+    "description": "Label to confirm input (PIN or password)",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullMemorizeWarning": "Πρέπει να απομνημονεύσετε αυτό {inputType} για να ανακτήσετε την πρόσβαση στο πορτοφόλι σας. Πρέπει να είναι τουλάχιστον 6 ψηφία. Αν χάσετε αυτό {inputType} δεν μπορείτε να ανακτήσετε το αντίγραφο ασφαλείας σας.",
+  "@recoverbullMemorizeWarning": {
+    "description": "Warning message about memorizing PIN or password",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSettingsUrlMustBeHttp": "Το URL πρέπει να είναι HTTP",
+  "recoverbullGotIt": "Got it Got it Got it",
+  "@recoverbullGotIt": {
+    "description": "Button text to acknowledge and dismiss message"
+  },
+  "recoverbullPasswordTooCommon": "Αυτός ο κωδικός πρόσβασης είναι πολύ κοινός. Επιλέξτε ένα διαφορετικό",
+  "@recoverbullPasswordTooCommon": {
+    "description": "Validation error for commonly used passwords"
+  },
+  "recoverbullServerTorNotice": "Θα συνδεθούμε σε αυτόν τον διακομιστή μέσω Tor",
+  "backupWalletHowToDecideVaultCustomLocation": "Μια προσαρμοσμένη τοποθεσία μπορεί να είναι πολύ πιο ασφαλής, ανάλογα με την τοποθεσία που επιλέγετε. Πρέπει επίσης να βεβαιωθείτε ότι δεν χάσετε το αρχείο αντιγράφων ασφαλείας ή να χάσετε τη συσκευή στην οποία αποθηκεύεται το αρχείο αντιγράφων ασφαλείας σας.",
+  "@backupWalletHowToDecideVaultCustomLocation": {
+    "description": "Explanation of custom location benefits and risks"
+  },
+  "recoverbullEnterToDecrypt": "Παρακαλώ μπείτε στο {inputType} για να αποκρυπτογραφήσετε το θύλακα σας.",
+  "@recoverbullEnterToDecrypt": {
+    "description": "Instruction to enter PIN or password for vault decryption",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSelectAppleIcloud": "Apple iCloud",
+  "@recoverbullSelectAppleIcloud": {
+    "description": "Name label for Apple iCloud backup provider option"
+  },
+  "recoverbullServerUnreachableTorOk": "Το Tor λειτουργεί, αλλά ο διακομιστής αντιγράφων δεν απάντησε. Αμέσως μετά την πρώτη εκκίνηση μπορεί να χρειαστεί λίγη ώρα.",
+  "recoverbullConnecting": "Συνδέοντας",
+  "@recoverbullConnecting": {
+    "description": "Status label indicating connection in progress"
+  },
+  "recoverbullRetry": "Retry",
+  "@recoverbullRetry": {
+    "description": "Button text to retry failed operation"
+  },
+  "recoverbullConnectingTor": "Συνδέοντας με τον Key Server πάνω από το Tor.\nΑυτό μπορεί να διαρκέσει έως και ένα λεπτό.",
+  "recoverbullErrorInvalidVaultFile": "Ακυρωμένο αρχείο.",
+  "@recoverbullErrorInvalidVaultFile": {
+    "description": "Error message when vault file format is invalid"
+  },
+  "recoverbullErrorRejected": "Απορρίπτεται από τον Key Server",
+  "@recoverbullErrorRejected": {
+    "description": "Error message when request is rejected by the key server"
+  },
+  "@recoverbullConnectingTor": {
+    "description": "Message shown while establishing Tor connection"
+  },
+  "recoverbullUnexpectedError": "Ανεπιθύμητο λάθος",
+  "@recoverbullUnexpectedError": {
+    "description": "Short unexpected error message"
+  },
+  "backupKeyWarningMessage": "Προειδοποίηση: Να είστε προσεκτικοί όπου εξοικονομείτε το κλειδί ασφαλείας.",
+  "backupKeySeparationWarning": "Είναι εξαιρετικά σημαντικό να μην αποθηκεύσετε το κλειδί ασφαλείας στο ίδιο μέρος όπου εξοικονομείτε το αρχείο αντιγράφων ασφαλείας σας. Πάντα να τα αποθηκεύει σε ξεχωριστές συσκευές ή ξεχωριστά παρόχους cloud.",
+  "backupKeyExampleWarning": "Για παράδειγμα, εάν χρησιμοποιήσατε το Google Drive για το αρχείο αντιγράφων ασφαλείας σας, μην χρησιμοποιείτε το Google Drive για το εφεδρικό σας κλειδί.",
+  "torSettingsModeDirectDescription": "Συνδέεται απευθείας στο δίκτυο Tor, χωρίς pluggable transport.",
+  "torSettingsDescCensored": "Το Tor δεν μπόρεσε να φτάσει στο δίκτυο. Αυτό συνήθως σημαίνει ότι η σύνδεση φιλτράρεται.",
+  "torSettingsModeAutomaticDescription": "Δοκιμάζει πρώτα άμεση σύνδεση Tor και χρησιμοποιεί το Snowflake αν το δίκτυο φαίνεται να μπλοκάρει το Tor.",
+  "torSettingsModeSnowflakeDescription": "Χρησιμοποιεί εθελοντικούς διαμεσολαβητές Snowflake για πρόσβαση στο Tor από φιλτραρισμένο δίκτυο.",
+  "torSettingsDescConnected": "Tor proxy τρέχει και είναι έτοιμο",
+  "torSettingsStatusCensored": "Η σύνδεση φαίνεται φιλτραρισμένη",
+  "torSettingsActiveTransport": "Ενεργή μεταφορά: {transport}",
+  "torSettingsModeSnowflake": "Snowflake",
+  "backupWalletHowToDecide": "Πώς να αποφασίσετε?",
+  "backupWalletHowToDecideBackupModalTitle": "Πώς να αποφασίσετε",
+  "backupSettingsSecurityWarning": "Προειδοποίηση ασφαλείας",
+  "torSettingsTitle": "Οι ρυθμίσεις Tor",
+  "torSettingsStatusNoInternetOrBlocked": "Χωρίς internet ή λογοκριμένο δίκτυο",
+  "torSettingsDescNoInternetOrBlocked": "Αυτό το δίκτυο δεν έχει πρόσβαση στο internet ή μπλοκάρει το Tor.",
+  "recoverbullUseSnowflake": "Χρήση Snowflake",
+  "recoverbullSnowflakeSlow": "Σε φιλτραρισμένο δίκτυο το Snowflake μπορεί να χρειαστεί μερικά λεπτά. Κρατήστε την εφαρμογή ανοιχτή.",
+  "torSettingsExternalProxyUnavailableDescription": "Το Bull δεν μπόρεσε να συνδεθεί στον ρυθμισμένο διακομιστή μεσολάβησης SOCKS5.",
+  "recoverbullTorReady": "Έτοιμο",
+  "recoverbullDiscardPendingBackup": "Απόρριψη και επανεκκίνηση",
+  "recoverbullRecoveryIncompleteTitle": "Τα πορτοφόλια δεν έχουν δημιουργηθεί ακόμη",
+  "recoverbullRecoveryIncompleteDescription": "Το αντίγραφο ασφαλείας εισήχθη, αλλά τα πορτοφόλια του δεν δημιουργήθηκαν. Δοκιμάστε ξανά για να ολοκληρωθεί η ανάκτηση.",
+  "recoverbullServerStep": "Διακομιστής",
+  "recoverbullStepVaultKey": "Κλειδί θησαυροφυλακίου",
+  "recoverbullStepEncryptedVault": "Κρυπτογραφημένο θησαυροφυλάκιο",
+  "recoverbullStepVaultSaved": "Το θησαυροφυλάκιο αποθηκεύτηκε",
+  "recoverbullStepEncryptionKey": "Κλειδί κρυπτογράφησης",
+  "recoverbullStepVaultKeyEncrypted": "Το κλειδί θησαυροφυλακίου κρυπτογραφήθηκε",
+  "recoverbullStepVaultKeySaved": "Το κλειδί θησαυροφυλακίου αποθηκεύτηκε",
+  "recoverbullStepVaultKeyFetched": "Το κλειδί θησαυροφυλακίου ανακτήθηκε",
+  "recoverbullStepVaultKeyDecrypted": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφήθηκε",
+  "recoverbullStepVaultFetched": "Το θησαυροφυλάκιο ανακτήθηκε",
+  "recoverbullStepVaultDecrypted": "Το θησαυροφυλάκιο αποκρυπτογραφήθηκε",
+  "recoverbullStepWalletRecovered": "Το πορτοφόλι ανακτήθηκε",
+  "recoverbullStepBackupVerified": "Το αντίγραφο ασφαλείας επαληθεύτηκε",
+  "recoverbullStepSavingVault": "Αποθήκευση θησαυροφυλακίου",
+  "recoverbullStepSavingVaultKey": "Αποθήκευση κλειδιού θησαυροφυλακίου",
+  "recoverbullStepFetchingVaultKey": "Ανάκτηση κλειδιού θησαυροφυλακίου",
+  "recoverbullStepFetchingVault": "Ανάκτηση θησαυροφυλακίου",
+  "recoverbullStepRecoveringWallet": "Ανάκτηση πορτοφολιού",
+  "recoverbullStepVerifying": "Επαλήθευση",
+  "recoverbullStepVaultKeyDescription": "Ένα κλειδί θησαυροφυλακίου παράγεται από τη φράση ανάκτησής σας.",
+  "recoverbullStepEncryptedVaultDescription": "Το κλειδί θησαυροφυλακίου κρυπτογραφεί τη φράση ανάκτησής σας. Αυτό είναι το κρυπτογραφημένο θησαυροφυλάκιό σας.",
+  "recoverbullStepVaultSavedDescription": "Το κρυπτογραφημένο θησαυροφυλάκιό σας αποθηκεύεται στη θέση αποθήκευσής σας.",
+  "recoverbullStepEncryptionKeyDescription": "Ένα κλειδί κρυπτογράφησης παράγεται από τον κωδικό πρόσβασής σας.",
+  "recoverbullStepVaultKeyEncryptedDescription": "Το κλειδί κρυπτογράφησης κρυπτογραφεί το κλειδί θησαυροφυλακίου σας. Δεν αποθηκεύεται ποτέ.",
+  "recoverbullStepVaultKeySavedDescription": "Το κρυπτογραφημένο κλειδί θησαυροφυλακίου σας αποθηκεύεται στον διακομιστή κλειδιών του RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "Το κρυπτογραφημένο κλειδί θησαυροφυλακίου σας επιστρέφει από τον διακομιστή κλειδιών του RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "Το κλειδί κρυπτογράφησης αποκρυπτογραφεί το κλειδί θησαυροφυλακίου σας.",
+  "recoverbullStepVaultFetchedDescription": "Το κρυπτογραφημένο θησαυροφυλάκιό σας επιστρέφει από τη θέση αποθήκευσής σας.",
+  "recoverbullStepVaultDecryptedDescription": "Το κλειδί θησαυροφυλακίου αποκρυπτογραφεί το θησαυροφυλάκιό σας: τη φράση ανάκτησής σας.",
+  "recoverbullStepWalletRecoveredDescription": "Το πορτοφόλι σας επαναφέρεται από τη φράση ανάκτησής σας.",
+  "recoverbullStepBackupVerifiedDescription": "Ελέγχεται ότι αυτή η φράση ανάκτησης ανήκει στο πορτοφόλι σας. Τίποτα δεν εισάγεται.",
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "Δημιουργία αντιγράφων ασφαλείας μεταδεδομένων",
+  "recoverbullDriveBackupSwitch": "Επίσης, δημιουργήστε αντίγραφα ασφαλείας των δεδομένων μου",
+  "recoverbullDriveBackupSwitchDetail": "Με το Google Drive: οι ετικέτες, τα ονόματα πορτοφολιών και οι λογαριασμοί πηγαίνουν στο ίδιο μέρος. Το BULL διατηρεί τα 3 τελευταία αντίγραφα.",
+  "recoverbullDriveBackupElsewhere": "Η δημιουργία αντιγράφων ασφαλείας μεταδεδομένων αποθηκεύεται ήδη αλλού",
+  "recoverbullDriveBackupMove": "Ενεργοποιήστε το για να μετακινήσετε το αντίγραφο ασφαλείας των μεταδεδομένων σας σε αυτό το Google Drive.",
+  "recoverbullDriveBackupPending": "Αποθήκευση αντιγράφου ασφαλείας μεταδεδομένων…",
+  "recoverbullDriveBackupOn": "Η δημιουργία αντιγράφων ασφαλείας μεταδεδομένων είναι ενεργοποιημένη",
+  "recoverbullDriveBackupVerified": "Το πιο πρόσφατο αντίγραφο αποθηκεύτηκε στο Google Drive. Το BULL διατηρεί τα 3 πιο πρόσφατα αντίγραφα.",
+  "recoverbullDriveBackupRetry": "Η δημιουργία αντιγράφων ασφαλείας μεταδεδομένων θα προσπαθήσει ξανά",
+  "recoverbullDriveBackupRetryDetail": "Το BULL δεν μπόρεσε να επαληθεύσει όλα τα αντίγραφα και θα προσπαθήσει ξανά. Η θυρίδα σου είναι ασφαλής.",
+  "recoverbullDriveBackupNotOn": "Η δημιουργία αντιγράφων ασφαλείας μεταδεδομένων δεν είναι ενεργοποιημένη για αυτόν τον λογαριασμό",
+  "recoverbullDriveBackupUnknown": "Άγνωστη κατάσταση δημιουργίας αντιγράφων ασφαλείας μεταδεδομένων",
+  "recoverbullDriveBackupTurnOn": "Ενεργοποιήστε",
+  "recoverbullDriveRestoreSwitch": "Επίσης επαναφέρω τα δεδομένα μου",
+  "recoverbullDriveRestoreSwitchDetail": "Τελευταίο αντίγραφο ασφαλείας μεταδεδομένων σε αυτό το Google Drive",
+  "recoverbullDriveRestorePending": "Επαναφορά δεδομένων από το Google Drive…",
+  "recoverbullDriveRestoreDone": "Τα δεδομένα αποκαταστάθηκαν",
+  "recoverbullDriveRestoreAbsent": "Δεν υπάρχει αντίγραφο μεταδεδομένων για αυτό το πορτοφόλι",
+  "recoverbullDriveRestoreAbsentDetail": "Δεν βρέθηκε αντίγραφο ασφαλείας μεταδεδομένων για αυτό το πορτοφόλι σε αυτό το Google Drive. Το πορτοφόλι σου αποκαταστάθηκε.",
+  "recoverbullDriveRestorePartial": "Ορισμένα δεδομένα δεν μπόρεσαν να αποκατασταθούν",
+  "recoverbullDriveRestorePartialDetail": "Μπορείς να δοκιμάσεις ξανά από τη Δημιουργία αντιγράφων ασφαλείας μεταδεδομένων.",
+  "recoverbullDriveRestoreFailed": "Τα δεδομένα δεν αποκαταστάθηκαν",
+  "recoverbullDriveRestoreAction": "Επαναφορά από αντίγραφο ασφαλείας μεταδεδομένων",
+  "recoverbullDriveRestoreSkipped": "Ανοίξτε το αντίγραφο ασφαλείας μεταδεδομένων και επιλέξτε Επαναφορά για να αναζητήσετε ένα αντίστοιχο αντίγραφο.",
+  "recoverbullDriveRestoreWalletDetail": "Το πορτοφόλι σου επαναφέρθηκε από την κρυπτογραφημένη θυρίδα σου.",
+  "recoverbullDriveBackupChangeNotApplied": "Η αλλαγή στο αντίγραφο ασφαλείας μεταδεδομένων δεν εφαρμόστηκε",
+  "recoverbullTorTimedOut": "Το Tor δεν ολοκλήρωσε τη σύνδεση εγκαίρως. Το δίκτυο μπορεί να μπλοκάρει το Tor ή να είναι πολύ αργό.",
+  "recoverbullTorStorage": "Το Tor δεν μπόρεσε να ξεκινήσει σε αυτή τη συσκευή, και αυτό δεν είναι πρόβλημα δικτύου. Επανεκκινήστε το Bull και δοκιμάστε ξανά.",
+  "recoverbullMonitoringTitle": "Παρακολούθηση αντιγράφων",
+  "recoverbullErrorVaultBelongsToAnotherWallet": "Αυτό το θησαυροφυλάκιο δεν ανήκει σε αυτό το πορτοφόλι.",
+  "recoverbullServerCircuitTimeout": "Το Tor δεν έφτασε στον διακομιστή αντιγράφων εγκαίρως.",
+  "recoverbullServerTorNetworkUnreachable": "Το Tor δεν μπόρεσε να δημιουργήσει διαδρομή μέσω του δικτύου του.",
+  "recoverbullServerOnionUnreachable": "Το Tor δεν βρήκε τον διακομιστή αντιγράφων. Μπορεί να είναι εκτός σύνδεσης ή η διαδρομή προς αυτόν να απέτυχε.",
+  "recoverbullServerConnectionRefused": "Ο διακομιστής αντιγράφων έκλεισε τη σύνδεση.",
+  "recoverbullServerTorSessionGone": "Η σύνδεση Tor σταμάτησε να αποκρίνεται.",
+  "recoverbullServerHttpError": "Ο διακομιστής αντιγράφων απάντησε με σφάλμα.",
+  "recoverbullServerBadResponse": "Ο διακομιστής αντιγράφων απάντησε, αλλά η ανταλλαγή απέτυχε.",
+  "recoverbullNewRoute": "Νέα διαδρομή",
+  "recoverbullTorInitializing": "Αρχικοποίηση",
+  "recoverbullStorageFull": "Ο χώρος αποθήκευσης του τηλεφώνου είναι γεμάτος. Ελευθερώστε χώρο και δοκιμάστε ξανά. Μπορείτε ακόμη να ανακτήσετε με το κλειδί του θησαυροφυλακίου σας.",
+  "recoverbullStorageDamaged": "Τα τοπικά δεδομένα αντιγράφου είναι κατεστραμμένα. Η ανάκτηση με το κλειδί του θησαυροφυλακίου σας είναι ακόμη διαθέσιμη.",
+  "recoverbullJournalUnavailable": "Δεν ήταν δυνατή η αποθήκευση της τοπικής λειτουργίας αντιγράφου. Δοκιμάστε ξανά. Μπορείτε επίσης να ανακτήσετε με το κλειδί του θησαυροφυλακίου σας.",
+  "recoverbullGenericFailure": "Κάτι πήγε στραβά. Δοκιμάστε ξανά.",
+  "recoverbullHistoricalUnknown": "Αυτό το παλαιότερο αντίγραφο δεν έχει ελεγχθεί από το τρέχον σύστημα αντιγράφων. Δοκιμάστε το ξανά για να επιβεβαιώσετε την κατάσταση επαλήθευσης. Το υπάρχον θησαυροφυλάκιό σας παραμένει διαθέσιμο.",
+  "recoverbullActivityAlert": "Ο διακομιστής αντιγράφων ανέφερε δραστηριότητα που αυτή η συσκευή δεν μπορεί να εξηγήσει. Μπορεί να προέρχεται από άλλη συσκευή που χρησιμοποιείτε. Ελέγξτε τα αντίγραφά σας.",
+  "recoverbullLockoutAlert": "Ο διακομιστής περιόρισε την πρόσβαση σε ένα αντίγραφο μετά από επανειλημμένα αιτήματα. Ελέγξτε τα αντίγραφά σας και δοκιμάστε ξανά αργότερα.",
+  "recoverbullMonitoringUnknown": "Η κάλυψη της δραστηριότητας αντιγράφων είναι άγνωστη. Η παρακολούθηση είναι ενημερωτική και δεν μπορεί να επιβεβαιώσει ότι το αντίγραφό σας είναι ασφαλές.",
+  "recoverbullDismissAlerts": "Απόκρυψη ειδοποιήσεων",
+  "recoverbullPendingProviderSave": "Το αντίγραφό σας είναι έτοιμο αλλά η αποθήκευση δεν ολοκληρώθηκε. Αποθηκεύστε ξανά το ίδιο αντίγραφο με τον κωδικό που έχετε ήδη επιβεβαιώσει. Αυτό δεν αλλάζει τον κωδικό του.",
+  "recoverbullRetryProviderSave": "Δοκιμάστε ξανά την αποθήκευση του αντιγράφου",
+  "recoverbullLockoutWithDuration": "Ο διακομιστής περιόρισε την πρόσβαση σε ένα αντίγραφο μετά από επανειλημμένα αιτήματα. Ελέγξτε τα αντίγραφά σας και δοκιμάστε ξανά σε {duration}.",
+  "recoverbullLockoutDays": "{count, plural, one{{count} ημέρα} other{{count} ημέρες}}",
+  "recoverbullLockoutHours": "{count, plural, one{{count} ώρα} other{{count} ώρες}}",
+  "recoverbullLockoutMinutes": "{count, plural, one{{count} λεπτό} other{{count} λεπτά}}",
+  "recoverbullLockoutSeconds": "{count, plural, one{{count} δευτερόλεπτο} other{{count} δευτερόλεπτα}}",
+  "recoverbullVaultPassphraseNotIncluded": "Η φράση πρόσβασής σας δεν περιλαμβάνεται σε αυτό το αντίγραφο. Πρέπει να την εισαγάγετε κατά την επαναφορά. Αν την ξεχάσετε, τα κεφάλαιά σας χάνονται. Κανείς δεν μπορεί να την ανακτήσει.",
+  "recoverbullPassphraseAcknowledgement": "Το σημείωσα και το κρατώ ξεχωριστά",
+  "recoverbullPassphraseRequired": "Απαιτείται φράση πρόσβασης",
+  "recoverbullPassphraseNotVaultPassword": "Δεν βρίσκεται στο θησαυροφυλάκιο. Δεν είναι ο κωδικός του θησαυροφυλακίου σας.",
+  "recoverbullPassphraseMismatch": "Δεν είναι το σωστό πορτοφόλι. Αυτή η φράση πρόσβασης δεν ταιριάζει με το αντίγραφό σας.",
+  "recoverbullPassphraseShow": "Εμφάνιση φράσης πρόσβασης",
+  "recoverbullPassphraseHide": "Απόκρυψη φράσης πρόσβασης",
+  "recoverbullPassphraseWhitespace": "Τα κενά στην αρχή ή στο τέλος είναι μέρος της φράσης πρόσβασής σας.",
+  "recoverbullContinueWithoutPassphrase": "Συνέχεια χωρίς",
+  "recoverbullContinueWithoutPassphraseWarning": "Άνοιγμα άλλου πορτοφολιού; Πιθανότατα είναι κενό. Έτσι δεν ανακτάται το πορτοφόλι του αντιγράφου σας.",
+  "recoverbullPassphraseVerify": "Επαλήθευση",
+  "torTitle": "Tor",
+  "recoverbullScrambleKeypadHint": "Ανακάτεψε τα ψηφία σε κάθε άγγιγμα",
+  "recoverbullVaultIntroTitle": "Κρυπτογραφημένο θησαυροφυλάκιο",
+  "recoverbullNotSetUp": "Δεν έχει ρυθμιστεί",
+  "recoverbullVaultIntroDescription": "Ένα κρυπτογραφημένο αντίγραφο του πορτοφολιού σας στο δικό σας cloud. Το PIN σας και ένα κλειδί από τον διακομιστή κλειδιών της Bull Bitcoin το ανοίγουν. Κανένα από τα δύο δεν λειτουργεί μόνο του.",
+  "recoverbullKeyServerSection": "Διακομιστής κλειδιών",
+  "recoverbullKeyServerChange": "Αλλαγή",
+  "recoverbullServerUrl": "URL διακομιστή",
+  "recoverbullSetUpVault": "Ρύθμιση θησαυροφυλακίου",
+  "recoverbullServerDefaultValue": "Προεπιλογή",
+  "recoverbullServerCustomValue": "Προσαρμοσμένος",
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "Επίλεξε ή δημιούργησε έναν φάκελο, για παράδειγμα Bull Backup.",
+  "recoverbullFolderBackupNotOn": "Η δημιουργία αντιγράφων μεταδεδομένων δεν είναι ενεργή για αυτόν τον φάκελο",
+  "recoverbullSaveVaultFile": "Αποθήκευση ως αρχείο",
+  "recoverbullFolderBackupDetail": "Το αντίγραφο ασφαλείας μεταδεδομένων αποθηκεύεται στον ίδιο φάκελο. Το BULL κρατά τα 3 πιο πρόσφατα αντίγραφα.",
+  "recoverbullFolderBackupMove": "Ενεργοποίησέ το για να μεταφέρεις τη δημιουργία αντιγράφων μεταδεδομένων σε αυτόν τον φάκελο.",
+  "recoverbullFolderVaultFound": "Βρέθηκε θησαυροφυλάκιο",
+  "recoverbullOpenVaultFile": "Άνοιγμα αρχείου θησαυροφυλακίου",
+  "recoverbullFolderNoVault": "Δεν βρέθηκε θησαυροφυλάκιο σε αυτόν τον φάκελο",
+  "recoverbullOtherLocation": "Άλλη τοποθεσία",
+  "recoverbullChooseAnotherFolderCopy": "Επιλογή άλλου αντιγράφου",
+  "recoverbullFolderRestoringData": "Επαναφορά δεδομένων από αυτόν τον φάκελο…",
+  "recoverbullChangeFolderVault": "Αλλαγή",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} ετικέτα} other{{labels} ετικέτες}} και {walletNames, plural, one{{walletNames} όνομα πορτοφολιού} other{{walletNames} ονόματα πορτοφολιών}}, από το πιο πρόσφατο αντίγραφο στο {location}.",
+  "recoverbullMoreActions": "Περισσότερες ενέργειες"
+}

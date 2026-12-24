@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart' show WalletPaymentActions;
 import 'package:primitives/primitives.dart' show ScriptType;
 import 'package:sync/sync.dart' show WalletKey;
 

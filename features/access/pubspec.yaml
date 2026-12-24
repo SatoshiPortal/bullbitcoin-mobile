@@ -6,17 +6,15 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  access_pages: any
   bull_logger:
   bull_ui:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
-  flutter_localizations:
-    sdk: flutter
   freezed_annotation: ^3.1.0
   get_it: ^9.1.1
   go_router: ^18.1.4
-  intl: any
   material_ui: ^1.11.0
   primitives:
   secrets:
@@ -30,4 +28,3 @@ dev_dependencies:
   legacy_storage:
 flutter:
   uses-material-design: true
-  generate: true

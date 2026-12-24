@@ -10,16 +10,14 @@ environment:
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:
+  backup_metadata_pages: any
   flutter:
     sdk: flutter
   bull_logger:
   bull_ui:
-  flutter_localizations:
-    sdk: flutter
   intl: any
   material_ui: ^1.11.0
   bip39_mnemonic: ^4.1.0

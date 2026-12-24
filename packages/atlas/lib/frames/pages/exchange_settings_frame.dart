@@ -3,35 +3,30 @@ import 'package:atlas/frames/atlas_exchange_account_overlays.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:atlas/viewer/atlas_fixture_lifecycle.dart';
 import 'package:bull_ui/bull_ui.dart' show BullInfoTone;
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeDeleteAccountEntry,
+        ExchangeDisableSheet,
+        ExchangeLocalizations,
+        ExchangeSettingsEntry,
+        ExchangeSettingsPage,
+        ExchangeSettingsSection;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Preview { signedIn, signedOut, disabled, unreadable, incomplete }
 
-class ExchangeSettingsFrame extends StatefulWidget {
+class ExchangeSettingsFrame extends StatelessWidget {
   final AtlasEntry entry;
   const ExchangeSettingsFrame({required this.entry, super.key});
 
   @override
-  State<ExchangeSettingsFrame> createState() => _ExchangeSettingsFrameState();
-}
-
-class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
-  final _preview = ValueNotifier<(String, _Preview)?>(null);
-
-  @override
-  void dispose() {
-    _preview.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
+    entry: entry,
     builder: (context) {
-      final entry = widget.entry;
+      final loc = ExchangeLocalizations.of(context);
       final ready =
           GoRouterState.of(context).uri.queryParameters['accountReady'] ==
           'true';
@@ -42,9 +37,8 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
             ? 'signed-in'
             : 'signed-out',
       );
-      return ValueListenableBuilder(
-        valueListenable: _preview,
-        builder: (context, change, _) {
+      return AtlasFixtureState<(String, _Preview)>(
+        builder: (context, change, setPreview) {
           final websiteOnly = variant == 'website-only';
           final preview = switch (change) {
             (final source, final preview) when source == variant => preview,
@@ -56,11 +50,8 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
               _ => _Preview.signedOut,
             },
           };
-          void update(_Preview next) => _preview.value = (variant, next);
+          void update(_Preview next) => setPreview((variant, next));
           return ExchangeSettingsPage(
-            title: 'Exchange',
-            switchTitle: 'Exchange features',
-            switchSubtitle: 'Turning this off signs you out',
             enabled:
                 preview == _Preview.signedIn || preview == _Preview.signedOut,
             onChanged:
@@ -73,7 +64,9 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                       update(_Preview.signedOut);
                       return;
                     }
-                    final confirmed = await _confirmTurnOff(context);
+                    final confirmed = await ExchangeDisableSheet.showTurnOff(
+                      context,
+                    );
                     if (context.mounted && confirmed == true) {
                       update(_Preview.disabled);
                     }
@@ -83,24 +76,25 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
             notices: [
               if (preview == _Preview.incomplete)
                 (
-                  message: 'Sign out is incomplete. Finish signing out before enabling exchange.',
+                  message: loc.exchangeAccessLogoutIncomplete,
                   tone: BullInfoTone.warning,
                   primary: (
-                    label: 'Finish signing out',
+                    label: loc.exchangeAccessRetryLogout,
                     onPressed: () => update(_Preview.disabled),
                   ),
                   secondary: null,
                 ),
               if (preview == _Preview.unreadable)
                 (
-                  message:
-                      'Exchange access could not be read. Retry or reset it.',
+                  message: loc.exchangeAccessUnreadable,
                   tone: BullInfoTone.warning,
-                  primary: (label: 'Retry', onPressed: () {}),
+                  primary: (label: loc.exchangeTradingRetry, onPressed: () {}),
                   secondary: (
-                    label: 'Reset exchange access',
+                    label: loc.exchangeAccessReset,
                     onPressed: () async {
-                      final confirmed = await _confirmTurnOff(context);
+                      final confirmed = await ExchangeDisableSheet.showTurnOff(
+                        context,
+                      );
                       if (context.mounted && confirmed == true) {
                         update(_Preview.disabled);
                       }
@@ -109,7 +103,7 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                 ),
               if (websiteOnly)
                 (
-                  message: 'Cryptocurrency exchange services are not available in the Bull Bitcoin mobile application.',
+                  message: loc.exchangeLandingDisclaimerNotAvailable,
                   tone: BullInfoTone.info,
                   primary: null,
                   secondary: null,
@@ -117,7 +111,7 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
             ],
             signIn: preview == _Preview.signedOut && !websiteOnly
                 ? (
-                    label: 'Sign in or create an account',
+                    label: loc.exchangeAccessSignIn,
                     onPressed: () => AtlasLink.open(
                       context,
                       'exchange-auth',
@@ -130,7 +124,6 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
                 : const [],
             accountActions: preview == _Preview.signedIn && websiteOnly
                 ? ExchangeDeleteAccountEntry(
-                    label: 'Delete Account',
                     onTap: () =>
                         AtlasExchangeAccountOverlays.requestDeletion(context),
                   )
@@ -142,16 +135,8 @@ class _ExchangeSettingsFrameState extends State<ExchangeSettingsFrame> {
   );
 }
 
-Future<bool?> _confirmTurnOff(BuildContext context) =>
-    ExchangeDisableSheet.show(
-      context,
-      title: 'Turn off Exchange?',
-      message: 'You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.',
-      cancel: 'Cancel',
-      turnOff: 'Turn off',
-    );
-
 List<ExchangeSettingsSection> _sections(BuildContext context) {
+  final loc = ExchangeLocalizations.of(context);
   ExchangeSettingsEntry row(
     String label,
     IconData icon,
@@ -166,47 +151,67 @@ List<ExchangeSettingsSection> _sections(BuildContext context) {
   return [
     (
       key: null,
-      title: 'Account',
+      title: loc.exchangeSettingsAccountGroup,
       entries: [
         row(
-          'Account information',
+          loc.exchangeAccountInfoTitle,
           Icons.account_circle_outlined,
           'exchange-account-info',
         ),
         row(
-          'Security',
+          loc.exchangeSettingsSecuritySettingsTitle,
           Icons.security,
           'exchange-security',
-          subtitle: 'Password and 2FA on bullbitcoin.com',
+          subtitle: loc.exchangeSettingsSecuritySubtitle,
         ),
-        row('Statistics', Icons.bar_chart, 'exchange-statistics'),
-        row('Referrals', Icons.share_outlined, 'exchange-referrals'),
+        row(
+          loc.exchangeStatisticsTitle,
+          Icons.bar_chart,
+          'exchange-statistics',
+        ),
+        row(
+          loc.exchangeSettingsReferralsTitle,
+          Icons.share_outlined,
+          'exchange-referrals',
+        ),
       ],
     ),
     (
       key: null,
-      title: 'Payments',
+      title: loc.exchangeSettingsPaymentsGroup,
       entries: [
-        row('Recipients', Icons.people_outline, 'exchange-pay'),
         row(
-          'Default Bitcoin wallets',
+          loc.exchangeSettingsRecipientsTitle,
+          Icons.people_outline,
+          'exchange-pay',
+        ),
+        row(
+          loc.exchangeBitcoinWalletsTitle,
           Icons.account_balance_wallet_outlined,
           'exchange-default-wallets',
         ),
-        row('Transactions', Icons.receipt_long_outlined, 'activity-exchange'),
+        row(
+          loc.exchangeSettingsTransactionsTitle,
+          Icons.receipt_long_outlined,
+          'activity-exchange',
+        ),
       ],
     ),
     (
       key: null,
-      title: 'Account settings',
+      title: loc.settingsAccountSettingsTitle,
       entries: [
         row(
-          'Preferences',
+          loc.settingsAppSettingsTitle,
           Icons.settings_outlined,
           'exchange-app-settings',
-          subtitle: 'Language, currency, email',
+          subtitle: loc.exchangeSettingsPreferencesSubtitle,
         ),
-        row('Secure file upload', Icons.upload_file, 'exchange-secure-upload'),
+        row(
+          loc.exchangeFileUploadTitle,
+          Icons.upload_file,
+          'exchange-secure-upload',
+        ),
       ],
     ),
   ];

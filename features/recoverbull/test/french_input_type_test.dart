@@ -1,4 +1,4 @@
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 
 import 'dart:ui' show Locale;
 

@@ -1,9 +1,9 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
+import 'package:swap_pages/swap_pages.dart'
+    show SwapRestoreKind, SwapRestorePage, SwapRestoreRowData;
+import 'package:material_ui/material_ui.dart';
 
 class SwapRestoreFrame extends StatelessWidget {
   final AtlasEntry entry;
@@ -14,28 +14,25 @@ class SwapRestoreFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => SwapRestorePage(
-      title: 'Swap Restore',
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'move-swap-settings'),
-      emptyLabel: 'No swaps found to restore',
-      actionableLabel: 'You can attempt recovering 1 swap. It may already be in a terminal status.',
-      recoverableTitle: 'Recoverable',
-      allTitle: 'All swaps',
+      actionableCount: 1,
       recoverable: [
         SwapRestoreRowData(
-          kind: 'Cross-chain',
+          kind: SwapRestoreKind.crossChain,
           shortId: 'demo-btc-liq…',
-          detail: '${FormatAmount.sats(124081)} · 2026-12-01',
-          completedLabel: 'Completed',
-          onRescue: () => AtlasLink.open(context, 'move-swap-rescue'),
+          amountSat: 124081,
+          date: DateTime(2026, 12, 1),
+          onRescue: () =>
+              AtlasLink.follow(context, AtlasNavigationAction.openSwapRescue),
         ),
       ],
-      others: const [
+      others: [
         SwapRestoreRowData(
-          kind: 'Lightning Receive',
+          kind: SwapRestoreKind.lightningReceive,
           shortId: 'demo-ln-in',
-          detail: '40,000 sats · 2026-11-29',
-          completedLabel: 'Completed',
+          amountSat: 40000,
+          date: DateTime(2026, 11, 29),
         ),
       ],
     ),

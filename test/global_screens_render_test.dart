@@ -1,3 +1,5 @@
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletDetailBalanceCard, WalletDetailPage;
 import 'package:preferences/preferences.dart' show Environment, SettingsEntity;
 import 'package:settings/settings.dart';
 
@@ -8,8 +10,6 @@ import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
 import 'package:transactions/testing.dart';
 import 'package:shortcuts/shortcuts.dart' show ShortcutsLocalizations;
-import 'package:bull_ui/pages.dart'
-    show WalletDetailBalanceCard, WalletDetailPage;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -143,7 +143,6 @@ void main() {
                 bitcoinPrice: 125000,
                 availableCurrencies: const ['CAD', 'USD'],
               ),
-              BitcoinPriceFixture.chart(),
             ],
             child: MaterialApp.router(
               debugShowCheckedModeBanner: false,
@@ -155,6 +154,7 @@ void main() {
               ),
               localizationsDelegates: const [
                 ShortcutsLocalizations.delegate,
+                OverviewLocalizations.delegate,
                 ...bullUiLocalizationsDelegates,
                 ...appLocalizationsDelegates,
               ],

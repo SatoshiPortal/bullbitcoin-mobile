@@ -8,6 +8,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  views_pages: any
   bull_ui:
   flutter:
     sdk: flutter
@@ -26,4 +27,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  generate: true

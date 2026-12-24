@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/tools_map_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

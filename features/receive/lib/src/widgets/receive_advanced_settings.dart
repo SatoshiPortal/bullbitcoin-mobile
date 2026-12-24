@@ -1,4 +1,14 @@
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveAddressNumberRow,
+        ReceiveAdvancedSettingsSheet,
+        ReceiveAdvancedSettingsTile,
+        ReceiveNewAddressTile,
+        ReceiveNoteError,
+        ReceiveNoteForbiddenCharacter,
+        ReceiveNoteTooLong,
+        ReceiveWalletChoice,
+        ReceiveWalletField;
 import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/receive.dart';
 import 'package:labels/labels.dart'

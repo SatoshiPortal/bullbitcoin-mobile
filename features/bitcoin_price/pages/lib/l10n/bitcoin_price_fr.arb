@@ -1,0 +1,6 @@
+{
+  "@@locale": "fr",
+  "currencySettingsDefaultFiatCurrencyLabel": "Devise fiduciaire par défaut",
+  "oopsSomethingWentWrong": "Oups ! Une erreur s'est produite",
+  "bitcoinPriceExchangeRateUnavailable": "Taux de change indisponible. Veuillez réessayer plus tard."
+}

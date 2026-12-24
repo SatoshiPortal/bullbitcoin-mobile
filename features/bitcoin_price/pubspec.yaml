@@ -1,11 +1,12 @@
 name: bitcoin_price
-description: Fiat display, Bitcoin quotes, and price history.
+description: Live Bitcoin quotes and fiat amount display.
 publish_to: none
 resolution: workspace
 environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 dependencies:
+  bitcoin_price_pages: any
   bull_logger:
   bull_pricer:
   bull_ui:
@@ -15,7 +16,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   freezed_annotation: ^3.1.0
-  go_router: ^18.1.4
   intl: any
   material_ui: ^1.11.0
   meta: ^1.17.0
@@ -31,4 +31,3 @@ dev_dependencies:
   mocktail: ^1.0.4
 flutter:
   uses-material-design: true
-  generate: true

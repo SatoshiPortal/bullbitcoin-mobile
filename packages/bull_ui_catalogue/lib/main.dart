@@ -1,3 +1,5 @@
+import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullTypographyX, BullUiLocalizations, bullUiLocalizationsDelegates;
@@ -81,7 +83,11 @@ class BullUiCatalogue extends StatelessWidget {
       addons: [
         LocalizationAddon(
           locales: BullUiLocalizations.supportedLocales,
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: const [
+            ReceiveLocalizations.delegate,
+            OverviewLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
         ),
         // Light + dark, each carrying the BullTheme extension that components
         // read via `context.bull`. This is exactly how the app wires bull_ui.

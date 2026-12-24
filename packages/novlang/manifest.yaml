@@ -40,45 +40,52 @@ catalogues:
     description: the root catalogue (localization/app_<lang>.arb)
   # Keep this catalogue ID so the existing ARB override keys still resolve.
   quick_actions:
-    path: features/shortcuts
-    description: the shortcuts feature catalogue (features/shortcuts/localization/app_<lang>.arb)
+    path: features/shortcuts/pages
+    description: the shared shortcuts page catalogue
   label_editor:
-    path: features/label_editor
+    path: features/label_editor/pages
     description: the label editor catalogue (features/label_editor/lib/l10n/label_editor_<lang>.arb)
   announcements:
     path: features/announcements
     description: the wallet home announcements catalogue
   bitcoin_price:
-    path: features/bitcoin_price
-    description: fiat display and price charts
+    path: features/bitcoin_price/pages
+    description: live Bitcoin quotes and fiat display
   all_seed_view:
-    path: features/all_seed_view
+    path: features/all_seed_view/pages
     description: authenticated recovery phrase viewer
   receive:
-    path: features/receive
+    path: features/receive/pages
     description: Bitcoin, Liquid, Lightning and Payjoin receive screens
   wizard:
     path: features/wizard
     output-dir: features/wizard/lib/generated/novlang
     description: standalone first-run startup wizard
   bull_exchange:
-    path: features/bull_exchange
+    path: features/bull_exchange/pages
     description: Exchange journeys and account settings
   settings:
-    path: features/settings
+    path: features/settings/pages
     description: settings navigation and preferences
+  transactions:
+    path: features/transactions/pages
+    description: Activity and transaction details
   swap:
-    path: features/swap
+    path: features/swap/pages
     description: swap recovery and transfer screens
   onboarding:
-    path: features/onboarding
+    path: features/onboarding/pages
     output-dir: features/onboarding/lib/generated/novlang
     description: wallet onboarding and recovery
   bull_ui:
     path: packages/bull_ui
     description: shared design-system labels (declared ahead of the keys that will move here)
+  send:
+    path: features/send/pages
+    description: send journey pages
 entries:
   - {catalogue: receive, key: receiveTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: receive, key: receiveSwapId, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapErrorAmountBelowMinimum, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapErrorAmountAboveMaximum, store: apple, word: swap, euphemism: transfer}
   - {catalogue: receive, key: swapTransferTitle, store: apple, word: swap, euphemism: transfer}
@@ -307,3 +314,67 @@ entries:
   - {catalogue: settings, key: settingsExchangeTitle, store: apple, word: exchange, euphemism: account}
   - {catalogue: settings, key: bitcoinSettingsAutoTransferTitle, store: apple, word: swap, euphemism: transfer}
   - {catalogue: settings, key: settingsPayjoinExchangeSection, store: apple, word: exchange, euphemism: account}
+  - {catalogue: send, euphemism: rate, key: bitcoinPriceExchangeRateUnavailable, store: apple, word: exchange rate}
+  - {catalogue: send, euphemism: transfer, key: sendErrorAmountAboveMaximum, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendErrorAmountBelowMinimum, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendErrorAmountBelowSwapLimits, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendErrorHardwareWalletCannotSwap, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendErrorSwapCreationFailed, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendSlowPaymentWarningDescription, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: sendSwapId, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: swapErrorRouteUnavailableGeneric, store: apple, word: swap}
+  - {catalogue: send, euphemism: transfer, key: transactionDetailLabelTransferFee, store: apple, word: swap}
+  - {catalogue: transactions, key: coreSwapsChainPending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainPaid, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionFilterTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionListOngoingTransfersTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionListOngoingTransfersDescription, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionSwapDoNotUninstall, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferId, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferStatus, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionSwapOpenWithin24h, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceivePending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveCompleted, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnReceiveFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendPending, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCompletedRefunded, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendCompletedSuccess, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendFailedRefunding, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsLnSendFailed, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainClaimable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainRefundable, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCanCoop, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCompletedRefunded, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainCompletedSuccess, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainExpired, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: coreSwapsChainFailedRefunding, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelExchangeRate, store: apple, word: exchange rate, euphemism: rate}
+  - {catalogue: transactions, key: transactionDetailLabelSwapId, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelSwapStatus, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelTransferFees, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: transactions, key: transactionDetailLabelSwapFees, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: transactionDetailLabelTransferFee, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapConfirmTransferTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapErrorAmountBelowMinimum, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapErrorAmountAboveMaximum, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapTransferTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapValidationSelectFromWallet, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: swapValidationSelectToWallet, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapSettingsTitle, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapBaseBalanceInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapTriggerAtBalanceInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapMaxFeeLabel, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: autoswapMaxFeeInfoText, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: coreScreensExternalTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: swap, key: coreScreensInternalTransfer, store: apple, word: swap, euphemism: transfer}
+  - {catalogue: settings, key: walletDeletionErrorOngoingSwaps, store: apple, word: swap, euphemism: transfer}

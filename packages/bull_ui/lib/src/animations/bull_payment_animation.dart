@@ -96,7 +96,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup,
       BullPaymentPhase.success,
     ) =>
-      .4,
+      setupImpactAt,
     (BullPaymentNetwork.exchange, BullPaymentPhase.success) => 1.1,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
@@ -250,14 +250,17 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _impacted = true;
       widget.onImpact?.call();
     }
-    if (_frame.elapsed >= terminalAt + 0.5) _finish();
+    final finished = widget.network.isSetup
+        ? setupSettled(widget.network, widget.phase, _frame.elapsed)
+        : _frame.elapsed >= terminalAt + .5;
+    if (finished) _finish();
   }
 
   void _finish() {
     _done = true;
     _updateActivity();
     if (widget.network.isSetup && widget.phase == BullPaymentPhase.success) {
-      _frame.elapsed = .9;
+      _frame.elapsed = settledSceneElapsed;
       _frame.repaint();
     }
     widget.onDone?.call();
@@ -368,17 +371,13 @@ class _PaymentPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final settled =
-        reduced ||
-        network.isSetup &&
-            (phase == BullPaymentPhase.failed ||
-                phase == BullPaymentPhase.success && frame.elapsed >= .9);
+    final settled = reduced || setupSettled(network, phase, frame.elapsed);
     frame.scenes.paint(
       canvas,
       size,
       network: network,
       phase: phase,
-      elapsed: settled ? 3 : frame.elapsed,
+      elapsed: settled ? settledSceneElapsed : frame.elapsed,
       time: settled ? 0 : frame.time,
       roll: settled ? 0 : frame.roll,
       springRoll: settled ? 0 : frame.springRoll,

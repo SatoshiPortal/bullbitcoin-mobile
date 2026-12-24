@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, OverviewLocalizations, WalletHomePage;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 
 import '../../support/overview_home_harness.dart';
@@ -23,14 +24,9 @@ const pickerCopy = (
   silentDescription: 'Experimental',
 );
 const warningCopy = (
-  bitcoinDown: 'BTC down',
-  liquidDown: 'Liquid down',
-  bothDown: 'Both down',
-  electrumAction: 'Electrum',
   tor: (title: 'Tor down', description: 'Tor'),
   swap: (title: 'Swap down', description: 'Swap'),
   balancesMayBeStale: 'Stale',
-  loadFailed: 'Failed',
   cannotDeleteDefaultWallet: 'Default',
   cannotDeleteWithOngoingSwaps: 'Swaps',
   walletNotFound: 'Missing',
@@ -81,7 +77,10 @@ Future<GoRouter> pumpHome(
       providers: [BitcoinPriceFixture.prices()],
       child: MaterialApp.router(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          OverviewLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         routerConfig: router,
       ),
     ),
@@ -153,7 +152,7 @@ void main() {
     expect(find.text('total:12'), findsOneWidget);
     expect(find.text('announcements'), findsOneWidget);
     expect(find.text('backup'), findsOneWidget);
-    expect(find.text('BTC down'), findsOneWidget);
+    expect(find.text('Bitcoin server unavailable'), findsOneWidget);
     expect(find.text('empty'), findsNothing);
 
     final picker = tester.widget<WalletPicker>(find.byType(WalletPicker));

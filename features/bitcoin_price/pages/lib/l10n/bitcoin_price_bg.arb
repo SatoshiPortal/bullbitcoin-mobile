@@ -1,0 +1,8 @@
+{
+  "oopsSomethingWentWrong": "Опа! Нещо се обърка",
+  "currencySettingsDefaultFiatCurrencyLabel": "По подразбиране фиатна валута",
+  "@currencySettingsDefaultFiatCurrencyLabel": {
+    "description": "Label for the default fiat currency setting"
+  },
+  "bitcoinPriceExchangeRateUnavailable": "Обменният курс не е наличен. Моля, опитайте отново по-късно."
+}

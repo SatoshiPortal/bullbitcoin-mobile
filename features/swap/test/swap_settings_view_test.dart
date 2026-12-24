@@ -11,7 +11,8 @@ import 'package:swaps/swaps.dart'
         SwapsFailure;
 import 'package:bull_ui/bull_ui.dart'
     show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapLocalizations, SwapServerTestContent, SwapsSettingsPage;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';
@@ -54,7 +55,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         home: MultiBlocProvider(
           providers: [
             BlocProvider<SwapSettingsCubit>.value(value: cubit),

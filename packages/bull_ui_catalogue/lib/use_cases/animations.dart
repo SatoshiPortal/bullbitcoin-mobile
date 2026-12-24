@@ -1,7 +1,7 @@
 // Animation workshop: every bull_ui animation, without a backend.
 //
 // The `[Animations]` folders mirror `packages/bull_ui/lib/src/animations/`.
-// Each family has three use cases that share the same state knobs:
+// Each family has two use cases that share the same state knobs.
 //
 // - Live: with `auto replay` (on by default), the real public widget plays a
 //   whole run from its start to the chosen outcome, then starts over. With it
@@ -292,9 +292,10 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Payout sent',
       ],
       BullPaymentNetwork.appSetup => const [
-        'Opening storage',
-        'Deriving keys',
-        'Loading wallets',
+        'Migration',
+        'Database',
+        'Wallet inventory',
+        'Finalizing',
       ],
       BullPaymentNetwork.walletSetup => const [
         'Creating accounts',
@@ -342,19 +343,26 @@ BullPaymentProgress animationProgress(
       ? (failedAt ?? done.clamp(0, total - 1))
       : null;
   final fault = setupFault || phase == BullPaymentPhase.failed;
-  final ready = done.clamp(0, 3);
   BullSetupScene? setup;
   if (network == BullPaymentNetwork.appSetup) {
-    const owners = ['Storage', 'Keys', 'Database'];
+    // Sample the database step halfway through a twelve-stone arch.
+    // Only inventory and finalization draw inner arcs in the startup view.
+    const owners = 12;
+    final step = (failed ?? done).clamp(0, total - 1);
+    final admitted = switch (step) {
+      0 => 0,
+      1 => owners ~/ 2,
+      _ => owners,
+    };
     setup = BullAppSetupScene(
       owners: [
-        for (var i = 0; i < owners.length; i++)
+        for (var i = 0; i < owners; i++)
           BullSetupOwner(
             id: 'owner-$i',
-            label: owners[i],
-            state: i < ready
+            label: 'Database ${i + 1}',
+            state: i < admitted
                 ? BullSetupOwnerState.admitted
-                : i == ready
+                : step == 1 && i == admitted
                 ? (fault
                       ? BullSetupOwnerState.failed
                       : BullSetupOwnerState.inFlight)
@@ -362,23 +370,23 @@ BullPaymentProgress animationProgress(
           ),
       ],
       phases: [
-        for (var i = 0; i < steps.length; i++)
+        for (var i = 2; i < steps.length; i++)
           BullSetupPhase(
             label: steps[i],
-            indeterminate: false,
-            state: i < ready
+            indeterminate: i == 3 && step == 3 && !fault,
+            state: i < step
                 ? BullSetupPhaseState.done
-                : i == ready
+                : i == step
                 ? (fault
                       ? BullSetupPhaseState.failed
                       : BullSetupPhaseState.active)
                 : BullSetupPhaseState.pending,
           ),
       ],
-      failure: fault ? BullSetupArchFailure.centre : null,
-      caption: 'Preparing your wallet',
+      failure: fault && step == 0 ? BullSetupArchFailure.centre : null,
     );
   } else if (network == BullPaymentNetwork.walletSetup) {
+    final ready = done.clamp(0, 3);
     const accounts = [
       ('Bitcoin', BullSetupAccent.orange),
       ('Liquid', BullSetupAccent.teal),
@@ -434,13 +442,25 @@ BullPaymentProgress animationProgress(
 }
 
 /// The headline the owner would show for [progress] in [phase].
-String animationStatus(BullPaymentPhase phase, BullPaymentProgress progress) =>
-    switch (phase) {
-      BullPaymentPhase.initiated => 'Preparing',
-      BullPaymentPhase.sending => progress.steps[progress.current ?? 0],
-      BullPaymentPhase.success => progress.steps.last,
-      BullPaymentPhase.failed => 'Something went wrong',
+String animationStatus(BullPaymentPhase phase, BullPaymentProgress progress) {
+  if (progress.setup is BullAppSetupScene) {
+    if (phase == BullPaymentPhase.success) return 'Ready';
+    if (progress.failedAt case final failed?) {
+      return '${progress.steps[failed]} paused';
+    }
+    return switch (progress.completed) {
+      0 => 'Preparing migration',
+      1 => 'Preparing your app...',
+      _ => progress.steps[progress.current ?? progress.total - 1],
     };
+  }
+  return switch (phase) {
+    BullPaymentPhase.initiated => 'Preparing',
+    BullPaymentPhase.sending => progress.steps[progress.current ?? 0],
+    BullPaymentPhase.success => progress.steps.last,
+    BullPaymentPhase.failed => 'Something went wrong',
+  };
+}
 
 AnimationPaymentState _paymentKnobs(
   m.BuildContext context,
@@ -615,7 +635,9 @@ m.Widget _paymentLive(
             direction: state.direction,
             progress: state.progress,
             status: animationStatus(state.phase, state.progress),
-            amount: const m.Text('0.0042 BTC'),
+            amount: network == BullPaymentNetwork.appSetup
+                ? null
+                : const m.Text('0.0042 BTC'),
             fiat: '≈ 250.00 USD',
             onDone: () {},
           ),
@@ -651,12 +673,17 @@ m.Widget animationPaymentFrame(
 /// the way each phase implies them.
 m.Widget animationPaymentStoryboard(AnimationPaymentState state) {
   const times = [0.0, .6, 1.2, 2.4];
+  // Show the paired stones, filling pillars, pendulum flash and final hold.
+  const archFinale = [.6, 1.295, 1.855, 2.4];
   final network = state.network;
   final base = state.progress;
+  bool showArchFinale(BullPaymentPhase phase) =>
+      network == BullPaymentNetwork.appSetup &&
+      phase == BullPaymentPhase.success;
   return AnimationStoryboard(
     cards: [
       for (final phase in BullPaymentPhase.values)
-        for (final time in times)
+        for (final time in showArchFinale(phase) ? archFinale : times)
           AnimationStoryCard(
             frame: animationPaymentFrame((
               network: network,
@@ -671,7 +698,8 @@ m.Widget animationPaymentStoryboard(AnimationPaymentState state) {
                 state: base.currentState,
                 refund: base.refund,
                 fraction: base.currentFraction,
-                setupFault: base.setup?.fault ?? false,
+                setupFault:
+                    !showArchFinale(phase) && (base.setup?.fault ?? false),
                 exchangeKind: base.exchange?.kind ?? BullExchangeKind.buy,
                 exchangeWallet:
                     base.exchange?.wallet ?? BullExchangeWallet.bitcoin,

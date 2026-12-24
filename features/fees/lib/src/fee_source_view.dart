@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:fees_pages/fees_pages.dart' show FeeSourceOption, FeeSourcePage;
 import 'package:fees/fees.dart' show FeeSource;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

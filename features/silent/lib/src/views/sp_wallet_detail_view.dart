@@ -1,6 +1,16 @@
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpHeaderValidationDisplay,
+        SpScanNudgeCard,
+        SpTransactionDirectionDisplay,
+        SpTransactionStatusDisplay,
+        SpWalletDetailPage,
+        SpWalletHeroHeaderStatus,
+        SpWalletHeroScanStatus,
+        SpWalletHeroStatus,
+        SpWalletScanStatusDisplay;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
