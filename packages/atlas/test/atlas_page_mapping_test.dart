@@ -11,9 +11,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
+import 'page_libraries.dart';
 
 /// Maps every manifest entry in [atlasPageFrames] (118 ids) to the exact
-/// `package:bull_ui/pages.dart` page widget it must mount.
+/// shared page widget it must mount.
 ///
 /// One line per manifest id. Shared frames (Ark, Activity details, Hardware
 /// import, Signers, Network settings, Receive, Onboarding) still declare the
@@ -199,13 +200,19 @@ void main() {
     await tester.pump();
   }
 
-  test('every atlasPageFrames id has an expected bull_ui page mapping', () {
+  test('every atlasPageFrames id maps to a publicly exported page', () {
     expect(
       _expectedPages.keys.toSet(),
       equals(atlasPageFrames.keys.toSet()),
       reason:
           'Keep _expectedPages in 1-to-1 sync with atlasPageFrames '
           '(${atlasPageFrames.length} entries).',
+    );
+    final exported = exportedPageClasses();
+    expect(
+      _expectedPages.values.map((type) => '$type').toSet().difference(exported),
+      isEmpty,
+      reason: 'Expected pages must be exported from an owner barrel or the legacy barrel.',
     );
   });
 
@@ -232,7 +239,7 @@ void main() {
       expect(
         find.byType(expectedPage),
         findsOneWidget,
-        reason: '$id must render $expectedPage from package:bull_ui/pages.dart',
+        reason: '$id must render the shared $expectedPage widget',
       );
       expect(tester.takeException(), isNull);
     });
