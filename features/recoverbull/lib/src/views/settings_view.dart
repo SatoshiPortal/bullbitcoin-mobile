@@ -1,5 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show
+        RecoverBullSettingsCopy,
+        RecoverBullSettingsData,
+        RecoverBullSettingsPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/recoverbull_server_url.dart';

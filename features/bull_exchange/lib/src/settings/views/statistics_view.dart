@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeStatRow, ExchangeStatisticsPage;
 
 import '../../exchange_l10n.dart';
 import '../presentation/statistics_cubit.dart';

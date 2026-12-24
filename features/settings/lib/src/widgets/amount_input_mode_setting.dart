@@ -2,7 +2,6 @@ import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:settings/src/presentation/settings_failure_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:primitives/primitives.dart';

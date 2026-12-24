@@ -1,6 +1,10 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show
+        BackupMetadataManagementData,
+        BackupMetadataManagementPage,
+        BackupMetadataManagementState;
 import 'package:material_ui/material_ui.dart'
     show FilledButton, RoundedRectangleBorder, Size;
 

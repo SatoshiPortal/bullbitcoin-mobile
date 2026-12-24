@@ -1,4 +1,9 @@
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionHistoryDirection,
+        TransactionHistoryRow,
+        TransactionHistoryRowData,
+        TransactionHistoryStatusData;
 import 'package:exchange/exchange.dart' show Order, OrderStatus, OrderType;
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/bull_ui.dart'

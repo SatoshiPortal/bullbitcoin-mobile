@@ -1,5 +1,5 @@
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show SettingsSwitchControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

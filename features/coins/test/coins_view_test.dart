@@ -4,7 +4,7 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullTopBar;
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinsPage;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';

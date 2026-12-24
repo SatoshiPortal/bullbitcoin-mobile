@@ -4,7 +4,8 @@ import 'presentation/mempool_settings_failure_l10n.dart';
 import 'widgets/add_custom_server_button.dart';
 import 'widgets/mempool_server_list.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show NetworkServerBody, NetworkServerBottomBar, NetworkSettingsPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;

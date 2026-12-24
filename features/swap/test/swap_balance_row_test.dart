@@ -1,6 +1,12 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show
+        SwapAmountField,
+        SwapAvailableBalance,
+        SwapLocalizations,
+        SwapPage,
+        SwapWalletPairField;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +40,10 @@ void main() {
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         locale: const Locale('en'),
-        localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...BullUiLocalizations.localizationsDelegates,
+        ],
         home: Scaffold(
           body: BlocProvider<TransferBloc>.value(value: bloc, child: child),
         ),

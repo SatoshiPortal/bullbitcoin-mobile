@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAccountInfoPage;
 
 import '../../exchange_l10n.dart';
 import '../domain/entities/account_info.dart';

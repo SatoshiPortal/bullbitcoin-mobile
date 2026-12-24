@@ -1,5 +1,6 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapConfirmDestination, SwapConfirmPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:fees/fees.dart';

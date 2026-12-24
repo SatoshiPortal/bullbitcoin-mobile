@@ -9,7 +9,8 @@ import 'package:all_seed_view/src/domain/all_seed_view_failure.dart';
 import 'package:all_seed_view/src/presentation/all_seed_view_cubit.dart';
 import 'package:all_seed_view/src/presentation/all_seed_view_failure_l10n.dart';
 import 'package:access/access.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show SeedViewerPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'

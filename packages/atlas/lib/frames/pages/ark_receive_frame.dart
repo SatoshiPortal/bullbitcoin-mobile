@@ -3,7 +3,14 @@ import 'package:atlas/frames/ark_demo.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkReceiveAmountField,
+        ArkReceiveCopy,
+        ArkReceiveData,
+        ArkReceivePage,
+        ArkReviewFact,
+        ArkReviewFacts;
 import 'package:material_ui/material_ui.dart';
 
 class ArkReceiveFrame extends StatelessWidget {

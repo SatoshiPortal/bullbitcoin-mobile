@@ -5,7 +5,8 @@ import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:send/generated/l10n/send_localizations.dart';
+import 'package:send_pages/send_pages.dart';
+import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
 
 import 'catalog_paths.dart';
 
@@ -28,6 +29,7 @@ void main() {
   final plural = RegExp(r'\{[^,{}]+,\s*plural\s*,');
   final locales = {
     ...SendLocalizations.supportedLocales,
+    ...SilentLocalizations.supportedLocales,
     ...BullUiLocalizations.supportedLocales,
   };
   final needsOwnPlural = locales.where(
@@ -39,6 +41,7 @@ void main() {
   for (final (member, name) in [
     ('packages/bull_ui', 'bull_ui'),
     ('features/send', 'send'),
+    ('features/silent', 'silent'),
   ]) {
     final directory = catalogueDirectory(member);
     final english = _readCatalog(directory, '${name}_en');

@@ -3,7 +3,8 @@ import '../presentation/mempool_server_row.dart';
 import '../../network_l10n.dart';
 import '../presentation/mempool_server_encryption.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show NetworkServerStatus, NetworkServerTile;
 import 'package:material_ui/material_ui.dart';
 
 class MempoolServerItem extends StatelessWidget {

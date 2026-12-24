@@ -1,5 +1,6 @@
 import 'package:bull_logs/generated/l10n/logs_localizations.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:logs_pages/logs_pages.dart'
+    show LogsShareContent, showLogsSettingsSheet;
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showLogsShareSheet({

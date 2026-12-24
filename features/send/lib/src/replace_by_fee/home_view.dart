@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart'
+    show ReplaceByFeeIssue, ReplaceByFeePage, ReplaceByFeeRateWarning;
 import 'package:bull_ui/bull_ui.dart' show BullSupportButton;
 import 'package:fees/fees.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

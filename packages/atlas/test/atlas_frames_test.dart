@@ -1,3 +1,5 @@
+import 'package:silent_pages/silent_pages.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -26,7 +28,134 @@ import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart'
+    show PinSettingsPage, PinUnlockPage;
+import 'package:address_view_pages/address_view_pages.dart'
+    show
+        AddressDetailBalance,
+        AddressesPage,
+        PaymentDestinationContent,
+        ReceiveAddressDetailDialog,
+        ReceiveAddressText;
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show SeedViewerPage;
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkAccountPage,
+        ArkBoardAmountPage,
+        ArkClaimRecoveryPage,
+        ArkExitRequestPage,
+        ArkExitsPage,
+        ArkInformationPage,
+        ArkOperationReviewPage,
+        ArkPaymentPage,
+        ArkReceivePage,
+        ArkSettingsPage,
+        ArkUnavailablePage,
+        ArkVtxosPage;
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataIntroPage;
+import 'package:backups_pages/backups_pages.dart'
+    show
+        BackupOptionsPage,
+        BackupSettingsPage,
+        EncryptedVaultPage,
+        PhysicalBackupPage;
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Page;
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatBalance;
+import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullAddressCard,
+        BullAmountInput,
+        BullAmountScope,
+        BullButton,
+        BullConfirmDialog,
+        BullDetailsTableItem,
+        BullDropdown,
+        BullFadingLinearProgress,
+        BullIdentifierSheet,
+        BullListRow,
+        BullMultiSegmented,
+        BullQrCode,
+        BullQrViewfinder,
+        BullRefreshIndicator,
+        BullRefreshIndicatorState,
+        BullShortcut,
+        BullShortcutBar,
+        BullSwitch,
+        BullTextLink,
+        BullThemeX,
+        QrScannerSurface,
+        SettingsListPage,
+        SettingsListRow,
+        bullDateAndTime,
+        bullShortIdentifier;
+import 'package:coins_pages/coins_pages.dart'
+    show
+        CoinsEntryCard,
+        CoinsEntrySubtitleText,
+        CoinsPage,
+        CoinsSortFilterPanel,
+        FreezeConfirmDialog;
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeAcceleratePage,
+        ExchangeAccountInfoPage,
+        ExchangeAppSettingsPage,
+        ExchangeAuthPage,
+        ExchangeDashboardPage,
+        ExchangeDashboardToggleTile,
+        ExchangeDefaultWalletsPage,
+        ExchangeKycPage,
+        ExchangeLandingPage,
+        ExchangeLimitOrdersRow,
+        ExchangeReferralsPage,
+        ExchangeSecurityPage,
+        ExchangeSettingsPage,
+        ExchangeStatisticsPage;
+import 'package:fees_pages/fees_pages.dart' show FeeSourceOption, FeeSourcePage;
+import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
+import 'package:logs_pages/logs_pages.dart'
+    show
+        LogLine,
+        LogSettingsPage,
+        LogsDeleteContent,
+        LogsFilterContent,
+        LogsList,
+        LogsShareContent;
+import 'package:network_pages/network_pages.dart'
+    show
+        ElectrumAdvancedSheet,
+        ElectrumServerListContent,
+        NetworkAddServerButton,
+        NetworkServerEncryptionOption,
+        NetworkServerHelp,
+        NetworkServerIntroduction,
+        NetworkServerSheetHeader,
+        NetworkServerTile,
+        NetworkServerUrlField,
+        NetworkSettingsPage,
+        ServiceStatusRow,
+        TorPortInputSheet,
+        TorSettingsPage,
+        TorSettingsSheet;
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show
+        OnboardingPhysicalRecoveryPage,
+        OnboardingRecoverOptionsPage,
+        OnboardingSplashPage;
+import 'package:overview_pages/overview_pages.dart'
+    show
+        WalletCard,
+        WalletDetailBalanceCard,
+        WalletDetailPage,
+        WalletEmptySlot,
+        WalletHomePage,
+        WalletHomeScaffold,
+        WalletLiquidDisclosure,
+        WalletPaymentActions;
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressSheet,
@@ -40,32 +169,81 @@ import 'package:receive_pages/receive_pages.dart'
         ReceiveNetworkPage,
         ReceivePayjoinTile,
         ReceiveQrPage;
-import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart'
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullSettingsPage;
+import 'package:scanning_pages/scanning_pages.dart'
+    show NfcSessionPolling, NfcSessionSheet;
+import 'package:send_pages/send_pages.dart'
     show
-        BullAddressCard,
-        BullUiLocalizations,
-        BullAmountInput,
-        BullAmountScope,
-        BullButton,
-        BullMultiSegmented,
-        BullConfirmDialog,
-        BullDetailsTableItem,
-        BullDropdown,
-        BullFadingLinearProgress,
-        BullIdentifierSheet,
-        BullQrViewfinder,
-        BullShortcut,
-        BullShortcutBar,
-        BullRefreshIndicator,
-        BullRefreshIndicatorState,
-        BullListRow,
-        BullQrCode,
-        BullSwitch,
-        BullTextLink,
-        BullThemeX,
-        bullDateAndTime,
-        bullShortIdentifier;
+        BroadcastScanNfcPage,
+        BroadcastScanQrPage,
+        BroadcastSignedTxIssue,
+        BroadcastSignedTxPage,
+        BroadcastTransactionReview,
+        ConsolidationPage,
+        PaymentReviewPage,
+        ReplaceByFeeIssue,
+        ReplaceByFeePage,
+        SendAddressInput,
+        SendAddressPage,
+        SendDestinationKind,
+        SendPaymentPage;
+import 'package:settings_pages/settings_pages.dart'
+    show
+        BackgroundPermissionsSection,
+        PayjoinAdvancedPage,
+        PayjoinDisclaimerContent,
+        PayjoinSettingsPage,
+        PermissionConsentRow,
+        PermissionsPage,
+        SettingsHubPage,
+        SettingsSearchPage,
+        WalletDetailsPage;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show
+        ShortcutsEditorEmptySlot,
+        ShortcutsEditorFace,
+        ShortcutsSettingsPage,
+        WalletShortcutsCard,
+        WalletShortcutsMoreSheet;
+import 'package:signers_pages/signers_pages.dart'
+    show BitBoxActionPage, LedgerActionPage, ShowPsbtPage;
+import 'package:swap_pages/swap_pages.dart'
+    show
+        AutoSwapSettingsPage,
+        SwapAdvancedOptionsContent,
+        SwapAmountField,
+        SwapConfirmPage,
+        SwapPage,
+        SwapRescuePage,
+        SwapRestorePage,
+        SwapServerEditorContent,
+        SwapServerTestContent,
+        SwapWalletPairField,
+        SwapsSettingsPage;
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        ExportTransactionsSheet,
+        TransactionDetailsFeeRow,
+        TransactionDetailsIdentifierRow,
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsViewPage,
+        TransactionHistoryDirection,
+        TransactionHistoryPage,
+        TransactionHistoryRow,
+        TransactionPaymentStatus,
+        WalletHistorySyncIndicator;
+import 'package:views_pages/views_pages.dart' show ViewsPage;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show
+        ImportHardwareListPage,
+        ImportHardwarePage,
+        ImportHomePage,
+        ImportMnemonicPage,
+        ImportScriptTypePage,
+        ImportWatchOnlyPage,
+        ScanWatchOnlyPage;
+import 'package:bull_ui/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsAction;
@@ -1256,7 +1434,7 @@ void main() {
     expect(start.minBirthday, 709632);
     expect(
       spScanStartTicks(
-        loc: BullUiLocalizations.of(
+        loc: SilentLocalizations.of(
           tester.element(find.byType(SpScanStartSection)),
         ),
         tip: start.tip,

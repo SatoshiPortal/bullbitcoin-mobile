@@ -3,7 +3,8 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/settings_wallet_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapServerEditorContent, SwapServerTestContent, SwapsSettingsPage;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';

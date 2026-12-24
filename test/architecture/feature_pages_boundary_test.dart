@@ -8,7 +8,14 @@ import 'package:yaml/yaml.dart';
 import 'workspace_sources.dart';
 
 /// Reviewed direct dependencies between visual members, not runtime features.
-const kAllowedCrossPagesEdges = <String, Set<String>>{};
+const kAllowedCrossPagesEdges = <String, Set<String>>{
+  'ark_pages': {'bitcoin_price_pages', 'overview_pages', 'transactions_pages'},
+  'backup_metadata_pages': {'transactions_pages'},
+  'coins_pages': {'overview_pages'},
+  'exchange_pages': {'overview_pages'},
+  'silent_pages': {'coins_pages', 'overview_pages', 'transactions_pages'},
+  'wallet_import_pages': {'scanning_pages'},
+};
 
 const _foundations = {
   'flutter',
@@ -43,6 +50,16 @@ bool _hasFiles(Directory directory) =>
     directory
         .listSync(recursive: true, followLinks: false)
         .any((entry) => entry is! Directory);
+
+Map<String, File> _dartFiles(String directory) {
+  final root = Directory(directory);
+  return {
+    if (root.existsSync())
+      for (final file in root.listSync(recursive: true, followLinks: false))
+        if (file is File && file.path.endsWith('.dart'))
+          p.posix.relative(file.path, from: directory): file,
+  };
+}
 
 Map<Object?, Object?>? _pagesPubspec(Directory directory) {
   final file = File(p.join(directory.path, 'pubspec.yaml'));
@@ -118,6 +135,7 @@ bool _allowedUri(
   Set<String> dependencies,
   Map<String, Set<String>> edges,
 ) {
+  final inTest = file.startsWith('test/');
   final uri = Uri.tryParse(text);
   if (uri == null ||
       uri.hasAuthority ||
@@ -129,6 +147,8 @@ bool _allowedUri(
     return false;
   }
   if (uri.scheme == 'dart') {
+    // Host-side tests can read fixtures without adding I/O to the visual member.
+    if (inTest && uri.path == 'io') return true;
     return !_excludedSdkLibraries.contains(uri.path);
   }
   if (uri.scheme == 'package' && uri.pathSegments.length > 1) {
@@ -139,7 +159,11 @@ bool _allowedUri(
     }
     if (package == name) return true;
     if (!dependencies.contains(package)) return false;
-    if (package == 'bull_ui') return text == 'package:bull_ui/bull_ui.dart';
+    if (package == 'bull_ui') {
+      return text == 'package:bull_ui/bull_ui.dart' ||
+          (inTest && text == 'package:bull_ui/testing.dart');
+    }
+    if (package == 'flutter_test') return inTest;
     if (_foundations.contains(package)) return true;
     return (edges[name]?.contains(package) ?? false) &&
         text == 'package:$package/$package.dart';
@@ -147,7 +171,8 @@ bool _allowedUri(
   if (uri.hasScheme || uri.path.startsWith('/') || uri.path.isEmpty) {
     return false;
   }
-  var depth = p.posix.split(file).length - 1;
+  // Keep relative directives inside their respective lib/ or test/ tree.
+  var depth = p.posix.split(file).length - 2;
   for (final part in uri.pathSegments) {
     if (part == '..') {
       if (--depth < 0) return false;
@@ -159,17 +184,19 @@ bool _allowedUri(
 }
 
 Iterable<String> _directiveErrors(
-  String name,
+  String directory,
   String file,
   String source,
   Set<String> dependencies,
   Map<String, Set<String>> edges,
 ) sync* {
-  final unit = parseString(content: source, path: file).unit;
+  final name = _pagesName(directory);
+  final path = '$directory/$file';
+  final unit = parseString(content: source, path: path).unit;
   for (final directive in unit.directives) {
     for (final uri in directiveUris(directive)) {
       if (!_allowedUri(name, file, uri, dependencies, edges)) {
-        yield '$name/lib/$file has an unapproved directive URI: $uri';
+        yield '$path has an unapproved directive URI: $uri';
       }
     }
   }
@@ -199,6 +226,52 @@ Set<String> _blockedByCycle(Map<String, Set<String>> graph) {
 }
 
 void main() {
+  test('legacy page locations stay retired', () {
+    for (final path in [
+      'packages/bull_ui/lib/pages',
+      'packages/bull_ui/lib/pages.dart',
+    ]) {
+      expect(
+        FileSystemEntity.typeSync(path, followLinks: false),
+        FileSystemEntityType.notFound,
+        reason: path,
+      );
+    }
+    expect(File('packages/bull_pages/pubspec.yaml').existsSync(), isFalse);
+  });
+
+  test('reviewed cross-pages edges are used by production sources', () {
+    final members = workspaceMembers();
+    final used = <String, Set<String>>{};
+    for (final entry in members.entries) {
+      final owner = entry.key;
+      if (!featurePagesPath.hasMatch(entry.value)) continue;
+      final lib = Directory('${entry.value}/lib');
+      for (final file in lib.listSync(recursive: true).whereType<File>()) {
+        if (!file.path.endsWith('.dart') || file.path.contains('/generated/')) {
+          continue;
+        }
+        final unit = parseString(
+          content: file.readAsStringSync(),
+          path: file.path,
+        ).unit;
+        for (final directive in unit.directives) {
+          for (final value in directiveUris(directive)) {
+            final uri = Uri.tryParse(value);
+            if (uri == null || uri.scheme != 'package') continue;
+            final target = uri.pathSegments.firstOrNull;
+            if (target != null &&
+                target != owner &&
+                target.endsWith('_pages')) {
+              (used[owner] ??= {}).add(target);
+            }
+          }
+        }
+      }
+    }
+    expect(used, kAllowedCrossPagesEdges);
+  });
+
   test(
     'visual members only use approved direct dependencies and public APIs',
     () {
@@ -215,16 +288,7 @@ void main() {
       final runtimeGraph = <String, Set<String>>{};
       for (final directory in directories) {
         final pubspec = _pagesPubspec(Directory(directory));
-        final lib = Directory('$directory/lib');
-        final libraries = <String, File>{
-          if (lib.existsSync())
-            for (final file in lib.listSync(
-              recursive: true,
-              followLinks: false,
-            ))
-              if (file is File && file.path.endsWith('.dart'))
-                p.posix.relative(file.path, from: lib.path): file,
-        };
+        final libraries = _dartFiles('$directory/lib');
         final name = _pagesName(directory);
         errors.addAll(
           _memberErrors(
@@ -239,16 +303,28 @@ void main() {
         final dependencies = _declared(pubspec, 'dependencies').toSet();
         runtimeGraph[name] = dependencies.intersection(known);
         graph[name] = _visualEdges(pubspec, sections);
-        for (final entry in libraries.entries) {
-          errors.addAll(
-            _directiveErrors(
-              name,
-              entry.key,
-              entry.value.readAsStringSync(),
-              dependencies,
-              kAllowedCrossPagesEdges,
-            ),
-          );
+        for (final section in ['lib', 'test']) {
+          final inTest = section == 'test';
+          final sources = inTest ? _dartFiles('$directory/test') : libraries;
+          final allowedDependencies = {
+            ...dependencies,
+            if (inTest)
+              ..._declared(
+                pubspec,
+                'dev_dependencies',
+              ).where((dependency) => dependency == 'flutter_test'),
+          };
+          for (final entry in sources.entries) {
+            errors.addAll(
+              _directiveErrors(
+                directory,
+                '$section/${entry.key}',
+                entry.value.readAsStringSync(),
+                allowedDependencies,
+                kAllowedCrossPagesEdges,
+              ),
+            );
+          }
         }
         if (File('$directory/l10n.yaml').existsSync() &&
             File('${p.dirname(directory)}/l10n.yaml').existsSync()) {
@@ -309,19 +385,24 @@ void main() {
 import 'package:receive/receive.dart';
 import 'dart:io';
 export 'package:bull_ui/bull_ui.dart' if (dart.library.io) 'package:bull_ui/src/widget.dart';
+import 'package:bull_ui/pages.dart';
 import 'package:coins_pages/coins_pages.dart';
 part '../../lib/src/escape.dart';
 ''';
       expect(
-        _directiveErrors('receive_pages', 'src/page.dart', source, {
-          'bull_ui',
-          'coins_pages',
-        }, {}),
+        _directiveErrors(
+          'features/receive/pages',
+          'lib/src/page.dart',
+          source,
+          {'bull_ui', 'coins_pages'},
+          {},
+        ),
         unorderedEquals([
           for (final uri in [
             'package:receive/receive.dart',
             'dart:io',
             'package:bull_ui/src/widget.dart',
+            'package:bull_ui/pages.dart',
             'package:coins_pages/coins_pages.dart',
             '../../lib/src/escape.dart',
           ])
@@ -330,8 +411,8 @@ part '../../lib/src/escape.dart';
       );
       expect(
         _directiveErrors(
-          'receive_pages',
-          'src/page.dart',
+          'features/receive/pages',
+          'lib/src/page.dart',
           '''
 export 'package:coins_pages/coins_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -346,8 +427,8 @@ import '../generated/localizations.dart';
       );
       expect(
         _directiveErrors(
-          'receive_pages',
-          'src/page.dart',
+          'features/receive/pages',
+          'lib/src/page.dart',
           "part of '../../runtime.dart';",
           {},
           {},
@@ -356,6 +437,71 @@ import '../generated/localizations.dart';
       );
     },
   );
+
+  test('pages tests keep the visual member boundary', () {
+    const directory = 'features/foo/pages';
+    const file = 'test/foo_test.dart';
+    const rejected = [
+      'package:bull_ui/app_theme.dart',
+      'package:bull_ui/src/theme/bull_theme.dart',
+      'package:bull_ui/pages.dart',
+      'package:bull_ui/pages/legacy.dart',
+      'package:foo/foo.dart',
+      'package:url_launcher/url_launcher.dart',
+      'package:secrets/secrets.dart',
+      'package:novlang/novlang.dart',
+      'package:atlas/atlas.dart',
+      'package:bull_ui_catalogue/bull_ui_catalogue.dart',
+      '../../lib/runtime.dart',
+    ];
+    const testOnly = [
+      'dart:io',
+      'package:flutter_test/flutter_test.dart',
+      'package:bull_ui/testing.dart',
+    ];
+    const dependencies = {
+      'bull_ui',
+      'flutter_test',
+      'foo',
+      'url_launcher',
+      'secrets',
+      'novlang',
+      'atlas',
+      'bull_ui_catalogue',
+    };
+    expect(
+      _directiveErrors(
+        directory,
+        file,
+        [
+          for (final uri in [
+            ...rejected,
+            ...testOnly,
+            'package:bull_ui/bull_ui.dart',
+            'package:foo_pages/foo_pages.dart',
+            'test_fixture.dart',
+          ])
+            "import '$uri';",
+        ].join('\n'),
+        dependencies,
+        {},
+      ),
+      unorderedEquals([
+        for (final uri in rejected)
+          '$directory/$file has an unapproved directive URI: $uri',
+      ]),
+    );
+    expect(
+      _directiveErrors(
+        directory,
+        'lib/foo_pages.dart',
+        [for (final uri in testOnly) "import '$uri';"].join('\n'),
+        dependencies,
+        {},
+      ),
+      unorderedEquals([for (final uri in testOnly) endsWith(uri)]),
+    );
+  });
 
   test('rejects a cycle, not an acyclic chain', () {
     expect(

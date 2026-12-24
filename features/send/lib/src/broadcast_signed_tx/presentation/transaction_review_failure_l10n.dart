@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart' show BroadcastReviewIssue;
+import 'package:send_pages/send_pages.dart' show BroadcastReviewIssue;
 import 'package:send/src/broadcast_signed_tx/domain/transaction_review_failure.dart';
 
 /// User-facing, localized message for each [TransactionReviewFailure]. The

@@ -1,5 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show QrViewfinderController;
-import 'package:bull_ui/pages.dart' show QrScannerSurface;
+import 'package:bull_ui/bull_ui.dart'
+    show QrScannerSurface, QrViewfinderController;
 import 'package:material_ui/material_ui.dart';
 
 /// Owns the presentation controller without opening a camera.

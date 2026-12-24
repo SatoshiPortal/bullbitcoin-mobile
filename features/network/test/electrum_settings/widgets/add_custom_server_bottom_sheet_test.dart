@@ -4,7 +4,11 @@ import 'package:network/src/electrum_settings/widgets/add_custom_server_bottom_s
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/generated/l10n/network_localizations.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show
+        NetworkServerEncryptionOption,
+        NetworkServerHelp,
+        NetworkServerUrlField;
 import 'package:primitives/primitives.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

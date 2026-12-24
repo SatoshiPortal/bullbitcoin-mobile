@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Khate ki access settings padhi nahi ja sakin. Phir koshish karein ya unhein reset karein.",
   "bull_exchange__exchangeAccessReset_apple": "Khate ka access reset karein",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Sign out poora nahi hua. Khate ki suvidhayein chalu karne se pehle sign out poora karein.",
-  "receive__receiveSwapId_apple": "Transfer ID"
+  "receive__receiveSwapId_apple": "Transfer ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Rate uplabdh nahi hai. Kripya baad mein dobara koshish karein.",
+  "send__sendErrorAmountAboveMaximum_apple": "Raashi maximum transfer limit se zyada hai: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Raashi minimum transfer limit se kam hai: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Raashi transfer limits se kam hai",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Hardware wallets ko transfers ke liye use nahi kiya ja sakta.",
+  "send__sendErrorSwapCreationFailed_apple": "Transfer banana fail ho gaya.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin transfers ko confirm hone mein samay lagega.",
+  "send__sendSwapId_apple": "Transfer ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Yeh transfer uplabdh nahi hai.",
+  "send__transactionDetailLabelTransferFee_apple": "Transfer Fee"
 }

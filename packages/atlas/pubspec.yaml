@@ -13,6 +13,34 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  access_pages: any
+  address_view_pages: any
+  all_seed_view_pages: any
+  ark_pages: any
+  backup_metadata_pages: any
+  backups_pages: any
+  bip85_pages: any
+  bitcoin_price_pages: any
+  btc_map_pages: any
+  coins_pages: any
+  exchange_pages: any
+  fees_pages: any
+  label_editor_pages: any
+  logs_pages: any
+  network_pages: any
+  onboarding_pages: any
+  overview_pages: any
+  recoverbull_pages: any
+  scanning_pages: any
+  send_pages: any
+  settings_pages: any
+  shortcuts_pages: any
+  signers_pages: any
+  silent_pages: any
+  swap_pages: any
+  transactions_pages: any
+  views_pages: any
+  wallet_import_pages: any
   receive_pages: any
   flutter:
     sdk: flutter

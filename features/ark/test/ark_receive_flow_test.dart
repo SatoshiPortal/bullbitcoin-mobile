@@ -9,7 +9,7 @@ import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullButton, BullQrCode;
-import 'package:bull_ui/pages.dart' show ArkReviewFact;
+import 'package:ark_pages/ark_pages.dart' show ArkReviewFact;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

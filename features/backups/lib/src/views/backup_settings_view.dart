@@ -2,10 +2,10 @@ import 'package:backups/src/backups_feature.dart';
 import 'package:backups/src/backups_l10n.dart';
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:backups_pages/backups_pages.dart' show BackupSettingsPage;
 import 'package:bull_ui/bull_ui.dart'
-    show BullIcons, BullSnackBar, BullStatusTone;
+    show BullIcons, BullSnackBar, BullStatusTone, SettingsListRow;
+import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';

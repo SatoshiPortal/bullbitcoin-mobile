@@ -19,7 +19,7 @@ import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/src/wizard_view.dart';
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
 import 'package:wizard/generated/novlang/novlang_wizard_localizations.dart';
-import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

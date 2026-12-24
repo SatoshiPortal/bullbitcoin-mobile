@@ -1,6 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart' show BroadcastTransactionReview;
 import 'package:send/src/broadcast_signed_tx/presentation/transaction_review_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/transaction_review_state.dart';
 import 'package:send/src/broadcast_signed_tx/transaction_review_view.dart';

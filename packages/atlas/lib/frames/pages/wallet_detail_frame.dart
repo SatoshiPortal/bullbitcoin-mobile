@@ -7,7 +7,19 @@ import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
 import 'package:bull_ui/bull_ui.dart' show bullDateAndTime;
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatBalance;
+import 'package:coins_pages/coins_pages.dart'
+    show CoinsEntryCard, CoinsEntrySubtitleText;
+import 'package:overview_pages/overview_pages.dart'
+    show
+        WalletDetailBalanceAmount,
+        WalletDetailBalanceCard,
+        WalletDetailPage,
+        WalletEmptySlot,
+        WalletLiquidDisclosure;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionHistoryRow, WalletDetailHistory, WalletHistorySyncIndicator;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;

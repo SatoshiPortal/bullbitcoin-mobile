@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapServerEditorContent, SwapServerTestContent, SwapsSettingsPage;
 import 'package:primitives/primitives.dart' show FormatAmount, NetworkEnv;
 import 'package:swaps/swaps.dart'
     show

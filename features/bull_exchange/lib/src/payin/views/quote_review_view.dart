@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/steps.dart';
-import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeReviewPage;
 
 import '../../exchange_l10n.dart';
 

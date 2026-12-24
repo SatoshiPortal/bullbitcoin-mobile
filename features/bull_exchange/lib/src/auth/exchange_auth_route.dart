@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeAuthPage;
 import 'package:exchange/exchange.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

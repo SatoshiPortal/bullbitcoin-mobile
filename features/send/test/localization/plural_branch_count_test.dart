@@ -8,9 +8,7 @@
 // value — `coins_route_view.dart` renders 0 when no coin is selected, and the
 // same string is the selection label used for accessibility.
 //
-// This lives next to `plural_fallback_test.dart` because `send` is the only
-// member that depends on `bull_ui`, hence the only one that can load both sets
-// of generated localizations from a single test.
+// The owner catalogues are tested together with the kit catalogue.
 
 import 'dart:convert';
 import 'dart:io';
@@ -19,7 +17,8 @@ import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:send/generated/l10n/send_localizations.dart';
+import 'package:send_pages/send_pages.dart';
+import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
 
 import 'catalog_paths.dart';
 
@@ -32,7 +31,10 @@ const _counts = [0, 1, 2, 3, 5, 11, 21, 22, 101, 111];
 /// Plural keys of `bull_ui_en.arb`, bound to the message they render.
 final _bullUiMessages = <String, String Function(BullUiLocalizations, int)>{
   'paymentStepsLeft': (l10n, count) => l10n.paymentStepsLeft(count),
-  'coinsSelectedCount': (l10n, count) => l10n.coinsSelectedCount(count),
+};
+
+/// Plural keys of `silent_en.arb`, bound to the message they render.
+final _silentMessages = <String, String Function(SilentLocalizations, int)>{
   'silentScanBlocksBehind': (l10n, count) => l10n.silentScanBlocksBehind(count),
   'silentDurationYears': (l10n, count) => l10n.silentDurationYears(count),
   'silentDurationMonths': (l10n, count) => l10n.silentDurationMonths(count),
@@ -55,12 +57,9 @@ const _exemptions = <(String, String, String?, int)>{
   ('bull_ui', 'paymentStepsLeft', null, 0),
   // Arabic spells the selected count out ("تم تحديد عنصر واحد") instead of
   // rendering `{count}`; that is an editorial choice, not a formatting gap.
-  ('bull_ui', 'coinsSelectedCount', 'ar', 0),
-  ('bull_ui', 'coinsSelectedCount', 'ar', 1),
-  ('bull_ui', 'coinsSelectedCount', 'ar', 2),
-  ('send', 'coinsSelectedCount', 'ar', 0),
-  ('send', 'coinsSelectedCount', 'ar', 1),
-  ('send', 'coinsSelectedCount', 'ar', 2),
+  ('send_pages', 'coinsSelectedCount', 'ar', 0),
+  ('send_pages', 'coinsSelectedCount', 'ar', 1),
+  ('send_pages', 'coinsSelectedCount', 'ar', 2),
 };
 
 final _plural = RegExp(r'\{[^,{}]+,\s*plural\s*,');
@@ -126,6 +125,7 @@ void _expectCount({
 void main() {
   final bullUiDirectory = catalogueDirectory('packages/bull_ui');
   final sendDirectory = catalogueDirectory('features/send');
+  final silentDirectory = catalogueDirectory('features/silent');
 
   test('every bull_ui plural key is rendered here', () {
     expect(
@@ -152,11 +152,35 @@ void main() {
     });
   }
 
+  test('every silent_pages plural key is rendered here', () {
+    expect(
+      _pluralKeys(silentDirectory, 'silent'),
+      _silentMessages.keys.toSet(),
+    );
+  });
+
+  for (final locale in SilentLocalizations.supportedLocales) {
+    test(
+      'silent_pages $locale renders the count in every plural branch',
+      () async {
+        final l10n = await SilentLocalizations.delegate.load(locale);
+        _expectCount(
+          catalogue: 'silent_pages',
+          locale: locale,
+          messages: {
+            for (final entry in _silentMessages.entries)
+              entry.key: (count) => entry.value(l10n, count),
+          },
+        );
+      },
+    );
+  }
+
   for (final locale in SendLocalizations.supportedLocales) {
     test('send $locale renders the count in every plural branch', () async {
       final l10n = await SendLocalizations.delegate.load(locale);
       _expectCount(
-        catalogue: 'send',
+        catalogue: 'send_pages',
         locale: locale,
         messages: {
           for (final entry in _sendMessages.entries)

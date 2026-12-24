@@ -27,8 +27,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bull_ui/pages.dart' show SettingsListRow;
-import 'package:bull_ui/bull_ui.dart' show BullIcons, BullListRowDensity;
+import 'package:bull_ui/bull_ui.dart'
+    show BullIcons, BullListRowDensity, SettingsListRow;
 
 import 'settings_menu.dart';
 

@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show SwapConfirmInternalReview, SwapFeeLine;
+import 'package:swap_pages/swap_pages.dart'
+    show SwapConfirmInternalReview, SwapFeeLine;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinsSortFilterPanel;
 import 'package:coins/src/coins_l10n.dart';
 import 'package:coins/src/domain/utxo_sort_filter.dart';
 

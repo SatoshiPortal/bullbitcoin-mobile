@@ -27,7 +27,7 @@ import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_snapshot_view.dart';
 import 'package:bull_ark/src/views/ark_unavailable_view.dart';
 import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
-import 'package:bull_ui/pages.dart' show ArkVtxosPage;
+import 'package:ark_pages/ark_pages.dart' show ArkVtxosPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,

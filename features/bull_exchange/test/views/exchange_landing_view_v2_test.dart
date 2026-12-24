@@ -2,7 +2,8 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/exchange_landing_copy.dart';
 import 'package:bull_exchange/src/views/exchange_landing_view_v2.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeWebsiteOnlyPage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

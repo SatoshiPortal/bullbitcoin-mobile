@@ -10,6 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  settings_pages: any
   address_view:
   bloc_concurrency: ^0.3.0
   bull_payjoin:

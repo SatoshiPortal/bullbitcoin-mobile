@@ -8,6 +8,7 @@ environment:
   flutter: "3.50.3"
 
 dependencies:
+  onboarding_pages: any
   bip39_mnemonic: ^4.1.0
   bull_logger:
   bull_recoverbull:

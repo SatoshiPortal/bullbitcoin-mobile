@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullPinDots;
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullPinDots, SettingsListPage;
+import 'package:access_pages/access_pages.dart'
+    show PinEntryPage, PinSettingsPage;
+import 'package:settings_pages/settings_pages.dart' show SettingsHubPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

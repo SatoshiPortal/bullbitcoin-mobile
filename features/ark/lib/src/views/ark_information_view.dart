@@ -1,6 +1,12 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkInformationCopy,
+        ArkInformationData,
+        ArkInformationPage,
+        ArkInformationRowData,
+        ArkInformationSectionData;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 

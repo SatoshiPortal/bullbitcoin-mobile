@@ -5,7 +5,16 @@ import '../presentation/mempool_settings_cubit.dart';
 import '../presentation/mempool_settings_failure_l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show
+        NetworkServerEncryptionOption,
+        NetworkServerFailureNotice,
+        NetworkServerForm,
+        NetworkServerIntroduction,
+        NetworkServerSheetHeader,
+        NetworkServerSubmitButton,
+        NetworkServerUrlField,
+        showNetworkServerSheet;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SetCustomServerBottomSheet extends StatefulWidget {

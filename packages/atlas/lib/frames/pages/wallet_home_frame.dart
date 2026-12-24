@@ -6,7 +6,19 @@ import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullIcons;
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatBalance;
+import 'package:overview_pages/overview_pages.dart'
+    show
+        WalletCardKind,
+        WalletCardList,
+        WalletHomeAppBar,
+        WalletHomePage,
+        WalletHomeScaffold,
+        WalletHomeTopSection,
+        WalletPaymentActions;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show WalletShortcut, WalletShortcutsCard, WalletShortcutsMoreSheet;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;

@@ -1,6 +1,6 @@
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:ark_pages/ark_pages.dart'
     show ArkDetailsAmountHero, ArkFiatEquivalent;
 import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';

@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart' show BullAmountSign, bullSignedAmount;
-import 'package:bull_ui/pages.dart' show SwapFeeLine;
+import 'package:swap_pages/swap_pages.dart' show SwapFeeLine;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 // Synthetic destinations with intentionally invalid checksums. Only the

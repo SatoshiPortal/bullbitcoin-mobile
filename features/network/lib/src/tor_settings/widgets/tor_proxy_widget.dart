@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show TorSettingsContent, TorTransportSheet, showTorSettingsSheet;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show Builder;
 

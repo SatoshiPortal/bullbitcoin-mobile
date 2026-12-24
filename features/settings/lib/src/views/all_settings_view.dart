@@ -1,7 +1,9 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show copyWithFeedback;
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show SettingsInlineLabel, copyWithFeedback;
+import 'package:settings_pages/settings_pages.dart'
+    show SettingsHubEntry, SettingsHubPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 

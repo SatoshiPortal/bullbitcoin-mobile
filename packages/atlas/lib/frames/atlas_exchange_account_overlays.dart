@@ -1,5 +1,9 @@
 import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullDialog;
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeAccountDeletionSheet,
+        ExchangeAuthLoginFailureDialog,
+        ExchangeDeletionRequestedSheet;
 import 'package:material_ui/material_ui.dart';
 
 /// Runs fixture-only overlay effects without a session or account.

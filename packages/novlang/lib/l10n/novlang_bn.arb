@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "অ্যাকাউন্ট অ্যাক্সেসের সেটিংস পড়া যায়নি। আবার চেষ্টা করুন বা রিসেট করুন।",
   "bull_exchange__exchangeAccessReset_apple": "অ্যাকাউন্ট অ্যাক্সেস রিসেট করুন",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "সাইন আউট সম্পূর্ণ হয়নি। অ্যাকাউন্টের ফিচার চালু করার আগে সাইন আউট সম্পন্ন করুন।",
-  "receive__receiveSwapId_apple": "ট্রান্সফার ID"
+  "receive__receiveSwapId_apple": "ট্রান্সফার ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "হার অনুপলব্ধ। পরে আবার চেষ্টা করুন।",
+  "send__sendErrorAmountAboveMaximum_apple": "সর্বোচ্চ ট্রান্সফার সীমার ওপরে পরিমাণ: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "ন্যূনতম ট্রান্সফার সীমার নিচে পরিমাণ: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "পরিমাণ ট্রান্সফার সীমার নিচে",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "হার্ডওয়্যার ওয়ালেট ট্রান্সফারের জন্য ব্যবহার করা যাবে না।",
+  "send__sendErrorSwapCreationFailed_apple": "ট্রান্সফার তৈরি করতে ব্যর্থ হয়েছে।",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin ট্রান্সফার নিশ্চিত হতে সময় লাগবে।",
+  "send__sendSwapId_apple": "ট্রান্সফার ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "এই ট্রান্সফারটি উপলব্ধ নেই।",
+  "send__transactionDetailLabelTransferFee_apple": "ট্রান্সফার ফি"
 }

@@ -1,16 +1,11 @@
-import 'dart:ui' show CheckedState, Tristate;
-
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show
-        AppBar,
         Builder,
         Dialog,
         Icon,
-        InkWell,
         Icons,
         LinearGradient,
         Material,
@@ -56,14 +51,6 @@ void main() {
         );
       },
     );
-
-    testWidgets('ExchangeSuccessIcon uses onSuccess ($type)', (tester) async {
-      await tester.pumpWidget(
-        wrapTheme(type, const ExchangeSuccessIcon(Icons.bolt)),
-      );
-      final icon = tester.widget<BullIcon>(find.byType(BullIcon));
-      expect(icon.color, colors.onSuccess);
-    });
 
     testWidgets('BullDialog uses sheetEdge border ($type)', (tester) async {
       await tester.pumpWidget(
@@ -200,166 +187,5 @@ void main() {
       tester.widget<Icon>(find.byIcon(Icons.check)).color,
       AppColors.dark.primaryText,
     );
-  });
-
-  testWidgets('PhysicalBackupPage paints the themed background', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      wrapTheme(
-        AppThemeType.dark,
-        PhysicalBackupPage(appBar: AppBar(), body: const Text('Words')),
-      ),
-    );
-    final scaffold = tester.widget<Scaffold>(
-      find.descendant(
-        of: find.byType(PhysicalBackupPage),
-        matching: find.byType(Scaffold),
-      ),
-    );
-    expect(scaffold.backgroundColor, AppColors.dark.background);
-  });
-
-  for (final (type, colors) in [
-    (AppThemeType.light, AppColors.light),
-    (AppThemeType.dark, AppColors.dark),
-  ]) {
-    ReplaceByFeePage rbfPage({
-      required bool fastestSelected,
-      bool customSelected = false,
-    }) => ReplaceByFeePage(
-      originalSatPerVbyte: 2,
-      loading: false,
-      onBack: () {},
-      options: (
-        fastestSatPerVbyte: 10,
-        fastestSelected: fastestSelected,
-        onSelectFastest: () {},
-        customFee: (
-          initialValue: '',
-          selected: customSelected,
-          focusNode: null,
-          previewFor: (_) => null,
-          onChanged: (_) {},
-        ),
-      ),
-    );
-
-    testWidgets('ReplaceByFee idle choices show an empty radio with 3:1 '
-        'contrast ($type)', (tester) async {
-      await tester.pumpWidget(wrapTheme(type, rbfPage(fastestSelected: false)));
-      expect(find.byIcon(Icons.radio_button_checked_outlined), findsNothing);
-      final icons = tester.widgetList<Icon>(
-        find.byIcon(Icons.radio_button_unchecked),
-      );
-      expect(icons, hasLength(2));
-      for (final icon in icons) {
-        final color = icon.color;
-        expect(color, colors.textMuted);
-        expect(
-          color == null ? 0 : _ratio(color, colors.cardBackground),
-          greaterThan(3),
-        );
-      }
-    });
-
-    testWidgets('ReplaceByFee selected choice shows a filled radio and '
-        'exposes checked state ($type)', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(wrapTheme(type, rbfPage(fastestSelected: true)));
-      final checked = tester.widget<Icon>(
-        find.byIcon(Icons.radio_button_checked_outlined),
-      );
-      expect(checked.color, colors.primaryText);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
-      final data = tester
-          .getSemantics(find.byType(InkWell).first)
-          .getSemanticsData();
-      expect(data.flagsCollection.isSelected, Tristate.none);
-      expect(data.flagsCollection.isChecked, CheckedState.isTrue);
-      expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
-      semantics.dispose();
-    });
-
-    testWidgets('ReplaceByFee custom tile exposes its state on the tile '
-        '($type)', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(
-        wrapTheme(type, rbfPage(fastestSelected: false, customSelected: true)),
-      );
-      final tile = tester.getSemantics(find.bySemanticsLabel(RegExp('Custom')));
-      final data = tile.getSemanticsData();
-      expect(data.flagsCollection.isChecked, CheckedState.isTrue);
-      expect(data.flagsCollection.isSelected, Tristate.none);
-      expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
-      expect(data.flagsCollection.isButton, isTrue);
-      semantics.dispose();
-    });
-
-    testWidgets('ReplaceByFee selected tiles are outlined in the text colour '
-        '($type)', (tester) async {
-      for (final (fastest, custom) in [(true, false), (false, true)]) {
-        await tester.pumpWidget(
-          wrapTheme(
-            type,
-            rbfPage(fastestSelected: fastest, customSelected: custom),
-          ),
-        );
-        final sides = [
-          for (final m in tester.widgetList<Material>(
-            find.descendant(
-              of: find.byType(ReplaceByFeePage),
-              matching: find.byType(Material),
-            ),
-          ))
-            if (m.color == colors.cardBackground)
-              (m.shape as RoundedRectangleBorder).side,
-        ];
-        expect(sides, hasLength(3));
-        expect(
-          sides.where((side) => side.color == colors.primaryText),
-          hasLength(1),
-        );
-      }
-    });
-
-    testWidgets('ReplaceByFeePage uses flat cards ($type)', (tester) async {
-      await tester.pumpWidget(wrapTheme(type, rbfPage(fastestSelected: false)));
-      final materials = tester.widgetList<Material>(
-        find.descendant(
-          of: find.byType(ReplaceByFeePage),
-          matching: find.byType(Material),
-        ),
-      );
-      final cards = materials
-          .where((m) => m.color == colors.cardBackground)
-          .toList();
-      expect(cards, hasLength(3));
-      for (final card in cards) {
-        expect(card.elevation, 0);
-        expect(
-          (card.shape as RoundedRectangleBorder).side.color,
-          colors.cardBorder,
-        );
-      }
-    });
-  }
-
-  testWidgets('ScanWatchOnlyPage renders scanned label with onDark styling', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      wrapTheme(
-        AppThemeType.light,
-        ScanWatchOnlyPage(
-          scanner: const SizedBox.expand(),
-          onBack: () {},
-          scannedLabel: 'xpub1234',
-          onCopy: () {},
-        ),
-      ),
-    );
-    final text = tester.widget<Text>(find.text('xpub1234'));
-    expect(text.style?.color, AppColors.light.onPrimaryFixed);
   });
 }

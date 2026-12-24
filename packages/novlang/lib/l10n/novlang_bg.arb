@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Настройките за достъп до акаунта не могат да бъдат прочетени. Опитай отново или ги нулирай.",
   "bull_exchange__exchangeAccessReset_apple": "Нулирай достъпа до акаунта",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Излизането от акаунта не е завършено. Завърши го, преди да включиш функциите на акаунта.",
-  "receive__receiveSwapId_apple": "ID на прехвърлянето"
+  "receive__receiveSwapId_apple": "ID на прехвърлянето",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Курсът не е наличен. Моля, опитайте отново по-късно.",
+  "send__sendErrorAmountAboveMaximum_apple": "Сумата е над максималния лимит за прехвърляне: {maxLimit} сатоши",
+  "send__sendErrorAmountBelowMinimum_apple": "Сумата е под минималния лимит за прехвърляне: {minLimit} сатоши",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Сумата е под лимитите за прехвърляне",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Хардуерните портфейли не могат да се използват за прехвърляния.",
+  "send__sendErrorSwapCreationFailed_apple": "Неуспешно създаване на прехвърляне.",
+  "send__sendSlowPaymentWarningDescription_apple": "Прехвърлянията на Bitcoin ще отнемат време за потвърждение.",
+  "send__sendSwapId_apple": "ID на прехвърлянето",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Това прехвърляне не е налично.",
+  "send__transactionDetailLabelTransferFee_apple": "Такса за прехвърляне"
 }

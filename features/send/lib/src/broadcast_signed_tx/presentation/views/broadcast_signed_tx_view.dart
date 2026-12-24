@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:scanning_pages/scanning_pages.dart' show NfcSessionPrompt;
+import 'package:send_pages/send_pages.dart' show BroadcastSignedTxPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

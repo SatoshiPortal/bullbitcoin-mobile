@@ -216,7 +216,7 @@ one of two implementations with
 - **Web tier** (`atlas_frames_web.dart`, the default branch): serves the shared frames from `lib/frames/pages/atlas_pages.dart` with `atlasHasDesktopFrames = false`. A placeholder directs readers to the desktop viewer only when its ID is in `lib/frames/atlas_desktop_only_frames.dart`.
 - **Desktop tier** (`atlas_frames_io.dart`, `dart.library.io`): currently serves the same fixture map with `atlasHasDesktopFrames = true`. Launch it with `make atlas-run`.
 
-Both tiers render the same feature-owned visual `*Page`s as the app through `package:<owner>_pages/<owner>_pages.dart`. The legacy `bull_ui/pages.dart` barrel is permitted only while its frozen sources are migrated. Neither tier imports runtime features or the app shell. Fixtures supply resolved data and safe stand-ins for sealed or native `Widget` slots that the app's `*View` provides.
+Both tiers render the same feature-owned visual `*Page`s as the app through `package:<owner>_pages/<owner>_pages.dart`. Neither tier imports runtime features or the app shell. Fixtures supply resolved data and safe stand-ins for sealed or native `Widget` slots that the app's `*View` provides.
 
 `make atlas-web` proves browser compilation. `test/atlas_tiers_test.dart` checks both tiers' source boundaries, the web import closure, and the exact transitive web plugin implementations: `sensors_plus`, `share_plus`, and `url_launcher_web`. Review any change to that set. Atlas and `bull_ui_catalogue` are the only dev viewers allowed to consume visual members from `packages/`; production code depends on neither viewer.
 

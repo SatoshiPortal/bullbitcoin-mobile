@@ -1,3 +1,5 @@
+import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog;
+
 import '../../network_l10n.dart';
 import 'electrum_servers_error_card.dart';
 import 'server_list_item.dart';
@@ -5,7 +7,8 @@ import '../presentation/electrum_settings_bloc.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show ElectrumServerListContent;
 
 class DraggableServerList extends StatelessWidget {
   const DraggableServerList({super.key});
@@ -53,7 +56,7 @@ class DraggableServerList extends StatelessWidget {
             server: server,
             isDraggable: true,
             onDelete: () async {
-              final isConfirmed = await confirmSettingsChange(
+              final isConfirmed = await BullConfirmDialog.show(
                 context,
                 title: context.loc.electrumDeleteServerTitle,
                 message: [

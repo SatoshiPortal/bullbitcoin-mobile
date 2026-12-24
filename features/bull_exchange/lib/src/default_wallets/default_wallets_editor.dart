@@ -2,7 +2,8 @@ import 'package:bull_exchange/src/btc_network_l10n.dart';
 
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDefaultWalletEditPage, ExchangeDefaultWalletsEditor;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/bull_ui.dart';

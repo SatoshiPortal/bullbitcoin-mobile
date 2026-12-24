@@ -10,7 +10,8 @@ import 'package:bull_exchange/src/widgets/exchange_accept_terms.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_exchange/src/widgets/flow_option.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ExchangeAmountPage, ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAmountPage, ExchangeReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';

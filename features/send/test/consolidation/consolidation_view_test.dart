@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
-import 'package:send/generated/l10n/send_localizations.dart';
+import 'package:send_pages/send_pages.dart';
 import 'package:send/src/consolidation/consolidation_view.dart';
 import 'package:send/src/consolidation/domain/usecases/consolidate_liquid_wallet_usecase.dart';
 import 'package:send/src/consolidation/presentation/consolidation_cubit.dart';

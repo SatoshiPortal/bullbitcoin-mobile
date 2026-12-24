@@ -5,7 +5,20 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart' show receiveQuotes;
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show
+        PaymentDestinationContent,
+        ReceiveAddressDetailDialog,
+        ReceiveAddressText;
+import 'package:swap_pages/swap_pages.dart'
+    show
+        SwapAdvancedOptionsContent,
+        SwapAmountField,
+        SwapAvailableBalance,
+        SwapFormErrorContent,
+        SwapPage,
+        SwapWalletOption,
+        SwapWalletPairField;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialLocalizations, StatefulBuilder, TextInputType, TimeOfDay;

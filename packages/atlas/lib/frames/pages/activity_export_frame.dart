@@ -1,6 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/transaction_history_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show ExportTransactionsSheet;
 import 'package:material_ui/material_ui.dart';
 
 class ActivityExportFrame extends StatefulWidget {

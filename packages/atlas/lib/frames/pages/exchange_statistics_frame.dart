@@ -1,7 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeStatisticsPage;
 import 'package:material_ui/material_ui.dart';
 
 const _sampleBiller = (name: 'Demo biller', trades: 3, volume: '45.00 CAD');

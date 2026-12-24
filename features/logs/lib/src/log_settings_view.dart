@@ -1,5 +1,6 @@
 import 'package:bull_logs/generated/l10n/logs_localizations.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:logs_pages/logs_pages.dart'
+    show LogSettingsPage, LogsFilterButton, LogsLoadProgress;
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/share_logs_bottom_sheet.dart';
 import 'package:bull_logs/src/presentation/logs_cubit.dart';

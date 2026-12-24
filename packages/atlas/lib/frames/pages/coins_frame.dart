@@ -4,7 +4,14 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart'
+    show
+        CoinFilterChipData,
+        CoinsFiatLine,
+        CoinsPage,
+        CoinsSortFilterChoice,
+        CoinsSortFilterPanel,
+        FreezeConfirmDialog;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'

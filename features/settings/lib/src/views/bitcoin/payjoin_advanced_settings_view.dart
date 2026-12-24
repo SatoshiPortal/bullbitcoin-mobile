@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart' show PayjoinAdvancedPage;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';

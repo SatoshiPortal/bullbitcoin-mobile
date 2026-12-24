@@ -961,5 +961,55 @@
   "receive__receiveSwapId_apple": "Transfer ID",
   "@receive__receiveSwapId_apple": {
     "description": "Apple (App Store) wording for the Receive catalogue key receiveSwapId."
+  },
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Rate unavailable. Please try again later.",
+  "@send__bitcoinPriceExchangeRateUnavailable_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key bitcoinPriceExchangeRateUnavailable."
+  },
+  "send__sendErrorAmountAboveMaximum_apple": "Amount above maximum transfer limit: {maxLimit} sats",
+  "@send__sendErrorAmountAboveMaximum_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendErrorAmountAboveMaximum.",
+    "placeholders": {
+      "maxLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "send__sendErrorAmountBelowMinimum_apple": "Amount below minimum transfer limit: {minLimit} sats",
+  "@send__sendErrorAmountBelowMinimum_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendErrorAmountBelowMinimum.",
+    "placeholders": {
+      "minLimit": {
+        "type": "String"
+      }
+    }
+  },
+  "send__sendErrorAmountBelowSwapLimits_apple": "Amount is below transfer limits",
+  "@send__sendErrorAmountBelowSwapLimits_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendErrorAmountBelowSwapLimits."
+  },
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Hardware wallets cannot be used for transfers.",
+  "@send__sendErrorHardwareWalletCannotSwap_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendErrorHardwareWalletCannotSwap."
+  },
+  "send__sendErrorSwapCreationFailed_apple": "Failed to create transfer.",
+  "@send__sendErrorSwapCreationFailed_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendErrorSwapCreationFailed."
+  },
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin transfers will take time to confirm.",
+  "@send__sendSlowPaymentWarningDescription_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendSlowPaymentWarningDescription."
+  },
+  "send__sendSwapId_apple": "Transfer ID",
+  "@send__sendSwapId_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key sendSwapId."
+  },
+  "send__swapErrorRouteUnavailableGeneric_apple": "This transfer is not available.",
+  "@send__swapErrorRouteUnavailableGeneric_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key swapErrorRouteUnavailableGeneric."
+  },
+  "send__transactionDetailLabelTransferFee_apple": "Transfer Fee",
+  "@send__transactionDetailLabelTransferFee_apple": {
+    "description": "Apple (App Store) wording for the root catalogue key transactionDetailLabelTransferFee."
   }
 }

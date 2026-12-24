@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Không đọc được cài đặt truy cập tài khoản. Hãy thử lại hoặc đặt lại cài đặt.",
   "bull_exchange__exchangeAccessReset_apple": "Đặt lại quyền truy cập tài khoản",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Quá trình đăng xuất chưa hoàn tất. Hãy hoàn tất đăng xuất trước khi bật tính năng tài khoản.",
-  "receive__receiveSwapId_apple": "Mã chuyển khoản"
+  "receive__receiveSwapId_apple": "Mã chuyển khoản",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Tỷ giá không khả dụng. Vui lòng thử lại sau.",
+  "send__sendErrorAmountAboveMaximum_apple": "Số tiền vượt quá giới hạn chuyển khoản tối đa: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Số tiền dưới giới hạn chuyển khoản tối thiểu: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Số tiền dưới giới hạn chuyển khoản",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Không thể dùng ví phần cứng cho chuyển khoản.",
+  "send__sendErrorSwapCreationFailed_apple": "Không thể tạo chuyển khoản.",
+  "send__sendSlowPaymentWarningDescription_apple": "Chuyển khoản Bitcoin sẽ mất thời gian để xác nhận.",
+  "send__sendSwapId_apple": "Mã chuyển khoản",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Khoản chuyển này không khả dụng.",
+  "send__transactionDetailLabelTransferFee_apple": "Phí chuyển khoản"
 }

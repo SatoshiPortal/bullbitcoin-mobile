@@ -1,0 +1,59 @@
+{
+  "@@locale": "pt_BR",
+  "retry": "Repito",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Algo correu mal",
+  "bip85NoDefaultWalletError": "Nenhuma carteira Bitcoin padrão encontrada. Por favor, defina uma carteira padrão e tente novamente.",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "bip85RevokeTitle": "Revogar esta entrada?",
+  "bip85RevokeMessage": "Ela será marcada como revogada nesta lista. Você pode ativá-la novamente depois.",
+  "bip85RevokeButton": "Revogar",
+  "bip85CancelButton": "Cancelar",
+  "bip85CopyButton": "Copiar",
+  "bip85CopySemanticLabel": "Copiar entropia derivada",
+  "bip85ActivateTooltip": "Ativar derivação",
+  "bip85RevokeTooltip": "Revogar derivação",
+  "bip85EditAliasTooltip": "Editar apelido",
+  "bip85SaveAliasTooltip": "Salvar apelido",
+  "bip85ShowEntropyTooltip": "Mostrar entropia derivada",
+  "bip85HideEntropyTooltip": "Ocultar entropia derivada",
+  "bip85DetailsLink": "Detalhes",
+  "bip85DetailsTitle": "Detalhes da derivação",
+  "bip85AliasLabel": "Apelido",
+  "bip85AliasHint": "Digite um apelido",
+  "bip85NoAlias": "Nenhum",
+  "bip85PathLabel": "Caminho de derivação",
+  "bip85TypeLabel": "Tipo",
+  "bip85IndexLabel": "Índice",
+  "bip85StatusLabel": "Status",
+  "bip85EntropyLabel": "Entropia derivada",
+  "bip85StatusActive": "Ativo",
+  "bip85StatusInactive": "Inativo",
+  "bip85StatusRevoked": "Revogado",
+  "bip85ActivateButton": "Reativar",
+  "bip85TypeDice": "Dados",
+  "bip85TypeBackupMoney": "Backup da carteira",
+  "bip85TypeBackupData": "Backup de dados",
+  "bip85ExperimentalWarning": "Experimental\nFaça backup de seus caminhos de derivação manualmente",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "Próximo HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "Próximo Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 Entropias Deterministas",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "Carregando"
+}

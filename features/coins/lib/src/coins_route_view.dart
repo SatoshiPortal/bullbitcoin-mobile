@@ -1,5 +1,11 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart'
+    show
+        CoinsFiatLine,
+        CoinsPage,
+        CoinsPageStatus,
+        CoinsSortFilterPanel,
+        FreezeConfirmDialog;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:coins/src/coins_l10n.dart';
 import 'package:coins/src/domain/utxo_sort_filter.dart';

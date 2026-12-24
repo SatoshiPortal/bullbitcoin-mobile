@@ -1,6 +1,6 @@
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapAvailableBalance;
 import 'package:swap_feature/src/swap_l10n.dart';
 import 'package:swap_feature/src/presentation/transfer_bloc.dart';
 import 'package:material_ui/material_ui.dart';

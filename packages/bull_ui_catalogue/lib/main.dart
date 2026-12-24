@@ -1,3 +1,4 @@
+import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -84,6 +85,7 @@ class BullUiCatalogue extends StatelessWidget {
           locales: BullUiLocalizations.supportedLocales,
           localizationsDelegates: const [
             ReceiveLocalizations.delegate,
+            OverviewLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
           ],
         ),

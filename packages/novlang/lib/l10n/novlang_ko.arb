@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "계정 접근 설정을 읽을 수 없습니다. 다시 시도하거나 설정을 초기화하세요.",
   "bull_exchange__exchangeAccessReset_apple": "계정 접근 초기화",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "로그아웃이 완료되지 않았습니다. 계정 기능을 켜기 전에 로그아웃을 완료하세요.",
-  "receive__receiveSwapId_apple": "이체 ID"
+  "receive__receiveSwapId_apple": "이체 ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "시세를 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
+  "send__sendErrorAmountAboveMaximum_apple": "최대 이체 한도를 초과하는 금액: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "최소 이체 한도보다 적은 금액: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "금액이 이체 한도보다 적습니다",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "하드웨어 지갑은 이체에 사용할 수 없습니다.",
+  "send__sendErrorSwapCreationFailed_apple": "이체를 생성하지 못했습니다.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin 이체는 확인에 시간이 걸립니다.",
+  "send__sendSwapId_apple": "이체 ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "이 이체는 사용할 수 없습니다.",
+  "send__transactionDetailLabelTransferFee_apple": "이체 수수료"
 }

@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show AddressDetailBalance, AddressDetailCard;
 import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
 import 'package:labels/labels.dart';

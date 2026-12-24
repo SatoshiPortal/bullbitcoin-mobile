@@ -2,7 +2,14 @@ import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkReviewAddressRow,
+        ArkReviewAmount,
+        ArkReviewCopyRow,
+        ArkReviewFeeRow,
+        ArkReviewRow,
+        ArkReviewTable;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, Sats;
 
 import 'ark_amount.dart';

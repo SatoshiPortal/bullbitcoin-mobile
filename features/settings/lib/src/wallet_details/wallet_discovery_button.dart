@@ -4,7 +4,7 @@ import 'presentation/wallet_discovery_cubit.dart';
 
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart' show WalletDiscoveryControl;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WalletDiscoveryButton extends StatelessWidget {

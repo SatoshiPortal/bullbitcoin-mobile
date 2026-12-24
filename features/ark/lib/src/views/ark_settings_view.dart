@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show ArkNextRoundCard, ArkSettingsCopy, ArkSettingsData, ArkSettingsPage;
 
 import '../../generated/l10n/ark_localizations.dart';
 import '../presentation/ark_l10n.dart';

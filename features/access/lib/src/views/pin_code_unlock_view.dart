@@ -2,7 +2,7 @@ import 'package:access/src/access_l10n.dart';
 import 'package:access/src/presentation/access_failure_l10n.dart';
 import 'package:access/src/presentation/bloc/app_unlock_bloc.dart';
 import 'package:access/src/locator.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart' show PinUnlockPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';

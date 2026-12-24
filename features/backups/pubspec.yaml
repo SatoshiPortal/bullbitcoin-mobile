@@ -14,6 +14,7 @@ flutter:
   generate: true
 
 dependencies:
+  backups_pages: any
   access:
   bull_logger:
   bull_recoverbull:

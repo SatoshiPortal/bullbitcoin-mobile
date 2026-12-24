@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "ანგარიშზე წვდომის პარამეტრების წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გაანულეთ ისინი.",
   "bull_exchange__exchangeAccessReset_apple": "ანგარიშზე წვდომის განულება",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "ანგარიშიდან გამოსვლა არ დასრულებულა. დაასრულეთ გამოსვლა ანგარიშის ფუნქციების ჩართვამდე.",
-  "receive__receiveSwapId_apple": "გადარიცხვის ID"
+  "receive__receiveSwapId_apple": "გადარიცხვის ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "კურსი მიუწვდომელია. გთხოვთ, სცადოთ მოგვიანებით.",
+  "send__sendErrorAmountAboveMaximum_apple": "თანხა გადარიცხვის მაქსიმალურ ლიმიტს აღემატება: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "თანხა გადარიცხვის მინიმალურ ლიმიტზე დაბალია: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "თანხა გადარიცხვის ლიმიტებზე დაბალია",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "აპარატული საფულეები გადარიცხვებისთვის გამოსაყენებელი არ არის.",
+  "send__sendErrorSwapCreationFailed_apple": "გადარიცხვის შექმნა ვერ მოხერხდა.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin გადარიცხვებს დასადასტურებლად დრო დასჭირდება.",
+  "send__sendSwapId_apple": "გადარიცხვის ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "ეს გადარიცხვა ხელმისაწვდომი არ არის.",
+  "send__transactionDetailLabelTransferFee_apple": "გადარიცხვის საკომისიო"
 }

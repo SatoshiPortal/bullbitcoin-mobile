@@ -1,6 +1,12 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSpacing;
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkAccountCopy,
+        ArkAccountData,
+        ArkAccountPage,
+        ArkDetailsAmountHero,
+        ArkReviewAmount;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

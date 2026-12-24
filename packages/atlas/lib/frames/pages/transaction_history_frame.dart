@@ -5,7 +5,13 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo_history.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionHistoryDirection,
+        TransactionHistoryEmptyData,
+        TransactionHistoryFilterSheet,
+        TransactionHistoryPage,
+        TransactionHistoryRow;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
     show

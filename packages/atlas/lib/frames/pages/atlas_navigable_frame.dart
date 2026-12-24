@@ -1,3 +1,23 @@
+import 'package:address_view_pages/address_view_pages.dart'
+    show AddressViewLocalizations;
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show BitcoinPriceLocalizations;
+import 'package:btc_map_pages/btc_map_pages.dart' show BtcMapLocalizations;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
+import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelEditorLocalizations;
+import 'package:overview_pages/overview_pages.dart' show OverviewLocalizations;
+import 'package:scanning_pages/scanning_pages.dart' show ScanningLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionsLocalizations;
+import 'package:views_pages/views_pages.dart' show ViewsLocalizations;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
@@ -203,6 +223,21 @@ class _AtlasNavigableFrameState extends State<AtlasNavigableFrame> {
           locale: Localizations.maybeLocaleOf(context) ?? const Locale('en'),
           localizationsDelegates: const [
             ReceiveLocalizations.delegate,
+            AddressViewLocalizations.delegate,
+            Bip85Localizations.delegate,
+            BitcoinPriceLocalizations.delegate,
+            BtcMapLocalizations.delegate,
+            ExchangeLocalizations.delegate,
+            FeesLocalizations.delegate,
+            LabelEditorLocalizations.delegate,
+            OverviewLocalizations.delegate,
+            ScanningLocalizations.delegate,
+            SendLocalizations.delegate,
+            SilentLocalizations.delegate,
+            SwapLocalizations.delegate,
+            TransactionsLocalizations.delegate,
+            ViewsLocalizations.delegate,
+            ImportLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
           ],
           supportedLocales: BullUiLocalizations.supportedLocales,

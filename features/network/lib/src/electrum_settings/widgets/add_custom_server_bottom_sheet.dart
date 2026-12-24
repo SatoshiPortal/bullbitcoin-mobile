@@ -6,7 +6,18 @@ import '../../tor_settings/public/tor_settings_scope.dart';
 import '../../tor_settings/public/tor_settings_bottom_sheet.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show
+        ElectrumEncryptionDraft,
+        NetworkOnionHint,
+        NetworkServerEncryptionOption,
+        NetworkServerForm,
+        NetworkServerHelp,
+        NetworkServerSheetHeader,
+        NetworkServerSubmitButton,
+        NetworkServerUrlField,
+        showNetworkServerSheet,
+        updateElectrumEncryption;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CustomServerInput {

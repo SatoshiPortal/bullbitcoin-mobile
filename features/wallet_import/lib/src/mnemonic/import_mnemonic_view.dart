@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:screen_privacy/screen_privacy.dart';
 import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
-import 'package:bull_ui/pages.dart' show ImportMnemonicPage;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportMnemonicPage;
 import 'package:mnemonic_entry/mnemonic_entry.dart';
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:wallet_import/src/presentation/mnemonic/cubit.dart';

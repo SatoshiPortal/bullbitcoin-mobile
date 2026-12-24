@@ -5,8 +5,7 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
-import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
-import 'package:transactions/generated/l10n/transactions_localizations_fr.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 import 'package:transactions/testing.dart';
 

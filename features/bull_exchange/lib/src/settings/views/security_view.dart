@@ -1,7 +1,7 @@
 import 'security_navigation.dart';
 
 import 'package:bull_ui/bull_ui.dart' show BullScaffold, BullTopBar;
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeSecurityPage;
 
 import 'dart:io';
 

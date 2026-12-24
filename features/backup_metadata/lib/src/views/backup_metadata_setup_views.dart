@@ -1,6 +1,16 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show
+        BackupActions,
+        BackupFact,
+        BackupFactsCard,
+        BackupMetadataIntroData,
+        BackupMetadataIntroPage,
+        BackupOutcome,
+        BackupPage,
+        BackupSectionTitle,
+        BackupSwitchRow;
 
 import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';

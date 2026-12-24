@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Tilin käyttöoikeusasetuksia ei voitu lukea. Yritä uudelleen tai nollaa ne.",
   "bull_exchange__exchangeAccessReset_apple": "Nollaa tilin käyttöoikeus",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Uloskirjautuminen jäi kesken. Kirjaudu ulos ennen tilin toimintojen käyttöönottoa.",
-  "receive__receiveSwapId_apple": "Siirron tunnus"
+  "receive__receiveSwapId_apple": "Siirron tunnus",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Kurssi ei ole saatavilla. Yritä uudelleen myöhemmin.",
+  "send__sendErrorAmountAboveMaximum_apple": "Määrä ylittää siirron enimmäisrajan: {maxLimit} sat",
+  "send__sendErrorAmountBelowMinimum_apple": "Määrä alle siirron minimirajan: {minLimit} sat",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Määrä on siirtorajojen alapuolella",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Laitelompakoita ei voi käyttää siirtoihin.",
+  "send__sendErrorSwapCreationFailed_apple": "Siirron luominen epäonnistui.",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin-siirrot kestävät hetken vahvistua.",
+  "send__sendSwapId_apple": "Siirron tunnus",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Tämä siirto ei ole saatavilla.",
+  "send__transactionDetailLabelTransferFee_apple": "Siirtokulu"
 }

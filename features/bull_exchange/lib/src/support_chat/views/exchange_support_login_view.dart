@@ -2,9 +2,7 @@ import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar, BullStackAction;
-import 'package:bull_ui/pages.dart' show ExchangeExplainerPage;
-
-import '../../../generated/l10n/exchange_localizations.dart';
+import 'package:exchange_pages/exchange_pages.dart';
 
 class ExchangeSupportLoginView extends StatefulWidget {
   final Future<Result<void, ExchangeFailure>> Function(BuildContext) enable;

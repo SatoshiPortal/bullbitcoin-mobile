@@ -1,0 +1,73 @@
+{
+  "@@locale": "hi_Latn",
+  "retry": "Dobara Try Karo",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Kuch galat ho gaya",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "amountLabel": "Amount",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "viewerTapToCopy": "Copy karne ke liye tap karo",
+  "viewerCopyLink": "Link copy karo",
+  "transactionViewerTitle": "Transaction ID",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Coins",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "copyDialogButton": "Copy Karo",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "QR Code",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "Outpoint {outpoint} dekhein, {amount}",
+  "silentDurationDays": "{count, plural, one{{count} din} other{{count} din}}",
+  "silentDurationHours": "{count, plural, one{{count} ghanta} other{{count} ghante}}",
+  "silentDurationMonths": "{count, plural, one{{count} mahina} other{{count} mahine}}",
+  "silentDurationWeeks": "{count, plural, one{{count} hafta} other{{count} hafte}}",
+  "silentDurationYears": "{count, plural, one{{count} saal} other{{count} saal}}",
+  "silentIncomingPayment": "Aane wala bhugtan",
+  "silentPaymentSourceSp": "Silent payment",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{{count} block peeche} other{{count} blocks peeche}}",
+  "silentShare": "Share karein",
+  "silentTransactionStatus": "Sthiti",
+  "transactionListLoadingTransactions": "Transactions load ho rahe hain...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Aaj",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Kal",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "Baaki Hai",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "Explorer mein dekho"
+}

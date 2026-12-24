@@ -4,7 +4,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullRefreshIndicator, BullRefreshIndicatorState;
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show NetworkAddServerButton, NetworkServerTile;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

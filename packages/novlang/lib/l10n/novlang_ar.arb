@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "تعذّرت قراءة إعدادات الوصول إلى الحساب. أعد المحاولة أو أعد ضبطها.",
   "bull_exchange__exchangeAccessReset_apple": "إعادة ضبط الوصول إلى الحساب",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "لم يكتمل تسجيل الخروج. أكمل تسجيل الخروج قبل تفعيل ميزات الحساب.",
-  "receive__receiveSwapId_apple": "معرّف التحويل"
+  "receive__receiveSwapId_apple": "معرّف التحويل",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "السعر غير متاح. يرجى المحاولة مرة أخرى لاحقاً.",
+  "send__sendErrorAmountAboveMaximum_apple": "المبلغ أعلى من الحد الأقصى للتحويل: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "المبلغ أقل من الحد الأدنى للتحويل: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "المبلغ أقل من حدود التحويل",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "لا يمكن استخدام محافظ الأجهزة للتحويلات.",
+  "send__sendErrorSwapCreationFailed_apple": "فشل إنشاء التحويل.",
+  "send__sendSlowPaymentWarningDescription_apple": "ستستغرق تحويلات Bitcoin وقتاً للتأكيد.",
+  "send__sendSwapId_apple": "معرّف التحويل",
+  "send__swapErrorRouteUnavailableGeneric_apple": "هذا التحويل غير متاح.",
+  "send__transactionDetailLabelTransferFee_apple": "رسوم التحويل"
 }

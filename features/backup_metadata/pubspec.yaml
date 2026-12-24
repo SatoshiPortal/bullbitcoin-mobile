@@ -14,6 +14,7 @@ flutter:
   uses-material-design: true
 
 dependencies:
+  backup_metadata_pages: any
   flutter:
     sdk: flutter
   bull_logger:

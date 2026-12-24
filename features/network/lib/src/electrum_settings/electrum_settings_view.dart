@@ -5,7 +5,8 @@ import 'widgets/set_advanced_options_bottom_sheet.dart';
 import 'widgets/tor_proxy_error_banner.dart';
 import 'presentation/electrum_settings_bloc.dart';
 
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show NetworkServerBody, NetworkServerBottomBar, NetworkSettingsPage;
 import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

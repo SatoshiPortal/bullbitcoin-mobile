@@ -4,9 +4,119 @@ import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart'
+    show PinSettingsPage, PinUnlockPage;
+import 'package:address_view_pages/address_view_pages.dart' show AddressesPage;
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show SeedViewerPage;
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkAccountPage,
+        ArkBoardAmountPage,
+        ArkExitRequestPage,
+        ArkExitsPage,
+        ArkInformationPage,
+        ArkOperationReviewPage,
+        ArkPaymentPage,
+        ArkReceivePage,
+        ArkSettingsPage,
+        ArkUnavailablePage,
+        ArkVtxosPage;
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataIntroPage;
+import 'package:backups_pages/backups_pages.dart'
+    show
+        BackupOptionsPage,
+        BackupSettingsPage,
+        EncryptedVaultPage,
+        PhysicalBackupPage;
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Page;
+import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
+import 'package:bull_ui/bull_ui.dart' show SettingsListPage;
+import 'package:coins_pages/coins_pages.dart' show CoinsPage;
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeAcceleratePage,
+        ExchangeAccountInfoPage,
+        ExchangeAppSettingsPage,
+        ExchangeAuthPage,
+        ExchangeDashboardPage,
+        ExchangeDefaultWalletsPage,
+        ExchangeKycPage,
+        ExchangeLandingPage,
+        ExchangeReferralsPage,
+        ExchangeSecurityPage,
+        ExchangeSettingsPage,
+        ExchangeStatisticsPage;
+import 'package:fees_pages/fees_pages.dart' show FeeSourcePage;
+import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
+import 'package:logs_pages/logs_pages.dart' show LogSettingsPage;
+import 'package:network_pages/network_pages.dart'
+    show NetworkSettingsPage, TorSettingsPage;
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show
+        OnboardingPhysicalRecoveryPage,
+        OnboardingRecoverOptionsPage,
+        OnboardingSplashPage;
+import 'package:overview_pages/overview_pages.dart'
+    show WalletDetailPage, WalletHomePage;
 import 'package:receive_pages/receive_pages.dart'
     show ReceiveAmountPage, ReceiveQrPage;
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullSettingsPage;
+import 'package:send_pages/send_pages.dart'
+    show
+        BroadcastScanNfcPage,
+        BroadcastScanQrPage,
+        BroadcastSignedTxPage,
+        ConsolidationPage,
+        ReplaceByFeePage,
+        SendPaymentPage;
+import 'package:settings_pages/settings_pages.dart'
+    show
+        PayjoinAdvancedPage,
+        PayjoinSettingsPage,
+        PermissionsPage,
+        SettingsHubPage,
+        SettingsSearchPage,
+        WalletDetailsPage;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show ShortcutsSettingsPage;
+import 'package:signers_pages/signers_pages.dart'
+    show BitBoxActionPage, LedgerActionPage, ShowPsbtPage;
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpCoinsPage,
+        SpHeaderValidationPage,
+        SpReceivePage,
+        SpScanPage,
+        SpSettingsPage,
+        SpSetupPage,
+        SpTransactionPage,
+        SpWalletDetailPage;
+import 'package:swap_pages/swap_pages.dart'
+    show
+        AutoSwapSettingsPage,
+        SwapConfirmPage,
+        SwapPage,
+        SwapRescuePage,
+        SwapRestorePage,
+        SwapsSettingsPage;
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsViewPage,
+        TransactionHistoryPage;
+import 'package:views_pages/views_pages.dart' show ViewsPage;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show
+        ImportHardwareListPage,
+        ImportHardwarePage,
+        ImportHomePage,
+        ImportMnemonicPage,
+        ImportScriptTypePage,
+        ImportWatchOnlyPage,
+        ScanWatchOnlyPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,11 +320,15 @@ void main() {
           'Keep _expectedPages in 1-to-1 sync with atlasPageFrames '
           '(${atlasPageFrames.length} entries).',
     );
-    final exported = exportedPageClasses();
+    final exported = {
+      ...exportedPageClasses(),
+      // These settings lists use the same generic kit layout as the app.
+      '$SettingsListPage',
+    };
     expect(
       _expectedPages.values.map((type) => '$type').toSet().difference(exported),
       isEmpty,
-      reason: 'Expected pages must be exported from an owner barrel or the legacy barrel.',
+      reason: 'Expected pages must be exported from their owner or the kit.',
     );
   });
 

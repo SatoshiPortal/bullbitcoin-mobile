@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Չհաջողվեց կարդալ հաշվի հասանելիության կարգավորումները։ Կրկին փորձեք կամ վերակայեք դրանք։",
   "bull_exchange__exchangeAccessReset_apple": "Վերակայել հաշվի հասանելիությունը",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Հաշվից դուրս գալը չի ավարտվել։ Ավարտեք այն նախքան հաշվի գործառույթները միացնելը։",
-  "receive__receiveSwapId_apple": "Փոխանցման ID"
+  "receive__receiveSwapId_apple": "Փոխանցման ID",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Փոխարժեքն անհասանելի է: Խնդրում ենք կրկին փորձել ավելի ուշ:",
+  "send__sendErrorAmountAboveMaximum_apple": "Գումարը փոխանցման առավելագույն սահմանից բարձր է․ {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Գումարը փոխանցման նվազագույն սահմանից ցածր է․ {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Գումարը փոխանցման սահմաններից ցածր է",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Ապարատային դրամապանակները չեն կարող օգտագործվել փոխանցումների համար։",
+  "send__sendErrorSwapCreationFailed_apple": "Չհաջողվեց ստեղծել փոխանցումը։",
+  "send__sendSlowPaymentWarningDescription_apple": "Bitcoin փոխանցումները ժամանակ կխլեն հաստատվելու համար։",
+  "send__sendSwapId_apple": "Փոխանցման ID",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Այս փոխանցումը հասանելի չէ։",
+  "send__transactionDetailLabelTransferFee_apple": "Փոխանցման վճար"
 }

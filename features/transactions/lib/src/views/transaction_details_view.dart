@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionDetailsAction,
+        TransactionDetailsStatusSwitcher,
+        TransactionPaymentStatusData;
 
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';

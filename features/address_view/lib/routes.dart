@@ -12,7 +12,7 @@ import 'src/presentation/address_view_bloc.dart';
 import 'src/address_view_route.dart';
 import 'src/addresses_view.dart';
 
-export 'generated/l10n/address_view_localizations.dart'
+export 'package:address_view_pages/address_view_pages.dart'
     show AddressViewLocalizations;
 
 final class AddressViewFeature {

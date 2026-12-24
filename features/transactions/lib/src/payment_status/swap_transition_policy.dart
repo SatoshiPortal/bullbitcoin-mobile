@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show transactionSwapProgress;
+import 'package:transactions_pages/transactions_pages.dart'
+    show transactionSwapProgress;
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart';
 

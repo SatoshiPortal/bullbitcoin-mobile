@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart'
+    show ElectrumAdvancedSheet, showNetworkServerSheet;
 import 'package:electrum/electrum.dart' show ElectrumOptions;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

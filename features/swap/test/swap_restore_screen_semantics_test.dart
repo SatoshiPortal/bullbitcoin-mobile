@@ -1,5 +1,5 @@
 import 'package:bull_ui/testing.dart' show testBullExtensions;
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapRestorePage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -3,7 +3,8 @@ import 'package:signers/src/signers_l10n.dart';
 import 'package:signers/src/psbt_flow/show_animated_qr/show_animated_qr_widget.dart';
 import 'package:signers/src/psbt_flow/show_psbt/device_instructions.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:signers_pages/signers_pages.dart'
+    show ShowPsbtData, ShowPsbtPage;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 

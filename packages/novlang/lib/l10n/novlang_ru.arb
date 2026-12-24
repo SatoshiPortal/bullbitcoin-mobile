@@ -229,5 +229,15 @@
   "bull_exchange__exchangeAccessUnreadable_apple": "Не удалось прочитать настройки доступа к аккаунту. Повторите попытку или сбросьте настройки.",
   "bull_exchange__exchangeAccessReset_apple": "Сбросить доступ к аккаунту",
   "bull_exchange__exchangeAccessLogoutIncomplete_apple": "Выход из аккаунта не завершён. Завершите его, прежде чем включать функции аккаунта.",
-  "receive__receiveSwapId_apple": "ID перевода"
+  "receive__receiveSwapId_apple": "ID перевода",
+  "send__bitcoinPriceExchangeRateUnavailable_apple": "Курс недоступен. Пожалуйста, попробуйте позже.",
+  "send__sendErrorAmountAboveMaximum_apple": "Сумма выше максимального лимита перевода: {maxLimit} sats",
+  "send__sendErrorAmountBelowMinimum_apple": "Сумма ниже минимального лимита перевода: {minLimit} sats",
+  "send__sendErrorAmountBelowSwapLimits_apple": "Сумма ниже лимитов перевода",
+  "send__sendErrorHardwareWalletCannotSwap_apple": "Аппаратные кошельки нельзя использовать для переводов.",
+  "send__sendErrorSwapCreationFailed_apple": "Не удалось создать перевод.",
+  "send__sendSlowPaymentWarningDescription_apple": "Переводы Bitcoin потребуют времени для подтверждения.",
+  "send__sendSwapId_apple": "ID перевода",
+  "send__swapErrorRouteUnavailableGeneric_apple": "Этот перевод недоступен.",
+  "send__transactionDetailLabelTransferFee_apple": "Комиссия за перевод"
 }

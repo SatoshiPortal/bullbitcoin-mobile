@@ -1,21 +1,14 @@
 import 'package:receive_pages/receive_pages.dart'
     show ReceiveLocalizations, ReceiveScaffoldPage;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/testing.dart' show testBullTheme;
+import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, Colors, MaterialApp, Scaffold, ThemeData;
+    show Brightness, MaterialApp, Scaffold;
 
 void main() {
-  Widget wrapOledTheme(Widget child) => MaterialApp(
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.black,
-      extensions: bullUiExtensions(
-        colors: testBullTheme.copyWith(background: Colors.black),
-        brightness: Brightness.dark,
-      ),
-    ),
+  Widget wrapTheme(Brightness brightness, Widget child) => MaterialApp(
+    theme: testBullThemeData(brightness),
     localizationsDelegates: const [
       ReceiveLocalizations.delegate,
       ...bullUiLocalizationsDelegates,
@@ -28,7 +21,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      wrapOledTheme(
+      wrapTheme(
+        Brightness.dark,
         ReceiveScaffoldPage(
           onBack: () {},
           loading: true,
@@ -37,9 +31,10 @@ void main() {
         ),
       ),
     );
-    final progress = tester.widget<BullFadingLinearProgress>(
-      find.byType(BullFadingLinearProgress),
+    final progress = find.byType(BullFadingLinearProgress);
+    expect(
+      tester.widget<BullFadingLinearProgress>(progress).backgroundColor,
+      tester.element(progress).bull.transparent,
     );
-    expect(progress.backgroundColor, Colors.transparent);
   });
 }

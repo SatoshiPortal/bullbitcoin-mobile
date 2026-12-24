@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show OnboardingPhysicalRecoveryPage;
 import 'package:bull_ui/bull_ui.dart' show BullConfirmDialog, BullDialog;
 import 'package:go_router/go_router.dart';
 import 'package:screen_privacy/screen_privacy.dart';

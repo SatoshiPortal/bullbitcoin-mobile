@@ -2,7 +2,13 @@ import 'dart:async';
 
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkPaymentCopy,
+        ArkPaymentData,
+        ArkPaymentPage,
+        ArkPaymentPageStep,
+        ArkReviewFact;
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 

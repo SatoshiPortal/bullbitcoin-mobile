@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart' show SettingsSearchPage;
 import 'package:material_ui/material_ui.dart';
 
 import '../presentation/settings_search.dart';
