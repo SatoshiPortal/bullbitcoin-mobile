@@ -149,6 +149,42 @@ void main() {
     matching: logOut,
   );
 
+  testWidgets('account profile includes verification and the ordered rows', (
+    tester,
+  ) async {
+    final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+    await fixture.mount(
+      tester,
+      readInfo: () async => const Ok(
+        AccountInfo(
+          userNumber: 12345678,
+          email: '',
+          firstName: 'Alex',
+          lastName: 'Doe',
+          verificationLevel: VerificationLevel.identityVerified,
+        ),
+      ),
+    );
+    expect(find.text('User 12345678'), findsOne);
+    expect(find.text('VERIFIED'), findsOne);
+    expect(
+      tester
+          .widgetList<BullListRow>(find.byType(BullListRow))
+          .map((row) => row.title),
+      [
+        'Alex Doe',
+        'Security',
+        'Statistics',
+        'Referrals',
+        'Recipients',
+        'Default Bitcoin wallets',
+        'Transactions',
+        'Preferences',
+        'Secure file upload',
+      ],
+    );
+  });
+
   testWidgets(
     'a website-only deletion confirmation cannot delete a replacement account',
     (tester) async {
