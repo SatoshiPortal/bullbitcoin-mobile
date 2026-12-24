@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart' show ArkReviewFact;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/create_ark_receive_usecase.dart';
@@ -8,8 +9,7 @@ import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullBorderedTile, BullButton, BullQrCode;
-import 'package:bull_ui/pages.dart' show ArkReviewFact;
+    show BullAmountSnapshot, BullBorderedTile, BullButton, BullQrCode;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -307,4 +307,45 @@ void main() {
       );
     },
   );
+
+  testWidgets('hidden amounts mask the saved receive fee and net', (
+    tester,
+  ) async {
+    final client = FakeArkClient()
+      ..destination = Ok(
+        ArkReceiveDestination(
+          kind: ArkDestinationKind.ark,
+          value: 'public-ark-address',
+        ),
+      );
+    final cubit = controller(client);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      app(
+        ArkReceiveView(cubit: cubit),
+        amountPreferences: const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: true,
+          isReady: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    client.destination = Ok(destination());
+    await tester.tap(find.text('Lightning'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '1000');
+    await tester.pump();
+    await tester.tap(find.text('Create request'));
+    await tester.pumpAndSettle();
+    expect(find.text('lnbcrt1public-test-invoice'), findsOneWidget);
+    final rows = {
+      for (final fact in tester.widgetList<ArkReviewFact>(
+        find.byType(ArkReviewFact),
+      ))
+        fact.label: fact.value,
+    };
+    expect(rows['Fee (sats)'], '••••');
+    expect(rows['Net amount (sats)'], '••••');
+  });
 }

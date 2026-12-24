@@ -1,0 +1,487 @@
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveAddressNumberRow,
+        ReceiveFeeWarningKind,
+        ReceiveInvoiceData,
+        ReceiveLocalizations,
+        ReceiveNetworkMethod,
+        ReceiveNetworkPage,
+        ReceiveNewAddressTile,
+        ReceiveQrPage,
+        ReceiveScaffoldPage;
+import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:primitives/primitives.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _address = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
+const _uri = 'bitcoin:$_address?amount=0.001';
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  bool showAmounts = false,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(
+        extensions: testBullExtensions,
+        textTheme: testBullTypography.toTextTheme(),
+      ),
+      localizationsDelegates: const [
+        ReceiveLocalizations.delegate,
+        ...bullUiLocalizationsDelegates,
+      ],
+      home: showAmounts
+          ? BullAmountScope(
+              snapshot: const BullAmountSnapshot(
+                unit: .sats,
+                hideAmounts: false,
+                isReady: true,
+              ),
+              writeUnit: (_) async => true,
+              child: child,
+            )
+          : child,
+    ),
+  );
+  await tester.pump();
+}
+
+void _testSemantics(
+  String description,
+  Future<void> Function(WidgetTester) body,
+) {
+  testWidgets(description, (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await body(tester);
+    } finally {
+      semantics.dispose();
+    }
+  });
+}
+
+void _noop() {}
+
+void main() {
+  _testSemantics('receive actions announce their names, values and state', (
+    tester,
+  ) async {
+    final amount = TextEditingController(text: '100000');
+    addTearDown(amount.dispose);
+    var opened = 0;
+    var copied = 0;
+    var advanced = 0;
+    var back = 0;
+    ReceiveNetworkMethod? selected;
+    await _pump(
+      tester,
+      ReceiveScaffoldPage(
+        onBack: () => back++,
+        loading: false,
+        networkSelection: ReceiveNetworkPage(
+          methods: const {
+            ReceiveNetworkMethod.bitcoin,
+            ReceiveNetworkMethod.lightning,
+          },
+          selected: ReceiveNetworkMethod.bitcoin,
+          onSelected: (method) => selected = method,
+        ),
+        child: ReceiveQrPage(
+          isLightning: false,
+          qrPayload: _uri,
+          addressText: _address,
+          address: const Text('bc1qar0s…mdq'),
+          onOpenAddress: () => opened++,
+          onCopyAddress: () => copied++,
+          optionsInitiallyExpanded: true,
+          amountInput: BullAmountInput(
+            canonicalUnit: .sats,
+            amountController: amount,
+            emptyEquivalent: 'Optional',
+            framed: true,
+          ),
+          advancedSettings: BullSettingsEntryTile(
+            label: 'Advanced settings',
+            summary: 'Bitcoin wallet',
+            onPressed: () => advanced++,
+          ),
+        ),
+      ),
+    );
+
+    // The QR is a named image and takes no tap.
+    final qr = find.bySemanticsLabel('QR code');
+    expect(qr, findsOneWidget);
+    expect(
+      tester.getSemantics(qr),
+      matchesSemantics(label: 'QR code', isImage: true),
+    );
+    expect(tester.widget<BullQrCode>(find.byType(BullQrCode)).data, _uri);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Receive')),
+      isSemantics(label: 'Receive', isHeader: true),
+    );
+    final bitcoin = tester.getSemantics(find.bySemanticsLabel('Bitcoin'));
+    expect(
+      bitcoin.getSemanticsData().flagsCollection.isSelected.toBoolOrNull(),
+      isTrue,
+    );
+    expect(
+      tester.getSemantics(find.byType(EditableText)).label,
+      contains('Amount sats'),
+    );
+    await tester.tap(find.bySemanticsLabel('Lightning'));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.bySemanticsLabel('Advanced settings'));
+    expect((selected, back, advanced), (ReceiveNetworkMethod.lightning, 1, 1));
+
+    // As in transaction details, a tap on the address opens its sheet; a
+    // long press copies it. There are no copy buttons on the page.
+    final address = find.bySemanticsLabel('Address');
+    expect(address, findsOneWidget);
+    expect(
+      tester.getSemantics(address),
+      matchesSemantics(
+        label: 'Address',
+        value: _address,
+        isButton: true,
+        hasTapAction: true,
+        hasLongPressAction: true,
+        onTapHint: 'Address',
+        onLongPressHint: 'Copy',
+      ),
+    );
+    expect(find.bySemanticsLabel('Copy address'), findsNothing);
+    expect(find.bySemanticsLabel('Copy link'), findsNothing);
+    await tester.tap(address);
+    expect((opened, copied), (1, 0));
+    await tester.longPress(address);
+    expect((opened, copied), (1, 1));
+    await tester.pump(const Duration(seconds: 2));
+
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  _testSemantics('a pending request keeps the QR named while it waits', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Scaffold(
+        body: ReceiveQrPage(
+          isLightning: false,
+          qrPayload: '',
+          addressText: '',
+          address: const SizedBox.shrink(),
+          onOpenAddress: () {},
+          onCopyAddress: () {},
+        ),
+      ),
+    );
+    // The QR and the address both wait for the request.
+    expect(find.byType(BullShimmerBox), findsNWidgets(2));
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('QR code')),
+      matchesSemantics(label: 'QR code', isImage: true),
+    );
+  });
+
+  _testSemantics('Lightning QR shows invoice totals and named actions', (
+    tester,
+  ) async {
+    var edited = 0;
+    var feeDetails = 0;
+    await _pump(
+      tester,
+      ReceiveScaffoldPage(
+        onBack: () {},
+        loading: false,
+        networkSelection: const SizedBox.shrink(),
+        child: ReceiveQrPage(
+          isLightning: true,
+          qrPayload: 'lnbc-demo-invoice-not-payable',
+          addressText: 'lnbc-demo-invoice-not-payable',
+          address: const Text('lnbc-demo…not-payable'),
+          onOpenAddress: () {},
+          onCopyAddress: () {},
+          invoice: const ReceiveInvoiceData(
+            amount: (sats: 25000, fiat: 25.0, fiatCurrencyCode: 'USD'),
+            fees: (sats: 225, fiat: 0.22, fiatCurrencyCode: 'USD'),
+            net: (sats: 24775, fiat: 24.78, fiatCurrencyCode: 'USD'),
+            note: 'Lunch',
+          ),
+          onEditAmount: () => edited++,
+          onShowFees: () => feeDetails++,
+        ),
+      ),
+      showAmounts: true,
+    );
+    expect(find.text('RECEIVE'), findsOneWidget);
+    expect(find.bySemanticsLabel('Copy invoice'), findsOneWidget);
+    expect(find.text('You receive'), findsOneWidget);
+    expect(find.text('~24.78 USD'), findsOneWidget);
+    expect(find.text('Lunch'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await tester.tap(find.bySemanticsLabel('Edit amount'));
+    await tester.tap(find.bySemanticsLabel('Fee details'));
+    expect((edited, feeDetails), (1, 1));
+  });
+
+  _testSemantics('Liquid QR has an optional amount and no invoice actions', (
+    tester,
+  ) async {
+    const address = 'lq1-demo-liquid-address-not-payable';
+    final amount = TextEditingController();
+    addTearDown(amount.dispose);
+    await _pump(
+      tester,
+      ReceiveScaffoldPage(
+        onBack: () {},
+        loading: false,
+        networkSelection: ReceiveNetworkPage(
+          methods: const {
+            ReceiveNetworkMethod.lightning,
+            ReceiveNetworkMethod.liquid,
+          },
+          selected: ReceiveNetworkMethod.liquid,
+          onSelected: (_) {},
+        ),
+        child: ReceiveQrPage(
+          isLightning: false,
+          qrPayload: address,
+          addressText: address,
+          address: const Text(address),
+          onOpenAddress: () {},
+          onCopyAddress: () {},
+          optionsInitiallyExpanded: true,
+          amountInput: BullAmountInput(
+            canonicalUnit: .sats,
+            amountController: amount,
+            emptyEquivalent: 'Optional',
+            isLiquid: true,
+            framed: true,
+          ),
+          advancedSettings: BullSettingsEntryTile(
+            label: 'Advanced settings',
+            summary: 'Instant Payments Wallet',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('RECEIVE'), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('Liquid'))
+          .getSemanticsData()
+          .flagsCollection
+          .isSelected
+          .toBoolOrNull(),
+      isTrue,
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Address')).value,
+      address,
+    );
+    expect(find.text('Optional'), findsOneWidget);
+    expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
+    expect(find.bySemanticsLabel('Edit amount'), findsNothing);
+    expect(find.bySemanticsLabel('Fee details'), findsNothing);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('each high-fee invoice requires its own acknowledgment', (
+    tester,
+  ) async {
+    final requestId = ValueNotifier('first');
+    addTearDown(requestId.dispose);
+    await _pump(
+      tester,
+      Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: requestId,
+          builder: (_, id, _) => ReceiveQrPage(
+            isLightning: true,
+            qrPayload: 'lightning fixture',
+            addressText: 'lightning fixture',
+            address: const Text('lightning fixture'),
+            onOpenAddress: () {},
+            onCopyAddress: () {},
+            warningId: id,
+            warnings: const [
+              (kind: ReceiveFeeWarningKind.highTotalFee, percent: 10),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(BullQrCode), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Show invoice anyway'));
+    await tester.pump();
+    expect(find.byType(BullQrCode), findsOneWidget);
+    expect(find.text('High fee warning'), findsOneWidget);
+
+    requestId.value = 'second';
+    await tester.pump();
+    expect(find.byType(BullQrCode), findsNothing);
+    expect(find.bySemanticsLabel('Show invoice anyway'), findsOneWidget);
+  });
+
+  testWidgets('More options folds the amount and the advanced settings', (
+    tester,
+  ) async {
+    final amount = TextEditingController();
+    addTearDown(amount.dispose);
+    await _pump(
+      tester,
+      Scaffold(
+        body: ReceiveQrPage(
+          isLightning: false,
+          qrPayload: _uri,
+          addressText: _address,
+          address: const SizedBox.shrink(),
+          onOpenAddress: () {},
+          onCopyAddress: () {},
+          amountInput: BullAmountInput(
+            canonicalUnit: .sats,
+            amountController: amount,
+            emptyEquivalent: 'Optional',
+            framed: true,
+          ),
+          advancedSettings: BullSettingsEntryTile(
+            label: 'Advanced settings',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Optional'), findsNothing);
+    await tester.tap(find.text('MORE OPTIONS'));
+    await tester.pump();
+    expect(find.text('Optional'), findsOneWidget);
+    expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
+    // Open, the disclosure offers to fold them again.
+    expect(find.text('FEWER OPTIONS'), findsOneWidget);
+    await tester.tap(find.text('FEWER OPTIONS'));
+    await tester.pump();
+    expect(find.text('Optional'), findsNothing);
+    expect(find.text('MORE OPTIONS'), findsOneWidget);
+  });
+
+  testWidgets('the new address tile truncates the raw address itself', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Material(
+        child: ReceiveNewAddressTile(address: _address, onTap: _noop),
+      ),
+    );
+    expect(
+      find.text(StringFormatting.truncateMiddle(_address)),
+      findsOneWidget,
+    );
+    expect(find.text(_address), findsNothing);
+  });
+
+  _testSemantics('a new address is announced by the tile and the row alike', (
+    tester,
+  ) async {
+    var requested = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: Column(
+          children: [
+            ReceiveNewAddressTile(address: _address, onTap: () => requested++),
+            ReceiveAddressNumberRow(
+              addressIndex: 3,
+              path: "m/84'/0'/0'/0/3",
+              onNewAddress: () => requested++,
+            ),
+          ],
+        ),
+      ),
+    );
+    // The row's button already carries that name; the message adds one more.
+    final named = find.bySemanticsLabel(RegExp(r'^New address$'));
+    final resting = named.evaluate().length;
+    await tester.tap(find.text('New address').first);
+    await tester.pump();
+    expect(requested, 1);
+    expect(find.text('New address'), findsNWidgets(2));
+    // The message reaches the semantics tree, which is what assistive
+    // technology reads.
+    // Once it has faded in.
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(named.evaluate().length, resting + 1);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(named.evaluate().length, resting);
+    await tester.tap(find.text('NEW ADDRESS'));
+    await tester.pump();
+    expect(requested, 2);
+    expect(find.text('New address'), findsNWidgets(2));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(named.evaluate().length, resting + 1);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  for (final locale in ['en', 'bn', 'ar', 'hi_Latn']) {
+    testWidgets('the invoice formats a large fiat value in $locale', (
+      tester,
+    ) async {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = locale;
+      await _pump(
+        tester,
+        ReceiveScaffoldPage(
+          onBack: () {},
+          loading: false,
+          networkSelection: const SizedBox.shrink(),
+          child: ReceiveQrPage(
+            isLightning: true,
+            qrPayload: 'lnbc-demo-invoice-not-payable',
+            addressText: 'lnbc-demo-invoice-not-payable',
+            address: const Text('lnbc-demo…not-payable'),
+            onOpenAddress: () {},
+            onCopyAddress: () {},
+            invoice: const ReceiveInvoiceData(
+              amount: (
+                sats: 250000,
+                fiat: 1234567.891,
+                fiatCurrencyCode: 'USD',
+              ),
+              fees: null,
+              net: (sats: 250000, fiat: 1234567.891, fiatCurrencyCode: 'USD'),
+              note: '',
+            ),
+            onEditAmount: () {},
+            onShowFees: () {},
+          ),
+        ),
+        showAmounts: true,
+      );
+      expect(find.text('~${_largeFiat[locale]}'), findsOneWidget);
+    });
+  }
+}
+
+const _largeFiat = {
+  'en': '1,234,567.89 USD',
+  'bn': '১,২৩৪,৫৬৭.৮৯ USD',
+  'ar': '1,234,567.89 USD',
+  'hi_Latn': '1,234,567.89 USD',
+};

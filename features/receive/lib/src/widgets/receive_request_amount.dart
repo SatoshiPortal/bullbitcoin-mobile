@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveAmountRequestRow, ReceiveAmountRequestSheet;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';

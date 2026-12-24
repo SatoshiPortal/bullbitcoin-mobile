@@ -15,7 +15,7 @@ import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
-import 'package:bull_ui/pages.dart' show ExchangeSuccessIcon;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeSuccessIcon;
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

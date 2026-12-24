@@ -1,3 +1,4 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -47,6 +48,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: const [
+          ReceiveLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...appLocalizationsDelegates,
         ],

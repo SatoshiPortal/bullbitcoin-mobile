@@ -1,3 +1,7 @@
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show BitcoinPriceLocalizations, WalletFiatAmount;
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletHomeTopSection;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bitcoin_price/testing.dart';
@@ -15,7 +19,6 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 const _actionsKey = ValueKey('home-shortcuts');
@@ -30,6 +33,8 @@ Future<void> _pump(
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: const [
+        BitcoinPriceLocalizations.delegate,
+        OverviewLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...appLocalizationsDelegates,
       ],

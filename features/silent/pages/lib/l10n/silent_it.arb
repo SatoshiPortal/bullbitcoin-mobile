@@ -1,0 +1,35 @@
+{
+  "@@locale": "it",
+  "save": "Salva",
+  "delete": "Elimina",
+  "cancel": "Annulla",
+  "amountLabel": "Importo",
+  "oopsSomethingWentWrong": "Ops! Qualcosa non va",
+  "retry": "Riprova",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "viewerTapToCopy": "Tocca per copiare",
+  "transactionViewerTitle": "ID transazione",
+  "viewerCopyLink": "Copiare link",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Monete",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Copiato negli appunti",
+  "copyDialogButton": "Copia",
+  "receiveQRCode": "Codice QR",
+  "silentCoinInspectLabel": "Visualizza outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Pagamento in entrata",
+  "silentPaymentSourceSp": "Pagamento silenzioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Condividi",
+  "silentTransactionStatus": "Stato",
+  "transactionListLoadingTransactions": "Caricamento delle transazioni...",
+  "transactionListPending": "In attesa",
+  "transactionListToday": "Oggi",
+  "transactionListYesterday": "Ieri",
+  "transactionStatusPending": "In attesa",
+  "viewerViewInExplorer": "Visualizza nell'explorer"
+}

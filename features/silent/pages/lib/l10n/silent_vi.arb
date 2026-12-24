@@ -1,0 +1,31 @@
+{
+  "@@locale": "vi",
+  "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
+  "viewerTapToCopy": "Nhấn để sao chép",
+  "viewerCopyLink": "Sao chép liên kết",
+  "transactionViewerTitle": "Mã giao dịch",
+  "retry": "Thử lại",
+  "amountLabel": "Số tiền",
+  "cancel": "Hủy",
+  "delete": "Xóa",
+  "save": "Lưu",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Đồng coin",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
+  "copyDialogButton": "Sao chép",
+  "receiveQRCode": "Mã QR",
+  "silentCoinInspectLabel": "Xem outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Khoản thanh toán đến",
+  "silentPaymentSourceSp": "Thanh toán im lặng",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Chia sẻ",
+  "silentTransactionStatus": "Trạng thái",
+  "transactionListLoadingTransactions": "Đang tải giao dịch...",
+  "transactionListToday": "Hôm nay",
+  "transactionListYesterday": "Hôm qua",
+  "transactionStatusPending": "Đang chờ",
+  "viewerViewInExplorer": "Xem trong trình duyệt"
+}

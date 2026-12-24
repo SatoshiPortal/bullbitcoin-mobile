@@ -4,16 +4,138 @@ import 'package:atlas/atlas_entries.g.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart'
+    show PinSettingsPage, PinUnlockPage;
+import 'package:address_view_pages/address_view_pages.dart' show AddressesPage;
+import 'package:all_seed_view_pages/all_seed_view_pages.dart'
+    show SeedViewerPage;
+import 'package:ark_pages/ark_pages.dart'
+    show
+        ArkAccountPage,
+        ArkBoardAmountPage,
+        ArkExitRequestPage,
+        ArkExitsPage,
+        ArkInformationPage,
+        ArkOperationReviewPage,
+        ArkPaymentPage,
+        ArkReceivePage,
+        ArkSettingsPage,
+        ArkUnavailablePage,
+        ArkVtxosPage;
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataIntroPage;
+import 'package:backups_pages/backups_pages.dart'
+    show
+        BackupOptionsPage,
+        BackupSettingsPage,
+        EncryptedVaultPage,
+        PhysicalBackupPage;
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Page;
+import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
+import 'package:bull_ui/bull_ui.dart' show SettingsListPage;
+import 'package:coins_pages/coins_pages.dart' show CoinsPage;
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeAcceleratePage,
+        ExchangeAccountInfoPage,
+        ExchangeAccountOverviewPage,
+        ExchangeAmountPage,
+        ExchangeAppSettingsPage,
+        ExchangeAuthPage,
+        ExchangeAutoBuyPage,
+        ExchangeDashboardPage,
+        ExchangeDefaultWalletsPage,
+        ExchangeFundMethodsPage,
+        ExchangeKycPage,
+        ExchangeLandingPage,
+        ExchangeLimitIntroPage,
+        ExchangeLimitOrderDetailsPage,
+        ExchangePayRecipientsPage,
+        ExchangeReferralsPage,
+        ExchangeSecureFileUploadPage,
+        ExchangeSecurityPage,
+        ExchangeSettingsPage,
+        ExchangeStatisticsPage,
+        ExchangeSupportLoginPage;
+import 'package:fees_pages/fees_pages.dart' show FeeSourcePage;
+import 'package:label_editor_pages/label_editor_pages.dart' show LabelsPage;
+import 'package:logs_pages/logs_pages.dart' show LogSettingsPage;
+import 'package:network_pages/network_pages.dart'
+    show NetworkSettingsPage, ServiceStatusPage, TorSettingsPage;
+import 'package:onboarding_pages/onboarding_pages.dart'
+    show
+        OnboardingPhysicalRecoveryPage,
+        OnboardingRecoverOptionsPage,
+        OnboardingSplashPage;
+import 'package:overview_pages/overview_pages.dart'
+    show WalletDetailPage, WalletHomePage;
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveAmountPage, ReceiveQrPage;
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullSettingsPage;
+import 'package:send_pages/send_pages.dart'
+    show
+        BroadcastScanNfcPage,
+        BroadcastScanQrPage,
+        BroadcastSignedTxPage,
+        ConsolidationPage,
+        ReplaceByFeePage,
+        SendPaymentPage;
+import 'package:settings_pages/settings_pages.dart'
+    show
+        PayjoinAdvancedPage,
+        PayjoinSettingsPage,
+        PermissionsPage,
+        SettingsHubPage,
+        SettingsSearchPage,
+        WalletDetailsPage;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show ShortcutsSettingsPage;
+import 'package:signers_pages/signers_pages.dart'
+    show BitBoxActionPage, LedgerActionPage, ShowPsbtPage;
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpCoinsPage,
+        SpHeaderValidationPage,
+        SpReceivePage,
+        SpScanPage,
+        SpSettingsPage,
+        SpSetupPage,
+        SpTransactionPage,
+        SpWalletDetailPage;
+import 'package:swap_pages/swap_pages.dart'
+    show
+        AutoSwapSettingsPage,
+        SwapConfirmPage,
+        SwapPage,
+        SwapRescuePage,
+        SwapRestorePage,
+        SwapsSettingsPage;
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionDetailsStatusSwitcher,
+        TransactionDetailsViewPage,
+        TransactionHistoryPage;
+import 'package:views_pages/views_pages.dart' show ViewsPage;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show
+        ImportHardwareListPage,
+        ImportHardwarePage,
+        ImportHomePage,
+        ImportMnemonicPage,
+        ImportScriptTypePage,
+        ImportWatchOnlyPage,
+        ScanWatchOnlyPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../tool/atlas_paths.dart';
+import 'page_libraries.dart';
 
-/// Maps every manifest entry in [atlasPageFrames] (118 ids) to the exact
-/// `package:bull_ui/pages.dart` page widget it must mount.
+/// Maps every manifest entry in [atlasPageFrames] to the exact
+/// shared page widget it must mount.
 ///
 /// One line per manifest id. Shared frames (Ark, Activity details, Hardware
 /// import, Signers, Network settings, Receive, Onboarding) still declare the
@@ -61,6 +183,7 @@ const Map<String, Type> _expectedPages = {
   // Receive
   'receive-bitcoin': ReceiveQrPage,
   'receive-lightning': ReceiveAmountPage,
+  'receive-lightning-amount': ReceiveAmountPage,
   'receive-lightning-qr': ReceiveQrPage,
   'receive-liquid': ReceiveQrPage,
 
@@ -107,7 +230,7 @@ const Map<String, Type> _expectedPages = {
   'settings-wallet': SettingsListPage,
   'settings-electrum': NetworkSettingsPage,
   'settings-mempool': NetworkSettingsPage,
-  'settings-service-status': NetworkSettingsPage,
+  'settings-service-status': ServiceStatusPage,
   'settings-shortcuts': ShortcutsSettingsPage,
   'settings-exchange-shortcuts': ShortcutsSettingsPage,
   'settings-logs': LogSettingsPage,
@@ -139,17 +262,29 @@ const Map<String, Type> _expectedPages = {
   // Exchange
   'exchange-buy-accelerate': ExchangeAcceleratePage,
   'exchange-access': ExchangeSettingsPage,
+  'exchange-account': ExchangeAccountOverviewPage,
   'exchange-account-info': ExchangeAccountInfoPage,
   'exchange-app-settings': ExchangeAppSettingsPage,
   'exchange-auth': ExchangeAuthPage,
+  'exchange-auto-buy': ExchangeAutoBuyPage,
+  'exchange-buy': ExchangeAmountPage,
   'exchange-dashboard': ExchangeDashboardPage,
+  'exchange-dca': ExchangeAmountPage,
   'exchange-default-wallets': ExchangeDefaultWalletsPage,
+  'exchange-fund': ExchangeFundMethodsPage<String>,
   'exchange-kyc': ExchangeKycPage,
   'exchange-landing': ExchangeLandingPage,
+  'exchange-limit-create': ExchangeLimitIntroPage,
+  'exchange-limit-details': ExchangeLimitOrderDetailsPage,
+  'exchange-pay': ExchangePayRecipientsPage,
   'exchange-referrals': ExchangeReferralsPage,
+  'exchange-secure-upload': ExchangeSecureFileUploadPage,
   'exchange-security': ExchangeSecurityPage,
+  'exchange-sell': ExchangeAmountPage,
   'exchange-settings': ExchangeSettingsPage,
   'exchange-statistics': ExchangeStatisticsPage,
+  'exchange-support-chat': ExchangeSupportLoginPage,
+  'exchange-withdraw': ExchangeAmountPage,
 
   // Tools
   'tools-bip85': Bip85Page,
@@ -199,13 +334,26 @@ void main() {
     await tester.pump();
   }
 
-  test('every atlasPageFrames id has an expected bull_ui page mapping', () {
+  test('every atlasPageFrames id maps to a publicly exported page', () {
     expect(
       _expectedPages.keys.toSet(),
       equals(atlasPageFrames.keys.toSet()),
       reason:
           'Keep _expectedPages in 1-to-1 sync with atlasPageFrames '
           '(${atlasPageFrames.length} entries).',
+    );
+    final exported = {
+      ...exportedPageClasses(),
+      // These settings lists use the same generic kit layout as the app.
+      '$SettingsListPage',
+    };
+    expect(
+      _expectedPages.values
+          .map((type) => '$type'.split('<').first)
+          .toSet()
+          .difference(exported),
+      isEmpty,
+      reason: 'Expected pages must be exported from their owner or the kit.',
     );
   });
 
@@ -232,7 +380,7 @@ void main() {
       expect(
         find.byType(expectedPage),
         findsOneWidget,
-        reason: '$id must render $expectedPage from package:bull_ui/pages.dart',
+        reason: '$id must render the shared $expectedPage widget',
       );
       expect(tester.takeException(), isNull);
     });

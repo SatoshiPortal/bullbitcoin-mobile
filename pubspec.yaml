@@ -8,88 +8,134 @@ environment:
   sdk: "3.14.3"
   flutter: "3.50.3"
 workspace:
-  - features/address_view
-  - features/announcements
-  - features/backups
-  - features/coins
-  - features/bitcoin_price
-  - features/bull_exchange
-  - features/receive
-  - features/send
-  - packages/labels
-  - packages/legacy_storage
-  - packages/exchange
-  - features/label_editor
-  - features/network
-  - features/onboarding
-  - features/mnemonic_entry
-  - features/scanning
-  - features/settings
-  - features/signers
   - features/access
-  - features/startup
-  - features/overview
+  - features/access/pages
+  - features/address_view
+  - features/address_view/pages
   - features/all_seed_view
-  - features/bip85
-  - features/silent
-  - features/transactions
+  - features/all_seed_view/pages
+  - features/announcements
   - features/ark
+  - features/ark/pages
+  - features/backup_metadata
+  - features/backup_metadata/pages
+  - features/backups
+  - features/backups/pages
+  - features/bip85
+  - features/bip85/pages
+  - features/bitcoin_price
+  - features/bitcoin_price/pages
+  - features/btc_map
+  - features/btc_map/pages
+  - features/bull_exchange
+  - features/bull_exchange/pages
+  - features/coins
+  - features/coins/pages
   - features/fees
-  - features/swap
-  - features/wallet_import
-  - features/views
-  - features/wizard
+  - features/fees/pages
+  - features/label_editor
+  - features/label_editor/pages
   - features/legacy_rescue
-  - packages/fees
+  - features/logs
+  - features/logs/pages
+  - features/mnemonic_entry
+  - features/network
+  - features/network/pages
+  - features/onboarding
+  - features/onboarding/pages
+  - features/overview
+  - features/overview/pages
+  - features/physical_backup_verification
+  - features/receive
+  - features/receive/pages
+  - features/recoverbull
+  - features/recoverbull/pages
+  - features/scanning
+  - features/scanning/pages
+  - features/send
+  - features/send/pages
+  - features/settings
+  - features/settings/pages
+  - features/shortcuts
+  - features/shortcuts/pages
+  - features/signers
+  - features/signers/pages
+  - features/silent
+  - features/silent/pages
+  - features/startup
+  - features/swap
+  - features/swap/pages
+  - features/transactions
+  - features/transactions/pages
+  - features/views
+  - features/views/pages
+  - features/wallet_import
+  - features/wallet_import/pages
+  - features/wizard
   - packages/ark
-  - packages/secrets
+  # Dev-only app atlas. Same contract as the catalogue: listed here only so the
+  # shared workspace lockfile resolves it; the app NEVER lists atlas as a
+  # dependency, so it is not compiled into the APK (zero build impact).
+  - packages/atlas
+  - packages/background_tasks
+  - packages/backup_storage
+  - packages/bbx_api
+  - packages/bitbox_transport
+  - packages/boltz_stream
+  - packages/bull_logger
   - packages/bull_payjoin
+  - packages/bull_pricer
+  - packages/bull_reporting
+  - packages/bull_tor
   - packages/bull_ui
   # Dev-only catalogue. Listed here only so the shared workspace
   # lockfile resolves it; the app NEVER lists bull_ui_catalogue as a
   # dependency, so it is not compiled into the APK (zero build impact).
   - packages/bull_ui_catalogue
-  # Dev-only app atlas. Same contract as the catalogue: listed here only so the
-  # shared workspace lockfile resolves it; the app NEVER lists atlas as a
-  # dependency, so it is not compiled into the APK (zero build impact).
-  - packages/atlas
-  - packages/primitives
+  - packages/electrum
+  - packages/exchange
+  - packages/fees
   - packages/file_system
   - packages/google_drive
-  - packages/backup_storage
-  - packages/background_tasks
-  - packages/notifications
-  - packages/sync
-  - packages/spend
-  - packages/electrum
-  - packages/bull_tor
+  - packages/labels
+  - packages/legacy_storage
   - packages/mempool
-  - packages/preferences
-  - packages/provisioning
-  - packages/screen_privacy
-  - packages/bull_reporting
-  - packages/screen_awake
-  - packages/bull_logger
-  - packages/bull_pricer
-  - packages/swaps
-  - features/btc_map
+  - packages/notifications
   - packages/novlang
-  - features/logs
-  - features/shortcuts
-  - features/recoverbull
-  - features/backup_metadata
-  - features/physical_backup_verification
-  - packages/rust_bindings
   - packages/onion
-  - packages/boltz_stream
-  - packages/bitbox_transport
-  - packages/satoshifier
-  - packages/bbx_api
+  - packages/preferences
+  - packages/primitives
+  - packages/provisioning
   - packages/recoverbull
+  - packages/rust_bindings
+  - packages/satoshifier
+  - packages/screen_awake
+  - packages/screen_privacy
+  - packages/secrets
+  - packages/spend
+  - packages/swaps
+  - packages/sync
 
 dependencies:
+  address_view_pages: any
+  bip85_pages: any
+  bitcoin_price_pages: any
+  exchange_pages: any
+  fees_pages: any
+  label_editor_pages: any
+  overview_pages: any
+  signers_pages: any
+  shortcuts_pages: any
+  settings_pages: any
+  scanning_pages: any
+  send_pages: any
+  silent_pages: any
+  transactions_pages: any
+  views_pages: any
+  wallet_import_pages: any
   send:
   all_seed_view:
+  all_seed_view_pages: any
   bip85:
   access:
   startup:
@@ -102,12 +148,15 @@ dependencies:
   announcements:
   backups:
   coins:
+  coins_pages: any
   bitcoin_price:
   receive:
+  receive_pages:
   labels:
   label_editor:
   network:
   onboarding:
+  onboarding_pages: any
   mnemonic_entry:
   scanning:
   settings:
@@ -115,9 +164,11 @@ dependencies:
   silent:
   ark:
   bull_ark:
+  ark_pages: any
   fees:
   fees_feature:
   swap_feature:
+  swap_pages: any
   legacy_rescue:
   material_ui: ^1.11.0
   flutter:
@@ -181,6 +232,11 @@ dependencies:
   transactions:
 
 dev_dependencies:
+  backups_pages: any
+  btc_map_pages: any
+  logs_pages: any
+  network_pages: any
+  recoverbull_pages: any
   physical_backup_verification:
   bbx_api:
   file_system:

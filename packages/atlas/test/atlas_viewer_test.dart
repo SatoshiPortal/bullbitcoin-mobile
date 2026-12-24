@@ -7,7 +7,9 @@ import 'package:atlas/viewer/atlas_flow_rail.dart';
 import 'package:atlas/viewer/atlas_frame_pane.dart';
 import 'package:atlas/viewer/atlas_location_match.dart';
 import 'package:atlas/viewer/atlas_phone_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show SettingsListRow;
+import 'package:overview_pages/overview_pages.dart' show WalletDetailPage;
+import 'package:receive_pages/receive_pages.dart' show ReceiveQrPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -294,13 +296,16 @@ void main() {
     },
   );
 
-  testWidgets('an entry without a frame shows the placeholder copy', (
+  testWidgets('a structural shell shows its record without a page frame', (
     tester,
   ) async {
     await pumpViewer(tester);
-    await tester.enterText(find.byType(TextField), 'exchange-secure-upload');
+    const id = 'shell-root-tabs';
+    final shell = atlasEntries.singleWhere((entry) => entry.id == id);
+    expect(shell.status, 'shell');
+    await tester.enterText(find.byType(TextField), id);
     await tester.pump();
-    await tester.tap(find.text('Secure file upload'));
+    await tester.tap(find.text(shell.title));
     await tester.pump();
 
     expect(
@@ -309,20 +314,10 @@ void main() {
     );
     // The selected entry carries its whole manifest record.
     expect(
-      find.descendant(
-        of: find.byType(AtlasFramePane),
-        matching: find.text('exchange-secure-upload'),
-      ),
+      find.descendant(of: find.byType(AtlasFramePane), matching: find.text(id)),
       findsOneWidget,
     );
-    expect(
-      find.text(
-        atlasEntries
-            .singleWhere((entry) => entry.id == 'exchange-secure-upload')
-            .source,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(shell.source), findsOneWidget);
   });
 
   testWidgets('an excluded entry shows its note instead of the placeholder', (

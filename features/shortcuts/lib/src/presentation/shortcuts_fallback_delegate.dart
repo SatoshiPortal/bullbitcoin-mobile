@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart' show Locale, LocalizationsDelegate;
 
-import '../../generated/l10n/shortcuts_localizations.dart';
+import 'package:shortcuts_pages/shortcuts_pages.dart';
 
 /// Uses the requested catalogue when available, otherwise English.
 final class ShortcutsFallbackDelegate

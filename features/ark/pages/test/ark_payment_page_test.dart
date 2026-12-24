@@ -1,0 +1,127 @@
+import 'package:ark_pages/ark_pages.dart';
+import 'package:flutter/widgets.dart' show EditableText, Locale;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ark_test_app.dart';
+
+void main() {
+  testWidgets(
+    'payment editing reports destination actions without any scanner service',
+    (tester) async {
+      var actions = 0;
+      var scans = 0;
+      final edits = <String>[];
+      await mountArk(
+        tester,
+        ArkPaymentPage(
+          data: ArkPaymentData(
+            step: ArkPaymentPageStep.address,
+            editable: true,
+            unavailable: false,
+            scanFailed: false,
+            failure: const ArkRequestFailed('Check the address'),
+            input: '',
+            destination: 'ark-demo',
+            balanceSats: BigInt.from(200000),
+            hidden: false,
+          ),
+          fiat: null,
+          review: const [],
+          onBack: () {},
+          onRetry: () {},
+          onPaste: () {},
+          onScan: () => scans++,
+          onContinue: () => actions++,
+          onAddress: edits.add,
+          onAmount: (_) {},
+        ),
+      );
+      expect(find.text('Check the address'), findsOneWidget);
+      expect(find.bySemanticsLabel('Scan'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Scan'));
+      expect(scans, 1);
+      await tester.enterText(find.byType(EditableText), 'another-address');
+      expect(edits, ['another-address']);
+      expect(find.bySemanticsLabel('Continue'), findsOneWidget);
+      await tester.tap(find.text('Continue'));
+      expect(actions, 1);
+    },
+  );
+
+  ArkPaymentPage amountPage({bool hidden = false, int balance = 200000}) =>
+      ArkPaymentPage(
+        data: ArkPaymentData(
+          step: ArkPaymentPageStep.amount,
+          editable: true,
+          unavailable: false,
+          scanFailed: false,
+          failure: null,
+          input: '',
+          destination: 'ark-demo',
+          balanceSats: BigInt.from(balance),
+          hidden: hidden,
+        ),
+        fiat: null,
+        review: const [],
+        onBack: () {},
+        onRetry: () {},
+        onPaste: () {},
+        onScan: () {},
+        onContinue: () {},
+        onAddress: (_) {},
+        onAmount: (_) {},
+      );
+
+  testWidgets('the balance follows the privacy setting', (tester) async {
+    await mountArk(tester, amountPage(hidden: true));
+    expect(find.text('••••'), findsOneWidget);
+    expect(find.textContaining('200,000'), findsNothing);
+  });
+
+  for (final locale in arkAmountLocales) {
+    testWidgets('the balance keeps ASCII digits in $locale', (tester) async {
+      await mountArk(tester, amountPage(balance: 1234567), locale: locale);
+      expect(
+        find.textContaining(arkExpectedGrouping(locale, 1234567)),
+        findsOneWidget,
+      );
+    });
+  }
+
+  for (final (locale, text) in [
+    (const Locale('en'), 'Check the destination and amount.'),
+    (const Locale('fr'), 'Vérifiez la destination et le montant.'),
+  ]) {
+    testWidgets('a rejected request is worded by the page in $locale', (
+      tester,
+    ) async {
+      await mountArk(
+        tester,
+        ArkPaymentPage(
+          data: ArkPaymentData(
+            step: ArkPaymentPageStep.address,
+            editable: true,
+            unavailable: false,
+            scanFailed: false,
+            failure: const ArkRequestRejected(),
+            input: '',
+            destination: 'ark-demo',
+            balanceSats: BigInt.from(200000),
+            hidden: false,
+          ),
+          fiat: null,
+          review: const [],
+          onBack: () {},
+          onRetry: () {},
+          onPaste: () {},
+          onScan: () {},
+          onContinue: () {},
+          onAddress: (_) {},
+          onAmount: (_) {},
+        ),
+        locale: locale,
+      );
+      expect(find.text(text), findsWidgets);
+    });
+  }
+}

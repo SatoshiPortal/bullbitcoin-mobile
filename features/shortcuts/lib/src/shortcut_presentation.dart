@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import '../generated/l10n/shortcuts_localizations.dart';
+import 'package:shortcuts_pages/shortcuts_pages.dart';
+
 import 'domain/shortcut.dart';
 
 extension ShortcutPresentation on Shortcut {

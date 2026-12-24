@@ -10,10 +10,10 @@ environment:
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:
+  network_pages: any
   bull_logger:
   bull_payjoin:
   bull_pricer:

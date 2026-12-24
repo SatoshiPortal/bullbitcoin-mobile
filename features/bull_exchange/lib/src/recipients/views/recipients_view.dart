@@ -1,4 +1,3 @@
-import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_tab.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_details.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tab.dart';
@@ -9,9 +8,9 @@ import 'package:bull_exchange/src/recipients/widgets/confidential_sepa_availabil
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialLocalizations, PopScope;
 import 'package:exchange/exchange.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangePayRecipientsPage, ExchangeRecipientsStep;
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 
 /// What the screen shows: the list, the new-recipient form, or one
@@ -108,96 +107,78 @@ class _RecipientsScreenContentState extends State<_RecipientsScreenContent> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final onList = _mode is _List;
     return PopScope(
       canPop: onList,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _show(const _List());
       },
-      child: BullScaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                BullTopBar(
-                  title: switch (_mode) {
-                    _List() => loc.recipientsScreenTitle,
-                    _New() => loc.recipientsTabNew,
-                    _Details() => loc.recipientsDetailTitle,
-                  },
-                  onBack: onList ? widget.onBack : () => _show(const _List()),
-                  actionIcon: onList ? BullIcons.search : null,
-                  actionTooltip: onList
-                      ? MaterialLocalizations.of(context).searchFieldLabel
-                      : null,
-                  onAction: onList
-                      ? () => setState(() => _searching = !_searching)
-                      : null,
-                ),
-                BlocSelector<RecipientsBloc, RecipientsState, bool>(
-                  selector: (state) =>
-                      state.isLoading || (widget.isHookRunning ?? false),
-                  builder: (context, isLoading) =>
-                      BullFadingLinearProgress(trigger: isLoading),
-                ),
-                const Gap(BullSpacing.md),
-                BlocBuilder<RecipientsBloc, RecipientsState>(
-                  buildWhen: (previous, current) =>
-                      previous.failedToLoadConfidentialSepaAvailability !=
-                      current.failedToLoadConfidentialSepaAvailability,
-                  builder: (context, state) => ConfidentialSepaAvailabilityStatus(
-                    failure: state.failedToLoadConfidentialSepaAvailability,
-                    onRetry: () => context.read<RecipientsBloc>().add(
-                      const RecipientsEvent.confidentialSepaAvailabilityRetried(),
-                    ),
-                  ),
-                ),
-                BlocBuilder<RecipientsBloc, RecipientsState>(
-                  builder: (context, state) {
-                    final type = widget.fixedRecipientType;
-                    if (type == null ||
-                        state.isLoading ||
-                        state.failedToLoadConfidentialSepaAvailability !=
-                            null ||
-                        state.selectableRecipientTypes.contains(type)) {
-                      return const SizedBox.shrink();
-                    }
-                    return Text(
-                      const RecipientsVirtualIbanNotAvailableFailure()
-                          .toTranslated(context),
-                      style: context.bullType.body,
-                    );
-                  },
-                ),
-                Expanded(
-                  child: switch (_mode) {
-                    _New() => NewRecipientTab(
-                      fixedRecipientType: widget.fixedRecipientType,
-                      hookError: widget.onRecipientAddedHookError,
-                    ),
-                    _Details(:final recipient) => _RecipientDetailsPane(
-                      recipient: recipient,
-                      isHookRunning: widget.isHookRunning ?? false,
-                      hookError: widget.onRecipientSelectedHookError,
-                    ),
-                    _List() => RecipientsListTab(
-                      enforceRecipientFilter: widget.enforceRecipientFilter,
-                      showFilters: widget.fixedRecipientType == null,
-                      showSearch: _searching,
-                      isHookRunning: widget.isHookRunning ?? false,
-                      hookError: widget.onRecipientSelectedHookError,
-                      onDetails: (recipient) => _show(_Details(recipient)),
-                      onNewRecipient: () => _show(const _New()),
-                    ),
-                  },
-                ),
-              ],
+      child: ExchangePayRecipientsPage(
+        step: switch (_mode) {
+          _List() => ExchangeRecipientsStep.list,
+          _New() => ExchangeRecipientsStep.add,
+          _Details() => ExchangeRecipientsStep.details,
+        },
+        onBack: onList ? widget.onBack : () => _show(const _List()),
+        onSearch: onList
+            ? () => setState(() => _searching = !_searching)
+            : null,
+        progress: BlocSelector<RecipientsBloc, RecipientsState, bool>(
+          selector: (state) =>
+              state.isLoading || (widget.isHookRunning ?? false),
+          builder: (context, isLoading) =>
+              BullFadingLinearProgress(trigger: isLoading),
+        ),
+        notices: [
+          BlocBuilder<RecipientsBloc, RecipientsState>(
+            buildWhen: (previous, current) =>
+                previous.failedToLoadConfidentialSepaAvailability !=
+                current.failedToLoadConfidentialSepaAvailability,
+            builder: (context, state) => ConfidentialSepaAvailabilityStatus(
+              failure: state.failedToLoadConfidentialSepaAvailability,
+              onRetry: () => context.read<RecipientsBloc>().add(
+                const RecipientsEvent.confidentialSepaAvailabilityRetried(),
+              ),
             ),
           ),
-        ),
+          BlocBuilder<RecipientsBloc, RecipientsState>(
+            builder: (context, state) {
+              final type = widget.fixedRecipientType;
+              if (type == null ||
+                  state.isLoading ||
+                  state.failedToLoadConfidentialSepaAvailability != null ||
+                  state.selectableRecipientTypes.contains(type)) {
+                return const SizedBox.shrink();
+              }
+              return Text(
+                const RecipientsVirtualIbanNotAvailableFailure().toTranslated(
+                  context,
+                ),
+                style: context.bullType.body,
+              );
+            },
+          ),
+        ],
+        content: switch (_mode) {
+          _New() => NewRecipientTab(
+            fixedRecipientType: widget.fixedRecipientType,
+            hookError: widget.onRecipientAddedHookError,
+          ),
+          _Details(:final recipient) => _RecipientDetailsPane(
+            recipient: recipient,
+            isHookRunning: widget.isHookRunning ?? false,
+            hookError: widget.onRecipientSelectedHookError,
+          ),
+          _List() => RecipientsListTab(
+            enforceRecipientFilter: widget.enforceRecipientFilter,
+            showFilters: widget.fixedRecipientType == null,
+            showSearch: _searching,
+            isHookRunning: widget.isHookRunning ?? false,
+            hookError: widget.onRecipientSelectedHookError,
+            onDetails: (recipient) => _show(_Details(recipient)),
+            onNewRecipient: () => _show(const _New()),
+          ),
+        },
       ),
     );
   }

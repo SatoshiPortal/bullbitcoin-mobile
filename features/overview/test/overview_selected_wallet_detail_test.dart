@@ -1,5 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart' show WalletDetailPage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/catalogue.dart';

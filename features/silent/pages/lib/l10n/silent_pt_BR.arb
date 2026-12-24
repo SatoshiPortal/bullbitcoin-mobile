@@ -1,0 +1,73 @@
+{
+  "@@locale": "pt_BR",
+  "save": "Salvar",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "delete": "Excluir",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "retry": "Repito",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "cancel": "Cancelar",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "amountLabel": "Montante",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "oopsSomethingWentWrong": "Oops! Algo correu mal",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "Toque para copiar",
+  "transactionViewerTitle": "ID da transação",
+  "viewerCopyLink": "Copiar link",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Moedas",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Copiado para a área de transferência",
+  "copyDialogButton": "Entendido",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "Código QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "Ver outpoint {outpoint}, {amount}",
+  "silentDurationDays": "{count, plural, one{{count} dia} other{{count} dias}}",
+  "silentDurationHours": "{count, plural, one{{count} hora} other{{count} horas}}",
+  "silentDurationMonths": "{count, plural, one{{count} mês} other{{count} meses}}",
+  "silentDurationWeeks": "{count, plural, one{{count} semana} other{{count} semanas}}",
+  "silentDurationYears": "{count, plural, one{{count} ano} other{{count} anos}}",
+  "silentIncomingPayment": "Pagamento de entrada",
+  "silentPaymentSourceSp": "Pagamento silencioso",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{{count} bloco atrás} other{{count} blocos atrás}}",
+  "silentShare": "Compartilhar",
+  "silentTransactionStatus": "Estado",
+  "transactionListLoadingTransactions": "Carregando transações...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Hoje",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Ontem",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "Pendente",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "Ver no explorador"
+}

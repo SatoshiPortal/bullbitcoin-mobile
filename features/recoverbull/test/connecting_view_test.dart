@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/domain/repositories/attempt_monitoring_repository.dart';
 import 'package:bull_recoverbull/src/domain/repositories/backup_metadata_repository.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';

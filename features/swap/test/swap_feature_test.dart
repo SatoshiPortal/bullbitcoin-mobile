@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,7 @@ import 'package:swap_feature/testing.dart'
         LoadAutoswapSettingsUsecase,
         SaveAutoswapSettingsUsecase;
 import 'package:swaps/swaps.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 
 class _MockSwapRouting extends Mock implements SwapRouting {}
 
@@ -124,6 +126,10 @@ void main() {
       try {
         await tester.pumpWidget(
           MaterialApp.router(
+            localizationsDelegates: const [
+              SwapLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
             theme: ThemeData(extensions: testBullExtensions),
             routerConfig: router,
           ),
@@ -226,6 +232,10 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp.router(
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         theme: ThemeData(extensions: testBullExtensions),
         routerConfig: router,
       ),

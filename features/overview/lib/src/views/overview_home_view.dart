@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, WalletHomeTopSection;
 import 'package:material_ui/material_ui.dart';
 import 'package:swap_feature/swap_feature.dart' show HomeSwapNotice;
 

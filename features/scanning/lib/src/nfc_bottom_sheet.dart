@@ -3,12 +3,11 @@ import 'dart:io' show Platform;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart' show NfcSessionPrompt, NfcSessionSheet;
+import 'package:scanning_pages/scanning_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:ndef/ndef.dart' as ndef;
 
-import '../generated/l10n/scanning_localizations.dart';
 import 'nfc_payload_parser.dart';
 import 'nfc_scanner_widget.dart';
 

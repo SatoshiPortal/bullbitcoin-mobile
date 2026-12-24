@@ -10,10 +10,10 @@ environment:
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:
+  settings_pages: any
   access:
   address_view:
   all_seed_view:
@@ -22,6 +22,7 @@ dependencies:
   bip85:
   bitcoin_price:
   bull_ark:
+  ark_pages: any
   bull_exchange:
   bull_logger:
   bull_payjoin:
@@ -74,3 +75,4 @@ dev_dependencies:
   freezed: ^4.0.0
   legacy_storage:
   mocktail: ^1.0.4
+  receive_pages:

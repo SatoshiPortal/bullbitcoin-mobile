@@ -14,7 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/intl.dart';
-import 'package:primitives/primitives.dart' show Err, Ok, ConvertAmount, Result;
+import 'package:primitives/primitives.dart'
+    show Err, Ok, ConvertAmount, FormatAmount, Result;
 
 part 'bitcoin_price_bloc.freezed.dart';
 part 'bitcoin_price_event.dart';

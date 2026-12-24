@@ -1,7 +1,7 @@
 analyzer:
   exclude:
     - build/**
-include: package:lints/recommended.yaml
+include: ../../analysis_options.yaml
 
 linter:
   rules:

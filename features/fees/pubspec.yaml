@@ -7,9 +7,9 @@ environment:
   flutter: "3.50.3"
 resolution: workspace
 flutter:
-  generate: true
   uses-material-design: true
 dependencies:
+  fees_pages: any
   bull_ui:
   material_ui: ^1.11.0
   fees:

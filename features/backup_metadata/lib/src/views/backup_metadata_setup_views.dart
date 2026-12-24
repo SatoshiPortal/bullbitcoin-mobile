@@ -1,8 +1,17 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show
+        BackupMetadataLocalizations,
+        BackupActions,
+        BackupFact,
+        BackupFactsCard,
+        BackupMetadataIntroPage,
+        BackupOutcome,
+        BackupPage,
+        BackupSectionTitle,
+        BackupSwitchRow;
 
-import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';
 
 IconData _destinationIcon(BackupDestination destination) =>
@@ -34,24 +43,7 @@ class BackupMetadataIntroView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = BackupMetadataLocalizations.of(context);
     return BackupMetadataIntroPage(
-      data: BackupMetadataIntroData(
-        title: l10n.metadataBackupBar,
-        offTitle: l10n.statusOff,
-        whatIsSaved: l10n.whatIsSaved,
-        labels: l10n.labels,
-        labelsDescription: l10n.labelsDescription,
-        walletNames: l10n.walletNames,
-        derivedAccounts: l10n.derivedAccounts,
-        neverSaved: l10n.neverSaved,
-        recoveryPhrase: l10n.recoveryPhrase,
-        keepPhysicalBackup: l10n.keepPhysicalBackup,
-        whoCanRead: l10n.whoCanRead,
-        privacy: l10n.privacy,
-        createLabel: l10n.createBackup,
-        restoreLabel: l10n.restoreBackup,
-      ),
       onBack: onBack,
       onCreate: onCreate,
       onRestore: onRestore,

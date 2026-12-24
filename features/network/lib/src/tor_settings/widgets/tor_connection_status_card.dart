@@ -1,31 +1,28 @@
 import 'package:bull_tor/tor.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
-
-import '../../network_l10n.dart';
+import 'package:network_pages/network_pages.dart';
 
 final class TorConnectionStatusCard extends StatelessWidget {
   final TorConnectionState connection;
-  final String? routeLabel;
+  final TorStatusRoute? route;
   final bool external;
   final TorTransportMode mode;
   final VoidCallback? onConnect;
   final VoidCallback? onRetry;
   final VoidCallback? onRetryOrbot;
-  final String? proxyAttemptLabel;
+  final TorProxyAttempt? proxyAttempt;
   final bool proxyAttemptChecking;
 
   const TorConnectionStatusCard({
     super.key,
     required this.connection,
-    this.routeLabel,
+    this.route,
     this.external = false,
     this.mode = TorTransportMode.automatic,
     this.onConnect,
     this.onRetry,
     this.onRetryOrbot,
-    this.proxyAttemptLabel,
+    this.proxyAttempt,
     this.proxyAttemptChecking = false,
   });
 
@@ -111,27 +108,39 @@ final class TorConnectionStatusCard extends StatelessWidget {
     };
   }
 
+  TorStatusReason get _reason {
+    if (external) {
+      return switch (_status) {
+        _VisualStatus.online => TorStatusReason.proxyReachable,
+        _VisualStatus.connecting => TorStatusReason.proxyChecking,
+        _VisualStatus.offline => TorStatusReason.proxyUnavailable,
+        _VisualStatus.unknown => TorStatusReason.proxyNotChecked,
+      };
+    }
+    return switch (_cause) {
+      _ProgressCause() => TorStatusReason.connecting,
+      _FixedCause(reason: _Reason.censored) => TorStatusReason.censored,
+      _FixedCause(reason: _Reason.noInternetOrBlocked) =>
+        TorStatusReason.noInternetOrBlocked,
+      _FixedCause(reason: _Reason.offline) => TorStatusReason.offline,
+      _FixedCause(reason: _Reason.clockSkewed) => TorStatusReason.clockWrong,
+      _FixedCause(reason: _Reason.timedOut) => TorStatusReason.timedOut,
+      _FixedCause(reason: _Reason.couldNotStart) => TorStatusReason.cantStart,
+      _FixedCause(reason: _Reason.notConnected) => TorStatusReason.notConnected,
+      _FixedCause(reason: _Reason.connected) => TorStatusReason.ready,
+      _FixedCause(reason: _Reason.connecting) => TorStatusReason.connecting,
+      _FixedCause(reason: _Reason.unknown) => TorStatusReason.notConnectedYet,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final status = _status;
-    final (icon, tone) = switch (status) {
-      _VisualStatus.online => (
-        Icons.check_circle_outline,
-        BullStatusTone.success,
-      ),
-      _VisualStatus.connecting => (
-        Icons.hourglass_empty,
-        BullStatusTone.warning,
-      ),
-      _VisualStatus.offline => (Icons.error_outline, BullStatusTone.error),
-      _VisualStatus.unknown => (Icons.info_outline, BullStatusTone.neutral),
-    };
-    final (label, callback) = switch (status) {
-      _VisualStatus.unknown when external => (loc.torSettingsVerify, onRetry),
-      _VisualStatus.unknown => (loc.torSettingsConnect, onConnect),
-      _VisualStatus.offline => (loc.torSettingsRetry, onRetry),
-      _VisualStatus.online => (loc.torSettingsRetryOrbot, onRetryOrbot),
+    final (action, callback) = switch (status) {
+      _VisualStatus.unknown when external => (TorStatusAction.verify, onRetry),
+      _VisualStatus.unknown => (TorStatusAction.connect, onConnect),
+      _VisualStatus.offline => (TorStatusAction.retry, onRetry),
+      _VisualStatus.online => (TorStatusAction.retryOrbot, onRetryOrbot),
       _VisualStatus.connecting => (null, null),
     };
     final hasDiagnostic = switch (_cause) {
@@ -144,106 +153,39 @@ final class TorConnectionStatusCard extends StatelessWidget {
         true,
       _ => false,
     };
-    final statusDescription =
-        routeLabel == null ||
-            status == _VisualStatus.offline ||
-            (!external && status == _VisualStatus.connecting && hasDiagnostic)
-        ? _getStatusDescription(context)
-        : null;
-    final details = [
-      ?statusDescription,
-      ?routeLabel,
-      if (!external &&
-          status == _VisualStatus.offline &&
-          mode == TorTransportMode.direct &&
-          (_looksCensored || _noInternetOrBlocked))
-        loc.torSettingsSnowflakeAdvice,
-      ?proxyAttemptLabel,
-    ];
+    final showDescription =
+        route == null ||
+        status == _VisualStatus.offline ||
+        (!external && status == _VisualStatus.connecting && hasDiagnostic);
+    final progress = switch (_cause) {
+      _ProgressCause(:final percent) when !external => percent,
+      _ => null,
+    };
     return TorConnectionStatus(
       data: (
-        icon: icon,
-        tone: tone,
-        title: _getStatusTitle(context),
-        description: details.isEmpty ? null : details.join('\n'),
+        visual: switch (status) {
+          _VisualStatus.online => TorStatusVisual.online,
+          _VisualStatus.connecting => TorStatusVisual.connecting,
+          _VisualStatus.offline => TorStatusVisual.offline,
+          _VisualStatus.unknown => TorStatusVisual.unknown,
+        },
+        reason: _reason,
+        progress: progress,
+        showDescription: showDescription,
+        route: route,
+        snowflakeAdvice:
+            !external &&
+            status == _VisualStatus.offline &&
+            mode == TorTransportMode.direct &&
+            (_looksCensored || _noInternetOrBlocked),
+        attempt: proxyAttempt,
         showProgress:
             status == _VisualStatus.connecting || proxyAttemptChecking,
-        action: label != null && callback != null
-            ? (label: label, onPressed: callback)
+        action: action != null && callback != null
+            ? (kind: action, onPressed: callback)
             : null,
       ),
     );
-  }
-
-  String _getStatusTitle(BuildContext context) {
-    if (external) {
-      return switch (_status) {
-        _VisualStatus.online => context.loc.torSettingsExternalProxyReachable,
-        _VisualStatus.connecting =>
-          context.loc.torSettingsExternalProxyChecking,
-        _VisualStatus.offline =>
-          context.loc.torSettingsExternalProxyUnavailable,
-        _VisualStatus.unknown => context.loc.torSettingsExternalProxyNotChecked,
-      };
-    }
-    return switch (_cause) {
-      _ProgressCause(:final percent) =>
-        context.loc.torSettingsBootstrapProgress(percent),
-      _FixedCause(reason: _Reason.censored) =>
-        context.loc.torSettingsStatusCensored,
-      _FixedCause(reason: _Reason.noInternetOrBlocked) =>
-        context.loc.torSettingsStatusNoInternetOrBlocked,
-      _FixedCause(reason: _Reason.offline) =>
-        context.loc.torSettingsStatusNoInternet,
-      _FixedCause(reason: _Reason.clockSkewed) =>
-        context.loc.torSettingsStatusClockWrong,
-      _FixedCause(reason: _Reason.timedOut) =>
-        context.loc.torSettingsStatusTorTimedOut,
-      _FixedCause(reason: _Reason.couldNotStart) =>
-        context.loc.torSettingsStatusTorCantStart,
-      _FixedCause(reason: _Reason.notConnected) =>
-        context.loc.torSettingsStatusTorNotConnected,
-      _FixedCause(reason: _Reason.connected) =>
-        context.loc.torSettingsStatusConnected,
-      _FixedCause(reason: _Reason.connecting) =>
-        context.loc.torSettingsStatusConnecting,
-      _FixedCause(reason: _Reason.unknown) =>
-        context.loc.torSettingsStatusUnknown,
-    };
-  }
-
-  String? _getStatusDescription(BuildContext context) {
-    if (external) {
-      return switch (_status) {
-        _VisualStatus.online ||
-        _VisualStatus.connecting ||
-        _VisualStatus.unknown => null,
-        _VisualStatus.offline =>
-          context.loc.torSettingsExternalProxyUnavailableDescription,
-      };
-    }
-    return switch (_cause) {
-      _ProgressCause() => context.loc.torSettingsDescConnecting,
-      _FixedCause(reason: _Reason.censored) =>
-        context.loc.torSettingsDescCensored,
-      _FixedCause(reason: _Reason.noInternetOrBlocked) =>
-        context.loc.torSettingsDescNoInternetOrBlocked,
-      _FixedCause(reason: _Reason.offline) =>
-        context.loc.torSettingsDescNoInternet,
-      _FixedCause(reason: _Reason.clockSkewed) =>
-        context.loc.torSettingsDescClockWrong,
-      _FixedCause(reason: _Reason.timedOut) =>
-        context.loc.torSettingsDescTorTimedOut,
-      _FixedCause(reason: _Reason.couldNotStart) =>
-        context.loc.torSettingsDescTorCantStart,
-      _FixedCause(reason: _Reason.notConnected) =>
-        context.loc.torSettingsDescTorNotConnected,
-      _FixedCause(reason: _Reason.connected) =>
-        context.loc.torSettingsDescConnected,
-      _FixedCause(reason: _Reason.connecting) =>
-        context.loc.torSettingsDescConnecting,
-      _FixedCause(reason: _Reason.unknown) => null,
-    };
   }
 }
 

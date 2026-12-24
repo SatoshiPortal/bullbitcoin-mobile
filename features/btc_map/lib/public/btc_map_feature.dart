@@ -3,7 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../generated/l10n/btc_map_localizations.dart';
+import 'package:btc_map_pages/btc_map_pages.dart';
+
 import '../src/bull_map.dart';
 import '../src/map_locator.dart';
 import '../src/map_router.dart';

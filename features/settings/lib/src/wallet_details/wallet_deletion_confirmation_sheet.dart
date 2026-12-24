@@ -1,8 +1,7 @@
-import '../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
 
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, VoidCallback, Widget;
-import 'package:bull_ui/pages.dart';
 
 /// Binds translated copy to the shared delete-wallet confirmation.
 class WalletDeletionConfirmationSheet extends StatelessWidget {

@@ -44,18 +44,6 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
         name: code,
       ).format(fiat);
     }
-    return '${_fiatFormatting(fiat.toStringAsFixed(2))} $code';
-  }
-
-  String _fiatFormatting(String fiatAmount) {
-    final currency = NumberFormat('#,##0.00', 'en_US');
-    return _removeTrailingFiatZeros(currency.format(double.parse(fiatAmount)));
-  }
-
-  String _removeTrailingFiatZeros(String value) {
-    if (value.endsWith('.00')) {
-      return value.replaceAll('.00', '');
-    }
-    return value;
+    return FormatAmount.listedFiat(satAmount, code, rate: rate);
   }
 }

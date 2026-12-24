@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart' show BroadcastTransactionReview;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'presentation/signed_review.dart';

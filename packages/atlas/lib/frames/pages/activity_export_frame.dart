@@ -1,85 +1,55 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/pages/transaction_history_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ActivityExportFrame extends StatefulWidget {
+/// Activity with the export sheet opened over it, as the app opens it.
+///
+/// The sheet reports its range by choosing the matching fixed variant, so the
+/// reviewer sees each state of the date fields.
+class ActivityExportFrame extends StatelessWidget {
   const ActivityExportFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
-  @override
-  State<ActivityExportFrame> createState() => _ActivityExportFrameState();
-}
-
-class _ActivityExportFrameState extends State<ActivityExportFrame> {
-  DateTime? _start;
-  DateTime? _end;
-
-  Future<void> _pickDate(
-    BuildContext context,
-    StateSetter setSheetState, {
-    required bool start,
-  }) async {
-    final today = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: (start ? _start : _end) ?? today,
-      firstDate: DateTime(2009),
-      lastDate: today,
-    );
-    if (!context.mounted || date == null) return;
-    setSheetState(() {
-      if (start) {
-        _start = date;
-      } else {
-        _end = date;
-      }
-    });
-  }
+  static final _start = DateTime(2024, 1, 15);
+  static final _end = DateTime(2024, 6, 30);
 
   Future<void> _openExportSheet(BuildContext context) =>
-      showModalBottomSheet<void>(
+      ExportTransactionsSheet.show<void>(
         context: context,
-        isScrollControlled: true,
-        builder: (_) => StatefulBuilder(
-          builder: (sheetContext, setSheetState) {
-            final format = MaterialLocalizations.of(sheetContext)
-                .formatShortDate;
-            final start = _start;
-            final end = _end;
-            return ExportTransactionsSheet(
-              title: 'Transaction History',
-              anyDateLabel: 'Any',
-              exportLabel: 'Export CSV',
-              loading: false,
-              start: (
-                label: 'Start date',
-                value: start == null ? null : format(start),
-                onTap: () =>
-                    _pickDate(sheetContext, setSheetState, start: true),
-                onClear: start == null
-                    ? null
-                    : () => setSheetState(() => _start = null),
-              ),
-              end: (
-                label: 'End date',
-                value: end == null ? null : format(end),
-                onTap: () =>
-                    _pickDate(sheetContext, setSheetState, start: false),
-                onClear: end == null
-                    ? null
-                    : () => setSheetState(() => _end = null),
-              ),
-              onExport: () => Navigator.of(sheetContext).pop(),
-            );
-          },
-        ),
+        builder: (sheetContext) {
+          final variant = AtlasFixtureVariants.of(sheetContext, entry.id);
+          return ExportTransactionsSheet(
+            start: switch (variant) {
+              'start' || 'range' => _start,
+              _ => null,
+            },
+            end: switch (variant) {
+              'end' || 'range' => _end,
+              _ => null,
+            },
+            loading: variant == 'loading',
+            onChanged: (start, end) => AtlasFixtureVariants.select(
+              sheetContext,
+              entry.id,
+              switch ((start, end)) {
+                (null, null) => 'ready',
+                (_?, null) => 'start',
+                (null, _?) => 'end',
+                _ => 'range',
+              },
+            ),
+            onExport: () => Navigator.of(sheetContext).pop(),
+          );
+        },
       );
 
   @override
   Widget build(BuildContext context) => TransactionHistoryFrame(
-    entry: widget.entry,
+    entry: entry,
+    variantId: 'activity-export-list',
     openExportOnMount: _openExportSheet,
   );
 }

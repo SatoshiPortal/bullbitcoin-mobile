@@ -1,5 +1,7 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeRecipientResults, ExchangeRecipientsListLayout;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:bull_exchange/src/recipients/presentation/jurisdiction_l10n.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tile.dart';
@@ -126,10 +128,9 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         if (mounted) _onScroll();
       });
     }
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: .start,
-      children: [
+    return ExchangeRecipientsListLayout(
+      onNew: widget.onNewRecipient,
+      above: [
         if (widget.showSearch || _searchQuery.isNotEmpty) ...[
           BullSearchBar(
             hint: context.loc.recipientsSearchHint,
@@ -203,12 +204,12 @@ class RecipientsListTabState extends State<RecipientsListTab> {
               _onRefresh();
             },
           ),
-        Expanded(
-          child: BullRefreshIndicator(
-            onRefresh: _onRefresh,
-            child: _buildListContent(state, recipients, canSelect),
-          ),
-        ),
+      ],
+      list: BullRefreshIndicator(
+        onRefresh: _onRefresh,
+        child: _buildListContent(state, recipients, canSelect),
+      ),
+      below: [
         if (widget.hookError case final hookError?)
           Padding(
             padding: const EdgeInsets.only(bottom: 16.0),
@@ -233,14 +234,6 @@ class RecipientsListTabState extends State<RecipientsListTab> {
             );
           },
         ),
-        BullButton.primary(
-          label: context.loc.recipientsTabNew,
-          iconData: BullIcons.add,
-          iconFirst: true,
-          uppercase: true,
-          onPressed: widget.onNewRecipient,
-        ),
-        const Gap(16),
       ],
     );
   }
@@ -250,62 +243,10 @@ class RecipientsListTabState extends State<RecipientsListTab> {
     List<RecipientViewModel> recipients,
     bool Function(RecipientViewModel) canSelect,
   ) {
-    if (recipients.isEmpty) {
-      // Placeholders only while the first page is on its way: once a page
-      // arrived the list is its rows, empty, or the failure.
-      if (state.recipients == null && state.isLoadingRecipients) {
-        return ListView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            BullShimmerBox(height: 112, padding: EdgeInsets.zero),
-            BullShimmerBox(height: 112, padding: EdgeInsets.zero),
-            BullShimmerBox(height: 112, padding: EdgeInsets.zero),
-          ],
-        );
-      }
-
-      // Translated from the failure rather than one static string:
-      //  RecipientsNetworkFailure exists to tell the user to check their
-      //  connection, and this is the only place a load failure is shown, so a
-      //  static message would throw that advice away. The pull-to-retry hint
-      //  the static string used to carry is kept as its own line, since it is
-      //  an affordance of THIS screen rather than something a failure knows.
-      final failure = state.failedToLoadRecipients;
-      final message =
-          failure?.toTranslated(context) ?? context.loc.recipientsListEmpty;
-      // Wrap in a scrollable so pull-to-refresh works while empty.
-      return ListView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const Gap(96.0),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: context.bullType.body.copyWith(
-              color: failure == null
-                  ? context.bull.textMuted
-                  : context.bull.error,
-            ),
-          ),
-          if (failure != null) ...[
-            const Gap(8.0),
-            Text(
-              context.loc.recipientsListPullToRetry,
-              textAlign: TextAlign.center,
-              style: context.bullType.caption.copyWith(
-                color: context.bull.textMuted,
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
-    return ListView.builder(
+    return ExchangeRecipientResults(
       controller: _scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
+      firstPageLoading: state.recipients == null && state.isLoadingRecipients,
+      failure: state.failedToLoadRecipients?.toTranslated(context),
       itemBuilder: (context, index) {
         final recipient = recipients[index];
         return RecipientsListTile(
@@ -318,7 +259,7 @@ class RecipientsListTabState extends State<RecipientsListTab> {
           onDetails: () => widget.onDetails(recipient),
         );
       },
-      itemCount: recipients.length,
+      count: recipients.length,
     );
   }
 }

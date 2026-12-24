@@ -76,6 +76,16 @@ export 'package:secrets/testing.dart';
     return checkUnit(resolved.unit, policyPath ?? 'lib/$name.dart');
   }
 
+  test('discovers visual member libraries but not their tests', () {
+    const source = 'features/example/pages/lib/src/page.dart';
+    const testPath = 'features/example/pages/test/page_test.dart';
+    for (final path in [source, testPath]) {
+      final file = File('${fixture.path}/$path')..createSync(recursive: true);
+      addTearDown(file.deleteSync);
+    }
+    expect(productionDartFiles(fixture.path), ['${fixture.path}/$source']);
+  });
+
   test(
     'the Bitcoin signer may parse its xprv but never mnemonic words',
     () async {
@@ -256,6 +266,117 @@ class ExtendedPubkey {
         'packages/ark/lib/src/rust/frb_generated.dart',
       ]),
     );
+  });
+
+  test(
+    'the bindings gate resolves and checks excluded generated parts',
+    () async {
+      final root = Directory('${fixture.path}/excluded_bindings')..createSync();
+      final bindings = Directory('${root.path}/packages/rust_bindings/lib')
+        ..createSync(recursive: true);
+      File('${root.path}/analysis_options.yaml').writeAsStringSync('''
+analyzer:
+  exclude:
+    - '**/*.freezed.dart'
+''');
+      File('${bindings.path}/clean.dart')
+          .writeAsStringSync("part 'clean.freezed.dart';");
+      File('${bindings.path}/clean.freezed.dart')
+          .writeAsStringSync("part of 'clean.dart';\nObject? safeValue;");
+      File('${bindings.path}/consumer.dart').writeAsStringSync('''
+import 'package:secrets/secrets.dart';
+part 'consumer.freezed.dart';
+''');
+      File(
+        '${bindings.path}/consumer.freezed.dart',
+      ).writeAsStringSync("part of 'consumer.dart';\nSecret? forbiddenValue;");
+
+      final report = await checkKeyMaterial(root.path);
+      expect(
+        report.violations,
+        contains(
+          startsWith(
+            'packages/rust_bindings/lib/consumer.freezed.dart: reaches ',
+          ),
+        ),
+      );
+      expect(
+        report.violations,
+        isNot(
+          contains(
+            startsWith('packages/rust_bindings/lib/clean.freezed.dart:'),
+          ),
+        ),
+      );
+    },
+  );
+
+  test('excluded bindings parts resolve package URI owners', () async {
+    final root = Directory('${fixture.path}/package_part_owners')..createSync();
+    final member = Directory('${root.path}/packages/rust_bindings');
+    final bindings = Directory('${member.path}/lib')
+      ..createSync(recursive: true);
+    final config = jsonDecode(
+      File('${fixture.path}/.dart_tool/package_config.json').readAsStringSync(),
+    ) as Map;
+    final package = (config['packages'] as List).cast<Map>().singleWhere(
+      (entry) => entry['name'] == 'rust_bindings',
+    );
+    package['rootUri'] = member.uri.toString();
+    File('${root.path}/.dart_tool/package_config.json')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode(config));
+    File('${root.path}/analysis_options.yaml').writeAsStringSync('''
+analyzer:
+  exclude:
+    - '**/*.freezed.dart'
+''');
+    File('${bindings.path}/clean.dart')
+        .writeAsStringSync("part 'clean.freezed.dart';");
+    File('${bindings.path}/clean.freezed.dart').writeAsStringSync(
+      "part of 'package:rust_bindings/clean.dart';\nObject? safeValue;",
+    );
+    File('${bindings.path}/consumer.dart').writeAsStringSync('''
+import 'package:secrets/secrets.dart';
+part 'consumer.freezed.dart';
+''');
+    File('${bindings.path}/consumer.freezed.dart').writeAsStringSync(
+      "part of 'package:rust_bindings/consumer.dart';\nSecret? forbiddenValue;",
+    );
+
+    final report = await checkKeyMaterial(root.path);
+    expect(
+      report.violations,
+      contains(
+        startsWith(
+          'packages/rust_bindings/lib/consumer.freezed.dart: reaches ',
+        ),
+      ),
+    );
+    expect(
+      report.violations,
+      isNot(contains(startsWith('packages/rust_bindings/lib/clean'))),
+    );
+  });
+
+  test('an excluded named part fails closed', () async {
+    final root = Directory('${fixture.path}/named_part_owner')..createSync();
+    final bindings = Directory('${root.path}/packages/rust_bindings/lib')
+      ..createSync(recursive: true);
+    File('${root.path}/analysis_options.yaml').writeAsStringSync('''
+analyzer:
+  exclude:
+    - '**/*.freezed.dart'
+''');
+    File('${bindings.path}/named.dart')
+        .writeAsStringSync("library named;\npart 'named.freezed.dart';");
+    File('${bindings.path}/named.freezed.dart')
+        .writeAsStringSync('part of named;\nObject? safeValue;');
+
+    final report = await checkKeyMaterial(root.path);
+    expect(report.violations, [
+      'packages/rust_bindings/lib/named.freezed.dart: unresolved unit (bindings boundary)',
+    ]);
   });
 
   test('only the generated bridge of rust_bindings is left unscanned', () {
@@ -793,6 +914,29 @@ class SwapMasterKeyModel {
       );
     },
   );
+
+  test('production discovery audits nested workspace members once', () async {
+    final root = Directory('${fixture.path}/nested_workspace')..createSync();
+    const parent = 'features/foo/lib/foo.dart';
+    const nested = 'features/foo/pages/lib/foo_page.dart';
+    File('${root.path}/pubspec.yaml').writeAsStringSync('''
+workspace:
+  - features/foo
+  - features/foo/pages
+  - features/foo/./pages
+  - packages/secrets
+''');
+    for (final path in [parent, nested, 'packages/secrets/lib/private.dart']) {
+      File('${root.path}/$path')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          path == parent ? '' : 'Object? read(dynamic value) => value.seed;',
+        );
+    }
+    final report = await checkKeyMaterial(root.path);
+    expect(report.fileCount, 2);
+    expect(report.violations, ['$nested: unresolved sensitive member seed']);
+  });
 
   test('seed-based Liquid and swap entry points are checked', () async {
     final violations = await inspect('seed_entry_points', '''

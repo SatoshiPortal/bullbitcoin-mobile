@@ -1,3 +1,5 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
@@ -31,7 +33,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: const [
+            ReceiveLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           supportedLocales: BullUiLocalizations.supportedLocales,
           home: BlocProvider<ReceiveBloc>.value(
             value: bloc,
@@ -78,7 +83,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: bullUiLocalizationsDelegates,
+        localizationsDelegates: const [
+          ReceiveLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: BullUiLocalizations.supportedLocales,
         home: BlocProvider<ReceiveBloc>.value(
           value: bloc,

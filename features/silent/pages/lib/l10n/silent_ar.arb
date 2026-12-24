@@ -1,0 +1,67 @@
+{
+  "@@locale": "ar",
+  "save": "أنقذ",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "delete": "تحذف",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "cancel": "إلغاء",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "amountLabel": "المبلغ",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "oopsSomethingWentWrong": "! شيء ما حدث",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "انقر للنسخ",
+  "transactionViewerTitle": "معرف المعاملة",
+  "viewerCopyLink": "انسخ الرابط",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "العملات",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "تم النسخ إلى الحافظة",
+  "copyDialogButton": "نسخ",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "QR Code",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "عرض المخرج {outpoint}، {amount}",
+  "silentIncomingPayment": "دفعة واردة",
+  "silentPaymentSourceSp": "دفعة صامتة",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "مشاركة",
+  "silentTransactionStatus": "الحالة",
+  "transactionListLoadingTransactions": "صفقات النقل.",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "اليوم",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "أمس",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "معلقة",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "عرض في المستكشف"
+}

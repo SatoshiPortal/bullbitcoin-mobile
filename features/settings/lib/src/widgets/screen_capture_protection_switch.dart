@@ -1,5 +1,4 @@
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar, SettingsSwitchControl;
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';

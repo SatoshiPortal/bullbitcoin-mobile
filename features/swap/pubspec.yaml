@@ -7,9 +7,9 @@ environment:
   flutter: "3.50.3"
 resolution: workspace
 flutter:
-  generate: true
   uses-material-design: true
 dependencies:
+  swap_pages: any
   address_view:
   bloc_concurrency: ^0.3.0
   bull_ark:
