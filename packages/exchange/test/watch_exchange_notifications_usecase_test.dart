@@ -98,7 +98,10 @@ void main() {
         );
         expect(logout, isA<Ok>());
         expect(disconnects, greaterThan(0));
-        expect(access.current, isA<ExchangeAccessDisabled>());
+        expect(
+          access.current,
+          const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet),
+        );
         pending.complete();
       },
     );
