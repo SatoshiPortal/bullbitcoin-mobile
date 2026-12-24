@@ -382,6 +382,16 @@ jobs:
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
+      # These root tests cover all members, not just those selected for unit tests.
+      - name: Workspace layering, analyzer and hook boundaries
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          fvm flutter test --no-pub \
+            test/architecture/analysis_options_test.dart \
+            test/architecture/layer_boundaries_test.dart \
+            test/architecture/legacy_ui_boundary_test.dart \
+            test/architecture/pre_commit_sdk_test.dart
+
       - name: Custody key material (resolved derivation and vault decryption)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make custody-check
