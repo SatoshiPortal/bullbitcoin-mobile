@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
+import 'package:receive_pages/receive_pages.dart';
+import 'package:send_pages/send_pages.dart';
+import 'package:swap_pages/swap_pages.dart';
 
 enum _Flow { swap, send, receive }
 
@@ -16,10 +18,7 @@ void main() {
       (BullTypography.brandFamily, 'BebasNeue-Regular.ttf'),
       (BullTypography.fontFamily, 'GolosText.ttf'),
     ]) {
-      final font = [
-        File('assets/fonts/$file'),
-        File('../../assets/fonts/$file'),
-      ].firstWhere((candidate) => candidate.existsSync());
+      final font = File('assets/fonts/$file');
       await (FontLoader(
         family,
       )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
@@ -40,7 +39,12 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: AppTheme.themeData(AppThemeType.light),
-              localizationsDelegates: bullUiLocalizationsDelegates,
+              localizationsDelegates: const [
+                ...bullUiLocalizationsDelegates,
+                SwapLocalizations.delegate,
+                SendLocalizations.delegate,
+                ReceiveLocalizations.delegate,
+              ],
               supportedLocales: BullUiLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context)
@@ -69,7 +73,10 @@ void main() {
           await tester.pumpAndSettle();
           expect(sheet, findsNothing);
           expect(find.bySemanticsLabel('Currency: CAD'), findsOneWidget);
-          expect(controller.text, '25000');
+          final amountInput = tester.widget<BullAmountInput>(
+            find.byType(BullAmountInput),
+          );
+          expect(amountInput.amountController.text, '25000');
           expect(tester.takeException(), isNull);
         },
       );
@@ -83,13 +90,11 @@ Widget _page(_Flow flow, TextEditingController controller) {
   final quote = (code: code, decimals: 2, price: 125000.0, priceAt: quotedAt);
   return switch (flow) {
     _Flow.swap => SwapPage(
-      title: 'Swap',
-      doneLabel: 'Done',
       transferMode: (value: false, onChanged: (_) {}),
       wallets: const Text('Bitcoin wallet → Instant Payments Wallet'),
       amount: SwapAmountField(
         canonicalUnit: BitcoinUnit.sats,
-        amountController: controller,
+        inputText: controller.text,
         readOnly: false,
         defaultCurrencyCode: code,
         isLiquid: false,
@@ -100,7 +105,6 @@ Widget _page(_Flow flow, TextEditingController controller) {
         onEntryChanged: (_) {},
       ),
       balance: const Text('100,000 sats available'),
-      continueLabel: 'Continue',
     ),
     _Flow.send => SendPaymentPage(
       recipient: const SizedBox.shrink(),
