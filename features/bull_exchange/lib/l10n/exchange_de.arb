@@ -734,10 +734,8 @@
   "exchangeSupportChatLoadOlder": "Ältere Nachrichten laden",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Börsenfunktionen",
-  "exchangeAccessSettingsOnHint": "Wenn du das deaktivierst, wirst du abgemeldet",
   "exchangeAccessSignIn": "Anmelden oder Konto erstellen",
   "exchangeAccessDisableTitle": "Börsenfunktionen deaktivieren?",
-  "exchangeAccessDisableBody": "Du wirst abgemeldet. Bestehende Aufträge, AutoBuy und wiederkehrende Käufe werden nicht storniert.",
   "exchangeAccessDisableConfirm": "Deaktivieren",
   "exchangeTradingRetry": "Erneut versuchen",
   "exchangeAccessUnreadable": "Der Börsenzugang konnte nicht gelesen werden. Versuche es erneut oder setze ihn zurück.",
@@ -926,5 +924,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Datei anhängen",
   "exchangeSupportChatAttachmentTooLarge": "Die Datei ist zu groß. Maximal 10 MB.",
-  "exchangeLogOutBody": "Du wirst auf diesem Gerät von der Börse abgemeldet. Bestehende Aufträge, AutoBuy und wiederkehrende Käufe werden nicht storniert."
+  "exchangeLogOutBody": "Du wirst auf diesem Gerät von der Börse abgemeldet. Bestehende Aufträge, AutoBuy und wiederkehrende Käufe werden nicht storniert.",
+  "exchangeShowOnWalletHome": "Börse auf der Wallet-Startseite anzeigen",
+  "exchangeAccessResetBody": "Beim Zurücksetzen wird die Börse auf diesem Gerät deaktiviert und deine Anmeldung entfernt."
 }

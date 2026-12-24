@@ -40,7 +40,8 @@ class ExchangeAccessSettingsBloc
   Future<void> _run(ExchangeAccessAttempt attempt) async {
     final result = await switch (attempt) {
       ExchangeAccessAttempt.enable => _set.execute(true),
-      ExchangeAccessAttempt.signOut => _set.execute(false),
+      ExchangeAccessAttempt.signOut => _set.signOut(),
+      ExchangeAccessAttempt.disable => _set.execute(false),
       ExchangeAccessAttempt.retry => _set.retry(),
     };
     if (isClosed) return;

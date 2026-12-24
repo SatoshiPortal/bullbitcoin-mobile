@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "Բեռնել ավելի վաղ հաղորդագրությունները",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Բորսայի գործառույթներ",
-  "exchangeAccessSettingsOnHint": "Անջատելու դեպքում դուրս կգաք հաշվից",
   "exchangeAccessSignIn": "Մուտք գործել կամ ստեղծել հաշիվ",
   "exchangeAccessDisableTitle": "Անջատե՞լ բորսան։",
-  "exchangeAccessDisableBody": "Դուք դուրս կգաք հաշվից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։",
   "exchangeAccessDisableConfirm": "Անջատել",
   "exchangeTradingRetry": "Կրկին փորձել",
   "exchangeAccessUnreadable": "Չհաջողվեց կարդալ բորսայի հասանելիությունը։ Կրկին փորձեք կամ վերակայեք այն։",
@@ -896,5 +894,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Կցել ֆայլ",
   "exchangeSupportChatAttachmentTooLarge": "Ֆայլը չափազանց մեծ է։ Առավելագույնը 10 ՄԲ է։",
-  "exchangeLogOutBody": "Այս սարքում դուք դուրս կգաք բորսայից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։"
+  "exchangeLogOutBody": "Այս սարքում դուք դուրս կգաք բորսայից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։",
+  "exchangeShowOnWalletHome": "Ցույց տալ բորսան դրամապանակի գլխավոր էկրանին",
+  "exchangeAccessResetBody": "Վերակայումը կանջատի բորսան և կմաքրի այս սարքի մուտքի տվյալները։"
 }

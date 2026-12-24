@@ -28,7 +28,6 @@ import 'presentation/exchange_preferences_bloc.dart';
 import 'presentation/secure_file_upload_bloc.dart';
 import 'presentation/statistics_cubit.dart';
 import 'views/account_info_view.dart';
-import 'views/exchange_account_view.dart';
 import 'views/exchange_preferences_view.dart';
 import 'views/exchange_settings_view.dart';
 import 'views/referrals_view.dart';
@@ -73,41 +72,24 @@ class ExchangeSettingsRouter {
         },
         unavailableRedirectPath: homePath,
       ), payoutFields),
-    // Both published locations build the same screen. Do not redirect either
-    // open route through authentication or through each other.
+    // All published locations build the same open screen without redirects.
     GoRoute(
       name: ExchangeAccessSettingsNavigation.name,
       path: ExchangeAccessSettingsNavigation.path,
       builder: (context, state) =>
-          _buildSettings(context, state, config, exchange),
+          _buildSettings(context, state, config, exchange, homePath),
     ),
     GoRoute(
       name: ExchangeSettingsRoute.home.name,
       path: ExchangeSettingsRoute.home.path,
       builder: (context, state) =>
-          _buildSettings(context, state, config, exchange),
+          _buildSettings(context, state, config, exchange, homePath),
     ),
     GoRoute(
       name: ExchangeSettingsRoute.account.name,
       path: ExchangeSettingsRoute.account.path,
-      builder: (context, state) => MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => _accessBloc(exchange)),
-          BlocProvider(
-            create: (_) => AccountInfoCubit(
-              getAccountInfoUsecase: GetAccountInfoUsecase(
-                exchange: exchange(),
-              ),
-            ),
-          ),
-        ],
-        child: ExchangeAccountView(
-          onOpenRecipients: () => config.onOpenRecipients(context),
-          onOpenTransactions: () => config.onOpenTransactions(context),
-          onOpenDefaultWallets: () => DefaultWalletsNavigation.open(context),
-          onLoggedOut: () => context.go(homePath),
-        ),
-      ),
+      builder: (context, state) =>
+          _buildSettings(context, state, config, exchange, homePath),
     ),
     GoRoute(
       name: ExchangeSettingsRoute.security.name,
@@ -205,7 +187,16 @@ class ExchangeSettingsRouter {
     GoRouterState state,
     ExchangeSettingsHost config,
     Exchange Function() exchange,
+    String homePath,
   ) {
+    void back() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(homePath);
+      }
+    }
+
     // Deep links bypass the hub's capability gate. Do not observe access or
     // offer global sign-out when this network cannot use Exchange.
     if (!_supportsExchange(config.networkOf(context))) {
@@ -213,10 +204,10 @@ class ExchangeSettingsRouter {
       return ExchangeSettingsPage(
         title: loc.exchangeSettingsTitle,
         switchTitle: loc.exchangeAccessSettingsLabel,
-        switchSubtitle: loc.exchangeAccessSettingsOnHint,
+        switchSubtitle: loc.exchangeShowOnWalletHome,
         enabled: false,
         onChanged: null,
-        onBack: () => context.pop(),
+        onBack: back,
         notices: [
           (
             message: loc.exchangeTradingUnavailable,
@@ -237,13 +228,28 @@ class ExchangeSettingsRouter {
               (group) => group.name == state.uri.queryParameters['section'],
             )
             .firstOrNull,
-        onBack: () => context.pop(),
+        onBack: back,
         onAuthenticate: () => context.pushNamed<void>(
           BullExchangeNavigation.authName,
           queryParameters: {'from': 'settings'},
         ),
         onSessionLostUnderAccountRoute: () =>
             context.goNamed(ExchangeAccessSettingsNavigation.name),
+        onSessionLostOnPage: () {
+          final router = GoRouter.of(context);
+          if (state.name == ExchangeSettingsRoute.account.name &&
+              router.routerDelegate.currentConfiguration.uri.path ==
+                  BullExchangeNavigation.dashboardPath) {
+            // Replace the dead dashboard stack while preserving this URL.
+            router.goNamed(
+              ExchangeSettingsRoute.account.name,
+              queryParameters: state.uri.queryParameters,
+            );
+          }
+        },
+        createAccountInfo: () => AccountInfoCubit(
+          getAccountInfoUsecase: GetAccountInfoUsecase(exchange: exchange()),
+        ),
         accountDeletion: ExchangeAccountActions(
           exchange: exchange,
           failureMessage: (context, failure) => failure.toTranslated(context),
@@ -260,7 +266,8 @@ class ExchangeSettingsRouter {
       current: () => exchange().currentAccess,
       watch: () => exchange().watchAccess(),
       enable: () => exchange().enableAccess(),
-      signOut: () => exchange().disableAccess(),
+      signOut: () => exchange().signOut(),
+      disable: () => exchange().disableAccess(),
       resolve: () => exchange().resolveAccess(),
     );
     return ExchangeAccessSettingsBloc(

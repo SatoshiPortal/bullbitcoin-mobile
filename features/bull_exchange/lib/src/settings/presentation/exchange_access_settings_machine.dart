@@ -1,7 +1,7 @@
 import 'package:exchange/exchange.dart';
 
 /// What the user asked the access screen to do.
-enum ExchangeAccessAttempt { enable, signOut, retry }
+enum ExchangeAccessAttempt { enable, signOut, disable, retry }
 
 /// The access settings screen: the access state as it is, plus the attempt
 /// the user started from here. A failure belongs to its attempt and goes
@@ -92,6 +92,10 @@ final class AccessSettingsSignOutRequested extends ExchangeAccessSettingsEvent {
   const AccessSettingsSignOutRequested();
 }
 
+final class AccessSettingsDisableRequested extends ExchangeAccessSettingsEvent {
+  const AccessSettingsDisableRequested();
+}
+
 final class AccessSettingsRetryRequested extends ExchangeAccessSettingsEvent {
   const AccessSettingsRetryRequested();
 }
@@ -112,7 +116,7 @@ bool sameAccess(ExchangeAccess a, ExchangeAccess b) => switch (a) {
   ExchangeAccessResolving() => b is ExchangeAccessResolving,
   ExchangeAccessUnreadable() => b is ExchangeAccessUnreadable,
   ExchangeAccessDisabled() => b is ExchangeAccessDisabled,
-  ExchangeAccessSignOutIncomplete() => b is ExchangeAccessSignOutIncomplete,
+  ExchangeAccessSignOutIncomplete() ||
   ExchangeAccessSignedOut() ||
   ExchangeAccessSignedIn() ||
   ExchangeAccessExpiring() ||
@@ -154,6 +158,7 @@ ExchangeAccessSettingsState transitionAccessSettings(
     AccessSettingsWorking(),
     AccessSettingsEnableRequested() ||
         AccessSettingsSignOutRequested() ||
+        AccessSettingsDisableRequested() ||
         AccessSettingsRetryRequested(),
   ) =>
     state,
@@ -169,6 +174,11 @@ ExchangeAccessSettingsState transitionAccessSettings(
     AccessSettingsSignOutRequested(),
   ) =>
     AccessSettingsWorking(state.access, ExchangeAccessAttempt.signOut),
+  (
+    AccessSettingsIdle() || AccessSettingsSucceeded() || AccessSettingsFailed(),
+    AccessSettingsDisableRequested(),
+  ) =>
+    AccessSettingsWorking(state.access, ExchangeAccessAttempt.disable),
   (
     AccessSettingsIdle() || AccessSettingsSucceeded() || AccessSettingsFailed(),
     AccessSettingsRetryRequested(),

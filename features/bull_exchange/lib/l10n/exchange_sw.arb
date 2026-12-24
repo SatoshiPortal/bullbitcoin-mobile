@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "Pakia ujumbe wa awali",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Vipengele vya exchange",
-  "exchangeAccessSettingsOnHint": "Ukizima kipengele hiki, utaondolewa kwenye akaunti yako",
   "exchangeAccessSignIn": "Ingia au unda akaunti",
   "exchangeAccessDisableTitle": "Ungependa kuzima soko?",
-  "exchangeAccessDisableBody": "Utaondolewa kwenye akaunti yako. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa.",
   "exchangeAccessDisableConfirm": "Zima",
   "exchangeTradingRetry": "Jaribu tena",
   "exchangeAccessUnreadable": "Ufikiaji wa exchange haukuweza kusomwa. Jaribu tena au uuweke upya.",
@@ -896,5 +894,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Ambatisha faili",
   "exchangeSupportChatAttachmentTooLarge": "Faili hili ni kubwa mno. Kikomo ni MB 10.",
-  "exchangeLogOutBody": "Utatoka kwenye exchange kwenye kifaa hiki. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa."
+  "exchangeLogOutBody": "Utatoka kwenye exchange kwenye kifaa hiki. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa.",
+  "exchangeShowOnWalletHome": "Onyesha soko la kubadilishana kwenye skrini kuu ya pochi",
+  "exchangeAccessResetBody": "Kuweka upya huzima soko la kubadilishana na kufuta taarifa za kuingia kwenye kifaa hiki."
 }

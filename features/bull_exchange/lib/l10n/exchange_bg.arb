@@ -984,10 +984,8 @@
   "exchangeSupportChatLoadOlder": "Зареждане на по-стари съобщения",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Функции на борсата",
-  "exchangeAccessSettingsOnHint": "Ако изключиш тази опция, ще излезеш от акаунта си",
   "exchangeAccessSignIn": "Вход или създаване на акаунт",
   "exchangeAccessDisableTitle": "Да изключиш ли борсата?",
-  "exchangeAccessDisableBody": "Ще излезеш от акаунта си. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени.",
   "exchangeAccessDisableConfirm": "Изключи",
   "exchangeTradingRetry": "Опитай отново",
   "exchangeAccessUnreadable": "Достъпът до борсата не можа да бъде прочетен. Опитайте отново или го нулирайте.",
@@ -1177,5 +1175,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикачване на файл",
   "exchangeSupportChatAttachmentTooLarge": "Файлът е твърде голям. Максимумът е 10 MB.",
-  "exchangeLogOutBody": "Ще излезеш от борсата на това устройство. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени."
+  "exchangeLogOutBody": "Ще излезеш от борсата на това устройство. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени.",
+  "exchangeShowOnWalletHome": "Показвай борсата на началния екран на портфейла",
+  "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство."
 }

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullFadingLinearProgress, bullUiLocalizationsDelegate;
+import 'package:bull_ui/pages.dart' show ExchangeDisableSheet;
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/testing.dart';
@@ -18,7 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show Ok;
+import 'package:primitives/primitives.dart' show NetworkEnv, Ok;
 import 'package:novlang/novlang.dart';
 
 const _testSession = ExchangeSession(
@@ -28,6 +29,8 @@ const _testSession = ExchangeSession(
 );
 
 class _Access extends Mock implements ExchangeAccessLifecycle {}
+
+class _LimitOrders extends Mock implements ExchangeLimitOrders {}
 
 class _Preferences extends Mock implements Preferences {}
 
@@ -53,6 +56,7 @@ Widget _scoped(_ExchangeBloc exchange, Widget child) {
 BullExchangeFeature _mount({
   required Exchange Function() exchange,
   void Function(BuildContext)? onExit,
+  ExchangeSettingsHost? settings,
 }) => BullExchangeFeature.mount(
   exchange: exchange,
   preferences: () => throw StateError('Unexpected preferences'),
@@ -60,6 +64,7 @@ BullExchangeFeature _mount({
   homePath: '/home',
   onExit: onExit ?? (_) {},
   shortcuts: (_) => const SizedBox.shrink(),
+  settings: settings,
 );
 
 List<RouteBase> _routes(BullExchangeFeature feature) => [
@@ -171,6 +176,127 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
       verify(preferences.readActiveEnvironment).called(1);
+    },
+  );
+
+  testWidgets(
+    'dashboard settings stays after logout and Back goes to the hub',
+    (tester) async {
+      final access = _Access();
+      final changes = StreamController<ExchangeAccess>.broadcast();
+      ExchangeAccess current = const ExchangeAccessSignedIn(_testSession);
+      when(() => access.current).thenAnswer((_) => current);
+      when(access.watch).thenAnswer((_) => changes.stream);
+      final cleanup = Completer<void>();
+      when(access.signOut).thenAnswer((_) async {
+        current = const ExchangeAccessSignOutIncomplete(
+          ExchangeCleanupTarget.signedOut,
+        );
+        changes.add(current);
+        await cleanup.future;
+        current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
+        changes.add(current);
+        return const Ok(null);
+      });
+      const summary = UserSummary(
+        userNumber: 42,
+        groups: [],
+        profile: UserProfile(firstName: 'Test', lastName: 'Account'),
+        email: '',
+        balances: [],
+        dca: UserDca(isActive: false),
+        autoBuy: UserAutoBuy(
+          isActive: false,
+          addresses: UserAutoBuyAddresses(),
+        ),
+      );
+      final limitOrders = _LimitOrders();
+      when(limitOrders.listActive).thenAnswer((_) async => const Ok([]));
+      when(limitOrders.listRecent).thenAnswer((_) async => const Ok([]));
+      final capability = exchangeForTesting(
+        access: access,
+        getUserSummary: (_) async => const Ok(summary),
+        limitOrders: limitOrders,
+      );
+      final feature = _mount(
+        exchange: () => capability,
+        onExit: (_) => fail('Dashboard must not replace settings'),
+        settings: ExchangeSettingsHost(
+          networkOf: (_) => NetworkEnv.mainnet,
+          isSuperuser: (_) => false,
+          onOpenRecipients: (_) async {},
+          onOpenTransactions: (_) async {},
+        ),
+      );
+      final cubit = _ExchangeBloc();
+      when(() => cubit.state).thenReturn(
+        const ExchangeLoaded(
+          session: _testSession,
+          summary: summary,
+          announcements: AnnouncementsShown([]),
+          refresh: RefreshIdle(),
+          dcaStop: DcaStopIdle(),
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: BullExchangeNavigation.dashboardPath,
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const Text('home')),
+          GoRoute(
+            path: '/settings',
+            builder: (_, _) => const Scaffold(body: Text('Settings hub')),
+            routes: feature.settingsRoutes,
+          ),
+          ..._routes(feature),
+        ],
+      );
+      addTearDown(router.dispose);
+      addTearDown(cubit.close);
+      addTearDown(changes.close);
+      await tester.pumpWidget(
+        _scoped(
+          cubit,
+          MaterialApp.router(
+            theme: AppTheme.themeData(AppThemeType.light),
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              bullUiLocalizationsDelegate,
+              ExchangeLocalizations.delegate,
+              ...AppLocalizations.localizationsDelegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byTooltip('Exchange account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExchangeSettingsView), findsOne);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExchangeHomeView), findsOne);
+      await tester.tap(find.byTooltip('Exchange account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Log out'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExchangeDisableSheet),
+          matching: find.bySemanticsLabel('Log out'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ExchangeSettingsView), findsOne);
+      expect(find.byType(ExchangeHomeView, skipOffstage: false), findsNothing);
+      cleanup.complete();
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Sign in or create an account'), findsOne);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings hub'), findsOne);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 

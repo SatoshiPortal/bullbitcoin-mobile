@@ -697,10 +697,8 @@
   "exchangeSupportChatLoadOlder": "加载更早的消息",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "交易平台功能",
-  "exchangeAccessSettingsOnHint": "关闭此功能会退出登录",
   "exchangeAccessSignIn": "登录或创建账户",
   "exchangeAccessDisableTitle": "关闭交易平台？",
-  "exchangeAccessDisableBody": "你将退出登录。现有订单、AutoBuy 和定期买入不会被取消。",
   "exchangeAccessDisableConfirm": "关闭",
   "exchangeTradingRetry": "重试",
   "exchangeAccessUnreadable": "无法读取交易平台访问状态。请重试或将其重置。",
@@ -890,5 +888,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "附加文件",
   "exchangeSupportChatAttachmentTooLarge": "文件过大，上限为 10 MB。",
-  "exchangeLogOutBody": "你将在此设备上退出交易所登录。现有订单、AutoBuy 和定期买入不会被取消。"
+  "exchangeLogOutBody": "你将在此设备上退出交易所登录。现有订单、AutoBuy 和定期买入不会被取消。",
+  "exchangeShowOnWalletHome": "在钱包首页显示交易平台",
+  "exchangeAccessResetBody": "重置会关闭交易平台并清除此设备上的登录信息。"
 }

@@ -956,10 +956,8 @@
   "exchangeSupportChatLoadOlder": "이전 메시지 불러오기",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "거래소 기능",
-  "exchangeAccessSettingsOnHint": "이 기능을 끄면 로그아웃됩니다",
   "exchangeAccessSignIn": "로그인 또는 계정 만들기",
   "exchangeAccessDisableTitle": "거래소를 끄시겠어요?",
-  "exchangeAccessDisableBody": "로그아웃됩니다. 기존 주문, AutoBuy 및 반복 구매는 취소되지 않습니다.",
   "exchangeAccessDisableConfirm": "끄기",
   "exchangeTradingRetry": "다시 시도",
   "exchangeAccessUnreadable": "거래소 접근 상태를 읽을 수 없습니다. 다시 시도하거나 재설정하세요.",
@@ -1149,5 +1147,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "파일 첨부",
   "exchangeSupportChatAttachmentTooLarge": "파일이 너무 큽니다. 최대 10MB까지 첨부할 수 있습니다.",
-  "exchangeLogOutBody": "이 기기에서 거래소에서 로그아웃됩니다. 기존 주문, AutoBuy 및 반복 구매는 취소되지 않습니다."
+  "exchangeLogOutBody": "이 기기에서 거래소에서 로그아웃됩니다. 기존 주문, AutoBuy 및 반복 구매는 취소되지 않습니다.",
+  "exchangeShowOnWalletHome": "지갑 홈 화면에 거래소 표시",
+  "exchangeAccessResetBody": "재설정하면 거래소가 꺼지고 이 기기의 로그인 정보가 지워집니다."
 }

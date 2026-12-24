@@ -676,10 +676,8 @@
   "exchangeSupportChatLoadOlder": "Завантажити попередні повідомлення",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Функції біржі",
-  "exchangeAccessSettingsOnHint": "Якщо вимкнути цю функцію, ви вийдете з облікового запису",
   "exchangeAccessSignIn": "Увійти або створити обліковий запис",
   "exchangeAccessDisableTitle": "Вимкнути біржу?",
-  "exchangeAccessDisableBody": "Ви вийдете з облікового запису. Наявні замовлення, AutoBuy і регулярні покупки не скасовуються.",
   "exchangeAccessDisableConfirm": "Вимкнути",
   "exchangeTradingRetry": "Повторити",
   "exchangeAccessUnreadable": "Не вдалося прочитати доступ до біржі. Повторіть спробу або скиньте його.",
@@ -869,5 +867,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикріпити файл",
   "exchangeSupportChatAttachmentTooLarge": "Файл завеликий. Максимум 10 МБ.",
-  "exchangeLogOutBody": "Ви вийдете з біржі на цьому пристрої. Наявні замовлення, AutoBuy і регулярні покупки не скасовуються."
+  "exchangeLogOutBody": "Ви вийдете з біржі на цьому пристрої. Наявні замовлення, AutoBuy і регулярні покупки не скасовуються.",
+  "exchangeShowOnWalletHome": "Показувати біржу на головному екрані гаманця",
+  "exchangeAccessResetBody": "Скидання вимикає біржу й видаляє дані входу на цьому пристрої."
 }

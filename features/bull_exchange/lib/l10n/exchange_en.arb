@@ -371,20 +371,12 @@
   "@exchangeAccessSettingsLabel": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessSettingsOnHint": "Turning this off signs you out",
-  "@exchangeAccessSettingsOnHint": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
   "exchangeAccessSignIn": "Sign in or create an account",
   "@exchangeAccessSignIn": {
     "description": "Optional exchange access or wallet quick action setting."
   },
   "exchangeAccessDisableTitle": "Turn off Exchange?",
   "@exchangeAccessDisableTitle": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
-  "exchangeAccessDisableBody": "You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.",
-  "@exchangeAccessDisableBody": {
     "description": "Optional exchange access or wallet quick action setting."
   },
   "exchangeAccessDisableConfirm": "Turn off",
@@ -3894,5 +3886,13 @@
   "exchangeLogOutBody": "You will be logged out of the Exchange on this device. Existing orders, AutoBuy and recurring buys are not cancelled.",
   "@exchangeLogOutBody": {
     "description": "Exchange account: log out confirmation body"
+  },
+  "exchangeShowOnWalletHome": "Show Exchange on Wallet Home",
+  "@exchangeShowOnWalletHome": {
+    "description": "Subtitle for the signed-out Exchange settings switch."
+  },
+  "exchangeAccessResetBody": "Resetting turns off Exchange and clears the sign-in on this device.",
+  "@exchangeAccessResetBody": {
+    "description": "Explains that resetting unreadable access turns Exchange off and clears local sign-in."
   }
 }

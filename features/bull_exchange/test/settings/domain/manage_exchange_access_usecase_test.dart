@@ -10,7 +10,8 @@ void main() {
       current: () => const ExchangeAccessUnreadable(),
       watch: () => const Stream.empty(),
       enable: () async => const Err(ExchangeUnexpectedFailure()),
-      signOut: () async {
+      signOut: () async => fail('unexpected logout'),
+      disable: () async {
         signOuts++;
         return const Ok(null);
       },
@@ -29,6 +30,7 @@ void main() {
       watch: () => const Stream.empty(),
       enable: () async => fail('unexpected activation'),
       signOut: () async => const Err(ExchangeSessionClearFailure()),
+      disable: () async => const Err(ExchangeSessionClearFailure()),
       resolve: () async => const Ok(null),
     ));
 

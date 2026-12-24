@@ -1089,10 +1089,8 @@
   "exchangeSupportChatLoadOlder": "Pichhle messages load karein",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Exchange ke features",
-  "exchangeAccessSettingsOnHint": "Ise band karne par aap sign out ho jayenge",
   "exchangeAccessSignIn": "Sign in karein ya account banayein",
   "exchangeAccessDisableTitle": "Exchange band karein?",
-  "exchangeAccessDisableBody": "Aap sign out ho jayenge. Maujooda orders, AutoBuy aur recurring buys cancel nahi honge.",
   "exchangeAccessDisableConfirm": "Band karein",
   "exchangeTradingRetry": "Dobara try karein",
   "exchangeAccessUnreadable": "Exchange access padha nahi ja saka. Dobara try karein ya ise reset karein.",
@@ -1282,5 +1280,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "File attach karein",
   "exchangeSupportChatAttachmentTooLarge": "Yeh file bahut badi hai. Limit 10 MB hai.",
-  "exchangeLogOutBody": "Is device par aap exchange se log out ho jayenge. Maujooda orders, AutoBuy aur recurring buys cancel nahi honge."
+  "exchangeLogOutBody": "Is device par aap exchange se log out ho jayenge. Maujooda orders, AutoBuy aur recurring buys cancel nahi honge.",
+  "exchangeShowOnWalletHome": "Wallet ki home screen par Exchange dikhayein",
+  "exchangeAccessResetBody": "Reset karne se is device par Exchange band ho jayega aur sign-in ki jaankari mit jayegi."
 }

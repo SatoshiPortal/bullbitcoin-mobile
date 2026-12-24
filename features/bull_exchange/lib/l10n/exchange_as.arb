@@ -873,10 +873,8 @@
   "exchangeSupportChatLoadOlder": "আগৰ বাৰ্তাসমূহ ল'ড কৰক",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Exchange সুবিধাসমূহ",
-  "exchangeAccessSettingsOnHint": "এইটো বন্ধ কৰিলে আপুনি ছাইন আউট হ’ব",
   "exchangeAccessSignIn": "ছাইন ইন কৰক বা একাউণ্ট খোলক",
   "exchangeAccessDisableTitle": "এক্সচেঞ্জ বন্ধ কৰিবনে?",
-  "exchangeAccessDisableBody": "আপোনাক ছাইন আউট কৰা হ’ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।",
   "exchangeAccessDisableConfirm": "বন্ধ কৰক",
   "exchangeTradingRetry": "পুনৰ চেষ্টা কৰক",
   "exchangeAccessUnreadable": "Exchange প্ৰৱেশৰ তথ্য পঢ়িব পৰা নগ'ল। পুনৰ চেষ্টা কৰক বা ইয়াক ৰিছেট কৰক।",
@@ -1066,5 +1064,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "ফাইল সংলগ্ন কৰক",
   "exchangeSupportChatAttachmentTooLarge": "এই ফাইলটো বহুত ডাঙৰ। সৰ্বাধিক 10 MB।",
-  "exchangeLogOutBody": "এই ডিভাইচত আপোনাক এক্সচেঞ্জৰ পৰা লগ আউট কৰা হ'ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।"
+  "exchangeLogOutBody": "এই ডিভাইচত আপোনাক এক্সচেঞ্জৰ পৰা লগ আউট কৰা হ'ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।",
+  "exchangeShowOnWalletHome": "ৱালেটৰ মুখ্য স্ক্ৰীনত এক্সচেঞ্জ দেখুৱাওক",
+  "exchangeAccessResetBody": "ৰিছেট কৰিলে এই ডিভাইচত এক্সচেঞ্জ বন্ধ হ’ব আৰু ছাইন-ইন তথ্য মচি যাব।"
 }

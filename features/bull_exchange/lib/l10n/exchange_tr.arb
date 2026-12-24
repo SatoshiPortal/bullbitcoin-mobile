@@ -1086,10 +1086,8 @@
   "exchangeSupportChatLoadOlder": "Önceki mesajları yükle",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Borsa özellikleri",
-  "exchangeAccessSettingsOnHint": "Bunu kapattığınızda oturumunuz kapatılır",
   "exchangeAccessSignIn": "Giriş yapın veya hesap oluşturun",
   "exchangeAccessDisableTitle": "Borsa kapatılsın mı?",
-  "exchangeAccessDisableBody": "Oturumunuz kapatılacak. Mevcut emirler, AutoBuy ve yinelenen alımlar iptal edilmez.",
   "exchangeAccessDisableConfirm": "Kapat",
   "exchangeTradingRetry": "Tekrar dene",
   "exchangeAccessUnreadable": "Borsa erişimi okunamadı. Tekrar deneyin veya sıfırlayın.",
@@ -1279,5 +1277,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Dosya ekle",
   "exchangeSupportChatAttachmentTooLarge": "Bu dosya çok büyük. Sınır 10 MB.",
-  "exchangeLogOutBody": "Bu cihazda borsadan çıkış yapılacak. Mevcut emirler, AutoBuy ve yinelenen alımlar iptal edilmez."
+  "exchangeLogOutBody": "Bu cihazda borsadan çıkış yapılacak. Mevcut emirler, AutoBuy ve yinelenen alımlar iptal edilmez.",
+  "exchangeShowOnWalletHome": "Borsayı cüzdanın ana ekranında göster",
+  "exchangeAccessResetBody": "Sıfırlama, borsayı kapatır ve bu cihazdaki oturum açma bilgilerini siler."
 }

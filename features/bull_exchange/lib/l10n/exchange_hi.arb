@@ -1089,10 +1089,8 @@
   "exchangeSupportChatLoadOlder": "पिछले संदेश लोड करें",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "एक्सचेंज सुविधाएँ",
-  "exchangeAccessSettingsOnHint": "इसे बंद करने पर आप साइन आउट हो जाएँगे",
   "exchangeAccessSignIn": "साइन इन करें या खाता बनाएँ",
   "exchangeAccessDisableTitle": "एक्सचेंज बंद करें?",
-  "exchangeAccessDisableBody": "आप साइन आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।",
   "exchangeAccessDisableConfirm": "बंद करें",
   "exchangeTradingRetry": "फिर से प्रयास करें",
   "exchangeAccessUnreadable": "एक्सचेंज एक्सेस पढ़ा नहीं जा सका। फिर से प्रयास करें या इसे रीसेट करें।",
@@ -1282,5 +1280,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "फ़ाइल संलग्न करें",
   "exchangeSupportChatAttachmentTooLarge": "यह फ़ाइल बहुत बड़ी है। सीमा 10 MB है।",
-  "exchangeLogOutBody": "इस डिवाइस पर आप एक्सचेंज से लॉग आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।"
+  "exchangeLogOutBody": "इस डिवाइस पर आप एक्सचेंज से लॉग आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।",
+  "exchangeShowOnWalletHome": "वॉलेट की होम स्क्रीन पर एक्सचेंज दिखाएँ",
+  "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।"
 }

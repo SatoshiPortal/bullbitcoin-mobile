@@ -1086,10 +1086,8 @@
   "exchangeSupportChatLoadOlder": "بارگذاری پیام‌های قبلی",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "قابلیت‌های صرافی",
-  "exchangeAccessSettingsOnHint": "با غیرفعال کردن این گزینه از حساب خارج می‌شوید",
   "exchangeAccessSignIn": "ورود یا ساخت حساب",
   "exchangeAccessDisableTitle": "صرافی غیرفعال شود؟",
-  "exchangeAccessDisableBody": "از حساب خارج خواهید شد. سفارش‌های موجود، AutoBuy و خریدهای دوره‌ای لغو نمی‌شوند.",
   "exchangeAccessDisableConfirm": "غیرفعال کردن",
   "exchangeTradingRetry": "تلاش دوباره",
   "exchangeAccessUnreadable": "تنظیمات دسترسی به صرافی خوانده نشد. دوباره تلاش کنید یا آن را بازنشانی کنید.",
@@ -1279,5 +1277,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "پیوست فایل",
   "exchangeSupportChatAttachmentTooLarge": "این فایل خیلی بزرگ است. حداکثر ۱۰ مگابایت.",
-  "exchangeLogOutBody": "در این دستگاه از صرافی خارج خواهید شد. سفارش‌های موجود، AutoBuy و خریدهای دوره‌ای لغو نمی‌شوند."
+  "exchangeLogOutBody": "در این دستگاه از صرافی خارج خواهید شد. سفارش‌های موجود، AutoBuy و خریدهای دوره‌ای لغو نمی‌شوند.",
+  "exchangeShowOnWalletHome": "نمایش صرافی در صفحهٔ اصلی کیف پول",
+  "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند."
 }

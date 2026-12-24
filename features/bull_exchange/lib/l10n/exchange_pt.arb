@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Carregar mensagens anteriores",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funcionalidades da exchange",
-  "exchangeAccessSettingsOnHint": "Se desativares esta opção, a tua sessão será terminada",
   "exchangeAccessSignIn": "Iniciar sessão ou criar conta",
   "exchangeAccessDisableTitle": "Desativar a Exchange?",
-  "exchangeAccessDisableBody": "A tua sessão será terminada. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados.",
   "exchangeAccessDisableConfirm": "Desativar",
   "exchangeTradingRetry": "Tentar novamente",
   "exchangeAccessUnreadable": "Não foi possível ler o acesso à exchange. Tente novamente ou reponha-o.",
@@ -906,5 +904,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Anexar um ficheiro",
   "exchangeSupportChatAttachmentTooLarge": "Este ficheiro é demasiado grande. O limite é de 10 MB.",
-  "exchangeLogOutBody": "A tua sessão na exchange será terminada neste dispositivo. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados."
+  "exchangeLogOutBody": "A tua sessão na exchange será terminada neste dispositivo. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados.",
+  "exchangeShowOnWalletHome": "Mostrar a exchange no ecrã inicial da carteira",
+  "exchangeAccessResetBody": "A reposição desativa a exchange e apaga os dados de início de sessão neste dispositivo."
 }

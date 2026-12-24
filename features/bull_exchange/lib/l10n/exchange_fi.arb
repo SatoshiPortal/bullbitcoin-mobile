@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Lataa aiemmat viestit",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Pörssitoiminnot",
-  "exchangeAccessSettingsOnHint": "Kun poistat tämän käytöstä, sinut kirjataan ulos",
   "exchangeAccessSignIn": "Kirjaudu tai luo tili",
   "exchangeAccessDisableTitle": "Poistetaanko pörssi käytöstä?",
-  "exchangeAccessDisableBody": "Sinut kirjataan ulos. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta.",
   "exchangeAccessDisableConfirm": "Poista käytöstä",
   "exchangeTradingRetry": "Yritä uudelleen",
   "exchangeAccessUnreadable": "Pörssin käyttöoikeutta ei voitu lukea. Yritä uudelleen tai nollaa se.",
@@ -906,5 +904,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Liitä tiedosto",
   "exchangeSupportChatAttachmentTooLarge": "Tiedosto on liian suuri. Enimmäiskoko on 10 Mt.",
-  "exchangeLogOutBody": "Sinut kirjataan ulos pörssistä tällä laitteella. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta."
+  "exchangeLogOutBody": "Sinut kirjataan ulos pörssistä tällä laitteella. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta.",
+  "exchangeShowOnWalletHome": "Näytä pörssi lompakon etusivulla",
+  "exchangeAccessResetBody": "Nollaus poistaa pörssin käytöstä ja tyhjentää tämän laitteen kirjautumistiedot."
 }

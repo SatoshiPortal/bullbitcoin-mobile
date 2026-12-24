@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Загрузить более ранние сообщения",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Функции биржи",
-  "exchangeAccessSettingsOnHint": "При отключении вы выйдете из аккаунта",
   "exchangeAccessSignIn": "Войти или создать аккаунт",
   "exchangeAccessDisableTitle": "Отключить биржу?",
-  "exchangeAccessDisableBody": "Вы выйдете из аккаунта. Существующие заказы, AutoBuy и регулярные покупки не отменяются.",
   "exchangeAccessDisableConfirm": "Отключить",
   "exchangeTradingRetry": "Повторить",
   "exchangeAccessUnreadable": "Не удалось прочитать доступ к бирже. Повторите попытку или сбросьте его.",
@@ -906,5 +904,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Прикрепить файл",
   "exchangeSupportChatAttachmentTooLarge": "Файл слишком большой. Максимум 10 МБ.",
-  "exchangeLogOutBody": "Вы выйдете из биржи на этом устройстве. Существующие заказы, AutoBuy и регулярные покупки не отменяются."
+  "exchangeLogOutBody": "Вы выйдете из биржи на этом устройстве. Существующие заказы, AutoBuy и регулярные покупки не отменяются.",
+  "exchangeShowOnWalletHome": "Показывать биржу на главном экране кошелька",
+  "exchangeAccessResetBody": "Сброс отключит биржу и удалит данные входа на этом устройстве."
 }

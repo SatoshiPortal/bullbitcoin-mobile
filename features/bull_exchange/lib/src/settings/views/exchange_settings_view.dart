@@ -5,13 +5,22 @@ import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'
-    show ExcludeFocus, Icons, ModalRoute, Offstage, Scrollable;
+    show
+        AlignmentDirectional,
+        ExcludeFocus,
+        Icons,
+        ModalRoute,
+        Offstage,
+        Scrollable;
 
 import '../../exchange_l10n.dart';
+import '../domain/entities/account_info.dart';
 import '../exchange_settings_route.dart';
+import '../presentation/account_info_cubit.dart';
 import '../presentation/exchange_access_settings_bloc.dart';
 import '../presentation/exchange_access_settings_machine.dart';
 import '../presentation/exchange_settings_copy.dart';
+import 'account_info_view.dart' show exchangeVerificationTone;
 
 class ExchangeSettingsView extends StatefulWidget {
   final bool websiteOnly;
@@ -19,6 +28,8 @@ class ExchangeSettingsView extends StatefulWidget {
   final VoidCallback onBack;
   final Future<void> Function() onAuthenticate;
   final VoidCallback onSessionLostUnderAccountRoute;
+  final VoidCallback onSessionLostOnPage;
+  final AccountInfoCubit Function() createAccountInfo;
   final Widget accountDeletion;
   final Future<void> Function() onOpenRecipients;
   final Future<void> Function() onOpenTransactions;
@@ -30,6 +41,8 @@ class ExchangeSettingsView extends StatefulWidget {
     required this.onBack,
     required this.onAuthenticate,
     required this.onSessionLostUnderAccountRoute,
+    required this.onSessionLostOnPage,
+    required this.createAccountInfo,
     required this.accountDeletion,
     required this.onOpenRecipients,
     required this.onOpenTransactions,
@@ -55,7 +68,10 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
     if (widget.initialGroup != oldWidget.initialGroup) _revealed = false;
   }
 
-  Future<void> _confirmSignOut(ExchangeAccess access) async {
+  Future<void> _confirmSignOut(
+    ExchangeAccess access, {
+    bool reset = false,
+  }) async {
     if (_confirming) return;
     final bloc = context.read<ExchangeAccessSettingsBloc>();
     final loc = context.loc;
@@ -63,10 +79,10 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
     try {
       final confirmed = await ExchangeDisableSheet.show(
         context,
-        title: loc.exchangeAccessDisableTitle,
-        message: loc.exchangeAccessDisableBody,
+        title: reset ? loc.exchangeAccessDisableTitle : loc.exchangeLogOutTitle,
+        message: reset ? loc.exchangeAccessResetBody : loc.exchangeLogOutBody,
         cancel: loc.cancel,
-        turnOff: loc.exchangeAccessDisableConfirm,
+        turnOff: reset ? loc.exchangeAccessDisableConfirm : loc.exchangeLogOut,
       );
       // The sheet may have been open during session invalidation. Do not
       // apply an old confirmation to a different session or access state.
@@ -74,7 +90,11 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
           mounted &&
           !bloc.isClosed &&
           sameAccess(access, bloc.state.access)) {
-        bloc.add(const AccessSettingsSignOutRequested());
+        bloc.add(
+          reset
+              ? const AccessSettingsDisableRequested()
+              : const AccessSettingsSignOutRequested(),
+        );
       }
     } finally {
       _confirming = false;
@@ -85,7 +105,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
     if (_accountRouteOpen) return;
     _accountRouteOpen = true;
     try {
-      await openExchangeSettingsItem(
+      await _openExchangeSettingsItem(
         context,
         item,
         recipients: widget.onOpenRecipients,
@@ -104,26 +124,27 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
       ExchangeAccessSettingsBloc,
       ExchangeAccessSettingsState
     >(
-      listenWhen: (previous, next) {
-        if (next
-            case AccessSettingsWorking(
-                  attempt: ExchangeAccessAttempt.signOut,
-                ) ||
-                AccessSettingsSucceeded(
-                  attempt: ExchangeAccessAttempt.signOut,
-                ) ||
-                AccessSettingsFailed(attempt: ExchangeAccessAttempt.signOut)) {
-          return false;
-        }
-        final session = previous.access.signedInSession;
-        return session != null && session != next.access.signedInSession;
-      },
-      listener: (context, _) {
+      listenWhen: (previous, next) =>
+          previous.access.isSignedIn &&
+          previous.access.signedInSession != next.access.signedInSession,
+      listener: (context, state) {
         // Account routes opened from here must not remain on screen after
         // invalidation. The merged settings screen itself can render the
         // new state in place (including after an explicit turn-off).
-        if (_accountRouteOpen && ModalRoute.of(context)?.isCurrent == false) {
+        final managed = switch (state) {
+          AccessSettingsWorking(
+            attempt: ExchangeAccessAttempt.signOut ||
+                ExchangeAccessAttempt.disable,
+          ) =>
+            true,
+          _ => false,
+        };
+        if (!managed &&
+            _accountRouteOpen &&
+            ModalRoute.of(context)?.isCurrent == false) {
           widget.onSessionLostUnderAccountRoute();
+        } else if (!state.access.isSignedIn) {
+          widget.onSessionLostOnPage();
         }
       },
       builder: (context, state) {
@@ -135,9 +156,10 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         final canChange =
             !busy &&
             switch (access) {
-              ExchangeAccessSignedIn() || ExchangeAccessSignedOut() => true,
+              ExchangeAccessSignedOut() => true,
               ExchangeAccessDisabled() => !widget.websiteOnly,
               ExchangeAccessResolving() ||
+              ExchangeAccessSignedIn() ||
               ExchangeAccessSignOutIncomplete() ||
               ExchangeAccessUnreadable() ||
               ExchangeAccessCredentialUnreadable() ||
@@ -160,7 +182,9 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         );
         final reset = (
           label: loc.exchangeAccessReset,
-          onPressed: busy ? null : () => unawaited(_confirmSignOut(access)),
+          onPressed: busy
+              ? null
+              : () => unawaited(_confirmSignOut(access, reset: true)),
         );
         final ExchangeSettingsNotice? accessNotice = switch (access) {
           ExchangeAccessResolving() => (
@@ -176,7 +200,7 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
               label: loc.exchangeAccessRetryLogout,
               onPressed: busy
                   ? null
-                  : () => bloc.add(const AccessSettingsSignOutRequested()),
+                  : () => bloc.add(const AccessSettingsRetryRequested()),
             ),
             secondary: null,
           ),
@@ -201,14 +225,17 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
         return ExchangeSettingsPage(
           title: loc.exchangeSettingsTitle,
           switchTitle: loc.exchangeAccessSettingsLabel,
-          switchSubtitle: loc.exchangeAccessSettingsOnHint,
+          switchSubtitle: widget.websiteOnly
+              ? null
+              : loc.exchangeShowOnWalletHome,
+          showSwitch: !access.isSignedIn,
           enabled: access.isEnabled,
           onChanged: canChange
               ? (value) {
                   if (value) {
                     bloc.add(const AccessSettingsEnableRequested());
                   } else {
-                    unawaited(_confirmSignOut(access));
+                    bloc.add(const AccessSettingsDisableRequested());
                   }
                 }
               : null,
@@ -245,6 +272,30 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                       : () => unawaited(widget.onAuthenticate()),
                 )
               : null,
+          logOut: access.isSignedIn
+              ? (
+                  label: loc.exchangeLogOut,
+                  onPressed: busy
+                      ? null
+                      : () => unawaited(_confirmSignOut(access)),
+                )
+              : null,
+          profile: switch (access.signedInSession) {
+            final session? when showAccount => BlocProvider(
+              key: ValueKey(session),
+              create: (_) {
+                final cubit = widget.createAccountInfo();
+                unawaited(cubit.loadAccountInfo());
+                return cubit;
+              },
+              child: _AccountProfile(
+                onTap: busy
+                    ? null
+                    : () => unawaited(_open(ExchangeSettingsItem.information)),
+              ),
+            ),
+            _ => null,
+          },
           sections: [
             if (showAccount)
               for (final group in ExchangeSettingsGroup.values)
@@ -253,12 +304,16 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
                   title: group.title(loc),
                   entries: [
                     for (final item in ExchangeSettingsItem.values.where(
-                      (item) => item.group == group,
+                      (item) =>
+                          item.group == group &&
+                          item != ExchangeSettingsItem.information,
                     ))
                       (
-                        icon: exchangeSettingsIconOf(item),
+                        icon: _exchangeSettingsIconOf(item),
                         label: item.title(loc),
-                        subtitle: item.subtitle(loc),
+                        subtitle: item == ExchangeSettingsItem.security
+                            ? item.subtitle(loc)
+                            : null,
                         onTap: busy ? null : () => unawaited(_open(item)),
                       ),
                   ],
@@ -283,8 +338,58 @@ class _ExchangeSettingsViewState extends State<ExchangeSettingsView> {
   }
 }
 
-/// Opens [item]'s screen; shared by the settings and account screens.
-Future<void> openExchangeSettingsItem(
+final class _AccountProfile extends StatelessWidget {
+  final VoidCallback? onTap;
+
+  const _AccountProfile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AccountInfoCubit>().state;
+    final info = state.accountInfo;
+    final loc = context.loc;
+    if (info == null && state.isLoading) {
+      return Semantics(
+        label: loc.detailsLoading,
+        liveRegion: true,
+        child: const ExcludeSemantics(
+          child: SizedBox(
+            height: BullSizes.rowTall,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BullShimmerLine(height: 16, width: 160),
+            ),
+          ),
+        ),
+      );
+    }
+    final name = info == null
+        ? ''
+        : '${info.firstName} ${info.lastName}'.trim();
+    return ExchangeSettingsProfile(
+      title: name.isEmpty ? loc.exchangeAccountInfoTitle : name,
+      subtitle: info == null
+          ? null
+          : loc.exchangeAccountUserNumber(info.userNumber.toString()),
+      verification: info == null
+          ? null
+          : (
+              label: switch (info.verificationLevel) {
+                VerificationLevel.identityVerified =>
+                  loc.exchangeAccountVerified,
+                VerificationLevel.light => loc.exchangeKycLevelLight,
+                VerificationLevel.limited => loc.exchangeKycLevelLimited,
+                VerificationLevel.notVerified =>
+                  loc.exchangeAccountInfoVerificationNotVerified,
+              },
+              tone: exchangeVerificationTone(info.verificationLevel),
+            ),
+      onTap: onTap,
+    );
+  }
+}
+
+Future<void> _openExchangeSettingsItem(
   BuildContext context,
   ExchangeSettingsItem item, {
   required Future<void> Function() recipients,
@@ -311,7 +416,7 @@ Future<void> openExchangeSettingsItem(
   ExchangeSettingsItem.transactions => transactions(),
 };
 
-IconData exchangeSettingsIconOf(ExchangeSettingsItem item) => switch (item) {
+IconData _exchangeSettingsIconOf(ExchangeSettingsItem item) => switch (item) {
   ExchangeSettingsItem.information => Icons.account_circle_outlined,
   ExchangeSettingsItem.security => Icons.security,
   ExchangeSettingsItem.statistics => Icons.bar_chart,

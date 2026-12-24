@@ -738,10 +738,8 @@
   "exchangeSupportChatLoadOlder": "Carica messaggi precedenti",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funzioni dell'exchange",
-  "exchangeAccessSettingsOnHint": "Se disattivi questa opzione, verrai disconnesso",
   "exchangeAccessSignIn": "Accedi o crea un account",
   "exchangeAccessDisableTitle": "Disattivare l'Exchange?",
-  "exchangeAccessDisableBody": "Verrai disconnesso. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati.",
   "exchangeAccessDisableConfirm": "Disattiva",
   "exchangeTradingRetry": "Riprova",
   "exchangeAccessUnreadable": "Impossibile leggere l'accesso all'exchange. Riprova o reimpostalo.",
@@ -929,5 +927,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "Allega un file",
   "exchangeSupportChatAttachmentTooLarge": "Il file è troppo grande. Il limite è 10 MB.",
-  "exchangeLogOutBody": "Verrai disconnesso dall'exchange su questo dispositivo. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati."
+  "exchangeLogOutBody": "Verrai disconnesso dall'exchange su questo dispositivo. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati.",
+  "exchangeShowOnWalletHome": "Mostra l’exchange nella schermata iniziale del portafoglio",
+  "exchangeAccessResetBody": "Il ripristino disattiva l’exchange e cancella l’accesso su questo dispositivo."
 }

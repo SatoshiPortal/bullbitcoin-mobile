@@ -1047,10 +1047,8 @@
   "exchangeSupportChatLoadOlder": "โหลดข้อความก่อนหน้า",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "ฟีเจอร์แพลตฟอร์มซื้อขาย",
-  "exchangeAccessSettingsOnHint": "การปิดฟีเจอร์นี้จะทำให้คุณออกจากระบบ",
   "exchangeAccessSignIn": "เข้าสู่ระบบหรือสร้างบัญชี",
   "exchangeAccessDisableTitle": "ปิดบริการซื้อขายหรือไม่",
-  "exchangeAccessDisableBody": "คุณจะออกจากระบบ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก",
   "exchangeAccessDisableConfirm": "ปิด",
   "exchangeTradingRetry": "ลองอีกครั้ง",
   "exchangeAccessUnreadable": "ไม่สามารถอ่านสิทธิ์เข้าถึงแพลตฟอร์มซื้อขายได้ โปรดลองอีกครั้งหรือรีเซ็ต",
@@ -1240,5 +1238,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "แนบไฟล์",
   "exchangeSupportChatAttachmentTooLarge": "ไฟล์นี้ใหญ่เกินไป จำกัดไม่เกิน 10 MB",
-  "exchangeLogOutBody": "คุณจะออกจากระบบ exchange บนอุปกรณ์นี้ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก"
+  "exchangeLogOutBody": "คุณจะออกจากระบบ exchange บนอุปกรณ์นี้ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก",
+  "exchangeShowOnWalletHome": "แสดงบริการซื้อขายบนหน้าหลักของกระเป๋าเงิน",
+  "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้"
 }

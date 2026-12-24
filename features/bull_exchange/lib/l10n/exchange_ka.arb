@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "ადრინდელი შეტყობინებების ჩატვირთვა",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "ბირჟის ფუნქციები",
-  "exchangeAccessSettingsOnHint": "გამორთვისას ანგარიშიდან გამოხვალთ",
   "exchangeAccessSignIn": "შესვლა ან ანგარიშის შექმნა",
   "exchangeAccessDisableTitle": "გამოირთოს ბირჟა?",
-  "exchangeAccessDisableBody": "ანგარიშიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება.",
   "exchangeAccessDisableConfirm": "გამორთვა",
   "exchangeTradingRetry": "ხელახლა ცდა",
   "exchangeAccessUnreadable": "ბირჟაზე წვდომის წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გადააყენეთ.",
@@ -896,5 +894,7 @@
   "exchangeSupportChatSupportName": "Bull Bitcoin",
   "exchangeSupportChatAttachFile": "ფაილის მიმაგრება",
   "exchangeSupportChatAttachmentTooLarge": "ფაილი ძალიან დიდია. ლიმიტი 10 მბ-ია.",
-  "exchangeLogOutBody": "ამ მოწყობილობაზე ბირჟიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება."
+  "exchangeLogOutBody": "ამ მოწყობილობაზე ბირჟიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება.",
+  "exchangeShowOnWalletHome": "ბირჟის ჩვენება საფულის მთავარ ეკრანზე",
+  "exchangeAccessResetBody": "განულება გამორთავს ბირჟას და წაშლის ამ მოწყობილობაზე შესვლის მონაცემებს."
 }
