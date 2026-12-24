@@ -57,7 +57,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{۱ سکه} other{{count} سکه}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} سکه} other{{count} سکه}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -94,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{۱ خروجی خرج‌نشده} other{{count} خروجی خرج‌نشده}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} خروجی خرج‌نشده} other{{count} خروجی خرج‌نشده}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -193,7 +193,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{۱ سکه مسدود شود؟} other{{count} سکه مسدود شوند؟}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count} سکه مسدود شود؟} other{{count} سکه مسدود شوند؟}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -210,7 +210,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{۱ سکه مسدود شد · از خرج کردن مستثنا} other{{count} سکه مسدود شدند · از خرج کردن مستثنا}}",
+  "coinsFrozenToast": "{count, plural, one{{count} سکه مسدود شد · از خرج کردن مستثنا} other{{count} سکه مسدود شدند · از خرج کردن مستثنا}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{۱ سکه رفع مسدودی شد} other{{count} سکه رفع مسدودی شدند}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} سکه رفع مسدودی شد} other{{count} سکه رفع مسدودی شدند}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -228,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{۱ تأیید} other{{count} تأیید}}",
+  "coinsConfsCount": "{count, plural, one{{count} تأیید} other{{count} تأیید}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {

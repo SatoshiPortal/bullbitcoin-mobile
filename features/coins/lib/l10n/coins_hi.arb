@@ -57,7 +57,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 कॉइन} other{{count} कॉइन}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} कॉइन} other{{count} कॉइन}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -94,7 +94,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 अव्ययित आउटपुट} other{{count} अव्ययित आउटपुट}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} अव्ययित आउटपुट} other{{count} अव्ययित आउटपुट}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -193,7 +193,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{1 कॉइन फ्रीज़ करें?} other{{count} कॉइन फ्रीज़ करें?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count} कॉइन फ्रीज़ करें?} other{{count} कॉइन फ्रीज़ करें?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -210,7 +210,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 कॉइन फ्रोज़न · खर्च से बाहर} other{{count} कॉइन फ्रोज़न · खर्च से बाहर}}",
+  "coinsFrozenToast": "{count, plural, one{{count} कॉइन फ्रोज़न · खर्च से बाहर} other{{count} कॉइन फ्रोज़न · खर्च से बाहर}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 कॉइन अनफ्रोज़न} other{{count} कॉइन अनफ्रोज़न}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} कॉइन अनफ्रोज़न} other{{count} कॉइन अनफ्रोज़न}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -228,7 +228,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, =1{1 कन्फर्म} other{{count} कन्फर्म}}",
+  "coinsConfsCount": "{count, plural, one{{count} कन्फर्म} other{{count} कन्फर्म}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {

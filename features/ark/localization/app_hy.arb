@@ -13,5 +13,15 @@
   "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
   "txDetailsNetworkFee": "Ցանցի վճարներ",
   "txDetailsFees": "Միջնորդավճարներ",
-  "vtxosFilter": "Ֆիլտրել"
+  "vtxosFilter": "Ֆիլտրել",
+  "infoBlocks": "{count, plural, =1{{count} բլոկ} other{{count} բլոկ}}",
+  "infoBlocksDays": "{count} բլոկ (~{days, plural, =1{{days} օր} other{{days} օր}})",
+  "vtxosAboutHours": "{count, plural, =1{~{count} ժամ} other{~{count} ժամ}}",
+  "vtxosAboutDays": "{count, plural, =1{~{count} օր} other{~{count} օր}}",
+  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Հաջորդ ժամկետի ավարտը՝ {time}-ից",
+  "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
+  "vtxosRenewNote": "Ark միջոցներն ունեն ժամկետի ավարտի ամսաթիվ։ Հավելվածը դրանք ինքնաբերաբար նորացնում է, եթե բացեք այն {days, plural, =0{վերջին {days} օրվա ընթացքում} =1{վերջին օրը} other{վերջին {days} օրվա ընթացքում}}։ Դուք կարող եք նաև ցանկացած պահի նորացնել ինքներդ՝ վճարի դիմաց։",
+  "exitVtxoExpiresIn": "{count, plural, =1{Կավարտվի {count} բլոկից} other{Կավարտվի {count} բլոկից}}",
+  "exitStepDelayBlocksLeft": "{count, plural, =1{Մնացել է {count} բլոկ} other{Մնացել է {count} բլոկ}}",
+  "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}"
 }

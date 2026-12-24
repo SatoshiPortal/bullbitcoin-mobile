@@ -4,12 +4,14 @@ final class ArkBoardData {
   final String title;
   final String loadingLabel;
   final bool busy;
+  final bool hidden;
   final ArkBoardReviewData? review;
 
   const ArkBoardData({
     required this.title,
     required this.loadingLabel,
     required this.busy,
+    this.hidden = false,
     required this.review,
   });
 }
@@ -48,10 +50,12 @@ class ArkBoardPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BullAmountHero(
-                  amount: review.amount,
+                  amount: data.hidden ? '••••' : review.amount,
                   unit: review.unit,
-                  sign: BullAmountSign.credit,
-                  fiat: review.fiat,
+                  sign: data.hidden
+                      ? BullAmountSign.none
+                      : BullAmountSign.credit,
+                  fiat: data.hidden ? null : review.fiat,
                 ),
                 const Gap(BullSpacing.lg),
                 BullDetailsTable(framed: false, items: facts),

@@ -131,7 +131,8 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
   }
 
   String _withFiat(BuildContext context, Sats amount) {
-    final sats = formatArkSats(context, amount);
+    final sats = formatArkObservedSats(context, amount);
+    if (!arkAmountsVisible(context)) return sats;
     final fiat = arkFiatText(context, amount, widget.price);
     return fiat == null ? sats : '$sats ($fiat)';
   }
@@ -235,11 +236,17 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
                       spacing: BullSpacing.xs,
                       children: [
                         BullText(
-                          formatArkSats(context, quote.amount),
+                          formatArkObservedSats(context, quote.amount),
                           role: BullTextRole.title,
                           fontWeight: FontWeight.w700,
                         ),
-                        if (arkFiatText(context, quote.amount, widget.price)
+                        if ((arkAmountsVisible(context)
+                                ? arkFiatText(
+                                    context,
+                                    quote.amount,
+                                    widget.price,
+                                  )
+                                : null)
                             case final fiat?)
                           BullText(
                             '($fiat)',

@@ -23,7 +23,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, =1{1 pièce} other{{count} pièces}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} pièce} other{{count} pièces}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -60,7 +60,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, =1{1 sortie non dépensée} other{{count} sorties non dépensées}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} sortie non dépensée} other{{count} sorties non dépensées}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -159,7 +159,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{Geler 1 pièce ?} other{Geler {count} pièces ?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Geler {count} pièce ?} other{Geler {count} pièces ?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -176,7 +176,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 pièce gelée · exclue des dépenses} other{{count} pièces gelées · exclues des dépenses}}",
+  "coinsFrozenToast": "{count, plural, one{{count} pièce gelée · exclue des dépenses} other{{count} pièces gelées · exclues des dépenses}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -185,7 +185,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 pièce dégelée} other{{count} pièces dégelées}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} pièce dégelée} other{{count} pièces dégelées}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {

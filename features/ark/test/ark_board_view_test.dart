@@ -321,6 +321,30 @@ void main() {
     expect(find.text('990 sats'), findsOneWidget);
   });
 
+  testWidgets('the success screen hides what reaches Ark with amounts hidden', (
+    tester,
+  ) async {
+    final rig = Rig()
+      ..funding.confirmed = Ok(
+        submitted(ArkOperationStatus.pending, id: 'original-operation'),
+      );
+    await review(tester, rig, hideAmounts: true);
+    button(tester, 'Confirm').onPressed();
+    await tester.pump();
+    await tester.tapAt(const Offset(100, 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Boarding started'), findsOneWidget);
+    expect(find.byType(BullSuccessScreen), findsOneWidget);
+    expect(find.textContaining('990'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(BullSuccessScreen),
+        matching: find.text('••••'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Details shows the credit once and pins Status', (tester) async {
     final rig = Rig()
       ..funding.confirmed = Ok(

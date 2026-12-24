@@ -193,7 +193,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, =1{1 coin freeze karein?} other{{count} coins freeze karein?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count} coin freeze karein?} other{{count} coins freeze karein?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -210,7 +210,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, =1{1 coin frozen · spending se bahar} other{{count} coins frozen · spending se bahar}}",
+  "coinsFrozenToast": "{count, plural, one{{count} coin frozen · spending se bahar} other{{count} coins frozen · spending se bahar}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -219,7 +219,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, =1{1 coin unfrozen · spending ke liye available} other{{count} coins unfrozen · spending ke liye available}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} coin unfrozen · spending ke liye available} other{{count} coins unfrozen · spending ke liye available}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {

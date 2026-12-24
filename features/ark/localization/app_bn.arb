@@ -13,5 +13,15 @@
   "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
   "txDetailsNetworkFee": "নেটওয়ার্ক ফি",
   "txDetailsFees": "ফি",
-  "vtxosFilter": "ফিল্টার"
+  "vtxosFilter": "ফিল্টার",
+  "infoBlocks": "{count, plural, =1{{count}টি ব্লক} other{{count}টি ব্লক}}",
+  "infoBlocksDays": "{count}টি ব্লক (~{days, plural, =1{{days} দিন} other{{days} দিন}})",
+  "vtxosAboutHours": "{count, plural, =1{~{count} ঘণ্টা} other{~{count} ঘণ্টা}}",
+  "vtxosAboutDays": "{count, plural, =1{~{count} দিন} other{~{count} দিন}}",
+  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · পরবর্তী মেয়াদ শেষ {time} পরে",
+  "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
+  "vtxosRenewNote": "Ark ফান্ডের মেয়াদ শেষ হওয়ার তারিখ আছে। আপনি {days, plural, =0{শেষ {days} দিনের মধ্যে} =1{শেষ দিনে} other{শেষ {days} দিনের মধ্যে}} অ্যাপটি খুললে এটি স্বয়ংক্রিয়ভাবে নবায়ন করে। ফি দিয়ে যেকোনো সময় নিজেও নবায়ন করতে পারেন।",
+  "exitVtxoExpiresIn": "{count, plural, =1{{count}টি ব্লকে মেয়াদ শেষ হবে} other{{count}টি ব্লকে মেয়াদ শেষ হবে}}",
+  "exitStepDelayBlocksLeft": "{count, plural, =1{{count}টি ব্লক বাকি} other{{count}টি ব্লক বাকি}}",
+  "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}"
 }

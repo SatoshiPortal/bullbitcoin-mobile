@@ -45,7 +45,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{১ টা কইন} other{{count} টা কইন}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} টা কইন} other{{count} টা কইন}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -82,7 +82,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{১ টা খৰচ নকৰা আউটপুট} other{{count} টা খৰচ নকৰা আউটপুট}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} টা খৰচ নকৰা আউটপুট} other{{count} টা খৰচ নকৰা আউটপুট}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -181,7 +181,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{১ টা কইন ফ্ৰীজ কৰিবনে?} other{{count} টা কইন ফ্ৰীজ কৰিবনে?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{{count} টা কইন ফ্ৰীজ কৰিবনে?} other{{count} টা কইন ফ্ৰীজ কৰিবনে?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -198,7 +198,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{১ টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে} other{{count} টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে}}",
+  "coinsFrozenToast": "{count, plural, one{{count} টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে} other{{count} টা কইন ফ্ৰীজ কৰা হৈছে · খৰচৰ পৰা বাদ দিয়া হৈছে}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -207,7 +207,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{১ টা কইন আনফ্ৰীজ কৰা হৈছে} other{{count} টা কইন আনফ্ৰীজ কৰা হৈছে}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} টা কইন আনফ্ৰীজ কৰা হৈছে} other{{count} টা কইন আনফ্ৰীজ কৰা হৈছে}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -216,7 +216,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{১ টা নিশ্চিতি} other{{count} টা নিশ্চিতি}}",
+  "coinsConfsCount": "{count, plural, one{{count} টা নিশ্চিতি} other{{count} টা নিশ্চিতি}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {

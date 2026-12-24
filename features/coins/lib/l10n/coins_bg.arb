@@ -50,7 +50,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{1 монета} other{{count} монети}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} монета} other{{count} монети}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -87,7 +87,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{1 неизразходван изход} other{{count} неизразходвани изхода}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} неизразходван изход} other{{count} неизразходвани изхода}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -186,7 +186,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{Да се замрази 1 монета?} other{Да се замразят {count} монети?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Да се замрази {count} монета?} other{Да се замразят {count} монети?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -203,7 +203,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{1 монета замразена · изключена от харчене} other{{count} монети замразени · изключени от харчене}}",
+  "coinsFrozenToast": "{count, plural, one{{count} монета замразена · изключена от харчене} other{{count} монети замразени · изключени от харчене}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -212,7 +212,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{1 монета размразена} other{{count} монети размразени}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} монета размразена} other{{count} монети размразени}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -221,7 +221,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{1 потвърждение} other{{count} потвърждения}}",
+  "coinsConfsCount": "{count, plural, one{{count} потвърждение} other{{count} потвърждения}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {

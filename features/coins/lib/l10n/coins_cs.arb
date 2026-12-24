@@ -49,7 +49,7 @@
   "@coinsTitle": {
     "description": "Title of the Coins (UTXO) screen"
   },
-  "coinsSummaryCoinsCount": "{count, plural, one{1 mince} few{{count} mince} many{{count} mince} other{{count} mincí}}",
+  "coinsSummaryCoinsCount": "{count, plural, one{{count} mince} few{{count} mince} many{{count} mince} other{{count} mincí}}",
   "@coinsSummaryCoinsCount": {
     "description": "Coin count in the summary bar",
     "placeholders": {
@@ -86,7 +86,7 @@
       }
     }
   },
-  "coinsUnspentOutputsCount": "{count, plural, one{1 neutracený výstup} few{{count} neutracené výstupy} many{{count} neutraceného výstupu} other{{count} neutracených výstupů}}",
+  "coinsUnspentOutputsCount": "{count, plural, one{{count} neutracený výstup} few{{count} neutracené výstupy} many{{count} neutraceného výstupu} other{{count} neutracených výstupů}}",
   "@coinsUnspentOutputsCount": {
     "description": "Result count shown when the list is unfiltered",
     "placeholders": {
@@ -185,7 +185,7 @@
   "@coinsUndo": {
     "description": "Undo action on the unfreeze toast"
   },
-  "coinsFreezeConfirmTitle": "{count, plural, one{Zmrazit 1 minci?} few{Zmrazit {count} mince?} many{Zmrazit {count} mince?} other{Zmrazit {count} mincí?}}",
+  "coinsFreezeConfirmTitle": "{count, plural, one{Zmrazit {count} minci?} few{Zmrazit {count} mince?} many{Zmrazit {count} mince?} other{Zmrazit {count} mincí?}}",
   "@coinsFreezeConfirmTitle": {
     "description": "Title of the freeze confirmation dialog",
     "placeholders": {
@@ -202,7 +202,7 @@
   "@coinsFreezeZeroWarning": {
     "description": "Warning shown when freezing would drop spendable balance to zero"
   },
-  "coinsFrozenToast": "{count, plural, one{1 mince zmrazena · vyloučena z utrácení} few{{count} mince zmrazeny · vyloučeny z utrácení} many{{count} mince zmrazeno · vyloučeno z utrácení} other{{count} mincí zmrazeno · vyloučeno z utrácení}}",
+  "coinsFrozenToast": "{count, plural, one{{count} mince zmrazena · vyloučena z utrácení} few{{count} mince zmrazeny · vyloučeny z utrácení} many{{count} mince zmrazeno · vyloučeno z utrácení} other{{count} mincí zmrazeno · vyloučeno z utrácení}}",
   "@coinsFrozenToast": {
     "description": "Toast shown after freezing coins",
     "placeholders": {
@@ -211,7 +211,7 @@
       }
     }
   },
-  "coinsUnfrozenToast": "{count, plural, one{1 mince rozmrazena} few{{count} mince rozmrazeny} many{{count} mince rozmrazeno} other{{count} mincí rozmrazeno}}",
+  "coinsUnfrozenToast": "{count, plural, one{{count} mince rozmrazena} few{{count} mince rozmrazeny} many{{count} mince rozmrazeno} other{{count} mincí rozmrazeno}}",
   "@coinsUnfrozenToast": {
     "description": "Toast shown after unfreezing coins",
     "placeholders": {
@@ -220,7 +220,7 @@
       }
     }
   },
-  "coinsConfsCount": "{count, plural, one{1 potvrzení} few{{count} potvrzení} many{{count} potvrzení} other{{count} potvrzení}}",
+  "coinsConfsCount": "{count, plural, one{{count} potvrzení} few{{count} potvrzení} many{{count} potvrzení} other{{count} potvrzení}}",
   "@coinsConfsCount": {
     "description": "Confirmation count pill",
     "placeholders": {

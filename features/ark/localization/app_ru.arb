@@ -13,5 +13,15 @@
   "txDetailsFeeExplanation": "Показаны комиссии за этот платёж.",
   "txDetailsNetworkFee": "Сетевые сборы",
   "txDetailsFees": "Комиссии",
-  "vtxosFilter": "Фильтр"
+  "vtxosFilter": "Фильтр",
+  "infoBlocks": "{count, plural, one{{count} блок} few{{count} блока} many{{count} блоков} other{{count} блока}}",
+  "infoBlocksDays": "Блоков: {count} (~{days, plural, one{{days} день} few{{days} дня} many{{days} дней} other{{days} дня}})",
+  "vtxosAboutHours": "{count, plural, one{~{count} час} few{~{count} часа} many{~{count} часов} other{~{count} часа}}",
+  "vtxosAboutDays": "{count, plural, one{~{count} день} few{~{count} дня} many{~{count} дней} other{~{count} дня}}",
+  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Следующее истечение через {time}",
+  "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
+  "vtxosRenewNote": "Средства Ark имеют срок действия. Приложение продлевает их автоматически, если вы откроете его в течение последних {days} дн. Вы также можете продлить их сами в любой момент за комиссию.",
+  "exitVtxoExpiresIn": "{count, plural, one{Истекает через {count} блок} few{Истекает через {count} блока} many{Истекает через {count} блоков} other{Истекает через {count} блока}}",
+  "exitStepDelayBlocksLeft": "{count, plural, one{Остался {count} блок} few{Осталось {count} блока} many{Осталось {count} блоков} other{Осталось {count} блока}}",
+  "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}"
 }

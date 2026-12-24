@@ -208,6 +208,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         title: l10n.boardToArk,
         loadingLabel: l10n.loading,
         busy: busy,
+        hidden: !arkAmountsVisible(context),
         review: ArkBoardReviewData(
           amount: formatArkSatsMagnitude(context, p.net),
           unit: l10n.satsUnit,
@@ -292,7 +293,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         children: [
           if (net != null) ...[
             BullText(
-              formatArkSats(context, net),
+              formatArkObservedSats(context, net),
               role: BullTextRole.headline,
               fontWeight: FontWeight.w700,
               textAlign: TextAlign.center,
