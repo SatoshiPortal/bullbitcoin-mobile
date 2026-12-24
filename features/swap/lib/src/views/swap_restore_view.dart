@@ -42,6 +42,11 @@ class SwapRestoreView extends StatelessWidget {
     final date = swap.createdAt.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
     final day = '${date.year}-${two(date.month)}-${two(date.day)}';
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    final amount =
+        preferences == null || !preferences.isReady || preferences.hideAmounts
+        ? BullUiLocalizations.of(context).amountHidden
+        : FormatAmount.sats(swap.amountSat);
     return SwapRestoreRowData(
       kind: switch (swap.kind) {
         RestoredSwapKind.lightningSend =>
@@ -51,9 +56,7 @@ class SwapRestoreView extends StatelessWidget {
         RestoredSwapKind.crossChain => context.loc.swapRestoreKindCrossChain,
       },
       shortId: swap.id.length > 12 ? '${swap.id.substring(0, 12)}…' : swap.id,
-      detail: swap.amountSat > 0
-          ? '${FormatAmount.sats(swap.amountSat)} · $day'
-          : day,
+      detail: swap.amountSat > 0 ? '$amount · $day' : day,
       completedLabel: context.loc.coreSwapsStatusCompleted,
       onRescue: restorable.isRescuable
           ? () => SwapNavigation.openRescue(context, restorable)

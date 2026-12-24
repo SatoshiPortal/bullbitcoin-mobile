@@ -32,6 +32,7 @@ void main() {
     WidgetTester tester,
     TransferState state, {
     Widget child = const SwapBalanceRow(),
+    bool hideAmounts = false,
   }) async {
     final bloc = _MockTransferBloc();
     when(() => bloc.state).thenReturn(state);
@@ -45,7 +46,15 @@ void main() {
           ...BullUiLocalizations.localizationsDelegates,
         ],
         home: Scaffold(
-          body: BlocProvider<TransferBloc>.value(value: bloc, child: child),
+          body: BullAmountScope(
+            snapshot: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hideAmounts,
+              isReady: true,
+            ),
+            writeUnit: (_) async => true,
+            child: BlocProvider<TransferBloc>.value(value: bloc, child: child),
+          ),
         ),
       ),
     );
@@ -66,6 +75,29 @@ void main() {
     expect(find.text('…'), findsNothing);
     expect(find.text(swapCopy('en').walletLoadFailed), findsOneWidget);
   });
+
+  testWidgets(
+    'the feature masks the available balance while amounts are hidden',
+    (tester) async {
+      final wallet = SwapWallet(
+        walletRegistrationForTesting(
+          id: 'wallet',
+          network: BitcoinNetwork.mainnet,
+        ),
+        BigInt.from(123456),
+        false,
+      );
+      final state = TransferState(fromWallet: wallet);
+
+      await pump(tester, state);
+      final amount = FormatAmount.sats(123456);
+      expect(find.text(amount), findsOneWidget);
+
+      await pump(tester, state, hideAmounts: true);
+      expect(find.text(amount), findsNothing);
+      expect(find.text('**'), findsOneWidget);
+    },
+  );
 
   testWidgets('legacy transfer mounts the same page and fields as Atlas', (
     tester,

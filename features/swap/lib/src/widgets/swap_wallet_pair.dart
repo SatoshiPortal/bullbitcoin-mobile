@@ -22,9 +22,19 @@ class SwapWalletPair extends StatelessWidget {
     return BullWalletBadgeKind.bitcoin;
   }
 
-  String? _balanceFor(SwapWallet wallet, BitcoinUnit unit) {
+  String? _balanceFor(
+    BuildContext context,
+    SwapWallet wallet,
+    BitcoinUnit unit,
+  ) {
     final balanceSat = wallet.balanceSat?.toInt();
     if (balanceSat == null) return null;
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    if (preferences == null ||
+        !preferences.isReady ||
+        preferences.hideAmounts) {
+      return BullUiLocalizations.of(context).amountHidden;
+    }
     return unit == BitcoinUnit.sats
         ? FormatAmount.sats(balanceSat)
         : FormatAmount.btc(ConvertAmount.satsToBtc(balanceSat));
@@ -38,7 +48,7 @@ class SwapWalletPair extends StatelessWidget {
     value: wallet,
     label: wallet.swapWalletLabel(context),
     badge: _badgeFor(wallet),
-    balance: _balanceFor(wallet, unit),
+    balance: _balanceFor(context, wallet, unit),
   );
 
   @override

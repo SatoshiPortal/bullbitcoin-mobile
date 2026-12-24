@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
 import 'package:swap_pages/swap_pages.dart' show SwapAvailableBalance;
@@ -20,6 +21,7 @@ class SwapBalanceRow extends StatelessWidget {
     final loading = context.select(
       (TransferBloc bloc) => bloc.state.isStarting,
     );
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
     final balanceSat = fromWallet?.balanceSat?.toInt();
     // "…" only while the wallets load; a balance still missing after that is
     // a failure, said plainly rather than shown as a load that never ends.
@@ -27,6 +29,8 @@ class SwapBalanceRow extends StatelessWidget {
         ? loading
               ? '…'
               : context.swapCopyForLocale.walletLoadFailed
+        : preferences == null || !preferences.isReady || preferences.hideAmounts
+        ? BullUiLocalizations.of(context).amountHidden
         : bitcoinUnit == BitcoinUnit.sats
         ? FormatAmount.sats(balanceSat)
         : FormatAmount.btc(ConvertAmount.satsToBtc(balanceSat));
