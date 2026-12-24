@@ -89,6 +89,9 @@ List<String> productionDartFiles(String root) {
     for (final member in parent.listSync(followLinks: false)) {
       if (member is Directory && member.path != '$root/packages/secrets') {
         roots.add(Directory('${member.path}/lib'));
+        if (group == 'features') {
+          roots.add(Directory('${member.path}/pages/lib'));
+        }
       }
     }
   }

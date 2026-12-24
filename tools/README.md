@@ -104,7 +104,7 @@ The same tool contains the deterministic migration: `fvm dart tools/typography_r
 
 ## UI consistency ratchet
 
-`make bull-ui-check` runs `tools/ui_consistency_gate.dart` over production Dart sources under `lib/`, `packages/*/lib/`, and `features/*/lib/` (excluding generated files and `build/`, `.dart_tool/`, `generated/`, `vendor/`, `target/` relative directories).
+`make bull-ui-check` runs `tools/ui_consistency_gate.dart` over production Dart sources under `lib/`, `packages/*/lib/`, `features/*/lib/`, and `features/*/pages/lib/` (excluding generated files and `build/`, `.dart_tool/`, `generated/`, `vendor/`, `target/` relative directories). Visual feature members may import the public `bull_ui.dart` barrel, never `app_theme.dart` or `bull_ui/src`.
 
 Rules enforced per `(rule, relativePath)`:
 

@@ -62,6 +62,16 @@ void main() {
     return checkUnit(resolved.unit, path);
   }
 
+  test('discovers visual member libraries but not their tests', () {
+    const source = 'features/example/pages/lib/src/page.dart';
+    const testPath = 'features/example/pages/test/page_test.dart';
+    for (final path in [source, testPath]) {
+      final file = File('${fixture.path}/$path')..createSync(recursive: true);
+      addTearDown(file.deleteSync);
+    }
+    expect(productionDartFiles(fixture.path), ['${fixture.path}/$source']);
+  });
+
   test(
     'red-green: aliased and reexported persister construction is rejected',
     () async {

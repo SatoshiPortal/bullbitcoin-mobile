@@ -76,6 +76,16 @@ export 'package:secrets/testing.dart';
     return checkUnit(resolved.unit, policyPath ?? 'lib/$name.dart');
   }
 
+  test('discovers visual member libraries but not their tests', () {
+    const source = 'features/example/pages/lib/src/page.dart';
+    const testPath = 'features/example/pages/test/page_test.dart';
+    for (final path in [source, testPath]) {
+      final file = File('${fixture.path}/$path')..createSync(recursive: true);
+      addTearDown(file.deleteSync);
+    }
+    expect(productionDartFiles(fixture.path), ['${fixture.path}/$source']);
+  });
+
   test(
     'the Bitcoin signer may parse its xprv but never mnemonic words',
     () async {
