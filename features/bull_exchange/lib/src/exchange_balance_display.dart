@@ -9,8 +9,11 @@ extension ExchangeBalanceDisplay on BuildContext {
         (!preferences.isReady || preferences.hideAmounts);
   }
 
-  String formatExchangeBalance(double balance, String currency) =>
-      exchangeBalancesHidden
+  String formatExchangeBalance(
+    double balance,
+    String currency, {
+    bool simpleFormat = true,
+  }) => exchangeBalancesHidden
       ? '**'
-      : FormatAmount.fiat(balance, currency, simpleFormat: true);
+      : FormatAmount.fiat(balance, currency, simpleFormat: simpleFormat);
 }

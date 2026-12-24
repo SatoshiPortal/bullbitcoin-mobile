@@ -1,4 +1,5 @@
 import 'package:bull_exchange/src/limit_orders/widgets/limit_order_full_value_row.dart';
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/limit_orders/domain/entities/limit_order_amount_limits.dart';
@@ -373,9 +374,10 @@ class _LimitAmountViewState extends State<LimitAmountView> {
       onBack: () => widget.onEvent(const LimitBackPressed()),
       header: Text(
         context.loc.limitOrdersAvailableBalance(
-          FormatAmount.fiat(
+          context.formatExchangeBalance(
             state.open.context.balanceOf(market),
             currency.code,
+            simpleFormat: false,
           ),
         ),
         textAlign: TextAlign.center,
