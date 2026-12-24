@@ -262,6 +262,43 @@ void main() {
   }
 
   testWidgets(
+    'plain Bitcoin uses the dust issue and blocks Next until edited',
+    (tester) async {
+      SendState draft(String amount) => state().copyWith(
+        amount: amount,
+        confirmedAmountSat: null,
+        recipientDrafts: [
+          (
+            id: 0,
+            address: 'bc1qfixture',
+            amount: amount,
+            receivesRemainder: false,
+            isValid: true,
+          ),
+        ],
+      );
+      final updates = StreamController<SendState>.broadcast();
+      addTearDown(updates.close);
+      await pump(
+        tester,
+        draft('100').copyWith(failure: const SendAmountBelowDustFailure()),
+        updates: updates.stream,
+      );
+      final next = find.widgetWithText(BullButton, 'NEXT');
+      final message = find.text(
+        'Amount is below the minimum allowed for this transaction.',
+      );
+      expect(find.byType(SendPaymentPage), findsOneWidget);
+      expect(message, findsOneWidget);
+      expect(tester.widget<BullButton>(next).disabled, isTrue);
+      updates.add(draft('546'));
+      await tester.pumpAndSettle();
+      expect(message, findsNothing);
+      expect(tester.widget<BullButton>(next).disabled, isFalse);
+    },
+  );
+
+  testWidgets(
     'direct Liquid uses the new amount page and existing MAX action',
     (tester) async {
       final cubit = await pump(tester, liquidState());

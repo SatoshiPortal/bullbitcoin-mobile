@@ -5,6 +5,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test(
+    'dust has its own localized payment issue, not a balance warning',
+    () async {
+      const dust = SendPaymentIssue.message(SendIssueMessage.amountBelowDust);
+      const balance = SendPaymentIssue.message(
+        SendIssueMessage.insufficientBalance,
+      );
+      for (final locale in BullUiLocalizations.supportedLocales) {
+        final copy = await BullUiLocalizations.delegate.load(locale);
+        final message = dust.localized(copy);
+        expect(message, isNotEmpty, reason: '$locale');
+        expect(message, isNot(balance.localized(copy)), reason: '$locale');
+        if (locale.languageCode == 'en') {
+          expect(
+            message,
+            'Amount is below the minimum allowed for this transaction.',
+          );
+        }
+      }
+    },
+  );
+
   for (final locale in BullUiLocalizations.supportedLocales) {
     for (final theme in AppThemeType.values) {
       testWidgets('$locale $theme renders typed recipient state', (

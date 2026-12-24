@@ -24,12 +24,14 @@ import '../support/regtest_wallet.dart';
 
 /// BIP173's regtest P2WPKH vector, outside the test wallet.
 const _recipient = 'bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080';
+const _smallCoinSat = 400000;
 
 void main() {
   late Directory dir;
   late ForegroundStores stores;
   late BitcoinWalletDescriptor descriptor;
   late SqliteFundingReservations funding;
+  late Outpoint smallCoin;
   final sent = <SignedTransaction>[];
 
   T ok<T>(Result<T, SyncFailure> result) => switch (result) {
@@ -107,13 +109,10 @@ void main() {
               .scriptPubkey()
               .toBytes(),
       ];
+      final tx = fundingTransaction(scripts, [1000000, _smallCoinSat]);
+      smallCoin = (txId: tx.computeTxid().toString(), vout: 1);
       wallet.applyUnconfirmedTxs(
-        unconfirmedTxs: [
-          bdk.UnconfirmedTx(
-            tx: fundingTransaction(scripts, [1000000, 400000]),
-            lastSeen: 1,
-          ),
-        ],
+        unconfirmedTxs: [bdk.UnconfirmedTx(tx: tx, lastSeen: 1)],
       );
     });
   });
@@ -126,6 +125,121 @@ void main() {
 
   Future<WalletRevision> revision() async =>
       ok(await stores.revisions.read(descriptor.key)).stamp;
+
+  test('real BDK reports a 1-sat recipient as below dust', () async {
+    final result = await stores.spend.build(
+      descriptor.key,
+      await revision(),
+      BitcoinSpendRequest(
+        recipients: [SpendRecipient(_recipient, amountSat: 1)],
+        fee: SpendFeeRate(500),
+      ),
+    );
+    expect(
+      result,
+      isA<Err<UnsignedSpend, SyncFailure>>()
+          .having(
+            (error) => error.failure.runtimeType.toString(),
+            'failure type',
+            'SyncOutputBelowDustFailure',
+          )
+          .having(
+            (error) => error.failure.logCode,
+            'code',
+            'output_below_dust',
+          ),
+    );
+  });
+
+  test('real BDK keeps a manually selected input shortfall distinct', () async {
+    final result = await stores.spend.build(
+      descriptor.key,
+      await revision(),
+      BitcoinSpendRequest(
+        recipients: [SpendRecipient(_recipient, amountSat: _smallCoinSat)],
+        fee: SpendAbsoluteFee(1000),
+        selected: [smallCoin],
+        selectedOnly: true,
+      ),
+    );
+    expect(
+      result,
+      isA<Err<UnsignedSpend, SyncFailure>>().having(
+        (error) => error.failure,
+        'failure',
+        isA<SyncInsufficientFundsFailure>(),
+      ),
+    );
+  });
+
+  test(
+    'real BDK absorbs dust change but refuses a dust drain output',
+    () async {
+      const fee = 1000;
+      const amount = _smallCoinSat - fee - 100;
+      final fixed = SpendRecipient(_recipient, amountSat: amount);
+      Future<Result<UnsignedSpend, SyncFailure>> build(
+        List<SpendRecipient> recipients,
+      ) async => stores.spend.build(
+        descriptor.key,
+        await revision(),
+        BitcoinSpendRequest(
+          recipients: recipients,
+          fee: SpendAbsoluteFee(fee),
+          selected: [smallCoin],
+          selectedOnly: true,
+        ),
+      );
+      final withoutChange = ok(await build([fixed]));
+      expect(withoutChange.inputs, [smallCoin]);
+      expect(
+        decodeBitcoinPsbt(withoutChange.encoded).outputs.single.valueSat,
+        amount,
+      );
+
+      expect(
+        await build([fixed, SpendRecipient(_recipient)]),
+        isA<Err<UnsignedSpend, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncInsufficientFundsFailure>(),
+        ),
+      );
+    },
+  );
+
+  test(
+    'a frozen selected input remains protected even with a dust recipient',
+    () async {
+      ok(
+        await stores.freezes.freeze([
+          FrozenOutpoint(smallCoin, origin: 'user'),
+        ]),
+      );
+      final result = await stores.spend.build(
+        descriptor.key,
+        await revision(),
+        BitcoinSpendRequest(
+          recipients: [SpendRecipient(_recipient, amountSat: 1)],
+          fee: SpendFeeRate(500),
+          selected: [smallCoin],
+          selectedOnly: true,
+        ),
+      );
+      expect(
+        result,
+        isA<Err<UnsignedSpend, SyncFailure>>().having(
+          (error) => error.failure,
+          'failure',
+          isA<SyncProtectedInputsFailure>().having(
+            (failure) => failure.frozen,
+            'frozen',
+            {smallCoin},
+          ),
+        ),
+      );
+    },
+  );
 
   test(
     'real BDK funding stays unfinalised and reserved through owner broadcast',
