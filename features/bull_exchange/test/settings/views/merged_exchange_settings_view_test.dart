@@ -7,11 +7,18 @@ import 'package:bull_exchange/src/settings/domain/manage_exchange_access_usecase
 import 'package:bull_exchange/src/settings/domain/usecases/get_account_info_usecase.dart';
 import 'package:bull_exchange/src/settings/presentation/account_info_cubit.dart';
 import 'package:bull_exchange/src/settings/presentation/exchange_access_settings_bloc.dart';
+import 'package:bull_exchange/src/settings/widgets/exchange_account_actions.dart';
 import 'package:bull_exchange/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ExchangeDisableSheet;
+import 'package:bull_ui/pages.dart'
+    show
+        ExchangeAccountDeletionSheet,
+        ExchangeDeleteAccountEntry,
+        ExchangeDisableSheet;
 import 'package:exchange/exchange.dart';
+import 'package:exchange/setup.dart' show ExchangeAccessLifecycle;
+import 'package:exchange/testing.dart' show exchangeForTesting;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +30,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 class _GetInfo extends Mock implements GetAccountInfoUsecase {}
+
+class _DeletionAccess extends Mock implements ExchangeAccessLifecycle {}
 
 const _environment = ExchangeEnvironment.mainnet;
 const _session = ExchangeSession(
@@ -138,6 +147,57 @@ void main() {
   final confirmLogOut = find.descendant(
     of: find.byType(ExchangeDisableSheet),
     matching: logOut,
+  );
+
+  testWidgets(
+    'a website-only deletion confirmation cannot delete a replacement account',
+    (tester) async {
+      final fixture = _AccessFixture(const ExchangeAccessSignedIn(_session));
+      final access = _DeletionAccess();
+      when(() => access.current).thenAnswer((_) => fixture.access);
+      when(() => access.session)
+          .thenAnswer((_) => fixture.access.signedInSession);
+      var sent = 0;
+      final exchange = exchangeForTesting(
+        access: access,
+        chat: (
+          sendMessage: ({required text, attachments}) async {
+            sent++;
+            return const Err(ExchangeChatSendMessageFailure());
+          },
+          getMessages: ({page, pageSize}) => fail('Unexpected support history'),
+          getAttachment: (_) => fail('Unexpected attachment'),
+          getUnreadCount: (_) => fail('Unexpected unread count'),
+          markAllRead: (_) => fail('Unexpected mark read'),
+        ),
+      );
+      await fixture.mount(
+        tester,
+        websiteOnly: true,
+        accountDeletion: ExchangeAccountActions(
+          exchange: () => exchange,
+          failureMessage: (_, _) => 'Request failed',
+        ),
+      );
+      await tester.tap(find.byType(ExchangeDeleteAccountEntry));
+      await tester.pumpAndSettle();
+      fixture.emit(
+        const ExchangeAccessSignedIn(
+          ExchangeSession(
+            environment: _environment,
+            epoch: 2,
+            sessionId: 'replacement',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<ExchangeAccountDeletionSheet>(
+        find.byType(ExchangeAccountDeletionSheet),
+      );
+      await tester.tap(buttonLabeled(sheet.confirmLabel));
+      await tester.pumpAndSettle();
+      expect(sent, 0);
+    },
   );
 
   testWidgets('cancel preserves the account; logout keeps it enabled', (

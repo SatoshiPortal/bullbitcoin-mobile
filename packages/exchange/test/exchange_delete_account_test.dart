@@ -61,7 +61,9 @@ void main() {
     when(() => request.send(text: 'I want to delete my account'))
         .thenAnswer((_) async => const Err(ExchangeChatSendMessageFailure()));
     expect(
-      (await exchange.deleteAccount() as Err).failure,
+      (await exchange.deleteAccount(
+        expectedSession: _testSession,
+      ) as Err).failure,
       isA<ExchangeAccountDeletionRequestFailure>(),
     );
     verifyNever(access.disableAccess);
@@ -71,9 +73,19 @@ void main() {
     when(() => access.current)
         .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
     expect(
-      (await exchange.deleteAccount() as Err).failure,
+      (await exchange.deleteAccount(
+        expectedSession: _testSession,
+      ) as Err).failure,
       isA<ExchangeNotAuthenticatedFailure>(),
     );
+    verifyZeroInteractions(request);
+    verifyNever(access.disableAccess);
+  });
+
+  test('a stale confirmation never requests deletion', () async {
+    epoch++;
+    final result = await exchange.deleteAccount(expectedSession: _testSession);
+    expect((result as Ok).value, ExchangeAccountDeletionOutcome.stale);
     verifyZeroInteractions(request);
     verifyNever(access.disableAccess);
   });
@@ -83,7 +95,9 @@ void main() {
       () => request.send(text: 'I want to delete my account'),
     ).thenAnswer((_) async => const Err(ExchangeUnsupportedNetworkFailure()));
     expect(
-      (await exchange.deleteAccount() as Err).failure,
+      (await exchange.deleteAccount(
+        expectedSession: _testSession,
+      ) as Err).failure,
       isA<ExchangeUnsupportedNetworkFailure>(),
     );
     verifyNever(access.disableAccess);
@@ -95,7 +109,9 @@ void main() {
     when(access.disableAccess)
         .thenAnswer((_) async => const Err(ExchangeSessionClearFailure()));
     expect(
-      (await exchange.deleteAccount() as Err).failure,
+      (await exchange.deleteAccount(
+        expectedSession: _testSession,
+      ) as Err).failure,
       isA<ExchangeSessionClearFailure>(),
     );
   });
@@ -105,7 +121,7 @@ void main() {
         .thenAnswer((_) async => const Ok(null));
     when(access.disableAccess).thenAnswer((_) async => const Ok(null));
     expect(
-      (await exchange.deleteAccount() as Ok).value,
+      (await exchange.deleteAccount(expectedSession: _testSession) as Ok).value,
       ExchangeAccountDeletionOutcome.completed,
     );
   });
@@ -114,10 +130,40 @@ void main() {
     final pending = Completer<Result<void, ExchangeFailure>>();
     when(() => request.send(text: 'I want to delete my account'))
         .thenAnswer((_) => pending.future);
-    final result = exchange.deleteAccount();
+    final result = exchange.deleteAccount(expectedSession: _testSession);
     epoch++;
     pending.complete(const Ok(null));
     expect((await result as Ok).value, ExchangeAccountDeletionOutcome.stale);
     verifyNever(access.disableAccess);
   });
+
+  test(
+    'deletion does not open a transport for a replacement during session read',
+    () async {
+      final reading = Completer<void>();
+      final resume = Completer<void>();
+      final transport = exchangeWithTransportForTesting(
+        access: access,
+        readSession: () async {
+          reading.complete();
+          await resume.future;
+          return Ok((
+            environment: ExchangeEnvironment.mainnet,
+            epoch: epoch,
+            apiKey: null,
+          ));
+        },
+        openClient: (_, _) => fail('Deletion opened the replacement transport'),
+      );
+      final deletion = transport.deleteAccount(expectedSession: _testSession);
+      await reading.future;
+      epoch++;
+      resume.complete();
+      expect(
+        (await deletion as Ok).value,
+        ExchangeAccountDeletionOutcome.stale,
+      );
+      verifyNever(access.disableAccess);
+    },
+  );
 }
