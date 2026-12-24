@@ -22,7 +22,6 @@ class SwapAdvancedOptionsBottomSheet extends StatelessWidget {
           bloc.add(TransferEvent.replaceByFeeChanged(value)),
       onSelectCoins: () {
         bloc.add(const TransferEvent.loadUtxos());
-        context.pop();
         BullBottomSheet.show<void>(
           context: context,
           child: BlocProvider.value(
