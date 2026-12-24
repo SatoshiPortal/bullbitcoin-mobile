@@ -5,8 +5,6 @@ import 'package:path/path.dart' as p;
 import 'package:toml/toml.dart';
 import 'package:yaml/yaml.dart';
 
-import 'workspace_pubspec.dart';
-
 typedef _Manifest = Map<String, Object?>;
 typedef _Member = ({String name, String path, _Manifest manifest});
 typedef _Dependency = ({String name, String scope, Object? spec});
@@ -29,11 +27,11 @@ void main(List<String> args) {
     return;
   }
 
-  final root = readWorkspacePubspec('.');
+  final root = _pubspec('.');
   final members = [
     _member('.', root),
     for (final path in (root['workspace'] as YamlList).cast<String>())
-      _member(path, readWorkspacePubspec(path)),
+      _member(path, _pubspec(path)),
   ]..sort((a, b) => a.name.compareTo(b.name));
 
   final docs = {
@@ -56,6 +54,9 @@ void main(List<String> args) {
 
 _Manifest _map(Object? value) =>
     value == null ? const {} : (value as Map).cast<String, Object?>();
+
+_Manifest _pubspec(String path) =>
+    _map(loadYaml(File(p.posix.join(path, 'pubspec.yaml')).readAsStringSync()));
 
 _Member _member(String path, _Manifest manifest) =>
     (name: manifest['name'] as String, path: path, manifest: manifest);
