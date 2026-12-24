@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/dca/views/dca_review_view.dart'
     show dcaFrequencyLabel;
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
@@ -19,7 +20,7 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The DCA amount (fiat, in a funded balance) and frequency.
 class DcaSetupView extends StatefulWidget {
@@ -120,7 +121,7 @@ class _DcaSetupViewState extends State<DcaSetupView> {
     final error = switch ((editing.problem, shortfall)) {
       (final problem?, _) => problem.toTranslated(context, currency.code),
       (null, final available?) => context.loc.exchangeAmountOverBalance(
-        FormatAmount.fiat(available, currency.code, simpleFormat: true),
+        context.formatExchangeBalance(available, currency.code),
       ),
       _ => null,
     };

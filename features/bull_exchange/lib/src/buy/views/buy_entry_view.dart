@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_amount_text.dart';
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
@@ -32,7 +33,7 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The buy entry: the amount in a funded balance's currency (fiat or the
 /// user's bitcoin unit), the payout wallet or an external address, and the
@@ -147,7 +148,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
       (final problem?, _) => problem.toTranslated(context, currency.code),
       (null, AmountCheckShortfall(:final available)) =>
         context.loc.exchangeAmountOverBalance(
-          FormatAmount.fiat(available, currency.code, simpleFormat: true),
+          context.formatExchangeBalance(available, currency.code),
         ),
       _ => null,
     };
