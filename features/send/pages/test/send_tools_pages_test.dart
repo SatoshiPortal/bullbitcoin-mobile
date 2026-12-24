@@ -16,6 +16,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 
+Widget _wrapSendPage(Widget child) => wrapWithTheme(
+  child,
+  localizationsDelegates: const [SendLocalizations.delegate],
+);
+
 void main() {
   for (final theme in AppThemeType.values) {
     testWidgets('broadcast input actions work in $theme', (tester) async {
@@ -149,7 +154,7 @@ void main() {
           error: review == null ? null : BroadcastSignedTxIssue.failed,
         );
 
-    await tester.pumpWidget(wrapWithTheme(page()));
+    await tester.pumpWidget(_wrapSendPage(page()));
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(
       tester.getSemantics(
@@ -174,7 +179,7 @@ void main() {
     await _expectAccessible(tester);
 
     const review = Text('Transaction review');
-    await tester.pumpWidget(wrapWithTheme(page(review: review)));
+    await tester.pumpWidget(_wrapSendPage(page(review: review)));
     expect(find.bySemanticsLabel('Camera'), findsNothing);
     expect(find.text('Transaction review'), findsOneWidget);
     expect(
@@ -185,7 +190,7 @@ void main() {
     );
     _expectEnabled(tester, 'Broadcast', false);
     await tester.pumpWidget(
-      wrapWithTheme(page(review: review, broadcast: () {})),
+      _wrapSendPage(page(review: review, broadcast: () {})),
     );
     _expectEnabled(tester, 'Broadcast', true);
     await _expectAccessible(tester);
@@ -198,7 +203,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     var backs = 0;
     await tester.pumpWidget(
-      wrapWithTheme(
+      _wrapSendPage(
         BroadcastScanNfcPage(
           onBack: () => backs++,
           scanner: const Center(child: Text('Waiting for an NFC tag')),
@@ -222,7 +227,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     var closes = 0;
     await tester.pumpWidget(
-      wrapWithTheme(
+      _wrapSendPage(
         BroadcastScanQrPage(
           scanner: const Center(child: Text('Camera preview')),
           onClose: () => closes++,
@@ -290,7 +295,7 @@ void main() {
         );
 
     await tester.pumpWidget(
-      wrapWithTheme(page(ConsolidationPageStatus.review)),
+      _wrapSendPage(page(ConsolidationPageStatus.review)),
     );
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Outputs'), findsOneWidget);
@@ -303,7 +308,7 @@ void main() {
     expect(tester.widget<BullButton>(submit).disabled, isTrue);
 
     await tester.pumpWidget(
-      wrapWithTheme(
+      _wrapSendPage(
         page(ConsolidationPageStatus.review, submit: () => submits++),
       ),
     );
@@ -313,13 +318,13 @@ void main() {
     await _expectAccessible(tester);
 
     await tester.pumpWidget(
-      wrapWithTheme(page(ConsolidationPageStatus.broadcasting)),
+      _wrapSendPage(page(ConsolidationPageStatus.broadcasting)),
     );
     expect(find.text('Consolidating…'), findsOneWidget);
     expect(submit, findsNothing);
 
     await tester.pumpWidget(
-      wrapWithTheme(page(ConsolidationPageStatus.success)),
+      _wrapSendPage(page(ConsolidationPageStatus.success)),
     );
     expect(find.text('Consolidation started'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Done'));
@@ -355,7 +360,7 @@ void main() {
           onBroadcast: broadcast,
         );
 
-    await tester.pumpWidget(wrapWithTheme(page(selected: false)));
+    await tester.pumpWidget(_wrapSendPage(page(selected: false)));
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
     expect(find.text('Custom fee'), findsOneWidget);
@@ -369,7 +374,7 @@ void main() {
     await tester.tap(find.text('Fastest'));
     expect(fastest, 1);
     await tester.pumpWidget(
-      wrapWithTheme(page(selected: true, broadcast: () {})),
+      _wrapSendPage(page(selected: true, broadcast: () {})),
     );
     _expectEnabled(tester, 'Broadcast', true);
     final tile = find.bySemanticsLabel(RegExp('Fastest'));

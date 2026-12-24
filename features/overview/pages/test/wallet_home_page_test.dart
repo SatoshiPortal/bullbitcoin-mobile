@@ -382,7 +382,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.dark),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          OverviewLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         home: BullAmountScope(
           snapshot: const BullAmountSnapshot(
             unit: BitcoinUnit.sats,

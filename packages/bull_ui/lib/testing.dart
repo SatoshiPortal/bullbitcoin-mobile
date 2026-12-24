@@ -81,8 +81,12 @@ final testBullExtensions = bullUiExtensions(
   typography: testBullTypography,
 );
 
-/// Wraps [child] in a `MaterialApp` carrying [testBullExtensions].
-Widget wrapWithTheme(Widget child) {
+/// Wraps [child] in a `MaterialApp` carrying [testBullExtensions] and any
+/// feature-owned [localizationsDelegates] the child needs.
+Widget wrapWithTheme(
+  Widget child, {
+  List<LocalizationsDelegate<dynamic>> localizationsDelegates = const [],
+}) {
   return MaterialApp(
     theme: ThemeData(
       textSelectionTheme: TextSelectionThemeData(
@@ -120,7 +124,9 @@ Widget wrapWithTheme(Widget child) {
       extensions: testBullExtensions,
       textTheme: testBullTypography.toTextTheme(),
     ),
-    localizationsDelegates: bullUiLocalizationsDelegates,
+    localizationsDelegates: localizationsDelegates.isEmpty
+        ? bullUiLocalizationsDelegates
+        : [...localizationsDelegates, ...bullUiLocalizationsDelegates],
     supportedLocales: BullUiLocalizations.supportedLocales,
     home: Scaffold(body: child),
   );

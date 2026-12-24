@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
 import 'package:overview_pages/overview_pages.dart'
-    show HomeWarningDestination, WalletHomePage;
+    show HomeWarningDestination, OverviewLocalizations, WalletHomePage;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 
 import '../../support/overview_home_harness.dart';
@@ -82,7 +82,10 @@ Future<GoRouter> pumpHome(
       providers: [BitcoinPriceFixture.prices()],
       child: MaterialApp.router(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          OverviewLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         routerConfig: router,
       ),
     ),

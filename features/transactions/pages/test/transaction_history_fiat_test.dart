@@ -72,7 +72,10 @@ void main() {
     );
     return MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
-      localizationsDelegates: const [bullUiLocalizationsDelegate],
+      localizationsDelegates: const [
+        TransactionsLocalizations.delegate,
+        bullUiLocalizationsDelegate,
+      ],
       home: Scaffold(body: wrap == null ? row : wrap(row)),
     );
   }

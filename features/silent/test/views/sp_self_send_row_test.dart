@@ -27,7 +27,11 @@ void main() {
     Future<void> pump({required bool hidden}) => tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          SilentLocalizations.delegate,
+          TransactionsLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         home: Scaffold(
           body: BullAmountScope(
             snapshot: BullAmountSnapshot(
