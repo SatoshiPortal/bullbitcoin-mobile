@@ -6,8 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('every locale spells the product RecoverBull', () {
     final offenders = <String>[];
-    for (final file in Directory('lib/l10n').listSync().whereType<File>()) {
-      if (!file.path.endsWith('.arb')) continue;
+    final catalogues = Directory('lib/l10n')
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.arb'));
+    expect(catalogues, isNotEmpty);
+    for (final file in catalogues) {
       final arb = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       for (final MapEntry(:key, :value) in arb.entries) {
         // The recoverbull.com domain keeps its own spelling.
