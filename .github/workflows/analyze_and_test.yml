@@ -338,6 +338,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
+      - name: Workspace dependencies must be acyclic
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make workspace-cycles-check
+
       - name: bull_ui import boundary and UI consistency ratchet
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
