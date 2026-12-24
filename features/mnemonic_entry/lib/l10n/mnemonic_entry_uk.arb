@@ -1,5 +1,7 @@
 {
   "@@locale": "uk",
+  "mnemonicCloseKeyboard": "Закрити клавіатуру",
+  "mnemonicCloseKeyboardMenu": "Закрити меню клавіатури",
   "passphraseLabel": "Проксимус",
   "optionalPassphraseHint": "Додатковий Пасфрас",
   "recipientsInfoLabel": "Мітка",

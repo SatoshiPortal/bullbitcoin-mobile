@@ -1,5 +1,7 @@
 {
   "@@locale": "pt",
+  "mnemonicCloseKeyboard": "Fechar teclado",
+  "mnemonicCloseKeyboardMenu": "Fechar o menu do teclado",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "Passphrase opcional",
   "recipientsInfoLabel": "Etiqueta",

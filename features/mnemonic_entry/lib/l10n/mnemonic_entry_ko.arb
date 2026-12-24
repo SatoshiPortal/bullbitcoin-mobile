@@ -1,5 +1,7 @@
 {
   "@@locale": "ko",
+  "mnemonicCloseKeyboard": "키보드 닫기",
+  "mnemonicCloseKeyboardMenu": "키보드 메뉴 닫기",
   "passphraseLabel": "패스phrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

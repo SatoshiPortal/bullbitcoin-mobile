@@ -1,5 +1,7 @@
 {
   "@@locale": "th",
+  "mnemonicCloseKeyboard": "ปิดแป้นพิมพ์",
+  "mnemonicCloseKeyboardMenu": "ปิดเมนูแป้นพิมพ์",
   "optionalPassphraseHint": "เลือกข้อความ",
   "@optionalPassphraseHint": {
     "description": "Placeholder hint for passphrase field"
