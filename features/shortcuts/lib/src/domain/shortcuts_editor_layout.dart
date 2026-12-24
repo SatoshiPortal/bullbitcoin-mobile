@@ -56,6 +56,12 @@ final class ShortcutsEditorLayout {
       nextHome,
       fillBeforeTrailingPins: true,
     );
+    final savedMore = _replaceAvailable(_selection.more, nextMore);
+    // Only an explicit promotion claims a slot ahead of dormant pins.
+    // Other edits keep dormant pins in their existing partitions.
+    if (action == null || home.contains(action) || !nextHome.contains(action)) {
+      return ShortcutSelection(pins, more: savedMore);
+    }
     final savedHome = <Shortcut>[];
     final dormantOverflow = <Shortcut>[];
     var freeSlots = ShortcutsLayout.maximumHomeActions - nextHome.length;
@@ -72,10 +78,7 @@ final class ShortcutsEditorLayout {
     }
     return ShortcutSelection(
       savedHome,
-      more: [
-        ..._replaceAvailable(_selection.more, nextMore),
-        ...dormantOverflow,
-      ],
+      more: [...savedMore, ...dormantOverflow],
     );
   }
 
