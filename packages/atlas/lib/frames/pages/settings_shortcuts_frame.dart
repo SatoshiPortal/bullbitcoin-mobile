@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
+import 'package:settings_pages/settings_pages.dart' show showShortcutsRestored;
 
 import 'package:shortcuts_pages/shortcuts_pages.dart'
     show
@@ -76,11 +77,11 @@ class _SettingsShortcutsFixtureState extends State<SettingsShortcutsFixture> {
       home = _defaults;
       more = _moreOrder.where((item) => !home.contains(item)).toList();
     });
-    BullSnackBar.showOnOverlay(
+    showShortcutsRestored(
       overlay,
       message: 'Default actions restored.',
-      actionLabel: 'Undo',
-      onAction: () {
+      undoLabel: 'Undo',
+      onUndo: () {
         if (!mounted || _revision != revision) return;
         setState(() {
           home = previousHome;

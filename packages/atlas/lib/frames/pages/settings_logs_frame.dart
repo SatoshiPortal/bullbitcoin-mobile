@@ -18,6 +18,7 @@ import 'package:logs_pages/logs_pages.dart'
         LogsShareContent,
         logsSearchDebounceDuration,
         showLogsSettingsSheet;
+import 'package:settings_pages/settings_pages.dart' show showSettingsFeedback;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart'
@@ -143,7 +144,7 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
           onDelete: () {
             Navigator.pop(context);
             updatePage(rows.clear);
-            BullSnackBar.show(context, message: 'Logs deleted');
+            showSettingsFeedback(context, message: 'Logs deleted');
           },
           onCancel: () => Navigator.pop(context),
         ),

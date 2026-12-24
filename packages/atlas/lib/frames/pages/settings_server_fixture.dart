@@ -1,5 +1,4 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullConfirmDialog, BullRefreshIndicatorState;
+import 'package:bull_ui/bull_ui.dart' show BullRefreshIndicatorState;
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
@@ -30,6 +29,7 @@ import 'package:network_pages/network_pages.dart'
         showNetworkServerSheet,
         showTorSettingsSheet,
         updateElectrumEncryption;
+import 'package:settings_pages/settings_pages.dart' show confirmSettingsChange;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -277,7 +277,7 @@ class _SettingsServerFixtureState extends State<SettingsServerFixture> {
         _customForChain.firstWhere((server) => server.host == host).enableSsl
         ? 'ssl'
         : 'tcp';
-    final confirmed = await BullConfirmDialog.show(
+    final confirmed = await confirmSettingsChange(
       context,
       title: electrum ? 'Delete Custom Server' : 'Delete Custom Server?',
       message: electrum
