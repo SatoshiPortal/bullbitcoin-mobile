@@ -12,7 +12,7 @@ Bull Bitcoin Mobile: self-custodial Bitcoin + Liquid + Lightning wallet. Flutter
 
 ## Toolchain — non-negotiable
 
-- **Always `fvm flutter` / `fvm dart`.** Never bare `flutter`/`dart`. The pinned SDK lives in [`.fvmrc`](.fvmrc); using a global SDK silently breaks builds.
+- **Always `fvm flutter` / `fvm dart`.** Never bare `flutter`/`dart` locally. The pinned SDK lives in [`.fvmrc`](.fvmrc); using a global SDK silently breaks builds. Dedicated standalone CI jobs without Flutter explicitly pin the repository's exact Dart SDK version.
 - **Use the makefile.** Don't reinvent commands:
   - `make deps` — `fvm flutter pub get --enforce-lockfile`
   - `make analyze` — `fvm flutter analyze --fatal-warnings --fatal-infos` (matches CI; same check the pre-commit hook runs)
@@ -132,7 +132,7 @@ Codified from a sweep of the actual codebase. ARCHITECTURE.md is silent on most 
 | Repository (default concrete) | `<noun>_repository.dart` **or** `<tech>_<noun>_repository.dart`, in `data/` | `pricer_repository.dart` |
 | Repository interface (when earned) | `<noun>_repository.dart` in `domain/repositories/` | `attachment_picker_repository.dart` |
 | Repository impl (when implementing interface) | `<noun>_repository_impl.dart` **or** `<tech>_<noun>_repository.dart`, in `data/` | `attachment_picker_repository_impl.dart`, `drift_electrum_server_repository.dart` |
-| Datasource | `<noun>_datasource.dart` **or** `<tech>_<noun>_datasource.dart`, in `data/datasources/` | `electrum_remote_datasource.dart`, `fss_datasource.dart` |
+| Datasource | `<noun>_datasource.dart` **or** `<tech>_<noun>_datasource.dart`, in `data/datasources/` | `electrum_remote_datasource.dart`, `btc_map_api_datasource.dart` |
 | Entity / value object | `<noun>.dart` | `wallet_utxo.dart`, `auto_swap.dart` |
 | Model (wire/persistence) | `<noun>_model.dart` in `data/models/` | `electrum_server_model.dart` |
 | Mapper | `<noun>_mapper.dart` in `data/mappers/` | `wallet_utxo_mapper.dart` |
@@ -177,7 +177,7 @@ The shared design-system package [`bull_ui`](packages/bull_ui/README.md) owns re
 A runtime feature is `features/<dir>/`; its visual member is `features/<dir>/pages/`. Name the latter `<dir without a leading bull_>_pages` (`features/bull_exchange/pages` is `exchange_pages`). Declare `resolution: workspace` and list it in root `workspace:`. Its only public library is `package:<owner>_pages/<owner>_pages.dart`; put other Dart files under `lib/src/` or `lib/generated/`. The shell and runtime features may consume this barrel. Production packages must not depend on or import pages members, even in tests.
 
 1. **Search `packages/bull_ui` first.** Reuse an existing component. Add a variant when the same component needs another supported presentation.
-2. **Put genuinely shared UI in `bull_ui`.** Generic components continue to accept localized labels from their callers. Shared pages localize their own copy and accept raw presentation data. Keep feature services, business state and navigation with the caller.
+2. **Put reusable `Bull*` components and generic kit copy in `bull_ui`.** Generic components accept localized labels from their callers. Feature screens (`*Page`) and their feature-specific copy live in `features/<dir>/pages/`. Keep feature services, business state and navigation with the caller.
 3. **Put feature-specific widgets in the owning feature's `lib/src/`** (flat or in its `widgets/` folder, per rule #14). Publish a component through `public/` only when another feature needs it.
 4. **Localize user-facing copy.** Use the owner's catalogue in `features/<dir>/pages/` for feature vocabulary, or pass resolved copy from the feature's `*View`. Use `bull_ui` localizations only for generic kit copy. The app view uses `context.loc.<key>` for its localized copy and labels supplied to generic components. Manage app keys with [`tools/arb.dart`](tools/README.md) and run `make translations`. German (`*_de.arb`) addresses the user with the informal "du" (lowercase `du`/`dein`/`dir`/`dich`, imperatives such as "Gib … ein"), never the formal "Sie": write new and updated German strings that way and keep existing ones informal.
 5. **Use theme tokens for color, spacing and typography.** See rule #10 and the design-system documentation.
