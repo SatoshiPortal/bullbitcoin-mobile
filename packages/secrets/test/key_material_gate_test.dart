@@ -961,6 +961,37 @@ topics:
     expect(() => productionDartFiles(root.path), throwsFormatException);
   });
 
+  test('production discovery ignores build only below the repository root', () {
+    final root = Directory('${fixture.path}/build/repo');
+    final source = File('${root.path}/lib/app.dart')
+      ..createSync(recursive: true);
+    File('${root.path}/lib/build/output.dart').createSync(recursive: true);
+    expect(productionDartFiles(root.path), [source.path]);
+  });
+
+  test('discovery rejects a workspace member outside the repository', () {
+    final root = Directory('${fixture.path}/escaping_workspace')..createSync();
+    File('${root.path}/pubspec.yaml')
+        .writeAsStringSync('workspace:\n  - ../outside\n');
+    expect(() => productionDartFiles(root.path), throwsFormatException);
+  });
+
+  test('discovery requires a nonempty top-level workspace list', () {
+    final root = Directory('${fixture.path}/missing_workspace')..createSync();
+    for (final manifest in [
+      'melos:\n  useRootAsPackage: true\n',
+      'melos:\n  workspace:\n    - tools/nested/member\n',
+      'workspace:\nmelos:\n  useRootAsPackage: true\n',
+    ]) {
+      File('${root.path}/pubspec.yaml').writeAsStringSync(manifest);
+      expect(
+        () => productionDartFiles(root.path),
+        throwsFormatException,
+        reason: manifest,
+      );
+    }
+  });
+
   test('seed-based Liquid and swap entry points are checked', () async {
     final violations = await inspect('seed_entry_points', '''
 import 'package:rust_bindings/boltz.dart' as boltz;

@@ -137,14 +137,22 @@ Future<ResolvedUnitResult?> _resolveUnit(
 Iterable<String> _workspacePaths(File pubspec) sync* {
   if (!pubspec.existsSync()) return;
   final header = RegExp(r'''^(?:workspace|'workspace'|"workspace")[ \t]*:''');
+  final melosRoot = RegExp(
+    r'''^(?:useRootAsPackage|'useRootAsPackage'|"useRootAsPackage")[ \t]*:''',
+  );
   final topLevelKey = RegExp(r'^(?!-\s)\S[^:]*:');
   final entry = RegExp(
     r'''^\s*-\s+(?:"([\w./-]+)"|'([\w./-]+)'|([\w./-]+))$''',
   );
   var inWorkspace = false;
+  var expectsWorkspace = false;
+  var hasMember = false;
   for (final source in pubspec.readAsLinesSync()) {
     final line = source.replaceFirst(RegExp(r'(?:^|\s)#.*$'), '').trimRight();
     if (line.isEmpty) continue;
+    final key = line.trimLeft();
+    expectsWorkspace |= header.hasMatch(key) || melosRoot.hasMatch(key);
+    if (inWorkspace && topLevelKey.hasMatch(line)) inWorkspace = false;
     if (!inWorkspace) {
       final match = header.firstMatch(line);
       if (match == null) continue;
@@ -153,14 +161,20 @@ Iterable<String> _workspacePaths(File pubspec) sync* {
       }
       inWorkspace = true;
     } else {
-      if (topLevelKey.hasMatch(line)) return;
       final match = entry.firstMatch(line);
       final member = match?.group(1) ?? match?.group(2) ?? match?.group(3);
       if (member == null) {
         throw FormatException('Expected a workspace member path', source);
       }
+      hasMember = true;
       yield member;
     }
+  }
+  if (expectsWorkspace && !hasMember) {
+    throw FormatException(
+      'Expected a nonempty top-level workspace list',
+      pubspec.path,
+    );
   }
 }
 
@@ -168,8 +182,10 @@ List<String> productionDartFiles(String root) {
   final roots = <Directory>[Directory('$root/lib')];
   for (final member in _workspacePaths(File('$root/pubspec.yaml'))) {
     final directory = p.normalize(p.join(root, member));
-    if (p.isWithin(root, directory) &&
-        directory != p.join(root, 'packages', 'secrets')) {
+    if (!p.isWithin(root, directory)) {
+      throw FormatException('Workspace member escapes repository root', member);
+    }
+    if (directory != p.join(root, 'packages', 'secrets')) {
       roots.add(Directory(p.join(directory, 'lib')));
     }
   }
@@ -206,8 +222,8 @@ List<String> productionDartFiles(String root) {
               !_isGeneratedBridge(root, file) &&
               !RegExp(r'\.(g|freezed|gr|config|mocks|steps|drift)\.dart$')
                   .hasMatch(file.path) &&
-              !file.path
-                  .split(Platform.pathSeparator)
+              !p
+                  .split(p.relative(file.path, from: root))
                   .any(
                     (part) => ['generated', 'vendor', 'build'].contains(part),
                   ))
