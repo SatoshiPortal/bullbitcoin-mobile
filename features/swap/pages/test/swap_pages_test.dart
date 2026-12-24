@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:primitives/primitives.dart'
-    show BitcoinUnit, ConvertAmount, FormatAmount;
+    show BitcoinUnit, ConvertAmount, FormatAmount, Sats;
 import 'package:swap_pages/swap_pages.dart';
 
 final _delegates = [
@@ -952,6 +952,90 @@ void main() {
   });
 
   group('SwapAmountField', () {
+    testWidgets(
+      'keeps a rejected fiat edit until the supplied amount changes',
+      (tester) async {
+        final entries = <BullAmountInputValue>[];
+        final limit = Sats.maxBitcoinSupply;
+        final quote = (
+          code: 'USD',
+          decimals: 2,
+          price: 1.0,
+          priceAt: DateTime(2026),
+        );
+        Widget page(
+          String inputText, {
+          bool rejected = false,
+          bool max = false,
+        }) => _app(
+          BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+              startInFiat: true,
+              defaultCurrencyCode: 'USD',
+            ),
+            writeUnit: (_) async => true,
+            child: Builder(
+              builder: (context) => SwapPage(
+                transferMode: (value: false, onChanged: null),
+                wallets: const SizedBox.shrink(),
+                amount: SwapAmountField(
+                  canonicalUnit: BitcoinUnit.sats,
+                  inputText: inputText,
+                  readOnly: false,
+                  defaultCurrencyCode: 'USD',
+                  isLiquid: false,
+                  isMax: max,
+                  maxLoading: false,
+                  maxAmountSat: BigInt.from(400000000),
+                  currencies: [quote],
+                  onEntryChanged: entries.add,
+                ),
+                balance: const SizedBox.shrink(),
+                error: rejected
+                    ? SwapFormErrorContent(
+                        message: SwapLocalizations.of(context)
+                            .swapErrorAmountAboveMaximum('$limit'),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(page('100000000'));
+        await tester.pump();
+        final field = find.byType(EditableText);
+        String text() => tester.widget<EditableText>(field).controller.text;
+        expect(text(), '1.00');
+
+        const overSupply = '21000001';
+        await tester.enterText(field, overSupply);
+        await tester.pump();
+        final edit = entries.lastWhere((entry) => entry.isEdit);
+        expect(edit.currencyCode, 'USD');
+        expect(edit.sats, greaterThan(limit));
+
+        // A rejection changes only the error, not the bloc's canonical amount.
+        await tester.pumpWidget(page('100000000', rejected: true));
+        final copy = SwapLocalizations.of(tester.element(field));
+        expect(
+          find.text(copy.swapErrorAmountAboveMaximum('$limit')),
+          findsOneWidget,
+        );
+        expect(text(), overSupply);
+        await tester.enterText(field, '21000000');
+        expect(entries.lastWhere((entry) => entry.isEdit).sats, limit);
+
+        await tester.pumpWidget(page('200000000'));
+        expect(text(), '2.00');
+        await tester.pumpWidget(page('400000000', max: true));
+        expect(text(), '400000000');
+      },
+    );
+
     Future<void> pump(
       WidgetTester tester,
       String inputText,
