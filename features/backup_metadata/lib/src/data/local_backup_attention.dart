@@ -4,7 +4,8 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
 
-import '../../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
+
 import '../domain/ports/backup_attention_port.dart';
 import '../domain/ports/backup_secrets_port.dart';
 

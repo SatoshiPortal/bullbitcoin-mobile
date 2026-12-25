@@ -1,13 +1,17 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveAdvancedSettingsSheet,
+        ReceiveLocalizations,
+        ReceiveNewAddressTile,
+        ReceivePayjoinTile;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:label_editor/label_editor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
 import 'package:receive/receive.dart';
-import 'package:receive/setup.dart' show ReceiveLocalizations;
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/widgets/receive_advanced_settings.dart';
 

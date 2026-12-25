@@ -1,5 +1,7 @@
 {
   "@@locale": "ar",
+  "mnemonicCloseKeyboard": "إغلاق لوحة المفاتيح",
+  "mnemonicCloseKeyboardMenu": "إغلاق قائمة لوحة المفاتيح",
   "passphraseLabel": "جواز السفر",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

@@ -1,5 +1,7 @@
 {
   "@@locale": "it",
+  "mnemonicCloseKeyboard": "Chiudi la tastiera",
+  "mnemonicCloseKeyboardMenu": "Chiudi il menu della tastiera",
   "mnemonicWordCountLabel": "Parole",
   "passphraseOptionOnSubtitle": "Inserita qui sotto, mai mostrata",
   "passphraseOptionOffSubtitle": "Parola aggiuntiva facoltativa (BIP39)",

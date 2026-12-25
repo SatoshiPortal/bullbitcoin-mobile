@@ -14,7 +14,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSpacing;
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart' show RegtestProfile;
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 
 /// The welcome logo, whose seven taps toggle the superuser mode.
 ///

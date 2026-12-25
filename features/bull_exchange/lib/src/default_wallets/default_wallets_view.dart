@@ -1,5 +1,5 @@
-import 'package:bull_ui/pages.dart';
-import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDefaultWalletsPage;
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/default_wallets/default_wallets_editor.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,6 @@ class DefaultWalletsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExchangeDefaultWalletsPage(
-      title: context.loc.exchangeBitcoinWalletsTitle,
       onBack: () => context.pop(),
       editor: DefaultWalletsEditor(
         exchange: exchange,

@@ -1,0 +1,494 @@
+{
+  "@@locale": "ar",
+  "recoverbullGoogleDriveNoBackupsFound": "لم يتم العثور على أي دعم",
+  "@recoverbullGoogleDriveNoBackupsFound": {
+    "description": "Message displayed when no backups are found in Google Drive"
+  },
+  "recoverbullGoogleDriveScreenTitle": "Google Drive Vaults",
+  "@recoverbullGoogleDriveScreenTitle": {
+    "description": "Screen title for Google Drive vaults management"
+  },
+  "recoverbullVaultKeyInput": "مفتاح القبو",
+  "@recoverbullVaultKeyInput": {
+    "description": "Input field label for vault key entry"
+  },
+  "recoverbullSwitchToPassword": "اختر كلمة السر بدلاً من ذلك",
+  "@recoverbullSwitchToPassword": {
+    "description": "Button text to switch from PIN to password input"
+  },
+  "recoverbullLongestStep": "هذه أطول خطوة. قد يستغرق التشغيل الأول أكثر من دقيقة.",
+  "recoverbullVaultImportedSuccess": "تم استيراد قبوك بنجاح",
+  "@recoverbullVaultImportedSuccess": {
+    "description": "Success message after vault import"
+  },
+  "recoverbullPasswordTooShort": "كلمة السر يجب أن تكون على الأقل 6 شخصيات طويلة",
+  "@recoverbullPasswordTooShort": {
+    "description": "Validation error for passwords under minimum length"
+  },
+  "recoverbullSecureBackup": "أمن دعمك",
+  "@recoverbullSecureBackup": {
+    "description": "Screen title for backup security setup"
+  },
+  "backupWalletHowToDecideVaultCloudRecommendationText": "تُريدُ التَأْكيد أنت لا تَفْقدُ الوصول إلى ملفِ قبوِكَ حتى إذا تَفْقدُ أجهزةَكَ.",
+  "@backupWalletHowToDecideVaultCloudRecommendationText": {
+    "description": "Recommendation text for when to use cloud storage"
+  },
+  "recoverbullPassword": "كلمة السر",
+  "@recoverbullPassword": {
+    "description": "Label for password input type"
+  },
+  "recoverbullReenterRequired": "أعيدي إدخال {inputType}",
+  "@recoverbullReenterRequired": {
+    "description": "Label for confirmation input field",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWalletHowToDecideVaultCustomRecommendationText": "أنت واثق أنك لن تخسر ملف الخزنة وسيبقى متاحاً إذا فقدت هاتفك.",
+  "@backupWalletHowToDecideVaultCustomRecommendationText": {
+    "description": "Recommendation text for when to use custom location"
+  },
+  "recoverbullSelectGoogleDrive": "Google Drive",
+  "@recoverbullSelectGoogleDrive": {
+    "description": "Name label for Google Drive backup provider option"
+  },
+  "recoverbullEnterInput": "أدخلي {inputType}",
+  "@recoverbullEnterInput": {
+    "description": "Input field label prompting for PIN or password",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSettingsUrlRequired": "الرابط مطلوب",
+  "recoverbullServerUsingCustom": "استخدام خادم مخصص",
+  "recoverbullSettingsKeyServerUrl": "URL خادم المفاتيح",
+  "recoverbullKeyServer": "موظف رئيسي ",
+  "@recoverbullKeyServer": {
+    "description": "Label for key server connection status"
+  },
+  "recoverbullGoogleDriveDeleteVaultTitle": "الخزنة",
+  "@recoverbullGoogleDriveDeleteVaultTitle": {
+    "description": "Title for delete vault confirmation dialog"
+  },
+  "recoverbullGoogleDriveCancelButton": "إلغاء",
+  "@recoverbullGoogleDriveCancelButton": {
+    "description": "Cancel button text for delete confirmation dialog"
+  },
+  "recoverbullSelectCustomLocationProvider": "الموقع العرفي",
+  "@recoverbullSelectCustomLocationProvider": {
+    "description": "Name label for custom location backup provider option"
+  },
+  "recoverbullFailed": "فشل",
+  "@recoverbullFailed": {
+    "description": "Status label indicating operation failure"
+  },
+  "recoverbullConnectionFailed": "فشل",
+  "@recoverbullConnectionFailed": {
+    "description": "Status label indicating connection failure"
+  },
+  "backupWalletHowToDecideVaultCustomRecommendation": "الموقع العرفي: ",
+  "@backupWalletHowToDecideVaultCustomRecommendation": {
+    "description": "Bold label for custom location recommendation"
+  },
+  "recoverbullSwitchToPIN": "إختر بن بدلاً من ذلك",
+  "@recoverbullSwitchToPIN": {
+    "description": "Button text to switch from password to PIN input"
+  },
+  "recoverbullPleaseWait": "من فضلك انتظر بينما نقيم علاقة آمنة.",
+  "@recoverbullPleaseWait": {
+    "description": "Message shown during connection establishment"
+  },
+  "recoverbullPhaseNetworkInfo": "جارٍ جلب معلومات الشبكة",
+  "recoverbullReenterConfirm": "يرجى العودة إلى {inputType} تأكيد.",
+  "@recoverbullReenterConfirm": {
+    "description": "Instruction to re-enter PIN or password for confirmation",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullPasswordMismatch": "كلمات السر لا تتطابق",
+  "@recoverbullPasswordMismatch": {
+    "description": "Validation error when passwords don't match"
+  },
+  "recoverbullErrorDecryptFailed": "فشل في فك شفرة السرداب",
+  "@recoverbullErrorDecryptFailed": {
+    "description": "Error message when vault decryption fails"
+  },
+  "recoverbullTestSuccessDescription": "أنت قادر على استعادة الدخول إلى محفظة بيتكوين المفقودة",
+  "@recoverbullTestSuccessDescription": {
+    "description": "Description shown after successful recovery test"
+  },
+  "recoverbullPasswordRequired": "كلمة السر مطلوبة",
+  "@recoverbullPasswordRequired": {
+    "description": "Validation error when password field is empty"
+  },
+  "recoverbullEnterToView": "من فضلك أدخل {inputType} لعرض مفتاح الخزنة الخاص بك.",
+  "@recoverbullEnterToView": {
+    "description": "Instruction to enter PIN or password to view vault key",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSelectQuickAndEasy": "بسرعة",
+  "@recoverbullSelectQuickAndEasy": {
+    "description": "Description tag for Google Drive and iCloud provider options"
+  },
+  "recoverbullTorClockSkewed": "ساعة جهازك غير مضبوطة، لذا لا يستطيع Tor التحقق من شهادات المُرحِّلات. تحقق من إعدادات التاريخ والوقت.",
+  "recoverbullGoogleDriveDeleteConfirmation": "هل أنت متأكد من أنك تريد حذف هذه الخزنة الاحتياطية؟ هذا العمل لا يمكن أن يزول.",
+  "@recoverbullGoogleDriveDeleteConfirmation": {
+    "description": "Confirmation message for deleting a vault backup"
+  },
+  "recoverbullSelectVaultProvider": "مُدَوِّر قبو مختار",
+  "@recoverbullSelectVaultProvider": {
+    "description": "Screen title for vault provider selection"
+  },
+  "recoverbullContinue": "استمر",
+  "@recoverbullContinue": {
+    "description": "Button text to proceed to next step"
+  },
+  "recoverbullSettingsSave": "حفظ",
+  "recoverbullEnterToTest": "الرجاء الدخول إلى {inputType} لاختبار خزانتك.",
+  "@recoverbullEnterToTest": {
+    "description": "Instruction to enter PIN or password to test vault recovery",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWalletHowToDecideVaultCloudSecurity": "متعهدي تخزين السحاب مثل (جوجل) أو (آبل) لن يتمكنوا من الوصول إلى (بيتكوين) الخاص بك لأن كلمة سر التشفير قوية جداً لا يمكنهم الوصول إلا إلى بيتكوين الخاص بك في حالة غير مرجحة أنهم يتواطؤون مع الخادم الرئيسي (الخدمة الإلكترونية التي تخزن كلمة سر التشفير الخاصة بك). إذا تم إختراق الخادم الرئيسي في أي وقت من أي وقت مضى، يمكن أن يكون بيتكوين الخاص بك في خطر مع جوجل أو سحابة آبل.",
+  "@backupWalletHowToDecideVaultCloudSecurity": {
+    "description": "Explanation of cloud storage security in vault location decision help modal"
+  },
+  "recoverbullTorCantStart": "تعذّر على Tor الاتصال الآن. أعد المحاولة.",
+  "recoverbullSettingsUrlMustBeOnion": "يجب أن ينتهي الرابط بـ .onion",
+  "recoverbullServerConfirmTitle": "خادم استرداد الخزنة",
+  "recoverbullTestCompletedTitle": "اكتمل الاختبار بنجاح!",
+  "@recoverbullTestCompletedTitle": {
+    "description": "Success title after completing backup test"
+  },
+  "recoverbullSettingsEdit": "تعديل",
+  "recoverbullPIN": "PIN",
+  "@recoverbullPIN": {
+    "description": "Label for PIN input type"
+  },
+  "recoverbullSettingsUrlInvalid": "الرابط غير صالح",
+  "recoverbullCheckingConnection": "وصلة التحقق لـ (ريفري بول)",
+  "@recoverbullCheckingConnection": {
+    "description": "Screen title while checking connection status"
+  },
+  "recoverbullErrorInvalidCredentials": "كلمة سر خاطئة لهذا الملف الاحتياطي",
+  "@recoverbullErrorInvalidCredentials": {
+    "description": "Error message when wrong password is entered for vault"
+  },
+  "recoverbullGoBackEdit": "■ العودة والتحرير",
+  "@recoverbullGoBackEdit": {
+    "description": "Button text to return to previous screen for editing"
+  },
+  "recoverbullGoogleDriveExportButton": "الصادرات",
+  "@recoverbullGoogleDriveExportButton": {
+    "description": "Export button text for vault backup"
+  },
+  "recoverbullSeeMoreVaults": "See more vaults",
+  "@recoverbullSeeMoreVaults": {
+    "description": "Button text to view additional vault options"
+  },
+  "recoverbullServerCustomWarning": "أنت تستخدم خادم RecoverBull مخصصًا. تأكد من أنك تثق بهذا الخادم.",
+  "recoverbullTestRecovery": "استعادة الاختبار",
+  "@recoverbullTestRecovery": {
+    "description": "Button text to initiate recovery test"
+  },
+  "recoverbullServerUrlLabel": "رابط الخادم:",
+  "recoverbullTorNetwork": "Tor Network",
+  "@recoverbullTorNetwork": {
+    "description": "Label for Tor network connection status"
+  },
+  "recoverbullSettingsTitle": "إعدادات RecoverBull",
+  "recoverbullRecoverBullServer": "RecoverBull Server",
+  "@recoverbullRecoverBullServer": {
+    "description": "Label for RecoverBull server connection status"
+  },
+  "recoverbullTorOffline": "يبدو أنه لا يوجد اتصال بالإنترنت.",
+  "recoverbullServerUsingDefault": "استخدام الخادم الافتراضي",
+  "recoverbullTestBackupDescription": "الآن دعونا نختبر دعمك للتأكد من أن كل شيء قد تم بشكل صحيح.",
+  "@recoverbullTestBackupDescription": {
+    "description": "Description message before testing backup"
+  },
+  "recoverbullEncryptedVaultCreated": "الخزنة المشفرة خلقت!",
+  "@recoverbullEncryptedVaultCreated": {
+    "description": "Success message title after vault creation"
+  },
+  "recoverbullEnterVaultKeyInstead": "أدخل مفتاح القبو بدلاً من ذلك",
+  "@recoverbullEnterVaultKeyInstead": {
+    "description": "Button text to switch to manual vault key entry"
+  },
+  "recoverbullSettingsUrlHint": "http://example.onion",
+  "recoverbullLearnMore": "اعرف المزيد عن RecoverBull",
+  "recoverbullConfirm": "Confirm",
+  "@recoverbullConfirm": {
+    "description": "Button text to confirm an action"
+  },
+  "recoverbullWaiting": "الانتظار",
+  "@recoverbullWaiting": {
+    "description": "Status label indicating waiting state"
+  },
+  "backupWalletHowToDecideVaultMoreInfo": "زيارة لإستعادة المعلومات.",
+  "@backupWalletHowToDecideVaultMoreInfo": {
+    "description": "Link text to external resource about vault locations"
+  },
+  "recoverbullVaultSelected": "Vault Selected",
+  "@recoverbullVaultSelected": {
+    "description": "Screen title after vault has been selected"
+  },
+  "recoverbullSettingsCancel": "إلغاء",
+  "backupWalletHowToDecideVaultCloudRecommendation": "Google or سحابة التفاح: ",
+  "@backupWalletHowToDecideVaultCloudRecommendation": {
+    "description": "Bold label for cloud storage recommendation"
+  },
+  "recoverbullConnected": "Connected",
+  "@recoverbullConnected": {
+    "description": "Status label indicating successful connection"
+  },
+  "recoverbullGoogleDriveDeleteButton": "تحذف",
+  "@recoverbullGoogleDriveDeleteButton": {
+    "description": "Delete button text for vault backup"
+  },
+  "recoverbullVaultKey": "مفتاح القبو",
+  "@recoverbullVaultKey": {
+    "description": "Screen title and label for vault key"
+  },
+  "recoverbullErrorConnectionFailed": "فشل في التواصل مع الخادم الرئيسي المستهدف أرجوك حاول مرة أخرى!",
+  "@recoverbullErrorConnectionFailed": {
+    "description": "Error message when server connection fails"
+  },
+  "recoverbullSelectTakeYourTime": "خذ وقتك",
+  "@recoverbullSelectTakeYourTime": {
+    "description": "Description tag for custom location provider option"
+  },
+  "recoverbullConfirmInput": "تأكيد {inputType}",
+  "@recoverbullConfirmInput": {
+    "description": "Label to confirm input (PIN or password)",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullMemorizeWarning": "يجب أن تتذكّر هذا {inputType} لاسترداد الدخول إلى محفظتك. يجب أن يكون على الأقل 6 أرقام إذا فقدت هذا {inputType} لا يمكنك استعادة دعمك.",
+  "@recoverbullMemorizeWarning": {
+    "description": "Warning message about memorizing PIN or password",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSettingsUrlMustBeHttp": "يجب أن يكون الرابط من نوع HTTP",
+  "recoverbullGotIt": "حصلت عليه",
+  "@recoverbullGotIt": {
+    "description": "Button text to acknowledge and dismiss message"
+  },
+  "recoverbullPasswordTooCommon": "كلمة السر هذه شائعة جداً الرجاء اختيار واحد مختلف",
+  "@recoverbullPasswordTooCommon": {
+    "description": "Validation error for commonly used passwords"
+  },
+  "recoverbullServerTorNotice": "سنتصل بهذا الخادم عبر Tor",
+  "backupWalletHowToDecideVaultCustomLocation": "موقع العرف يمكن أن يكون أكثر أمنا بكثير، حسب أي موقع تختار. يجب أن تحرص أيضاً على عدم فقدان الملف الإحتياطي أو فقدان الجهاز الذي يخزن عليه ملفك الإحتياطي.",
+  "@backupWalletHowToDecideVaultCustomLocation": {
+    "description": "Explanation of custom location benefits and risks"
+  },
+  "recoverbullEnterToDecrypt": "الرجاء الدخول إلى {inputType} لفك شفرة السرداب الخاص بك.",
+  "@recoverbullEnterToDecrypt": {
+    "description": "Instruction to enter PIN or password for vault decryption",
+    "placeholders": {
+      "inputType": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverbullSelectAppleIcloud": "Apple iCloud",
+  "@recoverbullSelectAppleIcloud": {
+    "description": "Name label for Apple iCloud backup provider option"
+  },
+  "recoverbullServerUnreachableTorOk": "يعمل Tor، لكن خادم النسخ الاحتياطي لم يستجب. قد يستغرق ذلك لحظة بعد التشغيل الأول مباشرة.",
+  "recoverbullConnecting": "الاتصال",
+  "@recoverbullConnecting": {
+    "description": "Status label indicating connection in progress"
+  },
+  "recoverbullRetry": "Retry",
+  "@recoverbullRetry": {
+    "description": "Button text to retry failed operation"
+  },
+  "recoverbullConnectingTor": "(تواصل مع (كي سيرفر على (تور\nهذا يمكن أن يستغرق حتى دقيقة.",
+  "recoverbullErrorInvalidVaultFile": "ملف الخزنة الغير مؤمن.",
+  "@recoverbullErrorInvalidVaultFile": {
+    "description": "Error message when vault file format is invalid"
+  },
+  "@recoverbullConnectingTor": {
+    "description": "Message shown while establishing Tor connection"
+  },
+  "recoverbullUnexpectedError": "خطأ غير متوقع",
+  "@recoverbullUnexpectedError": {
+    "description": "Short unexpected error message"
+  },
+  "recoverbullErrorRejected": "تم رفضه من قبل خادم المفتاح",
+  "@recoverbullErrorRejected": {
+    "description": "Error message when request is rejected by the key server"
+  },
+  "backupKeyWarningMessage": "تحذير: كن حذراً أين تنقذ مفتاح الدعم.",
+  "backupKeySeparationWarning": "من المهم جداً أن لا تنقذ المفتاح الإحتياطي في نفس المكان حيث تنقذ ملفك الإحتياطي دائماً يخزنها على أجهزة منفصلة أو على متعهدين سحاب منفصلين.",
+  "backupKeyExampleWarning": "على سبيل المثال، إذا استخدمت \"جوجل درايف\" لملفك الإحتياطي لا تستخدم \"جوجل درايف\" لمفتاحك الإحتياطي.",
+  "torSettingsModeDirectDescription": "يتصل بشبكة Tor مباشرة، دون وسيلة نقل قابلة للتوصيل.",
+  "torSettingsDescCensored": "تعذّر على Tor الوصول إلى الشبكة. غالبًا ما يعني هذا أن الاتصال يخضع للترشيح.",
+  "torSettingsModeAutomaticDescription": "يجرّب اتصالًا مباشرًا بـ Tor أولًا، ويستخدم Snowflake إذا بدا أن الشبكة تحجب Tor.",
+  "torSettingsModeSnowflakeDescription": "يستخدم وكلاء Snowflake التطوعيين للوصول إلى Tor من شبكة مُرشَّحة.",
+  "torSettingsDescConnected": "(تور بروسي) يركض ويستعد",
+  "torSettingsStatusCensored": "يبدو أن الاتصال مُرشَّح",
+  "torSettingsActiveTransport": "وسيلة النقل النشطة: {transport}",
+  "torSettingsModeSnowflake": "Snowflake",
+  "backupWalletHowToDecide": "كيف تقرر؟?",
+  "backupWalletHowToDecideBackupModalTitle": "كيفية تقرير",
+  "backupSettingsSecurityWarning": "تحذير أمني",
+  "torSettingsTitle": "تنظيمات التعذيب",
+  "torSettingsStatusNoInternetOrBlocked": "لا يوجد إنترنت أو الشبكة خاضعة للرقابة",
+  "torSettingsDescNoInternetOrBlocked": "هذه الشبكة لا تملك اتصالًا بالإنترنت، أو أنها تحظر Tor.",
+  "recoverbullUseSnowflake": "استخدام Snowflake",
+  "recoverbullSnowflakeSlow": "قد يستغرق Snowflake عدة دقائق على شبكة مُرشَّحة. أبقِ التطبيق مفتوحًا.",
+  "torSettingsExternalProxyUnavailableDescription": "تعذّر على Bull الاتصال بوكيل SOCKS5 المُعدّ.",
+  "recoverbullTorReady": "جاهز",
+  "recoverbullDiscardPendingBackup": "تجاهل والبدء من جديد",
+  "recoverbullRecoveryIncompleteTitle": "لم يتم إنشاء المحافظ بعد",
+  "recoverbullRecoveryIncompleteDescription": "تم استيراد نسختك الاحتياطية، لكن تعذّر إنشاء محافظها. أعد المحاولة لإكمال الاسترداد.",
+  "recoverbullServerStep": "خادم",
+  "recoverbullStepVaultKey": "مفتاح القبو",
+  "recoverbullStepEncryptedVault": "القبو المشفّر",
+  "recoverbullStepVaultSaved": "تم حفظ القبو",
+  "recoverbullStepEncryptionKey": "مفتاح التشفير",
+  "recoverbullStepVaultKeyEncrypted": "تم تشفير مفتاح القبو",
+  "recoverbullStepVaultKeySaved": "تم حفظ مفتاح القبو",
+  "recoverbullStepVaultKeyFetched": "تم جلب مفتاح القبو",
+  "recoverbullStepVaultKeyDecrypted": "تم فك تشفير مفتاح القبو",
+  "recoverbullStepVaultFetched": "تم جلب القبو",
+  "recoverbullStepVaultDecrypted": "تم فك تشفير القبو",
+  "recoverbullStepWalletRecovered": "تمت استعادة المحفظة",
+  "recoverbullStepBackupVerified": "تم التحقق من النسخة الاحتياطية",
+  "recoverbullStepSavingVault": "جارٍ حفظ القبو",
+  "recoverbullStepSavingVaultKey": "جارٍ حفظ مفتاح القبو",
+  "recoverbullStepFetchingVaultKey": "جارٍ جلب مفتاح القبو",
+  "recoverbullStepFetchingVault": "جارٍ جلب القبو",
+  "recoverbullStepRecoveringWallet": "جارٍ استعادة المحفظة",
+  "recoverbullStepVerifying": "جارٍ التحقق",
+  "recoverbullStepVaultKeyDescription": "يُشتق مفتاح القبو من عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepEncryptedVaultDescription": "يشفّر مفتاح القبو عبارة الاسترداد الخاصة بك. هذا هو قبوك المشفّر.",
+  "recoverbullStepVaultSavedDescription": "يُحفظ قبوك المشفّر في موقع التخزين الخاص بك.",
+  "recoverbullStepEncryptionKeyDescription": "يُشتق مفتاح التشفير من كلمة المرور الخاصة بك.",
+  "recoverbullStepVaultKeyEncryptedDescription": "يشفّر مفتاح التشفير مفتاح القبو الخاص بك. ولا يُخزَّن أبدًا.",
+  "recoverbullStepVaultKeySavedDescription": "يُحفظ مفتاح القبو المشفّر الخاص بك على خادم مفاتيح RecoverBull.",
+  "recoverbullStepVaultKeyFetchedDescription": "يعود مفتاح القبو المشفّر الخاص بك من خادم مفاتيح RecoverBull.",
+  "recoverbullStepVaultKeyDecryptedDescription": "يفك مفتاح التشفير تشفير مفتاح القبو الخاص بك.",
+  "recoverbullStepVaultFetchedDescription": "يعود قبوك المشفّر من موقع التخزين الخاص بك.",
+  "recoverbullStepVaultDecryptedDescription": "يفك مفتاح القبو تشفير قبوك: عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepWalletRecoveredDescription": "تتم استعادة محفظتك من عبارة الاسترداد الخاصة بك.",
+  "recoverbullStepBackupVerifiedDescription": "يجري التحقق من أن عبارة الاسترداد هذه تخص محفظتك. لا يتم استيراد أي شيء.",
+  "recoverbullTitle": "RecoverBull",
+  "recoverbullDriveBackupSection": "النسخ الاحتياطي للبيانات الوصفية",
+  "recoverbullDriveBackupSwitch": "قم أيضًا بعمل نسخة احتياطية من بياناتي",
+  "recoverbullDriveBackupSwitchDetail": "مع Google Drive: تذهب التصنيفات وأسماء المحفظة والحسابات إلى نفس المكان. تحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullDriveBackupElsewhere": "يتم حفظ النسخ الاحتياطي للبيانات الوصفية بالفعل في مكان آخر",
+  "recoverbullDriveBackupMove": "قم بتشغيل هذا لنقل النسخة الاحتياطية لبيانات الوصفيةك إلى Google Drive.",
+  "recoverbullDriveBackupPending": "جارٍ حفظ النسخة الاحتياطية للبيانات الوصفية…",
+  "recoverbullDriveBackupOn": "النسخ الاحتياطي للبيانات الوصفية قيد التشغيل",
+  "recoverbullDriveBackupVerified": "حُفظت أحدث نسخة في Google Drive. يحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullDriveBackupRetry": "ستتم إعادة محاولة النسخ الاحتياطي للبيانات الوصفية",
+  "recoverbullDriveBackupRetryDetail": "لم يتمكن BULL من التحقق من جميع النسخ وسيحاول مجددًا. خزنتك آمنة.",
+  "recoverbullDriveBackupNotOn": "النسخ الاحتياطي للبيانات الوصفية غير قيد التشغيل لهذا الحساب",
+  "recoverbullDriveBackupUnknown": "حالة النسخ الاحتياطي للبيانات الوصفية غير معروفة",
+  "recoverbullDriveBackupTurnOn": "تشغيل",
+  "recoverbullDriveRestoreSwitch": "استعادة البيانات الخاصة بي أيضا",
+  "recoverbullDriveRestoreSwitchDetail": "أحدث نسخة احتياطية للبيانات الوصفية في Google Drive",
+  "recoverbullDriveRestorePending": "جارٍ استعادة البيانات من Google Drive...",
+  "recoverbullDriveRestoreDone": "تمت استعادة البيانات",
+  "recoverbullDriveRestoreAbsent": "لا توجد نسخة احتياطية لبيانات الوصفية هذه المحفظة",
+  "recoverbullDriveRestoreAbsentDetail": "لم يُعثر على نسخة احتياطية لبيانات الوصفية هذه المحفظة في حساب Google Drive هذا. تمت استعادة محفظتك.",
+  "recoverbullDriveRestorePartial": "تعذرت استعادة بعض البيانات",
+  "recoverbullDriveRestorePartialDetail": "يمكنك المحاولة مجددًا من قسم النسخ الاحتياطي للبيانات الوصفية.",
+  "recoverbullDriveRestoreFailed": "لم تتم استعادة البيانات",
+  "recoverbullDriveRestoreAction": "استعادة من النسخة الاحتياطية للبيانات الوصفية",
+  "recoverbullDriveRestoreSkipped": "افتح النسخة الاحتياطية للبيانات الوصفية واختر استعادة للبحث عن نسخة مطابقة.",
+  "recoverbullDriveRestoreWalletDetail": "تمت استعادة محفظتك من خزنتك المشفّرة.",
+  "recoverbullDriveBackupChangeNotApplied": "لم يُطبَّق تغيير النسخ الاحتياطي للبيانات الوصفية",
+  "recoverbullTorTimedOut": "لم يكمل Tor الاتصال في الوقت المحدد. قد تكون الشبكة تحجب Tor، أو تكون بطيئة جدًا.",
+  "recoverbullTorStorage": "تعذّر تشغيل Tor على هذا الجهاز، وهذه ليست مشكلة في الشبكة. أعد تشغيل Bull وحاول مرة أخرى.",
+  "recoverbullMonitoringTitle": "مراقبة النسخ الاحتياطي",
+  "recoverbullErrorVaultBelongsToAnotherWallet": "هذه الخزنة لا تنتمي إلى هذه المحفظة.",
+  "recoverbullServerCircuitTimeout": "لم يصل Tor إلى خادم النسخ الاحتياطي في الوقت المحدد.",
+  "recoverbullServerTorNetworkUnreachable": "تعذّر على Tor بناء مسار عبر شبكته.",
+  "recoverbullServerOnionUnreachable": "لم يعثر Tor على خادم النسخ الاحتياطي. قد يكون غير متصل، أو فشل المسار إليه.",
+  "recoverbullServerConnectionRefused": "أغلق خادم النسخ الاحتياطي الاتصال.",
+  "recoverbullServerTorSessionGone": "توقف اتصال Tor عن الاستجابة.",
+  "recoverbullServerHttpError": "ردّ خادم النسخ الاحتياطي بخطأ.",
+  "recoverbullServerBadResponse": "ردّ خادم النسخ الاحتياطي، لكن التبادل فشل.",
+  "recoverbullNewRoute": "مسار جديد",
+  "recoverbullTorInitializing": "جارٍ التهيئة",
+  "recoverbullStorageFull": "مساحة هاتفك ممتلئة. أفرغ مساحة ثم أعد المحاولة. ما زال بإمكانك الاستعادة بمفتاح الخزنة.",
+  "recoverbullStorageDamaged": "بيانات النسخ الاحتياطي المحلية تالفة. يمكنك الاستعادة بمفتاح الخزنة.",
+  "recoverbullJournalUnavailable": "تعذّر حفظ عملية النسخ الاحتياطي المحلية. يُرجى المحاولة مرة أخرى. يمكنك أيضًا الاستعادة بمفتاح الخزنة.",
+  "recoverbullGenericFailure": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "recoverbullHistoricalUnknown": "لم يتم التحقق من هذه النسخة الاحتياطية الأقدم بالنظام الحالي للنسخ الاحتياطي. اختبرها مرة أخرى لتأكيد حالة التحقق منها. تبقى خزنتك الحالية متاحة.",
+  "recoverbullActivityAlert": "أبلغ خادم النسخ الاحتياطي عن نشاط لم يتمكن هذا الجهاز من تفسيره. قد يكون من جهاز آخر تستخدمه. راجع نسخك الاحتياطية.",
+  "recoverbullLockoutAlert": "حدّ الخادم من الوصول إلى نسخة احتياطية بعد طلبات متكررة. راجع نسخك الاحتياطية وحاول مرة أخرى لاحقًا.",
+  "recoverbullMonitoringUnknown": "تغطية نشاط النسخ الاحتياطي غير معروفة. المراقبة إرشادية ولا يمكنها تأكيد أن نسختك آمنة.",
+  "recoverbullDismissAlerts": "إخفاء التنبيهات",
+  "recoverbullPendingProviderSave": "نسختك الاحتياطية جاهزة لكن الحفظ لم يكتمل. أعد حفظ النسخة نفسها باستخدام كلمة المرور التي أكّدتها بالفعل. هذا لا يغيّر كلمة مرورها.",
+  "recoverbullRetryProviderSave": "إعادة محاولة حفظ النسخة الاحتياطية",
+  "recoverbullLockoutWithDuration": "حدّ الخادم من الوصول إلى نسخة احتياطية بعد طلبات متكررة. راجع نسخك الاحتياطية وحاول مرة أخرى خلال {duration}.",
+  "recoverbullLockoutDays": "{count, plural, zero{لا أيام ({count})} one{يوم واحد ({count})} two{يومان ({count})} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "recoverbullLockoutHours": "{count, plural, zero{لا ساعات ({count})} one{ساعة واحدة ({count})} two{ساعتان ({count})} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "recoverbullLockoutMinutes": "{count, plural, zero{لا دقائق ({count})} one{دقيقة واحدة ({count})} two{دقيقتان ({count})} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "recoverbullLockoutSeconds": "{count, plural, zero{لا ثوانٍ ({count})} one{ثانية واحدة ({count})} two{ثانيتان ({count})} few{{count} ثوانٍ} many{{count} ثانية} other{{count} ثانية}}",
+  "recoverbullVaultPassphraseNotIncluded": "عبارة المرور غير مضمنة في هذه النسخة الاحتياطية. يجب إدخالها عند الاستعادة. إذا نسيتها، تفقد أموالك. لا يمكن لأحد استعادتها.",
+  "recoverbullPassphraseAcknowledgement": "كتبتها واحتفظت بها منفصلة",
+  "recoverbullPassphraseRequired": "عبارة المرور مطلوبة",
+  "recoverbullPassphraseNotVaultPassword": "إنها ليست في الخزنة. هذه ليست كلمة مرور خزنتك.",
+  "recoverbullPassphraseMismatch": "ليست المحفظة الصحيحة. عبارة المرور هذه لا تطابق نسختك الاحتياطية.",
+  "recoverbullPassphraseShow": "إظهار عبارة المرور",
+  "recoverbullPassphraseHide": "إخفاء عبارة المرور",
+  "recoverbullPassphraseWhitespace": "المسافات في البداية أو النهاية جزء من عبارة المرور.",
+  "recoverbullContinueWithoutPassphrase": "المتابعة بدونها",
+  "recoverbullContinueWithoutPassphraseWarning": "هل تريد فتح محفظة مختلفة؟ من المحتمل أنها فارغة. هذا لا يستعيد المحفظة الموجودة في نسختك الاحتياطية.",
+  "recoverbullPassphraseVerify": "تحقق",
+  "torTitle": "Tor",
+  "recoverbullScrambleKeypadHint": "خلط الأرقام عند كل لمسة",
+  "recoverbullVaultIntroTitle": "الخزنة المشفرة",
+  "recoverbullNotSetUp": "غير مُعدّ",
+  "recoverbullVaultIntroDescription": "نسخة مشفّرة من محفظتك في سحابتك الخاصة. يفتحها رقم PIN الخاص بك ومفتاح من خادم مفاتيح Bull Bitcoin. لا يعمل أي منهما وحده.",
+  "recoverbullKeyServerSection": "خادم المفاتيح",
+  "recoverbullKeyServerChange": "تغيير",
+  "recoverbullServerUrl": "عنوان URL للخادم",
+  "recoverbullSetUpVault": "إعداد الخزنة",
+  "recoverbullServerDefaultValue": "افتراضي",
+  "recoverbullServerCustomValue": "مخصص",
+  "recoverbullServerUrlRow": "URL",
+  "recoverbullFolderGuide": "اختر مجلدًا أو أنشئه، مثل Bull Backup.",
+  "recoverbullFolderBackupNotOn": "النسخ الاحتياطي للبيانات الوصفية غير مفعّل لهذا المجلد",
+  "recoverbullSaveVaultFile": "الحفظ كملف بدلًا من ذلك",
+  "recoverbullFolderBackupDetail": "يُحفَظ النسخ الاحتياطي للبيانات الوصفية في المجلد نفسه. يحتفظ BULL بأحدث 3 نسخ.",
+  "recoverbullFolderBackupMove": "فعّل هذا الخيار لنقل النسخ الاحتياطي للبيانات الوصفية إلى هذا المجلد.",
+  "recoverbullFolderVaultFound": "تم العثور على خزنة",
+  "recoverbullOpenVaultFile": "افتح ملف خزنة",
+  "recoverbullFolderNoVault": "لم يُعثر على خزنة في هذا المجلد",
+  "recoverbullOtherLocation": "موقع آخر",
+  "recoverbullChooseAnotherFolderCopy": "اختر نسخة أخرى",
+  "recoverbullFolderRestoringData": "جارٍ استعادة البيانات من هذا المجلد…",
+  "recoverbullChangeFolderVault": "تغيير",
+  "recoverbullRestoreCounts": "{labels, plural, one{{labels} تسمية} other{{labels} علامة}} و{walletNames, plural, one{{walletNames} اسم المحفظة} other{{walletNames} اسم المحفظة}}، من أحدث نسخة في {location}.",
+  "recoverbullMoreActions": "المزيد من الإجراءات"
+}

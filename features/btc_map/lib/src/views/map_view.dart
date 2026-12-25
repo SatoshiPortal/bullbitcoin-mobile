@@ -1,5 +1,5 @@
 import 'package:btc_map/src/map_types.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

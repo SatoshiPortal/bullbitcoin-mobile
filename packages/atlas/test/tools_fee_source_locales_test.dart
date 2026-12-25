@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/tools_fee_source_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:fees_pages/fees_pages.dart' show FeeSourcePage;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'tools_locale_harness.dart';

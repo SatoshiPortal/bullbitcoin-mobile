@@ -1,0 +1,44 @@
+{
+  "bip329LabelsImportSuccessSingular": "1 Label importiert",
+  "bip329LabelsImportSuccessPlural": "{count} Labels importiert",
+  "@bip329LabelsImportSuccessPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "systemLabelAutoSwap": "Auto-Swap",
+  "systemLabelSwaps": "Tauschvorgänge",
+  "systemLabelExchangeBuy": "Kaufen",
+  "systemLabelExchangeSell": "Verkauf",
+  "labelDeleteFailed": "„{label}“ kann nicht gelöscht werden. Bitte versuch es erneut.",
+  "@labelDeleteFailed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveEnterHere": "Hier eingeben…",
+  "systemLabelPayjoin": "Payjoin",
+  "bip329LabelsExportSuccess": "Labels erfolgreich exportiert",
+  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
+  "systemLabelSelfSpend": "Eigen-Transfer",
+  "receiveSave": "Speichern",
+  "noteVisibleToSenderNotice": "Diese Notiz ist für den Empfänger deines QR-Codes oder deiner Invoice sichtbar.",
+  "labelsErrorNoteTooLong": "Die Notiz darf höchstens {max} Zeichen lang sein",
+  "labelsErrorNoteForbiddenCharacter": "Die Notiz darf das Zeichen {character} nicht enthalten",
+  "labelsErrorFileTooLarge": "Diese Datei ist zu groß. Etikettendateien müssen kleiner als {max} sein.",
+  "labelsErrorFileUnreadable": "Dies scheint keine BIP-329-Etikettendatei zu sein. Prüfe, ob du die richtige Datei gewählt hast.",
+  "labelsErrorFileEmpty": "Diese Datei enthält keine Etiketten zum Importieren.",
+  "labelsErrorExportFailed": "Deine Etiketten konnten nicht gespeichert werden. Bitte versuche es erneut.",
+  "labelsErrorFileReservedName": "Diese Datei verwendet einen von der App reservierten Etikettennamen. Benenne ihn in der Datei um und versuche es erneut.",
+  "labelsErrorNoteForbiddenWhitespace": "Die Notiz darf keine Zeilenumbrüche oder Tabulatoren enthalten",
+  "labelsErrorFileInvalidEntry": "Einige Einträge in dieser Datei konnten nicht gelesen werden. Prüfe die Datei und versuche es erneut.",
+  "labelsErrorExportEmpty": "Keine Etiketten zum Exportieren.",
+  "bip329LabelsDescription": "Wallet-Labels (BIP-329) importieren oder exportieren.",
+  "bip329LabelsExportButton": "Labels exportieren",
+  "bip329LabelsImportButton": "Labels importieren",
+  "bip329LabelsTitle": "BIP329 Labels"
+}

@@ -8,6 +8,7 @@ import 'package:spend/spend.dart';
 
 final _failures = <SpendFailure>[
   const SpendInsufficientFundsFailure(),
+  const SpendOutputBelowDustFailure(),
   const SpendInsufficientFundsForFeesFailure(),
   const SpendFeeRateTooLowFailure(),
   const SpendOriginalSignaturesFailure(unverifiable: false),
@@ -92,6 +93,7 @@ void main() {
       },
       {
         SpendInsufficientFundsFailure: PayinBuildProblem.insufficientFunds,
+        SpendOutputBelowDustFailure: PayinBuildProblem.invalid,
         SpendInsufficientFundsForFeesFailure:
             PayinBuildProblem.insufficientFunds,
         SpendFeeRateTooLowFailure: PayinBuildProblem.feeTooLow,

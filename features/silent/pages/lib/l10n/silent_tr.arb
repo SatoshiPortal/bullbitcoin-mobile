@@ -1,0 +1,63 @@
+{
+  "@@locale": "tr",
+  "save": "Kaydet",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "Kopyalamak için dokunun",
+  "transactionViewerTitle": "İşlem kimliği",
+  "viewerCopyLink": "Bağlantıyı kopyala",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Coin'ler",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Panoya kopyalandı",
+  "copyDialogButton": "Kopya kopya",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "QR Kodu",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "Outpoint {outpoint} görüntüle, {amount}",
+  "silentIncomingPayment": "Gelen ödeme",
+  "silentPaymentSourceSp": "Sessiz ödeme",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Paylaş",
+  "silentTransactionStatus": "Durum durumu",
+  "transactionListLoadingTransactions": "Yükleniyor işlemleri...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Bugün",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Dün",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "Pending",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "Gezginde görüntüle"
+}

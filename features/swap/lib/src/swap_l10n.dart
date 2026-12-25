@@ -1,8 +1,7 @@
-import 'domain/entities/swap_wallet.dart';
-
 import 'package:flutter/widgets.dart';
+import 'package:swap_pages/swap_pages.dart';
 
-import '../generated/l10n/swap_localizations.dart';
+import 'domain/entities/swap_wallet.dart';
 
 SwapLocalizations swapCopy(String localeName) {
   final tag = localeName.replaceAll('_', '-').toLowerCase();
@@ -23,8 +22,7 @@ extension SwapCopyContext on BuildContext {
       Localizations.of<SwapLocalizations>(this, SwapLocalizations) ??
       swapCopy(Localizations.localeOf(this).toLanguageTag());
 
-  SwapLocalizations get swapCopyForLocale =>
-      swapCopy(Localizations.localeOf(this).toLanguageTag());
+  SwapLocalizations get swapCopyForLocale => loc;
 }
 
 extension SwapWalletLabel on SwapWallet {

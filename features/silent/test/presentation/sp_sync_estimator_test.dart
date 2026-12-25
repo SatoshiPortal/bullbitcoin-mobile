@@ -1,11 +1,10 @@
-import 'package:bull_ui/bull_ui.dart' show lookupBullUiLocalizations;
-import 'package:bull_ui/pages.dart' show spFormatDuration;
+import 'package:silent_pages/silent_pages.dart';
 import 'package:silent/src/presentation/sp_sync_estimator.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final loc = lookupBullUiLocalizations(const Locale('en'));
+  final loc = lookupSilentLocalizations(const Locale('en'));
 
   group('SpSyncEstimator', () {
     final base = DateTime(2026);

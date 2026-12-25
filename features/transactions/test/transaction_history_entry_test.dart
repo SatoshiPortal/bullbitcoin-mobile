@@ -1,7 +1,7 @@
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +10,6 @@ import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
-import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart' show TransactionsRoute;
 import 'package:transactions/src/data/mappers/wallet_transaction_mapper.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
@@ -48,6 +47,7 @@ Future<void> _pump(
     theme: AppTheme.themeData(AppThemeType.light),
     localizationsDelegates: const [
       ...TransactionsLocalizations.localizationsDelegates,
+      TransactionsLocalizations.delegate,
       bullUiLocalizationsDelegate,
     ],
     supportedLocales: TransactionsLocalizations.supportedLocales,
@@ -488,6 +488,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: const [
             ...TransactionsLocalizations.localizationsDelegates,
+            TransactionsLocalizations.delegate,
             bullUiLocalizationsDelegate,
           ],
           supportedLocales: TransactionsLocalizations.supportedLocales,

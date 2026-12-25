@@ -9,12 +9,12 @@ import 'package:wizard/src/domain/usecase/read_background_tasks_usecase.dart';
 import 'package:wizard/src/domain/usecase/save_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/generated/l10n/wizard_localizations.dart';
-import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 
 class FakeWizardRepository implements WizardRepository {
   WizardChoices? pending;

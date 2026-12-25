@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
 import 'package:receive/receive.dart';
-import 'package:receive/setup.dart' show ReceiveLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/receive_router.dart';

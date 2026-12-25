@@ -1,6 +1,6 @@
 import 'package:address_view/address_view.dart';
 import 'package:address_view/routes.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart' show AddressesPage;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

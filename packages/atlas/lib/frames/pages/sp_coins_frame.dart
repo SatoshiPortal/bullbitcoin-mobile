@@ -3,7 +3,7 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart' show SpCoinsPage;
 import 'package:material_ui/material_ui.dart';
 
 class SpCoinsFrame extends StatelessWidget {

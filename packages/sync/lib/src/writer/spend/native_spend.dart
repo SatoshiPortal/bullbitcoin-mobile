@@ -352,7 +352,7 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
         // Hand-picked coins that cannot cover the outputs and the fee.
         throw const SpendRefusal(SyncInsufficientFundsFailure());
       } on bdk.OutputBelowDustLimitCreateTxException {
-        throw const SpendRefusal(SyncInsufficientFundsFailure());
+        throw const SpendRefusal(SyncOutputBelowDustFailure());
       } on bdk.CreateTxException {
         throw const SpendRefusal(SyncSpendRefusedFailure());
       }

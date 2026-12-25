@@ -1,11 +1,11 @@
-import 'package:backups/src/backups_feature.dart';
 import 'package:backups/src/backups_l10n.dart';
+import 'package:backups/src/backups_feature.dart';
 import 'package:backups/src/presentation/cubit/backup_settings_cubit.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backups_pages/backups_pages.dart'
+    show BackupMetadataSettingsRow, BackupPageStatus, BackupSettingsPage;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullIcons, BullSnackBar, BullStatusTone;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/label_editor.dart';
@@ -51,7 +51,6 @@ class BackupSettingsView extends StatelessWidget {
         builder: (context, _) =>
             BlocBuilder<BackupSettingsCubit, BackupSettingsState>(
               builder: (context, state) {
-                final copy = context.loc;
                 final physicalTested = state.isDefaultPhysicalBackupTested;
                 final encryptedTested = state.isDefaultEncryptedBackupTested;
                 final historical = state.isDefaultEncryptedBackupHistorical;
@@ -60,20 +59,11 @@ class BackupSettingsView extends StatelessWidget {
                     ? onOpenAutomaticBackup
                     : null;
                 return BackupSettingsPage(
-                  title: copy.settingsBackupTitle,
-                  moneySection: copy.backupSettingsMoneySection,
-                  dataSection: copy.backupSettingsDataSection,
                   phrase: (
-                    label: copy.backupSettingsPhysicalBackup,
                     status: switch ((hasStatus, physicalTested)) {
                       (false, _) => null,
-                      (true, true) => copy.backupSettingsTested,
-                      (true, false) => copy.backupSettingsNotTested,
-                    },
-                    statusTone: switch ((hasStatus, physicalTested)) {
-                      (false, _) => null,
-                      (true, true) => BullStatusTone.success,
-                      (true, false) => BullStatusTone.error,
+                      (true, true) => BackupPageStatus.tested,
+                      (true, false) => BackupPageStatus.notTested,
                     },
                     onOpen: () async {
                       await BackupsNavigation.openPhysical(context);
@@ -85,22 +75,11 @@ class BackupSettingsView extends StatelessWidget {
                     },
                   ),
                   vault: (
-                    label: copy.backupSettingsEncryptedVault,
                     status: switch ((hasStatus, encryptedTested, historical)) {
                       (false, _, _) => null,
-                      (true, true, _) => copy.backupSettingsTested,
-                      (true, false, true) => copy.coreScreensUnknown,
-                      (true, false, false) => copy.backupSettingsNotTested,
-                    },
-                    statusTone: switch ((
-                      hasStatus,
-                      encryptedTested,
-                      historical,
-                    )) {
-                      (false, _, _) => null,
-                      (true, true, _) => BullStatusTone.success,
-                      (true, false, true) => BullStatusTone.warning,
-                      (true, false, false) => BullStatusTone.error,
+                      (true, true, _) => BackupPageStatus.tested,
+                      (true, false, true) => BackupPageStatus.unknown,
+                      (true, false, false) => BackupPageStatus.notTested,
                     },
                     onOpen: () async {
                       await BackupsNavigation.openEncryptedVault(context);
@@ -114,10 +93,6 @@ class BackupSettingsView extends StatelessWidget {
                   historicalWarning: historical
                       ? const RecoverBullHistoricalWarning()
                       : null,
-                  testLabel: copy.backupSettingsTestBackup,
-                  vaultKeyLabel: copy.backupSettingsViewVaultKey,
-                  labelsLabel: copy.backupSettingsLabelsButton,
-                  transactionsLabel: copy.backupSettingsTransactionsTitle,
                   onBack: () => context.pop(),
                   onLabels: () => LabelEditor.open(context),
                   onTransactions: onExportTransactions,
@@ -130,12 +105,10 @@ class BackupSettingsView extends StatelessWidget {
                             final summary = automaticBackupSummary?.call(
                               context,
                             );
-                            return SettingsListRow(
-                              icon: BullIcons.cloudSync,
-                              title: copy.backupSettingsMetadataTitle,
+                            return BackupMetadataSettingsRow(
                               status: summary?.status,
-                              subtitle: summary?.detail,
-                              onTap: openAutomatic,
+                              detail: summary?.detail,
+                              onOpen: openAutomatic,
                             );
                           },
                         ),

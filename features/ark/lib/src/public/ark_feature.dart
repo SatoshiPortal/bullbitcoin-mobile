@@ -1,12 +1,18 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bloc/bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/widgets.dart' show StreamBuilder;
 import 'package:go_router/go_router.dart';
+import 'package:preferences/preferences.dart'
+    show PaymentAnimationPreferencesReader;
 import 'package:primitives/primitives.dart';
 
+import '../ark_exit_start_sheet.dart';
+import '../ark_renew_sheet.dart';
+import '../ark_scanner.dart';
 import '../data/ark_operation_id.dart';
 import '../data/ark_repository_impl.dart';
 import '../data/create_ark_facade.dart';
@@ -15,58 +21,50 @@ import '../domain/ark_board_funding_port.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_exit_destination_port.dart';
 import '../domain/ark_exit_funding.dart';
-import '../domain/usecases/read_ark_exit_destination_usecase.dart';
-import '../domain/usecases/read_ark_display_data_usecase.dart';
-import '../domain/usecases/read_ark_next_round_usecase.dart';
-import '../presentation/ark_next_round_cubit.dart';
-import '../presentation/ark_display_data_cubit.dart';
 import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
 import '../domain/repositories/ark_repository.dart';
-import '../domain/usecases/load_ark_settings_usecase.dart';
-import '../domain/usecases/read_ark_usecase.dart';
-import '../domain/usecases/enable_ark_usecase.dart';
-import '../domain/usecases/read_ark_payment_animations_usecase.dart';
-
-import 'package:preferences/preferences.dart'
-    show PaymentAnimationPreferencesReader;
-
-import '../domain/usecases/set_ark_enabled_usecase.dart';
-import '../domain/usecases/quote_ark_operation_usecase.dart';
+import '../domain/usecases/confirm_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
 import '../domain/usecases/create_ark_receive_usecase.dart';
-import '../domain/usecases/request_ark_receive_usecase.dart';
-import '../domain/usecases/review_ark_payment_usecase.dart';
+import '../domain/usecases/enable_ark_usecase.dart';
+import '../domain/usecases/load_ark_settings_usecase.dart';
 import '../domain/usecases/parse_ark_destination_usecase.dart';
 import '../domain/usecases/prepare_ark_board_usecase.dart';
+import '../domain/usecases/quote_ark_operation_usecase.dart';
 import '../domain/usecases/read_ark_board_minimum_usecase.dart';
 import '../domain/usecases/read_ark_board_usecase.dart';
-import '../domain/usecases/confirm_ark_board_usecase.dart';
+import '../domain/usecases/read_ark_display_data_usecase.dart';
+import '../domain/usecases/read_ark_exit_destination_usecase.dart';
+import '../domain/usecases/read_ark_next_round_usecase.dart';
+import '../domain/usecases/read_ark_payment_animations_usecase.dart';
+import '../domain/usecases/read_ark_usecase.dart';
+import '../domain/usecases/request_ark_receive_usecase.dart';
+import '../domain/usecases/review_ark_payment_usecase.dart';
+import '../domain/usecases/set_ark_enabled_usecase.dart';
+import '../presentation/ark_board_cubit.dart';
 import '../presentation/ark_cubit.dart';
-import '../presentation/ark_settings_cubit.dart';
+import '../presentation/ark_display_data_cubit.dart';
+import '../presentation/ark_next_round_cubit.dart';
+import '../presentation/ark_operation_cubit.dart';
 import '../presentation/ark_payment_cubit.dart';
 import '../presentation/ark_receive_cubit.dart';
-import '../presentation/ark_operation_cubit.dart';
-import '../presentation/ark_board_cubit.dart';
-import '../presentation/ark_l10n.dart';
-import '../views/ark_settings_view.dart';
+import '../presentation/ark_settings_cubit.dart';
 import '../views/ark_account_view.dart';
-import '../views/ark_payment_view.dart';
-import '../ark_scanner.dart';
-import '../views/ark_receive_view.dart';
-import '../ark_exit_start_sheet.dart';
-import '../ark_renew_sheet.dart';
-import '../views/ark_vtxos_view.dart';
-import '../views/ark_information_view.dart';
-import '../views/ark_exits_view.dart';
+import '../views/ark_board_view.dart';
 import '../views/ark_exit_request_view.dart';
+import '../views/ark_exits_view.dart';
+import '../views/ark_information_view.dart';
 import '../views/ark_operation_review_view.dart';
+import '../views/ark_payment_view.dart';
+import '../views/ark_receive_view.dart';
+import '../views/ark_settings_view.dart';
 import '../views/ark_snapshot_view.dart';
 import '../views/ark_unavailable_view.dart';
-import '../views/ark_board_view.dart';
+import '../views/ark_vtxos_view.dart';
 import 'ark_facade.dart';
-import 'ark_transfer_facade.dart';
 import 'ark_navigation.dart';
+import 'ark_transfer_facade.dart';
 
 enum _Kind {
   settings,

@@ -7,11 +7,10 @@ environment:
   sdk: '3.14.3'
   flutter: '3.50.3'
 dependencies:
+  ark_pages: any
   address_view:
   fees:
   flutter:
-    sdk: flutter
-  flutter_localizations:
     sdk: flutter
   intl: any
   ark:
@@ -42,5 +41,3 @@ dev_dependencies:
   test: ^1.32.0
   flutter_test:
     sdk: flutter
-flutter:
-  generate: true

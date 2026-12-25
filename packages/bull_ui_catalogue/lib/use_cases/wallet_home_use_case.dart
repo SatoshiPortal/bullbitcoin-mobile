@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show WalletCardKind, WalletCardList, WalletHomePage, WalletHomeTopSection;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -34,10 +35,6 @@ Widget walletHomeUseCase(BuildContext context) {
           totalSat: loading ? null : 2950000,
           isLoading: loading,
           hideAmounts: hidden,
-          showChart: false,
-          chart: const SizedBox.shrink(),
-          closeChartLabel: 'Back to balance',
-          onCloseChart: () {},
         ),
         wallets: WalletCardList(
           unavailableLabel: 'Balance unavailable',

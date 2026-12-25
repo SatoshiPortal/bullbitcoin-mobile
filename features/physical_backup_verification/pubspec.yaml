@@ -10,6 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  backups_pages: any
   bull_ui:
   flutter:
     sdk: flutter

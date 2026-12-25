@@ -1,10 +1,10 @@
-import '../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
+
 import 'presentation/wallet_details_failure_l10n.dart';
 import 'presentation/wallet_discovery_cubit.dart';
 
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
-import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WalletDiscoveryButton extends StatelessWidget {

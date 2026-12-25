@@ -2,7 +2,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullBorderedTile, BullQrCode, ValueKey;
-import 'package:bull_ui/pages.dart' show ArkReceivePage;
+import 'package:ark_pages/ark_pages.dart' show ArkReceivePage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
 import 'package:primitives/primitives.dart';

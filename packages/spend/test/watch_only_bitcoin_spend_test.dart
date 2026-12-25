@@ -143,6 +143,36 @@ void main() {
   });
 
   group('Bitcoin preparation', () {
+    test(
+      'a dust recipient stays a typed failure in preparation and preview',
+      () async {
+        final recipients = [
+          BitcoinTransactionRecipient.fixed(
+            address: await _receive(runtime),
+            amountSat: Sats.fromInt(1),
+          ),
+        ];
+        expect(
+          await spend.prepareBitcoin(
+            walletId: _key.id,
+            recipients: recipients,
+            networkFee: const RelativeFee(500),
+          ),
+          _failure<PreparedBitcoinSpend, SpendOutputBelowDustFailure>(),
+        );
+        expect(
+          await spend.previewBitcoinFee(
+            walletId: _key.id,
+            recipients: recipients,
+            networkFee: const RelativeFee(500),
+            replaceByFee: true,
+            selectedInputs: {},
+          ),
+          _failure<BitcoinSpendPreview?, SpendOutputBelowDustFailure>(),
+        );
+      },
+    );
+
     test('display ownership cannot replace committed ownership', () async {
       final address = await _receive(runtime);
       final wallet = switch (await runtime.loadWallet(_key)) {
@@ -286,6 +316,32 @@ void main() {
   });
 
   group('Bitcoin fee presets', () {
+    test(
+      'an unaffordable build still returns an empty single preview',
+      () async {
+        final result = await spend.previewBitcoinFee(
+          walletId: _key.id,
+          recipients: [
+            BitcoinTransactionRecipient.fixed(
+              address: await _receive(runtime),
+              amountSat: Sats.fromInt(10000),
+            ),
+          ],
+          networkFee: const RelativeFee(500),
+          replaceByFee: true,
+          selectedInputs: {},
+        );
+        expect(
+          result,
+          isA<Ok<BitcoinSpendPreview?, SpendFailure>>().having(
+            (ok) => ok.value,
+            'preview',
+            isNull,
+          ),
+        );
+      },
+    );
+
     test('an unaffordable preset has no preview, not a failure', () async {
       final result = await spend.previewBitcoinFeePresets(
         walletId: _key.id,

@@ -233,6 +233,7 @@ jobs:
             '*.gen.dart' '*.gr.dart' '*.config.dart' \
             'lib/generated/l10n/**' 'lib/generated/novlang/**' \
             'features/*/lib/generated/l10n/**' 'features/*/lib/generated/novlang/**' \
+            'features/*/pages/lib/generated/**' \
             'packages/*/lib/generated/l10n/**' 'packages/*/lib/generated/novlang/**' \
             ':(exclude,glob)**/.dart_tool/**' ':(exclude,glob)**/build/**' \
             > "$RUNNER_TEMP/flutter-codegen-files"
@@ -265,6 +266,32 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
+
+  # Run the standalone checker even when Markdown-only pull requests skip
+  # application preparation and tests. It also backs the architecture test.
+  docs-references:
+    needs: [classification, action-pins, readiness]
+    if: ${{ !cancelled() && needs.classification.result == 'success' && needs.action-pins.result == 'success' && needs.readiness.result == 'success' }}
+    name: Documentation references
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the pinned Dart SDK
+        id: dart-sdk
+        run: |
+          version=$(sed -nE 's/^  sdk: "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Set up standalone Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-sdk.outputs.version }}
+      - name: Check Markdown links, anchors and make goals
+        run: dart tools/doc_references.dart
 
   # Host-only checks need neither Flutter setup nor codegen and run in parallel
   # with preparation. Keep governance and custody in separate steps so one
@@ -338,6 +365,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make workspace-graph-check
 
+      - name: Workspace dependencies must be acyclic
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make workspace-cycles-check
+
       - name: bull_ui import boundary and UI consistency ratchet
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
@@ -378,6 +409,17 @@ jobs:
         with:
           codegen-artifact: ${{ needs.prepare-x64.outputs.artifact }}
 
+      # These root tests cover all members, not just those selected for unit tests.
+      - name: Workspace layering, analyzer and hook boundaries
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          fvm flutter test --no-pub \
+            test/architecture/analysis_options_test.dart \
+            test/architecture/doc_references_test.dart \
+            test/architecture/layer_boundaries_test.dart \
+            test/architecture/legacy_ui_boundary_test.dart \
+            test/architecture/pre_commit_sdk_test.dart
+
       - name: Custody key material (resolved derivation and vault decryption)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make custody-check
@@ -385,6 +427,18 @@ jobs:
       - name: Native stores have exactly one writer
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make native-write-check
+
+      - name: Feature pages respect workspace boundaries
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          fvm flutter test --no-pub -j 1 \
+            test/package_import_boundary_test.dart \
+            test/architecture/atlas_isolation_test.dart \
+            test/architecture/feature_pages_boundary_test.dart \
+            test/architecture/foreground_sync_dependencies_test.dart \
+            test/architecture/page_plural_branch_count_test.dart \
+            test/architecture/page_novlang_boundary_test.dart \
+            test/architecture/shell_imports_test.dart
 
       - name: Secrets public API trees should be current
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -426,9 +480,8 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make atlas-test
 
-      # Every real atlas frame is a `bull_ui` page, so this build compiles the
-      # shared page tier for the browser. It is the portability check the
-      # package-level import guard can only approximate.
+      # Real atlas frames use pages from `<owner>_pages` visual members, so
+      # this build checks browser portability beyond the package import guard.
       - name: The atlas and its pages must compile for the web
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: make atlas-web
@@ -709,7 +762,7 @@ jobs:
   ci:
     name: All checks
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
+    needs: [classification, action-pins, readiness, docs-references, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]
     runs-on: ubuntu-24.04
     steps:
       - name: Require the expected checks
@@ -718,6 +771,7 @@ jobs:
           RUN_APP_CHECKS: ${{ needs.classification.outputs.run_app_checks }}
           ACTION_PINS_RESULT: ${{ needs.action-pins.result }}
           READINESS_RESULT: ${{ needs.readiness.result }}
+          DOCS_REFERENCES_RESULT: ${{ needs.docs-references.result }}
           HOST_CHECKS_RESULT: ${{ needs.host-checks.result }}
           PREPARE_RESULT: ${{ needs.prepare-x64.result }}
           CHECKS_QUALITY_RESULT: ${{ needs.checks-quality.result }}
@@ -744,6 +798,10 @@ jobs:
 
           [[ "$READINESS_RESULT" == success ]] || {
             echo "PR readiness result was ${READINESS_RESULT}, expected success" >&2
+            exit 1
+          }
+          [[ "$DOCS_REFERENCES_RESULT" == success ]] || {
+            echo "Documentation references result was ${DOCS_REFERENCES_RESULT}, expected success" >&2
             exit 1
           }
 

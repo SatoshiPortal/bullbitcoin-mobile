@@ -1,0 +1,73 @@
+{
+  "@@locale": "fa",
+  "cancel": "لغو",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "delete": "حذف",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "amountLabel": "مبلغ",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "oopsSomethingWentWrong": "Oops! چیزی اشتباه کرد",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "برای کپی ضربه بزنید",
+  "transactionViewerTitle": "شناسه تراکنش",
+  "viewerCopyLink": "لینک را کپی کنید",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "سکه‌ها",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "copyDialogButton": "کپی رایت",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "کد QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "مشاهده outpoint {outpoint}، {amount}",
+  "silentDurationDays": "{count, plural, one{{count} روز} other{{count} روز}}",
+  "silentDurationHours": "{count, plural, one{{count} ساعت} other{{count} ساعت}}",
+  "silentDurationMonths": "{count, plural, one{{count} ماه} other{{count} ماه}}",
+  "silentDurationWeeks": "{count, plural, one{{count} هفته} other{{count} هفته}}",
+  "silentDurationYears": "{count, plural, one{{count} سال} other{{count} سال}}",
+  "silentIncomingPayment": "پرداخت ورودی",
+  "silentPaymentSourceSp": "پرداخت خاموش",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{{count} بلاک عقب‌تر} other{{count} بلاک عقب‌تر}}",
+  "silentShare": "اشتراک‌گذاری",
+  "silentTransactionStatus": "وضعیت",
+  "transactionListLoadingTransactions": "بارگذاری معاملات ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "امروز",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "دیروز",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "امتناع",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "مشاهده در اکسپلورر"
+}

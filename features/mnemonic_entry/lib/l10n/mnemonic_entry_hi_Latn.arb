@@ -1,5 +1,7 @@
 {
   "@@locale": "hi_Latn",
+  "mnemonicCloseKeyboard": "Keyboard band karein",
+  "mnemonicCloseKeyboardMenu": "Keyboard menu band karein",
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

@@ -1,0 +1,159 @@
+{
+  "@@locale": "en",
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Something went wrong",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "bip85NoDefaultWalletError": "No default Bitcoin wallet found. Please set a default wallet and try again.",
+  "@bip85NoDefaultWalletError": {
+    "description": "Error shown when BIP85 derivation fails because no default wallet is configured"
+  },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": {
+    "description": "Generic toast message after copying a value to the clipboard"
+  },
+  "screenPrivacyUnavailable": "Screen protection could not be turned on, so this secret stays hidden.",
+  "@screenPrivacyUnavailable": {
+    "description": "Shown instead of a secret (recovery phrase, seed, BIP85 child) when the OS screen-capture blocking could not be enabled"
+  },
+  "bip85RevokeTitle": "Revoke this entry?",
+  "@bip85RevokeTitle": {
+    "description": "Title of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeMessage": "It's marked as revoked in this list. You can make it active again later.",
+  "@bip85RevokeMessage": {
+    "description": "Body of the BIP85 revoke confirmation sheet"
+  },
+  "bip85RevokeButton": "Revoke",
+  "@bip85RevokeButton": {
+    "description": "Confirm button label to revoke a BIP85 derivation"
+  },
+  "bip85CancelButton": "Cancel",
+  "@bip85CancelButton": {
+    "description": "Cancel button label on the BIP85 revoke sheet"
+  },
+  "bip85CopyButton": "Copy",
+  "@bip85CopyButton": {
+    "description": "Link label to copy derived BIP85 entropy"
+  },
+  "bip85CopySemanticLabel": "Copy derived entropy",
+  "@bip85CopySemanticLabel": {
+    "description": "Accessible label for copying derived BIP85 entropy"
+  },
+  "bip85ActivateTooltip": "Activate derivation",
+  "@bip85ActivateTooltip": {
+    "description": "Tooltip for the button that reactivates a revoked BIP85 derivation"
+  },
+  "bip85RevokeTooltip": "Revoke derivation",
+  "@bip85RevokeTooltip": {
+    "description": "Tooltip for the button that revokes a BIP85 derivation"
+  },
+  "bip85EditAliasTooltip": "Edit alias",
+  "@bip85EditAliasTooltip": {
+    "description": "Tooltip for the button that edits the alias of a BIP85 derivation"
+  },
+  "bip85SaveAliasTooltip": "Save alias",
+  "@bip85SaveAliasTooltip": {
+    "description": "Tooltip for the button that saves the alias of a BIP85 derivation"
+  },
+  "bip85ShowEntropyTooltip": "Show derived entropy",
+  "@bip85ShowEntropyTooltip": {
+    "description": "Tooltip for the button that reveals the derived BIP85 entropy"
+  },
+  "bip85HideEntropyTooltip": "Hide derived entropy",
+  "@bip85HideEntropyTooltip": {
+    "description": "Tooltip for the button that hides the derived BIP85 entropy"
+  },
+  "bip85DetailsLink": "Details",
+  "@bip85DetailsLink": {
+    "description": "Hyperlink label on a BIP85 list row to open the derivation detail sheet"
+  },
+  "bip85DetailsTitle": "Derivation details",
+  "@bip85DetailsTitle": {
+    "description": "Fallback title of the BIP85 derivation detail bottom sheet when no alias is set"
+  },
+  "bip85AliasLabel": "Alias",
+  "@bip85AliasLabel": {
+    "description": "Label for the alias row and input field on the BIP85 detail sheet"
+  },
+  "bip85AliasHint": "Enter an alias",
+  "@bip85AliasHint": {
+    "description": "Placeholder hint for the BIP85 derivation alias text input"
+  },
+  "bip85NoAlias": "None",
+  "@bip85NoAlias": {
+    "description": "Placeholder shown when a BIP85 derivation has no alias"
+  },
+  "bip85PathLabel": "Derivation path",
+  "@bip85PathLabel": {
+    "description": "Label for the BIP85 derivation path row in the detail table"
+  },
+  "bip85TypeLabel": "Type",
+  "@bip85TypeLabel": {
+    "description": "Label for the BIP85 application type row in the detail table"
+  },
+  "bip85IndexLabel": "Index",
+  "@bip85IndexLabel": {
+    "description": "Label for the BIP85 derivation index row in the detail table"
+  },
+  "bip85StatusLabel": "Status",
+  "@bip85StatusLabel": {
+    "description": "Label for the BIP85 derivation status row in the detail table"
+  },
+  "bip85EntropyLabel": "Derived entropy",
+  "@bip85EntropyLabel": {
+    "description": "Label for the derived entropy section on the BIP85 detail sheet"
+  },
+  "bip85StatusActive": "Active",
+  "@bip85StatusActive": {
+    "description": "Status badge label for an active BIP85 derivation"
+  },
+  "bip85StatusInactive": "Inactive",
+  "@bip85StatusInactive": {
+    "description": "Status badge label for an inactive BIP85 derivation"
+  },
+  "bip85StatusRevoked": "Revoked",
+  "@bip85StatusRevoked": {
+    "description": "Status badge label for a revoked BIP85 derivation"
+  },
+  "bip85ActivateButton": "Reactivate",
+  "@bip85ActivateButton": {
+    "description": "Primary action button label to reactivate a revoked BIP85 derivation"
+  },
+  "bip85TypeDice": "Dice",
+  "@bip85TypeDice": {
+    "description": "Human-readable label for a BIP85 dice derivation application"
+  },
+  "bip85TypeBackupMoney": "Wallet backup",
+  "@bip85TypeBackupMoney": {
+    "description": "Human-readable label for a BIP85 wallet backup derivation application"
+  },
+  "bip85TypeBackupData": "Data backup",
+  "@bip85TypeBackupData": {
+    "description": "Human-readable label for a BIP85 data backup derivation application"
+  },
+  "bip85ExperimentalWarning": "Experimental \nBackup your derivation paths manually",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "Next HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "Next Mnemonic",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 Deterministic Entropies",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "Loading",
+  "@txDetailsLoading": {
+    "description": "Transaction details: Loading"
+  }
+}

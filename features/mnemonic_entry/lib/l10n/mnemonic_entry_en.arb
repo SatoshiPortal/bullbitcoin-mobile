@@ -1,5 +1,13 @@
 {
   "@@locale": "en",
+  "mnemonicCloseKeyboard": "Close keyboard",
+  "@mnemonicCloseKeyboard": {
+    "description": "Button that closes the recovery phrase keyboard without changing the current word"
+  },
+  "mnemonicCloseKeyboardMenu": "Close keyboard menu",
+  "@mnemonicCloseKeyboardMenu": {
+    "description": "Accessible name of the backdrop that dismisses an open keyboard menu"
+  },
   "mnemonicWordCountLabel": "Words",
   "@mnemonicWordCountLabel": {
     "description": "Label above the control choosing how many words the recovery phrase has"

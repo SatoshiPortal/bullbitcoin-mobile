@@ -5,7 +5,7 @@ import 'package:btc_map/src/domain/usecases/load_cached_merchants_usecase.dart';
 import 'package:btc_map/src/domain/usecases/sync_merchants_usecase.dart';
 import 'package:btc_map/src/presentation/map_cubit.dart';
 import 'package:btc_map/src/widgets/merchant_list_sheet.dart';
-import 'package:btc_map/generated/l10n/btc_map_localizations.dart';
+import 'package:btc_map_pages/btc_map_pages.dart';
 
 import 'dart:async';
 

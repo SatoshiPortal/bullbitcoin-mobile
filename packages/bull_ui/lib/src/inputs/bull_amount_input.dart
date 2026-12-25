@@ -600,7 +600,10 @@ class _BullAmountInputState extends State<BullAmountInput> {
             behavior: HitTestBehavior.opaque,
             onTap: _openMenu,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: BullSpacing.xxl),
+              constraints: const BoxConstraints(
+                minWidth: BullSizes.touchTarget,
+                minHeight: BullSizes.touchTarget,
+              ),
               child: Center(
                 child: Text(
                   code,

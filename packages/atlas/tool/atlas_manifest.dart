@@ -42,7 +42,7 @@ const atlasFlows = [
 const atlasKinds = ['route', 'shell', 'redirect_only'];
 
 /// How the atlas can present an entry.
-const atlasStatuses = ['covered', 'placeholder', 'excluded'];
+const atlasStatuses = ['covered', 'placeholder', 'excluded', 'shell'];
 
 /// One record of `packages/atlas/manifest.yaml`.
 final class AtlasManifestEntry {
@@ -56,6 +56,7 @@ final class AtlasManifestEntry {
     required this.source,
     required this.status,
     this.note,
+    this.primaryChild,
   });
 
   /// Stable slug, unique across the manifest.
@@ -88,8 +89,11 @@ final class AtlasManifestEntry {
   /// One of [atlasStatuses].
   final String status;
 
-  /// Why an entry is excluded or presented as a placeholder.
+  /// Why an entry is excluded or a placeholder, or what a shell hosts.
   final String? note;
+
+  /// The ID of a representative covered screen hosted by this shell.
+  final String? primaryChild;
 
   @override
   String toString() => '$id ($flow) $kind ${name ?? '-'} ${path ?? '-'}';
@@ -160,6 +164,7 @@ AtlasManifest loadAtlasManifest(String path) {
         source: required('source'),
         status: required('status'),
         note: optional('note'),
+        primaryChild: optional('primaryChild'),
       ),
     );
   }
@@ -546,6 +551,7 @@ void _checkShape(
   List<String> problems,
 ) {
   final ids = <String>{};
+  final entriesById = {for (final entry in entries) entry.id: entry};
   for (final entry in entries) {
     if (!ids.add(entry.id)) {
       problems.add(
@@ -570,6 +576,37 @@ void _checkShape(
         '$manifestPath entry `${entry.id}` has status `${entry.status}`; use '
         'one of ${atlasStatuses.join(', ')}.',
       );
+    }
+    if (entry.kind == 'shell') {
+      if (entry.status != 'shell') {
+        problems.add(
+          '$manifestPath entry `${entry.id}` is a ShellRoute container; '
+          'use `status: shell`, not `${entry.status}`.',
+        );
+      }
+      final child = entriesById[entry.primaryChild];
+      if (child == null ||
+          child.kind != 'route' ||
+          child.status != 'covered' ||
+          child.path?.isNotEmpty != true) {
+        problems.add(
+          '$manifestPath shell entry `${entry.id}` must set `primaryChild` '
+          'to the ID of a covered screen with a path.',
+        );
+      }
+    } else {
+      if (entry.status == 'shell') {
+        problems.add(
+          '$manifestPath entry `${entry.id}` is not a ShellRoute container '
+          'and cannot use `status: shell`.',
+        );
+      }
+      if (entry.primaryChild != null) {
+        problems.add(
+          '$manifestPath entry `${entry.id}` cannot set `primaryChild`: '
+          'only ShellRoute containers have a representative child.',
+        );
+      }
     }
     if (entry.kind == 'shell' && (entry.name != null || entry.path != null)) {
       problems.add(

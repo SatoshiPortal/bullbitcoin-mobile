@@ -91,9 +91,14 @@ void _generate(_Catalogue c, List<_Entry> entries) {
       'show appLocalizationsDelegates;',
     );
   }
-  out.writeln("import '${c.importPrefix}/${c.outputFile}';");
-  for (final file in locales.map((l) => l.file).toSet().toList()..sort()) {
-    out.writeln("import '${c.importPrefix}/$file';");
+  final publicLibrary = c.publicLibrary;
+  if (publicLibrary != null) {
+    out.writeln("import '$publicLibrary';");
+  } else {
+    out.writeln("import '${c.importPrefix}/${c.outputFile}';");
+    for (final file in locales.map((l) => l.file).toSet().toList()..sort()) {
+      out.writeln("import '${c.importPrefix}/$file';");
+    }
   }
   out
     ..writeln("import 'package:flutter/widgets.dart';")
@@ -239,6 +244,7 @@ class _Catalogue {
     final l10n = loadYaml(File('$dir/l10n.yaml').readAsStringSync()) as YamlMap;
     final pubspec =
         loadYaml(File('$dir/pubspec.yaml').readAsStringSync()) as YamlMap;
+    final packageName = pubspec['name'] as String;
     final outputDir = l10n['output-dir'] as String;
     if (!outputDir.startsWith('lib/')) {
       stderr.writeln('$dir/l10n.yaml: output-dir must be under lib/.');
@@ -256,7 +262,10 @@ class _Catalogue {
       className: (l10n['output-class'] as String?) ?? 'AppLocalizations',
       novlangDir: (catalogue['output-dir'] as String?) ?? _outputDir,
       importPrefix:
-          'package:${pubspec['name']}/${outputDir.substring('lib/'.length)}',
+          'package:$packageName/${outputDir.substring('lib/'.length)}',
+      publicLibrary: RegExp(r'^features/[^/]+/pages$').hasMatch(dir)
+          ? 'package:$packageName/$packageName.dart'
+          : null,
     );
   }
 
@@ -268,6 +277,7 @@ class _Catalogue {
     required this.outputFile,
     required this.className,
     required this.importPrefix,
+    required this.publicLibrary,
     required this.novlangDir,
   });
 
@@ -278,6 +288,7 @@ class _Catalogue {
   final String outputFile;
   final String className;
   final String importPrefix;
+  final String? publicLibrary;
   final String novlangDir;
 
   bool get isRoot => id == 'app';

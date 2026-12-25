@@ -308,16 +308,59 @@ abstract final class TransactionsNavigation {
     TransactionDetailsTab view = TransactionDetailsTab.status,
     bool? provenBroadcastIsLiquid,
     bool fromHistory = false,
-  }) => context.pushNamed<void>(
-    target._route.name,
-    pathParameters: {target._parameter: target._id},
-    queryParameters: target._query(
+  }) {
+    final parameters = {target._parameter: target._id};
+    final query = target._query(
       returnHome: returnHome,
       returnToExchange: returnToExchange,
       view: view,
       fromHistory: fromHistory,
-    ),
-    extra: target._extra(provenBroadcastIsLiquid),
+    );
+    final extra = target._extra(provenBroadcastIsLiquid);
+    return switch (target._route) {
+      TransactionsRoute.transactionDetails => _openWalletDetails(
+        context,
+        parameters,
+        query,
+        extra,
+      ),
+      TransactionsRoute.orderTransactionDetails => _openOrderDetails(
+        context,
+        parameters,
+        query,
+        extra,
+      ),
+      _ => context.pushNamed<void>(
+        target._route.name,
+        pathParameters: parameters,
+        queryParameters: query,
+        extra: extra,
+      ),
+    };
+  }
+
+  static Future<void> _openWalletDetails(
+    BuildContext context,
+    Map<String, String> parameters,
+    Map<String, String> query,
+    Object? extra,
+  ) => context.pushNamed<void>(
+    TransactionsRoute.transactionDetails.name,
+    pathParameters: parameters,
+    queryParameters: query,
+    extra: extra,
+  );
+
+  static Future<void> _openOrderDetails(
+    BuildContext context,
+    Map<String, String> parameters,
+    Map<String, String> query,
+    Object? extra,
+  ) => context.pushNamed<void>(
+    TransactionsRoute.orderTransactionDetails.name,
+    pathParameters: parameters,
+    queryParameters: query,
+    extra: extra,
   );
 
   /// Opens the details of an exchange order whose confirmation is still

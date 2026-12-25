@@ -1,0 +1,59 @@
+{
+  "@@locale": "bn",
+  "retry": "পুনরায় চেষ্টা করুন",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "ওহ! কিছু ভুল হয়েছে",
+  "bip85NoDefaultWalletError": "কোনো ডিফল্ট Bitcoin ওয়ালেট পাওয়া যায়নি। অনুগ্রহ করে একটি ডিফল্ট ওয়ালেট সেট করুন এবং আবার চেষ্টা করুন।",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
+  "bip85RevokeTitle": "এই এন্ট্রিটি বাতিল করবেন?",
+  "bip85RevokeMessage": "এটি এই তালিকায় বাতিল হিসেবে চিহ্নিত হবে। আপনি পরে আবার এটি সক্রিয় করতে পারবেন।",
+  "bip85RevokeButton": "বাতিল করুন",
+  "bip85CancelButton": "বাতিল",
+  "bip85CopyButton": "কপি",
+  "bip85CopySemanticLabel": "উদ্ভূত এনট্রপি কপি করুন",
+  "bip85ActivateTooltip": "ডেরিভেশন সক্রিয় করুন",
+  "bip85RevokeTooltip": "ডেরিভেশন বাতিল করুন",
+  "bip85EditAliasTooltip": "উপনাম সম্পাদনা করুন",
+  "bip85SaveAliasTooltip": "উপনাম সংরক্ষণ করুন",
+  "bip85ShowEntropyTooltip": "উদ্ভূত এনট্রপি দেখান",
+  "bip85HideEntropyTooltip": "উদ্ভূত এনট্রপি লুকান",
+  "bip85DetailsLink": "বিস্তারিত",
+  "bip85DetailsTitle": "ডেরিভেশনের বিস্তারিত",
+  "bip85AliasLabel": "উপনাম",
+  "bip85AliasHint": "একটি উপনাম লিখুন",
+  "bip85NoAlias": "কোনোটিই নয়",
+  "bip85PathLabel": "ডেরিভেশন পাথ",
+  "bip85TypeLabel": "ধরন",
+  "bip85IndexLabel": "সূচক",
+  "bip85StatusLabel": "অবস্থা",
+  "bip85EntropyLabel": "প্রাপ্ত এন্ট্রপি",
+  "bip85StatusActive": "সক্রিয়",
+  "bip85StatusInactive": "নিষ্ক্রিয়",
+  "bip85StatusRevoked": "বাতিল",
+  "bip85ActivateButton": "পুনরায় সক্রিয় করুন",
+  "bip85TypeDice": "ছক্কা",
+  "bip85TypeBackupMoney": "ওয়ালেট ব্যাকআপ",
+  "bip85TypeBackupData": "ডেটা ব্যাকআপ",
+  "bip85ExperimentalWarning": "পরীক্ষামূলক \nআপনার ডেরিভেশন পাথগুলি ম্যানুয়ালি ব্যাকআপ করুন",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "পরবর্তী HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "পরবর্তী মনেমনিক",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 নির্ধারণবাদী এনট্রপি",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "লোড হচ্ছে"
+}

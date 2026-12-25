@@ -1,7 +1,7 @@
 import 'package:settings/src/l10n.dart';
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:bull_ui/bull_ui.dart'
     show SettingsInlineLabel, SettingsPickerControl;
 import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:material_ui/material_ui.dart';

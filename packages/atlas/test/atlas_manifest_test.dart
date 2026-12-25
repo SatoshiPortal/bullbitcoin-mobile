@@ -18,18 +18,44 @@ AtlasRouteEntry _route(String name, String path, {String kind = 'route'}) =>
       source: 'lib/routes.dart:1',
     );
 
-AtlasManifestEntry _record(String id, String name, String path) =>
-    AtlasManifestEntry(
-      id: id,
-      flow: 'settings',
-      title: id,
-      kind: 'route',
-      name: name,
-      path: path,
-      source: 'lib/routes.dart:1',
-      status: 'covered',
-      note: null,
-    );
+AtlasManifestEntry _record(
+  String id,
+  String name,
+  String path, {
+  String kind = 'route',
+  String status = 'covered',
+  String? primaryChild,
+}) => AtlasManifestEntry(
+  id: id,
+  flow: 'settings',
+  title: id,
+  kind: kind,
+  name: name,
+  path: path,
+  source: 'lib/routes.dart:1',
+  status: status,
+  primaryChild: primaryChild,
+);
+
+AtlasRouteEntry _shellAt(String source) =>
+    AtlasRouteEntry(kind: 'shell', name: null, path: null, source: source);
+
+AtlasManifestEntry _shell(
+  String id,
+  String source, {
+  String status = 'shell',
+  String? primaryChild = 'a',
+}) => AtlasManifestEntry(
+  id: id,
+  flow: 'shell',
+  title: id,
+  kind: 'shell',
+  name: null,
+  path: null,
+  source: source,
+  status: status,
+  primaryChild: primaryChild,
+);
 
 List<String> _problems(
   List<AtlasRouteEntry> routes,
@@ -100,6 +126,62 @@ void main() {
   });
 
   group('the comparison', () {
+    const source = 'lib/routes.dart:2';
+
+    test('accepts a pathless shell with a covered representative screen', () {
+      final problems = _problems(
+        [_route('a', '/a'), _shellAt(source)],
+        [_record('a', 'a', '/a'), _shell('container', source)],
+      );
+
+      expect(problems, isEmpty);
+    });
+
+    test('distinguishes shell status from screen coverage', () {
+      final problems = _problems(
+        [_route('a', '/a'), _route('b', '/b'), _shellAt(source)],
+        [
+          _record('a', 'a', '/a'),
+          _record('b', 'b', '/b', status: 'shell', primaryChild: 'a'),
+          _shell('container', source, status: 'placeholder'),
+        ],
+      );
+
+      expect(problems, hasLength(3));
+      expect(problems[0], contains('cannot use `status: shell`'));
+      expect(problems[1], contains('cannot set `primaryChild`'));
+      expect(problems[2], contains('use `status: shell`'));
+    });
+
+    test(
+      'rejects non-screen references and missing representative screens',
+      () {
+        for (final entry in [
+          _shell('container', source, primaryChild: null),
+          _shell('container', source, primaryChild: 'unknown'),
+          _shell('container', source, primaryChild: 'container'),
+          _shell('container', source, primaryChild: 'not-yet-framed'),
+          _shell('container', source, primaryChild: 'redirect'),
+        ]) {
+          final problems = _problems(
+            [
+              _route('b', '/b'),
+              _route('c', '/c', kind: 'redirect_only'),
+              _shellAt(source),
+            ],
+            [
+              _record('not-yet-framed', 'b', '/b', status: 'placeholder'),
+              _record('redirect', 'c', '/c', kind: 'redirect_only'),
+              entry,
+            ],
+          );
+
+          expect(problems, hasLength(1), reason: '${entry.primaryChild}');
+          expect(problems.single, contains('to the ID of a covered screen'));
+        }
+      },
+    );
+
     test('reports a record whose kind disagrees with the constructor', () {
       final problems = _problems(
         [_route('a', '/a', kind: 'redirect_only')],
@@ -201,9 +283,6 @@ void main() {
       String kind = 'route',
     }) => AtlasRouteEntry(kind: kind, name: name, path: path, source: source);
 
-    AtlasRouteEntry shellAt(String source) =>
-        AtlasRouteEntry(kind: 'shell', name: null, path: null, source: source);
-
     AtlasManifestEntry record(
       String id,
       String name,
@@ -222,17 +301,8 @@ void main() {
       note: null,
     );
 
-    AtlasManifestEntry shell(String id, String source) => AtlasManifestEntry(
-      id: id,
-      flow: 'shell',
-      title: id,
-      kind: 'shell',
-      name: null,
-      path: null,
-      source: source,
-      status: 'covered',
-      note: null,
-    );
+    final shellAt = _shellAt;
+    final shell = _shell;
 
     const twoRoutes = '''
 import 'package:go_router/go_router.dart';
@@ -344,7 +414,10 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
       ];
 
       expect(
-        compareRouteTable(routes: routes, manifest: AtlasManifest(entries)),
+        _problems(
+          [_route('a', '/a'), ...routes],
+          [_record('a', 'a', '/a'), ...entries],
+        ),
         isEmpty,
         reason: 'numeric order: `:99` precedes `:111`',
       );
@@ -367,9 +440,9 @@ ShellRoute tabs() => ShellRoute(builder: (context, state, child) => child);
         shell('root', 'lib/router.dart:99'),
       ];
 
-      final problems = compareRouteTable(
-        routes: routes,
-        manifest: AtlasManifest(entries),
+      final problems = _problems(
+        [_route('a', '/a'), ...routes],
+        [_record('a', 'a', '/a'), ...entries],
       );
       expect(problems, hasLength(1));
       expect(problems.single, contains('must be ordered by flow then path'));

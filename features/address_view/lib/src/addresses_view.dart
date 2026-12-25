@@ -1,10 +1,10 @@
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show AddressesPage, AddressesTab;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'presentation/address_view_bloc.dart';
 import 'presentation/address_view_failure_l10n.dart';
-import 'presentation/address_view_l10n.dart';
 import 'address_card.dart';
 
 class AddressesView extends StatefulWidget {
@@ -18,18 +18,8 @@ class AddressesView extends StatefulWidget {
 
 class _AddressesViewState extends State<AddressesView> {
   late final ScrollController _scrollController;
-  bool showChangeAddresses = false;
-  late String selectedTab;
-  bool _initialized = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      selectedTab = context.loc.addressViewReceiveType;
-      _initialized = true;
-    }
-  }
+  var selectedTab = AddressesTab.receive;
+  bool get showChangeAddresses => selectedTab == AddressesTab.change;
 
   @override
   void initState() {
@@ -69,34 +59,10 @@ class _AddressesViewState extends State<AddressesView> {
               ? state.changeAddressesFailure
               : state.receiveAddressesFailure;
           return AddressesPage(
-            title: context.loc.addressViewAddressesTitle,
-            receiveLabel: context.loc.addressViewReceiveType,
-            changeLabel: context.loc.addressViewChangeType,
+            isLiquid: state.isLiquid,
             selectedTab: selectedTab,
-            onTabSelected: (value) {
-              final change = value == context.loc.addressViewChangeType;
-              if (change && context.read<AddressViewBloc>().state.isLiquid) {
-                AddressChangeNotice.show(
-                  context,
-                  child: AddressChangeNotice(
-                    title: context.loc.comingSoonTitle,
-                    description:
-                        context.loc.addressViewChangeAddressesDescription,
-                    okLabel: context.loc.okButton,
-                  ),
-                );
-              }
-              setState(() {
-                selectedTab = change
-                    ? context.loc.addressViewChangeType
-                    : context.loc.addressViewReceiveType;
-                showChangeAddresses = change;
-              });
-            },
+            onTabSelected: (tab) => setState(() => selectedTab = tab),
             loading: state.isLoading,
-            emptyMessage: showChangeAddresses && state.isLiquid
-                ? context.loc.addressViewChangeAddressesComingSoon
-                : context.loc.addressViewNoAddressesFound,
             errorMessage: failure?.toTranslated(context),
             scrollController: _scrollController,
             itemCount: addresses.length,

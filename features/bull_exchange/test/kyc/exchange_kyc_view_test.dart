@@ -1,7 +1,7 @@
+import 'package:exchange_pages/exchange_pages.dart';
 import 'package:bull_exchange/src/kyc/exchange_kyc_host.dart';
 import 'package:bull_exchange/src/kyc/exchange_kyc_view.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_exchange/generated/l10n/exchange_localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullThemeX, bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
@@ -21,6 +21,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: const [
+          ExchangeLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...ExchangeLocalizations.localizationsDelegates,
         ],

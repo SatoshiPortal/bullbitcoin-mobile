@@ -8,7 +8,7 @@ import 'src/domain/manage_bip85_usecase.dart';
 import 'src/presentation/bip85_cubit.dart';
 import 'src/bip85_home_view.dart';
 
-export 'generated/l10n/bip85_localizations.dart' show Bip85Localizations;
+export 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
 
 final class Bip85Route {
   const Bip85Route();

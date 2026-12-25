@@ -1,10 +1,18 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
-import 'ark_l10n.dart';
+import '../ark_amount.dart' show formatArkObservedSats;
 import '../domain/ark_failure.dart';
-import '../ark_amount.dart' show formatArkSats;
 
 extension ArkFailureL10n on ArkFailure {
+  /// The failure of a request as its page shows it: a rejected request is
+  /// worded by the page itself, any other failure by [toTranslated].
+  ArkRequestFailure toRequestFailure(BuildContext context) => switch (this) {
+    ArkChildCollisionFailure() ||
+    ArkInvalidRequestFailure() => const ArkRequestRejected(),
+    _ => ArkRequestFailed(toTranslated(context)),
+  };
+
   String toTranslated(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     return switch (this) {
@@ -16,7 +24,7 @@ extension ArkFailureL10n on ArkFailure {
       ArkPaymentInsufficientFundsFailure() ||
       ArkExitAwaitingFeesFailure() => l10n.insufficient,
       ArkExitFeesUnfundedFailure(:final amount) => l10n.exitFeesUnfunded(
-        formatArkSats(context, amount),
+        formatArkObservedSats(context, amount),
       ),
       ArkBoardBelowMinimumFailure(:final minimum) => l10n.boardMinimum(
         minimum.value.toInt(),
