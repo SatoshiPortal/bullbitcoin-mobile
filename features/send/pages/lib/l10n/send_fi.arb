@@ -226,5 +226,6 @@
   "sendEnterRelativeFee": "Anna suhteellinen kulu sat/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Siirto itselle",
-  "sendSubSatVbyteWarning": "Alle 1 sat/vB -transaktioiden vahvistuminen voi kestää kauemmin, eivätkä ne välttämättä leviä kaikkiin solmuihin."
+  "sendSubSatVbyteWarning": "Alle 1 sat/vB -transaktioiden vahvistuminen voi kestää kauemmin, eivätkä ne välttämättä leviä kaikkiin solmuihin.",
+  "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän."
 }

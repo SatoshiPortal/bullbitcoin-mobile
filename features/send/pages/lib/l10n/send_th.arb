@@ -467,5 +467,6 @@
   "sendEnterRelativeFee": "ใส่ค่าใช้จ่ายในที่นั่ง / VB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "โอนให้ตัวเอง",
-  "sendSubSatVbyteWarning": "ธุรกรรมที่มีอัตราค่าธรรมเนียมต่ำกว่า 1 sat/vB อาจใช้เวลานานขึ้นในการยืนยัน และอาจไม่กระจายไปยังทุกโหนด"
+  "sendSubSatVbyteWarning": "ธุรกรรมที่มีอัตราค่าธรรมเนียมต่ำกว่า 1 sat/vB อาจใช้เวลานานขึ้นในการยืนยัน และอาจไม่กระจายไปยังทุกโหนด",
+  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้"
 }

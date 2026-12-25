@@ -79,5 +79,6 @@
   "merchantMapSearchHint": "장소 검색",
   "importMnemonicSegwit": "Segwit",
   "importMnemonicNestedSegwit": "Nested Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "sendErrorAmountBelowDust": "금액이 이 거래에 허용되는 최소 금액보다 적습니다."
 }

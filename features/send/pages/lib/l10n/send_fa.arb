@@ -503,5 +503,6 @@
   "sendEnterRelativeFee": "وارد کردن هزینه نسبی در sats/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "انتقال به خود",
-  "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند."
+  "sendSubSatVbyteWarning": "تراکنش‌های زیر ۱ ساتوشی/vB ممکن است تأیید طولانی‌تری داشته باشند و به همه‌ی گره‌ها منتشر نشوند.",
+  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است."
 }

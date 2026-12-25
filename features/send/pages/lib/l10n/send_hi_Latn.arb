@@ -514,5 +514,6 @@
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
   },
-  "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte."
+  "sendSubSatVbyteWarning": "Sub-1 sat/vB transactions confirm hone mein zyada time le sakte hain aur sabhi nodes tak propagate nahi ho sakte.",
+  "sendErrorAmountBelowDust": "Is len-den ke liye jitni kam se kam rashi ki anumati hai, usse yeh rashi kam hai."
 }

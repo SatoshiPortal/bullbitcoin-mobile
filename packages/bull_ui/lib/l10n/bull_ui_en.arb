@@ -525,5 +525,9 @@
   "copyDialogButton": "Copy",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "sendErrorAmountBelowDust": "Amount is below the minimum allowed for this transaction.",
+  "@sendErrorAmountBelowDust": {
+    "description": "The Bitcoin transaction builder rejected a recipient amount below the minimum allowed for its output."
   }
 }

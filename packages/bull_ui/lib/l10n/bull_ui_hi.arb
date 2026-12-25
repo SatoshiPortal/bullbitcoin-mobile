@@ -106,5 +106,6 @@
   "copyDialogButton": "कॉपी",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।"
 }

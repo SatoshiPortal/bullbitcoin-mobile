@@ -195,5 +195,6 @@
   "sendEnterRelativeFee": "Մուտքագրեք հարաբերական վճարը sats/vB-ով",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Ինքնափոխանցում",
-  "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։"
+  "sendSubSatVbyteWarning": "1 sat/vB-ից պակաս գործարքները կարող են ավելի երկար հաստատվել և չտարածվել բոլոր հանգույցներում։",
+  "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։"
 }

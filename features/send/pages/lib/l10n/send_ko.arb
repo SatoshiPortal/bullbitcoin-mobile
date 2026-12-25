@@ -410,5 +410,6 @@
   "sendEnterRelativeFee": "Sats/vB에 상대적인 요금을 입력하십시오",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "자체 전송",
-  "sendSubSatVbyteWarning": "1 sat/vB 미만의 트랜잭션은 확인되는 데 시간이 더 걸릴 수 있으며 모든 노드에 전파되지 않을 수 있습니다."
+  "sendSubSatVbyteWarning": "1 sat/vB 미만의 트랜잭션은 확인되는 데 시간이 더 걸릴 수 있으며 모든 노드에 전파되지 않을 수 있습니다.",
+  "sendErrorAmountBelowDust": "금액이 이 거래에 허용되는 최소 금액보다 적습니다."
 }

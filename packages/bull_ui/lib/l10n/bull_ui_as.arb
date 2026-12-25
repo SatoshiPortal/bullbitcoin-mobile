@@ -100,5 +100,6 @@
   "copyDialogButton": "কপি কৰক",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "পৰিমাণটো এই লেনদেনৰ বাবে অনুমোদিত ন্যূনতম পৰিমাণতকৈ কম।"
 }

@@ -105,5 +105,6 @@
   "copyDialogButton": "Αντιγραφή",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "Το ποσό είναι μικρότερο από το ελάχιστο επιτρεπόμενο για αυτή τη συναλλαγή."
 }

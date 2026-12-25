@@ -503,5 +503,6 @@
   "sendEnterRelativeFee": "Insira taxa relativa em sats/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Transferência própria",
-  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós."
+  "sendSubSatVbyteWarning": "Transações com taxa abaixo de 1 sat/vB podem demorar mais para confirmar e podem não se propagar para todos os nós.",
+  "sendErrorAmountBelowDust": "O valor é menor que o mínimo permitido para esta transação."
 }

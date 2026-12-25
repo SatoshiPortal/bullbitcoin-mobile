@@ -195,5 +195,6 @@
   "sendEnterRelativeFee": "Nhập phí tương đối theo sats/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Tự chuyển khoản",
-  "sendSubSatVbyteWarning": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận và có thể không lan truyền đến tất cả các node."
+  "sendSubSatVbyteWarning": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận và có thể không lan truyền đến tất cả các node.",
+  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này."
 }

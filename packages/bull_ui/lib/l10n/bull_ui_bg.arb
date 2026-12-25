@@ -102,5 +102,6 @@
   "copyDialogButton": "Копирай",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "Сумата е под минимално разрешената за тази трансакция."
 }

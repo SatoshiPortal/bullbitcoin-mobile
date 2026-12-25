@@ -53,5 +53,6 @@
   "bip329LabelsImportButton": "Імпорт етикеток",
   "bip329LabelsExportButton": "Експорт етикеток",
   "merchantMapTitle": "Карта",
-  "merchantMapSearchHint": "Пошук місць"
+  "merchantMapSearchHint": "Пошук місць",
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
 }

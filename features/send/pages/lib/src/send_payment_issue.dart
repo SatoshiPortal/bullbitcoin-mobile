@@ -19,6 +19,7 @@ enum SendIssueMessage {
   insufficientBalance,
   networkMismatch,
   insufficientFees,
+  amountBelowDust,
   relaunchRequired,
   selectedCoinsUnavailable,
   selectedCoinsInsufficient,
@@ -103,6 +104,7 @@ sealed class SendPaymentIssue {
       copy.sendErrorInsufficientBalanceForPayment,
     SendIssueMessage.networkMismatch => copy.sendErrorAddressNetworkMismatch,
     SendIssueMessage.insufficientFees => copy.sendErrorInsufficientFundsForFees,
+    SendIssueMessage.amountBelowDust => copy.sendErrorAmountBelowDust,
     SendIssueMessage.relaunchRequired => copy.networkRelaunchRequiredError,
     SendIssueMessage.selectedCoinsUnavailable =>
       copy.sendErrorSelectedCoinsUnavailable,

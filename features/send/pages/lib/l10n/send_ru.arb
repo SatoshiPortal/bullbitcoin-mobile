@@ -229,5 +229,6 @@
   "sendEnterRelativeFee": "Введите относительную плату в sats/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Перевод себе",
-  "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети."
+  "sendSubSatVbyteWarning": "Транзакции со ставкой комиссии ниже 1 sat/vB могут дольше подтверждаться и не распространиться на все узлы сети.",
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
 }

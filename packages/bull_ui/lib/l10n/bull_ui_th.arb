@@ -97,5 +97,6 @@
   "copyDialogButton": "คัดลอก",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้"
 }

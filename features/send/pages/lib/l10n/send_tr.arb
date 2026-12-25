@@ -495,5 +495,6 @@
   "sendEnterRelativeFee": "Satmak için göreceli ücret girin /vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Kendine transfer",
-  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir."
+  "sendSubSatVbyteWarning": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir ve tüm düğümlere yayılmayabilir.",
+  "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında."
 }

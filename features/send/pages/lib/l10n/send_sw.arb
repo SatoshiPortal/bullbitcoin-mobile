@@ -195,5 +195,6 @@
   "sendEnterRelativeFee": "Weka ada linganifu kwa sats/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Uhamisho wa nafsi",
-  "sendSubSatVbyteWarning": "Miamala ya chini ya sat/vB 1 huenda ikachukua muda mrefu zaidi kuthibitishwa na huenda isifikie nodi zote."
+  "sendSubSatVbyteWarning": "Miamala ya chini ya sat/vB 1 huenda ikachukua muda mrefu zaidi kuthibitishwa na huenda isifikie nodi zote.",
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
 }

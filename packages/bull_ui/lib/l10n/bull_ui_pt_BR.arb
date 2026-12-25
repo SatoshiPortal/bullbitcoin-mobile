@@ -106,5 +106,6 @@
   "copyDialogButton": "Entendido",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "O valor é menor que o mínimo permitido para esta transação."
 }

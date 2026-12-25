@@ -105,5 +105,6 @@
   "copyDialogButton": "Kopya kopya",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında."
 }

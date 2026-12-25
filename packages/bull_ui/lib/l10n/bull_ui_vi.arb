@@ -41,5 +41,6 @@
   "merchantMapTitle": "Bản đồ",
   "merchantMapRetry": "Thử lại",
   "merchantMapSearchHint": "Tìm địa điểm",
-  "copyDialogButton": "Sao chép"
+  "copyDialogButton": "Sao chép",
+  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này."
 }

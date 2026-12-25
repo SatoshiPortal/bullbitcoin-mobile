@@ -1225,5 +1225,9 @@
   "silentScan": "Scan",
   "@silentScan": {
     "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"
+  },
+  "sendErrorAmountBelowDust": "Amount is below the minimum allowed for this transaction.",
+  "@sendErrorAmountBelowDust": {
+    "description": "The Bitcoin transaction builder rejected a recipient amount below the minimum allowed for its output."
   }
 }

@@ -141,5 +141,6 @@
   "viewsPageProtected": "Protégée",
   "viewsPageUnprotected": "Sans PIN",
   "viewsPageAdd": "Ajouter une vue",
-  "copyDialogButton": "Copier"
+  "copyDialogButton": "Copier",
+  "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction."
 }

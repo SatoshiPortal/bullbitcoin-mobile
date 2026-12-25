@@ -215,5 +215,6 @@
   "sendEnterRelativeFee": "服扎/vB的相对收费",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "自转账",
-  "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。"
+  "sendSubSatVbyteWarning": "低于 1 sat/vB 的交易可能需要更长时间才能确认，也可能无法传播到所有节点。",
+  "sendErrorAmountBelowDust": "金额低于此交易允许的最低金额。"
 }

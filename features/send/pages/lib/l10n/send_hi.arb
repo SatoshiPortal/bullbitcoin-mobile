@@ -511,5 +511,6 @@
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
   },
-  "sendSubSatVbyteWarning": "1 sat/vB से कम वाले लेनदेन की पुष्टि होने में अधिक समय लग सकता है और हो सकता है कि वे सभी नोड्स तक प्रसारित न हों।"
+  "sendSubSatVbyteWarning": "1 sat/vB से कम वाले लेनदेन की पुष्टि होने में अधिक समय लग सकता है और हो सकता है कि वे सभी नोड्स तक प्रसारित न हों।",
+  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।"
 }

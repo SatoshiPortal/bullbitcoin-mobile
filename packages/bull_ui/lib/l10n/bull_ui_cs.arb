@@ -86,5 +86,6 @@
   "merchantMapTitle": "Mapa",
   "merchantMapSearchHint": "Hledat místa",
   "importMnemonicSegwit": "Segwit",
-  "importMnemonicLegacy": "Legacy"
+  "importMnemonicLegacy": "Legacy",
+  "sendErrorAmountBelowDust": "Částka je nižší než povolené minimum pro tuto transakci."
 }

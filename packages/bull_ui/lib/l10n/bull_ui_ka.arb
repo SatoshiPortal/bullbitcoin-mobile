@@ -41,5 +41,6 @@
   "merchantMapTitle": "რუკა",
   "merchantMapRetry": "ხელახლა ცდა",
   "merchantMapSearchHint": "ადგილების ძიება",
-  "copyDialogButton": "კოპირება"
+  "copyDialogButton": "კოპირება",
+  "sendErrorAmountBelowDust": "თანხა ამ ტრანზაქციისთვის დაშვებულ მინიმუმზე ნაკლებია."
 }

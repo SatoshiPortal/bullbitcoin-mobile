@@ -106,5 +106,6 @@
   "copyDialogButton": "Copy Karo",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "Is len-den ke liye jitni kam se kam rashi ki anumati hai, usse yeh rashi kam hai."
 }

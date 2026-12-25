@@ -61,5 +61,6 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Orte suchen",
-  "copyDialogButton": "Kopieren"
+  "copyDialogButton": "Kopieren",
+  "sendErrorAmountBelowDust": "Dein Betrag liegt unter dem Mindestbetrag für diese Transaktion."
 }

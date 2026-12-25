@@ -423,5 +423,6 @@
   "sendEnterRelativeFee": "Zadejte relativní poplatek ve sdělcích/vB",
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Vlastní převod",
-  "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly."
+  "sendSubSatVbyteWarning": "Transakce s poplatkem pod 1 sat/vB se mohou potvrzovat déle a nemusí se rozšířit na všechny uzly.",
+  "sendErrorAmountBelowDust": "Částka je nižší než povolené minimum pro tuto transakci."
 }

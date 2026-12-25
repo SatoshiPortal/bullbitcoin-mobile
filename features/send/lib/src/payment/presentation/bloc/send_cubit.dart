@@ -3819,6 +3819,8 @@ class SendCubit extends Cubit<SendState>
                 hasSelection
                     ? const SendSelectedCoinsUnavailableFailure()
                     : const SendInsufficientBalanceFailure(),
+              SpendOutputBelowDustFailure() =>
+                const SendAmountBelowDustFailure(),
               SpendInsufficientFundsFailure() ||
               SpendInsufficientFundsForFeesFailure() =>
                 hasSelection

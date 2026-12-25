@@ -41,5 +41,6 @@
   "merchantMapTitle": "Ramani",
   "merchantMapRetry": "Jaribu Tena",
   "merchantMapSearchHint": "Tafuta maeneo",
-  "copyDialogButton": "Nakili"
+  "copyDialogButton": "Nakili",
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
 }

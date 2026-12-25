@@ -42,5 +42,6 @@
   "merchantMapTitle": "Քարտեզ",
   "merchantMapRetry": "Կրկին փորձել",
   "merchantMapSearchHint": "Որոնել վայրեր",
-  "copyDialogButton": "Պատճենել"
+  "copyDialogButton": "Պատճենել",
+  "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։"
 }

@@ -106,5 +106,6 @@
   "copyDialogButton": "کپی رایت",
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
-  }
+  },
+  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است."
 }

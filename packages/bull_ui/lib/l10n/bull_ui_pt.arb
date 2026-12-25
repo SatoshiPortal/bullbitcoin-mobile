@@ -62,5 +62,6 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Pesquisar locais",
-  "copyDialogButton": "Entendido"
+  "copyDialogButton": "Entendido",
+  "sendErrorAmountBelowDust": "O montante é inferior ao mínimo permitido para esta transação."
 }

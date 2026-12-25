@@ -62,5 +62,6 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Поиск мест",
-  "copyDialogButton": "Копировать"
+  "copyDialogButton": "Копировать",
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
 }

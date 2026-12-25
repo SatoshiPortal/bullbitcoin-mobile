@@ -315,5 +315,6 @@
   "sendSelfTransfer": "Autotransferencia",
   "sendSubSatVbyteWarning": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse y podrían no propagarse a todos los nodos.",
   "silentClearButton": "Borrar",
-  "silentScan": "Escanear"
+  "silentScan": "Escanear",
+  "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción."
 }

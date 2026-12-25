@@ -401,5 +401,6 @@
   "@sendSelfTransfer": {
     "description": "Label shown when the transaction is sending to the same wallet"
   },
-  "sendSubSatVbyteWarning": "1 sat/vB তকৈ কম হাৰৰ লেনদেন নিশ্চিত হ'বলৈ বেছি সময় ল'ব পাৰে আৰু সকলো node লৈ প্ৰচাৰিত নহ'বও পাৰে।"
+  "sendSubSatVbyteWarning": "1 sat/vB তকৈ কম হাৰৰ লেনদেন নিশ্চিত হ'বলৈ বেছি সময় ল'ব পাৰে আৰু সকলো node লৈ প্ৰচাৰিত নহ'বও পাৰে।",
+  "sendErrorAmountBelowDust": "পৰিমাণটো এই লেনদেনৰ বাবে অনুমোদিত ন্যূনতম পৰিমাণতকৈ কম।"
 }

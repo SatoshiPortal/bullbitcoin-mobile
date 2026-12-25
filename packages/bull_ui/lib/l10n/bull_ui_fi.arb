@@ -61,5 +61,6 @@
     "description": "Generic retry button label"
   },
   "merchantMapSearchHint": "Hae paikkoja",
-  "copyDialogButton": "Kopioi"
+  "copyDialogButton": "Kopioi",
+  "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän."
 }
