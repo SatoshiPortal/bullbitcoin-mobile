@@ -6,7 +6,7 @@ This document describes a **target we move toward, not a finished state.** The c
 
 > **New here? Read in this order:** **Feature-Based Architecture** → **How the codebase actually looks today** (the honest snapshot) → **Entry points & code tour** (find your way around the code) → **The architecture we tend toward** (the rules you apply daily). The rest is reference.
 >
-> **Repo doc map:** [README.md](README.md) = the product · **ARCHITECTURE.md** (this file) = the layer model & design rules · [AGENTS.md](AGENTS.md) = toolchain, commits, naming, the day-to-day contract · [WORKSPACE.md](WORKSPACE.md) = internal dependency graphs · [DEPENDENCIES.md](DEPENDENCIES.md) = direct external dependencies.
+> **Repo doc map:** [README.md](README.md) = the product · **ARCHITECTURE.md** (this file) = layer model, design rules & naming reference · [AGENTS.md](AGENTS.md) = toolchain, commits, conventions, the day-to-day contract · [WORKSPACE.md](WORKSPACE.md) = internal dependency graphs · [DEPENDENCIES.md](DEPENDENCIES.md) = direct external dependencies.
 
 **Contents:** Feature-Based Architecture · How the codebase actually looks today · Entry points & code tour · The architecture we tend toward (logic homes · use-cases · repositories · datasources · entity/model · vertical slice · errors · capability API · convergence) · Layer glossary · Naming reference · Feature & package templates (incl. *Adding a feature* checklist) · Monorepo Migration · Rules for AI.
 
@@ -272,7 +272,7 @@ These conventions reflect the dominant names already in the codebase. Keep legac
 
 - **Use cases**: `<Verb><Noun>Usecase` — **lowercase 'case'**, never `UseCase`. Codebase-wide convention (`LoadSettingsUsecase`). Single public entry method **`execute(...)`** (never `call`).
 - **Datasources**: `<Name>Datasource` — **lowercase 's'**, never `DataSource`. Codebase-wide (`BoltzDatasource`).
-- **Repositories**: concrete `final class <Name>Repository` (in `data/`) by default (rule #6). When an abstract contract is earned (per AGENTS.md rule #6), declare `abstract interface class <Name>Repository` in `domain/repositories/` and name the implementation `<Name>RepositoryImpl` or `<Tech><Name>Repository` in `data/`. Pick the technology prefix when the backing tech is meaningful; use `Impl` when the technology label would be awkward.
+- **Repositories**: use a concrete `final class <Name>Repository` (in `data/`) by default, and when an abstract contract is earned per AGENTS.md rule #6, declare `abstract interface class <Name>Repository` in `domain/repositories/` and name the implementation `<Name>RepositoryImpl` or `<Tech><Name>Repository` in `data/`. Pick the technology prefix when the backing tech is meaningful; use `Impl` when the technology label would be awkward.
 - **Entities & value objects**: bare noun, **no `Entity` suffix** (`Wallet`, `WalletUtxo`, `TransactionOutput`). Legacy outlier `LedgerDeviceEntity` — don't replicate.
 - **Models (wire/persistence)**: `<Noun>Model` (`SwapModel`) — in `data/models/`, freezed; serialization only, never crosses the repository boundary (rule #6).
 - **Mappers**: `<Noun>Mapper` (`WalletUtxoMapper`) — in `data/mappers/`; translates model ↔ entity.
