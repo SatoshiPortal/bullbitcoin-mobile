@@ -250,8 +250,8 @@ List<String> bindingsDartFiles(String root) => [
       ).listSync(recursive: true, followLinks: false))
         if (file is File &&
             file.path.endsWith('.dart') &&
-            !file.path
-                .split(Platform.pathSeparator)
+            !p
+                .split(p.relative(file.path, from: root))
                 .any(
                   (part) => {'build', '.dart_tool', 'target'}.contains(part),
                 ))

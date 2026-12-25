@@ -86,6 +86,22 @@ export 'package:secrets/testing.dart';
     expect(productionDartFiles(fixture.path), ['${fixture.path}/$source']);
   });
 
+  test('excludes bindings output directories only below the scan root', () {
+    final root = '${fixture.path}/build/.dart_tool/target/workspace';
+    const generated = 'packages/rust_bindings/lib/src/rust/bridge.dart';
+    const handwritten = 'packages/onion/lib/onion.dart';
+    for (final path in [
+      generated,
+      handwritten,
+      'packages/rust_bindings/build/output.dart',
+      'packages/onion/.dart_tool/output.dart',
+      'packages/ark/target/output.dart',
+    ]) {
+      File('$root/$path').createSync(recursive: true);
+    }
+    expect(bindingsDartFiles(root), ['$root/$handwritten', '$root/$generated']);
+  });
+
   test(
     'the Bitcoin signer may parse its xprv but never mnemonic words',
     () async {
