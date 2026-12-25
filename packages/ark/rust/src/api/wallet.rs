@@ -2,15 +2,16 @@ use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
 
-use bark::onchain::OnchainWallet;
+use bark::onchain::bdk_wallet::KeychainKind;
+use bark::onchain::{OnchainWallet, OnchainWalletTrait};
 use bark::payment_request::ArkAddressType;
 use bark::persist::BarkPersister;
 use bark::vtxo::VtxoState;
 use bark::{Config, OpenWalletArgs, Wallet, WalletSeed};
-use bitcoin::bip32::{Xpriv, Xpub};
+use bitcoin::bip32::{DerivationPath, Xpriv, Xpub};
 use bitcoin::hashes::{Hash, sha256};
-use bitcoin::secp256k1::Secp256k1;
-use bitcoin::{Amount, Network, Psbt};
+use bitcoin::secp256k1::{Keypair, Secp256k1};
+use bitcoin::{Amount, Network, Psbt, ScriptBuf};
 use flutter_rust_bridge::frb;
 use tokio::sync::{Mutex, RwLock};
 use zeroize::Zeroizing;
@@ -170,6 +171,7 @@ impl ScuttleWallet {
         };
         let account_id = child_account_id(network, &seed_bytes)?;
         let seed = WalletSeed::new_from_seed(network, &seed_bytes);
+        let payout_keypair = first_reserve_keypair(network, &seed_bytes)?;
         drop(child_mnemonic);
 
         let path = PathBuf::from(datadir);
@@ -197,6 +199,16 @@ impl ScuttleWallet {
             .read_properties()
             .await
             .map_err(|_| "Cannot open wallet")?;
+        // A new wallet is paid its expired VTXOs at the first address of its own reserve, which the child words alone restore. A wallet created under another payout key keeps that key: the server bound its VTXOs to it.
+        let payout_to_reserve = match properties.as_ref().and_then(|p| p.mailbox_pubkey) {
+            Some(stored) => stored == payout_keypair.public_key(),
+            None => !db_exists,
+        };
+        let seed = if payout_to_reserve {
+            seed.with_mailbox_keypair(payout_keypair)
+        } else {
+            seed
+        };
         if db_exists {
             match properties {
                 Some(properties)
@@ -215,6 +227,18 @@ impl ScuttleWallet {
                 .map_err(|_| "Cannot open wallet")?,
         ));
         drop(seed_bytes);
+        if payout_to_reserve {
+            // Revealed once, so the reserve never hands the payout address out for funding.
+            let mut reserve = onchain.write().await;
+            if reserve.inner.next_derivation_index(KeychainKind::External) == 0 {
+                let revealed = OnchainWalletTrait::address(&mut *reserve)
+                    .await
+                    .map_err(|_| "Cannot open wallet")?;
+                if revealed.script_pubkey() != first_reserve_script(&payout_keypair) {
+                    return Err("Cannot open wallet".into());
+                }
+            }
+        }
         let config = Config {
             server_address,
             esplora_address: Some(esplora_address),
@@ -649,6 +673,25 @@ impl ScuttleWallet {
     }
 }
 
+/// The key of the first BIP86 address of the child reserve, `m/86'/coin'/0'/0/0`.
+#[frb(ignore)]
+fn first_reserve_keypair(network: Network, seed: &[u8; 64]) -> Result<Keypair, String> {
+    let secp = Secp256k1::new();
+    let coin = if network == Network::Bitcoin { 0 } else { 1 };
+    let path: DerivationPath = format!("m/86'/{coin}'/0'/0/0")
+        .parse()
+        .map_err(|_| "Invalid child seed")?;
+    Xpriv::new_master(network, seed)
+        .and_then(|master| master.derive_priv(&secp, &path))
+        .map(|key| key.to_keypair(&secp))
+        .map_err(|_| "Invalid child seed".into())
+}
+
+#[frb(ignore)]
+fn first_reserve_script(keypair: &Keypair) -> ScriptBuf {
+    ScriptBuf::new_p2tr(&Secp256k1::new(), keypair.x_only_public_key().0, None)
+}
+
 #[frb(ignore)]
 fn child_account_id(network: Network, seed: &[u8; 64]) -> Result<String, String> {
     let master = Xpriv::new_master(network, seed).map_err(|_| "Invalid child seed")?;
@@ -858,6 +901,29 @@ mod tests {
         assert!(!closing.is_finished());
         drop(admitted);
         closing.await.unwrap().unwrap();
+    }
+
+    #[test]
+    fn payout_key_is_the_key_of_the_first_reserve_address() {
+        for network in [Network::Regtest, Network::Bitcoin] {
+            let seed = [7u8; 64];
+            let master = Xpriv::new_master(network, &seed).unwrap();
+            let reference = bark::onchain::bdk_wallet::Wallet::create_single(Bip86(
+                master,
+                KeychainKind::External,
+            ))
+            .network(network)
+            .create_wallet_no_persist()
+            .unwrap();
+            let keypair = first_reserve_keypair(network, &seed).unwrap();
+            assert_eq!(
+                first_reserve_script(&keypair),
+                reference
+                    .peek_address(KeychainKind::External, 0)
+                    .address
+                    .script_pubkey(),
+            );
+        }
     }
 
     #[tokio::test]

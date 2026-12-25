@@ -2604,6 +2604,24 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_exit_progress_reviewPtr
           .asFunction<void Function(int, int, int)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_expiry_payout_address(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_expiry_payout_address(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_expiry_payout_addressPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_expiry_payout_address',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_expiry_payout_address =
+      _wire__crate__api__wallet__ScuttleWallet_expiry_payout_addressPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_finalize_regtest_board(
     int port_,
     int that,

@@ -72,7 +72,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1249554987;
+  int get rustContentHash => -1275254475;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -165,6 +165,10 @@ abstract class ScuttleCoreApi extends BaseApi {
   crateApiWalletScuttleWalletExitProgressReview({
     required ScuttleWallet that,
     required BigInt feeRateSatPerVb,
+  });
+
+  Future<String?> crateApiWalletScuttleWalletExpiryPayoutAddress({
+    required ScuttleWallet that,
   });
 
   Future<String?> crateApiWalletScuttleWalletFinalizeRegtestBoard({
@@ -981,6 +985,40 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       const TaskConstMeta(
         debugName: "ScuttleWallet_exit_progress_review",
         argNames: ["that", "feeRateSatPerVb"],
+      );
+
+  @override
+  Future<String?> crateApiWalletScuttleWalletExpiryPayoutAddress({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_expiry_payout_address(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_opt_String,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletExpiryPayoutAddressConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletExpiryPayoutAddressConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_expiry_payout_address",
+        argNames: ["that"],
       );
 
   @override
@@ -5304,6 +5342,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
     that: this,
     feeRateSatPerVb: feeRateSatPerVb,
   );
+
+  /// The address the server pays this wallet's expired VTXOs to, when the child reserve holds its key. `None` for a wallet bound to another payout key.
+  Future<String?> expiryPayoutAddress() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletExpiryPayoutAddress(that: this);
 
   /// Finalizes an externally funded regtest board after confirmation.
   /// Scuttle scans all pending boards here; refuse any wallet with boards

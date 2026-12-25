@@ -36,9 +36,11 @@ Scuttle's `bark-server-rpc` runs protoc at build time. The Ark feature only open
 
 `fvm dart test test/scuttle_bridge_test.dart` from `packages/ark` exercises native loading and the wallet lifecycle against a local genesis response. It does not establish interoperability with a live Scuttle server or constitute mobile packaging validation.
 
-## Refresh schedule
+## Refresh schedule and expiry payouts
 
 Scuttle keeps a delegated refresh scheduled with the server ahead of every VTXO's expiry, so the server refreshes while the app is closed. A VTXO waiting for its scheduled refresh stays spendable; only a round that is due or under way sets `pendingRound`.
+
+A server in expiry payout mode pays a VTXO that expired anyway to the key the wallet registered. A new wallet registers the key of the first address of its own on-chain reserve (`m/86'/coin'/0'/0/0`) and never hands that address out for anything else, so the child mnemonic alone recovers a payout in any BIP86 wallet. The key is fixed when the wallet is created: an existing wallet keeps the key it has, and `expiryPayoutAddress` returns null when the reserve does not hold it.
 
 ## Already signed claim delivery
 

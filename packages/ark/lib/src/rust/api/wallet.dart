@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'payments.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `decode_funding`, `encode_funding`, `map_recovery`, `validate_unsigned_board`
+// These functions are ignored because they are not marked as `pub`: `child_account_id`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `validate_unsigned_board`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
@@ -87,6 +87,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   Future<ScuttleExitProgressReview> exitProgressReview({
     required BigInt feeRateSatPerVb,
   });
+
+  /// The address the server pays this wallet's expired VTXOs to, when the child reserve holds its key. `None` for a wallet bound to another payout key.
+  Future<String?> expiryPayoutAddress();
 
   /// Finalizes an externally funded regtest board after confirmation.
   /// Scuttle scans all pending boards here; refuse any wallet with boards
