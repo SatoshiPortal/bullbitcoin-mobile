@@ -371,20 +371,12 @@
   "@exchangeAccessSettingsLabel": {
     "description": "Optional exchange access or wallet quick action setting."
   },
-  "exchangeAccessSettingsOnHint": "Turning this off signs you out",
-  "@exchangeAccessSettingsOnHint": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
   "exchangeAccessSignIn": "Sign in or create an account",
   "@exchangeAccessSignIn": {
     "description": "Optional exchange access or wallet quick action setting."
   },
   "exchangeAccessDisableTitle": "Turn off Exchange?",
   "@exchangeAccessDisableTitle": {
-    "description": "Optional exchange access or wallet quick action setting."
-  },
-  "exchangeAccessDisableBody": "You will be signed out. Existing orders, AutoBuy and recurring buys are not cancelled.",
-  "@exchangeAccessDisableBody": {
     "description": "Optional exchange access or wallet quick action setting."
   },
   "exchangeAccessDisableConfirm": "Turn off",
@@ -3903,10 +3895,6 @@
   "@buyAccelerateTitle": {
     "description": "Top bar of the screen that pays the network fee to send a batched buy payout now"
   },
-  "exchangeAccountTitle": "Exchange account",
-  "@exchangeAccountTitle": {
-    "description": "Exchange account screen title (person icon on the Exchange home)"
-  },
   "exchangeDefaultWalletAdd": "Add",
   "@exchangeDefaultWalletAdd": {
     "description": "Default wallets list: action on a rail with no address saved"
@@ -3922,5 +3910,17 @@
   "exchangeLandingCreateAccount": "Create account",
   "@exchangeLandingCreateAccount": {
     "description": "Signed-out exchange: button that opens the sign-up page"
+  },
+  "exchangeShowOnWalletHome": "Show Exchange on Wallet Home",
+  "@exchangeShowOnWalletHome": {
+    "description": "Subtitle for the signed-out Exchange settings switch."
+  },
+  "exchangeAccessResetBody": "Resetting turns off Exchange and clears the sign-in on this device.",
+  "@exchangeAccessResetBody": {
+    "description": "Explains that resetting unreadable access turns Exchange off and clears local sign-in."
+  },
+  "exchangeDashboardAccountTooltip": "Exchange account",
+  "@exchangeDashboardAccountTooltip": {
+    "description": "Tooltip of the account settings button on the Exchange dashboard."
   }
 }

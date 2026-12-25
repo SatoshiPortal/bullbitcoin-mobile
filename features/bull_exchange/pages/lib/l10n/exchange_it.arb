@@ -738,10 +738,8 @@
   "exchangeSupportChatLoadOlder": "Carica messaggi precedenti",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funzioni dell'exchange",
-  "exchangeAccessSettingsOnHint": "Se disattivi questa opzione, verrai disconnesso",
   "exchangeAccessSignIn": "Accedi o crea un account",
   "exchangeAccessDisableTitle": "Disattivare l'Exchange?",
-  "exchangeAccessDisableBody": "Verrai disconnesso. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati.",
   "exchangeAccessDisableConfirm": "Disattiva",
   "exchangeTradingRetry": "Riprova",
   "exchangeAccessUnreadable": "Impossibile leggere l'accesso all'exchange. Riprova o reimpostalo.",
@@ -932,9 +930,11 @@
   "exchangeLogOutBody": "Verrai disconnesso dall'exchange su questo dispositivo. Gli ordini esistenti, AutoBuy e gli acquisti ricorrenti non vengono annullati.",
   "buyAccelerateMessage": "Il tuo pagamento attende il prossimo lotto gratuito. Paga la commissione di rete per inviarlo ora.",
   "buyAccelerateTitle": "Accelera",
-  "exchangeAccountTitle": "Account dell'exchange",
   "exchangeDefaultWalletAdd": "Aggiungi",
   "exchangeDefaultWalletNotSet": "Non impostato",
   "exchangeKycRetry": "Riprova",
-  "exchangeLandingCreateAccount": "Crea un account"
+  "exchangeLandingCreateAccount": "Crea un account",
+  "exchangeShowOnWalletHome": "Mostra l’exchange nella schermata iniziale del portafoglio",
+  "exchangeAccessResetBody": "Il ripristino disattiva l’exchange e cancella l’accesso su questo dispositivo.",
+  "exchangeDashboardAccountTooltip": "Account dell'exchange"
 }

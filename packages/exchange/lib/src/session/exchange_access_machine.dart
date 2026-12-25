@@ -22,7 +22,11 @@ final class AccessFoundDisabled extends ExchangeAccessEvent {
 
 /// The journal holds a sign-out that did not finish.
 final class AccessFoundSignOutPending extends ExchangeAccessEvent {
-  const AccessFoundSignOutPending();
+  final ExchangeCleanupTarget target;
+
+  const AccessFoundSignOutPending([
+    this.target = ExchangeCleanupTarget.disabled,
+  ]);
 }
 
 /// Enabled, and [environment] has no key.
@@ -55,12 +59,16 @@ final class AccessKeyStored extends ExchangeAccessEvent {
 }
 
 final class AccessSignOutStarted extends ExchangeAccessEvent {
-  const AccessSignOutStarted();
+  final ExchangeCleanupTarget target;
+
+  const AccessSignOutStarted([this.target = ExchangeCleanupTarget.disabled]);
 }
 
 /// Every credential, cookie and the journal are cleared.
 final class AccessSignOutCompleted extends ExchangeAccessEvent {
-  const AccessSignOutCompleted();
+  final ExchangeEnvironment? enabledEnvironment;
+
+  const AccessSignOutCompleted([this.enabledEnvironment]);
 }
 
 /// A cleanup step failed; the sign-out stays incomplete until a retry.
@@ -112,6 +120,12 @@ ExchangeAccess transitionAccess(
   // A sign-out in progress ignores every read; only its end leaves it.
   (
     ExchangeAccessSignOutIncomplete(),
+    AccessFoundSignOutPending(target: ExchangeCleanupTarget.disabled) ||
+        AccessSignOutStarted(target: ExchangeCleanupTarget.disabled),
+  ) =>
+    const ExchangeAccessSignOutIncomplete(),
+  (
+    ExchangeAccessSignOutIncomplete(),
     AccessChoiceUnreadable() ||
         AccessFoundDisabled() ||
         AccessFoundSignOutPending() ||
@@ -126,8 +140,17 @@ ExchangeAccess transitionAccess(
         AccessExpiryFailed(),
   ) =>
     state,
-  (ExchangeAccessSignOutIncomplete(), AccessSignOutCompleted()) =>
+  (
+    ExchangeAccessSignOutIncomplete(target: ExchangeCleanupTarget.disabled),
+    AccessSignOutCompleted(enabledEnvironment: null),
+  ) =>
     const ExchangeAccessDisabled(),
+  (
+    ExchangeAccessSignOutIncomplete(target: ExchangeCleanupTarget.signedOut),
+    AccessSignOutCompleted(enabledEnvironment: final environment?),
+  ) =>
+    ExchangeAccessSignedOut(environment),
+  (ExchangeAccessSignOutIncomplete(), AccessSignOutCompleted()) => state,
 
   // Reads decide the state outside a sign-out.
   (
@@ -160,9 +183,10 @@ ExchangeAccess transitionAccess(
         ExchangeAccessSignedIn() ||
         ExchangeAccessExpiring() ||
         ExchangeAccessCredentialUnreadable(),
-    AccessFoundSignOutPending() || AccessSignOutStarted(),
+    AccessFoundSignOutPending(:final target) ||
+        AccessSignOutStarted(:final target),
   ) =>
-    const ExchangeAccessSignOutIncomplete(),
+    ExchangeAccessSignOutIncomplete(target),
   (
     ExchangeAccessResolving() ||
         ExchangeAccessUnreadable() ||

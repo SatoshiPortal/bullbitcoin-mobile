@@ -14,7 +14,9 @@ void main() {
       String executable(String name) {
         final result = Process.runSync('/bin/bash', [
           '-c',
-          r'command -v "$1"',
+          // `false` is also a Bash builtin; only a filesystem path can be
+          // used as a symlink target.
+          r'type -P "$1"',
           'find-executable',
           name,
         ]);
@@ -35,7 +37,7 @@ void main() {
         )..createSync(recursive: true);
         for (final name in ['flutter', 'dart']) {
           final executablePath = p.join(sdkBin.path, name);
-          Link(executablePath).createSync('/bin/false');
+          Link(executablePath).createSync(executable('false'));
           expect(File(executablePath).existsSync(), isTrue);
         }
       }

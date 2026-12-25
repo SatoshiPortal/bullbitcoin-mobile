@@ -7,6 +7,7 @@ import 'package:preferences/preferences.dart';
 
 import '../exchange_landing_navigation.dart';
 import '../limit_orders/limit_orders_management.dart';
+import '../settings/exchange_settings_route.dart';
 import 'exchange_home_view.dart';
 
 typedef ExchangeDashboardHost = ({
@@ -140,6 +141,18 @@ class _SessionReturnState extends State<_SessionReturn> {
       final ended = signedIn && !current;
       signedIn = current;
       if (!mounted || !ended) return;
+      // A settings push owns its session-loss navigation, including guarded
+      // children it opened. The dashboard must not replace that stack first.
+      final configuration = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration;
+      if (configuration.matches.any(
+        (match) =>
+            match is ImperativeRouteMatch &&
+            match.route.name == ExchangeSettingsRoute.account.name,
+      )) {
+        return;
+      }
       if (widget.host.currentAccess().isEnabled) {
         BullExchangeNavigation.goToLanding(context);
       } else {

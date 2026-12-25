@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
+import 'package:receive_pages/receive_pages.dart' as receive;
+import 'package:send_pages/send_pages.dart' as send;
+import 'package:swap_pages/swap_pages.dart' as swap;
 
 enum _Flow { swap, send, receive }
 
@@ -40,7 +42,13 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               theme: AppTheme.themeData(AppThemeType.light),
-              localizationsDelegates: bullUiLocalizationsDelegates,
+              localizationsDelegates: [
+                ...bullUiLocalizationsDelegates,
+                if (flow == _Flow.swap) swap.SwapLocalizations.delegate,
+                if (flow == _Flow.send) send.SendLocalizations.delegate,
+                if (flow == _Flow.receive)
+                  receive.ReceiveLocalizations.delegate,
+              ],
               supportedLocales: BullUiLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context)
@@ -69,7 +77,17 @@ void main() {
           await tester.pumpAndSettle();
           expect(sheet, findsNothing);
           expect(find.bySemanticsLabel('Currency: CAD'), findsOneWidget);
-          expect(controller.text, '25000');
+          final amount = tester.widget<BullAmountInput>(
+            find.byType(BullAmountInput),
+          );
+          expect(amount.amountController.text, '25000');
+          expect(
+            tester
+                .widget<EditableText>(find.byType(EditableText))
+                .controller
+                .text,
+            '31.25',
+          );
           expect(tester.takeException(), isNull);
         },
       );
@@ -82,14 +100,12 @@ Widget _page(_Flow flow, TextEditingController controller) {
   final quotedAt = DateTime.utc(2026, 11, 19);
   final quote = (code: code, decimals: 2, price: 125000.0, priceAt: quotedAt);
   return switch (flow) {
-    _Flow.swap => SwapPage(
-      title: 'Swap',
-      doneLabel: 'Done',
+    _Flow.swap => swap.SwapPage(
       transferMode: (value: false, onChanged: (_) {}),
       wallets: const Text('Bitcoin wallet → Instant Payments Wallet'),
-      amount: SwapAmountField(
+      amount: swap.SwapAmountField(
         canonicalUnit: BitcoinUnit.sats,
-        amountController: controller,
+        inputText: controller.text,
         readOnly: false,
         defaultCurrencyCode: code,
         isLiquid: false,
@@ -100,9 +116,8 @@ Widget _page(_Flow flow, TextEditingController controller) {
         onEntryChanged: (_) {},
       ),
       balance: const Text('100,000 sats available'),
-      continueLabel: 'Continue',
     ),
-    _Flow.send => SendPaymentPage(
+    _Flow.send => send.SendPaymentPage(
       recipient: const SizedBox.shrink(),
       recipientAddress: 'example-recipient-address',
       amount: (
@@ -141,19 +156,19 @@ Widget _page(_Flow flow, TextEditingController controller) {
       showMax: false,
       showSettings: false,
     ),
-    _Flow.receive => ReceiveScaffoldPage(
+    _Flow.receive => receive.ReceiveScaffoldPage(
       onBack: () {},
       loading: false,
-      networkSelection: ReceiveNetworkPage(
+      networkSelection: receive.ReceiveNetworkPage(
         methods: const {
-          ReceiveNetworkMethod.lightning,
-          ReceiveNetworkMethod.liquid,
+          receive.ReceiveNetworkMethod.lightning,
+          receive.ReceiveNetworkMethod.liquid,
         },
-        selected: ReceiveNetworkMethod.lightning,
+        selected: receive.ReceiveNetworkMethod.lightning,
         onSelected: (_) {},
       ),
-      child: ReceiveAmountPage(
-        amountInput: ReceiveAmountField(
+      child: receive.ReceiveAmountPage(
+        amountInput: receive.ReceiveAmountField(
           controller: controller,
           readOnly: false,
           isLiquid: false,
@@ -163,12 +178,12 @@ Widget _page(_Flow flow, TextEditingController controller) {
           onEntryChanged: (_) {},
           hero: true,
         ),
-        advancedSettings: ReceiveAdvancedSettingsTile(
+        advancedSettings: receive.ReceiveAdvancedSettingsTile(
           walletLabel: 'Instant Payments Wallet',
           link: false,
           onPressed: () {},
         ),
-        action: ReceiveAmountAction.createInvoice,
+        action: receive.ReceiveAmountAction.createInvoice,
         onContinue: null,
       ),
     ),

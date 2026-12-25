@@ -1089,10 +1089,8 @@
   "exchangeSupportChatLoadOlder": "আগের বার্তাগুলো লোড করুন",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "এক্সচেঞ্জ ফিচার",
-  "exchangeAccessSettingsOnHint": "এটি বন্ধ করলে আপনি সাইন আউট হয়ে যাবেন",
   "exchangeAccessSignIn": "সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন",
   "exchangeAccessDisableTitle": "এক্সচেঞ্জ বন্ধ করবেন?",
-  "exchangeAccessDisableBody": "আপনাকে সাইন আউট করা হবে। বিদ্যমান অর্ডার, AutoBuy ও পুনরাবৃত্ত ক্রয় বাতিল হবে না।",
   "exchangeAccessDisableConfirm": "বন্ধ করুন",
   "exchangeTradingRetry": "আবার চেষ্টা করুন",
   "exchangeAccessUnreadable": "এক্সচেঞ্জ অ্যাক্সেস পড়া যায়নি। আবার চেষ্টা করুন বা এটি রিসেট করুন।",
@@ -1285,9 +1283,11 @@
   "exchangeLogOutBody": "এই ডিভাইসে আপনাকে এক্সচেঞ্জ থেকে লগ আউট করা হবে। বিদ্যমান অর্ডার, AutoBuy ও পুনরাবৃত্ত ক্রয় বাতিল হবে না।",
   "buyAccelerateMessage": "আপনার পেআউট পরবর্তী ফ্রি ব্যাচের জন্য অপেক্ষা করছে। এখনই পাঠাতে নেটওয়ার্ক ফি দিন।",
   "buyAccelerateTitle": "দ্রুত করুন",
-  "exchangeAccountTitle": "এক্সচেঞ্জ অ্যাকাউন্ট",
   "exchangeDefaultWalletAdd": "যোগ করুন",
   "exchangeDefaultWalletNotSet": "সেট করা নেই",
   "exchangeKycRetry": "পুনরায় চেষ্টা করুন",
-  "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন"
+  "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
+  "exchangeShowOnWalletHome": "ওয়ালেটের হোম স্ক্রিনে এক্সচেঞ্জ দেখান",
+  "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট"
 }

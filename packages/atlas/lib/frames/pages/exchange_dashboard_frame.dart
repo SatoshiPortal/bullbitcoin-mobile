@@ -83,11 +83,7 @@ class ExchangeDashboardFrame extends StatelessWidget {
         onDeposit: () => AtlasLink.open(context, 'exchange-fund'),
         onWithdraw: () => AtlasLink.open(context, 'exchange-withdraw'),
         onExit: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-        onOpenSettings: () => AtlasLink.open(
-          context,
-          'settings-hub',
-          queryParameters: const {'accountReady': 'true'},
-        ),
+        onOpenSettings: () => AtlasLink.open(context, 'exchange-account'),
       );
     },
   );

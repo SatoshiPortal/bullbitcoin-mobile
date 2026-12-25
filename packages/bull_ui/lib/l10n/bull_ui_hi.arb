@@ -62,7 +62,6 @@
   "importWatchOnlyErrorNetworkMismatch": "यह वॉलेट अभी किसी दूसरे Bitcoin नेटवर्क का उपयोग कर रहा है। Mainnet और Testnet के बीच बदलें, फिर दोबारा कोशिश करें।",
   "buyAccelerateTitle": "तेज़ करें",
   "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
-  "exchangeAccountTitle": "एक्सचेंज खाता",
   "exchangeDefaultWalletNotSet": "सेट नहीं",
   "exchangeDefaultWalletAdd": "जोड़ें",
   "importWalletRecoveryPhrase": "पुनर्प्राप्ति वाक्यांश",

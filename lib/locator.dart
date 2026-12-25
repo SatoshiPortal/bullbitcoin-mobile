@@ -556,13 +556,6 @@ class AppLocator {
       },
     );
     locator.registerLazySingleton<Silent>(() => silent.silent);
-    Stream<bool> watchExchangeOffer({required bool onlyWhileOff}) =>
-        locator<Exchange>().watchActivationOffer(
-          platform: ExchangePlatform.current,
-          currentSuperuser: () => locator<Settings>().isSuperuser,
-          superuserChanges: locator<Settings>().watchSuperuser(),
-          onlyWhileOff: onlyWhileOff,
-        );
     locator.registerLazySingleton<ShortcutsFeature>(
       () => ShortcutsFeature.mount(
         isIOS: ExchangePlatform.current == ExchangePlatform.ios,
@@ -571,8 +564,11 @@ class AppLocator {
           platform: ExchangePlatform.current,
           superuserChanges: locator<Settings>().watchSuperuser(),
         ),
-        exchangeEntry: () => watchExchangeOffer(onlyWhileOff: false),
-        exchangeOffered: () => watchExchangeOffer(onlyWhileOff: true),
+        exchangeEntry: () => locator<Exchange>().watchWalletShortcutVisibility(
+          platform: ExchangePlatform.current,
+          currentSuperuser: () => locator<Settings>().isSuperuser,
+          superuserChanges: locator<Settings>().watchSuperuser(),
+        ),
       ),
       dispose: (feature) => feature.close(),
     );

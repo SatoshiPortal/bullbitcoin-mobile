@@ -11,7 +11,6 @@ final class ShortcutsRepositoryImpl implements ShortcutsRepository {
     this.surface = ShortcutsSurface.wallet,
   });
 
-  static const exchangePromptKey = 'quick_actions_exchange_prompt_dismissed';
   final ShortcutsStorage _storage;
 
   /// The screen whose selection this saves, under its own key.
@@ -53,25 +52,6 @@ final class ShortcutsRepositoryImpl implements ShortcutsRepository {
       return const Ok(null);
     } on Exception {
       return const Err(ShortcutsStorageFailure('remove'));
-    }
-  }
-
-  @override
-  Future<Result<bool, ShortcutsFailure>> exchangePromptDismissed() async {
-    try {
-      return Ok(await _storage.read(exchangePromptKey) != null);
-    } on Exception {
-      return const Err(ShortcutsStorageFailure('read'));
-    }
-  }
-
-  @override
-  Future<Result<void, ShortcutsFailure>> dismissExchangePrompt() async {
-    try {
-      await _storage.write(exchangePromptKey, 'true');
-      return const Ok(null);
-    } on Exception {
-      return const Err(ShortcutsStorageFailure('write'));
     }
   }
 }

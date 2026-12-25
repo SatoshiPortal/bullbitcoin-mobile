@@ -873,10 +873,8 @@
   "exchangeSupportChatLoadOlder": "আগৰ বাৰ্তাসমূহ ল'ড কৰক",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Exchange সুবিধাসমূহ",
-  "exchangeAccessSettingsOnHint": "এইটো বন্ধ কৰিলে আপুনি ছাইন আউট হ’ব",
   "exchangeAccessSignIn": "ছাইন ইন কৰক বা একাউণ্ট খোলক",
   "exchangeAccessDisableTitle": "এক্সচেঞ্জ বন্ধ কৰিবনে?",
-  "exchangeAccessDisableBody": "আপোনাক ছাইন আউট কৰা হ’ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।",
   "exchangeAccessDisableConfirm": "বন্ধ কৰক",
   "exchangeTradingRetry": "পুনৰ চেষ্টা কৰক",
   "exchangeAccessUnreadable": "Exchange প্ৰৱেশৰ তথ্য পঢ়িব পৰা নগ'ল। পুনৰ চেষ্টা কৰক বা ইয়াক ৰিছেট কৰক।",
@@ -1069,9 +1067,11 @@
   "exchangeLogOutBody": "এই ডিভাইচত আপোনাক এক্সচেঞ্জৰ পৰা লগ আউট কৰা হ'ব। বৰ্তমানৰ অৰ্ডাৰ, AutoBuy আৰু নিয়মিত ক্ৰয়সমূহ বাতিল নহয়।",
   "buyAccelerateMessage": "আপোনাৰ পেআউটে পৰৱৰ্তী বিনামূলীয়া বেচৰ বাবে অপেক্ষা কৰি আছে। এতিয়াই পঠিয়াবলৈ নেটৱৰ্ক মাচুল দিয়ক।",
   "buyAccelerateTitle": "দ্ৰুত কৰক",
-  "exchangeAccountTitle": "এক্সচেঞ্জ একাউণ্ট",
   "exchangeDefaultWalletAdd": "যোগ কৰক",
   "exchangeDefaultWalletNotSet": "ছেট কৰা নাই",
   "exchangeKycRetry": "পুনৰ চেষ্টা কৰক",
-  "exchangeLandingCreateAccount": "একাউণ্ট সৃষ্টি কৰক"
+  "exchangeLandingCreateAccount": "একাউণ্ট সৃষ্টি কৰক",
+  "exchangeShowOnWalletHome": "ৱালেটৰ মুখ্য স্ক্ৰীনত এক্সচেঞ্জ দেখুৱাওক",
+  "exchangeAccessResetBody": "ৰিছেট কৰিলে এই ডিভাইচত এক্সচেঞ্জ বন্ধ হ’ব আৰু ছাইন-ইন তথ্য মচি যাব।",
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ একাউণ্ট"
 }

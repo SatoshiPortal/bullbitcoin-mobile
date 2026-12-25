@@ -402,10 +402,6 @@
   "@buyAccelerateMessage": {
     "description": "Under the accelerate headline"
   },
-  "exchangeAccountTitle": "Exchange account",
-  "@exchangeAccountTitle": {
-    "description": "Exchange account screen title (person icon on the Exchange home)"
-  },
   "exchangeDefaultWalletNotSet": "Not set",
   "@exchangeDefaultWalletNotSet": {
     "description": "Default wallets list: a rail with no address saved"
