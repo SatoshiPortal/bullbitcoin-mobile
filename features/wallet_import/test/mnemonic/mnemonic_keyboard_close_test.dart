@@ -3,12 +3,13 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mnemonic_entry/mnemonic_entry.dart';
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportLocalizations, ImportMnemonicPage;
 
 final _keyboard = find.byType(BullMnemonicKeyboard);
 final _close = find.byIcon(Icons.keyboard_hide);
@@ -26,6 +27,7 @@ Future<void> _mount(WidgetTester tester, String locale, Size viewport) async {
       theme: AppTheme.themeData(AppThemeType.dark),
       locale: Locale(locale),
       localizationsDelegates: const [
+        ImportLocalizations.delegate,
         MnemonicEntryLocalizations.delegate,
         ...bullUiLocalizationsDelegates,
       ],
