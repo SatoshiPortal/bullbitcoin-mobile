@@ -32,7 +32,7 @@ const _domainExternalPackages = {
   'path',
   'unorm_dart',
 };
-const _bindingsPackage = 'rust_bindings';
+const _bindingsPackages = {'rust_bindings', 'onion'};
 const _dependencySections = {
   'dependencies',
   'dev_dependencies',
@@ -170,8 +170,18 @@ final class _Boundaries {
     return null;
   }
 
+  String? _targetOwner(String? target) {
+    if (target == null) return null;
+    if (p.isWithin(_lib('.'), target)) return app;
+    final owner = sourceOwner(target, members);
+    final directory = members[owner];
+    return directory != null && p.isWithin(_lib(directory), target)
+        ? owner
+        : null;
+  }
+
   bool _isDomainSdkEdge(String owner, Uri uri, String? targetOwner) {
-    if (targetOwner == _bindingsPackage && owner != _bindingsPackage) {
+    if (_bindingsPackages.contains(targetOwner) && targetOwner != owner) {
       return true;
     }
     return switch (uri.scheme) {
@@ -179,7 +189,7 @@ final class _Boundaries {
       'package' =>
         targetOwner == null &&
             !_domainExternalPackages.contains(uri.pathSegments.firstOrNull),
-      _ => false,
+      _ => targetOwner == null,
     };
   }
 
@@ -215,18 +225,13 @@ final class _Boundaries {
           continue;
         }
         final target = _targetPath(source, uri);
-        final targetOwner = target == null
-            ? null
-            : p.isWithin('lib', target)
-            ? app
-            : sourceOwner(target, members);
+        final targetOwner = _targetOwner(target);
         if (domain && _isDomainSdkEdge(owner, uri, targetOwner)) {
           yield '$source: domain-to-sdk -> $reference';
         }
         if (target == null || targetOwner == null) continue;
         final targetDirectory = members[targetOwner] ?? '.';
         final targetLib = _lib(targetDirectory);
-        if (!p.isWithin(targetLib, target)) continue;
         if (_isPackage(directory) &&
             !_viewers.contains(owner) &&
             _isFeature(targetDirectory)) {
@@ -315,6 +320,7 @@ void main() {
     'bull_ui_catalogue': 'packages/bull_ui_catalogue',
     'primitives': 'packages/primitives',
     'rust_bindings': 'packages/rust_bindings',
+    'onion': 'packages/onion',
   };
   const repositoryFixtures = {
     'features/owner/lib/src/data/x_repository.dart':
@@ -487,6 +493,7 @@ export '../presentation/state.dart';
       'dart:typed_data',
       'package:meta/meta.dart',
       'package:primitives/primitives.dart',
+      'b.dart',
     ];
     const rejected = [
       'dart:io',
@@ -497,12 +504,20 @@ export '../presentation/state.dart';
       'package:some_plugin/some_plugin.dart',
       'package:rust_bindings/bdk.dart',
       '../../../../../packages/rust_bindings/lib/bdk.dart',
+      'package:onion/onion.dart',
+      '../../../../../packages/onion/lib/onion.dart',
+      'file:///tmp/outside.dart',
+      '../../../../../tools/doc_references.dart',
+      '../../../tool/local_tool.dart',
     ];
     expect(
       boundaries.violations(
         'owner',
         source,
-        [for (final uri in accepted) "import '$uri';"].join('\n'),
+        [
+          for (final uri in accepted) "import '$uri';",
+          "part 'entity.freezed.dart';",
+        ].join('\n'),
       ),
       isEmpty,
     );
