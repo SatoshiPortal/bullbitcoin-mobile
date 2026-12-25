@@ -269,17 +269,12 @@ void main() {
       final directory = Directory.systemTemp.createTempSync('ark-route-');
       final exchange = _ExchangeAccess();
       final wallets = Wallets();
-      var promptFactories = 0;
       final shortcuts = ShortcutsFeature.mount(
         storage: Memory(),
         warning: (_) {},
         isIOS: false,
         exchangeVisible: () => const Stream.empty(),
         exchangeEntry: () => const Stream.empty(),
-        exchangeOffered: () {
-          promptFactories++;
-          return const Stream.empty();
-        },
       );
       locator.registerSingleton<Exchange>(
         exchangeForTesting(
@@ -552,7 +547,6 @@ void main() {
       expect(locator.isRegistered<PayjoinSender>(), isFalse);
       expect(router.namedLocation(PayRoute.pay.name), PayRoute.pay.path);
       expect(router.namedLocation(SellRoute.sell.name), SellRoute.sell.path);
-      expect(promptFactories, 0);
       addTearDown(() async {
         await locator.unregister<GoRouter>();
         await recovery.dispose();
@@ -712,7 +706,6 @@ void main() {
       expect(find.textContaining('private-query'), findsNothing);
       expect(find.textContaining('private-id'), findsNothing);
       expect(locator.isRegistered<ArkFacade>(), false);
-      expect(promptFactories, 0);
       verifyZeroInteractions(wallets);
       verifyZeroInteractions(exchange);
       expect(tester.takeException(), isNull);

@@ -86,10 +86,8 @@
   "settingsErrorSavingSetting": "No se pudo guardar ese ajuste. Por favor, inténtelo de nuevo.",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funciones del exchange",
-  "exchangeAccessSettingsOnHint": "Si lo desactivas, se cerrará tu sesión",
   "exchangeAccessSignIn": "Iniciar sesión o crear una cuenta",
   "exchangeAccessDisableTitle": "¿Desactivar el Exchange?",
-  "exchangeAccessDisableBody": "Se cerrará tu sesión. Las órdenes existentes, la compra automática y las compras recurrentes no se cancelan.",
   "exchangeAccessDisableConfirm": "Desactivar",
   "exchangeTradingRetry": "Reintentar",
   "exchangeAccessUnreadable": "No se pudo leer el acceso al exchange. Reinténtalo o restablécelo.",
@@ -932,9 +930,11 @@
   "exchangeLogOutBody": "Se cerrará tu sesión en el exchange en este dispositivo. Las órdenes existentes, la compra automática y las compras recurrentes no se cancelan.",
   "buyAccelerateMessage": "Tu pago espera al siguiente lote gratuito. Paga la comisión de red para enviarlo ahora.",
   "buyAccelerateTitle": "Acelerar",
-  "exchangeAccountTitle": "Cuenta del exchange",
   "exchangeDefaultWalletAdd": "Añadir",
   "exchangeDefaultWalletNotSet": "Sin configurar",
   "exchangeKycRetry": "Reintentar",
-  "exchangeLandingCreateAccount": "Crear cuenta"
+  "exchangeLandingCreateAccount": "Crear cuenta",
+  "exchangeShowOnWalletHome": "Mostrar el exchange en la pantalla de inicio de la cartera",
+  "exchangeAccessResetBody": "Al restablecer el acceso, el exchange se desactiva y se borra el inicio de sesión en este dispositivo.",
+  "exchangeDashboardAccountTooltip": "Cuenta del exchange"
 }

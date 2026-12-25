@@ -1047,10 +1047,8 @@
   "exchangeSupportChatLoadOlder": "โหลดข้อความก่อนหน้า",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "ฟีเจอร์แพลตฟอร์มซื้อขาย",
-  "exchangeAccessSettingsOnHint": "การปิดฟีเจอร์นี้จะทำให้คุณออกจากระบบ",
   "exchangeAccessSignIn": "เข้าสู่ระบบหรือสร้างบัญชี",
   "exchangeAccessDisableTitle": "ปิดบริการซื้อขายหรือไม่",
-  "exchangeAccessDisableBody": "คุณจะออกจากระบบ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก",
   "exchangeAccessDisableConfirm": "ปิด",
   "exchangeTradingRetry": "ลองอีกครั้ง",
   "exchangeAccessUnreadable": "ไม่สามารถอ่านสิทธิ์เข้าถึงแพลตฟอร์มซื้อขายได้ โปรดลองอีกครั้งหรือรีเซ็ต",
@@ -1243,8 +1241,10 @@
   "exchangeLogOutBody": "คุณจะออกจากระบบ exchange บนอุปกรณ์นี้ คำสั่งที่มีอยู่ AutoBuy และการซื้อแบบประจำจะไม่ถูกยกเลิก",
   "buyAccelerateMessage": "การจ่ายของคุณกำลังรอรอบฟรีถัดไป จ่ายค่าธรรมเนียมเครือข่ายเพื่อส่งตอนนี้",
   "buyAccelerateTitle": "เร่งความเร็ว",
-  "exchangeAccountTitle": "บัญชี exchange",
   "exchangeDefaultWalletAdd": "เพิ่ม",
   "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
-  "exchangeLandingCreateAccount": "สร้างบัญชี"
+  "exchangeLandingCreateAccount": "สร้างบัญชี",
+  "exchangeShowOnWalletHome": "แสดงบริการซื้อขายบนหน้าหลักของกระเป๋าเงิน",
+  "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้",
+  "exchangeDashboardAccountTooltip": "บัญชี exchange"
 }

@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "ადრინდელი შეტყობინებების ჩატვირთვა",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "ბირჟის ფუნქციები",
-  "exchangeAccessSettingsOnHint": "გამორთვისას ანგარიშიდან გამოხვალთ",
   "exchangeAccessSignIn": "შესვლა ან ანგარიშის შექმნა",
   "exchangeAccessDisableTitle": "გამოირთოს ბირჟა?",
-  "exchangeAccessDisableBody": "ანგარიშიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება.",
   "exchangeAccessDisableConfirm": "გამორთვა",
   "exchangeTradingRetry": "ხელახლა ცდა",
   "exchangeAccessUnreadable": "ბირჟაზე წვდომის წაკითხვა ვერ მოხერხდა. სცადეთ ხელახლა ან გადააყენეთ.",
@@ -899,9 +897,11 @@
   "exchangeLogOutBody": "ამ მოწყობილობაზე ბირჟიდან გამოხვალთ. არსებული შეკვეთები, AutoBuy და განმეორებადი შესყიდვები არ გაუქმდება.",
   "buyAccelerateMessage": "შენი გადახდა ელოდება შემდეგ უფასო პაკეტს. გადაიხადე ქსელის საკომისიო, რომ ახლავე გაიგზავნოს.",
   "buyAccelerateTitle": "დაჩქარება",
-  "exchangeAccountTitle": "ბირჟის ანგარიში",
   "exchangeDefaultWalletAdd": "დამატება",
   "exchangeDefaultWalletNotSet": "არ არის მითითებული",
   "exchangeKycRetry": "ხელახლა ცდა",
-  "exchangeLandingCreateAccount": "ანგარიშის შექმნა"
+  "exchangeLandingCreateAccount": "ანგარიშის შექმნა",
+  "exchangeShowOnWalletHome": "ბირჟის ჩვენება საფულის მთავარ ეკრანზე",
+  "exchangeAccessResetBody": "განულება გამორთავს ბირჟას და წაშლის ამ მოწყობილობაზე შესვლის მონაცემებს.",
+  "exchangeDashboardAccountTooltip": "ბირჟის ანგარიში"
 }

@@ -966,7 +966,7 @@ entries:
     status: 'covered'
   - id: 'exchange-account'
     flow: 'exchange'
-    title: 'Exchange account'
+    title: 'Exchange settings from dashboard'
     kind: 'route'
     name: 'account'
     path: '/settings/exchange-account'

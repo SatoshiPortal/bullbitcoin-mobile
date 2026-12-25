@@ -57,7 +57,6 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
     this.captions = const [],
     required this.onEdit,
     required this.onClose,
-    required this.footer,
   });
 
   final List<WalletShortcut> actions;
@@ -68,7 +67,6 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
 
   final VoidCallback onEdit;
   final VoidCallback onClose;
-  final Widget? footer;
 
   static Future<T?> show<T>({
     required BuildContext context,
@@ -87,17 +85,10 @@ class WalletShortcutsMoreSheet extends StatelessWidget {
       bold: true,
       onTap: onEdit,
     ),
-    body: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    body: BullListGroup(
       children: [
-        BullListGroup(
-          children: [
-            for (final (i, action) in actions.indexed)
-              _row(context, action, i < captions.length ? captions[i] : null),
-          ],
-        ),
-        ?footer,
+        for (final (i, action) in actions.indexed)
+          _row(context, action, i < captions.length ? captions[i] : null),
       ],
     ),
   );

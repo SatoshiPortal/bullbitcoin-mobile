@@ -120,7 +120,7 @@ class ExchangeDashboardPage extends StatelessWidget {
               actions: [
                 IconButton(
                   tooltip: ExchangeLocalizations.of(context)
-                      .exchangeAccountTitle,
+                      .exchangeDashboardAccountTooltip,
                   onPressed: onOpenSettings,
                   iconSize: 24,
                   color: context.bull.onPrimary,

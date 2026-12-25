@@ -183,6 +183,16 @@ final directories = <_widgetbook.WidgetbookNode>[
       ),
     ],
   ),
+  _widgetbook.WidgetbookComponent(
+    name: 'WalletHomePage',
+    useCases: [
+      _widgetbook.WidgetbookUseCase(
+        name: 'Wallet home',
+        builder:
+            _bull_ui_catalogue_use_cases_wallet_home_use_case.walletHomeUseCase,
+      ),
+    ],
+  ),
   _widgetbook.WidgetbookCategory(
     name: 'Animations',
     children: [
@@ -880,26 +890,6 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Scrolling form',
             builder:
                 _bull_ui_catalogue_use_cases_use_cases.bullSheetContentUseCase,
-          ),
-        ],
-      ),
-    ],
-  ),
-  _widgetbook.WidgetbookFolder(
-    name: 'pages',
-    children: [
-      _widgetbook.WidgetbookFolder(
-        name: 'overview',
-        children: [
-          _widgetbook.WidgetbookComponent(
-            name: 'WalletHomePage',
-            useCases: [
-              _widgetbook.WidgetbookUseCase(
-                name: 'Wallet home',
-                builder: _bull_ui_catalogue_use_cases_wallet_home_use_case
-                    .walletHomeUseCase,
-              ),
-            ],
           ),
         ],
       ),

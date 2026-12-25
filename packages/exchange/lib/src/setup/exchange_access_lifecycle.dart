@@ -50,8 +50,14 @@ abstract interface class ExchangeAccessLifecycle {
     bool choice = true,
     bool forSupport = false,
   });
+
+  /// Clears local credentials but leaves Exchange enabled.
   @useResult
   Future<Result<void, ExchangeFailure>> signOut();
+
+  /// Clears local credentials and turns Exchange off.
+  @useResult
+  Future<Result<void, ExchangeFailure>> disableAccess();
   @useResult
   Future<Result<void, ExchangeFailure>> runAuthenticated(
     Future<Result<void, ExchangeFailure>> Function() operation,
@@ -82,6 +88,16 @@ abstract interface class ExchangeAccessLifecycle {
   Future<void> reconnectNotifications();
 }
 
+final class _PendingCleanup {
+  ExchangeCleanupTarget target;
+  bool readPersistedIntent;
+  Future<Result<void, ExchangeFailure>>? running;
+
+  _PendingCleanup(this.target, {this.readPersistedIntent = false});
+
+  bool get enabled => target == ExchangeCleanupTarget.signedOut;
+}
+
 final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
   _ExchangeAccessLifecycle({
     required ExchangeCredentials apiKeyRepository,
@@ -110,6 +126,7 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
   final String Function() _newSessionId;
   final _changes = StreamController<ExchangeAccess>.broadcast(sync: true);
   Future<void> _queue = Future.value();
+  Future<void> _preferenceWrites = Future.value();
   ExchangeAccess _current = const ExchangeAccessResolving();
 
   /// The epoch of the newest session of this run.
@@ -118,7 +135,8 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
   /// Lets a newer resolve, enable or sign-out supersede a queued older one.
   /// Never seen outside: sessions carry their own epoch.
   int _generation = 0;
-  bool _cleanupPending = false;
+  int _authenticationGeneration = 0;
+  _PendingCleanup? _pendingCleanup;
 
   static Future<void> _noSocket(
     ExchangeEnvironment _, {
@@ -222,16 +240,25 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     );
   }
 
-  Future<bool> _write(bool? enabled, bool pending) async {
-    try {
-      final encoded = jsonEncode({
-        'enabled': enabled,
-        'signOutPending': pending,
-      });
-      return await _writePreference(encoded);
-    } on Exception catch (_) {
-      return false;
-    }
+  Future<bool> _write(
+    bool enabled, {
+    required bool pending,
+    required bool Function() admit,
+  }) {
+    // Separate from the operation queue: journal promptly even during a slow
+    // operation, but never let older preference writes overtake that journal.
+    final write = _preferenceWrites.then((_) async {
+      if (!admit()) return false;
+      try {
+        return await _writePreference(
+          jsonEncode({'enabled': enabled, 'signOutPending': pending}),
+        );
+      } on Exception {
+        return false;
+      }
+    });
+    _preferenceWrites = write.then((_) {});
+    return write;
   }
 
   static ExchangeEnvironment _environment(bool isTestnet) =>
@@ -239,18 +266,29 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
 
   @override
   Future<Result<void, ExchangeFailure>> resolve() {
+    if (_pendingCleanup?.running case final running?) return running;
     final token = ++_generation;
     return _serial(() async {
       try {
-        if (_cleanupPending) {
-          return await _signOutCleanup();
+        if (token != _generation) return const Ok(null);
+        if (_pendingCleanup case final cleanup?) {
+          return await _runCleanup(cleanup);
         }
         final preference = await _read();
         if (token != _generation) {
           return const Ok(null);
         }
         if (preference.pending) {
-          return await _signOutCleanup();
+          final cleanup = _PendingCleanup(
+            preference.enabled == true
+                ? ExchangeCleanupTarget.signedOut
+                : ExchangeCleanupTarget.disabled,
+          );
+          _pendingCleanup = cleanup;
+          ++_authenticationGeneration;
+          final running = _runCleanup(cleanup);
+          _apply(AccessFoundSignOutPending(cleanup.target));
+          return await running;
         }
         final environment = _environment(await _readEnvironment());
         final key = await _keys.readActiveApiKey(
@@ -270,7 +308,11 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         final present = (key as Ok<String?, dynamic>).value != null;
         final enabled = preference.enabled ?? present;
         if (preference.enabled == null && present) {
-          final saved = await _write(true, false);
+          final saved = await _write(
+            true,
+            pending: false,
+            admit: () => token == _generation && _pendingCleanup == null,
+          );
           if (token != _generation) {
             return const Ok(null);
           }
@@ -305,9 +347,12 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     bool choice = true,
     bool forSupport = false,
   }) {
+    if (_pendingCleanup != null) {
+      return Future.value(const Err(ExchangeSessionClearFailure()));
+    }
     final token = onlyIfUnset ? _generation : ++_generation;
     return _serial(() async {
-      if (token != _generation || _cleanupPending) {
+      if (token != _generation || _pendingCleanup != null) {
         return const Err(ExchangeSessionClearFailure());
       }
       try {
@@ -330,10 +375,14 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         }
         final present = (key as Ok<String?, dynamic>).value != null;
         final enabled = choice || present;
-        if (token != _generation || _cleanupPending) {
+        if (token != _generation || _pendingCleanup != null) {
           return const Err(ExchangeUnexpectedFailure());
         }
-        if (!await _write(enabled, false)) {
+        if (!await _write(
+          enabled,
+          pending: false,
+          admit: () => token == _generation && _pendingCleanup == null,
+        )) {
           return const Err(ExchangeUnexpectedFailure());
         }
         if (token != _generation) {
@@ -365,10 +414,51 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     }
   }
 
-  Future<Result<void, ExchangeFailure>> _signOutCleanup() async {
-    _cleanupPending = true;
-    _apply(const AccessFoundSignOutPending());
-    final journaled = await _write(false, true);
+  Future<Result<void, ExchangeFailure>> _runCleanup(
+    _PendingCleanup cleanup, {
+    Future<bool>? earlyJournal,
+  }) {
+    return cleanup.running = _signOutCleanup(
+      cleanup,
+      earlyJournal: earlyJournal,
+    ).whenComplete(() => cleanup.running = null);
+  }
+
+  Future<bool> _journalCleanup(_PendingCleanup cleanup) async {
+    bool current() => identical(_pendingCleanup, cleanup);
+    if (!current()) return false;
+    if (cleanup.readPersistedIntent) {
+      // Read independently of the operation queue, just like the early
+      // write: an unrelated environment read must not delay the journal.
+      var enabled = false;
+      try {
+        enabled = (await _read()).enabled == true;
+      } on Exception {
+        // An unreadable preference must not block credential cleanup.
+      }
+      if (!current()) return false;
+      if (!enabled) {
+        cleanup.target = ExchangeCleanupTarget.disabled;
+        _apply(AccessSignOutStarted(cleanup.target));
+      }
+      cleanup.readPersistedIntent = false;
+    }
+    return _write(cleanup.enabled, pending: true, admit: current);
+  }
+
+  Future<Result<void, ExchangeFailure>> _signOutCleanup(
+    _PendingCleanup cleanup, {
+    Future<bool>? earlyJournal,
+  }) async {
+    bool current() => identical(_pendingCleanup, cleanup);
+    const superseded = Err<void, ExchangeFailure>(
+      ExchangeOperationStaleFailure(),
+    );
+    if (!current()) return superseded;
+    final journaled =
+        (earlyJournal != null && await earlyJournal) ||
+        await _journalCleanup(cleanup);
+    if (!current()) return superseded;
     final disconnected = await _attempt(_disconnectNotifications);
     var mainCleared = false;
     var testCleared = false;
@@ -381,32 +471,75 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
       testCleared = deleted is Ok;
     } on Exception catch (_) {}
     final cookiesCleared = await _attempt(_clearCookies);
+    if (!current()) return superseded;
     if (!journaled ||
         !disconnected ||
         !mainCleared ||
         !testCleared ||
-        !cookiesCleared ||
-        !await _write(false, false)) {
+        !cookiesCleared) {
       _apply(const AccessSignOutFailed());
       return const Err(ExchangeSessionClearFailure());
     }
-    _cleanupPending = false;
-    _apply(const AccessSignOutCompleted());
+    ExchangeEnvironment? environment;
+    if (cleanup.enabled) {
+      try {
+        environment = _environment(await _readEnvironment());
+      } on Exception {
+        return const Err(ExchangeSessionClearFailure());
+      }
+    }
+    final saved = await _write(cleanup.enabled, pending: false, admit: current);
+    if (!current()) return superseded;
+    if (!saved) {
+      _apply(const AccessSignOutFailed());
+      return const Err(ExchangeSessionClearFailure());
+    }
+    _pendingCleanup = null;
+    _apply(AccessSignOutCompleted(environment));
     return const Ok(null);
   }
 
   @override
-  Future<Result<void, ExchangeFailure>> signOut() {
+  Future<Result<void, ExchangeFailure>> signOut() => _requestCleanup(
+    _current is ExchangeAccessDisabled
+        ? ExchangeCleanupTarget.disabled
+        : ExchangeCleanupTarget.signedOut,
+  );
+
+  @override
+  Future<Result<void, ExchangeFailure>> disableAccess() =>
+      _requestCleanup(ExchangeCleanupTarget.disabled);
+
+  Future<Result<void, ExchangeFailure>> _requestCleanup(
+    ExchangeCleanupTarget target,
+  ) {
+    final pending = _pendingCleanup;
+    if (pending != null &&
+        (pending.target == target ||
+            pending.target == ExchangeCleanupTarget.disabled)) {
+      return pending.running ?? resolve();
+    }
     ++_generation;
-    _cleanupPending = true;
-    _apply(const AccessSignOutStarted());
-    // Journal before queued work finishes, so a killed app still completes the
-    // sign-out at the next start. The cleanup writes the journal again.
-    final journaled = _write(false, true);
-    return _serial(() async {
-      await journaled;
-      return _signOutCleanup();
+    ++_authenticationGeneration;
+    final cleanup = _PendingCleanup(
+      target,
+      readPersistedIntent:
+          target == ExchangeCleanupTarget.signedOut &&
+          (_current is ExchangeAccessResolving ||
+              _current is ExchangeAccessUnreadable),
+    );
+    _pendingCleanup = cleanup;
+    final journal = _journalCleanup(cleanup);
+    final running = _serial(() async {
+      try {
+        return await _signOutCleanup(cleanup, earlyJournal: journal);
+      } finally {
+        cleanup.running = null;
+      }
     });
+    cleanup.running = running;
+    _apply(AccessSignOutStarted(target));
+    return running;
   }
 
   @override
@@ -477,7 +610,13 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         }
         ++_generation;
         _apply(AccessSessionRejected(epoch));
-        final saved = await _write(true, false);
+        final saved = await _write(
+          true,
+          pending: false,
+          admit: () =>
+              _pendingCleanup == null &&
+              _current == ExchangeAccessExpiring(session),
+        );
         // A sign-out started meanwhile owns the credentials now.
         if (_current != ExchangeAccessExpiring(session)) {
           return const Ok(null);
@@ -512,8 +651,11 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     required bool isTestnet,
     required bool Function() isCurrent,
   }) async {
+    final generation = _authenticationGeneration;
+    bool acceptsKey() =>
+        generation == _authenticationGeneration && accessAcceptsKey(_current);
     try {
-      if (!isCurrent() || !accessAcceptsKey(_current)) {
+      if (!isCurrent() || !acceptsKey()) {
         return const Err(ExchangeAuthenticationFailure());
       }
     } on Exception {
@@ -527,8 +669,9 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     }
     return _serial(() async {
       if (!isCurrent() ||
-          !accessAcceptsKey(_current) ||
+          !acceptsKey() ||
           await _readEnvironment() != isTestnet ||
+          !acceptsKey() ||
           !isCurrent()) {
         return const Err(ExchangeAuthenticationFailure());
       }
@@ -541,7 +684,7 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
       }
       // A committed native write cannot be undone by merely closing its view.
       // Explicit sign-out is queued behind this write and owns credential deletion.
-      if (!accessAcceptsKey(_current)) {
+      if (!acceptsKey()) {
         return const Err(ExchangeOperationStaleFailure());
       }
       _apply(AccessKeyStored(_candidate(_environment(isTestnet))));

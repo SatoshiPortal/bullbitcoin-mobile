@@ -7,6 +7,7 @@ typedef ExchangeAccessActions = ({
   Stream<ExchangeAccess> Function() watch,
   Future<Result<void, ExchangeFailure>> Function() enable,
   Future<Result<void, ExchangeFailure>> Function() signOut,
+  Future<Result<void, ExchangeFailure>> Function() disable,
   Future<Result<void, ExchangeFailure>> Function() resolve,
 });
 
@@ -26,7 +27,10 @@ class ManageExchangeAccessUsecase {
 
   @useResult
   Future<Result<void, ExchangeFailure>> execute(bool enabled) =>
-      enabled ? _actions.enable() : _actions.signOut();
+      enabled ? _actions.enable() : _actions.disable();
+
+  @useResult
+  Future<Result<void, ExchangeFailure>> signOut() => _actions.signOut();
 
   @useResult
   Future<Result<void, ExchangeFailure>> retry() => _actions.resolve();

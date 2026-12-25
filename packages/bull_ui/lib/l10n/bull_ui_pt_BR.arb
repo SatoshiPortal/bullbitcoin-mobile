@@ -62,7 +62,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Esta carteira está usando uma rede Bitcoin diferente. Alterne entre Mainnet e Testnet e tente novamente.",
   "buyAccelerateTitle": "Acelerar",
   "buyAccelerateMessage": "Seu pagamento aguarda o próximo lote gratuito. Pague a taxa de rede para enviá-lo agora.",
-  "exchangeAccountTitle": "Conta da exchange",
   "exchangeDefaultWalletNotSet": "Não definido",
   "exchangeDefaultWalletAdd": "Adicionar",
   "importWalletRecoveryPhrase": "Frase de recuperação",

@@ -35,7 +35,9 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
     setState(() => _deletion = next);
     switch (next) {
       case AccountDeletionRequesting():
-        unawaited(_requestDeletion());
+        if (event case AccountDeletionConfirmed(:final session)) {
+          unawaited(_requestDeletion(session));
+        }
       case AccountDeletionRequested():
         // The settings screen may leave once signed out: show the notice
         // above it.
@@ -55,8 +57,10 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
     }
   }
 
-  Future<void> _requestDeletion() async {
-    final result = await widget.exchange().deleteAccount();
+  Future<void> _requestDeletion(ExchangeSession session) async {
+    final result = await widget.exchange().deleteAccount(
+      expectedSession: session,
+    );
     _addDeletion(switch (result) {
       Ok(value: ExchangeAccountDeletionOutcome.completed) =>
         const AccountDeletionSent(),
@@ -71,10 +75,18 @@ class _ExchangeAccountActionsState extends State<ExchangeAccountActions> {
     onTap: _deletion is AccountDeletionRequesting
         ? null
         : () {
+            final session = widget.exchange().currentAccess.signedInSession;
+            if (session == null) return;
             ExchangeAccountSheets.confirmDeletion(
               context,
-              onConfirm: () async =>
-                  _addDeletion(const AccountDeletionConfirmed()),
+              onConfirm: () async {
+                if (!mounted ||
+                    widget.exchange().currentAccess.signedInSession !=
+                        session) {
+                  return;
+                }
+                _addDeletion(AccountDeletionConfirmed(session));
+              },
             );
           },
   );

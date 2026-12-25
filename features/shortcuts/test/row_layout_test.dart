@@ -51,6 +51,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await mount(tester, facade, onCustomize: () => edits++);
     await tester.pumpAndSettle();
@@ -103,6 +104,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await mount(tester, facade, onCustomize: () => edits++);
     await tester.pumpAndSettle();

@@ -62,7 +62,6 @@
   "importWatchOnlyErrorNetworkMismatch": "এই ওয়ালেটটি বর্তমানে একটি ভিন্ন Bitcoin নেটওয়ার্ক ব্যবহার করছে। Mainnet এবং Testnet-এর মধ্যে পরিবর্তন করে আবার চেষ্টা করুন।",
   "buyAccelerateTitle": "দ্রুত করুন",
   "buyAccelerateMessage": "আপনার পেআউট পরবর্তী ফ্রি ব্যাচের জন্য অপেক্ষা করছে। এখনই পাঠাতে নেটওয়ার্ক ফি দিন।",
-  "exchangeAccountTitle": "এক্সচেঞ্জ অ্যাকাউন্ট",
   "exchangeDefaultWalletNotSet": "সেট করা নেই",
   "exchangeDefaultWalletAdd": "যোগ করুন",
   "importWalletRecoveryPhrase": "পুনরুদ্ধারের বাক্যাংশ",

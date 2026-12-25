@@ -61,7 +61,6 @@
   "importWatchOnlyErrorNetworkMismatch": "تستخدم هذه المحفظة حاليًا شبكة بيتكوين مختلفة. بدّل بين الشبكة الرئيسية وشبكة الاختبار، ثم حاول مرة أخرى.",
   "buyAccelerateTitle": "تسريع",
   "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
-  "exchangeAccountTitle": "حساب المنصة",
   "exchangeDefaultWalletNotSet": "غير محدد",
   "exchangeDefaultWalletAdd": "إضافة",
   "importWalletRecoveryPhrase": "عبارة الاسترداد",

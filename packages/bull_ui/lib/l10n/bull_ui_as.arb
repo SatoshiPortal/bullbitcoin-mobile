@@ -59,7 +59,6 @@
   "importWatchOnlyErrorNetworkMismatch": "এই ৱালেটটোৱে বৰ্তমান বেলেগ Bitcoin নেটৱৰ্ক ব্যৱহাৰ কৰি আছে। Mainnet আৰু Testnet-ৰ মাজত সলনি কৰি পুনৰ চেষ্টা কৰক।",
   "buyAccelerateTitle": "দ্ৰুত কৰক",
   "buyAccelerateMessage": "আপোনাৰ পেআউটে পৰৱৰ্তী বিনামূলীয়া বেচৰ বাবে অপেক্ষা কৰি আছে। এতিয়াই পঠিয়াবলৈ নেটৱৰ্ক মাচুল দিয়ক।",
-  "exchangeAccountTitle": "এক্সচেঞ্জ একাউণ্ট",
   "exchangeDefaultWalletNotSet": "ছেট কৰা নাই",
   "exchangeDefaultWalletAdd": "যোগ কৰক",
   "importWalletRecoveryPhrase": "পুনৰুদ্ধাৰ বাক্যাংশ",

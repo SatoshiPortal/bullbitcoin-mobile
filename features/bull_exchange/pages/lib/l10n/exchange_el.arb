@@ -1086,10 +1086,8 @@
   "exchangeSupportChatLoadOlder": "Φόρτωση παλαιότερων μηνυμάτων",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Λειτουργίες ανταλλακτηρίου",
-  "exchangeAccessSettingsOnHint": "Αν το απενεργοποιήσεις, θα αποσυνδεθείς",
   "exchangeAccessSignIn": "Σύνδεση ή δημιουργία λογαριασμού",
   "exchangeAccessDisableTitle": "Απενεργοποίηση ανταλλακτηρίου;",
-  "exchangeAccessDisableBody": "Θα αποσυνδεθείς. Οι υπάρχουσες εντολές, το AutoBuy και οι επαναλαμβανόμενες αγορές δεν ακυρώνονται.",
   "exchangeAccessDisableConfirm": "Απενεργοποίηση",
   "exchangeTradingRetry": "Επανάληψη",
   "exchangeAccessUnreadable": "Δεν ήταν δυνατή η ανάγνωση της πρόσβασης στο ανταλλακτήριο. Δοκιμάστε ξανά ή επαναφέρετέ την.",
@@ -1282,9 +1280,11 @@
   "exchangeLogOutBody": "Θα αποσυνδεθείς από το ανταλλακτήριο σε αυτή τη συσκευή. Οι υπάρχουσες εντολές, το AutoBuy και οι επαναλαμβανόμενες αγορές δεν ακυρώνονται.",
   "buyAccelerateMessage": "Η πληρωμή σου περιμένει την επόμενη δωρεάν παρτίδα. Πλήρωσε το τέλος δικτύου για να σταλεί τώρα.",
   "buyAccelerateTitle": "Επιτάχυνση",
-  "exchangeAccountTitle": "Λογαριασμός ανταλλακτηρίου",
   "exchangeDefaultWalletAdd": "Προσθήκη",
   "exchangeDefaultWalletNotSet": "Δεν έχει οριστεί",
   "exchangeKycRetry": "Retry",
-  "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού"
+  "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
+  "exchangeShowOnWalletHome": "Εμφάνιση του ανταλλακτηρίου στην αρχική οθόνη του πορτοφολιού",
+  "exchangeAccessResetBody": "Η επαναφορά απενεργοποιεί το ανταλλακτήριο και διαγράφει τη σύνδεση σε αυτή τη συσκευή.",
+  "exchangeDashboardAccountTooltip": "Λογαριασμός ανταλλακτηρίου"
 }

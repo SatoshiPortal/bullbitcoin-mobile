@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n/exchange_localizations.dart';
+import 'exchange_account_info_page.dart';
 
 typedef ExchangeSettingsEntry = ({
   IconData icon,
@@ -41,25 +42,108 @@ final class ExchangeDeleteAccountEntry extends StatelessWidget {
   );
 }
 
+final class ExchangeSettingsProfile extends StatelessWidget {
+  final String? name;
+  final String? userNumber;
+  final ExchangeVerificationLevel? verification;
+  final bool loading;
+  final VoidCallback? onTap;
+
+  const ExchangeSettingsProfile({
+    required this.onTap,
+    this.name,
+    this.userNumber,
+    this.verification,
+    this.loading = false,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    final colors = context.bull;
+    if (loading) {
+      return Semantics(
+        label: loc.detailsLoading,
+        liveRegion: true,
+        child: const ExcludeSemantics(
+          child: SizedBox(
+            height: BullSizes.rowTall,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BullShimmerLine(height: 16, width: 160),
+            ),
+          ),
+        ),
+      );
+    }
+    final displayName = name;
+    final number = userNumber;
+    return BullListRow(
+      leading: Container(
+        width: BullSizes.touchTarget,
+        height: BullSizes.touchTarget,
+        color: colors.surfaceContainer,
+        alignment: Alignment.center,
+        child: Icon(Icons.person_outline, color: colors.text),
+      ),
+      title: displayName == null || displayName.isEmpty
+          ? loc.exchangeAccountInfoTitle
+          : displayName,
+      subtitle: number == null ? null : loc.exchangeAccountUserNumber(number),
+      density: BullListRowDensity.tall,
+      trailing: switch (verification) {
+        final level? => BullBadge(
+          label: switch (level) {
+            ExchangeVerificationLevel.identityVerified =>
+              loc.exchangeAccountVerified,
+            ExchangeVerificationLevel.light => loc.exchangeKycLevelLight,
+            ExchangeVerificationLevel.limited => loc.exchangeKycLevelLimited,
+            ExchangeVerificationLevel.notVerified =>
+              loc.exchangeAccountInfoVerificationNotVerified,
+          },
+          uppercase: true,
+          foreground: level.tone.textColor(context),
+          background: switch (level.tone) {
+            BullStatusTone.success => colors.successContainer,
+            BullStatusTone.warning => colors.warningContainer,
+            BullStatusTone.error => colors.errorContainer,
+            BullStatusTone.neutral => colors.surfaceContainer,
+          },
+        ),
+        null => null,
+      },
+      showChevron: true,
+      onTap: onTap,
+    );
+  }
+}
+
 class ExchangeSettingsPage extends StatelessWidget {
+  final bool showSwitch;
+  final bool showSwitchHint;
   final bool enabled;
   final ValueChanged<bool>? onChanged;
   final VoidCallback? onBack;
   final List<ExchangeSettingsNotice> notices;
   final ExchangeSettingsAction? signIn;
+  final ExchangeSettingsAction? logOut;
+  final Widget? profile;
   final List<ExchangeSettingsSection> sections;
   final Widget? accountActions;
-  final Widget? footer;
 
   const ExchangeSettingsPage({
     required this.enabled,
     required this.onChanged,
+    this.showSwitch = true,
+    this.showSwitchHint = true,
     this.onBack,
     this.notices = const [],
     this.signIn,
+    this.logOut,
+    this.profile,
     this.sections = const [],
     this.accountActions,
-    this.footer,
     super.key,
   });
 
@@ -67,19 +151,33 @@ class ExchangeSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => BullPageShell(
     title: ExchangeLocalizations.of(context).exchangeSettingsTitle,
     onBack: onBack,
+    footerActions: [
+      if (logOut ?? signIn case final action?) _primary(action),
+      for (final notice in notices) ...[
+        if (notice.primary case final action?) _primary(action),
+        if (notice.secondary case final action?)
+          BullButton.secondary(
+            label: action.label,
+            onPressed: action.onPressed,
+            wrapLabel: true,
+          ),
+      ],
+    ],
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MergeSemantics(
-          child: BullListRow(
-            title: ExchangeLocalizations.of(context)
-                .exchangeAccessSettingsLabel,
-            subtitle: ExchangeLocalizations.of(context)
-                .exchangeAccessSettingsOnHint,
-            density: BullListRowDensity.tall,
-            trailing: BullSwitch(value: enabled, onChanged: onChanged),
+        if (showSwitch)
+          MergeSemantics(
+            child: BullListRow(
+              title: ExchangeLocalizations.of(context)
+                  .exchangeAccessSettingsLabel,
+              subtitle: showSwitchHint
+                  ? ExchangeLocalizations.of(context).exchangeShowOnWalletHome
+                  : null,
+              density: BullListRowDensity.tall,
+              trailing: BullSwitch(value: enabled, onChanged: onChanged),
+            ),
           ),
-        ),
         for (final notice in notices) ...[
           const Gap(BullSpacing.sm),
           Semantics(
@@ -92,30 +190,8 @@ class ExchangeSettingsPage extends StatelessWidget {
               },
             ),
           ),
-          if (notice.primary case final action?) ...[
-            const Gap(BullSpacing.sm),
-            BullButton.primary(
-              label: action.label,
-              uppercase: true,
-              onPressed: action.onPressed,
-            ),
-          ],
-          if (notice.secondary case final action?) ...[
-            const Gap(BullSpacing.sm),
-            BullButton.secondary(
-              label: action.label,
-              onPressed: action.onPressed,
-            ),
-          ],
         ],
-        if (signIn case final action?) ...[
-          const Gap(BullSpacing.lg),
-          BullButton.primary(
-            label: action.label,
-            uppercase: true,
-            onPressed: action.onPressed,
-          ),
-        ],
+        ?profile,
         for (final section in sections) ...[
           BullSectionHeader(key: section.key, title: section.title),
           BullListGroup(
@@ -125,17 +201,23 @@ class ExchangeSettingsPage extends StatelessWidget {
                   icon: entry.icon,
                   title: entry.label,
                   subtitle: entry.subtitle,
-                  density: BullListRowDensity.compact,
+                  showChevron: true,
                   onTap: entry.onTap,
                 ),
             ],
           ),
         ],
         ?accountActions,
-        if (footer case final footer?) ...[const Gap(BullSpacing.lg), footer],
         const Gap(BullSpacing.lg),
       ],
     ),
+  );
+
+  Widget _primary(ExchangeSettingsAction action) => BullButton.primary(
+    label: action.label,
+    uppercase: true,
+    wrapLabel: true,
+    onPressed: action.onPressed,
   );
 }
 
@@ -301,18 +383,29 @@ class ExchangeDisableSheet extends StatelessWidget {
     required this.onTurnOff,
   });
 
-  static Future<bool?> showTurnOff(BuildContext context) {
+  static Future<bool?> showReset(BuildContext context) {
     final loc = ExchangeLocalizations.of(context);
-    return show(
+    return _show(
       context,
       title: loc.exchangeAccessDisableTitle,
-      message: loc.exchangeAccessDisableBody,
+      message: loc.exchangeAccessResetBody,
       cancel: loc.cancel,
       turnOff: loc.exchangeAccessDisableConfirm,
     );
   }
 
-  static Future<bool?> show(
+  static Future<bool?> showLogOut(BuildContext context) {
+    final loc = ExchangeLocalizations.of(context);
+    return _show(
+      context,
+      title: loc.exchangeLogOutTitle,
+      message: loc.exchangeLogOutBody,
+      cancel: loc.cancel,
+      turnOff: loc.exchangeLogOut,
+    );
+  }
+
+  static Future<bool?> _show(
     BuildContext context, {
     required String title,
     required String message,

@@ -13,6 +13,7 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeLocalizations,
         ExchangeReferralsPage,
         ExchangeSettingsPage,
+        ExchangeSettingsProfile,
         ExchangeStatisticsPage;
 
 import 'dart:ui' show SemanticsAction;
@@ -24,7 +25,11 @@ import 'package:material_ui/material_ui.dart';
 
 void _noop() {}
 
-Future<void> _mount(WidgetTester tester, Widget page) async {
+Future<void> _mount(
+  WidgetTester tester,
+  Widget page, {
+  double textScale = 1,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -38,6 +43,11 @@ Future<void> _mount(WidgetTester tester, Widget page) async {
       theme: ThemeData(
         extensions: testBullExtensions,
         textTheme: testBullTypography.toTextTheme(),
+      ),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child ?? const SizedBox.shrink(),
       ),
       home: page,
     ),
@@ -191,7 +201,7 @@ void main() {
         onChanged: (value) => enabled = value,
       ),
     );
-    const switchLabel = 'Exchange features\nTurning this off signs you out';
+    const switchLabel = 'Exchange features\nShow Exchange on Wallet Home';
     final toggle = find.bySemanticsLabel(switchLabel);
     expect(
       tester.getSemantics(toggle),
@@ -511,6 +521,60 @@ void main() {
     await _guidelines(tester);
     await tester.tap(find.bySemanticsLabel('Account information'));
     expect(opens, 1);
+  });
+
+  _testPage('settings footer remains pinned while the last row scrolls at 2x', (
+    tester,
+  ) async {
+    var logouts = 0;
+    await _mount(
+      tester,
+      ExchangeSettingsPage(
+        showSwitch: false,
+        enabled: true,
+        onChanged: null,
+        onBack: _noop,
+        logOut: (label: 'Log out', onPressed: () => logouts++),
+        profile: const ExchangeSettingsProfile(
+          name: 'Maya Finch',
+          onTap: _noop,
+        ),
+        sections: [
+          (
+            key: null,
+            title: 'Account',
+            entries: [
+              for (var index = 1; index <= 14; index++)
+                (
+                  label: 'Account row $index',
+                  subtitle: 'Details',
+                  icon: Icons.account_circle_outlined,
+                  onTap: _noop,
+                ),
+            ],
+          ),
+        ],
+      ),
+      textScale: 2,
+    );
+    expect(find.byType(Switch), findsNothing);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Account')),
+      matchesSemantics(label: 'Account', isHeader: true),
+    );
+    final logout = find.bySemanticsLabel('Log out');
+    final footer = tester.getRect(logout);
+    final last = find.widgetWithText(BullListRow, 'Account row 14');
+    expect(last.hitTestable(), findsNothing);
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(logout), footer);
+    expect(tester.getRect(last).bottom, lessThan(footer.top));
+    expect(last.hitTestable(), findsOne);
+    await _guidelines(tester);
+    await tester.tap(logout);
+    expect(logouts, 1);
+    expect(tester.takeException(), isNull);
   });
 
   _testPage('statistics renders a resolved error and delegates retry', (
