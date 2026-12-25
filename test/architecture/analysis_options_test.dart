@@ -41,7 +41,6 @@ const _scopedExcludes = {
     'packages/notifications/lib/generated/**',
     'lib/**/*.g.dart',
     'lib/**/*.freezed.dart',
-    'pubspec.yaml',
   },
   'packages/atlas/analysis_options.yaml': {'linux/**', 'web/**'},
   'packages/bull_tor/analysis_options.yaml': {'ios/**'},
@@ -238,6 +237,30 @@ include:
     expect(_weakenedOptions(options, inheritsRoot: true, path: path), [
       'include is not reviewed: extra_options.yaml',
     ]);
+  });
+
+  test('neither root nor member options may exclude pubspecs', () {
+    final options = loadYaml('''
+analyzer:
+  exclude:
+    - pubspec.yaml
+  errors:
+    implementation_imports: error
+    invalid_use_of_internal_member: error
+linter:
+  rules:
+    implementation_imports: true
+''') as YamlMap;
+    for (final path in [_optionsFile, 'packages/owner/analysis_options.yaml']) {
+      expect(
+        _weakenedOptions(
+          options,
+          inheritsRoot: path != _optionsFile,
+          path: path,
+        ),
+        ['analyzer.exclude pattern is not reviewed: pubspec.yaml'],
+      );
+    }
   });
 
   test('checks nested options but ignores build and test fixtures', () {

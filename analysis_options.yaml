@@ -35,7 +35,6 @@ analyzer:
     - lib/**/*.g.dart
     - lib/**/*.freezed.dart
     - "**/*.drift.dart"
-    - pubspec.yaml
     - build/**
     - android/**
     - ios/**
