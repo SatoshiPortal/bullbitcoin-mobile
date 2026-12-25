@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
+import '../domain/ark_autoswap_settings.dart';
+import '../presentation/ark_autoswap_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_next_round_cubit.dart';
 import '../presentation/ark_settings_cubit.dart';
@@ -28,6 +31,10 @@ class ArkSettingsView extends StatefulWidget {
   /// shows the time as unavailable.
   final ArkNextRoundCubit? nextRound;
 
+  /// Null when the host cannot offer automatic transfers.
+  final ArkAutoswapCubit? autoswap;
+  final VoidCallback? onAutoswap;
+
   const ArkSettingsView({
     super.key,
     required this.cubit,
@@ -37,6 +44,8 @@ class ArkSettingsView extends StatefulWidget {
     this.onBoard,
     this.onExits,
     this.nextRound,
+    this.autoswap,
+    this.onAutoswap,
   });
 
   @override
@@ -45,6 +54,7 @@ class ArkSettingsView extends StatefulWidget {
 
 class _ArkSettingsViewState extends State<ArkSettingsView> {
   late StreamSubscription<ArkSettingsState> _subscription;
+  StreamSubscription<ArkAutoswapState>? _autoswapSubscription;
 
   @override
   void initState() {
@@ -52,6 +62,14 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     _subscribe();
     widget.cubit.load();
     _followRounds();
+    _followAutoswap();
+  }
+
+  void _followAutoswap() {
+    _autoswapSubscription?.cancel();
+    _autoswapSubscription = widget.autoswap?.stream.listen((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -65,6 +83,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     if (!identical(oldWidget.nextRound, widget.nextRound)) {
       oldWidget.nextRound?.stop();
     }
+    if (!identical(oldWidget.autoswap, widget.autoswap)) _followAutoswap();
     _followRounds();
   }
 
@@ -92,6 +111,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
   @override
   void dispose() {
     _subscription.cancel();
+    _autoswapSubscription?.cancel();
     super.dispose();
   }
 
@@ -99,9 +119,15 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
   /// The consent is bound to the exact providers shown in the dialog: if the
   /// configuration changes while the dialog is open, nothing is enabled.
   Future<void> _turnOn(ArkSettingsCubit owner, ArkAccountConfig shown) async {
+    // Shown, and accepted with the sheet, only while no choice was made yet.
+    final offered = switch (widget.autoswap) {
+      final cubit? when cubit.state.loaded && cubit.state.settings == null =>
+        cubit,
+      _ => null,
+    };
     final accepted = await BullBottomSheet.show<bool>(
       context: context,
-      child: _ConsentSheet(config: shown),
+      child: _ConsentSheet(config: shown, autoswap: offered != null),
     );
     if (accepted != true || !mounted || owner.isClosed) return;
     if (!identical(owner, widget.cubit)) return;
@@ -111,6 +137,25 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     if (current.settings?.enabled == true) return;
     if (_configuration(config) != _configuration(shown)) return;
     await owner.enable(privacyDisclosureAccepted: true);
+    if (owner.state.settings?.enabled == true) await offered?.acceptDefaults();
+  }
+
+  ArkSettingsAutoswapData? _autoswap(
+    BuildContext context,
+    VoidCallback? onEdit,
+  ) {
+    final cubit = widget.autoswap;
+    if (cubit == null || !cubit.state.loaded) return null;
+    final settings =
+        cubit.state.settings ?? const ArkAutoswapSettings(enabled: false);
+    final amounts = _amounts(settings, arkLocalizationsOf(context).localeName);
+    return ArkSettingsAutoswapData(
+      enabled: settings.enabled,
+      summary: arkLocalizationsOf(context)
+          .arkAutoswapSummary(amounts.trigger, amounts.target, amounts.fee),
+      onToggle: cubit.state.saving ? null : cubit.setEnabled,
+      onEdit: onEdit,
+    );
   }
 
   @override
@@ -139,6 +184,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
       nextRound: settings?.enabled == true
           ? _NextRoundCard(rounds: widget.nextRound)
           : null,
+      autoswap: _autoswap(context, guarded(widget.onAutoswap)),
       onBack: () => Navigator.pop(context),
       onRetry: owner.load,
       onToggle: state is ArkSettingsReady && settings != null
@@ -242,17 +288,34 @@ class _NextRoundCardState extends State<_NextRoundCard> {
   Widget build(BuildContext context) => ArkNextRoundCard(status: _status());
 }
 
+/// The amounts of [settings] as the texts show them.
+({String trigger, String target, String fee}) _amounts(
+  ArkAutoswapSettings settings,
+  String locale,
+) => (
+  trigger: FormatAmount.decimal(settings.triggerSats, locale: locale),
+  target: FormatAmount.decimal(settings.targetSats, locale: locale),
+  fee: settings.maxFeePercent.toString().replaceFirst(RegExp(r'\.0$'), ''),
+);
+
 /// The direct-connection consent: one sentence, then the exact servers the
 /// user agrees to reach without Tor. Pops `true` only on explicit consent.
 class _ConsentSheet extends StatelessWidget {
   final ArkAccountConfig config;
 
-  const _ConsentSheet({required this.config});
+  /// Whether accepting also turns on automatic transfers to Bitcoin.
+  final bool autoswap;
+
+  const _ConsentSheet({required this.config, required this.autoswap});
 
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     final fallback = config.fallbackEsploraUrl;
+    final defaults = _amounts(
+      const ArkAutoswapSettings(enabled: true),
+      l10n.localeName,
+    );
     return Semantics(
       namesRoute: true,
       label: l10n.settingsConsentTitle,
@@ -287,6 +350,18 @@ class _ConsentSheet extends StatelessWidget {
                   ),
               ],
             ),
+            if (autoswap) ...[
+              const Gap(BullSpacing.md),
+              BullText(
+                l10n.arkAutoswapConsent(
+                  defaults.trigger,
+                  defaults.target,
+                  defaults.fee,
+                ),
+                role: BullTextRole.body,
+                color: context.bull.textMuted,
+              ),
+            ],
           ],
         ),
         footer: Row(

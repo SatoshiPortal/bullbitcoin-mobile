@@ -14,6 +14,20 @@ final class ArkSettingsData {
   });
 }
 
+final class ArkSettingsAutoswapData {
+  final bool enabled;
+  final String summary;
+  final ValueChanged<bool>? onToggle;
+  final VoidCallback? onEdit;
+
+  const ArkSettingsAutoswapData({
+    required this.enabled,
+    required this.summary,
+    required this.onToggle,
+    required this.onEdit,
+  });
+}
+
 sealed class ArkNextRoundStatus {
   const ArkNextRoundStatus();
 }
@@ -45,6 +59,9 @@ final class ArkNextRoundUnknown extends ArkNextRoundStatus {
 class ArkSettingsPage extends StatelessWidget {
   final ArkSettingsData data;
   final Widget? nextRound;
+
+  /// Null when the host cannot offer automatic transfers.
+  final ArkSettingsAutoswapData? autoswap;
   final VoidCallback onBack;
   final VoidCallback onRetry;
   final ValueChanged<bool>? onToggle;
@@ -58,6 +75,7 @@ class ArkSettingsPage extends StatelessWidget {
     super.key,
     required this.data,
     required this.nextRound,
+    this.autoswap,
     required this.onBack,
     required this.onRetry,
     required this.onToggle,
@@ -149,6 +167,24 @@ class ArkSettingsPage extends StatelessWidget {
                                 title: loc.arkBoardToArk,
                                 onTap: onBoard,
                               ),
+                              if (autoswap case final autoswap?) ...[
+                                BullListRow(
+                                  title: loc.arkAutoswap,
+                                  trailing: Semantics(
+                                    label: loc.arkAutoswap,
+                                    child: BullSwitch(
+                                      value: autoswap.enabled,
+                                      onChanged: autoswap.onToggle,
+                                    ),
+                                  ),
+                                  showChevron: false,
+                                ),
+                                BullListRow(
+                                  title: loc.arkAutoswapSettings,
+                                  subtitle: autoswap.summary,
+                                  onTap: autoswap.onEdit,
+                                ),
+                              ],
                               BullListRow(title: loc.arkInfo, onTap: onInfo),
                             ],
                           ],

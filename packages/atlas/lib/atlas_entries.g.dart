@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '8b8bd5afaf33bfda866a1b9f82293cd5bc6c7376354c209ed2f7252de5b76046';
+    '18c4fd56d72af0e39fbbc1cc614111719d4a29a7fa1deefaa7f5c21053e94ecb';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -781,6 +781,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     title: 'Ark account',
     kind: 'route',
     path: '/ark/account',
+    source: 'features/ark/lib/src/ark_foreground_host.dart:430',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
+  ),
+  AtlasEntry(
+    id: 'ark-autoswap',
+    flow: 'ark',
+    title: 'Ark autoswap',
+    kind: 'route',
+    path: '/ark/autoswap',
     source: 'features/ark/lib/src/ark_foreground_host.dart:430',
     status: 'covered',
     note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',

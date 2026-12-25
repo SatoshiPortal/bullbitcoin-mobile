@@ -25,6 +25,12 @@ export 'src/ark_activity_page.dart'
         ArkMovementFlow,
         ArkMovementDisplayKind,
         ArkMovementDisplayStatus;
+export 'src/ark_autoswap_page.dart'
+    show
+        ArkAutoswapField,
+        ArkAutoswapPage,
+        ArkAutoswapPageData,
+        ArkAutoswapWalletOption;
 export 'src/ark_board_amount_page.dart'
     show ArkBoardAmountData, ArkBoardAmountIssue, ArkBoardAmountPage;
 export 'src/ark_board_page.dart'
@@ -100,6 +106,7 @@ export 'src/ark_settings_page.dart'
         ArkNextRoundPending,
         ArkNextRoundStatus,
         ArkNextRoundUnknown,
+        ArkSettingsAutoswapData,
         ArkSettingsData,
         ArkSettingsPage;
 export 'src/ark_unavailable_page.dart' show ArkUnavailablePage;

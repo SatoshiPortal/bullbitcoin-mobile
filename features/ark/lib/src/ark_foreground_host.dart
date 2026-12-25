@@ -40,6 +40,7 @@ const arkHostPaths = [
   '/ark/claim-recovery',
   '/ark/board',
   '/ark/exit-request',
+  '/ark/autoswap',
 ];
 
 /// Root composition of the foreground Ark runtime for an admitted profile.

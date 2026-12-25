@@ -10,6 +10,12 @@ The foreground creates the ledger and the headless worker opens only an existing
 
 After each foreground pass, `SweepArkExpiryPayoutsUsecase` moves what the server paid for expired VTXOs from the Ark reserve to a fresh address of the Secure Bitcoin wallet the account belongs to. The address is labelled before anything is sent to it and the transaction after, both through `ArkAppServices.labelExpiryPayout`. Without that service, or when the label cannot be stored, nothing is sent and the payout stays in the reserve. The headless worker never sweeps.
 
+## Autoswap
+
+Before each foreground renewal, `RunArkAutoswapUsecase` sends a large Ark balance to Bitcoin: from 500,000 sats it sends the excess over 250,000, as far as it consists of VTXOs less than 1,008 blocks from expiry, for a total fee of at most 3%. The user can change the amounts, the fee limit and the receiving wallet, which is the Secure Bitcoin wallet by default. The choice is separate from the Liquid autoswap's. Nothing moves before the user has made it, by accepting the notice shown when Ark is turned on or with the switch in Ark settings.
+
+Autoswap comes first so that nothing is renewed, at a cost, just before it leaves Ark; renewal leaves out the VTXOs of a pending payment. Whatever stops a transfer, a fee above the limit included, leaves the VTXOs to the renewal that follows. There is one transfer at a time: its operation is stored before it is submitted, and an unclear outcome is never followed by a second attempt. The receiving address is labelled before anything is sent to it and kept until it is used. The headless worker never sends.
+
 ## Dependencies
 
 - `sync` supplies funding, wallet display data and the native runtime used by Ark journeys.

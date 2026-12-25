@@ -7,13 +7,20 @@ import 'package:background_tasks/background_tasks.dart';
 import 'package:primitives/primitives.dart';
 
 import 'src/data/ark_background_task.dart';
+import 'src/data/ark_operation_id.dart';
 import 'src/data/ark_repository_impl.dart';
+import 'src/domain/ark_autoswap_destination_port.dart';
 import 'src/domain/ark_exit_funding.dart';
 import 'src/domain/ark_expiry_payout_destination_port.dart';
 import 'src/domain/ark_failure.dart';
 import 'src/domain/ark_reserve_top_up_port.dart';
 import 'src/domain/repositories/ark_account_registry_repository.dart';
+import 'src/domain/repositories/ark_autoswap_repository.dart';
+import 'src/domain/repositories/ark_preferences_repository.dart';
 import 'src/domain/repositories/ark_reminder_repository.dart';
+import 'src/domain/usecases/confirm_ark_operation_usecase.dart';
+import 'src/domain/usecases/quote_ark_operation_usecase.dart';
+import 'src/domain/usecases/run_ark_autoswap_usecase.dart';
 import 'src/domain/usecases/run_ark_exits_usecase.dart';
 import 'src/domain/usecases/read_ark_usecase.dart';
 import 'src/domain/usecases/run_ark_background_usecase.dart';
@@ -21,6 +28,13 @@ import 'src/domain/usecases/sweep_ark_expiry_payouts_usecase.dart';
 import 'src/domain/usecases/update_ark_expiry_warning_usecase.dart';
 
 export 'src/data/sqlite_ark_reminder_repository.dart';
+
+/// What an autoswap needs besides the client.
+typedef ArkAutoswapHost = ({
+  ArkAutoswapRepository autoswap,
+  ArkAutoswapDestinationPort destination,
+  ArkPreferencesRepository preferences,
+});
 
 /// Runs the same protective pass in either execution mode. The host owns the
 /// client and reminder store and must await their closure after admitted work.
@@ -39,6 +53,9 @@ final class ArkMaintenance {
   /// Where expiry payouts go on to in Secure Bitcoin; foreground only.
   final ArkExpiryPayoutDestinationPort? _payoutDestination;
 
+  /// Moves a large balance to Bitcoin; foreground only.
+  final ArkAutoswapHost? _autoswapHost;
+
   ArkMaintenance({
     required ArkClient client,
     required this.reminders,
@@ -47,6 +64,7 @@ final class ArkMaintenance {
     this._exitTopUp,
     this._exitFunding,
     this._payoutDestination,
+    this._autoswapHost,
   }) : _repository = ArkRepositoryImpl(client);
 
   RunArkBackgroundUsecase get _renew => RunArkBackgroundUsecase(
@@ -54,20 +72,40 @@ final class ArkMaintenance {
     UpdateArkExpiryWarningUsecase(reminders),
   );
 
-  /// Delivery, then renewal, then exits: the exit pass reads the observation
+  RunArkAutoswapUsecase? get _autoswap => switch (_autoswapHost) {
+    final host? => RunArkAutoswapUsecase(
+      host.autoswap,
+      host.destination,
+      ReadArkUsecase(_repository),
+      SynchronizeArkUsecase(_repository),
+      QuoteArkOperationUsecase(_repository, host.preferences),
+      ConfirmArkOperationUsecase(_repository, host.preferences),
+      freshArkOperationId,
+    ),
+    null => null,
+  };
+
+  /// Delivery, then autoswap, then renewal, then exits. Autoswap comes before renewal so that nothing is renewed, at a cost, just before it leaves Ark. The exit pass reads the observation
   /// renewal just refreshed. Expiry payouts are swept last: the renewal pass is what records them. Each lane runs whatever the others returned; the first failure is reported.
   Future<Result<void, ArkFailure>> runForeground(ArkAccountId account) async {
     final delivery = await RunArkSavedClaimsUsecase(
       _repository,
       budget,
     ).execute(account);
+    final autoswap = _autoswap;
+    final swapped = await autoswap?.execute(account);
     final renewal = await _renew.execute(account);
+    // The renewal pass is what observes the transfer's transaction.
+    final settled = await autoswap?.settle(account);
     final exits = await runExits(account);
     final payouts = await _sweepPayouts(account);
     if (delivery is Err) return delivery;
     if (renewal is Err) return renewal;
     if (exits is Err) return exits;
-    return payouts;
+    if (payouts is Err) return payouts;
+    if (swapped case Err(:final failure)) return Err(failure);
+    if (settled case Err(:final failure)) return Err(failure);
+    return const Ok(null);
   }
 
   Future<Result<void, ArkFailure>> _sweepPayouts(ArkAccountId account) async {

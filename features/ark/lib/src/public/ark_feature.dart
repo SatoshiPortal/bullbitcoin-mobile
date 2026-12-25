@@ -23,6 +23,8 @@ import '../domain/ark_exit_destination_port.dart';
 import '../domain/ark_exit_funding.dart';
 import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
+import '../domain/ark_autoswap_settings.dart' show ArkAutoswapWallet;
+import '../domain/repositories/ark_autoswap_repository.dart';
 import '../domain/repositories/ark_repository.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
@@ -42,6 +44,7 @@ import '../domain/usecases/read_ark_usecase.dart';
 import '../domain/usecases/request_ark_receive_usecase.dart';
 import '../domain/usecases/review_ark_payment_usecase.dart';
 import '../domain/usecases/set_ark_enabled_usecase.dart';
+import '../presentation/ark_autoswap_cubit.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../presentation/ark_cubit.dart';
 import '../presentation/ark_display_data_cubit.dart';
@@ -51,6 +54,7 @@ import '../presentation/ark_payment_cubit.dart';
 import '../presentation/ark_receive_cubit.dart';
 import '../presentation/ark_settings_cubit.dart';
 import '../views/ark_account_view.dart';
+import '../views/ark_autoswap_view.dart';
 import '../views/ark_board_view.dart';
 import '../views/ark_exit_request_view.dart';
 import '../views/ark_exits_view.dart';
@@ -77,6 +81,7 @@ enum _Kind {
   review,
   board,
   exitRequest,
+  autoswap,
 }
 
 const _paths = {
@@ -90,6 +95,7 @@ const _paths = {
   _Kind.review: '/ark/review',
   _Kind.board: '/ark/board',
   _Kind.exitRequest: '/ark/exit-request',
+  _Kind.autoswap: '/ark/autoswap',
 };
 Object _configuration(ArkAccountConfig c) => (
   c.id,
@@ -131,6 +137,9 @@ final class ArkFeature {
   final Future<Result<String?, ArkFailure>> Function(List<String>)?
   _savedExitDestination;
   final ArkScanner? _scanner;
+  final ArkAutoswapRepository? _autoswap;
+  final Future<Result<List<ArkAutoswapWallet>, ArkFailure>> Function()?
+  _autoswapWallets;
 
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
@@ -173,6 +182,8 @@ final class ArkFeature {
     this._exitFunding,
     this._fundInitialExit,
     this._savedExitDestination,
+    this._autoswap,
+    this._autoswapWallets,
     PaymentAnimationPreferencesReader? paymentAnimations,
   }) : _readPaymentAnimations = paymentAnimations == null
            ? null
@@ -303,6 +314,7 @@ class _ArkViewState extends State<_ArkView> {
   ArkOperationCubit? _renewOwner;
   ArkDisplayDataCubit? _displayOwner;
   ArkNextRoundCubit? _nextRoundOwner;
+  ArkAutoswapCubit? _autoswapOwner;
   StreamSubscription<ArkDisplayDataState>? _displaySubscription;
   StreamSubscription<ArkSettingsState>? _originSubscription;
   int _generation = 0;
@@ -381,6 +393,9 @@ class _ArkViewState extends State<_ArkView> {
     _displayOwner = null;
     final rounds = _nextRoundOwner;
     _nextRoundOwner = null;
+    final autoswap = _autoswapOwner;
+    _autoswapOwner = null;
+    if (autoswap != null) _observeCleanup(autoswap.close());
     if (rounds != null) _observeCleanup(rounds.close());
     final displaySubscription = _displaySubscription;
     _displaySubscription = null;
@@ -424,6 +439,9 @@ class _ArkViewState extends State<_ArkView> {
         SetArkEnabledUsecase(repository, feature._preferences),
       );
       _nextRoundOwner = ArkNextRoundCubit(ReadArkNextRoundUsecase(repository));
+      _autoswapOwner = _autoswapCubit(feature);
+    } else if (widget.kind == _Kind.autoswap) {
+      _owner = _autoswapCubit(feature);
     } else if (widget.kind == _Kind.review) {
       final entry = widget.entry;
       final ArkQuoteRequest request;
@@ -793,6 +811,16 @@ class _ArkViewState extends State<_ArkView> {
     return null;
   }
 
+  ArkAutoswapCubit? _autoswapCubit(ArkFeature feature) =>
+      switch (feature._autoswap) {
+        final autoswap? => ArkAutoswapCubit(
+          autoswap,
+          feature._autoswapWallets,
+          account: feature._config.id,
+        )..load(),
+        null => null,
+      };
+
   Future<ArkBoardCubit> _board(
     ArkFeature feature,
     ArkRepository repository,
@@ -834,7 +862,14 @@ class _ArkViewState extends State<_ArkView> {
         onOpenAccount: (_) =>
             _open(owner, _Kind.account, publication: publication),
         nextRound: _nextRoundOwner,
+        autoswap: _autoswapOwner,
+        onAutoswap: () => unawaited(
+          _push(owner, _Kind.autoswap, publication: publication)?.then((_) {
+            if (_live(owner)) unawaited(_autoswapOwner?.load());
+          }),
+        ),
       ),
+      ArkAutoswapCubit() => ArkAutoswapView(cubit: owner),
       ArkPaymentCubit() => ArkPaymentView(
         cubit: owner,
         displayData: displayData,

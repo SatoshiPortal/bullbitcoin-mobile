@@ -13,6 +13,7 @@ import 'package:ark_pages/ark_pages.dart'
     show
         ArkAccountPage,
         ArkBoardAmountPage,
+        ArkAutoswapPage,
         ArkExitRequestPage,
         ArkExitsPage,
         ArkInformationPage,
@@ -146,6 +147,7 @@ const Map<String, Type> _expectedPages = {
   'ark-account': ArkAccountPage,
   'ark-board': ArkBoardAmountPage,
   'ark-claim-recovery': ArkUnavailablePage,
+  'ark-autoswap': ArkAutoswapPage,
   'ark-exit-request': ArkExitRequestPage,
   'ark-exits': ArkExitsPage,
   'ark-info': ArkInformationPage,

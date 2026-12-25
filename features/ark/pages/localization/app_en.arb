@@ -2115,5 +2115,89 @@
     "description": "Ark payment journey label"
   },
   "arkInvalid": "Check the destination and amount.",
-  "@arkInvalid": {}
+  "@arkInvalid": {},
+  "arkAutoswap": "Auto swap to Bitcoin",
+  "@arkAutoswap": {
+    "description": "Ark settings switch: move a large Ark balance to Bitcoin automatically"
+  },
+  "arkAutoswapSettings": "Auto swap settings",
+  "@arkAutoswapSettings": {
+    "description": "Ark autoswap settings: page title and the row that opens it"
+  },
+  "arkAutoswapSummary": "Above {trigger} sats, keep {target} · max {fee}%",
+  "@arkAutoswapSummary": {
+    "description": "Short summary of the Ark autoswap settings",
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "arkAutoswapIntro": "When your Ark balance reaches the limit, the extra goes to Bitcoin shortly before it would need renewing. This happens while the app is open.",
+  "@arkAutoswapIntro": {
+    "description": "Ark autoswap settings: introduction"
+  },
+  "arkAutoswapTrigger": "Swap when the balance reaches",
+  "@arkAutoswapTrigger": {
+    "description": "Ark autoswap settings: amount field"
+  },
+  "arkAutoswapTarget": "Keep on Ark",
+  "@arkAutoswapTarget": {
+    "description": "Ark autoswap settings: amount field"
+  },
+  "arkAutoswapMaxFee": "Maximum fee",
+  "@arkAutoswapMaxFee": {
+    "description": "Ark autoswap settings: percentage field"
+  },
+  "arkAutoswapWallet": "Receiving Bitcoin wallet",
+  "@arkAutoswapWallet": {
+    "description": "Ark autoswap settings: wallet field"
+  },
+  "arkAutoswapSave": "Save",
+  "@arkAutoswapSave": {
+    "description": "Ark autoswap settings: button"
+  },
+  "arkAutoswapTriggerTooLow": "The limit must be at least twice the amount kept on Ark.",
+  "@arkAutoswapTriggerTooLow": {
+    "description": "Ark autoswap settings: field error"
+  },
+  "arkAutoswapTargetTooLow": "Keep at least {minimum} sats on Ark.",
+  "@arkAutoswapTargetTooLow": {
+    "description": "Ark autoswap settings: field error",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "arkAutoswapFeeInvalid": "Enter a fee above 0% and up to {maximum}%.",
+  "@arkAutoswapFeeInvalid": {
+    "description": "Ark autoswap settings: field error",
+    "placeholders": {
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "arkAutoswapConsent": "When your Ark balance reaches {trigger} sats, everything above {target} sats goes automatically to your Secure Bitcoin wallet, for a fee of at most {fee}%. You can change this or turn it off in Ark settings.",
+  "@arkAutoswapConsent": {
+    "description": "Notice in the sheet shown before Ark is turned on; accepting the sheet turns the automatic transfer on",
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  }
 }

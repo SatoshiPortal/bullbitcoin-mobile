@@ -580,5 +580,18 @@
   "arkSendReviewFees": "Frais",
   "arkTxDetailsFeeExplanation": "Les frais affichés sont ceux de ce paiement.",
   "arkWalletLabel": "Portefeuille :",
-  "arkInvalid": "Vérifiez la destination et le montant."
+  "arkInvalid": "Vérifiez la destination et le montant.",
+  "arkAutoswap": "Transfert automatique vers Bitcoin",
+  "arkAutoswapSettings": "Réglages du transfert automatique",
+  "arkAutoswapSummary": "Au-delà de {trigger} sats, garder {target} · max. {fee} %",
+  "arkAutoswapIntro": "Quand votre solde Ark atteint la limite, l’excédent part vers Bitcoin peu avant de devoir être renouvelé. Cela se fait pendant que l’application est ouverte.",
+  "arkAutoswapTrigger": "Transférer quand le solde atteint",
+  "arkAutoswapTarget": "Garder sur Ark",
+  "arkAutoswapMaxFee": "Frais maximum",
+  "arkAutoswapWallet": "Portefeuille Bitcoin destinataire",
+  "arkAutoswapSave": "Enregistrer",
+  "arkAutoswapTriggerTooLow": "La limite doit être au moins le double du montant gardé sur Ark.",
+  "arkAutoswapTargetTooLow": "Gardez au moins {minimum} sats sur Ark.",
+  "arkAutoswapFeeInvalid": "Entrez des frais supérieurs à 0 % et d’au plus {maximum} %.",
+  "arkAutoswapConsent": "Quand votre solde Ark atteint {trigger} sats, tout ce qui dépasse {target} sats part automatiquement vers votre portefeuille Bitcoin sécurisé, pour des frais d’au plus {fee} %. Vous pouvez modifier ou désactiver ce réglage dans les paramètres Ark."
 }

@@ -119,6 +119,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-account': (entry) => ArkFrame(entry: entry),
   'ark-board': (entry) => ArkFrame(entry: entry),
   'ark-claim-recovery': (entry) => ArkFrame(entry: entry),
+  'ark-autoswap': (entry) => ArkFrame(entry: entry),
   'ark-exit-request': (entry) => ArkFrame(entry: entry),
   'ark-exits': (entry) => ArkFrame(entry: entry),
   'ark-info': (entry) => ArkFrame(entry: entry),

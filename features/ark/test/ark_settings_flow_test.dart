@@ -9,8 +9,11 @@ import 'package:bull_ark/src/domain/usecases/enable_ark_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/load_ark_settings_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_next_round_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/set_ark_enabled_usecase.dart';
+import 'package:bull_ark/src/domain/ark_autoswap_settings.dart';
+import 'package:bull_ark/src/presentation/ark_autoswap_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_settings_cubit.dart';
+import 'package:bull_ark/src/views/ark_autoswap_view.dart';
 import 'package:bull_ark/src/views/ark_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch, BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
@@ -18,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
+import 'ark_autoswap_test.dart' show Store;
 import 'ark_operations_test.dart' show account, snapshot, Provisioner;
 import 'fake_ark_client.dart';
 
@@ -88,6 +92,7 @@ class Fixture {
     EnableArkUsecase(repository, preferences, Provisioner()),
     SetArkEnabledUsecase(repository, preferences),
   );
+  ArkAutoswapCubit? autoswap;
   final opened = <String>[];
   DateTime clock = DateTime.utc(2026, 11, 19, 12);
   late final rounds = ArkNextRoundCubit(
@@ -109,6 +114,8 @@ class Fixture {
       onBoard: () => opened.add('board'),
       onExits: () => opened.add('exits'),
       nextRound: rounds,
+      autoswap: autoswap,
+      onAutoswap: () => opened.add('autoswap'),
     ),
   );
 
@@ -119,6 +126,128 @@ class Fixture {
 }
 
 void main() {
+  group('autoswap', () {
+    Future<(Fixture, Store)> open(
+      WidgetTester tester, {
+      ArkAutoswapSettings? chosen,
+      bool enabled = false,
+    }) async {
+      final f = Fixture()..preferences.enabled = enabled;
+      final store = Store()..chosen = chosen;
+      final cubit = f.autoswap = ArkAutoswapCubit(
+        store,
+        () async => const Ok([
+          (id: 'secure', name: null),
+          (id: 'savings', name: 'Savings'),
+        ]),
+        account: account(),
+      );
+      await cubit.load();
+      addTearDown(f.cubit.close);
+      addTearDown(cubit.close);
+      await tester.pumpWidget(f.app());
+      await tester.pumpAndSettle();
+      return (f, store);
+    }
+
+    testWidgets('the notice states the amounts and accepting it turns the '
+        'transfers on', (tester) async {
+      final (_, store) = await open(tester);
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('reaches 500,000 sats, everything above 250,000'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('at most 3%'), findsOneWidget);
+      expect(store.chosen, isNull);
+      await tester.tap(find.text('I UNDERSTAND'));
+      await tester.pumpAndSettle();
+      expect(store.chosen?.active, isTrue);
+      expect(
+        find.text('Above 500,000 sats, keep 250,000 · max 3%'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('cancelling turns nothing on', (tester) async {
+      final (_, store) = await open(tester);
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(store.chosen, isNull);
+    });
+
+    testWidgets('an earlier refusal survives turning Ark on again', (
+      tester,
+    ) async {
+      final (_, store) = await open(
+        tester,
+        chosen: const ArkAutoswapSettings(enabled: false),
+      );
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('everything above'), findsNothing);
+      await tester.tap(find.text('I UNDERSTAND'));
+      await tester.pumpAndSettle();
+      expect(store.chosen?.enabled, isFalse);
+    });
+
+    testWidgets('the settings row switches it and opens the editor', (
+      tester,
+    ) async {
+      final (f, store) = await open(tester, enabled: true);
+      final toggle = find.byType(BullSwitch).last;
+      expect(tester.widget<BullSwitch>(toggle).value, isFalse);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(store.chosen?.active, isTrue);
+      await tester.ensureVisible(find.text('Auto swap settings'));
+      await tester.tap(find.text('Auto swap settings'));
+      expect(f.opened, ['autoswap']);
+    });
+
+    testWidgets('the editor refuses a limit below twice the target and saves '
+        'a valid one', (tester) async {
+      final (f, store) = await open(
+        tester,
+        chosen: const ArkAutoswapSettings(enabled: true),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: const [
+            BullUiLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: BullUiLocalizations.supportedLocales,
+          home: ArkAutoswapView(cubit: f.autoswap!),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Secure Bitcoin wallet'), findsOneWidget);
+      final trigger = find.byType(EditableText).first;
+      await tester.enterText(trigger, '400000');
+      await tester.pump();
+      expect(
+        find.text('The limit must be at least twice the amount kept on Ark.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('SAVE'), warnIfMissed: false);
+      await tester.pump();
+      expect(store.chosen?.triggerSats, 500000);
+      await tester.enterText(trigger, '900000');
+      await tester.pump();
+      await tester.tap(find.text('SAVE'));
+      await tester.pumpAndSettle();
+      expect(store.chosen?.triggerSats, 900000);
+      expect(store.chosen?.enabled, isTrue);
+      expect(store.chosen?.recipientWalletId, isNull);
+    });
+  });
+
   testWidgets(
     'turning Ark on asks consent to the providers shown and then creates',
     (tester) async {

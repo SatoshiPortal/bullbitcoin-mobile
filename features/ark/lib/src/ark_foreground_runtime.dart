@@ -29,6 +29,7 @@ import 'package:material_ui/material_ui.dart' show WidgetsBinding;
 import 'ark_app_services.dart';
 import 'data/ark_board_funding.dart';
 import 'data/ark_exit_notification_setup.dart';
+import 'data/shared_preferences_ark_autoswap_repository.dart';
 
 /// Constructs the wallet-owned Board actor over the runtime's single client.
 typedef ArkBoardFundingFactory = ArkBoardFundingPort Function(
@@ -355,6 +356,23 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
     }
     ArkForegroundMaintenance? maintenance;
     WalletArkDisplayData? displayData;
+    final arkPreferences =
+        preferences ?? SharedPreferencesArkPreferencesRepository();
+    final autoswap = switch ((
+      services.nextReceiveAddress,
+      services.labelAutoswap,
+    )) {
+      (final nextAddress?, final label?) => (
+        autoswap: SharedPreferencesArkAutoswapRepository(),
+        destination: WalletArkAutoswapDestination(
+          sourceWallet: selection.displaySourceWalletId,
+          nextAddress: nextAddress,
+          label: label,
+        ),
+        preferences: arkPreferences,
+      ),
+      _ => null,
+    };
     final exitFunding = ArkExitFunding();
     // Scuttle funds the exit reserve only through a journaled, reviewed
     // transfer; the unjournaled automatic top-up is not wired.
@@ -383,6 +401,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
             ),
           _ => null,
         },
+        autoswap: autoswap,
       );
       if (openedMaintenance case Err(:final failure)) {
         throw _SelectionFailure(failure);
@@ -419,7 +438,9 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         selection,
         config: config,
         client: client,
-        preferences: preferences ?? SharedPreferencesArkPreferencesRepository(),
+        preferences: arkPreferences,
+        autoswap: autoswap?.autoswap,
+        autoswapWallets: services.bitcoinWallets,
         paymentAnimations: locator.isRegistered<Preferences>()
             ? locator<Preferences>()
             : null,

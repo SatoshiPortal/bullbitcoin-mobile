@@ -25,6 +25,12 @@ ArkAppServices arkWalletAppServices(
     String? transactionId,
   })?
   labelExpiryPayout,
+  Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelAutoswap,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
 }) => ArkAppServices(
@@ -51,20 +57,34 @@ ArkAppServices arkWalletAppServices(
     },
   )(walletId, address, amount),
   labelExpiryPayout: labelExpiryPayout,
+  labelAutoswap: labelAutoswap,
+  bitcoinWallets: () async => switch (await locator<WalletInventory>()
+      .walletsForNetwork(BitcoinNetwork.regtest)) {
+    Err() => const Err(ArkFeatureStorageFailure()),
+    Ok(:final value) => Ok([
+      for (final wallet in value.wallets)
+        (id: wallet.id, name: _walletName(wallet)),
+    ]),
+  },
   walletName: (walletId) async =>
       switch (await locator<WalletInventory>().readWallet(walletId)) {
-        Ok(value: WalletRegistration(isDefault: true)) =>
-          const ArkDefaultSourceWallet(),
-        Ok(value: WalletRegistration(:final label?))
-            when label.trim().isNotEmpty =>
-          ArkNamedSourceWallet(label),
-        Ok(:final value) => ArkNamedSourceWallet(_sourceOrigin(value.id)),
+        Ok(:final value) => switch (_walletName(value)) {
+          final name? => ArkNamedSourceWallet(name),
+          null => const ArkDefaultSourceWallet(),
+        },
         Err(failure: WalletRegistrationNotFoundFailure()) => null,
         Err() => throw const _ArkWalletNameException(),
       },
   confirmIcon: confirmIcon,
   onHome: onHome,
 );
+
+/// Null for the Secure Bitcoin wallet.
+String? _walletName(WalletRegistration wallet) => switch (wallet) {
+  WalletRegistration(isDefault: true) => null,
+  WalletRegistration(:final label?) when label.trim().isNotEmpty => label,
+  _ => _sourceOrigin(wallet.id),
+};
 
 String _sourceOrigin(String id) {
   const suffix = ':regtest';

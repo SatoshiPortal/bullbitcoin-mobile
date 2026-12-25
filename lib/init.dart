@@ -31,7 +31,8 @@ import 'package:startup/startup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:bull_ark/bull_ark.dart' show ArkFeatureStorageFailure;
+import 'package:bull_ark/bull_ark.dart'
+    show ArkFailure, ArkFeatureStorageFailure;
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
 import 'package:sync/sync.dart' show Sync, SyncReason;
@@ -542,6 +543,30 @@ Uri? _arkProfileEndpoint(String value) {
       : null;
 }
 
+/// Labels an address, or the transaction that pays it, that brings Ark funds into a wallet.
+Future<Result<void, ArkFailure>> Function(
+  String walletId, {
+  String? address,
+  String? transactionId,
+})
+_arkLabeller(LabelSystem system) => (walletId, {address, transactionId}) async {
+  for (final entry in [
+    if (address != null)
+      NewLabel.addr(address: address, label: system.label, origin: walletId),
+    if (transactionId != null)
+      NewLabel.tx(
+        transactionId: transactionId,
+        label: system.label,
+        origin: walletId,
+      ),
+  ]) {
+    if (await locator<Labels>().store(entry) is Err) {
+      return const Err(ArkFeatureStorageFailure());
+    }
+  }
+  return const Ok(null);
+};
+
 Future<void> _setupArkRegtestProfile() async {
   final arkUrl = _arkEndpoint;
   final esploraUrl = _arkEsploraEndpoint;
@@ -570,24 +595,8 @@ Future<void> _setupArkRegtestProfile() async {
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,
-      labelExpiryPayout: (walletId, {address, transactionId}) async {
-        final label = LabelSystem.arkExpiryPayout.label;
-        for (final entry in [
-          if (address != null)
-            NewLabel.addr(address: address, label: label, origin: walletId),
-          if (transactionId != null)
-            NewLabel.tx(
-              transactionId: transactionId,
-              label: label,
-              origin: walletId,
-            ),
-        ]) {
-          if (await locator<Labels>().store(entry) is Err) {
-            return const Err(ArkFeatureStorageFailure());
-          }
-        }
-        return const Ok(null);
-      },
+      labelExpiryPayout: _arkLabeller(LabelSystem.arkExpiryPayout),
+      labelAutoswap: _arkLabeller(LabelSystem.arkAutoswap),
       confirmIcon: Image.asset(
         Assets.icons.rightArrow.path,
         height: 24,

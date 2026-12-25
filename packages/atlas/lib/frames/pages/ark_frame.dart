@@ -250,6 +250,7 @@ class ArkFrame extends StatelessWidget {
     'ark-root' => _settings(context),
     'ark-account' => _account(context),
     'ark-board' => _board(context),
+    'ark-autoswap' => _autoswap(context),
     'ark-exit-request' => _exitRequest(context),
     'ark-exits' => _exits(context),
     'ark-info' => _info(context),
@@ -262,9 +263,31 @@ class ArkFrame extends StatelessWidget {
     _ => throw StateError('No Ark fixture for ${entry.id}'),
   };
 
+  Widget _autoswap(BuildContext context) => ArkAutoswapPage(
+    data: ArkAutoswapPageData(
+      loading: false,
+      failure: null,
+      trigger: (value: '500000', error: null, onChanged: (_) {}),
+      target: (value: '250000', error: null, onChanged: (_) {}),
+      maxFee: (value: '3', error: null, onChanged: (_) {}),
+      wallets: const [(id: 'secure', name: null)],
+      walletId: 'secure',
+    ),
+    onBack: () => AtlasLink.back(context),
+    onWallet: (_) {},
+    onSave: () => AtlasLink.back(context),
+  );
+
   Widget _settings(BuildContext context) => ArkSettingsPage(
     data: const ArkSettingsData(enabled: true, busy: false, failure: null),
     nextRound: const ArkNextRoundCard(status: ArkNextRoundInSeconds(45)),
+    autoswap: ArkSettingsAutoswapData(
+      enabled: true,
+      summary: arkLocalizationsOf(context)
+          .arkAutoswapSummary('500,000', '250,000', '3'),
+      onToggle: (_) {},
+      onEdit: () => AtlasLink.open(context, 'ark-autoswap'),
+    ),
     onBack: () => AtlasLink.back(context),
     onRetry: () {},
     // This is an already admitted regtest fixture, not a consent flow.

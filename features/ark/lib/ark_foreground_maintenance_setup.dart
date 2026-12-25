@@ -79,6 +79,7 @@ openArkForegroundMaintenance({
   ArkReserveTopUpPort? exitTopUp,
   ArkExitFunding? exitFunding,
   ArkExpiryPayoutDestinationPort? payoutDestination,
+  ArkAutoswapHost? autoswap,
 }) async {
   final copy = arkExpiryCopy(locale);
   final initialized = await initializeArkNotifications(locale);
@@ -115,6 +116,7 @@ openArkForegroundMaintenance({
         exitTopUp: exitTopUp,
         exitFunding: exitFunding,
         payoutDestination: payoutDestination,
+        autoswapHost: autoswap,
       ),
       ready,
     ),
