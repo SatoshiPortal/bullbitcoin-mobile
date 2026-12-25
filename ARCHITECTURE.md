@@ -255,12 +255,12 @@ These conventions reflect the dominant names already in the codebase. Keep legac
 | Repository impl (when implementing interface) | `<noun>_repository_impl.dart` **or** `<tech>_<noun>_repository.dart`, in `data/` | `attachment_picker_repository_impl.dart`, `drift_electrum_server_repository.dart` |
 | Datasource | `<noun>_datasource.dart` **or** `<tech>_<noun>_datasource.dart`, in `data/datasources/` | `electrum_remote_datasource.dart`, `btc_map_api_datasource.dart` |
 | Entity / value object | `<noun>.dart` | `wallet_utxo.dart`, `auto_swap.dart` |
-| Model (wire/persistence) | `<noun>_model.dart` | `electrum_server_model.dart` |
-| Mapper | `<noun>_mapper.dart` | `wallet_utxo_mapper.dart` |
+| Model (wire/persistence) | `<noun>_model.dart` in `data/models/` | `electrum_server_model.dart` |
+| Mapper | `<noun>_mapper.dart` in `data/mappers/` | `wallet_utxo_mapper.dart` |
 | Bloc | `<feature>_bloc.dart` | `app_unlock_bloc.dart` |
 | Cubit | `<feature>_cubit.dart` | `settings_cubit.dart` |
 | State | `<feature>_state.dart` | `send_state.dart` |
-| Event | `<feature>_event.dart` | `send_event.dart` |
+| Event | `<feature>_event.dart` | `app_unlock_event.dart` |
 | Capability API | `lib/<member>.dart` (consumer entry library) | `labels.dart` |
 | Locator | `<feature>_locator.dart` | `pin_code_locator.dart` |
 | Router / routes | `<feature>_router.dart` **or** `<noun>_routes.dart` in `lib/src/` | `coins_router.dart`, `bitbox_routes.dart` |
