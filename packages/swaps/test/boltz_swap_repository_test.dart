@@ -309,6 +309,14 @@ void main() {
     walletTxs.clear();
     refreshedHistoryUnavailable = false;
     when(() => boltz.storage).thenReturn(storage);
+    when(
+      () => boltz.serverLockupSpenders(
+        swapId: any(named: 'swapId'),
+        swapType: any(named: 'swapType'),
+        electrum: any(named: 'electrum'),
+        counterpartyElectrum: any(named: 'counterpartyElectrum'),
+      ),
+    ).thenAnswer((_) async => []);
     when(() => storage.fetchUnique(any(), any()))
         .thenAnswer((_) async => chainModel());
     stores.clear();
@@ -1102,6 +1110,272 @@ void main() {
             electrum: any(named: 'electrum'),
           ),
         );
+      });
+
+      void stubSpenders(List<LockupSpender> spenders) => when(
+        () => boltz.serverLockupSpenders(
+          swapId: any(named: 'swapId'),
+          swapType: any(named: 'swapType'),
+          electrum: any(named: 'electrum'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+        ),
+      ).thenAnswer((_) async => spenders);
+
+      void stubRefused() => stubBroadcastFails(
+        'BroadcastRejected',
+        'Electrum(Protocol(String("bad-txns-inputs-missingorspent")))',
+      );
+
+      group('settled on what spends Boltz\'s lockup:', () {
+        test('our own confirmed claim records the swap as claimed', () async {
+          stubOutspends();
+          storedClaimIs(() => stored);
+          stubRefused();
+          stubSpenders([(txid: 'stored-txid', confirmed: true)]);
+
+          final result = await repo(fastest: 600)
+              .claim(chainSwap(status: 'claimable'));
+
+          expect((result as Ok<String, SwapsFailure>).value, 'stored-txid');
+          final recorded = stores.last as ChainSwapModel;
+          expect(recorded.status, SwapStatus.completed.name);
+          expect(recorded.receiveTxid, 'stored-txid');
+          expect(recorded.pendingClaimTx, isNull);
+          expect(countedRefusals(), 0);
+        });
+
+        test('a confirmed spender that is not ours ends a chain swap in the '
+            'refund of our lockup', () async {
+          stubOutspends();
+          storedClaimIs(() => stored);
+          stubRefused();
+          stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+          final result = await repo(fastest: 600)
+              .claim(chainSwap(status: 'claimable'));
+
+          expect(
+            (result as Err<String, SwapsFailure>).failure,
+            isA<SwapsServerLockupSpentFailure>(),
+          );
+          final ended = stores.last as ChainSwapModel;
+          expect(ended.status, SwapStatus.refundable.name);
+          expect(ended.pendingClaimTx, isNull);
+          expect(ended.preimageSent, isTrue);
+          expect(countedRefusals(), 0);
+        });
+
+        test('with nothing of ours locked, a confirmed spender that is not '
+            'ours ends the swap as failed', () async {
+          stubOutspends();
+          when(() => storage.fetchUnique(any(), any())).thenAnswer(
+            (_) async => chainModel(
+              status: 'claimable',
+              sendTxid: null,
+              pendingClaim: stored,
+            ),
+          );
+          stubRefused();
+          stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+          await repo(fastest: 600).claim(chainSwap(status: 'claimable'));
+
+          expect(stores.last.status, SwapStatus.failed.name);
+        });
+
+        test('an unconfirmed spender ends nothing: the refusal is counted '
+            'and the claim kept', () async {
+          stubOutspends();
+          storedClaimIs(() => stored);
+          stubRefused();
+          stubSpenders([(txid: 'boltz-refund', confirmed: false)]);
+
+          await expectLater(
+            repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+            throwsA(isA<SwapsException>()),
+          );
+
+          expect(countedRefusals(), 1);
+          expect(
+            stores.where((row) => row.status != SwapStatus.claimable.name),
+            isEmpty,
+          );
+        });
+
+        test('spenders that cannot be read end nothing', () async {
+          stubOutspends();
+          storedClaimIs(() => stored);
+          stubRefused();
+          when(
+            () => boltz.serverLockupSpenders(
+              swapId: any(named: 'swapId'),
+              swapType: any(named: 'swapType'),
+              electrum: any(named: 'electrum'),
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+            ),
+          ).thenThrow(BoltzApiException(kind: 'Electrum', message: 'down'));
+
+          await expectLater(
+            repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+            throwsA(isA<SwapsException>()),
+          );
+
+          expect(countedRefusals(), 1);
+          expect(
+            stores.where((row) => row.status != SwapStatus.claimable.name),
+            isEmpty,
+          );
+        });
+
+        test('a wallet that cannot be synced ends nothing', () async {
+          stubOutspends();
+          refreshedHistoryUnavailable = true;
+          storedClaimIs(() => stored);
+          stubRefused();
+          stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+          await expectLater(
+            repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+            throwsA(isA<SwapsException>()),
+          );
+
+          expect(
+            stores.where((row) => row.status != SwapStatus.claimable.name),
+            isEmpty,
+          );
+        });
+
+        test('a claim waiting for the user ends once a confirmed spender is '
+            'not ours', () async {
+          stubOutspends();
+          storedClaimIs(() => storedAfter(2));
+          stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+          final result = await repo(fastest: 600)
+              .claim(chainSwap(status: 'claimable'));
+
+          expect(
+            (result as Err<String, SwapsFailure>).failure,
+            isA<SwapsServerLockupSpentFailure>(),
+          );
+          expect(stores.last.status, SwapStatus.refundable.name);
+        });
+
+        group('a marked swap with no stored claim, whose signing finds the '
+            'lockup spent,', () {
+          void stubSigningFindsLockupSpent() {
+            stubClaimTxSize();
+            when(
+              () => boltz.claimLbtcToBtcChainSwap(
+                swapId: any(named: 'swapId'),
+                claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+                fee: any(named: 'fee'),
+                tryCooperate: any(named: 'tryCooperate'),
+                acceptZeroConf: any(named: 'acceptZeroConf'),
+                counterpartyElectrum: any(named: 'counterpartyElectrum'),
+                electrum: any(named: 'electrum'),
+              ),
+            ).thenThrow(
+              BoltzApiException(kind: 'LockupSpent', message: 'spent'),
+            );
+          }
+
+          void rowIs({required bool marked}) =>
+              when(() => storage.fetchUnique(any(), any())).thenAnswer(
+                (_) async => (chainModel(status: 'claimable') as ChainSwapModel)
+                    .copyWith(preimageSent: marked),
+              );
+
+          test(
+            'ends when the confirmed spender is not in the wallet',
+            () async {
+              stubOutspends();
+              stubSigningFindsLockupSpent();
+              rowIs(marked: true);
+              stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+              final result = await repo(fastest: 600)
+                  .claim(chainSwap(status: 'claimable'));
+
+              expect(
+                (result as Err<String, SwapsFailure>).failure,
+                isA<SwapsServerLockupSpentFailure>(),
+              );
+              expect(stores.last.status, SwapStatus.refundable.name);
+            },
+          );
+
+          test('is recorded as claimed when the wallet holds the confirmed '
+              'spender', () async {
+            stubOutspends();
+            stubSigningFindsLockupSpent();
+            rowIs(marked: true);
+            walletTxs['our-unstored-claim'] = const SwapWalletTx(
+              txId: 'our-unstored-claim',
+              isIncoming: true,
+            );
+            stubSpenders([(txid: 'our-unstored-claim', confirmed: true)]);
+
+            final result = await repo(fastest: 600)
+                .claim(chainSwap(status: 'claimable'));
+
+            expect(
+              (result as Ok<String, SwapsFailure>).value,
+              'our-unstored-claim',
+            );
+            final recorded = stores.last as ChainSwapModel;
+            expect(recorded.status, SwapStatus.completed.name);
+            expect(recorded.receiveTxid, 'our-unstored-claim');
+          });
+
+          test('is left alone while it is not marked', () async {
+            stubOutspends();
+            stubSigningFindsLockupSpent();
+            rowIs(marked: false);
+            stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+            await expectLater(
+              repo(fastest: 600).claim(chainSwap(status: 'claimable')),
+              throwsA(isA<SwapsException>()),
+            );
+
+            expect(
+              stores.where((row) => row.status != SwapStatus.claimable.name),
+              isEmpty,
+            );
+          });
+        });
+
+        test('an ended chain swap goes straight on to the refund of its own '
+            'lockup', () async {
+          stubOutspends();
+          SwapModel row = chainModel(
+            status: 'claimable',
+            pendingClaim: storedAfter(2),
+          );
+          when(() => storage.fetchUnique(any(), any()))
+              .thenAnswer((_) async => row);
+          when(() => storage.store(any())).thenAnswer((inv) async {
+            row = inv.positionalArguments.first as SwapModel;
+            stores.add(row);
+          });
+          stubRefused();
+          stubSpenders([(txid: 'boltz-refund', confirmed: true)]);
+
+          await repo(fastest: 600)
+              .resolveScriptPath(chainSwap(status: 'claimable'));
+
+          expect(row.status, SwapStatus.refundable.name);
+          verify(
+            () => boltz.getChainRefundTxSize(
+              swapId: any(named: 'swapId'),
+              refundAddress: any(named: 'refundAddress'),
+              isCooperative: any(named: 'isCooperative'),
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+              electrum: any(named: 'electrum'),
+            ),
+          ).called(1);
+        });
       });
 
       test('refused twice is broadcast again on the user\'s retry', () async {

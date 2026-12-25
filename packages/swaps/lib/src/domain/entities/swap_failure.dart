@@ -72,6 +72,12 @@ final class SwapsClaimAwaitsUserFailure extends SwapsFailure {
   const SwapsClaimAwaitsUserFailure([super.logMessage]);
 }
 
+/// Boltz's lockup is spent by a confirmed transaction that is not our claim:
+/// the claim can no longer be made and the swap was ended.
+final class SwapsServerLockupSpentFailure extends SwapsFailure {
+  const SwapsServerLockupSpentFailure([super.logMessage]);
+}
+
 /// No configured server (electrum or the swap backend) was reachable.
 final class SwapsNetworkFailure extends SwapsFailure {
   const SwapsNetworkFailure([super.logMessage]);

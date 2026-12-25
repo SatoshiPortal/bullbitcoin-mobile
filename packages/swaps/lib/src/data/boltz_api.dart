@@ -57,6 +57,10 @@ BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
   statusCode: error.status,
 );
 
+/// A transaction that spends a swap's lockup, as the user's own chain server
+/// lists it. Unconfirmed, it can still be replaced or dropped.
+typedef LockupSpender = ({String txid, bool confirmed});
+
 /// Runs [claim], paying [address], and records what it leaves behind before
 /// the claim is returned or its error rethrown: a signed claim is stored,
 /// with the mark that the preimage may have left the device; a cooperative
@@ -1581,6 +1585,48 @@ class BoltzDatasource {
       ),
     );
     return size.toInt();
+  }
+
+  /// The transactions that spend Boltz's lockup of [swapId], read through
+  /// the user's own servers only. Empty while nothing spends it.
+  Future<List<LockupSpender>> serverLockupSpenders({
+    required String swapId,
+    required swap_entity.SwapType swapType,
+    required ElectrumConnection electrum,
+    required ElectrumConnection? counterpartyElectrum,
+  }) async {
+    final override = _electrumOverride(electrum);
+    final List<SpentOutput> spent;
+    switch (swapType) {
+      case swap_entity.SwapType.lightningToBitcoin:
+        final swap = await fetchBtcLnSwap(swapId);
+        spent = await _typed(
+          () => swap.serverLockupSpenders(electrumSettings: override),
+        );
+      case swap_entity.SwapType.lightningToLiquid:
+        final swap = await fetchLbtcLnSwap(swapId);
+        spent = await _typed(
+          () => swap.serverLockupSpenders(electrumSettings: override),
+        );
+      case swap_entity.SwapType.bitcoinToLiquid:
+      case swap_entity.SwapType.liquidToBitcoin:
+        final swap = await _requireChainSwap(swapId);
+        final counterparty = _electrumOverride(counterpartyElectrum);
+        final claimOnLiquid = swap.direction == ChainSwapDirection.btcToLbtc;
+        spent = await _typed(
+          () => swap.serverLockupSpenders(
+            btcElectrumSettings: claimOnLiquid ? counterparty : override,
+            lbtcElectrumSettings: claimOnLiquid ? override : counterparty,
+          ),
+        );
+      case swap_entity.SwapType.bitcoinToLightning:
+      case swap_entity.SwapType.liquidToLightning:
+        throw SwapsException('submarine swaps have no server lockup');
+    }
+    return [
+      for (final output in spent)
+        (txid: output.spendingTxid, confirmed: output.spendConfirmed),
+    ];
   }
 
   Future<int> getChainClaimTxSize({

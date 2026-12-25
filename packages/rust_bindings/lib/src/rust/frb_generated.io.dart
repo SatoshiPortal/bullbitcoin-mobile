@@ -480,6 +480,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   List<SpPaymentView> dco_decode_list_sp_payment_view(dynamic raw);
 
   @protected
+  List<SpentOutput> dco_decode_list_spent_output(dynamic raw);
+
+  @protected
   List<Tx> dco_decode_list_tx(dynamic raw);
 
   @protected
@@ -662,6 +665,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   SpRecipientAddressKind dco_decode_sp_recipient_address_kind(dynamic raw);
+
+  @protected
+  SpentOutput dco_decode_spent_output(dynamic raw);
 
   @protected
   Split dco_decode_split(dynamic raw);
@@ -1190,6 +1196,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  List<SpentOutput> sse_decode_list_spent_output(SseDeserializer deserializer);
+
+  @protected
   List<Tx> sse_decode_list_tx(SseDeserializer deserializer);
 
   @protected
@@ -1408,6 +1417,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   SpRecipientAddressKind sse_decode_sp_recipient_address_kind(
     SseDeserializer deserializer,
   );
+
+  @protected
+  SpentOutput sse_decode_spent_output(SseDeserializer deserializer);
 
   @protected
   Split sse_decode_split(SseDeserializer deserializer);
@@ -2042,6 +2054,18 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     final ans = wire.cst_new_list_sp_payment_view(raw.length);
     for (var i = 0; i < raw.length; ++i) {
       cst_api_fill_to_wire_sp_payment_view(raw[i], ans.ref.ptr[i]);
+    }
+    return ans;
+  }
+
+  @protected
+  ffi.Pointer<wire_cst_list_spent_output> cst_encode_list_spent_output(
+    List<SpentOutput> raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ans = wire.cst_new_list_spent_output(raw.length);
+    for (var i = 0; i < raw.length; ++i) {
+      cst_api_fill_to_wire_spent_output(raw[i], ans.ref.ptr[i]);
     }
     return ans;
   }
@@ -3197,6 +3221,19 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   }
 
   @protected
+  void cst_api_fill_to_wire_spent_output(
+    SpentOutput apiObj,
+    wire_cst_spent_output wireObj,
+  ) {
+    wireObj.txid = cst_encode_String(apiObj.txid);
+    wireObj.vout = cst_encode_u_32(apiObj.vout);
+    wireObj.amount_sat = cst_encode_opt_box_autoadd_u_64(apiObj.amountSat);
+    wireObj.spending_txid = cst_encode_String(apiObj.spendingTxid);
+    wireObj.spend_confirmed = cst_encode_bool(apiObj.spendConfirmed);
+    wireObj.spend_height = cst_encode_opt_box_autoadd_u_32(apiObj.spendHeight);
+  }
+
+  @protected
   void cst_api_fill_to_wire_split(Split apiObj, wire_cst_split wireObj) {
     wireObj.version = cst_encode_version(apiObj.version);
     wireObj.parts = cst_encode_list_String(apiObj.parts);
@@ -4221,6 +4258,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   );
 
   @protected
+  void sse_encode_list_spent_output(
+    List<SpentOutput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_tx(List<Tx> self, SseSerializer serializer);
 
   @protected
@@ -4490,6 +4533,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     SpRecipientAddressKind self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_spent_output(SpentOutput self, SseSerializer serializer);
 
   @protected
   void sse_encode_split(Split self, SseSerializer serializer);
@@ -5291,6 +5337,19 @@ class BullSdkWire implements BaseWire {
       >('frbgen_rust_bindings_cst_new_list_sp_payment_view');
   late final _cst_new_list_sp_payment_view = _cst_new_list_sp_payment_viewPtr
       .asFunction<ffi.Pointer<wire_cst_list_sp_payment_view> Function(int)>();
+
+  ffi.Pointer<wire_cst_list_spent_output> cst_new_list_spent_output(int len) {
+    return _cst_new_list_spent_output(len);
+  }
+
+  late final _cst_new_list_spent_outputPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<wire_cst_list_spent_output> Function(ffi.Int32)
+        >
+      >('frbgen_rust_bindings_cst_new_list_spent_output');
+  late final _cst_new_list_spent_output = _cst_new_list_spent_outputPtr
+      .asFunction<ffi.Pointer<wire_cst_list_spent_output> Function(int)>();
 
   ffi.Pointer<wire_cst_list_tx> cst_new_list_tx(int len) {
     return _cst_new_list_tx(len);
@@ -6890,6 +6949,40 @@ class BullSdkWire implements BaseWire {
             )
           >();
 
+  void wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spenders(
+    int port_,
+    ffi.Pointer<wire_cst_btc_ln_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
+  ) {
+    return _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spenders(
+      port_,
+      that,
+      electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spendersPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_btc_ln_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spenders',
+      );
+  late final _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spenders =
+      _wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spendersPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_btc_ln_swap>,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
   void wire__boltz__api__btc_ln__btc_ln_swap_to_json(
     int port_,
     ffi.Pointer<wire_cst_btc_ln_swap> that,
@@ -7408,6 +7501,44 @@ class BullSdkWire implements BaseWire {
               ffi.Pointer<wire_cst_chain_swap>,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               bool,
+              ffi.Pointer<wire_cst_electrum_settings>,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
+  void wire__boltz__api__chain_swap__chain_swap_server_lockup_spenders(
+    int port_,
+    ffi.Pointer<wire_cst_chain_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> btc_electrum_settings,
+    ffi.Pointer<wire_cst_electrum_settings> lbtc_electrum_settings,
+  ) {
+    return _wire__boltz__api__chain_swap__chain_swap_server_lockup_spenders(
+      port_,
+      that,
+      btc_electrum_settings,
+      lbtc_electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_spendersPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_chain_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__chain_swap__chain_swap_server_lockup_spenders',
+      );
+  late final _wire__boltz__api__chain_swap__chain_swap_server_lockup_spenders =
+      _wire__boltz__api__chain_swap__chain_swap_server_lockup_spendersPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_chain_swap>,
               ffi.Pointer<wire_cst_electrum_settings>,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
@@ -8153,6 +8284,40 @@ class BullSdkWire implements BaseWire {
               int,
               ffi.Pointer<wire_cst_lbtc_ln_swap>,
               bool,
+              ffi.Pointer<wire_cst_electrum_settings>,
+            )
+          >();
+
+  void wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spenders(
+    int port_,
+    ffi.Pointer<wire_cst_lbtc_ln_swap> that,
+    ffi.Pointer<wire_cst_electrum_settings> electrum_settings,
+  ) {
+    return _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spenders(
+      port_,
+      that,
+      electrum_settings,
+    );
+  }
+
+  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spendersPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.Pointer<wire_cst_lbtc_ln_swap>,
+            ffi.Pointer<wire_cst_electrum_settings>,
+          )
+        >
+      >(
+        'frbgen_rust_bindings_wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spenders',
+      );
+  late final _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spenders =
+      _wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spendersPtr
+          .asFunction<
+            void Function(
+              int,
+              ffi.Pointer<wire_cst_lbtc_ln_swap>,
               ffi.Pointer<wire_cst_electrum_settings>,
             )
           >();
@@ -13078,6 +13243,21 @@ final class wire_cst_list_sp_payment_view extends ffi.Struct {
     ..ref.len = len;
 }
 
+final class wire_cst_list_spent_output extends ffi.Struct {
+  external ffi.Pointer<wire_cst_spent_output> ptr;
+
+  @ffi.Int32()
+  external int len;
+
+  static ffi.Pointer<wire_cst_list_spent_output> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_spent_output> ptr,
+    required int len,
+  }) => $allocator<wire_cst_list_spent_output>()
+    ..ref.ptr = ptr
+    ..ref.len = len;
+}
+
 final class wire_cst_list_tx extends ffi.Struct {
   external ffi.Pointer<wire_cst_tx> ptr;
 
@@ -13659,6 +13839,38 @@ final class wire_cst_sp_payment_view extends ffi.Struct {
     ..ref.height = height
     ..ref.timestamp = timestamp
     ..ref.label = label;
+}
+
+final class wire_cst_spent_output extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
+  @ffi.Uint32()
+  external int vout;
+
+  external ffi.Pointer<ffi.Uint64> amount_sat;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> spending_txid;
+
+  @ffi.Bool()
+  external bool spend_confirmed;
+
+  external ffi.Pointer<ffi.Uint32> spend_height;
+
+  static ffi.Pointer<wire_cst_spent_output> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
+    required int vout,
+    required ffi.Pointer<ffi.Uint64> amount_sat,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> spending_txid,
+    required bool spend_confirmed,
+    required ffi.Pointer<ffi.Uint32> spend_height,
+  }) => $allocator<wire_cst_spent_output>()
+    ..ref.txid = txid
+    ..ref.vout = vout
+    ..ref.amount_sat = amount_sat
+    ..ref.spending_txid = spending_txid
+    ..ref.spend_confirmed = spend_confirmed
+    ..ref.spend_height = spend_height;
 }
 
 final class wire_cst_split extends ffi.Struct {

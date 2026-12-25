@@ -971,6 +971,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     // claim/refund tx (un-wedging a mis-settled swap) needs an explicit flag.
     bool clearReceiveTxid = false,
     bool clearRefundTxid = false,
+    bool clearPendingClaim = false,
   }) => _mutate(swapId, () async {
     final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
@@ -986,7 +987,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       LnReceiveSwap() => swap.copyWith(
         status: status ?? swap.status,
         receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
-        pendingClaim: receiveTxid == null ? swap.pendingClaim : null,
+        pendingClaim: receiveTxid == null && !clearPendingClaim
+            ? swap.pendingClaim
+            : null,
         receiveAddress: receiveAddress ?? swap.receiveAddress,
         completionTime: completionTime ?? swap.completionTime,
         fees: fees,
@@ -1002,7 +1005,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       ChainSwap() => swap.copyWith(
         status: status ?? swap.status,
         receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
-        pendingClaim: receiveTxid == null && refundTxid == null
+        pendingClaim:
+            receiveTxid == null && refundTxid == null && !clearPendingClaim
             ? swap.pendingClaim
             : null,
         refundTxid: clearRefundTxid ? null : refundTxid ?? swap.refundTxid,
@@ -1843,7 +1847,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     current = await resolvePendingLockup(current);
     current = await reconcileLockupTxid(current);
     final Result<Object?, SwapsFailure>? action = switch (current.nextAction) {
-      SwapAction.claim => await _orTimeoutRefund(current, () => claim(current)),
+      SwapAction.claim => await _orTimeoutRefund(
+        current,
+        () => _claimToTheEnd(current),
+      ),
       SwapAction.refund => await refund(current),
       SwapAction.coopSign => await _orTimeoutRefund(current, () async {
         await coopSign(current);
@@ -1860,6 +1867,23 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       null => Ok(current),
     };
   });
+
+  /// Claims [swap]. When the claim ended the swap because Boltz's lockup is
+  /// spent without our claim, a chain swap goes straight on to the refund of
+  /// its own lockup instead of waiting for the next pass.
+  Future<Result<Object?, SwapsFailure>> _claimToTheEnd(
+    Swap swap, {
+    bool scriptPathOnly = false,
+  }) async {
+    final result = await claim(swap, scriptPathOnly: scriptPathOnly);
+    if (result case Err(failure: SwapsServerLockupSpentFailure())) {
+      final ended = await getSwap(swapId: swap.id);
+      return ended.nextAction == SwapAction.refund
+          ? refund(ended, scriptPathOnly: scriptPathOnly)
+          : const Ok(null);
+    }
+    return result;
+  }
 
   /// Runs [action]; when it fails on a swap still holding our lockup a day
   /// later, falls back to the script-path refund, which the chain refuses
@@ -1972,7 +1996,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         _requireEffectAdmission();
         final current = await getSwap(swapId: swap.id);
         final action = switch (current.nextAction) {
-          SwapAction.claim => await claim(current, scriptPathOnly: true),
+          SwapAction.claim => await _claimToTheEnd(
+            current,
+            scriptPathOnly: true,
+          ),
           SwapAction.refund => await refund(current, scriptPathOnly: true),
           SwapAction.none when current.awaitsTimeoutRefund(DateTime.now()) =>
             await refund(current, scriptPathOnly: true),
@@ -2393,8 +2420,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         await swapsLog.flush();
         return Ok(recovered);
       }
+      final settled = await _settleOnSpentLockup(stored, pending);
       await swapsLog.flush();
-      return const Err(SwapsClaimAwaitsUserFailure());
+      return settled ?? const Err(SwapsClaimAwaitsUserFailure());
     }
     final claimOnLiquid = switch (swap) {
       LnReceiveSwap() => swap.type == SwapType.lightningToLiquid,
@@ -2552,7 +2580,27 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           await swapsLog.flush();
           return Ok(refused.txid);
         }
+        final settled = await _settleOnSpentLockup(stored, refused);
+        if (settled != null) {
+          await swapsLog.flush();
+          return settled;
+        }
         await _recordFailedBroadcast(swap.id);
+      }
+      // Signing found the lockup spent in a block: a swap that owes its
+      // claim is settled on what spent it, stored claim or not.
+      if (e is BoltzApiException && e.failedWith(lockupSpentKinds)) {
+        final owed = await getSwap(swapId: swap.id);
+        final marked = switch (owed) {
+          LnReceiveSwap(:final preimageSent) => preimageSent,
+          ChainSwap(:final preimageSent) => preimageSent,
+          LnSendSwap() => false,
+        };
+        final settled = marked ? await _settleOnSpentLockup(owed, null) : null;
+        if (settled != null) {
+          await swapsLog.flush();
+          return settled;
+        }
       }
       if (e is SwapsFailure) rethrow;
       if (_isLockupNotVisible(e)) {
@@ -2626,6 +2674,93 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       swapsLog.warning(
         'SWAPS: check of the stored claim failed '
         'op=claim_is_out category=${swapDiagnosticCategory(e)}',
+      );
+      return null;
+    }
+  }
+
+  /// Settles a swap that owes its claim on what spends Boltz's lockup, as
+  /// the user's own server lists it:
+  /// - a confirmed spender that is [pending], or that the receiving wallet
+  ///   holds, is our claim: the swap is recorded as claimed;
+  /// - a confirmed spender that is neither means the lockup is gone: a
+  ///   reverse swap fails, a chain swap turns to the refund of our lockup;
+  /// - an unconfirmed spender, none at all, or any doubt (the read failed,
+  ///   the wallet could not be synced, a claim never stored that paid an
+  ///   outside address) settles nothing: null, and the swap stays claimable.
+  Future<Result<String, SwapsFailure>?> _settleOnSpentLockup(
+    Swap swap,
+    PendingClaim? pending,
+  ) async {
+    final (walletId, claimOnLiquid) = switch (swap) {
+      LnReceiveSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.lightningToLiquid,
+      ),
+      ChainSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.bitcoinToLiquid,
+      ),
+      LnSendSwap() => (null, false),
+    };
+    try {
+      final spenders = await _electrum.run(
+        isLiquid: claimOnLiquid,
+        environment: _environment,
+        isTransient: _isServerFailure,
+        operation: (connection) async => _boltz.serverLockupSpenders(
+          swapId: swap.id,
+          swapType: swap.type,
+          electrum: connection,
+          counterpartyElectrum: swap is ChainSwap
+              ? await _electrumConnection(isLiquid: !claimOnLiquid)
+              : null,
+        ),
+      );
+      final confirmed = {
+        for (final spender in spenders)
+          if (spender.confirmed) spender.txid,
+      };
+      if (confirmed.isEmpty) return null;
+      if (pending != null && confirmed.contains(pending.txid)) {
+        await _recordClaimed(swap, pending, pending.txid);
+        return Ok(pending.txid);
+      }
+      if (walletId == null) {
+        if (pending == null) return null;
+      } else {
+        final txs = await _walletTxs(walletId, sync: true);
+        if (txs == null) return null;
+        final ours = txs.where((tx) => confirmed.contains(tx.txId)).firstOrNull;
+        if (ours != null) {
+          await updateSwapFields(
+            swap.id,
+            status: SwapStatus.completed,
+            receiveTxid: ours.txId,
+            completionTime: DateTime.now(),
+          );
+          return Ok(ours.txId);
+        }
+      }
+      final ownLockupLocked = switch (swap) {
+        ChainSwap(:final sendTxid, :final refundTxid) =>
+          sendTxid != null && refundTxid == null,
+        _ => false,
+      };
+      await updateSwapFields(
+        swap.id,
+        status: ownLockupLocked ? SwapStatus.refundable : SwapStatus.failed,
+        clearPendingClaim: true,
+      );
+      swapsLog.warning(
+        'SWAPS: server lockup spent without our claim; swap ended '
+        'op=settle_on_spent_lockup',
+      );
+      return const Err(SwapsServerLockupSpentFailure());
+    } catch (e) {
+      swapsLog.warning(
+        'SWAPS: server lockup spenders not read op=settle_on_spent_lockup '
+        'category=${swapDiagnosticCategory(e)}',
       );
       return null;
     }

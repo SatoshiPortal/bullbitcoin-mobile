@@ -227,6 +227,18 @@ class ChainSwap {
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
 
+  /// The outputs at Boltz's lockup address that a transaction spends, each
+  /// with its spender, read through the user's own server; nothing is
+  /// asked of Boltz. An empty list means nothing spends the lockup yet.
+  Future<List<SpentOutput>> serverLockupSpenders({
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapServerLockupSpenders(
+    that: this,
+    btcElectrumSettings: btcElectrumSettings,
+    lbtcElectrumSettings: lbtcElectrumSettings,
+  );
+
   /// Convert instance to a JSON string.
   Future<String> toJson() =>
       BullSdk.instance.api.boltzApiChainSwapChainSwapToJson(that: this);

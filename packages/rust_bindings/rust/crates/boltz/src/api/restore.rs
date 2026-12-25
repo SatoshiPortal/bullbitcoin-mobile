@@ -25,12 +25,20 @@ use boltz_client::{
 };
 use std::str::FromStr;
 
-fn swap_restore_type_to_swap_type(restore_type: SwapRestoreType) -> SwapType {
+fn swap_restore_type_to_swap_type(restore_type: &SwapRestoreType) -> Option<SwapType> {
     match restore_type {
-        SwapRestoreType::Reverse => SwapType::Reverse,
-        SwapRestoreType::Submarine => SwapType::Submarine,
-        SwapRestoreType::Chain => SwapType::Chain,
+        SwapRestoreType::Reverse => Some(SwapType::Reverse),
+        SwapRestoreType::Submarine => Some(SwapType::Submarine),
+        SwapRestoreType::Chain => Some(SwapType::Chain),
+        _ => None,
     }
+}
+
+fn unknown_restore_type() -> BoltzError {
+    BoltzError::new(
+        "Restore".to_string(),
+        "Swap type is not known to this version".to_string(),
+    )
 }
 
 struct LnRestoreDetails {
@@ -98,6 +106,7 @@ fn ln_restore_details(
             "Restore".to_string(),
             format!("Chain swap type not supported for {}", swap_name),
         )),
+        _ => Err(unknown_restore_type()),
     }
 }
 
@@ -221,7 +230,8 @@ pub async fn restore_swap_summaries(
         .map_err(|e| BoltzError::new("Restore".to_string(), e.to_string()))?;
     Ok(responses
         .into_iter()
-        .map(|r| {
+        .filter_map(|r| {
+            let kind = swap_restore_type_to_swap_type(&r.swap_type)?;
             // Submarine refund_details carry no amount; fall back to the
             // invoice so the UI can show one.
             let amount = r
@@ -247,16 +257,16 @@ pub async fn restore_swap_summaries(
             let resolved = SwapStatus::from_json_string(r.status.clone())
                 .map(|s| s.is_resolved())
                 .unwrap_or(false);
-            RestoredSwapSummary {
+            Some(RestoredSwapSummary {
                 id: r.id,
-                kind: swap_restore_type_to_swap_type(r.swap_type),
+                kind,
                 status: r.status,
                 created_at: r.created_at,
                 from: r.from,
                 to: r.to,
                 amount,
                 recoverable: has_lockup && !resolved,
-            }
+            })
         })
         .collect())
 }
@@ -493,7 +503,8 @@ fn restore_to_btc_ln_swap(
         compressed: true,
     };
 
-    let swap_type = swap_restore_type_to_swap_type(restore_response.swap_type.clone());
+    let swap_type = swap_restore_type_to_swap_type(&restore_response.swap_type)
+        .ok_or_else(unknown_restore_type)?;
     let (preimage, amount) = match restore_response.swap_type {
         SwapRestoreType::Submarine => submarine_preimage_and_amount(&invoice),
         SwapRestoreType::Reverse => {
@@ -511,6 +522,7 @@ fn restore_to_btc_ln_swap(
                 "Chain swap type not supported for BtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     };
 
     let swap_script = match restore_response.swap_type {
@@ -554,6 +566,7 @@ fn restore_to_btc_ln_swap(
                 "Chain swap type not supported for BtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     }
     .map_err(|e| BoltzError::new("SwapScript".to_string(), e.to_string()))?;
     validate_restored_hashlock(
@@ -609,7 +622,8 @@ fn restore_to_lbtc_ln_swap(
         compressed: true,
     };
 
-    let swap_type = swap_restore_type_to_swap_type(restore_response.swap_type.clone());
+    let swap_type = swap_restore_type_to_swap_type(&restore_response.swap_type)
+        .ok_or_else(unknown_restore_type)?;
     let (preimage, amount) = match restore_response.swap_type {
         SwapRestoreType::Submarine => submarine_preimage_and_amount(&invoice),
         SwapRestoreType::Reverse => {
@@ -627,6 +641,7 @@ fn restore_to_lbtc_ln_swap(
                 "Chain swap type not supported for LbtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     };
 
     let swap_script = match restore_response.swap_type {
@@ -670,6 +685,7 @@ fn restore_to_lbtc_ln_swap(
                 "Chain swap type not supported for LbtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     }
     .map_err(|e| BoltzError::new("SwapScript".to_string(), e.to_string()))?;
     validate_restored_hashlock(
@@ -893,6 +909,7 @@ fn restored_ln_handle(
             "Restore".to_string(),
             "Chain swap is not a Lightning swap".to_string(),
         )),
+        _ => Err(unknown_restore_type()),
     }
 }
 
@@ -1023,6 +1040,7 @@ pub async fn restored_server_lockup_amount(
             };
             swap.server_lockup(&chain_client, &options).await
         }
+        _ => return Err(unknown_restore_type()),
     };
     match lockup {
         Ok(lockup) => Ok(Some(lockup.amount_sat())),

@@ -503,6 +503,36 @@ pub struct VoutOutspend {
     pub timestamp: Option<u64>,
 }
 
+/// An output at a swap's lockup address that a transaction spends, as the
+/// user's own chain server lists it. `spending_txid` is the claim or refund
+/// that spends it: compared with the claim the app signed, it tells our own
+/// spend from the other party's. `spend_confirmed` is false while that
+/// transaction is not in a block and can still be replaced or dropped;
+/// `spend_height` is the height of its block, when the server tells it.
+/// `amount_sat` is absent on Liquid for an output that does not unblind.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpentOutput {
+    pub txid: String,
+    pub vout: u32,
+    pub amount_sat: Option<u64>,
+    pub spending_txid: String,
+    pub spend_confirmed: bool,
+    pub spend_height: Option<u32>,
+}
+
+impl From<boltz_client::SpentOutput> for SpentOutput {
+    fn from(output: boltz_client::SpentOutput) -> Self {
+        SpentOutput {
+            txid: output.txid().to_string(),
+            vout: output.vout(),
+            amount_sat: output.amount_sat(),
+            spending_txid: output.spending_txid().to_string(),
+            spend_confirmed: output.spend_confirmed(),
+            spend_height: output.spend_height(),
+        }
+    }
+}
+
 /// A signed claim, not yet broadcast: its transaction, txid and the fee it
 /// pays. A signed claim always means the preimage may have left the device,
 /// so the swap must never claim cooperatively again.

@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1329610433;
+  int get rustContentHash => 462394010;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -705,6 +705,11 @@ abstract class BullSdkApi extends BaseApi {
     ElectrumSettings? electrumSettings,
   });
 
+  Future<List<SpentOutput>> boltzApiBtcLnBtcLnSwapServerLockupSpenders({
+    required BtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  });
+
   Future<String> boltzApiBtcLnBtcLnSwapToJson({required BtcLnSwap that});
 
   Future<BtcSwapScriptStr> boltzApiTypesBtcSwapScriptStrNew({
@@ -810,6 +815,12 @@ abstract class BullSdkApi extends BaseApi {
     required ChainSwap that,
     required String refundAddress,
     required bool tryCooperate,
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  });
+
+  Future<List<SpentOutput>> boltzApiChainSwapChainSwapServerLockupSpenders({
+    required ChainSwap that,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   });
@@ -1044,6 +1055,11 @@ abstract class BullSdkApi extends BaseApi {
   Future<BigInt> boltzApiLbtcLnLbtcLnSwapRefundTxSize({
     required LbtcLnSwap that,
     required bool isCooperative,
+    ElectrumSettings? electrumSettings,
+  });
+
+  Future<List<SpentOutput>> boltzApiLbtcLnLbtcLnSwapServerLockupSpenders({
+    required LbtcLnSwap that,
     ElectrumSettings? electrumSettings,
   });
 
@@ -5701,6 +5717,42 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       );
 
   @override
+  Future<List<SpentOutput>> boltzApiBtcLnBtcLnSwapServerLockupSpenders({
+    required BtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_btc_ln_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            electrumSettings,
+          );
+          return wire
+              .wire__boltz__api__btc_ln__btc_ln_swap_server_lockup_spenders(
+                port_,
+                arg0,
+                arg1,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_list_spent_output,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiBtcLnBtcLnSwapServerLockupSpendersConstMeta,
+        argValues: [that, electrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiBtcLnBtcLnSwapServerLockupSpendersConstMeta =>
+      const TaskConstMeta(
+        debugName: "btc_ln_swap_server_lockup_spenders",
+        argNames: ["that", "electrumSettings"],
+      );
+
+  @override
   Future<String> boltzApiBtcLnBtcLnSwapToJson({required BtcLnSwap that}) {
     return handler.executeNormal(
       NormalTask(
@@ -6433,6 +6485,47 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           "btcElectrumSettings",
           "lbtcElectrumSettings",
         ],
+      );
+
+  @override
+  Future<List<SpentOutput>> boltzApiChainSwapChainSwapServerLockupSpenders({
+    required ChainSwap that,
+    ElectrumSettings? btcElectrumSettings,
+    ElectrumSettings? lbtcElectrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_chain_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            btcElectrumSettings,
+          );
+          var arg2 = cst_encode_opt_box_autoadd_electrum_settings(
+            lbtcElectrumSettings,
+          );
+          return wire
+              .wire__boltz__api__chain_swap__chain_swap_server_lockup_spenders(
+                port_,
+                arg0,
+                arg1,
+                arg2,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_list_spent_output,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiChainSwapChainSwapServerLockupSpendersConstMeta,
+        argValues: [that, btcElectrumSettings, lbtcElectrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiChainSwapChainSwapServerLockupSpendersConstMeta =>
+      const TaskConstMeta(
+        debugName: "chain_swap_server_lockup_spenders",
+        argNames: ["that", "btcElectrumSettings", "lbtcElectrumSettings"],
       );
 
   @override
@@ -8207,6 +8300,42 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       const TaskConstMeta(
         debugName: "lbtc_ln_swap_refund_tx_size",
         argNames: ["that", "isCooperative", "electrumSettings"],
+      );
+
+  @override
+  Future<List<SpentOutput>> boltzApiLbtcLnLbtcLnSwapServerLockupSpenders({
+    required LbtcLnSwap that,
+    ElectrumSettings? electrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_lbtc_ln_swap(that);
+          var arg1 = cst_encode_opt_box_autoadd_electrum_settings(
+            electrumSettings,
+          );
+          return wire
+              .wire__boltz__api__lbtc_ln__lbtc_ln_swap_server_lockup_spenders(
+                port_,
+                arg0,
+                arg1,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_list_spent_output,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiLbtcLnLbtcLnSwapServerLockupSpendersConstMeta,
+        argValues: [that, electrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiLbtcLnLbtcLnSwapServerLockupSpendersConstMeta =>
+      const TaskConstMeta(
+        debugName: "lbtc_ln_swap_server_lockup_spenders",
+        argNames: ["that", "electrumSettings"],
       );
 
   @override
@@ -10530,6 +10659,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  List<SpentOutput> dco_decode_list_spent_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_spent_output).toList();
+  }
+
+  @protected
   List<Tx> dco_decode_list_tx(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_tx).toList();
@@ -11160,6 +11295,22 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   SpRecipientAddressKind dco_decode_sp_recipient_address_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SpRecipientAddressKind.values[raw as int];
+  }
+
+  @protected
+  SpentOutput dco_decode_spent_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return SpentOutput(
+      txid: dco_decode_String(arr[0]),
+      vout: dco_decode_u_32(arr[1]),
+      amountSat: dco_decode_opt_box_autoadd_u_64(arr[2]),
+      spendingTxid: dco_decode_String(arr[3]),
+      spendConfirmed: dco_decode_bool(arr[4]),
+      spendHeight: dco_decode_opt_box_autoadd_u_32(arr[5]),
+    );
   }
 
   @protected
@@ -12700,6 +12851,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  List<SpentOutput> sse_decode_list_spent_output(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SpentOutput>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_spent_output(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<Tx> sse_decode_list_tx(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -13515,6 +13678,25 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return SpRecipientAddressKind.values[inner];
+  }
+
+  @protected
+  SpentOutput sse_decode_spent_output(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_txid = sse_decode_String(deserializer);
+    var var_vout = sse_decode_u_32(deserializer);
+    var var_amountSat = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_spendingTxid = sse_decode_String(deserializer);
+    var var_spendConfirmed = sse_decode_bool(deserializer);
+    var var_spendHeight = sse_decode_opt_box_autoadd_u_32(deserializer);
+    return SpentOutput(
+      txid: var_txid,
+      vout: var_vout,
+      amountSat: var_amountSat,
+      spendingTxid: var_spendingTxid,
+      spendConfirmed: var_spendConfirmed,
+      spendHeight: var_spendHeight,
+    );
   }
 
   @protected
@@ -15416,6 +15598,18 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   }
 
   @protected
+  void sse_encode_list_spent_output(
+    List<SpentOutput> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_spent_output(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_tx(List<Tx> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -16146,6 +16340,17 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_spent_output(SpentOutput self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.txid, serializer);
+    sse_encode_u_32(self.vout, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.amountSat, serializer);
+    sse_encode_String(self.spendingTxid, serializer);
+    sse_encode_bool(self.spendConfirmed, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.spendHeight, serializer);
   }
 
   @protected

@@ -19,6 +19,7 @@ extension SwapsFailureL10n on SwapsFailure {
     // never fit to show a user.
     SwapsBusyFailure() ||
     SwapsClaimAwaitsUserFailure() ||
+    SwapsServerLockupSpentFailure() ||
     SwapsAuthorizationFailure() ||
     SwapsUnsupportedNetworkFailure() ||
     SwapsInvalidServerFailure() ||

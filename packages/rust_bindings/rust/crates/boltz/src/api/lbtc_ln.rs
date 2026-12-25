@@ -1,3 +1,4 @@
+use crate::api::types::SpentOutput;
 use crate::client::no_redirect_client;
 use crate::handles::{
     claim_fee, claim_options, claim_with_script_path_retry, liquid_chain_client, liquid_client,
@@ -7,6 +8,7 @@ use crate::sizing::{liquid_claim_size, liquid_refund_size};
 use crate::util::{
     ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
 };
+use boltz_client::swaps::ChainClient;
 use std::str::FromStr;
 
 use super::{
@@ -349,6 +351,32 @@ impl LbtcLnSwap {
             referral_id,
             (response.onchain_amount > 0).then_some(response.onchain_amount),
         ))
+    }
+    /// The outputs at Boltz's lockup address that a transaction spends, each
+    /// with its spender, read through the user's own server; nothing is
+    /// asked of Boltz. An empty list means nothing spends the lockup yet.
+    pub async fn server_lockup_spenders(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let chain_client =
+            liquid_chain_client(self.liquid_chain()?, electrum_settings, &self.electrum_url)?;
+        self.server_lockup_spenders_through(&chain_client).await
+    }
+
+    pub(crate) async fn server_lockup_spenders_through(
+        &self,
+        chain_client: &ChainClient,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        if self.kind == SwapType::Submarine {
+            return Err(BoltzError::new(
+                "Input".to_string(),
+                "Submarine swaps have no server lockup".to_string(),
+            ));
+        }
+        let swap = ReverseSwap::from_script(SwapScript::from_liquid(self.script()?), &self.id)?;
+        let spent = swap.spent_outputs(chain_client).await?;
+        Ok(spent.into_iter().map(SpentOutput::from).collect())
     }
     /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
     /// stored expected amount first; it may still be unconfirmed. A

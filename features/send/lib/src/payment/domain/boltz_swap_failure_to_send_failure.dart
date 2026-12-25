@@ -24,6 +24,7 @@ extension BoltzSwapFailureToSendFailure on SwapsFailure {
     SwapsNotRestorableFailure() ||
     SwapsRefundNotFinalFailure() => SendSwapCreationFailure(logMessage),
     SwapsClaimAwaitsUserFailure() ||
+    SwapsServerLockupSpentFailure() ||
     SwapsUnsupportedNetworkFailure() ||
     SwapsInvalidServerFailure() ||
     SwapsInvalidAutoSwapSettingsFailure() ||

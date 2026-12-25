@@ -1,3 +1,4 @@
+use crate::api::types::SpentOutput;
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
@@ -447,6 +448,26 @@ impl ChainSwap {
         ))
     }
 
+    /// The outputs at Boltz's lockup address that a transaction spends, each
+    /// with its spender, read through the user's own server; nothing is
+    /// asked of Boltz. An empty list means nothing spends the lockup yet.
+    pub async fn server_lockup_spenders(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let chain_client =
+            self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        self.server_lockup_spenders_through(&chain_client).await
+    }
+
+    pub(crate) async fn server_lockup_spenders_through(
+        &self,
+        chain_client: &ChainClient,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let spent = self.handle()?.spent_claim_outputs(chain_client).await?;
+        Ok(spent.into_iter().map(SpentOutput::from).collect())
+    }
     /// Claim a successful swap. Boltz's lockup is verified to hold the stored
     /// expected amount first; on Liquid it may still be unconfirmed. A
     /// cooperative claim that fails after the preimage went to Boltz is

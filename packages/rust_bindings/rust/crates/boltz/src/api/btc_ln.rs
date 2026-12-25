@@ -4,6 +4,7 @@ use super::{
     secrets::{KeyPair, SwapMasterKey},
     types::{BtcSwapScriptStr, Chain, ClaimTx, ElectrumSettings, Network, PreImage, SwapType},
 };
+use crate::api::types::SpentOutput;
 use crate::client::no_redirect_client;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
@@ -13,6 +14,7 @@ use crate::sizing::{bitcoin_claim_size, bitcoin_refund_size};
 use crate::util::{
     ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
 };
+use boltz_client::swaps::ChainClient;
 use boltz_client::util::secrets::{Preimage, SwapMasterKey as BoltzSwapMasterKey};
 use std::str::FromStr;
 
@@ -342,6 +344,32 @@ impl BtcLnSwap {
             (response.onchain_amount > 0).then_some(response.onchain_amount),
         ))
     }
+    /// The outputs at Boltz's lockup address that a transaction spends, each
+    /// with its spender, read through the user's own server; nothing is
+    /// asked of Boltz. An empty list means nothing spends the lockup yet.
+    pub async fn server_lockup_spenders(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let chain_client =
+            bitcoin_chain_client(self.bitcoin_chain()?, electrum_settings, &self.electrum_url)?;
+        self.server_lockup_spenders_through(&chain_client).await
+    }
+
+    pub(crate) async fn server_lockup_spenders_through(
+        &self,
+        chain_client: &ChainClient,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        if self.kind == SwapType::Submarine {
+            return Err(BoltzError::new(
+                "Input".to_string(),
+                "Submarine swaps have no server lockup".to_string(),
+            ));
+        }
+        let swap = ReverseSwap::from_script(SwapScript::from_bitcoin(self.script()?), &self.id)?;
+        let spent = swap.spent_outputs(chain_client).await?;
+        Ok(spent.into_iter().map(SpentOutput::from).collect())
+    }
     /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
     /// stored expected amount first. A cooperative claim that fails after the
     /// preimage went to Boltz is rebuilt on the script path in the same call;
@@ -613,5 +641,172 @@ mod tests {
             .unwrap_err();
 
         assert_eq!(error.kind, "MissingExpectedAmount");
+    }
+
+    /// A chain server that lists one spent output at the address it is asked
+    /// about, or at another script when `foreign` is set.
+    struct SpentLockup {
+        spend: Option<boltz_client::network::Spend>,
+        foreign: bool,
+    }
+
+    #[async_trait::async_trait]
+    impl boltz_client::network::BitcoinClient for SpentLockup {
+        async fn get_address_balance(
+            &self,
+            _: &boltz_client::bitcoin::Address,
+        ) -> Result<(u64, i64), boltz_client::error::Error> {
+            Ok((0, 0))
+        }
+
+        async fn get_address_utxos(
+            &self,
+            _: &boltz_client::bitcoin::Address,
+        ) -> Result<
+            Vec<(
+                boltz_client::bitcoin::OutPoint,
+                boltz_client::bitcoin::TxOut,
+            )>,
+            boltz_client::error::Error,
+        > {
+            Ok(vec![])
+        }
+
+        async fn get_spent_address_outputs(
+            &self,
+            address: &boltz_client::bitcoin::Address,
+        ) -> Result<Vec<boltz_client::network::SpentBitcoinOutput>, boltz_client::error::Error>
+        {
+            let Some(spend) = self.spend else {
+                return Ok(vec![]);
+            };
+            let output = boltz_client::bitcoin::TxOut {
+                value: boltz_client::bitcoin::Amount::from_sat(1_000),
+                script_pubkey: if self.foreign {
+                    boltz_client::bitcoin::ScriptBuf::new()
+                } else {
+                    address.script_pubkey()
+                },
+            };
+            Ok(vec![boltz_client::network::SpentUtxo::new(
+                boltz_client::bitcoin::OutPoint::new(txid(1), 2),
+                output,
+                txid(9),
+                spend,
+            )])
+        }
+
+        async fn get_tx(
+            &self,
+            _: boltz_client::bitcoin::Txid,
+        ) -> Result<boltz_client::bitcoin::Transaction, boltz_client::error::Error> {
+            Err(boltz_client::error::Error::Protocol("unused".to_string()))
+        }
+
+        async fn broadcast_tx(
+            &self,
+            _: &boltz_client::bitcoin::Transaction,
+        ) -> Result<boltz_client::bitcoin::Txid, boltz_client::error::Error> {
+            Err(boltz_client::error::Error::Protocol("unused".to_string()))
+        }
+
+        fn network(&self) -> boltz_client::network::BitcoinChain {
+            boltz_client::network::BitcoinChain::Bitcoin
+        }
+    }
+
+    fn reverse_swap_with_script() -> BtcLnSwap {
+        BtcLnSwap {
+            swap_script: BtcSwapScriptStr::new(
+                SwapType::Reverse,
+                None,
+                "afb3f5c2b0a81fa6b5fddaa59f860aee631673f9".to_string(),
+                "037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542".to_string(),
+                800_000,
+                "02b4a11c513f485248cd0f631c582a17cc368b971d6fffa697702b8142a5b7975b".to_string(),
+                None,
+            ),
+            ..reverse_swap()
+        }
+    }
+
+    fn txid(byte: u8) -> boltz_client::bitcoin::Txid {
+        use boltz_client::bitcoin::hashes::Hash;
+        boltz_client::bitcoin::Txid::from_byte_array([byte; 32])
+    }
+
+    fn chain_server(
+        spend: Option<boltz_client::network::Spend>,
+        foreign: bool,
+    ) -> boltz_client::swaps::ChainClient {
+        boltz_client::swaps::ChainClient::new().with_bitcoin(SpentLockup { spend, foreign })
+    }
+
+    #[tokio::test]
+    async fn the_lockup_spenders_come_from_the_chain_server_with_their_confirmation() {
+        for (spend, confirmed, height) in [
+            (
+                boltz_client::network::Spend::InBlock(840_000),
+                true,
+                Some(840_000),
+            ),
+            (boltz_client::network::Spend::Confirmed, true, None),
+            (boltz_client::network::Spend::Unconfirmed, false, None),
+        ] {
+            let spenders = reverse_swap_with_script()
+                .server_lockup_spenders_through(&chain_server(Some(spend), false))
+                .await
+                .unwrap();
+
+            assert_eq!(
+                spenders,
+                vec![SpentOutput {
+                    txid: txid(1).to_string(),
+                    vout: 2,
+                    amount_sat: Some(1_000),
+                    spending_txid: txid(9).to_string(),
+                    spend_confirmed: confirmed,
+                    spend_height: height,
+                }]
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn an_unspent_lockup_has_no_spenders() {
+        let spenders = reverse_swap_with_script()
+            .server_lockup_spenders_through(&chain_server(None, false))
+            .await
+            .unwrap();
+
+        assert!(spenders.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_spent_output_that_does_not_pay_the_lockup_is_not_a_spender() {
+        let spenders = reverse_swap_with_script()
+            .server_lockup_spenders_through(&chain_server(
+                Some(boltz_client::network::Spend::InBlock(840_000)),
+                true,
+            ))
+            .await
+            .unwrap();
+
+        assert!(spenders.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_submarine_swap_has_no_server_lockup_to_read() {
+        let swap = BtcLnSwap {
+            kind: SwapType::Submarine,
+            ..reverse_swap_with_script()
+        };
+
+        let error = swap
+            .server_lockup_spenders_through(&chain_server(None, false))
+            .await
+            .unwrap_err();
+
+        assert_eq!(error.kind, "Input");
     }
 }

@@ -257,6 +257,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde_json` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `zeroize` | `runtime` | `1` |
+| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `async-trait` | `dev` | `0.1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip39` | `dev` | `2` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `tokio` | `dev` | `1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `flutter_rust_bridge_codegen` | `build` | `=2.13.0` |
@@ -301,7 +302,7 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Dart: signers / ledger_bitcoin (runtime)` | `https://github.com/SatoshiPortal/ledger-flutter-plus-plugins` | `3e712626d9c32575e0fd7bd5c6e34c142d48ae37` | `packages/ledger-bitcoin` |
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
-| `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `043285012c567d77c56fe1695ead1249df2a5621` | — |
+| `Rust: boltz / boltz-client (runtime)` | `https://github.com/SatoshiPortal/boltz-rust` | `3a6eb3bdd32d8cdb410abba7de982ce3abb66abc` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
 | `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
 | `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
