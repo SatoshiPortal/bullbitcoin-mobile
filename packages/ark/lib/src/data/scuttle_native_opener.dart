@@ -101,7 +101,8 @@ final class _ScuttleSession
         ArkNativeLiveBoardSession,
         ArkNativeOffboardSession,
         ArkNativeExitReserveSession,
-        ArkNativeExitCpfpSession {
+        ArkNativeExitCpfpSession,
+        ArkNativeExpiryPayoutSession {
   final scuttle.ScuttleWallet _wallet;
   final ArkStageRunner _stages;
   final ArkAccountConfig _config;
@@ -288,6 +289,34 @@ final class _ScuttleSession
   @override
   Future<String> reserveAddress() =>
       _stages.run('scuttle-reserve-address', _wallet.reserveAddress);
+
+  @override
+  Future<bool> hasPaidExpiryPayout() =>
+      _stages.run('scuttle-paid-payouts', _wallet.hasPaidExpiryPayout);
+
+  @override
+  Future<String?> expiryPayoutAddress() =>
+      _stages.run('scuttle-payout-address', _wallet.expiryPayoutAddress);
+
+  @override
+  Future<ArkExpiryPayoutSweep?> prepareExpiryPayoutSweep(
+    List<String> outpoints,
+    String destination,
+  ) async {
+    final sweep = await _stages.run(
+      'scuttle-prepare-payout-sweep',
+      () => _wallet.prepareExpiryPayoutSweep(
+        outpoints: outpoints,
+        destination: destination,
+      ),
+    );
+    if (sweep == null) return null;
+    return (
+      txid: sweep.txid,
+      raw: _encodeTransaction(sweep.rawTransaction),
+      inputs: sweep.inputs,
+    );
+  }
 
   @override
   Future<bool> verifyInitialExitReserve(

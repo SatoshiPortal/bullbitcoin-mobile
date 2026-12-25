@@ -96,6 +96,13 @@ final class ArkRepositoryImpl implements ArkRepository {
     ArkAccountId account,
   ) => _run(() => _client.claimAuthorized(account));
 
+  // A lost reply is not a lost payout: while the chain still shows it unspent, the next pass sweeps it again to the same address.
+  @override
+  Future<Result<String?, ArkFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  }) =>
+      _run(() => _client.sweepExpiryPayouts(account, destination: destination));
   @override
   Future<Result<DateTime, ArkFailure>> nextRound(ArkAccountId account) =>
       _run(() => _client.nextRound(account));

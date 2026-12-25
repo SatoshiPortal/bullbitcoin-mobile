@@ -16,6 +16,23 @@ class FakeArkClient implements ArkClient {
   Stream<Result<ArkSnapshot, ArkWalletFailure>> changes = const Stream.empty();
   Result<List<ArkOperation>, ArkWalletFailure> claimed = const Ok([]);
   Result<ArkOperation?, ArkWalletFailure> progressed = const Ok(null);
+
+  /// What a sweep returns; when [sweepFindsPayout], after asking for a destination.
+  Result<String?, ArkWalletFailure> swept = const Ok(null);
+  bool sweepFindsPayout = false;
+  String? sweepDestination;
+  @override
+  Future<Result<String?, ArkWalletFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  }) async {
+    calls.add('sweepExpiryPayouts');
+    arguments.add(account);
+    if (!sweepFindsPayout) return swept;
+    sweepDestination = await destination();
+    return sweepDestination == null ? const Ok(null) : swept;
+  }
+
   @override
   Future<Result<ArkOperation?, ArkWalletFailure>> progressStartedExits(
     ArkAccountId account,

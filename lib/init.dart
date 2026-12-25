@@ -31,6 +31,7 @@ import 'package:startup/startup.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 
 import 'package:bull_ark/ark_foreground_setup.dart';
+import 'package:bull_ark/bull_ark.dart' show ArkFeatureStorageFailure;
 import 'package:bull_ark/ark_wallet_setup.dart'
     show arkBoardFundingBinding, SqliteArkFundingReservations;
 import 'package:sync/sync.dart' show Sync, SyncReason;
@@ -569,6 +570,24 @@ Future<void> _setupArkRegtestProfile() async {
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,
+      labelExpiryPayout: (walletId, {address, transactionId}) async {
+        final label = LabelSystem.arkExpiryPayout.label;
+        for (final entry in [
+          if (address != null)
+            NewLabel.addr(address: address, label: label, origin: walletId),
+          if (transactionId != null)
+            NewLabel.tx(
+              transactionId: transactionId,
+              label: label,
+              origin: walletId,
+            ),
+        ]) {
+          if (await locator<Labels>().store(entry) is Err) {
+            return const Err(ArkFeatureStorageFailure());
+          }
+        }
+        return const Ok(null);
+      },
       confirmIcon: Image.asset(
         Assets.icons.rightArrow.path,
         height: 24,

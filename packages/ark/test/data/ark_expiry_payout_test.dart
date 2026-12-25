@@ -1,0 +1,252 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:ark/ark.dart';
+import 'package:ark/ark_setup.dart';
+import 'package:ark/src/data/ark_address_lookup.dart';
+import 'package:ark/src/data/ark_store.dart';
+import 'package:ark/src/data/bark_ark_client.dart';
+import 'package:primitives/primitives.dart';
+import 'package:test/test.dart';
+
+import '../support/fake_native.dart';
+
+void main() {
+  late Directory temp;
+  late FakeOpener native;
+  late FakeChild child;
+  late BarkArkClient client;
+  late HttpServer esplora;
+  late ArkAccountConfig config;
+  final lookups = <String>[];
+  final posts = <String>[];
+  final savedAtPost = <Map<String, Object?>?>[];
+  var unspent = <Map<String, Object?>>[];
+  var lookupStatus = 200;
+  final account = ArkAccountId(
+    parent: Fingerprint('12345678'),
+    network: BitcoinNetwork.regtest,
+    serverIdentity: 'server',
+  );
+  final first = '${'a' * 64}:0', second = '${'b' * 64}:1';
+  final sweepTxid = 'c' * 64;
+
+  Map<String, Object?> output(String outpoint, {bool confirmed = true}) => {
+    'txid': outpoint.split(':').first,
+    'vout': int.parse(outpoint.split(':').last),
+    'value': 50000,
+    'status': {'confirmed': confirmed},
+  };
+  BarkArkClient build(ArkExecutionMode mode) => BarkArkClient(
+    storagePath: temp.path,
+    childProvider: child,
+    transactionVerifier: FakeVerifier(),
+    executionPolicy: FakePolicy(),
+    executionMode: mode,
+    stageBudget: FakeBudget(),
+    opener: native,
+    preflight: FakePreflight(),
+    clock: () => DateTime.utc(2026, 11, 17),
+  );
+  T requireOk<T>(Result<T, ArkWalletFailure> result) {
+    if (result case Ok(:final value)) return value;
+    fail('Expected success');
+  }
+
+  ArkStore readStore() => ArkStore.open(
+    '${ArkStore.accountPath(temp.path, account)}/state.sqlite',
+    create: false,
+    readOnly: true,
+  );
+
+  setUp(() async {
+    lookups.clear();
+    posts.clear();
+    savedAtPost.clear();
+    unspent = [];
+    lookupStatus = 200;
+    temp = Directory.systemTemp.createTempSync('ark-expiry-payout-');
+    esplora = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    esplora.listen((request) async {
+      if (request.method == 'GET') {
+        lookups.add(request.uri.path);
+        request.response.statusCode = lookupStatus;
+        request.response.write(jsonEncode(unspent));
+      } else {
+        expect(request.uri.path, '/api/tx');
+        posts.add(await utf8.decoder.bind(request).join());
+        final store = readStore();
+        savedAtPost.add(store.get('expiry-payout-sweep'));
+        store.close();
+        request.response.write(sweepTxid);
+      }
+      await request.response.close();
+    });
+    config = ArkAccountConfig(
+      id: account,
+      arkUrl: Uri.parse('http://localhost:3535'),
+      primaryEsploraUrl: Uri.parse('http://127.0.0.1:${esplora.port}/api'),
+    );
+    native = FakeOpener()
+      ..expiryPayouts = true
+      ..payoutSweep = (outpoints, destination) =>
+          (txid: sweepTxid, raw: 'beef', inputs: outpoints);
+    child = FakeChild();
+    client = build(ArkExecutionMode.foreground);
+    requireOk(await client.create(config));
+  });
+  tearDown(() async {
+    await client.close();
+    await esplora.close(force: true);
+    temp.deleteSync(recursive: true);
+  });
+
+  group('sweep', () {
+    var destinations = 0;
+    Future<String?> destination() async => 'secure-${++destinations}';
+    Future<String?> sweep() async => requireOk(
+      await client.sweepExpiryPayouts(account, destination: destination),
+    );
+    setUp(() => destinations = 0);
+
+    test('a wallet with no payout on record asks the chain once, then opens '
+        'nothing', () async {
+      expect(await sweep(), isNull);
+      expect(lookups, ['/api/address/payout-address/utxo']);
+      final opens = native.opens, children = child.calls;
+      expect(await sweep(), isNull);
+      expect(lookups, hasLength(1));
+      expect(native.opens, opens);
+      expect(child.calls, children);
+      expect(destinations, 0);
+    });
+
+    test('a payout a sync recorded is sent on, saved before it is '
+        'sent', () async {
+      expect(await sweep(), isNull);
+      native.paidPayout = true;
+      requireOk(await client.synchronize(account, renew: false));
+      unspent = [output(first), output(second, confirmed: false)];
+      final asked = <List<String>>[];
+      native.payoutSweep = (outpoints, destination) {
+        asked.add([...outpoints, destination]);
+        return (txid: sweepTxid, raw: 'beef', inputs: outpoints);
+      };
+
+      expect(await sweep(), sweepTxid);
+      expect(asked, [
+        [first, 'secure-1'],
+      ]);
+      expect(posts, ['beef']);
+      expect(savedAtPost.single, {
+        'address': 'secure-1',
+        'txid': sweepTxid,
+        'inputs': [first],
+      });
+    });
+
+    test('a sweep that has not reached the chain keeps its address; a later '
+        'payout gets a new one', () async {
+      unspent = [output(first)];
+      expect(await sweep(), sweepTxid);
+      expect(await sweep(), sweepTxid);
+      expect(posts, hasLength(2));
+      expect(destinations, 1);
+
+      unspent = [];
+      expect(await sweep(), isNull);
+      unspent = [output(second)];
+      expect(await sweep(), sweepTxid);
+      expect(destinations, 2);
+      expect(savedAtPost.last?['address'], 'secure-2');
+    });
+
+    test('a payout the fee would take stays and keeps its address', () async {
+      unspent = [output(first)];
+      native.payoutSweep = (_, _) => null;
+      expect(await sweep(), isNull);
+      expect(await sweep(), isNull);
+      expect(posts, isEmpty);
+      expect(destinations, 1);
+    });
+
+    test('nothing is signed without a destination', () async {
+      unspent = [output(first)];
+      var prepared = 0;
+      native.payoutSweep = (_, _) {
+        prepared++;
+        return null;
+      };
+      expect(
+        requireOk(
+          await client.sweepExpiryPayouts(
+            account,
+            destination: () async => null,
+          ),
+        ),
+        isNull,
+      );
+      expect(prepared, 0);
+      expect(posts, isEmpty);
+    });
+
+    test('a wallet paid to another key asks nothing of the chain', () async {
+      native.payoutAddress = null;
+      unspent = [output(first)];
+      expect(await sweep(), isNull);
+      expect(lookups, isEmpty);
+      expect(destinations, 0);
+    });
+
+    test('a refused lookup is tried again on the next pass', () async {
+      lookupStatus = 503;
+      expect(
+        await client.sweepExpiryPayouts(account, destination: destination),
+        isA<Err<String?, ArkWalletFailure>>(),
+      );
+      lookupStatus = 200;
+      unspent = [output(first)];
+      expect(await sweep(), sweepTxid);
+    });
+
+    test('the background never sweeps', () async {
+      await client.close();
+      client = build(ArkExecutionMode.backgroundExisting);
+      final opens = native.opens;
+      expect(
+        await client.sweepExpiryPayouts(account, destination: destination),
+        isA<Err<String?, ArkWalletFailure>>(),
+      );
+      expect(native.opens, opens);
+      expect(lookups, isEmpty);
+    });
+  });
+
+  test('the address lookup keeps confirmed outputs only and bounds its '
+      'reply', () async {
+    final source = config.primaryEsploraUrl;
+    unspent = [
+      output(first),
+      output(second, confirmed: false),
+      {
+        'txid': 'not-a-txid',
+        'vout': 0,
+        'status': {'confirmed': true},
+      },
+    ];
+    const lookup = HttpArkAddressLookup();
+    expect(await lookup.confirmedUnspent(source, 'payout-address'), [first]);
+
+    unspent = [for (var i = 0; i < 30; i++) output('${'d' * 64}:$i')];
+    expect(
+      await lookup.confirmedUnspent(source, 'payout-address'),
+      hasLength(20),
+    );
+
+    unspent = [for (var i = 0; i < 1000; i++) output('${'e' * 64}:$i')];
+    await expectLater(
+      lookup.confirmedUnspent(source, 'payout-address'),
+      throwsA(isA<FormatException>()),
+    );
+  });
+}

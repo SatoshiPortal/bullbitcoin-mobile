@@ -1065,7 +1065,7 @@ async fn build_mixed_claim(
 /// wallet (which may rebroadcast unrelated transactions).
 #[frb(ignore)]
 #[allow(deprecated)]
-async fn verify_confirmed_inputs(
+pub(super) async fn verify_confirmed_inputs(
     session: &ScuttleSession,
     inputs: &[(OutPoint, &TxOut, Option<u32>)],
 ) -> Result<(), String> {
@@ -1220,7 +1220,7 @@ fn parse_rate(rate: Option<u64>) -> Result<Option<FeeRate>, String> {
 }
 
 #[frb(ignore)]
-fn parse_destination(address: &str, network: Network) -> Result<Address, String> {
+pub(super) fn parse_destination(address: &str, network: Network) -> Result<Address, String> {
     let address =
         Address::<NetworkUnchecked>::from_str(address).map_err(|_| "Invalid claim destination")?;
     address

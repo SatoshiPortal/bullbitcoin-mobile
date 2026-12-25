@@ -19,6 +19,12 @@ import 'domain/ark_failure.dart';
 /// when a callback needs them. The host supplies the confirmation icon and navigation.
 ArkAppServices arkWalletAppServices(
   GetIt locator, {
+  Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelExpiryPayout,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
 }) => ArkAppServices(
@@ -44,6 +50,7 @@ ArkAppServices arkWalletAppServices(
       }
     },
   )(walletId, address, amount),
+  labelExpiryPayout: labelExpiryPayout,
   walletName: (walletId) async =>
       switch (await locator<WalletInventory>().readWallet(walletId)) {
         Ok(value: WalletRegistration(isDefault: true)) =>

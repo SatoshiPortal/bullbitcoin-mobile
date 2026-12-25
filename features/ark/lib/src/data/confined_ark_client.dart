@@ -70,6 +70,11 @@ final class _ConfinedArkClient implements ArkClient {
   ) async => const Err(_refused);
 
   @override
+  Future<Result<String?, ArkWalletFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  }) async => const Err(_refused);
+  @override
   Future<Result<ArkReceiveDestination, ArkWalletFailure>> receive(
     ArkAccountId account,
     ArkReceiveRequest request,

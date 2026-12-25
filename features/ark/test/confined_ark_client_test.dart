@@ -63,6 +63,13 @@ void main() {
     () async {
       expect(await confined.progressStartedExits(account()), isA<Err>());
       expect(await confined.claimAuthorized(account()), isA<Err>());
+      expect(
+        await confined.sweepExpiryPayouts(
+          account(),
+          destination: () async => 'never',
+        ),
+        isA<Err>(),
+      );
       expect(await confined.nextRound(account()), isA<Err>());
       expect(await confined.watch(account()).isEmpty, isTrue);
       expect(inner.calls, isEmpty, reason: 'nothing reached the inner client');

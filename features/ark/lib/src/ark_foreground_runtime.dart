@@ -371,6 +371,18 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         // on first use: opening Ark never needs the send stack.
         exitTopUp: exitTopUp,
         exitFunding: exitFunding,
+        payoutDestination: switch ((
+          services.nextReceiveAddress,
+          services.labelExpiryPayout,
+        )) {
+          (final nextAddress?, final label?) =>
+            WalletArkExpiryPayoutDestination(
+              sourceWallet: selection.displaySourceWalletId,
+              nextAddress: nextAddress,
+              label: label,
+            ),
+          _ => null,
+        },
       );
       if (openedMaintenance case Err(:final failure)) {
         throw _SelectionFailure(failure);

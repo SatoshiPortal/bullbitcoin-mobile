@@ -11,6 +11,7 @@ import '../domain/ark_execution_policy.dart';
 import '../domain/ark_board_abandonment_port.dart';
 import '../domain/ark_exit_observer_port.dart';
 import '../domain/ark_renewal_batches.dart';
+import 'ark_address_lookup.dart';
 import 'ark_chain_preflight.dart';
 import 'ark_claim_delivery.dart';
 import 'ark_codec.dart';
@@ -35,6 +36,7 @@ final class BarkArkClient implements ArkClient {
   final ArkChainPreflight preflight;
   final DateTime Function() now;
   final HttpArkClaimDelivery claimDelivery;
+  final HttpArkAddressLookup addressLookup;
   final Set<Future<Object?>> _inflight = {};
   final Map<String, StreamController<Result<ArkSnapshot, ArkWalletFailure>>>
   _changes = {};
@@ -54,6 +56,7 @@ final class BarkArkClient implements ArkClient {
     this.exitObserver,
     DateTime Function()? clock,
     this.claimDelivery = const HttpArkClaimDelivery(),
+    this.addressLookup = const HttpArkAddressLookup(),
   }) : now = clock ?? DateTime.now;
 
   bool _mayRun(ArkAccountId id) =>
@@ -460,6 +463,55 @@ final class BarkArkClient implements ArkClient {
     }
     if (admitted.isEmpty && failed != null) return Err(failed);
     return Ok(admitted);
+  }
+
+  @override
+  Future<Result<String?, ArkWalletFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  }) async {
+    if (executionMode != ArkExecutionMode.foreground) {
+      return const Err(ArkUnavailableFailure());
+    }
+    return _exclusive<String?>(account, (store, path) async {
+      const key = 'expiry-payout-sweep', lookedKey = 'expiry-payout-looked';
+      final saved = store.get(key);
+      final looked = store.get(lookedKey) != null;
+      // Payouts are rare: no session is opened and the chain is not asked unless a sync recorded one, apart from one first look for a wallet restored after its payout.
+      if (looked && saved == null && store.get('expiry-payout-paid') == null) {
+        return const Ok(null);
+      }
+      return _session(store, path, account, (session, source, _) async {
+        if (session is! ArkNativeExpiryPayoutSession) return const Ok(null);
+        final address = await session.expiryPayoutAddress();
+        if (address == null) return const Ok(null);
+        final unspent = await addressLookup.confirmedUnspent(source, address);
+        if (!looked) store.put(lookedKey, const {});
+        if (unspent.isEmpty) return const Ok(null);
+        final savedInputs = saved?['inputs'] is List
+            ? strings(saved?['inputs'])
+            : const <String>[];
+        // One destination per sweep: kept until the sweep that names it has spent its inputs, so a retry reveals no new address.
+        final savedAddress = saved?['address'];
+        final to =
+            savedAddress is String &&
+                (savedInputs.isEmpty || savedInputs.any(unspent.contains))
+            ? savedAddress
+            : await destination();
+        if (to == null) return const Ok(null);
+        if (to != savedAddress) store.put(key, {'address': to});
+        // Signed again on every pass, at that pass's fee rate: the outputs are only listed while no sweep of them is in the chain source's mempool.
+        final sweep = await session.prepareExpiryPayoutSweep(unspent, to);
+        if (sweep == null) return const Ok(null);
+        store.put(key, {
+          'address': to,
+          'txid': sweep.txid,
+          'inputs': sweep.inputs,
+        });
+        await claimDelivery.post(source, sweep.raw, sweep.txid);
+        return Ok(sweep.txid);
+      });
+    });
   }
 
   @override
@@ -1030,6 +1082,12 @@ final class BarkArkClient implements ArkClient {
       if (_mayRun(account)) {
         try {
           await session.synchronizeStage('payouts');
+          // What lets a later foreground pass look for the payout on-chain.
+          if (session is ArkNativeExpiryPayoutSession &&
+              store.get('expiry-payout-paid') == null &&
+              await session.hasPaidExpiryPayout()) {
+            store.put('expiry-payout-paid', const {});
+          }
         } on ArkStageDeferred {
           // The first stage below records the exhausted budget.
         } catch (error) {

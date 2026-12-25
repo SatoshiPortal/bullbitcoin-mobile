@@ -19,6 +19,14 @@ final class ArkAppServices {
   )?
   send;
 
+  /// Labels an [address] of [walletId], or the transaction [transactionId] that pays it, as an Ark expiry payout.
+  final Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelExpiryPayout;
+
   /// How the wallet list names [walletId], for reviews.
   final Future<ArkSourceWalletName?> Function(String walletId)? walletName;
 
@@ -31,6 +39,7 @@ final class ArkAppServices {
   const ArkAppServices({
     this.nextReceiveAddress,
     this.send,
+    this.labelExpiryPayout,
     this.walletName,
     this.confirmIcon,
     this.onHome,

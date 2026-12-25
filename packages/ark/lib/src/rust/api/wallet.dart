@@ -9,6 +9,7 @@ import 'exit.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'payments.dart';
+import 'payouts.dart';
 
 // These functions are ignored because they are not marked as `pub`: `child_account_id`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `validate_unsigned_board`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
@@ -101,6 +102,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Keeps a delegated refresh scheduled ahead of the expiry of every spendable VTXO, so the server refreshes them while the app is closed. Submits to the Ark server only when the VTXOs or the chain tip changed since the last call; broadcasts no transaction.
   Future<void> flushRefreshSchedule();
 
+  /// Whether the local inventory holds a VTXO the server paid out on-chain. Reads no network.
+  Future<bool> hasPaidExpiryPayout();
+
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history();
 
@@ -179,6 +183,12 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required List<String> vtxoIds,
     required String destination,
     required BigInt maxFeeSats,
+  });
+
+  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, unspent and as deep as a paid payout; a shallower one is left for a later call. `None` when none is deep enough or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
+  Future<ScuttleExpiryPayoutSweep?> prepareExpiryPayoutSweep({
+    required List<String> outpoints,
+    required String destination,
   });
 
   /// Builds a non-replacement child for one reviewed regtest exit without

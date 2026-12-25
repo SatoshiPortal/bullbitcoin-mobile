@@ -5,6 +5,7 @@
 
 import 'api/exit.dart';
 import 'api/payments.dart';
+import 'api/payouts.dart';
 import 'api/wallet.dart';
 
 import 'dart:async';
@@ -72,7 +73,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1275254475;
+  int get rustContentHash => -1231073171;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -184,6 +185,10 @@ abstract class ScuttleCoreApi extends BaseApi {
     required ScuttleWallet that,
   });
 
+  Future<bool> crateApiWalletScuttleWalletHasPaidExpiryPayout({
+    required ScuttleWallet that,
+  });
+
   Future<List<ScuttleMovement>> crateApiWalletScuttleWalletHistory({
     required ScuttleWallet that,
   });
@@ -268,6 +273,13 @@ abstract class ScuttleCoreApi extends BaseApi {
     required List<String> vtxoIds,
     required String destination,
     required BigInt maxFeeSats,
+  });
+
+  Future<ScuttleExpiryPayoutSweep?>
+  crateApiWalletScuttleWalletPrepareExpiryPayoutSweep({
+    required ScuttleWallet that,
+    required List<String> outpoints,
+    required String destination,
   });
 
   Future<ScuttleExitCpfpCandidate>
@@ -1126,6 +1138,40 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       );
 
   @override
+  Future<bool> crateApiWalletScuttleWalletHasPaidExpiryPayout({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_has_paid_expiry_payout(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_bool,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletHasPaidExpiryPayoutConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletHasPaidExpiryPayoutConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_has_paid_expiry_payout",
+        argNames: ["that"],
+      );
+
+  @override
   Future<List<ScuttleMovement>> crateApiWalletScuttleWalletHistory({
     required ScuttleWallet that,
   }) {
@@ -1740,6 +1786,50 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       const TaskConstMeta(
         debugName: "ScuttleWallet_prepare_exit_claim",
         argNames: ["that", "vtxoIds", "destination", "maxFeeSats"],
+      );
+
+  @override
+  Future<ScuttleExpiryPayoutSweep?>
+  crateApiWalletScuttleWalletPrepareExpiryPayoutSweep({
+    required ScuttleWallet that,
+    required List<String> outpoints,
+    required String destination,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          var arg1 = cst_encode_list_String(outpoints);
+          var arg2 = cst_encode_String(destination);
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_prepare_expiry_payout_sweep(
+                port_,
+                arg0,
+                arg1,
+                arg2,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData:
+              dco_decode_opt_box_autoadd_scuttle_expiry_payout_sweep,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta:
+            kCrateApiWalletScuttleWalletPrepareExpiryPayoutSweepConstMeta,
+        argValues: [that, outpoints, destination],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiWalletScuttleWalletPrepareExpiryPayoutSweepConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_prepare_expiry_payout_sweep",
+        argNames: ["that", "outpoints", "destination"],
       );
 
   @override
@@ -2602,6 +2692,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleExpiryPayoutSweep dco_decode_box_autoadd_scuttle_expiry_payout_sweep(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scuttle_expiry_payout_sweep(raw);
+  }
+
+  @protected
   ScuttleReserveCoin dco_decode_box_autoadd_scuttle_reserve_coin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_scuttle_reserve_coin(raw);
@@ -2769,6 +2867,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     return raw == null
         ? null
         : dco_decode_box_autoadd_scuttle_board_anchor(raw);
+  }
+
+  @protected
+  ScuttleExpiryPayoutSweep?
+  dco_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_scuttle_expiry_payout_sweep(raw);
   }
 
   @protected
@@ -2994,6 +3101,21 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ScuttleExitState.values[raw as int];
+  }
+
+  @protected
+  ScuttleExpiryPayoutSweep dco_decode_scuttle_expiry_payout_sweep(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ScuttleExpiryPayoutSweep(
+      txid: dco_decode_String(arr[0]),
+      rawTransaction: dco_decode_list_prim_u_8_strict(arr[1]),
+      amountSats: dco_decode_u_64(arr[2]),
+      feeSats: dco_decode_u_64(arr[3]),
+      inputs: dco_decode_list_String(arr[4]),
+    );
   }
 
   @protected
@@ -3366,6 +3488,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleExpiryPayoutSweep sse_decode_box_autoadd_scuttle_expiry_payout_sweep(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scuttle_expiry_payout_sweep(deserializer));
+  }
+
+  @protected
   ScuttleReserveCoin sse_decode_box_autoadd_scuttle_reserve_coin(
     SseDeserializer deserializer,
   ) {
@@ -3618,6 +3748,20 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_scuttle_board_anchor(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScuttleExpiryPayoutSweep?
+  sse_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scuttle_expiry_payout_sweep(deserializer));
     } else {
       return null;
     }
@@ -3888,6 +4032,25 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ScuttleExitState.values[inner];
+  }
+
+  @protected
+  ScuttleExpiryPayoutSweep sse_decode_scuttle_expiry_payout_sweep(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_txid = sse_decode_String(deserializer);
+    var var_rawTransaction = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_amountSats = sse_decode_u_64(deserializer);
+    var var_feeSats = sse_decode_u_64(deserializer);
+    var var_inputs = sse_decode_list_String(deserializer);
+    return ScuttleExpiryPayoutSweep(
+      txid: var_txid,
+      rawTransaction: var_rawTransaction,
+      amountSats: var_amountSats,
+      feeSats: var_feeSats,
+      inputs: var_inputs,
+    );
   }
 
   @protected
@@ -4445,6 +4608,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_scuttle_expiry_payout_sweep(
+    ScuttleExpiryPayoutSweep self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scuttle_expiry_payout_sweep(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_scuttle_reserve_coin(
     ScuttleReserveCoin self,
     SseSerializer serializer,
@@ -4692,6 +4864,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_scuttle_expiry_payout_sweep(
+    ScuttleExpiryPayoutSweep? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scuttle_expiry_payout_sweep(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_scuttle_reserve_coin(
     ScuttleReserveCoin? self,
     SseSerializer serializer,
@@ -4907,6 +5092,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_expiry_payout_sweep(
+    ScuttleExpiryPayoutSweep self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.txid, serializer);
+    sse_encode_list_prim_u_8_strict(self.rawTransaction, serializer);
+    sse_encode_u_64(self.amountSats, serializer);
+    sse_encode_u_64(self.feeSats, serializer);
+    sse_encode_list_String(self.inputs, serializer);
   }
 
   @protected
@@ -5363,6 +5561,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
   Future<void> flushRefreshSchedule() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletFlushRefreshSchedule(that: this);
 
+  /// Whether the local inventory holds a VTXO the server paid out on-chain. Reads no network.
+  Future<bool> hasPaidExpiryPayout() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletHasPaidExpiryPayout(that: this);
+
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history() =>
       ScuttleCore.instance.api.crateApiWalletScuttleWalletHistory(that: this);
@@ -5465,6 +5667,17 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
     destination: destination,
     maxFeeSats: maxFeeSats,
   );
+
+  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, unspent and as deep as a paid payout; a shallower one is left for a later call. `None` when none is deep enough or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
+  Future<ScuttleExpiryPayoutSweep?> prepareExpiryPayoutSweep({
+    required List<String> outpoints,
+    required String destination,
+  }) => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletPrepareExpiryPayoutSweep(
+        that: this,
+        outpoints: outpoints,
+        destination: destination,
+      );
 
   /// Builds a non-replacement child for one reviewed regtest exit without
   /// broadcasting it. The host must durably admit the exact bytes and debit

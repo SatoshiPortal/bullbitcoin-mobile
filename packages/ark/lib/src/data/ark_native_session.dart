@@ -94,6 +94,24 @@ abstract interface class ArkNativeExitReserveSession
   );
 }
 
+typedef ArkExpiryPayoutSweep = ({String txid, String raw, List<String> inputs});
+
+/// Native backend whose server pays expired VTXOs to an address of its own reserve.
+abstract interface class ArkNativeExpiryPayoutSession
+    implements ArkNativeSession {
+  /// Whether the local inventory holds a VTXO the server paid out on-chain. Reads no network.
+  Future<bool> hasPaidExpiryPayout();
+
+  /// The address those payouts go to, or null when the reserve does not hold its key.
+  Future<String?> expiryPayoutAddress();
+
+  /// Signs, without recording or broadcasting, one transaction that moves [outpoints] of the payout address to [destination]. Null when none is confirmed deeply enough or the fee would take them.
+  Future<ArkExpiryPayoutSweep?> prepareExpiryPayoutSweep(
+    List<String> outpoints,
+    String destination,
+  );
+}
+
 typedef ArkExitCpfpEvidence = ({String txid, String raw, Sats fee});
 typedef ArkExitCpfpStep = ({String vtxoId, String parentTxid});
 typedef ArkExitCpfpCandidate = ({

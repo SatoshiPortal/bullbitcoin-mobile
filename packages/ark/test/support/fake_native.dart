@@ -111,6 +111,13 @@ final class FakeOpener implements ArkNativeOpener {
   String? liveBoardTipHash;
   bool explicitExitReserve = false;
   bool offboardSession = false;
+
+  /// Opens a session whose server pays expired VTXOs to the reserve.
+  bool expiryPayouts = false;
+  bool paidPayout = false;
+  String? payoutAddress = 'payout-address';
+  ArkExpiryPayoutSweep? Function(List<String> outpoints, String destination)?
+  payoutSweep;
   bool reserveConfirmed = false;
   bool failReserveImport = false;
   Sats? importedReserve;
@@ -179,6 +186,9 @@ final class FakeOpener implements ArkNativeOpener {
       }
       if (offboardSession) {
         return FakeOffboardSession(this, config, stages);
+      }
+      if (expiryPayouts) {
+        return FakeExpiryPayoutSession(this, config, stages);
       }
       return liveBoardTipHash == null
           ? FakeSession(this, config, stages)
@@ -517,6 +527,23 @@ final class FakeLiveBoardSession extends FakeSession
 final class FakeOffboardSession extends FakeSession
     implements ArkNativeOffboardSession {
   FakeOffboardSession(super.owner, super.config, super.stages);
+}
+
+final class FakeExpiryPayoutSession extends FakeSession
+    implements ArkNativeExpiryPayoutSession {
+  FakeExpiryPayoutSession(super.owner, super.config, super.stages);
+
+  @override
+  Future<bool> hasPaidExpiryPayout() async => owner.paidPayout;
+
+  @override
+  Future<String?> expiryPayoutAddress() async => owner.payoutAddress;
+
+  @override
+  Future<ArkExpiryPayoutSweep?> prepareExpiryPayoutSweep(
+    List<String> outpoints,
+    String destination,
+  ) async => owner.payoutSweep?.call(outpoints, destination);
 }
 
 final class FakeVerifier implements ArkTransactionVerifierPort {

@@ -37,6 +37,13 @@ abstract interface class ArkRepository {
   Future<Result<List<ArkOperation>, ArkFailure>> claimAuthorized(
     ArkAccountId account,
   );
+
+  /// Sends on the expiry payouts paid to the account's own reserve, to the address [destination] gives when one is found. The txid sent on this pass, or null.
+  @useResult
+  Future<Result<String?, ArkFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  });
   @useResult
   Future<Result<ArkReceiveDestination, ArkFailure>> receive(
     ArkAccountId account,

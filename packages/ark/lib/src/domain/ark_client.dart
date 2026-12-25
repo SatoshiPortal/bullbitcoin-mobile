@@ -42,6 +42,13 @@ abstract interface class ArkClient {
   Future<Result<List<ArkOperation>, ArkWalletFailure>> claimAuthorized(
     ArkAccountId account,
   );
+
+  /// Sends on the expiry payouts the server paid to this account's own reserve, in one transaction, to the address [destination] gives. [destination] is only asked once a payout is seen on-chain, and its address is kept while a sweep to it has not reached the chain. A payout the fee would consume, or one not yet as deep as the server's own "paid", stays for a later pass. Nothing else in the reserve is spent. Foreground only. Returns the txid of the sweep sent on this pass, or null.
+  @useResult
+  Future<Result<String?, ArkWalletFailure>> sweepExpiryPayouts(
+    ArkAccountId account, {
+    required Future<String?> Function() destination,
+  });
   @useResult
   Future<Result<ArkReceiveDestination, ArkWalletFailure>> receive(
     ArkAccountId account,
