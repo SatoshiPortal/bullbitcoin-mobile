@@ -213,7 +213,6 @@ class WalletHomeFrame extends StatelessWidget {
             onEdit: () =>
                 Navigator.pop(sheetContext, () => _customize(context)),
             onClose: () => Navigator.pop(sheetContext),
-            footer: null,
           );
         },
       ),

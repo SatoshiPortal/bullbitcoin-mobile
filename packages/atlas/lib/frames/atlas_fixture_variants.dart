@@ -647,11 +647,6 @@ abstract final class AtlasFixtureVariants {
       'silent-unconfigured': 'Silent Payments not set up',
       'silent-configured': 'Silent Payments set up',
     },
-    'exchange-account': {
-      'ready': 'Signed in',
-      'loading': 'Loading account',
-      'logout-failed': 'Sign-out failed',
-    },
     'exchange-auto-buy': {
       'intro': 'Introduction',
       'wallets': 'Default wallets',
@@ -738,6 +733,7 @@ abstract final class AtlasFixtureVariants {
       'unavailable': 'Unavailable',
     },
     'exchange-access': _exchangeSettings,
+    'exchange-account': _exchangeSettings,
     'tools-sp-header-validation': {
       'syncing': 'Syncing headers',
       'failed': 'Header verification failed',

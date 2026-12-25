@@ -1089,10 +1089,8 @@
   "exchangeSupportChatLoadOlder": "पिछले संदेश लोड करें",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "एक्सचेंज सुविधाएँ",
-  "exchangeAccessSettingsOnHint": "इसे बंद करने पर आप साइन आउट हो जाएँगे",
   "exchangeAccessSignIn": "साइन इन करें या खाता बनाएँ",
   "exchangeAccessDisableTitle": "एक्सचेंज बंद करें?",
-  "exchangeAccessDisableBody": "आप साइन आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।",
   "exchangeAccessDisableConfirm": "बंद करें",
   "exchangeTradingRetry": "फिर से प्रयास करें",
   "exchangeAccessUnreadable": "एक्सचेंज एक्सेस पढ़ा नहीं जा सका। फिर से प्रयास करें या इसे रीसेट करें।",
@@ -1285,9 +1283,11 @@
   "exchangeLogOutBody": "इस डिवाइस पर आप एक्सचेंज से लॉग आउट हो जाएँगे। मौजूदा ऑर्डर, AutoBuy और आवर्ती खरीद रद्द नहीं होंगी।",
   "buyAccelerateMessage": "आपका पेआउट अगले मुफ़्त बैच का इंतज़ार कर रहा है। इसे अभी भेजने के लिए नेटवर्क शुल्क दें।",
   "buyAccelerateTitle": "तेज़ करें",
-  "exchangeAccountTitle": "एक्सचेंज खाता",
   "exchangeDefaultWalletAdd": "जोड़ें",
   "exchangeDefaultWalletNotSet": "सेट नहीं",
   "exchangeKycRetry": "पुनः प्रयास करें",
-  "exchangeLandingCreateAccount": "खाता बनाएँ"
+  "exchangeLandingCreateAccount": "खाता बनाएँ",
+  "exchangeShowOnWalletHome": "वॉलेट की होम स्क्रीन पर एक्सचेंज दिखाएँ",
+  "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।",
+  "exchangeDashboardAccountTooltip": "एक्सचेंज खाता"
 }

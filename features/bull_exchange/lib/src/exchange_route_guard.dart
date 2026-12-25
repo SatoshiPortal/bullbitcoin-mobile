@@ -106,8 +106,8 @@ final class ExchangeGuardedPaths {
 /// reachable; every other exchange settings screen acts on the account.
 ExchangeRouteNeed exchangeSettingsRouteNeed(ExchangeSettingsRoute route) =>
     switch (route) {
-      ExchangeSettingsRoute.home => ExchangeRouteNeed.open,
-      ExchangeSettingsRoute.account ||
+      ExchangeSettingsRoute.home ||
+      ExchangeSettingsRoute.account => ExchangeRouteNeed.open,
       ExchangeSettingsRoute.security ||
       ExchangeSettingsRoute.referrals ||
       ExchangeSettingsRoute.accountInfo ||

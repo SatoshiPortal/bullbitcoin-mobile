@@ -38,7 +38,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Questo portafoglio sta usando una rete Bitcoin diversa. Passa da Mainnet a Testnet o viceversa, quindi riprova.",
   "buyAccelerateTitle": "Accelera",
   "buyAccelerateMessage": "Il tuo pagamento attende il prossimo lotto gratuito. Paga la commissione di rete per inviarlo ora.",
-  "exchangeAccountTitle": "Account dell'exchange",
   "exchangeDefaultWalletNotSet": "Non impostato",
   "exchangeDefaultWalletAdd": "Aggiungi",
   "importWalletRecoveryPhrase": "Frase di recupero",

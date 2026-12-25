@@ -25,6 +25,7 @@ Future<void> _settle() async {
 
 void main() {
   late Exchange exchange;
+  late _Access lifecycle;
   late _Preferences preferences;
   late StreamController<ExchangeAccess> access;
   late StreamController<bool> platform;
@@ -34,7 +35,7 @@ void main() {
           .thenAnswer((_) async => Ok(environment));
 
   setUp(() {
-    final lifecycle = _Access();
+    lifecycle = _Access();
     preferences = _Preferences();
     access = StreamController<ExchangeAccess>.broadcast();
     platform = StreamController<bool>.broadcast();
@@ -55,52 +56,51 @@ void main() {
     await platform.close();
   });
 
-  test('offers activation only while the exchange is off', () async {
+  test('entry follows enabled access independently of trading', () async {
     final values = <bool>[];
     final sub = exchange
-        .watchActivationOffer(
+        .watchWalletShortcutVisibility(
           platform: ExchangePlatform.ios,
           currentSuperuser: () => true,
           superuserChanges: platform.stream,
-          onlyWhileOff: true,
         )
         .listen(values.add);
     await _settle();
-    expect(values, [true]);
-    access.add(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
-    await _settle();
-    expect(values, [true, false]);
-    access.add(const ExchangeAccessDisabled());
-    await _settle();
-    expect(values, [true, false, true]);
-    await sub.cancel();
-  });
-
-  test('the entry stays reachable whatever the exchange access', () async {
-    final values = <bool>[];
-    final sub = exchange
-        .watchActivationOffer(
-          platform: ExchangePlatform.ios,
-          currentSuperuser: () => true,
-          superuserChanges: platform.stream,
-          onlyWhileOff: false,
-        )
-        .listen(values.add);
-    await _settle();
-    access.add(const ExchangeAccessSignedIn(_testSession));
-    await _settle();
-    expect(values, [true]);
+    expect(values, [false]);
+    for (final (state, visible) in <(ExchangeAccess, bool)>[
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (const ExchangeAccessSignedIn(_testSession), true),
+      (const ExchangeAccessExpiring(_testSession), true),
+      (
+        const ExchangeAccessCredentialUnreadable(ExchangeEnvironment.mainnet),
+        true,
+      ),
+      (const ExchangeAccessResolving(), false),
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (const ExchangeAccessUnreadable(), false),
+      (const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet), true),
+      (
+        const ExchangeAccessSignOutIncomplete(ExchangeCleanupTarget.signedOut),
+        false,
+      ),
+      (const ExchangeAccessDisabled(), false),
+    ]) {
+      access.add(state);
+      await _settle();
+      expect(values.last, visible, reason: '${state.runtimeType}');
+    }
     await sub.cancel();
   });
 
   test('follows the platform policy', () async {
+    when(() => lifecycle.current)
+        .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
     final values = <bool>[];
     final sub = exchange
-        .watchActivationOffer(
+        .watchWalletShortcutVisibility(
           platform: ExchangePlatform.ios,
           currentSuperuser: () => false,
           superuserChanges: platform.stream,
-          onlyWhileOff: true,
         )
         .listen(values.add);
     await _settle();
@@ -114,15 +114,16 @@ void main() {
     await sub.cancel();
   });
 
-  test('a network without exchange offers nothing', () async {
+  test('a network without exchange hides the shortcut', () async {
+    when(() => lifecycle.current)
+        .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
     stubEnvironment(Environment.regtest);
     final values = <bool>[];
     final sub = exchange
-        .watchActivationOffer(
+        .watchWalletShortcutVisibility(
           platform: ExchangePlatform.ios,
           currentSuperuser: () => true,
           superuserChanges: platform.stream,
-          onlyWhileOff: false,
         )
         .listen(values.add);
     await _settle();
@@ -131,23 +132,25 @@ void main() {
   });
 
   test(
-    'reads the current superuser only when the offer is listened to',
+    'reads the current superuser only when visibility is listened to',
     () async {
       var isSuperuser = false;
       var reads = 0;
-      final offers = exchange.watchActivationOffer(
+      when(
+        () => lifecycle.current,
+      ).thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
+      final visibility = exchange.watchWalletShortcutVisibility(
         platform: ExchangePlatform.ios,
         currentSuperuser: () {
           reads++;
           return isSuperuser;
         },
         superuserChanges: platform.stream,
-        onlyWhileOff: true,
       );
       expect(reads, 0);
       isSuperuser = true;
       final values = <bool>[];
-      final subscription = offers.listen(values.add);
+      final subscription = visibility.listen(values.add);
       await _settle();
       expect(reads, 1);
       expect(values, [true]);
@@ -189,11 +192,10 @@ void main() {
                 platform: ExchangePlatform.other,
                 superuserChanges: superuser.stream,
               )
-            : exchange.watchActivationOffer(
+            : exchange.watchWalletShortcutVisibility(
                 platform: ExchangePlatform.other,
                 currentSuperuser: () => false,
                 superuserChanges: superuser.stream,
-                onlyWhileOff: false,
               );
         final values = <bool>[];
         final subscription = visibility.listen(values.add);
@@ -265,11 +267,10 @@ void main() {
         )
         .listen(trading.add);
     final entrySubscription = exchange
-        .watchActivationOffer(
+        .watchWalletShortcutVisibility(
           platform: ExchangePlatform.other,
           currentSuperuser: () => false,
           superuserChanges: superuser.stream,
-          onlyWhileOff: false,
         )
         .listen(entry.add);
     await _settle();

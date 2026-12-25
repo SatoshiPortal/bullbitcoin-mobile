@@ -3,7 +3,6 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/testing.dart';
-import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullInlineTextButton, bullUiLocalizationsDelegate;
@@ -11,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 
 class _MockTransferBloc extends Mock implements TransferBloc {}
 

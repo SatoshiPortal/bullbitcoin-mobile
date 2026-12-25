@@ -49,7 +49,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Tato peněženka právě používá jinou síť Bitcoin. Přepněte mezi Mainnetem a Testnetem a zkuste to znovu.",
   "buyAccelerateTitle": "Zrychlit",
   "buyAccelerateMessage": "Tvoje výplata čeká na další bezplatnou dávku. Zaplať síťový poplatek a odešli ji hned.",
-  "exchangeAccountTitle": "Účet na burze",
   "exchangeDefaultWalletNotSet": "Nenastaveno",
   "exchangeDefaultWalletAdd": "Přidat",
   "importWalletRecoveryPhrase": "Fráze pro obnovení",

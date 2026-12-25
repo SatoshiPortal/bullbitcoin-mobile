@@ -45,7 +45,6 @@
   "importWatchOnlyErrorNetworkMismatch": "이 지갑은 현재 다른 Bitcoin 네트워크를 사용하고 있습니다. Mainnet과 Testnet 사이를 전환한 후 다시 시도하세요.",
   "buyAccelerateTitle": "가속",
   "buyAccelerateMessage": "지급이 다음 무료 배치를 기다리고 있습니다. 지금 보내려면 네트워크 수수료를 내세요.",
-  "exchangeAccountTitle": "거래소 계정",
   "exchangeDefaultWalletNotSet": "설정 안 됨",
   "exchangeDefaultWalletAdd": "추가",
   "importWalletRecoveryPhrase": "복구 문구",

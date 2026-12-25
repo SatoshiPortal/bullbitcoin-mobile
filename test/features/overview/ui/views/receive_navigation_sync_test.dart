@@ -55,7 +55,6 @@ void main() {
       isIOS: false,
       exchangeVisible: () => Stream.value(false),
       exchangeEntry: () => const Stream.empty(),
-      exchangeOffered: () => const Stream.empty(),
     );
     addTearDown(shortcuts.close);
     locator.pushNewScope();
@@ -69,10 +68,8 @@ void main() {
             OverviewRouter.walletHomeRoute(
               arkHost: null,
               shortcuts: () => shortcuts.shortcuts,
-              exchangePrompt: () => shortcuts.exchangePrompt,
               onShortcut: (_, _) {},
               onCustomizeShortcuts: (_) {},
-              onActivateExchange: (_) {},
               watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
               networkWalletProvisioning: () =>

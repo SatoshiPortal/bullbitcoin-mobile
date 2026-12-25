@@ -61,7 +61,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Bu cüzdan şu anda farklı bir Bitcoin ağı kullanıyor. Mainnet ile Testnet arasında geçiş yapıp tekrar deneyin.",
   "buyAccelerateTitle": "Hızlandır",
   "buyAccelerateMessage": "Ödemen bir sonraki ücretsiz partiyi bekliyor. Şimdi gönderilmesi için ağ ücretini öde.",
-  "exchangeAccountTitle": "Borsa hesabı",
   "exchangeDefaultWalletNotSet": "Ayarlanmadı",
   "exchangeDefaultWalletAdd": "Ekle",
   "importWalletRecoveryPhrase": "Kurtarma ifadesi",

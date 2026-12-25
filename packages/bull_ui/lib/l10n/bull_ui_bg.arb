@@ -58,7 +58,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Този портфейл в момента използва друга Bitcoin мрежа. Превключете между Mainnet и Testnet и опитайте отново.",
   "buyAccelerateTitle": "Ускоряване",
   "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
-  "exchangeAccountTitle": "Профил в борсата",
   "exchangeDefaultWalletNotSet": "Не е зададен",
   "exchangeDefaultWalletAdd": "Добави",
   "importWalletRecoveryPhrase": "Фраза за възстановяване",

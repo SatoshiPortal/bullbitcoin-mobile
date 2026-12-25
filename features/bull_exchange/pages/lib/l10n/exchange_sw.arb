@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "Pakia ujumbe wa awali",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Vipengele vya exchange",
-  "exchangeAccessSettingsOnHint": "Ukizima kipengele hiki, utaondolewa kwenye akaunti yako",
   "exchangeAccessSignIn": "Ingia au unda akaunti",
   "exchangeAccessDisableTitle": "Ungependa kuzima soko?",
-  "exchangeAccessDisableBody": "Utaondolewa kwenye akaunti yako. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa.",
   "exchangeAccessDisableConfirm": "Zima",
   "exchangeTradingRetry": "Jaribu tena",
   "exchangeAccessUnreadable": "Ufikiaji wa exchange haukuweza kusomwa. Jaribu tena au uuweke upya.",
@@ -899,9 +897,11 @@
   "exchangeLogOutBody": "Utatoka kwenye exchange kwenye kifaa hiki. Maagizo yaliyopo, AutoBuy na ununuzi wa mara kwa mara havitaghairiwa.",
   "buyAccelerateMessage": "Malipo yako yanasubiri kundi lijalo la bure. Lipa ada ya mtandao ili yatumwe sasa.",
   "buyAccelerateTitle": "Harakisha",
-  "exchangeAccountTitle": "Akaunti ya exchange",
   "exchangeDefaultWalletAdd": "Ongeza",
   "exchangeDefaultWalletNotSet": "Haijawekwa",
   "exchangeKycRetry": "Jaribu Tena",
-  "exchangeLandingCreateAccount": "Fungua akaunti"
+  "exchangeLandingCreateAccount": "Fungua akaunti",
+  "exchangeShowOnWalletHome": "Onyesha soko la kubadilishana kwenye skrini kuu ya pochi",
+  "exchangeAccessResetBody": "Kuweka upya huzima soko la kubadilishana na kufuta taarifa za kuingia kwenye kifaa hiki.",
+  "exchangeDashboardAccountTooltip": "Akaunti ya exchange"
 }

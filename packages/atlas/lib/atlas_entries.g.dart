@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '0a0cf5631cd73747fdff70c929e969531ddb3cf33542fad77f57bc59683a7553';
+    '8b8bd5afaf33bfda866a1b9f82293cd5bc6c7376354c209ed2f7252de5b76046';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1192,7 +1192,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
   AtlasEntry(
     id: 'exchange-account',
     flow: 'exchange',
-    title: 'Exchange account',
+    title: 'Exchange settings from dashboard',
     kind: 'route',
     name: 'account',
     path: '/settings/exchange-account',

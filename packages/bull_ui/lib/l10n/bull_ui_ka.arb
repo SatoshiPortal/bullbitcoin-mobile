@@ -21,7 +21,6 @@
   "importWatchOnlyErrorNetworkMismatch": "ეს საფულე ამჟამად Bitcoin-ის სხვა ქსელს იყენებს. გადართეთ Mainnet-სა და Testnet-ს შორის და ხელახლა სცადეთ.",
   "buyAccelerateTitle": "დაჩქარება",
   "buyAccelerateMessage": "შენი გადახდა ელოდება შემდეგ უფასო პაკეტს. გადაიხადე ქსელის საკომისიო, რომ ახლავე გაიგზავნოს.",
-  "exchangeAccountTitle": "ბირჟის ანგარიში",
   "exchangeDefaultWalletNotSet": "არ არის მითითებული",
   "exchangeDefaultWalletAdd": "დამატება",
   "importWalletRecoveryPhrase": "აღდგენის ფრაზა",

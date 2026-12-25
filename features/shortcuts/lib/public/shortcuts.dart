@@ -1,5 +1,4 @@
 export 'shortcuts_composition.dart';
-export '../src/presentation/exchange_prompt_cubit.dart';
 export '../src/presentation/shortcuts_cubit.dart';
 export '../src/domain/shortcuts_repository.dart' show ShortcutsStorage;
 export '../src/domain/shortcut.dart';

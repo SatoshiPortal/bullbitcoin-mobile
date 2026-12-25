@@ -703,10 +703,8 @@
   "exchangeSupportChatLoadOlder": "Բեռնել ավելի վաղ հաղորդագրությունները",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Բորսայի գործառույթներ",
-  "exchangeAccessSettingsOnHint": "Անջատելու դեպքում դուրս կգաք հաշվից",
   "exchangeAccessSignIn": "Մուտք գործել կամ ստեղծել հաշիվ",
   "exchangeAccessDisableTitle": "Անջատե՞լ բորսան։",
-  "exchangeAccessDisableBody": "Դուք դուրս կգաք հաշվից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։",
   "exchangeAccessDisableConfirm": "Անջատել",
   "exchangeTradingRetry": "Կրկին փորձել",
   "exchangeAccessUnreadable": "Չհաջողվեց կարդալ բորսայի հասանելիությունը։ Կրկին փորձեք կամ վերակայեք այն։",
@@ -899,9 +897,11 @@
   "exchangeLogOutBody": "Այս սարքում դուք դուրս կգաք բորսայից։ Առկա պատվերները, AutoBuy-ը և կրկնվող գնումները չեն չեղարկվի։",
   "buyAccelerateMessage": "Քո վճարումը սպասում է հաջորդ անվճար խմբաքանակին։ Վճարիր ցանցի վճարը՝ այն հիմա ուղարկելու համար։",
   "buyAccelerateTitle": "Արագացնել",
-  "exchangeAccountTitle": "Բորսայի հաշիվ",
   "exchangeDefaultWalletAdd": "Ավելացնել",
   "exchangeDefaultWalletNotSet": "Սահմանված չէ",
   "exchangeKycRetry": "Կրկին փորձել",
-  "exchangeLandingCreateAccount": "Ստեղծել հաշիվ"
+  "exchangeLandingCreateAccount": "Ստեղծել հաշիվ",
+  "exchangeShowOnWalletHome": "Ցույց տալ բորսան դրամապանակի գլխավոր էկրանին",
+  "exchangeAccessResetBody": "Վերակայումը կանջատի բորսան և կմաքրի այս սարքի մուտքի տվյալները։",
+  "exchangeDashboardAccountTooltip": "Բորսայի հաշիվ"
 }

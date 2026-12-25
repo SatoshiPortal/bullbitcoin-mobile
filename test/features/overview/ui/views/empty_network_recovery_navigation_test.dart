@@ -80,7 +80,6 @@ void main() {
         isIOS: false,
         exchangeVisible: () => Stream.value(false),
         exchangeEntry: () => const Stream.empty(),
-        exchangeOffered: () => const Stream.empty(),
       );
       addTearDown(shortcuts.close);
       locator.pushNewScope();
@@ -98,8 +97,6 @@ void main() {
                 onShortcut: (_, _) {},
                 onCustomizeShortcuts: (_) {},
                 watchUnreadSupportMessages: (_) => 0,
-                exchangePrompt: () => shortcuts.exchangePrompt,
-                onActivateExchange: (_) {},
                 announcements: () => const SizedBox.shrink(),
                 networkWalletProvisioning: provisioning,
               ),

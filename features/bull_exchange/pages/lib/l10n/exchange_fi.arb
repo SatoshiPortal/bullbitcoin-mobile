@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Lataa aiemmat viestit",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Pörssitoiminnot",
-  "exchangeAccessSettingsOnHint": "Kun poistat tämän käytöstä, sinut kirjataan ulos",
   "exchangeAccessSignIn": "Kirjaudu tai luo tili",
   "exchangeAccessDisableTitle": "Poistetaanko pörssi käytöstä?",
-  "exchangeAccessDisableBody": "Sinut kirjataan ulos. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta.",
   "exchangeAccessDisableConfirm": "Poista käytöstä",
   "exchangeTradingRetry": "Yritä uudelleen",
   "exchangeAccessUnreadable": "Pörssin käyttöoikeutta ei voitu lukea. Yritä uudelleen tai nollaa se.",
@@ -909,9 +907,11 @@
   "exchangeLogOutBody": "Sinut kirjataan ulos pörssistä tällä laitteella. Olemassa olevia tilauksia, AutoBuyta ja toistuvia ostoja ei peruta.",
   "buyAccelerateMessage": "Maksusi odottaa seuraavaa ilmaista erää. Maksa verkkomaksu, niin se lähetetään heti.",
   "buyAccelerateTitle": "Nopeuta",
-  "exchangeAccountTitle": "Pörssitili",
   "exchangeDefaultWalletAdd": "Lisää",
   "exchangeDefaultWalletNotSet": "Ei asetettu",
   "exchangeKycRetry": "Yritä uudelleen",
-  "exchangeLandingCreateAccount": "Luo tili"
+  "exchangeLandingCreateAccount": "Luo tili",
+  "exchangeShowOnWalletHome": "Näytä pörssi lompakon etusivulla",
+  "exchangeAccessResetBody": "Nollaus poistaa pörssin käytöstä ja tyhjentää tämän laitteen kirjautumistiedot.",
+  "exchangeDashboardAccountTooltip": "Pörssitili"
 }

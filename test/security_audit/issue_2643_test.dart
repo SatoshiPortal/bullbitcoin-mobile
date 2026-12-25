@@ -3,24 +3,41 @@
 // transaction-related metadata retained by navigation breadcrumbs.
 // Regression test for the fix.
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:bb_mobile/localizations.dart' show AppLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Security audit #2643 error-reporting consent copy', () {
     test('copy precisely describes minimized metadata', () {
-      final localization = File(
-        'features/settings/pages/lib/l10n/settings_en.arb',
-      ).readAsStringSync();
-      expect(
-        localization,
-        contains('minimized error reports containing app version'),
-      );
-      expect(
-        localization,
-        contains('Wallet and transaction payloads are removed.'),
-      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        final file = File(
+          'features/settings/pages/lib/l10n/settings_$locale.arb',
+        );
+        final arb = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+        final copy = arb['errorReportingProgramDescriptionP2'];
+        expect(
+          copy,
+          isA<String>().having(
+            (text) => text.trim(),
+            'consent copy',
+            isNotEmpty,
+          ),
+          reason: file.path,
+        );
+        if (locale.toString() == 'en') {
+          expect(
+            copy,
+            contains('minimized error reports containing app version'),
+          );
+          expect(
+            copy,
+            contains('Wallet and transaction payloads are removed.'),
+          );
+        }
+      }
     });
   });
 }
