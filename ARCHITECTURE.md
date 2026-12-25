@@ -6,9 +6,9 @@ This document describes a **target we move toward, not a finished state.** The c
 
 > **New here? Read in this order:** **Feature-Based Architecture** → **How the codebase actually looks today** (the honest snapshot) → **Entry points & code tour** (find your way around the code) → **The architecture we tend toward** (the rules you apply daily). The rest is reference.
 >
-> **Repo doc map:** [README.md](README.md) = the product · **ARCHITECTURE.md** (this file) = the layer model & design rules · [AGENTS.md](AGENTS.md) = toolchain, commits, naming, the day-to-day contract · [WORKSPACE.md](WORKSPACE.md) = internal dependency graphs · [DEPENDENCIES.md](DEPENDENCIES.md) = direct external dependencies.
+> **Repo doc map:** [README.md](README.md) = the product · **ARCHITECTURE.md** (this file) = layer model, design rules & naming reference · [AGENTS.md](AGENTS.md) = toolchain, commits, conventions, the day-to-day contract · [WORKSPACE.md](WORKSPACE.md) = internal dependency graphs · [DEPENDENCIES.md](DEPENDENCIES.md) = direct external dependencies.
 
-**Contents:** Feature-Based Architecture · How the codebase actually looks today · Entry points & code tour · The architecture we tend toward (logic homes · use-cases · repositories · datasources · entity/model · vertical slice · errors · capability API · convergence) · Layer glossary · Feature & package templates (incl. *Adding a feature* checklist) · Monorepo Migration · Rules for AI.
+**Contents:** Feature-Based Architecture · How the codebase actually looks today · Entry points & code tour · The architecture we tend toward (logic homes · use-cases · repositories · datasources · entity/model · vertical slice · errors · capability API · convergence) · Layer glossary · Naming reference · Feature & package templates (incl. *Adding a feature* checklist) · Monorepo Migration · Rules for AI.
 
 ## 📦 Feature-Based Architecture
 
@@ -219,6 +219,71 @@ Reach for a `Port` only when no entity is being owned and an inversion boundary 
 - `views/` & `widgets/` — routed `*View` widgets and feature-local widgets, either flat in `lib/src/` or in the member's canonical subfolders (AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
 - `lib/<member>.dart` — the member's consumer entry library. Capability implementations live under `lib/src/` and can use an internal `public/` directory.
 - `watchers/` — optional event listeners that drive use-cases (never repositories directly).
+
+## Naming reference
+
+These conventions reflect the dominant names already in the codebase. Keep legacy outliers out of new code, and do not rename them in unrelated PRs.
+
+**Folders** (inside a feature):
+
+| Folder | Convention | Notes |
+|---|---|---|
+| `domain/entities/` | plural | rich models + value objects |
+| `domain/ports/` | plural | non-repository `abstract interface class <Name>Port` contracts; flat under `domain/` is also fine |
+| `domain/repositories/` | plural, when earned | optional `abstract interface class <Noun>Repository` contracts (rule #6) |
+| `domain/usecases/` | plural, no underscore | the canonical use-case home (~80% already here) |
+| `data/datasources/` | plural, no underscore | not `data_sources/`; one external system each |
+| `data/models/` | plural | wire/persistence model — **1 per entity, always separate from the entity** |
+| `data/mappers/` | plural | model ↔ entity; use a named file for a nontrivial mapper |
+| `data/` (repository) | — | concrete `<noun>_repository.dart` (default), or `<noun>_repository_impl.dart` when implementing a `domain/repositories/` contract |
+| `presentation/` | — | bloc/cubit + state + event |
+| `views/` | plural | routed `*View` widgets; flat under `lib/src/` is also fine |
+| `widgets/` | plural | feature-local widgets; flat under `lib/src/` is also fine |
+| `lib/src/` (root) | — | routers (`*_router.dart` / `*_routes.dart`), flow shells, locator, and flat views/widgets |
+| `public/` | — | optional internal home for the capability implementation |
+| `watchers/` | plural, optional | drives use-cases, never repositories |
+
+> Deprecated — converge away (see [Convergence](#convergence)): `application/`, `adapters/`, `interface_adapters/`, `frameworks/`, `ui/`, `ui/screens/`, `ui/pages/`.
+
+**Files** — `snake_case`, singular suffix:
+
+| Kind | Pattern | Example |
+|---|---|---|
+| Use case | `<verb>_<noun>_usecase.dart` | `broadcast_imported_bitcoin_usecase.dart` |
+| Repository (default concrete) | `<noun>_repository.dart` **or** `<tech>_<noun>_repository.dart`, in `data/` | `pricer_repository.dart` |
+| Repository interface (when earned) | `<noun>_repository.dart` in `domain/repositories/` | `attachment_picker_repository.dart` |
+| Repository impl (when implementing interface) | `<noun>_repository_impl.dart` **or** `<tech>_<noun>_repository.dart`, in `data/` | `attachment_picker_repository_impl.dart`, `drift_electrum_server_repository.dart` |
+| Datasource | `<noun>_datasource.dart` **or** `<tech>_<noun>_datasource.dart`, in `data/datasources/` | `electrum_remote_datasource.dart`, `btc_map_api_datasource.dart` |
+| Entity / value object | `<noun>.dart` | `wallet_utxo.dart`, `auto_swap.dart` |
+| Model (wire/persistence) | `<noun>_model.dart` in `data/models/` | `electrum_server_model.dart` |
+| Mapper | `<noun>_mapper.dart` in `data/mappers/` | `wallet_utxo_mapper.dart` |
+| Bloc | `<feature>_bloc.dart` | `app_unlock_bloc.dart` |
+| Cubit | `<feature>_cubit.dart` | `settings_cubit.dart` |
+| State | `<feature>_state.dart` | `send_state.dart` |
+| Event | `<feature>_event.dart` | `app_unlock_event.dart` |
+| Capability API | `lib/<member>.dart` (consumer entry library) | `labels.dart` |
+| Locator | `<feature>_locator.dart` | `pin_code_locator.dart` |
+| Router / routes | `<feature>_router.dart` **or** `<noun>_routes.dart` in `lib/src/` | `coins_router.dart`, `bitbox_routes.dart` |
+| View (routed feature UI) | `<noun>_view.dart` in `views/` or directly in `lib/src/` (rule #14) | `coins_route_view.dart` |
+| Page (pure `<owner>_pages` screen) | `<noun>_page.dart` in `features/<dir>/pages/lib/src/` | `coins_page.dart` |
+| Failure (family) | `<feature>_failure.dart` (domain) + `<feature>_failure_l10n.dart` (presentation) | per rule #11 |
+
+**Classes** — `PascalCase`, matching local quirks:
+
+- **Use cases**: `<Verb><Noun>Usecase` — **lowercase 'case'**, never `UseCase`. Codebase-wide convention (`LoadSettingsUsecase`). Single public entry method **`execute(...)`** (never `call`).
+- **Datasources**: `<Name>Datasource` — **lowercase 's'**, never `DataSource`. Codebase-wide (`BoltzDatasource`).
+- **Repositories**: use a concrete `final class <Name>Repository` (in `data/`) by default, and when an abstract contract is earned per AGENTS.md rule #6, declare `abstract interface class <Name>Repository` in `domain/repositories/` and name the implementation `<Name>RepositoryImpl` or `<Tech><Name>Repository` in `data/`. Pick the technology prefix when the backing tech is meaningful; use `Impl` when the technology label would be awkward.
+- **Entities & value objects**: bare noun, **no `Entity` suffix** (`Wallet`, `WalletUtxo`, `TransactionOutput`). Legacy outlier `LedgerDeviceEntity` — don't replicate.
+- **Models (wire/persistence)**: `<Noun>Model` (`SwapModel`) — in `data/models/`, freezed; serialization only, never crosses the repository boundary (rule #6).
+- **Mappers**: `<Noun>Mapper` (`WalletUtxoMapper`) — in `data/mappers/`; translates model ↔ entity.
+- **Non-repository domain interfaces**: `<Name>Port` (`WalletConnectionPort`, `ElectrumTorSessionPort`) — a capability abstraction that is not a repository; lives in `domain/` or `domain/ports/` (rule #14). Repository interfaces use `<Name>Repository`, never `Port`. (The `Port` *suffix* stays for these; only the hexagonal *folders* `application/`/`adapters/`/`frameworks/` are deprecated.)
+- **Bloc/Cubit**: `<Feature>Bloc` / `<Feature>Cubit` (`AppUnlockBloc`, `SettingsCubit`).
+- **State / Event**: `<Feature>State` / `<Feature>Event`, sealed with freezed when there are multiple cases.
+- **Capability API**: `<Member>` (`Labels`). Use `<Member>Feature` for feature mounting (`SignersFeature`).
+- **Watcher** (when introduced): `<Subject>Watcher`.
+- **Failure**: one sealed `<Feature>Failure` family per feature in `domain/<feature>_failure.dart` (base `Failure`); never `<Feature>Error` — `Error` is reserved for `dart:core` bugs. Translation extension `<Feature>FailureL10n` in `presentation/`. See rule #11.
+- **View (feature UI)**: `<Noun>View` in `features/<feature>/lib/src/` or its `views/` folder (rule #14) — the routed widget observing the bloc/cubit (the MVVM ViewModel); it handles navigation and `PopScope`, maps already classified feature failures to presentation states, and feeds typed data, callbacks and sealed or platform-specific slots to a `*Page`. Generic components and feature-local UI still receive localized labels from their caller.
+- **Page (`<owner>_pages`)**: `<Noun>Page` in `features/<dir>/pages/lib/src/` — a pure visual screen shared by the app and the dev atlas. It takes resolved data and callbacks; the feature's `*View` supplies sealed or native content as `Widget` slots. It holds no business state; ephemeral widget state such as focus, scroll and reveal toggles remains allowed. Embedded sub-components keep their role suffix (`*Card`, `*Sheet`, `*Dialog`, `*Section`, `*Rows`, `*Editor`, `*Content`). Flutter's SDK also defines `Page<T>` and `View`; the naming rule applies to compound suffixes.
 
 ## 🧩 Feature & package templates
 
@@ -529,6 +594,8 @@ See [AGENTS.md](AGENTS.md) — architecture enforcement, theme-only colors, refu
 Settings mounts the All Seed View route. Access supplies reauthentication, Secrets the active catalog, guarded seed deletion and sealed wallet phrase rendering, and Swaps the sealed swap phrase widget. Screen protection must succeed before the viewer builds, and neither renderer exposes words through accessibility semantics.
 
 ## Legacy owner-scoped keychain capabilities
+
+See [Secrets' legacy owner keychains](packages/secrets/README.md#legacy-owner-keychains) for current runtime handles and migration-only PIN and Exchange access, and [Boltz swaps](packages/swaps/README.md#boltz-swaps) for network-scoped storage and adoption checks.
 
 `packages/secrets` owns the legacy OS keychain through closed access, exchange, Silent Payments and swap capabilities. Access compares the PIN internally; no stored PIN leaves the package. Consumers select a capability rather than a key or arbitrary prefix. The generic `lib/core/storage` secure key-value datasource and its custody exception are removed. Existing keys and Android/iOS plugin options are preserved, with no data migration. Silent Payments configuration remains in its existing keychain entries even though it is not secret.
 
