@@ -1,10 +1,9 @@
-import 'package:send/generated/l10n/send_localizations.dart'
-    show lookupSendLocalizations;
+import 'package:send_pages/send_pages.dart';
 
 import 'testing/send_test_localizations.dart';
 
-import 'package:send/setup.dart' show SendLocalizations;
-import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Sats;
 
 import 'testing/send_source_fixture.dart';
 
@@ -17,7 +16,6 @@ import 'dart:ui' show SemanticsAction, Tristate;
 
 // The legacy screen already has a public shell import target.
 import 'package:send/src/payment/views/send_view.dart';
-import 'package:bull_ui/pages.dart' show PaymentReviewPage, SendPaymentPage;
 import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -28,12 +26,10 @@ import 'package:silent/silent.dart'
     show SpPayment, SpPaymentDirection, SpPaymentStatus;
 import 'package:signers/signers.dart' show SignerDevice;
 import 'package:send/src/payment/domain/send_amount_conversion.dart';
-import 'package:primitives/primitives.dart' show Sats;
 import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
-import 'package:send/generated/l10n/send_localizations_en.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
@@ -42,7 +38,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:transactions/routes.dart';
 import 'package:transactions/transactions.dart'
     show WalletTransaction, WalletTransactionDirection, WalletTransactionStatus;
@@ -226,6 +221,7 @@ void main() {
           ),
           localizationsDelegates: [
             ?localizationOverride,
+            SendLocalizations.delegate,
             ...bullUiLocalizationsDelegates,
             ...sendTestLocalizationsDelegates,
           ],
@@ -260,6 +256,43 @@ void main() {
       recipientAmountsSat: [],
     );
   }
+
+  testWidgets(
+    'plain Bitcoin uses the dust issue and blocks Next until edited',
+    (tester) async {
+      SendState draft(String amount) => state().copyWith(
+        amount: amount,
+        confirmedAmountSat: null,
+        recipientDrafts: [
+          (
+            id: 0,
+            address: 'bc1qfixture',
+            amount: amount,
+            receivesRemainder: false,
+            isValid: true,
+          ),
+        ],
+      );
+      final updates = StreamController<SendState>.broadcast();
+      addTearDown(updates.close);
+      await pump(
+        tester,
+        draft('100').copyWith(failure: const SendAmountBelowDustFailure()),
+        updates: updates.stream,
+      );
+      final next = find.widgetWithText(BullButton, 'NEXT');
+      final message = find.text(
+        'Amount is below the minimum allowed for this transaction.',
+      );
+      expect(find.byType(SendPaymentPage), findsOneWidget);
+      expect(message, findsOneWidget);
+      expect(tester.widget<BullButton>(next).disabled, isTrue);
+      updates.add(draft('546'));
+      await tester.pumpAndSettle();
+      expect(message, findsNothing);
+      expect(tester.widget<BullButton>(next).disabled, isFalse);
+    },
+  );
 
   testWidgets(
     'direct Liquid uses the new amount page and existing MAX action',

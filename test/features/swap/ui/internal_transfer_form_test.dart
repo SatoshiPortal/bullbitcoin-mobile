@@ -5,6 +5,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/testing.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:bb_mobile/generated/novlang/novlang_app_localizations.dart';
+import 'package:bb_mobile/generated/novlang/novlang_swap_localizations.dart';
 import 'package:novlang/novlang.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -46,9 +47,10 @@ void main() {
           theme: AppTheme.themeData(theme),
           locale: const Locale('en'),
           // Match the supplied boards through the application's real Apple policy.
-          localizationsDelegates: novlangLocalizationsDelegates(
-            NovlangPolicy.apple,
-          ),
+          localizationsDelegates: [
+            const NovlangSwapLocalizationsDelegate(NovlangPolicy.apple),
+            ...novlangLocalizationsDelegates(NovlangPolicy.apple),
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: InternalTransferForm(
             wallets: [

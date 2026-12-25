@@ -2,20 +2,10 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/funding/presentation/fund_flow.dart';
 import 'package:bull_exchange/src/funding/presentation/fund_flow_l10n.dart';
 import 'package:bull_exchange/src/funding/presentation/funding_rail_copy.dart';
-import 'package:bull_exchange/src/funding/widgets/fund_exchange_jurisdiction_dropdown.dart';
-import 'package:bull_exchange/src/funding/widgets/fund_exchange_restricted_card.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
     show ExchangeAmountProblem;
-import 'package:bull_exchange/src/widgets/flow_option.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show
-        BullButton,
-        BullFadingLinearProgress,
-        BullListGroup,
-        BullPageShell,
-        BullSectionHeader,
-        BullSpacing,
-        Gap;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeFundMethodsPage;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/funding.dart';
 import 'package:exchange/steps.dart';
@@ -64,83 +54,65 @@ class FundMethodsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final view = this.view;
-    final busy = switch (view) {
-      FundMethodsLoading(problem: null) => true,
-      FundMethodsPicking(:final busy) => busy,
-      FundMethodsLoading() || FundMethodsRestricted() => false,
+    final loc = context.loc;
+    final problem = switch (view) {
+      FundMethodsLoading(:final problem) ||
+      FundMethodsPicking(:final problem) => problem,
+      FundMethodsRestricted() => null,
     };
-    return BullPageShell(
-      title: context.loc.exchangeDepositTitle,
+    final picking = view is FundMethodsPicking ? view : null;
+    return ExchangeFundMethodsPage<Jurisdiction>(
       onBack: () => onEvent(const FundBackPressed()),
-      progress: BullFadingLinearProgress(trigger: busy),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: switch (view) {
-          FundMethodsLoading(problem: null) => const <Widget>[],
-          FundMethodsLoading(:final problem?) => [
-            ExchangeAmountProblem(
+      busy:
+          view is FundMethodsLoading && problem == null ||
+          (picking?.busy ?? false),
+      restricted: view is FundMethodsRestricted,
+      picking: picking != null,
+      jurisdiction: picking?.jurisdiction,
+      jurisdictions: [
+        for (final country in Jurisdiction.values)
+          (
+            value: country,
+            label: switch (country) {
+              Jurisdiction.canada => loc.fundExchangeJurisdictionCanada,
+              Jurisdiction.europe => loc.fundExchangeJurisdictionEurope,
+              Jurisdiction.mexico => loc.fundExchangeJurisdictionMexico,
+              Jurisdiction.costaRica => loc.fundExchangeJurisdictionCostaRica,
+              Jurisdiction.argentina => loc.fundExchangeJurisdictionArgentina,
+              Jurisdiction.colombia => loc.fundExchangeJurisdictionColombia,
+            },
+          ),
+      ],
+      onJurisdiction: (jurisdiction) =>
+          onEvent(FundJurisdictionPicked(jurisdiction)),
+      methods: [
+        for (final rail in picking?.rails ?? const <FundingRail>[])
+          _choice(context, rail),
+      ],
+      problem: problem == null
+          ? null
+          : ExchangeAmountProblem(
               fundReadProblemMessage(
                 context,
                 problem,
-                otherwise: context.loc.oopsSomethingWentWrong,
+                otherwise: picking == null
+                    ? loc.oopsSomethingWentWrong
+                    : loc.fundExchangeErrorFetchingBankCodes,
               ),
             ),
-            const Gap(BullSpacing.md),
-            BullButton.primary(
-              label: context.loc.retry,
-              uppercase: true,
-              onPressed: () => onEvent(const FundRetryPressed()),
-            ),
-          ],
-          FundMethodsRestricted() => const [FundExchangeRestrictedCard()],
-          FundMethodsPicking() => _picking(context, view),
-        },
-      ),
+      onRetry: () => onEvent(const FundRetryPressed()),
     );
   }
 
-  /// Prototype `ex-deposit`: where the bank is, then how to pay.
-  List<Widget> _picking(BuildContext context, FundMethodsPicking view) => [
-    FundExchangeJurisdictionDropdown(
-      value: view.jurisdiction,
-      onChanged: (jurisdiction) =>
-          onEvent(FundJurisdictionPicked(jurisdiction)),
-    ),
-    const Gap(BullSpacing.md),
-    if (view.rails.isNotEmpty) ...[
-      BullSectionHeader(title: context.loc.exchangeDepositHow),
-      BullListGroup(
-        children: [
-          for (final rail in view.rails)
-            Builder(
-              builder: (context) {
-                final tile = rail.tile(context);
-                return flowOption(
-                  context,
-                  title: tile.title,
-                  description: tile.subtitle,
-                  enabled: !view.busy,
-                  onTap: () => onEvent(FundRailPicked(rail)),
-                );
-              },
-            ),
-        ],
-      ),
-    ],
-    if (view.problem case final problem?) ...[
-      const Gap(BullSpacing.md),
-      ExchangeAmountProblem(
-        fundReadProblemMessage(
-          context,
-          problem,
-          otherwise: context.loc.fundExchangeErrorFetchingBankCodes,
-        ),
-      ),
-      const Gap(BullSpacing.xs),
-      BullButton.secondary(
-        label: context.loc.retry,
-        onPressed: () => onEvent(const FundRetryPressed()),
-      ),
-    ],
-  ];
+  ({String title, String subtitle, VoidCallback onTap}) _choice(
+    BuildContext context,
+    FundingRail rail,
+  ) {
+    final tile = rail.tile(context);
+    return (
+      title: tile.title,
+      subtitle: tile.subtitle,
+      onTap: () => onEvent(FundRailPicked(rail)),
+    );
+  }
 }

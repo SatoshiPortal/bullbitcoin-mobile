@@ -1,43 +1,50 @@
-import 'dart:async';
-
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_notice.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart'
-    show DateTimeRange, StateSetter, StatefulBuilder, showDateRangePicker;
+import 'package:logs_pages/logs_pages.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:settings_pages/settings_pages.dart' show showSettingsFeedback;
 
-class SettingsLogsFrame extends StatefulWidget {
+const _rows = [
+  ('2026-12-09T09:44:18Z', 'CONFIG', 'Preferences loaded'),
+  ('2026-12-09T09:43:02Z', 'WARNING', 'Tor connection unavailable'),
+  ('2026-12-09T09:42:14Z', 'FINE', 'Wallet sync completed'),
+];
+const _levels = ['FINE', 'CONFIG', 'WARNING'];
+
+abstract final class LogsFrameState {
+  static const labels = {'ready': 'Logs', 'empty': 'No logs'};
+
+  static bool accepts(String id) => RegExp(
+    r'^(ready|empty)\|(wrap|collapse)\|[01]{3}\|[01]{3}\|(all|matching|outside)$',
+  ).hasMatch(id);
+
+  static List<String> read(String id) => switch (id) {
+    'empty' => ['empty', 'collapse', '000', '111', 'all'],
+    _ when accepts(id) => id.split('|'),
+    _ => ['ready', 'collapse', '000', '111', 'all'],
+  };
+}
+
+class SettingsLogsFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SettingsLogsFrame({required this.entry, super.key});
 
-  @override
-  State<SettingsLogsFrame> createState() => _SettingsLogsFrameState();
-}
+  List<String> _projection(BuildContext context) =>
+      LogsFrameState.read(AtlasFixtureVariants.of(context, entry.id));
 
-class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
-  bool wrap = false;
-  final query = TextEditingController();
-  var _appliedQuery = '';
-  Timer? _queryTimer;
-  final severities = <String>{};
-  DateTimeRange? dates;
-  var rows = <(String, String, String)>[
-    ('2026-12-09T09:44:18Z', 'CONFIG', 'Preferences loaded'),
-    ('2026-12-09T09:43:02Z', 'WARNING', 'Tor connection unavailable'),
-    ('2026-12-09T09:42:14Z', 'FINE', 'Wallet sync completed'),
-  ];
-
-  @override
-  void dispose() {
-    _queryTimer?.cancel();
-    query.dispose();
-    super.dispose();
+  void _select(BuildContext context, int field, String next) {
+    final state = LogsFrameState.read(
+      AtlasFixtureVariants.latest(context, entry.id) ?? 'ready',
+    );
+    state[field] = next;
+    AtlasFixtureVariants.select(context, entry.id, state.join('|'));
   }
 
   Color _color(BuildContext context, String level) => switch (level) {
@@ -46,96 +53,81 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
     _ => context.bull.textMuted,
   };
 
-  bool _inDates(String time) {
-    final range = dates;
-    if (range == null) return true;
-    final stamp = DateTime.parse(time).toLocal();
-    final day = DateTime(stamp.year, stamp.month, stamp.day);
-    return !day.isBefore(range.start) && !day.isAfter(range.end);
-  }
-
-  String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
-
   String _display(String time, String level, String message) =>
       '$time | $level | $message';
 
-  Future<void> _filter(BuildContext context, StateSetter updatePage) async {
-    await showLogsSettingsSheet(
-      context,
-      StatefulBuilder(
-        builder: (context, updateFilter) {
-          final range = dates;
-          void update(VoidCallback change) {
-            updatePage(change);
-            updateFilter(() {});
-          }
-
-          return LogsFilterContent(
-            severities: [
-              for (final level in const ['FINE', 'CONFIG', 'WARNING'])
-                if (rows.any((row) => row.$2 == level))
-                  (
-                    id: level.toLowerCase(),
-                    label: level,
-                    selected: severities.contains(level),
-                    color: _color(context, level),
-                    onToggle: () => update(() {
-                      if (!severities.remove(level)) severities.add(level);
-                    }),
-                  ),
-            ],
-            dateLabel: range == null
-                ? 'Filter by Date'
-                : '${_formatDate(range.start)} - ${_formatDate(range.end)}',
-            onDate: () async {
-              final result = await showDateRangePicker(
-                context: context,
-                firstDate: DateTime(2020),
-                lastDate: DateTime.now(),
-                initialDateRange: range,
-              );
-              if (context.mounted && result != null) {
-                update(() => dates = result);
-              }
-            },
-            clearDateLabel: 'Clear filter',
-            onClearDate: range == null
-                ? null
-                : () => update(() => dates = null),
-            controller: query,
-            query: query.text,
-            onQuery: (value) {
-              _queryTimer?.cancel();
-              _queryTimer = Timer(logsSearchDebounceDuration, () {
-                if (context.mounted) updatePage(() => _appliedQuery = value);
-              });
-              updateFilter(() {});
-            },
-            searchHint: 'Search logs',
+  Future<void> _showFilter(BuildContext scope) => showLogsSettingsSheet(
+    scope,
+    AtlasFixtureVariants.following(scope, entry.id, (context, variant) {
+      final state = LogsFrameState.read(variant);
+      final levels = state[2];
+      final dates = state[4];
+      return DebouncedLogsFilterContent(
+        severities: [
+          if (state.first != 'empty')
+            for (final (index, level) in _levels.indexed)
+              (
+                id: level.toLowerCase(),
+                label: level,
+                color: _color(context, level),
+                selected: levels[index] == '1',
+                onToggle: () {
+                  final next = levels.split('');
+                  next[index] = levels[index] == '1' ? '0' : '1';
+                  _select(scope, 2, next.join());
+                },
+              ),
+        ],
+        onDate: () async {
+          final date = DateTime(2026, 12, 9);
+          final range = await showDateRangePicker(
+            context: context,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2027),
           );
+          if (scope.mounted && range != null) {
+            _select(
+              scope,
+              4,
+              !date.isBefore(range.start) && !date.isAfter(range.end)
+                  ? 'matching'
+                  : 'outside',
+            );
+          }
         },
-      ),
-    );
-    _queryTimer?.cancel();
-    if (context.mounted) updatePage(() => _appliedQuery = query.text);
-  }
-
-  Future<void> _delete(BuildContext context, StateSetter updatePage) =>
-      showLogsSettingsSheet(
-        context,
-        LogsDeleteContent(
-          title: 'Delete logs',
-          message: 'Are you sure you want to delete all logs? This action cannot be undone.',
-          deleteLabel: 'Delete',
-          cancelLabel: 'Cancel',
-          onDelete: () {
-            Navigator.pop(context);
-            updatePage(rows.clear);
-            showSettingsFeedback(context, message: 'Logs deleted');
-          },
-          onCancel: () => Navigator.pop(context),
-        ),
+        onClearDate: dates == 'all' ? null : () => _select(scope, 4, 'all'),
+        onQuery: (query) => Future<void>.microtask(() {
+          if (!scope.mounted) return;
+          final needle = query.trim().toLowerCase();
+          _select(
+            scope,
+            3,
+            [
+              for (final (time, level, message) in _rows)
+                _display(time, level, message).toLowerCase().contains(needle)
+                    ? '1'
+                    : '0',
+            ].join(),
+          );
+        }),
       );
+    }),
+  );
+
+  Future<void> _delete(BuildContext context) => showLogsSettingsSheet(
+    context,
+    LogsDeleteContent(
+      onDelete: () {
+        Navigator.pop(context);
+        _select(context, 0, 'empty');
+        showSettingsFeedback(
+          context,
+          message: LogsLocalizations.of(context).logsDeletedMessage,
+        );
+      },
+      onCancel: () => Navigator.pop(context),
+    ),
+  );
 
   Future<void> _share(BuildContext context) {
     void preview(String action) {
@@ -146,8 +138,6 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
     return showLogsSettingsSheet(
       context,
       LogsShareContent(
-        shareLabel: 'Share',
-        exportLabel: 'Export',
         onShare: () => preview('Sharing'),
         onExport: () => preview('Export'),
       ),
@@ -157,66 +147,64 @@ class _SettingsLogsFrameState extends State<SettingsLogsFrame> {
   Future<void> _copy(BuildContext context, String row) async {
     await Clipboard.setData(ClipboardData(text: row));
     if (context.mounted) {
-      showAtlasNotice(context, 'Copied to clipboard');
+      showSettingsFeedback(
+        context,
+        message: LogsLocalizations.of(context).copiedToClipboardMessage,
+      );
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AtlasNavigableFrame(
-      entry: widget.entry,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setPageState) {
-          final needle = _appliedQuery.trim().toLowerCase();
-          final visible = [
-            for (final (time, level, message) in rows)
-              if ((severities.isEmpty || severities.contains(level)) &&
-                  _inDates(time) &&
-                  _display(time, level, message).toLowerCase().contains(needle))
-                (time, level, message),
-          ];
-          return LogSettingsPage(
-            title: 'Logs',
-            progress: const LogsLoadProgress(loading: false),
-            deleteLabel: 'Delete',
-            shareLabel: 'Share',
-            filter: LogsFilterButton(
-              label: 'Filter logs',
-              active:
-                  severities.isNotEmpty || dates != null || needle.isNotEmpty,
-              onPressed: () => _filter(context, setPageState),
-            ),
-            onDelete: () => _delete(context, setPageState),
-            onShare: () => _share(context),
-            onBack: () =>
-                AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
-            viewer: LogsList(
-              count: 'Showing ${visible.length} of ${rows.length} logs',
-              expandAll: wrap,
-              wrapLabel: 'Wrap all',
-              collapseLabel: 'Collapse all',
-              onToggleWrap: () => setPageState(() => wrap = !wrap),
-              emptyMessage: rows.isEmpty
-                  ? 'No logs yet'
-                  : 'No logs match the active filters',
-              onRefresh: simulateAtlasRefresh,
-              lineCount: visible.length,
-              lineAt: (index) {
-                final (time, level, message) = visible[index];
-                return (
-                  key: ValueKey(time),
-                  text: _display(time, level, message),
-                  query: _appliedQuery,
-                  severityColor: _color(context, level),
-                  expandHint: 'Tap a log to expand it. Long press to copy.',
-                  collapseHint: 'Tap to collapse. Long press to copy.',
-                  onCopy: () => _copy(context, '$time\t$level\t$message'),
-                );
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AtlasNavigableFrame(
+    entry: entry,
+    builder: (context) {
+      final state = _projection(context);
+      final presence = state[0];
+      final wrap = state[1];
+      final levels = state[2];
+      final matching = state[3];
+      final dates = state[4];
+      final copy = LogsLocalizations.of(context);
+      final rows = presence == 'empty'
+          ? const <(String, String, String)>[]
+          : _rows;
+      final visible = [
+        if (dates != 'outside')
+          for (final (index, row) in rows.indexed)
+            if (matching[index] == '1' &&
+                (levels == '000' || levels[_levels.indexOf(row.$2)] == '1'))
+              row,
+      ];
+      return LogSettingsPage(
+        progress: const LogsLoadProgress(loading: false),
+        filter: LogsFilterButton(
+          active: levels != '000' || matching != '111' || dates != 'all',
+          onPressed: () => _showFilter(context),
+        ),
+        onDelete: () => _delete(context),
+        onShare: () => _share(context),
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+        viewer: LogsList(
+          totalCount: rows.length,
+          expandAll: wrap == 'wrap',
+          onToggleWrap: () =>
+              _select(context, 1, wrap == 'wrap' ? 'collapse' : 'wrap'),
+          onRefresh: simulateAtlasRefresh,
+          lineCount: visible.length,
+          lineAt: (index) {
+            final (time, level, message) = visible[index];
+            return (
+              key: ValueKey(time),
+              text: _display(time, level, message),
+              query: '',
+              severityColor: _color(context, level),
+              expandHint: copy.logsViewerExpandHint,
+              collapseHint: copy.logsViewerCollapseHint,
+              onCopy: () => _copy(context, '$time\t$level\t$message'),
+            );
+          },
+        ),
+      );
+    },
+  );
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:silent/generated/l10n/silent_localizations.dart';
+import 'package:silent_pages/silent_pages.dart';
 
 extension SilentLocalizationsX on BuildContext {
   SilentLocalizations get silentLoc => SilentLocalizations.of(this);

@@ -3,13 +3,14 @@ import 'dart:ui' show Tristate;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/views/buy_entry_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullAmountSnapshot, BullSwitch;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount, Ok;
 
 import '../buy_fixtures.dart';
 
@@ -110,31 +111,42 @@ void main() {
   testWidgets('an amount over the balance says so in red under it', (
     tester,
   ) async {
+    final handle = tester.ensureSemantics();
     final over =
         applyBuy(_payjoinEntry, [
               const BuyAmountChanged(AmountTyped('150')),
             ]).state
             as BuyEntry;
-    await tester.pumpWidget(
+    Future<void> pump({required bool hideAmounts}) => tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
         supportedLocales: ExchangeLocalizations.supportedLocales,
-        home: BuyEntryView(
-          entry: over,
-          unit: BitcoinUnit.sats,
-          payoutField: _payoutField,
-          onEvent: (_) {},
+        home: BullAmountScope(
+          snapshot: BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: hideAmounts,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: BuyEntryView(
+            entry: over,
+            unit: BitcoinUnit.sats,
+            payoutField: _payoutField,
+            onEvent: (_) {},
+          ),
         ),
       ),
     );
+    await pump(hideAmounts: false);
     await tester.pump();
     final labels = ExchangeLocalizations.of(
       tester.element(find.byType(BuyEntryView)),
     );
-    final message = find.textContaining(
-      labels.exchangeAmountOverBalance('').trim(),
-    );
+    final balance = FormatAmount.fiat(100, 'CAD', simpleFormat: true);
+    final visible = labels.exchangeAmountOverBalance(balance);
+    final message = find.text(visible);
+    expect(find.bySemanticsLabel(visible), findsOneWidget);
     expect(message, findsOneWidget);
     expect(find.textContaining('100'), findsWidgets);
     // Max stays, the message goes under it (prototype `ex-withdraw`).
@@ -143,5 +155,13 @@ void main() {
       tester.getTopLeft(message).dy,
       greaterThan(tester.getTopLeft(find.text(labels.buyMax.toUpperCase())).dy),
     );
+
+    await pump(hideAmounts: true);
+    final hidden = labels.exchangeAmountOverBalance('**');
+    expect(find.text(hidden), findsOneWidget);
+    expect(find.bySemanticsLabel(hidden), findsOneWidget);
+    expect(find.textContaining(balance), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(RegExp.escape(balance))), findsNothing);
+    handle.dispose();
   });
 }

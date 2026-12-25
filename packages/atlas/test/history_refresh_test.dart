@@ -6,7 +6,7 @@ import 'refresh_frame_checks.dart';
 void main() {
   for (final (id, key) in [
     ('activity-list', 'sample-pending'),
-    ('activity-exchange', 'exchange-Buy'),
+    ('activity-exchange', 'atlas-buy'),
   ]) {
     testWidgets('$id keeps the filter fixed during pull refresh', (
       tester,

@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
 
-import 'domain/ark_failure.dart';
-import 'presentation/ark_failure_l10n.dart';
-import 'presentation/ark_l10n.dart';
-import 'presentation/ark_operation_cubit.dart';
 import 'ark_amount.dart';
 import 'ark_hold_button.dart';
 import 'ark_summary_box.dart';
+import 'domain/ark_failure.dart';
+import 'presentation/ark_failure_l10n.dart';
+import 'presentation/ark_operation_cubit.dart';
 
 /// How a start sheet closed. A dismissed sheet returns null.
 enum ArkExitOutcome { started, uncertain }
@@ -395,11 +395,11 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                           label: widget.allEligible
                               ? l10n.exitSummaryAll(widget.ids.length)
                               : l10n.exitSummarySelected(widget.ids.length),
-                          value: formatArkSats(context, shown.amount),
+                          value: formatArkObservedSats(context, shown.amount),
                         ),
                         (
                           label: l10n.exitBroadcastFees,
-                          value: formatArkSats(context, shown.fee),
+                          value: formatArkObservedSats(context, shown.fee),
                         ),
                         (
                           label: l10n.exitClaimFee,
@@ -407,7 +407,7 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                         ),
                         (
                           label: l10n.exitEstimatedToReceive,
-                          value: formatArkSats(context, shown.net),
+                          value: formatArkObservedSats(context, shown.net),
                         ),
                       ],
                     ),

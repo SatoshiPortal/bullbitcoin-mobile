@@ -1,0 +1,58 @@
+{
+  "@@locale": "as",
+  "retry": "পুনৰ চেষ্টা কৰক",
+  "oopsSomethingWentWrong": "উফ্! কিবা এটা ভুল হৈছে",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "amountLabel": "পৰিমাণ",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "cancel": "বাতিল কৰক",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "delete": "মচক",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "save": "সংৰক্ষণ কৰক",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "viewerTapToCopy": "কপি কৰিবলৈ টিপক",
+  "transactionViewerTitle": "লেনদেন আইডি",
+  "viewerCopyLink": "লিংক কপি কৰক",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "কইন",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "ক্লিপবৰ্ডত কপি কৰা হৈছে",
+  "copyDialogButton": "কপি কৰক",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "QR কোড",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "আউটপইণ্ট {outpoint} চাওক, {amount}",
+  "silentDurationDays": "{count, plural, one{{count} দিন} other{{count} দিন}}",
+  "silentDurationHours": "{count, plural, one{{count} ঘণ্টা} other{{count} ঘণ্টা}}",
+  "silentDurationMonths": "{count, plural, one{{count} মাহ} other{{count} মাহ}}",
+  "silentDurationWeeks": "{count, plural, one{{count} সপ্তাহ} other{{count} সপ্তাহ}}",
+  "silentDurationYears": "{count, plural, one{{count} বছৰ} other{{count} বছৰ}}",
+  "silentIncomingPayment": "অহা পৰিশোধ",
+  "silentPaymentSourceSp": "নীৰৱ পেমেণ্ট",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{{count}টা ব্লক পিছত} other{{count}টা ব্লক পিছত}}",
+  "silentShare": "শ্বেয়াৰ কৰক",
+  "silentTransactionStatus": "স্থিতি",
+  "transactionListLoadingTransactions": "লেনদেন লোড হৈ আছে...",
+  "transactionListToday": "আজি",
+  "transactionListYesterday": "কালি",
+  "transactionStatusPending": "অপেক্ষাৰত",
+  "viewerViewInExplorer": "এক্সপ্ল 'ৰাৰত দৰ্শন কৰক"
+}

@@ -1,7 +1,6 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ReceiveAddressText;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +18,6 @@ void main() {
     VoidCallback? onScan,
     VoidCallback? onClear,
     ValueChanged<String>? onCommitted,
-    bool wrapValidAddress = false,
   }) => wrapWithTheme(
     BullPaymentDestinationInput(
       value: value,
@@ -37,46 +35,8 @@ void main() {
       kind: 'Bitcoin address',
       error: error,
       keyboardType: keyboardType,
-      wrapValidAddress: wrapValidAddress,
     ),
   );
-
-  testWidgets('a recognised address shows whole when the field wraps it', (
-    tester,
-  ) async {
-    const address =
-        'lq1qqvxk052kf3qtkxmrakx50a9gc3smqad2ync54hzntjt980kfej9kkfe0247rp5h4yz'
-        'mdftsahhw64uy8pzfe7cpg4fgykm7cv';
-    Widget shown({required bool wrap}) => field(
-      value: address,
-      wrapValidAddress: wrap,
-      validAddress: ReceiveAddressText(
-        address,
-        wrap: wrap,
-        onOpen: () {},
-        onCopy: () {},
-      ),
-    );
-    double fieldHeight() => tester
-        .getSize(
-          find
-              .ancestor(
-                of: find.byType(ReceiveAddressText),
-                matching: find.byType(Container),
-              )
-              .first,
-        )
-        .height;
-
-    await tester.pumpWidget(shown(wrap: false));
-    expect(find.text(address), findsNothing);
-    expect(fieldHeight(), 56);
-
-    await tester.pumpWidget(shown(wrap: true));
-    expect(find.text(address), findsOneWidget);
-    expect(fieldHeight(), greaterThan(56));
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('commit mode reports the text only when the field is left', (
     tester,

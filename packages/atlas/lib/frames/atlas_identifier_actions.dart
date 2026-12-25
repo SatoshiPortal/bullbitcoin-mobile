@@ -1,18 +1,9 @@
-import 'package:bull_ui/bull_ui.dart';
-import 'package:primitives/primitives.dart';
-
-void _showFailure(BuildContext context) {
-  if (context.mounted) {
-    BullSnackBar.show(context, message: 'Oops! Something went wrong');
-  }
-}
+import 'package:material_ui/material_ui.dart' show BuildContext, VoidCallback;
+import 'package:transactions_pages/transactions_pages.dart'
+    show shareTransactionIdentifier;
 
 VoidCallback atlasIdentifierShare(BuildContext context, String value) =>
-    () async {
-      if (await BullIdentifierShare.share(context, value) case Err()) {
-        _showFailure(context);
-      }
-    };
+    () => shareTransactionIdentifier(context, value);
 
 /// Keeps the explorer button visible without navigating away from the atlas.
 void atlasIdentifierExplorer() {}

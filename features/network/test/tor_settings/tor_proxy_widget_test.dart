@@ -1,7 +1,6 @@
 import '../fixtures.dart';
 
-import 'package:bull_ui/pages.dart';
-import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:network_pages/network_pages.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network/src/tor_settings/widgets/tor_proxy_widget.dart';
 import 'package:bull_tor/tor.dart';
@@ -14,6 +13,11 @@ import 'package:mocktail/mocktail.dart';
 class _MockTorSettingsCubit extends Mock implements TorSettingsCubit {}
 
 void main() {
+  late NetworkLocalizations copy;
+  setUpAll(() async {
+    copy = await NetworkLocalizations.delegate.load(const Locale('en'));
+  });
+
   Future<_MockTorSettingsCubit> pumpWidgetWithState(
     WidgetTester tester,
     TorSettingsState state,
@@ -136,18 +140,18 @@ void main() {
 
     final l10n = await NetworkLocalizations.delegate.load(const Locale('en'));
     expect(
-      find.text(l10n.torSettingsConnectionStatus.toUpperCase()),
+      find.text(copy.torSettingsConnectionStatus.toUpperCase()),
       findsOneWidget,
     );
     expect(find.text(l10n.torSettingsStatusUnknown), findsNothing);
     expect(find.text(l10n.torSettingsStatusConnected), findsNothing);
-    expect(find.text(l10n.torSettingsEmbeddedTitle), findsNothing);
-    expect(find.text(l10n.torSettingsTransportMode), findsNothing);
-    expect(find.text(l10n.torSettingsExternalProxyTitle), findsOneWidget);
+    expect(find.text(copy.torSettingsEmbeddedTitle), findsNothing);
+    expect(find.text(copy.torSettingsTransportMode), findsNothing);
+    expect(find.text(copy.torSettingsExternalProxyTitle), findsOneWidget);
     expect(find.text(l10n.torSettingsExternalProxyReachable), findsOneWidget);
     expect(find.text('RETRY'), findsNothing);
     expect(
-      find.text('Orbot · ${l10n.torSettingsPortDisplay(9050)}'),
+      find.text('Orbot · ${copy.torSettingsPortDisplay(9050)}'),
       findsOneWidget,
     );
   });
@@ -208,16 +212,16 @@ void main() {
 
     final l10n = await NetworkLocalizations.delegate.load(const Locale('en'));
     expect(
-      find.text(l10n.torSettingsConnectionStatus.toUpperCase()),
+      find.text(copy.torSettingsConnectionStatus.toUpperCase()),
       findsOneWidget,
     );
     expect(find.text(l10n.torSettingsStatusConnected), findsOneWidget);
     expect(find.byType(TorConnectionStatus), findsOneWidget);
     expect(find.text('Active transport: Direct'), findsOneWidget);
     expect(find.text(l10n.torSettingsExternalProxyReachable), findsNothing);
-    expect(find.text(l10n.torSettingsTransportMode), findsOneWidget);
+    expect(find.text(copy.torSettingsTransportMode), findsOneWidget);
     expect(
-      find.textContaining(l10n.torSettingsPortDisplay(9050)),
+      find.textContaining(copy.torSettingsPortDisplay(9050)),
       findsOneWidget,
     );
     expect(find.text('CONNECT'), findsNothing);
@@ -259,7 +263,7 @@ void main() {
       find.textContaining(l10n.torSettingsProxyAttemptPort(9150)),
       findsOneWidget,
     );
-    await tester.tap(find.text(l10n.torSettingsExternalProxyTitle));
+    await tester.tap(find.text(copy.torSettingsExternalProxyTitle));
     await tester.pumpAndSettle();
     expect(find.text('9150'), findsOneWidget);
     await tester.tap(find.byTooltip('Close').hitTestable());
@@ -319,7 +323,7 @@ void main() {
     final loc = await NetworkLocalizations.delegate.load(const Locale('en'));
     expect(find.text(loc.torSettingsBootstrapProgress(42)), findsOneWidget);
     expect(
-      find.text(loc.torSettingsActiveTransport(loc.torSettingsModeDirect)),
+      find.text(loc.torSettingsActiveTransport(copy.torSettingsModeDirect)),
       findsOneWidget,
     );
     expect(find.text('CONNECT'), findsNothing);
@@ -344,18 +348,17 @@ void main() {
     tester,
   ) async {
     final cubit = await pumpWidgetWithState(tester, const TorSettingsState());
-    final loc = await NetworkLocalizations.delegate.load(const Locale('en'));
-    await tester.tap(find.text(loc.torSettingsTransportMode));
+    await tester.tap(find.text(copy.torSettingsTransportMode));
     await tester.pumpAndSettle();
     for (final text in [
-      loc.torSettingsModeRecommended,
-      loc.torSettingsModeAutomaticDescription,
-      loc.torSettingsModeDirectDescription,
-      loc.torSettingsModeSnowflakeDescription,
+      copy.torSettingsModeRecommended,
+      copy.torSettingsModeAutomaticDescription,
+      copy.torSettingsModeDirectDescription,
+      copy.torSettingsModeSnowflakeDescription,
     ]) {
       expect(find.text(text), findsOneWidget);
     }
-    await tester.tap(find.text(loc.torSettingsModeSnowflake));
+    await tester.tap(find.text(copy.torSettingsModeSnowflake));
     await tester.pumpAndSettle();
     verify(() => cubit.updateTransportMode(TorTransportMode.snowflake))
         .called(1);
@@ -368,9 +371,8 @@ void main() {
     tester.view.physicalSize = const Size(402, 840);
     addTearDown(tester.view.reset);
     final cubit = await pumpWidgetWithState(tester, const TorSettingsState());
-    final loc = await NetworkLocalizations.delegate.load(const Locale('en'));
-    final proxy = find.text(loc.torSettingsExternalProxyTitle).hitTestable();
-    final port = find.text(loc.torSettingsProxyPort).hitTestable();
+    final proxy = find.text(copy.torSettingsExternalProxyTitle).hitTestable();
+    final port = find.text(copy.torSettingsProxyPort).hitTestable();
     final save = find.text('SAVE').hitTestable();
     final input = find.byType(TextFormField);
 
@@ -393,8 +395,8 @@ void main() {
       expect(
         find.text(
           invalid.isEmpty
-              ? loc.torSettingsPortValidationEmpty
-              : loc.torSettingsPortValidationRange,
+              ? copy.torSettingsPortValidationEmpty
+              : copy.torSettingsPortValidationRange,
         ),
         findsOneWidget,
       );

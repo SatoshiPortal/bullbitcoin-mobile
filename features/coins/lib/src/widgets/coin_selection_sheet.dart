@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart' show CoinSelectionContent;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
 
@@ -113,6 +113,9 @@ class _CoinSelectionSheetState extends State<CoinSelectionSheet> {
   @override
   Widget build(BuildContext context) {
     final labels = widget.labels;
+    final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+    final hidden =
+        preferences == null || !preferences.isReady || preferences.hideAmounts;
     final selected = widget.onToggle == null
         ? _selected
         : widget.initialSelection;
@@ -124,14 +127,14 @@ class _CoinSelectionSheetState extends State<CoinSelectionSheet> {
     final hasEnough = total >= widget.requestedAmount.value;
 
     return CoinSelectionContent(
-      total: _formatBitcoin(total),
-      totalFiat: _formatFiat(total),
+      total: hidden ? null : _formatBitcoin(total),
+      totalFiat: hidden ? null : _formatFiat(total),
       coins: [
         for (final coin in coins)
           (
             id: coin.outpoint,
-            amount: _formatBitcoin(coin.amount.value),
-            fiat: _formatFiat(coin.amount.value),
+            amount: hidden ? null : _formatBitcoin(coin.amount.value),
+            fiat: hidden ? null : _formatFiat(coin.amount.value),
             address: coin.address,
             addressType: (widget.showAddressType?.call(coin) ?? true)
                 ? coin.addressType
@@ -146,7 +149,9 @@ class _CoinSelectionSheetState extends State<CoinSelectionSheet> {
         title: labels.title,
         close: labels.close,
         requested: labels.requested(
-          _formatBitcoin(widget.requestedAmount.value),
+          hidden
+              ? CoinSelectionContent.hiddenAmount
+              : _formatBitcoin(widget.requestedAmount.value),
         ),
         insufficient: labels.insufficient,
         address: labels.address,

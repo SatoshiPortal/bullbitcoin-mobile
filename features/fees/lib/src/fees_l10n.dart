@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/fees_localizations.dart';
+import 'package:fees_pages/fees_pages.dart';
 
 FeesLocalizations feesCopy(String localeName) {
   final tag = localeName.replaceAll('_', '-').toLowerCase();

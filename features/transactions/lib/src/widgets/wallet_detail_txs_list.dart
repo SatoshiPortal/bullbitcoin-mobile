@@ -1,5 +1,6 @@
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show WalletDetailHistory;
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';

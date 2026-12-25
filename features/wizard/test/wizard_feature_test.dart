@@ -1,12 +1,25 @@
 import 'package:bull_ui/bull_ui.dart' show BullListRow, BullSwitch;
+import 'package:exchange/exchange.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
+import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
 import 'package:wizard/wizard.dart';
 
 import 'test_branding.dart';
 import 'wizard_test_support.dart';
+
+class _MockPreferences extends Mock implements Preferences {}
+
+Exchange _exchange() => Exchange.open(
+  mainnetEndpoint: Uri.https('mainnet.invalid'),
+  testnetEndpoint: Uri.https('testnet.invalid'),
+  readSession: () async => const Err(ExchangeNotAuthenticatedFailure()),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -68,31 +81,28 @@ void main() {
         ),
       );
       expect(
-        await wizard.readReportingConsent(),
-        isA<Ok<bool?, WizardFailure>>().having(
-          (r) => r.value,
-          'consent',
-          false,
-        ),
+        (await WizardRepositoryImpl(
+          WizardLocalDatasourceImpl(),
+        ).readPending())?.reportingConsent,
+        isFalse,
       );
     },
   );
 
-  for (final consent in [null, false, true]) {
-    test('preserves pending reporting consent $consent before init', () async {
+  test(
+    'an unreadable pending journal fails closed even if wizard is complete',
+    () async {
       SharedPreferences.setMockInitialValues({
-        'wizard_pending_version': 1,
-        'wizard_pending_currency': 'CAD',
-        'wizard_pending_error_reporting': ?consent,
+        'wizard_completed_version': kCurrentWizardVersion,
+        'wizard_pending_payload': false,
       });
-      expect(
-        await WizardFeature.mount().readReportingConsent(),
-        isA<Ok<bool?, WizardFailure>>().having(
-          (result) => result.value,
-          'consent',
-          consent,
-        ),
+      final preferences = _MockPreferences();
+      final applied = await WizardFeature.mount().applyPendingChoices(
+        preferences: preferences,
+        exchange: _exchange(),
       );
-    });
-  }
+      expect(applied, isA<Err<bool, WizardFailure>>());
+      verifyZeroInteractions(preferences);
+    },
+  );
 }

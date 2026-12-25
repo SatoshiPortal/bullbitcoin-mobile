@@ -1,14 +1,11 @@
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullHeroAmountField,
-        BullIcon,
-        BullIcons,
-        BullSpacing,
-        BullThemeX,
-        BullTypographyX;
+    show BullIcon, BullIcons, BullSpacing, BullThemeX, BullTypographyX;
 import 'package:exchange/exchange.dart' show BtcNetwork;
 import 'package:exchange/steps.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeOrderAmountInput;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
@@ -46,18 +43,16 @@ class ExchangeAmountField extends StatelessWidget {
     final currency = editing.draft.market.currency;
     final inFiat = editing.draft.unit == AmountUnit.fiat;
     final alternate = inFiat ? unit.code : currency.code;
-    return BullHeroAmountField(
+    return ExchangeOrderAmountInput(
       controller: controller,
       focusNode: focusNode,
       code: inFiat ? currency.code : unit.code,
       decimals: inFiat ? currency.decimals : unit.decimals,
       equivalent: exchangeAmountEquivalent(editing, unit),
-      flipLabel: context.loc.exchangeAmountSwitchUnit(alternate),
+      alternateCode: alternate,
       onFlip: onFlip,
-      semanticsLabel: context.loc.buyEnterAmount,
       error: error,
-      onCodeTap: onCurrencyTap,
-      codeTooltip: onCurrencyTap == null ? null : context.loc.dcaChooseCurrency,
+      onCurrencyTap: onCurrencyTap,
     );
   }
 }
@@ -161,6 +156,8 @@ String exchangeBalanceLabel(
   BuildContext context,
   String currency,
   double balance,
-) =>
-    '${context.loc.exchangeBalanceOf(currency)} · '
-    '${FormatAmount.fiat(balance, currency, simpleFormat: true)}';
+) {
+  final label = context.loc.exchangeBalanceOf(currency);
+  if (context.exchangeBalancesHidden) return label;
+  return '$label · ${context.formatExchangeBalance(balance, currency)}';
+}

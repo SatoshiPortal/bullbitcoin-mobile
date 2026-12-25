@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../generated/l10n/views_localizations.dart';
+import 'package:views_pages/views_pages.dart';
+
 import 'domain/views_failure.dart';
 
 /// The message a failure shows. The unexpected case is generic on purpose.

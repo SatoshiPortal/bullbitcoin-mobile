@@ -1,6 +1,7 @@
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show AutoSwapSettingsPage, SwapLocalizations;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         home: BlocProvider<AutoSwapSettingsCubit>.value(
           value: cubit,
           child: const AutoSwapSettingsView(),

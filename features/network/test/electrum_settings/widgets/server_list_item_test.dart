@@ -3,7 +3,7 @@ import '../../fixtures.dart';
 import 'package:electrum/electrum.dart';
 import 'package:network/src/electrum_settings/widgets/server_list_item.dart';
 import 'package:network/src/electrum_settings/presentation/electrum_server_view_model.dart';
-import 'package:network/generated/l10n/network_localizations.dart';
+import 'package:network_pages/network_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

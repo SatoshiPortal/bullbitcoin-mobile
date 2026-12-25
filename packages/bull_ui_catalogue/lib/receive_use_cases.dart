@@ -1,4 +1,10 @@
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show
+        ReceiveNetworkMethod,
+        ReceiveNetworkPage,
+        ReceiveQrPage,
+        ReceiveScaffoldPage,
+        showReceiveCopiedMessage;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
 

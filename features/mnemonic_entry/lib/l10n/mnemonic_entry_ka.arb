@@ -1,5 +1,7 @@
 {
   "@@locale": "ka",
+  "mnemonicCloseKeyboard": "კლავიატურის დახურვა",
+  "mnemonicCloseKeyboardMenu": "კლავიატურის მენიუს დახურვა",
   "passphraseLabel": "საიდუმლო ფრაზა",
   "optionalPassphraseHint": "საიდუმლო ფრაზა (არასავალდებულო)",
   "recipientsInfoLabel": "იარლიყი",

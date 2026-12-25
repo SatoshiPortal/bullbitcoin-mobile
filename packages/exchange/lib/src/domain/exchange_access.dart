@@ -54,9 +54,23 @@ final class ExchangeAccessDisabled extends ExchangeAccess {
   const ExchangeAccessDisabled();
 }
 
-/// A sign-out started and has not removed every credential yet.
+/// The durable result of an explicit credential cleanup.
+enum ExchangeCleanupTarget { signedOut, disabled }
+
+/// A cleanup started but has not committed its final access choice yet.
 final class ExchangeAccessSignOutIncomplete extends ExchangeAccess {
-  const ExchangeAccessSignOutIncomplete();
+  final ExchangeCleanupTarget target;
+
+  const ExchangeAccessSignOutIncomplete([
+    this.target = ExchangeCleanupTarget.disabled,
+  ]);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExchangeAccessSignOutIncomplete && other.target == target;
+
+  @override
+  int get hashCode => target.hashCode;
 }
 
 /// Enabled, with no key for [environment].

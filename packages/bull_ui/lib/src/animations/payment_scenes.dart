@@ -46,6 +46,23 @@ enum BullPaymentNetwork {
 
 enum BullPaymentPhase { initiated, sending, success, failed }
 
+// The ticker, live painter and catalogue all stop at the same setup pose.
+const settledSceneElapsed = 3.0;
+const setupImpactAt = .4;
+
+bool setupSettled(
+  BullPaymentNetwork network,
+  BullPaymentPhase phase,
+  double elapsed,
+) {
+  if (!network.isSetup) return false;
+  if (phase == BullPaymentPhase.failed) return true;
+  final end = network == BullPaymentNetwork.appSetup
+      ? _appSetupSuccessDuration
+      : setupImpactAt + .5;
+  return phase == BullPaymentPhase.success && elapsed >= end;
+}
+
 /// Step progress as seen by the painter. Without caller steps ([tracked]
 /// false) the scenes keep their decorative behaviour over three nominal steps.
 class _Steps {

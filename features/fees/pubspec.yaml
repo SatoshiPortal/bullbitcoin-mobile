@@ -3,13 +3,13 @@ description: Fee source settings for Bull Bitcoin.
 publish_to: none
 version: 0.1.0
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 resolution: workspace
 flutter:
-  generate: true
   uses-material-design: true
 dependencies:
+  fees_pages: any
   bull_ui:
   material_ui: ^1.11.0
   fees:

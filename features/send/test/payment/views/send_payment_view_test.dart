@@ -1,5 +1,6 @@
 // Keep Send tests independent of the application namespace.
-import 'package:bull_ui/pages.dart' show SendPaymentPage;
+import 'package:send_pages/send_pages.dart'
+    show SendLocalizations, SendPaymentPage;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -21,7 +22,10 @@ void main() {
         extensions: testBullExtensions,
         textTheme: testBullTypography.toTextTheme(),
       ),
-      localizationsDelegates: bullUiLocalizationsDelegates,
+      localizationsDelegates: const [
+        SendLocalizations.delegate,
+        ...bullUiLocalizationsDelegates,
+      ],
       supportedLocales: BullUiLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => SendPaymentPage(

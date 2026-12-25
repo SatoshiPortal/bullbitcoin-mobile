@@ -1,6 +1,6 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAuthLoginFailureDialog, ExchangeAuthPage;
 
-import '../exchange_l10n.dart';
 import 'exchange_auth_machine.dart';
 
 import 'dart:async';
@@ -15,7 +15,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDialog;
 
 typedef ExchangeAuthHost = ({
   Future<Result<ExchangeWebPreferences, ExchangeFailure>> Function()
@@ -279,7 +278,6 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
     AuthDone() => const ExchangeAuthPage.loading(),
     AuthConfigFailed(:final failure) => ExchangeAuthPage.failure(
       error: widget.host.failureMessage(context, failure),
-      retryLabel: context.loc.retry,
       onExit: () => _add(const AuthCloseRequested()),
       onRetry: () => _add(const AuthRetryRequested()),
     ),
@@ -300,19 +298,12 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   /// Only explicit sign-out clears cookies.
   Future<bool> _handleLoginError(ExchangeFailure failure) async {
     if (!mounted) return false;
-    return await BullDialog.show<bool>(
-          context: context,
-          builder: (dialogContext) => ExchangeAuthLoginFailureDialog.build(
-            dialogContext,
-            title: context.loc.exchangeAuthLoginFailedTitle,
-            message: failure is ExchangeUnexpectedFailure
-                ? context.loc.exchangeAuthLoginFailedMessage
-                : widget.host.failureMessage(context, failure),
-            acknowledgeLabel: context.loc.exchangeAuthLoginFailedOkButton,
-            retryLabel: context.loc.retry,
-            onAcknowledge: () => Navigator.of(dialogContext).pop(false),
-            onRetry: () => Navigator.of(dialogContext).pop(true),
-          ),
+    return await ExchangeAuthLoginFailureDialog.show(
+          context,
+          useRootNavigator: true,
+          message: failure is ExchangeUnexpectedFailure
+              ? null
+              : widget.host.failureMessage(context, failure),
         ) ??
         false;
   }

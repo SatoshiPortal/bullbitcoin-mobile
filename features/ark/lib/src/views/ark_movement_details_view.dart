@@ -1,12 +1,9 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_movement_l10n.dart';
 import '../ark_amount.dart';
 import '../domain/ark_fee_breakdown.dart';
 import '../domain/ark_movement_direction.dart';
@@ -73,8 +70,6 @@ class ArkMovementDetailsView extends StatelessWidget {
     final confirmed = movement.status == ArkMovementStatus.successful
         ? movement.completedAt
         : null;
-    final locale = bullDateLocale(context);
-    final amountsVisible = arkAmountsVisible(context);
     final quotedRecipient = movement.pendingRecipientAmount;
     String formatFee(Sats fee) => incoming == false
         ? arkDetailsDebit(context, fee)
@@ -89,32 +84,29 @@ class ArkMovementDetailsView extends StatelessWidget {
       },
       child: ArkMovementDetailsPage(
         data: ArkMovementDetailsData(
+          title: switch (movement.kind) {
+            ArkMovementKind.payment
+                when incoming == false &&
+                    movement.status == ArkMovementStatus.successful =>
+              ArkMovementDetailsTitle.paymentSent,
+            ArkMovementKind.payment => ArkMovementDetailsTitle.payment,
+            ArkMovementKind.board => ArkMovementDetailsTitle.board,
+            ArkMovementKind.renewal => ArkMovementDetailsTitle.renewal,
+            ArkMovementKind.exit => ArkMovementDetailsTitle.exit,
+            ArkMovementKind.lightningReceive =>
+              ArkMovementDetailsTitle.lightningReceive,
+            ArkMovementKind.unknown => ArkMovementDetailsTitle.unknown,
+          },
           incoming: incoming,
-          failed: movement.status == ArkMovementStatus.failed,
-          kind: movement.kind.toTranslated(context),
-          amount: amount == null
-              ? null
-              : amountsVisible
-              ? NumberFormat.decimalPattern(locale).format(amount.value.toInt())
-              : l10n.hiddenAmount,
-          unit: BitcoinUnit.sats.code.toUpperCase(),
-          hideSign: !amountsVisible || movement.isUnfundedBoard,
-          notice: movement.status == ArkMovementStatus.unknown
-              ? BullNotice(body: l10n.operationUnknown, tinted: true)
-              : null,
+          sats: amount?.value,
+          hidden: !arkAmountsVisible(context),
+          unfundedBoard: movement.isUnfundedBoard,
+          outcomeUnknown: movement.status == ArkMovementStatus.unknown,
           rows: [
-            if (confirmed != null)
-              ArkMovementDetailRowData(
-                label: l10n.detailsDate,
-                displayValue: DateFormat.yMMMd(locale)
-                    .add_jm()
-                    .format(confirmed.toLocal()),
-              ),
+            if (confirmed != null) ArkMovementDateRow(confirmed),
             if (txid != null && txid.trim().isNotEmpty)
-              ArkMovementDetailRowData(
-                label: l10n.transactionId,
-                displayValue: bullShortIdentifier(txid),
-                copyValue: txid,
+              ArkMovementTransactionRow(
+                transactionId: txid,
                 onTap: () => BullBottomSheet.show<void>(
                   context: context,
                   child: BullIdentifierSheet(
@@ -139,28 +131,24 @@ class ArkMovementDetailsView extends StatelessWidget {
             // As the app's transaction details: money coming in
             // names the wallet it reached, anything else the
             // wallet it left.
-            ArkMovementDetailRowData(
-              label: incoming == true
-                  ? l10n.movementToWallet
-                  : l10n.movementFromWallet,
-              displayValue: l10n.title,
-            ),
+            ArkMovementWalletRow(incoming: incoming == true),
             if (address != null && address.isNotEmpty)
-              ArkMovementDetailRowData(
-                label: l10n.movementAddress,
-                displayValue: bullShortIdentifier(address),
-                copyValue: address,
+              ArkMovementAddressRow(
+                address: address,
                 onTap: () => _openDestination(context, address),
               ),
             if (movement.status != ArkMovementStatus.unknown)
-              ArkMovementDetailRowData(
-                label: l10n.movementStatus,
-                displayValue: movement.status.toTranslated(context),
-              ),
+              ArkMovementStatusRow(switch (movement.status) {
+                ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
+                ArkMovementStatus.successful =>
+                  ArkMovementDisplayStatus.successful,
+                ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
+                ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
+              }),
             if (fees != null)
-              ArkMovementDetailRowData(
-                label: l10n.txDetailsFees,
-                displayValue: formatFee(fees.total),
+              ArkMovementFeeRow(
+                sats: fees.total.value,
+                debit: incoming == false,
                 onTap: () => showArkDetailsFees(
                   context,
                   fees,
@@ -175,18 +163,6 @@ class ArkMovementDetailsView extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-        copy: ArkMovementDetailsCopy(
-          movementDetailsTitle: switch (movement.kind) {
-            ArkMovementKind.payment
-                when incoming == false &&
-                    movement.status == ArkMovementStatus.successful =>
-              l10n.detailsPaymentSent,
-            ArkMovementKind.payment => l10n.detailsPayment,
-            ArkMovementKind.board => l10n.boardToArk,
-            _ => movement.kind.toTranslated(context),
-          },
-          copied: l10n.copied,
         ),
         onClose: close ?? () => Navigator.pop(context),
       ),

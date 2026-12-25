@@ -1,7 +1,8 @@
 import 'package:settings/src/l10n.dart';
 import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show confirmSettingsChangeInSheet;
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:flutter_bloc/flutter_bloc.dart';
 

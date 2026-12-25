@@ -1,4 +1,4 @@
-import 'package:backup_metadata/generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
 import 'package:backup_metadata/src/backup_metadata_localizations_delegate.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

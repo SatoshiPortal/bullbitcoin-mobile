@@ -1,6 +1,7 @@
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatAmount;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Displays a fiat amount with the caller's amount-privacy preference.

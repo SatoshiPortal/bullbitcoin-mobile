@@ -1,0 +1,7 @@
+template-arb-file: overview_en.arb
+output-localization-file: overview_localizations.dart
+output-class: OverviewLocalizations
+nullable-getter: false
+untranslated-messages-file: untranslated-messages.txt
+arb-dir: lib/l10n
+output-dir: lib/generated/l10n

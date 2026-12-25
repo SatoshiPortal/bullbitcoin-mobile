@@ -5,10 +5,11 @@ version: 0.0.1
 resolution: workspace
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 dependencies:
+  logs_pages: any
   material_ui: ^1.11.0
   flutter:
     sdk: flutter
@@ -29,4 +30,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  generate: true

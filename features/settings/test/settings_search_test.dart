@@ -2,10 +2,6 @@ import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart' show NetworkEnv;
 import 'package:settings/src/settings_hub_bindings.dart';
 import 'package:settings/testing.dart';
-import 'package:settings/generated/l10n/settings_localizations_as.dart';
-import 'package:settings/generated/l10n/settings_localizations_de.dart';
-import 'package:settings/generated/l10n/settings_localizations_en.dart';
-import 'package:settings/generated/l10n/settings_localizations_fr.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

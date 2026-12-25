@@ -5,10 +5,11 @@ version: 0.0.1
 resolution: workspace
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 dependencies:
+  shortcuts_pages: any
   shared_preferences: ^2.3.0
   material_ui: ^1.11.0
   flutter:
@@ -24,6 +25,3 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-flutter:
-  generate: true

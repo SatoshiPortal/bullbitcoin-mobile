@@ -13,7 +13,6 @@ import 'send_qr_network_regression.dart';
 
 import 'package:send/src/payment/domain/usecases/prepare_internal_recipient_usecase.dart';
 import 'package:send/src/payment/domain/usecases/retry_payjoin_proposal_usecase.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'dart:io';
 
@@ -78,6 +77,13 @@ import 'package:send/src/payment/domain/usecases/validate_sp_recipient_for_send_
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullButton;
+import 'package:send_pages/send_pages.dart' show PaymentReviewPage;
+import 'package:send/src/payment/send_payment_ui.dart';
+import 'package:send/src/payment/views/send_view.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:silent/silent.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -89,6 +95,8 @@ import 'package:coins/testing.dart';
 
 import 'package:send/src/payment/domain/usecases/load_send_label_suggestions_usecase.dart';
 import 'package:send/src/payment/domain/usecases/store_send_transaction_label_usecase.dart';
+
+import '../../testing/send_test_localizations.dart';
 
 class _BroadcastReporter extends Mock implements LoggerReporter {}
 
@@ -103,6 +111,8 @@ class _MockDetectBitcoinStringUsecase extends Mock
 class _MockPreferences extends Mock implements Preferences {}
 
 class _MockSend extends Mock implements Send {}
+
+class _MockSpend extends Mock implements Spend {}
 
 class _MockLnurlPayLimitsRepository extends Mock
     implements LnurlPayLimitsRepository {}
@@ -552,6 +562,7 @@ void main() {
     DetectBitcoinStringUsecase? detector,
     PrepareInternalRecipientUsecase? prepareInternalRecipientUsecase,
     Send? amountQuotes,
+    Spend? spend,
     SendSource? wallet,
     Set<Outpoint> initialSweepOutpoints = const {},
     Set<Outpoint> initialSelectedOutpoints = const {},
@@ -592,21 +603,23 @@ void main() {
       readExchangeRate: send.exchangeRate,
       loadNetworkFeesUsecase: LoadSendNetworkFeesUsecase(fees: feeEstimates),
       loadCoins: LoadSendCoinsUsecase(coins),
-      spend: SendSpendTestDouble(
-        read: () => flow.state,
-        prepare: prepareBitcoinSendUsecase,
-        sign: signBitcoinTxUsecase,
-        broadcast: broadcastBitcoinTxUsecase,
-        fees: calculateBitcoinAbsoluteFeesUsecase,
-        preview: previewBitcoinFeeUsecase,
-        presets: previewBitcoinFeePresetsUsecase,
-        verify: verifySignedTxUsecase,
-        prepareLiquidUsecase: prepareLiquidSendUsecase,
-        liquidFeesUsecase: calculateLiquidAbsoluteFeesUsecase,
-        signLiquidUsecase: signLiquidTxUsecase,
-        broadcastLiquidUsecase: broadcastLiquidTxUsecase,
-        liquidSizeUsecase: calculateLiquidPsetSizeUsecase,
-      ),
+      spend:
+          spend ??
+          SendSpendTestDouble(
+            read: () => flow.state,
+            prepare: prepareBitcoinSendUsecase,
+            sign: signBitcoinTxUsecase,
+            broadcast: broadcastBitcoinTxUsecase,
+            fees: calculateBitcoinAbsoluteFeesUsecase,
+            preview: previewBitcoinFeeUsecase,
+            presets: previewBitcoinFeePresetsUsecase,
+            verify: verifySignedTxUsecase,
+            prepareLiquidUsecase: prepareLiquidSendUsecase,
+            liquidFeesUsecase: calculateLiquidAbsoluteFeesUsecase,
+            signLiquidUsecase: signLiquidTxUsecase,
+            broadcastLiquidUsecase: broadcastLiquidTxUsecase,
+            liquidSizeUsecase: calculateLiquidPsetSizeUsecase,
+          ),
       validateBitcoinSelectionUsecase: validateBitcoinSelectionUsecase,
       sendWithPayjoinUsecase: sendWithPayjoinUsecase,
       watchPayjoinUsecase: watchPayjoinUsecase,
@@ -875,6 +888,146 @@ void main() {
   tearDown(() async {
     await payjoinEvents.close();
   });
+
+  testWidgets(
+    '100 sats blocks Next; 546 sats opens Review and Back never signs',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1200);
+      addTearDown(tester.view.reset);
+      Device.screen = const Size(800, 1200);
+
+      // A watch-only source prepares an unsigned PSBT for review.
+      final wallet = _bitcoinWatchOnlyWallet();
+      const address = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+      final spend = _MockSpend();
+      final builtAmounts = <int>[];
+      when(() => coins.load(walletId: wallet.id))
+          .thenAnswer((_) async => Ok([]));
+      when(
+        () => spend.prepareBitcoin(
+          walletId: wallet.id,
+          recipients: any(named: 'recipients'),
+          networkFee: _sweepFeeOptions.fastest,
+          selectedInputs: const {},
+        ),
+      ).thenAnswer((call) async {
+        final recipients =
+            call.namedArguments[#recipients]
+                as List<BitcoinTransactionRecipient>;
+        final amount = recipients.single.amountSat;
+        builtAmounts.add(amount?.value.toInt() ?? 0);
+        return switch (amount?.value.toInt()) {
+          100 => const Err(SpendOutputBelowDustFailure()),
+          546 => Ok(
+            SpendFixtures.preparedBitcoin(
+              unsignedPsbt: 'unsigned-preview',
+              fee: Sats.fromInt(200),
+              txSize: 110,
+              recipientAmountsSat: [Sats.fromInt(546)],
+            ),
+          ),
+          _ => fail('Unexpected prepared amount: $amount'),
+        };
+      });
+      final cubit = buildCubit(spend: spend);
+      addTearDown(cubit.close);
+      cubit.setStateForTest(
+        SendState(
+          step: SendStep.amount,
+          sendType: SendType.bitcoin,
+          wallets: [wallet],
+          selectedWallet: SendWalletBitcoin(wallet),
+          isWalletManuallySelected: true,
+          paymentRequest: const PaymentRequest.bitcoin(
+            address: address,
+            isTestnet: false,
+          ),
+          amount: '100',
+          bitcoinUnit: BitcoinUnit.sats,
+          inputAmountCurrencyCode: BitcoinUnit.sats.code,
+          bitcoinFeesList: _sweepFeeOptions,
+          recipientDrafts: const [
+            (
+              id: 0,
+              address: address,
+              amount: '100',
+              receivesRemainder: false,
+              isValid: true,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: sendTestLocalizationsDelegates,
+          home: BlocProvider<SendCubit>.value(
+            value: cubit,
+            child: SendPaymentUi(
+              openHome: (_) => fail('Unexpected navigation'),
+              openCoins: (_, _) => fail('Unexpected navigation'),
+              orderUnderReview: (_) => fail('Unexpected order'),
+              successImage: const AssetImage('unused-success'),
+              child: const SendView(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final next = find.widgetWithText(BullButton, 'NEXT');
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(cubit.state.failure, isA<SendAmountBelowDustFailure>());
+      expect(cubit.state.hasBalanceFailure, isFalse);
+      expect(cubit.state.hasBuildFailure, isFalse);
+      expect(cubit.state.disableConfirmSend, isTrue);
+      expect(
+        find.text('Amount is below the minimum allowed for this transaction.'),
+        findsOneWidget,
+      );
+      expect(tester.widget<BullButton>(next).disabled, isTrue);
+      await tester.tap(next, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(builtAmounts, [100]);
+      expect(find.byType(PaymentReviewPage), findsNothing);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BullAmountInput),
+          matching: find.byType(EditableText),
+        ),
+        '546',
+      );
+      await tester.pumpAndSettle();
+      expect(cubit.state.failure, isNull);
+      expect(tester.widget<BullButton>(next).disabled, isFalse);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(builtAmounts, [100, 546]);
+      expect(cubit.state.confirmedAmountSat, 546);
+      expect(find.byType(PaymentReviewPage), findsOneWidget);
+      expect(cubit.state.unsignedPsbt, 'unsigned-preview');
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.step, SendStep.amount);
+      expect(find.byType(PaymentReviewPage), findsNothing);
+      expect(cubit.state.unsignedPsbt, isNull);
+      expect(cubit.state.bitcoinSignature, isNull);
+      expect(cubit.state.signedBitcoinTx, isNull);
+      expect(cubit.state.txId, isNull);
+      verify(
+        () => spend.prepareBitcoin(
+          walletId: wallet.id,
+          recipients: any(named: 'recipients'),
+          networkFee: _sweepFeeOptions.fastest,
+          selectedInputs: const {},
+        ),
+      ).called(2);
+      verifyNoMoreInteractions(spend);
+    },
+  );
 
   registerSendQrNetworkRegression(
     buildCubit: (detector) {

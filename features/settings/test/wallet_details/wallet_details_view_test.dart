@@ -11,7 +11,8 @@ import 'package:bull_ui/bull_ui.dart'
         bullShortIdentifier,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show WalletDeletionSheet, WalletDetailsPage, WalletDiscoveryControl;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

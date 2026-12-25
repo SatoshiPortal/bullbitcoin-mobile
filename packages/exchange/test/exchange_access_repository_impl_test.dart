@@ -75,7 +75,7 @@ void main() {
   }
 
   test(
-    'sign out attempts both keys and cookies despite a deletion failure',
+    'disable attempts both keys and cookies despite a deletion failure',
     () async {
       SharedPreferences.setMockInitialValues({});
       final keys = _Keys();
@@ -93,7 +93,7 @@ void main() {
           cookiesCleared = true;
         },
       );
-      final result = await repository.signOut();
+      final result = await repository.disableAccess();
       expect(result, isA<Err>());
       expect(repository.current, isA<ExchangeAccessSignOutIncomplete>());
       expect(cookiesCleared, isTrue);
@@ -119,7 +119,7 @@ void main() {
     );
     final _ = await repository.resolve();
     expect(repository.current, isA<ExchangeAccessUnreadable>());
-    final _ = await repository.signOut();
+    final _ = await repository.disableAccess();
     expect(repository.current, isA<ExchangeAccessDisabled>());
     expect(cookies, 1);
     verify(() => keys.deleteApiKey(isTestnet: false)).called(1);
@@ -139,7 +139,7 @@ void main() {
       clearCookies: () async {},
     );
     final oldEpoch = repository.session?.epoch ?? 0;
-    final _ = await repository.signOut();
+    final _ = await repository.disableAccess();
     clearInteractions(keys);
     final _ = await repository.expireSession(epoch: oldEpoch, isTestnet: false);
     verifyNever(() => keys.deleteApiKey(isTestnet: any(named: 'isTestnet')));
@@ -173,12 +173,15 @@ void main() {
     final journal = jsonDecode(
       prefs.getString('exchange_access') ?? '{}',
     ) as Map<String, dynamic>;
-    expect(journal['signOutPending'], isTrue);
+    expect(journal, {'enabled': true, 'signOutPending': true});
 
     environment.complete(false);
     await resolving;
     expect(await signOut, isA<Ok>());
-    expect(repository.current, isA<ExchangeAccessDisabled>());
+    expect(
+      repository.current,
+      const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet),
+    );
   });
 
   test('resolve retries a pending sign out', () async {
@@ -209,6 +212,8 @@ void main() {
     when(() => keys.readActiveApiKey(isTestnet: false))
         .thenAnswer((_) async => const Ok(null));
     when(() => keys.deleteApiKey(isTestnet: any(named: 'isTestnet')))
+        .thenAnswer((_) async => const Ok(null));
+    when(() => keys.saveApiKey(any(), isTestnet: false))
         .thenAnswer((_) async => const Ok(null));
     final auth = _Auth();
     final generated = Completer<Result<ExchangeApiKey, ExchangeFailure>>();
@@ -241,7 +246,10 @@ void main() {
     verifyNever(
       () => keys.saveApiKey(any(), isTestnet: any(named: 'isTestnet')),
     );
-    expect(repository.current, isA<ExchangeAccessDisabled>());
+    expect(
+      repository.current,
+      const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet),
+    );
   });
 
   test('journal write failure still clears both keys and cookies', () async {
@@ -498,7 +506,7 @@ void main() {
   );
 
   test(
-    'sign out supersedes expiration while the enabled write is pending',
+    'disable supersedes expiration while the enabled write is pending',
     () async {
       SharedPreferences.setMockInitialValues({
         'exchange_access': '{"enabled":true,"signOutPending":false}',
@@ -532,7 +540,7 @@ void main() {
         isTestnet: false,
       );
       await started.future;
-      final signOut = repository.signOut();
+      final signOut = repository.disableAccess();
       release.complete();
       await expiry;
       expect(await signOut, isA<Ok>());

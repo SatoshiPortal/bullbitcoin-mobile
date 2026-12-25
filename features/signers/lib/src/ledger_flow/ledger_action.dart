@@ -1,5 +1,4 @@
-import 'package:signers/src/signers_l10n.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:signers_pages/signers_pages.dart' show LedgerOperation;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'ledger_action.freezed.dart';
@@ -12,51 +11,10 @@ sealed class LedgerAction with _$LedgerAction {
 
   const LedgerAction._();
 
-  String getTitle(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerImportTitle,
-      signTransaction: () => context.loc.ledgerSignTitle,
-      verifyAddress: () => context.loc.ledgerVerifyTitle,
-    );
-  }
-
-  String getButtonText(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerImportButton,
-      signTransaction: () => context.loc.ledgerSignButton,
-      verifyAddress: () => context.loc.ledgerVerifyButton,
-    );
-  }
-
-  String getProcessingText(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerProcessingImport,
-      signTransaction: () => context.loc.ledgerProcessingSign,
-      verifyAddress: () => context.loc.ledgerProcessingVerify,
-    );
-  }
-
-  String getSuccessText(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerSuccessImportTitle,
-      signTransaction: () => context.loc.ledgerSuccessSignTitle,
-      verifyAddress: () => context.loc.ledgerSuccessVerifyTitle,
-    );
-  }
-
-  String getProcessingSubtext(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerProcessingImportSubtext,
-      signTransaction: () => context.loc.ledgerProcessingSignSubtext,
-      verifyAddress: () => context.loc.ledgerProcessingVerifySubtext,
-    );
-  }
-
-  String getSuccessSubtext(BuildContext context) {
-    return when(
-      importWallet: () => context.loc.ledgerSuccessImportDescription,
-      signTransaction: () => context.loc.ledgerSuccessSignDescription,
-      verifyAddress: () => context.loc.ledgerSuccessVerifyDescription,
-    );
-  }
+  /// The operation the page words for the user.
+  LedgerOperation get operation => when(
+    importWallet: () => LedgerOperation.importWallet,
+    signTransaction: () => LedgerOperation.signTransaction,
+    verifyAddress: () => LedgerOperation.verifyAddress,
+  );
 }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:swap_feature/swap_feature.dart';
 import 'package:swaps/swaps.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 
 Swap _swap(SwapType type) {
   final created = DateTime.utc(2026, 1, type.index + 1);
@@ -68,7 +69,10 @@ Future<void> _pump(
       Locale('fr', 'CA'),
       Locale('de'),
     ],
-    localizationsDelegates: bullUiLocalizationsDelegates,
+    localizationsDelegates: const [
+      SwapLocalizations.delegate,
+      ...bullUiLocalizationsDelegates,
+    ],
     home: Scaffold(
       body: SingleChildScrollView(
         child: Column(

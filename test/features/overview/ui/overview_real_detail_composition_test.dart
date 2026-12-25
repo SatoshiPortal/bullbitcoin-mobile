@@ -1,3 +1,10 @@
+import 'package:overview_pages/overview_pages.dart'
+    show
+        OverviewLocalizations,
+        WalletDetailBalanceAmount,
+        WalletDetailBalanceCard,
+        WalletDetailPage;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +25,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/overview.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:overview/routes.dart';
 import 'package:preferences/preferences.dart';
 import 'package:preferences/testing.dart';
@@ -288,6 +294,7 @@ void main() {
                 );
               },
               localizationsDelegates: const [
+                OverviewLocalizations.delegate,
                 ...bullUiLocalizationsDelegates,
                 ...appLocalizationsDelegates,
               ],

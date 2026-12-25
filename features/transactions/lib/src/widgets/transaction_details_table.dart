@@ -1,16 +1,21 @@
 import '../presentation/wallet_transaction_status_l10n.dart';
 
-import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, ConvertAmount, LiquidNetwork, StringFormatting;
 import 'package:primitives/primitives.dart' as primitives show Network;
 import 'package:exchange/exchange.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/src/presentation/swap_l10n_x.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullThemeX, BullTypographyX, bullDateLocale;
-import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show ConvertAmount;
+import 'package:transactions_pages/transactions_pages.dart'
+    show
+        TransactionDetailsExplanation,
+        TransactionDetailsFeeBreakdown,
+        TransactionDetailsId,
+        TransactionDetailsRow,
+        TransactionDetailsRows;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
-import 'package:primitives/primitives.dart' show StringFormatting;
 import 'package:secrets/secrets.dart';
 
 import '../transaction_ui_actions.dart';
@@ -344,7 +349,7 @@ class TransactionDetailsTable extends StatelessWidget {
                 ? context.loc.transactionDetailLabelRefunded
                 : swap.status.displayName(context),
             expansion: TransactionDetailsExplanation(
-              message: swap.getDisplayMessage(context),
+              message: swap.detailsNotice(context)?.resolve(context) ?? '',
               maxLines: 5,
             ),
           ),

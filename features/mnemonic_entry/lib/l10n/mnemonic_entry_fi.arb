@@ -1,5 +1,7 @@
 {
   "@@locale": "fi",
+  "mnemonicCloseKeyboard": "Sulje näppäimistö",
+  "mnemonicCloseKeyboardMenu": "Sulje näppäimistön valikko",
   "passphraseLabel": "Suojaussana",
   "optionalPassphraseHint": "Valinnainen salafraasi",
   "recipientsInfoLabel": "Tunniste",

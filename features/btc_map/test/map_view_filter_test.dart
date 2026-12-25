@@ -1,4 +1,4 @@
-import 'package:btc_map/generated/l10n/btc_map_localizations.dart';
+import 'package:btc_map_pages/btc_map_pages.dart';
 import 'package:btc_map/src/domain/usecases/load_cached_merchants_usecase.dart';
 import 'package:btc_map/src/domain/usecases/sync_merchants_usecase.dart';
 import 'package:btc_map/src/map_types.dart';
@@ -76,6 +76,7 @@ void main() {
         theme: ThemeData(extensions: testBullExtensions),
         locale: const Locale('en'),
         localizationsDelegates: [
+          BtcMapLocalizations.delegate,
           BullUiLocalizations.delegate,
           ...BtcMapLocalizations.localizationsDelegates,
         ],

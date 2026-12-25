@@ -1,10 +1,14 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show
+        BackupMetadataLocalizations,
+        BackupMetadataManagementData,
+        BackupMetadataManagementPage,
+        BackupMetadataManagementState;
 import 'package:material_ui/material_ui.dart'
     show FilledButton, RoundedRectangleBorder, Size;
 
-import '../../generated/l10n/backup_metadata_localizations.dart';
 import '../backup_metadata_format.dart';
 
 /// The backup as it stands: its state and the actions that change it.
@@ -55,47 +59,18 @@ class BackupMetadataManagementView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
-    final place = backupPlaceLabel(l10n, destination, accountName);
-    final when = lastVerified ?? l10n.factNone;
-    final account = accountName?.trim();
     return BackupMetadataManagementPage(
       data: BackupMetadataManagementData(
-        title: l10n.metadataBackupBar,
         state: state,
-        headline: switch (state) {
-          .upToDate => l10n.statusUpToDate,
-          .waiting => l10n.statusWaiting(walletsWaiting),
-          .backingUp => l10n.statusBackingUp,
-          .unavailable => l10n.statusUnavailable,
-          .accessRemoved || .sharedKey => l10n.actionNeeded,
-        },
-        notice: switch (state) {
-          .upToDate => null,
-          .waiting => l10n.barWaiting(walletsWaiting, when),
-          .backingUp => l10n.barBackingUp,
-          .unavailable => l10n.barUnavailable(place, when),
-          .accessRemoved => l10n.barAccessRemoved(place),
-          .sharedKey => l10n.barSharedKey(sharedKeyWallet ?? ''),
-        },
-        excludedNotice: excluded > 0 ? l10n.excludedRecords(excluded) : null,
-        facts: [
-          (label: l10n.factLocation, value: place),
-          if (destination != BackupDestination.folder &&
-              account != null &&
-              account.isNotEmpty)
-            (label: l10n.factAccount, value: account),
-          (label: l10n.factLastVerified, value: when),
-          (label: l10n.factWallets, value: wallets.join(', ')),
-        ],
+        place: backupPlaceLabel(l10n, destination, accountName),
+        folder: destination == BackupDestination.folder,
+        accountName: accountName,
+        lastVerified: lastVerified,
+        wallets: wallets,
+        walletsWaiting: walletsWaiting,
+        sharedKeyWallet: sharedKeyWallet,
+        excluded: excluded,
       ),
-      backUpLabel: state == .upToDate ? l10n.backUpNow : l10n.retry,
-      reconnectLabel: destination == BackupDestination.folder
-          ? l10n.chooseFolderAgain
-          : l10n.reconnect(place),
-      changeWalletsLabel: l10n.changeWallets,
-      changeLocationLabel: l10n.changeLocation,
-      restoreLabel: l10n.restore,
-      turnOffLabel: l10n.turnOff,
       onBack: onBack,
       onBackUpNow: onBackUpNow,
       onChooseAgain: onChooseAgain,
@@ -103,15 +78,6 @@ class BackupMetadataManagementView extends StatelessWidget {
       onChangeLocation: onChangeLocation,
       onRestore: onRestore,
       onTurnOff: onTurnOff,
-      sharedKeyHelp: state == .sharedKey
-          ? BullDisclosureLink(
-              label: l10n.learnMore,
-              semanticLabel: l10n.learnMore,
-              title: l10n.sharedKeyTitle,
-              body: l10n.sharedKeyBody,
-              closeLabel: l10n.close,
-            )
-          : null,
     );
   }
 }

@@ -1,12 +1,12 @@
 import 'package:backup_storage/backup_storage.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart'
+    show BackupMetadataLocalizations, BackupMetadataManagementState, BackupPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:labels/backup.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:material_ui/material_ui.dart' show StatefulBuilder;
 
-import '../generated/l10n/backup_metadata_localizations.dart';
 import 'domain/backup_metadata_failure.dart';
 import 'domain/entities/backup_status.dart';
 import 'domain/entities/backup_inventory.dart';

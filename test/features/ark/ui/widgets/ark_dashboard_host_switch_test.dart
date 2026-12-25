@@ -1,3 +1,6 @@
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletCard, WalletCardKind;
+
 import 'dart:async';
 
 import 'package:bb_mobile/localizations.dart';
@@ -11,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:bull_ui/pages.dart' show WalletCard, WalletCardKind;
 import 'package:secrets/secrets.dart' show WalletInventory;
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -68,6 +70,7 @@ void main() {
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
+            OverviewLocalizations.delegate,
             bullUiLocalizationsDelegate,
             ...appLocalizationsDelegates,
           ],

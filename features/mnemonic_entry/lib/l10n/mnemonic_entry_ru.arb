@@ -1,5 +1,7 @@
 {
   "@@locale": "ru",
+  "mnemonicCloseKeyboard": "Закрыть клавиатуру",
+  "mnemonicCloseKeyboardMenu": "Закрыть меню клавиатуры",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "Факультативная фраза",
   "recipientsInfoLabel": "Метка",

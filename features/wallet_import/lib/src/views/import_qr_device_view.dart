@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart'
+import 'package:wallet_import_pages/wallet_import_pages.dart'
     show
         ImportHardwareAction,
         ImportHardwareDevice,

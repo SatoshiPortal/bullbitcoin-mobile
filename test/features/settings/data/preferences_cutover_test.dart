@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bull_reporting/bull_reporting.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullBrandAssets, BullListRow, BullSwitch;
 import 'package:legacy_storage/app_database.dart' show SqliteDatabase;
 import 'package:bull_recoverbull/bull_recoverbull.dart'
     show recoverBullDefaultServerUrl;
 import 'package:drift/native.dart';
 import 'package:exchange/exchange.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:legacy_storage/legacy_storage.dart';
@@ -139,14 +143,6 @@ void main() {
       'wizard_pending_error_reporting': false,
     });
     final wizard = WizardFeature.mount();
-    expect(
-      await wizard.readReportingConsent(),
-      isA<Ok<bool?, WizardFailure>>().having(
-        (result) => result.value,
-        'explicit reporting refusal',
-        isFalse,
-      ),
-    );
     final exchange = Exchange.open(
       mainnetEndpoint: Uri.https('mainnet.invalid'),
       testnetEndpoint: Uri.https('testnet.invalid'),
@@ -157,7 +153,11 @@ void main() {
         preferences: preferences,
         exchange: exchange,
       ),
-      isA<Ok>(),
+      isA<Ok<bool, WizardFailure>>().having(
+        (result) => result.value,
+        'reporting veto',
+        isTrue,
+      ),
     );
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey('wizard_pending_currency'), isFalse);
@@ -172,6 +172,116 @@ void main() {
           .read<String>('currency'),
       'USD',
     );
+  });
+
+  test(
+    'a restored opt-in cannot override the migrated reporting setting',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'error_reporting_consent': true,
+        'wizard_pending_version': 1,
+        'wizard_pending_error_reporting': true,
+      });
+      var starts = 0;
+      Report.sdkForTesting = (start: (_) async => starts++, close: () async {});
+      addTearDown(() async {
+        await Report.updateConsent(false);
+        Report.sdkForTesting = null;
+      });
+      final wizard = WizardFeature.mount();
+      final exchange = Exchange.open(
+        mainnetEndpoint: Uri.https('mainnet.invalid'),
+        testnetEndpoint: Uri.https('testnet.invalid'),
+        readSession: () async => const Err(ExchangeNotAuthenticatedFailure()),
+      );
+      final applied = await wizard.applyPendingChoices(
+        preferences: preferences,
+        exchange: exchange,
+      );
+      expect(applied.fold((value) => value, (_) => null), isFalse);
+      await Report.startAtBoot(
+        dsn: 'https://public@example.invalid/1',
+        vetoed: applied.fold((value) => value, (_) => true),
+        readAuthoritativeConsent: () async =>
+            switch (await preferences.fetch()) {
+              Ok(:final value) => value.isErrorReportingEnabled,
+              Err() => fail('Migrated Preferences must be readable'),
+            },
+      );
+      expect(starts, 0);
+      expect(Report.consent, isFalse);
+    },
+  );
+
+  testWidgets('a fresh opt-in starts only after migrated SQLite confirms it', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    SharedPreferences.setMockInitialValues({});
+    final events = <String>[];
+    Report.sdkForTesting = (
+      start: (_) async => events.add('SDK start'),
+      close: () async {},
+    );
+    addTearDown(() async {
+      await Report.updateConsent(false);
+      Report.sdkForTesting = null;
+    });
+    final wizard = WizardFeature.mount();
+    final startup = wizard.runIfNeeded(
+      notificationChannelId: 'payments',
+      exchangeAllowed: false,
+      branding: const WizardBranding(logo: BullBrandAssets.lightLogo),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('GET STARTED'));
+    await tester.pumpAndSettle();
+    final reports = find.descendant(
+      of: find.ancestor(
+        of: find.text('Crash reports'),
+        matching: find.byType(BullListRow),
+      ),
+      matching: find.byType(BullSwitch),
+    );
+    expect(tester.widget<BullSwitch>(reports).value, isFalse);
+    await tester.ensureVisible(reports);
+    await tester.tap(reports);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SKIP'));
+    await tester.pumpAndSettle();
+    expect(await startup, isA<Ok<WizardRun, WizardFailure>>());
+    expect(events, isEmpty);
+    await tester.runAsync(() async {
+      final exchange = Exchange.open(
+        mainnetEndpoint: Uri.https('mainnet.invalid'),
+        testnetEndpoint: Uri.https('testnet.invalid'),
+        readSession: () async => const Err(ExchangeNotAuthenticatedFailure()),
+      );
+      final applied = await wizard.applyPendingChoices(
+        preferences: preferences,
+        exchange: exchange,
+      );
+      expect(applied.fold((value) => value, (_) => null), isFalse);
+      expect(events, isEmpty);
+      await Report.startAtBoot(
+        dsn: 'https://public@example.invalid/1',
+        vetoed: applied.fold((value) => value, (_) => true),
+        readAuthoritativeConsent: () async {
+          final result = await preferences.fetch();
+          final enabled = result.fold(
+            (value) => value.isErrorReportingEnabled,
+            (_) => fail('Migrated Preferences must be readable'),
+          );
+          expect(enabled, isTrue);
+          events.add('SQLite confirmed');
+          return enabled;
+        },
+      );
+    });
+    expect(events, ['SQLite confirmed', 'SDK start']);
   });
 
   test(

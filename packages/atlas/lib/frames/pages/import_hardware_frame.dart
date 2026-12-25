@@ -1,7 +1,15 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:scanning_pages/scanning_pages.dart'
+    show NfcSessionPolling, NfcSessionPrompt, NfcSessionSheet;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show
+        ImportHardwareAction,
+        ImportHardwareActionData,
+        ImportHardwareDevice,
+        ImportHardwareInstructionsSheet,
+        ImportHardwarePage;
 import 'package:material_ui/material_ui.dart';
 
 class ImportHardwareFrame extends StatelessWidget {

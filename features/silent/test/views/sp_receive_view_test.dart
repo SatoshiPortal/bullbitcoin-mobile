@@ -1,5 +1,6 @@
+import 'package:silent_pages/silent_pages.dart'
+    show SilentLocalizations, SpReceivePage;
 import 'package:bull_ui/testing.dart';
-import 'package:bull_ui/pages.dart' show SpReceivePage;
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -16,7 +17,6 @@ import 'package:mocktail/mocktail.dart';
 import '../sp_cubit_harness.dart';
 import '../sp_test_streams.dart';
 
-import 'package:silent/localizations.dart';
 import 'package:silent/src/domain/entities/sp_wallet_data.dart';
 
 class _MockSpCubit extends Mock implements SpCubit {}
@@ -24,6 +24,7 @@ class _MockSpCubit extends Mock implements SpCubit {}
 Widget _buildPage(SpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
+    SilentLocalizations.delegate,
     BullUiLocalizations.delegate,
     ...SilentLocalizations.localizationsDelegates,
   ],
@@ -34,6 +35,7 @@ Widget _buildPage(SpCubit cubit) => MaterialApp(
 Widget _buildMockPage(_MockSpCubit cubit) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
+    SilentLocalizations.delegate,
     BullUiLocalizations.delegate,
     ...SilentLocalizations.localizationsDelegates,
   ],

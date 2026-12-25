@@ -1,5 +1,7 @@
 import 'package:backups/backups.dart';
 import 'package:backups/testing.dart';
+import 'package:backups_pages/backups_pages.dart'
+    show BackupsLocalizations, BackupOptionsPage, lookupBackupsLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,12 +12,8 @@ void main() {
     tester,
   ) async {
     final selected = <String>[];
-    String? optionsPath;
+    final copy = lookupBackupsLocalizations(const Locale('en'));
     final feature = backupOptionsRoute(
-      copyOf: (context) {
-        optionsPath = GoRouterState.of(context).uri.path;
-        return _copy;
-      },
       onStartPhysical: (_) => selected.add('start'),
       onVerifyPhysical: (_) => selected.add('verify'),
     );
@@ -46,18 +44,23 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         routerConfig: router,
+        localizationsDelegates: [BackupsLocalizations.delegate],
         theme: ThemeData(extensions: testBullExtensions),
       ),
     );
     await tester.pumpAndSettle();
 
     for (final (button, title, mode) in [
-      ('Start', _copy.backupTitle, 'start'),
-      ('Verify', _copy.testTitle, 'verify'),
+      ('Start', copy.backupWalletTitle, 'start'),
+      ('Verify', copy.testBackupTitle, 'verify'),
     ]) {
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
-      expect(optionsPath, '/settings/backup-settings/backup-options');
+      final options = tester.element(find.byType(BackupOptionsPage));
+      expect(
+        GoRouterState.of(options).uri.path,
+        '/settings/backup-settings/backup-options',
+      );
       // The kit renders uppercase without changing the accessible heading.
       expect(find.text(title.toUpperCase()), findsOneWidget);
       expect(
@@ -70,36 +73,26 @@ void main() {
         ),
         findsOneWidget,
       );
-      final physical = find.bySemanticsLabel(RegExp(_copy.physical.title));
+      final physical = find.bySemanticsLabel(
+        RegExp(copy.backupWalletPhysicalBackupTitle),
+      );
       await tester.tap(physical);
       expect(selected.last, mode);
-      await tester.tap(find.text(_copy.helpLabel));
+      await tester.tap(find.text(copy.backupWalletHowToDecide));
       await tester.pumpAndSettle();
-      expect(find.text(_copy.helpTitle), findsOneWidget);
-      await tester.tap(find.byTooltip(_copy.closeLabel));
+      expect(
+        find.text(copy.backupWalletHowToDecideBackupModalTitle),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip(copy.closeDialogButton));
       await tester.pumpAndSettle();
-      expect(find.text(_copy.helpTitle), findsNothing);
+      expect(
+        find.text(copy.backupWalletHowToDecideBackupModalTitle),
+        findsNothing,
+      );
       router.pop();
       await tester.pumpAndSettle();
     }
     expect(selected, ['start', 'verify']);
   });
 }
-
-const BackupsCopy _copy = (
-  backupTitle: 'Back up wallet',
-  testTitle: 'Test backup',
-  importanceWarning: 'Keep a backup',
-  encrypted: (title: 'Encrypted', description: 'Encrypted method', tag: 'One'),
-  physical: (title: 'Physical', description: 'Physical method', tag: 'Two'),
-  helpLabel: 'Help',
-  helpTitle: 'Choose a method',
-  closeLabel: 'Close',
-  losePhysical: 'Physical risk',
-  encryptedVault: 'Encrypted vault',
-  physicalRecommendation: 'Physical recommendation',
-  physicalRecommendationText: 'Physical advice',
-  encryptedRecommendation: 'Encrypted recommendation',
-  encryptedRecommendationText: 'Encrypted advice',
-  moreInfo: 'More information',
-);

@@ -10,9 +10,8 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 
-import '../generated/l10n/backups_localizations.dart';
-import 'backups_copy.dart';
-import 'backups_l10n.dart';
+import 'package:backups_pages/backups_pages.dart';
+
 import 'domain/backup_records.dart';
 import 'domain/read_backup_status_usecase.dart';
 import 'domain/usecases/complete_backup_verification_usecase.dart';
@@ -133,7 +132,6 @@ final class BackupsFeature {
               ),
             ),
           backupOptionsRoute(
-            copyOf: _copyOf,
             onStartPhysical: (context) =>
                 BackupsNavigation.openPhysical(context),
             onVerifyPhysical: (context) =>
@@ -183,7 +181,6 @@ TestWalletBackupBloc createBackupBloc(
 );
 
 GoRoute backupOptionsRoute({
-  required BackupsCopy Function(BuildContext) copyOf,
   required void Function(BuildContext) onStartPhysical,
   required void Function(BuildContext) onVerifyPhysical,
 }) => GoRoute(
@@ -192,7 +189,6 @@ GoRoute backupOptionsRoute({
   builder: (context, state) {
     final verify = state.extra == _BackupIntent.verify;
     return BackupOptionsView(
-      copy: copyOf(context),
       verify: verify,
       onOpenPhysical: verify ? onVerifyPhysical : onStartPhysical,
     );
@@ -246,38 +242,5 @@ abstract final class BackupsNavigation {
     extra: verify
         ? TestPhysicalBackupFlow.verify
         : TestPhysicalBackupFlow.backup,
-  );
-}
-
-BackupsCopy _copyOf(BuildContext context) {
-  final loc = context.loc;
-  return (
-    backupTitle: loc.backupWalletTitle,
-    testTitle: loc.testBackupTitle,
-    importanceWarning: loc.backupWalletImportanceWarning,
-    encrypted: (
-      title: loc.backupWalletEncryptedVaultTitle,
-      description: loc.backupWalletEncryptedVaultDescription,
-      tag: loc.backupWalletEncryptedVaultTag,
-    ),
-    physical: (
-      title: loc.backupWalletPhysicalBackupTitle,
-      description: loc.backupWalletPhysicalBackupDescription,
-      tag: loc.backupWalletPhysicalBackupTag,
-    ),
-    helpLabel: loc.backupWalletHowToDecide,
-    helpTitle: loc.backupWalletHowToDecideBackupModalTitle,
-    closeLabel: loc.closeDialogButton,
-    losePhysical: loc.backupWalletHowToDecideBackupLosePhysical,
-    encryptedVault: loc.backupWalletHowToDecideBackupEncryptedVault,
-    physicalRecommendation:
-        loc.backupWalletHowToDecideBackupPhysicalRecommendation,
-    physicalRecommendationText:
-        loc.backupWalletHowToDecideBackupPhysicalRecommendationText,
-    encryptedRecommendation:
-        loc.backupWalletHowToDecideBackupEncryptedRecommendation,
-    encryptedRecommendationText:
-        loc.backupWalletHowToDecideBackupEncryptedRecommendationText,
-    moreInfo: loc.backupWalletHowToDecideBackupMoreInfo,
   );
 }

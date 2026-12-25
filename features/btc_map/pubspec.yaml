@@ -4,12 +4,13 @@ publish_to: "none"
 version: 0.1.0
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 resolution: workspace
 
 dependencies:
+  btc_map_pages: any
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -38,5 +39,4 @@ dev_dependencies:
   lints: ^6.0.0
 
 flutter:
-  generate: true
   uses-material-design: true

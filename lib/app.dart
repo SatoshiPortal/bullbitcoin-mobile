@@ -1,15 +1,18 @@
+import 'package:bb_mobile/generated/novlang/novlang_send_localizations.dart';
 import 'package:access/access.dart'
     show Access, AccessPrivacyVeil, AppUnlockRouteData;
-import 'package:send/setup.dart' show SendLocalizations;
-import 'package:coins/setup.dart' show CoinsLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkFallbackDelegate;
+import 'package:coins_pages/coins_pages.dart' show CoinsLocalizations;
 import 'package:send/send.dart' show Consolidation;
 import 'package:spend/spend.dart' show Spend;
 import 'package:startup/setup.dart';
 import 'package:bb_mobile/generated/novlang/novlang_all_seed_view_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_bull_exchange_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_bull_ui_localizations.dart';
-import 'package:bip85/bip85.dart';
-import 'package:address_view/routes.dart' show AddressViewLocalizations;
+import 'package:bip85_pages/bip85_pages.dart' show Bip85Localizations;
+import 'package:address_view_pages/address_view_pages.dart'
+    show AddressViewLocalizations;
 import 'package:backups/backups.dart';
 import 'package:backup_metadata/backup_metadata_ui.dart'
     show backupMetadataLocalizationsDelegate;
@@ -19,6 +22,7 @@ import 'package:bb_mobile/generated/novlang/novlang_label_editor_localizations.d
 import 'package:bb_mobile/generated/novlang/novlang_receive_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart';
 import 'package:bb_mobile/generated/novlang/novlang_swap_localizations.dart';
+import 'package:bb_mobile/generated/novlang/novlang_transactions_localizations.dart';
 import 'package:network/setup.dart' show NetworkLocalizations;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeSessionScope;
 import 'package:btc_map/btc_map.dart';
@@ -253,8 +257,10 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                       locale: language?.locale,
                       localizationsDelegates: [
                         StartupLocalizations.delegate,
+                        NovlangSendLocalizationsDelegate(novlangPolicy),
                         SendLocalizations.delegate,
                         CoinsLocalizations.delegate,
+                        const ArkFallbackDelegate(),
                         NovlangReceiveLocalizationsDelegate(novlangPolicy),
                         AddressViewLocalizations.delegate,
                         NovlangLabelEditorLocalizationsDelegate(novlangPolicy),
@@ -264,6 +270,7 @@ class _BullBitcoinWalletAppState extends State<BullBitcoinWalletApp> {
                         NovlangBitcoinPriceLocalizationsDelegate(novlangPolicy),
                         NovlangSettingsLocalizationsDelegate(novlangPolicy),
                         NovlangSwapLocalizationsDelegate(novlangPolicy),
+                        NovlangTransactionsLocalizationsDelegate(novlangPolicy),
                         NovlangExchangeLocalizationsDelegate(novlangPolicy),
                         NovlangOnboardingLocalizationsDelegate(novlangPolicy),
                         NovlangBullUiLocalizationsDelegate(

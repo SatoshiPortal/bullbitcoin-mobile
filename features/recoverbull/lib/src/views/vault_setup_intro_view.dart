@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show TransactionDetailsViewRow;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionDetailsViewRow;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

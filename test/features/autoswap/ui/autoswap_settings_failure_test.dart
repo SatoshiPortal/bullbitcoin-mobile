@@ -5,6 +5,7 @@ import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
 import 'package:swap_feature/testing.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,6 +64,7 @@ void main() {
     theme: AppTheme.themeData(AppThemeType.light),
     localizationsDelegates: [
       bullUiLocalizationsDelegate,
+      SwapLocalizations.delegate,
       ...appLocalizationsDelegates,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
@@ -233,6 +235,7 @@ void main() {
             theme: AppTheme.themeData(AppThemeType.light),
             localizationsDelegates: [
               bullUiLocalizationsDelegate,
+              SwapLocalizations.delegate,
               ...appLocalizationsDelegates,
             ],
             supportedLocales: AppLocalizations.supportedLocales,

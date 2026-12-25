@@ -26,6 +26,28 @@ void main() {
     expect(prefs.getBool('wizard_pending_screen_privacy'), isFalse);
   });
 
+  test(
+    'unknown version preserves a reporting refusal, not other choices',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'wizard_pending_version': kCurrentWizardVersion + 1,
+        'wizard_pending_error_reporting': false,
+        'wizard_pending_currency': 'CAD',
+      });
+      final repo = _build();
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final pending = await repo.readPending();
+        expect(pending?.reportingConsent, isFalse);
+        expect(pending?.touched, {WizardField.reportingConsent});
+      }
+    },
+  );
+
+  test('rejects a pending payload with an invalid storage type', () async {
+    SharedPreferences.setMockInitialValues({'wizard_pending_payload': true});
+    await expectLater(_build().readPending(), throwsFormatException);
+  });
+
   test('privacy false survives staging alongside network', () async {
     final repo = _build();
     await repo.savePending(

@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show WalletDetailBalanceAmount, WalletDetailBalanceCard;
 import 'package:material_ui/material_ui.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 

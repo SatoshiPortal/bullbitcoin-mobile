@@ -1,3 +1,5 @@
+import 'package:silent_pages/silent_pages.dart'
+    show SilentLocalizations, SpServerSheet;
 import 'package:bull_ui/testing.dart';
 import 'package:silent/src/presentation/sp_backend_form.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -11,13 +13,11 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/views/sp_settings_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullDropdown, BullUiLocalizations;
-import 'package:bull_ui/pages.dart' show SpServerSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:silent/localizations.dart';
 
 // Stands in for the wallet home the composition root injects.
 const _exitPath = '/exit-target';
@@ -32,6 +32,7 @@ Widget _buildPage({
 }) => MaterialApp(
   theme: ThemeData(extensions: testBullExtensions),
   localizationsDelegates: const [
+    SilentLocalizations.delegate,
     BullUiLocalizations.delegate,
     ...SilentLocalizations.localizationsDelegates,
   ],
@@ -73,6 +74,7 @@ Widget _buildRouterPage({
     theme: ThemeData(extensions: testBullExtensions),
     routerConfig: router,
     localizationsDelegates: const [
+      SilentLocalizations.delegate,
       BullUiLocalizations.delegate,
       ...SilentLocalizations.localizationsDelegates,
     ],

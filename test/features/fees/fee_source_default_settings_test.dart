@@ -5,6 +5,7 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fees_feature.dart';
+import 'package:fees_pages/fees_pages.dart' show FeesLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,7 +65,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp.router(
             theme: ThemeData(extensions: testBullExtensions),
-            localizationsDelegates: bullUiLocalizationsDelegates,
+            localizationsDelegates: const [
+              FeesLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
             supportedLocales: BullUiLocalizations.supportedLocales,
             routerConfig: router,
           ),

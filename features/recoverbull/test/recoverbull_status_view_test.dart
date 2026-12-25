@@ -1,5 +1,5 @@
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/widgets/recoverbull_widgets.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullThemeX;

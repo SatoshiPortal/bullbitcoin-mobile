@@ -51,9 +51,34 @@ final class ShortcutsEditorLayout {
       nextHome.remove(displaced);
       nextMore.insert(0, displaced);
     }
+    final pins = _replaceAvailable(
+      _selection.actions,
+      nextHome,
+      fillBeforeTrailingPins: true,
+    );
+    final savedMore = _replaceAvailable(_selection.more, nextMore);
+    // Only an explicit promotion claims a slot ahead of dormant pins.
+    // Other edits keep dormant pins in their existing partitions.
+    if (action == null || home.contains(action) || !nextHome.contains(action)) {
+      return ShortcutSelection(pins, more: savedMore);
+    }
+    final savedHome = <Shortcut>[];
+    final dormantOverflow = <Shortcut>[];
+    var freeSlots = ShortcutsLayout.maximumHomeActions - nextHome.length;
+    for (final pin in pins) {
+      if (_available.contains(pin)) {
+        savedHome.add(pin);
+      } else if (freeSlots > 0) {
+        savedHome.add(pin);
+        freeSlots--;
+      } else {
+        // A hidden pin cannot displace an action edited into a visible slot.
+        dormantOverflow.add(pin);
+      }
+    }
     return ShortcutSelection(
-      _replaceAvailable(_selection.actions, nextHome),
-      more: _replaceAvailable(_selection.more, nextMore),
+      savedHome,
+      more: [...savedMore, ...dormantOverflow],
     );
   }
 
@@ -86,11 +111,20 @@ final class ShortcutsEditorLayout {
 
   List<Shortcut> _replaceAvailable(
     List<Shortcut> original,
-    List<Shortcut> replacement,
-  ) {
+    List<Shortcut> replacement, {
+    bool fillBeforeTrailingPins = false,
+  }) {
     final result = <Shortcut>[];
     var index = 0;
-    for (final action in original) {
+    final lastVisible = original.lastIndexWhere(_available.contains);
+    for (final (slot, action) in original.indexed) {
+      if (fillBeforeTrailingPins &&
+          lastVisible >= 0 &&
+          slot == lastVisible + 1) {
+        // Fill new visible slots before a trailing dormant pin.
+        result.addAll(replacement.skip(index));
+        index = replacement.length;
+      }
       if (!_available.contains(action)) {
         result.add(action);
       } else if (index < replacement.length) {

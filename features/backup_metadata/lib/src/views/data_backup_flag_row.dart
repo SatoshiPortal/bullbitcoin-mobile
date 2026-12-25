@@ -1,10 +1,10 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show SettingsListRow;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:primitives/primitives.dart';
 
-import '../../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
+
 import '../data/data_backup_availability.dart';
 import '../presentation/backup_metadata_failure_l10n.dart';
 

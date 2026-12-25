@@ -1,3 +1,4 @@
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -10,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, BitcoinUnit, Ok, Result;
 import 'package:swaps/swaps.dart';
-import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
     show
         TransactionDetailsTab,
@@ -174,6 +174,7 @@ void main() {
         ),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
         ],
         supportedLocales: TransactionsLocalizations.supportedLocales,

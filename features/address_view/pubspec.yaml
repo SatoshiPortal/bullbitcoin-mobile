@@ -4,12 +4,13 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 resolution: workspace
 
 dependencies:
+  address_view_pages: any
   bloc_concurrency: ^0.3.0
   bull_logger:
   bip21_uri: ^2.2.0
@@ -42,6 +43,3 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.0
   mocktail: ^1.0.4
-
-flutter:
-  generate: true

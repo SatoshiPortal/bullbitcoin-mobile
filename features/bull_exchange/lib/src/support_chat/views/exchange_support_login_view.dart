@@ -1,10 +1,8 @@
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar, BullStackAction;
-import 'package:bull_ui/pages.dart' show ExchangeExplainerPage;
-
-import '../../../generated/l10n/exchange_localizations.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:exchange_pages/exchange_pages.dart';
 
 class ExchangeSupportLoginView extends StatefulWidget {
   final Future<Result<void, ExchangeFailure>> Function(BuildContext) enable;
@@ -52,16 +50,10 @@ class _ExchangeSupportLoginViewState extends State<ExchangeSupportLoginView> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = ExchangeLocalizations.of(context);
-    return ExchangeExplainerPage(
-      title: loc.exchangeSupportChatTitle,
-      headline: loc.exchangeSupportLoginHeadline,
-      lines: [loc.exchangeSupportLoginChatRequired],
+    return ExchangeSupportLoginPage(
       onBack: widget.onBack,
-      action: BullStackAction(
-        label: widget.loginLabel(context),
-        onPressed: _busy ? null : _login,
-      ),
+      loginLabel: widget.loginLabel(context),
+      onLogin: _busy ? null : _login,
     );
   }
 }

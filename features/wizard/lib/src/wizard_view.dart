@@ -1,4 +1,4 @@
-import 'package:settings/settings.dart' show SettingsLocalizations;
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 import 'package:preferences/preferences.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart' show WizardField;
 import 'package:wizard/src/domain/usecase/probe_wizard_server_usecase.dart';

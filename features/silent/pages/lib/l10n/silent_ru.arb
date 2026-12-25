@@ -1,0 +1,40 @@
+{
+  "@@locale": "ru",
+  "save": "Сохранить",
+  "delete": "Удалить",
+  "cancel": "Отмена",
+  "amountLabel": "Сумма",
+  "oopsSomethingWentWrong": "Упс! Что-то не так",
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "viewerTapToCopy": "Нажмите для копирования",
+  "transactionViewerTitle": "ID транзакции",
+  "viewerCopyLink": "Копировать ссылку",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Монеты",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Скопировано в буфер обмена",
+  "copyDialogButton": "Копировать",
+  "receiveQRCode": "Код QR",
+  "silentCoinInspectLabel": "Показать outpoint {outpoint}, {amount}",
+  "silentDurationDays": "{count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "silentDurationHours": "{count, plural, one{{count} час} few{{count} часа} many{{count} часов} other{{count} часа}}",
+  "silentDurationMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "silentDurationWeeks": "{count, plural, one{{count} неделю} few{{count} недели} many{{count} недель} other{{count} недели}}",
+  "silentDurationYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} года}}",
+  "silentIncomingPayment": "Входящий платёж",
+  "silentPaymentSourceSp": "Тихий платёж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{Отстаёт на {count} блок} few{Отстаёт на {count} блока} many{Отстаёт на {count} блоков} other{Отстаёт на {count} блока}}",
+  "silentShare": "Поделиться",
+  "silentTransactionStatus": "Статус",
+  "transactionListLoadingTransactions": "Загрузка транзакций...",
+  "transactionListToday": "Сегодня",
+  "transactionListYesterday": "Вчера",
+  "transactionStatusPending": "Завершение",
+  "viewerViewInExplorer": "Посмотреть в обозревателе"
+}

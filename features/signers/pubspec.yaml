@@ -3,9 +3,10 @@ description: Hardware signer discovery, public accounts, signing and QR handoff.
 publish_to: none
 resolution: workspace
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 dependencies:
+  signers_pages: any
   secrets:
   legacy_storage:
   drift: ^2.35.4
@@ -19,12 +20,9 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
-  flutter_localizations:
-    sdk: flutter
   freezed_annotation: ^3.1.0
   get_it: ^9.1.1
   go_router: ^18.1.4
-  intl: any
   ledger_bitcoin:
     git:
       url: https://github.com/SatoshiPortal/ledger-flutter-plus-plugins
@@ -53,4 +51,3 @@ dev_dependencies:
   mocktail: ^1.0.4
 flutter:
   uses-material-design: true
-  generate: true

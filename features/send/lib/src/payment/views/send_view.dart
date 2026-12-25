@@ -36,7 +36,19 @@ import 'package:address_view/payment_destination.dart'
     show FullScreenScannerView;
 import 'package:swaps/swaps.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart'
+    show
+        PaymentReviewAction,
+        PaymentReviewPage,
+        PaymentReviewPriority,
+        SendAddressContinue,
+        SendAddressInput,
+        SendAddressPage,
+        SendDestinationError,
+        SendDestinationKind,
+        SendPaymentPage,
+        sendBalanceValue,
+        sendRecipientCaption;
 import 'package:send/src/send_localizations.dart';
 import 'package:satoshifier/payment_request.dart'
     show
@@ -2034,6 +2046,9 @@ class SendAmountConfirmButton extends StatelessWidget {
       (SendCubit cubit) =>
           !cubit.state.usesRecipientList || cubit.state.hasValidRecipientDrafts,
     );
+    final amountBelowDust = context.select(
+      (SendCubit cubit) => cubit.state.failure is SendAmountBelowDustFailure,
+    );
     final usesRecipientList = context.select(
       (SendCubit cubit) => cubit.state.usesRecipientList,
     );
@@ -2045,6 +2060,7 @@ class SendAmountConfirmButton extends StatelessWidget {
           (amountConfirmedClicked ||
               creatingSwap ||
               loadingBestWallet ||
+              amountBelowDust ||
               !context.select(
                 (SendCubit cubit) => cubit.state.hasValidAmountEntry,
               ) ||

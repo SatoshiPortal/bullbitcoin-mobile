@@ -1,3 +1,4 @@
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -59,6 +60,7 @@ Future<void> _pump(WidgetTester tester, ReceiveState state) async {
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: const [
+        ReceiveLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...appLocalizationsDelegates,
       ],

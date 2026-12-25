@@ -1,3 +1,6 @@
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletDetailBalanceAmount;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -7,7 +10,6 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/overview_router.dart';
 import 'package:bitcoin_price/testing.dart';
-import 'package:bull_ui/pages.dart' show WalletDetailBalanceAmount;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:coins/coins.dart';
@@ -329,6 +331,7 @@ void main() {
                 );
               },
               localizationsDelegates: const [
+                OverviewLocalizations.delegate,
                 ...bullUiLocalizationsDelegates,
                 ...appLocalizationsDelegates,
               ],

@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
 
-import '../domain/ark_display_data_port.dart';
-import '../ark_amount.dart';
-
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_cubit.dart';
-import '../domain/ark_failure.dart' show ArkOperationBusyFailure;
 import '../ark_activity_list.dart';
+import '../ark_amount.dart';
 import '../ark_attention_message.dart';
+import '../domain/ark_display_data_port.dart';
+import '../domain/ark_failure.dart' show ArkOperationBusyFailure;
+import '../presentation/ark_cubit.dart';
 
 enum _AccountAction { send, receive, vtxos, settings }
 
@@ -102,7 +99,6 @@ class _ArkAccountViewState extends State<ArkAccountView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.loc;
     final owner = widget.cubit;
     final account = owner.account;
     final state = owner.state;
@@ -113,13 +109,13 @@ class _ArkAccountViewState extends State<ArkAccountView> {
     };
     final snapshot = observed?.account == account ? observed : null;
     final qualifier = state is ArkLoading
-        ? l10n.loading
+        ? ArkAccountQualifier.loading
         : snapshot != null &&
               (snapshot.stale ||
                   // Busy is Ark's own background work: the data is current.
                   (state is ArkViewFailed &&
                       state.failure is! ArkOperationBusyFailure))
-        ? l10n.stale
+        ? ArkAccountQualifier.stale
         : null;
     final spendable = snapshot?.spendable;
     final visible = arkAmountsVisible(context);
@@ -128,38 +124,18 @@ class _ArkAccountViewState extends State<ArkAccountView> {
         : null;
     final attention = snapshot == null
         ? null
-        : arkAttentionMessage(
-            snapshot: snapshot,
-            enabled: widget.enabled,
-            l10n: l10n,
-          );
+        : arkAttentionKind(snapshot: snapshot, enabled: widget.enabled);
     return ArkAccountPage(
       data: ArkAccountData(
         enabled: widget.enabled,
         hasSnapshot: snapshot != null,
         loading: state is ArkLoading,
-        balance: !visible
-            ? '**'
-            : spendable == null
-            ? l10n.unknown
-            : formatArkSatsMagnitude(context, spendable),
-        unit: spendable == null && visible
-            ? null
-            : BitcoinUnit.sats.code.toUpperCase(),
+        sats: spendable?.value,
         hidden: !visible,
         qualifier: qualifier,
         attention: attention,
       ),
-      copy: ArkAccountCopy(
-        receive: l10n.receive,
-        send: l10n.send,
-        title: l10n.title,
-        walletArkSettings: l10n.walletArkSettings,
-        vtxos: l10n.vtxos,
-        unavailable: l10n.unavailable,
-        tryAgain: l10n.tryAgain,
-      ),
-      fiat: spendable == null ? null : arkFiatQuote(context, spendable, price),
+      fiat: spendable == null ? null : arkFiat(context, spendable, price),
       activity: snapshot == null
           ? null
           : ArkActivityList(movements: snapshot.movements),

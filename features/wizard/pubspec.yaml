@@ -4,12 +4,12 @@ publish_to: none
 resolution: workspace
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 dependencies:
+  exchange_pages: any
   background_tasks:
-  bull_exchange:
   bull_logger:
   bull_reporting:
   bull_pricer:
@@ -30,6 +30,7 @@ dependencies:
   preferences:
   primitives:
   settings:
+  settings_pages:
   shared_preferences: ^2.3.0
 
 dev_dependencies:

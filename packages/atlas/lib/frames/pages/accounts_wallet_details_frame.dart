@@ -2,7 +2,12 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show
+        SettingsLocalizations,
+        WalletDeletionSheet,
+        WalletDetailsPage,
+        WalletDiscoveryControl;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +35,7 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
     entry: entry,
     initialPathParameters: const {'walletId': accountsFixtureWalletId},
     builder: (context) {
+      final copy = SettingsLocalizations.of(context);
       final walletId = GoRouterState.of(context).pathParameters['walletId'];
       final wallet = demoWallets
           .where((wallet) => wallet.id == walletId)
@@ -41,55 +47,63 @@ class AccountsWalletDetailsFrame extends StatelessWidget {
       final deletable =
           walletId == accountsFixtureWalletId || wallet?.watchOnly == true;
       return WalletDetailsPage(
-        title: wallet?.title ?? 'Savings',
-        deleteLabel: 'Delete Wallet',
-        deletingMessage: 'Deleting wallet…',
-        addressesLabel: 'Addresses',
-        copyLabel: 'Copy',
-        copiedMessage: 'Copied to clipboard',
+        title: wallet?.title ?? copy.walletDetailsUnnamedWalletFallback,
+        deleteLabel: copy.walletDeletionConfirmationTitle,
+        deletingMessage: copy.walletDetailsDeletingMessage,
+        addressesLabel: copy.addressViewAddressesTitle,
+        copyLabel: copy.copyDialogButton,
+        copiedMessage: copy.copiedToClipboard,
         fields: [
-          (label: 'Wallet fingerprint', value: 'b011b011', copyable: true),
-          (label: 'Pubkey', value: xpub, copyable: true),
           (
-            label: 'Descriptor',
+            label: copy.walletDetailsWalletFingerprintLabel,
+            value: 'b011b011',
+            copyable: true,
+          ),
+          (label: copy.walletDetailsPubkeyLabel, value: xpub, copyable: true),
+          (
+            label: copy.walletDetailsDescriptorLabel,
             value: "$script([b011b011/84'/$coinType'/0']$xpub/0/*)",
             copyable: true,
           ),
           (
-            label: 'Address type',
+            label: copy.walletDetailsAddressTypeLabel,
             value: liquid ? 'Confidential Segwit' : 'Native Segwit',
             copyable: false,
           ),
           (
-            label: 'Network',
+            label: copy.networkSelectorTitle,
             value: liquid ? 'Liquid Network' : 'Bitcoin Network',
             copyable: false,
           ),
           (
-            label: 'Derivation Path',
+            label: copy.walletDetailsDerivationPathLabel,
             value: liquid ? "m/84'/1776'/0'" : "m/84'/0'/0'",
             copyable: false,
           ),
           (
-            label: 'Signer',
+            label: copy.walletDetailsSignerLabel,
             value: wallet?.watchOnly == true ? 'None' : 'Local',
             copyable: false,
           ),
-          (label: 'Signer Device', value: 'Not supported', copyable: false),
+          (
+            label: copy.walletDetailsSignerDeviceLabel,
+            value: copy.walletDetailsSignerDeviceNotSupported,
+            copyable: false,
+          ),
         ],
         showDelete: deletable,
         onDelete: () => WalletDeletionSheet.show(
           context,
           builder: (_) => WalletDeletionSheet(
-            title: 'Delete Wallet',
-            message: 'Are you sure you want to delete this wallet?',
-            deleteLabel: 'Delete',
-            cancelLabel: 'Cancel',
+            title: copy.walletDeletionConfirmationTitle,
+            message: copy.walletDeletionConfirmationMessage,
+            deleteLabel: copy.walletDeletionConfirmationDeleteButton,
+            cancelLabel: copy.walletDeletionConfirmationCancelButton,
             onConfirm: () {},
           ),
         ),
         discovery: WalletDiscoveryControl(
-          label: 'Scan for missing transactions',
+          label: copy.walletDiscoveryButton,
           running: false,
           message: null,
           onScan: () {},

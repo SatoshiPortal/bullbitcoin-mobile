@@ -236,7 +236,7 @@ void main() {
     }
 
     test('the ARB files on disk are exactly the mapped locales', () {
-      final files = Directory('localization')
+      final files = Directory('pages/lib/l10n')
           .listSync()
           .map((file) => file.uri.pathSegments.last)
           .where((name) => name.startsWith('app_') && name.endsWith('.arb'))

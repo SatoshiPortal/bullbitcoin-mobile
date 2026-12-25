@@ -1,4 +1,14 @@
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpActivityItem,
+        SpBackendTestDisplay,
+        SpCoinItem,
+        SpCoinSourceDisplay,
+        SpCoinStatusDisplay,
+        SpServerKind,
+        SpServerRowData,
+        SpTransactionDirectionDisplay,
+        SpTransactionStatusDisplay;
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
 const spDemoBlindbit = 'https://blindbit.example.invalid';

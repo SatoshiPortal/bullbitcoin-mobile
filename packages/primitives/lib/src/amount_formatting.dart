@@ -53,6 +53,28 @@ class FormatAmount {
     );
   }
 
+  /// A fiat equivalent as the wallet lists show it: grouped with commas, the
+  /// cents dropped when they are zero, then the currency code.
+  ///
+  /// No positive, finite rate means no equivalent is shown.
+  static String? listedFiat(
+    int sats,
+    String currencyCode, {
+    required double? rate,
+  }) {
+    if (rate == null || !(rate > 0)) return null;
+    final fiat = rate * ConvertAmount.satsToBtc(sats);
+    if (!fiat.isFinite) return null;
+    final grouped = NumberFormat(
+      '#,##0.00',
+      'en_US',
+    ).format(double.parse(fiat.toStringAsFixed(2)));
+    final trimmed = grouped.endsWith('.00')
+        ? grouped.replaceAll('.00', '')
+        : grouped;
+    return '$trimmed $currencyCode';
+  }
+
   /// Format a fractional satoshi count for preview display (rate × vsize
   /// products etc.). Shows up to 2 decimals, drops trailing zeros, and
   /// kills IEEE 754 noise like `78.96000000000001` → `78.96`. The actual

@@ -1,266 +1,193 @@
 import 'package:atlas/atlas_entry.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:coins_pages/coins_pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart'
-    show ConvertAmount, FormatAmount, SendRouteArgs;
+import 'package:primitives/primitives.dart' show SendRouteArgs;
 
-class CoinsFrame extends StatefulWidget {
+class CoinsFrame extends StatelessWidget {
   const CoinsFrame({required this.entry, super.key});
 
   final AtlasEntry entry;
 
   @override
-  State<CoinsFrame> createState() => _CoinsFrameState();
-}
-
-class _CoinsFrameState extends State<CoinsFrame> {
-  static const _keychains = ['All', 'Receive', 'Change'];
-  static const _frozenStates = ['All', 'Unfrozen', 'Frozen'];
-  final _changes = ValueNotifier(0);
-  final _selected = <String>{};
-  CoinsSortFilterChoice _filter = (sort: 0, keychain: 0, frozen: 0, labels: {});
-
-  @override
-  void dispose() {
-    _changes.dispose();
-    super.dispose();
-  }
-
-  void _update(VoidCallback change) {
-    change();
-    _changes.value++;
-  }
-
-  void _apply(CoinsSortFilterChoice choice) => _update(() => _filter = choice);
-
-  void _clearFilters() =>
-      _apply((sort: _filter.sort, keychain: 0, frozen: 0, labels: {}));
-
-  Iterable<DemoCoin> _visible(
-    List<DemoCoin> coins,
-    bool Function(String) isFrozen,
-  ) => coins.where((coin) {
-    final chain = _filter.keychain;
-    final frozen = _filter.frozen;
-    return (chain == 0 || (chain == 1) == coin.isReceive) &&
-        (frozen == 0 || (frozen == 2) == isFrozen(coin.id)) &&
-        (_filter.labels.isEmpty || _filter.labels.contains(coin.label));
-  });
-
-  int _compare(DemoCoin a, DemoCoin b, bool Function(String) isFrozen) {
-    final aFrozen = isFrozen(a.id);
-    final bFrozen = isFrozen(b.id);
-    if (aFrozen != bFrozen) return aFrozen ? 1 : -1;
-    final primary = switch (_filter.sort) {
-      1 => a.sats.compareTo(b.sats),
-      2 => a.depth.compareTo(b.depth),
-      3 => b.depth.compareTo(a.depth),
-      _ => b.sats.compareTo(a.sats),
-    };
-    if (primary != 0) return primary;
-    final amount = b.sats.compareTo(a.sats);
-    return amount == 0 ? a.id.compareTo(b.id) : amount;
-  }
-
-  void _leaveSelection() => _update(_selected.clear);
-
-  void _setFrozen(
-    BuildContext context,
-    Set<String> ids, {
-    required bool freeze,
-    required bool exitSelection,
-  }) {
-    if (ids.isEmpty) return;
-    final session = AtlasWalletScope.of(context);
-    final walletId = _walletId(context);
-    session.setFrozen(walletId, ids, frozen: freeze);
-    if (exitSelection) _leaveSelection();
-    final count = ids.length;
-    final subject = count == 1 ? '1 coin' : '$count coins';
-    CoinsPage.showFreezeResult(
-      context,
-      message: freeze
-          ? '$subject frozen · excluded from spending'
-          : '$subject unfrozen',
-      frozen: freeze,
-      actionLabel: !freeze || !exitSelection ? 'Undo' : null,
-      onAction: !freeze || !exitSelection
-          ? () => session.setFrozen(walletId, ids, frozen: !freeze)
-          : null,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => ValueListenableBuilder(
-      valueListenable: _changes,
-      builder: (context, _, _) => _page(context),
-    ),
-  );
-
-  String _walletId(BuildContext context) {
-    final wallet = GoRouterState.of(context).extra;
-    return wallet is String ? wallet : demoBitcoinWalletId;
-  }
+  Widget build(BuildContext context) =>
+      AtlasNavigableFrame(entry: entry, builder: _page);
 
   Widget _page(BuildContext context) {
     final session = AtlasWalletScope.of(context);
-    final walletId = _walletId(context);
-    final coins = demoCoins[walletId] ?? const <DemoCoin>[];
-    bool isFrozen(String id) => session.isFrozen(walletId, id);
-    String format(int sats) => session.hideAmounts
-        ? '••••'
-        : session.unit == .btc
-        ? FormatAmount.btc(ConvertAmount.satsToBtc(sats))
-        : FormatAmount.sats(sats);
-    final visible = _visible(coins, isFrozen).toList()
-      ..sort((a, b) => _compare(a, b, isFrozen));
-    final total = coins.fold(0, (sum, coin) => sum + coin.sats);
-    final frozen = coins
-        .where((coin) => isFrozen(coin.id))
-        .fold(0, (sum, coin) => sum + coin.sats);
-    final selected = coins.where((coin) => _selected.contains(coin.id));
-    final selectedUnfrozen = selected.where((coin) => !isFrozen(coin.id));
-    final outpoints = {for (final coin in selected) coin.outpoint};
+    final extra = GoRouterState.of(context).extra;
+    final walletId = extra is String ? extra : demoBitcoinWalletId;
     final wallet = demoWallet(walletId);
-    final selectedFrozen = selected.where((coin) => isFrozen(coin.id));
-    final selectedCount = '${_selected.length} selected';
-    final canFreeze = selectedUnfrozen.isNotEmpty;
-    final canUnfreeze = selectedFrozen.isNotEmpty;
-    final canSpend = canFreeze && !canUnfreeze;
-    final filter = _filter;
-    final chips = <CoinFilterChipData>[
-      if (filter.keychain != 0)
+    final variantId = AtlasFixtureVariants.of(
+      context,
+      entry.id,
+      fallback: 'ready',
+    );
+    final variant = coinsVariantOf(variantId);
+    if (variant == null) {
+      throw StateError('The Coins variant "$variantId" is not registered.');
+    }
+    final status = variant.status;
+    final choice = variant.choice;
+    final coins = status == CoinsFixtureStatus.list
+        ? demoCoins[walletId] ?? const <DemoCoin>[]
+        : const <DemoCoin>[];
+    bool isFrozen(String id) => session.isFrozen(walletId, id);
+    void go(Set<String> picked, CoinsSortFilterChoice next) =>
+        AtlasFixtureVariants.select(
+          context,
+          entry.id,
+          coinsVariantId(picked, next),
+        );
+    final visible = coinsFixtureRows(coins, choice, isFrozen);
+    final picked = {
+      for (final coin in coins)
+        if (variant.picked.contains(coin.id)) coin.id,
+    };
+    final selected = coins.where((coin) => picked.contains(coin.id)).toList();
+    final selectedFrozen = selected.where((coin) => isFrozen(coin.id)).toList();
+    final selectedUnfrozen = selected
+        .where((coin) => !isFrozen(coin.id))
+        .toList();
+    final canSpend = selectedUnfrozen.isNotEmpty && selectedFrozen.isEmpty;
+    final outpoints = {for (final coin in selected) coin.outpoint};
+    final frozenIds = {
+      for (final coin in coins)
+        if (isFrozen(coin.id)) coin.id,
+    };
+    final unselected = coins.where(
+      (coin) => !isFrozen(coin.id) && !picked.contains(coin.id),
+    );
+    CoinsSortFilterChoice without({
+      bool keychain = false,
+      bool frozen = false,
+      String? label,
+      bool labels = false,
+    }) => (
+      sort: choice.sort,
+      keychain: keychain ? 0 : choice.keychain,
+      frozen: frozen ? 0 : choice.frozen,
+      labels: labels
+          ? const <String>{}
+          : {...choice.labels}.difference({?label}),
+    );
+
+    final filters = <CoinFilterChipData>[
+      if (choice.keychain != 0)
         (
-          label: _keychains[filter.keychain],
-          onRemove: () => _apply((
-            sort: filter.sort,
-            keychain: 0,
-            frozen: filter.frozen,
-            labels: filter.labels,
-          )),
+          facet: choice.keychain == 1
+              ? CoinsFilterFacet.receive
+              : CoinsFilterFacet.change,
+          label: null,
+          onRemove: () => go(picked, without(keychain: true)),
         ),
-      if (filter.frozen != 0)
+      if (choice.frozen != 0)
         (
-          label: _frozenStates[filter.frozen],
-          onRemove: () => _apply((
-            sort: filter.sort,
-            keychain: filter.keychain,
-            frozen: 0,
-            labels: filter.labels,
-          )),
+          facet: choice.frozen == 1
+              ? CoinsFilterFacet.unfrozen
+              : CoinsFilterFacet.frozen,
+          label: null,
+          onRemove: () => go(picked, without(frozen: true)),
         ),
-      for (final label in filter.labels)
+      for (final label in choice.labels)
         (
+          facet: CoinsFilterFacet.label,
           label: label,
-          onRemove: () => _apply((
-            sort: filter.sort,
-            keychain: filter.keychain,
-            frozen: filter.frozen,
-            labels: {...filter.labels}..remove(label),
-          )),
+          onRemove: () => go(picked, without(label: label)),
         ),
     ];
 
+    void toggle(String id) => go(
+      picked.contains(id) ? picked.difference({id}) : {...picked, id},
+      choice,
+    );
+
     return CoinsPage(
-      status: visible.isEmpty ? .filteredEmpty : .ready,
-      copy: (
-        title: 'Coins',
-        sortFilter: 'Sort & Filter',
-        resultCount: chips.isNotEmpty
-            ? '${visible.length} of ${coins.length} shown'
-            : coins.length == 1
-            ? '1 unspent output'
-            : '${coins.length} unspent outputs',
-        clearAll: 'Clear all',
-        selectedCount: selectedCount,
-        selectAll: 'Select all',
-        selectCoin: 'Select coins',
-        closeSelection: 'Close',
-        emptyTitle: 'No coins yet',
-        emptyBody: 'Coins will appear here once you receive bitcoin.',
-        filteredEmptyTitle: 'No coins match',
-        clearFilters: 'Clear filters',
-        error: 'Something went wrong. Please try again.',
-        retry: 'Retry',
-        selectHint: 'Tap coins to select them, then choose an action',
-        frozen: 'Frozen',
+      status: switch (status) {
+        CoinsFixtureStatus.loading => CoinsPageStatus.loading,
+        CoinsFixtureStatus.error => CoinsPageStatus.error,
+        _
+            when demoCoins[walletId]?.isNotEmpty != true ||
+                status == CoinsFixtureStatus.empty =>
+          CoinsPageStatus.empty,
+        _ when visible.isEmpty => CoinsPageStatus.filteredEmpty,
+        _ => CoinsPageStatus.ready,
+      },
+      error: CoinsPageError.unexpected,
+      amountDisplay: (unit: session.unit, hideAmounts: session.hideAmounts),
+      fiat: (
+        currency: session.currency,
+        rate: demoWalletPrice(session.currency),
       ),
-      summary: (
-        totalLabel: coins.length == 1 ? '1 coin' : '${coins.length} coins',
-        total: format(total),
-        fiat: session.hideAmounts
-            ? null
-            : CoinsFiatLine(
-                fiat: demoWalletQuote(total, session.currency),
-                summary: true,
-                hidden: session.hideAmounts,
-              ),
-        frozenLabel: 'Frozen',
-        frozen: frozen == 0 ? '—' : format(frozen),
-        frozenSubtitle: frozen == 0
-            ? 'None frozen'
-            : '${format(total - frozen)} spendable',
-        hasFrozen: frozen > 0,
-      ),
-      // As the app: the actions stay under the list.
+      summary: status == CoinsFixtureStatus.loading
+          ? null
+          : (
+              coinCount: coins.length,
+              totalSat: coinsSubtotal([for (final coin in coins) coin.id]),
+              frozenSat: coinsSubtotal(frozenIds),
+              hasFrozen: frozenIds.isNotEmpty,
+            ),
       selection: visible.isEmpty
           ? null
           : (
-              send: 'Send',
-              sweep: 'Sweep',
-              freeze: 'Freeze',
-              unfreeze: 'Unfreeze',
               canSpend: canSpend,
-              canFreeze: canFreeze,
-              canUnfreeze: canUnfreeze && !canFreeze,
+              canFreeze: selectedUnfrozen.isNotEmpty,
+              canUnfreeze:
+                  selectedFrozen.isNotEmpty && selectedUnfrozen.isEmpty,
             ),
       coins: [
         for (final coin in visible)
           (
             id: coin.id,
             amountSat: BigInt.from(coin.sats),
-            amountText: session.hideAmounts ? '••••••' : format(coin.sats),
-            fiat: CoinsFiatLine(
-              fiat: demoWalletQuote(coin.sats, session.currency),
-              summary: false,
-              hidden: session.hideAmounts,
-            ),
             address: coin.address,
             labels: [coin.label],
-            keychainLabel: coin.isReceive ? 'Receive' : 'Change',
-            isReceive: coin.isReceive,
+            keychain: coin.isReceive
+                ? CoinKeychain.receive
+                : CoinKeychain.change,
+            isLiquid: walletId == demoLiquidWalletId,
             confirmations: coin.depth,
-            isPending: coin.depth == 0,
-            status: coin.depth == 0 ? 'Pending' : '${coin.depth} confs',
+            isConfirmed: coin.depth != 0,
             isFrozen: isFrozen(coin.id),
-            selected: _selected.contains(coin.id),
+            selected: picked.contains(coin.id),
           ),
       ],
-      activeFilterCount:
-          (filter.keychain != 0 ? 1 : 0) +
-          (filter.frozen != 0 ? 1 : 0) +
-          (filter.labels.isEmpty ? 0 : 1),
-      activeFilters: chips,
-      selecting: _selected.isNotEmpty,
+      selectedCount: picked.length,
+      visibleCount: visible.length,
+      totalCount: coins.length,
+      activeFilterCount: filters.length,
+      activeFilters: filters,
+      selecting: picked.isNotEmpty,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSortFilter: () => _showSortFilter(context, coins),
-      onClearFilters: _clearFilters,
-      onExitSelect: _leaveSelection,
-      onSelectAll: () => _update(() {
-        _selected
-          ..clear()
-          ..addAll(
-            visible.where((coin) => !isFrozen(coin.id)).map((coin) => coin.id),
-          );
-      }),
+      onSortFilter: () => CoinsSortFilterPanel.show(
+        context,
+        child: CoinsSortFilterPanel(
+          selection: choice,
+          allLabels: {for (final coin in coins) coin.label},
+          showKeychain: walletId != demoLiquidWalletId,
+          onApply: (next) {
+            go(picked, next);
+            context.pop();
+          },
+          onReset: () {
+            go(picked, without(keychain: true, frozen: true, labels: true));
+            context.pop();
+          },
+        ),
+      ),
+      onClearFilters: () =>
+          go(picked, without(keychain: true, frozen: true, labels: true)),
+      onExitSelect: () => go(const {}, choice),
+      onSelectAll: () => go({
+        for (final coin in visible)
+          if (!isFrozen(coin.id)) coin.id,
+      }, choice),
       onSend: () {
         if (wallet == null || !canSpend) return;
         AtlasLink.follow(
@@ -277,89 +204,199 @@ class _CoinsFrameState extends State<CoinsFrame> {
           extra: SendRouteArgs.sweep(wallet: wallet, outpoints: outpoints),
         );
       },
-      onFreeze: () =>
-          _confirmFreeze(context, selectedUnfrozen.toList(), total - frozen),
-      onSelect: (id) => _update(() {
-        if (!_selected.remove(id)) _selected.add(id);
-      }),
-      onToggle: (id) => _update(() {
-        if (!_selected.remove(id)) _selected.add(id);
-      }),
-      onUnfreeze: () => _setFrozen(
-        context,
-        selectedFrozen.map((coin) => coin.id).toSet(),
-        freeze: false,
-        exitSelection: true,
-      ),
-      onAddressCopied: (context) => CoinsPage.showAddressCopied(
-        context,
-        message: 'Address copied to clipboard',
-      ),
+      onFreeze: () {
+        if (selectedUnfrozen.isEmpty) return;
+        final ids = {for (final coin in selectedUnfrozen) coin.id};
+        FreezeConfirmDialog.show(
+          context,
+          builder: (dialogContext) => FreezeConfirmDialog(
+            count: ids.length,
+            leavesNothingSpendable: unselected.isEmpty,
+            onCancel: () => Navigator.of(dialogContext).pop(),
+            onConfirm: () {
+              Navigator.of(dialogContext).pop();
+              if (!context.mounted) return;
+              session.setFrozen(walletId, ids, frozen: true);
+              go(const {}, choice);
+              CoinsPage.showFrozen(context, count: ids.length);
+            },
+          ),
+        );
+      },
+      onSelect: toggle,
+      onToggle: toggle,
+      onUnfreeze: () {
+        final ids = {for (final coin in selectedFrozen) coin.id};
+        if (ids.isEmpty) return;
+        session.setFrozen(walletId, ids, frozen: false);
+        go(const {}, choice);
+        CoinsPage.showUnfrozen(
+          context,
+          count: ids.length,
+          onUndo: () => session.setFrozen(walletId, ids, frozen: true),
+        );
+      },
+      onAddressCopied: CoinsPage.showAddressCopied,
       onRefresh: simulateAtlasRefresh,
     );
   }
+}
 
-  Future<void> _confirmFreeze(
-    BuildContext context,
-    List<DemoCoin> selected,
-    int spendable,
-  ) async {
-    if (selected.isEmpty) return;
-    final count = selected.length;
-    final selectedSat = selected.fold(0, (sum, coin) => sum + coin.sats);
-    await FreezeConfirmDialog.show(
-      context,
-      builder: (dialogContext) => FreezeConfirmDialog(
-        title: count == 1 ? 'Freeze 1 coin?' : 'Freeze $count coins?',
-        body: "Frozen coins aren't used when you send. Unfreeze any time.",
-        warning: selectedSat >= spendable
-            ? 'Freezing these coins will leave you with no spendable balance.'
-            : null,
-        cancelLabel: 'Cancel',
-        confirmLabel: 'Freeze',
-        onCancel: () => Navigator.of(dialogContext).pop(),
-        onConfirm: () {
-          Navigator.of(dialogContext).pop();
-          if (context.mounted) {
-            _setFrozen(
-              context,
-              selected.map((coin) => coin.id).toSet(),
-              freeze: true,
-              exitSelection: true,
-            );
-          }
-        },
-      ),
+/// What a variant of the Coins list shows: the list, or one of its states.
+enum CoinsFixtureStatus { list, empty, loading, error }
+
+/// A variant of the Coins list: the coins ticked and the Sort & Filter choice.
+///
+/// Every combination is a registered variant of its own, so the list keeps what
+/// the reviewer did: ticking a coin keeps the sort and the filters, and a
+/// filter keeps the ticked coins. Frozen coins are not part of a variant: they
+/// live in the wallet session, as the app keeps them in the wallet.
+typedef CoinsVariant = ({
+  CoinsFixtureStatus status,
+  Set<String> picked,
+  CoinsSortFilterChoice choice,
+});
+
+/// The prefix of a variant that is a combination; `ready`, `empty`, `loading`
+/// and `error` are named.
+const coinsVariantPrefix = 'coins:';
+
+const _states = {
+  'empty': CoinsFixtureStatus.empty,
+  'loading': CoinsFixtureStatus.loading,
+  'error': CoinsFixtureStatus.error,
+};
+
+const _sorts = {'1': 1, '2': 2, '3': 3};
+const _keychains = {'1': 1, '2': 2};
+
+/// The Sort & Filter choice that changes nothing.
+const coinsPlainChoice = (sort: 0, keychain: 0, frozen: 0, labels: <String>{});
+
+/// The variant of [picked] coins listed under [choice], in the one spelling
+/// that stands for that combination.
+String coinsVariantId(Set<String> picked, CoinsSortFilterChoice choice) {
+  final parts = [
+    if (picked.isNotEmpty) 'pick=${(picked.toList()..sort()).join('+')}',
+    if (choice.sort != 0) 'sort=${choice.sort}',
+    if (choice.keychain != 0) 'keychain=${choice.keychain}',
+    if (choice.frozen != 0) 'frozen=${choice.frozen}',
+    if (choice.labels.isNotEmpty)
+      'labels=${(choice.labels.toList()..sort()).join('+')}',
+  ];
+  return parts.isEmpty ? 'ready' : '$coinsVariantPrefix${parts.join(';')}';
+}
+
+/// The variant [id] stands for, or null when it is not a registered one: an
+/// unknown coin or label, a value out of range, or a spelling that is not the
+/// canonical one.
+CoinsVariant? coinsVariantOf(String id) {
+  final state = _states[id];
+  if (state != null) {
+    return (status: state, picked: const {}, choice: coinsPlainChoice);
+  }
+  if (id == 'ready') {
+    return (
+      status: CoinsFixtureStatus.list,
+      picked: const {},
+      choice: coinsPlainChoice,
     );
   }
-
-  Future<void> _showSortFilter(BuildContext context, List<DemoCoin> coins) =>
-      CoinsSortFilterPanel.show(
-        context,
-        child: CoinsSortFilterPanel(
-          copy: const (
-            title: 'Sort & Filter',
-            sort: 'Sort',
-            sorts: ['Largest', 'Smallest', 'Newest', 'Oldest'],
-            keychain: 'Keychain',
-            keychains: _keychains,
-            frozen: 'Status',
-            frozenStates: _frozenStates,
-            labels: 'Labels',
-            reset: 'Reset',
-            apply: 'Apply',
-          ),
-          selection: _filter,
-          allLabels: {for (final coin in coins) coin.label},
-          showKeychain: true,
-          onApply: (choice) {
-            _apply(choice);
-            context.pop();
-          },
-          onReset: () {
-            _clearFilters();
-            context.pop();
-          },
-        ),
-      );
+  if (!id.startsWith(coinsVariantPrefix)) return null;
+  var picked = <String>{};
+  var sort = 0;
+  var keychain = 0;
+  var frozen = 0;
+  var labels = <String>{};
+  for (final part in id.substring(coinsVariantPrefix.length).split(';')) {
+    final pair = part.split('=');
+    if (pair.length != 2) return null;
+    final values = pair[1].split('+');
+    switch (pair[0]) {
+      case 'pick':
+        picked = values.toSet();
+      case 'sort':
+        sort = _sorts[pair[1]] ?? 0;
+      case 'keychain':
+        keychain = _keychains[pair[1]] ?? 0;
+      case 'frozen':
+        frozen = _keychains[pair[1]] ?? 0;
+      case 'labels':
+        labels = values.toSet();
+      default:
+        return null;
+    }
+  }
+  final known = {
+    for (final coins in demoCoins.values)
+      for (final coin in coins) coin.id: coin.label,
+  };
+  final choice = (
+    sort: sort,
+    keychain: keychain,
+    frozen: frozen,
+    labels: labels,
+  );
+  if (!picked.every(known.containsKey) ||
+      !labels.every(known.values.contains) ||
+      coinsVariantId(picked, choice) != id) {
+    return null;
+  }
+  return (status: CoinsFixtureStatus.list, picked: picked, choice: choice);
 }
+
+/// What the viewer calls a combination that has no name of its own.
+String coinsVariantLabel(String id) =>
+    'Coins ${id.substring(coinsVariantPrefix.length).replaceAll(';', ' · ')}';
+
+/// The [coins] the [choice] lists: frozen last, then in the order it names.
+List<DemoCoin> coinsFixtureRows(
+  List<DemoCoin> coins,
+  CoinsSortFilterChoice choice,
+  bool Function(String) isFrozen,
+) {
+  final rows = [
+    for (final coin in coins)
+      if ((choice.keychain == 0 || (choice.keychain == 1) == coin.isReceive) &&
+          (choice.frozen == 0 || (choice.frozen == 2) == isFrozen(coin.id)) &&
+          (choice.labels.isEmpty || choice.labels.contains(coin.label)))
+        coin,
+  ];
+  int compare(DemoCoin a, DemoCoin b) {
+    final aFrozen = isFrozen(a.id);
+    final bFrozen = isFrozen(b.id);
+    if (aFrozen != bFrozen) return aFrozen ? 1 : -1;
+    final primary = switch (choice.sort) {
+      1 => a.sats.compareTo(b.sats),
+      2 => a.depth.compareTo(b.depth),
+      3 => b.depth.compareTo(a.depth),
+      _ => b.sats.compareTo(a.sats),
+    };
+    if (primary != 0) return primary;
+    final amount = b.sats.compareTo(a.sats);
+    return amount == 0 ? a.id.compareTo(b.id) : amount;
+  }
+
+  return rows..sort(compare);
+}
+
+// Every set of coins of a wallet summed by hand, keyed by its ids in order, so
+// the frame stays free of arithmetic; a test sums the coins and compares.
+const _subtotals = <String, int>{
+  'sample-change': 52000,
+  'sample-reserve': 18000,
+  'sample-savings': 1178000,
+  'sample-change+sample-reserve': 70000,
+  'sample-change+sample-savings': 1230000,
+  'sample-reserve+sample-savings': 1196000,
+  'sample-change+sample-reserve+sample-savings': 1248000,
+  'sample-cold': 42000,
+  'sample-liquid': 375000,
+  'sample-imported': 125000,
+  'sample-imported-change': 21000,
+  'sample-imported+sample-imported-change': 146000,
+};
+
+/// The sats of the coins [ids] name; zero when none.
+BigInt coinsSubtotal(Iterable<String> ids) =>
+    BigInt.from(_subtotals[(ids.toList()..sort()).join('+')] ?? 0);

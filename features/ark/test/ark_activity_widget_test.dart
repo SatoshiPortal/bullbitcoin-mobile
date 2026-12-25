@@ -20,7 +20,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullScaffold,
         bullShortIdentifier;
 import 'package:bull_ark/src/ark_activity_list.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:ark_pages/ark_pages.dart'
     show ArkActivityTile, ArkMovementDetailsPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

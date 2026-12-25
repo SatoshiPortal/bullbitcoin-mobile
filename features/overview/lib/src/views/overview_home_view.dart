@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningDestination, WalletHomeTopSection;
 import 'package:material_ui/material_ui.dart';
 import 'package:swap_feature/swap_feature.dart' show HomeSwapNotice;
 
@@ -10,7 +11,7 @@ import '../widgets/wallet_picker.dart';
 import 'overview_home.dart';
 
 /// Builds the pinned header from Home's own display facts. The caller owns the
-/// artwork, shortcuts, chart and currency callback, so Overview stays free
+/// artwork, shortcuts and currency callback, so Overview stays free
 /// of settings and onboarding.
 typedef OverviewHomeHeaderBuilder = Widget Function(
   BuildContext context, {

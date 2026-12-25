@@ -19,7 +19,7 @@ import 'package:bb_mobile/generated/novlang/novlang_quick_actions_localizations.
 import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -75,7 +75,6 @@ class ArkShellVisualFixtures {
   final _settingsNavigator = GlobalKey<NavigatorState>();
   final _homeNavigator = GlobalKey<NavigatorState>();
   final ShortcutsCubit _shortcuts;
-  late final ExchangePromptCubit _exchangePrompt;
   late final ArkForegroundHost _host;
   late final GoRouter _settingsRouter;
   late final GoRouter _homeRouter;
@@ -102,11 +101,6 @@ class ArkShellVisualFixtures {
           masterFingerprint: Fingerprint.tryParse('00000000'),
         ),
       ]),
-    );
-    fixture._exchangePrompt = createExchangePromptCubit(
-      storage: _MemoryShortcutsStorage(),
-      warning: (_) {},
-      offered: const Stream.empty(),
     );
     fixture._home.amountPreferences.publish((
       bitcoinUnit: BitcoinUnit.sats,
@@ -165,10 +159,8 @@ class ArkShellVisualFixtures {
             OverviewRouter.walletHomeRoute(
               arkHost: fixture._host,
               shortcuts: () => fixture._shortcuts,
-              exchangePrompt: () => fixture._exchangePrompt,
               onShortcut: (_, _) {},
               onCustomizeShortcuts: (_) {},
-              onActivateExchange: (_) {},
               watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
               networkWalletProvisioning: () => throw StateError(
@@ -232,7 +224,6 @@ class ArkShellVisualFixtures {
           currency: 'CAD',
           bitcoinPrice: 100000,
         ),
-        BitcoinPriceFixture.chart(),
       ],
       child: Builder(
         builder: (context) => Localizations.override(
@@ -259,7 +250,6 @@ class ArkShellVisualFixtures {
     _settingsRouter.dispose();
     _homeRouter.dispose();
     await _shortcuts.close();
-    await _exchangePrompt.close();
     await _host.close();
     await locator.popScope();
     await _hostDependencies.reset();

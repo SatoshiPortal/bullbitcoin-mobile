@@ -5,7 +5,7 @@
 ## Dependencies
 
 - `address_view` supplies the shared destination parser, scanner, field and address viewer. `transactions` opens order details and history and labels completed orders.
-- `bitcoin_price` supplies dashboard prices; `bull_pricer` and `fees` supply Buy pricing and fee estimates.
+- `bull_pricer` and `fees` supply Buy pricing and fee estimates.
 - `secrets` supplies the authorized payout and payin wallet inventory. `sync` issues receive addresses and provides fee-estimation addresses and unspent coins for Sell and Pay. `coins` supplies the coin selection sheet.
 - Sell and Pay reuse this feature's KYC, amount and recipient flows. `spend` reviews, signs and broadcasts the approved transaction. `bull_payjoin` provides Buy receive sessions and Sell and Pay sender sessions.
 - `exchange` supplies authenticated account operations, statistics, support chat, funding, withdrawals, recipient management, default payouts and AutoBuy.

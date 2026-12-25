@@ -1,10 +1,63 @@
+import 'package:ark_pages/ark_pages.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/ark_demo.dart';
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
+import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// What each Lightning variant of the receive route shows: the amount typed,
+/// the invoice made from it and what the wallet keeps once the fee is paid.
+typedef _Amount = ({int sats, int? net, String? invoice, bool rejected});
+
+const _amounts = <String, _Amount>{
+  'lightning-amount': (sats: 25000, net: null, invoice: null, rejected: false),
+  'lightning-invoice': (
+    sats: 25000,
+    net: demoArkReceiveNet,
+    invoice: demoArkInvoice25000,
+    rejected: false,
+  ),
+  'lightning-large': (sats: 100000, net: null, invoice: null, rejected: false),
+  'lightning-invoice-large': (
+    sats: 100000,
+    net: demoArkLargeReceiveNet,
+    invoice: demoArkInvoice100000,
+    rejected: false,
+  ),
+  'lightning-empty': (sats: 0, net: null, invoice: null, rejected: false),
+  'lightning-minimum': (sats: 369, net: null, invoice: null, rejected: false),
+  'lightning-rejected': (sats: 369, net: null, invoice: null, rejected: true),
+  'lightning-low': (sats: 370, net: null, invoice: null, rejected: false),
+  'lightning-invoice-low': (
+    sats: 370,
+    net: demoArkMinimumNet,
+    invoice: demoArkInvoice370,
+    rejected: false,
+  ),
+};
+
+/// The variant an amount typed in the field selects.
+/// Intermediate input stays in the field until it matches a fixture amount.
+const _typed = {
+  '': 'lightning-empty',
+  '369': 'lightning-minimum',
+  '370': 'lightning-low',
+  '25000': 'lightning-amount',
+  '100000': 'lightning-large',
+};
+
+/// The variant that creating the request moves to.
+const _created = {
+  'lightning-amount': 'lightning-invoice',
+  'lightning-large': 'lightning-invoice-large',
+  'lightning-low': 'lightning-invoice-low',
+  'lightning-minimum': 'lightning-rejected',
+  'lightning-rejected': 'lightning-rejected',
+  'lightning-empty': 'lightning-empty',
+};
 
 class ArkReceiveFrame extends StatelessWidget {
   const ArkReceiveFrame({required this.entry, super.key});
@@ -14,103 +67,64 @@ class ArkReceiveFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const ArkReceiveFixture(),
-  );
-}
-
-class ArkReceiveFixture extends StatefulWidget {
-  const ArkReceiveFixture({super.key});
-
-  @override
-  State<ArkReceiveFixture> createState() => _ArkReceiveFixtureState();
-}
-
-class _ArkReceiveFixtureState extends State<ArkReceiveFixture> {
-  final _controller = TextEditingController();
-  bool _lightning = false;
-  bool _requestRejected = false;
-  int? _requested;
-  String _amount = '';
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final requested = _requested;
-    final entered = int.tryParse(_amount);
-    final invoice = _lightning && requested != null;
-    return ArkReceivePage(
-      data: ArkReceiveData(
-        lightning: _lightning,
-        loading: false,
-        failure: _requestRejected ? 'Check the destination and amount.' : null,
-        destination: !_lightning
-            ? demoArkAddress
-            : invoice
-            ? demoArkInvoice(requested)
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final amount = _amounts[variant];
+      final lightning = amount != null;
+      final shown = switch (amount?.sats) {
+        null || 0 => '',
+        final sats => sats.toString(),
+      };
+      return ArkReceivePage(
+        data: ArkReceiveData(
+          lightning: lightning,
+          loading: false,
+          hidden: AtlasWalletScope.of(context).hideAmounts,
+          failure: amount?.rejected == true ? const ArkRequestRejected() : null,
+          destination: !lightning ? demoArkAddress : amount.invoice,
+          destinationKind: !lightning
+              ? ArkReceiveDestinationKind.ark
+              : amount.invoice == null
+              ? null
+              : ArkReceiveDestinationKind.lightning,
+          feeSats: amount?.invoice == null ? null : demoArkLightningReceiveFee,
+          netSats: amount?.net,
+          netFiat: switch (amount?.net) {
+            final net? => demoArkFiatValue(net),
+            null => null,
+          },
+        ),
+        amountInput: lightning && amount.invoice == null
+            ? ArkReceiveAmountField(
+                input: shown,
+                readOnly: false,
+                equivalent: amount.sats == 0
+                    ? null
+                    : demoArkFiatValue(amount.sats),
+                // The field reports its initial text too; only an edit moves on.
+                onAmountChanged: (value) {
+                  if (_typed[value] case final next? when value != shown) {
+                    AtlasFixtureVariants.select(context, entry.id, next);
+                  }
+                },
+              )
             : null,
-        destinationLabel: invoice ? 'Invoice' : 'Address',
-        qrLabel: !_lightning
-            ? 'Ark address'
-            : invoice
-            ? 'Lightning invoice'
-            : 'Unknown',
-      ),
-      copy: const ArkReceiveCopy(
-        receive: 'Receive',
-        receiveTabArk: 'Ark',
-        receiveTabLightning: 'Lightning',
-        amountLabel: 'Amount',
-        unavailable: 'Ark is unavailable. Try again.',
-        generate: 'Create request',
-      ),
-      amountInput: _lightning && !invoice
-          ? ArkReceiveAmountField(
-              controller: _controller,
-              readOnly: false,
-              equivalent: entered == null ? '' : '~${demoArkFiat(entered)}',
-              onAmountChanged: (text) => setState(() {
-                _amount = text;
-                _requested = null;
-                _requestRejected = false;
-              }),
-            )
-          : null,
-      facts: invoice
-          ? ArkReviewFacts(
-              children: [
-                const ArkReviewFact(
-                  label: 'Fee (sats)',
-                  value: '$demoArkLightningReceiveFee',
-                ),
-                ArkReviewFact(
-                  label: 'Net amount (sats)',
-                  value: '${requested - demoArkLightningReceiveFee}',
-                  detail:
-                      '~${demoArkFiat(requested - demoArkLightningReceiveFee)}',
-                ),
-              ],
-            )
-          : null,
-      onBack: () => AtlasLink.back(context, fallbackEntryId: 'ark-account'),
-      onSelect: (value) => setState(() {
-        if (_lightning == value) return;
-        _lightning = value;
-        _requested = null;
-        _requestRejected = false;
-      }),
-      onCopy: (value) => copyReceiveFixture(context, value),
-      onGenerate: _amount.isEmpty
-          ? null
-          : () => setState(() {
-              final minimum = demoArkMinimumNet + demoArkLightningReceiveFee;
-              _requestRejected = entered == null || entered < minimum;
-              _requested = _requestRejected ? null : entered;
-            }),
-    );
-  }
+        onBack: () => AtlasLink.back(context, fallbackEntryId: 'ark-account'),
+        onSelect: (value) => AtlasFixtureVariants.select(
+          context,
+          entry.id,
+          value ? 'lightning-amount' : 'ark',
+        ),
+        onCopy: (value) => copyReceiveFixture(context, value),
+        onGenerate: switch (amount?.sats) {
+          null || 0 => null,
+          _ => () => AtlasFixtureVariants.select(
+            context,
+            entry.id,
+            _created[variant] ?? 'lightning-invoice',
+          ),
+        },
+      );
+    },
+  );
 }

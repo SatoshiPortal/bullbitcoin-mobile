@@ -24,7 +24,7 @@ void main() {
             network: BullPaymentNetwork.appSetup,
             phase: BullPaymentPhase.failed,
             progress: BullPaymentProgress(
-              steps: const ['Storage'],
+              steps: const ['Database'],
               completed: 0,
               setup: BullAppSetupScene(
                 owners: const [],
@@ -32,7 +32,7 @@ void main() {
                 failure: BullSetupArchFailure.centre,
               ),
             ),
-            status: 'Storage paused',
+            status: 'Database paused',
             bottom: TextButton(
               onPressed: () => returned = true,
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -71,7 +71,11 @@ void main() {
               BullSetupOwner(
                 id: 'db',
                 label: owner,
-                state: BullSetupOwnerState.inFlight,
+                state: switch (phase) {
+                  BullPaymentPhase.success => BullSetupOwnerState.admitted,
+                  BullPaymentPhase.failed => BullSetupOwnerState.failed,
+                  _ => BullSetupOwnerState.inFlight,
+                },
               ),
             ],
             phases: const [],
@@ -88,7 +92,7 @@ void main() {
                     network: BullPaymentNetwork.appSetup,
                     phase: phase,
                     progress: BullPaymentProgress(
-                      steps: const ['Storage', 'Ready'],
+                      steps: const ['Database', 'Ready'],
                       completed: 0,
                       setup: setup,
                     ),
@@ -107,7 +111,7 @@ void main() {
           await render(terminal, false, owner);
           if (terminal == BullPaymentPhase.success && owner == 'First') {
             expect(calls, 0);
-            await tester.pump(const Duration(milliseconds: 899));
+            await tester.pump(const Duration(milliseconds: 2584));
             expect(calls, 0);
             await tester.pump(const Duration(milliseconds: 1));
           }
@@ -141,11 +145,11 @@ void main() {
               network: BullPaymentNetwork.appSetup,
               phase: BullPaymentPhase.failed,
               progress: BullPaymentProgress(
-                steps: const ['Storage'],
+                steps: const ['Database'],
                 completed: 0,
                 setup: scene,
               ),
-              status: 'Storage paused',
+              status: 'Database paused',
               bottom: control
                   ? TextButton(onPressed: () {}, child: const Text('Retry'))
                   : null,

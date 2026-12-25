@@ -1,0 +1,34 @@
+{
+  "@@locale": "fi",
+  "oopsSomethingWentWrong": "Hups! Jotain meni pieleen",
+  "amountLabel": "Määrä",
+  "cancel": "Peruuta",
+  "delete": "Poista",
+  "save": "Tallenna",
+  "retry": "Yritä uudelleen",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "viewerTapToCopy": "Kopioi napauttamalla",
+  "transactionViewerTitle": "Tapahtuman tunnus",
+  "viewerCopyLink": "Kopioi linkki",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Kolikot",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Kopioitu leikepöydälle",
+  "copyDialogButton": "Kopioi",
+  "receiveQRCode": "QR-koodi",
+  "silentCoinInspectLabel": "Näytä outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Saapuva maksu",
+  "silentPaymentSourceSp": "Hiljainen maksu",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Jaa",
+  "silentTransactionStatus": "Tila",
+  "transactionListLoadingTransactions": "Ladataan transaktioita...",
+  "transactionListToday": "Tänään",
+  "transactionListYesterday": "Eilen",
+  "transactionStatusPending": "Odottaa",
+  "viewerViewInExplorer": "Näytä selaimessa"
+}

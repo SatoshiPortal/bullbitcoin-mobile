@@ -11,21 +11,26 @@ import 'package:bull_ui/bull_ui.dart'
         BullListGroup,
         BullListRow,
         BullListRowDensity,
-        BullInputText,
-        BullScaffold,
         BullShapesX,
         BullSizes,
         BullSnackBar,
         BullSpacing,
         BullText,
-        BullTextLink,
         BullThemeX,
-        BullTopBar,
         BullTypographyX,
         Gap,
         bullDateLocale;
 import 'package:file_system/file_system.dart';
 import 'package:intl/intl.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show
+        ExchangeSupportChatContent,
+        ExchangeSupportChatDraft,
+        ExchangeSupportChatPage,
+        ExchangeSupportChatThread,
+        SupportChatAttachmentChip,
+        SupportChatBubble,
+        SupportChatComposerProblem;
 
 import '../../exchange_l10n.dart';
 import '../data/attachment_picker_repository_impl.dart';
@@ -39,8 +44,6 @@ import '../domain/usecases/send_support_chat_message_usecase.dart';
 import '../presentation/exchange_support_chat_failure_l10n.dart';
 import '../presentation/support_chat_bloc.dart';
 import '../presentation/support_chat_machine.dart';
-import '../widgets/support_chat_bubble.dart';
-import '../widgets/support_chat_composer.dart';
 
 class ExchangeSupportChatView extends StatelessWidget {
   const ExchangeSupportChatView({
@@ -94,20 +97,10 @@ class ExchangeSupportChatView extends StatelessWidget {
           draft: initialMessage,
         );
       },
-      child: BullScaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              BullTopBar(
-                title: context.loc.exchangeSupportChatTitle,
-                onBack: onBack,
-              ),
-              const SizedBox(height: 3, child: _ChatProgress()),
-              const Expanded(child: _ChatBody()),
-            ],
-          ),
-        ),
+      child: ExchangeSupportChatPage(
+        onBack: onBack,
+        progress: const _ChatProgress(),
+        thread: const _ChatBody(),
       ),
     );
   }
@@ -164,52 +157,48 @@ class _ChatBodyState extends State<_ChatBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: BlocConsumer<SupportChatBloc, SupportChatState>(
-            listenWhen: (previous, current) =>
-                previous.notice != current.notice && current.notice != null,
-            listener: (context, state) {
-              if (state.notice case final notice?) {
-                BullSnackBar.show(
-                  context,
-                  message: notice.failure.toTranslated(context),
-                );
-              }
-            },
-            builder: (context, state) => switch (state.thread) {
-              ChatThreadLoading() => const SizedBox.shrink(),
-              ChatThreadLoadFailed(:final failure) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(BullSpacing.page),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      BullText(
-                        failure.toTranslated(context),
-                        textAlign: TextAlign.center,
-                        style: context.bullType.body.copyWith(
-                          color: context.bull.error,
-                        ),
-                      ),
-                      const Gap(BullSpacing.md),
-                      BullButton.secondary(
-                        label: context.loc.retry,
-                        onPressed: () => context.read<SupportChatBloc>().add(
-                          const ChatRetryPressed(),
-                        ),
-                      ),
-                    ],
+    return ExchangeSupportChatContent(
+      thread: BlocConsumer<SupportChatBloc, SupportChatState>(
+        listenWhen: (previous, current) =>
+            previous.notice != current.notice && current.notice != null,
+        listener: (context, state) {
+          if (state.notice case final notice?) {
+            BullSnackBar.show(
+              context,
+              message: notice.failure.toTranslated(context),
+            );
+          }
+        },
+        builder: (context, state) => switch (state.thread) {
+          ChatThreadLoading() => const SizedBox.shrink(),
+          ChatThreadLoadFailed(:final failure) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(BullSpacing.page),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BullText(
+                    failure.toTranslated(context),
+                    textAlign: TextAlign.center,
+                    style: context.bullType.body.copyWith(
+                      color: context.bull.error,
+                    ),
                   ),
-                ),
+                  const Gap(BullSpacing.md),
+                  BullButton.secondary(
+                    label: context.loc.retry,
+                    onPressed: () => context.read<SupportChatBloc>().add(
+                      const ChatRetryPressed(),
+                    ),
+                  ),
+                ],
               ),
-              final ChatThreadLoaded thread => _thread(context, state, thread),
-            },
+            ),
           ),
-        ),
-        const _MessageInput(),
-      ],
+          final ChatThreadLoaded thread => _thread(context, state, thread),
+        },
+      ),
+      draft: const _MessageInput(),
     );
   }
 
@@ -219,32 +208,18 @@ class _ChatBodyState extends State<_ChatBody> {
     ChatThreadLoaded thread,
   ) {
     final outgoing = state.outgoing.reversed.toList();
-    if (thread.messages.isEmpty && outgoing.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.page),
-          child: BullText(
-            context.loc.exchangeSupportChatEmptyState,
-            textAlign: TextAlign.center,
-            style: context.bullType.body.copyWith(
-              color: context.bull.textMuted,
-            ),
-          ),
-        ),
-      );
-    }
     final count = outgoing.length + thread.messages.length;
-    return ListView.builder(
+    return ExchangeSupportChatThread(
       controller: _scrollController,
-      reverse: true,
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.page,
-        BullSpacing.xxs,
-        BullSpacing.page,
-        BullSpacing.md,
-      ),
-      itemCount: count + (thread.startReached ? 0 : 1),
-      itemBuilder: (context, index) {
+      count: count,
+      showOlder: !thread.startReached,
+      onOlder: switch (thread.older) {
+        ChatOlderLoading() => null,
+        ChatOlderIdle() => () => context.read<SupportChatBloc>().add(
+          const ChatOlderRequested(),
+        ),
+      },
+      message: (context, index) {
         if (index < outgoing.length) {
           final message = outgoing[index];
           return _MessageBubble(
@@ -256,24 +231,8 @@ class _ChatBodyState extends State<_ChatBody> {
             sending: message is ChatOutgoingSending,
           );
         }
-        if (index < count) {
-          return _MessageBubble(
-            message: thread.messages[index - outgoing.length],
-          );
-        }
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(BullSpacing.xs),
-            child: switch (thread.older) {
-              ChatOlderLoading() => const SizedBox.shrink(),
-              ChatOlderIdle() => BullTextLink(
-                text: context.loc.exchangeSupportChatLoadOlder,
-                onTap: () => context.read<SupportChatBloc>().add(
-                  const ChatOlderRequested(),
-                ),
-              ),
-            },
-          ),
+        return _MessageBubble(
+          message: thread.messages[index - outgoing.length],
         );
       },
     );
@@ -398,9 +357,10 @@ class _MessageInput extends StatelessWidget {
     );
     final bloc = context.read<SupportChatBloc>();
 
-    return SupportChatComposer(
-      attachTooltip: context.loc.exchangeSupportChatAttachTooltip,
-      sendTooltip: context.loc.exchangeSupportChatSendTooltip,
+    return ExchangeSupportChatDraft(
+      text: composer.text,
+      hasAttachments: composer.attachments.isNotEmpty,
+      onChanged: (text) => bloc.add(ChatDraftChanged(text)),
       onAttach: composer.attaching is ChatAttachIdle
           ? () => _openAttachSheet(context)
           : null,
@@ -428,14 +388,6 @@ class _MessageInput extends StatelessWidget {
             ),
           ),
       ],
-      field: BullInputText(
-        value: composer.text,
-        hint: composer.attachments.isNotEmpty && composer.text.trim().isEmpty
-            ? context.loc.exchangeSupportChatMessageRequired
-            : context.loc.exchangeSupportChatInputHint,
-        maxLines: 4,
-        onChanged: (text) => bloc.add(ChatDraftChanged(text)),
-      ),
     );
   }
 }

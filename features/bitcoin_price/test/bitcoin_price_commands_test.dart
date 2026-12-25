@@ -17,7 +17,6 @@ class _Preferences extends Mock
 Future<BuildContext> _mount(
   WidgetTester tester, {
   IndexPriceReader? getIndexPrice,
-  PriceHistoryReader? getPriceHistory,
 }) async {
   final preferences = _Preferences();
   when(preferences.readActiveEnvironment)
@@ -32,12 +31,9 @@ Future<BuildContext> _mount(
     amountDisplay: preferences,
     display: preferences,
     getIndexPrice: getIndexPrice,
-    getPriceHistory: getPriceHistory,
   );
   await tester.pumpWidget(
-    feature.providePrices(
-      child: feature.provideEmbeddedChart(child: const SizedBox.shrink()),
-    ),
+    feature.providePrices(child: const SizedBox.shrink()),
   );
   return tester.element(find.byType(SizedBox));
 }
@@ -137,47 +133,4 @@ void main() {
       );
     },
   );
-
-  testWidgets('showChart returns the result of loading usable history', (
-    tester,
-  ) async {
-    final pending = Completer<Result<List<PricePoint>, PricerFailure>>();
-    var requests = 0;
-    List<PricePoint> points(int count) => List.generate(
-      count,
-      (index) => PricePoint(
-        currency: SupportedCurrency.cad,
-        fiatAmount: 100000.0 + index,
-        time: DateTime.utc(2026, 11, index + 1),
-      ),
-    );
-    final context = await _mount(
-      tester,
-      getPriceHistory: ({required network, required currency}) {
-        return ++requests == 1 ? pending.future : Future.value(Ok(points(1)));
-      },
-    );
-    final Future<Result<void, BitcoinPriceFailure>> show =
-        BitcoinPriceFeature.showChart(context);
-    var finished = false;
-    unawaited(show.then((_) => finished = true));
-    await tester.pump();
-    expect(requests, 1);
-    expect(finished, isFalse);
-
-    pending.complete(Ok(points(2)));
-    await tester.pump();
-    expect(await show, isA<Ok<void, BitcoinPriceFailure>>());
-
-    final incomplete = BitcoinPriceFeature.showChart(context);
-    await tester.pump();
-    expect(
-      await incomplete,
-      isA<Err<void, BitcoinPriceFailure>>().having(
-        (result) => result.failure,
-        'failure',
-        isA<PriceChartLoadFailure>(),
-      ),
-    );
-  });
 }

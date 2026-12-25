@@ -1,5 +1,10 @@
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SilentLocalizations,
+        SpTransactionDirectionDisplay,
+        SpTransactionStatusDisplay,
+        SpWalletDetailPage;
 import 'package:bull_ui/bull_ui.dart' show BullUiLocalizations;
-import 'package:bull_ui/pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +18,7 @@ void main() {
         locale: const Locale('fr'),
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: const [
+          SilentLocalizations.delegate,
           BullUiLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],

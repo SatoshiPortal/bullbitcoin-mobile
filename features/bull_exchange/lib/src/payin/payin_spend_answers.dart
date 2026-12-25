@@ -32,6 +32,7 @@ PayinBroadcastOutcome payinBroadcastOf(
     SpendAlreadyInChainFailure() ||
     SpendBroadcastOutcomeUnknownFailure() ||
     SpendInsufficientFundsFailure() ||
+    SpendOutputBelowDustFailure() ||
     SpendInsufficientFundsForFeesFailure() ||
     SpendFeeRateTooLowFailure() ||
     SpendOriginalSignaturesFailure() ||
@@ -68,6 +69,7 @@ PayinBuildProblem payinBuildProblemOf(SpendFailure failure) =>
         PayinBuildProblem.signingRefused,
       SpendDeveloperAuthorizationFailure() => PayinBuildProblem.notAuthorized,
       SpendNetworkMismatchFailure() ||
+      SpendOutputBelowDustFailure() ||
       SpendInvalidRequestFailure() ||
       SpendInvalidTransactionFailure() ||
       SpendBuildRefusedFailure() => PayinBuildProblem.invalid,

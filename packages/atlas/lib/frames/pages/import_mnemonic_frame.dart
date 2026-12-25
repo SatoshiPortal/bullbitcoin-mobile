@@ -2,7 +2,8 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/viewer/atlas_mnemonic_entry.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportMnemonicPage;
 import 'package:material_ui/material_ui.dart';
 
 class ImportMnemonicFrame extends StatelessWidget {

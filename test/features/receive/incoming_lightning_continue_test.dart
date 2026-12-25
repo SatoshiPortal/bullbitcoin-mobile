@@ -1,7 +1,8 @@
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveAmountPage, ReceiveLocalizations;
 import 'package:swap_feature/testing.dart';
 import 'package:address_view/address_view.dart';
 import 'package:labels/labels.dart';
-import 'package:bull_ui/pages.dart' show ReceiveAmountPage;
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, bullUiLocalizationsDelegate;
@@ -180,6 +181,7 @@ void main() {
             routerConfig: router,
             theme: AppTheme.themeData(AppThemeType.light),
             localizationsDelegates: const [
+              ReceiveLocalizations.delegate,
               bullUiLocalizationsDelegate,
               ...appLocalizationsDelegates,
             ],

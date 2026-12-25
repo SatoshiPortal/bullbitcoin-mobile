@@ -42,7 +42,9 @@ export 'src/settings/exchange_settings_route.dart'
 export 'src/settings/presentation/exchange_settings_copy.dart'
     show exchangeSettingsSearchEntries;
 export 'src/settings/exchange_settings_router.dart' show ExchangeSettingsHost;
-export 'generated/l10n/exchange_localizations.dart' show ExchangeLocalizations;
+
+export 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
+
 export 'src/support_chat/exchange_support_chat_navigation.dart'
     show ExchangeSupportChatNavigation, ExchangeSupportChatDraft;
 export 'src/exchange_route_guard.dart'

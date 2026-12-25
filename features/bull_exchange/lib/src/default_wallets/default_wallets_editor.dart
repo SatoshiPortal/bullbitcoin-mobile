@@ -2,7 +2,8 @@ import 'package:bull_exchange/src/btc_network_l10n.dart';
 
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDefaultWalletEditPage, ExchangeDefaultWalletsEditor;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -147,9 +148,7 @@ class _EditorContent extends StatelessWidget {
     final builder = footerBuilder;
     return ExchangeDefaultWalletsEditor(
       padding: padding ?? _defaultPadding,
-      description: (showDescription ?? true)
-          ? context.loc.exchangeBitcoinWalletsDescription
-          : null,
+      showDescription: showDescription ?? true,
       rows: [
         for (final type in const [
           BtcNetwork.bitcoin,

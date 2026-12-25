@@ -1,13 +1,13 @@
+import 'package:send_pages/send_pages.dart'
+    show PaymentReviewPage, SendLocalizations;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
-import 'package:send/setup.dart' show SendLocalizations;
 import 'package:send/src/payment/domain/send_review_amounts.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_review.dart';
@@ -46,6 +46,7 @@ void main() {
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: [
+        SendLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...SendLocalizations.localizationsDelegates,
       ],

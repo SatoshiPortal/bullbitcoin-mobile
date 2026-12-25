@@ -1,5 +1,5 @@
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
 import 'package:bull_recoverbull/src/data/backup_metadata_repository_impl.dart';
 import 'package:bull_recoverbull/src/data/database/recoverbull_database.dart';

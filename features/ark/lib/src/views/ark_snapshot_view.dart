@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import '../domain/ark_failure.dart';
-import '../presentation/ark_l10n.dart';
 import '../presentation/ark_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
 import 'ark_unavailable_view.dart';

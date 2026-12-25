@@ -1,5 +1,7 @@
 {
   "@@locale": "bn",
+  "mnemonicCloseKeyboard": "কীবোর্ড বন্ধ করুন",
+  "mnemonicCloseKeyboardMenu": "কীবোর্ডের মেনু বন্ধ করুন",
   "passphraseLabel": "গোপন বাক্য",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

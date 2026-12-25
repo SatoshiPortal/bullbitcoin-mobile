@@ -1,5 +1,7 @@
 {
   "@@locale": "zh",
+  "mnemonicCloseKeyboard": "关闭键盘",
+  "mnemonicCloseKeyboardMenu": "关闭键盘菜单",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "Optional Passphrase",
   "recipientsInfoLabel": "标签",

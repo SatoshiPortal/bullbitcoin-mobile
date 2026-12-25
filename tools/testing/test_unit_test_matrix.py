@@ -232,11 +232,20 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("run: make aot-check", aot_job)
 
     def test_gate_depends_on_preparation_and_every_unit_test_result(self):
-        self.assertIn(
-            "needs: [classification, action-pins, readiness, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]",
-            WORKFLOW,
-        )
         gate = WORKFLOW.split("  ci:\n", 1)[1]
+        self.assertIn(
+            "needs: [classification, action-pins, readiness, docs-references, host-checks, prepare-x64, checks-quality, checks-architecture, checks-atlas, checks-aot, unit-tests, unit-multiview, integration-desktop, integration-regtest, integration-payjoin]",
+            gate,
+        )
+        before_app_checks = gate.split('case "$RUN_APP_CHECKS" in', 1)[0]
+        self.assertIn(
+            "DOCS_REFERENCES_RESULT: ${{ needs.docs-references.result }}",
+            before_app_checks,
+        )
+        self.assertIn(
+            '[[ "$DOCS_REFERENCES_RESULT" == success ]] || {',
+            before_app_checks,
+        )
         for name in (
             "HOST_CHECKS_RESULT",
             "PREPARE_RESULT",

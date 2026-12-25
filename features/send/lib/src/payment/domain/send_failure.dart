@@ -49,6 +49,10 @@ final class SendInsufficientBalanceFailure extends SendFailure {
   const SendInsufficientBalanceFailure([super.logMessage]);
 }
 
+final class SendAmountBelowDustFailure extends SendFailure {
+  const SendAmountBelowDustFailure();
+}
+
 /// The recipient address belongs to another network than the sending wallet.
 final class SendAddressNetworkMismatchFailure extends SendFailure {
   const SendAddressNetworkMismatchFailure([super.logMessage]);

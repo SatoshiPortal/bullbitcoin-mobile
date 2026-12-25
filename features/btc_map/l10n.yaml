@@ -1,7 +1,0 @@
-arb-dir: localization
-output-dir: lib/generated/l10n
-template-arb-file: app_en.arb
-output-localization-file: btc_map_localizations.dart
-output-class: BtcMapLocalizations
-nullable-getter: false
-untranslated-messages-file: untranslated-messages.txt

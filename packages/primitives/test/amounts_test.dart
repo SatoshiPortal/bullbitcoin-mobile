@@ -97,6 +97,26 @@ void main() {
       });
     }
 
+    test(
+      'listed fiat groups the amount, drops zero cents and names the code',
+      () {
+        expect(
+          FormatAmount.listedFiat(100000000, 'USD', rate: 92000),
+          '92,000 USD',
+        );
+        expect(
+          FormatAmount.listedFiat(123456, 'EUR', rate: 85000.5),
+          '104.94 EUR',
+        );
+        expect(FormatAmount.listedFiat(1, 'USD', rate: 0), isNull);
+        expect(FormatAmount.listedFiat(1, 'USD', rate: null), isNull);
+        expect(
+          FormatAmount.listedFiat(1, 'USD', rate: double.infinity),
+          isNull,
+        );
+      },
+    );
+
     test('review fiat preserves the sign and uses an explicit locale', () {
       expect(
         FormatAmount.reviewFiat(

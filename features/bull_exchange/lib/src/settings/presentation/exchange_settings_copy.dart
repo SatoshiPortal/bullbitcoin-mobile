@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../generated/l10n/exchange_localizations.dart';
+import 'package:exchange_pages/exchange_pages.dart';
+
 import '../exchange_settings_route.dart';
 
 extension ExchangeSettingsGroupCopy on ExchangeSettingsGroup {

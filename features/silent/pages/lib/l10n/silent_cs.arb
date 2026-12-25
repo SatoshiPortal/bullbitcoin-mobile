@@ -1,0 +1,43 @@
+{
+  "@@locale": "cs",
+  "amountLabel": "Množství",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "oopsSomethingWentWrong": "Oops! Něco šlo špatně",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "Klepněte pro kopírování",
+  "transactionViewerTitle": "ID transakce",
+  "viewerCopyLink": "Kopírovat odkaz",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Mince",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Zkopírováno do schránky",
+  "receiveQRCode": "QR kód",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "Zobrazit outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Příchozí platba",
+  "silentPaymentSourceSp": "Tichá platba",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Sdílet",
+  "silentTransactionStatus": "Stav",
+  "transactionListLoadingTransactions": "Vkládání transakcí...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "Dnes",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "Včera",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "viewerViewInExplorer": "Zobrazit v prohlížeči"
+}

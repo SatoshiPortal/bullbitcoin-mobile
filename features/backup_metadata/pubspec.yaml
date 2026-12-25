@@ -4,22 +4,20 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:
+  backup_metadata_pages: any
   flutter:
     sdk: flutter
   bull_logger:
   bull_ui:
-  flutter_localizations:
-    sdk: flutter
   intl: any
   material_ui: ^1.11.0
   bip39_mnemonic: ^4.1.0

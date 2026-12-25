@@ -1,6 +1,6 @@
 import 'package:access/src/access_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:access_pages/access_pages.dart'
     show PinEntryLoadingPage, PinSettingProgressPage;
 import 'package:access/src/views/pin_code_unlock_view.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';

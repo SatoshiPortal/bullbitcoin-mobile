@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart' show BroadcastScanNfcPage;
 import 'package:scanning/scanning.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';

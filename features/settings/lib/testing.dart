@@ -3,9 +3,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
 
-export 'generated/l10n/settings_localizations.dart';
+export 'package:settings_pages/settings_pages.dart';
+
 export 'src/developer_switches.dart' show DeveloperSwitchesScope;
 export 'src/presentation/settings_search.dart' show searchSettings;
 export 'src/data/background_preferences_repository_impl.dart';

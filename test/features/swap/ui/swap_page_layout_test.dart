@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:spend/legacy_exceptions.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:swap_feature/testing.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,7 @@ void main() {
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: const [
           bullUiLocalizationsDelegate,
+          SwapLocalizations.delegate,
           ...appLocalizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
@@ -118,6 +120,7 @@ void main() {
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: const [
           bullUiLocalizationsDelegate,
+          SwapLocalizations.delegate,
           ...appLocalizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,

@@ -1,5 +1,5 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart' show ReceiveScaffoldPage;
 import 'package:bull_ui_catalogue/main.dart';
 import 'package:bull_ui_catalogue/main.directories.g.dart';
 // Inspect the effective theme of Widgetbook's legacy Material shell.

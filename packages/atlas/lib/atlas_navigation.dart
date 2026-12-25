@@ -26,6 +26,17 @@ enum AtlasNavigationAction {
   openReceiveLiquid,
   continueReceiveLightning,
   openReceivePayjoinSettings,
+  openTransactionDetails,
+  openOrderDetails,
+  openReceive,
+  openBuy,
+  askAboutOrder,
+  openSwapRestore,
+  openSwapRescue,
+  openAutoSwapEditor,
+  confirmSwap,
+  writeSignerNfc,
+  showSignerInstructions,
 }
 
 /// How the app moves to a route: [push] adds it, [replace] swaps the current

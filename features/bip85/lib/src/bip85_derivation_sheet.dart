@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bip85/generated/l10n/bip85_localizations.dart';
+import 'package:bip85_pages/bip85_pages.dart';
 import 'package:bip85/src/domain/bip85_failure.dart';
 import 'package:bip85/src/presentation/bip85_clipboard.dart';
 import 'package:bip85/src/presentation/bip85_failure_l10n.dart';

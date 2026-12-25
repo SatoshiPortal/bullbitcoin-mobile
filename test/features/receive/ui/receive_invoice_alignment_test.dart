@@ -1,17 +1,18 @@
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveFeesSection, ReceiveLocalizations;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:receive/testing.dart';
 import 'package:receive/receive.dart' show ReceiveWallet;
 import 'package:primitives/primitives.dart'
-    show Network, BitcoinNetwork, LiquidNetwork;
+    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network, ScriptType;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, ScriptType;
 import 'package:swaps/swaps.dart';
 
 class _Receive extends Mock implements ReceiveBloc {}
@@ -68,6 +69,7 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: const [
+        ReceiveLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...appLocalizationsDelegates,
       ],

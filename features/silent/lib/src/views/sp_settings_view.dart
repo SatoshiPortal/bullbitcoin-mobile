@@ -1,6 +1,14 @@
 import 'dart:async';
 
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpBackendSubmit,
+        SpHeaderValidationDisplay,
+        SpMinScanAmountSheet,
+        SpNotificationsSheet,
+        SpServerSheet,
+        SpSettingsNetwork,
+        SpSettingsPage;
 import 'package:bull_ui/bull_ui.dart'
     show BullBottomSheet, BullConfirmDialog, BullSnackBar;
 import 'package:silent/src/presentation/silent_l10n.dart';

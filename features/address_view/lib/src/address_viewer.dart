@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show ReceiveAddressDetailDialog, ReceiveAddressText;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

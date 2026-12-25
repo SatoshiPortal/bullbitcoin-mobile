@@ -1,6 +1,6 @@
 import 'package:access/src/access_l10n.dart';
 import 'package:access/src/presentation/bloc/pin_code_setting_bloc.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:access_pages/access_pages.dart' show PinEntryPage, PinEntryStep;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,13 +24,7 @@ class ConfirmPinCodeView extends StatelessWidget {
       },
       child: PinEntryPage(
         step: PinEntryStep.confirm,
-        title: loc.pinCodeCreateButton,
-        prompt: loc.pinCodeConfirmTitle,
-        errorMessage: state.showConfirmationError
-            ? loc.pinCodeMismatchError
-            : null,
-        submitLabel: loc.pinCodeConfirm,
-        scrambleHint: loc.pinCodeScrambleKeypadHint,
+        showMismatch: state.showConfirmationError,
         pinField: Builder(
           builder: (_) => BullPinDots(
             showLabel: loc.pinCodeShowPin,

@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
 
 class _MockTransferBloc extends Mock implements TransferBloc {}
 
@@ -40,6 +41,7 @@ void main() {
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: const [
             bullUiLocalizationsDelegate,
+            SwapLocalizations.delegate,
             ...appLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,

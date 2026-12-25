@@ -4,10 +4,9 @@ library;
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:ark_pages/ark_pages.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
-
-import 'generated/l10n/ark_localizations.dart';
 
 const arkExpiryChannelId = 'bull_ark_expiry';
 

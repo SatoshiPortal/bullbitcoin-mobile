@@ -4,7 +4,11 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpTransactionDirectionDisplay,
+        SpTransactionPage,
+        SpTransactionStatusDisplay;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 

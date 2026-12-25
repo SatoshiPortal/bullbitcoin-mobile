@@ -1,9 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:views_pages/views_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:secrets/storage.dart' show ViewSummary;
 
-import '../generated/l10n/views_localizations.dart';
 import 'presentation/views_cubit.dart';
 import 'presentation/views_state.dart';
 import 'views_failure_l10n.dart';

@@ -6,7 +6,12 @@ import 'package:bull_exchange/src/withdraw/views/withdraw_amount_view.dart';
 import 'package:bull_exchange/src/withdraw/views/withdraw_review_view.dart';
 import 'package:bull_exchange/src/withdraw/withdraw_flow_shell.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullActionStack, BullButton, BullThemeX;
+    show
+        BullActionStack,
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
@@ -38,7 +43,16 @@ Future<ExchangeLocalizations> _pump(
   WithdrawFlowState state, {
   List<WithdrawFlowEvent>? events,
   List<String>? opened,
+  bool? hideAmounts,
 }) async {
+  final navigator = Navigator(
+    pages: withdrawPagesFor(
+      state,
+      onEvent: (event) => events?.add(event),
+      openOrder: (order) => opened?.add(order.orderId),
+    ),
+    onDidRemovePage: (_) {},
+  );
   await tester.pumpWidget(
     DefaultAssetBundle(
       bundle: _Assets(),
@@ -49,14 +63,17 @@ Future<ExchangeLocalizations> _pump(
           bullUiLocalizationsDelegate,
         ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
-        home: Navigator(
-          pages: withdrawPagesFor(
-            state,
-            onEvent: (event) => events?.add(event),
-            openOrder: (order) => opened?.add(order.orderId),
-          ),
-          onDidRemovePage: (_) {},
-        ),
+        home: hideAmounts == null
+            ? navigator
+            : BullAmountScope(
+                snapshot: BullAmountSnapshot(
+                  unit: .sats,
+                  hideAmounts: hideAmounts,
+                  isReady: true,
+                ),
+                writeUnit: (_) async => true,
+                child: navigator,
+              ),
       ),
     ),
   );
@@ -84,6 +101,45 @@ WithdrawConfirming _confirming(WithdrawConfirmState confirm) {
 }
 
 void main() {
+  testWidgets('hides the withdraw balance and balance choice from semantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final labels = await _pump(tester, withdrawAmountState, hideAmounts: false);
+    final caption = find.textContaining(labels.exchangeAmountOf('').trim());
+    final choice = find.textContaining(labels.exchangeBalanceOf('CAD'));
+    final balance = find.textContaining('100.00');
+    final announced = find.bySemanticsLabel(RegExp(r'100\.00'));
+    expect(caption, findsOneWidget);
+    expect(choice, findsOneWidget);
+    expect(balance, findsNWidgets(2));
+    expect(announced, findsWidgets);
+
+    await _pump(tester, withdrawAmountState, hideAmounts: true);
+    expect(caption, findsOneWidget);
+    expect(choice, findsOneWidget);
+    expect(balance, findsNothing);
+    expect(announced, findsNothing);
+    await tester.tap(choice);
+    await tester.pumpAndSettle();
+    expect(balance, findsNothing);
+    expect(announced, findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    final over = applyWithdraw(withdrawAmountState, const [
+      WithdrawAmountChanged(AmountTyped('150')),
+    ]);
+    await _pump(tester, over, hideAmounts: true);
+    expect(
+      find.textContaining(labels.exchangeAmountOverBalance('').trim()),
+      findsOneWidget,
+    );
+    expect(balance, findsNothing);
+    expect(announced, findsNothing);
+    semantics.dispose();
+  });
+
   test('creating the order keeps the recipient step, held busy', () {
     final creating = applyWithdraw(withdrawRecipientState, [
       WithdrawRecipientPicked(withdrawBankRecipient),

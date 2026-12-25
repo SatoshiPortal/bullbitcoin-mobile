@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/domain/ark_failure.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
+import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
@@ -11,6 +12,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullAmountHero,
+        BullSuccessScreen,
         BullAmountSign,
         BullAmountSnapshot,
         BullCopyValue,
@@ -27,14 +29,10 @@ import 'package:bull_ui/bull_ui.dart'
         ValueChanged,
         ValueKey,
         VoidCallback;
-import 'package:bull_ui/pages.dart' show ArkReviewFact;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
-
-import 'package:bull_ark/src/ark_review.dart';
-
 import 'ark_operations_test.dart' show account;
 import 'ark_payment_cubit_test.dart' show PaymentRig, paymentQuote, destination;
 
@@ -51,8 +49,8 @@ Map<String, String> details(WidgetTester tester) => {
       row.label: value
     else if (row.displayWidget case BullTextLink(:final text))
       row.label: text,
-  for (final address in tester.widgetList<ArkReviewAddress>(
-    find.byType(ArkReviewAddress),
+  for (final address in tester.widgetList<ArkReviewAddressRow>(
+    find.byType(ArkReviewAddressRow),
   ))
     address.label: address.address,
 };
@@ -298,6 +296,59 @@ void main() {
     );
   }
 
+  for (final hideAmounts in [false, true]) {
+    testWidgets(
+      'the payment success screen ${hideAmounts ? 'hides' : 'shows'} the amount',
+      (tester) async {
+        final rig = PaymentRig();
+        rig.client.submitted = Ok(
+          ArkOperation(
+            id: 'payment-1',
+            kind: ArkOperationKind.payment,
+            status: ArkOperationStatus.pending,
+            chainSource: Uri.parse('http://localhost:3000'),
+            configGeneration: 1,
+          ),
+        );
+        await tester.pumpWidget(
+          app(
+            ArkPaymentView(
+              cubit: rig.cubit,
+              initialDestination: destination,
+              onReconcile: () {},
+              displayData: null,
+            ),
+            amountPreferences: BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: hideAmounts,
+              isReady: true,
+            ),
+          ),
+        );
+        await rig.ready();
+        await frame(tester);
+        action(tester, 'Confirm').onPressed();
+        await frame(tester);
+        await tester.tapAt(const Offset(100, 100));
+        await tester.pumpAndSettle();
+        expect(find.byType(BullSuccessScreen), findsOneWidget);
+        expect(
+          find.textContaining('900'),
+          hideAmounts ? findsNothing : findsOneWidget,
+        );
+        if (hideAmounts) {
+          expect(
+            find.descendant(
+              of: find.byType(BullSuccessScreen),
+              matching: find.textContaining('••••'),
+            ),
+            findsOneWidget,
+          );
+        }
+      },
+    );
+  }
+
   testWidgets('Details opens the payment facts and pins Status', (
     tester,
   ) async {
@@ -416,8 +467,8 @@ void main() {
       await r.ready();
       await tester.pumpWidget(app(page(r)));
       await frame(tester);
-      final recipient = tester.widget<ArkReviewAddress>(
-        find.byType(ArkReviewAddress),
+      final recipient = tester.widget<ArkReviewAddressRow>(
+        find.byType(ArkReviewAddressRow),
       );
       final addressLink = find.descendant(
         of: find.byWidget(recipient),

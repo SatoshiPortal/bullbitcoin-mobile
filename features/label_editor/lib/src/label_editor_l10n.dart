@@ -1,4 +1,4 @@
-import 'package:label_editor/generated/l10n/label_editor_localizations.dart';
+import 'package:label_editor_pages/label_editor_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 extension LabelEditorL10n on BuildContext {

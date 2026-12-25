@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
 import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
 import 'package:wizard/src/domain/entity/wizard_choices.dart';
+import 'package:wizard/src/presentation/bloc/wizard_bloc.dart';
 import 'package:wizard/wizard.dart';
 
 import 'test_branding.dart';
@@ -53,6 +54,30 @@ void main() {
       });
       expect(pending?.reportingConsent, isFalse);
       expect(pending?.defaultCurrency, 'CAD');
+    },
+  );
+
+  test(
+    'a restored opt-in remains visible but is not staged as a new choice',
+    () async {
+      final repository = FakeWizardRepository();
+      final bloc = buildWizardBloc(
+        repository,
+        FakePermissions(),
+        pendingChoices: const WizardChoices(
+          reportingConsent: true,
+          defaultCurrency: 'CAD',
+          touched: {WizardField.reportingConsent, WizardField.defaultCurrency},
+        ),
+      );
+      addTearDown(bloc.close);
+      expect(bloc.state.choices.reportingConsent, isTrue);
+      final completed = bloc.stream.firstWhere(
+        (state) => state.completion == WizardCompletion.starting,
+      );
+      bloc.add(const WizardEvent.completed());
+      await completed;
+      expect(repository.pending?.touched, {WizardField.defaultCurrency});
     },
   );
 }

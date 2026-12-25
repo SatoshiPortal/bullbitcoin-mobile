@@ -1,12 +1,8 @@
-import 'package:bull_ui/pages.dart';
-
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:exchange/exchange.dart' show UserBalance;
-
-import 'package:bitcoin_price/bitcoin_price.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeDashboardTop;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../exchange_l10n.dart';
 
 class ExchangeHomeTopSection extends StatelessWidget {
   const ExchangeHomeTopSection({
@@ -28,6 +24,7 @@ class ExchangeHomeTopSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hidden = context.exchangeBalancesHidden;
     final main =
         balances.where((b) => b.currencyCode == currency).firstOrNull ??
         balances.firstOrNull;
@@ -37,17 +34,17 @@ class ExchangeHomeTopSection extends StatelessWidget {
     ];
     final whole = NumberFormat('#,##0');
     return ExchangeDashboardTop(
-      label: context.loc.exchangeHomeBalanceLabel,
       amount: main?.amount ?? 0,
       currencyCode: main?.currencyCode ?? currency ?? '',
+      hideAmounts: hidden,
       others: [
         for (final other in others.take(_maxOthers))
-          '${other.currencyCode} ${whole.format(other.amount)}',
+          hidden
+              ? other.currencyCode
+              : '${other.currencyCode} ${whole.format(other.amount)}',
         if (others.length > _maxOthers) '+${others.length - _maxOthers}',
       ],
       actions: actions,
-      showChart: BitcoinPriceFeature.watchChartVisible(context),
-      chart: const PriceChartWidget(),
     );
   }
 }

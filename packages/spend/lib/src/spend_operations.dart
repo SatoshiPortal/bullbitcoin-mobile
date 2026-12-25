@@ -918,6 +918,7 @@ Uint8List _hex(String value) {
 
 SpendFailure _syncFailure(SyncFailure failure) => switch (failure) {
   SyncInsufficientFundsFailure() => const SpendInsufficientFundsFailure(),
+  SyncOutputBelowDustFailure() => const SpendOutputBelowDustFailure(),
   SyncFeeRateTooLowFailure() => const SpendFeeRateTooLowFailure(),
   SyncNoSpendableInputsFailure() => const SpendNoSpendableInputsFailure(),
   SyncProtectedInputsFailure() => const SpendSelectedInputsUnavailableFailure(),

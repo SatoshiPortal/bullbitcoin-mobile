@@ -1,8 +1,0 @@
-{
-  "currencySettingsDefaultFiatCurrencyLabel": "2. 违约货币",
-  "fiatCurrencySettingsLabel": "货币",
-  "priceChartFetchingHistory": "Fetching Price History...",
-  "oopsSomethingWentWrong": "Oops! 某些错误",
-  "bitcoinPriceExchangeRateUnavailable": "汇率不可用。请稍后重试。",
-  "priceChartLoadFailed": "价格图表数据无法加载。请重试。"
-}

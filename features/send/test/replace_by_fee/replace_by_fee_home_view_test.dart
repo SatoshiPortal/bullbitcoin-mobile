@@ -1,13 +1,13 @@
+import 'package:send_pages/send_pages.dart'
+    show ReplaceByFeePage, SendLocalizations;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:fees/fees.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
-import 'package:send/setup.dart' show SendLocalizations;
 import 'package:send/src/replace_by_fee/domain/bump_fee_usecase.dart';
 import 'package:send/src/replace_by_fee/domain/fee_entity.dart';
 import 'package:send/src/replace_by_fee/domain/replace_by_fee_failure.dart';
@@ -56,6 +56,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         localizationsDelegates: [
+          SendLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...SendLocalizations.localizationsDelegates,
         ],
@@ -120,6 +121,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
           localizationsDelegates: [
+            SendLocalizations.delegate,
             bullUiLocalizationsDelegate,
             ...SendLocalizations.localizationsDelegates,
           ],

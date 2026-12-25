@@ -1,6 +1,7 @@
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:swaps/swaps.dart';
 import 'package:flutter/widgets.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 
 extension SwapStatusL10nX on SwapStatus {
   String displayName(BuildContext context) {
@@ -25,7 +26,48 @@ extension SwapStatusL10nX on SwapStatus {
 }
 
 extension SwapStatusMessage on Swap {
-  String getDisplayMessage(BuildContext context) {
+  TransactionDetailsNoticeText? detailsNotice(BuildContext context) {
+    if (this case ChainSwap(:final sendTxid, :final refundTxid)) {
+      final loc = context.loc;
+      return switch (status) {
+        SwapStatus.pending => const TransactionDetailsNoticeText.kind(
+          .swapChainPending,
+        ),
+        SwapStatus.paid => const TransactionDetailsNoticeText.kind(
+          .swapChainPaid,
+        ),
+        SwapStatus.claimable => TransactionDetailsNoticeText.text(
+          loc.coreSwapsChainClaimable,
+        ),
+        SwapStatus.refundable => TransactionDetailsNoticeText.text(
+          loc.coreSwapsChainRefundable,
+        ),
+        SwapStatus.canCoop => TransactionDetailsNoticeText.text(
+          loc.coreSwapsChainCanCoop,
+        ),
+        SwapStatus.completed when refundTxid == null =>
+          TransactionDetailsNoticeText.text(loc.coreSwapsChainCompletedSuccess),
+        SwapStatus.completed ||
+        SwapStatus.refunded => TransactionDetailsNoticeText.text(
+          loc.coreSwapsChainCompletedRefunded,
+        ),
+        SwapStatus.expired => TransactionDetailsNoticeText.text(
+          loc.coreSwapsChainExpired,
+        ),
+        SwapStatus.failed when sendTxid != null =>
+          TransactionDetailsNoticeText.text(loc.coreSwapsChainFailedRefunding),
+        SwapStatus.failed => const TransactionDetailsNoticeText.kind(
+          .swapChainFailed,
+        ),
+      };
+    }
+    final message = _lightningMessage(context);
+    return message.trim().isEmpty
+        ? null
+        : TransactionDetailsNoticeText.text(message);
+  }
+
+  String _lightningMessage(BuildContext context) {
     if (isLnReceiveSwap) {
       switch (status) {
         case SwapStatus.pending:
@@ -76,37 +118,6 @@ extension SwapStatusMessage on Swap {
             return context.loc.coreSwapsLnSendFailedRefunding;
           } else {
             return context.loc.coreSwapsLnSendFailed;
-          }
-      }
-    } else if (isChainSwap) {
-      switch (status) {
-        case SwapStatus.pending:
-          return context.loc.coreSwapsChainPending;
-        case SwapStatus.paid:
-          return context.loc.coreSwapsChainPaid;
-        case SwapStatus.claimable:
-          return context.loc.coreSwapsChainClaimable;
-        case SwapStatus.refundable:
-          return context.loc.coreSwapsChainRefundable;
-        case SwapStatus.canCoop:
-          return context.loc.coreSwapsChainCanCoop;
-        case SwapStatus.completed:
-          final swap = this;
-          if (swap is ChainSwap && swap.refundTxid != null) {
-            return context.loc.coreSwapsChainCompletedRefunded;
-          } else {
-            return context.loc.coreSwapsChainCompletedSuccess;
-          }
-        case SwapStatus.refunded:
-          return context.loc.coreSwapsChainCompletedRefunded;
-        case SwapStatus.expired:
-          return context.loc.coreSwapsChainExpired;
-        case SwapStatus.failed:
-          final swap = this;
-          if (swap is ChainSwap && swap.sendTxid != null) {
-            return context.loc.coreSwapsChainFailedRefunding;
-          } else {
-            return context.loc.coreSwapsChainFailed;
           }
       }
     }

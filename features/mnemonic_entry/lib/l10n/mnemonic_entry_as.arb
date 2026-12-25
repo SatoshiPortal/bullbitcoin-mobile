@@ -1,5 +1,7 @@
 {
   "@@locale": "as",
+  "mnemonicCloseKeyboard": "কীব’ৰ্ড বন্ধ কৰক",
+  "mnemonicCloseKeyboardMenu": "কীব’ৰ্ডৰ মেনু বন্ধ কৰক",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "ঐচ্ছিক Passphrase",
   "@optionalPassphraseHint": {

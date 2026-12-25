@@ -8,7 +8,7 @@ import 'package:bull_exchange/src/limit_orders/views/limit_order_details_view.da
     show limitOrderStatusText;
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show ExchangeLimitOrdersRow;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLimitOrdersRow;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;

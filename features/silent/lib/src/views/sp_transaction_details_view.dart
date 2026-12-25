@@ -1,5 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SpTransactionDirectionDisplay,
+        SpTransactionPage,
+        SpTransactionStatusDisplay;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mempool/mempool.dart';

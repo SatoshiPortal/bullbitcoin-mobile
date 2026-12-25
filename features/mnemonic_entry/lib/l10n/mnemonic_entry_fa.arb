@@ -1,5 +1,7 @@
 {
   "@@locale": "fa",
+  "mnemonicCloseKeyboard": "بستن صفحه‌کلید",
+  "mnemonicCloseKeyboardMenu": "بستن منوی صفحه‌کلید",
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

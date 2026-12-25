@@ -1,6 +1,6 @@
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
-import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/src/views/export_transactions_view.dart';
 import 'package:transactions/src/views/transactions_view.dart';
 import 'package:transactions/testing.dart';
@@ -22,6 +21,7 @@ void main() {
   Widget app(Widget home) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
     localizationsDelegates: [
+      TransactionsLocalizations.delegate,
       bullUiLocalizationsDelegate,
       ...TransactionsLocalizations.localizationsDelegates,
     ],
@@ -179,6 +179,7 @@ void main() {
         routerConfig: router,
         theme: AppTheme.themeData(AppThemeType.dark),
         localizationsDelegates: const [
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...TransactionsLocalizations.localizationsDelegates,
         ],

@@ -6,6 +6,7 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:path/path.dart' as p;
 
 /// A resolved-symbol boundary, not a whole-program secret-flow analysis.
 ///
@@ -44,12 +45,9 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   final files = productionDartFiles(root);
   final violations = <String>[];
   for (final path in bindingsDartFiles(root)) {
-    final result = await collection
-        .contextFor(path)
-        .currentSession
-        .getResolvedUnit(path);
+    final result = await _resolveUnit(collection, path);
     final relative = path.substring(root.length + 1);
-    if (result is! ResolvedUnitResult) {
+    if (result == null) {
       violations.add('$relative: unresolved unit (bindings boundary)');
       continue;
     }
@@ -62,11 +60,8 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   }
   for (final path in files) {
     final relative = path.substring(root.length + 1);
-    final result = await collection
-        .contextFor(path)
-        .currentSession
-        .getResolvedUnit(path);
-    if (result is! ResolvedUnitResult) {
+    final result = await _resolveUnit(collection, path);
+    if (result == null) {
       violations.add('$relative: unresolved unit');
       continue;
     }
@@ -81,22 +76,139 @@ Future<KeyMaterialReport> checkKeyMaterial(String rootPath) async {
   return KeyMaterialReport(files.length, violations.toSet().toList()..sort());
 }
 
+Future<ResolvedUnitResult?> _resolveUnit(
+  AnalysisContextCollection collection,
+  String path,
+) async {
+  // The standalone analyzer can exclude generated files; the custody policy
+  // cannot. Use the most specific containing context even for excluded files.
+  final contexts =
+      collection.contexts
+          .where(
+            (context) => path.startsWith('${context.contextRoot.root.path}/'),
+          )
+          .toList()
+        ..sort(
+          (a, b) =>
+              b.contextRoot.root.path.length - a.contextRoot.root.path.length,
+        );
+  final context = contexts.firstOrNull;
+  if (context == null) return null;
+  final session = context.currentSession;
+  if (!context.contextRoot.isAnalyzed(path)) {
+    final parsed = session.getParsedUnit(path);
+    if (parsed is ParsedUnitResult) {
+      final parts = parsed.unit.directives.whereType<PartOfDirective>();
+      if (parts.isNotEmpty) {
+        // An excluded part resolved on its own loses the owning library's
+        // imports. Resolve the library so every use in the part is still seen.
+        final uri = parts.singleOrNull?.uri?.stringValue;
+        if (uri == null) return null;
+        final parsedUri = Uri.tryParse(uri);
+        if (parsedUri == null) return null;
+        final String? library;
+        try {
+          library = switch (parsedUri) {
+            Uri(scheme: 'package') => session.uriConverter.uriToPath(parsedUri),
+            Uri(scheme: 'file') => parsedUri.toFilePath(),
+            Uri(hasScheme: false, hasAuthority: false) => File(
+              path,
+            ).parent.uri.resolveUri(parsedUri).toFilePath(),
+            _ => null,
+          };
+        } on UnsupportedError {
+          return null;
+        }
+        if (library == null) return null;
+        final resolved = await session.getResolvedLibrary(library);
+        return resolved is ResolvedLibraryResult
+            ? resolved.unitWithPath(path)
+            : null;
+      }
+    }
+  }
+  final resolved = await session.getResolvedUnit(path);
+  return resolved is ResolvedUnitResult ? resolved : null;
+}
+
+// The root manifest uses a top-level block list of relative paths. Recognize
+// that format without depending on the app's dependencies; reject a different
+// workspace syntax rather than silently missing production sources.
+Iterable<String> _workspacePaths(File pubspec) sync* {
+  if (!pubspec.existsSync()) return;
+  final header = RegExp(r'''^(?:workspace|'workspace'|"workspace")[ \t]*:''');
+  final melosRoot = RegExp(
+    r'''^(?:useRootAsPackage|'useRootAsPackage'|"useRootAsPackage")[ \t]*:''',
+  );
+  final topLevelKey = RegExp(r'^(?!-\s)\S[^:]*:');
+  final entry = RegExp(
+    r'''^\s*-\s+(?:"([\w./-]+)"|'([\w./-]+)'|([\w./-]+))$''',
+  );
+  var inWorkspace = false;
+  var expectsWorkspace = false;
+  var hasMember = false;
+  for (final source in pubspec.readAsLinesSync()) {
+    final line = source.replaceFirst(RegExp(r'(?:^|\s)#.*$'), '').trimRight();
+    if (line.isEmpty) continue;
+    final key = line.trimLeft();
+    expectsWorkspace |= header.hasMatch(key) || melosRoot.hasMatch(key);
+    if (inWorkspace && topLevelKey.hasMatch(line)) inWorkspace = false;
+    if (!inWorkspace) {
+      final match = header.firstMatch(line);
+      if (match == null) continue;
+      if (line.substring(match.end).trim().isNotEmpty) {
+        throw FormatException('Expected a block list for workspace', source);
+      }
+      inWorkspace = true;
+    } else {
+      final match = entry.firstMatch(line);
+      final member = match?.group(1) ?? match?.group(2) ?? match?.group(3);
+      if (member == null) {
+        throw FormatException('Expected a workspace member path', source);
+      }
+      hasMember = true;
+      yield member;
+    }
+  }
+  if (expectsWorkspace && !hasMember) {
+    throw FormatException(
+      'Expected a nonempty top-level workspace list',
+      pubspec.path,
+    );
+  }
+}
+
 List<String> productionDartFiles(String root) {
   final roots = <Directory>[Directory('$root/lib')];
+  for (final member in _workspacePaths(File('$root/pubspec.yaml'))) {
+    final directory = p.normalize(p.join(root, member));
+    if (!p.isWithin(root, directory)) {
+      throw FormatException('Workspace member escapes repository root', member);
+    }
+    if (directory != p.join(root, 'packages', 'secrets')) {
+      roots.add(Directory(p.join(directory, 'lib')));
+    }
+  }
   for (final group in ['packages', 'features']) {
     final parent = Directory('$root/$group');
     if (!parent.existsSync()) continue;
     for (final member in parent.listSync(followLinks: false)) {
       if (member is Directory && member.path != '$root/packages/secrets') {
         roots.add(Directory('${member.path}/lib'));
+        if (group == 'features') {
+          roots.add(Directory('${member.path}/pages/lib'));
+        }
       }
     }
   }
-  return [
+  final uniqueRoots = {
+    for (final directory in roots) p.normalize(directory.path): directory,
+  };
+  final files = <String>{
     // Audit signing too: it must use the language-aware seed, never BDK words.
     if (File('$root/$_bitcoinSignerPath').existsSync())
       '$root/$_bitcoinSignerPath',
-    for (final directory in roots)
+    for (final directory in uniqueRoots.values)
       if (directory.existsSync())
         for (final file in directory.listSync(
           recursive: true,
@@ -110,13 +222,14 @@ List<String> productionDartFiles(String root) {
               !_isGeneratedBridge(root, file) &&
               !RegExp(r'\.(g|freezed|gr|config|mocks|steps|drift)\.dart$')
                   .hasMatch(file.path) &&
-              !file.path
-                  .split(Platform.pathSeparator)
+              !p
+                  .split(p.relative(file.path, from: root))
                   .any(
                     (part) => ['generated', 'vendor', 'build'].contains(part),
                   ))
-            file.path,
-  ]..sort();
+            p.normalize(file.path),
+  };
+  return files.toList()..sort();
 }
 
 /// A flutter_rust_bridge output file of rust_bindings, recognized by the
@@ -137,8 +250,8 @@ List<String> bindingsDartFiles(String root) => [
       ).listSync(recursive: true, followLinks: false))
         if (file is File &&
             file.path.endsWith('.dart') &&
-            !file.path
-                .split(Platform.pathSeparator)
+            !p
+                .split(p.relative(file.path, from: root))
                 .any(
                   (part) => {'build', '.dart_tool', 'target'}.contains(part),
                 ))

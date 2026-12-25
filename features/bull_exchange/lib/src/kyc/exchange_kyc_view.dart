@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeKycPage;
 import 'package:exchange/exchange.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';

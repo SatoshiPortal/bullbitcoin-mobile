@@ -1,9 +1,9 @@
+import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:exchange/exchange.dart' show ExchangeRefusal;
 import 'package:exchange/steps.dart';
 import 'package:flutter/widgets.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// The text of an amount the amount step refused.
 extension AmountProblemL10n on AmountProblem {
@@ -23,7 +23,7 @@ extension AmountProblemL10n on AmountProblem {
     ).toTranslated(context),
     AmountOverBalance(:final available) =>
       context.loc.exchangeAmountOverBalance(
-        FormatAmount.fiat(available, currency, simpleFormat: true),
+        context.formatExchangeBalance(available, currency),
       ),
     AmountKycNeeded() => context.loc.exchangeAmountKycNeeded,
   };

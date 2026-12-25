@@ -2,7 +2,8 @@ import 'package:silent/localizations.dart';
 
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show PaymentDestinationContent;
+import 'package:address_view_pages/address_view_pages.dart'
+    show PaymentDestinationContent;
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart'

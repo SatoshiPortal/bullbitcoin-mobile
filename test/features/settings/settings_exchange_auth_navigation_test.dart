@@ -5,7 +5,7 @@ import 'package:bb_mobile/router.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:overview/routes.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
-import 'package:primitives/primitives.dart' show BitcoinUnit, Ok;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Err, Ok;
 import 'package:transactions/routes.dart' show TransactionsRoute;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -130,7 +130,7 @@ void main() {
     await settings.close();
   });
 
-  testWidgets('both Exchange settings routes open the same signed-in screen', (
+  testWidgets('all Exchange settings routes open the same signed-in screen', (
     tester,
   ) async {
     final exchange = _Exchange();
@@ -151,7 +151,13 @@ void main() {
     when(() => exchange.current)
         .thenReturn(const ExchangeAccessSignedIn(_testSession));
     when(exchange.watch).thenAnswer((_) => const Stream.empty());
-    locator.registerSingleton<Exchange>(exchangeForTesting(access: exchange));
+    locator.registerSingleton<Exchange>(
+      exchangeForTesting(
+        access: exchange,
+        getUserSummary: (_) async =>
+            const Err(ExchangeNotAuthenticatedFailure()),
+      ),
+    );
     addTearDown(() => locator.unregister<Exchange>());
     final settingsRoutes = AppRouter.settingsChildren(
       exchangeShortcuts: () =>
@@ -178,6 +184,9 @@ void main() {
     final account = settingsRoutes.whereType<GoRoute>().singleWhere(
       (route) => route.name == ExchangeSettingsRoute.home.name,
     );
+    final dashboardAccount = settingsRoutes.whereType<GoRoute>().singleWhere(
+      (route) => route.name == ExchangeSettingsRoute.account.name,
+    );
     final router = GoRouter(
       initialLocation: '/manage',
       routes: [
@@ -190,6 +199,11 @@ void main() {
           path: '/account',
           name: ExchangeSettingsRoute.home.name,
           builder: account.builder,
+        ),
+        GoRoute(
+          path: '/exchange-account',
+          name: ExchangeSettingsRoute.account.name,
+          builder: dashboardAccount.builder,
         ),
         GoRoute(
           path: '/exchange',
@@ -226,6 +240,7 @@ void main() {
     for (final name in [
       ExchangeAccessSettingsNavigation.name,
       ExchangeSettingsRoute.home.name,
+      ExchangeSettingsRoute.account.name,
     ]) {
       router.goNamed(name);
       await tester.pumpAndSettle();
@@ -404,11 +419,14 @@ void main() {
     addTearDown(changes.close);
     when(() => lifecycle.current).thenAnswer((_) => current);
     when(lifecycle.watch).thenAnswer((_) => changes.stream);
-    when(lifecycle.signOut).thenAnswer((_) async {
+    when(lifecycle.disableAccess).thenAnswer((_) async {
       current = const ExchangeAccessDisabled();
       return const Ok(null);
     });
-    final exchange = exchangeForTesting(access: lifecycle);
+    final exchange = exchangeForTesting(
+      access: lifecycle,
+      getUserSummary: (_) async => const Err(ExchangeNotAuthenticatedFailure()),
+    );
     final router = GoRouter(
       initialLocation: WalletRoute.walletHome.path,
       routes: [
@@ -463,7 +481,10 @@ void main() {
       (loc.exchangeSettingsRecipientsTitle, 'Pay destination'),
       (loc.exchangeSettingsTransactionsTitle, 'Exchange history destination'),
     ]) {
-      await tester.tap(find.text(label));
+      final row = find.text(label);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.text(destination), findsOneWidget);
       router.pop();
@@ -471,13 +492,12 @@ void main() {
       expect(find.byType(ExchangeSettingsView), findsOneWidget);
     }
     router.pop();
+    current = const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet);
     router.pushNamed<void>(ExchangeAccessSettingsNavigation.name);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel(loc.exchangeAccessDisableConfirm));
-    await tester.pumpAndSettle();
-    verify(lifecycle.signOut).called(1);
+    verify(lifecycle.disableAccess).called(1);
     expect(find.byType(ExchangeSettingsView), findsOneWidget);
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
     expect(find.text(loc.exchangeAccessSignIn.toUpperCase()), findsNothing);

@@ -1,5 +1,7 @@
 {
   "@@locale": "el",
+  "mnemonicCloseKeyboard": "Κλείσιμο πληκτρολογίου",
+  "mnemonicCloseKeyboardMenu": "Κλείσιμο μενού πληκτρολογίου",
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

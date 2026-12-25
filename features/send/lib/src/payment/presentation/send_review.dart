@@ -1,6 +1,17 @@
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart'
+    show
+        PaymentReviewConversion,
+        PaymentReviewData,
+        PaymentReviewError,
+        PaymentReviewFeeKind,
+        PaymentReviewFeePriority,
+        PaymentReviewRecipient,
+        PaymentReviewReferenceKind,
+        PaymentReviewWarnings,
+        SendFrozenBalance,
+        SendPaymentIssue;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';

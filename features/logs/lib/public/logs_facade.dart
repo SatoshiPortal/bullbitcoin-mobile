@@ -7,7 +7,8 @@ export '../src/domain/logs_failure.dart';
 export 'package:primitives/primitives.dart' show Err, Ok, Result;
 import 'package:primitives/primitives.dart';
 
-import '../generated/l10n/logs_localizations.dart';
+import 'package:logs_pages/logs_pages.dart';
+
 import '../src/logs_locator.dart';
 import '../src/logs_router.dart';
 import '../src/domain/logs_failure.dart';

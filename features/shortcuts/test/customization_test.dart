@@ -19,13 +19,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'shortcuts_test.dart' show MemoryStorage;
 
-const defaults = [
-  Shortcut.support,
-  Shortcut.priceHistory,
-  Shortcut.transfer,
-  Shortcut.toggleAmounts,
-];
-
 Future<void> openEditor(
   WidgetTester tester,
   ShortcutsCubit facade, {
@@ -188,6 +181,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
         locale: Locale(locale),
       );

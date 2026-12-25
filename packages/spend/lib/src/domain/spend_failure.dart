@@ -8,6 +8,10 @@ final class SpendInsufficientFundsFailure extends SpendFailure {
   const SpendInsufficientFundsFailure();
 }
 
+final class SpendOutputBelowDustFailure extends SpendFailure {
+  const SpendOutputBelowDustFailure();
+}
+
 final class SpendInsufficientFundsForFeesFailure extends SpendFailure {
   const SpendInsufficientFundsForFeesFailure();
 }

@@ -1,14 +1,27 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 
-import '../generated/l10n/ark_localizations.dart';
+/// What needs the user: a renewal that is due or failed, or funds while Ark is
+/// off. A renewal already under way shows as Pending in the activity list.
+ArkAccountAttention? arkAttentionKind({
+  required ArkSnapshot snapshot,
+  required bool enabled,
+}) => switch (snapshot.renewal) {
+  ArkRenewalStatus.due ||
+  ArkRenewalStatus.failed => ArkAccountAttention.renewalDue,
+  _ =>
+    !enabled && snapshot.hasFundsOrObligations
+        ? ArkAccountAttention.offFunded
+        : null,
+};
 
-/// Ark attention copy: renewal that needs the user, or funds while Ark is off.
-/// A renewal already under way shows as Pending in the activity list.
+/// Ark attention copy for the wallet entry point.
 String? arkAttentionMessage({
   required ArkSnapshot snapshot,
   required bool enabled,
   required ArkLocalizations l10n,
-}) => switch (snapshot.renewal) {
-  ArkRenewalStatus.due || ArkRenewalStatus.failed => l10n.renewalWarning,
-  _ => !enabled && snapshot.hasFundsOrObligations ? l10n.offFunded : null,
+}) => switch (arkAttentionKind(snapshot: snapshot, enabled: enabled)) {
+  ArkAccountAttention.renewalDue => l10n.renewalWarning,
+  ArkAccountAttention.offFunded => l10n.offFunded,
+  null => null,
 };

@@ -1,10 +1,7 @@
-import 'package:bitcoin_price/bitcoin_price.dart'
-    show BitcoinPriceLocalizations;
 import 'package:exchange/exchange.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullFadingLinearProgress, bullUiLocalizationsDelegate;
-import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/testing.dart';
 import 'package:bb_mobile/generated/l10n/localization.dart';
 import 'package:bb_mobile/locator.dart';
@@ -57,17 +54,13 @@ Future<void> _expectExitLeadsHome(
 
   var exits = 0;
   await tester.pumpWidget(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<ExchangeBloc>.value(value: cubit),
-        BitcoinPriceFixture.chart(),
-      ],
+    BlocProvider<ExchangeBloc>.value(
+      value: cubit,
       child: MaterialApp(
         theme: AppTheme.themeData(AppThemeType.light),
         locale: const Locale('en'),
         localizationsDelegates: const [
           bullUiLocalizationsDelegate,
-          BitcoinPriceLocalizations.delegate,
           ExchangeLocalizations.delegate,
           ...AppLocalizations.localizationsDelegates,
         ],
@@ -138,7 +131,6 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: const [
             bullUiLocalizationsDelegate,
-            BitcoinPriceLocalizations.delegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
           ],
@@ -179,7 +171,6 @@ void main() {
             locale: const Locale('en'),
             localizationsDelegates: const [
               bullUiLocalizationsDelegate,
-              BitcoinPriceLocalizations.delegate,
               ExchangeLocalizations.delegate,
               ...AppLocalizations.localizationsDelegates,
             ],
@@ -209,17 +200,13 @@ void main() {
     when(() => cubit.state).thenReturn(_loaded);
 
     await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<ExchangeBloc>.value(value: cubit),
-          BitcoinPriceFixture.chart(),
-        ],
+      BlocProvider<ExchangeBloc>.value(
+        value: cubit,
         child: MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
           locale: const Locale('en'),
           localizationsDelegates: const [
             bullUiLocalizationsDelegate,
-            BitcoinPriceLocalizations.delegate,
             ExchangeLocalizations.delegate,
             ...AppLocalizations.localizationsDelegates,
           ],
@@ -236,13 +223,8 @@ void main() {
       ),
     );
     await tester.pump();
-    // As on Wallet Home, the chart, history and support moved to the quick
-    // actions; the bar keeps only the way back and settings.
-    for (final moved in [
-      'Show price chart',
-      'Transaction History',
-      'Support Chat',
-    ]) {
+    // History and support are shortcuts, not top bar actions.
+    for (final moved in ['Transaction History', 'Support Chat']) {
       expect(find.byTooltip(moved), findsNothing, reason: moved);
     }
     for (final tooltip in ['Back', 'Exchange account']) {

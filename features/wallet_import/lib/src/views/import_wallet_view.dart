@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart' show ImportHomePage;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportHomePage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart'

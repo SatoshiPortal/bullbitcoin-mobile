@@ -1,5 +1,7 @@
 {
   "@@locale": "hy",
+  "mnemonicCloseKeyboard": "Փակել ստեղնաշարը",
+  "mnemonicCloseKeyboardMenu": "Փակել ստեղնաշարի ընտրացանկը",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "Ընտրովի Passphrase",
   "recipientsInfoLabel": "Պիտակ",

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bitcoin_price/bitcoin_price.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:overview_pages/overview_pages.dart' show WalletHomePage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 

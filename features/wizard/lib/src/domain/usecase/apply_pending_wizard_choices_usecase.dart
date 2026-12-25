@@ -7,7 +7,7 @@ import 'package:wizard/src/domain/entity/wizard_choices.dart';
 import 'package:wizard/src/domain/repository/wizard_repository.dart';
 
 /// Flushes the pre-init wizard's pending choices (collected in
-/// [SharedPreferences] before the locator was up) to the SQLite
+/// SharedPreferences before the locator was up) to the SQLite
 /// settings repository, then marks the wizard complete and clears the
 /// pending blob. Only commits fields the user actively touched. Safe
 /// to call when nothing is staged — short-circuits.
@@ -35,9 +35,12 @@ class ApplyPendingWizardChoicesUsecase {
     WizardField.dataBackup,
   };
 
-  Future<Result<void, PreferencesFailure>> execute() async {
+  /// Returns whether this boot must veto reporting even if SQLite says yes.
+  Future<Result<bool, PreferencesFailure>> execute({
+    bool allowReportingOptIn = false,
+  }) async {
     final choices = await _wizardRepository.readPending();
-    if (choices == null) return const Ok(null);
+    if (choices == null) return const Ok(false);
     // The repository logged the raw reason at its boundary; what matters here
     // is which choices did not land.
     final failed = <WizardField>{};
@@ -78,12 +81,19 @@ class ApplyPendingWizardChoicesUsecase {
       );
     }
     final consent = choices.reportingConsent;
+    var reportingVetoed = false;
     if (choices.touched.contains(WizardField.reportingConsent) &&
-        consent != null) {
+        consent != null &&
+        (!consent || allowReportingOptIn)) {
       note(
         await _settingsRepository.setErrorReportingEnabled(consent),
         WizardField.reportingConsent,
       );
+      reportingVetoed =
+          !consent || failed.contains(WizardField.reportingConsent);
+      // An uncommitted opt-in expires with this attempt. A refusal does
+      // not: retain it until it is safely stored in SQLite.
+      if (consent) failed.remove(WizardField.reportingConsent);
     }
 
     if (choices.touched.contains(WizardField.exchangeAccess)) {
@@ -117,8 +127,8 @@ class ApplyPendingWizardChoicesUsecase {
     // the user has since changed in Settings. savePending rewrites the staged
     // set from scratch, writing only the fields in `touched`.
     //
-    // Known edge: if the user changes a field whose write failed before the
-    // next launch, the retry still overwrites it with the onboarding value.
+    // Other failed choices, including a reporting refusal, can still win
+    // over a later Settings write. We cannot order the two stores here.
     //
     // The wizard is still marked complete: making someone redo onboarding is
     // worse than retrying the writes quietly, and this runs before there is
@@ -147,6 +157,6 @@ class ApplyPendingWizardChoicesUsecase {
       );
     }
     await _wizardRepository.markComplete();
-    return const Ok(null);
+    return Ok(reportingVetoed);
   }
 }

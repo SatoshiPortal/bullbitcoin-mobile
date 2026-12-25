@@ -177,6 +177,7 @@ class WizardChoices {
     bool? backgroundTasks,
     bool? reportingConsent,
     bool? statisticsConsent,
+    bool forgetReportingOptIn = false,
   }) {
     return WizardChoices(
       exchangeAccess: exchangeAccess,
@@ -191,7 +192,9 @@ class WizardChoices {
       defaultCurrency: defaultCurrency,
       reportingConsent: reportingConsent ?? this.reportingConsent,
       statisticsConsent: statisticsConsent ?? this.statisticsConsent,
-      touched: touched,
+      touched: forgetReportingOptIn && this.reportingConsent == true
+          ? touched.difference(const {WizardField.reportingConsent})
+          : touched,
     );
   }
 }

@@ -1,5 +1,7 @@
 {
   "@@locale": "sw",
+  "mnemonicCloseKeyboard": "Funga kibodi",
+  "mnemonicCloseKeyboardMenu": "Funga menyu ya kibodi",
   "passphraseLabel": "Passphrase",
   "optionalPassphraseHint": "Passphrase ya Hiari",
   "recipientsInfoLabel": "Lebo",

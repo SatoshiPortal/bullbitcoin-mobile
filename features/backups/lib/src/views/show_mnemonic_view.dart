@@ -8,7 +8,8 @@ import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/presentation/test_wallet_backup_failure_l10n.dart';
 import 'package:backups/src/app_bar_widget.dart';
 import 'package:backups/src/views/verify_mnemonic_view.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:backups_pages/backups_pages.dart'
+    show PhysicalBackupInstructions, PhysicalBackupPage;
 import 'package:access/access.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,12 +72,11 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
             final walletName = wallet == null
                 ? context.loc.walletDetailsUnnamedWalletFallback
                 : context.backupWalletName(wallet);
-            final title = context.loc.testBackupWalletTitle(walletName);
 
             return PhysicalBackupPage(
               appBar: PreferredSize(
                 preferredSize: const Size.fromHeight(kToolbarHeight),
-                child: AppBarWidget(title: title),
+                child: AppBarWidget(walletName: walletName),
               ),
               body: switch (wallet) {
                 // LoadWallets failed: no wallet will ever be selected, so no
@@ -88,11 +88,9 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
                       child: _DisplayError(failure: failure),
                     ),
                   ),
-                  null => PhysicalBackupPage.instructions(
-                    heading: context.loc.testBackupWriteDownPhrase,
-                    warning: context.loc.testBackupStoreItSafe,
-                    sealedContent: const BullMnemonicWordsShimmer(),
-                    safetyNotice: const _SafetyNotice(),
+                  null => const PhysicalBackupInstructions(
+                    sealedContent: BullMnemonicWordsShimmer(),
+                    safetyNotice: _SafetyNotice(),
                   ),
                 },
                 _ => _MnemonicDisplay(
@@ -100,9 +98,7 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
                   access: widget.access,
                 ),
               },
-              nextLabel: state.failure != null && wallet == null
-                  ? null
-                  : context.loc.testBackupNext,
+              showNext: state.failure == null || wallet != null,
               onNext: wallet == null
                   ? null
                   : () {
@@ -219,14 +215,8 @@ class _MnemonicDisplayState extends State<_MnemonicDisplay>
         .selectedWallet;
     final lastPhysicalBackup = selectedWallet?.latestPhysicalBackup;
 
-    return PhysicalBackupPage.instructions(
-      heading: context.loc.testBackupWriteDownPhrase,
-      warning: context.loc.testBackupStoreItSafe,
-      lastTest: lastPhysicalBackup == null
-          ? null
-          : context.loc.testBackupLastBackupTest(
-              lastPhysicalBackup.toString().substring(0, 19),
-            ),
+    return PhysicalBackupInstructions(
+      lastTestTimestamp: lastPhysicalBackup?.toString().substring(0, 19),
       // Keyed by wallet: a FutureBuilder handed a new future keeps the
       // previous snapshot's data until it resolves, which would draw the
       // previous wallet's words under the newly selected one.

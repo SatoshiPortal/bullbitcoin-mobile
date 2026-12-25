@@ -1,7 +1,8 @@
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatBalance;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';

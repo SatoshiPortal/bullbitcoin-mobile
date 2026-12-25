@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeDashboardPage;
 
 import '../exchange_l10n.dart';
 import '../autobuy/autobuy_mount.dart';
@@ -9,7 +9,6 @@ import 'exchange_home_kyc_card.dart';
 import 'exchange_home_top_section.dart';
 import '../session/exchange_state.dart';
 
-import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:exchange/exchange.dart';
 import 'package:preferences/preferences.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -104,8 +103,6 @@ class ExchangeHomeView extends StatelessWidget {
     final isFundingRestricted = summary.isFundingRestricted;
 
     return ExchangeDashboardPage(
-      depositButton: context.loc.exchangeHomeDepositButton,
-      withdrawButton: context.loc.exchangeHomeWithdrawButton,
       onRefresh: () async {
         onHomeRefresh();
         await refreshAccount();
@@ -119,8 +116,6 @@ class ExchangeHomeView extends StatelessWidget {
         balances: state.displayBalances,
         currency: summary.currency,
       ),
-      chartVisible: BitcoinPriceFeature.watchChartVisible,
-      onHideChart: BitcoinPriceFeature.hideChart,
       notices: [
         if (getUserSummaryFailure != null)
           BullNotice(

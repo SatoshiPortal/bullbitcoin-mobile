@@ -1,0 +1,216 @@
+{
+  "retry": "Wiederholen",
+  "@@locale": "de",
+  "oopsSomethingWentWrong": "Ups! Etwas ist schief gelaufen",
+  "save": "Speichern",
+  "addressLabel": "Adresse: ",
+  "amountRequestedLabel": "Betrag beantragt: {amount}",
+  "@amountRequestedLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapAlwaysBlockInfoDisabled": "Bei Deaktivierung erhältst du die Möglichkeit, einen Auto-Swap zuzulassen, der aufgrund hoher Gebühren blockiert wird.",
+  "autoswapAlwaysBlockInfoEnabled": "Wenn aktiviert, werden Auto-Swaps mit Gebühren über der festgelegten Grenze immer gesperrt.",
+  "autoswapAlwaysBlockLabel": "Hohe Gebühren immer blockieren",
+  "autoswapBaseBalanceInfoText": "Das Guthaben deiner Sofortzahlungs-Wallet wird nach einem automatischen Swap auf diesen Zielguthaben zurückgesetzt.",
+  "autoswapEnableToggleLabel": "Auto-Swap aktivieren",
+  "autoswapLoadSettingsError": "Fehler beim Laden der Auto-Swap-Einstellungen.",
+  "autoswapMaxBalanceLabel": "Maximales Sofortzahlungs-Guthaben",
+  "autoswapMaxFeeInfoText": "Wenn die gesamte Swap-Gebühr über dem festgelegten Prozentsatz liegt, wird der Auto-Swap blockiert.",
+  "autoswapMaxFeeLabel": "Maximale Swap-Gebühr",
+  "autoswapMaximumBalanceLabel": "Maximales Guthaben Instant Wallet",
+  "autoswapMaximumFeeError": "Maximale Gebührenschwelle {threshold}%.",
+  "@autoswapMaximumFeeError": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorBtc": "Mindestschwelle: {amount} BTC.",
+  "@autoswapMinimumThresholdErrorBtc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapMinimumThresholdErrorSats": "Mindestschwelle: {amount}",
+  "@autoswapMinimumThresholdErrorSats": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "autoswapRecipientWalletInfoText": "Wähle aus, welche Bitcoin-Wallet das überwiesene Guthaben erhalten soll (erforderlich).",
+  "autoswapRecipientWalletLabel": "Empfänger-Bitcoin-Wallet",
+  "autoswapRecipientWalletPlaceholder": "Wähle eine Bitcoin-Wallet",
+  "autoswapRecipientWalletPlaceholderRequired": "Wähle eine Bitcoin-Wallet aus *",
+  "autoswapRecipientWalletRequired": "*",
+  "autoswapSaveButton": "Speichern",
+  "autoswapSelectWalletError": "Bitte wähle eine Bitcoin-Empfänger-Wallet aus.",
+  "autoswapSettingsTitle": "Auto-Swap-Einstellungen",
+  "autoswapTargetBalanceLabel": "Ziel-Guthaben Instant Wallet",
+  "autoswapTriggerAtBalanceInfoText": "Auto-Swap wird ausgelöst, wenn dein Guthaben diesen Höchstbetrag überschreitet.",
+  "autoswapTriggerBalanceError": "Das maximale Guthaben muss mindestens das Doppelte des Zielguthabens betragen.",
+  "autoswapUpdateSettingsError": "Fehler beim Aktualisieren der Auto-Swap-Einstellungen.",
+  "bitcoinPriceExchangeRateUnavailable": "Wechselkurs nicht verfügbar. Bitte später erneut versuchen.",
+  "broadcastSignedTxErrorOutcomeUnknown": "Wir konnten nicht bestätigen, dass deine Transaktion gesendet wurde. Prüfe sie in einem Block-Explorer, bevor du es erneut versuchst.",
+  "closeDialogButton": "Schließen",
+  "coinsKeychainChange": "Wechselgeld",
+  "@coinsKeychainChange": {
+    "description": "Keychain filter / badge: change (internal) keychain"
+  },
+  "coinsKeychainReceive": "Empfangen",
+  "@coinsKeychainReceive": {
+    "description": "Keychain filter / badge: receive (external) keychain"
+  },
+  "consolidationRequiredTitle": "Wallet konsolidieren",
+  "coreScreensConfirmButton": "Bestätigen",
+  "coreScreensExternalTransfer": "Externer Swap",
+  "coreScreensFeeDeductionExplanation": "Dies ist die Gesamtgebühr, die vom gesendeten Betrag abgezogen wird",
+  "coreScreensFeePriorityLabel": "Priorität",
+  "coreScreensFromLabel": "Von",
+  "coreScreensInternalTransfer": "Interner Swap",
+  "coreScreensReceiveAmountLabel": "Empfangsbetrag",
+  "coreScreensReceiveNetworkFeeLabel": "Netzwerkgebühren (Empfangen)",
+  "coreScreensSendAmountLabel": "Sendebetrag",
+  "coreScreensSendNetworkFeeLabel": "Netzwerkgebühr (Senden)",
+  "coreScreensServerNetworkFeesLabel": "Server-Netzwerkgebühren",
+  "coreScreensToLabel": "An",
+  "coreScreensTransferFeeLabel": "Swap-Gebühr",
+  "coreScreensTransferIdLabel": "Swap-ID",
+  "doneButton": "Fertig",
+  "globalDefaultBitcoinWalletLabel": "Sichere Bitcoin-Wallet",
+  "globalDefaultLiquidWalletLabel": "Sofortzahlungen",
+  "payNetworkError": "Netzwerkfehler. Bitte versuche es erneut.",
+  "selectAmountTitle": "Betrag auswählen",
+  "sendAdvancedOptions": "Erweiterte Optionen",
+  "sendErrorBuildFailed": "Transaktion konnte nicht erstellt werden.",
+  "sendErrorSelectedCoinsInsufficient": "Die ausgewählten Coins reichen nicht aus, um den Betrag und die Gebühren zu decken. Wähle weitere Coins aus oder verringere den Betrag.",
+  "sendErrorSelectedCoinsUnavailable": "Ein oder mehrere ausgewählte Coins sind nicht mehr verfügbar. Überprüfe deine Coin-Auswahl und versuche es erneut.",
+  "sendErrorSwapCreationFailed": "Swap konnte nicht erstellt werden.",
+  "sendErrorTransactionChanged": "Die Transaktionsdetails haben sich geändert. Überprüfe Betrag, Zieladresse und Gebühren und bestätige die Transaktion erneut.",
+  "sendFastFee": "Schnell",
+  "sendReplaceByFeeActivated": "Gebührenerhöhung aktiviert",
+  "sendSelectCoinsManually": "Coins manuell auswählen",
+  "sendSelectedUtxosInsufficient": "Die ausgewählten UTXOs erreichen den erforderlichen Betrag nicht.",
+  "settingsPayjoinSatsUnit": "sats",
+  "swapAmountLabel": "Betrag",
+  "swapAmountPlaceholder": "0",
+  "swapAvailableBalance": "Verfügbares Guthaben",
+  "swapConfirmTransferTitle": "Swap bestätigen",
+  "swapContinueButton": "Fortfahren",
+  "swapDoNotUninstallWarning": "Deinstalliere die App erst, wenn der Swap abgeschlossen ist!",
+  "swapErrorAmountAboveMaximum": "Höchstbetrag: {max} sats.",
+  "@swapErrorAmountAboveMaximum": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "swapErrorAmountBelowMinimum": "Betrag liegt unter dem Mindest-Swap-Betrag: {min} Sats.",
+  "@swapErrorAmountBelowMinimum": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "swapErrorRateLimited": "Zu viele Anfragen. Warte {seconds} Sekunden und versuche es erneut.",
+  "swapErrorRouteUnavailable": "{fromNetwork} → {toNetwork} ist nicht verfügbar.",
+  "swapErrorRouteUnavailableGeneric": "Dieser Swap ist nicht verfügbar.",
+  "swapExternalAddressHint": "Externe Wallet-Adresse eingeben.",
+  "swapExternalTransferLabel": "Externer Swap",
+  "swapFromLabel": "Von",
+  "swapInfoDescription": "Swappe Bitcoin nahtlos zwischen deinen Wallets. Bewahre nur Guthaben für alltägliche Ausgaben in der Wallet für Sofortzahlungen auf.",
+  "swapInsufficientFunds": "Unzureichendes Guthaben",
+  "swapInternalTransferTitle": "Interner Swap",
+  "swapMaxButton": "MAX",
+  "swapReceiveExactAmountLabel": "Genauen Betrag erhalten",
+  "swapSubtractFeesLabel": "Gebühren vom Betrag abziehen",
+  "swapToLabel": "An",
+  "swapTransferCompletedMessage": "Danke, dass du gewartet hast! Der Swap wurde erfolgreich abgeschlossen.",
+  "swapTransferCompletedTitle": "Swap abgeschlossen",
+  "swapTransferPendingMessage": "Der Swap läuft. Bitcoin-Transaktionen können einige Zeit zur Bestätigung benötigen. Du kannst zum Startbildschirm zurückkehren und warten.",
+  "swapTransferPendingTitle": "Swap ausstehend",
+  "swapTransferRefundInProgressMessage": "Beim Swap ist ein Fehler aufgetreten. Deine Rückerstattung läuft.",
+  "swapTransferRefundInProgressTitle": "Swap-Rückerstattung läuft",
+  "swapTransferRefundedMessage": "Der Swap wurde erfolgreich zurückerstattet.",
+  "swapTransferRefundedTitle": "Swap zurückerstattet",
+  "swapTransferTitle": "Swap",
+  "swapUnderReviewContactSupport": "Kundenbetreuung kontaktieren",
+  "swapUnderReviewDescription": "Dieser Swap muss manuell geprüft werden. Wende dich an den Support. Falls du noch kein Supportkonto hast, musst du lediglich eines erstellen; eine Identitätsprüfung (KYC) ist nicht erforderlich.",
+  "swapUnderReviewSupportMessage": "Swap wird geprüft\nAuftrags-ID: {orderId}\nAnfrage-ID: {requestId}\nAuftragsnummer: {orderNumber}",
+  "swapUnderReviewTitle": "Swap wird geprüft",
+  "swapValidationSelectFromWallet": "Bitte wähle die Quell-Wallet für den Swap aus.",
+  "swapValidationSelectToWallet": "Bitte wähle die Ziel-Wallet für den Swap aus.",
+  "transactionNetworkBitcoin": "Bitcoin",
+  "transactionNetworkLightning": "Lightning",
+  "transactionNetworkLiquid": "Liquid",
+  "transactionStatusSwapExpired": "Swap abgelaufen",
+  "transactionStatusSwapFailed": "Swap fehlgeschlagen",
+  "transactionSwapDescChainExpired": "Dieser Swap ist abgelaufen. Dein Guthaben wird automatisch an deine Wallet zurücküberwiesen.",
+  "transactionSwapDescChainFailed": "Es gab ein Problem mit deinem Swap. Bitte wende dich an den Support, falls das Guthaben nicht innerhalb von 24 Stunden zurückerstattet wurde.",
+  "transactionSwapOpenWithin24h": "Öffne die App innerhalb von 24 Stunden, um deinen Swap abzuschließen.",
+  "typeLabel": "Typ:",
+  "walletLoadFailed": "Deine Wallets konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "copiedToClipboard": "In die Zwischenablage kopiert",
+  "coreSwapsStatusCompleted": "Abgeschlossen",
+  "coreSwapsStatusPending": "Ausstehend",
+  "swapRescueButton": "Wiederherstellen",
+  "swapRescueCreatedLabel": "Erstellt",
+  "swapRescueIdLabel": "Swap-ID",
+  "swapRescueRouteLabel": "Route",
+  "swapRescueStatusLabel": "Status",
+  "swapRescueSuccess": "Swap wiederhergestellt — er wird nun fortgesetzt",
+  "swapRescueTitle": "Swap retten",
+  "swapRescueTypeLabel": "Typ",
+  "swapRescueWalletHint": "Wallet auswählen",
+  "swapRescueWalletLabel": "In diesem Wallet wiederherstellen",
+  "swapRestoreActionable": "{count, plural, =0{Keine Swaps zum Wiederherstellen} =1{Du kannst versuchen, 1 Swap wiederherzustellen. Er befindet sich möglicherweise bereits in einem Endzustand.} other{Du kannst versuchen, {count} Swaps wiederherzustellen. Beachte, dass sich einige davon möglicherweise bereits in einem Endzustand befinden.}}",
+  "swapRestoreAllSection": "Alle Swaps",
+  "swapRestoreFailed": "Swaps konnten nicht wiederhergestellt werden",
+  "swapRestoreKindCrossChain": "Chain-Swap",
+  "swapRestoreKindLightningReceive": "Lightning-Empfang",
+  "swapRestoreKindLightningSend": "Lightning-Versand",
+  "swapRestoreNoSwaps": "Keine wiederherstellbaren Swaps gefunden",
+  "swapRestoreRecoverableSection": "Wiederherstellbar",
+  "swapRestoreTitle": "Swap-Wiederherstellung",
+  "networkFeatureUnavailable": "Diese Funktion ist im ausgewählten Netzwerk nicht verfügbar.",
+  "walletSpendAwaitingObservation": "Ausgaben sind nicht möglich, bis diese Wallet synchronisiert ist und ihre früheren Zahlungen im Netzwerk gesehen hat. Aktualisiere die Wallet oder verwende „Nach fehlenden Transaktionen suchen“ und versuche es dann erneut.",
+  "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal.",
+  "swapRescueTransferId": "Transfer-ID",
+  "swapRescueTransferStatus": "Transferstatus",
+  "txDetailsFromWallet": "Von {wallet}",
+  "txDetailsFeeDetails": "Gebührendetails",
+  "txDetailsTotalFees": "Gesamtgebühren",
+  "txDetailsLockupNetworkFee": "Netzwerkgebühr der Sperrtransaktion",
+  "txDetailsRefundNetworkFee": "Netzwerkgebühr für die Erstattung",
+  "txDetailsFeeExplanation": "Die angezeigten Gebühren gehören zu dieser Zahlung.",
+  "txDetailsExpectedCredit": "Erwartete Gutschrift",
+  "txDetailsOriginalFunding": "Ursprüngliche Einzahlung",
+  "txDetailsLoading": "Lädt",
+  "transactionLabelReceiveNetworkFee": "Netzwerkgebühren (Empfangen)",
+  "transactionLabelServerNetworkFees": "Server-Netzwerkgebühren",
+  "transactionDetailLabelTransferFee": "Swap-Gebühr",
+  "swapConfirmFees": "Gebühren",
+  "swapReviewQuoteAdjustment": "Anpassung des Angebots",
+  "swapReviewTotalDebit": "Gesamtbelastung",
+  "swapReviewShare": "Teilen",
+  "swapReviewViewInExplorer": "Im Explorer ansehen",
+  "swapSettingsAutoSwap": "Auto-Swap",
+  "swapSettingsAutoSwapDescription": "Verschiebe Guthaben von Instant (Liquid) zu Bitcoin, wenn dein Guthaben steigt",
+  "swapSettingsAutoSwapSummary": "Über {trigger} → {target} behalten · max. {fee} · {wallet}",
+  "swapSettingsRouting": "Routing",
+  "swapSettingsProviderOverride": "Anbieter festlegen",
+  "swapSettingsRecovery": "Wiederherstellung",
+  "swapSettingsRecover": "Einen Swap wiederherstellen",
+  "sendFrom": "Von",
+  "sendTo": "An"
+}

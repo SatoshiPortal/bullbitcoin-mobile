@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_reporting/statistics.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:settings_pages/settings_pages.dart'
+    show PermissionConsentRow, showSettingsFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:settings/src/l10n.dart';
 

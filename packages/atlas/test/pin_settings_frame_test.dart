@@ -1,16 +1,17 @@
-import 'dart:math';
-
+import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullPinDots;
-import 'package:bull_ui/pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullPinDots, SettingsListPage;
+import 'package:access_pages/access_pages.dart'
+    show AccessLocalizations, PinEntryPage, PinEntryStep, PinSettingsPage;
+import 'package:settings_pages/settings_pages.dart' show SettingsHubPage;
 import 'package:bull_ui/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('PIN settings confirms an entry inside the settings router', (
+  testWidgets('PIN settings previews entry states inside the settings router', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -22,10 +23,23 @@ void main() {
       final settings = atlasEntryById('settings-hub');
       final build = atlasPageFrames['settings-hub'];
       if (settings == null || build == null) fail('Settings hub is not framed');
+      const fixture = 'start-pin-settings';
+      var variant = 'unset';
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
-          home: Scaffold(body: build(settings)),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => AtlasFixtureSelection(
+                values: {fixture: variant},
+                onSelected: (id, value) {
+                  expect(id, fixture);
+                  setState(() => variant = value);
+                },
+                child: build(settings),
+              ),
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -41,7 +55,7 @@ void main() {
 
       await tap('App');
       expect(location(), AtlasLink.locationOf('settings-app'));
-      await tap('Security PIN');
+      await tap('PIN');
       expect(find.byType(PinSettingsPage), findsOneWidget);
       expect(location(), '/settings/pin-code');
       expect(
@@ -49,53 +63,37 @@ void main() {
         same(router),
       );
       await tap('CREATE PIN');
-      expect(find.text('Create new pin'), findsOneWidget);
+      final entry = find.byType(PinEntryPage);
+      final copy = AccessLocalizations.of(tester.element(entry));
+      expect(find.text(copy.pinCodeCreateDescription), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(BullPinDots),
-          matching: find.bySemanticsLabel('Create new pin'),
+          matching: find.bySemanticsLabel(copy.pinCodeCreateTitle),
         ),
         findsOneWidget,
       );
 
-      // Use actual keypad positions, generated at runtime. Neither the entered
-      // value nor individual keys are used as assertion labels.
-      final keys = find.bySemanticsLabel(RegExp(r'^\d$'));
-      final keyCount = keys.evaluate().length;
-      expect(
-        keyCount == 10,
-        isTrue,
-        reason: 'Only keypad keys have digit labels.',
-      );
-      final random = Random();
-      final taps = <Offset>[];
-      final entry = find.byType(PinEntryPage);
-      while (tester.widget<PinEntryPage>(entry).onSubmit == null) {
-        if (taps.length == keyCount) {
-          fail('Choosing never enabled submission');
-        }
-        final position = tester.getCenter(keys.at(random.nextInt(keyCount)));
-        taps.add(position);
-        await tester.tapAt(position);
-        await tester.pumpAndSettle();
-      }
+      expect(tester.widget<PinEntryPage>(entry).step, PinEntryStep.choose);
       await tap('CONTINUE');
-      expect(find.text('Confirm new pin'), findsOneWidget);
+      expect(tester.widget<PinEntryPage>(entry).step, PinEntryStep.confirm);
       expect(
         find.descendant(
           of: find.byType(BullPinDots),
-          matching: find.bySemanticsLabel('Confirm new pin'),
+          matching: find.bySemanticsLabel(copy.pinCodeConfirmTitle),
         ),
         findsOneWidget,
       );
       expect(location(), '/settings/pin-code');
-      expect(tester.widget<PinEntryPage>(entry).onSubmit, isNull);
-
-      for (final position in taps) {
-        await tester.tapAt(position);
-        await tester.pumpAndSettle();
-      }
+      AtlasFixtureVariants.select(tester.element(entry), fixture, 'mismatch');
+      await tester.pumpAndSettle();
+      expect(find.text(copy.pinCodeMismatchError), findsOneWidget);
       await tap('CONFIRM');
+      expect(location(), '/settings/pin-code');
+      expect(find.byType(PinSettingsPage), findsOneWidget);
+      expect(find.bySemanticsLabel(copy.pinCodeChangeButton), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       expect(location(), AtlasLink.locationOf('settings-app'));
       expect(find.byType(SettingsListPage), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));

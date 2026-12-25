@@ -20,7 +20,6 @@ void main() {
       Shortcut.pay,
       Shortcut.exchange,
       Shortcut.toggleAmounts,
-      Shortcut.priceHistory,
       Shortcut.map,
     ]);
     final disabled = ShortcutsLayout.resolve(available: defaults.toSet());
@@ -41,8 +40,8 @@ void main() {
     expect(layout.more, isNot(contains(Shortcut.transfer)));
   });
 
-  test('the catalogue has eight actions and iOS shares the default row', () {
-    expect(all, hasLength(8));
+  test('the catalogue has seven actions and iOS shares the default row', () {
+    expect(all, hasLength(7));
     expect(all.map((action) => action.id), isNot(contains('buy')));
     expect(all.map((action) => action.id), isNot(contains('sell')));
     expect(all.map((action) => action.id), isNot(contains('settings')));

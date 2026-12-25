@@ -1,9 +1,16 @@
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSpacing;
-import 'package:bull_ui/pages.dart';
+import 'package:ark_pages/ark_pages.dart'
+    show ArkAccountData, ArkAccountPage, ArkFallbackDelegate, ArkReviewAmount;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullAmountHero,
+        BullSpacing,
+        BullUiLocalizations,
+        bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'ark_frame_checks.dart';
 import 'refresh_frame_checks.dart';
 
 void main() {
@@ -13,23 +20,20 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: refreshFrameTheme(),
+        localizationsDelegates: const [
+          ArkFallbackDelegate(),
+          ...bullUiLocalizationsDelegates,
+        ],
+        supportedLocales: BullUiLocalizations.supportedLocales,
         home: ArkAccountPage(
           data: const ArkAccountData(
             enabled: true,
             hasSnapshot: false,
             loading: false,
-            balance: '',
+            sats: null,
+            hidden: false,
             qualifier: null,
             attention: null,
-          ),
-          copy: const ArkAccountCopy(
-            receive: 'Receive',
-            send: 'Send',
-            title: 'Ark',
-            walletArkSettings: 'Ark settings',
-            vtxos: 'VTXOs',
-            unavailable: 'Balance unavailable',
-            tryAgain: 'Try again',
           ),
           activity: null,
           fiat: null,
@@ -46,7 +50,7 @@ void main() {
     expect(find.byKey(const ValueKey('ark-wallet-balance')), findsNothing);
     await expectFrameRefresh(
       tester,
-      first: find.text('Balance unavailable'),
+      first: find.text('Ark is unavailable. Try again.'),
       refreshLine: false,
     );
   });
@@ -70,7 +74,7 @@ void main() {
   testWidgets('Ark exits pull plain on the list and parallax on the card', (
     tester,
   ) async {
-    await mountRefreshFrame(tester, 'ark-exits');
+    await mountArkVariant(tester, 'ark-exits');
     final row = find.text('25,000 sats');
     await expectFrameRefresh(
       tester,
@@ -79,7 +83,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byType(ArkReviewAmount), findsNothing);
-    final detailsAmount = find.byType(ArkDetailsAmountHero);
+    final detailsAmount = find.byType(BullAmountHero);
     expect(detailsAmount, findsOneWidget);
     final padding = find.ancestor(
       of: detailsAmount,

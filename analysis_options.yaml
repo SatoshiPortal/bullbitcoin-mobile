@@ -2,6 +2,7 @@ include: package:lints/recommended.yaml
 
 linter:
   rules:
+    # Keep sort_constructors_first off: domain/value types show fields first.
     avoid_classes_with_only_static_members: false
     avoid_redundant_argument_values: false
     avoid_dynamic_calls: false
@@ -34,7 +35,6 @@ analyzer:
     - lib/**/*.g.dart
     - lib/**/*.freezed.dart
     - "**/*.drift.dart"
-    - pubspec.yaml
     - build/**
     - android/**
     - ios/**

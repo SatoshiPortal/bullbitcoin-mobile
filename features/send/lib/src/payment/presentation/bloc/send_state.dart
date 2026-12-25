@@ -711,6 +711,7 @@ abstract class SendState with _$SendState {
       buildingTransaction ||
       hasUnknownPayjoinPublication ||
       failure is SendTransactionBuildFailure ||
+      failure is SendAmountBelowDustFailure ||
       failure is SendInsufficientBalanceFailure ||
       failure is SendInsufficientFundsForFeesFailure ||
       failure is SendSelectedCoinsInsufficientFailure ||

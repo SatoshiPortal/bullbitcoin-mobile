@@ -1,0 +1,6 @@
+{
+  "@@locale": "es",
+  "currencySettingsDefaultFiatCurrencyLabel": "Moneda fiat predeterminada",
+  "oopsSomethingWentWrong": "¡Ups! Algo salió mal",
+  "bitcoinPriceExchangeRateUnavailable": "Tipo de cambio no disponible. Por favor, inténtelo de nuevo más tarde."
+}

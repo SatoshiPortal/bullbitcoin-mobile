@@ -55,6 +55,7 @@ void main() {
         _app(
           Scaffold(
             body: ShowAnimatedQrWidget(
+              semanticsLabel: 'QR Code',
               services: services,
               psbt: 'psbt',
               qrType: QrType.urqr,

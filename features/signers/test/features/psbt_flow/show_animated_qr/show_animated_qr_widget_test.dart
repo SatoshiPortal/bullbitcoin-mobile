@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
-import 'package:signers/generated/l10n/signers_localizations.dart';
+import 'package:signers_pages/signers_pages.dart';
 import 'package:signers/src/psbt_flow/domain/generate_psbt_qr_parts_usecase.dart';
 import 'package:signers/src/psbt_flow/domain/psbt_flow_failure.dart';
 import 'package:signers/src/psbt_flow/show_animated_qr/show_animated_qr_cubit.dart';
@@ -52,6 +52,7 @@ void main() {
           supportedLocales: SignersLocalizations.supportedLocales,
           home: Scaffold(
             body: ShowAnimatedQrWidget(
+              semanticsLabel: 'QR Code',
               services: sl,
               psbt: 'psbt',
               qrType: QrType.urqr,

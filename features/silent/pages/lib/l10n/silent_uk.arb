@@ -1,0 +1,33 @@
+{
+  "@@locale": "uk",
+  "save": "Зберегти",
+  "delete": "Видалення",
+  "amountLabel": "Сума",
+  "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
+  "viewerTapToCopy": "Натисніть для копіювання",
+  "transactionViewerTitle": "ID транзакції",
+  "viewerCopyLink": "Копіювати посилання",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Монети",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Скопійовано в буфер обміну",
+  "receiveQRCode": "QR-код",
+  "silentCoinInspectLabel": "Переглянути outpoint {outpoint}, {amount}",
+  "silentDurationDays": "{count, plural, one{{count} день} few{{count} дні} many{{count} днів} other{{count} дня}}",
+  "silentDurationHours": "{count, plural, one{{count} годину} few{{count} години} many{{count} годин} other{{count} години}}",
+  "silentDurationMonths": "{count, plural, one{{count} місяць} few{{count} місяці} many{{count} місяців} other{{count} місяця}}",
+  "silentDurationWeeks": "{count, plural, one{{count} тиждень} few{{count} тижні} many{{count} тижнів} other{{count} тижня}}",
+  "silentDurationYears": "{count, plural, one{{count} рік} few{{count} роки} many{{count} років} other{{count} року}}",
+  "silentIncomingPayment": "Вхідний платіж",
+  "silentPaymentSourceSp": "Тихий платіж",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentScanBlocksBehind": "{count, plural, one{Відстає на {count} блок} few{Відстає на {count} блоки} many{Відстає на {count} блоків} other{Відстає на {count} блоку}}",
+  "silentShare": "Поділитися",
+  "transactionListLoadingTransactions": "Завантаження операцій.",
+  "transactionListToday": "Сьогодні",
+  "transactionListYesterday": "Погода",
+  "transactionStatusPending": "Закінчення",
+  "viewerViewInExplorer": "Переглянути в оглядачі"
+}

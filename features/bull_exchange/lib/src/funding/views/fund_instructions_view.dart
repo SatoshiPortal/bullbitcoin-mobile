@@ -4,6 +4,8 @@ import 'package:bull_exchange/src/funding/widgets/funding_instructions_view.dart
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullNotice, BullNoticeTone, BullPageShell;
 import 'package:exchange/funding.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeFundInstructionsPage;
 import 'package:material_ui/material_ui.dart';
 
 /// A rail's instructions, with Done.
@@ -23,19 +25,14 @@ class FundInstructionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullPageShell(
-      title: context.loc.exchangeDepositTitle,
+    return ExchangeFundInstructionsPage(
       onBack: () => onEvent(const FundBackPressed()),
-      body: FundingInstructionsView(
+      instructions: FundingInstructionsView(
         rail: rail,
         instructions: instructions,
         onOpenLink: onOpenLink,
       ),
-      footer: BullButton.primary(
-        label: context.loc.fundExchangeDoneButton,
-        uppercase: true,
-        onPressed: () => onEvent(const FundDonePressed()),
-      ),
+      onDone: () => onEvent(const FundDonePressed()),
     );
   }
 }

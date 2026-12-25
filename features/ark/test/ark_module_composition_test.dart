@@ -1,50 +1,47 @@
-import 'package:bull_ark/src/views/ark_exit_request_view.dart';
-import 'package:bull_ark/src/ark_exit_start_sheet.dart';
-
-import 'ark_exit_request_view_test.dart' as exit_input;
-
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
-
-import 'fake_ark_board_funding.dart';
-
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart' show ArkVtxosPage;
 import 'package:bloc/bloc.dart';
+import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
 import 'package:bull_ark/ark_ui_setup.dart';
+import 'package:bull_ark/src/ark_exit_start_sheet.dart';
+import 'package:bull_ark/src/ark_renew_sheet.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
-import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
+import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_account_view.dart';
-import 'package:bull_ark/src/views/ark_settings_view.dart';
+import 'package:bull_ark/src/views/ark_board_amount_view.dart';
+import 'package:bull_ark/src/views/ark_exit_request_view.dart';
+import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
-import 'package:bull_ark/src/ark_renew_sheet.dart';
-import 'package:bull_ark/src/views/ark_operation_review_view.dart';
+import 'package:bull_ark/src/views/ark_settings_view.dart';
 import 'package:bull_ark/src/views/ark_snapshot_view.dart';
 import 'package:bull_ark/src/views/ark_unavailable_view.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
-import 'package:bull_ui/pages.dart' show ArkVtxosPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullAmountScope,
         BullAmountSnapshot,
         BullListRow,
-        BullSwitch;
+        BullSwitch,
+        BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
-import 'ark_settings_flow_test.dart' show config, Selection, Preferences;
-import 'ark_operations_test.dart' show account, Provisioner;
-import 'ark_operation_review_view_test.dart' show reviewed;
 import 'ark_account_view_test.dart' as account_test;
+import 'ark_exit_request_view_test.dart' as exit_input;
+import 'ark_operation_review_view_test.dart' show reviewed;
+import 'ark_operations_test.dart' show account, Provisioner;
+import 'ark_settings_flow_test.dart' show config, Selection, Preferences;
+import 'fake_ark_board_funding.dart';
 
 // BullTopBar renders titles in uppercase.
 Finder _barTitle(String title) => find.text(title.toUpperCase());
@@ -242,6 +239,8 @@ class Rig {
 
   Widget app() => MaterialApp.router(
     theme: ThemeData(extensions: testBullExtensions),
+    localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+    supportedLocales: BullUiLocalizations.supportedLocales,
     routerConfig: router,
     // The loading bar animates until the owner is admitted; disabled
     // animations let pumpAndSettle return while the page is still loading.
@@ -866,6 +865,8 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: child ?? const SizedBox.shrink(),
         ),
+        localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
         home: ArkSnapshotView(
           cubit: owner,
           builder: (_) => const Text('bound-observation'),

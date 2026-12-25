@@ -6,3 +6,12 @@ void showAtlasNotice(BuildContext context, String message) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 }
+
+void showAtlasExternalLinkNotice(BuildContext context) =>
+    showAtlasNotice(context, 'External links are not opened in the atlas.');
+
+void showAtlasTorCheckNotice(BuildContext context) =>
+    showAtlasNotice(context, 'Tor connections are not opened in the atlas.');
+
+void showAtlasServerChangeNotice(BuildContext context) =>
+    showAtlasNotice(context, 'Server changes are not applied in the atlas.');

@@ -1,4 +1,4 @@
-import 'package:bull_ui/pages.dart'
+import 'package:wallet_import_pages/wallet_import_pages.dart'
     show ImportScriptScanIssue, ImportScriptTypeData, ImportScriptTypePage;
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:flutter_bloc/flutter_bloc.dart';

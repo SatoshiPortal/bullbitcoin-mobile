@@ -1,5 +1,7 @@
 {
   "@@locale": "vi",
+  "mnemonicCloseKeyboard": "Đóng bàn phím",
+  "mnemonicCloseKeyboardMenu": "Đóng menu bàn phím",
   "passphraseLabel": "Cụm mật khẩu (Passphrase)",
   "optionalPassphraseHint": "Cụm mật khẩu (tùy chọn)",
   "recipientsInfoLabel": "Nhãn",

@@ -1,4 +1,6 @@
-export 'generated/l10n/import_localizations.dart' show ImportLocalizations;
+export 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportLocalizations;
+
 export 'src/domain/import_failure.dart';
 export 'src/domain/scan_mnemonic_usecase.dart'
     show MnemonicScan, MnemonicScanUpdate, ScanMnemonic;

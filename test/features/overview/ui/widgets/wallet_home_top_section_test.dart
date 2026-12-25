@@ -1,3 +1,7 @@
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show BitcoinPriceLocalizations, WalletFiatAmount;
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletHomeTopSection;
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bitcoin_price/testing.dart';
@@ -15,7 +19,6 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 const _actionsKey = ValueKey('home-shortcuts');
@@ -24,14 +27,14 @@ Future<void> _pump(
   WidgetTester tester, {
   int? total = 12345,
   bool? hide = false,
-  bool chart = false,
-  VoidCallback? closeChart,
   double scale = 1,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.themeData(AppThemeType.light),
       localizationsDelegates: const [
+        BitcoinPriceLocalizations.delegate,
+        OverviewLocalizations.delegate,
         bullUiLocalizationsDelegate,
         ...appLocalizationsDelegates,
       ],
@@ -75,10 +78,6 @@ Future<void> _pump(
                             onCurrencyChanged: (_, _) {},
                             forceHideAmounts: hide ?? true,
                           ),
-                    showChart: chart,
-                    chart: const Text('Price history'),
-                    closeChartLabel: 'Back to balance',
-                    onCloseChart: closeChart ?? () {},
                     actions: Builder(
                       builder: (context) => SizedBox(
                         key: _actionsKey,
@@ -144,20 +143,6 @@ void main() {
       );
     }
   });
-
-  testWidgets(
-    'chart replaces the amounts and closes via its translated label',
-    (tester) async {
-      var closed = false;
-      await _pump(tester);
-      await _pump(tester, chart: true, closeChart: () => closed = true);
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('Price history'), findsOneWidget);
-      expect(find.byType(BullAmount), findsNothing);
-      await tester.tap(find.byTooltip('Back to balance'));
-      expect(closed, isTrue);
-    },
-  );
 
   testWidgets('uses the bitcoin pattern background in the header backdrop', (
     tester,

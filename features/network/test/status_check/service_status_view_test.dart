@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bull_ui/bull_ui.dart'
     show BullRefreshIndicator, BullRefreshIndicatorState;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:network_pages/network_pages.dart' show ServiceStatusRow;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/src/status_check/domain/network_failure.dart';

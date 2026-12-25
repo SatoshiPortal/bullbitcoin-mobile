@@ -111,6 +111,9 @@ List<String> productionDartFiles(String root) {
     for (final member in parent.listSync(followLinks: false)) {
       if (member is Directory) {
         roots.add(Directory('${member.path}/lib'));
+        if (group == 'features') {
+          roots.add(Directory('${member.path}/pages/lib'));
+        }
       }
     }
   }

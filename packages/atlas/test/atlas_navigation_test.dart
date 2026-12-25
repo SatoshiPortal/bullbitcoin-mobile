@@ -41,6 +41,9 @@ void host(BuildContext context) {
         AtlasNavigationAction.scanRecipientQr,
         AtlasNavigationAction.nameView,
         AtlasNavigationAction.confirmViewDelete,
+        AtlasNavigationAction.openReceive,
+        AtlasNavigationAction.writeSignerNfc,
+        AtlasNavigationAction.showSignerInstructions,
       ],
     );
     // The Views sheets are real app call sites the atlas does not frame.
@@ -85,6 +88,19 @@ void host(BuildContext context) {
     );
   });
 
+  test('generated Exchange links resolve to the newly framed routes', () {
+    expect(atlasNavigation[AtlasNavigationAction.openBuy], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'exchange-buy',
+    ));
+    expect(atlasNavigation[AtlasNavigationAction.askAboutOrder], (
+      kind: AtlasNavigationKind.push,
+      status: AtlasNavigationStatus.resolved,
+      target: 'exchange-support-chat',
+    ));
+  });
+
   test('generated Receive links replace the page in place and push the QR', () {
     for (final (action, target) in [
       (AtlasNavigationAction.openReceiveBitcoin, 'receive-bitcoin'),
@@ -110,6 +126,23 @@ void host(BuildContext context) {
       status: AtlasNavigationStatus.resolved,
       target: 'settings-payjoin',
     ));
+  });
+
+  test('Activity and Swap links only follow verified app destinations', () {
+    for (final (action, target) in [
+      (AtlasNavigationAction.openTransactionDetails, 'activity-transaction'),
+      (AtlasNavigationAction.openOrderDetails, 'activity-order'),
+      (AtlasNavigationAction.openSwapRestore, 'move-swap-restore'),
+      (AtlasNavigationAction.openSwapRescue, 'move-swap-rescue'),
+      (AtlasNavigationAction.openAutoSwapEditor, 'move-autoswap'),
+      (AtlasNavigationAction.confirmSwap, 'move-swap-confirm'),
+    ]) {
+      expect(atlasNavigation[action], (
+        kind: AtlasNavigationKind.push,
+        status: AtlasNavigationStatus.resolved,
+        target: target,
+      ));
+    }
   });
 
   test('navigation generation is deterministic and committed', () {

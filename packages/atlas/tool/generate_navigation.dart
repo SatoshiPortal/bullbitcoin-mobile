@@ -23,10 +23,71 @@ const _sendRoutes = '$_sendRoot/src/payment/public/send_route.dart';
 const _viewsView = 'features/views/lib/src/views_view.dart';
 const _receiveNetworkSelection =
     'features/receive/lib/src/widgets/receive_network_selection.dart';
+const _transactionsNavigation =
+    'features/transactions/lib/src/transactions_navigation.dart';
+const _swapFeature = 'features/swap/lib/src/swap_feature.dart';
+const _showPsbtView =
+    'features/signers/lib/src/psbt_flow/show_psbt/show_psbt_view.dart';
 
 // An anchor identifies a call site, not its destination. Multiple matches are
 // intentional uncertainty: splitting an app action must not silently pick one.
 const _bindings = <AtlasNavigationAction, _Anchor>{
+  AtlasNavigationAction.openTransactionDetails: (
+    file: _transactionsNavigation,
+    owner: '_openWalletDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openOrderDetails: (
+    file: _transactionsNavigation,
+    owner: '_openOrderDetails',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openReceive: (
+    file: 'features/receive/lib/routes.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openBuy: (
+    file: 'lib/locator.dart',
+    owner: 'openBuy',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.askAboutOrder: (
+    file: 'features/bull_exchange/lib/src/support_chat/exchange_support_chat_navigation.dart',
+    owner: 'open',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSwapRestore: (
+    file: _swapFeature,
+    owner: 'openRestore',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openSwapRescue: (
+    file: _swapFeature,
+    owner: 'openRescue',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.openAutoSwapEditor: (
+    file: _swapFeature,
+    owner: 'openAutoSwapEditor',
+    call: 'pushNamed',
+  ),
+  AtlasNavigationAction.confirmSwap: (
+    file: 'features/swap/lib/src/swap_router.dart',
+    owner: 'listener',
+    call: 'pushNamed',
+  ),
+  // These are callbacks, not route or overlay calls.
+  AtlasNavigationAction.writeSignerNfc: (
+    file: _showPsbtView,
+    owner: 'build',
+    call: 'writeNfc',
+  ),
+  AtlasNavigationAction.showSignerInstructions: (
+    file: _showPsbtView,
+    owner: 'build',
+    call: 'instructions',
+  ),
   AtlasNavigationAction.openSend: (
     file: _sendRoutes,
     owner: 'open',
@@ -227,8 +288,37 @@ final class _Calls extends RecursiveAstVisitor<void> {
   final CompilationUnit unit;
   final List<_Site> sites;
   final Map<String, List<Map<String, String?>>> enums;
+  final Map<String, String> strings = {};
 
   _Calls(this.file, this.unit, this.sites, this.enums);
+
+  @override
+  void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
+    if (node.variables.isConst) {
+      _collectStrings(node.variables);
+    }
+    super.visitTopLevelVariableDeclaration(node);
+  }
+
+  @override
+  void visitFieldDeclaration(FieldDeclaration node) {
+    final owner = node.parent?.parent;
+    if (node.isStatic && node.fields.isConst && owner is ClassDeclaration) {
+      _collectStrings(node.fields, '${owner.namePart.typeName.lexeme}.');
+    }
+    super.visitFieldDeclaration(node);
+  }
+
+  void _collectStrings(
+    VariableDeclarationList variables, [
+    String prefix = '',
+  ]) {
+    for (final variable in variables.variables) {
+      if (variable.initializer case StringLiteral(:final stringValue?)) {
+        strings['$prefix${variable.name.lexeme}'] = stringValue;
+      }
+    }
+  }
 
   @override
   void visitEnumDeclaration(EnumDeclaration node) {
@@ -342,10 +432,22 @@ AtlasNavigationEdge resolveAtlasRouteTarget({
 String? _staticName(
   Expression? target,
   Map<String, List<Map<String, String?>>> enums,
+  Map<String, String> strings,
+  List<String> owners,
 ) {
   if (target is StringLiteral) return target.stringValue;
   final source = target?.toSource();
   if (source == null) return null;
+  if (target is SimpleIdentifier) {
+    for (final owner in owners) {
+      final value = strings['$owner.$source'];
+      if (value != null) return value;
+    }
+  }
+  if (target is Identifier) {
+    final value = strings[source];
+    if (value != null) return value;
+  }
   final match = RegExp(r'^(?:\w+\.)?(\w+)\.(\w+)\.(name|routeName)$')
       .firstMatch(source);
   if (match == null) return null;
@@ -361,6 +463,7 @@ AtlasNavigationEdge _resolve(
   _Site site,
   List<_Site> sites,
   Map<String, List<Map<String, String?>>> enums,
+  Map<String, String> strings,
   List<AtlasRouteEntry> routes,
   List<AtlasManifestEntry> entries,
 ) {
@@ -393,7 +496,7 @@ AtlasNavigationEdge _resolve(
   }
   if (!_routeMethods.contains(site.method)) return _notFramed;
   final named = site.method.endsWith('Named');
-  final target = _staticName(site.target, enums);
+  final target = _staticName(site.target, enums, strings, site.owners);
   if (target == null) return _unresolved;
   return resolveAtlasRouteTarget(
     target: target,
@@ -443,6 +546,7 @@ String buildAtlasNavigation({void Function(String)? report}) {
   final entries = loadAtlasManifest(atlasManifestPath).entries;
   final sites = <_Site>[];
   final enums = <String, List<Map<String, String?>>>{};
+  final strings = <String, Map<String, String>>{};
   final sources = [
     for (final source in routeRoots)
       for (final entity in Directory(
@@ -456,11 +560,20 @@ String buildAtlasNavigation({void Function(String)? report}) {
       content: File(p.join(root, file)).readAsStringSync(),
       path: file,
     ).unit;
-    unit.accept(_Calls(file, unit, sites, enums));
+    final calls = _Calls(file, unit, sites, enums);
+    unit.accept(calls);
+    strings[file] = calls.strings;
   }
   final bySite = {
     for (final site in sites)
-      site: _resolve(site, sites, enums, routes, entries),
+      site: _resolve(
+        site,
+        sites,
+        enums,
+        strings[site.file] ?? {},
+        routes,
+        entries,
+      ),
   };
   final output = StringBuffer('''
 // Generated by make atlas-graph. Do not edit.

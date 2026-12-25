@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:bull_reporting/bull_reporting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -129,17 +133,6 @@ void main() {
     expect(sent?.toJson().toString(), isNot(contains('sentinel')));
   });
 
-  test(
-    'refresh updates the live gate without accessing the boot mirror',
-    () async {
-      Report.consent = true;
-
-      await Report.refreshConsent(() async => false);
-
-      expect(Report.consent, isFalse);
-    },
-  );
-
   // No SharedPreferences mock is installed, so the boot-mirror write throws
   // (no platform channel) — the failure SettingsRepository swallows.
   test('an opt-out turns the live gate off even when the mirror write '
@@ -151,5 +144,114 @@ void main() {
     // beforeSend reads this flag, so it must already be off: otherwise the
     // switch reads "off" while events keep going out for the session.
     expect(Report.consent, isFalse);
+  });
+
+  group('SDK lifecycle', () {
+    const dsn = 'https://public@example.invalid/1';
+    late List<String> calls;
+
+    setUp(() {
+      calls = [];
+      PackageInfo.setMockInitialValues(
+        appName: 'Bull test',
+        packageName: 'test.bull',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
+      SharedPreferences.setMockInitialValues({'error_reporting_consent': true});
+      Report.sdkForTesting = (
+        start: (dsn) async => calls.add('start'),
+        close: () async => calls.add('close'),
+      );
+    });
+
+    tearDown(() async {
+      await Report.prepareStartupContext();
+      Report.sdkForTesting = null;
+    });
+
+    test('the display hint cannot activate the SDK', () async {
+      await Report.prepareStartupContext();
+      expect(await Report.readWizardConsentHint(), isTrue);
+      expect(Report.toVersion, '1.0.0+1');
+      expect(Report.installUuid, isNotEmpty);
+      expect(Report.consent, isFalse);
+      expect(calls, isEmpty);
+      await Report.startAtBoot(
+        dsn: dsn,
+        vetoed: false,
+        readAuthoritativeConsent: () async => false,
+      );
+      expect(calls, isEmpty);
+      expect(Report.consent, isFalse);
+    });
+
+    test('failed authoritative read cannot activate the SDK', () async {
+      await Report.prepareStartupContext();
+      await Report.startAtBoot(
+        dsn: dsn,
+        vetoed: false,
+        readAuthoritativeConsent: () async => throw Exception('read failed'),
+      );
+      expect(calls, isEmpty);
+      expect(Report.consent, isFalse);
+    });
+
+    test(
+      'a pending refusal vetoes an affirmative authoritative store',
+      () async {
+        await Report.prepareStartupContext();
+        var reads = 0;
+        await Report.startAtBoot(
+          dsn: dsn,
+          vetoed: true,
+          readAuthoritativeConsent: () async {
+            reads++;
+            return true;
+          },
+        );
+        expect(reads, 0);
+        expect(calls, isEmpty);
+        expect(Report.consent, isFalse);
+      },
+    );
+
+    test('only starts once and after an affirmative read resolves', () async {
+      await Report.prepareStartupContext();
+      final consent = Completer<bool>();
+      final starting = Report.startAtBoot(
+        dsn: dsn,
+        vetoed: false,
+        readAuthoritativeConsent: () => consent.future,
+      );
+      expect(calls, isEmpty);
+      expect(Report.consent, isFalse);
+      consent.complete(true);
+      await starting;
+      await Report.startAtBoot(
+        dsn: dsn,
+        vetoed: false,
+        readAuthoritativeConsent: () async => true,
+      );
+      expect(calls, ['start']);
+      expect(Report.consent, isTrue);
+    });
+
+    test('runtime withdrawal closes; enabling waits for restart', () async {
+      await Report.prepareStartupContext();
+      await Report.startAtBoot(
+        dsn: dsn,
+        vetoed: false,
+        readAuthoritativeConsent: () async => true,
+      );
+      await Report.updateConsent(false);
+      expect(calls, ['start', 'close']);
+      expect(Report.consent, isFalse);
+      await Report.updateConsent(true);
+      expect(calls, ['start', 'close']);
+      expect(Report.consent, isFalse);
+      expect(await Report.readWizardConsentHint(), isTrue);
+    });
   });
 }

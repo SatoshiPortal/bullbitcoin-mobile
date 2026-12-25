@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
-import 'package:bull_ui/pages.dart'
+import 'package:wallet_import_pages/wallet_import_pages.dart'
     show ImportHardwareListOption, ImportHardwareListPage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

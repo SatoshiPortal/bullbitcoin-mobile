@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:primitives/primitives.dart';
 
-import '../generated/l10n/receive_localizations.dart';
+import 'package:receive_pages/receive_pages.dart';
+
 import 'domain/receive_wallet.dart';
 
 extension ReceiveLocalizationContext on BuildContext {

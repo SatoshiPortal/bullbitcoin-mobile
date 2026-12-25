@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart' show ImportWatchOnlyIssue;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportWatchOnlyIssue;
 import 'package:flutter/widgets.dart';
 import 'package:wallet_import/src/domain/import_failure.dart';
 

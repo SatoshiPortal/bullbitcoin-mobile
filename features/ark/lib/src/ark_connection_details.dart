@@ -1,7 +1,6 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-
-import 'presentation/ark_l10n.dart';
 
 class ArkConnectionDetails extends StatelessWidget {
   final ArkAccountConfig config;

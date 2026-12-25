@@ -1,3 +1,5 @@
+import 'package:transactions_pages/transactions_pages.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -5,7 +7,6 @@ import 'dart:ui' show SemanticsAction;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
@@ -24,7 +25,6 @@ import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 import 'package:swaps/order_swaps.dart'
     show OrderSwapLocalStatus, OrderSwapNetwork;
 import 'package:swaps/swaps.dart';
-import 'package:transactions/generated/l10n/transactions_localizations.dart';
 import 'package:transactions/routes.dart'
     show
         PendingBroadcast,
@@ -322,6 +322,7 @@ void main() {
         theme: AppTheme.themeData(theme),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...GlobalMaterialLocalizations.delegates,
         ],

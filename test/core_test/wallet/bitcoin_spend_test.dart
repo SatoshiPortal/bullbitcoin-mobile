@@ -44,6 +44,7 @@ import 'package:sync/sync.dart'
     show
         SyncInsufficientFundsFailure,
         SyncNoSpendableInputsFailure,
+        SyncOutputBelowDustFailure,
         SyncProtectedInputsFailure;
 import 'package:sync/sync.dart' as sync;
 
@@ -756,7 +757,13 @@ void main() {
         recipients: [(address: _externalTestnetAddress, amountSat: 1)],
         networkFee: const NetworkFee.absolute(1000),
       ),
-      throwsA(isA<InsufficientFundsException>()),
+      throwsA(
+        isA<SyncOutputBelowDustFailure>().having(
+          (failure) => failure.logCode,
+          'logCode',
+          'output_below_dust',
+        ),
+      ),
     );
   });
 
@@ -797,8 +804,8 @@ void main() {
   );
 }
 
-/// The datasource over sync's writer, with its failures thrown as the
-/// exceptions these tests name.
+/// Test adapter over Sync's writer that throws failures rather than returning
+/// results, retaining the legacy exceptions used by the other tests.
 final class _Datasource {
   final SyncSpendFixture _fixture;
   _Datasource(this._fixture);
@@ -833,6 +840,7 @@ final class _Datasource {
     Ok(:final value) => value.encoded,
     Err(failure: SyncInsufficientFundsFailure()) =>
       throw InsufficientFundsException('insufficient funds'),
+    Err(failure: final SyncOutputBelowDustFailure failure) => throw failure,
     Err(failure: SyncNoSpendableInputsFailure()) ||
     Err(
       failure: SyncProtectedInputsFailure(),

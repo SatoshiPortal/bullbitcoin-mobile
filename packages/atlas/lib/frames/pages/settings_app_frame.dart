@@ -1,28 +1,17 @@
+import 'package:settings_pages/settings_pages.dart' show SettingsLocalizations;
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_theme_control.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:atlas/frames/pages/settings_state_fixture.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show Brightness, Icons, StatefulBuilder, Theme;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:material_ui/material_ui.dart' show Brightness, Icons, Theme;
 
-class SettingsAppFrame extends StatefulWidget {
+class SettingsAppFrame extends StatelessWidget {
   final AtlasEntry entry;
 
   const SettingsAppFrame({required this.entry, super.key});
-
-  @override
-  State<SettingsAppFrame> createState() => _SettingsAppFrameState();
-}
-
-class _SettingsAppFrameState extends State<SettingsAppFrame> {
-  String language = 'English';
-  String currency = 'CAD';
-  bool fiat = false;
-  String unit = 'sats';
-  bool screenPrivacy = true;
-  bool paymentAnimations = true;
 
   String _currencyLabel(String code) => switch (code) {
     'CAD' => '🇨🇦 CAD',
@@ -33,74 +22,54 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
 
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
-    entry: widget.entry,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setPageState) => SettingsListPage(
-        title: 'App',
+    entry: entry,
+    builder: (context) {
+      final copy = SettingsLocalizations.of(context);
+      final state = SettingsStateFixture.read(context, entry.id);
+      final language = state['language'] ?? 'English';
+      final currency = state['currency'] ?? 'CAD';
+      final unit = state['unit'] ?? 'sats';
+      void select(String key, String value) =>
+          SettingsStateFixture.select(context, entry.id, state, {key: value});
+      return SettingsListPage(
+        title: copy.settingsAppTitle,
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         rows: [
           SettingsListSection(
-            title: 'General',
+            title: copy.settingsGeneralSection,
             rows: [
               SettingsListRow(
                 icon: Icons.language,
-                title: 'Language',
+                title: copy.settingsLanguageTitle,
                 status: language,
                 density: BullListRowDensity.compact,
                 onTap: () async {
                   final picked = await showSettingsPickerSheet<String>(
                     context: context,
-                    title: 'Language',
+                    title: copy.settingsLanguageTitle,
                     selected: language,
                     options: [
-                      for (final label in const [
-                        'English',
-                        'العربية',
-                        'Български',
-                        'বাংলা',
-                        'Čeština',
-                        'Deutsch',
-                        'Ελληνικά',
-                        'Español',
-                        'فارسی',
-                        'Suomi',
-                        'Français',
-                        'हिन्दी',
-                        'Hinglish',
-                        'Italiano',
-                        '한국어',
-                        'Português',
-                        'Português (Brasil)',
-                        'Русский',
-                        'ภาษาไทย',
-                        'Türkçe',
-                        'Українська',
-                        '简体中文',
-                        'অসমীয়া',
-                      ])
+                      for (final label in SettingsStateFixture.languages)
                         (value: label, label: label),
                     ],
                   );
                   if (picked == null || !context.mounted) return;
-                  // Atlas fixtures supply their own English copy independently
-                  // of MaterialApp's locale.
-                  setPageState(() => language = picked);
+                  select('language', picked);
                 },
               ),
               SettingsListRow(
                 icon: Icons.attach_money,
-                title: 'Currency',
+                title: copy.settingsCurrencyTitle,
                 status: _currencyLabel(currency),
                 density: BullListRowDensity.compact,
                 onTap: () async {
                   final picked = await showSettingsPickerSheet<String>(
                     context: context,
-                    title: 'Default fiat currency',
+                    title: copy.currencySettingsDefaultFiatCurrencyLabel,
                     selected: currency,
-                    options: const [
-                      (value: 'CAD', label: '🇨🇦 CAD'),
-                      (value: 'USD', label: '🇺🇸 USD'),
-                      (value: 'EUR', label: '🇪🇺 EUR'),
+                    options: [
+                      for (final code in const ['CAD', 'USD', 'EUR'])
+                        (value: code, label: _currencyLabel(code)),
                     ],
                   );
                   if (picked == null ||
@@ -108,60 +77,60 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
                       !context.mounted) {
                     return;
                   }
-                  setPageState(() => currency = picked);
+                  select('currency', picked);
                 },
               ),
               SettingsSegmentedRow<String>(
                 icon: Icons.currency_bitcoin,
-                title: 'Bitcoin unit',
+                title: copy.settingsBitcoinUnitTitle,
                 value: unit,
-                options: const [
-                  (value: 'BTC', label: 'BTC'),
-                  (value: 'sats', label: 'sats'),
+                options: [
+                  (value: 'BTC', label: BitcoinUnit.btc.code),
+                  (value: 'sats', label: copy.settingsPayjoinSatsUnit),
                 ],
-                onChanged: (value) => setPageState(() => unit = value),
+                onChanged: (value) => select('unit', value),
               ),
               SettingsSegmentedRow<bool>(
                 icon: Icons.calculate_outlined,
-                title: 'Amount input',
-                value: fiat,
+                title: copy.amountInputTitle,
+                value: state['amount'] == 'fiat',
                 options: [
-                  (value: false, label: 'BTC'),
+                  (value: false, label: BitcoinUnit.btc.code),
                   (value: true, label: currency),
                 ],
-                onChanged: (value) => setPageState(() => fiat = value),
+                onChanged: (value) => select('amount', value ? 'fiat' : 'BTC'),
               ),
               SettingsListRow(
                 icon: Icons.tune,
-                title: 'Shortcuts',
+                title: copy.quickActionsSettingsTitle,
                 onTap: () => AtlasLink.open(context, 'settings-shortcuts'),
               ),
             ],
           ),
           SettingsListSection(
-            title: 'Security',
+            title: copy.settingsSecuritySection,
             rows: [
               SettingsListRow(
                 icon: Icons.pin_outlined,
-                title: 'Security PIN',
+                title: copy.settingsSecurityPinTitle,
                 onTap: () => AtlasLink.open(context, 'start-pin-settings'),
               ),
               SettingsListRow(
                 icon: Icons.screenshot_monitor,
-                title: 'Screen Privacy',
+                title: copy.settingsScreenPrivacyTitle,
                 trailing: SettingsNamedControl(
-                  label: 'Screen Privacy',
+                  label: copy.settingsScreenPrivacyTitle,
                   child: SettingsSwitchControl(
-                    value: screenPrivacy,
+                    value: state['privacy'] == 'on',
                     onChanged: (value) =>
-                        setPageState(() => screenPrivacy = value),
+                        select('privacy', SettingsStateFixture.flag(value)),
                   ),
                 ),
               ),
-              for (final (title, icon, id) in const [
-                ('Tor', Icons.vpn_lock, 'settings-tor'),
+              for (final (title, icon, id) in [
+                (copy.torSettingsTitle, Icons.vpn_lock, 'settings-tor'),
                 (
-                  'Permissions',
+                  copy.permissionsTitle,
                   Icons.verified_user_outlined,
                   'settings-permissions',
                 ),
@@ -174,13 +143,13 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
             ],
           ),
           SettingsListSection(
-            title: 'Appearance',
+            title: copy.settingsAppearanceSection,
             rows: [
               SettingsListRow(
                 icon: Icons.palette_outlined,
-                title: 'Dark Mode',
+                title: copy.settingsDarkModeTitle,
                 trailing: SettingsNamedControl(
-                  label: 'Dark Mode',
+                  label: copy.settingsDarkModeTitle,
                   child: SettingsSwitchControl(
                     value: Theme.of(context).brightness == Brightness.dark,
                     onChanged: AtlasThemeControl.maybeOf(context),
@@ -189,20 +158,20 @@ class _SettingsAppFrameState extends State<SettingsAppFrame> {
               ),
               SettingsListRow(
                 icon: Icons.animation,
-                title: 'Payment animations',
+                title: copy.settingsPaymentAnimationsTitle,
                 trailing: SettingsNamedControl(
-                  label: 'Payment animations',
+                  label: copy.settingsPaymentAnimationsTitle,
                   child: SettingsSwitchControl(
-                    value: paymentAnimations,
+                    value: state['animations'] == 'on',
                     onChanged: (value) =>
-                        setPageState(() => paymentAnimations = value),
+                        select('animations', SettingsStateFixture.flag(value)),
                   ),
                 ),
               ),
             ],
           ),
         ],
-      ),
-    ),
+      );
+    },
   );
 }

@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/preview.dart';
 import 'package:bull_ui/src/animations/recoverbull/vault_timeline.dart'
     show VaultTimeline;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -85,8 +86,12 @@ const connectionSteps = <BullConnectionStep>[
 
 final _boundary = GlobalKey();
 
-/// Pumps [preview] at a fixed size and returns its raster bytes.
-Future<Uint8List> frameOf(WidgetTester tester, Widget preview) async {
+/// Pumps a preview or the live animation at a fixed size and returns its raster bytes.
+Future<Uint8List> frameOf(
+  WidgetTester tester,
+  Widget preview, {
+  Duration? advance,
+}) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -98,11 +103,19 @@ Future<Uint8List> frameOf(WidgetTester tester, Widget preview) async {
       ),
     ),
   );
+  if (advance != null) {
+    await tester.pump();
+    await tester.pump(advance);
+  }
   final boundary =
       _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final data = await tester.runAsync(() async {
     final image = await boundary.toImage();
-    return image.toByteData();
+    try {
+      return await image.toByteData();
+    } finally {
+      image.dispose();
+    }
   });
   return data!.buffer.asUint8List();
 }
@@ -149,6 +162,64 @@ void main() {
         await frameOf(tester, at(0.2)),
         isNot(await frameOf(tester, at(1.4))),
       );
+    });
+
+    testWidgets('app setup scrubs to the live pillars, pulse and final hold', (
+      tester,
+    ) async {
+      const network = BullPaymentNetwork.appSetup;
+      const phase = BullPaymentPhase.success;
+      final progress = BullPaymentProgress(
+        steps: const ['Database', 'Finalizing'],
+        completed: 1,
+        setup: BullAppSetupScene(
+          owners: [
+            for (var i = 0; i < 12; i++)
+              BullSetupOwner(
+                id: '$i',
+                label: '$i',
+                state: BullSetupOwnerState.admitted,
+              ),
+          ],
+          phases: const [
+            BullSetupPhase(
+              label: 'Finalizing',
+              state: BullSetupPhaseState.active,
+              indeterminate: true,
+            ),
+          ],
+        ),
+      );
+      Future<Uint8List> at(double seconds, {bool reduced = false}) => frameOf(
+        tester,
+        BullPaymentScenePreview(
+          network: network,
+          phase: phase,
+          progress: progress,
+          elapsed: seconds,
+          reduced: reduced,
+        ),
+      );
+      final still = await at(0, reduced: true);
+      for (final ms in [1295, 1855, 2585]) {
+        final live = await frameOf(
+          tester,
+          BullPaymentAnimation(
+            network: network,
+            phase: phase,
+            progress: progress,
+            framed: true,
+          ),
+          advance: Duration(milliseconds: ms),
+        );
+        final scrubbed = await at(ms / 1000);
+        expect(listEquals(scrubbed, live), isTrue, reason: 'Live at $ms ms');
+        expect(
+          listEquals(scrubbed, still),
+          ms == 2585,
+          reason: 'Settled at $ms ms',
+        );
+      }
     });
 
     for (final phase in [BullPaymentPhase.success, BullPaymentPhase.failed]) {

@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
 
-import 'presentation/ark_failure_l10n.dart';
-import 'presentation/ark_l10n.dart';
-import 'presentation/ark_operation_cubit.dart';
 import 'ark_amount.dart';
 import 'ark_summary_box.dart';
+import 'presentation/ark_failure_l10n.dart';
+import 'presentation/ark_operation_cubit.dart';
 
 /// How a renew sheet closed. A dismissed sheet returns null.
 enum ArkRenewOutcome { started, uncertain }
@@ -131,7 +131,7 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
   }
 
   String _withFiat(BuildContext context, Sats amount) {
-    final sats = formatArkSats(context, amount);
+    final sats = formatArkObservedSats(context, amount);
     final fiat = arkFiatText(context, amount, widget.price);
     return fiat == null ? sats : '$sats ($fiat)';
   }
@@ -235,7 +235,7 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
                       spacing: BullSpacing.xs,
                       children: [
                         BullText(
-                          formatArkSats(context, quote.amount),
+                          formatArkObservedSats(context, quote.amount),
                           role: BullTextRole.title,
                           fontWeight: FontWeight.w700,
                         ),

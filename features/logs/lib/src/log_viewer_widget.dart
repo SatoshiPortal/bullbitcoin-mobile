@@ -1,7 +1,6 @@
-import 'dart:async';
+import 'package:bull_ui/bull_ui.dart';
 
-import 'package:bull_ui/pages.dart';
-import 'package:bull_logs/generated/l10n/logs_localizations.dart';
+import 'package:logs_pages/logs_pages.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logs/src/domain/log_entry.dart';
 import 'package:bull_logs/src/presentation/logs_cubit.dart';
@@ -9,7 +8,6 @@ import 'package:bull_logs/src/presentation/logs_state.dart';
 
 import 'presentation/logs_failure_l10n.dart';
 
-import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,18 +60,10 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
 
     final loc = LogsLocalizations.of(context);
     return LogsList(
-      count: loc.logsViewerShowingCount(
-        state.visibleEntries.length,
-        state.entries.length,
-      ),
+      totalCount: state.entries.length,
       expandAll: _expandAll,
-      wrapLabel: loc.logsViewerWrapAll,
-      collapseLabel: loc.logsViewerCollapseAll,
       onToggleWrap: () => setState(() => _expandAll = !_expandAll),
       onRefresh: () => _refreshLogs(context),
-      emptyMessage: state.entries.isEmpty
-          ? loc.logsViewerEmpty
-          : loc.logsViewerNoMatches,
       lineCount: state.visibleEntries.length,
       lineAt: (index) {
         final entry = state.visibleEntries[index];
@@ -116,26 +106,10 @@ final class _LogsFilterSheet extends StatefulWidget {
 
 final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
   late final LogsCubit _cubit;
-  late final TextEditingController _searchController;
-  Timer? _searchDebounce;
-  late String _pendingQuery;
-
   @override
   void initState() {
     super.initState();
     _cubit = context.read<LogsCubit>();
-    _pendingQuery = _cubit.state.query;
-    _searchController = TextEditingController(text: _pendingQuery);
-  }
-
-  @override
-  void dispose() {
-    _searchDebounce?.cancel();
-    if (_pendingQuery != _cubit.state.query) {
-      _cubit.setQuery(_pendingQuery);
-    }
-    _searchController.dispose();
-    super.dispose();
   }
 
   @override
@@ -149,9 +123,8 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
       final availableSeverities = state.entries
           .map((entry) => entry.severity)
           .toSet();
-      final loc = LogsLocalizations.of(context);
       final (start, end) = (state.startDate, state.endDate);
-      return LogsFilterContent(
+      return DebouncedLogsFilterContent(
         severities: [
           for (final severity in LogSeverity.values)
             if (severity != LogSeverity.unknown &&
@@ -166,27 +139,16 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
         ],
         dateLabel: start != null && end != null
             ? '${_formatDate(start)} - ${_formatDate(end)}'
-            : loc.logsViewerFilterByDate,
+            : null,
         onDate: () => _selectDateRange(context, state),
-        clearDateLabel: loc.logsViewerClearFilter,
         onClearDate: start != null || end != null
             ? () => _cubit.setDateRange(null, null)
             : null,
-        controller: _searchController,
-        query: _pendingQuery,
-        onQuery: _onQueryChanged,
-        searchHint: loc.logsViewerSearchHint,
+        initialQuery: state.query,
+        onQuery: _cubit.setQuery,
       );
     },
   );
-
-  void _onQueryChanged(String query) {
-    _pendingQuery = query;
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(logsSearchDebounceDuration, () {
-      if (mounted) _cubit.setQuery(_pendingQuery);
-    });
-  }
 
   Future<void> _selectDateRange(BuildContext context, LogsState state) async {
     final range = await showDateRangePicker(
@@ -235,10 +197,6 @@ Future<void> showConfirmDeleteLogsBottomSheet(BuildContext context) async {
   await showLogsSettingsSheet(
     context,
     LogsDeleteContent(
-      title: loc.logsViewerDeleteTitle,
-      message: loc.logsViewerDeleteConfirmation,
-      deleteLabel: loc.logsViewerDeleteButton,
-      cancelLabel: loc.logsViewerCancelButton,
       onCancel: context.pop,
       onDelete: () async {
         final result = await context.read<LogsCubit>().delete();
@@ -246,7 +204,7 @@ Future<void> showConfirmDeleteLogsBottomSheet(BuildContext context) async {
         context.pop();
         switch (result) {
           case Ok():
-            showSettingsFeedback(context, message: loc.logsDeletedMessage);
+            BullSnackBar.show(context, message: loc.logsDeletedMessage);
           case Err(:final failure):
             BullSnackBar.show(context, message: failure.toTranslated(context));
         }

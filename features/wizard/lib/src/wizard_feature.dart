@@ -18,7 +18,6 @@ import 'package:wizard/src/domain/usecase/apply_pending_data_backup_usecase.dart
 import 'package:wizard/src/domain/usecase/apply_pending_network_privacy_usecase.dart';
 import 'package:wizard/src/domain/usecase/apply_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/domain/usecase/is_wizard_complete_usecase.dart';
-import 'package:wizard/src/domain/usecase/read_pending_wizard_choices_usecase.dart';
 import 'package:wizard/src/domain/wizard_failure.dart';
 import 'package:wizard/src/wizard_app.dart';
 import 'package:wizard/src/wizard_branding.dart';
@@ -29,6 +28,7 @@ enum WizardRun { skipped, completed }
 /// owning capabilities are available. Mounting does not touch storage.
 final class WizardFeature {
   final WizardRepository _repository;
+  bool _allowReportingOptIn = false;
 
   WizardFeature.mount()
     : _repository = WizardRepositoryImpl(WizardLocalDatasourceImpl());
@@ -84,6 +84,7 @@ final class WizardFeature {
     bool allowDeveloperNetwork = false,
     bool mayDefaultConsent = false,
   }) async {
+    _allowReportingOptIn = false;
     final bool initialReportingConsent;
     final bool defaultConsentToOn;
     final WizardChoices? pending;
@@ -92,7 +93,7 @@ final class WizardFeature {
         return const Ok(WizardRun.skipped);
       }
       pending = await _repository.readPending();
-      initialReportingConsent = await Report.readStartupConsent();
+      initialReportingConsent = await Report.readWizardConsentHint();
       defaultConsentToOn =
           pending == null && await _shouldDefaultConsent(mayDefaultConsent);
     } on Exception {
@@ -111,7 +112,12 @@ final class WizardFeature {
         initialStatisticsConsent: initialStatisticsConsent,
         pendingChoices: pending,
         defaultConsentToOn: defaultConsentToOn && !initialStatisticsConsent,
-        onDone: (_) => completer.complete(),
+        onDone: (choices) {
+          _allowReportingOptIn =
+              choices.reportingConsent == true &&
+              choices.touched.contains(WizardField.reportingConsent);
+          completer.complete();
+        },
       ),
     );
     await completer.future;
@@ -126,20 +132,6 @@ final class WizardFeature {
     } on Exception {
       // Unknown or unreadable installation evidence must not opt anyone in.
       return false;
-    }
-  }
-
-  /// Returns null when the user has not staged a choice, and false when
-  /// the user explicitly declined reporting.
-  Future<Result<bool?, WizardFailure>> readReportingConsent() async {
-    try {
-      final pending = await ReadPendingWizardChoicesUsecase(
-        repository: _repository,
-      ).execute();
-      return Ok(pending?.reportingConsent);
-    } on Exception {
-      log.warning('Wizard could not read pending reporting consent');
-      return const Err(WizardStorageFailure());
     }
   }
 
@@ -161,25 +153,31 @@ final class WizardFeature {
     }
   }
 
-  /// Applies only touched choices; writes that fail stay pending for retry.
-  Future<Result<void, WizardFailure>> applyPendingChoices({
+  /// Applies pending choices and returns whether reporting is vetoed for
+  /// this launch. A staged opt-in is only eligible during the wizard run
+  /// that collected it; other failed writes stay pending for retry.
+  Future<Result<bool, WizardFailure>> applyPendingChoices({
     required Preferences preferences,
     required Exchange exchange,
   }) async {
+    final allowReportingOptIn = _allowReportingOptIn;
+    _allowReportingOptIn = false;
     try {
       final result = await ApplyPendingWizardChoicesUsecase(
         wizardRepository: _repository,
         settingsRepository: preferences,
         intervals: const SharedPreferencesBackgroundSyncIntervalRepository(),
         applyExchangeAccess: exchange.applyInitialChoice,
-      ).execute();
-      if (result case Err(:final failure)) {
-        log.warning(
-          'Wizard could not apply screen privacy: ${failure.runtimeType}',
-        );
-        return const Err(WizardStorageFailure());
+      ).execute(allowReportingOptIn: allowReportingOptIn);
+      switch (result) {
+        case Ok(:final value):
+          return Ok(value);
+        case Err(:final failure):
+          log.warning(
+            'Wizard could not apply screen privacy: ${failure.runtimeType}',
+          );
+          return const Err(WizardStorageFailure());
       }
-      return const Ok(null);
     } on Exception {
       log.warning('Wizard could not apply its pending choices');
       return const Err(WizardStorageFailure());

@@ -1,21 +1,20 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 
-import '../domain/ark_display_data_port.dart';
-import '../domain/ark_fee_breakdown.dart';
-import '../presentation/ark_l10n.dart';
-import '../presentation/ark_payment_cubit.dart';
-import '../presentation/ark_failure_l10n.dart';
-import '../presentation/ark_operation_status_l10n.dart';
 import '../ark_amount.dart';
 import '../ark_payment_progress_policy.dart';
 import '../ark_payment_views.dart';
 import '../ark_review.dart';
+import '../domain/ark_display_data_port.dart';
+import '../domain/ark_fee_breakdown.dart';
+import '../presentation/ark_failure_l10n.dart';
+import '../presentation/ark_operation_status_l10n.dart';
+import '../presentation/ark_payment_cubit.dart';
 
 /// The caller replaces the owner for a full config or request replacement.
 /// Local navigation and scanning never request a quote or submit a payment.
@@ -177,8 +176,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       amountLine: amount == null
           ? null
           : fiat == null
-          ? formatArkSats(context, amount)
-          : '${formatArkSats(context, amount)} · ~$fiat',
+          ? formatArkObservedSats(context, amount)
+          : '${formatArkObservedSats(context, amount)} · ~$fiat',
       message: completed
           ? null
           : BullText(
@@ -588,33 +587,15 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           unavailable: state is ArkPaymentReview && review == null,
           scanFailed: _scanFailed,
           failure: switch (state) {
-            ArkPaymentEditing(:final failure?) => failure.toTranslated(context),
+            ArkPaymentEditing(:final failure?) => failure.toRequestFailure(
+              context,
+            ),
             _ => null,
           },
-          amount: _amount,
+          input: _amount,
           destination: _destination,
-          balance: formatArkObservedSats(context, widget.observedSpendable),
-        ),
-        copy: ArkPaymentCopy(
-          send: l10n.send,
-          continueAction: l10n.continueAction,
-          confirm: l10n.confirm,
-          unavailable: l10n.unavailable,
-          retry: l10n.retry,
-          recipientAddress: l10n.recipientAddress,
-          paymentAddressHint: l10n.paymentAddressHint,
-          paymentPaste: l10n.paymentPaste,
-          paymentScan: l10n.paymentScan,
-          paymentClear: l10n.paymentClear,
-          cameraUnavailable: l10n.cameraUnavailable,
-          title: l10n.title,
-          satsUnit: l10n.satsUnit,
-          amountLabel: l10n.amountLabel,
-          walletLabel: l10n.walletLabel,
-          balanceLabel: l10n.balanceLabel,
-          maxAmount: l10n.maxAmount,
-          maxPaymentUnavailable: l10n.maxPaymentUnavailable,
-          loadingLabel: l10n.loading,
+          balanceSats: widget.observedSpendable?.value,
+          hidden: !arkAmountsVisible(context),
         ),
         fiat: preview == null
             ? null

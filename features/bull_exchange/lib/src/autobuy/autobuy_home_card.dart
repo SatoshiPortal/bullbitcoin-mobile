@@ -6,7 +6,8 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullButton, BullButtonSize, BullConfirmDialog, BullShimmerLine;
-import 'package:bull_ui/pages.dart' show ExchangeDashboardToggleTile;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeDashboardToggleTile;
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

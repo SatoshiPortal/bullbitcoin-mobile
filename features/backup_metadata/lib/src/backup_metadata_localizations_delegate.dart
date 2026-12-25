@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 
-import '../generated/l10n/backup_metadata_localizations.dart';
+import 'package:backup_metadata_pages/backup_metadata_pages.dart';
 
 /// Uses the English catalog in app locales awaiting translation.
 const LocalizationsDelegate<BackupMetadataLocalizations>

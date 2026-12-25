@@ -1,7 +1,7 @@
 import 'package:bull_logs/public/logs_facade.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_logs/generated/l10n/logs_localizations.dart';
+import 'package:logs_pages/logs_pages.dart';
 
 class ShareLogsWidget extends StatelessWidget {
   const ShareLogsWidget({super.key, required this.facade});

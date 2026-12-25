@@ -7,17 +7,17 @@ import 'package:bull_ui/bull_ui.dart'
         BullShapesX,
         BullThemeX,
         BullTypographyX,
+        QrScannerSurface,
         QrViewfinderController,
         kQrAcquireDuration,
         kQrAssumedPreviewAspectRatio,
         kQrCropPercent,
         qrPreviewAspectRatio;
-import 'package:bull_ui/pages.dart' show QrScannerSurface;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_zxing/flutter_zxing.dart';
 
-import '../generated/l10n/scanning_localizations.dart';
+import 'package:scanning_pages/scanning_pages.dart';
 
 class QrScannerWidget extends StatefulWidget {
   final void Function(String data) onScanned;

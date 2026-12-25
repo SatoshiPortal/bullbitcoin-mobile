@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:receive/receive.dart';
-import 'package:receive/setup.dart' show ReceiveLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:settings/testing.dart';
 import 'package:flutter/services.dart' show ByteData, FontLoader;
 import 'package:flutter_test/flutter_test.dart';

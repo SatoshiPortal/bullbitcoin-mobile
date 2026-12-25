@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:send_pages/send_pages.dart'
+    show ConsolidationPage, ConsolidationPageStatus;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:send/src/consolidation/presentation/consolidation_cubit.dart';

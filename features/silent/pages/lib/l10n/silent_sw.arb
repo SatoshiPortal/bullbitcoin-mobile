@@ -1,0 +1,31 @@
+{
+  "@@locale": "sw",
+  "oopsSomethingWentWrong": "Lo! Hitilafu fulani imetokea",
+  "viewerTapToCopy": "Gusa kunakili",
+  "viewerCopyLink": "Nakili kiungo",
+  "transactionViewerTitle": "Kitambulisho cha muamala",
+  "retry": "Jaribu Tena",
+  "amountLabel": "Kiasi",
+  "cancel": "Ghairi",
+  "delete": "Futa",
+  "save": "Hifadhi",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "Sarafu",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
+  "copyDialogButton": "Nakili",
+  "receiveQRCode": "Msimbo wa QR",
+  "silentCoinInspectLabel": "Tazama outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "Malipo yanayoingia",
+  "silentPaymentSourceSp": "Malipo kimya",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "Shiriki",
+  "silentTransactionStatus": "Hali",
+  "transactionListLoadingTransactions": "Inapakia miamala...",
+  "transactionListToday": "Leo",
+  "transactionListYesterday": "Jana",
+  "transactionStatusPending": "Inasubiri",
+  "viewerViewInExplorer": "Tazama kwenye kivinjari"
+}

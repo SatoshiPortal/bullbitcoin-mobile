@@ -111,6 +111,38 @@ void main() {
   );
 
   testWidgets(
+    'the wallet picker has a localized name and an accessible tap target',
+    (tester) async {
+      const primary = BackupWallet(
+        id: 'wallet-1',
+        label: 'Main',
+        network: BitcoinNetwork.mainnet,
+        isDefault: true,
+        fingerprint: null,
+      );
+      const secondary = BackupWallet(
+        id: 'wallet-2',
+        label: 'Secondary',
+        network: BitcoinNetwork.mainnet,
+        isDefault: false,
+        fingerprint: null,
+      );
+      final bloc = _FakeTestWalletBackupBloc(
+        const TestWalletBackupState(
+          wallets: [primary, secondary],
+          selectedWallet: primary,
+        ),
+      );
+      await pumpView(tester, bloc);
+      final loc = tester.element(find.byType(VerifyMnemonicView)).loc;
+      final picker = find.byTooltip(loc.testBackupSelectWallet);
+      expect(picker, findsOneWidget);
+      expect(tester.getSize(picker).width, greaterThanOrEqualTo(48));
+      expect(tester.getSize(picker).height, greaterThanOrEqualTo(48));
+    },
+  );
+
+  testWidgets(
     'uses Field Manual instructions layout and aligned shimmer while selected secret loads',
     (tester) async {
       final wallet = BackupWallet(

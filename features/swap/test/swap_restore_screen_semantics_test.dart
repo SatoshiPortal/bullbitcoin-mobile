@@ -1,5 +1,7 @@
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
-import 'package:bull_ui/pages.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapLocalizations, SwapRestorePage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +44,10 @@ void main() {
     when(() => cubit.close()).thenAnswer((_) async {});
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         theme: ThemeData(extensions: testBullExtensions),
         home: BlocProvider<SwapRestoreCubit>.value(
           value: cubit,

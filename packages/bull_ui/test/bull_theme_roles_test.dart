@@ -25,9 +25,14 @@ void main() {
       expect(bull?.banner, colors.banner);
       expect(bull?.onBanner, colors.onBanner);
       expect(bull?.bannerBorder, colors.bannerBorder);
+      expect(bull?.background, colors.background);
+      expect(bull?.cardBackground, colors.cardBackground);
       expect(bull?.cardBorder, colors.cardBorder);
       expect(bull?.homeHeaderBackground, colors.homeHeaderBackground);
+      expect(bull?.onPrimaryFixed, colors.onPrimaryFixed);
       expect(bull?.textSecondary, colors.textSecondary);
+      expect(bull?.textMuted, colors.textMuted);
+      expect(bull?.transparent, colors.transparent);
       expect(bull?.primaryText, colors.primaryText);
       expect(bull?.onSuccess, colors.onSuccess);
       expect(bull?.successContainer, colors.successContainer);

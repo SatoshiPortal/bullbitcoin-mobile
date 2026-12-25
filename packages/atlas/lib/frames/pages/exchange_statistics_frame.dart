@@ -1,7 +1,7 @@
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeStatisticsPage;
 import 'package:material_ui/material_ui.dart';
 
 const _sampleBiller = (name: 'Demo biller', trades: 3, volume: '45.00 CAD');
@@ -15,9 +15,6 @@ class ExchangeStatisticsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) => ExchangeStatisticsPage(
-      title: 'Statistics',
-      noData: 'No statistics available',
-      retry: 'Retry',
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
 
       onRetry: () {},
@@ -51,15 +48,6 @@ class ExchangeStatisticsFrame extends StatelessWidget {
             value: _sampleBiller.volume,
           ),
         ],
-      ),
-      copy: (
-        buySellRatioDesc: 'Percentage of total volume from buying vs selling',
-        buy: 'Buy',
-        sell: 'Sell',
-        buyVolumeDesc: 'Total amount spent buying bitcoin',
-        sellVolumeDesc: 'Total amount received from selling bitcoin',
-        totalVolume: 'Total Trading Volume',
-        billerStats: 'Biller Statistics',
       ),
     ),
   );

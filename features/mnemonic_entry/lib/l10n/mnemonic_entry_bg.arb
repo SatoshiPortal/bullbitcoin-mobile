@@ -1,5 +1,7 @@
 {
   "@@locale": "bg",
+  "mnemonicCloseKeyboard": "Затвори клавиатурата",
+  "mnemonicCloseKeyboardMenu": "Затвори менюто на клавиатурата",
   "passphraseLabel": "Паролна фраза",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

@@ -58,6 +58,31 @@ void main() {
     controller.close();
   });
 
+  testWidgets('startup waits for the filled arch and releases on completion', (
+    tester,
+  ) async {
+    final controller = StartupProgressController(mount: (_) {});
+    controller.showPreparing();
+    controller.observe(StorageCutoverStarted(['a'], false));
+    controller.observe(
+      const StorageCutoverOwnerAdmitted('a', OwnerOrigin.fresh),
+    );
+    controller.observe(const StorageCutoverCompleted());
+    controller.inventoryOpened();
+    await tester.pumpWidget(StartupProgressView(controller: controller));
+    await tester.pump();
+    var finished = false;
+    controller.finish().then((_) => finished = true);
+    await tester.pump();
+    expect(find.text('READY'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2584));
+    expect(finished, isFalse);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(finished, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.close();
+  });
+
   testWidgets('finish times out and skips waiting without a root', (
     tester,
   ) async {
@@ -69,7 +94,7 @@ void main() {
     controller.showPreparing();
     finished = false;
     controller.finish().then((_) => finished = true);
-    await tester.pump(const Duration(milliseconds: 1499));
+    await tester.pump(const Duration(milliseconds: 2999));
     expect(finished, isFalse);
     await tester.pump(const Duration(milliseconds: 1));
     expect(finished, isTrue);
@@ -122,13 +147,26 @@ void main() {
     controller.close();
   });
 
-  test('preparing remains mounted on the fast path', () {
+  testWidgets('mounted fast path finishes without inventing owner events', (
+    tester,
+  ) async {
     final mounts = <Widget>[];
     final controller = StartupProgressController(mount: mounts.add);
     controller.showPreparing();
     controller.inventoryOpened();
     expect(mounts, hasLength(1));
     expect(controller.inventoryOpen, isTrue);
+    await tester.pumpWidget(mounts.single);
+    await tester.pump();
+    var finished = false;
+    controller.finish().then((_) => finished = true);
+    await tester.pump();
+    expect(find.text('READY'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2585));
+    expect(finished, isTrue);
+    expect(controller.owners, isEmpty);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
     controller.close();
   });
 
@@ -236,6 +274,8 @@ void main() {
       find.byType(BullPaymentTransition),
     );
     expect(transition.phase, BullPaymentPhase.failed);
+    expect(transition.status, 'Database paused');
+    expect(find.text('DATABASE'), findsOneWidget);
     expect(
       (transition.progress?.setup as BullAppSetupScene).owners.single.state,
       BullSetupOwnerState.failed,
@@ -255,12 +295,8 @@ void main() {
     controller.observe(const StorageCutoverOwnerStarted('c'));
     await tester.pumpWidget(StartupProgressView(controller: controller));
     await tester.pump();
-    expect(
-      tester
-          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
-          .status,
-      'Preparing storage',
-    );
+    expect(find.text('PREPARING YOUR APP...'), findsOneWidget);
+    expect(find.text('DATABASE'), findsOneWidget);
     controller.observe(
       const StorageCutoverOwnerAdmitted('c', OwnerOrigin.legacy),
     );
@@ -342,12 +378,15 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
     await tester.pump(const Duration(seconds: 2));
     expect(tester.hasRunningAnimations, isFalse);
-    expect(find.bySemanticsLabel(RegExp('Preparing storage')), findsWidgets);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Preparing your app\.\.\.')),
+      findsWidgets,
+    );
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     final transition = tester.widget<BullPaymentTransition>(
       find.byType(BullPaymentTransition),
     );
-    expect(transition.status, 'Preparing storage');
+    expect(transition.status, 'Preparing your app...');
     controller.observe(
       const StorageCutoverOwnerAdmitted('unknown', OwnerOrigin.fresh),
     );

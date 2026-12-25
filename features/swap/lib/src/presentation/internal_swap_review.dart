@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart' show SwapConfirmInternalReview, SwapFeeLine;
-import 'package:intl/intl.dart';
-import 'package:primitives/primitives.dart';
+import 'package:swap_pages/swap_pages.dart'
+    show SwapConfirmInternalReview, SwapFeeItem, SwapFeeLineKind;
 import 'package:swaps/swaps.dart';
 
 import '../domain/internal_swap_quote.dart';
@@ -29,110 +28,56 @@ SwapConfirmInternalReview transferReview(
           orderCredit: state.orderSwap?.order?.payoutAmountSat.toInt(),
         );
   final copy = context.swapCopyForLocale;
-  final snapshot = BullAmountScope.maybeOf(context)?.snapshot;
-  final hidden = snapshot == null || !snapshot.isReady || snapshot.hideAmounts;
-  final hiddenAmount = BullUiLocalizations.of(context).amountHidden;
   final unit = state.bitcoinUnit;
-  final satsFormat = NumberFormat.decimalPattern(bullDateLocale(context));
-  final heroFormat = unit == BitcoinUnit.sats
-      ? satsFormat
-      : (NumberFormat.decimalPattern(bullDateLocale(context))
-          ..maximumFractionDigits = unit.decimals);
-  String sats(int value, BullAmountSign sign) {
-    final amount = hidden
-        ? hiddenAmount
-        : bullSignedAmount(satsFormat.format(value.abs()), sign);
-    return '$amount ${BitcoinUnit.sats.code}';
-  }
-
-  SwapFeeLine fee(String label, int value) => (
-    label: label,
-    value: sats(
-      value,
-      value < 0 ? BullAmountSign.credit : BullAmountSign.debit,
-    ),
-  );
+  SwapFeeItem fee(SwapFeeLineKind kind, int value) => (kind: kind, sats: value);
   final principal = quote?.sourcePrincipal;
   final sourceDebit = quote?.sourceDebit;
-  final debit = sourceDebit == null
-      ? null
-      : sats(sourceDebit, BullAmountSign.debit);
   final credit = quote?.destinationCredit;
   final total = quote?.totalFee;
   final heroAmount = state.sendToExternal ? principal : credit;
   return (
-    amount: heroAmount == null
-        ? null
-        : hidden
-        ? hiddenAmount
-        : heroFormat.format(
-            unit == BitcoinUnit.sats
-                ? heroAmount
-                : ConvertAmount.satsToBtc(heroAmount),
-          ),
-    unit: unit.code.toUpperCase(),
-    amountsHidden: hidden,
-    fiat: hidden || heroAmount == null
-        ? null
-        : state.formattedFiatOf(heroAmount),
-    qualifier: state.sendToExternal
-        ? copy.coreScreensExternalTransfer
-        : copy.txDetailsExpectedCredit,
-    fromLabel: from == null
-        ? copy.coreScreensFromLabel
-        : copy.txDetailsFromWallet(from.swapWalletLabel(context)),
-    debit: debit,
-    toLabel: copy.coreScreensToLabel,
-    destination: to?.swapWalletLabel(context) ?? copy.swapRescueAmountUnknown,
-    idLabel: copy.swapRescueTransferId,
+    amountSats: heroAmount,
+    unit: unit,
+    fiat: switch ((state.fiatCurrencyCode, state.exchangeRate)) {
+      (final currency?, final rate?) => (currency: currency, rate: rate),
+      _ => null,
+    },
+    fromWalletName: from?.swapWalletLabel(context),
+    debitSats: sourceDebit,
+    destinationWalletName: to?.swapWalletLabel(context),
     id: swap?.id,
-    copiedMessage: copy.copiedToClipboard,
-    feesLabel: copy.swapConfirmFees,
     fees: total == null && principal == null
         ? null
         : (
-            title: copy.txDetailsFeeDetails,
             rows: [
               if (quote?.lockupFee case final value?)
-                fee(copy.txDetailsLockupNetworkFee, value),
+                fee(SwapFeeLineKind.lockupNetworkFee, value),
               if (quote?.claimFee case final value?)
-                fee(copy.transactionLabelReceiveNetworkFee, value),
+                fee(SwapFeeLineKind.receiveNetworkFee, value),
               if (quote?.refundFee case final value?)
-                fee(copy.txDetailsRefundNetworkFee, value),
+                fee(SwapFeeLineKind.refundNetworkFee, value),
               if (quote?.serverFee case final value?)
-                fee(copy.transactionLabelServerNetworkFees, value),
+                fee(SwapFeeLineKind.serverNetworkFees, value),
               if (quote?.serviceFee case final value?)
-                fee(copy.transactionDetailLabelTransferFee, value),
+                fee(SwapFeeLineKind.transferFee, value),
               if (quote?.adjustment case final value? when value != 0)
-                fee(copy.swapReviewQuoteAdjustment, value),
+                fee(SwapFeeLineKind.quoteAdjustment, value),
             ],
-            total: total == null
-                ? (
-                    label: copy.txDetailsTotalFees,
-                    value: copy.swapRescueAmountUnknown,
-                  )
-                : fee(copy.txDetailsTotalFees, total),
+            totalSats: total,
             afterTotal: [
               if (principal != null)
-                fee(copy.txDetailsOriginalFunding, principal),
-              if (debit != null)
-                (label: copy.swapReviewTotalDebit, value: debit),
+                fee(SwapFeeLineKind.originalFunding, principal),
+              if (sourceDebit != null)
+                fee(SwapFeeLineKind.totalDebit, sourceDebit),
               if (credit != null)
-                (
-                  label: state.sendToExternal
-                      ? copy.coreScreensReceiveAmountLabel
-                      : copy.txDetailsExpectedCredit,
-                  value: sats(
-                    credit,
-                    state.sendToExternal
-                        ? BullAmountSign.none
-                        : BullAmountSign.credit,
-                  ),
+                fee(
+                  state.sendToExternal
+                      ? SwapFeeLineKind.receiveAmount
+                      : SwapFeeLineKind.expectedCredit,
+                  credit,
                 ),
             ],
-            explanation: copy.txDetailsFeeExplanation,
           ),
-    loadingLabel: copy.txDetailsLoading,
     warnings: [
       if (state.orderSwap == null && swap != null && swap.showFeeWarning())
         (

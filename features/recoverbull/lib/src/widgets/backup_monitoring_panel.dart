@@ -1,3 +1,5 @@
+import 'package:recoverbull_pages/recoverbull_pages.dart'
+    show RecoverBullUnknownMonitoringNotice;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
@@ -44,12 +46,7 @@ class BackupMonitoringPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (value.unknown && !alertsOnly)
-                BullText(
-                  context.loc.recoverbullMonitoringUnknown,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                const RecoverBullUnknownMonitoringNotice(),
               if (value.alerts.any(
                 (alert) => alert.kind == BackupAlertKind.unexplainedActivity,
               ))

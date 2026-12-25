@@ -7,7 +7,7 @@ import 'package:receive/src/presentation/receive_navigation.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:receive_pages/receive_pages.dart' show ReceiveAmountField;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReceiveAmountInput extends StatefulWidget {

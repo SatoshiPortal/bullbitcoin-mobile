@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart' show ImportHardwareDevice;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
+    show ImportHardwareDevice;
 import 'package:go_router/go_router.dart';
 import 'package:wallet_import/src/import_navigation.dart';
 import 'package:wallet_import/src/views/import_qr_device_view.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../generated/l10n/settings_localizations.dart';
+import 'package:settings_pages/settings_pages.dart';
+
 import '../domain/wallet_details_failure.dart';
 
 /// Every deletion failure has a user message; only the refusals carry their

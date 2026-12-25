@@ -1,0 +1,59 @@
+{
+  "@@locale": "tr",
+  "retry": "Retry",
+  "@retry": {
+    "description": "Generic retry button label"
+  },
+  "oopsSomethingWentWrong": "Oops! Bir şey ters gitti yanlış bir şey gitti",
+  "bip85NoDefaultWalletError": "Varsayılan Bitcoin cüzdanı bulunamadı. Lütfen varsayılan bir cüzdan ayarlayın ve tekrar deneyin.",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "copiedToClipboard": "Panoya kopyalandı",
+  "bip85RevokeTitle": "Bu giriş iptal edilsin mi?",
+  "bip85RevokeMessage": "Bu listede iptal edildi olarak işaretlenecek. Daha sonra yeniden etkinleştirebilirsiniz.",
+  "bip85RevokeButton": "İptal et",
+  "bip85CancelButton": "Vazgeç",
+  "bip85CopyButton": "Kopyala",
+  "bip85CopySemanticLabel": "Türetilmiş entropiyi kopyala",
+  "bip85ActivateTooltip": "Türetmeyi etkinleştir",
+  "bip85RevokeTooltip": "Türetmeyi iptal et",
+  "bip85EditAliasTooltip": "Takma adı düzenle",
+  "bip85SaveAliasTooltip": "Takma adı kaydet",
+  "bip85ShowEntropyTooltip": "Türetilmiş entropiyi göster",
+  "bip85HideEntropyTooltip": "Türetilmiş entropiyi gizle",
+  "bip85DetailsLink": "Detaylar",
+  "bip85DetailsTitle": "Türetme detayları",
+  "bip85AliasLabel": "Takma ad",
+  "bip85AliasHint": "Bir takma ad girin",
+  "bip85NoAlias": "Yok",
+  "bip85PathLabel": "Türetme yolu",
+  "bip85TypeLabel": "Tür",
+  "bip85IndexLabel": "Dizin",
+  "bip85StatusLabel": "Durum",
+  "bip85EntropyLabel": "Türetilmiş entropi",
+  "bip85StatusActive": "Etkin",
+  "bip85StatusInactive": "Etkin değil",
+  "bip85StatusRevoked": "İptal edildi",
+  "bip85ActivateButton": "Yeniden etkinleştir",
+  "bip85TypeDice": "Zar",
+  "bip85TypeBackupMoney": "Cüzdan yedeği",
+  "bip85TypeBackupData": "Veri yedeği",
+  "bip85ExperimentalWarning": "Deneysel\nTürleme yollarınızı manuel olarak yedekleme",
+  "@bip85ExperimentalWarning": {
+    "description": "Warning message about experimental feature"
+  },
+  "bip85NextHex": "Sonraki HEX",
+  "@bip85NextHex": {
+    "description": "Button to derive next hex entropy"
+  },
+  "bip85NextMnemonic": "Sonraki Mnemonik",
+  "@bip85NextMnemonic": {
+    "description": "Button to derive next mnemonic entropy"
+  },
+  "bip85Title": "BIP85 Deterministik Entropiler",
+  "@bip85Title": {
+    "description": "AppBar title for BIP85 entropy derivation screen"
+  },
+  "txDetailsLoading": "Yükleniyor"
+}

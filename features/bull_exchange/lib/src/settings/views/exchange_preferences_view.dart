@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeAppSettingsPage;
 import 'package:exchange/exchange.dart';
 
 import '../../exchange_l10n.dart';
@@ -40,17 +41,6 @@ class _ExchangePreferencesViewState extends State<ExchangePreferencesView> {
         widget.refreshSession(context);
       },
       child: ExchangeAppSettingsPage(
-        settingsAppSettingsTitle: context.loc.settingsAppSettingsTitle,
-        preferredLanguageLabel:
-            context.loc.exchangeAppSettingsPreferredLanguageLabel,
-        defaultCurrencyLabel:
-            context.loc.exchangeAppSettingsDefaultCurrencyLabel,
-        validationWarning: context.loc.exchangeAppSettingsValidationWarning,
-        saveButton: context.loc.exchangeAppSettingsSaveButton,
-        emailNotificationsLabel:
-            context.loc.exchangeAppSettingsEmailNotificationsLabel,
-        emailNotificationsDescription:
-            context.loc.exchangeAppSettingsEmailNotificationsDescription,
         onBack: () => context.pop(),
         loading: state is PreferencesLoading,
         saving: state is PreferencesSaving,
@@ -72,7 +62,6 @@ class _ExchangePreferencesViewState extends State<ExchangePreferencesView> {
           PreferencesSignedOut() => context.loc.exchangeSettingsSignedOut,
           _ => null,
         },
-        retryLabel: context.loc.retry,
         onRetry: state is PreferencesLoadFailed
             ? () => bloc.add(const PreferencesRetryPressed())
             : null,

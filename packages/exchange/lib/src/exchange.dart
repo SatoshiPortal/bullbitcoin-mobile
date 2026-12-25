@@ -56,7 +56,7 @@ import 'session/get_exchange_announcements_usecase.dart';
 import 'session/get_exchange_web_settings_usecase.dart';
 import 'session/update_exchange_preferences.dart';
 import 'domain/exchange_preferences_patch.dart';
-import 'session/watch_exchange_activation_offer.dart';
+import 'session/watch_exchange_wallet_shortcut.dart';
 import 'session/watch_exchange_notifications_usecase.dart';
 import 'session/watch_exchange_trading_visibility.dart';
 
@@ -151,6 +151,8 @@ final class Exchange {
   final _DefaultWalletOperations _defaultWallets;
   final ExchangeOrders Function(ExchangeEnvironment) _orders;
   final ExchangeChatOperations _chat;
+  final Future<Result<void, ExchangeFailure>> Function(ExchangeSession)
+  _requestAccountDeletion;
   final ExchangeNotificationOperations _notifications;
   final ExchangeLimitOrders limitOrders;
   final ExchangeFunding funding;
@@ -178,6 +180,7 @@ final class Exchange {
     this._defaultWallets,
     this._orders,
     this._chat,
+    this._requestAccountDeletion,
     this._notifications,
     this.limitOrders,
     this.funding,
@@ -254,6 +257,7 @@ final class Exchange {
     Future<Result<T, ExchangeFailure>> withClient<T>(
       Future<Result<T, ExchangeFailure>> Function(Bbx) operation, {
       ExchangeEnvironment? environment,
+      ExchangeSession? expectedSession,
       ExchangeFailure Function()? credentialReadFailure,
       _CompletionCheck completionCheck = _CompletionCheck.none,
     }) async {
@@ -266,12 +270,20 @@ final class Exchange {
         case Ok(:final value)
             when environment != null && value.environment != environment:
           return const Err(ExchangeOperationStaleFailure());
+        case Ok(:final value)
+            when expectedSession != null &&
+                (access?.session != expectedSession ||
+                    value.environment != expectedSession.environment ||
+                    value.epoch != expectedSession.epoch):
+          return const Err(ExchangeOperationStaleFailure());
         case Ok(:final value):
           var stale = false;
           Future<Result<String?, BbxCredentialUnavailableFailure>>
           readKey() async {
             if (await sessionSnapshot() case Ok(value: final current)
-                when current == value) {
+                when current == value &&
+                    (expectedSession == null ||
+                        access?.session == expectedSession)) {
               return Ok(value.apiKey);
             }
             stale = true;
@@ -317,6 +329,19 @@ final class Exchange {
           }
       }
     }
+
+    Future<Result<void, ExchangeFailure>> sendChatMessage({
+      required String text,
+      List<SupportChatMessageAttachment>? attachments,
+      ExchangeSession? expectedSession,
+    }) => withClient(
+      (client) => BbxApiSupportChatRepository(
+        users: client.users,
+        commcenter: client.commcenter,
+      ).sendMessage(text: text, attachments: attachments),
+      expectedSession: expectedSession,
+      credentialReadFailure: ExchangeChatSendMessageFailure.new,
+    );
 
     final inventory = PendingOrders(
       readSession: sessionSnapshot,
@@ -501,13 +526,7 @@ final class Exchange {
           ).getMessages(page: page, pageSize: pageSize),
           credentialReadFailure: ExchangeChatLoadMessagesFailure.new,
         ),
-        sendMessage: ({required text, attachments}) => withClient(
-          (client) => BbxApiSupportChatRepository(
-            users: client.users,
-            commcenter: client.commcenter,
-          ).sendMessage(text: text, attachments: attachments),
-          credentialReadFailure: ExchangeChatSendMessageFailure.new,
-        ),
+        sendMessage: sendChatMessage,
         getAttachment: (attachmentId) => withClient(
           (client) => BbxApiSupportChatRepository(
             users: client.users,
@@ -542,6 +561,10 @@ final class Exchange {
               Ok(:final value) => value,
               Err(:final failure) => writeNotRun(failure),
             },
+      ),
+      (session) => sendChatMessage(
+        text: _accountDeletionMessage,
+        expectedSession: session,
       ),
       (
         messages: () => service().messageStream,
@@ -695,18 +718,15 @@ final class Exchange {
     networkUnavailable: networkUnavailable,
   );
 
-  /// Whether the Exchange entry is available, or only the activation offer
-  /// when [onlyWhileOff] is true.
-  Stream<bool> watchActivationOffer({
+  /// Whether the Exchange shortcut can appear on Wallet Home.
+  Stream<bool> watchWalletShortcutVisibility({
     required ExchangePlatform platform,
     required bool Function() currentSuperuser,
     required Stream<bool> superuserChanges,
-    required bool onlyWhileOff,
-  }) => observeExchangeActivationOffer(
+  }) => observeExchangeWalletShortcut(
     platform: platform,
     currentSuperuser: currentSuperuser,
     superuserChanges: superuserChanges,
-    onlyWhileOff: onlyWhileOff,
     currentAccess: () => currentAccess,
     watchAccess: watchAccess,
     networkUnavailable: networkUnavailable,
@@ -875,11 +895,19 @@ final class Exchange {
   Future<Result<void, ExchangeFailure>> signOut() async =>
       await _access?.signOut() ?? const Err(ExchangeSessionClearFailure());
 
-  /// Sends the account deletion request to support, then signs out only if
-  /// the account still belongs to the session that sent it.
+  /// Clears the local session and disables Exchange on this device.
+  @useResult
+  Future<Result<void, ExchangeFailure>> disableAccess() async =>
+      await _access?.disableAccess() ??
+      const Err(ExchangeSessionClearFailure());
+
+  static const _accountDeletionMessage = 'I want to delete my account';
+
+  /// Requests deletion only for the session the user confirmed. A request
+  /// already sent for that session must not disable a replacement session.
   @useResult
   Future<Result<ExchangeAccountDeletionOutcome, ExchangeFailure>>
-  deleteAccount() async {
+  deleteAccount({required ExchangeSession expectedSession}) async {
     final access = _access;
     if (access == null) {
       return const Err(ExchangeNotAuthenticatedFailure());
@@ -888,10 +916,14 @@ final class Exchange {
     if (session == null) {
       return const Err(ExchangeNotAuthenticatedFailure());
     }
-    final result = await sendSupportMessage(
-      text: 'I want to delete my account',
-    );
+    if (session != expectedSession) {
+      return const Ok(ExchangeAccountDeletionOutcome.stale);
+    }
+    final result = await _requestAccountDeletion(session);
     if (access.session != session) {
+      return const Ok(ExchangeAccountDeletionOutcome.stale);
+    }
+    if (result case Err(failure: ExchangeOperationStaleFailure())) {
       return const Ok(ExchangeAccountDeletionOutcome.stale);
     }
     if (result case Err(:final failure)) {
@@ -902,7 +934,7 @@ final class Exchange {
         ),
       });
     }
-    return (await access.signOut()).map(
+    return (await access.disableAccess()).map(
       (_) => ExchangeAccountDeletionOutcome.completed,
     );
   }
@@ -1216,6 +1248,9 @@ Exchange exchangeForTesting({
             throw StateError('Unexpected chat unread count request'),
         markAllRead: (_) => throw StateError('Unexpected chat mark read'),
       ),
+  (_) =>
+      chat?.sendMessage(text: Exchange._accountDeletionMessage) ??
+      (throw StateError('Unexpected account deletion')),
   notifications ??
       (
         messages: () => const Stream.empty(),

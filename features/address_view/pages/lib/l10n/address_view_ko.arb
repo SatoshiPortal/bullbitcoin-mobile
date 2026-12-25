@@ -1,0 +1,56 @@
+{
+  "addressViewBalance": "(주)",
+  "@addressViewBalance": {
+    "description": "Label for address balance"
+  },
+  "addressViewChangeAddressesComingSoon": "곧 업데이트",
+  "@addressViewChangeAddressesComingSoon": {
+    "description": "Empty state message for change addresses feature that is coming soon"
+  },
+  "addressCardBalanceLabel": "균형: ",
+  "@addressCardBalanceLabel": {
+    "description": "Label for the balance field in address card"
+  },
+  "addressCardIndexLabel": "색인: ",
+  "@addressCardIndexLabel": {
+    "description": "Label for the address index field in address card"
+  },
+  "addressViewChangeType": "- 기타",
+  "@addressViewChangeType": {
+    "description": "Address type label for internal/change addresses"
+  },
+  "oopsSomethingWentWrong": "인기 있는 뭔가 잘못되었습니다",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "addressViewChangeAddressesDescription": "표시 지갑 변경사항",
+  "@addressViewChangeAddressesDescription": {
+    "description": "Description for the coming soon dialog when trying to view change addresses"
+  },
+  "addressViewerTitle": "주소",
+  "viewerTapToCopy": "복사하려면 탭하세요",
+  "viewerViewInExplorer": "탐색기에서 보기",
+  "viewerCopyLink": "링크 복사",
+  "viewerAddressTab": "주소",
+  "viewerPaymentUriTab": "결제 URI",
+  "addressViewErrorWalletNotFound": "이 지갑을 찾을 수 없습니다.",
+  "addressViewErrorLoadFailed": "주소를 불러올 수 없습니다. 다시 시도해 주세요.",
+  "copiedToClipboard": "클립보드에 복사되었습니다",
+  "sendErrorInvalidAddressOrInvoice": "잘못된 Bitcoin 지불 주소 또는 청구서",
+  "@sendErrorInvalidAddressOrInvoice": {
+    "description": "Error when payment request is invalid"
+  },
+  "exchangeDcaAddressLabelBitcoin": "Bitcoin 주소",
+  "@exchangeDcaAddressLabelBitcoin": {
+    "description": "Label for Bitcoin address in DCA settings"
+  },
+  "exchangeDcaAddressLabelLiquid": "액체 주소",
+  "@exchangeDcaAddressLabelLiquid": {
+    "description": "Label for Liquid address in DCA settings"
+  },
+  "destinationExpectedType": "유효한 {type}을(를) 입력하거나 스캔하세요.",
+  "sendTo": "으로",
+  "@sendTo": {
+    "description": "Label for the recipient/destination in a transaction"
+  }
+}

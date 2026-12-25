@@ -1,0 +1,63 @@
+{
+  "@@locale": "th",
+  "save": "บันทึก",
+  "@save": {
+    "description": "Generic save button label"
+  },
+  "delete": "ลบ",
+  "@delete": {
+    "description": "Generic delete button label"
+  },
+  "cancel": "ยกเลิก",
+  "@cancel": {
+    "description": "Generic cancel button label"
+  },
+  "amountLabel": "จํานวน",
+  "@amountLabel": {
+    "description": "Label for transaction amount display"
+  },
+  "oopsSomethingWentWrong": "Oops! สิ่งที่ไม่ผิด",
+  "@oopsSomethingWentWrong": {
+    "description": "Error title when something goes wrong"
+  },
+  "viewerTapToCopy": "แตะเพื่อคัดลอก",
+  "transactionViewerTitle": "รหัสธุรกรรม",
+  "viewerCopyLink": "คัดลอกลิงก์",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "เหรียญ",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+  "copyDialogButton": "คัดลอก",
+  "@copyDialogButton": {
+    "description": "Button in modal dialog to copy value to clipboard"
+  },
+  "receiveQRCode": "รหัส QR",
+  "@receiveQRCode": {
+    "description": "Section header for QR code display"
+  },
+  "silentCoinInspectLabel": "ดู outpoint {outpoint}, {amount}",
+  "silentIncomingPayment": "การชำระเงินขาเข้า",
+  "silentPaymentSourceSp": "การชำระเงินแบบเงียบ",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "แชร์",
+  "silentTransactionStatus": "สถานะ",
+  "transactionListLoadingTransactions": "โหลดการทําธุรกรรม ...",
+  "@transactionListLoadingTransactions": {
+    "description": "Message displayed while loading transactions"
+  },
+  "transactionListToday": "วันนี้",
+  "@transactionListToday": {
+    "description": "Date label for today's transactions"
+  },
+  "transactionListYesterday": "สุดท้าย",
+  "@transactionListYesterday": {
+    "description": "Date label for yesterday's transactions"
+  },
+  "transactionStatusPending": "สิ้นสุด",
+  "@transactionStatusPending": {
+    "description": "Status label for pending transactions"
+  },
+  "viewerViewInExplorer": "ดูในเอ็กซ์พลอเรอร์"
+}

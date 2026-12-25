@@ -32,7 +32,7 @@ void main() {
     'AccessChanged(off)': const AccessSettingsAccessChanged(_off),
     'AccessChanged(signedOut)': const AccessSettingsAccessChanged(_signedOut),
     'EnableRequested': const AccessSettingsEnableRequested(),
-    'SignOutRequested': const AccessSettingsSignOutRequested(),
+    'SignOutRequested': const AccessSettingsSignOutRequested(_off),
     'RetryRequested': const AccessSettingsRetryRequested(),
     'AttemptSucceeded(signedOut)': const AccessSettingsAttemptSucceeded(
       _signedOut,
@@ -125,7 +125,7 @@ void main() {
   test('a working attempt keeps running across access changes', () {
     var state = transitionAccessSettings(
       const AccessSettingsIdle(_signedOut),
-      const AccessSettingsSignOutRequested(),
+      const AccessSettingsSignOutRequested(_signedOut),
     );
     state = transitionAccessSettings(
       state,

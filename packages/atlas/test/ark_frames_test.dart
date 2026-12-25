@@ -1,12 +1,13 @@
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFeeSheet, BullIdentifierSheet;
-import 'package:bull_ui/pages.dart';
+    show BullButton, BullFeeSheet, BullIdentifierSheet, BullTopBar;
+import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'ark_frame_checks.dart';
 import 'refresh_frame_checks.dart';
 
 void main() {
@@ -18,18 +19,47 @@ void main() {
     expect(demoArkAddress, matches(RegExp(r'^tark1p[0-9ac-hj-np-z]+$')));
     expect(demoArkAddress.length, control.length + 1);
     expect(_polymod(demoArkAddress), isNot(anyOf(1, 0x2bc830a3)));
-    for (final sats in [1000, 25000, 150000]) {
-      final invoice = demoArkInvoice(sats);
+    expect(
+      demoArkBitcoinAddress,
+      matches(RegExp(r'^bcrt1q[0-9ac-hj-np-z]{38}$')),
+    );
+    expect(_polymod(demoArkBitcoinAddress), isNot(anyOf(1, 0x2bc830a3)));
+    for (final (sats, invoice) in [
+      (370, demoArkInvoice370),
+      (25000, demoArkInvoice25000),
+      (100000, demoArkInvoice100000),
+    ]) {
       expect(invoice, startsWith('lnbcrt${sats * 10}n1'));
       expect(_polymod(invoice), isNot(anyOf(1, 0x2bc830a3)));
     }
+  });
+
+  test('Ark fixture fiat equivalents are the sats at 1,000 sats per cent', () {
+    for (final sats in [
+      329,
+      330,
+      369,
+      370,
+      999,
+      24960,
+      25000,
+      99960,
+      100000,
+      250000,
+      300000,
+    ]) {
+      final fiat = demoArkFiatValue(sats);
+      expect(fiat.value, closeTo(sats / 1000, 1e-9));
+      expect(fiat.currencyCode, 'USD');
+    }
+    expect(() => demoArkFiatValue(1234), throwsArgumentError);
   });
 
   testWidgets('regtest Ark receive copies the actual address and invoice', (
     tester,
   ) async {
     final clipboard = _mockClipboard(tester);
-    await mountRefreshFrame(tester, 'ark-receive');
+    final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
     await tester.tap(find.text(demoArkAddress));
     await tester.pumpAndSettle();
@@ -40,14 +70,48 @@ void main() {
 
     await tester.tap(find.text('Lightning'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText), '369');
-    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-amount');
     expect(
       tester.widget<BullButton>(_button('Create request')).disabled,
       isFalse,
     );
     await tester.tap(_button('Create request'));
     await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-invoice');
+    final invoice = demoArkInvoice25000;
+    await tester.tap(find.text(invoice));
+    await tester.pumpAndSettle();
+    expect(clipboard(), invoice);
+    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
+    expect(page.data.feeSats, 40);
+    expect(page.data.netSats, 24960);
+    expect(page.data.netFiat?.value, 24.96);
+    expect(page.data.netFiat?.currencyCode, 'USD');
+    expect(find.text('24960'), findsOneWidget);
+    expect(find.text('~24.96 USD'), findsOneWidget);
+    expect(find.text('Invoice expires'), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('regtest Ark receive rejects 369 sats until the amount changes', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-receive');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lightning'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '369');
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-minimum');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '369',
+    );
+    expect(find.text('Check the destination and amount.'), findsNothing);
+    await tester.tap(_button('Create request'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-rejected');
     final rejected = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
     expect(rejected.data.destination, isNull);
     expect(find.text('Check the destination and amount.'), findsOneWidget);
@@ -55,62 +119,79 @@ void main() {
       tester.widget<EditableText>(find.byType(EditableText)).controller.text,
       '369',
     );
-    await tester.enterText(find.byType(EditableText), '370');
-    await tester.pumpAndSettle();
-    expect(find.text('Check the destination and amount.'), findsNothing);
-    expect(
-      tester.widget<BullButton>(_button('Create request')).disabled,
-      isFalse,
-    );
-    await tester.enterText(find.byType(EditableText), '25000');
-    await tester.pumpAndSettle();
     await tester.tap(_button('Create request'));
     await tester.pumpAndSettle();
-    final invoice = demoArkInvoice(25000);
-    await tester.tap(find.text(invoice));
+    expect(selected['ark-receive'], 'lightning-rejected');
+    await tester.enterText(find.byType(EditableText), '370');
     await tester.pumpAndSettle();
-    expect(clipboard(), invoice);
-    final net = tester.widget<ArkReviewFact>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is ArkReviewFact && widget.label == 'Net amount (sats)',
-      ),
+    expect(selected['ark-receive'], 'lightning-low');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '370',
     );
-    expect(net.value, '24960');
-    expect(net.detail, '~24.96 USD');
-    expect(find.text('Invoice expires'), findsNothing);
-    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Check the destination and amount.'), findsNothing);
+    await tester.tap(_button('Create request'));
     await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-invoice-low');
+    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
+    expect(page.data.destination, demoArkInvoice370);
+    expect(page.data.feeSats, 40);
+    expect(page.data.netSats, 330);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('regtest Ark receive keeps its variant for unregistered input', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-receive');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lightning'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '1234');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(selected['ark-receive'], 'lightning-amount');
+    await tester.enterText(find.byType(EditableText), '');
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-empty');
+    await tester.tap(_button('Create request'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-empty');
+  });
+
+  testWidgets('regtest Ark receive makes the invoice of the amount typed', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-receive');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lightning'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '100000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-large');
+    await tester.tap(_button('Create request'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-receive'], 'lightning-invoice-large');
+    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
+    expect(page.data.destination, demoArkInvoice100000);
+    expect(page.data.feeSats, 40);
+    expect(page.data.netSats, 99960);
+    expect(find.text('99960'), findsOneWidget);
+    expect(find.text('~99.96 USD'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets(
     'Ark Board uses the shared review and fee sheet without submitting',
     (tester) async {
-      await mountRefreshFrame(tester, 'ark-board');
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText), '999');
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-      await tester.enterText(find.byType(EditableText), '250000');
-      await tester.pumpAndSettle();
-      expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
-      expect(find.text('Insufficient funds, including fees.'), findsNothing);
-      await tester.tap(_button('Continue'));
-      await tester.pumpAndSettle();
+      final selected = await mountArkVariant(tester, 'ark-board');
       expect(find.byType(ArkBoardAmountPage), findsOneWidget);
-      expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
-      expect(
-        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-        isEmpty,
-      );
-      expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-      await tester.enterText(find.byType(EditableText), '25000');
-      await tester.pumpAndSettle();
+      expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
       await tester.tap(_button('Continue'));
       await tester.pumpAndSettle();
+      expect(selected['ark-board'], 'review');
       expect(find.byType(ArkBoardPage), findsOneWidget);
-      final board = tester.widget<ArkBoardPage>(find.byType(ArkBoardPage));
-      expect(board.data.review?.amount, '24,960');
+      expect(find.text('+24,960'), findsOneWidget);
       expect(find.text('−25,500 sats'), findsOneWidget);
       await tester.tap(find.text('−540 sats'));
       await tester.pumpAndSettle();
@@ -126,43 +207,253 @@ void main() {
     },
   );
 
-  testWidgets('Ark payment pastes from clipboard and confirms in place', (
+  testWidgets('Ark Board below the minimum cannot continue', (tester) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.enterText(find.byType(EditableText), '999');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'minimum');
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    expect(find.text('Minimum: 1,000 sats'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '999',
+    );
+  });
+
+  testWidgets('Ark Board refuses an amount above the available funds', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.enterText(find.byType(EditableText), '300000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'insufficient');
+    expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '300000',
+    );
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    await tester.enterText(find.byType(EditableText), '25000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'amount');
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
+  });
+
+  testWidgets('Ark Board reviews the amount that was typed', (tester) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.enterText(find.byType(EditableText), '100000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'large');
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'review-large');
+    expect(find.text('+99,960'), findsOneWidget);
+    expect(find.text('−100,500 sats'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'large');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      '100000',
+    );
+  });
+
+  testWidgets('Ark Board refuses all the available funds once the fees show', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.enterText(find.byType(EditableText), '250000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'available');
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
+    expect(find.text('Insufficient funds, including fees.'), findsNothing);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'refused');
+    expect(find.byType(ArkBoardAmountPage), findsOneWidget);
+    expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      isEmpty,
+    );
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    await tester.enterText(find.byType(EditableText), '25000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'amount');
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'review');
+    expect(find.text('−25,500 sats'), findsOneWidget);
+  });
+
+  testWidgets('Ark Board keeps its variant for unregistered input', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.enterText(find.byType(EditableText), '1234');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(selected['ark-board'], isNull);
+    await tester.enterText(find.byType(EditableText), '');
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'empty');
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+  });
+
+  testWidgets('Ark Board review closes through the system back', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-board');
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'review');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-board'], 'amount');
+    expect(find.byType(ArkBoardAmountPage), findsOneWidget);
+  });
+
+  testWidgets('Ark payment pastes, types the amount and reviews it', (
     tester,
   ) async {
     _mockClipboard(tester, initial: demoArkAddress);
-    await mountRefreshFrame(tester, 'ark-pay');
-    await tester.pumpAndSettle();
+    final selected = await mountArkVariant(tester, 'ark-pay');
+    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
+    expect(payment().data.destination, isEmpty);
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
     await tester.tap(_button('Paste'));
     await tester.pumpAndSettle();
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
+    expect(selected['ark-pay'], 'address-filled');
     expect(payment().data.destination, demoArkAddress);
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount');
+    expect(payment().data.step, ArkPaymentPageStep.amount);
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    await tester.enterText(find.byType(EditableText), '25000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-ready');
+    expect(find.text('~25.00 USD'), findsOneWidget);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'review');
+    expect(payment().data.destination, demoArkAddress);
+    expect(find.text('−25,040 sats'), findsOneWidget);
+  });
+
+  testWidgets('Ark payment reviews the amount typed, not a fixed one', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-pay',
+      variant: 'amount',
+    );
+    await tester.enterText(find.byType(EditableText), '100000');
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-large');
+    expect(find.text('~100.00 USD'), findsOneWidget);
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'review-large');
+    expect(find.text('−100,040 sats'), findsOneWidget);
+    expect(find.text('~100.00 USD'), findsOneWidget);
+  });
+
+  testWidgets('Ark payment pastes an invoice and reviews its destination', (
+    tester,
+  ) async {
+    _mockClipboard(tester, initial: demoArkInvoice25000);
+    final selected = await mountArkVariant(tester, 'ark-pay');
+    await tester.tap(_button('Paste'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'address-invoice');
+    await tester.tap(_button('Continue'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'review-invoice');
+    expect(find.byType(ArkReviewCopyRow), findsOneWidget);
+    expect(find.text('−25,040 sats'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'address-invoice');
+  });
+
+  testWidgets('Ark payment refuses an unknown destination', (tester) async {
+    _mockClipboard(tester, initial: 'not a destination');
+    final selected = await mountArkVariant(tester, 'ark-pay');
+    await tester.tap(_button('Paste'));
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'address-invalid');
+    expect(
+      tester.widget<ArkPaymentPage>(find.byType(ArkPaymentPage)).data.failure,
+      isNotNull,
+    );
+    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+  });
+
+  testWidgets('Ark payment rejects 329 sats and accepts 330 sats', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-pay',
+      variant: 'amount',
+    );
+    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
     await tester.enterText(find.byType(EditableText), '329');
     await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-rejected');
+    expect(payment().data.input, '329');
+    expect(payment().data.failure, isNotNull);
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(payment().data.step, ArkPaymentPageStep.amount);
-    expect(payment().data.failure, isNotNull);
+    expect(selected['ark-pay'], 'amount-rejected');
     await tester.enterText(find.byType(EditableText), '330');
     await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-minimum');
+    expect(payment().data.failure, isNull);
+    expect(find.text('~0.33 USD'), findsOneWidget);
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'review-minimum');
     expect(payment().data.step, ArkPaymentPageStep.review);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText), '15000');
-    await tester.pumpAndSettle();
-    await tester.tap(_button('Continue'));
-    await tester.pumpAndSettle();
+    expect(find.text('−370 sats'), findsOneWidget);
+  });
+
+  testWidgets('Ark payment review confirms in place and goes back', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-pay',
+      variant: 'review',
+    );
+    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
     expect(payment().data.step, ArkPaymentPageStep.review);
-    expect(find.text('−15,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 sats'), findsOneWidget);
     expect(find.byType(ArkReviewAddressRow), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
     expect(_path(tester, ArkPaymentPage), '/ark/pay');
     expect(payment().data.step, ArkPaymentPageStep.review);
     expect(find.text('Atlas fixture only'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-ready');
+    expect(payment().data.step, ArkPaymentPageStep.amount);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'address-filled');
+    expect(payment().data.step, ArkPaymentPageStep.address);
+  });
+
+  testWidgets('Ark payment review copies an invoice destination', (
+    tester,
+  ) async {
+    await mountArkVariant(tester, 'ark-pay', variant: 'review-invoice');
+    expect(find.byType(ArkReviewCopyRow), findsOneWidget);
+    expect(find.byType(ArkReviewAddressRow), findsNothing);
   });
 
   testWidgets('Ark operation review previews the internal Bitcoin transfer', (
@@ -173,9 +464,10 @@ void main() {
     final review = tester.widget<ArkOperationReviewPage>(
       find.byType(ArkOperationReviewPage),
     );
-    expect(review.copy.title, 'Send');
+    expect(review.data.isPayment, isTrue);
+    expect(tester.widget<BullTopBar>(find.byType(BullTopBar)).title, 'Send');
     expect(review.data.rows, isEmpty);
-    expect(find.byType(ArkReviewTable), findsOneWidget);
+    expect(find.byType(ArkPaymentReviewSummary), findsOneWidget);
     final recipient = tester.widget<ArkReviewAddressRow>(
       find.byType(ArkReviewAddressRow),
     );
@@ -191,123 +483,187 @@ void main() {
   testWidgets(
     'Ark exit deducts the claim fee but not the reserve broadcast fee',
     (tester) async {
-      await mountRefreshFrame(tester, 'ark-exit-request');
+      await mountArkVariant(tester, 'ark-exit-request');
       final request = tester.widget<ArkExitRequestPage>(
         find.byType(ArkExitRequestPage),
       );
-      expect(request.data.fees.total, '1,200 sats');
+      expect(request.data.fees.totalSats, BigInt.from(1200));
       expect(request.data.fees.breakdown, (
-        broadcast: '800 sats',
-        claim: '400 sats',
-        net: '149,600 sats',
+        broadcast: BigInt.from(800),
+        claim: BigInt.from(400),
+        net: BigInt.from(149600),
       ));
+      expect(find.text('1,200 sats'), findsOneWidget);
+      expect(find.text('800 sats'), findsOneWidget);
+      expect(find.text('400 sats'), findsOneWidget);
+      expect(find.text('149,600 sats'), findsOneWidget);
     },
   );
 
   testWidgets('Ark VTXO applies the default regtest renewal threshold', (
     tester,
   ) async {
-    await mountRefreshFrame(tester, 'ark-vtxos');
+    final selected = await mountArkVariant(tester, 'ark-vtxos');
     final page = find.byType(ArkVtxosPage);
     ArkVtxosData list() => tester.widget<ArkVtxosPage>(page).data;
-    expect(list().rows.single.tone, ArkVtxoTone.expiring);
+    expect(list().rows.map((r) => r.tone), [
+      ArkVtxoTone.expiring,
+      ArkVtxoTone.other,
+    ]);
     expect(
-      list().rows.single.semantics,
-      '150,000 sats, Expiring · in ~2 days. Show details',
-    );
-    expect(
-      list().filters.map((item) => item.label),
-      containsAll(['Active 0', 'Expiring 1']),
+      find.bySemanticsLabel(
+        '150,000 sats, Expiring · in ~2 days. Show details',
+      ),
+      findsOneWidget,
     );
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();
+    expect(find.text('Active 0'), findsOneWidget);
+    expect(find.text('Expiring 1'), findsOneWidget);
     await tester.tap(find.text('Expiring 1'));
     await tester.pumpAndSettle();
+    expect(selected['ark-vtxos'], 'expiring');
     expect(list().rows, hasLength(1));
     await tester.tap(find.text('150,000 sats').last);
     await tester.pumpAndSettle();
+    expect(selected['ark-vtxos'], 'details');
     final detail = tester
         .widget<ArkVtxoDetailsPage>(find.byType(ArkVtxoDetailsPage))
         .data;
     expect(detail.tone, ArkVtxoDetailTone.expiring);
-    expect(detail.noteWarning, isTrue);
     expect(
-      detail.note,
-      'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
+      find.text(
+        'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
+      ),
+      findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await mountRefreshFrame(tester, 'ark-info');
-    final info = tester.widget<ArkInformationPage>(
-      find.byType(ArkInformationPage),
+    expect(find.text('Auto-renew before expiry'), findsOneWidget);
+    expect(find.text('1,008 blocks (~7 days)'), findsOneWidget);
+  });
+
+  testWidgets('Ark VTXO of an unknown state shows its state, not an expiry', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(tester, 'ark-vtxos');
+    final label = find.bySemanticsLabel(RegExp(r'^12,345 sats, '));
+    expect(label, findsOneWidget);
+    final text = tester.getSemantics(label).label;
+    expect(text, isNot(contains('Expires')));
+    expect(text, isNot(contains('Expiring')));
+    expect(text, contains('Unknown'));
+    // The unknown VTXO makes the total unknowable, never a partial sum.
+    final summary = tester.widget<ArkVtxosPage>(find.byType(ArkVtxosPage)).data;
+    expect(summary.summary?.totalSats, isNull);
+    expect(find.textContaining('162,345'), findsNothing);
+    expect(find.textContaining('150,000 sats').first, findsOneWidget);
+    // Touching it opens its own details, not those of the first VTXO.
+    await tester.tap(label);
+    await tester.pumpAndSettle();
+    expect(selected['ark-vtxos'], 'details-unknown');
+    final detail = tester
+        .widget<ArkVtxoDetailsPage>(find.byType(ArkVtxoDetailsPage))
+        .data;
+    expect(detail.tone, ArkVtxoDetailTone.other);
+    expect(detail.sats, demoArkOtherVtxoSats);
+    expect(find.textContaining('12,345'), findsWidgets);
+    expect(find.text('Renew'), findsNothing);
+  });
+
+  testWidgets('Ark VTXO shows the total once no VTXO is unknown', (
+    tester,
+  ) async {
+    await mountArkVariant(tester, 'ark-vtxos', variant: 'known');
+    final page = tester.widget<ArkVtxosPage>(find.byType(ArkVtxosPage)).data;
+    expect(page.summary?.totalSats, demoArkVtxoSats);
+    expect(page.rows, hasLength(1));
+    expect(find.textContaining('150,000'), findsWidgets);
+  });
+
+  testWidgets('Ark VTXO details close through the system back', (tester) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-vtxos',
+      variant: 'details',
     );
-    final rows = info.data.sections.expand((section) => section.rows);
-    expect(
-      rows
-          .singleWhere((row) => row.label == 'Auto-renew before expiry')
-          .displayValue,
-      '1,008 blocks (~7 days)',
-    );
+    expect(find.byType(ArkVtxoDetailsPage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-vtxos'], 'all');
+    expect(find.byType(ArkVtxoDetailsPage), findsNothing);
+    expect(find.byType(ArkVtxosPage), findsOneWidget);
   });
 
   testWidgets(
     'Ark keeps exact identifier truncation and copies the VTXO anchor',
     (tester) async {
       final clipboard = _mockClipboard(tester);
-      await mountRefreshFrame(tester, 'ark-vtxos');
-      await tester.tap(find.text('150,000 sats').last);
-      await tester.pumpAndSettle();
-      final details = tester.widget<ArkVtxoDetailsPage>(
-        find.byType(ArkVtxoDetailsPage),
-      );
-      final id = details.data.rows.singleWhere((row) => row.label == 'VTXO ID');
-      expect(id.displayValue, '9f52dc08…4ef1:0');
-      expect(id.copyValue, endsWith('074ef1:0'));
-      final anchor = details.data.rows.singleWhere(
-        (row) => row.label == 'Anchor point',
-      );
-      expect(anchor.displayValue, id.displayValue);
-      expect(anchor.copyValue, id.copyValue);
-      final copyAnchor = find.bySemanticsLabel(
-        'Anchor point: ${anchor.displayValue}',
-      );
+      await mountArkVariant(tester, 'ark-vtxos', variant: 'details');
+      expect(find.text('VTXO ID'), findsOneWidget);
+      expect(find.text('Anchor point'), findsOneWidget);
+      expect(find.text('9f52dc08…4ef1:0'), findsNWidgets(2));
+      const anchor =
+          '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
+      final copyAnchor = find.bySemanticsLabel('Anchor point: 9f52dc08…4ef1:0');
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
       final sheet = tester.widget<BullIdentifierSheet>(
         find.byType(BullIdentifierSheet),
       );
-      expect(sheet.value, id.copyValue);
+      expect(sheet.value, anchor);
       expect(sheet.onShare, isNotNull);
       expect(sheet.onExplorer, isNotNull);
       await tester.tap(_button('Copy'));
-      expect(clipboard(), id.copyValue);
+      expect(clipboard(), anchor);
       await tester.pump();
       expect(find.text('Anchor point copied'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await mountRefreshFrame(tester, 'ark-info');
-      final info = tester.widget<ArkInformationPage>(
-        find.byType(ArkInformationPage),
-      );
-      final rows = info.data.sections.expand((section) => section.rows);
-      expect(
-        rows
-            .singleWhere((row) => row.label == 'Server public key')
-            .displayValue,
-        '0279be…f81798',
-      );
+      expect(find.text('Server public key'), findsOneWidget);
+      expect(find.text('0279be…f81798'), findsOneWidget);
     },
   );
 
+  testWidgets('Ark exit details close through the system back', (tester) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-exits',
+      variant: 'details',
+    );
+    expect(find.byType(ArkExitDetailsPage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-exits'], 'list');
+    expect(find.byType(ArkExitsPage), findsOneWidget);
+  });
+
   testWidgets('Ark movement details show the app SATS unit', (tester) async {
-    await mountRefreshFrame(tester, 'ark-account');
+    final selected = await mountArkVariant(tester, 'ark-account');
     await tester.tap(find.text('Board'));
     await tester.pumpAndSettle();
-    final movement = tester.widget<ArkMovementDetailsPage>(
-      find.byType(ArkMovementDetailsPage),
+    expect(selected['ark-account'], 'movement-details');
+    expect(find.byType(ArkMovementDetailsPage), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
+    expect(find.text('+150,000'), findsOneWidget);
+  });
+
+  testWidgets('Ark movement details close through the system back', (
+    tester,
+  ) async {
+    final selected = await mountArkVariant(
+      tester,
+      'ark-account',
+      variant: 'movement-details',
     );
-    expect(movement.data.unit, 'SATS');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected['ark-account'], 'overview');
+    expect(find.byType(ArkAccountPage), findsOneWidget);
+    expect(_path(tester, ArkAccountPage), '/ark/account');
   });
 }
 

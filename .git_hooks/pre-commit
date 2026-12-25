@@ -32,17 +32,12 @@ without_git_context() (
 )
 
 if $has_dart; then
-  # Prefer FVM Flutter if present; else try fvm; else use the SDK on PATH.
-  if [[ -x "$REPO_ROOT/.fvm/flutter_sdk/bin/flutter" ]]; then
-    FLUTTER=("$REPO_ROOT/.fvm/flutter_sdk/bin/flutter")
-    DART=("$REPO_ROOT/.fvm/flutter_sdk/bin/dart")
-  elif command -v fvm >/dev/null 2>&1; then
-    FLUTTER=(fvm flutter)
-    DART=(fvm dart)
-  else
-    FLUTTER=(flutter)
-    DART=(dart)
+  if ! command -v fvm >/dev/null 2>&1; then
+    echo "fvm is required for staged Dart checks (pinned SDK in .fvmrc). Install fvm and retry." >&2
+    exit 1
   fi
+  FLUTTER=(fvm flutter)
+  DART=(fvm dart)
 
   check_staged_format() {
     local path
@@ -66,7 +61,7 @@ if $has_dart; then
   }
 
   if ! check_staged_format; then
-    echo "Staged Dart format check failed. Format and stage the intended changes."
+    echo "Staged Dart format check failed. Run \`fvm dart format\` on the intended files and stage them."
     exit 1
   fi
 
@@ -91,13 +86,13 @@ if $has_dart; then
 
   if [ $analyzeExit -ne 0 ]; then
     cat "$analyzeOut"
-    echo "Flutter analyze found issues, please fix them."
+    echo "Flutter analyze found issues. Fix them, then run \`make analyze\`."
     exit 1
   fi
 
   if [[ $fixExit -ne 0 ]] || ! grep -q "Nothing to fix!" "$fixOut"; then
     cat "$fixOut"
-    echo "dart fix has suggestions, run \`dart fix --apply\` and commit the result."
+    echo "The fix check found suggestions. Run \`fvm dart fix --apply\` and stage the result."
     exit 1
   fi
 else

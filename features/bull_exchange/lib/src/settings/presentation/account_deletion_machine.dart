@@ -35,7 +35,9 @@ sealed class AccountDeletionEvent {
 
 /// The user confirmed the deletion sheet.
 final class AccountDeletionConfirmed extends AccountDeletionEvent {
-  const AccountDeletionConfirmed();
+  final ExchangeSession session;
+
+  const AccountDeletionConfirmed(this.session);
 }
 
 final class AccountDeletionSent extends AccountDeletionEvent {

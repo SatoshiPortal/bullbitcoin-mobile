@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:wallet_import/wallet_import.dart' show ImportNavigation;
-import 'package:settings/generated/l10n/settings_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

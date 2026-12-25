@@ -8,7 +8,18 @@ import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
-import 'package:bull_ui/pages.dart';
+import 'package:address_view_pages/address_view_pages.dart'
+    show ReceiveAddressDetailDialog, ReceiveAddressText;
+import 'package:overview_pages/overview_pages.dart' show WalletEmptySlot;
+import 'package:send_pages/send_pages.dart'
+    show
+        PaymentReviewAction,
+        PaymentReviewData,
+        PaymentReviewPage,
+        SendAddressContinue,
+        SendAddressInput,
+        SendAddressPage,
+        SendPaymentPage;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;

@@ -1,5 +1,7 @@
-import 'package:bull_ui/pages.dart'
-    show SilentWalletBalance, WalletDetailBalanceCard;
+import 'package:overview_pages/overview_pages.dart'
+    show OverviewLocalizations, WalletDetailBalanceCard;
+import 'package:silent_pages/silent_pages.dart'
+    show SilentLocalizations, SilentWalletBalance;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +15,11 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: const [
+            OverviewLocalizations.delegate,
+            SilentLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           home: Scaffold(
             body: SilentWalletBalance(balanceSat: 1200, fiatBalance: fiat),
           ),

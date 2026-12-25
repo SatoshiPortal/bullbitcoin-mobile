@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton;
-import 'package:bull_ui/pages.dart' show NfcSessionPolling;
-
-import '../generated/l10n/scanning_localizations.dart';
+import 'package:scanning_pages/scanning_pages.dart';
 
 class NfcScannerWidget extends StatefulWidget {
   final FutureOr<void> Function(NFCTag tag) onScanned;

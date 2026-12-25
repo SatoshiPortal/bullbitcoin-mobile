@@ -1,4 +1,5 @@
-import 'package:bull_ui/pages.dart' show SendFrozenBalance, SendPaymentIssue;
+import 'package:send_pages/send_pages.dart'
+    show SendFrozenBalance, SendPaymentIssue;
 import 'package:send/src/send_localizations.dart';
 import 'package:send/src/payment/presentation/payment_network_l10n.dart';
 import 'package:send/src/payment/domain/send_failure.dart';
@@ -48,6 +49,9 @@ extension SendFailureL10n on SendFailure {
     ),
     SendInsufficientFundsForFeesFailure() => const SendPaymentIssue.message(
       .insufficientFees,
+    ),
+    SendAmountBelowDustFailure() => const SendPaymentIssue.message(
+      .amountBelowDust,
     ),
     SendRelaunchRequiredFailure() => const SendPaymentIssue.message(
       .relaunchRequired,
@@ -136,6 +140,7 @@ extension SendFailureL10n on SendFailure {
       context.loc.sendErrorAddressNetworkMismatch,
     SendInsufficientFundsForFeesFailure() =>
       context.loc.sendErrorInsufficientFundsForFees,
+    SendAmountBelowDustFailure() => context.loc.sendErrorAmountBelowDust,
     SendRelaunchRequiredFailure() => context.loc.networkRelaunchRequiredError,
     SendSelectedCoinsUnavailableFailure() =>
       context.loc.sendErrorSelectedCoinsUnavailable,

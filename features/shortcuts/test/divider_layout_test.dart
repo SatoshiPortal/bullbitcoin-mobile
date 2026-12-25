@@ -27,7 +27,7 @@ void main() {
   const transfer = Shortcut.transfer;
   const support = Shortcut.support;
   const history = Shortcut.history;
-  const other = Shortcut.priceHistory;
+  const other = Shortcut.exchange;
   const pay = Shortcut.pay;
   const amounts = Shortcut.toggleAmounts;
   const available = {map, transfer, support, history, other, pay, amounts};
@@ -153,17 +153,23 @@ void main() {
       expect(layout.dropAtEnd(transfer, onHome: true), same(layout.move(1, 1)));
     });
 
-    test('unavailable actions stay in their respective partitions', () {
+    test('a full Home keeps newly pinned actions and sends dormant overflow to More', () {
       final layout = ShortcutsEditorLayout(
         selection: ShortcutSelection(
-          [map, Shortcut.exchange, transfer],
+          [map, pay, transfer],
           more: [history, Shortcut.support, other],
         ),
         available: {map, transfer, history, other},
       );
       final moved = layout.move(layout.items.indexOf(history), 0);
-      expect(moved.actions, [history, Shortcut.exchange, map, transfer]);
-      expect(moved.more, [other, Shortcut.support]);
+      expect(moved.actions, [history, map, transfer]);
+      expect(moved.more, [other, Shortcut.support, pay]);
+      final restored = ShortcutsLayout.resolve(
+        available: {map, pay, transfer, history, other},
+        selection: moved,
+      );
+      expect(restored.primary, [history, map, transfer]);
+      expect(restored.more, contains(pay));
     });
 
     test(
@@ -244,7 +250,7 @@ void main() {
         );
         expect(jsonDecode(storage.value as String), {
           'home': ['map'],
-          'more': ['priceHistory', 'history'],
+          'more': ['exchange', 'history'],
         });
         facade.close();
         final reloadedFacade = createShortcutsCubit(

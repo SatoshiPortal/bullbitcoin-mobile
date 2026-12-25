@@ -1,12 +1,12 @@
 import 'package:signers/signers.dart';
-import 'package:bull_ui/pages.dart'
+import 'package:scanning_pages/scanning_pages.dart'
+    show ColdcardImportModel, NfcSessionPrompt;
+import 'package:wallet_import_pages/wallet_import_pages.dart'
     show
-        ColdcardImportModel,
         ImportHardwareAction,
         ImportHardwareDevice,
         ImportHardwareInstructionsSheet,
-        ImportHardwarePage,
-        NfcSessionPrompt;
+        ImportHardwarePage;
 import 'package:wallet_import/src/presentation/import_l10n.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:scanning/scanning.dart';

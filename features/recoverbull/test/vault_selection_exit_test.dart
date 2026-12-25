@@ -4,7 +4,7 @@ import 'package:backup_storage/backup_storage.dart' show StorageAccount;
 import 'package:bull_recoverbull/src/domain/entities/drive_vault_read_receipt.dart';
 
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/domain/entities/drive_file_metadata.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';
 import 'package:bull_recoverbull/src/domain/repositories/vault_repository.dart';

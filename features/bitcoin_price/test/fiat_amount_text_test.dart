@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:bitcoin_price/bitcoin_price.dart' show BitcoinPriceFeature;
 import 'package:bitcoin_price/src/presentation/bloc/bitcoin_price_bloc.dart';
 import 'package:bitcoin_price/src/public/fiat_amount_text.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/widgets.dart' show Builder;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -104,5 +106,41 @@ void main() {
 
     expect(find.text('12.50 CAD'), findsOneWidget);
     expect(find.text('** CAD'), findsOneWidget);
+  });
+
+  testWidgets('the fiat rate is the quoted currency and price, once valid', (
+    tester,
+  ) async {
+    final bloc = _PriceBloc();
+    final quotes = StreamController<BitcoinPriceState>();
+    addTearDown(quotes.close);
+    when(() => bloc.stream).thenAnswer((_) => quotes.stream);
+    when(() => bloc.state).thenReturn(const BitcoinPriceState());
+    ({String currency, double rate})? seen;
+
+    await tester.pumpWidget(
+      BlocProvider<BitcoinPriceBloc>.value(
+        value: bloc,
+        child: Builder(
+          builder: (context) {
+            seen = BitcoinPriceFeature.watchFiatRate(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(seen, isNull);
+
+    const unpriced = BitcoinPriceState(currency: 'CAD', bitcoinPrice: 0);
+    when(() => bloc.state).thenReturn(unpriced);
+    quotes.add(unpriced);
+    await tester.pump();
+    expect(seen, isNull);
+
+    const priced = BitcoinPriceState(currency: 'CAD', bitcoinPrice: 100000);
+    when(() => bloc.state).thenReturn(priced);
+    quotes.add(priced);
+    await tester.pump();
+    expect(seen, (currency: 'CAD', rate: 100000.0));
   });
 }

@@ -39,6 +39,9 @@ class WizardBloc extends Bloc<WizardEvent, WizardState> {
                  reportingConsent:
                      pendingChoices.reportingConsent ?? initialReportingConsent,
                  statisticsConsent: initialStatisticsConsent,
+                 // A restored opt-in can be displayed, but is not a fresh
+                 // choice. A restored refusal remains actionable.
+                 forgetReportingOptIn: true,
                ) ??
                (defaultConsentToOn
                    ? const WizardChoices().copyWith(

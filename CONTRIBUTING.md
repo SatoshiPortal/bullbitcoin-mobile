@@ -1,12 +1,14 @@
 # Contributing
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for design and module boundaries and [AGENTS.md](AGENTS.md) for the toolchain, conventions and checks.
+
 ## Issue first
 
 Start with a bug report or feature request before opening implementation work. Maintainers and triagers apply the single `ready` label when an issue is ready for implementation by any contributor; contributors should not apply it themselves. An issue can be discussed and refined before it becomes ready.
 
 A pull request must use a GitHub-recognized closing reference such as `Closes #123` for at least one open local issue labelled `ready`. Every local issue the pull request claims to close must remain open and carry `ready`. The `no-issue-needed` pull request label is an exemption, as are Dependabot pull requests. Do not apply `ready` automatically from an issue form.
 
-The PR readiness workflow is introduced here, but it is not a required check until a repository administrator validates it with local and fork fixtures and activates the rule. The `PR readiness` check is intentionally distinct from the final `All checks` job of the `CI` workflow. The target ruleset requires these two checks without mandatory approvals or CODEOWNERS; maintainers must therefore inspect any pull request that changes the workflows producing those checks.
+For non-draft PRs, the `CI` workflow runs `PR readiness` before application checks. PR body edits and label changes also trigger the lightweight `PR readiness check` workflow without restarting application CI. Both honor the `no-issue-needed` exemption and the Dependabot exemption. `PR readiness` is distinct from `All checks`, which aggregates the applicable `CI` jobs. Repository rulesets determine which check statuses are required for merge; maintainers should review any change to the workflows that produce them.
 
 ## Positive stale lifecycle
 

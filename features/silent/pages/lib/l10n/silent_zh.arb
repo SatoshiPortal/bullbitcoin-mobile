@@ -1,0 +1,29 @@
+{
+  "@@locale": "zh",
+  "save": "Save",
+  "delete": "删除",
+  "cancel": "Cancel",
+  "amountLabel": "数额",
+  "oopsSomethingWentWrong": "Oops! 某些错误",
+  "viewerTapToCopy": "点击复制",
+  "transactionViewerTitle": "交易 ID",
+  "viewerCopyLink": "复制链接",
+  "silentNetworkName": "Silent Payments",
+  "coinsTitle": "币",
+  "@coinsTitle": {
+    "description": "Title of the Coins (UTXO) screen"
+  },
+  "copiedToClipboard": "已复制到剪贴板",
+  "receiveQRCode": "QR 法典",
+  "silentCoinInspectLabel": "查看输出点 {outpoint}，{amount}",
+  "silentIncomingPayment": "入账付款",
+  "silentPaymentSourceSp": "静默支付",
+  "silentPaymentSourceTaproot": "Taproot",
+  "silentShare": "分享",
+  "silentTransactionStatus": "现况",
+  "transactionListLoadingTransactions": "D. 结算交易.",
+  "transactionListToday": "今天",
+  "transactionListYesterday": "昨天",
+  "transactionStatusPending": "待决",
+  "viewerViewInExplorer": "在浏览器中查看"
+}

@@ -5,7 +5,17 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/pages/sp_fixture.dart';
 import 'package:atlas/frames/wallet_demo.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
+    show WalletFiatBalance;
+import 'package:silent_pages/silent_pages.dart'
+    show
+        SilentWalletBalance,
+        SpHeaderValidationDisplay,
+        SpScanNudgeCard,
+        SpWalletDetailPage,
+        SpWalletHeroHeaderStatus,
+        SpWalletHeroScanStatus,
+        SpWalletScanStatusDisplay;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;

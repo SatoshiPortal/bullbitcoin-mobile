@@ -4,16 +4,16 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 
 resolution: workspace
 
 flutter:
-  generate: true
   uses-material-design: true
 
 dependencies:
+  network_pages: any
   bull_logger:
   bull_payjoin:
   bull_pricer:

@@ -1,0 +1,248 @@
+{
+  "torSettingsPortHint": "9050 р",
+  "electrumTimeoutPositiveError": "Потрібні бути позитивними",
+  "mempoolSettingsCustomServer": "Власний сервер",
+  "electrumServerAlreadyExists": "Цей сервер вже існує",
+  "electrumServerUnreachable": "Сервер недоступний. Перевірте адресу та спробуйте ще раз.",
+  "electrumTitle": "Налаштування серверів Electrum",
+  "save": "Зберегти",
+  "electrumTimeoutWarning": "Ваш час ({timeoutValue} секунди) нижче рекомендованого значення ({recommended} секунд) для цього Stop Gap.",
+  "@electrumTimeoutWarning": {
+    "placeholders": {
+      "timeoutValue": {
+        "type": "String"
+      },
+      "recommended": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumNetworkLiquid": "Рідина",
+  "electrumEmptyFieldError": "Це поле не може бути порожнім",
+  "electrumServerOnline": "Інтернет",
+  "torSettingsStatusConnected": "Tor готовий",
+  "statusCheckUnknown": "Невідомо",
+  "mempoolCustomServerBottomSheetDescription": "Введіть URL-адресу вашого користувацького сервера mempool. Сервер буде дійсний до економії.",
+  "electrumAddCustomServer": "Додати користувальницький сервер",
+  "torSettingsConnectionStatus": "Підключення",
+  "torSettingsPortValidationEmpty": "Будь ласка, введіть номер порту",
+  "statusCheckOffline": "Оффлайн",
+  "mempoolCustomServerDeleteMessage": "Ви впевнені, що ви хочете видалити цей користувальницький сервер? Сервер за замовчуванням буде використаний замість.",
+  "electrumValidateDomain": "Діє домен",
+  "electrumInvalidRetryError": "Інвалідна птиця Кількість: {value}",
+  "@electrumInvalidRetryError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsPortNumber": "Номер порту",
+  "electrumStopGapNegativeError": "Стоп Gap не може бути негативним",
+  "electrumLoadFailedError": "Переміщені на серверах навантаження",
+  "@electrumLoadFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumAdvancedOptions": "Додаткові параметри",
+  "mempoolCustomServerDeleteTitle": "Видалити користувальницький сервер?",
+  "electrumStopGap": "Зупинити Gap",
+  "electrumServerOffline": "Оффлайн",
+  "electrumStopGapTooHighError": "Stop Gap здається занадто високою. {maxStopGap})",
+  "@electrumStopGapTooHighError": {
+    "placeholders": {
+      "maxStopGap": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumTimeoutTooHighError": "Час видається занадто високим. {maxTimeout} секунди)",
+  "@electrumTimeoutTooHighError": {
+    "placeholders": {
+      "maxTimeout": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumDragToReorder": "Натисніть і утримуйте сервер, а потім перетягніть його, щоб змінити пріоритет.",
+  "electrumInvalidStopGapError": "Інвалідний стоп {value}",
+  "@electrumInvalidStopGapError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumInvalidTimeoutError": "Нормативне визначення часу: {value}",
+  "@electrumInvalidTimeoutError": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Видалення",
+  "mempoolCustomServerAdd": "Додати користувальницький сервер",
+  "statusCheckOnline": "Інтернет",
+  "electrumCloseTooltip": "Закрити",
+  "electrumServerNotUsed": "Не використовується",
+  "electrumRetryCountEmptyError": "Рятівний граф не може бути порожнім",
+  "torSettingsDescConnecting": "Створення Тор підключення",
+  "torSettingsPortValidationInvalid": "Введіть дійсний номер",
+  "electrumDeleteFailedError": "Видаліть користувальницький сервер",
+  "@electrumDeleteFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumDeleteServerTitle": "Видалити користувальницький сервер",
+  "torSettingsSaveButton": "Зберегти",
+  "statusCheckLastChecked": "Останнє повідомлення: {time}",
+  "@statusCheckLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsPortDisplay": "Порт: {port}",
+  "@torSettingsPortDisplay": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "electrumSavePriorityFailedError": "Не вдалося зберегти пріоритет сервера ",
+  "@electrumSavePriorityFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "electrumUnknownError": "Помилки",
+  "mempoolCustomServerUrlEmpty": "Введіть URL-адресу сервера",
+  "electrumFormatError": "Використовуйте хост:порт формат (наприклад, приклад.com:50001)",
+  "electrumDefaultServersInfo": "Щоб захистити конфіденційність, сервери за замовчуванням не використовуються при налаштуванні користувацьких серверів.",
+  "electrumProtocolError": "Не містить протоколу (ssl:// або tcp://).",
+  "torSettingsProxyPort": "Порт SOCKS5",
+  "electrumAddServer": "Додати сервер",
+  "electrumStopGapEmptyError": "Стоп Gap не може бути порожнім",
+  "torSettingsStatusUnknown": "Tor ще не підключено",
+  "electrumAddFailedError": "Заборонено додавати користувацький сервер",
+  "@electrumAddFailedError": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsStatusConnecting": "З'єднання.",
+  "electrumDeletePrivacyNotice": "Повідомлення про конфіденційність:\n\nВикористання власного вузла забезпечує, що жодна третя сторона може зв'язатися з вашим IP-адресою з вашими операціями. Після видалення останнього користувацького сервера ви будете підключені до сервера BullBitcoin.\n.\n",
+  "electrumDelete": "Видалення",
+  "statusCheckTitle": "Стан",
+  "oopsSomethingWentWrong": "Опери Хтось пішов неправильно",
+  "doneButton": "Сонце",
+  "electrumInvalidNumberError": "Введіть дійсний номер",
+  "electrumRetryCount": "Птиця графа",
+  "electrumTimeout": "Розклад (секунди)",
+  "electrumSaveFailedError": "Не вдалося зберегти розширені параметри",
+  "electrumLiquidSslInfo": "Не потрібно вказати протокол, SSL буде автоматично використовуватися.",
+  "electrumRetryCountNegativeError": "Рівний граф не може бути негативним",
+  "electrumDeleteConfirmation": "Ви впевнені, що ви хочете видалити цей сервер?\n\n{serverUrl}",
+  "@electrumDeleteConfirmation": {
+    "placeholders": {
+      "serverUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "torSettingsTitle": "Налаштування Tor",
+  "electrumEnableSsl": "Увімкнути SSL",
+  "torSettingsPortValidationRange": "Порт повинен бути між 1 і 65535",
+  "electrumTimeoutEmptyError": "Час не може бути порожнім",
+  "torSettingsDescConnected": "Tor proxy працює і готовий",
+  "torSettingsDescDisconnected": "Тор проксі не працює",
+  "mempoolServerStatusOnline": "В мережі",
+  "mempoolServerStatusOffline": "Не в мережі",
+  "mempoolServerStatusChecking": "Перевірка...",
+  "mempoolServerStatusUnknown": "Невідомо",
+  "mempoolCustomServerSaveFailed": "Не вдалося зберегти сервер",
+  "mempoolCustomServerInfoDescription": "Сервери mempool використовуються для оцінки комісій та відкриття оглядача блоків при перегляді деталей транзакції.",
+  "mempoolCustomServerUseSsl": "Використовувати SSL",
+  "mempoolCustomServerSslAutoDetected": "(Визначено автоматично)",
+  "mempoolCustomServerSslHelpText": "Для локальних (.local, приватні IP) та Tor (.onion) серверів SSL зазвичай вимкнено. Публічні IP та домени повинні використовувати SSL.",
+  "mempoolErrorSameAsDefault": "Ця URL-адреса така ж, як сервер за замовчуванням. Будь ласка, використовуйте іншу URL-адресу.",
+  "mempoolErrorConnectionTimeout": "Час з'єднання вичерпано. Сервер може бути повільним або недоступним.",
+  "mempoolErrorHostNotFound": "Сервер не знайдено. Перевірте URL та спробуйте знову.",
+  "mempoolErrorConnectionFailed": "Не вдалося підключитися до сервера. Перевірте мережеве з'єднання та спробуйте знову.",
+  "mempoolErrorNotMempoolServer": "Ця URL-адреса не є сервером mempool. Перевірте адресу.",
+  "mempoolErrorServerUnavailable": "Сервер недоступний. Спробуйте пізніше.",
+  "mempoolErrorServerError": "На сервері сталася помилка. Спробуйте пізніше.",
+  "mempoolErrorInvalidResponse": "Сервер повернув неправильну відповідь.",
+  "mempoolErrorInvalidUrl": "Недійсна URL-адреса сервера. Введіть дійсний домен або IP-адресу.",
+  "mempoolErrorSaveServerFailed": "Не вдалося зберегти сервер",
+  "mempoolErrorLoadFailed": "Не вдалося завантажити дані сервера mempool",
+  "mempoolErrorDeleteFailed": "Не вдалося видалити користувацький сервер",
+  "electrumStopGapHighWarning": "Високі значення stop gap значно збільшують час синхронізації. Тримайте додаток відкритим на передньому плані до завершення синхронізації — переведення у фоновий режим може її перервати.",
+  "torSettingsStatusCensored": "Схоже, з'єднання фільтрується",
+  "torSettingsDescCensored": "Tor не зміг дістатися до мережі. Зазвичай це означає, що з'єднання фільтрують.",
+  "torSettingsBootstrapProgress": "Підключення… {percent}%",
+  "torSettingsEmbeddedTitle": "Вбудований Tor",
+  "torSettingsEmbeddedDescription": "Tor використовується для RecoverBull і серверів Bitcoin Electrum з адресою .onion. Решта трафіку Bull іде напряму.",
+  "torSettingsTransportMode": "Спосіб підключення",
+  "torSettingsModeAutomatic": "Автоматично",
+  "torSettingsModeDirect": "Пряме",
+  "torSettingsModeSnowflake": "Snowflake",
+  "torSettingsModeAutomaticDescription": "Спершу пробує пряме підключення до Tor, а якщо мережа, схоже, блокує Tor, використовує Snowflake.",
+  "torSettingsModeDirectDescription": "Підключається до мережі Tor напряму, без підключуваного транспорту.",
+  "torSettingsModeSnowflakeDescription": "Використовує волонтерські проксі Snowflake, щоб дістатися Tor із фільтрованої мережі.",
+  "torSettingsActiveTransport": "Активний транспорт: {transport}",
+  "statusCheckNoDefaultWalletError": "Гаманець Bitcoin за замовчуванням не знайдено. Будь ласка, встановіть гаманець за замовчуванням і спробуйте знову.",
+  "statusCheckResultsMayBeOutdated": "Результати можуть бути застарілими",
+  "torSettingsStatusNoInternetOrBlocked": "Немає інтернету або мережа під цензурою",
+  "torSettingsDescNoInternetOrBlocked": "Ця мережа не має доступу до інтернету або блокує Tor.",
+  "torSettingsExternalProxyUnavailableDescription": "Bull не вдалося підключитися до налаштованого проксі SOCKS5.",
+  "serverEncrypted": "Зашифровано",
+  "serverUnencrypted": "Не зашифровано",
+  "torSettingsOptions": "Налаштування",
+  "torSettingsExternalProxyTitle": "Зовнішній проксі (Orbot)",
+  "torSettingsProxySelected": "Вибрано",
+  "torSettingsProxyNotSelected": "Не вибрано",
+  "torSettingsModeRecommended": "Автоматично · рекомендовано",
+  "torSettingsConnect": "Підключитися",
+  "torSettingsVerify": "Перевірити",
+  "torSettingsRetryOrbot": "Спробувати ще раз з Orbot",
+  "torSettingsSnowflakeAdvice": "Спробуйте Snowflake у розділі «Додатково».",
+  "torSettingsOrbotVpnNote": "Режим VPN в Orbot може спрямовувати весь трафік застосунку через Tor.",
+  "torSettingsProxyKeptPort": "Збережений порт: {port}",
+  "torSettingsHelp": "Довідка",
+  "onionConnecting": "Підключення",
+  "onionVerifying": "Перевірка",
+  "onionConnected": "Підключено",
+  "onionProblem": "Проблема",
+  "onionConnectingTitle": "Підключення до Tor",
+  "onionVerifyingTitle": "Перевірка ваших серверів",
+  "onionVerified": "Сервери перевірено",
+  "onionVerifiedDescription": "Ваші сервери доступні через Tor.",
+  "onionNotChecked": "Ваші сервери ще не перевірено.",
+  "onionVerificationFailed": "Не вдалося перевірити ваші сервери",
+  "onionWrongNetwork": "Хибна мережа",
+  "onionUnreachable": "Недоступний",
+  "onionEditServer": "Редагувати сервер",
+  "onionUseDefault": "Використати типовий сервер Bull Bitcoin",
+  "onionEditFailed": "Введіть дійсну адресу .onion і повторіть спробу.",
+  "networkServersInUse": "Використовуються",
+  "networkServerDefault": "Типовий",
+  "electrumServersIntro": "Гаманець синхронізується через ці сервери. Додайте власний, щоб не залежати від наших.",
+  "electrumStopGapDescription": "Порожні адреси, які перевіряються перед зупинкою",
+  "electrumServerAddressHint": "host:port, напр. example.com:50001",
+  "mempoolServerDelete": "Видалення",
+  "networkServerSave": "Зберегти"
+}

@@ -1,18 +1,19 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountScope, BullAmountSnapshot, bullUiLocalizationsDelegate;
-import 'package:bull_ui/pages.dart'
+import 'package:silent_pages/silent_pages.dart'
     show
+        SilentLocalizations,
         SpTransactionDirectionDisplay,
         SpTransactionStatusDisplay,
-        SpWalletDetailPage,
-        TransactionHistoryRow;
+        SpWalletDetailPage;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionHistoryRow, TransactionsLocalizations;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullAmountSnapshot, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
-import 'package:silent/localizations.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/views/sp_wallet_detail_view.dart';
 
@@ -26,7 +27,11 @@ void main() {
     Future<void> pump({required bool hidden}) => tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: const [bullUiLocalizationsDelegate],
+        localizationsDelegates: const [
+          SilentLocalizations.delegate,
+          TransactionsLocalizations.delegate,
+          bullUiLocalizationsDelegate,
+        ],
         home: Scaffold(
           body: BullAmountScope(
             snapshot: BullAmountSnapshot(
@@ -103,6 +108,8 @@ void main() {
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
         localizationsDelegates: const [
+          SilentLocalizations.delegate,
+          TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...SilentLocalizations.localizationsDelegates,
         ],

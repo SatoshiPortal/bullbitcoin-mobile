@@ -1,5 +1,7 @@
 {
   "@@locale": "pt_BR",
+  "mnemonicCloseKeyboard": "Fechar teclado",
+  "mnemonicCloseKeyboardMenu": "Fechar o menu do teclado",
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

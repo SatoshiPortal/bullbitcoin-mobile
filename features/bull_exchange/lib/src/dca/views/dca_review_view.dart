@@ -2,10 +2,8 @@ import 'package:bull_exchange/src/btc_network_l10n.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
-import 'package:bull_exchange/src/widgets/exchange_full_value_row.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountHero, BullDetailsTableItem, BullStackAction;
-import 'package:bull_ui/pages.dart' show ExchangeReviewPage;
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeRecurringBuyReviewPage;
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
@@ -30,44 +28,19 @@ class DcaReviewView extends StatelessWidget {
   Widget build(BuildContext context) {
     final problem = this.problem;
     final amount = FormatAmount.fiat(plan.fiat, plan.currency.code);
-    BullDetailsTableItem row(String label, String value) =>
-        BullDetailsTableItem(
-          label: label,
-          displayValue: value,
-          mutedLabel: true,
-        );
     // Prototype `ex-dca-review`: the amount and how often, where it comes
     // from and goes to.
-    return ExchangeReviewPage(
-      title: context.loc.exchangeRecurringBuyTitle,
+    return ExchangeRecurringBuyReviewPage(
       onBack: () => onEvent(const DcaBackPressed()),
       busy: busy,
-      hero: BullAmountHero(
-        amount: amount,
-        unit: null,
-        fiat: dcaEveryLabel(context, plan.frequency),
-      ),
-      rows: [
-        row(
-          context.loc.exchangePayWith,
-          context.loc.exchangeBalanceOf(plan.currency.code.toUpperCase()),
-        ),
-        row(
-          context.loc.dcaConfirmNetwork,
-          exchangeNetworkName(context, plan.payout.network),
-        ),
-        exchangeFullValueRow(context, switch (plan.payout.network) {
-          BtcNetwork.lightning => context.loc.dcaConfirmLightningAddress,
-          BtcNetwork.bitcoin ||
-          BtcNetwork.liquid => context.loc.dcaConfirmPayoutAddress,
-        }, plan.payout.address),
-      ],
-      caption: Text(context.loc.exchangeRecurringBuyCaption),
-      below: [?problem == null ? null : ExchangeAmountProblem(problem)],
-      action: BullStackAction(
-        label: context.loc.exchangeRecurringBuyStart,
-        onPressed: busy ? null : () => onEvent(const DcaConfirmPressed()),
-      ),
+      amount: amount,
+      frequency: dcaEveryLabel(context, plan.frequency),
+      currency: plan.currency.code.toUpperCase(),
+      network: exchangeNetworkName(context, plan.payout.network),
+      address: plan.payout.address,
+      lightning: plan.payout.network == BtcNetwork.lightning,
+      problem: problem == null ? null : ExchangeAmountProblem(problem),
+      onConfirm: busy ? null : () => onEvent(const DcaConfirmPressed()),
     );
   }
 }

@@ -1,5 +1,7 @@
 {
   "@@locale": "cs",
+  "mnemonicCloseKeyboard": "Zavřít klávesnici",
+  "mnemonicCloseKeyboardMenu": "Zavřít nabídku klávesnice",
   "optionalPassphraseHint": "Volitelné Passphrase",
   "@optionalPassphraseHint": {
     "description": "Placeholder hint for passphrase field"

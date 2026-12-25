@@ -69,9 +69,8 @@ class WizardRepositoryImpl implements WizardRepository {
   }
 
   /// Returns `null` when nothing is staged OR when the staged blob was
-  /// written by a different `kCurrentWizardVersion` (also wiped as a
-  /// side effect — those values belong to a previous wizard schema and
-  /// must not leak into the new one).
+  /// written by a different `kCurrentWizardVersion`. An old refusal
+  /// of crash reporting is retained until it lands in Preferences.
   @override
   Future<WizardChoices?> readPending() async {
     final record = await _datasource.readPendingRecord();
@@ -113,6 +112,12 @@ class WizardRepositoryImpl implements WizardRepository {
       if (network != null || screenPrivacy != null || dataBackup != null) {
         throw const FormatException(
           'Pending advanced options version is unsupported',
+        );
+      }
+      if (errorReporting == false) {
+        return const WizardChoices(
+          reportingConsent: false,
+          touched: {WizardField.reportingConsent},
         );
       }
       await clearPending();

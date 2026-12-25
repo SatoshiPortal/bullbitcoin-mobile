@@ -1,5 +1,5 @@
 import 'package:bull_recoverbull/bull_recoverbull.dart';
-import 'package:bull_recoverbull/generated/l10n/recoverbull_localizations.dart';
+import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Locale;

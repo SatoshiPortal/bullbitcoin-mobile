@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart'
     show BullBottomSheet, BullIdentifierSheet, BullPickerSheet, BullSnackBar;
-import 'package:bull_ui/pages.dart'
+import 'package:wallet_import_pages/wallet_import_pages.dart'
     show ImportWatchOnlyDetails, ImportWatchOnlyFact, ImportWatchOnlyPage;
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_bloc/flutter_bloc.dart';

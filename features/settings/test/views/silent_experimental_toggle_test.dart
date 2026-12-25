@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bull_ark/ark_ui.dart' show ArkLocalizations;
+import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:bull_ui/bull_ui.dart'
     show BullSwitch, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';

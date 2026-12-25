@@ -5,6 +5,7 @@ import 'package:bull_ui/src/inputs/bull_keypad.dart';
 import 'package:bull_ui/src/theme/bull_keypad_colors.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,17 +136,19 @@ class BullMnemonicKeyboard extends StatefulWidget {
       math.max(safeBottom, minBottomPadding);
 
   /// Height of the whole panel on a [screen] whose bottom inset is
-  /// [safeBottom]: [screenShare] of it, never below the [minKeyHeight] floor.
+  /// [safeBottom]: [screenShare] of it, with a floor for two letter rows and
+  /// two rows with full-size action keys.
   static double panelHeightFor(Size screen, double safeBottom) {
     final floor =
         suggestionHeight +
-        keyRows * minKeyHeight +
+        (keyRows - 2) * minKeyHeight +
+        2 * BullSizes.touchTarget +
         (keyRows - 1) * rowGap +
         bottomPaddingFor(safeBottom);
     return math.max(screen.height * screenShare, floor);
   }
 
-  /// Height of one key in a panel of [panelHeight].
+  /// Average height of the key rows in a panel of [panelHeight].
   static double keyHeightFor(double panelHeight, double safeBottom) =>
       (panelHeight -
           suggestionHeight -
@@ -157,8 +160,8 @@ class BullMnemonicKeyboard extends StatefulWidget {
   /// grid of a [scrollable] keyboard.
   final List<String> layout;
 
-  /// Key count of each letter row, top to bottom. The last row ends with
-  /// backspace, so it holds at most eight keys.
+  /// Key count of each letter row, top to bottom. The last row reserves
+  /// space on its edges for the wordlist and backspace keys.
   final List<int> rows;
 
   /// Other scripts use a scrolling grid of characters instead of letter
@@ -219,6 +222,18 @@ class BullMnemonicKeyboard extends StatefulWidget {
   /// Tooltip of the language key.
   final String languageHint;
 
+  /// Optional close key, with the focus and activation supplied by the form.
+  final ({
+    String label,
+    FocusNode focusNode,
+    FocusOnKeyEventCallback onKeyEvent,
+    VoidCallback onPressed,
+  })?
+  close;
+
+  /// Accessible name for dismissing an open keyboard menu.
+  final String? dismissPopupLabel;
+
   const BullMnemonicKeyboard({
     super.key,
     required this.enabledLetters,
@@ -242,6 +257,8 @@ class BullMnemonicKeyboard extends StatefulWidget {
     this.selectedLanguage = 0,
     this.onLanguage,
     this.languageHint = '',
+    this.close,
+    this.dismissPopupLabel,
   });
 
   static void _ignoreSuggestion(String _) {}
@@ -305,7 +322,9 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
     final screen = MediaQuery.sizeOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final height = BullMnemonicKeyboard.panelHeightFor(screen, safeBottom);
-    final keyHeight = BullMnemonicKeyboard.keyHeightFor(height, safeBottom);
+    final average = BullMnemonicKeyboard.keyHeightFor(height, safeBottom);
+    final actionHeight = math.max(BullSizes.touchTarget, average);
+    final keyHeight = 2 * average - actionHeight;
     return OverlayPortal(
       controller: _popupController,
       overlayChildBuilder: _buildPopup,
@@ -342,6 +361,12 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
                     gap: gap,
                     width: width,
                   );
+                  final actions = BullKeypadMetrics(
+                    keyWidth: metrics.keyWidth,
+                    keyHeight: actionHeight,
+                    gap: gap,
+                    width: width,
+                  );
                   return Center(
                     child: SizedBox(
                       width: width,
@@ -361,11 +386,11 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
                             ),
                           ),
                           if (widget.scrollable)
-                            ..._gridRows(metrics)
+                            _grid(metrics, actions)
                           else
-                            ..._letterRows(metrics),
+                            ..._letterRows(metrics, actions),
                           const SizedBox(height: BullMnemonicKeyboard.rowGap),
-                          _row(metrics, _bottomRow(metrics)),
+                          _bottomRow(actions),
                         ],
                       ),
                     ),
@@ -409,9 +434,11 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
     );
   }
 
-  List<Widget> _letterRows(BullKeypadMetrics metrics) {
+  List<Widget> _letterRows(
+    BullKeypadMetrics metrics,
+    BullKeypadMetrics actions,
+  ) {
     const columns = BullMnemonicKeyboard.columns;
-    const backspaceUnits = 1.5;
     final rows = <List<String>>[];
     if (_accentPage) {
       // Two rows of accents at most; the third keeps backspace in place.
@@ -438,11 +465,18 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
       for (final (index, letters) in rows.indexed) ...[
         if (index > 0) const SizedBox(height: BullMnemonicKeyboard.rowGap),
         if (index == rows.length - 1)
-          _row(metrics, [
-            (columns - letters.length - backspaceUnits, null),
-            for (final letter in letters) (1, _letterKey(letter, metrics)),
-            (backspaceUnits, _backspaceKey(metrics)),
-          ])
+          _actionRow(
+            actions,
+            left: widget.onLanguage == null ? null : _languageKey(actions),
+            middle: Row(
+              spacing: actions.gap,
+              children: [
+                for (final letter in letters)
+                  Expanded(child: _letterKey(letter, actions)),
+              ],
+            ),
+            right: _backspaceKey(actions),
+          )
         else
           _row(metrics, [
             ((columns - letters.length) / 2, null),
@@ -453,21 +487,25 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
     ];
   }
 
-  List<Widget> _gridRows(BullKeypadMetrics metrics) {
-    const visibleRows = 3;
+  Widget _grid(BullKeypadMetrics metrics, BullKeypadMetrics actions) {
     const gap = BullMnemonicKeyboard.rowGap;
     final layout = widget.layout;
-    return [
-      SizedBox(
-        height: metrics.keyHeight * visibleRows + gap * (visibleRows - 1),
-        child: Row(
-          children: [
-            // ExcludeSemantics: a scrollable grid publishes its child count
-            // and extent, and the number of keys left after a prefix narrows
-            // down the word being typed. Its height is fixed for the same
-            // reason.
-            Expanded(
-              child: ExcludeSemantics(
+    return SizedBox(
+      height: 2 * metrics.keyHeight + actions.keyHeight + 2 * gap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: actions.gap,
+        children: [
+          SizedBox(
+            width: _edgeWidth(actions),
+            height: actions.keyHeight,
+            child: widget.onLanguage == null ? null : _languageKey(actions),
+          ),
+          // ExcludeSemantics: the grid's child count and extent narrow down
+          // the word being typed. Its height is fixed for the same reason.
+          Expanded(
+            child: ExcludeSemantics(
+              child: ExcludeFocus(
                 child: GridView.builder(
                   key: ValueKey(Object.hashAll(layout)),
                   padding: EdgeInsets.zero,
@@ -483,39 +521,93 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
                 ),
               ),
             ),
-            SizedBox(width: metrics.gap),
-            // Backspace stays in a column of its own, level with the last
-            // visible row, however far the grid scrolls.
-            SizedBox(
-              width: _slotWidth(metrics, 1.5),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SizedBox(
-                    height: metrics.keyHeight,
-                    child: _backspaceKey(metrics),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+          SizedBox(
+            width: _edgeWidth(actions),
+            height: actions.keyHeight,
+            child: _backspaceKey(actions),
+          ),
+        ],
       ),
-    ];
+    );
   }
 
-  /// Language, page, scramble in the middle and enter on the right; an
-  /// absent key leaves its slot empty so the others never move.
-  List<(double, Widget?)> _bottomRow(BullKeypadMetrics metrics) {
-    final hasPage = !widget.scrollable && widget.accents.isNotEmpty;
-    return [
-      (1.5, widget.onLanguage == null ? null : _languageKey(metrics)),
-      (1.5, hasPage ? _pageKey(metrics) : null),
-      (1.25, null),
-      (1.5, _scrambleKey(metrics)),
-      (2.75, null),
-      (1.5, _enterKey(metrics)),
-    ];
+  double _edgeWidth(BullKeypadMetrics metrics) =>
+      math.max(BullSizes.touchTarget, _slotWidth(metrics, 1.5));
+
+  Widget _actionRow(
+    BullKeypadMetrics metrics, {
+    required Widget? left,
+    required Widget middle,
+    required Widget right,
+  }) => SizedBox(
+    height: metrics.keyHeight,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: metrics.gap,
+      children: [
+        SizedBox(width: _edgeWidth(metrics), child: left),
+        Expanded(child: middle),
+        SizedBox(width: _edgeWidth(metrics), child: right),
+      ],
+    ),
+  );
+
+  Widget _bottomRow(BullKeypadMetrics metrics) => _actionRow(
+    metrics,
+    left: _closeKey(metrics),
+    middle: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!widget.scrollable && widget.accents.isNotEmpty)
+          Align(
+            alignment: const Alignment(-0.65, 0),
+            child: SizedBox(
+              width: _edgeWidth(metrics),
+              child: _pageKey(metrics),
+            ),
+          ),
+        Center(
+          child: SizedBox(
+            width: _edgeWidth(metrics),
+            child: _scrambleKey(metrics),
+          ),
+        ),
+      ],
+    ),
+    right: _enterKey(metrics),
+  );
+
+  Widget? _closeKey(BullKeypadMetrics metrics) {
+    final close = widget.close;
+    if (close == null) return null;
+    return Tooltip(
+      message: close.label,
+      excludeFromSemantics: true, // The button already publishes this name.
+      child: Semantics(
+        label: close.label,
+        button: true,
+        enabled: true,
+        child: Focus(
+          focusNode: close.focusNode,
+          onKeyEvent: close.onKeyEvent,
+          child: ListenableBuilder(
+            listenable: close.focusNode,
+            builder: (context, _) => _FunctionKey(
+              enabled: true,
+              onTap: close.onPressed,
+              focused: close.focusNode.hasFocus,
+              metrics: metrics,
+              child: (color) => Icon(
+                Icons.keyboard_hide,
+                size: (metrics.keyHeight * 0.4).clamp(16.0, 28.0),
+                color: color,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _letterKey(String value, BullKeypadMetrics metrics) {
@@ -633,7 +725,9 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
         : '';
     return Builder(
       builder: (keyContext) => Tooltip(
-        message: widget.languageHint,
+        message: code.isEmpty || widget.languageHint.isEmpty
+            ? widget.languageHint
+            : '${widget.languageHint}: $code',
         child: _FunctionKey(
           key: const Key('mnemonicLanguageKey'),
           enabled: languages.isNotEmpty,
@@ -645,13 +739,13 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
             children: [
               Icon(
                 Icons.language,
-                size: metrics.glyphSize * 0.75,
+                size: math.min(18, metrics.glyphSize * 0.75),
                 color: color,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 2),
               BullKeyGlyph(
                 code,
-                size: _secondarySize(metrics, 0.65),
+                size: math.min(14, _secondarySize(metrics, 0.65)),
                 color: color,
               ),
             ],
@@ -768,9 +862,13 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
             return Stack(
               children: [
                 Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _close,
+                  child: Semantics(
+                    label: widget.dismissPopupLabel,
+                    button: widget.dismissPopupLabel != null,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _close,
+                    ),
                   ),
                 ),
                 switch (popup) {
@@ -935,6 +1033,7 @@ class _BullMnemonicKeyboardState extends State<BullMnemonicKeyboard> {
 class _FunctionKey extends StatelessWidget {
   final bool enabled;
   final bool active;
+  final bool focused;
   final VoidCallback onTap;
   final BullKeypadMetrics metrics;
   final Widget Function(Color glyph) child;
@@ -946,6 +1045,7 @@ class _FunctionKey extends StatelessWidget {
     required this.metrics,
     required this.child,
     this.active = false,
+    this.focused = false,
   });
 
   @override
@@ -955,6 +1055,7 @@ class _FunctionKey extends StatelessWidget {
       enabled: enabled,
       onTap: onTap,
       height: metrics.keyHeight,
+      borderColor: focused ? colors.primary : null,
       fill: colors.surfaceContainer,
       pressedColor: colors.surfaceContainerHighest,
       child: child(

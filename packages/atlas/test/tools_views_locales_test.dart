@@ -1,5 +1,5 @@
 import 'package:atlas/frames/pages/tools_views_frame.dart';
-import 'package:bull_ui/pages.dart';
+import 'package:views_pages/views_pages.dart' show ViewsPage;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'tools_locale_harness.dart';

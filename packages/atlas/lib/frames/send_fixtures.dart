@@ -1,6 +1,6 @@
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullAmountCurrency;
-import 'package:bull_ui/pages.dart'
+import 'package:send_pages/send_pages.dart'
     show
         PaymentReviewFeeKind,
         PaymentReviewFeePriority,

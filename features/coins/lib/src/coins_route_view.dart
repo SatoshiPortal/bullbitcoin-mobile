@@ -1,17 +1,16 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
-import 'package:bull_ui/pages.dart';
-import 'package:bull_ui/bull_ui.dart';
-import 'package:coins/src/coins_l10n.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BuildContext, StatelessWidget, Widget;
 import 'package:coins/src/domain/utxo_sort_filter.dart';
 import 'package:coins/src/domain/wallet_utxo.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
-import 'package:coins/src/presentation/coins_failure_l10n.dart';
+import 'package:coins/src/presentation/coins_failure_page_error.dart';
 import 'package:coins/src/presentation/coins_state.dart';
 import 'package:coins/src/widgets/coins_sort_filter_sheet.dart';
+import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinUnit, ConvertAmount, FormatAmount, Outpoint;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:sync/sync.dart' show Keychain;
 
 class CoinsView extends StatelessWidget {
@@ -28,26 +27,16 @@ class CoinsView extends StatelessWidget {
       listener: (context, state) {
         final failure = state.failure;
         if (failure != null) {
-          BullSnackBar.show(context, message: failure.toTranslated(context));
+          CoinsPage.showFailure(context, failure.toPageError());
           context.read<CoinsCubit>().clearFailure();
         }
       },
       builder: (context, state) {
-        final loc = context.loc;
         final cubit = context.read<CoinsCubit>();
         final visible = state.visible;
         final filter = state.filter;
-        final selectedCount = loc.coinsSelectedCount(
-          state.selectedOutpoints.length,
-        );
         final hideAmounts = state.amountDisplay?.hideAmounts ?? true;
         final unit = state.amountDisplay?.bitcoinUnit ?? BitcoinUnit.btc;
-        String format(BigInt sats) => hideAmounts
-            ? '••••'
-            : unit == BitcoinUnit.btc
-            ? FormatAmount.btc(ConvertAmount.satsToBtc(sats.toInt()))
-            : FormatAmount.sats(sats.toInt());
-        final total = state.totalSat;
         final hasFrozen = state.hasFrozen;
         return CoinsPage(
           status: switch (state.status) {
@@ -59,50 +48,20 @@ class CoinsView extends StatelessWidget {
                   ? CoinsPageStatus.filteredEmpty
                   : CoinsPageStatus.ready,
           },
-          copy: (
-            title: loc.coinsTitle,
-            sortFilter: loc.coinsSortFilter,
-            resultCount: filter.hasActiveFilter
-                ? loc.coinsShownOf(visible.length, state.utxos.length)
-                : loc.coinsUnspentOutputsCount(state.utxos.length),
-            clearAll: loc.coinsClearAll,
-            selectedCount: selectedCount,
-            selectAll: loc.coinsSelectAll,
-            selectCoin: loc.coinsSelectCoins,
-            closeSelection: loc.closeDialogButton,
-            emptyTitle: loc.coinsEmptyTitle,
-            emptyBody: loc.coinsEmptyBody,
-            filteredEmptyTitle: loc.coinsFilteredEmptyTitle,
-            clearFilters: loc.coinsClearFilters,
-            error:
-                state.failure?.toTranslated(context) ??
-                loc.coinsErrorUnexpected,
-            retry: loc.coinsErrorRetry,
-            selectHint: loc.coinsSelectHint,
-            frozen: loc.coinsFrozen,
-          ),
+          error: state.failure?.toPageError() ?? CoinsPageError.unexpected,
+          amountDisplay: (unit: unit, hideAmounts: hideAmounts),
+          fiat: BitcoinPriceFeature.watchFiatRate(context),
           summary: state.status == CoinsStatus.loading
               ? null
               : (
-                  totalLabel: loc.coinsSummaryCoinsCount(state.utxos.length),
-                  total: format(total),
-                  fiat: hideAmounts
-                      ? null
-                      : _FiatLine(sats: total, summary: true),
-                  frozenLabel: loc.coinsFrozen,
-                  frozen: hasFrozen ? format(state.frozenSat) : '—',
-                  frozenSubtitle: hasFrozen
-                      ? '${format(state.spendableSat)} ${loc.coinsSpendable.toLowerCase()}'
-                      : loc.coinsNoneFrozen,
+                  coinCount: state.utxos.length,
+                  totalSat: state.totalSat,
+                  frozenSat: state.frozenSat,
                   hasFrozen: hasFrozen,
                 ),
           // The actions stay under the list; they wait for a ticked coin.
           selection: visible.isNotEmpty
               ? (
-                  send: loc.sendTitle,
-                  sweep: loc.coinsSweep,
-                  freeze: loc.coinsFreeze,
-                  unfreeze: loc.coinsUnfreeze,
                   canSpend:
                       state.anySelectedUnfrozen && !state.anySelectedFrozen,
                   canFreeze: state.anySelectedUnfrozen,
@@ -115,55 +74,54 @@ class CoinsView extends StatelessWidget {
               (
                 id: utxoOutpointKey(coin),
                 amountSat: coin.amountSat,
-                amountText: hideAmounts ? '••••••' : format(coin.amountSat),
-                fiat: _FiatLine(sats: coin.amountSat, hidden: hideAmounts),
                 address: coin.address,
                 labels: [
                   ...coin.labels.map((label) => label.label),
                   ...coin.addressLabels.map((label) => label.label),
                   ...coin.txLabels.map((label) => label.label),
                 ].where((label) => label.isNotEmpty).toList(),
-                keychainLabel: coin is! BitcoinWalletUtxo
+                keychain: coin is! BitcoinWalletUtxo
                     ? null
                     : coin.addressKeyChain == Keychain.external
-                    ? loc.coinsKeychainReceive
-                    : loc.coinsKeychainChange,
-                isReceive: coin.addressKeyChain == Keychain.external,
+                    ? CoinKeychain.receive
+                    : CoinKeychain.change,
+                isLiquid: coin is LiquidWalletUtxo,
                 confirmations: coin.confirmations,
-                isPending: !coin.isConfirmed,
-                status: !coin.isConfirmed
-                    ? loc.coinsPending
-                    : coin is LiquidWalletUtxo
-                    ? loc.coreWalletTransactionStatusConfirmed
-                    : loc.coinsConfsCount(coin.confirmations),
+                isConfirmed: coin.isConfirmed,
                 isFrozen: coin.isFrozen,
                 selected: state.selectedOutpoints.contains(
                   utxoOutpointKey(coin),
                 ),
               ),
           ],
+          selectedCount: state.selectedOutpoints.length,
+          visibleCount: visible.length,
+          totalCount: state.utxos.length,
           activeFilterCount: filter.activeFilterCount,
           activeFilters: [
             if (filter.keychain != KeychainFilter.all)
               (
-                label: filter.keychain == KeychainFilter.receive
-                    ? loc.coinsKeychainReceive
-                    : loc.coinsKeychainChange,
+                facet: filter.keychain == KeychainFilter.receive
+                    ? CoinsFilterFacet.receive
+                    : CoinsFilterFacet.change,
+                label: null,
                 onRemove: () => cubit.applyFilter(
                   filter.copyWith(keychain: KeychainFilter.all),
                 ),
               ),
             if (filter.frozen != FrozenFilter.all)
               (
-                label: filter.frozen == FrozenFilter.frozen
-                    ? loc.coinsFrozenStatusFrozen
-                    : loc.coinsFrozenStatusUnfrozen,
+                facet: filter.frozen == FrozenFilter.frozen
+                    ? CoinsFilterFacet.frozen
+                    : CoinsFilterFacet.unfrozen,
+                label: null,
                 onRemove: () => cubit.applyFilter(
                   filter.copyWith(frozen: FrozenFilter.all),
                 ),
               ),
             for (final label in filter.labels)
               (
+                facet: CoinsFilterFacet.label,
                 label: label,
                 onRemove: () => cubit.applyFilter(
                   filter.copyWith(labels: {...filter.labels}..remove(label)),
@@ -182,10 +140,7 @@ class CoinsView extends StatelessWidget {
           onSelect: cubit.toggle,
           onToggle: cubit.toggle,
           onUnfreeze: () => _unfreeze(context, state),
-          onAddressCopied: (context) => CoinsPage.showAddressCopied(
-            context,
-            message: loc.addressCardCopiedMessage,
-          ),
+          onAddressCopied: CoinsPage.showAddressCopied,
           onRefresh: cubit.refresh,
         );
       },
@@ -218,21 +173,15 @@ class CoinsView extends StatelessWidget {
 
     await FreezeConfirmDialog.show(
       context,
-      builder: (dialogContext) {
-        final loc = dialogContext.loc;
-        return FreezeConfirmDialog(
-          title: loc.coinsFreezeConfirmTitle(outpoints.length),
-          body: loc.coinsFreezeConfirmBody,
-          warning: makesSpendableZero ? loc.coinsFreezeZeroWarning : null,
-          cancelLabel: loc.cancel,
-          confirmLabel: loc.coinsFreeze,
-          onCancel: dialogContext.pop,
-          onConfirm: () {
-            dialogContext.pop();
-            _freeze(context, outpoints);
-          },
-        );
-      },
+      builder: (dialogContext) => FreezeConfirmDialog(
+        count: outpoints.length,
+        leavesNothingSpendable: makesSpendableZero,
+        onCancel: dialogContext.pop,
+        onConfirm: () {
+          dialogContext.pop();
+          _freeze(context, outpoints);
+        },
+      ),
     );
   }
 
@@ -240,11 +189,7 @@ class CoinsView extends StatelessWidget {
     final cubit = context.read<CoinsCubit>();
     final ok = await cubit.freeze(outpoints);
     if (!context.mounted || !ok) return;
-    CoinsPage.showFreezeResult(
-      context,
-      message: context.loc.coinsFrozenToast(outpoints.length),
-      frozen: true,
-    );
+    CoinsPage.showFrozen(context, count: outpoints.length);
   }
 
   Future<void> _unfreeze(BuildContext context, CoinsState state) async {
@@ -256,12 +201,10 @@ class CoinsView extends StatelessWidget {
     final cubit = context.read<CoinsCubit>();
     final ok = await cubit.unfreeze(keys);
     if (!context.mounted || !ok) return;
-    CoinsPage.showFreezeResult(
+    CoinsPage.showUnfrozen(
       context,
-      message: context.loc.coinsUnfrozenToast(keys.length),
-      frozen: false,
-      actionLabel: context.loc.coinsUndo,
-      onAction: () => cubit.freeze(keys),
+      count: keys.length,
+      onUndo: () => cubit.freeze(keys),
     );
   }
 
@@ -284,23 +227,4 @@ class CoinsView extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FiatLine extends StatelessWidget {
-  final BigInt sats;
-  final bool summary;
-  final bool hidden;
-
-  const _FiatLine({
-    required this.sats,
-    this.summary = false,
-    this.hidden = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => CoinsFiatLine(
-    fiat: BitcoinPriceFeature.watchFiatAmount(context, sats.toInt()),
-    summary: summary,
-    hidden: hidden,
-  );
 }

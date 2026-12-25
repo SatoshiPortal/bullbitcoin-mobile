@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:transactions/generated/l10n/transactions_localizations_en.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:transactions/testing.dart';
 
 /// Orders that are not a Buy, a Sell or a Pay keep the generic network scene
@@ -57,7 +57,7 @@ void main() {
     expect(a.progress.completed, 1);
     expect(a.progress.failedAt, isNull);
     expect(a.phase, BullPaymentPhase.sending);
-    expect(a.status, 'Payment detected');
+    expect(a.status, const TransactionPaymentText.text('Payment detected'));
   });
 
   test('a payin rail wins over the payout rail', () {
@@ -70,7 +70,7 @@ void main() {
     )!;
     expect(a.network, BullPaymentNetwork.liquid);
     expect(a.progress.completed, 2);
-    expect(a.status, 'Payout in progress');
+    expect(a.status, const TransactionPaymentText.text('Payout in progress'));
   });
 
   test('a Lightning payout ends as paid', () {
@@ -85,7 +85,7 @@ void main() {
     expect(a.progress.steps.last, 'Paid');
     expect(a.progress.completed, 4);
     expect(a.phase, BullPaymentPhase.success);
-    expect(a.status, 'Paid');
+    expect(a.status, const TransactionPaymentText.text('Paid'));
   });
 
   test('a rejected payin fails the second status, as before', () {
@@ -94,7 +94,10 @@ void main() {
     expect(a.phase, BullPaymentPhase.failed);
     expect(a.progress.failedAt, 1);
     expect(a.progress.completed, 1);
-    expect(a.status, 'Failed');
+    expect(
+      a.status,
+      const TransactionPaymentText.word(TransactionPaymentWord.failed),
+    );
   });
 
   test('an expired order fails the second status, as before', () {

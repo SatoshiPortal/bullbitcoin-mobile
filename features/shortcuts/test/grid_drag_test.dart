@@ -27,6 +27,7 @@ Future<_Storage> _open(WidgetTester tester) async {
       storage: storage,
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     ),
   );
   return storage;
