@@ -978,10 +978,8 @@
   "exchangeSupportChatLoadOlder": "Načíst starší zprávy",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funkce burzy",
-  "exchangeAccessSettingsOnHint": "Vypnutím se odhlásíš",
   "exchangeAccessSignIn": "Přihlásit se nebo vytvořit účet",
   "exchangeAccessDisableTitle": "Vypnout burzu?",
-  "exchangeAccessDisableBody": "Budeš odhlášen/a. Stávající objednávky, AutoBuy a opakované nákupy se nezruší.",
   "exchangeAccessDisableConfirm": "Vypnout",
   "exchangeTradingRetry": "Zkusit znovu",
   "exchangeAccessUnreadable": "Přístup k burze se nepodařilo načíst. Zkuste to znovu nebo jej resetujte.",
@@ -1174,8 +1172,10 @@
   "exchangeLogOutBody": "Na tomto zařízení budeš odhlášen/a z burzy. Stávající objednávky, AutoBuy a opakované nákupy se nezruší.",
   "buyAccelerateMessage": "Tvoje výplata čeká na další bezplatnou dávku. Zaplať síťový poplatek a odešli ji hned.",
   "buyAccelerateTitle": "Zrychlit",
-  "exchangeAccountTitle": "Účet na burze",
   "exchangeDefaultWalletAdd": "Přidat",
   "exchangeDefaultWalletNotSet": "Nenastaveno",
-  "exchangeLandingCreateAccount": "Vytvořit účet"
+  "exchangeLandingCreateAccount": "Vytvořit účet",
+  "exchangeShowOnWalletHome": "Zobrazit burzu na domovské obrazovce peněženky",
+  "exchangeAccessResetBody": "Obnovením nastavení se burza vypne a přihlášení na tomto zařízení se smaže.",
+  "exchangeDashboardAccountTooltip": "Účet na burze"
 }

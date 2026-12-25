@@ -57,7 +57,6 @@
   "importWatchOnlyErrorNetworkMismatch": "กระเป๋าเงินนี้กำลังใช้เครือข่าย Bitcoin อื่น โปรดสลับระหว่าง Mainnet และ Testnet แล้วลองอีกครั้ง",
   "buyAccelerateTitle": "เร่งความเร็ว",
   "buyAccelerateMessage": "การจ่ายของคุณกำลังรอรอบฟรีถัดไป จ่ายค่าธรรมเนียมเครือข่ายเพื่อส่งตอนนี้",
-  "exchangeAccountTitle": "บัญชี exchange",
   "exchangeDefaultWalletNotSet": "ยังไม่ได้ตั้งค่า",
   "exchangeDefaultWalletAdd": "เพิ่ม",
   "importWalletRecoveryPhrase": "วลีกู้คืน",

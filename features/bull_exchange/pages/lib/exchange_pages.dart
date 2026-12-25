@@ -9,8 +9,6 @@ export 'src/exchange_account_info_page.dart'
         ExchangeAccountInfo,
         ExchangeAccountInfoPage,
         ExchangeVerificationLevel;
-export 'src/exchange_account_overview_page.dart'
-    show ExchangeAccountOverviewPage;
 export 'src/exchange_amount_page.dart'
     show
         ExchangeAmountCaption,
@@ -98,6 +96,7 @@ export 'src/exchange_settings_page.dart'
         ExchangeSettingsEntry,
         ExchangeSettingsNotice,
         ExchangeSettingsPage,
+        ExchangeSettingsProfile,
         ExchangeSettingsSection;
 export 'src/exchange_statistics_page.dart'
     show ExchangeStatRow, ExchangeStatisticsData, ExchangeStatisticsPage;

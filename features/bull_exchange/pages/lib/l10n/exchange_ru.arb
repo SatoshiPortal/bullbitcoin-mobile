@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Загрузить более ранние сообщения",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Функции биржи",
-  "exchangeAccessSettingsOnHint": "При отключении вы выйдете из аккаунта",
   "exchangeAccessSignIn": "Войти или создать аккаунт",
   "exchangeAccessDisableTitle": "Отключить биржу?",
-  "exchangeAccessDisableBody": "Вы выйдете из аккаунта. Существующие заказы, AutoBuy и регулярные покупки не отменяются.",
   "exchangeAccessDisableConfirm": "Отключить",
   "exchangeTradingRetry": "Повторить",
   "exchangeAccessUnreadable": "Не удалось прочитать доступ к бирже. Повторите попытку или сбросьте его.",
@@ -909,9 +907,11 @@
   "exchangeLogOutBody": "Вы выйдете из биржи на этом устройстве. Существующие заказы, AutoBuy и регулярные покупки не отменяются.",
   "buyAccelerateMessage": "Твоя выплата ждёт следующего бесплатного пакета. Оплати сетевую комиссию, чтобы отправить её сейчас.",
   "buyAccelerateTitle": "Ускорить",
-  "exchangeAccountTitle": "Аккаунт на бирже",
   "exchangeDefaultWalletAdd": "Добавить",
   "exchangeDefaultWalletNotSet": "Не задан",
   "exchangeKycRetry": "Retry",
-  "exchangeLandingCreateAccount": "Создать аккаунт"
+  "exchangeLandingCreateAccount": "Создать аккаунт",
+  "exchangeShowOnWalletHome": "Показывать биржу на главном экране кошелька",
+  "exchangeAccessResetBody": "Сброс отключит биржу и удалит данные входа на этом устройстве.",
+  "exchangeDashboardAccountTooltip": "Аккаунт на бирже"
 }

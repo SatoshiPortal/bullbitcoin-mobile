@@ -2,7 +2,7 @@
 
 This project follows a **feature-based** and **layered architecture** to ensure **separation of concerns**, **scalability** and **maintainability**.
 
-This document describes a **target we move toward, not a finished state.** The codebase is mid-migration and carries legacy that predates these rules — that's expected, and we say so openly (see "How the codebase actually looks today"). We're not chasing a perfect snapshot; we make it **better one iteration at a time.** The rule of thumb: leave every file you touch a little cleaner than you found it and converge it toward the architecture described here — and never replicate legacy just because it's there.
+This document describes a **target we move toward, not a finished state.** The codebase carries legacy that predates these rules (see "How the codebase actually looks today"). New files, new behavior and new public symbols must follow the target. Include a refactor in the same PR only as a separate preparatory commit when strictly required for the change or when fixing an active security or data-loss risk. If the task changes a forwarder directly, remove rather than extend it; note unrelated debt in one follow-up line in the PR. When moving code, update every importer in the same change and leave no compatibility shim (AGENTS.md rule #7).
 
 > **New here? Read in this order:** **Feature-Based Architecture** → **How the codebase actually looks today** (the honest snapshot) → **Entry points & code tour** (find your way around the code) → **The architecture we tend toward** (the rules you apply daily). The rest is reference.
 >
@@ -26,24 +26,26 @@ This approach gives features clear ownership, public boundaries and independent 
 
 The codebase has **two coexisting patterns**, which is expected mid-migration:
 
-**1. The dominant pattern — `ui → bloc → usecase → repository → datasource`** (calls flow down; data flows back up). Shared *data + domain* now live in the workspace members under `packages/` and `features/`: the legacy `lib/core/` and `lib/features/` homes are both deleted (their last files left `lib/` on 2026-11-23 and 2026-11-28), so `lib/` holds the shell only — 18 Dart files, ≈3.6k lines (17 at the top level of `lib/` plus `lib/localization/app_localizations_context.dart`, the `context.loc` extension), which compose members and hold no feature logic. The shape is unchanged: a datasource per external system, an abstract repository with its implementation, use cases, a bloc on top, `get_it` for wiring. It is simple, uniform, and well understood — **this is the pattern we consolidate on.**
+**1. The dominant pattern — `ui → bloc → usecase → repository → datasource`** (calls flow down; data flows back up). Shared *data + domain* now live in the workspace members under `packages/` and `features/`: the legacy `lib/core/` and `lib/features/` homes are both deleted (their last files left `lib/` on 2026-11-23 and 2026-11-28), so `lib/` holds the shell only — 18 Dart files, ≈3.6k lines (17 at the top level of `lib/` plus `lib/localization/app_localizations_context.dart`, the `context.loc` extension), which compose members and hold no feature logic. The shape is unchanged: a datasource per external system, concrete final repositories (or domain contracts when earned), use cases, a bloc on top, `get_it` for wiring. It is simple, uniform, and well understood — **this is the pattern we consolidate on.**
 
 **2. A minority drifted to a heavier hexagonal split (the remaining example is `broadcast_signed_tx` in the send feature).** Extra rings — `application/` (use-cases + ports), `adapters/`, `frameworks/`, `interface_adapters/` — plus per-layer error types and several model+mapper hops. More files, more vocabulary, no extra capability. **We converge these back** onto pattern 1 (see "Convergence" below); the other examples named by the 2026-08 snapshot (`labels`, `electrum_settings`, `fund_exchange`, `recipients`) no longer carry those extra rings.
 
 **Legacy feature facades** predate the workspace capability APIs; the ones under `lib/features/` left with that directory on 2026-11-28. Eight production `*_facade.dart` files remain inside members (2026-11-29 count: four in `features/ark`, two in `packages/notifications`, one each in `features/logs` and `features/recoverbull`), and `packages/swaps` still publishes its use cases through `package:swaps`. Direct cross-feature imports remain, held to a reviewed baseline by `test/architecture/foreground_sync_dependencies_test.dart`; no member imports the app shell.
 
-**Documentation-only PRs still produce the final `All checks` status.** The `CI` workflow ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) runs changed-file classification and the action-pin gate for every PR; docs-only changes skip the heavy application checks and integration job, then the final `All checks` job reports success. The repository ruleset is not yet updated to require this status, so it is not mandatory until an administrator activates that requirement.
-
 This split mapped almost 1:1 onto the melos target (see Monorepo Migration): `lib/core/<domain>` → `packages/<domain>` (shared data + domain, no UI), `lib/features/<feature>` → `features/<feature>` (presentation + ui). The migration was mostly a **relocation**, not a rewrite.
+
+**Documentation-only PRs still produce the final `All checks` status.** The `CI` workflow ([analyze_and_test.yml](.github/workflows/analyze_and_test.yml)) classifies changed files and aggregates the applicable checks for non-draft PRs. Ordinary documentation changes skip application preparation, application checks and integrations. Changes to `WORKSPACE.md` or `DEPENDENCIES.md` deliberately trigger application checks so CI validates the generated dependency inventories.
+
+The lightweight standalone **Documentation references** job runs on every non-draft CI run after classification, action-pin and readiness checks, including documentation-only PRs that skip application preparation and tests. It validates local links, headings and make goals with the pinned Dart SDK, without Flutter setup, code generation or Rust builds. Application runs also exercise the validator through [the architecture test](test/architecture/doc_references_test.dart); **Host checks** remains application-only.
 
 ## 🚪 Entry points & code tour
 
-New to the code? Start at these files — together they are the app's **composition root**. The shell composes modules; it does not implement them (see "The shell composes, modules construct" under Monorepo Migration):
+New to the code? Start at these files — together they are the app's **composition root**. The shell composes modules rather than implementing them; the remaining root presentation and translation converge toward this target (see "The shell composes, modules construct" under Monorepo Migration):
 
 - **`lib/main.dart`** — process entry, delegates to `startApp()` in `lib/bootstrap.dart`.
-- **`lib/bootstrap.dart`** — Flutter binding, startup wizard, application rendering and startup/global error handling. `package:wizard/wizard.dart` owns the pre-locator wizard flow and pending consent read.
+- **`lib/bootstrap.dart`** — Flutter binding, pre-init legacy rescue admission, startup wizard, application rendering and startup/global error handling. If rescue takes over, bootstrap does not run the wizard, initialize the app or schedule its background work. `WizardFeature.mount` owns the pre-locator wizard.
 - **`lib/init.dart`** — ordered service initialization. `Bull.init()` runs before the wallet app's `runApp()`: logging → error reporting (Sentry, consent-gated through the first-run wizard) → Flutter-Rust-Bridge / `bull_sdk` init → `AppLocator.setup()` → wizard flush. `bull_logger.initializeLogging()` owns log setup; `packages/bull_reporting/lib/src/report_logger_adapter.dart` connects its reporting contract to the app's consent-gated `Report`. Native-library initialization lives in `lib/native_libraries.dart`, Tor diagnostic collection in `features/network`, and background-task scheduling in `package:background_tasks/background_tasks.dart`. The foreground and background composition roots share these helpers without importing one another.
-- **`lib/app.dart`** — root widget, lifecycle handling and always-on top-level blocs (app-startup, wallet, settings, bitcoin-price, exchange).
+- **`lib/app.dart`** — root widget, lifecycle handling and app-wide state scopes (startup's `AppStartupBloc`, `SettingsCubit`, `BitcoinPriceBloc`, and the exchange session's `ExchangeBloc` and `SupportUnreadBloc`).
 - **`lib/locator.dart`** — dependency injection (`get_it`). `AppLocator.setup()` opens capabilities and mounts features; the residual shared registrations (Tor, the Exchange capability, Electrum defaults and ports, Labels and the Settings repositories) still live in `lib/core_locator.dart`.
 - **`lib/router.dart`** — navigation (`GoRouter`). `AppRouter.router` starts at `WalletRoute.walletHome`, wraps the app in a root `ShellRoute`, and assembles the route contributions of the mounted features.
 
@@ -83,7 +85,7 @@ Keeping the use-case *thin* (per the table above) is what prevents the "use-case
 
 - **Owns:** coordinating **multiple** repositories/ports, sequencing a multi-step workflow, and **mapping data-layer errors → the feature's `<Feature>Failure`** (when wrapping a shared core repo that still throws; a feature-local repo maps at the repo boundary).
 - **Never:** shaping data, re-checking an invariant the entity's constructor already guarantees, or touching a datasource.
-- **Smell:** a use-case that imports from `data/`; a use-case that re-validates what the entity already enforces.
+- **Default:** a use case imports its own member's concrete repository from `data/` when it needs one; this is not a layering violation. Re-validating what the entity already enforces, or importing a wire model or datasource, is.
 
 The entry method is **`execute(...)`** — the codebase convention (not `call`), one public method per use-case. Real example: `LoadSettingsUsecase.execute()`. A one-line use-case that merely forwards to a repository is **fine** — it is the uniform, testable seam where errors get mapped, not dead weight; that uniformity is worth more than saving a file.
 
@@ -91,7 +93,7 @@ The entry method is **`execute(...)`** — the codebase convention (not `call`),
 
 The repository is the single source of truth for one data type ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer)). Default to a **concrete `final class <Noun>Repository`** in `data/<noun>_repository.dart` — do not add a 1-to-1 `abstract interface class` + `*Impl` pair for a single internal implementation ("in case we swap it later" is obsolete).
 
-A use case may import its own member's concrete repository from `data/`, while `domain/` still **never** imports wire models, DTOs, datasources, or SDK/library types. Because `final class` cannot be implemented from `test/`, unit-test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam (in-memory Drift/SQLite does **not** justify an interface).
+A use case may import its own member's concrete repository from `data/`. Domain code can import shared domain libraries from `package:primitives/`, but not wire models, DTOs, datasources, or infrastructure/SDK library types (such as UI/Flutter, Drift/SQLite persistence, or FFI). Because `final class` cannot be implemented from `test/`, unit-test use cases over the **real repository** backed by an in-memory Drift/SQLite database, a faked datasource, or a typed function (`typedef`) seam (in-memory Drift/SQLite does **not** justify an interface).
 
 Introduce an `abstract interface class` only when it earns its keep (AGENTS.md rule #6):
 - **Cross-member dependency inversion (port)** to keep the workspace graph acyclic;
@@ -112,7 +114,7 @@ When an abstract contract is earned:
 
 ### Datasources: one external system each, private to the repository
 
-A `datasource` wraps exactly one external system (Drift, BDK, an Electrum socket, an HTTP API), is stateless, and is a **private member of its repository** — bloc and UI can never reach it directly ([data-layer](https://docs.flutter.dev/app-architecture/case-study/data-layer): *"the service is a private member, so that the UI layer can't bypass the repository"*).
+A `datasource` wraps exactly one external system (Drift, BDK, an Electrum socket, an HTTP API), owns its protocol and lifecycle, and is a **private member of its repository** — bloc and UI can never reach it directly. Sockets, transports and native runtimes may carry connection state; that is not application state or business policy.
 
 - **Owns:** that one system's calls, returning its **wire/persistence shape** — a `*Model`, a `Map`, or a library type. For example, `BoltzDatasource.swapUpdatesStream` emits `SwapModel` records, never domain `Swap` entities.
 - **Never:** combine two systems, decide policy, cache across calls, or map to a domain entity. One datasource never imports another.
@@ -165,14 +167,14 @@ Calls flow **down**; data flows **up**, transformed once per boundary: **wire mo
 
 ### Error handling
 
-Three words, three jobs, kept strictly apart: **`Exception`** = thrown, low-level, recoverable (data layer, caught at the boundary); **`Error`** = a `dart:core` programmer bug, never caught (crashes → Sentry); **`Failure`** = a modeled, recoverable **value** that lives in `domain/` and is the only error kind the UI ever sees. `Error` is **never** a domain type — name domain failures `<Feature>Failure`, never `<Feature>Error`.
+Three words, three jobs, kept strictly apart: **`Exception`** = thrown, low-level, recoverable (data layer, caught at the boundary); **`Error`** = a `dart:core` programmer bug, never caught for business recovery (peripheral crash capture or reporting can observe it); **`Failure`** = a modeled, recoverable **value** that lives in `domain/` and is the only error kind the UI ever sees. `Error` is **never** a domain type — name domain failures `<Feature>Failure`, never `<Feature>Error`.
 
 - **One sealed public `Failure` family per member.** In a feature, define it in `domain/<feature>_failure.dart` (`sealed class <Feature>Failure extends Failure`), **Flutter-free**. Extend the shared `Failure` base in `package:primitives/primitives.dart`; most features aren't deep enough to justify a family per layer. Legacy `BullException` is isolated in `package:primitives/legacy_exceptions.dart`. Map foreign errors at the boundary; never leak another layer's or feature's type.
 - **Translation lives in presentation, not on the failure.** Because the repository (data layer) constructs the failure, the failure type must stay Flutter-free — so `toTranslated(BuildContext)` is a **presentation-layer extension** (`presentation/<feature>_failure_l10n.dart`), the only place that imports `flutter` / `context.loc`. The `sealed` switch in the extension still makes a missing user message a compile error. **The end user never sees a dev string:** the catch-all variant returns a **generic** localized message (`context.loc.oopsSomethingWentWrong`), never the raw `logMessage` — that text is logged at the boundary and is for us only. (`unexpected: (message) => message` leaks dev detail; the anti-pattern to avoid.)
 - **`Result<T, F extends Failure>` at the boundary** for expected, recoverable failures (variants `Ok` / `Err`; `throw` only for `dart:core`-style programmer bugs). Dart exceptions are unchecked — callers aren't forced to handle them ([dart.dev](https://dart.dev/language/error-handling)) — so a `Result` makes failure explicit in the signature ([Flutter Result](https://docs.flutter.dev/app-architecture/design-patterns/result)). Generic over `F` so consumers never cast; annotate returning methods `@useResult`; helpers `fold` / `map` / `mapErr`.
-- **The flow, end to end.** The **repository** is the one `try/catch`: it catches the foreign `Exception`, logs the raw reason, maps it to the feature's `<Feature>Failure`, and returns `Result<T, F>`. *(When a feature wraps a shared **core** repo that still throws, this mapping moves up to the feature's **use-case** — the first layer the feature owns.)* The **use-case** forwards or composes `Result`s (no `try/catch`). The **bloc** consumes with an exhaustive `switch`, storing the typed `<Feature>Failure` in state — no cast, no `BuildContext`. The **UI** renders `failure.toTranslated(context)`. A domain `Failure` in the bloc is correct (presentation → domain), not a leak; the leak prevented is a *data* exception crossing the boundary.
+- **The flow, end to end.** The **repository** is the one `try/catch`: it catches the foreign `Exception`, logs sanitized type/status metadata (never a raw foreign exception message that could carry sensitive payloads; see [AGENTS.md, "Logging and error reporting"](AGENTS.md#logging-and-error-reporting)), maps it to the feature's `<Feature>Failure`, and returns `Result<T, F>`. *(When a feature wraps a shared **core** repo that still throws, this mapping moves up to the feature's **use-case** — the first layer the feature owns.)* The **use-case** forwards or composes `Result`s (no `try/catch`). The **bloc** consumes with an exhaustive `switch`, storing the typed `<Feature>Failure` in state — no cast, no `BuildContext`. The **UI** renders `failure.toTranslated(context)`. A domain `Failure` in the bloc is correct (presentation → domain), not a leak; the leak prevented is a *data* exception crossing the boundary.
 
-> **Migration (#1895).** Sanitizing user-facing errors to this standard is a **sanctioned, staged migration** (issue #1895), not opportunistic. Existing features still using `BullException`, `<Feature>Error` naming, `toTranslated` *on* the error, or `throw`-based propagation are **legacy-to-converge** — don't replicate them; bring a feature fully in line when you touch it, one feature per PR.
+> **Migration (#1895).** A full feature failure migration belongs in a dedicated PR. Don't copy legacy `BullException`, `<Feature>Error` naming, `toTranslated` *on* the error, or `throw`-based propagation into new behavior.
 
 ### The capability API: a member's public contract
 
@@ -184,9 +186,9 @@ A member owns its capability, domain types, and failure family. Consumers import
 
 The narrower capability surfaces of [`secrets`](packages/secrets/lib/secrets.dart) and [`sync`](packages/sync/lib/sync.dart) illustrate operation ownership: a `Secret` handle groups derivation and signing, and a `Wallet` handle observes wallet state. Their existing lifecycle entry points predate the `open` convention.
 
-### Convergence (the ≈6 hexagonal modules)
+### Convergence
 
-Map the heavier vocabulary back onto the consolidated one — opportunistically, never a big-bang, never in an unrelated PR:
+Map the heavier vocabulary back onto the consolidated one in scoped migrations, never in an unrelated PR:
 
 | Hexagonal (today) | Consolidated (target) |
 |---|---|
@@ -199,28 +201,28 @@ Map the heavier vocabulary back onto the consolidated one — opportunistically,
 What is deprecated is the hexagonal **folders** above, not the word "port". Keep the distinction by **what they represent**:
 
 - A **repository** owns a **data type**: it is the single source of truth for one entity, shaped around fetch / persist / cache and model↔entity mapping. *Litmus: "does it store and retrieve a domain entity?"* Name it `<Noun>Repository` (concrete `final class` in `data/` by default; add an `abstract interface class` in `domain/repositories/` only when earned per AGENTS.md rule #6).
-- A **non-repository port** abstracts a **capability** — an action or external service with no entity ownership and no source-of-truth role. *Litmus: "is it a verb/service rather than a data type I own?"* Examples in the codebase: `BlockchainPort.broadcastLiquidTransaction`, `ElectrumConnectivityPort.checkServersInUseAreOnline`, `SocketPort.connect`. Keep the `Port` suffix, declare it as an `abstract interface class` in `domain/` (or `domain/ports/` once ≥ 2 exist), and name it `<Capability>Port`.
+- A **non-repository port** abstracts a **capability** — an action or external service with no entity ownership and no source-of-truth role. *Litmus: "is it a verb/service rather than a data type I own?"* Examples in the codebase: `WalletConnectionPort`, `ElectrumTorSessionPort`, `SocketPort`. Keep the `Port` suffix, declare it as an `abstract interface class` in `domain/` or `domain/ports/`, and name it `<Capability>Port`.
 
 Reach for a `Port` only when no entity is being owned and an inversion boundary is needed — otherwise it is a repository.
 
 ## 🗂️ Layer glossary (our terms)
 
 - `domain/entities/` — entities and value objects; **rich** models that enforce their own invariants in the constructor/factory (an invalid instance can't exist), never anemic DB mirrors. Never carry serialization — that's the model's job.
-- `domain/ports/` — non-repository `abstract interface class <Capability>Port` contracts (directly in `domain/` when single, rule #14).
+- `domain/ports/` — non-repository `abstract interface class <Capability>Port` contracts; flat under `domain/` is also fine (rule #14).
 - `domain/repositories/` — optional `abstract interface class <Noun>Repository` contracts, only when earned (rule #6).
 - `domain/usecases/` — one per user intent; **thin orchestration** only. May import the member's own concrete repository from `data/`, never wire models, DTOs, or datasources.
 - `domain/<feature>_failure.dart` — the feature's sealed `Failure` family (Flutter-free); its `toTranslated(context)` lives in a `presentation/<feature>_failure_l10n.dart` extension, never on the failure itself.
-- `data/datasources/` — stateless wrappers around one external system each; private to their repository.
+- `data/datasources/` — wrappers around one external system and its protocol/lifecycle; private to their repository.
 - `data/<noun>_repository.dart` (or `<noun>_repository_impl.dart`) — concrete `final class` repository (default), or implementation of an earned `domain/repositories/` contract.
-- `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a file only once it earns one (rule #14), inline/extension when trivial.
+- `data/models/` — the wire/persistence model, one per entity, always separate from the domain entity (serialization only). `data/mappers/` — model ↔ entity; a named file for a nontrivial mapper (rule #14), inline/extension when trivial.
 - `presentation/` — bloc/cubit + state + event. The ViewModel: holds UI state, exposes intents, calls use-cases. Thin — no business decisions.
-- `views/` & `widgets/` — routed `*View` widgets and feature-local widgets (living directly in `lib/src/` when single, grouped in `views/` or `widgets/` once two or more exist per AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
+- `views/` & `widgets/` — routed `*View` widgets and feature-local widgets, either flat in `lib/src/` or in the member's canonical subfolders (AGENTS.md rule #14; no `ui/` wrapper folder); depend on the bloc only. Routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`.
 - `lib/<member>.dart` — the member's consumer entry library. Capability implementations live under `lib/src/` and can use an internal `public/` directory.
 - `watchers/` — optional event listeners that drive use-cases (never repositories directly).
 
 ## 🧩 Feature & package templates
 
-**Canonical feature (self-contained, owns its data):**
+**Canonical feature (self-contained, owns its data):** Keep small modules flat or follow the member's established folders. Never move a file only to satisfy a file count (AGENTS.md rule #14).
 
 ```
 features/<feature>/lib/
@@ -229,18 +231,18 @@ features/<feature>/lib/
   src/
     domain/
       entities/       # (+ value objects) — rich models
-      ports/          # earned cross-member / capability ports (in domain/ if single)
+      ports/          # earned cross-member / capability ports
       repositories/   # optional abstract contracts (only when earned, rule #6)
       usecases/       # one per intent, thin orchestration
       <feature>_failure.dart
     data/
       datasources/    # one external system each, private to the repo
       models/         # wire/persistence model, separate from the entity
-      mappers/        # model ↔ entity (a file only once it earns one)
+      mappers/        # model ↔ entity (a named file for a nontrivial mapper)
       <noun>_repository.dart   # concrete final class (or _impl.dart for an earned contract)
     presentation/     # bloc/cubit, state, events and failure translation
-    views/            # routed *View widgets (or <noun>_view.dart in src/ if single)
-    widgets/          # feature-local widgets (or <noun>_widget.dart in src/ if single)
+    views/            # routed *View widgets (or <noun>_view.dart in src/)
+    widgets/          # feature-local widgets (or <noun>_widget.dart in src/)
     <feature>_router.dart
     <feature>_feature.dart
 ```
@@ -272,7 +274,7 @@ For a new user-facing flow in `features/<feature>/`, working **outside-in is fin
 1. **Domain.** Rich entity + value objects (`domain/entities/`), the sealed `<feature>_failure.dart` (`<Feature>Failure extends Failure`, Flutter-free — translation comes later as a presentation extension), any earned `abstract interface class` port/repository (`domain/repositories/` or `domain/ports/`, per AGENTS.md rule #6), and one `<Verb><Noun>Usecase` per intent (entry method `execute(...)`).
 2. **Data.** Datasource(s) (`data/datasources/`, one external system each), wire model + mapper (`data/models/`, `data/mappers/`), and concrete `<noun>_repository.dart` (or `<noun>_repository_impl.dart` when implementing a domain contract). The repository returns entities only — never a model (see "boundary rule").
 3. **Presentation.** `<Feature>Bloc`/`Cubit` + sealed state/event, plus the `<feature>_failure_l10n.dart` extension exposing `toTranslated(BuildContext)` (`presentation/`). The bloc stores the `<Feature>Failure` in state; it calls use-cases only — never a repository or datasource.
-4. **Views, widgets & routing.** Keep feature files flat under `lib/src/` with no `ui/` wrapper folder: routers (`*_router.dart` / `*_routes.dart`) and flow shells sit directly in `lib/src/`; routed `*View` files live directly in `lib/src/` when single or in `views/` once two or more exist, and feature-local widgets live directly in `lib/src/` when single or in `widgets/` once two or more exist (AGENTS.md rule #14). A `*View` observes the bloc/cubit, handles navigation and supplies typed data, presentation states, callbacks and sealed or platform-specific widget slots to a shared `*Page` (see [Pages](packages/bull_ui/README.md#pages) and AGENTS.md "UI Kit"). Views localize feature-owned copy and labels for generic components; shared pages localize their own copy and format raw presentation values. Take colors from the theme.
+4. **Views, widgets & routing.** Put routers (`*_router.dart` / `*_routes.dart`) and flow shells in `lib/src/`, with routed `*View` files and feature widgets flat or in `views/` and `widgets/`. Do not add a `ui/` wrapper (AGENTS.md rule #14). A `*View` observes the bloc/cubit, handles navigation and supplies typed data, presentation states, callbacks and sealed or platform-specific widget slots to a shared `*Page` (see [Pages](packages/bull_ui/README.md#pages) and AGENTS.md "UI Kit"). Views localize feature-owned copy and labels for generic components; shared pages localize their own copy and format raw presentation values. Take colors from the theme.
 5. **Wire it in.** Call `<Feature>Feature.mount(...)` from the shell and add the returned routes in `lib/router.dart`. The mount owns construction and registration of feature internals.
 6. **Publish the consumer contract.** Export typed navigation, any reusable widgets and the owned domain types those APIs use through `lib/<feature>.dart`. Regenerate the dependency docs when declarations change; explain non-obvious dependencies in the consuming member's README.
 7. **Generate & test.** `make build-runner` (freezed/drift/json codegen); unit-test every use-case and entity-with-rules (`make unit-test`); add l10n keys and run `make translations`.
@@ -286,12 +288,13 @@ For a new user-facing flow in `features/<feature>/`, working **outside-in is fin
 | Ports & earned contracts | `abstract interface class` (forbids `extends`, forces `implements`); default single-impl classes to `final class` (rule #6) |
 | Exhaustive failure/state handling | `sealed class <Feature>Failure` / sealed states — a missing `switch` case is a compile error |
 | A returned `Result` must be handled | `@useResult` (`package:meta`) on repo methods — the analyzer warns if the result is discarded |
-| Published entry libraries | workspace package boundaries + the `implementation_imports` lint (a member's `src/` is unreachable from outside) |
-| Bloc never imports `data/` | an analyzer-plugin or `custom_lint` rule banning `data/` imports from `presentation/`, `views/` and `widgets/` |
+| Published entry libraries and internal declarations | `implementation_imports` and `invalid_use_of_internal_member` are errors across the workspace; [the options test](test/architecture/analysis_options_test.dart) verifies inheritance or equivalent settings and guards analyzer exclusions |
 | Lock a contract's capabilities | `@Deprecated.implement()` / `.instantiate()` / `.extend()` on a base class (Dart 3.10+) — analyzer warns on the forbidden capability |
-| Whole-project gate | `analysis_options.yaml` + `flutter analyze --fatal-infos` in CI and the pre-commit hook |
+| Whole-project gate | `analysis_options.yaml` + `make analyze` (`fvm flutter analyze --fatal-warnings --fatal-infos`) in CI and the pre-commit hook |
 
-The pairing that does the heavy lifting: **`abstract interface class` + `sealed` + `@useResult` + a layering lint + melos boundaries** — all available in the current toolchain (Flutter 3.41/3.44 bundle Dart 3.11/3.12), none requiring a specific point release. Two of these landed in **Dart 3.10** and are simply available to us now: the first-party **analyzer plugin system** — author a layering rule (e.g. ban `data/` imports from `presentation/`) that also ships IDE quick-fixes, the supported successor to third-party `custom_lint`; and fine-grained **`@Deprecated.*`** capability annotations to lock a contract (implementable but not extendable, etc.). Nothing in 3.41/3.44 itself is *required* — they introduce no new architecture-enforcement capability beyond what 3.10 already gave us.
+**Enforced by CI and repository tests:** `make workspace-cycles-check` checks declared cycles. [Package imports](test/package_import_boundary_test.dart) check published library paths. [Layer boundaries](test/architecture/layer_boundaries_test.dart) check source and dependency edges, including presentation-to-data and the `domain/` SDK denylist (`flutter`, `dart:ui`, `dart:ffi`, `drift`, `sqlite3`). [Feature pages](test/architecture/feature_pages_boundary_test.dart) check visual members; [foreground dependencies](test/architecture/foreground_sync_dependencies_test.dart) check feature edges against a reviewed baseline; [shell imports](test/architecture/shell_imports_test.dart) guard the shell. These are repository checks, not a first-party layering analyzer plugin.
+
+**Reviewed:** the tests do not prove that code has the correct owner, that repository signatures contain only domain types, or that all infrastructure libraries are excluded from domain. **Migration target:** existing exceptions in ratcheted allowlists are tolerated debt, not supported new edges; remove an allowlist entry when removing the violation instead of regenerating the baseline.
 
 ### Special Note on Core Module
 
@@ -393,7 +396,7 @@ The same mount owns the active limit-order card, details, creation and cancellat
 
 **Layout.** Every app code unit lives in a pub-workspace member:
 
-- **root = the app shell** — composition only: entry points, ordered bootstrap and lifecycle, app-level navigation, capability selection and calls to each module's published entry point. It ships no domain, data or UI of its own.
+- **root = the app shell** — entry points, ordered bootstrap and lifecycle, app-level navigation, capability selection and calls to each module's published entry point. Composition without domain, data or UI implementations is the target; the remaining root presentation converges toward it.
 - **`features/<dir>/`** — runtime Flutter package for a user-facing flow. It owns the domain, business state, navigation and mounted `*View`s. A feature may carry an `example/` mini-app; the shipped artifact is the shell embedding the feature.
 - **`features/<dir>/pages/`** — the optional `<owner>_pages` member for pure visual screens shared by the app and the dev viewers. Strip a leading `bull_` from the directory name (`bull_exchange` → `exchange_pages`). A `*View` supplies resolved state, callbacks and `Widget` slots for sealed or native content. It never hands the page a service, bloc, repository or navigation capability.
 - **`packages/`** — app-internal foundation and infrastructure consumed by features. Packages stay pure Dart by default (`primitives`, `bbx_api`, `bull_payjoin`, …), but may depend on Flutter when encapsulating an inherently Flutter/platform capability (`bull_tor`), when owning a sealed UI component (see "Sealed UI" below), or when implementing the shared **design-system package** (`bull_ui`, see "Design-system package" below). A Flutter dependency must serve the package's encapsulated capability; it is not permission to add feature presentation or screens.
@@ -422,7 +425,7 @@ Dependencies stay acyclic. The shell may consume runtime features, visual member
 
 **Dated security exception (2026-11): frozen-input broadcast guard.** The guard introduced on develop now lives in the send feature and protects imported and airgap Bitcoin broadcasts as well as wallet sends. The rule #7 exception for adding it to lib/core has ended. Its legacy exception-based contract (rule #11) remains until the shared broadcast API returns the feature's failure family; typed broadcast categories do not by themselves complete that migration. Payjoin broadcasts through its own adapter and is not covered.
 
-**The shell composes, modules construct.** Each stateful package opens and each feature mounts through one entry point. The member owns the construction of its internals: DI registrations, persistence mapping, native resources, error policy, disposal and the unwinding of a partial start. The shell never registers a module's private datasources or rebuilds its repository graph; it passes configuration, callbacks and lifecycle facts. Storage queries, mapping, grouping, wallet/signing/sync policy, recoverable error translation, presentation and strings belong to their owning module, never to a root file. A port does not imply a shell adapter: the implementation lives in the module that may depend on both sides (`bull_payjoin`'s `PayjoinTransactionPort` belongs in the transactions feature, which already consumes `bull_payjoin`; a package never imports the app). A root adapter is exceptional: it names the concrete cycle it breaks and its removal condition, and only forwards public capabilities. Payjoin setup and host bridges now belong to transactions and labels; recoverable lifecycle and storage identity belong to `bull_payjoin`; consent-gated reporting and its logger bridge belong to `bull_reporting`. Wizard startup, Tor diagnostic mapping, the app BLoC observer, foreground sync outcome translation and headless wallet assembly are published by their respective feature owners.
+**The shell composes, modules construct.** Each stateful package opens and each feature mounts through one entry point. The member owns the construction of its internals: DI registrations, persistence mapping, native resources, error policy, disposal and the unwinding of a partial start. The shell never registers a module's private datasources or rebuilds its repository graph; it passes configuration, callbacks and lifecycle facts. Storage queries, mapping, grouping and wallet/signing/sync policy belong to the owning module. That is also the target for remaining root presentation, strings and recoverable error translation. A port does not imply a shell adapter: the implementation lives in the module that may depend on both sides (`bull_payjoin`'s `PayjoinTransactionPort` belongs in the transactions feature, which already consumes `bull_payjoin`; a package never imports the app). A root adapter is exceptional: it names the concrete cycle it breaks and its removal condition, and only forwards public capabilities. Payjoin setup and host bridges now belong to transactions and labels; recoverable lifecycle and storage identity belong to `bull_payjoin`; consent-gated reporting and its logger bridge belong to `bull_reporting`. Wizard startup, Tor diagnostic mapping, the app BLoC observer, foreground sync outcome translation and headless wallet assembly are published by their respective feature owners.
 
 **Wallet reads for network status.** Network selects the default environment through the admitted Secrets inventory and reads the historical mainnet Bitcoin backup time from RecoverBull. The status use cases own unavailable and no-default outcomes.
 
@@ -455,10 +458,10 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **Tor package (`packages/bull_tor`).** Tor is a Bull Mobile-specific Flutter infrastructure package. The Bull-prefixed package name lets it coexist with the Foundation `tor` dependency while consumers migrate in independently testable slices, and keeps its ownership explicit after that dependency is removed. The feature-facing `tor.dart` library publishes validated routes, sealed connection states, typed failures, and the operations consumers need. The narrower shell-facing `tor_adapter.dart` publishes composition, lifecycle, logging, and test seams. Internally the package owns Onion/Arti initialization, state/cache paths, mobile dormancy, the embedded SOCKS listener adapter, and provider-agnostic verification of a user-managed local SOCKS5 proxy.
 
-**Why it matters for architecture.** Package boundaries turn the existing rules into *enforced* ones rather than conventions:
+**Why it matters for architecture.** Workspace boundaries make declared dependencies explicit; analyzer and repository tests enforce the restrictions described above:
 
-- The **Dependency Rule** and **acyclic feature graph** become compile errors when violated — a `packages/` infrastructure package physically cannot import a `features/` module, and a feature cannot reach into another feature's internals (only its published API is importable).
-- **Core-as-infrastructure-only** (AGENTS.md rule #7) is enforced by construction: `packages/` members declare no dependency on `features/`.
+- The **Dependency Rule** and **acyclic feature graph** are enforced by CI checks, not implied by folder names. Production `packages/` members may not import or declare dependencies on `features/`.
+- **Core-as-infrastructure-only** (AGENTS.md rule #7) keeps `lib/core` retired and shared infrastructure in its owning member.
 - The **capability API** rule (AGENTS.md rule #1) keeps cross-member imports on published entry libraries. The analyzer rejects imports from another member’s `src/`.
 
 **Encapsulation is enforced, not conventional.** Each member exposes its consumer API in `lib/<member>.dart` (`export 'src/…' show …`). Consumers use the exported names through that entry library. Importing another package's `src/` trips the `implementation_imports` lint, which CI (`flutter analyze --fatal-infos`) and the pre-commit hook turn into a failure — and CI forbids bypassing it with `// ignore`. The most sensitive internals stay library-private (`_`) so they are not in any importable library at all.
@@ -513,7 +516,7 @@ No code is left in `lib/` besides the shell. Do not move unrelated code between 
 
 ## 🤖 Rules for AI
 
-See [AGENTS.md](AGENTS.md) — architecture enforcement, theme-only colors, refuse-and-suggest on rule breaks, offering a scoped refactor when you touch non-compliant code (separate commit, dev decides), and unit-test requirements for use cases and entities are documented there alongside the rest of the agent contract.
+See [AGENTS.md](AGENTS.md) — architecture enforcement, theme-only colors, refuse-and-suggest on rule breaks, atomicity and follow-ups for pre-existing debt, and unit-test requirements for use cases and entities are documented there alongside the rest of the agent contract.
 
 ### Signer boundary
 

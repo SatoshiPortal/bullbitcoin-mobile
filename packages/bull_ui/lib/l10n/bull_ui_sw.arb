@@ -21,7 +21,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Pochi hii kwa sasa inatumia mtandao tofauti wa Bitcoin. Badilisha kati ya Mainnet na Testnet, kisha ujaribu tena.",
   "buyAccelerateTitle": "Harakisha",
   "buyAccelerateMessage": "Malipo yako yanasubiri kundi lijalo la bure. Lipa ada ya mtandao ili yatumwe sasa.",
-  "exchangeAccountTitle": "Akaunti ya exchange",
   "exchangeDefaultWalletNotSet": "Haijawekwa",
   "exchangeDefaultWalletAdd": "Ongeza",
   "importWalletRecoveryPhrase": "Kifungu cha urejeshaji",

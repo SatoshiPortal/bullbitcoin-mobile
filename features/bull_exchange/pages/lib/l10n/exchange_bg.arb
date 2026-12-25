@@ -984,10 +984,8 @@
   "exchangeSupportChatLoadOlder": "Зареждане на по-стари съобщения",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Функции на борсата",
-  "exchangeAccessSettingsOnHint": "Ако изключиш тази опция, ще излезеш от акаунта си",
   "exchangeAccessSignIn": "Вход или създаване на акаунт",
   "exchangeAccessDisableTitle": "Да изключиш ли борсата?",
-  "exchangeAccessDisableBody": "Ще излезеш от акаунта си. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени.",
   "exchangeAccessDisableConfirm": "Изключи",
   "exchangeTradingRetry": "Опитай отново",
   "exchangeAccessUnreadable": "Достъпът до борсата не можа да бъде прочетен. Опитайте отново или го нулирайте.",
@@ -1180,9 +1178,11 @@
   "exchangeLogOutBody": "Ще излезеш от борсата на това устройство. Съществуващите поръчки, AutoBuy и периодичните покупки няма да бъдат отменени.",
   "buyAccelerateMessage": "Плащането ти чака следващата безплатна партида. Плати мрежовата такса, за да го изпратиш сега.",
   "buyAccelerateTitle": "Ускоряване",
-  "exchangeAccountTitle": "Профил в борсата",
   "exchangeDefaultWalletAdd": "Добави",
   "exchangeDefaultWalletNotSet": "Не е зададен",
   "exchangeKycRetry": "Повтори",
-  "exchangeLandingCreateAccount": "Създай акаунт"
+  "exchangeLandingCreateAccount": "Създай акаунт",
+  "exchangeShowOnWalletHome": "Показвай борсата на началния екран на портфейла",
+  "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство.",
+  "exchangeDashboardAccountTooltip": "Профил в борсата"
 }

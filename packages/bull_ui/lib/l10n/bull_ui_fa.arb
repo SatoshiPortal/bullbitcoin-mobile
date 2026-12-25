@@ -62,7 +62,6 @@
   "importWatchOnlyErrorNetworkMismatch": "این کیف پول در حال استفاده از شبکه بیت‌کوین دیگری است. بین Mainnet و Testnet جابه‌جا شوید و دوباره تلاش کنید.",
   "buyAccelerateTitle": "تسریع",
   "buyAccelerateMessage": "پرداخت شما منتظر دسته رایگان بعدی است. کارمزد شبکه را بپردازید تا همین حالا ارسال شود.",
-  "exchangeAccountTitle": "حساب صرافی",
   "exchangeDefaultWalletNotSet": "تنظیم نشده",
   "exchangeDefaultWalletAdd": "افزودن",
   "importWalletRecoveryPhrase": "عبارت بازیابی",

@@ -181,6 +181,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
         locale: Locale(locale),
       );

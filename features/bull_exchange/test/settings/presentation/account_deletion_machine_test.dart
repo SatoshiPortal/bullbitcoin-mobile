@@ -3,6 +3,11 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _failure = ExchangeAccountDeletionRequestFailure('test');
+const _session = ExchangeSession(
+  environment: ExchangeEnvironment.mainnet,
+  epoch: 1,
+  sessionId: 'fixture',
+);
 
 void main() {
   final states = <String, AccountDeletionState>{
@@ -12,7 +17,7 @@ void main() {
     'Failed': const AccountDeletionFailed(_failure),
   };
   final events = <String, AccountDeletionEvent>{
-    'Confirmed': const AccountDeletionConfirmed(),
+    'Confirmed': const AccountDeletionConfirmed(_session),
     'Sent': const AccountDeletionSent(),
     'Stale': const AccountDeletionStale(),
     'NotSent': const AccountDeletionNotSent(_failure),
@@ -84,11 +89,11 @@ void main() {
   test('a double confirm sends one request', () {
     var state = transitionAccountDeletion(
       const AccountDeletionIdle(),
-      const AccountDeletionConfirmed(),
+      const AccountDeletionConfirmed(_session),
     );
     final afterSecond = transitionAccountDeletion(
       state,
-      const AccountDeletionConfirmed(),
+      const AccountDeletionConfirmed(_session),
     );
     expect(identical(afterSecond, state), isTrue);
     state = transitionAccountDeletion(state, const AccountDeletionSent());

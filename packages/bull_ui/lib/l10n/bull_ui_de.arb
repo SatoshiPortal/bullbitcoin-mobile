@@ -38,7 +38,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Diese Wallet verwendet derzeit ein anderes Bitcoin-Netzwerk. Wechsle zwischen Mainnet und Testnet und versuche es erneut.",
   "buyAccelerateTitle": "Beschleunigen",
   "buyAccelerateMessage": "Deine Auszahlung wartet auf den nächsten kostenlosen Batch. Zahle die Netzwerkgebühr, um sie jetzt zu senden.",
-  "exchangeAccountTitle": "Börsenkonto",
   "exchangeDefaultWalletNotSet": "Nicht festgelegt",
   "exchangeDefaultWalletAdd": "Hinzufügen",
   "importWalletRecoveryPhrase": "Wiederherstellungsphrase",

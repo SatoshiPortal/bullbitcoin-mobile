@@ -28,6 +28,13 @@ class ExchangeAccessSettingsBloc
     ExchangeAccessSettingsEvent event,
     Emitter<ExchangeAccessSettingsState> emit,
   ) {
+    // The capability can change before its stream event reaches this bloc.
+    // Fence confirmations at execution, not against the last rendered state.
+    if (event
+        case AccessSettingsSignOutRequested(:final expected) ||
+            AccessSettingsDisableRequested(:final expected)) {
+      if (!sameAccess(expected, _watch.current)) return;
+    }
     final previous = state;
     final next = transitionAccessSettings(previous, event);
     if (next == previous) return;
@@ -40,7 +47,8 @@ class ExchangeAccessSettingsBloc
   Future<void> _run(ExchangeAccessAttempt attempt) async {
     final result = await switch (attempt) {
       ExchangeAccessAttempt.enable => _set.execute(true),
-      ExchangeAccessAttempt.signOut => _set.execute(false),
+      ExchangeAccessAttempt.signOut => _set.signOut(),
+      ExchangeAccessAttempt.disable => _set.execute(false),
       ExchangeAccessAttempt.retry => _set.retry(),
     };
     if (isClosed) return;

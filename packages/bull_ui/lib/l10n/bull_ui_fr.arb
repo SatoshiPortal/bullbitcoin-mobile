@@ -108,7 +108,6 @@
   "importWatchOnlyErrorNetworkMismatch": "La clé ne correspond pas au réseau Bitcoin sélectionné.",
   "buyAccelerateTitle": "Accélérer",
   "buyAccelerateMessage": "Ton paiement attend le prochain lot gratuit. Paie les frais de réseau pour l'envoyer maintenant.",
-  "exchangeAccountTitle": "Compte de l'exchange",
   "exchangeDefaultWalletNotSet": "Non défini",
   "exchangeDefaultWalletAdd": "Ajouter",
   "importWalletRecoveryPhrase": "Phrase de récupération",

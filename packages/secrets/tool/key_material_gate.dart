@@ -8,8 +8,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../tools/workspace_pubspec.dart';
-
 /// A resolved-symbol boundary, not a whole-program secret-flow analysis.
 ///
 /// Imports, re-exports, aliases and tear-offs resolve to the declaration being
@@ -133,19 +131,62 @@ Future<ResolvedUnitResult?> _resolveUnit(
   return resolved is ResolvedUnitResult ? resolved : null;
 }
 
+// The root manifest uses a top-level block list of relative paths. Recognize
+// that format without depending on the app's dependencies; reject a different
+// workspace syntax rather than silently missing production sources.
+Iterable<String> _workspacePaths(File pubspec) sync* {
+  if (!pubspec.existsSync()) return;
+  final header = RegExp(r'''^(?:workspace|'workspace'|"workspace")[ \t]*:''');
+  final melosRoot = RegExp(
+    r'''^(?:useRootAsPackage|'useRootAsPackage'|"useRootAsPackage")[ \t]*:''',
+  );
+  final topLevelKey = RegExp(r'^(?!-\s)\S[^:]*:');
+  final entry = RegExp(
+    r'''^\s*-\s+(?:"([\w./-]+)"|'([\w./-]+)'|([\w./-]+))$''',
+  );
+  var inWorkspace = false;
+  var expectsWorkspace = false;
+  var hasMember = false;
+  for (final source in pubspec.readAsLinesSync()) {
+    final line = source.replaceFirst(RegExp(r'(?:^|\s)#.*$'), '').trimRight();
+    if (line.isEmpty) continue;
+    final key = line.trimLeft();
+    expectsWorkspace |= header.hasMatch(key) || melosRoot.hasMatch(key);
+    if (inWorkspace && topLevelKey.hasMatch(line)) inWorkspace = false;
+    if (!inWorkspace) {
+      final match = header.firstMatch(line);
+      if (match == null) continue;
+      if (line.substring(match.end).trim().isNotEmpty) {
+        throw FormatException('Expected a block list for workspace', source);
+      }
+      inWorkspace = true;
+    } else {
+      final match = entry.firstMatch(line);
+      final member = match?.group(1) ?? match?.group(2) ?? match?.group(3);
+      if (member == null) {
+        throw FormatException('Expected a workspace member path', source);
+      }
+      hasMember = true;
+      yield member;
+    }
+  }
+  if (expectsWorkspace && !hasMember) {
+    throw FormatException(
+      'Expected a nonempty top-level workspace list',
+      pubspec.path,
+    );
+  }
+}
+
 List<String> productionDartFiles(String root) {
   final roots = <Directory>[Directory('$root/lib')];
-  final pubspec = File('$root/pubspec.yaml');
-  if (pubspec.existsSync()) {
-    final workspace = readWorkspacePubspec(root)['workspace'];
-    if (workspace is List) {
-      for (final member in workspace.whereType<String>()) {
-        final directory = p.normalize(p.join(root, member));
-        if (p.isWithin(root, directory) &&
-            directory != p.join(root, 'packages', 'secrets')) {
-          roots.add(Directory(p.join(directory, 'lib')));
-        }
-      }
+  for (final member in _workspacePaths(File('$root/pubspec.yaml'))) {
+    final directory = p.normalize(p.join(root, member));
+    if (!p.isWithin(root, directory)) {
+      throw FormatException('Workspace member escapes repository root', member);
+    }
+    if (directory != p.join(root, 'packages', 'secrets')) {
+      roots.add(Directory(p.join(directory, 'lib')));
     }
   }
   for (final group in ['packages', 'features']) {
@@ -181,8 +222,8 @@ List<String> productionDartFiles(String root) {
               !_isGeneratedBridge(root, file) &&
               !RegExp(r'\.(g|freezed|gr|config|mocks|steps|drift)\.dart$')
                   .hasMatch(file.path) &&
-              !file.path
-                  .split(Platform.pathSeparator)
+              !p
+                  .split(p.relative(file.path, from: root))
                   .any(
                     (part) => ['generated', 'vendor', 'build'].contains(part),
                   ))

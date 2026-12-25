@@ -39,7 +39,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Этот кошелёк сейчас использует другую сеть Bitcoin. Переключитесь между Mainnet и Testnet и повторите попытку.",
   "buyAccelerateTitle": "Ускорить",
   "buyAccelerateMessage": "Твоя выплата ждёт следующего бесплатного пакета. Оплати сетевую комиссию, чтобы отправить её сейчас.",
-  "exchangeAccountTitle": "Аккаунт на бирже",
   "exchangeDefaultWalletNotSet": "Не задан",
   "exchangeDefaultWalletAdd": "Добавить",
   "importWalletRecoveryPhrase": "Фраза восстановления",

@@ -62,7 +62,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Yeh wallet abhi kisi doosre Bitcoin network ka istemal kar raha hai. Mainnet aur Testnet ke beech badlein, phir dobara koshish karein.",
   "buyAccelerateTitle": "Tez karein",
   "buyAccelerateMessage": "Aapka payout agle free batch ka intezaar kar raha hai. Ise abhi bhejne ke liye network fee dein.",
-  "exchangeAccountTitle": "Exchange account",
   "exchangeDefaultWalletNotSet": "Set nahin",
   "exchangeDefaultWalletAdd": "Jodein",
   "importWalletRecoveryPhrase": "Wallet wapas paane ke shabd",

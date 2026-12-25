@@ -51,7 +51,7 @@
   "@transactionDetailLabelCompletedAt": {
     "description": "Label for completion time"
   },
-  "transactionDetailLabelTransferStatus": "გადარიცხვის სტატუსი",
+  "transactionDetailLabelTransferStatus": "სვაპის სტატუსი",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -216,7 +216,7 @@
   "transactionDetailLabelOrderStatus": "შეკვეთის სტატუსი",
   "transactionDetailLabelPayoutStatus": "გატანის სტატუსი",
   "transactionDetailLabelCreatedAt": "შექმნის დრო",
-  "transactionDetailLabelTransferId": "გადარიცხვის ID",
+  "transactionDetailLabelTransferId": "სვაპის ID",
   "transactionDetailLabelSwapId": "სვაპის ID",
   "transactionDetailLabelRefunded": "დაბრუნებულია",
   "transactionDetailLabelLiquidTxId": "Liquid ტრანზაქციის ID",

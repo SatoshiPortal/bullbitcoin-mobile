@@ -1086,10 +1086,8 @@
   "exchangeSupportChatLoadOlder": "تحميل الرسائل السابقة",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "ميزات منصة التداول",
-  "exchangeAccessSettingsOnHint": "يؤدي إيقاف هذا الخيار إلى تسجيل خروجك",
   "exchangeAccessSignIn": "سجّل الدخول أو أنشئ حسابًا",
   "exchangeAccessDisableTitle": "هل تريد إيقاف التداول؟",
-  "exchangeAccessDisableBody": "سيتم تسجيل خروجك. لن تُلغى الطلبات الحالية ولا AutoBuy ولا عمليات الشراء المتكررة.",
   "exchangeAccessDisableConfirm": "إيقاف",
   "exchangeTradingRetry": "إعادة المحاولة",
   "exchangeAccessUnreadable": "تعذّرت قراءة إعدادات الوصول إلى المنصة. أعد المحاولة أو أعد ضبطها.",
@@ -1282,9 +1280,11 @@
   "exchangeLogOutBody": "سيتم تسجيل خروجك من المنصة على هذا الجهاز. لن تُلغى الطلبات الحالية ولا AutoBuy ولا عمليات الشراء المتكررة.",
   "buyAccelerateMessage": "دفعتك تنتظر الدفعة المجانية التالية. ادفع رسوم الشبكة لإرسالها الآن.",
   "buyAccelerateTitle": "تسريع",
-  "exchangeAccountTitle": "حساب المنصة",
   "exchangeDefaultWalletAdd": "إضافة",
   "exchangeDefaultWalletNotSet": "غير محدد",
   "exchangeKycRetry": "Retry",
-  "exchangeLandingCreateAccount": "إنشاء حساب"
+  "exchangeLandingCreateAccount": "إنشاء حساب",
+  "exchangeShowOnWalletHome": "إظهار التداول في الصفحة الرئيسية للمحفظة",
+  "exchangeAccessResetBody": "تؤدي إعادة التعيين إلى إيقاف التداول ومسح تسجيل الدخول على هذا الجهاز.",
+  "exchangeDashboardAccountTooltip": "حساب المنصة"
 }

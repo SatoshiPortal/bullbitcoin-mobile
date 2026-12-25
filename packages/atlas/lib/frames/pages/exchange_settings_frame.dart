@@ -12,7 +12,9 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeLocalizations,
         ExchangeSettingsEntry,
         ExchangeSettingsPage,
-        ExchangeSettingsSection;
+        ExchangeSettingsProfile,
+        ExchangeSettingsSection,
+        ExchangeVerificationLevel;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +35,10 @@ class ExchangeSettingsFrame extends StatelessWidget {
       final variant = AtlasFixtureVariants.of(
         context,
         entry.id,
-        fallback: ready || entry.id == 'exchange-settings'
+        fallback:
+            ready ||
+                entry.id == 'exchange-settings' ||
+                entry.id == 'exchange-account'
             ? 'signed-in'
             : 'signed-out',
       );
@@ -52,6 +57,8 @@ class ExchangeSettingsFrame extends StatelessWidget {
           };
           void update(_Preview next) => setPreview((variant, next));
           return ExchangeSettingsPage(
+            showSwitch: preview != _Preview.signedIn,
+            showSwitchHint: !websiteOnly,
             enabled:
                 preview == _Preview.signedIn || preview == _Preview.signedOut,
             onChanged:
@@ -59,20 +66,16 @@ class ExchangeSettingsFrame extends StatelessWidget {
                     preview == _Preview.incomplete ||
                     (websiteOnly && preview == _Preview.disabled)
                 ? null
-                : (enabled) async {
-                    if (enabled) {
-                      update(_Preview.signedOut);
-                      return;
-                    }
-                    final confirmed = await ExchangeDisableSheet.showTurnOff(
-                      context,
-                    );
-                    if (context.mounted && confirmed == true) {
-                      update(_Preview.disabled);
-                    }
-                  },
-            onBack: () =>
-                AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
+                : (enabled) =>
+                      update(enabled ? _Preview.signedOut : _Preview.disabled),
+            onBack: () {
+              if (entry.id == 'exchange-account' &&
+                  preview != _Preview.signedIn) {
+                context.go(AtlasLink.locationOf('settings-hub'));
+              } else {
+                AtlasLink.back(context, fallbackEntryId: 'settings-hub');
+              }
+            },
             notices: [
               if (preview == _Preview.incomplete)
                 (
@@ -92,7 +95,7 @@ class ExchangeSettingsFrame extends StatelessWidget {
                   secondary: (
                     label: loc.exchangeAccessReset,
                     onPressed: () async {
-                      final confirmed = await ExchangeDisableSheet.showTurnOff(
+                      final confirmed = await ExchangeDisableSheet.showReset(
                         context,
                       );
                       if (context.mounted && confirmed == true) {
@@ -117,6 +120,28 @@ class ExchangeSettingsFrame extends StatelessWidget {
                       'exchange-auth',
                       queryParameters: const {'from': 'settings'},
                     ),
+                  )
+                : null,
+            logOut: preview == _Preview.signedIn
+                ? (
+                    label: loc.exchangeLogOut,
+                    onPressed: () async {
+                      final confirmed = await ExchangeDisableSheet.showLogOut(
+                        context,
+                      );
+                      if (context.mounted && confirmed == true) {
+                        update(_Preview.signedOut);
+                      }
+                    },
+                  )
+                : null,
+            profile: preview == _Preview.signedIn && !websiteOnly
+                ? ExchangeSettingsProfile(
+                    name: 'Maya Finch',
+                    userNumber: '70421836',
+                    verification: ExchangeVerificationLevel.identityVerified,
+                    onTap: () =>
+                        AtlasLink.open(context, 'exchange-account-info'),
                   )
                 : null,
             sections: preview == _Preview.signedIn && !websiteOnly
@@ -153,11 +178,6 @@ List<ExchangeSettingsSection> _sections(BuildContext context) {
       key: null,
       title: loc.exchangeSettingsAccountGroup,
       entries: [
-        row(
-          loc.exchangeAccountInfoTitle,
-          Icons.account_circle_outlined,
-          'exchange-account-info',
-        ),
         row(
           loc.exchangeSettingsSecuritySettingsTitle,
           Icons.security,
@@ -205,7 +225,6 @@ List<ExchangeSettingsSection> _sections(BuildContext context) {
           loc.settingsAppSettingsTitle,
           Icons.settings_outlined,
           'exchange-app-settings',
-          subtitle: loc.exchangeSettingsPreferencesSubtitle,
         ),
         row(
           loc.exchangeFileUploadTitle,

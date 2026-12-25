@@ -3,14 +3,11 @@ import 'dart:async';
 import '../domain/exchange_access.dart';
 import '../domain/exchange_availability.dart';
 
-/// Whether the platform and the network let the user reach the exchange, or,
-/// with [onlyWhileOff], whether it is switched off there and could be
-/// activated.
-Stream<bool> observeExchangeActivationOffer({
+/// Whether enabled access can appear as a shortcut on Wallet Home.
+Stream<bool> observeExchangeWalletShortcut({
   required ExchangePlatform platform,
   required bool Function() currentSuperuser,
   required Stream<bool> superuserChanges,
-  required bool onlyWhileOff,
   required ExchangeAccess Function() currentAccess,
   required Stream<ExchangeAccess> Function() watchAccess,
   required Future<bool> Function() networkUnavailable,
@@ -28,13 +25,10 @@ Stream<bool> observeExchangeActivationOffer({
   void publish() {
     final network = networkAllowed;
     if (network == null) return;
-    final offered =
-        network &&
-        allowed &&
-        (!onlyWhileOff || access is ExchangeAccessDisabled);
-    if (active && !controller.isClosed && offered != lastValue) {
-      lastValue = offered;
-      controller.add(offered);
+    final visible = network && allowed && access.isEnabled;
+    if (active && !controller.isClosed && visible != lastValue) {
+      lastValue = visible;
+      controller.add(visible);
     }
   }
 

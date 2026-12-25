@@ -713,10 +713,8 @@
   "exchangeSupportChatLoadOlder": "Carregar mensagens anteriores",
   "exchangeAccessSettingsTitle": "BULL Exchange",
   "exchangeAccessSettingsLabel": "Funcionalidades da exchange",
-  "exchangeAccessSettingsOnHint": "Se desativares esta opção, a tua sessão será terminada",
   "exchangeAccessSignIn": "Iniciar sessão ou criar conta",
   "exchangeAccessDisableTitle": "Desativar a Exchange?",
-  "exchangeAccessDisableBody": "A tua sessão será terminada. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados.",
   "exchangeAccessDisableConfirm": "Desativar",
   "exchangeTradingRetry": "Tentar novamente",
   "exchangeAccessUnreadable": "Não foi possível ler o acesso à exchange. Tente novamente ou reponha-o.",
@@ -909,9 +907,11 @@
   "exchangeLogOutBody": "A tua sessão na exchange será terminada neste dispositivo. As ordens existentes, o AutoBuy e as compras recorrentes não são cancelados.",
   "buyAccelerateMessage": "O teu pagamento aguarda o próximo lote gratuito. Paga a taxa de rede para o enviar já.",
   "buyAccelerateTitle": "Acelerar",
-  "exchangeAccountTitle": "Conta da exchange",
   "exchangeDefaultWalletAdd": "Adicionar",
   "exchangeDefaultWalletNotSet": "Não definido",
   "exchangeKycRetry": "Repito",
-  "exchangeLandingCreateAccount": "Criar conta"
+  "exchangeLandingCreateAccount": "Criar conta",
+  "exchangeShowOnWalletHome": "Mostrar a exchange no ecrã inicial da carteira",
+  "exchangeAccessResetBody": "A reposição desativa a exchange e apaga os dados de início de sessão neste dispositivo.",
+  "exchangeDashboardAccountTooltip": "Conta da exchange"
 }

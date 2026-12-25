@@ -23,6 +23,10 @@ void main() {
       ).load(en);
       expect(apple.coreSwapsChainPending, 'Transfer is not yet initialized.');
       expect(normal.coreSwapsChainPending, 'Swap is not yet initialized.');
+      expect(apple.transactionDetailLabelTransferId, 'Transfer ID');
+      expect(normal.transactionDetailLabelTransferId, 'Swap ID');
+      expect(apple.transactionDetailLabelTransferStatus, 'Transfer status');
+      expect(normal.transactionDetailLabelTransferStatus, 'Swap status');
       expect(apple.transactionDetailLabelTransferFee, 'Transfer Fee');
       expect(normal.transactionDetailLabelTransferFee, 'Swap fee');
     },

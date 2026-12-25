@@ -114,9 +114,8 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
   Future<void> _pendingWrite = Future.value();
   int _generation = 0;
 
-  /// Each surface offers only its own actions. On Wallet Home, Pay needs a
-  /// usable exchange and the exchange entry also shows while the exchange is
-  /// off but could be activated; the Exchange home is the usable exchange.
+  /// Wallet Home gates Pay on trading readiness and Exchange on entry
+  /// availability. Neither signal controls the other action.
   static Set<Shortcut> _available(
     ShortcutsSurface surface, {
     required bool visible,
@@ -127,7 +126,7 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
         ShortcutsSurface.exchange => true,
         ShortcutsSurface.wallet => switch (action) {
           Shortcut.pay => visible,
-          Shortcut.exchange => visible || entry,
+          Shortcut.exchange => entry,
           _ => true,
         },
       },

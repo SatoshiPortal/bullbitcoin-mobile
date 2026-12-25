@@ -108,7 +108,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Este monedero está usando una red de Bitcoin diferente. Cambia entre Mainnet y Testnet e inténtalo de nuevo.",
   "buyAccelerateTitle": "Acelerar",
   "buyAccelerateMessage": "Tu pago espera al siguiente lote gratuito. Paga la comisión de red para enviarlo ahora.",
-  "exchangeAccountTitle": "Cuenta del exchange",
   "exchangeDefaultWalletNotSet": "Sin configurar",
   "exchangeDefaultWalletAdd": "Añadir",
   "importWalletRecoveryPhrase": "Frase de recuperación",

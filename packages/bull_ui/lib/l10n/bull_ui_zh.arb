@@ -34,7 +34,6 @@
   "importWatchOnlyErrorNetworkMismatch": "此钱包当前正在使用其他 Bitcoin 网络。请在 Mainnet 和 Testnet 之间切换，然后重试。",
   "buyAccelerateTitle": "加速",
   "buyAccelerateMessage": "你的付款正在等待下一个免费批次。支付网络费即可立即发送。",
-  "exchangeAccountTitle": "交易所账户",
   "exchangeDefaultWalletNotSet": "未设置",
   "exchangeDefaultWalletAdd": "添加",
   "importWalletRecoveryPhrase": "助记词",

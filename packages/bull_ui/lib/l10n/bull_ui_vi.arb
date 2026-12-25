@@ -21,7 +21,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Ví này hiện đang sử dụng một mạng Bitcoin khác. Hãy chuyển đổi giữa Mainnet và Testnet rồi thử lại.",
   "buyAccelerateTitle": "Tăng tốc",
   "buyAccelerateMessage": "Khoản thanh toán của bạn đang chờ đợt miễn phí tiếp theo. Trả phí mạng để gửi ngay.",
-  "exchangeAccountTitle": "Tài khoản sàn",
   "exchangeDefaultWalletNotSet": "Chưa đặt",
   "exchangeDefaultWalletAdd": "Thêm",
   "importWalletRecoveryPhrase": "Cụm từ khôi phục",

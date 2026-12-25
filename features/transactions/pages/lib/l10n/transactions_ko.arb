@@ -50,7 +50,7 @@
   "@transactionFilterBuy": {
     "description": "Filter option to show only buy orders"
   },
-  "transactionDetailLabelTransferStatus": "이체 상태",
+  "transactionDetailLabelTransferStatus": "스왑 상태",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -86,7 +86,7 @@
   "@transactionSwapDescLnReceiveExpired": {
     "description": "Description for expired Lightning receive swap"
   },
-  "transactionDetailLabelTransferId": "이체 ID",
+  "transactionDetailLabelTransferId": "스왑 ID",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

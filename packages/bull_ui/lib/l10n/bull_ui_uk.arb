@@ -35,7 +35,6 @@
   "importWatchOnlyErrorNetworkMismatch": "Цей гаманець зараз використовує іншу мережу Bitcoin. Перемкніться між Mainnet і Testnet та повторіть спробу.",
   "buyAccelerateTitle": "Пришвидшити",
   "buyAccelerateMessage": "Твоя виплата чекає на наступний безкоштовний пакет. Сплати мережеву комісію, щоб надіслати її зараз.",
-  "exchangeAccountTitle": "Акаунт на біржі",
   "exchangeDefaultWalletNotSet": "Не задано",
   "exchangeDefaultWalletAdd": "Додати",
   "importWalletRecoveryPhrase": "Фраза відновлення",

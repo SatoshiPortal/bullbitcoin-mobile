@@ -175,7 +175,7 @@
   "@transactionFilterBuy": {
     "description": "Filter option to show only buy orders"
   },
-  "transactionDetailLabelTransferStatus": "Състояние на прехвърлянето",
+  "transactionDetailLabelTransferStatus": "Статус на обмена",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -211,7 +211,7 @@
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
   },
-  "transactionDetailLabelTransferId": "Идентификатор на прехвърлянето",
+  "transactionDetailLabelTransferId": "ID на обмена",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },
