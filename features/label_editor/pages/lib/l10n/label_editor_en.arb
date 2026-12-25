@@ -148,5 +148,9 @@
   "systemLabelArkExpiryPayout": "Ark expiry payout",
   "@systemLabelArkExpiryPayout": {
     "description": "System label for an address or transaction that brings an Ark expiry payout into the wallet"
+  },
+  "systemLabelArkAutoswap": "Ark autoswap",
+  "@systemLabelArkAutoswap": {
+    "description": "System label for an address or transaction that brings an automatic transfer from Ark into a Bitcoin wallet"
   }
 }
