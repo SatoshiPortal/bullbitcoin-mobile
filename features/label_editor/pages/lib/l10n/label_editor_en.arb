@@ -144,5 +144,9 @@
   "bip329LabelsTitle": "Labels",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
+  },
+  "systemLabelArkExpiryPayout": "Ark expiry payout",
+  "@systemLabelArkExpiryPayout": {
+    "description": "System label for an address or transaction that brings an Ark expiry payout into the wallet"
   }
 }

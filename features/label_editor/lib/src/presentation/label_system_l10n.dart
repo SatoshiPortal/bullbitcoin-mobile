@@ -17,5 +17,6 @@ extension LabelSystemL10n on LabelSystem {
     LabelSystem.selfSpend => context.labelLoc.systemLabelSelfSpend,
     LabelSystem.exchangeBuy => context.labelLoc.systemLabelExchangeBuy,
     LabelSystem.exchangeSell => context.labelLoc.systemLabelExchangeSell,
+    LabelSystem.arkExpiryPayout => context.labelLoc.systemLabelArkExpiryPayout,
   };
 }

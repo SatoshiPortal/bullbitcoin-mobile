@@ -43,5 +43,6 @@
   "bip329LabelsExportSubtitle": "Enregistrer ou partager un fichier .jsonl",
   "bip329LabelsImportButton": "Importer des étiquettes",
   "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",
-  "bip329LabelsTitle": "Étiquettes"
+  "bip329LabelsTitle": "Étiquettes",
+  "systemLabelArkExpiryPayout": "Versement d’expiration Ark"
 }
