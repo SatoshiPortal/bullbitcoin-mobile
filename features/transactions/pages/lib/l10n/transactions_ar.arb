@@ -58,7 +58,7 @@
   "@coreWalletTransactionStatusPending": {
     "description": "Display name for pending wallet transaction status"
   },
-  "transactionDetailLabelTransferStatus": "حالة التحويل",
+  "transactionDetailLabelTransferStatus": "حالة المبادلة",
   "@transactionDetailLabelTransferStatus": {
     "description": "Label for transfer status"
   },
@@ -78,7 +78,7 @@
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"
   },
-  "transactionDetailLabelTransferId": "معرّف التحويل",
+  "transactionDetailLabelTransferId": "معرّف المبادلة",
   "@transactionDetailLabelTransferId": {
     "description": "Label for transfer ID"
   },

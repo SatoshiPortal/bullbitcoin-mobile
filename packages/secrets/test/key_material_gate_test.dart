@@ -919,23 +919,77 @@ class SwapMasterKeyModel {
     final root = Directory('${fixture.path}/nested_workspace')..createSync();
     const parent = 'features/foo/lib/foo.dart';
     const nested = 'features/foo/pages/lib/foo_page.dart';
+    const manifestOnly = 'tools/nested/member/lib/member.dart';
     File('${root.path}/pubspec.yaml').writeAsStringSync('''
-workspace:
+dependencies:
+  other:
+    workspace:
+      - tools/not_a_member
+"workspace":
   - features/foo
   - features/foo/pages
   - features/foo/./pages
+  - 'tools/nested/member' # Only discovered from the workspace list.
   - packages/secrets
+topics:
+  - tools/not_a_member
 ''');
-    for (final path in [parent, nested, 'packages/secrets/lib/private.dart']) {
+    for (final path in [
+      parent,
+      nested,
+      manifestOnly,
+      'packages/secrets/lib/private.dart',
+      'tools/not_a_member/lib/ignored.dart',
+    ]) {
       File('${root.path}/$path')
         ..createSync(recursive: true)
         ..writeAsStringSync(
-          path == parent ? '' : 'Object? read(dynamic value) => value.seed;',
+          path == parent || path == manifestOnly
+              ? ''
+              : 'Object? read(dynamic value) => value.seed;',
         );
     }
     final report = await checkKeyMaterial(root.path);
-    expect(report.fileCount, 2);
+    expect(report.fileCount, 3);
     expect(report.violations, ['$nested: unresolved sensitive member seed']);
+  });
+
+  test('discovery rejects an unsupported workspace list format', () {
+    final root = Directory('${fixture.path}/inline_workspace')..createSync();
+    File('${root.path}/pubspec.yaml')
+        .writeAsStringSync('workspace: [tools/nested/member]\n');
+    expect(() => productionDartFiles(root.path), throwsFormatException);
+  });
+
+  test('production discovery ignores build only below the repository root', () {
+    final root = Directory('${fixture.path}/build/repo');
+    final source = File('${root.path}/lib/app.dart')
+      ..createSync(recursive: true);
+    File('${root.path}/lib/build/output.dart').createSync(recursive: true);
+    expect(productionDartFiles(root.path), [source.path]);
+  });
+
+  test('discovery rejects a workspace member outside the repository', () {
+    final root = Directory('${fixture.path}/escaping_workspace')..createSync();
+    File('${root.path}/pubspec.yaml')
+        .writeAsStringSync('workspace:\n  - ../outside\n');
+    expect(() => productionDartFiles(root.path), throwsFormatException);
+  });
+
+  test('discovery requires a nonempty top-level workspace list', () {
+    final root = Directory('${fixture.path}/missing_workspace')..createSync();
+    for (final manifest in [
+      'melos:\n  useRootAsPackage: true\n',
+      'melos:\n  workspace:\n    - tools/nested/member\n',
+      'workspace:\nmelos:\n  useRootAsPackage: true\n',
+    ]) {
+      File('${root.path}/pubspec.yaml').writeAsStringSync(manifest);
+      expect(
+        () => productionDartFiles(root.path),
+        throwsFormatException,
+        reason: manifest,
+      );
+    }
   });
 
   test('seed-based Liquid and swap entry points are checked', () async {

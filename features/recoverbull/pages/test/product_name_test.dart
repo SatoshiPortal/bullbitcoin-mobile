@@ -8,18 +8,18 @@ import 'package:recoverbull_pages/recoverbull_pages.dart'
 void main() {
   test('every locale spells the product RecoverBull', () {
     final offenders = <String>[];
-    final files = Directory('pages/lib/l10n').listSync().whereType<File>();
+    final catalogues = Directory('lib/l10n')
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.arb'));
     expect(
-      files
-          .map((file) => file.uri.pathSegments.last)
-          .where((name) => name.endsWith('.arb')),
+      catalogues.map((file) => file.uri.pathSegments.last),
       unorderedEquals([
         for (final locale in RecoverBullLocalizations.supportedLocales)
           'recoverbull_$locale.arb',
       ]),
     );
-    for (final file in files) {
-      if (!file.path.endsWith('.arb')) continue;
+    for (final file in catalogues) {
       final arb = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       expect(
         arb['recoverbullSettingsTitle'],

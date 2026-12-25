@@ -5747,7 +5747,7 @@ void main() {
       find.textContaining(RegExp(r'^Transfer details$', caseSensitive: false)),
       findsOneWidget,
     );
-    expect(find.text('Transfer status'), findsOneWidget);
+    expect(find.text('Swap status'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     await tester.tap(
       find
