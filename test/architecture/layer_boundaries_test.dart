@@ -9,27 +9,59 @@ import 'workspace_sources.dart';
 
 const _viewers = {'atlas', 'bull_ui_catalogue'};
 const _presentation = {'presentation', 'views', 'widgets'};
-const _domainSdk = {'dart:ui', 'dart:ffi'};
-const _domainPackages = {'flutter', 'drift', 'sqlite3'};
+const _domainDartLibraries = {
+  'dart:async',
+  'dart:collection',
+  'dart:convert',
+  'dart:core',
+  'dart:math',
+  'dart:typed_data',
+};
+// Reviewed domain primitives for annotations, time, encoding and validation.
+const _domainExternalPackages = {
+  'bip21_uri',
+  'bip32_keys',
+  'bip39_mnemonic',
+  'bolt11_decoder',
+  'bs58check',
+  'clock',
+  'convert',
+  'crypto',
+  'freezed_annotation',
+  'meta',
+  'path',
+  'unorm_dart',
+};
+const _bindingsPackage = 'rust_bindings';
 const _dependencySections = {
   'dependencies',
   'dev_dependencies',
   'dependency_overrides',
 };
 
-// Existing violations on 45688053c6, not supported edges. When retiring an
-// edge, remove its exact entry in the same change. Do not regenerate this list.
+// Existing violations on 45688053c6, plus pre-existing SDK edges on
+// 2ba06c1416. When retiring an edge, remove its exact entry in the same change.
+// Do not regenerate this list.
 const _legacyViolations = <String>[
   'features/access/lib/src/domain/access_lock_controller.dart: domain-to-sdk -> package:flutter/widgets.dart',
   'features/access/lib/src/domain/access_lock_policy.dart: domain-to-sdk -> package:flutter/widgets.dart',
   'features/backup_metadata/lib/src/domain/usecases/back_up_to_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/domain/usecases/restore_from_folder_usecase.dart: domain-to-data -> features/backup_metadata/lib/src/data/backup_metadata_repository_impl.dart',
   'features/backup_metadata/lib/src/views/data_backup_flag_row.dart: presentation-to-data -> features/backup_metadata/lib/src/data/data_backup_availability.dart',
+  'features/bull_exchange/lib/src/support_chat/domain/usecases/create_log_attachment_usecase.dart: domain-to-sdk -> package:intl/intl.dart',
+  'features/bull_exchange/lib/src/support_chat/domain/usecases/open_support_chat_attachment_usecase.dart: domain-to-sdk -> dart:io',
+  'features/bull_exchange/lib/src/support_chat/domain/usecases/open_support_chat_attachment_usecase.dart: domain-to-sdk -> package:path_provider/path_provider.dart',
+  'features/bull_exchange/lib/src/support_chat/domain/usecases/open_support_chat_attachment_usecase.dart: domain-to-sdk -> package:share_plus/share_plus.dart',
   'features/bull_exchange/lib/src/support_chat/views/exchange_support_chat_view.dart: presentation-to-data -> features/bull_exchange/lib/src/support_chat/data/attachment_picker_repository_impl.dart',
+  'features/network/lib/src/status_check/domain/check_all_service_status_usecase.dart: domain-to-sdk -> dart:io',
+  'features/network/lib/src/tor_settings/domain/check_external_tor_connection_usecase.dart: domain-to-sdk -> dart:io',
+  'features/network/lib/src/tor_settings/domain/update_tor_proxy_usecase.dart: domain-to-sdk -> dart:io',
   'features/overview/lib/src/domain/overview_detail_controller.dart: domain-to-sdk -> package:flutter/foundation.dart',
   'features/recoverbull/lib/src/domain/usecases/pick_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/read_folder_vaults_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
   'features/recoverbull/lib/src/domain/usecases/save_vault_usecase.dart: domain-to-data -> features/recoverbull/lib/src/data/mappers/encrypted_vault_mapper.dart',
+  'features/wallet_import/lib/src/domain/mnemonic/import_wallet_usecase.dart: domain-to-sdk -> package:synchronized/synchronized.dart',
+  'packages/exchange/lib/src/domain/exchange_availability.dart: domain-to-sdk -> dart:io',
   'packages/swaps/lib/src/domain/boltz_swaps.dart: domain-to-sdk -> package:flutter/widgets.dart',
 ];
 
@@ -138,6 +170,19 @@ final class _Boundaries {
     return null;
   }
 
+  bool _isDomainSdkEdge(String owner, Uri uri, String? targetOwner) {
+    if (targetOwner == _bindingsPackage && owner != _bindingsPackage) {
+      return true;
+    }
+    return switch (uri.scheme) {
+      'dart' => !_domainDartLibraries.contains(uri.toString()),
+      'package' =>
+        targetOwner == null &&
+            !_domainExternalPackages.contains(uri.pathSegments.firstOrNull),
+      _ => false,
+    };
+  }
+
   Iterable<String> violations(
     String owner,
     String source,
@@ -169,21 +214,16 @@ final class _Boundaries {
           yield '$source: malformed-directive-uri -> $reference';
           continue;
         }
-        final package = uri.scheme == 'package'
-            ? uri.pathSegments.firstOrNull
-            : null;
-        if (domain &&
-            (_domainSdk.contains(reference) ||
-                _domainPackages.contains(package))) {
-          yield '$source: domain-to-sdk -> $reference';
-        }
-
         final target = _targetPath(source, uri);
-        if (target == null) continue;
-        final targetOwner = p.isWithin('lib', target)
+        final targetOwner = target == null
+            ? null
+            : p.isWithin('lib', target)
             ? app
             : sourceOwner(target, members);
-        if (targetOwner == null) continue;
+        if (domain && _isDomainSdkEdge(owner, uri, targetOwner)) {
+          yield '$source: domain-to-sdk -> $reference';
+        }
+        if (target == null || targetOwner == null) continue;
         final targetDirectory = members[targetOwner] ?? '.';
         final targetLib = _lib(targetDirectory);
         if (!p.isWithin(targetLib, target)) continue;
@@ -273,6 +313,8 @@ void main() {
     'tracker': 'packages/tracker',
     'atlas': 'packages/atlas',
     'bull_ui_catalogue': 'packages/bull_ui_catalogue',
+    'primitives': 'packages/primitives',
+    'rust_bindings': 'packages/rust_bindings',
   };
   const repositoryFixtures = {
     'features/owner/lib/src/data/x_repository.dart':
@@ -435,6 +477,42 @@ export '../presentation/state.dart';
         for (var i = 0; i < 5; i++) contains('domain-to-sdk'),
         contains('domain-to-presentation'),
       ],
+    );
+  });
+
+  test('domain accepts only reviewed SDK and external package libraries', () {
+    const source = 'features/owner/lib/src/domain/entity.dart';
+    const accepted = [
+      'dart:async',
+      'dart:typed_data',
+      'package:meta/meta.dart',
+      'package:primitives/primitives.dart',
+    ];
+    const rejected = [
+      'dart:io',
+      'dart:isolate',
+      'dart:js_interop',
+      'package:dio/dio.dart',
+      'package:share_plus/share_plus.dart',
+      'package:some_plugin/some_plugin.dart',
+      'package:rust_bindings/bdk.dart',
+      '../../../../../packages/rust_bindings/lib/bdk.dart',
+    ];
+    expect(
+      boundaries.violations(
+        'owner',
+        source,
+        [for (final uri in accepted) "import '$uri';"].join('\n'),
+      ),
+      isEmpty,
+    );
+    expect(
+      boundaries.violations(
+        'owner',
+        source,
+        [for (final uri in rejected) "import '$uri';"].join('\n'),
+      ),
+      [for (final uri in rejected) '$source: domain-to-sdk -> $uri'],
     );
   });
 
