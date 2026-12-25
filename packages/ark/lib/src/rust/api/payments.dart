@@ -284,6 +284,9 @@ enum ScuttleRoundFlow {
 class ScuttleRoundState {
   final int id;
   final ScuttleRoundFlow flow;
+
+  /// The height a delegated refresh waits for, or `None` when it joins the next round. A refresh that waits for a height holds no lock: its inputs stay spendable until the server runs it.
+  final int? scheduledHeight;
   final List<String> inputVtxoIds;
   final BigInt inputSats;
   final BigInt pendingSats;
@@ -291,6 +294,7 @@ class ScuttleRoundState {
   const ScuttleRoundState({
     required this.id,
     required this.flow,
+    this.scheduledHeight,
     required this.inputVtxoIds,
     required this.inputSats,
     required this.pendingSats,
@@ -300,6 +304,7 @@ class ScuttleRoundState {
   int get hashCode =>
       id.hashCode ^
       flow.hashCode ^
+      scheduledHeight.hashCode ^
       inputVtxoIds.hashCode ^
       inputSats.hashCode ^
       pendingSats.hashCode;
@@ -311,6 +316,7 @@ class ScuttleRoundState {
           runtimeType == other.runtimeType &&
           id == other.id &&
           flow == other.flow &&
+          scheduledHeight == other.scheduledHeight &&
           inputVtxoIds == other.inputVtxoIds &&
           inputSats == other.inputSats &&
           pendingSats == other.pendingSats;

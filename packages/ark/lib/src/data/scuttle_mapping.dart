@@ -155,6 +155,12 @@ const scuttleVtxoDust = 330;
 
 bool isScuttleDust(BigInt net) => net < BigInt.from(scuttleVtxoDust);
 
+/// The VTXOs a round holds or is about to take. A delegated refresh that waits for a later height holds none: the wallet keeps one scheduled ahead of every VTXO's expiry, and its inputs stay spendable until the server runs it.
+Set<String> scuttleRoundInputs(List<scuttle.ScuttleRoundState> rounds) => {
+  for (final round in rounds)
+    if (round.scheduledHeight == null) ...round.inputVtxoIds,
+};
+
 /// Renewal reconciliation by round id. Bark proves success from a refresh
 /// movement's inputs and outputs, which the bridge does not expose: here the
 /// round must be gone from the pending rounds, every renewed VTXO spent, and a

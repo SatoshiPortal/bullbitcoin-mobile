@@ -1026,6 +1026,16 @@ final class BarkArkClient implements ArkClient {
         source,
         (store.snapshot?.revision ?? 0) + 1,
       );
+      // First and without holding back the rest of the pass, as in the wallet library's own sync: it only records what the server already decided.
+      if (_mayRun(account)) {
+        try {
+          await session.synchronizeStage('payouts');
+        } on ArkStageDeferred {
+          // The first stage below records the exhausted budget.
+        } catch (error) {
+          if (error is Error) rethrow;
+        }
+      }
       for (final entry in {
         'ark': ArkStage.ark,
         'lightning': ArkStage.lightning,
@@ -1202,6 +1212,19 @@ final class BarkArkClient implements ArkClient {
             failed.add('renewal');
             failedKinds.add(ArkStage.renewal);
           }
+        }
+      }
+      // Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Only after a clean pass, and asked of the policy as any other lot. Like the payout check it never fails the pass: the observation stands without it and the next pass tries again.
+      if (renew &&
+          failed.isEmpty &&
+          _mayRun(account) &&
+          await childProvider.admitBatch(account) is Ok) {
+        try {
+          await session.synchronizeStage('refresh-schedule');
+        } on ArkStageDeferred {
+          // Out of budget: the next pass flushes.
+        } catch (error) {
+          if (error is Error) rethrow;
         }
       }
 

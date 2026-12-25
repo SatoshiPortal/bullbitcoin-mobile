@@ -72,7 +72,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 419204090;
+  int get rustContentHash => -1249554987;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -173,6 +173,10 @@ abstract class ScuttleCoreApi extends BaseApi {
   });
 
   Future<String> crateApiWalletScuttleWalletFingerprint({
+    required ScuttleWallet that,
+  });
+
+  Future<void> crateApiWalletScuttleWalletFlushRefreshSchedule({
     required ScuttleWallet that,
   });
 
@@ -346,6 +350,10 @@ abstract class ScuttleCoreApi extends BaseApi {
   Future<void> crateApiWalletScuttleWalletStartExit({
     required ScuttleWallet that,
     required List<String> vtxoIds,
+  });
+
+  Future<void> crateApiWalletScuttleWalletSyncExpiryPayouts({
+    required ScuttleWallet that,
   });
 
   Future<void> crateApiWalletScuttleWalletSyncMailbox({
@@ -1042,6 +1050,40 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   TaskConstMeta get kCrateApiWalletScuttleWalletFingerprintConstMeta =>
       const TaskConstMeta(
         debugName: "ScuttleWallet_fingerprint",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateApiWalletScuttleWalletFlushRefreshSchedule({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_unit,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletFlushRefreshScheduleConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletFlushRefreshScheduleConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_flush_refresh_schedule",
         argNames: ["that"],
       );
 
@@ -2275,6 +2317,40 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiWalletScuttleWalletSyncExpiryPayouts({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_unit,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletSyncExpiryPayoutsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletSyncExpiryPayoutsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_sync_expiry_payouts",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateApiWalletScuttleWalletSyncMailbox({
     required ScuttleWallet that,
   }) {
@@ -3102,14 +3178,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleRoundState dco_decode_scuttle_round_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ScuttleRoundState(
       id: dco_decode_u_32(arr[0]),
       flow: dco_decode_scuttle_round_flow(arr[1]),
-      inputVtxoIds: dco_decode_list_String(arr[2]),
-      inputSats: dco_decode_u_64(arr[3]),
-      pendingSats: dco_decode_u_64(arr[4]),
+      scheduledHeight: dco_decode_opt_box_autoadd_u_32(arr[2]),
+      inputVtxoIds: dco_decode_list_String(arr[3]),
+      inputSats: dco_decode_u_64(arr[4]),
+      pendingSats: dco_decode_u_64(arr[5]),
     );
   }
 
@@ -4043,12 +4120,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_u_32(deserializer);
     var var_flow = sse_decode_scuttle_round_flow(deserializer);
+    var var_scheduledHeight = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_inputVtxoIds = sse_decode_list_String(deserializer);
     var var_inputSats = sse_decode_u_64(deserializer);
     var var_pendingSats = sse_decode_u_64(deserializer);
     return ScuttleRoundState(
       id: var_id,
       flow: var_flow,
+      scheduledHeight: var_scheduledHeight,
       inputVtxoIds: var_inputVtxoIds,
       inputSats: var_inputSats,
       pendingSats: var_pendingSats,
@@ -5009,6 +5088,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.id, serializer);
     sse_encode_scuttle_round_flow(self.flow, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.scheduledHeight, serializer);
     sse_encode_list_String(self.inputVtxoIds, serializer);
     sse_encode_u_64(self.inputSats, serializer);
     sse_encode_u_64(self.pendingSats, serializer);
@@ -5236,6 +5316,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
 
   Future<String> fingerprint() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletFingerprint(that: this);
+
+  /// Keeps a delegated refresh scheduled ahead of the expiry of every spendable VTXO, so the server refreshes them while the app is closed. Submits to the Ark server only when the VTXOs or the chain tip changed since the last call; broadcasts no transaction.
+  Future<void> flushRefreshSchedule() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletFlushRefreshSchedule(that: this);
 
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history() =>
@@ -5471,6 +5555,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
       .instance
       .api
       .crateApiWalletScuttleWalletStartExit(that: this, vtxoIds: vtxoIds);
+
+  /// Records the expiry payouts the server decided for this wallet's expired VTXOs and for the ones whose payout was still confirming. Does nothing when the server pays no expiry payouts.
+  Future<void> syncExpiryPayouts() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletSyncExpiryPayouts(that: this);
 
   /// Processes mailbox messages: received VTXOs, round and Lightning updates.
   /// An `Ok` does not prove every message was processed; a stalled message is

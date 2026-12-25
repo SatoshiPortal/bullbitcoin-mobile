@@ -418,6 +418,22 @@ void main() {
     expect(isScuttleDust(BigInt.from(330)), isFalse);
   });
 
+  test('a refresh scheduled for later does not put its inputs in a round', () {
+    ScuttleRoundState state(String input, {int? scheduledHeight}) =>
+        ScuttleRoundState(
+          id: 1,
+          flow: ScuttleRoundFlow.delegatedPending,
+          inputVtxoIds: [input],
+          inputSats: BigInt.from(1000),
+          pendingSats: BigInt.zero,
+          scheduledHeight: scheduledHeight,
+        );
+    expect(
+      scuttleRoundInputs([state('waiting', scheduledHeight: 900), state('in')]),
+      {'in'},
+    );
+  });
+
   group('renewal reconciliation', () {
     final done = _movement(subsystem: 'bark.round', kind: 'refresh');
     ScuttleRoundState round(int id) => ScuttleRoundState(

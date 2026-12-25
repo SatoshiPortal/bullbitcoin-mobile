@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 419204090;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1249554987;
 
 // Section: executor
 
@@ -887,6 +887,52 @@ fn wire__crate__api__wallet__ScuttleWallet_fingerprint_impl(
                         let output_ok =
                             crate::api::wallet::ScuttleWallet::fingerprint(&*api_that_guard)
                                 .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_flush_refresh_schedule",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::wallet::ScuttleWallet::flush_refresh_schedule(
+                            &*api_that_guard,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -2361,6 +2407,52 @@ fn wire__crate__api__wallet__ScuttleWallet_start_exit_impl(
         },
     )
 }
+fn wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_sync_expiry_payouts",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::wallet::ScuttleWallet::sync_expiry_payouts(
+                            &*api_that_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__wallet__ScuttleWallet_sync_mailbox_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<
@@ -3584,12 +3676,14 @@ impl SseDecode for crate::api::payments::ScuttleRoundState {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <u32>::sse_decode(deserializer);
         let mut var_flow = <crate::api::payments::ScuttleRoundFlow>::sse_decode(deserializer);
+        let mut var_scheduledHeight = <Option<u32>>::sse_decode(deserializer);
         let mut var_inputVtxoIds = <Vec<String>>::sse_decode(deserializer);
         let mut var_inputSats = <u64>::sse_decode(deserializer);
         let mut var_pendingSats = <u64>::sse_decode(deserializer);
         return crate::api::payments::ScuttleRoundState {
             id: var_id,
             flow: var_flow,
+            scheduled_height: var_scheduledHeight,
             input_vtxo_ids: var_inputVtxoIds,
             input_sats: var_inputSats,
             pending_sats: var_pendingSats,
@@ -4507,6 +4601,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleRoundState {
         [
             self.id.into_into_dart().into_dart(),
             self.flow.into_into_dart().into_dart(),
+            self.scheduled_height.into_into_dart().into_dart(),
             self.input_vtxo_ids.into_into_dart().into_dart(),
             self.input_sats.into_into_dart().into_dart(),
             self.pending_sats.into_into_dart().into_dart(),
@@ -5273,6 +5368,7 @@ impl SseEncode for crate::api::payments::ScuttleRoundState {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.id, serializer);
         <crate::api::payments::ScuttleRoundFlow>::sse_encode(self.flow, serializer);
+        <Option<u32>>::sse_encode(self.scheduled_height, serializer);
         <Vec<String>>::sse_encode(self.input_vtxo_ids, serializer);
         <u64>::sse_encode(self.input_sats, serializer);
         <u64>::sse_encode(self.pending_sats, serializer);
@@ -5898,6 +5994,7 @@ mod io {
             crate::api::payments::ScuttleRoundState {
                 id: self.id.cst_decode(),
                 flow: self.flow.cst_decode(),
+                scheduled_height: self.scheduled_height.cst_decode(),
                 input_vtxo_ids: self.input_vtxo_ids.cst_decode(),
                 input_sats: self.input_sats.cst_decode(),
                 pending_sats: self.pending_sats.cst_decode(),
@@ -6307,6 +6404,7 @@ mod io {
             Self {
                 id: Default::default(),
                 flow: Default::default(),
+                scheduled_height: core::ptr::null_mut(),
                 input_vtxo_ids: core::ptr::null_mut(),
                 input_sats: Default::default(),
                 pending_sats: Default::default(),
@@ -6550,6 +6648,14 @@ mod io {
         that: usize,
     ) {
         wire__crate__api__wallet__ScuttleWallet_fingerprint_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule_impl(port_, that)
     }
 
     #[unsafe(no_mangle)]
@@ -6902,6 +7008,14 @@ mod io {
         vtxo_ids: *mut wire_cst_list_String,
     ) {
         wire__crate__api__wallet__ScuttleWallet_start_exit_impl(port_, that, vtxo_ids)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts_impl(port_, that)
     }
 
     #[unsafe(no_mangle)]
@@ -7486,6 +7600,7 @@ mod io {
     pub struct wire_cst_scuttle_round_state {
         id: u32,
         flow: i32,
+        scheduled_height: *mut u32,
         input_vtxo_ids: *mut wire_cst_list_String,
         input_sats: u64,
         pending_sats: u64,

@@ -100,6 +100,8 @@ pub enum ScuttleRoundFlow {
 pub struct ScuttleRoundState {
     pub id: u32,
     pub flow: ScuttleRoundFlow,
+    /// The height a delegated refresh waits for, or `None` when it joins the next round. A refresh that waits for a height holds no lock: its inputs stay spendable until the server runs it.
+    pub scheduled_height: Option<u32>,
     pub input_vtxo_ids: Vec<String>,
     pub input_sats: u64,
     pub pending_sats: u64,
@@ -396,6 +398,27 @@ impl ScuttleWallet {
             .map_err(|_| "Refresh outcome unknown".into())
     }
 
+    /// Keeps a delegated refresh scheduled ahead of the expiry of every spendable VTXO, so the server refreshes them while the app is closed. Submits to the Ark server only when the VTXOs or the chain tip changed since the last call; broadcasts no transaction.
+    pub async fn flush_refresh_schedule(&self) -> Result<(), String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        wallet
+            .flush_refresh_schedule_if_due()
+            .await
+            .map(|_| ())
+            .map_err(|_| "Cannot update refresh schedule".into())
+    }
+
+    /// Records the expiry payouts the server decided for this wallet's expired VTXOs and for the ones whose payout was still confirming. Does nothing when the server pays no expiry payouts.
+    pub async fn sync_expiry_payouts(&self) -> Result<(), String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        wallet
+            .sync_expiry_payouts()
+            .await
+            .map_err(|_| "Cannot sync expiry payouts".into())
+    }
+
     pub async fn pending_round_states(&self) -> Result<Vec<ScuttleRoundState>, String> {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
@@ -411,6 +434,7 @@ impl ScuttleWallet {
                 ScuttleRoundState {
                     id: stored.id().0,
                     flow: round_flow(state.flow_kind()),
+                    scheduled_height: state.scheduled_height().map(|height| height.to_u32()),
                     input_vtxo_ids: inputs.iter().map(|v| v.id().to_string()).collect(),
                     input_sats: inputs.iter().map(|v| v.amount().to_sat()).sum(),
                     pending_sats: state.pending_balance().to_sat(),

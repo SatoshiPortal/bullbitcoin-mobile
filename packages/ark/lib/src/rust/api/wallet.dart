@@ -95,6 +95,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   Future<String> fingerprint();
 
+  /// Keeps a delegated refresh scheduled ahead of the expiry of every spendable VTXO, so the server refreshes them while the app is closed. Submits to the Ark server only when the VTXOs or the chain tip changed since the last call; broadcasts no transaction.
+  Future<void> flushRefreshSchedule();
+
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history();
 
@@ -254,6 +257,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   /// Starts only the selected currently spendable VTXOs; an error after admission is unknown.
   Future<void> startExit({required List<String> vtxoIds});
+
+  /// Records the expiry payouts the server decided for this wallet's expired VTXOs and for the ones whose payout was still confirming. Does nothing when the server pays no expiry payouts.
+  Future<void> syncExpiryPayouts();
 
   /// Processes mailbox messages: received VTXOs, round and Lightning updates.
   /// An `Ok` does not prove every message was processed; a stalled message is

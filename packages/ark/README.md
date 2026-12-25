@@ -2,7 +2,7 @@
 
 Protocol boundary for the Scuttle Ark wallet. `ark.dart` publishes accounts, immutable observations, reviewed quotes, journalled operations, receive requests and the `ArkClient` interface. `ark_setup.dart` is the privileged composition surface: it accepts a scoped dedicated-child provider, a host public-transaction-codec verifier, execution policy and stage budget. It must not be re-exported by an ordinary feature facade.
 
-The native wallet is Scuttle's `bark-wallet`, reached through the `rust_lib_scuttle` bridge in `rust/`. Native calls live only in `scuttle_native_opener.dart`. The adapter opens one wallet per account under the account lock and runs no daemon. It never receives the parent seed, signs a BULL source transaction or broadcasts a source-wallet funding PSBT. Synchronization stages never run Scuttle's general sync, which can rebroadcast stored transactions; exit observation uses `progress_exits_without_broadcast`, and every exit CPFP and claim is journalled before delivery.
+The native wallet is Scuttle's `bark-wallet`, reached through the `rust_lib_scuttle` bridge in `rust/`. Native calls live only in `scuttle_native_opener.dart`. The adapter opens one wallet per account under the account lock and runs no daemon. It never receives the parent seed, signs a BULL source transaction or broadcasts a source-wallet funding PSBT. Synchronization stages never run Scuttle's general sync, which can rebroadcast stored transactions. Two of its steps run on their own instead: the expiry payout check opens each pass, and the refresh schedule is updated after a clean renewing pass. Neither broadcasts, and neither fails the pass. Exit observation uses `progress_exits_without_broadcast`, and every exit CPFP and claim is journalled before delivery.
 
 Movement projections retain Scuttle's local movement ID and payment direction where the native subsystem and kind identify it. Incoming direction does not prove an external sender; legacy snapshots without a direction remain unknown and this signal alone must not trigger an external-payment notification.
 
@@ -35,6 +35,10 @@ The Native Assets hook builds `rust_lib_scuttle` from a separate locked Cargo gr
 Scuttle's `bark-server-rpc` runs protoc at build time. The Ark feature only opens regtest accounts.
 
 `fvm dart test test/scuttle_bridge_test.dart` from `packages/ark` exercises native loading and the wallet lifecycle against a local genesis response. It does not establish interoperability with a live Scuttle server or constitute mobile packaging validation.
+
+## Refresh schedule
+
+Scuttle keeps a delegated refresh scheduled with the server ahead of every VTXO's expiry, so the server refreshes while the app is closed. A VTXO waiting for its scheduled refresh stays spendable; only a round that is due or under way sets `pendingRound`.
 
 ## Already signed claim delivery
 

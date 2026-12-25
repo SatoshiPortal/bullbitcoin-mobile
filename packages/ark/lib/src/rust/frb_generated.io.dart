@@ -1266,6 +1266,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ) {
     wireObj.id = cst_encode_u_32(apiObj.id);
     wireObj.flow = cst_encode_scuttle_round_flow(apiObj.flow);
+    wireObj.scheduled_height = cst_encode_opt_box_autoadd_u_32(
+      apiObj.scheduledHeight,
+    );
     wireObj.input_vtxo_ids = cst_encode_list_String(apiObj.inputVtxoIds);
     wireObj.input_sats = cst_encode_u_64(apiObj.inputSats);
     wireObj.pending_sats = cst_encode_u_64(apiObj.pendingSats);
@@ -2646,6 +2649,24 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_fingerprintPtr
           .asFunction<void Function(int, int)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedulePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedule =
+      _wire__crate__api__wallet__ScuttleWallet_flush_refresh_schedulePtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_history(int port_, int that) {
     return _wire__crate__api__wallet__ScuttleWallet_history(port_, that);
   }
@@ -3515,6 +3536,24 @@ class ScuttleCoreWire implements BaseWire {
           .asFunction<
             void Function(int, int, ffi.Pointer<wire_cst_list_String>)
           >();
+
+  void wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_sync_expiry_payoutsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts =
+      _wire__crate__api__wallet__ScuttleWallet_sync_expiry_payoutsPtr
+          .asFunction<void Function(int, int)>();
 
   void wire__crate__api__wallet__ScuttleWallet_sync_mailbox(
     int port_,
@@ -4429,6 +4468,8 @@ final class wire_cst_scuttle_round_state extends ffi.Struct {
   @ffi.Int32()
   external int flow;
 
+  external ffi.Pointer<ffi.Uint32> scheduled_height;
+
   external ffi.Pointer<wire_cst_list_String> input_vtxo_ids;
 
   @ffi.Uint64()
@@ -4441,12 +4482,14 @@ final class wire_cst_scuttle_round_state extends ffi.Struct {
     ffi.Allocator $allocator, {
     required int id,
     required int flow,
+    required ffi.Pointer<ffi.Uint32> scheduled_height,
     required ffi.Pointer<wire_cst_list_String> input_vtxo_ids,
     required int input_sats,
     required int pending_sats,
   }) => $allocator<wire_cst_scuttle_round_state>()
     ..ref.id = id
     ..ref.flow = flow
+    ..ref.scheduled_height = scheduled_height
     ..ref.input_vtxo_ids = input_vtxo_ids
     ..ref.input_sats = input_sats
     ..ref.pending_sats = pending_sats;

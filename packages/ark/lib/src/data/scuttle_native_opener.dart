@@ -127,6 +127,8 @@ final class _ScuttleSession
         await _stages.run(name, _wallet.initialScan);
       case 'server':
         await _stages.run(name, _wallet.refreshServer);
+      case 'payouts':
+        await _stages.run(name, _wallet.syncExpiryPayouts);
       case 'ark':
         await _stages.run(name, _wallet.syncMailbox);
       case 'lightning':
@@ -139,6 +141,9 @@ final class _ScuttleSession
         await _stages.run(name, _wallet.syncPendingBoards);
       case 'exits-observe':
         await _stages.run(name, _wallet.refreshExitInventory);
+      case 'refresh-schedule':
+        // Not Scuttle's general sync: this submits scheduled refreshes to the Ark server and broadcasts nothing.
+        await _stages.run(name, _wallet.flushRefreshSchedule);
       case 'onchain':
         // The reserve is updated only by journaled imports; a general wallet
         // sync would rebroadcast. Verify the locally known reserve instead.
@@ -181,7 +186,7 @@ final class _ScuttleSession
       'scuttle-observe-history',
       _wallet.history,
     );
-    final pendingIds = {for (final round in rounds) ...round.inputVtxoIds};
+    final pendingIds = scuttleRoundInputs(rounds);
     final vtxos = [
       for (final vtxo in native.vtxos)
         ArkVtxo(
