@@ -1,5 +1,7 @@
 {
   "@@locale": "hi",
+  "mnemonicCloseKeyboard": "कीबोर्ड बंद करें",
+  "mnemonicCloseKeyboardMenu": "कीबोर्ड मेनू बंद करें",
   "passphraseLabel": "पैसफल",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"

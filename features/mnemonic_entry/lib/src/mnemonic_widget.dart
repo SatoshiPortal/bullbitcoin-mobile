@@ -21,6 +21,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullTypographyX,
         Gap;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n/mnemonic_entry_localizations.dart';
@@ -520,136 +521,129 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
     return Column(
       children: [
         Expanded(
-          // Tapping empty page space dismisses the keyboard. A word field taps
-          // wins the gesture arena and keeps its focus, so only taps that land
-          // on nothing reach this handler and unfocus.
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => FocusScope.of(context).unfocus(),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-              child: Column(
-                children: [
-                  KeyedSubtree(
-                    key: _languageNoticeKey,
-                    child: _buildLanguageSelection(context),
-                  ),
-                  if (widget.allowMultipleMnemonicLength) ...[
-                    const Gap(BullSpacing.xs),
-                    _lengthPicker(context),
-                  ],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+            child: Column(
+              children: [
+                KeyedSubtree(
+                  key: _languageNoticeKey,
+                  child: _buildLanguageSelection(context),
+                ),
+                if (widget.allowMultipleMnemonicLength) ...[
                   const Gap(BullSpacing.xs),
-
-                  MnemonicSentenceWidget(
-                    controllers: _controllers,
-                    language: _language,
-                    allowAutoFillWords: widget.allowAutoFillWords,
-                    keyboardBarSlot: _keyboardBarSlot,
-                    onLanguageSelected: _chooseKeyboardLanguage,
-                    focusFirstWordRequest: _focusFirstWordRequest,
-                  ),
-
-                  if (widget.allowPassphrase) ...[
-                    const Gap(BullSpacing.xs),
-                    // The whole row toggles, not just the switch.
-                    MergeSemantics(
-                      child: InkWell(
-                        onTap: () => _setPassphraseEnabled(!_showPassphrase),
-                        child: Container(
-                          constraints: const BoxConstraints(
-                            minHeight: BullSizes.rowCompact,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: BullSpacing.xs,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    BullText(
-                                      labels.passphraseOption,
-                                      style: context.bullType.body.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    BullText(
-                                      _showPassphrase
-                                          ? labels.passphraseOptionOnSubtitle
-                                          : labels.passphraseOptionOffSubtitle,
-                                      style: context.bullType.caption,
-                                      color: context.bull.textMuted,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              BullSwitch(
-                                key: const Key('mnemonicPassphraseSwitch'),
-                                value: _showPassphrase,
-                                onChanged: _setPassphraseEnabled,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_showPassphrase) ...[
-                      const Gap(8),
-                      BullSecretTextInput(
-                        key: ValueKey(_passphraseGeneration),
-                        label: labels.passphraseLabel,
-                        hint: labels.optionalPassphraseHint,
-                        onChanged: updatePassphrase,
-                        showLabel: labels.passphraseShow,
-                        hideLabel: labels.passphraseHide,
-                      ),
-                      if (_passphraseCleared && passphrase.isEmpty) ...[
-                        BullText(
-                          labels.passphraseClearedNotice,
-                          style: context.bullType.body,
-                        ),
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => _passphraseCleared = false),
-                          child: Text(labels.continueWithoutPassphrase),
-                        ),
-                      ],
-                      if (passphrase != passphrase.trim())
-                        BullText(
-                          labels.passphraseWhitespaceWarning,
-                          style: context.bullType.body,
-                        ),
-                    ],
-                  ],
-
-                  if (widget.allowLabel) ...[
-                    BullSectionHeader(
-                      title: widget.labelTitle ?? labels.recipientsInfoLabel,
-                    ),
-                    BullInputText(
-                      value: label,
-                      hint: labels.requiredHint,
-                      semanticLabel:
-                          widget.labelTitle ?? labels.recipientsInfoLabel,
-                      onChanged: updateLabel,
-                      maxLines: 1,
-                    ),
-                  ],
-
-                  if (errorMessage != null) ...[
-                    const Gap(16),
-                    BullText(
-                      key: _errorKey,
-                      errorMessage,
-                      style: context.bullType.body,
-                      color: context.bull.error,
-                    ),
-                  ],
-
-                  const Gap(16),
+                  _lengthPicker(context),
                 ],
-              ),
+                const Gap(BullSpacing.xs),
+
+                MnemonicSentenceWidget(
+                  controllers: _controllers,
+                  language: _language,
+                  allowAutoFillWords: widget.allowAutoFillWords,
+                  keyboardBarSlot: _keyboardBarSlot,
+                  onLanguageSelected: _chooseKeyboardLanguage,
+                  focusFirstWordRequest: _focusFirstWordRequest,
+                ),
+
+                if (widget.allowPassphrase) ...[
+                  const Gap(BullSpacing.xs),
+                  // The whole row toggles, not just the switch.
+                  MergeSemantics(
+                    child: InkWell(
+                      onTap: () => _setPassphraseEnabled(!_showPassphrase),
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: BullSizes.rowCompact,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: BullSpacing.xs,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  BullText(
+                                    labels.passphraseOption,
+                                    style: context.bullType.body.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  BullText(
+                                    _showPassphrase
+                                        ? labels.passphraseOptionOnSubtitle
+                                        : labels.passphraseOptionOffSubtitle,
+                                    style: context.bullType.caption,
+                                    color: context.bull.textMuted,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            BullSwitch(
+                              key: const Key('mnemonicPassphraseSwitch'),
+                              value: _showPassphrase,
+                              onChanged: _setPassphraseEnabled,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_showPassphrase) ...[
+                    const Gap(8),
+                    BullSecretTextInput(
+                      key: ValueKey(_passphraseGeneration),
+                      label: labels.passphraseLabel,
+                      hint: labels.optionalPassphraseHint,
+                      onChanged: updatePassphrase,
+                      showLabel: labels.passphraseShow,
+                      hideLabel: labels.passphraseHide,
+                    ),
+                    if (_passphraseCleared && passphrase.isEmpty) ...[
+                      BullText(
+                        labels.passphraseClearedNotice,
+                        style: context.bullType.body,
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _passphraseCleared = false),
+                        child: Text(labels.continueWithoutPassphrase),
+                      ),
+                    ],
+                    if (passphrase != passphrase.trim())
+                      BullText(
+                        labels.passphraseWhitespaceWarning,
+                        style: context.bullType.body,
+                      ),
+                  ],
+                ],
+
+                if (widget.allowLabel) ...[
+                  BullSectionHeader(
+                    title: widget.labelTitle ?? labels.recipientsInfoLabel,
+                  ),
+                  BullInputText(
+                    value: label,
+                    hint: labels.requiredHint,
+                    semanticLabel:
+                        widget.labelTitle ?? labels.recipientsInfoLabel,
+                    onChanged: updateLabel,
+                    maxLines: 1,
+                  ),
+                ],
+
+                if (errorMessage != null) ...[
+                  const Gap(16),
+                  BullText(
+                    key: _errorKey,
+                    errorMessage,
+                    style: context.bullType.body,
+                    color: context.bull.error,
+                  ),
+                ],
+
+                const Gap(16),
+              ],
             ),
           ),
         ),
@@ -703,6 +697,7 @@ class MnemonicWord extends StatelessWidget {
   final int index;
   final TextEditingController controller;
   final FocusNode focusNode;
+  final VoidCallback onActivate;
 
   /// Non-null on the last field only: the checksum candidates, derived from
   /// every other word. The badge then answers "is this word acceptable", not
@@ -716,6 +711,7 @@ class MnemonicWord extends StatelessWidget {
     required this.index,
     required this.controller,
     required this.focusNode,
+    required this.onActivate,
     this.candidates,
   });
 
@@ -775,6 +771,9 @@ class MnemonicWord extends StatelessWidget {
             // controller is the in-app BullMnemonicKeyboard, so no keystroke of
             // the seed leaves the app process.
             child: TextField(
+              onTap: onActivate,
+              // Match touch and desktop: empty space is not a close action.
+              onTapOutside: (_) {},
               readOnly: true,
               showCursor: true,
               cursorColor: colors.primary,
@@ -870,10 +869,13 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
   final List<VoidCallback> _textListeners = [];
   List<FocusNode> _focusNodes = [];
 
-  /// The word field the in-app keyboard currently types into, or null when no
-  /// word field is focused. Drives both the keyboard's visibility and which
-  /// controller a key tap writes to.
+  /// The keyboard's typing target while it is open. It survives a move to
+  /// the close key, and can be null while a word still has focus.
   final ValueNotifier<int?> _activeField = ValueNotifier(null);
+  final FocusNode _closeFocus = FocusNode(
+    debugLabel: 'Close mnemonic keyboard',
+  );
+  FocusNode? _dismissedField;
 
   /// Paranoid mode: the keyboard shows a randomised layout instead of the
   /// national one. Toggled by the shuffle button.
@@ -906,6 +908,7 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
   void initState() {
     super.initState();
     _attach();
+    _closeFocus.addListener(_onFocusChanged);
     // Publish the docked keyboard builder to the parent once mounted. Deferred
     // to a post-frame callback so the parent is not marked dirty during its own
     // build; the keyboard is hidden until a field is focused, so the one-frame
@@ -941,6 +944,7 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
     if (!identical(oldWidget.controllers, widget.controllers)) {
       _revision++;
       final retiredNodes = _focusNodes;
+      _dismissedField = null;
       _detach(oldWidget.controllers);
       _attach();
       _candidatesKey = null;
@@ -977,6 +981,8 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
       node.dispose();
     }
     _hint.dispose();
+    _closeFocus.removeListener(_onFocusChanged);
+    _closeFocus.dispose();
     _activeField.dispose();
     _paranoid.dispose();
     _candidatePool.dispose();
@@ -1004,21 +1010,84 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
     _textListeners.clear();
   }
 
-  /// Focus is the single source of truth for the active field: whichever node
-  /// currently holds it decides where a key tap goes and keeps the keyboard
-  /// up; when none does, the keyboard leaves. Reading the live focus state
-  /// (rather than the node that fired) is robust to the brief moment during a
-  /// field-to-field move when the losing node reports first.
+  /// A move to the close key keeps the typing target and its live suggestions.
+  /// A dismissed field retains focus but does not reopen until reactivated.
   void _onFocusChanged() {
+    if (_closeFocus.hasPrimaryFocus) return;
     _revision++;
     final index = _focusNodes.indexWhere((node) => node.hasFocus);
     if (index >= 0) {
+      if (identical(_dismissedField, _focusNodes[index])) return;
+      _dismissedField = null;
       _activeField.value = index;
       _refreshHint(index);
       _ensureFieldVisible(index);
     } else {
+      _dismissedField = null;
       _activeField.value = null;
     }
+  }
+
+  void _dismissKeyboard() {
+    final index = _activeField.value;
+    if (index == null) return;
+    final field = _focusNodes[index];
+    _dismissedField = field;
+    _activeField.value = null;
+    field.requestFocus();
+  }
+
+  void _activateField(int index) {
+    final field = _focusNodes[index];
+    if (field.hasPrimaryFocus) {
+      if (identical(_dismissedField, field)) {
+        _dismissedField = null;
+        _onFocusChanged();
+      }
+    } else {
+      field.requestFocus();
+    }
+  }
+
+  KeyEventResult _onFieldKey(int index, KeyEvent event) {
+    if (event is! KeyDownEvent || !_focusNodes[index].hasPrimaryFocus) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (_activeField.value == index) {
+      if (key == LogicalKeyboardKey.escape) {
+        _dismissKeyboard();
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.tab &&
+          !HardwareKeyboard.instance.isShiftPressed) {
+        _closeFocus.requestFocus();
+        return KeyEventResult.handled;
+      }
+    } else if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.space) {
+      _activateField(index);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  KeyEventResult _onCloseKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape ||
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.space) {
+      _dismissKeyboard();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.tab &&
+        HardwareKeyboard.instance.isShiftPressed) {
+      final index = _activeField.value;
+      if (index != null) _focusNodes[index].requestFocus();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 
   /// Scrolls the focused field into the area left above the docked keyboard.
@@ -1239,15 +1308,13 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
   /// by the parent below the scroll area (via
   /// [MnemonicSentenceWidget.keyboardBarSlot]).
   ///
-  /// [ExcludeFocus] keeps every tap target here out of focus traversal: the
-  /// keys and suggestions must never steal focus from the word field being
-  /// typed into.
+  /// The close key is the only keyboard control that takes traversal focus.
   Widget _buildKeyboardBar(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([_activeField, _paranoid]),
       builder: (context, _) {
         if (_activeField.value == null) return const SizedBox.shrink();
-        return TextFieldTapRegion(child: ExcludeFocus(child: _buildKeyboard()));
+        return TextFieldTapRegion(child: _buildKeyboard());
       },
     );
   }
@@ -1296,6 +1363,13 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
         );
         final onLanguageSelected = widget.onLanguageSelected;
         return BullMnemonicKeyboard(
+          close: (
+            label: labels.mnemonicCloseKeyboard,
+            focusNode: _closeFocus,
+            onKeyEvent: _onCloseKey,
+            onPressed: _dismissKeyboard,
+          ),
+          dismissPopupLabel: labels.mnemonicCloseKeyboardMenu,
           scrollable: layout.grid,
           layout: keys,
           rows: layout.rows,
@@ -1501,12 +1575,18 @@ class _MnemonicSentenceWidgetState extends State<MnemonicSentenceWidget> {
       crossAxisAlignment: .start,
       children: [
         for (var index = from; index < to; index++)
-          MnemonicWord(
-            index: index,
-            controller: widget.controllers[index],
-            language: widget.language,
-            focusNode: _focusNodes[index],
-            candidates: index == count - 1 ? _candidatePool : null,
+          Focus(
+            skipTraversal: true,
+            canRequestFocus: false,
+            onKeyEvent: (_, event) => _onFieldKey(index, event),
+            child: MnemonicWord(
+              index: index,
+              controller: widget.controllers[index],
+              language: widget.language,
+              focusNode: _focusNodes[index],
+              onActivate: () => _activateField(index),
+              candidates: index == count - 1 ? _candidatePool : null,
+            ),
           ),
       ],
     );

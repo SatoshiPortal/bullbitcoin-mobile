@@ -304,7 +304,7 @@ void main() {
       );
     });
 
-    testWidgets('bottom row: language, page, scramble centred, enter right', (
+    testWidgets('language moves above the row with page, scramble and enter', (
       tester,
     ) async {
       await pumpKeyboard(
@@ -322,6 +322,7 @@ void main() {
       final p = keyRect(tester, 'p');
 
       expect(language.left, closeTo(a.left, 0.01));
+      expect(language.top, closeTo(bs.top, 0.01));
       expect(page.left, greaterThan(language.right));
       expect(shuffle.left, greaterThan(page.right));
       expect(ret.left, greaterThan(shuffle.right));
@@ -330,7 +331,12 @@ void main() {
       for (final key in [language, page, shuffle, ret]) {
         expect(key.size.width, closeTo(bs.width, 1));
         expect(key.size.height, closeTo(bs.height, 0.01));
-        expect(key.top, closeTo(language.top, 0.01));
+      }
+      for (final key in [page, shuffle, ret]) {
+        expect(
+          key.top,
+          closeTo(language.bottom + BullMnemonicKeyboard.rowGap, 0.01),
+        );
       }
       // Function keys share one look, the letters' fill.
       for (final finder in [languageKey(), pageKey(), scramble(), enter()]) {
@@ -562,16 +568,24 @@ void main() {
       ('large phone', largePhone),
       ('desktop window', desktopWindow),
     ]) {
-      testWidgets('takes 35% of a $name and fits it', (tester) async {
+      testWidgets('fits a $name while keeping full-height action keys', (
+        tester,
+      ) async {
         await pumpKeyboard(tester, screen: size);
         expect(tester.takeException(), isNull);
         final panel = tester.getRect(find.byType(BullMnemonicKeyboard));
-        expect(panel.height, closeTo(size.height * 0.35, 0.01));
+        expect(
+          panel.height,
+          closeTo(BullMnemonicKeyboard.panelHeightFor(size, 0), 0.01),
+        );
         expect(panel.bottom, closeTo(size.height, 0.01));
         // The keys fill it: four rows, three gaps, the strip and the margin.
-        final key = tester.getSize(enter()).height;
+        final letter = keyRect(tester, 'q').height;
+        final action = tester.getSize(enter()).height;
+        expect(action, greaterThanOrEqualTo(BullSizes.touchTarget));
+        expect(letter, greaterThanOrEqualTo(BullMnemonicKeyboard.minKeyHeight));
         expect(
-          4 * key +
+          2 * (letter + action) +
               3 * BullMnemonicKeyboard.rowGap +
               BullMnemonicKeyboard.suggestionHeight +
               BullMnemonicKeyboard.minBottomPadding,
@@ -585,8 +599,9 @@ void main() {
     ) async {
       await pumpKeyboard(tester, screen: landscapePhone);
       expect(tester.takeException(), isNull);
+      expect(tester.getSize(enter()).height, BullSizes.touchTarget);
       expect(
-        tester.getSize(enter()).height,
+        keyRect(tester, 'q').height,
         closeTo(BullMnemonicKeyboard.minKeyHeight, 0.01),
       );
       final panel = tester.getRect(find.byType(BullMnemonicKeyboard));
@@ -625,8 +640,11 @@ void main() {
         0,
       );
       expect(
-        BullMnemonicKeyboard.keyHeightFor(floor, 0),
-        closeTo(BullMnemonicKeyboard.minKeyHeight, 0.01),
+        floor,
+        BullMnemonicKeyboard.suggestionHeight +
+            2 * (BullMnemonicKeyboard.minKeyHeight + BullSizes.touchTarget) +
+            3 * BullMnemonicKeyboard.rowGap +
+            BullMnemonicKeyboard.minBottomPadding,
       );
     });
   });

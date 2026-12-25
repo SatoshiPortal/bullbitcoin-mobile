@@ -1,5 +1,7 @@
 {
   "@@locale": "es",
+  "mnemonicCloseKeyboard": "Cerrar teclado",
+  "mnemonicCloseKeyboardMenu": "Cerrar el menú del teclado",
   "mnemonicWordCountLabel": "Palabras",
   "mnemonicLanguageAmbiguous": "Estas palabras corresponden a más de un idioma. Selecciona el idioma de tu frase de recuperación.",
   "mnemonicLanguageSuggestion": "Estas palabras corresponden al idioma {language}. Selecciónalo para continuar.",
