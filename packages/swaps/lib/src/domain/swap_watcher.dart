@@ -347,6 +347,15 @@ class SwapWatcher {
           'next try after $_timelockRetryDelay '
           'op=watcher_action category=timelock',
         );
+      case Err(failure: SwapsClaimAwaitsUserFailure()):
+        _retrySchedule[swap.id] = (
+          attempts: 0,
+          nextAttemptAt: DateTime.now().add(_maxRetryDelay),
+        );
+        swapsLog.fine(
+          'SWAPS: claim waits for the user op=watcher_action '
+          'category=awaits_user',
+        );
       case Err(:final failure):
         _recordFailure(swap.id);
         swapsLog.warning(

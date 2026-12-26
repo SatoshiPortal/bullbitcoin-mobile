@@ -15,6 +15,7 @@ void main() {
         final result = await usecase.execute(
           lightningAddress: 'user@example.com',
           amountSat: amountSat,
+          network: BitcoinNetwork.mainnet,
         );
 
         switch (result) {
@@ -30,6 +31,7 @@ void main() {
       final result = await usecase.execute(
         lightningAddress: 'someone-private@example.com',
         amountSat: 0,
+        network: BitcoinNetwork.mainnet,
       );
 
       final failure =

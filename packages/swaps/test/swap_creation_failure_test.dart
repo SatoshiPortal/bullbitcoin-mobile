@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 
 BoltzApiException _response(String status, String body) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: int.parse(status.split(' ').first),
   message: 'HTTP Status Not Success: $status, $body',
 );
 

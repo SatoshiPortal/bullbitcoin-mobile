@@ -66,6 +66,18 @@ final class SwapsRefundNotFinalFailure extends SwapsFailure {
   const SwapsRefundNotFinalFailure([super.logMessage]);
 }
 
+/// The stored signed claim was not accepted by the node twice: it is
+/// broadcast again only when the user asks.
+final class SwapsClaimAwaitsUserFailure extends SwapsFailure {
+  const SwapsClaimAwaitsUserFailure([super.logMessage]);
+}
+
+/// Boltz's lockup is spent by a confirmed transaction that is not our claim:
+/// the claim can no longer be made and the swap was ended.
+final class SwapsServerLockupSpentFailure extends SwapsFailure {
+  const SwapsServerLockupSpentFailure([super.logMessage]);
+}
+
 /// No configured server (electrum or the swap backend) was reachable.
 final class SwapsNetworkFailure extends SwapsFailure {
   const SwapsNetworkFailure([super.logMessage]);
@@ -127,6 +139,12 @@ SwapsFailure classifySwapsFailure(Object error) {
     return const SwapsStorageFailure('swap id exists on both chains');
   }
   final message = error.toString();
+  if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
+    return SwapsUnexpectedFailure(message);
+  }
+  if (error is BoltzApiException && error.failedWith(lockupUnderfundedKinds)) {
+    return SwapsInvalidLockupFailure(SwapLockupIssue.amountMismatch, message);
+  }
   final lower = message.toLowerCase();
   if (lower.contains('no default bitcoin wallet seed')) {
     return SwapsMasterKeyUnavailableFailure(message);

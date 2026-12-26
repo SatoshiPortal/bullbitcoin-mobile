@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
     show Err, Network, NetworkEnv, Ok, Result;
 import 'package:swaps/src/data/boltz_api.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/data/boltz_swap_repository.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/swap_storage.dart';
@@ -110,6 +111,7 @@ BoltzApiException _noAnswer() =>
 
 BoltzApiException _answered(int status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: status,
   message: 'HTTP Status Not Success: $status, {"error":"fees unavailable"}',
 );
 
@@ -169,6 +171,7 @@ void main() {
         required NetworkEnv environment,
       }) async => 10,
       wallets: ({required NetworkEnv environment}) async => wallets,
+      zeroConf: () async => const ZeroConfPolicy(),
       swapMasterKeySource: ({required NetworkEnv environment}) async =>
           masterKey,
     );

@@ -9,6 +9,7 @@ abstract class SwapSettingsState with _$SwapSettingsState {
     @Default(false) bool devModeEnabled,
     @Default(SwapServer.mainnetDefault) SwapServer swapServer,
     NetworkEnv? swapServerEnvironment,
+    @Default(ZeroConfPolicy()) ZeroConfPolicy zeroConf,
     @Default(false) bool saving,
     SwapsFailure? failure,
   }) = _SwapSettingsState;

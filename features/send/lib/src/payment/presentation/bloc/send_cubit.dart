@@ -2579,12 +2579,23 @@ class SendCubit extends Cubit<SendState>
       if (paymentRequest is Bolt11PaymentRequest) {
         invoice = paymentRequest;
       } else {
+        final wallet = state.selectedWallet;
+        if (wallet == null) {
+          emit(
+            state.copyWith(
+              failure: const SendTransactionBuildFailure('No wallet selected'),
+              amountConfirmedClicked: false,
+            ),
+          );
+          return;
+        }
         final inputGeneration = _paymentRequestInputGeneration;
         final attempt = ++_lightningInvoiceAttempt;
         final amountSat = state.effectiveAmountSat;
         final invoiceResult = await _resolveLightningAddressUsecase.execute(
           lightningAddress: state.paymentRequestAddress,
           amountSat: amountSat,
+          network: wallet.network,
         );
         if (isClosed ||
             inputGeneration != _paymentRequestInputGeneration ||

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'auto_swap_table.dart';
+import 'zero_conf_table.dart';
 
 part 'boltz_swaps_database.g.dart';
 
@@ -8,11 +9,14 @@ part 'boltz_swaps_database.g.dart';
 /// app database's swaps table ('send', 'receive', 'onchain').
 enum SwapRowDirection { send, receive, onchain }
 
-/// Column-for-column the app database's `swaps` table at its final state
-/// (app schema v14) — the migration copies rows across verbatim.
+/// The columns of the app database's `swaps` table at its final state (app
+/// schema v14), which the migration copies across verbatim, plus the state
+/// of our own claim: the mark that the preimage may have left the device and
+/// the signed claim awaiting its recorded txid.
 @DataClassName('SwapRow')
+@TableIndex(name: 'swaps_id', columns: {#id})
 class Swaps extends Table {
-  TextColumn get id => text().withLength(min: 12, max: 12)();
+  TextColumn get id => text().withLength(min: 1, max: 16)();
   TextColumn get type => text()();
   TextColumn get direction => textEnum<SwapRowDirection>()();
   TextColumn get status => text()();
@@ -45,10 +49,30 @@ class Swaps extends Table {
   BoolColumn get recovered => boolean().withDefault(const Constant(false))();
   TextColumn get pendingLockupTx => text().nullable()();
   TextColumn get pendingLockupTxid => text().nullable()();
+  BoolColumn get preimageSent => boolean().withDefault(const Constant(false))();
+  TextColumn get pendingClaimTx => text().nullable()();
+  TextColumn get pendingClaimTxid => text().nullable()();
+  IntColumn get pendingClaimFee => integer().nullable()();
+  TextColumn get pendingClaimAddress => text().nullable()();
+  IntColumn get pendingClaimFailedBroadcasts =>
+      integer().withDefault(const Constant(0))();
   TextColumn get provider => text().withDefault(const Constant('boltz'))();
 
   @override
   Set<Column> get primaryKey => {network, id};
+
+  /// A signed claim is stored whole or not at all, and only on a swap marked
+  /// as having sent its preimage.
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((pending_claim_tx IS NULL AND pending_claim_txid IS NULL '
+        'AND pending_claim_fee IS NULL AND pending_claim_address IS NULL '
+        'AND pending_claim_failed_broadcasts = 0) '
+        'OR (pending_claim_tx IS NOT NULL AND pending_claim_txid IS NOT NULL '
+        'AND pending_claim_fee IS NOT NULL '
+        'AND pending_claim_address IS NOT NULL))',
+    'CHECK (pending_claim_tx IS NULL OR preimage_sent = 1)',
+  ];
 }
 
 /// One row per completed one-shot data migration (e.g. the legacy import
@@ -73,7 +97,13 @@ class LegacyImportReceipts extends Table {
 /// location, WAL/busy-timeout pragmas, cross-isolate sharing are the app's
 /// platform concerns); schema and row persistence remain owned by the engine.
 @DriftDatabase(
-  tables: [Swaps, SwapDataMigrations, AutoSwap, LegacyImportReceipts],
+  tables: [
+    Swaps,
+    SwapDataMigrations,
+    AutoSwap,
+    LegacyImportReceipts,
+    ZeroConfSettings,
+  ],
 )
 class BoltzSwapsDatabase extends _$BoltzSwapsDatabase {
   static const String name = 'boltz_swaps';
@@ -90,6 +120,9 @@ class BoltzSwapsDatabase extends _$BoltzSwapsDatabase {
       for (final table in allTables) {
         if (!await _hasTable(table.actualTableName)) await m.createTable(table);
       }
+      for (final index in allSchemaEntities.whereType<Index>()) {
+        if (!await _hasIndex(index.entityName)) await m.createIndex(index);
+      }
     }),
     onUpgrade: (_, _, _) async {
       // The owner schema starts at 1 and no earlier version was ever
@@ -103,6 +136,13 @@ class BoltzSwapsDatabase extends _$BoltzSwapsDatabase {
   Future<bool> _hasTable(String name) async =>
       await customSelect(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        variables: [Variable(name)],
+      ).getSingleOrNull() !=
+      null;
+
+  Future<bool> _hasIndex(String name) async =>
+      await customSelect(
+        "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
         variables: [Variable(name)],
       ).getSingleOrNull() !=
       null;

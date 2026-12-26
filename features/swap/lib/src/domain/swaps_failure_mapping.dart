@@ -20,6 +20,8 @@ extension SwapsFailureToSwapFailure on SwapsFailure {
     SwapsMasterKeyUnavailableFailure() ||
     SwapsNotRestorableFailure() ||
     SwapsRefundNotFinalFailure() ||
+    SwapsClaimAwaitsUserFailure() ||
+    SwapsServerLockupSpentFailure() ||
     SwapsUnsupportedNetworkFailure() ||
     SwapsInvalidServerFailure() ||
     SwapsInvalidAutoSwapSettingsFailure() ||

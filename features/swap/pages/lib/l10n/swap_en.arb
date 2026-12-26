@@ -980,6 +980,42 @@
   "@swapSettingsRecover": {
     "description": "Link to the swap recovery screen"
   },
+  "swapSettingsZeroConfHeading": "Unconfirmed swaps",
+  "@swapSettingsZeroConfHeading": {
+    "description": "Section heading above the zero-confirmation switches"
+  },
+  "swapSettingsZeroConfLiquidLabel": "Accept unconfirmed Liquid payments",
+  "@swapSettingsZeroConfLiquidLabel": {
+    "description": "Switch label: claim Liquid swaps before the provider's payment is confirmed"
+  },
+  "swapSettingsZeroConfLiquidDescription": "Complete a swap to Liquid as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+  "@swapSettingsZeroConfLiquidDescription": {
+    "description": "Explains the Liquid zero-confirmation switch"
+  },
+  "swapSettingsZeroConfBitcoinLabel": "Accept unconfirmed Bitcoin payments",
+  "@swapSettingsZeroConfBitcoinLabel": {
+    "description": "Switch label: claim Bitcoin swaps before the provider's payment is confirmed"
+  },
+  "swapSettingsZeroConfBitcoinDescription": "Complete a swap to Bitcoin as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+  "@swapSettingsZeroConfBitcoinDescription": {
+    "description": "Explains the Bitcoin zero-confirmation switch"
+  },
+  "swapSettingsZeroConfWarningTitle": "Accept unconfirmed payments?",
+  "@swapSettingsZeroConfWarningTitle": {
+    "description": "Title of the warning shown before a zero-confirmation switch is turned on"
+  },
+  "swapSettingsZeroConfWarningMessage": "Your swap is completed before the swap provider's payment is confirmed. Until it is confirmed that payment can still be replaced, and you could lose the funds of the swap.",
+  "@swapSettingsZeroConfWarningMessage": {
+    "description": "Warning shown before a zero-confirmation switch is turned on"
+  },
+  "swapSettingsZeroConfWarningConfirm": "Accept the risk",
+  "@swapSettingsZeroConfWarningConfirm": {
+    "description": "Button that accepts the zero-confirmation risk"
+  },
+  "swapSettingsZeroConfWarningCancel": "Keep it off",
+  "@swapSettingsZeroConfWarningCancel": {
+    "description": "Button that keeps the zero-confirmation switch off"
+  },
   "amountSwitchToBtc": "Show this amount in BTC",
   "@amountSwitchToBtc": {
     "description": "Accessible action and tooltip for switching only this Bitcoin amount to BTC without changing the global preference"

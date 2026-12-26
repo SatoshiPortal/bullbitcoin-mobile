@@ -78,11 +78,17 @@ class ChainSwap {
     electrumSettings: electrumSettings,
   );
 
-  /// Claim a successful swap
-  Future<String> claim({
+  /// Claim a successful swap. Boltz's lockup is verified to hold the stored
+  /// expected amount first; on Liquid it may still be unconfirmed. A
+  /// cooperative claim that fails after the preimage went to Boltz is
+  /// rebuilt on the script path in the same call; once `preimage_sent` is
+  /// set the swap is never claimed cooperatively.
+  Future<ClaimTx> claim({
     required String outAddress,
     required TxFee minerFee,
     required bool tryCooperate,
+    required bool preimageSent,
+    required bool acceptZeroConf,
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
   }) => BullSdk.instance.api.boltzApiChainSwapChainSwapClaim(
@@ -90,6 +96,8 @@ class ChainSwap {
     outAddress: outAddress,
     minerFee: minerFee,
     tryCooperate: tryCooperate,
+    preimageSent: preimageSent,
+    acceptZeroConf: acceptZeroConf,
     btcElectrumSettings: btcElectrumSettings,
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
@@ -219,13 +227,13 @@ class ChainSwap {
     lbtcElectrumSettings: lbtcElectrumSettings,
   );
 
-  /// Sats in Boltz's lockup output, the one this swap claims, as the user's
-  /// own Electrum server reports it, or `None` while none is visible. Never
-  /// asks Boltz.
-  Future<BigInt?> serverLockupAmount({
+  /// The outputs at Boltz's lockup address that a transaction spends, each
+  /// with its spender, read through the user's own server; nothing is
+  /// asked of Boltz. An empty list means nothing spends the lockup yet.
+  Future<List<SpentOutput>> serverLockupSpenders({
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,
-  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapServerLockupAmount(
+  }) => BullSdk.instance.api.boltzApiChainSwapChainSwapServerLockupSpenders(
     that: this,
     btcElectrumSettings: btcElectrumSettings,
     lbtcElectrumSettings: lbtcElectrumSettings,
@@ -235,8 +243,9 @@ class ChainSwap {
   Future<String> toJson() =>
       BullSdk.instance.api.boltzApiChainSwapChainSwapToJson(that: this);
 
-  /// Sats in the user's own lockup output as the user's own Electrum server
-  /// reports it, or `None` while none is visible. Never asks Boltz.
+  /// Sats in the largest output at the user's own lockup address as the
+  /// user's own Electrum servers report it, or `None` while none is
+  /// visible. Bitcoin outputs count once confirmed. Never asks Boltz.
   Future<BigInt?> userLockupAmount({
     ElectrumSettings? btcElectrumSettings,
     ElectrumSettings? lbtcElectrumSettings,

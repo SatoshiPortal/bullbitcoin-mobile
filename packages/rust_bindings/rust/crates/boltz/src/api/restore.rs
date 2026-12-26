@@ -1,3 +1,4 @@
+use crate::handles::{bitcoin_client, claim_options, liquid_client};
 use crate::util::{ensure_boltz_url, HTTP_TIMEOUT};
 
 use super::{
@@ -7,24 +8,37 @@ use super::{
     lbtc_ln::LbtcLnSwap,
     secrets::{KeyPair, SwapMasterKey},
     swap_status::SwapStatus,
-    types::{Chain, ChainSwapDirection, Network, PreImage, SwapType},
+    types::{Chain, ChainSwapDirection, ElectrumSettings, Network, PreImage, SwapType},
 };
 use boltz_client::util::secrets::Preimage as BoltzPreimage;
 use boltz_client::{
-    swaps::boltz::{
-        BoltzApiClientV2, ChainSwapDetails, ClaimDetails, CreateReverseResponse,
-        CreateSubmarineResponse, RefundDetails, SwapRestoreResponse, SwapRestoreType, SwapTree,
+    error::Error,
+    network::Chain as AllChains,
+    swaps::{
+        boltz::{
+            BoltzApiClientV2, ChainSwapDetails, ClaimDetails, CreateReverseResponse,
+            CreateSubmarineResponse, RefundDetails, SwapRestoreResponse, SwapRestoreType, SwapTree,
+        },
+        ChainClient, ChainSwap as ChainSwapHandle, ReverseSwap, SubmarineSwap,
     },
     Bolt11Invoice, DisplayHex, PublicKey,
 };
 use std::str::FromStr;
 
-fn swap_restore_type_to_swap_type(restore_type: SwapRestoreType) -> SwapType {
+fn swap_restore_type_to_swap_type(restore_type: &SwapRestoreType) -> Option<SwapType> {
     match restore_type {
-        SwapRestoreType::Reverse => SwapType::Reverse,
-        SwapRestoreType::Submarine => SwapType::Submarine,
-        SwapRestoreType::Chain => SwapType::Chain,
+        SwapRestoreType::Reverse => Some(SwapType::Reverse),
+        SwapRestoreType::Submarine => Some(SwapType::Submarine),
+        SwapRestoreType::Chain => Some(SwapType::Chain),
+        _ => None,
     }
+}
+
+fn unknown_restore_type() -> BoltzError {
+    BoltzError::new(
+        "Restore".to_string(),
+        "Swap type is not known to this version".to_string(),
+    )
 }
 
 struct LnRestoreDetails {
@@ -92,6 +106,7 @@ fn ln_restore_details(
             "Restore".to_string(),
             format!("Chain swap type not supported for {}", swap_name),
         )),
+        _ => Err(unknown_restore_type()),
     }
 }
 
@@ -215,7 +230,8 @@ pub async fn restore_swap_summaries(
         .map_err(|e| BoltzError::new("Restore".to_string(), e.to_string()))?;
     Ok(responses
         .into_iter()
-        .map(|r| {
+        .filter_map(|r| {
+            let kind = swap_restore_type_to_swap_type(&r.swap_type)?;
             // Submarine refund_details carry no amount; fall back to the
             // invoice so the UI can show one.
             let amount = r
@@ -241,39 +257,35 @@ pub async fn restore_swap_summaries(
             let resolved = SwapStatus::from_json_string(r.status.clone())
                 .map(|s| s.is_resolved())
                 .unwrap_or(false);
-            RestoredSwapSummary {
+            Some(RestoredSwapSummary {
                 id: r.id,
-                kind: swap_restore_type_to_swap_type(r.swap_type),
+                kind,
                 status: r.status,
                 created_at: r.created_at,
                 from: r.from,
                 to: r.to,
                 amount,
                 recoverable: has_lockup && !resolved,
-            }
+            })
         })
         .collect())
 }
 
-/// Highest swap-key derivation index boltz has on record for this wallet's
-/// swap xpub. Returns -1 when boltz knows of no swaps. Use it on seed recovery
-/// to continue the swap index after the last one already used.
-pub async fn restore_swap_index(
+/// The first swap-key index after every index Boltz has a swap for with this
+/// wallet's swap xpub, or 0 when it has none. Use it on seed recovery, when
+/// there is no local counter yet, to continue after the last index used.
+pub async fn next_swap_index(
     swap_master_key: SwapMasterKey,
     boltz_url: String,
-) -> Result<i64, BoltzError> {
+) -> Result<u64, BoltzError> {
     let boltz_url = ensure_boltz_url(
         &boltz_url,
         swap_master_key.network != super::types::Network::Mainnet,
     )
     .map_err(|e| BoltzError::new("Network".to_string(), e))?;
     let boltz_client = BoltzApiClientV2::new(boltz_url, Some(HTTP_TIMEOUT));
-    let xpub = swap_master_key.xpub.clone();
-    let resp = boltz_client
-        .post_swap_restore_index(&xpub, Some("m".to_string()), Some(100))
-        .await
-        .map_err(|e| BoltzError::new("RestoreIndex".to_string(), e.to_string()))?;
-    Ok(resp.index)
+    let master: boltz_client::util::secrets::SwapMasterKey = swap_master_key.try_into()?;
+    Ok(master.next_index(&boltz_client).await?)
 }
 
 /// A swap the restore scan returned but could not rebuild into a usable
@@ -491,7 +503,8 @@ fn restore_to_btc_ln_swap(
         compressed: true,
     };
 
-    let swap_type = swap_restore_type_to_swap_type(restore_response.swap_type.clone());
+    let swap_type = swap_restore_type_to_swap_type(&restore_response.swap_type)
+        .ok_or_else(unknown_restore_type)?;
     let (preimage, amount) = match restore_response.swap_type {
         SwapRestoreType::Submarine => submarine_preimage_and_amount(&invoice),
         SwapRestoreType::Reverse => {
@@ -509,6 +522,7 @@ fn restore_to_btc_ln_swap(
                 "Chain swap type not supported for BtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     };
 
     let swap_script = match restore_response.swap_type {
@@ -552,6 +566,7 @@ fn restore_to_btc_ln_swap(
                 "Chain swap type not supported for BtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     }
     .map_err(|e| BoltzError::new("SwapScript".to_string(), e.to_string()))?;
     validate_restored_hashlock(
@@ -559,6 +574,7 @@ fn restore_to_btc_ln_swap(
         &preimage,
         &restore_response.id,
     )?;
+    restored_ln_handle(&restore_response, our_pubkey, network)?;
 
     Ok(BtcLnSwap::new_with_expected_onchain_amount(
         restore_response.id,
@@ -606,7 +622,8 @@ fn restore_to_lbtc_ln_swap(
         compressed: true,
     };
 
-    let swap_type = swap_restore_type_to_swap_type(restore_response.swap_type.clone());
+    let swap_type = swap_restore_type_to_swap_type(&restore_response.swap_type)
+        .ok_or_else(unknown_restore_type)?;
     let (preimage, amount) = match restore_response.swap_type {
         SwapRestoreType::Submarine => submarine_preimage_and_amount(&invoice),
         SwapRestoreType::Reverse => {
@@ -624,6 +641,7 @@ fn restore_to_lbtc_ln_swap(
                 "Chain swap type not supported for LbtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     };
 
     let swap_script = match restore_response.swap_type {
@@ -667,6 +685,7 @@ fn restore_to_lbtc_ln_swap(
                 "Chain swap type not supported for LbtcLnSwap".to_string(),
             ));
         }
+        _ => return Err(unknown_restore_type()),
     }
     .map_err(|e| BoltzError::new("SwapScript".to_string(), e.to_string()))?;
     validate_restored_hashlock(
@@ -674,6 +693,7 @@ fn restore_to_lbtc_ln_swap(
         &preimage,
         &restore_response.id,
     )?;
+    restored_ln_handle(&restore_response, our_pubkey, network)?;
 
     let blinding_key = details.blinding_key.clone().unwrap_or_default();
 
@@ -830,6 +850,13 @@ fn restore_to_chain_swap(
             (btc_script.into(), lbtc_script.into())
         }
     };
+    restored_chain_handle(
+        &restore_response,
+        claim_public_key,
+        refund_public_key,
+        direction,
+        network,
+    )?;
 
     let blinding_key = claim_details.blinding_key.clone().unwrap_or_default();
 
@@ -853,6 +880,173 @@ fn restore_to_chain_swap(
         blinding_key,
         None,
     ))
+}
+
+/// Rebuilds a restored Lightning swap as a handle. The handle checks that the
+/// entry's swap tree and the user's key make up its lockup address, and for a
+/// reverse swap that the preimage hash is the script's hashlock: a swap that
+/// fails here is never stored.
+enum RestoredLnHandle {
+    Submarine,
+    Reverse(ReverseSwap),
+}
+
+fn restored_ln_handle(
+    entry: &SwapRestoreResponse,
+    our_pubkey: PublicKey,
+    chain: Chain,
+) -> Result<RestoredLnHandle, BoltzError> {
+    let chain: AllChains = chain.into();
+    match entry.swap_type {
+        SwapRestoreType::Submarine => {
+            SubmarineSwap::from_restore(entry, our_pubkey, chain)?;
+            Ok(RestoredLnHandle::Submarine)
+        }
+        SwapRestoreType::Reverse => Ok(RestoredLnHandle::Reverse(ReverseSwap::from_restore(
+            entry, our_pubkey, chain,
+        )?)),
+        SwapRestoreType::Chain => Err(BoltzError::new(
+            "Restore".to_string(),
+            "Chain swap is not a Lightning swap".to_string(),
+        )),
+        _ => Err(unknown_restore_type()),
+    }
+}
+
+fn restored_chain_handle(
+    entry: &SwapRestoreResponse,
+    claim_public_key: PublicKey,
+    refund_public_key: PublicKey,
+    direction: ChainSwapDirection,
+    network: Network,
+) -> Result<ChainSwapHandle, BoltzError> {
+    let bitcoin: AllChains = network.bitcoin().into();
+    let liquid: AllChains = network.liquid().into();
+    let (from_chain, to_chain) = match direction {
+        ChainSwapDirection::BtcToLbtc => (bitcoin, liquid),
+        ChainSwapDirection::LbtcToBtc => (liquid, bitcoin),
+    };
+    Ok(ChainSwapHandle::from_restore(
+        entry,
+        Some(claim_public_key),
+        Some(refund_public_key),
+        from_chain,
+        to_chain,
+    )?)
+}
+
+/// Sats in Boltz's lockup of a restored reverse or chain swap, read through
+/// the user's own Electrum servers on the handle Boltz's restore entry
+/// rebuilds, trusting Boltz for the amount. `None` while the lockup is not
+/// visible or, on Bitcoin, not confirmed yet: ask again later. `None` once
+/// it is spent, and for a submarine swap, where Boltz locks nothing. Read
+/// past the lockup timeout too: reading reveals nothing.
+pub async fn restored_server_lockup_amount(
+    swap_master_key: SwapMasterKey,
+    boltz_url: String,
+    swap_id: String,
+    btc_electrum_url: String,
+    lbtc_electrum_url: String,
+    btc_electrum_settings: Option<ElectrumSettings>,
+    lbtc_electrum_settings: Option<ElectrumSettings>,
+) -> Result<Option<u64>, BoltzError> {
+    let network = swap_master_key.network;
+    let entries = restore_swaps(swap_master_key.clone(), boltz_url).await?;
+    let entry = entries
+        .into_iter()
+        .find(|entry| entry.id == swap_id)
+        .ok_or_else(|| {
+            BoltzError::new(
+                "Restore".to_string(),
+                format!("Swap {swap_id} is not in Boltz's restore response"),
+            )
+        })?;
+    let master: boltz_client::util::secrets::SwapMasterKey = swap_master_key.try_into()?;
+    let options = claim_options(false, true, false);
+    let lockup = match entry.swap_type {
+        SwapRestoreType::Submarine => return Ok(None),
+        SwapRestoreType::Reverse => {
+            let details = ln_restore_details(&entry, "reverse swap")?;
+            let chain = infer_network(&entry.from, &entry.to, network)?;
+            let is_liquid = matches!(
+                chain,
+                Chain::Liquid | Chain::LiquidTestnet | Chain::LiquidRegtest
+            );
+            let kps = if is_liquid {
+                master.derive_liquid_swapkey(details.key_index)?
+            } else {
+                master.derive_swapkey(details.key_index)?
+            };
+            let RestoredLnHandle::Reverse(swap) =
+                restored_ln_handle(&entry, PublicKey::new(kps.public_key()), chain)?
+            else {
+                return Ok(None);
+            };
+            let chain_client = if is_liquid {
+                ChainClient::new().with_liquid(liquid_client(
+                    chain.into(),
+                    lbtc_electrum_settings,
+                    &lbtc_electrum_url,
+                )?)
+            } else {
+                ChainClient::new().with_bitcoin(bitcoin_client(
+                    chain.into(),
+                    btc_electrum_settings,
+                    &btc_electrum_url,
+                )?)
+            };
+            swap.server_lockup(&chain_client, &options).await
+        }
+        SwapRestoreType::Chain => {
+            let direction = infer_chain_swap_direction(&entry.from, &entry.to)?;
+            let (claim_details, refund_details) =
+                match (&entry.claim_details, &entry.refund_details) {
+                    (Some(claim), Some(refund)) => (claim, refund),
+                    _ => {
+                        return Err(BoltzError::new(
+                            "Restore".to_string(),
+                            "Claim and refund details required for ChainSwap".to_string(),
+                        ))
+                    }
+                };
+            let (refund_kps, claim_kps) = match direction {
+                ChainSwapDirection::BtcToLbtc => (
+                    master.derive_swapkey(refund_details.key_index as u64)?,
+                    master.derive_liquid_swapkey(claim_details.key_index as u64)?,
+                ),
+                ChainSwapDirection::LbtcToBtc => (
+                    master.derive_liquid_swapkey(refund_details.key_index as u64)?,
+                    master.derive_swapkey(claim_details.key_index as u64)?,
+                ),
+            };
+            let swap = restored_chain_handle(
+                &entry,
+                PublicKey::new(claim_kps.public_key()),
+                PublicKey::new(refund_kps.public_key()),
+                direction,
+                network,
+            )?;
+            let chain_client = match direction {
+                ChainSwapDirection::BtcToLbtc => ChainClient::new().with_liquid(liquid_client(
+                    network.liquid().into(),
+                    lbtc_electrum_settings,
+                    &lbtc_electrum_url,
+                )?),
+                ChainSwapDirection::LbtcToBtc => ChainClient::new().with_bitcoin(bitcoin_client(
+                    network.bitcoin().into(),
+                    btc_electrum_settings,
+                    &btc_electrum_url,
+                )?),
+            };
+            swap.server_lockup(&chain_client, &options).await
+        }
+        _ => return Err(unknown_restore_type()),
+    };
+    match lockup {
+        Ok(lockup) => Ok(Some(lockup.amount_sat())),
+        Err(Error::LockupNotVisible | Error::LockupNotConfirmed | Error::LockupSpent) => Ok(None),
+        Err(error) => Err(error.into()),
+    }
 }
 
 #[cfg(test)]
@@ -903,7 +1097,6 @@ mod tests {
         server_pubkey: String,
         server_xonly: String,
         hash160: String,
-        lockup_address: String,
         /// Preimage hash a restorable reverse swap must carry: derived from
         /// the claim key, like the wallet derives it at creation.
         reverse_preimage_hash: String,
@@ -923,14 +1116,6 @@ mod tests {
             .payment_hash()
             .to_string();
         let preimage = BoltzPreimage::from_sha256_str(&payment_hash).unwrap();
-        // Any parseable confidential address works as the lockup address.
-        let lockup_address = boltz_client::elements::Address::p2wpkh(
-            &boltz_client::elements::bitcoin::PublicKey::from_slice(&our.public_key().serialize())
-                .unwrap(),
-            Some(server.public_key()),
-            &boltz_client::elements::AddressParams::LIQUID,
-        )
-        .to_string();
         let reverse_preimage = BoltzPreimage::from_swap_key(&reverse_keys);
         Fixture {
             our_xonly: our.x_only_public_key().0.serialize().to_lower_hex_string(),
@@ -941,7 +1126,6 @@ mod tests {
                 .serialize()
                 .to_lower_hex_string(),
             hash160: preimage.hash160.to_string(),
-            lockup_address,
             reverse_preimage_hash: reverse_preimage.sha256.to_string(),
             reverse_hash160: reverse_preimage.hash160.to_string(),
         }
@@ -961,6 +1145,88 @@ mod tests {
         )
     }
 
+    /// Sets the lockup address the entry's tree, the user's key at its key
+    /// index and its blinding key make up on `chain`, as Boltz reports it.
+    fn with_lockup_address(
+        mut entry: serde_json::Value,
+        key: &SwapMasterKey,
+        chain: boltz_client::network::LiquidChain,
+    ) -> serde_json::Value {
+        let details_key = if entry.get("refundDetails").is_some() {
+            "refundDetails"
+        } else {
+            "claimDetails"
+        };
+        entry[details_key]["lockupAddress"] = serde_json::Value::String(String::new());
+        let parsed: SwapRestoreResponse = serde_json::from_value(entry.clone()).unwrap();
+        let details = ln_restore_details(&parsed, "fixture").unwrap();
+        let master: boltz_client::util::secrets::SwapMasterKey = key.clone().try_into().unwrap();
+        let ours = PublicKey::new(
+            master
+                .derive_liquid_swapkey(details.key_index)
+                .unwrap()
+                .public_key(),
+        );
+        let server = PublicKey::from_str(&details.server_public_key).unwrap();
+        let placeholder = boltz_client::elements::Address::p2wpkh(
+            &boltz_client::elements::bitcoin::PublicKey::new(ours.inner),
+            None,
+            &boltz_client::elements::AddressParams::LIQUID,
+        )
+        .to_string();
+        let mut script = match parsed.swap_type {
+            SwapRestoreType::Submarine => boltz_client::LBtcSwapScript::submarine_from_swap_resp(
+                &CreateSubmarineResponse {
+                    id: parsed.id.clone(),
+                    accept_zero_conf: false,
+                    address: placeholder,
+                    bip21: String::new(),
+                    claim_public_key: server,
+                    expected_amount: 0,
+                    referral_id: None,
+                    swap_tree: details.tree.clone(),
+                    timeout_block_height: details.timeout_block_height as u64,
+                    blinding_key: details.blinding_key.clone(),
+                },
+                ours,
+            ),
+            _ => boltz_client::LBtcSwapScript::reverse_from_swap_resp(
+                &CreateReverseResponse {
+                    id: parsed.id.clone(),
+                    lockup_address: placeholder,
+                    invoice: None,
+                    timeout_block_height: details.timeout_block_height,
+                    onchain_amount: 0,
+                    swap_tree: details.tree.clone(),
+                    refund_public_key: server,
+                    blinding_key: details.blinding_key.clone(),
+                },
+                ours,
+            ),
+        }
+        .unwrap();
+        script.funding_addrs = None;
+        entry[details_key]["lockupAddress"] =
+            serde_json::Value::String(script.to_address(chain).unwrap().to_string());
+        entry
+    }
+
+    fn lockup_address_of(entry: &serde_json::Value) -> String {
+        entry["refundDetails"]["lockupAddress"]
+            .as_str()
+            .or_else(|| entry["claimDetails"]["lockupAddress"].as_str())
+            .unwrap()
+            .to_string()
+    }
+
+    fn testnet_entry(entry: serde_json::Value) -> serde_json::Value {
+        with_lockup_address(
+            entry,
+            &test_master_key(),
+            boltz_client::network::LiquidChain::LiquidTestnet,
+        )
+    }
+
     fn submarine_restore_json(f: &Fixture) -> serde_json::Value {
         serde_json::json!({
             "id": SUBMARINE_SWAP_ID,
@@ -977,7 +1243,7 @@ mod tests {
                     "refundLeaf": {"version": 196, "output": refund_leaf(f)},
                 },
                 "keyIndex": SUBMARINE_KEY_INDEX,
-                "lockupAddress": f.lockup_address,
+                "lockupAddress": "",
                 "serverPublicKey": f.server_pubkey,
                 "timeoutBlockHeight": TIMEOUT_BLOCK_HEIGHT,
                 "blindingKey": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -1005,7 +1271,7 @@ mod tests {
                 },
                 "keyIndex": REVERSE_KEY_INDEX,
                 "amount": 12345,
-                "lockupAddress": f.lockup_address,
+                "lockupAddress": "",
                 "serverPublicKey": f.server_pubkey,
                 "timeoutBlockHeight": TIMEOUT_BLOCK_HEIGHT,
                 "blindingKey": "2222222222222222222222222222222222222222222222222222222222222222",
@@ -1053,9 +1319,10 @@ mod tests {
         // BoltzError("Restore", "Claim details required for LbtcLnSwap")
         // because boltz returns a submarine's client side under refundDetails.
         let f = fixture();
+        let submarine_entry = testnet_entry(submarine_restore_json(&f));
         let restored = restore_over_http(vec![
-            reverse_restore_json(&f, &f.reverse_preimage_hash),
-            submarine_restore_json(&f),
+            testnet_entry(reverse_restore_json(&f, &f.reverse_preimage_hash)),
+            submarine_entry.clone(),
         ])
         .await;
 
@@ -1071,12 +1338,50 @@ mod tests {
         let submarine = &swaps[1];
         assert_eq!(submarine.id, SUBMARINE_SWAP_ID);
         assert_eq!(submarine.key_index, SUBMARINE_KEY_INDEX);
-        assert_eq!(submarine.script_address, f.lockup_address);
+        assert_eq!(
+            submarine.script_address,
+            lockup_address_of(&submarine_entry)
+        );
         // Preimage hash and amount are recovered from the invoice
         // (refundDetails carries neither).
         assert_eq!(submarine.preimage.sha256, TEST_INVOICE_PAYMENT_HASH);
         assert_eq!(submarine.out_amount, TEST_INVOICE_SATS);
         assert_eq!(submarine.expected_onchain_amount, None);
+    }
+
+    fn unknown_type_entry(f: &Fixture) -> serde_json::Value {
+        let mut entry = testnet_entry(submarine_restore_json(f));
+        entry["id"] = serde_json::json!("newTypeSwap1");
+        entry["type"] = serde_json::json!("a-type-added-later");
+        entry
+    }
+
+    #[tokio::test]
+    async fn swap_of_an_unknown_type_is_left_out_and_the_rest_restore() {
+        let f = fixture();
+        let unknown = unknown_type_entry(&f);
+        let parsed: SwapRestoreResponse = serde_json::from_value(unknown.clone()).unwrap();
+        assert!(matches!(parsed.swap_type, SwapRestoreType::Unknown));
+
+        let restored = restore_over_http(vec![
+            testnet_entry(reverse_restore_json(&f, &f.reverse_preimage_hash)),
+            unknown.clone(),
+            testnet_entry(submarine_restore_json(&f)),
+        ])
+        .await;
+        let ids: Vec<&str> = restored.swaps.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, ["revSwapTest1", SUBMARINE_SWAP_ID]);
+        assert!(restored.skipped.is_empty());
+
+        let addr = serve_once(
+            serde_json::Value::Array(vec![unknown, testnet_entry(submarine_restore_json(&f))])
+                .to_string(),
+        );
+        let summaries = restore_swap_summaries(test_master_key(), format!("http://{addr}/v2"))
+            .await
+            .unwrap();
+        let ids: Vec<&str> = summaries.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, [SUBMARINE_SWAP_ID]);
     }
 
     #[tokio::test]
@@ -1087,8 +1392,8 @@ mod tests {
         let f = fixture();
         let legacy_hash = "deadbeef00000000000000000000000000000000000000000000000000000000";
         let restored = restore_over_http(vec![
-            reverse_restore_json(&f, legacy_hash),
-            submarine_restore_json(&f),
+            testnet_entry(reverse_restore_json(&f, legacy_hash)),
+            testnet_entry(submarine_restore_json(&f)),
         ])
         .await;
 
@@ -1102,7 +1407,7 @@ mod tests {
     #[tokio::test]
     async fn restored_swap_with_mismatched_script_hashlock_is_skipped() {
         let f = fixture();
-        let mut reverse = reverse_restore_json(&f, &f.reverse_preimage_hash);
+        let mut reverse = testnet_entry(reverse_restore_json(&f, &f.reverse_preimage_hash));
         reverse["claimDetails"]["tree"]["claimLeaf"]["output"] =
             serde_json::Value::String(claim_leaf(&f));
         let restored = restore_over_http(vec![reverse]).await;
@@ -1113,20 +1418,34 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn restored_swap_whose_tree_does_not_make_its_lockup_address_is_skipped() {
+        let f = fixture();
+        let reverse = testnet_entry(reverse_restore_json(&f, &f.reverse_preimage_hash));
+        let mut submarine = testnet_entry(submarine_restore_json(&f));
+        submarine["refundDetails"]["lockupAddress"] =
+            serde_json::Value::String(lockup_address_of(&reverse));
+        let restored = restore_over_http(vec![submarine]).await;
+
+        assert!(restored.swaps.is_empty());
+        assert_eq!(restored.skipped.len(), 1);
+        assert_eq!(restored.skipped[0].id, SUBMARINE_SWAP_ID);
+    }
+
+    #[tokio::test]
     async fn submarine_without_invoice_still_restores() {
         // The refund — the only client action on a submarine swap — needs
         // neither preimage nor amount, so a missing (or unparseable, e.g.
         // BOLT12) invoice must not make the swap unrestorable.
         let f = fixture();
-        let mut sub = submarine_restore_json(&f);
+        let mut sub = testnet_entry(submarine_restore_json(&f));
         sub.as_object_mut().unwrap().remove("invoice");
-        let restored = restore_over_http(vec![sub]).await;
+        let restored = restore_over_http(vec![sub.clone()]).await;
 
         assert!(restored.skipped.is_empty());
         assert_eq!(restored.swaps.len(), 1);
         let submarine = &restored.swaps[0];
         assert_eq!(submarine.id, SUBMARINE_SWAP_ID);
-        assert_eq!(submarine.script_address, f.lockup_address);
+        assert_eq!(submarine.script_address, lockup_address_of(&sub));
         assert_eq!(submarine.out_amount, 0);
         assert_eq!(submarine.expected_onchain_amount, None);
         assert!(submarine.preimage.sha256.is_empty());
@@ -1135,14 +1454,16 @@ mod tests {
     fn liquid_regtest_rescue_preserves_network_and_local_http() {
         let mut key = test_master_key();
         key.network = Network::Regtest;
-        let mut f = fixture();
-        let mut address = boltz_client::ElementsAddress::from_str(&f.lockup_address).unwrap();
-        address.params = &boltz_client::elements::AddressParams::ELEMENTS;
-        f.lockup_address = address.to_string();
+        let f = fixture();
         for response in [
             submarine_restore_json(&f),
             reverse_restore_json(&f, &f.reverse_preimage_hash),
         ] {
+            let response = with_lockup_address(
+                response,
+                &key,
+                boltz_client::network::LiquidChain::LiquidRegtest,
+            );
             let response: SwapRestoreResponse = serde_json::from_value(response).unwrap();
             let swap = restore_to_lbtc_ln_swap(
                 response,

@@ -8,7 +8,8 @@ import 'package:swaps/swaps.dart'
         SwapServerCredentials,
         SwapsBoltzRejectedFailure,
         SwapsBoltzUnavailableFailure,
-        SwapsFailure;
+        SwapsFailure,
+        ZeroConfPolicy;
 import 'package:bull_ui/bull_ui.dart'
     show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
 import 'package:swap_pages/swap_pages.dart'
@@ -33,6 +34,12 @@ class _MockAutoSwapSettingsCubit extends Mock
 void main() {
   late _MockSwapSettingsCubit cubit;
 
+  setUpAll(() => registerFallbackValue(const ZeroConfPolicy()));
+
+  Finder switchNamed(String label) => find.byWidgetPredicate(
+    (widget) => widget is BullSwitch && widget.semanticLabel == label,
+  );
+
   Future<void> pump(
     WidgetTester tester,
     SwapSettingsState state, {
@@ -48,6 +55,7 @@ void main() {
     when(() => cubit.close()).thenAnswer((_) async {});
     when(() => cubit.setExchangeFallbackEnabled(any()))
         .thenAnswer((_) async {});
+    when(() => cubit.setZeroConf(any())).thenAnswer((_) async {});
     final autoswap = _MockAutoSwapSettingsCubit();
     when(() => autoswap.state).thenReturn(autoswapState);
     when(() => autoswap.stream)
@@ -261,7 +269,7 @@ void main() {
   testWidgets('the fallback switch turns the fallback on', (tester) async {
     await pump(tester, const SwapSettingsState(loaded: true));
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(switchNamed('Fallback swap provider'));
     await tester.pump();
 
     verify(() => cubit.setExchangeFallbackEnabled(true)).called(1);
@@ -272,9 +280,63 @@ void main() {
   ) async {
     await pump(tester, const SwapSettingsState());
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(switchNamed('Fallback swap provider'));
     await tester.pump();
 
     verifyNever(() => cubit.setExchangeFallbackEnabled(any()));
+  });
+
+  testWidgets('turning bitcoin zero-conf on asks first and stores it only '
+      'once the risk is accepted', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    final bitcoin = switchNamed('Accept unconfirmed Bitcoin payments');
+    await tester.ensureVisible(bitcoin);
+
+    await tester.tap(bitcoin);
+    await tester.pumpAndSettle();
+    expect(find.text('Accept unconfirmed payments?'), findsOneWidget);
+    verifyNever(() => cubit.setZeroConf(any()));
+
+    await tester.tap(find.text('KEEP IT OFF'));
+    await tester.pumpAndSettle();
+    verifyNever(() => cubit.setZeroConf(any()));
+
+    await tester.tap(bitcoin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ACCEPT THE RISK'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true)))
+        .called(1);
+  });
+
+  testWidgets('turning liquid zero-conf off needs no warning', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    final liquid = switchNamed('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+
+    await tester.tap(liquid);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept unconfirmed payments?'), findsNothing);
+    verify(() => cubit.setZeroConf(const ZeroConfPolicy(liquid: false)))
+        .called(1);
+  });
+
+  testWidgets('turning liquid zero-conf back on asks first', (tester) async {
+    await pump(
+      tester,
+      const SwapSettingsState(
+        loaded: true,
+        zeroConf: ZeroConfPolicy(liquid: false),
+      ),
+    );
+    final liquid = switchNamed('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+
+    await tester.tap(liquid);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept unconfirmed payments?'), findsOneWidget);
+    verifyNever(() => cubit.setZeroConf(any()));
   });
 }

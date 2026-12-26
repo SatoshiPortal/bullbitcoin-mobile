@@ -388,6 +388,48 @@ void main() {
     expect(find.bySemanticsLabel('Confirm'), findsNothing);
   });
 
+  testPage('settings shows the zero-conf switches only when given', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    SwapsSettingsPage page({bool withZeroConf = true}) => SwapsSettingsPage(
+      onBack: () {},
+      fallback: (value: false, onChanged: (_) {}),
+      zeroConf: withZeroConf
+          ? (
+              liquid: (
+                value: true,
+                onChanged: (value) => changes.add('liquid:$value'),
+              ),
+              bitcoin: (
+                value: false,
+                onChanged: (value) => changes.add('bitcoin:$value'),
+              ),
+            )
+          : null,
+      onRecover: () {},
+    );
+
+    await tester.pumpWidget(_app(page()));
+    expect(find.text('Unconfirmed swaps'), findsOneWidget);
+    final bitcoin = find.bySemanticsLabel(
+      'Accept unconfirmed Bitcoin payments',
+    );
+    await tester.ensureVisible(bitcoin);
+    await tester.tap(bitcoin);
+    final liquid = find.bySemanticsLabel('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+    await tester.tap(liquid);
+    expect(changes, ['bitcoin:true', 'liquid:false']);
+
+    await tester.pumpWidget(_app(page(withZeroConf: false)));
+    expect(find.text('Unconfirmed swaps'), findsNothing);
+    expect(
+      find.bySemanticsLabel('Accept unconfirmed Bitcoin payments'),
+      findsNothing,
+    );
+  });
+
   testPage('settings names the fallback switch and delegates changes', (
     tester,
   ) async {

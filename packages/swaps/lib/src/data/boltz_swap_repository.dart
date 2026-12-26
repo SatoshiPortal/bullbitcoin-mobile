@@ -17,6 +17,8 @@ import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/restored_swap.dart';
+import 'package:swaps/src/domain/entities/pending_claim.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_master_key_info.dart';
 import 'package:swaps/src/domain/entities/swap_server.dart';
@@ -56,6 +58,9 @@ typedef FastestFee = Future<int> Function({
   required NetworkEnv environment,
 });
 
+/// The user's zero-conf choice for this engine's environment.
+typedef ZeroConfReader = Future<ZeroConfPolicy> Function();
+
 typedef WalletsList = Future<List<SwapWalletInfo>> Function({
   required NetworkEnv environment,
 });
@@ -78,6 +83,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   final WalletsList _wallets;
   final SwapMasterKeySource _swapMasterKeySource;
   final LockupChain _lockupChain;
+  final ZeroConfReader _zeroConf;
 
   /// Serializes swap creation so two concurrent creations can never compute
   /// the same key index from a stale table scan.
@@ -105,11 +111,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required this._wallets,
     required this._swapMasterKeySource,
     required this._lockupChain,
+    required this._zeroConf,
   }) {
     if (_boltz.environment != _environment) {
       throw ArgumentError('Swap engine and storage network differ');
     }
     _boltz.effectAdmission = _requireEffectAdmission;
+    _boltz.zeroConf = _zeroConf;
   }
 
   /// The chain-qualified network of one side of this environment. The swap id
@@ -153,6 +161,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required FastestFee fastestFee,
     required WalletsList wallets,
     required SwapMasterKeySource swapMasterKeySource,
+    required ZeroConfReader zeroConf,
   }) => BoltzSwapRepository(
     boltz: BoltzDatasource(
       url: url,
@@ -172,6 +181,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     fastestFee: fastestFee,
     wallets: wallets,
     swapMasterKeySource: swapMasterKeySource,
+    zeroConf: zeroConf,
   );
 
   /// Closes the backend connection; the provider is unusable afterwards.
@@ -246,26 +256,22 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     });
   }
 
-  Future<String> claimLightningToBitcoinSwap({
+  /// Signs the claim; the datasource stores it before it is returned.
+  Future<PendingClaim> _claimLightningToBitcoinSwap({
     required String swapId,
     required String bitcoinAddress,
-    required int absoluteFees,
+    required boltz.TxFee fee,
     bool cooperate = true,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     _requireEffectAdmission();
-    final txid = await _boltz.claimBtcReverseSwap(
+    return _boltz.claimBtcReverseSwap(
       swapId: swapId,
       claimAddress: bitcoinAddress,
-      absoluteFees: absoluteFees,
+      fee: fee,
       tryCooperate: cooperate,
-      electrum: electrum,
-    );
-
-    return await _boltz.broadcastBtcLnSwap(
-      swapId: swapId,
-      signedTxHex: txid,
-      broadcastViaBoltz: false,
+      acceptZeroConf: acceptZeroConf,
       electrum: electrum,
     );
   }
@@ -297,26 +303,22 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     });
   }
 
-  Future<String> claimLightningToLiquidSwap({
+  /// Signs the claim; the datasource stores it before it is returned.
+  Future<PendingClaim> _claimLightningToLiquidSwap({
     required String swapId,
     required String liquidAddress,
-    required int absoluteFees,
+    required boltz.TxFee fee,
     bool cooperate = true,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     _requireEffectAdmission();
-    final signedTxHex = await _boltz.claimLBtcReverseSwap(
+    return _boltz.claimLBtcReverseSwap(
       swapId: swapId,
       claimAddress: liquidAddress,
-      absoluteFees: absoluteFees,
+      fee: fee,
       tryCooperate: cooperate,
-      electrum: electrum,
-    );
-
-    return await _boltz.broadcastLbtcLnSwap(
-      swapId: swapId,
-      signedTxHex: signedTxHex,
-      broadcastViaBoltz: false,
+      acceptZeroConf: acceptZeroConf,
       electrum: electrum,
     );
   }
@@ -483,52 +485,44 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     });
   }
 
-  Future<String> claimLiquidToBitcoinSwap({
+  /// Signs the claim; the datasource stores it before it is returned.
+  Future<PendingClaim> _claimLiquidToBitcoinSwap({
     required String swapId,
     required String bitcoinClaimAddress,
-    required int absoluteFees,
+    required boltz.TxFee fee,
     bool cooperate = true,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     _requireEffectAdmission();
-    final signedTxHex = await _boltz.claimLbtcToBtcChainSwap(
+    return _boltz.claimLbtcToBtcChainSwap(
       swapId: swapId,
       claimBitcoinAddress: bitcoinClaimAddress,
-      absoluteFees: absoluteFees,
+      fee: fee,
       tryCooperate: cooperate,
+      acceptZeroConf: acceptZeroConf,
       counterpartyElectrum: await _electrumConnection(isLiquid: true),
-      electrum: electrum,
-    );
-
-    return await _boltz.broadcastChainSwapClaim(
-      swapId: swapId,
-      signedTxHex: signedTxHex,
-      broadcastViaBoltz: false,
       electrum: electrum,
     );
   }
 
-  Future<String> claimBitcoinToLiquidSwap({
+  /// Signs the claim; the datasource stores it before it is returned.
+  Future<PendingClaim> _claimBitcoinToLiquidSwap({
     required String swapId,
     required String liquidClaimAddress,
-    required int absoluteFees,
+    required boltz.TxFee fee,
     bool cooperate = true,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) async {
     _requireEffectAdmission();
-    final signedTxHex = await _boltz.claimBtcToLbtcChainSwap(
+    return _boltz.claimBtcToLbtcChainSwap(
       swapId: swapId,
       claimLiquidAddress: liquidClaimAddress,
-      absoluteFees: absoluteFees,
+      fee: fee,
       tryCooperate: cooperate,
+      acceptZeroConf: acceptZeroConf,
       counterpartyElectrum: await _electrumConnection(isLiquid: false),
-      electrum: electrum,
-    );
-
-    return await _boltz.broadcastChainSwapClaim(
-      swapId: swapId,
-      signedTxHex: signedTxHex,
-      broadcastViaBoltz: false,
       electrum: electrum,
     );
   }
@@ -941,14 +935,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
     final int seedFloor;
     if (stored == null) {
-      // Also seed past boltz's highest known index (-1 when none) so a new
-      // swap can't re-derive an in-use key on a recovered seed. Boltz's
-      // restore endpoint is gap-limited and can under-report, hence the
-      // local floor above still applies.
-      final highest = await _boltz.restoreSwapIndex(
-        swapMasterKey: swapMasterKey,
-      );
-      seedFloor = highest + 1;
+      // Also seed past every index Boltz has a swap for, so a new swap
+      // can't re-derive an in-use key on a recovered seed. Boltz's restore
+      // endpoint is gap-limited and can under-report, hence the local floor
+      // above still applies.
+      seedFloor = await _boltz.nextSwapIndex(swapMasterKey: swapMasterKey);
     } else {
       seedFloor = stored;
     }
@@ -980,6 +971,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     // claim/refund tx (un-wedging a mis-settled swap) needs an explicit flag.
     bool clearReceiveTxid = false,
     bool clearRefundTxid = false,
+    bool clearPendingClaim = false,
   }) => _mutate(swapId, () async {
     final swapModel = await _fetchModel(swapId);
     if (swapModel == null) {
@@ -995,6 +987,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       LnReceiveSwap() => swap.copyWith(
         status: status ?? swap.status,
         receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
+        pendingClaim: receiveTxid == null && !clearPendingClaim
+            ? swap.pendingClaim
+            : null,
         receiveAddress: receiveAddress ?? swap.receiveAddress,
         completionTime: completionTime ?? swap.completionTime,
         fees: fees,
@@ -1010,6 +1005,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       ChainSwap() => swap.copyWith(
         status: status ?? swap.status,
         receiveTxid: clearReceiveTxid ? null : receiveTxid ?? swap.receiveTxid,
+        pendingClaim:
+            receiveTxid == null && refundTxid == null && !clearPendingClaim
+            ? swap.pendingClaim
+            : null,
         refundTxid: clearRefundTxid ? null : refundTxid ?? swap.refundTxid,
         receiveAddress: receiveAddress ?? swap.receiveAddress,
         refundAddress: refundAddress ?? swap.refundAddress,
@@ -1036,7 +1035,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<int> getSwapClaimTxSize({
     required String swapId,
     required SwapType swapType,
-    bool isCooperative = true,
+    required bool isCooperative,
     String? claimAddressForChainSwaps,
     ElectrumConnection? electrum,
   }) async {
@@ -1504,7 +1503,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     String swapId,
     String restoredBlob,
     int? confirmedLockupSat,
-  ) async {
+  ) => _boltz.storage.mutate(network, swapId, () async {
     final stored = await _boltz.storage.storedSwapBlob(network, swapId);
     await _boltz.storage.storeSwapBlob(
       network,
@@ -1515,7 +1514,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         confirmedLockupSat: confirmedLockupSat,
       ),
     );
-  }
+  });
 
   Future<RescueLockupAmounts> _rescueLockupAmounts(
     RestoredSwap restored,
@@ -1529,45 +1528,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       environment: _environment,
     );
     final id = restored.id;
+    final btcElectrum = await _electrumConnection(isLiquid: false);
+    final lbtcElectrum = await _electrumConnection(isLiquid: true);
+    final providerLockupSat = await _boltz.restoredServerLockupAmount(
+      swapMasterKey: swapMasterKey,
+      swapId: id,
+      btcElectrum: btcElectrum,
+      lbtcElectrum: lbtcElectrum,
+    );
     switch (restored.kind) {
       case RestoredSwapKind.lightningSend:
         return const RescueLockupAmounts();
       case RestoredSwapKind.lightningReceive:
-        if (_lnSwapIsLiquid(restored)) {
-          final electrum = await _electrumConnection(isLiquid: true);
-          var obj = await _storedOrNull(() => _boltz.fetchLbtcLnSwap(id));
-          if (obj == null) {
-            final restoredSwaps = await _boltz.restoreLbtcLnSwaps(
-              swapMasterKey: swapMasterKey,
-              electrumUrl: electrum.url,
-            );
-            obj = restoredSwaps.swaps.firstWhere(
-              (s) => s.id == id,
-              orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
-            );
-          }
-          return RescueLockupAmounts(
-            providerLockupSat: await _boltz.lbtcLnLockupAmount(obj, electrum),
-          );
-        }
-        final electrum = await _electrumConnection(isLiquid: false);
-        var obj = await _storedOrNull(() => _boltz.fetchBtcLnSwap(id));
-        if (obj == null) {
-          final restoredSwaps = await _boltz.restoreBtcLnSwaps(
-            swapMasterKey: swapMasterKey,
-            electrumUrl: electrum.url,
-          );
-          obj = restoredSwaps.swaps.firstWhere(
-            (s) => s.id == id,
-            orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
-          );
-        }
-        return RescueLockupAmounts(
-          providerLockupSat: await _boltz.btcLnLockupAmount(obj, electrum),
-        );
+        return RescueLockupAmounts(providerLockupSat: providerLockupSat);
       case RestoredSwapKind.crossChain:
-        final btcElectrum = await _electrumConnection(isLiquid: false);
-        final lbtcElectrum = await _electrumConnection(isLiquid: true);
         var obj = await _storedOrNull(
           () => _boltz.fetchChainSwap(
             swapNetworkForType(
@@ -1590,10 +1564,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             orElse: () => _missingFromRestore(id, restoredSwaps.skipped),
           );
         }
-        return _boltz.chainLockupAmounts(
-          obj,
-          btcElectrum: btcElectrum,
-          lbtcElectrum: lbtcElectrum,
+        return RescueLockupAmounts(
+          providerLockupSat: providerLockupSat,
+          ownLockupSat: await _boltz.chainOwnLockupAmount(
+            obj,
+            btcElectrum: btcElectrum,
+            lbtcElectrum: lbtcElectrum,
+          ),
         );
     }
   }
@@ -1784,85 +1761,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
   }
 
-  Future<void> migrateOldSwap({
-    required String primaryWalletId,
-    required String swapId,
-    required SwapType swapType,
-    required String? lockupTxid,
-    required String? counterWalletId,
-    required bool? isCounterWalletExternal,
-    required String? claimAddress,
-  }) async {
-    final migrateNetwork = swapNetworkForType(swapType, _environment);
-    switch (swapType) {
-      case SwapType.lightningToBitcoin:
-        final swapObject = await _boltz.fetchBtcLnSwap(swapId);
-        await _boltz.fromBtcLnSwapObjectMigration(
-          swapObject,
-          primaryWalletId,
-          null,
-          lockupTxid,
-          claimAddress,
-        );
-      case SwapType.bitcoinToLightning:
-        final swapObject = await _boltz.fetchBtcLnSwap(swapId);
-        await _boltz.fromBtcLnSwapObjectMigration(
-          swapObject,
-          null,
-          primaryWalletId,
-          lockupTxid,
-          null,
-        );
-      case SwapType.lightningToLiquid:
-        final swapObject = await _boltz.fetchLbtcLnSwap(swapId);
-        await _boltz.fromLbtcLnSwapObjectMigration(
-          swapObject,
-          primaryWalletId,
-          null,
-          lockupTxid,
-          claimAddress,
-        );
-      case SwapType.liquidToLightning:
-        final swapObject = await _boltz.fetchLbtcLnSwap(swapId);
-        await _boltz.fromLbtcLnSwapObjectMigration(
-          swapObject,
-          null,
-          primaryWalletId,
-          lockupTxid,
-          null,
-        );
-      case SwapType.liquidToBitcoin:
-        final swapObject = await _boltz.fetchChainSwap(migrateNetwork, swapId);
-        if (counterWalletId == null || isCounterWalletExternal == null) {
-          throw Exception(
-            'Counter wallet ID and isCounterWalletExternal must be provided for chain swaps',
-          );
-        }
-        await _boltz.fromChainSwapObjectMigration(
-          swapObject,
-          primaryWalletId,
-          counterWalletId,
-          isCounterWalletExternal,
-          lockupTxid,
-        );
-
-      case SwapType.bitcoinToLiquid:
-        if (counterWalletId == null || isCounterWalletExternal == null) {
-          throw Exception(
-            'Counter wallet ID and isCounterWalletExternal must be provided for chain swaps',
-          );
-        }
-        final swapObject = await _boltz.fetchChainSwap(migrateNetwork, swapId);
-        await _boltz.fromChainSwapObjectMigration(
-          swapObject,
-          primaryWalletId,
-          counterWalletId,
-          isCounterWalletExternal,
-          lockupTxid,
-        );
-    }
-  }
-
   /// Lists the spends of the swap's lockup tx outputs, one per spent vout.
   /// An entry proves only that an output was spent — never that we were
   /// paid; callers must verify a spender against their own wallet before
@@ -1949,7 +1847,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     current = await resolvePendingLockup(current);
     current = await reconcileLockupTxid(current);
     final Result<Object?, SwapsFailure>? action = switch (current.nextAction) {
-      SwapAction.claim => await _orTimeoutRefund(current, () => claim(current)),
+      SwapAction.claim => await _orTimeoutRefund(
+        current,
+        () => _claimToTheEnd(current),
+      ),
       SwapAction.refund => await refund(current),
       SwapAction.coopSign => await _orTimeoutRefund(current, () async {
         await coopSign(current);
@@ -1966,6 +1867,23 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       null => Ok(current),
     };
   });
+
+  /// Claims [swap]. When the claim ended the swap because Boltz's lockup is
+  /// spent without our claim, a chain swap goes straight on to the refund of
+  /// its own lockup instead of waiting for the next pass.
+  Future<Result<Object?, SwapsFailure>> _claimToTheEnd(
+    Swap swap, {
+    bool scriptPathOnly = false,
+  }) async {
+    final result = await claim(swap, scriptPathOnly: scriptPathOnly);
+    if (result case Err(failure: SwapsServerLockupSpentFailure())) {
+      final ended = await getSwap(swapId: swap.id);
+      return ended.nextAction == SwapAction.refund
+          ? refund(ended, scriptPathOnly: scriptPathOnly)
+          : const Ok(null);
+    }
+    return result;
+  }
 
   /// Runs [action]; when it fails on a swap still holding our lockup a day
   /// later, falls back to the script-path refund, which the chain refuses
@@ -2078,7 +1996,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         _requireEffectAdmission();
         final current = await getSwap(swapId: swap.id);
         final action = switch (current.nextAction) {
-          SwapAction.claim => await claim(current, scriptPathOnly: true),
+          SwapAction.claim => await _claimToTheEnd(
+            current,
+            scriptPathOnly: true,
+          ),
           SwapAction.refund => await refund(current, scriptPathOnly: true),
           SwapAction.none when current.awaitsTimeoutRefund(DateTime.now()) =>
             await refund(current, scriptPathOnly: true),
@@ -2472,12 +2393,36 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       );
     }
 
-    final String claimAddress;
-    switch (await _resolveClaimAddress(swap)) {
-      case Ok(:final value):
-        claimAddress = value;
-      case Err(:final failure):
-        return Err(failure);
+    // A claim signed earlier is only ever broadcast again: signing anew
+    // could ask Boltz a second time, and the stored one may already be out.
+    var pending = switch (stored) {
+      LnReceiveSwap(:final pendingClaim) => pendingClaim,
+      ChainSwap(:final pendingClaim) => pendingClaim,
+      LnSendSwap() => null,
+    };
+    String? newClaimAddress;
+    if (pending == null) {
+      switch (await _resolveClaimAddress(swap)) {
+        case Ok(:final value):
+          newClaimAddress = value;
+        case Err(:final failure):
+          return Err(failure);
+      }
+    }
+    if (!scriptPathOnly && pending != null && pending.waitsForUser) {
+      final out = await _claimIsOut(swap, pending);
+      if (out == true) {
+        await _recordClaimed(swap, pending, pending.txid);
+        return Ok(pending.txid);
+      }
+      final recovered = await _recoverFromVerifiedOutspend(swap, isClaim: true);
+      if (recovered != null) {
+        await swapsLog.flush();
+        return Ok(recovered);
+      }
+      final settled = await _settleOnSpentLockup(stored, pending);
+      await swapsLog.flush();
+      return settled ?? const Err(SwapsClaimAwaitsUserFailure());
     }
     final claimOnLiquid = switch (swap) {
       LnReceiveSwap() => swap.type == SwapType.lightningToLiquid,
@@ -2485,128 +2430,139 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       LnSendSwap() => false,
     };
 
+    var broadcastRejected = false;
+    var broadcastUnanswered = false;
     try {
       final txid = await _electrum.run(
         isLiquid: claimOnLiquid,
         environment: _environment,
         isTransient: _isServerFailure,
         operation: (connection) async {
-          // A claim always pays the live (fastest) estimate: one that sits
-          // unconfirmed can lose the swap at its timeout. The user saw and
-          // accepted the fee cost on the confirm screen. The stored
-          // creation-time claimFee is only the fallback when no live estimate
-          // can be made, and a stored value above the half-amount burn cap is
-          // an untrustworthy server quote and is never used.
-          final storedClaimFee = swap.fees?.claimFee;
-          final amountSat = _amountSatOrNull(swap);
-          final feeCap = amountSat != null && amountSat > 0
-              ? amountSat ~/ 2
-              : null;
-          final storedFee =
-              storedClaimFee != null &&
-                  storedClaimFee > 0 &&
-                  (feeCap == null || storedClaimFee <= feeCap)
-              ? storedClaimFee
-              : null;
+          Future<PendingClaim> signNew(String claimAddress) async {
+            // A claim always pays the live (fastest) estimate: one that sits
+            // unconfirmed can lose the swap at its timeout. The user saw and
+            // accepted the fee cost on the confirm screen. The stored
+            // creation-time claimFee is only the fallback when no live estimate
+            // can be made, and a stored value above the half-amount burn cap is
+            // an untrustworthy server quote and is never used.
+            final storedClaimFee = swap.fees?.claimFee;
+            final amountSat = _amountSatOrNull(swap);
+            final feeCap = amountSat != null && amountSat > 0
+                ? amountSat ~/ 2
+                : null;
+            final storedFee =
+                storedClaimFee != null &&
+                    storedClaimFee > 0 &&
+                    (feeCap == null || storedClaimFee <= feeCap)
+                ? storedClaimFee
+                : null;
 
-          Future<int> sizedFee({required bool cooperative}) async =>
-              _resolveFees(
-                txSize: await getSwapClaimTxSize(
+            // A rate priced on the script-path size, the larger claim: the
+            // cooperative claim pays it on its own size, and a script-path
+            // claim, the binding's retry after a failed cooperative one
+            // included, stays within the half-amount cap.
+            Future<boltz.TxFee> claimFeeRate() async {
+              try {
+                final txSize = await getSwapClaimTxSize(
                   swapId: swap.id,
                   swapType: swap.type,
-                  isCooperative: cooperative,
+                  isCooperative: false,
                   claimAddressForChainSwaps: swap is ChainSwap
                       ? claimAddress
                       : null,
                   electrum: connection,
-                ),
-                isLiquid: claimOnLiquid,
-                amountSat: amountSat,
-              );
-
-          // Cooperative sizing round-trips Boltz and can fail (notably for
-          // rescued swaps); the script-path size is computed locally, so try
-          // that next.
-          Future<int> feesFor({required bool cooperative}) async {
-            try {
-              if (!cooperative) return await sizedFee(cooperative: false);
-              try {
-                return await sizedFee(cooperative: true);
-              } catch (_) {
-                return await sizedFee(cooperative: false);
+                );
+                final fees = await _resolveFees(
+                  txSize: txSize,
+                  isLiquid: claimOnLiquid,
+                  amountSat: amountSat,
+                );
+                return boltz.TxFee.relative(fees / txSize);
+              } catch (e) {
+                if (e is SwapsFailure) rethrow;
+                if (storedFee == null) rethrow;
+                swapsLog.warning(
+                  'SWAPS: live claim fee unavailable op=claim_fee '
+                  'category=${swapDiagnosticCategory(e)}; using stored fee',
+                );
+                return boltz.TxFee.absolute(BigInt.from(storedFee));
               }
-            } catch (e) {
-              if (e is SwapsFailure) rethrow;
-              if (storedFee == null) rethrow;
-              swapsLog.warning(
-                'SWAPS: live claim fee unavailable op=claim_fee '
-                'category=${swapDiagnosticCategory(e)}; using stored fee',
-              );
-              return storedFee;
             }
+
+            final fee = await claimFeeRate();
+            final acceptZeroConf = (await _zeroConf()).accepts(
+              isLiquid: claimOnLiquid,
+            );
+            unsubscribeFromSwaps([swap.id]);
+            PendingClaim signed;
+            if (scriptPathOnly) {
+              // Zero-Boltz retry: cooperative signing requests Boltz's partial
+              // signature, so go straight to the script path.
+              signed = await _signClaim(
+                swap,
+                claimAddress: claimAddress,
+                fee: fee,
+                cooperate: false,
+                acceptZeroConf: acceptZeroConf,
+                electrum: connection,
+              );
+            } else {
+              try {
+                signed = await _signClaim(
+                  swap,
+                  claimAddress: claimAddress,
+                  fee: fee,
+                  cooperate: true,
+                  acceptZeroConf: acceptZeroConf,
+                  electrum: connection,
+                );
+              } catch (e) {
+                if (e is SwapsFailure) rethrow;
+                if (_isLockupNotVisible(e)) {
+                  swapsLog.fine(
+                    'SWAPS: coop claim reports no lockup; '
+                    'checking on the script path',
+                  );
+                } else {
+                  swapsLog.severe(
+                    'SWAPS: coop claim failed op=coop_claim '
+                    'category=${swapDiagnosticCategory(e)}; trying script path',
+                  );
+                }
+                signed = await _signClaim(
+                  swap,
+                  claimAddress: claimAddress,
+                  fee: fee,
+                  cooperate: false,
+                  acceptZeroConf: acceptZeroConf,
+                  electrum: connection,
+                );
+              }
+            }
+            return signed;
           }
 
-          String txid;
-          int absoluteFees;
-          if (scriptPathOnly) {
-            // Zero-Boltz retry: cooperative signing requests Boltz's partial
-            // signature, so go straight to the script path.
-            absoluteFees = await feesFor(cooperative: false);
-            unsubscribeFromSwaps([swap.id]);
-            txid = await _broadcastClaim(
+          final claim = switch ((pending, newClaimAddress)) {
+            (final PendingClaim stored, _) => stored,
+            (null, final String address) => pending = await signNew(address),
+            (null, null) => throw StateError('claim without an address'),
+          };
+          final String txid;
+          try {
+            txid = await _broadcastPendingClaim(
               swap,
-              claimAddress: claimAddress,
-              absoluteFees: absoluteFees,
-              cooperate: false,
+              claim,
               electrum: connection,
             );
-          } else {
-            absoluteFees = await feesFor(cooperative: true);
-            unsubscribeFromSwaps([swap.id]);
-            try {
-              txid = await _broadcastClaim(
-                swap,
-                claimAddress: claimAddress,
-                absoluteFees: absoluteFees,
-                cooperate: true,
-                electrum: connection,
-              );
-            } catch (e) {
-              if (e is SwapsFailure) rethrow;
-              // A cooperative failure can carry text Boltz wrote, after it
-              // was sent the preimage. Only the script path, which never
-              // asks Boltz, may conclude that the lockup is not there.
-              if (_isLockupNotVisible(e)) {
-                swapsLog.fine(
-                  'SWAPS: coop claim reports no lockup; '
-                  'checking on the script path',
-                );
-              } else {
-                swapsLog.severe(
-                  'SWAPS: coop claim failed op=coop_claim '
-                  'category=${swapDiagnosticCategory(e)}; trying script path',
-                );
-              }
-              // The script-path claim is a larger transaction: price it on
-              // its own size so it does not go out under the rate.
-              absoluteFees = await feesFor(cooperative: false);
-              txid = await _broadcastClaim(
-                swap,
-                claimAddress: claimAddress,
-                absoluteFees: absoluteFees,
-                cooperate: false,
-                electrum: connection,
-              );
+          } catch (e) {
+            if (_isBroadcastRejected(e)) {
+              broadcastRejected = true;
+            } else {
+              broadcastUnanswered = true;
             }
+            rethrow;
           }
-          await updateSwapFields(
-            swap.id,
-            status: SwapStatus.completed,
-            receiveTxid: txid,
-            receiveAddress: claimAddress,
-            claimFee: absoluteFees,
-            completionTime: DateTime.now(),
-          );
+          await _recordClaimed(swap, claim, txid);
           swapsLog.fine('SWAPS: claim succeeded');
           await swapsLog.flush();
           return txid;
@@ -2614,6 +2570,38 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       );
       return Ok(txid);
     } catch (e) {
+      final refused = broadcastRejected && !broadcastUnanswered
+          ? pending
+          : null;
+      if (refused != null) {
+        final out = await _claimIsOut(swap, refused);
+        if (out == true) {
+          await _recordClaimed(swap, refused, refused.txid);
+          await swapsLog.flush();
+          return Ok(refused.txid);
+        }
+        final settled = await _settleOnSpentLockup(stored, refused);
+        if (settled != null) {
+          await swapsLog.flush();
+          return settled;
+        }
+        await _recordFailedBroadcast(swap.id);
+      }
+      // Signing found the lockup spent in a block: a swap that owes its
+      // claim is settled on what spent it, stored claim or not.
+      if (e is BoltzApiException && e.failedWith(lockupSpentKinds)) {
+        final owed = await getSwap(swapId: swap.id);
+        final marked = switch (owed) {
+          LnReceiveSwap(:final preimageSent) => preimageSent,
+          ChainSwap(:final preimageSent) => preimageSent,
+          LnSendSwap() => false,
+        };
+        final settled = marked ? await _settleOnSpentLockup(owed, null) : null;
+        if (settled != null) {
+          await swapsLog.flush();
+          return settled;
+        }
+      }
       if (e is SwapsFailure) rethrow;
       if (_isLockupNotVisible(e)) {
         swapsLog.fine('SWAPS: claim found no lockup on electrum server');
@@ -2623,16 +2611,241 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       // which contact the Boltz API. Surface the failure.
       if (scriptPathOnly) {
         await swapsLog.flush();
-        throw SwapsException(
-          'claim failed for ${swap.id}: ${_errorMessage(e)}',
-        );
+        return _claimFailed(swap, e);
       }
       final recovered = await _recoverFromVerifiedOutspend(swap, isClaim: true);
       await swapsLog.flush();
       if (recovered != null) return Ok(recovered);
       listen([swap.id]);
-      throw SwapsException('claim failed for ${swap.id}: ${_errorMessage(e)}');
+      return _claimFailed(swap, e);
     }
+  }
+
+  /// Records [claim] as broadcast under [txid]: the write that puts the txid
+  /// on the swap is the one that drops the stored claim.
+  Future<void> _recordClaimed(
+    Swap swap,
+    PendingClaim claim,
+    String txid,
+  ) async {
+    await updateSwapFields(
+      swap.id,
+      status: SwapStatus.completed,
+      receiveTxid: txid,
+      receiveAddress: claim.address,
+      claimFee: claim.feeSat,
+      completionTime: DateTime.now(),
+    );
+  }
+
+  /// Whether [claim] is already out, judged through the user's own servers
+  /// only: the receiving wallet holds it, or its chain knows its txid (the
+  /// one evidence a claim paid to an outside address leaves). A node refuses
+  /// a claim that already confirmed with the same words it uses for a lockup
+  /// someone else spent.
+  Future<bool?> _claimIsOut(Swap swap, PendingClaim claim) async {
+    final (walletId, isLiquid) = switch (swap) {
+      LnReceiveSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.lightningToLiquid,
+      ),
+      ChainSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.bitcoinToLiquid,
+      ),
+      LnSendSwap() => (null, false),
+    };
+    try {
+      if (walletId != null) {
+        for (final sync in [false, true]) {
+          final txs = await _walletTxs(walletId, sync: sync);
+          if (txs != null && txs.any((tx) => tx.txId == claim.txid)) {
+            return true;
+          }
+        }
+      }
+      return await _lockupChain.isKnown(
+        txid: claim.txid,
+        signedTx: claim.txHex,
+        isLiquid: isLiquid,
+        environment: _environment,
+      );
+    } catch (e) {
+      swapsLog.warning(
+        'SWAPS: check of the stored claim failed '
+        'op=claim_is_out category=${swapDiagnosticCategory(e)}',
+      );
+      return null;
+    }
+  }
+
+  /// Settles a swap that owes its claim on what spends Boltz's lockup, as
+  /// the user's own server lists it:
+  /// - a confirmed spender that is [pending], or that the receiving wallet
+  ///   holds, is our claim: the swap is recorded as claimed;
+  /// - a confirmed spender that is neither means the lockup is gone: a
+  ///   reverse swap fails, a chain swap turns to the refund of our lockup;
+  /// - an unconfirmed spender, none at all, or any doubt (the read failed,
+  ///   the wallet could not be synced, a claim never stored that paid an
+  ///   outside address) settles nothing: null, and the swap stays claimable.
+  Future<Result<String, SwapsFailure>?> _settleOnSpentLockup(
+    Swap swap,
+    PendingClaim? pending,
+  ) async {
+    final (walletId, claimOnLiquid) = switch (swap) {
+      LnReceiveSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.lightningToLiquid,
+      ),
+      ChainSwap(:final receiveWalletId) => (
+        receiveWalletId,
+        swap.type == SwapType.bitcoinToLiquid,
+      ),
+      LnSendSwap() => (null, false),
+    };
+    try {
+      final spenders = await _electrum.run(
+        isLiquid: claimOnLiquid,
+        environment: _environment,
+        isTransient: _isServerFailure,
+        operation: (connection) async => _boltz.serverLockupSpenders(
+          swapId: swap.id,
+          swapType: swap.type,
+          electrum: connection,
+          counterpartyElectrum: swap is ChainSwap
+              ? await _electrumConnection(isLiquid: !claimOnLiquid)
+              : null,
+        ),
+      );
+      final confirmed = {
+        for (final spender in spenders)
+          if (spender.confirmed) spender.txid,
+      };
+      if (confirmed.isEmpty) return null;
+      if (pending != null && confirmed.contains(pending.txid)) {
+        await _recordClaimed(swap, pending, pending.txid);
+        return Ok(pending.txid);
+      }
+      if (walletId == null) {
+        if (pending == null) return null;
+      } else {
+        final txs = await _walletTxs(walletId, sync: true);
+        if (txs == null) return null;
+        final ours = txs.where((tx) => confirmed.contains(tx.txId)).firstOrNull;
+        if (ours != null) {
+          await updateSwapFields(
+            swap.id,
+            status: SwapStatus.completed,
+            receiveTxid: ours.txId,
+            completionTime: DateTime.now(),
+          );
+          return Ok(ours.txId);
+        }
+      }
+      final ownLockupLocked = switch (swap) {
+        ChainSwap(:final sendTxid, :final refundTxid) =>
+          sendTxid != null && refundTxid == null,
+        _ => false,
+      };
+      await updateSwapFields(
+        swap.id,
+        status: ownLockupLocked ? SwapStatus.refundable : SwapStatus.failed,
+        clearPendingClaim: true,
+      );
+      swapsLog.warning(
+        'SWAPS: server lockup spent without our claim; swap ended '
+        'op=settle_on_spent_lockup',
+      );
+      return const Err(SwapsServerLockupSpentFailure());
+    } catch (e) {
+      swapsLog.warning(
+        'SWAPS: server lockup spenders not read op=settle_on_spent_lockup '
+        'category=${swapDiagnosticCategory(e)}',
+      );
+      return null;
+    }
+  }
+
+  /// Counts one broadcast of the stored claim that a node refused.
+  Future<void> _recordFailedBroadcast(String swapId) async {
+    try {
+      await _mutate<void>(swapId, () async {
+        final swap = (await _fetchModel(swapId))?.toEntity();
+        final refused = switch (swap) {
+          LnReceiveSwap(:final pendingClaim?) => swap.copyWith(
+            pendingClaim: pendingClaim.refused(),
+          ),
+          ChainSwap(:final pendingClaim?) => swap.copyWith(
+            pendingClaim: pendingClaim.refused(),
+          ),
+          _ => null,
+        };
+        if (refused == null) return;
+        await _boltz.storage.store(SwapModel.fromEntity(refused));
+      });
+    } catch (e) {
+      swapsLog.warning(
+        'SWAPS: failed claim broadcast not counted '
+        'op=record_failed_broadcast category=${swapDiagnosticCategory(e)}',
+      );
+    }
+  }
+
+  /// Broadcasts [claim] and answers its own txid. A server that answers
+  /// another txid is a failed broadcast. A server that says it already holds
+  /// the claim is believed only when the user's own wallet or chain server
+  /// shows it; otherwise the claim stays stored and nothing is counted.
+  Future<String> _broadcastPendingClaim(
+    Swap swap,
+    PendingClaim claim, {
+    ElectrumConnection? electrum,
+  }) async {
+    final String answered;
+    try {
+      answered = await _broadcastSignedClaim(
+        swap,
+        claim.txHex,
+        electrum: electrum,
+      );
+    } catch (e) {
+      if (!_isAlreadyBroadcast(e)) rethrow;
+      if (await _claimIsOut(swap, claim) == true) return claim.txid;
+      throw SwapsException('the claim is reported known but is not seen');
+    }
+    if (answered != claim.txid) {
+      throw SwapsException('the server answered another txid');
+    }
+    return claim.txid;
+  }
+
+  /// The server answered the broadcast with an error: its node refused the
+  /// transaction, unlike a server that could not be reached.
+  bool _isBroadcastRejected(Object error) =>
+      error is BoltzApiException && error.failedWith(broadcastRejectedKinds);
+
+  /// The node already holds the transaction, in its mempool or a block.
+  bool _isAlreadyBroadcast(Object error) {
+    final message = _errorMessage(error).toLowerCase();
+    return message.contains('txn-already-in-mempool') ||
+        message.contains('txn-already-known') ||
+        message.contains('transaction already in block chain') ||
+        message.contains('transaction outputs already in utxo set');
+  }
+
+  // A reached lockup timeout is the swap's state, not an outage: its text
+  // must not read as a network failure further up.
+  Result<String, SwapsFailure> _claimFailed(Swap swap, Object error) {
+    final message = 'claim failed for ${swap.id}: ${_errorMessage(error)}';
+    if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
+      return Err(SwapsUnexpectedFailure(message));
+    }
+    if (error is BoltzApiException &&
+        error.failedWith(lockupUnderfundedKinds)) {
+      return Err(
+        SwapsInvalidLockupFailure(SwapLockupIssue.amountMismatch, message),
+      );
+    }
+    throw SwapsException(message);
   }
 
   Future<Result<String, SwapsFailure>> refund(
@@ -2938,50 +3151,87 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     return fees;
   }
 
-  Future<String> _broadcastClaim(
+  Future<PendingClaim> _signClaim(
     Swap swap, {
     required String claimAddress,
-    required int absoluteFees,
+    required boltz.TxFee fee,
     required bool cooperate,
+    required bool acceptZeroConf,
     ElectrumConnection? electrum,
   }) {
     switch (swap.type) {
       case SwapType.lightningToBitcoin:
-        return claimLightningToBitcoinSwap(
+        return _claimLightningToBitcoinSwap(
           swapId: swap.id,
-          absoluteFees: absoluteFees,
+          fee: fee,
           bitcoinAddress: claimAddress,
           cooperate: cooperate,
+          acceptZeroConf: acceptZeroConf,
           electrum: electrum,
         );
       case SwapType.lightningToLiquid:
-        return claimLightningToLiquidSwap(
+        return _claimLightningToLiquidSwap(
           swapId: swap.id,
-          absoluteFees: absoluteFees,
+          fee: fee,
           liquidAddress: claimAddress,
           cooperate: cooperate,
+          acceptZeroConf: acceptZeroConf,
           electrum: electrum,
         );
       case SwapType.bitcoinToLiquid:
-        return claimBitcoinToLiquidSwap(
+        return _claimBitcoinToLiquidSwap(
           swapId: swap.id,
-          absoluteFees: absoluteFees,
+          fee: fee,
           liquidClaimAddress: claimAddress,
           cooperate: cooperate,
+          acceptZeroConf: acceptZeroConf,
           electrum: electrum,
         );
       case SwapType.liquidToBitcoin:
-        return claimLiquidToBitcoinSwap(
+        return _claimLiquidToBitcoinSwap(
           swapId: swap.id,
-          absoluteFees: absoluteFees,
+          fee: fee,
           bitcoinClaimAddress: claimAddress,
           cooperate: cooperate,
+          acceptZeroConf: acceptZeroConf,
           electrum: electrum,
         );
       case SwapType.bitcoinToLightning:
       case SwapType.liquidToLightning:
         throw SwapsException('submarine swaps have no claim transaction');
     }
+  }
+
+  /// Broadcasts a stored signed claim through the user's own server.
+  Future<String> _broadcastSignedClaim(
+    Swap swap,
+    String txHex, {
+    ElectrumConnection? electrum,
+  }) {
+    _requireEffectAdmission();
+    return switch (swap.type) {
+      SwapType.lightningToBitcoin => _boltz.broadcastBtcLnSwap(
+        swapId: swap.id,
+        signedTxHex: txHex,
+        broadcastViaBoltz: false,
+        electrum: electrum,
+      ),
+      SwapType.lightningToLiquid => _boltz.broadcastLbtcLnSwap(
+        swapId: swap.id,
+        signedTxHex: txHex,
+        broadcastViaBoltz: false,
+        electrum: electrum,
+      ),
+      SwapType.bitcoinToLiquid ||
+      SwapType.liquidToBitcoin => _boltz.broadcastChainSwapClaim(
+        swapId: swap.id,
+        signedTxHex: txHex,
+        broadcastViaBoltz: false,
+        electrum: electrum,
+      ),
+      SwapType.bitcoinToLightning || SwapType.liquidToLightning =>
+        throw SwapsException('submarine swaps have no claim transaction'),
+    };
   }
 
   int? _amountSatOrNull(Swap swap) {
@@ -3107,18 +3357,18 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
   }
 
-  // Substring classification is a known tradeoff: bull_sdk surfaces remote
-  // errors as free text, and electrum implementations word them differently.
-  // Misrouting fails safe in both directions — an unmatched non-final error
-  // skips outspend recovery and retries later; an unmatched server failure
-  // just skips the extra server walk. Typed error codes from bull_sdk are
-  // the eventual fix.
-  bool _isLockupNotVisible(Object error) {
-    final message = _errorMessage(error).toLowerCase();
-    return message.contains('not yet visible to the chain client') ||
-        message.contains('no bitcoin utxo detected') ||
-        message.contains('bitcoin lockup not yet confirmed');
-  }
+  // The lockup is read through the user's own Electrum server, before
+  // anything is asked of Boltz, so a typed kind here never carries text
+  // Boltz wrote. For PreimageSent the kind is the script-path claim's.
+  bool _isLockupNotVisible(Object error) =>
+      error is BoltzApiException &&
+      error.failedWith(const {'LockupNotVisible', 'LockupNotConfirmed'});
+
+  // Broadcast rejections still come back as Electrum text, worded
+  // differently by each implementation. Misrouting fails safe in both
+  // directions: an unmatched non-final error skips outspend recovery and
+  // retries later; an unmatched server failure just skips the extra server
+  // walk.
 
   bool _isNonFinalError(Object error) {
     final message = _errorMessage(error).toLowerCase();
@@ -3132,6 +3382,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   bool _isServerFailure(Object error) {
     final message = _errorMessage(error).toLowerCase();
     if (_isNonFinalError(error)) return false;
+    if (error is BoltzApiException &&
+        error.failedWith({...lockupTimeoutKinds, ...lockupUnderfundedKinds})) {
+      return false;
+    }
     if (message.contains('missingorspent')) return false;
     return message.contains('timed out') ||
         message.contains('timeout') ||
@@ -3142,8 +3396,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         message.contains('socket');
   }
 
-  String _errorMessage(Object error) =>
-      error is boltz.BoltzError ? error.message : error.toString();
+  String _errorMessage(Object error) => switch (error) {
+    boltz.BoltzError(:final message) => message,
+    BoltzApiException(:final message) => message,
+    _ => error.toString(),
+  };
 
   /// Binds (or first derives) the swap master key so restore/rescue can run.
   /// Every 6.13 build shipped with the key never bound — restore threw
@@ -3356,15 +3613,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 }
 
 /// A rescued swap written over [existing]: what the row already recorded
-/// (txids, addresses, a pending lockup, a settled status) is kept; the rescue
-/// only fills the rest.
+/// (txids, addresses, a pending lockup, a settled status, a claim still owed
+/// because the preimage may be out) is kept; the rescue only fills the rest.
 @visibleForTesting
 SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
   existing,
   rescued,
 )) {
   (final ChainSwapModel e, final ChainSwapModel r) => r.copyWith(
-    status: e.receiveTxid != null || e.refundTxid != null ? e.status : r.status,
+    status: e.receiveTxid != null || e.refundTxid != null || e.preimageSent
+        ? e.status
+        : r.status,
     sendTxid: e.sendTxid ?? r.sendTxid,
     receiveTxid: e.receiveTxid,
     refundTxid: e.refundTxid,
@@ -3372,6 +3631,12 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     refundAddress: e.refundAddress ?? r.refundAddress,
     pendingLockupTx: e.pendingLockupTx,
     pendingLockupTxid: e.pendingLockupTxid,
+    preimageSent: e.preimageSent,
+    pendingClaimTx: e.pendingClaimTx,
+    pendingClaimTxid: e.pendingClaimTxid,
+    pendingClaimFee: e.pendingClaimFee,
+    pendingClaimAddress: e.pendingClaimAddress,
+    pendingClaimFailedBroadcasts: e.pendingClaimFailedBroadcasts,
     completionTime: e.completionTime,
     expectedOnchainAmount: e.expectedOnchainAmount ?? r.expectedOnchainAmount,
   ),
@@ -3386,10 +3651,16 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     completionTime: e.completionTime,
   ),
   (final LnReceiveSwapModel e, final LnReceiveSwapModel r) => r.copyWith(
-    status: e.receiveTxid != null ? e.status : r.status,
+    status: e.receiveTxid != null || e.preimageSent ? e.status : r.status,
     receiveTxid: e.receiveTxid,
     receiveAddress: e.receiveAddress ?? r.receiveAddress,
     wasDirectPayment: e.wasDirectPayment,
+    preimageSent: e.preimageSent,
+    pendingClaimTx: e.pendingClaimTx,
+    pendingClaimTxid: e.pendingClaimTxid,
+    pendingClaimFee: e.pendingClaimFee,
+    pendingClaimAddress: e.pendingClaimAddress,
+    pendingClaimFailedBroadcasts: e.pendingClaimFailedBroadcasts,
     completionTime: e.completionTime,
     expectedOnchainAmount: e.expectedOnchainAmount ?? r.expectedOnchainAmount,
   ),

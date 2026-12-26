@@ -22,6 +22,11 @@ typedef SwapProviderOverrideData = ({
 
 typedef SwapServerSettingData = ({String? customHost, VoidCallback? onTap});
 
+typedef SwapZeroConfData = ({
+  SwapSettingToggleData liquid,
+  SwapSettingToggleData bitcoin,
+});
+
 class SwapsSettingsPage extends StatelessWidget {
   final VoidCallback onBack;
   final SwapSettingToggleData? autoSwap;
@@ -30,6 +35,7 @@ class SwapsSettingsPage extends StatelessWidget {
   final SwapSettingToggleData fallback;
   final SwapProviderOverrideData? providerOverride;
   final SwapServerSettingData? server;
+  final SwapZeroConfData? zeroConf;
   final VoidCallback onRecover;
 
   const SwapsSettingsPage({
@@ -41,6 +47,7 @@ class SwapsSettingsPage extends StatelessWidget {
     required this.fallback,
     this.providerOverride,
     this.server,
+    this.zeroConf,
     required this.onRecover,
   });
 
@@ -119,6 +126,24 @@ class SwapsSettingsPage extends StatelessWidget {
               onTap: server.onTap,
             ),
           const Gap(BullSpacing.lg),
+          if (zeroConf case final zeroConf?) ...[
+            _SectionHeading(copy.swapSettingsZeroConfHeading),
+            _ToggleRow(
+              icon: Icons.bolt_outlined,
+              title: copy.swapSettingsZeroConfLiquidLabel,
+              detail: copy.swapSettingsZeroConfLiquidDescription,
+              value: zeroConf.liquid.value,
+              onChanged: zeroConf.liquid.onChanged,
+            ),
+            _ToggleRow(
+              icon: Icons.bolt_outlined,
+              title: copy.swapSettingsZeroConfBitcoinLabel,
+              detail: copy.swapSettingsZeroConfBitcoinDescription,
+              value: zeroConf.bitcoin.value,
+              onChanged: zeroConf.bitcoin.onChanged,
+            ),
+            const Gap(BullSpacing.lg),
+          ],
           _SectionHeading(copy.swapSettingsRecovery),
           _ActionRow(
             icon: Icons.restore,

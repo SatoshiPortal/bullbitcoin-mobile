@@ -1,8 +1,14 @@
+use crate::api::types::SpentOutput;
 use crate::client::no_redirect_client;
+use crate::handles::{
+    bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
+    liquid_chain_client, liquid_client, refund_options, tx_hex, txid,
+};
+use crate::sizing::{
+    bitcoin_claim_size, bitcoin_refund_size, liquid_claim_size, liquid_refund_size,
+};
 use crate::util::{
-    bitcoin_lockup_amount, bitcoin_tip_height, ensure_boltz_url, ensure_http_prefix, force_https,
-    get_electrum_configs, liquid_lockup_amount, liquid_tip_height, strip_protocol_prefix,
-    HTTP_TIMEOUT,
+    ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
 };
 
 use super::{
@@ -10,27 +16,23 @@ use super::{
     fees::TxFee,
     secrets::{KeyPair, SwapMasterKey},
     types::{
-        BtcSwapScriptStr, Chain, ChainSwapDirection, ElectrumSettings, LBtcSwapScriptStr, Network,
-        PreImage, SwapTxKind,
+        BtcSwapScriptStr, Chain, ChainSwapDirection, ClaimTx, ElectrumSettings, LBtcSwapScriptStr,
+        Network, PreImage, SwapTxKind,
     },
 };
 use boltz_client::util::secrets::{Preimage, SwapMasterKey as BoltzSwapMasterKey};
 
 use boltz_client::{
-    bitcoin::{
-        consensus::{serialize, Decodable},
-        hex::DisplayHex,
-        Transaction as BitcoinTransaction, Txid,
-    },
-    boltz::{ChainSwapDetails, Cooperative, Side},
+    bitcoin::{consensus::Decodable, Transaction as BitcoinTransaction, Txid},
+    boltz::{CreateChainRequest, Side},
     elements::Transaction as LiquidTransaction,
     error::Error,
-    network::{
-        electrum::{ElectrumBitcoinClient, ElectrumLiquidClient},
-        BitcoinChain, BitcoinClient, Chain as AllChains, LiquidChain, LiquidClient,
+    network::{BitcoinChain, BitcoinClient, LiquidChain, LiquidClient},
+    swaps::{
+        boltz::BoltzApiClientV2, ChainClaimParams, ChainClient, ChainSwap as ChainSwapHandle,
+        RefundParams, SwapScript, UnspentOutput,
     },
-    swaps::{boltz::BoltzApiClientV2, SwapScriptCommon},
-    BtcSwapScript, BtcSwapTx, Keypair, LBtcSwapScript, LBtcSwapTx, PublicKey, Serialize,
+    BtcSwapScript, Keypair, LBtcSwapScript, PublicKey,
 };
 use serde_json::Value;
 
@@ -58,22 +60,37 @@ pub struct ChainSwap {
     pub referral_id: Option<String>,
     pub blinding_key: String,
 }
-/// Tip height of `chain` as the user's own Electrum server for it sees it.
-async fn chain_tip_height(
-    chain: AllChains,
+
+/// Both chains of a chain swap, each read through the user's own Electrum
+/// server for it.
+fn both_chains(
+    network: Network,
     btc_electrum_settings: Option<ElectrumSettings>,
     btc_electrum_url: &str,
     lbtc_electrum_settings: Option<ElectrumSettings>,
     lbtc_electrum_url: &str,
-) -> Result<u32, BoltzError> {
-    match chain {
-        AllChains::Bitcoin(chain) => {
-            bitcoin_tip_height(chain, btc_electrum_settings, btc_electrum_url).await
-        }
-        AllChains::Liquid(chain) => {
-            liquid_tip_height(chain, lbtc_electrum_settings, lbtc_electrum_url).await
-        }
-    }
+) -> Result<ChainClient, BoltzError> {
+    Ok(ChainClient::new()
+        .with_bitcoin(bitcoin_client(
+            network.bitcoin().into(),
+            btc_electrum_settings,
+            btc_electrum_url,
+        )?)
+        .with_liquid(liquid_client(
+            network.liquid().into(),
+            lbtc_electrum_settings,
+            lbtc_electrum_url,
+        )?))
+}
+
+/// Largest output that holds a known amount. On Bitcoin only confirmed
+/// outputs count; Liquid outputs count unconfirmed too.
+fn largest(outputs: &[UnspentOutput], confirmed_only: bool) -> Option<u64> {
+    outputs
+        .iter()
+        .filter(|output| !confirmed_only || output.confirmed())
+        .filter_map(|output| output.amount_sat())
+        .max()
 }
 
 impl ChainSwap {
@@ -178,6 +195,75 @@ impl ChainSwap {
             blinding_key,
         }
     }
+
+    /// Only the chain the user locks up on: a refund never needs the other.
+    fn lockup_chain_client(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.bitcoin_chain_client(btc_electrum_settings),
+            ChainSwapDirection::LbtcToBtc => self.liquid_chain_client(lbtc_electrum_settings),
+        }
+    }
+
+    /// Only the chain the user claims on: a claim never needs the other.
+    fn claim_chain_client(
+        &self,
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        match self.direction {
+            ChainSwapDirection::BtcToLbtc => self.liquid_chain_client(lbtc_electrum_settings),
+            ChainSwapDirection::LbtcToBtc => self.bitcoin_chain_client(btc_electrum_settings),
+        }
+    }
+
+    fn bitcoin_chain_client(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        bitcoin_chain_client(
+            self.network.bitcoin().into(),
+            electrum_settings,
+            &self.btc_electrum_url,
+        )
+    }
+
+    fn liquid_chain_client(
+        &self,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<ChainClient, BoltzError> {
+        liquid_chain_client(
+            self.network.liquid().into(),
+            electrum_settings,
+            &self.lbtc_electrum_url,
+        )
+    }
+
+    fn boltz_client(&self) -> BoltzApiClientV2 {
+        BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT))
+    }
+
+    fn btc_script(&self) -> Result<BtcSwapScript, BoltzError> {
+        self.btc_script_str.clone().try_into()
+    }
+
+    fn lbtc_script(&self) -> Result<LBtcSwapScript, BoltzError> {
+        self.lbtc_script_str.clone().try_into()
+    }
+
+    fn handle(&self) -> Result<ChainSwapHandle, BoltzError> {
+        let btc = SwapScript::from_bitcoin(self.btc_script()?);
+        let lbtc = SwapScript::from_liquid(self.lbtc_script()?);
+        let (lockup, claim) = match self.direction {
+            ChainSwapDirection::BtcToLbtc => (btc, lbtc),
+            ChainSwapDirection::LbtcToBtc => (lbtc, btc),
+        };
+        Ok(ChainSwapHandle::from_script(lockup, claim, &self.id)?)
+    }
+
     /// Used to create the class when starting a chain swap between Bitcoin and Liquid.
     /// Note: The swap_master_key should be a SwapMasterKey. The refund key uses the given index, and the claim key uses index + 1.
     /// The client is expected to manage (increment) the use of index to ensure keys are not reused.
@@ -200,493 +286,251 @@ impl ChainSwap {
                 "Swap master key network does not match the swap network".to_string(),
             ));
         }
-        let (refund_network, claim_network): (AllChains, AllChains) = match direction {
-            ChainSwapDirection::BtcToLbtc => (network.bitcoin().into(), network.liquid().into()),
-            ChainSwapDirection::LbtcToBtc => (network.liquid().into(), network.bitcoin().into()),
-        };
-
+        let btc_electrum_url = strip_protocol_prefix(&btc_electrum_url);
+        let lbtc_electrum_url = strip_protocol_prefix(&lbtc_electrum_url);
         let swap_xkey_inner: BoltzSwapMasterKey = swap_master_key.try_into()?;
-
         let (refund_kps, claim_kps) = match direction {
-            ChainSwapDirection::BtcToLbtc => {
-                let refund_kps = swap_xkey_inner.derive_swapkey(index)?;
-                let claim_kps = swap_xkey_inner.derive_liquid_swapkey(index + 1)?;
-                (refund_kps, claim_kps)
-            }
-            ChainSwapDirection::LbtcToBtc => {
-                let refund_kps = swap_xkey_inner.derive_liquid_swapkey(index)?;
-                let claim_kps = swap_xkey_inner.derive_swapkey(index + 1)?;
-                (refund_kps, claim_kps)
-            }
+            ChainSwapDirection::BtcToLbtc => (
+                swap_xkey_inner.derive_swapkey(index)?,
+                swap_xkey_inner.derive_liquid_swapkey(index + 1)?,
+            ),
+            ChainSwapDirection::LbtcToBtc => (
+                swap_xkey_inner.derive_liquid_swapkey(index)?,
+                swap_xkey_inner.derive_swapkey(index + 1)?,
+            ),
         };
-
-        let refund_keypair = KeyPair::from(refund_kps);
-        let refund_public_key = PublicKey {
-            inner: refund_kps.public_key(),
-            compressed: true,
-        };
-
-        let claim_keypair = KeyPair::from(claim_kps);
-        let claim_public_key = PublicKey {
-            compressed: true,
-            inner: claim_kps.public_key(),
-        };
+        let refund_public_key = PublicKey::new(refund_kps.public_key());
+        let claim_public_key = PublicKey::new(claim_kps.public_key());
         let preimage: Preimage = Preimage::from_swap_key(&claim_kps);
         let boltz_url = ensure_boltz_url(&boltz_url, network != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
         let boltz_client = no_redirect_client(boltz_url.clone())?;
-        match direction {
+        let (from, to) = match direction {
+            ChainSwapDirection::BtcToLbtc => ("BTC", "L-BTC"),
+            ChainSwapDirection::LbtcToBtc => ("L-BTC", "BTC"),
+        };
+        let pairs = boltz_client.get_chain_pairs().await?;
+        let pair = match direction {
+            ChainSwapDirection::BtcToLbtc => pairs.get_btc_to_lbtc_pair(),
+            ChainSwapDirection::LbtcToBtc => pairs.get_lbtc_to_btc_pair(),
+        }
+        .ok_or_else(|| {
+            BoltzError::new(
+                "Protocol".to_string(),
+                format!("Missing {from}/{to} chain pair"),
+            )
+        })?;
+        let chain_client = both_chains(
+            network,
+            btc_electrum_settings,
+            &btc_electrum_url,
+            lbtc_electrum_settings,
+            &lbtc_electrum_url,
+        )?;
+        let swap = ChainSwapHandle::create(
+            &boltz_client,
+            &chain_client,
+            CreateChainRequest {
+                from: from.to_string(),
+                to: to.to_string(),
+                preimage_hash: preimage.sha256,
+                claim_public_key: Some(claim_public_key),
+                refund_public_key: Some(refund_public_key),
+                referral_id: referral_id.clone(),
+                user_lock_amount: Some(amount),
+                server_lock_amount: None,
+                pair_hash: None,
+                webhook: None,
+            },
+            &pair.fees,
+        )
+        .await?;
+        let response = swap.response().ok_or_else(|| {
+            BoltzError::new(
+                "Protocol".to_string(),
+                "Created swap has no validated response".to_string(),
+            )
+        })?;
+        let lockup_details = response.lockup_details.clone();
+        let claim_details = response.claim_details.clone();
+        let expected_onchain_amount = (claim_details.amount > 0).then_some(claim_details.amount);
+        let (btc_script, lbtc_script, lockup_address) = match direction {
             ChainSwapDirection::BtcToLbtc => {
-                let create_swap_req = boltz_client::swaps::boltz::CreateChainRequest {
-                    from: "BTC".to_string(),
-                    to: "L-BTC".to_string(),
-                    preimage_hash: preimage.sha256,
-                    claim_public_key: Some(claim_public_key),
-                    refund_public_key: Some(refund_public_key),
-                    referral_id: referral_id.clone(),
-                    user_lock_amount: Some(amount),
-                    server_lock_amount: None,
-                    pair_hash: None,
-                    webhook: None, // Add address signature here.
-                };
-                let pair = boltz_client
-                    .get_chain_pairs()
-                    .await?
-                    .get_btc_to_lbtc_pair()
-                    .ok_or_else(|| {
-                        BoltzError::new(
-                            "Protocol".to_string(),
-                            "Missing BTC/L-BTC chain pair".to_string(),
-                        )
-                    })?;
-                let create_chain_response =
-                    boltz_client.post_chain_req(create_swap_req.clone()).await?;
-                create_chain_response.validate(
-                    &claim_public_key,
-                    &refund_public_key,
-                    refund_network,
-                    claim_network,
-                    &create_swap_req,
-                    &pair.fees,
-                )?;
-                let tip_of = |chain| {
-                    chain_tip_height(
-                        chain,
-                        btc_electrum_settings.clone(),
-                        &btc_electrum_url,
-                        lbtc_electrum_settings.clone(),
-                        &lbtc_electrum_url,
-                    )
-                };
-                create_chain_response.validate_timeouts(
-                    refund_network,
-                    tip_of(refund_network).await?,
-                    claim_network,
-                    tip_of(claim_network).await?,
-                )?;
-                let lockup_details: ChainSwapDetails = create_chain_response.clone().lockup_details;
-                let lockup_script = BtcSwapScript::chain_from_swap_resp(
+                let lockup = BtcSwapScript::chain_from_swap_resp(
                     Side::Lockup,
                     lockup_details.clone(),
                     refund_public_key,
                 )?;
-                let bitcoin_chain = match refund_network.clone() {
-                    AllChains::Bitcoin(inner_chain) => inner_chain,
-                    _ => {
-                        return Err(BoltzError::new(
-                            "ChainType".to_string(),
-                            "Expected Bitcoin chain but got Liquid chain".to_string(),
-                        ))
-                    }
-                };
-
-                let lockup_address = lockup_script.clone().to_address(bitcoin_chain)?;
-                if lockup_address.clone().to_string()
-                    != lockup_details.clone().lockup_address.to_string()
-                {
-                    return Err(Error::Address("Lockup Address Mismatch".to_owned()).into());
-                }
-                let claim_details: ChainSwapDetails = create_chain_response.claim_details;
-                let expected_onchain_amount =
-                    (claim_details.amount > 0).then_some(claim_details.amount);
-                let claim_script = LBtcSwapScript::chain_from_swap_resp(
+                let claim = LBtcSwapScript::chain_from_swap_resp(
                     Side::Claim,
-                    claim_details.clone(),
+                    claim_details,
                     claim_public_key,
                 )?;
-                Ok(ChainSwap::new_with_expected_onchain_amount(
-                    create_chain_response.id,
-                    network,
-                    direction,
-                    refund_keypair,
-                    index,
-                    claim_keypair,
-                    index + 1,
-                    preimage.into(),
-                    lockup_script.into(),
-                    claim_script.clone().into(),
-                    lockup_address.to_string(),
-                    create_chain_response.lockup_details.amount as u64,
-                    strip_protocol_prefix(&btc_electrum_url),
-                    strip_protocol_prefix(&lbtc_electrum_url),
-                    boltz_url.clone(),
-                    referral_id,
-                    claim_script.blinding_key.display_secret().to_string(),
-                    expected_onchain_amount,
-                ))
+                let address = lockup.to_address(network.bitcoin().into())?.to_string();
+                (lockup, claim, address)
             }
             ChainSwapDirection::LbtcToBtc => {
-                let create_swap_req = boltz_client::swaps::boltz::CreateChainRequest {
-                    from: "L-BTC".to_string(),
-                    to: "BTC".to_string(),
-                    preimage_hash: preimage.sha256,
-                    claim_public_key: Some(claim_public_key),
-                    refund_public_key: Some(refund_public_key),
-                    referral_id: referral_id.clone(),
-                    user_lock_amount: Some(amount),
-                    server_lock_amount: None,
-                    pair_hash: None, // Add address signature here.
-                    webhook: None,
-                };
-                let pair = boltz_client
-                    .get_chain_pairs()
-                    .await?
-                    .get_lbtc_to_btc_pair()
-                    .ok_or_else(|| {
-                        BoltzError::new(
-                            "Protocol".to_string(),
-                            "Missing L-BTC/BTC chain pair".to_string(),
-                        )
-                    })?;
-                let create_chain_response =
-                    boltz_client.post_chain_req(create_swap_req.clone()).await?;
-                create_chain_response.validate(
-                    &claim_public_key,
-                    &refund_public_key,
-                    refund_network,
-                    claim_network,
-                    &create_swap_req,
-                    &pair.fees,
-                )?;
-                let tip_of = |chain| {
-                    chain_tip_height(
-                        chain,
-                        btc_electrum_settings.clone(),
-                        &btc_electrum_url,
-                        lbtc_electrum_settings.clone(),
-                        &lbtc_electrum_url,
-                    )
-                };
-                create_chain_response.validate_timeouts(
-                    refund_network,
-                    tip_of(refund_network).await?,
-                    claim_network,
-                    tip_of(claim_network).await?,
-                )?;
-                let lockup_details: ChainSwapDetails = create_chain_response.clone().lockup_details;
-                let lockup_script = LBtcSwapScript::chain_from_swap_resp(
+                let lockup = LBtcSwapScript::chain_from_swap_resp(
                     Side::Lockup,
                     lockup_details.clone(),
                     refund_public_key,
                 )?;
-
-                let liquid_chain = match refund_network {
-                    AllChains::Liquid(inner_chain) => inner_chain,
-                    _ => {
-                        return Err(BoltzError::new(
-                            "ChainType".to_string(),
-                            "Expected Liquid chain but got Bitcoin chain".to_string(),
-                        ))
-                    }
-                };
-
-                let lockup_address = lockup_script.clone().to_address(liquid_chain)?;
-                if lockup_address.clone().to_string()
-                    != lockup_details.clone().lockup_address.to_string()
-                {
-                    return Err(Error::Address("Lockup Address Mismatch".to_owned()).into());
-                }
-                let claim_details: ChainSwapDetails = create_chain_response.claim_details;
-                let expected_onchain_amount =
-                    (claim_details.amount > 0).then_some(claim_details.amount);
-                let claim_script = BtcSwapScript::chain_from_swap_resp(
+                let claim = BtcSwapScript::chain_from_swap_resp(
                     Side::Claim,
-                    claim_details.clone(),
+                    claim_details,
                     claim_public_key,
                 )?;
-                Ok(ChainSwap::new_with_expected_onchain_amount(
-                    create_chain_response.id,
-                    network,
-                    direction,
-                    refund_keypair,
-                    index,
-                    claim_keypair,
-                    index + 1,
-                    preimage.into(),
-                    claim_script.into(),
-                    lockup_script.clone().into(),
-                    lockup_address.to_string(),
-                    create_chain_response.lockup_details.amount as u64,
-                    strip_protocol_prefix(&btc_electrum_url),
-                    strip_protocol_prefix(&lbtc_electrum_url),
-                    boltz_url.clone(),
-                    referral_id,
-                    lockup_script.blinding_key.display_secret().to_string(),
-                    expected_onchain_amount,
-                ))
+                let address = lockup.to_address(network.liquid().into())?.to_string();
+                (claim, lockup, address)
             }
+        };
+        if lockup_address != lockup_details.lockup_address {
+            return Err(Error::Address("Lockup Address Mismatch".to_owned()).into());
         }
+        let blinding_key = lbtc_script.blinding_key.display_secret().to_string();
+        Ok(ChainSwap::new_with_expected_onchain_amount(
+            swap.id().to_string(),
+            network,
+            direction,
+            KeyPair::from(refund_kps),
+            index,
+            KeyPair::from(claim_kps),
+            index + 1,
+            preimage.into(),
+            btc_script.into(),
+            lbtc_script.into(),
+            lockup_address,
+            lockup_details.amount,
+            btc_electrum_url,
+            lbtc_electrum_url,
+            boltz_url,
+            referral_id,
+            blinding_key,
+            expected_onchain_amount,
+        ))
     }
     /// Get the transaction id of the server's lockup transaction
     pub async fn get_server_lockup(&self) -> Result<String, BoltzError> {
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-        let txs = boltz_client.get_chain_txs(&self.id.clone()).await?;
-        if txs.server_lock.is_none() {
-            Err(BoltzError::new(
+        let txs = self.boltz_client().get_chain_txs(&self.id).await?;
+        match txs.server_lock {
+            Some(lock) => Ok(lock.transaction.id),
+            None => Err(BoltzError::new(
                 "Not Found".to_string(),
                 "No Server Lockup Tx Detected.".to_string(),
-            ))
-        } else {
-            Ok(txs.server_lock.unwrap().transaction.id)
+            )),
         }
     }
     /// Get the transaction id of the user's lockup transaction
     pub async fn get_user_lockup(&self) -> Result<String, BoltzError> {
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-        let txs = boltz_client.get_chain_txs(&self.id.clone()).await?;
-        if txs.user_lock.is_none() {
-            Err(BoltzError::new(
+        let txs = self.boltz_client().get_chain_txs(&self.id).await?;
+        match txs.user_lock {
+            Some(lock) => Ok(lock.transaction.id),
+            None => Err(BoltzError::new(
                 "Not Found".to_string(),
                 "No User Lockup Tx Detected.".to_string(),
-            ))
-        } else {
-            Ok(txs.user_lock.unwrap().transaction.id)
+            )),
         }
     }
-    /// Sats in Boltz's lockup output, the one this swap claims, as the user's
-    /// own Electrum server reports it, or `None` while none is visible. Never
-    /// asks Boltz.
-    pub async fn server_lockup_amount(
-        &self,
-        btc_electrum_settings: Option<ElectrumSettings>,
-        lbtc_electrum_settings: Option<ElectrumSettings>,
-    ) -> Result<Option<u64>, BoltzError> {
-        match self.direction {
-            ChainSwapDirection::BtcToLbtc => self.liquid_side_amount(lbtc_electrum_settings).await,
-            ChainSwapDirection::LbtcToBtc => self.bitcoin_side_amount(btc_electrum_settings).await,
-        }
-    }
-
-    /// Sats in the user's own lockup output as the user's own Electrum server
-    /// reports it, or `None` while none is visible. Never asks Boltz.
+    /// Sats in the largest output at the user's own lockup address as the
+    /// user's own Electrum servers report it, or `None` while none is
+    /// visible. Bitcoin outputs count once confirmed. Never asks Boltz.
     pub async fn user_lockup_amount(
         &self,
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<Option<u64>, BoltzError> {
-        match self.direction {
-            ChainSwapDirection::BtcToLbtc => self.bitcoin_side_amount(btc_electrum_settings).await,
-            ChainSwapDirection::LbtcToBtc => self.liquid_side_amount(lbtc_electrum_settings).await,
-        }
+        let chain_client =
+            self.lockup_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let outputs = self.handle()?.unspent_lockup_outputs(&chain_client).await?;
+        Ok(largest(
+            &outputs,
+            self.direction == ChainSwapDirection::BtcToLbtc,
+        ))
     }
 
-    async fn bitcoin_side_amount(
+    /// The outputs at Boltz's lockup address that a transaction spends, each
+    /// with its spender, read through the user's own server; nothing is
+    /// asked of Boltz. An empty list means nothing spends the lockup yet.
+    pub async fn server_lockup_spenders(
         &self,
-        electrum_settings: Option<ElectrumSettings>,
-    ) -> Result<Option<u64>, BoltzError> {
-        let script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
-        bitcoin_lockup_amount(
-            self.network.bitcoin().into(),
-            electrum_settings,
-            &self.btc_electrum_url,
-            &script,
-        )
-        .await
+        btc_electrum_settings: Option<ElectrumSettings>,
+        lbtc_electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let chain_client =
+            self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        self.server_lockup_spenders_through(&chain_client).await
     }
 
-    async fn liquid_side_amount(
+    pub(crate) async fn server_lockup_spenders_through(
         &self,
-        electrum_settings: Option<ElectrumSettings>,
-    ) -> Result<Option<u64>, BoltzError> {
-        let script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
-        liquid_lockup_amount(
-            self.network.liquid().into(),
-            electrum_settings,
-            &self.lbtc_electrum_url,
-            &script,
-        )
-        .await
+        chain_client: &ChainClient,
+    ) -> Result<Vec<SpentOutput>, BoltzError> {
+        let spent = self.handle()?.spent_claim_outputs(chain_client).await?;
+        Ok(spent.into_iter().map(SpentOutput::from).collect())
     }
-
-    /// Claim a successful swap
+    /// Claim a successful swap. Boltz's lockup is verified to hold the stored
+    /// expected amount first; on Liquid it may still be unconfirmed. A
+    /// cooperative claim that fails after the preimage went to Boltz is
+    /// rebuilt on the script path in the same call; once `preimage_sent` is
+    /// set the swap is never claimed cooperatively.
     pub async fn claim(
         &self,
         out_address: String,
         miner_fee: TxFee,
         try_cooperate: bool,
+        preimage_sent: bool,
+        accept_zero_conf: bool,
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
-    ) -> Result<String, BoltzError> {
+    ) -> Result<ClaimTx, BoltzError> {
+        let fee = miner_fee.checked()?;
         let expected_amount = self
             .expected_onchain_amount
             .ok_or_else(BoltzError::missing_expected_amount)?;
-        let btc_chain: BitcoinChain = self.network.bitcoin().into();
-        let lbtc_chain: LiquidChain = self.network.liquid().into();
-        let id: String = self.id.clone();
-
-        let (btc_url, btc_tls, btc_validate_domain, btc_timeout) =
-            get_electrum_configs(btc_electrum_settings, &self.btc_electrum_url);
-
-        let (lbtc_url, lbtc_tls, lbtc_validate_domain, lbtc_timeout) =
-            get_electrum_configs(lbtc_electrum_settings, &self.lbtc_electrum_url);
-
-        let btc_network_config = ElectrumBitcoinClient::new(
-            btc_chain,
-            &btc_url,
-            btc_tls,
-            btc_validate_domain,
-            btc_timeout,
-        )?;
-
-        let lbtc_network_config = ElectrumLiquidClient::new(
-            lbtc_chain,
-            &lbtc_url,
-            lbtc_tls,
-            lbtc_validate_domain,
-            lbtc_timeout,
-        )?;
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-
-        match self.direction {
-            ChainSwapDirection::BtcToLbtc => {
-                let lbtc_claim_script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
-                let claim_tx: LBtcSwapTx = LBtcSwapTx::new_claim(
-                    lbtc_claim_script.clone(),
-                    out_address.clone(),
-                    &lbtc_network_config,
-                    &boltz_client,
-                    id.clone(),
-                )
-                .await?;
-                claim_tx.validate_lockup_amount(lbtc_chain, expected_amount)?;
-                let ckp: Keypair = self.claim_keys.clone().try_into()?;
-                let preimage: Preimage = self.preimage.clone().try_into()?;
-                if try_cooperate {
-                    let btc_lockup_script: BtcSwapScript =
-                        self.btc_script_str.clone().try_into()?;
-                    let claim_tx_response = boltz_client.get_chain_claim_tx_details(&id).await?;
-                    let rkp: Keypair = self.refund_keys.clone().try_into()?;
-                    let claim_tx_response_opt = claim_tx_response.ok_or(BoltzError::new(
-                        "Not Found".to_string(),
-                        "No Claim Tx Details Detected.".to_string(),
-                    ))?;
-                    if claim_tx_response_opt.public_key != btc_lockup_script.receiver_pubkey {
-                        return Err(BoltzError::new(
-                            "Protocol".to_string(),
-                            "Cooperative counterparty public key mismatch".to_string(),
-                        ));
-                    }
-                    let pub_nonce = claim_tx_response_opt.pub_nonce;
-                    let transaction_hash = claim_tx_response_opt.transaction_hash;
-                    let (partial_sig, pub_nonce) =
-                        btc_lockup_script.partial_sign(&rkp, &pub_nonce, &transaction_hash)?;
-                    let signed = match claim_tx
-                        .sign_claim(
-                            &ckp,
-                            &preimage,
-                            expected_amount,
-                            miner_fee.into(),
-                            Some(Cooperative {
-                                boltz_api: &boltz_client,
-                                swap_id: id,
-                                signature: Some((partial_sig, pub_nonce)),
-                            }),
-                            false,
-                        )
-                        .await
-                    {
-                        Ok(result) => result,
-                        Err(e) => return Err(e.into()),
-                    };
-                    Ok(signed.serialize().to_lower_hex_string())
-                } else {
-                    let signed = match claim_tx
-                        .sign_claim(&ckp, &preimage, expected_amount, miner_fee.into(), None, true)
-                        .await
-                    {
-                        Ok(result) => result,
-                        Err(e) => return Err(e.into()),
-                    };
-                    Ok(signed.serialize().to_lower_hex_string())
+        let chain_client =
+            self.claim_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let boltz_client = self.boltz_client();
+        let swap = self.handle()?;
+        let cooperative = try_cooperate && !preimage_sent;
+        let lockup = swap
+            .verify_server_lockup(
+                &chain_client,
+                expected_amount,
+                &claim_options(cooperative, preimage_sent, accept_zero_conf),
+            )
+            .await?;
+        let claim_keys: Keypair = self.claim_keys.clone().try_into()?;
+        let refund_keys: Keypair = self.refund_keys.clone().try_into()?;
+        let preimage: Preimage = self.preimage.clone().try_into()?;
+        let tx =
+            claim_with_script_path_retry(cooperative, preimage_sent, accept_zero_conf, |options| {
+                let (swap, lockup, preimage) = (&swap, &lockup, &preimage);
+                let (claim_keys, refund_keys) = (&claim_keys, &refund_keys);
+                let (chain_client, boltz_client, out_address) =
+                    (&chain_client, &boltz_client, &out_address);
+                async move {
+                    swap.claim(
+                        lockup,
+                        ChainClaimParams {
+                            claim_keys,
+                            refund_keys: Some(refund_keys),
+                            preimage,
+                            destination: out_address,
+                            fee,
+                            options: &options,
+                        },
+                        chain_client,
+                        boltz_client,
+                    )
+                    .await
                 }
-            }
-            ChainSwapDirection::LbtcToBtc => {
-                let btc_claim_script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
-                let claim_tx = BtcSwapTx::new_claim_confirmed(
-                    btc_claim_script.clone(),
-                    out_address.clone(),
-                    &btc_network_config,
-                )
-                .await?;
-                claim_tx.validate_lockup_amount(expected_amount)?;
-                let ckp: Keypair = self.claim_keys.clone().try_into()?;
-                let preimage: Preimage = self.preimage.clone().try_into()?;
-
-                if try_cooperate {
-                    let lbtc_lockup_script: LBtcSwapScript =
-                        self.lbtc_script_str.clone().try_into()?;
-
-                    let claim_tx_response = boltz_client.get_chain_claim_tx_details(&id).await?;
-                    let rkp: Keypair = self.refund_keys.clone().try_into()?;
-                    let claim_tx_response_opt = claim_tx_response.ok_or(BoltzError::new(
-                        "Not Found".to_string(),
-                        "No Claim Tx Details Detected.".to_string(),
-                    ))?;
-                    if claim_tx_response_opt.public_key != lbtc_lockup_script.receiver_pubkey {
-                        return Err(BoltzError::new(
-                            "Protocol".to_string(),
-                            "Cooperative counterparty public key mismatch".to_string(),
-                        ));
-                    }
-                    let transaction_hash = claim_tx_response_opt.transaction_hash;
-                    let pub_nonce = claim_tx_response_opt.pub_nonce;
-                    let (partial_sig, pub_nonce) =
-                        lbtc_lockup_script.partial_sign(&rkp, &pub_nonce, &transaction_hash)?;
-                    let signed = match claim_tx
-                        .sign_claim(
-                            &ckp,
-                            &preimage,
-                            expected_amount,
-                            miner_fee.into(),
-                            Some(Cooperative {
-                                boltz_api: &boltz_client,
-                                swap_id: id,
-                                signature: Some((partial_sig, pub_nonce)),
-                            }),
-                        )
-                        .await
-                    {
-                        Ok(result) => result,
-                        Err(e) => return Err(e.into()),
-                    };
-                    let serialized_tx: Vec<u8> = serialize(&signed);
-                    Ok(serialized_tx.to_lower_hex_string())
-                } else {
-                    let signed = match claim_tx
-                        .sign_claim(&ckp, &preimage, expected_amount, miner_fee.into(), None)
-                        .await
-                    {
-                        Ok(result) => result,
-                        Err(e) => return Err(e.into()),
-                    };
-                    let serialized_tx: Vec<u8> = serialize(&signed);
-                    Ok(serialized_tx.to_lower_hex_string())
-                }
-            }
-        }
+            })
+            .await?;
+        Ok(ClaimTx {
+            tx_hex: tx_hex(&tx),
+            txid: txid(&tx),
+            fee_sat: claim_fee(&tx, lockup.amount_sat()),
+        })
     }
 
     /// Get the size of a claim tx
@@ -697,70 +541,41 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<usize, BoltzError> {
-        let btc_chain: BitcoinChain = self.network.bitcoin().into();
-        let lbtc_chain: LiquidChain = self.network.liquid().into();
-        let id: String = self.id.clone();
-
-        let (btc_url, btc_tls, btc_validate_domain, btc_timeout) =
-            get_electrum_configs(btc_electrum_settings, &self.btc_electrum_url);
-
-        let (lbtc_url, lbtc_tls, lbtc_validate_domain, lbtc_timeout) =
-            get_electrum_configs(lbtc_electrum_settings, &self.lbtc_electrum_url);
-
-        let btc_network_config = ElectrumBitcoinClient::new(
-            btc_chain,
-            &btc_url,
-            btc_tls,
-            btc_validate_domain,
-            btc_timeout,
-        )?;
-
-        let lbtc_network_config = ElectrumLiquidClient::new(
-            lbtc_chain,
-            &lbtc_url,
-            lbtc_tls,
-            lbtc_validate_domain,
-            lbtc_timeout,
-        )?;
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-
+        let keys: Keypair = self.claim_keys.clone().try_into()?;
         match self.direction {
             ChainSwapDirection::BtcToLbtc => {
-                let lbtc_claim_script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
-                let claim_tx: LBtcSwapTx = LBtcSwapTx::new_claim(
-                    lbtc_claim_script.clone(),
-                    out_address.clone(),
-                    &lbtc_network_config,
-                    &boltz_client,
-                    id.clone(),
+                let client = liquid_client(
+                    self.network.liquid().into(),
+                    lbtc_electrum_settings,
+                    &self.lbtc_electrum_url,
+                )?;
+                liquid_claim_size(
+                    self.lbtc_script()?,
+                    out_address,
+                    &client,
+                    &self.boltz_client(),
+                    self.id.clone(),
+                    &keys,
+                    try_cooperate,
                 )
-                .await?;
-                let ckp: Keypair = self.claim_keys.clone().try_into()?;
-
-                let size = match claim_tx.size(&ckp, try_cooperate, true) {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                Ok(size)
+                .await
             }
             ChainSwapDirection::LbtcToBtc => {
-                let btc_claim_script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
-
-                let claim_tx = BtcSwapTx::new_claim(
-                    btc_claim_script.clone(),
-                    out_address.clone(),
-                    &btc_network_config,
-                    &boltz_client,
-                    id.clone(),
+                let client = bitcoin_client(
+                    self.network.bitcoin().into(),
+                    btc_electrum_settings,
+                    &self.btc_electrum_url,
+                )?;
+                bitcoin_claim_size(
+                    self.btc_script()?,
+                    out_address,
+                    &client,
+                    &self.boltz_client(),
+                    self.id.clone(),
+                    &keys,
+                    try_cooperate,
                 )
-                .await?;
-                let ckp: Keypair = self.claim_keys.clone().try_into()?;
-                let size = match claim_tx.size(&ckp, try_cooperate) {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                Ok(size)
+                .await
             }
         }
     }
@@ -774,102 +589,24 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<String, BoltzError> {
-        let btc_chain: BitcoinChain = self.network.bitcoin().into();
-        let lbtc_chain: LiquidChain = self.network.liquid().into();
-        let id: String = self.id.clone();
-
-        let (btc_url, btc_tls, btc_validate_domain, btc_timeout) =
-            get_electrum_configs(btc_electrum_settings, &self.btc_electrum_url);
-
-        let (lbtc_url, lbtc_tls, lbtc_validate_domain, lbtc_timeout) =
-            get_electrum_configs(lbtc_electrum_settings, &self.lbtc_electrum_url);
-
-        let btc_network_config = ElectrumBitcoinClient::new(
-            btc_chain,
-            &btc_url,
-            btc_tls,
-            btc_validate_domain,
-            btc_timeout,
-        )?;
-
-        let lbtc_network_config = ElectrumLiquidClient::new(
-            lbtc_chain,
-            &lbtc_url,
-            lbtc_tls,
-            lbtc_validate_domain,
-            lbtc_timeout,
-        )?;
-
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-        match self.direction {
-            ChainSwapDirection::BtcToLbtc => {
-                let btc_lockup_script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
-                let refund_tx = BtcSwapTx::new_refund(
-                    btc_lockup_script.clone(),
-                    &refund_address,
-                    &btc_network_config,
-                    &boltz_client,
-                    self.id.clone(),
-                )
-                .await?;
-                let rkp: Keypair = self.refund_keys.clone().try_into()?;
-                let signed = match refund_tx
-                    .sign_refund(
-                        &rkp,
-                        miner_fee.into(),
-                        if try_cooperate {
-                            Some(Cooperative {
-                                boltz_api: &boltz_client,
-                                swap_id: id,
-                                signature: None,
-                            })
-                        } else {
-                            None
-                        },
-                    )
-                    .await
-                {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                let serialized_tx: Vec<u8> = serialize(&signed);
-                Ok(serialized_tx.to_lower_hex_string())
-            }
-            ChainSwapDirection::LbtcToBtc => {
-                let lbtc_lockup_script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
-                let refund_tx = LBtcSwapTx::new_refund(
-                    lbtc_lockup_script.clone(),
-                    &refund_address,
-                    &lbtc_network_config,
-                    &boltz_client,
-                    id.clone(),
-                )
-                .await?;
-                let rkp: Keypair = self.refund_keys.clone().try_into()?;
-                let signed = match refund_tx
-                    .sign_refund(
-                        &rkp,
-                        miner_fee.into(),
-                        if try_cooperate {
-                            Some(Cooperative {
-                                boltz_api: &boltz_client,
-                                swap_id: id,
-                                signature: None,
-                            })
-                        } else {
-                            None
-                        },
-                        false,
-                    )
-                    .await
-                {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                Ok(signed.serialize().to_lower_hex_string())
-            }
-        }
+        let fee = miner_fee.checked()?;
+        let chain_client =
+            self.lockup_chain_client(btc_electrum_settings, lbtc_electrum_settings)?;
+        let keys: Keypair = self.refund_keys.clone().try_into()?;
+        let tx = self
+            .handle()?
+            .refund(
+                RefundParams {
+                    keys: &keys,
+                    destination: &refund_address,
+                    fee,
+                    options: &refund_options(try_cooperate),
+                },
+                &chain_client,
+                &self.boltz_client(),
+            )
+            .await?;
+        Ok(tx_hex(&tx))
     }
     /// Get the size of a refund tx
     pub async fn refund_tx_size(
@@ -879,70 +616,41 @@ impl ChainSwap {
         btc_electrum_settings: Option<ElectrumSettings>,
         lbtc_electrum_settings: Option<ElectrumSettings>,
     ) -> Result<usize, BoltzError> {
-        let btc_chain: BitcoinChain = self.network.bitcoin().into();
-        let lbtc_chain: LiquidChain = self.network.liquid().into();
-        let id: String = self.id.clone();
-
-        let (btc_url, btc_tls, btc_validate_domain, btc_timeout) =
-            get_electrum_configs(btc_electrum_settings, &self.btc_electrum_url);
-
-        let (lbtc_url, lbtc_tls, lbtc_validate_domain, lbtc_timeout) =
-            get_electrum_configs(lbtc_electrum_settings, &self.lbtc_electrum_url);
-
-        let btc_network_config = ElectrumBitcoinClient::new(
-            btc_chain,
-            &btc_url,
-            btc_tls,
-            btc_validate_domain,
-            btc_timeout,
-        )?;
-
-        let lbtc_network_config = ElectrumLiquidClient::new(
-            lbtc_chain,
-            &lbtc_url,
-            lbtc_tls,
-            lbtc_validate_domain,
-            lbtc_timeout,
-        )?;
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-
+        let keys: Keypair = self.refund_keys.clone().try_into()?;
         match self.direction {
             ChainSwapDirection::BtcToLbtc => {
-                let btc_lockup_script: BtcSwapScript = self.btc_script_str.clone().try_into()?;
-                let refund_tx = BtcSwapTx::new_refund(
-                    btc_lockup_script.clone(),
+                let client = bitcoin_client(
+                    self.network.bitcoin().into(),
+                    btc_electrum_settings,
+                    &self.btc_electrum_url,
+                )?;
+                bitcoin_refund_size(
+                    self.btc_script()?,
                     &refund_address,
-                    &btc_network_config,
-                    &boltz_client,
+                    &client,
+                    &self.boltz_client(),
                     self.id.clone(),
+                    &keys,
+                    try_cooperate,
                 )
-                .await?;
-                let rkp: Keypair = self.refund_keys.clone().try_into()?;
-
-                let size = match refund_tx.size(&rkp, try_cooperate) {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                Ok(size)
+                .await
             }
             ChainSwapDirection::LbtcToBtc => {
-                let lbtc_lockup_script: LBtcSwapScript = self.lbtc_script_str.clone().try_into()?;
-
-                let refund_tx = LBtcSwapTx::new_refund(
-                    lbtc_lockup_script.clone(),
+                let client = liquid_client(
+                    self.network.liquid().into(),
+                    lbtc_electrum_settings,
+                    &self.lbtc_electrum_url,
+                )?;
+                liquid_refund_size(
+                    self.lbtc_script()?,
                     &refund_address,
-                    &lbtc_network_config,
-                    &boltz_client,
-                    id.clone(),
+                    &client,
+                    &self.boltz_client(),
+                    self.id.clone(),
+                    &keys,
+                    try_cooperate,
                 )
-                .await?;
-                let rkp: Keypair = self.refund_keys.clone().try_into()?;
-                let size = match refund_tx.size(&rkp, try_cooperate, true) {
-                    Ok(result) => result,
-                    Err(e) => return Err(e.into()),
-                };
-                Ok(size)
+                .await
             }
         }
     }
@@ -967,47 +675,27 @@ impl ChainSwap {
         let signed_bytes = hex::decode(&signed_hex)
             .map_err(|e| BoltzError::new("HexDecode".to_string(), e.to_string()))?;
         let (network, default_electrum_url) = self.get_network(kind);
-
-        let (electrum_url, tls, validate_domain, timeout) =
-            get_electrum_configs(electrum_settings, &default_electrum_url);
-
         match network {
             Chain::Bitcoin | Chain::BitcoinTestnet | Chain::BitcoinRegtest => {
-                let network_config = ElectrumBitcoinClient::new(
-                    network.into(),
-                    &electrum_url,
-                    tls,
-                    validate_domain,
-                    timeout,
-                )?;
-
+                let chain: BitcoinChain = network.into();
+                let client = bitcoin_client(chain, electrum_settings, &default_electrum_url)?;
                 let transaction = BitcoinTransaction::consensus_decode(&mut &signed_bytes[..])
                     .map_err(|e| BoltzError::new("Bitcoin".to_string(), e.to_string()))?;
-
-                let txid: Txid = match network_config.broadcast_tx(&transaction).await {
-                    Ok(r) => r,
-                    Err(e) => {
-                        return Err(BoltzError::new("Electrum".to_string(), format!("{:?}", e)))
-                    }
-                };
+                let txid: Txid = client
+                    .broadcast_tx(&transaction)
+                    .await
+                    .map_err(crate::util::broadcast_error)?;
                 Ok(txid.to_string())
             }
             Chain::Liquid | Chain::LiquidTestnet | Chain::LiquidRegtest => {
-                let network_config = ElectrumLiquidClient::new(
-                    network.into(),
-                    &electrum_url,
-                    tls,
-                    validate_domain,
-                    timeout,
-                )?;
+                let chain: LiquidChain = network.into();
+                let client = liquid_client(chain, electrum_settings, &default_electrum_url)?;
                 let transaction = <LiquidTransaction as boltz_client::elements::encode::Decodable>::consensus_decode(&mut &signed_bytes[..])
                     .map_err(|e| BoltzError::new("Bitcoin".to_string(), e.to_string()))?;
-                let txid = match network_config.broadcast_tx(&transaction).await {
-                    Ok(r) => r,
-                    Err(e) => {
-                        return Err(BoltzError::new("Electrum".to_string(), format!("{:?}", e)))
-                    }
-                };
+                let txid = client
+                    .broadcast_tx(&transaction)
+                    .await
+                    .map_err(crate::util::broadcast_error)?;
                 Ok(txid.to_string())
             }
         }
@@ -1019,13 +707,11 @@ impl ChainSwap {
         kind: SwapTxKind,
     ) -> Result<String, BoltzError> {
         let (network, _) = self.get_network(kind);
-        let boltz_client =
-            BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT));
-        let txid = match boltz_client.broadcast_tx(network.into(), &signed_hex).await {
-            Ok(result) => result,
-            Err(e) => return Err(e.into()),
-        };
-        Ok(extract_id(txid)?)
+        let txid = self
+            .boltz_client()
+            .broadcast_tx(network.into(), &signed_hex)
+            .await?;
+        extract_id(txid)
     }
 }
 /// Helper method used to extract the txid from a JSON response
@@ -1146,7 +832,15 @@ mod tests {
     async fn a_claim_without_an_expected_amount_is_refused_before_any_network_call() {
         for direction in [ChainSwapDirection::BtcToLbtc, ChainSwapDirection::LbtcToBtc] {
             let error = swap(direction)
-                .claim(String::new(), TxFee::Absolute(100), true, None, None)
+                .claim(
+                    String::new(),
+                    TxFee::Absolute(100),
+                    true,
+                    false,
+                    false,
+                    None,
+                    None,
+                )
                 .await
                 .unwrap_err();
 

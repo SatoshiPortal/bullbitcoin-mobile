@@ -9,11 +9,35 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`, `from`
 
+/// A boltz-client error as Dart sees it. `kind` is the library's variant name
+/// (`Error::name()`), so callers branch on it rather than on `message`.
+///
+/// - `PreimageSent`: a cooperative claim failed after the preimage went to
+///   Boltz. `cause_kind` names the error inside; `status` is set when that
+///   cause is an HTTP status.
+/// - `HTTPStatusNotSuccess`: `status` holds the code Boltz answered with.
+/// - `LockupUnderfunded`: `txid`, `vout`, `amount_sat` and `expected_sat`
+///   describe the output that holds less than expected.
 class BoltzError {
   final String kind;
   final String message;
+  final String? causeKind;
+  final int? status;
+  final String? txid;
+  final int? vout;
+  final BigInt? amountSat;
+  final BigInt? expectedSat;
 
-  const BoltzError({required this.kind, required this.message});
+  const BoltzError({
+    required this.kind,
+    required this.message,
+    this.causeKind,
+    this.status,
+    this.txid,
+    this.vout,
+    this.amountSat,
+    this.expectedSat,
+  });
 
   Future<void> detail() =>
       BullSdk.instance.api.boltzApiErrorBoltzErrorDetail(that: this);
@@ -28,7 +52,15 @@ class BoltzError {
   );
 
   @override
-  int get hashCode => kind.hashCode ^ message.hashCode;
+  int get hashCode =>
+      kind.hashCode ^
+      message.hashCode ^
+      causeKind.hashCode ^
+      status.hashCode ^
+      txid.hashCode ^
+      vout.hashCode ^
+      amountSat.hashCode ^
+      expectedSat.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -36,5 +68,11 @@ class BoltzError {
       other is BoltzError &&
           runtimeType == other.runtimeType &&
           kind == other.kind &&
-          message == other.message;
+          message == other.message &&
+          causeKind == other.causeKind &&
+          status == other.status &&
+          txid == other.txid &&
+          vout == other.vout &&
+          amountSat == other.amountSat &&
+          expectedSat == other.expectedSat;
 }

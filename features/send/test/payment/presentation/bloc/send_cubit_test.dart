@@ -7729,6 +7729,7 @@ void main() {
           () => resolveLightningAddressUsecase.execute(
             lightningAddress: recipient,
             amountSat: any(named: 'amountSat'),
+            network: any(named: 'network'),
           ),
         );
       },
@@ -7781,6 +7782,7 @@ void main() {
         () => resolveLightningAddressUsecase.execute(
           lightningAddress: recipient,
           amountSat: 5000,
+          network: any(named: 'network'),
         ),
       ).thenAnswer((_) => (++attempt == 1 ? first : second).future);
 
@@ -7799,6 +7801,13 @@ void main() {
       await active;
       expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
       expect(cubit.state.amountConfirmedClicked, isFalse);
+      verify(
+        () => resolveLightningAddressUsecase.execute(
+          lightningAddress: recipient,
+          amountSat: 5000,
+          network: entry.selectedWallet!.network,
+        ),
+      ).called(2);
     });
 
     test('validates scanned raw input before continuing', () async {

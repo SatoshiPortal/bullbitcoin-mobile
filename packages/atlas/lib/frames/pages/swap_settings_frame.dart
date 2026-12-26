@@ -99,6 +99,16 @@ class SwapSettingsFrame extends StatelessWidget {
         server: network == BitcoinNetwork.regtest
             ? null
             : (customHost: null, onTap: () => _editServer(context, session)),
+        zeroConf: (
+          liquid: (
+            value: session.swapZeroConfLiquid,
+            onChanged: (value) => session.swapZeroConfLiquid = value,
+          ),
+          bitcoin: (
+            value: session.swapZeroConfBitcoin,
+            onChanged: (value) => session.swapZeroConfBitcoin = value,
+          ),
+        ),
         onRecover: () =>
             AtlasLink.follow(context, AtlasNavigationAction.openSwapRestore),
       );

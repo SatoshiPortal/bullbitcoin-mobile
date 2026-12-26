@@ -7,9 +7,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:swap_feature/src/domain/usecases/check_swap_server_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_route_settings_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_server_usecase.dart';
+import 'package:swap_feature/src/domain/usecases/get_zero_conf_policy_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/set_swap_exchange_fallback_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/set_swap_route_override_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/set_swap_server_usecase.dart';
+import 'package:swap_feature/src/domain/usecases/set_zero_conf_policy_usecase.dart';
 import 'package:swap_feature/src/presentation/swap_settings_cubit.dart';
 
 class _MockGetSwapRouteSettingsUsecase extends Mock
@@ -28,6 +30,12 @@ class _MockSetSwapServerUsecase extends Mock implements SetSwapServerUsecase {}
 class _MockCheckSwapServerUsecase extends Mock
     implements CheckSwapServerUsecase {}
 
+class _MockGetZeroConfPolicyUsecase extends Mock
+    implements GetZeroConfPolicyUsecase {}
+
+class _MockSetZeroConfPolicyUsecase extends Mock
+    implements SetZeroConfPolicyUsecase {}
+
 void main() {
   late _MockGetSwapRouteSettingsUsecase getSettings;
   late _MockSetSwapExchangeFallbackUsecase setFallback;
@@ -35,8 +43,14 @@ void main() {
   late _MockGetSwapServerUsecase getServer;
   late _MockSetSwapServerUsecase setServer;
   late _MockCheckSwapServerUsecase checkServer;
+  late _MockGetZeroConfPolicyUsecase getZeroConf;
+  late _MockSetZeroConfPolicyUsecase setZeroConf;
 
-  setUpAll(() => registerFallbackValue(SwapRouteOverride.auto));
+  setUpAll(() {
+    registerFallbackValue(SwapRouteOverride.auto);
+    registerFallbackValue(const ZeroConfPolicy());
+    registerFallbackValue(NetworkEnv.mainnet);
+  });
 
   setUp(() {
     getSettings = _MockGetSwapRouteSettingsUsecase();
@@ -45,6 +59,13 @@ void main() {
     getServer = _MockGetSwapServerUsecase();
     setServer = _MockSetSwapServerUsecase();
     checkServer = _MockCheckSwapServerUsecase();
+    getZeroConf = _MockGetZeroConfPolicyUsecase();
+    setZeroConf = _MockSetZeroConfPolicyUsecase();
+    when(() => getZeroConf.execute(any()))
+        .thenAnswer((_) async => const Ok(ZeroConfPolicy()));
+    when(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    ).thenAnswer((_) async => const Ok(null));
     when(() => getServer.execute()).thenAnswer(
       (_) async => const Ok((
         server: SwapServer.mainnetDefault,
@@ -71,7 +92,74 @@ void main() {
     getSwapServerUsecase: getServer,
     setSwapServerUsecase: setServer,
     checkSwapServerUsecase: checkServer,
+    getZeroConfPolicyUsecase: getZeroConf,
+    setZeroConfPolicyUsecase: setZeroConf,
   );
+
+  test('loads the zero-conf choice of the environment in use', () async {
+    when(() => getZeroConf.execute(NetworkEnv.mainnet)).thenAnswer(
+      (_) async => const Ok(ZeroConfPolicy(bitcoin: true, liquid: false)),
+    );
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    await cubit.load();
+
+    expect(
+      cubit.state.zeroConf,
+      const ZeroConfPolicy(bitcoin: true, liquid: false),
+    );
+    verify(() => getZeroConf.execute(NetworkEnv.mainnet)).called(1);
+  });
+
+  test('a zero-conf choice that cannot be read stops the form', () async {
+    when(() => getZeroConf.execute(any()))
+        .thenAnswer((_) async => const Err(SwapsStorageFailure()));
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+    expect(cubit.state.loaded, isFalse);
+    expect(cubit.state.failure, isA<SwapsStorageFailure>());
+    verifyNever(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    );
+  });
+
+  test(
+    'stores a zero-conf choice for the environment it was loaded for',
+    () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+      expect(cubit.state.zeroConf, const ZeroConfPolicy(bitcoin: true));
+      verify(
+        () => setZeroConf.execute(
+          const ZeroConfPolicy(bitcoin: true),
+          environment: NetworkEnv.mainnet,
+        ),
+      ).called(1);
+    },
+  );
+
+  test('a zero-conf choice that cannot be stored keeps the old one', () async {
+    when(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    ).thenAnswer((_) async => const Err(SwapsStorageFailure()));
+    final cubit = build();
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+    expect(cubit.state.zeroConf, const ZeroConfPolicy());
+    expect(cubit.state.failure, isA<SwapsStorageFailure>());
+  });
 
   test('a save finishing after the screen closed emits nothing', () async {
     final saved = Completer<Result<SwapServer, SwapsFailure>>();

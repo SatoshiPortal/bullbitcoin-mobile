@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart'
         NetworkEnv,
         NetworkPersistenceCode,
         tryNetworkFromPersistenceCode;
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 
 part 'swap_model.freezed.dart';
@@ -25,6 +26,12 @@ sealed class SwapModel with _$SwapModel {
     String? receiveAddress,
     String? receiveTxid,
     @Default(false) bool wasDirectPayment,
+    @Default(false) bool preimageSent,
+    String? pendingClaimTx,
+    String? pendingClaimTxid,
+    int? pendingClaimFee,
+    String? pendingClaimAddress,
+    @Default(0) int pendingClaimFailedBroadcasts,
     int? completionTime,
     int? boltzFees,
     int? lockupFees,
@@ -78,6 +85,12 @@ sealed class SwapModel with _$SwapModel {
     String? receiveWalletId,
     String? receiveAddress,
     String? receiveTxid,
+    @Default(false) bool preimageSent,
+    String? pendingClaimTx,
+    String? pendingClaimTxid,
+    int? pendingClaimFee,
+    String? pendingClaimAddress,
+    @Default(0) int pendingClaimFailedBroadcasts,
     String? refundAddress,
     String? refundTxid,
     int? completionTime,
@@ -107,6 +120,8 @@ sealed class SwapModel with _$SwapModel {
         receiveAddress: final receiveAddress,
         receiveTxid: final receiveTxid,
         wasDirectPayment: final wasDirectPayment,
+        preimageSent: final preimageSent,
+        pendingClaim: final pendingClaim,
         fees: final fees,
         expectedOnchainAmount: final expectedOnchainAmount,
         completionTime: final completionTime,
@@ -125,6 +140,12 @@ sealed class SwapModel with _$SwapModel {
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
           wasDirectPayment: wasDirectPayment,
+          preimageSent: preimageSent,
+          pendingClaimTx: pendingClaim?.txHex,
+          pendingClaimTxid: pendingClaim?.txid,
+          pendingClaimFee: pendingClaim?.feeSat,
+          pendingClaimAddress: pendingClaim?.address,
+          pendingClaimFailedBroadcasts: pendingClaim?.failedBroadcasts ?? 0,
           completionTime: completionTime?.millisecondsSinceEpoch,
           boltzFees: fees?.boltzFee,
           lockupFees: fees?.lockupFee,
@@ -196,6 +217,8 @@ sealed class SwapModel with _$SwapModel {
         receiveWalletId: final receiveWalletId,
         receiveAddress: final receiveAddress,
         receiveTxid: final receiveTxid,
+        preimageSent: final preimageSent,
+        pendingClaim: final pendingClaim,
         refundAddress: final refundAddress,
         refundTxid: final refundTxid,
         fees: final fees,
@@ -220,6 +243,12 @@ sealed class SwapModel with _$SwapModel {
           receiveWalletId: receiveWalletId,
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
+          preimageSent: preimageSent,
+          pendingClaimTx: pendingClaim?.txHex,
+          pendingClaimTxid: pendingClaim?.txid,
+          pendingClaimFee: pendingClaim?.feeSat,
+          pendingClaimAddress: pendingClaim?.address,
+          pendingClaimFailedBroadcasts: pendingClaim?.failedBroadcasts ?? 0,
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           completionTime: completionTime?.millisecondsSinceEpoch,
@@ -253,6 +282,12 @@ sealed class SwapModel with _$SwapModel {
         :final receiveAddress,
         :final receiveTxid,
         :final wasDirectPayment,
+        :final preimageSent,
+        :final pendingClaimTx,
+        :final pendingClaimTxid,
+        :final pendingClaimFee,
+        :final pendingClaimAddress,
+        :final pendingClaimFailedBroadcasts,
         :final boltzFees,
         :final lockupFees,
         :final claimFees,
@@ -273,6 +308,14 @@ sealed class SwapModel with _$SwapModel {
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
           wasDirectPayment: wasDirectPayment,
+          preimageSent: preimageSent,
+          pendingClaim: _pendingClaim(
+            pendingClaimTx,
+            pendingClaimTxid,
+            pendingClaimFee,
+            pendingClaimAddress,
+            pendingClaimFailedBroadcasts,
+          ),
           fees: SwapFees(
             boltzFee: boltzFees,
             lockupFee: lockupFees,
@@ -345,6 +388,12 @@ sealed class SwapModel with _$SwapModel {
         :final receiveWalletId,
         :final receiveAddress,
         :final receiveTxid,
+        :final preimageSent,
+        :final pendingClaimTx,
+        :final pendingClaimTxid,
+        :final pendingClaimFee,
+        :final pendingClaimAddress,
+        :final pendingClaimFailedBroadcasts,
         :final paymentAddress,
         :final paymentAmount,
         :final refundAddress,
@@ -375,6 +424,14 @@ sealed class SwapModel with _$SwapModel {
           receiveWalletId: receiveWalletId,
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
+          preimageSent: preimageSent,
+          pendingClaim: _pendingClaim(
+            pendingClaimTx,
+            pendingClaimTxid,
+            pendingClaimFee,
+            pendingClaimAddress,
+            pendingClaimFailedBroadcasts,
+          ),
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           fees: SwapFees(
@@ -419,3 +476,19 @@ sealed class SwapModel with _$SwapModel {
   factory SwapModel.fromJson(Map<String, dynamic> json) =>
       _$SwapModelFromJson(json);
 }
+
+PendingClaim? _pendingClaim(
+  String? txHex,
+  String? txid,
+  int? feeSat,
+  String? address,
+  int failedBroadcasts,
+) => txHex == null || txid == null || feeSat == null || address == null
+    ? null
+    : PendingClaim(
+        txHex: txHex,
+        txid: txid,
+        feeSat: feeSat,
+        address: address,
+        failedBroadcasts: failedBroadcasts,
+      );

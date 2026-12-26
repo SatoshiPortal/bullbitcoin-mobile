@@ -19,6 +19,8 @@ export 'src/log.dart';
 
 export 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 export 'package:swaps/src/domain/entities/restored_swap.dart';
+export 'package:swaps/src/domain/entities/pending_claim.dart';
+export 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 export 'package:swaps/src/domain/entities/swap.dart';
 export 'package:swaps/src/domain/entities/swap_failure.dart';
 export 'package:swaps/src/domain/entities/swap_master_key_info.dart';

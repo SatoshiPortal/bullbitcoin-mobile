@@ -84,113 +84,9 @@ pub fn get_electrum_configs(
     }
 }
 
-/// Tip height of the Bitcoin chain as the user's own Electrum server sees it.
-pub(crate) async fn bitcoin_tip_height(
-    chain: boltz_client::network::BitcoinChain,
-    electrum_settings: Option<crate::api::types::ElectrumSettings>,
-    default_electrum_url: &str,
-) -> Result<u32, crate::api::error::BoltzError> {
-    use boltz_client::network::BitcoinClient;
-    let (url, tls, validate_domain, timeout) =
-        get_electrum_configs(electrum_settings, default_electrum_url);
-    let client = boltz_client::network::electrum::ElectrumBitcoinClient::new(
-        chain,
-        &url,
-        tls,
-        validate_domain,
-        timeout,
-    )?;
-    Ok(client.get_tip_height().await?)
-}
-
-/// Tip height of the Liquid chain as the user's own Electrum server sees it.
-pub(crate) async fn liquid_tip_height(
-    chain: boltz_client::network::LiquidChain,
-    electrum_settings: Option<crate::api::types::ElectrumSettings>,
-    default_electrum_url: &str,
-) -> Result<u32, crate::api::error::BoltzError> {
-    use boltz_client::network::LiquidClient;
-    let (url, tls, validate_domain, timeout) =
-        get_electrum_configs(electrum_settings, default_electrum_url);
-    let client = boltz_client::network::electrum::ElectrumLiquidClient::new(
-        chain,
-        &url,
-        tls,
-        validate_domain,
-        timeout,
-    )?;
-    Ok(client.get_tip_height().await?)
-}
-
-/// Sats in the confirmed Bitcoin lockup output of `script` as the user's own
-/// Electrum server reports it, or `None` while none is visible. Never asks
-/// Boltz.
-pub(crate) async fn bitcoin_lockup_amount(
-    chain: boltz_client::network::BitcoinChain,
-    electrum_settings: Option<crate::api::types::ElectrumSettings>,
-    default_electrum_url: &str,
-    script: &boltz_client::BtcSwapScript,
-) -> Result<Option<u64>, crate::api::error::BoltzError> {
-    let (url, tls, validate_domain, timeout) =
-        get_electrum_configs(electrum_settings, default_electrum_url);
-    let client = boltz_client::network::electrum::ElectrumBitcoinClient::new(
-        chain,
-        &url,
-        tls,
-        validate_domain,
-        timeout,
-    )?;
-    let utxos = script.fetch_confirmed_utxos(&client).await?;
-    Ok(utxos.first().map(|(_, output)| output.value.to_sat()))
-}
-
-/// The Liquid Electrum client reports an address nothing was ever sent to as
-/// this error rather than as an empty result.
-fn is_empty_history(error: &boltz_client::error::Error) -> bool {
-    matches!(error, boltz_client::error::Error::Protocol(message) if message == "No Transaction History")
-}
-
-/// Sats in the Liquid lockup output of `script` as the user's own Electrum
-/// server reports it, unblinded with the swap's blinding key, or `None` while
-/// none is visible. Never asks Boltz.
-pub(crate) async fn liquid_lockup_amount(
-    chain: boltz_client::network::LiquidChain,
-    electrum_settings: Option<crate::api::types::ElectrumSettings>,
-    default_electrum_url: &str,
-    script: &boltz_client::LBtcSwapScript,
-) -> Result<Option<u64>, crate::api::error::BoltzError> {
-    use crate::api::error::BoltzError;
-    use boltz_client::elements::secp256k1_zkp::Secp256k1;
-    let (url, tls, validate_domain, timeout) =
-        get_electrum_configs(electrum_settings, default_electrum_url);
-    let client = boltz_client::network::electrum::ElectrumLiquidClient::new(
-        chain,
-        &url,
-        tls,
-        validate_domain,
-        timeout,
-    )?;
-    let output = match script.fetch_utxo(&client).await {
-        Ok(Some((_, output))) => output,
-        Ok(None) => return Ok(None),
-        Err(error) if is_empty_history(&error) => return Ok(None),
-        Err(error) => return Err(error.into()),
-    };
-    let secrets = output
-        .unblind(&Secp256k1::new(), script.blinding_key.secret_key())
-        .map_err(|error| BoltzError::new("Protocol".to_string(), error.to_string()))?;
-    if secrets.asset != chain.bitcoin() {
-        return Err(BoltzError::new(
-            "Protocol".to_string(),
-            "Lockup asset is not bitcoin".to_string(),
-        ));
-    }
-    Ok(Some(secrets.value))
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{ensure_boltz_url, force_https, get_electrum_configs, is_empty_history};
+    use super::{ensure_boltz_url, force_https, get_electrum_configs};
     use crate::api::types::ElectrumSettings;
     use boltz_client::network::{electrum::ElectrumBitcoinClient, BitcoinChain};
     use std::io::Read;
@@ -232,20 +128,6 @@ mod tests {
         ));
 
         server.join().unwrap()
-    }
-
-    #[test]
-    fn only_an_unfunded_address_counts_as_empty_history() {
-        use boltz_client::error::Error;
-        assert!(is_empty_history(&Error::Protocol(
-            "No Transaction History".to_string()
-        )));
-        assert!(!is_empty_history(&Error::Protocol(
-            "Lockup amount mismatch".to_string()
-        )));
-        assert!(!is_empty_history(&Error::Generic(
-            "No Transaction History".to_string()
-        )));
     }
 
     #[test]
@@ -308,5 +190,82 @@ mod tests {
         assert_eq!(force_https("http://host:9001"), "https://host:9001");
         assert_eq!(force_https("https://host"), "https://host");
         assert_eq!(force_https("host"), "https://host");
+    }
+}
+
+/// A failed broadcast as Dart sees it: kind `BroadcastRejected` when the
+/// server answered with an error, its node refusing the transaction, and
+/// `Electrum` when no answer came back.
+pub(crate) fn broadcast_error(e: boltz_client::error::Error) -> crate::api::error::BoltzError {
+    fn answered(e: &electrum_client::Error) -> bool {
+        match e {
+            electrum_client::Error::Protocol(_) => true,
+            electrum_client::Error::AllAttemptsErrored(errors) => errors.iter().any(answered),
+            _ => false,
+        }
+    }
+    let kind = match &e {
+        boltz_client::error::Error::Electrum(inner) if answered(inner) => "BroadcastRejected",
+        _ => "Electrum",
+    };
+    crate::api::error::BoltzError::new(kind.to_string(), format!("{:?}", e))
+}
+
+#[cfg(test)]
+mod broadcast_error_tests {
+    use super::broadcast_error;
+    use boltz_client::error::Error;
+    use std::io;
+
+    fn kind(e: electrum_client::Error) -> String {
+        broadcast_error(Error::Electrum(e)).kind
+    }
+
+    #[test]
+    fn a_node_refusal_is_a_rejection_on_either_chain() {
+        let bitcoin = serde_json::json!({
+            "code": 1,
+            "message": "the transaction was rejected by network rules.\n\nmin relay fee not met"
+        });
+        let liquid = serde_json::json!({
+            "code": -26,
+            "message": "sendrawtransaction RPC error: bad-txns-inputs-missingorspent"
+        });
+
+        assert_eq!(
+            kind(electrum_client::Error::Protocol(bitcoin)),
+            "BroadcastRejected"
+        );
+        assert_eq!(
+            kind(electrum_client::Error::Protocol(liquid)),
+            "BroadcastRejected"
+        );
+        assert_eq!(
+            kind(electrum_client::Error::AllAttemptsErrored(vec![
+                electrum_client::Error::IOError(io::Error::from(io::ErrorKind::ConnectionReset)),
+                electrum_client::Error::Protocol(serde_json::json!("min relay fee not met")),
+            ])),
+            "BroadcastRejected"
+        );
+    }
+
+    #[test]
+    fn no_answer_is_never_a_rejection() {
+        for e in [
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::TimedOut)),
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::ConnectionReset)),
+            electrum_client::Error::IOError(io::Error::from(io::ErrorKind::BrokenPipe)),
+            electrum_client::Error::AllAttemptsErrored(vec![electrum_client::Error::IOError(
+                io::Error::from(io::ErrorKind::TimedOut),
+            )]),
+            electrum_client::Error::CouldntLockReader,
+            electrum_client::Error::Mpsc,
+        ] {
+            assert_eq!(kind(e), "Electrum");
+        }
+        assert_eq!(
+            broadcast_error(Error::Protocol("unexpected".to_string())).kind,
+            "Electrum"
+        );
     }
 }

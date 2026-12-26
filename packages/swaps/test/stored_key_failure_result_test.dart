@@ -57,6 +57,7 @@ void main() {
               fingerprint: '00000001',
             ),
           ],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async =>
               throw StateError('Existing key must never be rederived'),
         );
