@@ -232,8 +232,15 @@ void main() {
       final result = await client.synchronize(account, renew: false);
       final snapshot =
           (result as Ok<ArkPassOutcome, ArkWalletFailure>).value.snapshot;
-      expect(snapshot.vtxoInventoryComplete, isFalse);
-      expect(snapshot.stale, isTrue);
+      expect(snapshot.vtxos.map((v) => v.id), [
+        FakeOpener.firstId,
+        FakeOpener.secondId,
+      ]);
+      expect(snapshot.vtxos.map((v) => v.state).toSet(), {
+        ArkVtxoState.unknown,
+      });
+      // Listed for what they are; the rest of the wallet is not held back.
+      expect(snapshot.stale, isFalse);
     },
   );
   test(
@@ -964,12 +971,11 @@ void main() {
           final result = await client.synchronize(account, renew: false);
           final value =
               (result as Ok<ArkPassOutcome, ArkWalletFailure>).value.snapshot;
-          expect(
-            value.vtxoInventoryComplete,
-            isFalse,
-            reason: 'unresolved evidence on pass $pass',
-          );
-          expect(value.stale, isTrue);
+          expect(value.vtxos.map((v) => v.state), [
+            ArkVtxoState.unknown,
+            ArkVtxoState.unknown,
+          ], reason: 'unresolved evidence on pass $pass');
+          expect(value.stale, isFalse);
         }
       },
     );
@@ -1072,8 +1078,11 @@ void main() {
         final result = await client.synchronize(account, renew: false);
         final snapshot =
             (result as Ok<ArkPassOutcome, ArkWalletFailure>).value.snapshot;
-        expect(snapshot.vtxoInventoryComplete, isFalse);
-        expect(snapshot.vtxos.any((v) => v.id == 'b'), isTrue);
+        expect(
+          snapshot.vtxos.singleWhere((v) => v.id == 'b').state,
+          ArkVtxoState.unknown,
+        );
+        // Kept and listed, without holding back a payment.
         expect(
           await client.quote(
             account,
@@ -1085,7 +1094,7 @@ void main() {
               amount: Sats.fromInt(1000),
             ),
           ),
-          isA<Err>(),
+          isA<Ok>(),
         );
       }
     },
@@ -1120,8 +1129,10 @@ void main() {
             (result as Ok<ArkPassOutcome, ArkWalletFailure>)
                 .value
                 .snapshot
-                .vtxoInventoryComplete,
-            isFalse,
+                .vtxos
+                .singleWhere((v) => v.id == 'a')
+                .state,
+            ArkVtxoState.unknown,
           );
           await client.close();
           client = build();
@@ -1174,7 +1185,6 @@ void main() {
           final result = await client.synchronize(account, renew: false);
           final snapshot =
               (result as Ok<ArkPassOutcome, ArkWalletFailure>).value.snapshot;
-          expect(snapshot.vtxoInventoryComplete, isFalse);
           expect(
             snapshot.vtxos.singleWhere((v) => v.id == 'a').state,
             ArkVtxoState.unknown,

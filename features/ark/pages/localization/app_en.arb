@@ -2208,6 +2208,10 @@
   "@arkCosignersUnconfirmed": {
     "description": "Warning on the Ark screen; tapping opens the VTXO list"
   },
+  "arkUnaccounted": "Ark has no record of where some of your funds went. The rest of your balance is not affected. Tap to see which.",
+  "@arkUnaccounted": {
+    "description": "Warning on the Ark screen; tapping opens the VTXO list, where the VTXO shows as Unknown"
+  },
   "arkCosigners": "Co-signers",
   "@arkCosigners": {
     "description": "VTXO details: row label for the co-signer check"

@@ -67,6 +67,7 @@ enum ArkAccountAttention {
   renewalDue,
   cosignersUnconfirmed,
   offFunded,
+  unaccounted,
 }
 
 final class ArkAccountData {
@@ -189,6 +190,8 @@ class ArkAccountPage extends StatelessWidget {
                               ArkAccountAttention.renewalDue =>
                                 loc.arkRenewalWarning,
                               ArkAccountAttention.offFunded => loc.arkOffFunded,
+                              ArkAccountAttention.unaccounted =>
+                                loc.arkUnaccounted,
                             },
                             tone: BullNoticeTone.warning,
                             tinted: true,

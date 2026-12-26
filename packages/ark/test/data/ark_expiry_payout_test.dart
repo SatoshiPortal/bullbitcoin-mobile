@@ -222,7 +222,7 @@ void main() {
     });
   });
 
-  test('a payout accounts for its VTXO, so the wallet stays usable', () async {
+  test('a payout accounts for its VTXO', () async {
     ArkVtxo expired(ArkVtxoState state, {bool payout = false}) => ArkVtxo(
       id: FakeOpener.firstId,
       amount: Sats.fromInt(50000),
@@ -242,16 +242,16 @@ void main() {
     await synchronize();
 
     native.inventoryOverride = [expired(ArkVtxoState.spent), other];
-    final unexplained = await synchronize();
-    expect(unexplained.vtxoInventoryComplete, isFalse);
-    expect(unexplained.stale, isTrue);
+    ArkVtxoState state(ArkSnapshot snapshot) =>
+        snapshot.vtxos.singleWhere((v) => v.id == FakeOpener.firstId).state;
+    expect(state(await synchronize()), ArkVtxoState.unknown);
 
     native.inventoryOverride = [
       expired(ArkVtxoState.spent, payout: true),
       other,
     ];
     final settled = await synchronize();
-    expect(settled.vtxoInventoryComplete, isTrue);
+    expect(state(settled), ArkVtxoState.spent);
     expect(settled.stale, isFalse);
     final store = readStore();
     expect(

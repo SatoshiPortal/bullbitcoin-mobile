@@ -61,6 +61,39 @@ void main() {
     expect(_kind(_vtxo()), isNull);
   });
 
+  test('a VTXO that left without a record warns last, once up to date', () {
+    ArkAccountAttention? kind({
+      bool stale = false,
+      bool enabled = true,
+      bool board = false,
+      ArkRenewalStatus renewal = ArkRenewalStatus.current,
+    }) => arkAttentionKind(
+      enabled: enabled,
+      snapshot: ArkSnapshot(
+        account: account(),
+        revision: 1,
+        observedAt: DateTime.utc(2026),
+        tipHeight: 1000,
+        stale: stale,
+        vtxos: [_vtxo(state: ArkVtxoState.unknown)],
+        renewal: renewal,
+        pendingBoards: [
+          if (board)
+            ArkPendingBoard(
+              vtxoId: 'vtxo',
+              fundingTxid: 'f' * 64,
+              amount: Sats.fromInt(1000),
+            ),
+        ],
+      ),
+    );
+    expect(kind(), ArkAccountAttention.unaccounted);
+    expect(kind(stale: true), isNull);
+    expect(kind(board: true), isNull);
+    expect(kind(enabled: false), ArkAccountAttention.offFunded);
+    expect(kind(renewal: ArkRenewalStatus.due), ArkAccountAttention.renewalDue);
+  });
+
   test('spent VTXOs warn of nothing', () {
     expect(
       _kind(

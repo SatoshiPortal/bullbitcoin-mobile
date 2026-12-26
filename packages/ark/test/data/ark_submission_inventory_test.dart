@@ -27,20 +27,21 @@ void main() {
     throw StateError('Expected Ok');
   }
 
+  BarkArkClient build() => BarkArkClient(
+    storagePath: temp.path,
+    childProvider: FakeChild(),
+    transactionVerifier: FakeVerifier(),
+    executionPolicy: FakePolicy(),
+    executionMode: ArkExecutionMode.foreground,
+    stageBudget: FakeBudget(),
+    opener: native,
+    preflight: FakePreflight(),
+    clock: () => DateTime.utc(2026, 11, 17),
+  );
   setUp(() async {
     temp = Directory.systemTemp.createTempSync('astra-review-');
     native = FakeOpener()..requireBoardServerInfo = true;
-    client = BarkArkClient(
-      storagePath: temp.path,
-      childProvider: FakeChild(),
-      transactionVerifier: FakeVerifier(),
-      executionPolicy: FakePolicy(),
-      executionMode: ArkExecutionMode.foreground,
-      stageBudget: FakeBudget(),
-      opener: native,
-      preflight: FakePreflight(),
-      clock: () => DateTime.utc(2026, 11, 17),
-    );
+    client = build();
     ok(await client.create(config));
   });
   tearDown(() async {
@@ -126,6 +127,98 @@ void main() {
       expect(result, isA<Err<ArkOperation, ArkWalletFailure>>());
     },
   );
+  group('a VTXO that left without a record', () {
+    final payment = ArkQuoteRequest.payment(
+      destination: ArkPaymentDestination(
+        kind: ArkDestinationKind.ark,
+        value: 'address',
+      ),
+      amount: Sats.fromInt(1000),
+    );
+    final board = ArkQuoteRequest.board(amount: Sats.fromInt(1000));
+    ArkVtxo vtxo(String id) => ArkVtxo(
+      id: id,
+      amount: Sats.fromInt(10000),
+      expiryHeight: 1100,
+      state: ArkVtxoState.spendable,
+    );
+    Future<ArkSnapshot> synchronize() async =>
+        ok(await client.synchronize(account, renew: false)).snapshot;
+    ArkVtxoState? state(ArkSnapshot snapshot) => snapshot.vtxos
+        .where((v) => v.id == FakeOpener.secondId)
+        .firstOrNull
+        ?.state;
+
+    test('is listed, and holds back neither a payment nor a Board', () async {
+      native.inventoryOverride = [vtxo(FakeOpener.firstId)];
+      for (var pass = 0; pass < 2; pass++) {
+        final snapshot = await synchronize();
+        expect(state(snapshot), ArkVtxoState.unknown);
+        expect(snapshot.stale, isFalse);
+        expect(snapshot.vtxoInventoryComplete, isTrue);
+        await client.close();
+        client = build();
+      }
+      final quote = ok(await client.quote(account, payment));
+      final paid = ok(
+        await client.submit(
+          account,
+          ArkSubmission.confirmQuote(quoteId: quote.id, operationId: 'payment'),
+        ),
+      );
+      expect(paid.status, ArkOperationStatus.pending);
+      expect(native.executes, 1);
+      final funding = ok(await client.quote(account, board));
+      ok(
+        await client.submit(
+          account,
+          ArkSubmission.boardFunding(quoteId: funding.id, operationId: 'board'),
+        ),
+      );
+      expect(native.fundings, 1);
+    });
+
+    test('is accounted for once a record of it turns up', () async {
+      native.inventoryOverride = [vtxo(FakeOpener.firstId)];
+      expect(state(await synchronize()), ArkVtxoState.unknown);
+      native.movementEvidence = [
+        ArkMovement(
+          id: 'found',
+          kind: ArkMovementKind.payment,
+          status: ArkMovementStatus.successful,
+          inputVtxoIds: [FakeOpener.secondId],
+        ),
+      ];
+      expect(state(await synchronize()), isNull);
+    });
+
+    test('refuses the payment reviewed before it left, once', () async {
+      final reviewed = ok(await client.quote(account, payment));
+      native.inventoryOverride = [vtxo(FakeOpener.firstId)];
+      expect(
+        await client.submit(
+          account,
+          ArkSubmission.confirmQuote(
+            quoteId: reviewed.id,
+            operationId: 'reviewed-before',
+          ),
+        ),
+        isA<Err<ArkOperation, ArkWalletFailure>>(),
+      );
+      expect(native.executes, 0);
+      final again = ok(await client.quote(account, payment));
+      ok(
+        await client.submit(
+          account,
+          ArkSubmission.confirmQuote(
+            quoteId: again.id,
+            operationId: 'reviewed-after',
+          ),
+        ),
+      );
+      expect(native.executes, 1);
+    });
+  });
   for (final registration in [false, true]) {
     for (final change in ['missing', 'unknown', 'incomplete']) {
       test(

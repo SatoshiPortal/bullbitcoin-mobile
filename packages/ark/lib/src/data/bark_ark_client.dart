@@ -1004,7 +1004,14 @@ final class BarkArkClient implements ArkClient {
         nativeIds: nativeIds,
       );
     }
-    if (observed.vtxos.any((v) => v.state == ArkVtxoState.unknown)) {
+    // A VTXO that left without a record of where it went stays listed as unknown and is asked about again on every pass. It holds back neither payments nor renewals: the wallet library and the server already refuse a VTXO that is spent. One the wallet library itself cannot place, or one a Board is still waiting on, leaves the inventory out of date as before.
+    final unaccounted = {
+      for (final vtxo in unresolved)
+        if (!observed.pendingBoards.any((b) => b.vtxoId == vtxo.id)) vtxo.id,
+    };
+    if (observed.vtxos.any(
+      (v) => v.state == ArkVtxoState.unknown && !unaccounted.contains(v.id),
+    )) {
       observed = copySnapshot(
         observed,
         stale: true,
@@ -1855,10 +1862,19 @@ final class BarkArkClient implements ArkClient {
         quote.kind == ArkOperationKind.emergencyExit ||
         quote.kind == ArkOperationKind.exitProgress ||
         quote.kind == ArkOperationKind.claim;
+    // A VTXO that left without a record since the quote was reviewed: what was reviewed no longer describes the wallet.
+    final lost = fresh.vtxos.any(
+      (v) =>
+          v.state == ArkVtxoState.unknown &&
+          !previous.vtxos.any(
+            (p) => p.id == v.id && p.state == ArkVtxoState.unknown,
+          ),
+    );
     if ((protective ? nativeStale : fresh.stale) ||
         (!protective &&
             (fresh.recovery != ArkRecoveryStatus.complete ||
-                !fresh.vtxoInventoryComplete)) ||
+                !fresh.vtxoInventoryComplete ||
+                lost)) ||
         fresh.tipHeight != quote.observedTip ||
         (previous.serverInfo?.publicKey != fresh.serverInfo?.publicKey)) {
       throw const ArkBoundaryException(ArkStaleQuoteFailure());

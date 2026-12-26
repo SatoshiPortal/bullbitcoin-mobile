@@ -596,6 +596,7 @@
   "arkAutoswapConsent": "Quand votre solde Ark atteint {trigger} sats, tout ce qui dépasse {target} sats part automatiquement vers votre portefeuille Bitcoin sécurisé, pour des frais d’au plus {fee} %. Vous pouvez modifier ou désactiver ce réglage dans les paramètres Ark.",
   "arkRefreshMissed": "Le serveur a manqué un renouvellement prévu. Gardez l’application ouverte pour renouveler maintenant. Si ce message persiste, sortez vos fonds d’Ark avant leur expiration.",
   "arkCosignersUnconfirmed": "Des cosignataires indépendants n’ont pas confirmé une partie de vos fonds renouvelés. Touchez pour voir lesquels.",
+  "arkUnaccounted": "Ark n’a aucune trace de la destination d’une partie de vos fonds. Le reste de votre solde n’est pas touché. Touchez pour voir lesquels.",
   "arkCosigners": "Cosignataires",
   "arkCosignersAwaiting": "Pas encore confirmé",
   "arkCosignersMet": "Confirmé",
