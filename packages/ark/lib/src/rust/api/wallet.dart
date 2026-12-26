@@ -531,6 +531,9 @@ class ScuttleVtxo {
   /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
   final bool refreshMissed;
 
+  /// Whether the server settled this expired VTXO with an expiry payout.
+  final bool expiryPayout;
+
   /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
   final ScuttleCosignerVerdict? cosigners;
 
@@ -540,6 +543,7 @@ class ScuttleVtxo {
     required this.expiryHeight,
     required this.state,
     required this.refreshMissed,
+    required this.expiryPayout,
     this.cosigners,
   });
 
@@ -550,6 +554,7 @@ class ScuttleVtxo {
       expiryHeight.hashCode ^
       state.hashCode ^
       refreshMissed.hashCode ^
+      expiryPayout.hashCode ^
       cosigners.hashCode;
 
   @override
@@ -562,6 +567,7 @@ class ScuttleVtxo {
           expiryHeight == other.expiryHeight &&
           state == other.state &&
           refreshMissed == other.refreshMissed &&
+          expiryPayout == other.expiryPayout &&
           cosigners == other.cosigners;
 }
 

@@ -54,6 +54,7 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'anchor': v.anchor,
   'round': v.pendingRound,
   'missed': v.refreshMissed,
+  'payout': v.expiryPayout,
   'cosigners': v.cosigners?.name,
 };
 ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
@@ -65,6 +66,7 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
     anchor: m['anchor'] as String?,
     pendingRound: m['round'] as bool,
     refreshMissed: m['missed'] as bool? ?? false,
+    expiryPayout: m['payout'] as bool? ?? false,
     cosigners: switch (m['cosigners']) {
       final String name => ArkCosignerVerdict.values.byName(name),
       _ => null,
@@ -374,6 +376,11 @@ T _decode<T>(T Function() action) {
     throw const FormatException('Invalid Ark stored field state');
   }
 }
+
+/// Whether an expiry payout accounts for the spent VTXO [id]. No movement names it: the server settled it after its expiry.
+bool expiryPayoutRetires(String id, List<ArkVtxo> inventory) => inventory.any(
+  (v) => v.id == id && v.state == ArkVtxoState.spent && v.expiryPayout,
+);
 
 // Terminal native movements retire only VTXOs also observed natively spent:
 // the inputs of a failed movement or a received Lightning payment, and the

@@ -143,13 +143,15 @@ final class ArkStore {
                   e.claimTxid != null,
             )
             .firstOrNull;
-        if (movement == null && exit == null) {
+        final payout = expiryPayoutRetires(old.id, snapshot.vtxos);
+        if (movement == null && exit == null && !payout) {
           throw const FormatException('Missing inventory retirement evidence');
         }
         retirement[old.id] = {
           'movement': movement?.id,
           'outputs': movement?.outputVtxoIds,
           'claimTxid': exit?.claimTxid,
+          if (payout) 'payout': true,
           'tip': snapshot.tipHeight,
           'revision': snapshot.revision,
         };

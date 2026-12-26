@@ -924,6 +924,7 @@ final class BarkArkClient implements ArkClient {
       if (!authoritative) {
         return false;
       }
+      if (expiryPayoutRetires(id, observed.vtxos)) return true;
       if (observed.exitDetails.any(
         (exit) =>
             exit.id == id &&

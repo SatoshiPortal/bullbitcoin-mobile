@@ -214,6 +214,7 @@ final class _ScuttleSession
           anchor: vtxo.id,
           pendingRound: pendingIds.contains(vtxo.id),
           refreshMissed: vtxo.refreshMissed,
+          expiryPayout: vtxo.expiryPayout,
           cosigners: switch (vtxo.cosigners) {
             scuttle.ScuttleCosignerVerdict.awaiting =>
               ArkCosignerVerdict.awaiting,

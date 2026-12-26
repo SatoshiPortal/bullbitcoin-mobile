@@ -3293,8 +3293,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleMovement dco_decode_scuttle_movement(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 14)
+      throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return ScuttleMovement(
       id: dco_decode_u_32(arr[0]),
       subsystem: dco_decode_String(arr[1]),
@@ -3308,6 +3308,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       completedAt: dco_decode_opt_box_autoadd_i_64(arr[9]),
       offboardTxid: dco_decode_opt_String(arr[10]),
       offboardAddress: dco_decode_opt_String(arr[11]),
+      inputVtxoIds: dco_decode_list_String(arr[12]),
+      outputVtxoIds: dco_decode_list_String(arr[13]),
     );
   }
 
@@ -3444,15 +3446,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxo dco_decode_scuttle_vtxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return ScuttleVtxo(
       id: dco_decode_String(arr[0]),
       amountSats: dco_decode_u_64(arr[1]),
       expiryHeight: dco_decode_u_32(arr[2]),
       state: dco_decode_scuttle_vtxo_state(arr[3]),
       refreshMissed: dco_decode_bool(arr[4]),
-      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[5]),
+      expiryPayout: dco_decode_bool(arr[5]),
+      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[6]),
     );
   }
 
@@ -4294,6 +4297,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_completedAt = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_offboardTxid = sse_decode_opt_String(deserializer);
     var var_offboardAddress = sse_decode_opt_String(deserializer);
+    var var_inputVtxoIds = sse_decode_list_String(deserializer);
+    var var_outputVtxoIds = sse_decode_list_String(deserializer);
     return ScuttleMovement(
       id: var_id,
       subsystem: var_subsystem,
@@ -4307,6 +4312,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       completedAt: var_completedAt,
       offboardTxid: var_offboardTxid,
       offboardAddress: var_offboardAddress,
+      inputVtxoIds: var_inputVtxoIds,
+      outputVtxoIds: var_outputVtxoIds,
     );
   }
 
@@ -4476,6 +4483,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_expiryHeight = sse_decode_u_32(deserializer);
     var var_state = sse_decode_scuttle_vtxo_state(deserializer);
     var var_refreshMissed = sse_decode_bool(deserializer);
+    var var_expiryPayout = sse_decode_bool(deserializer);
     var var_cosigners = sse_decode_opt_box_autoadd_scuttle_cosigner_verdict(
       deserializer,
     );
@@ -4485,6 +4493,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       expiryHeight: var_expiryHeight,
       state: var_state,
       refreshMissed: var_refreshMissed,
+      expiryPayout: var_expiryPayout,
       cosigners: var_cosigners,
     );
   }
@@ -5379,6 +5388,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_opt_box_autoadd_i_64(self.completedAt, serializer);
     sse_encode_opt_String(self.offboardTxid, serializer);
     sse_encode_opt_String(self.offboardAddress, serializer);
+    sse_encode_list_String(self.inputVtxoIds, serializer);
+    sse_encode_list_String(self.outputVtxoIds, serializer);
   }
 
   @protected
@@ -5519,6 +5530,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_32(self.expiryHeight, serializer);
     sse_encode_scuttle_vtxo_state(self.state, serializer);
     sse_encode_bool(self.refreshMissed, serializer);
+    sse_encode_bool(self.expiryPayout, serializer);
     sse_encode_opt_box_autoadd_scuttle_cosigner_verdict(
       self.cosigners,
       serializer,

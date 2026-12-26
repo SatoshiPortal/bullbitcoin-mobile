@@ -222,6 +222,45 @@ void main() {
     });
   });
 
+  test('a payout accounts for its VTXO, so the wallet stays usable', () async {
+    ArkVtxo expired(ArkVtxoState state, {bool payout = false}) => ArkVtxo(
+      id: FakeOpener.firstId,
+      amount: Sats.fromInt(50000),
+      expiryHeight: 50,
+      state: state,
+      expiryPayout: payout,
+    );
+    Future<ArkSnapshot> synchronize() async =>
+        requireOk(await client.synchronize(account, renew: false)).snapshot;
+    final other = ArkVtxo(
+      id: FakeOpener.secondId,
+      amount: Sats.fromInt(10000),
+      expiryHeight: 1100,
+      state: ArkVtxoState.spendable,
+    );
+    native.inventoryOverride = [expired(ArkVtxoState.spendable), other];
+    await synchronize();
+
+    native.inventoryOverride = [expired(ArkVtxoState.spent), other];
+    final unexplained = await synchronize();
+    expect(unexplained.vtxoInventoryComplete, isFalse);
+    expect(unexplained.stale, isTrue);
+
+    native.inventoryOverride = [
+      expired(ArkVtxoState.spent, payout: true),
+      other,
+    ];
+    final settled = await synchronize();
+    expect(settled.vtxoInventoryComplete, isTrue);
+    expect(settled.stale, isFalse);
+    final store = readStore();
+    expect(
+      store.get('inventory-retirements')?[FakeOpener.firstId],
+      containsPair('payout', true),
+    );
+    store.close();
+  });
+
   test('the address lookup keeps confirmed outputs only and bounds its '
       'reply', () async {
     final source = config.primaryEsploraUrl;

@@ -29,7 +29,7 @@
 
 use crate::api::wallet::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -3779,6 +3779,8 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
         let mut var_completedAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_offboardTxid = <Option<String>>::sse_decode(deserializer);
         let mut var_offboardAddress = <Option<String>>::sse_decode(deserializer);
+        let mut var_inputVtxoIds = <Vec<String>>::sse_decode(deserializer);
+        let mut var_outputVtxoIds = <Vec<String>>::sse_decode(deserializer);
         return crate::api::payments::ScuttleMovement {
             id: var_id,
             subsystem: var_subsystem,
@@ -3792,6 +3794,8 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
             completed_at: var_completedAt,
             offboard_txid: var_offboardTxid,
             offboard_address: var_offboardAddress,
+            input_vtxo_ids: var_inputVtxoIds,
+            output_vtxo_ids: var_outputVtxoIds,
         };
     }
 }
@@ -3992,6 +3996,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
         let mut var_expiryHeight = <u32>::sse_decode(deserializer);
         let mut var_state = <crate::api::wallet::ScuttleVtxoState>::sse_decode(deserializer);
         let mut var_refreshMissed = <bool>::sse_decode(deserializer);
+        let mut var_expiryPayout = <bool>::sse_decode(deserializer);
         let mut var_cosigners =
             <Option<crate::api::wallet::ScuttleCosignerVerdict>>::sse_decode(deserializer);
         return crate::api::wallet::ScuttleVtxo {
@@ -4000,6 +4005,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
             expiry_height: var_expiryHeight,
             state: var_state,
             refresh_missed: var_refreshMissed,
+            expiry_payout: var_expiryPayout,
             cosigners: var_cosigners,
         };
     }
@@ -4683,6 +4689,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleMovement {
             self.completed_at.into_into_dart().into_dart(),
             self.offboard_txid.into_into_dart().into_dart(),
             self.offboard_address.into_into_dart().into_dart(),
+            self.input_vtxo_ids.into_into_dart().into_dart(),
+            self.output_vtxo_ids.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4986,6 +4994,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleVtxo {
             self.expiry_height.into_into_dart().into_dart(),
             self.state.into_into_dart().into_dart(),
             self.refresh_missed.into_into_dart().into_dart(),
+            self.expiry_payout.into_into_dart().into_dart(),
             self.cosigners.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -5604,6 +5613,8 @@ impl SseEncode for crate::api::payments::ScuttleMovement {
         <Option<i64>>::sse_encode(self.completed_at, serializer);
         <Option<String>>::sse_encode(self.offboard_txid, serializer);
         <Option<String>>::sse_encode(self.offboard_address, serializer);
+        <Vec<String>>::sse_encode(self.input_vtxo_ids, serializer);
+        <Vec<String>>::sse_encode(self.output_vtxo_ids, serializer);
     }
 }
 
@@ -5778,6 +5789,7 @@ impl SseEncode for crate::api::wallet::ScuttleVtxo {
         <u32>::sse_encode(self.expiry_height, serializer);
         <crate::api::wallet::ScuttleVtxoState>::sse_encode(self.state, serializer);
         <bool>::sse_encode(self.refresh_missed, serializer);
+        <bool>::sse_encode(self.expiry_payout, serializer);
         <Option<crate::api::wallet::ScuttleCosignerVerdict>>::sse_encode(
             self.cosigners,
             serializer,
@@ -5858,7 +5870,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -6358,6 +6370,8 @@ mod io {
                 completed_at: self.completed_at.cst_decode(),
                 offboard_txid: self.offboard_txid.cst_decode(),
                 offboard_address: self.offboard_address.cst_decode(),
+                input_vtxo_ids: self.input_vtxo_ids.cst_decode(),
+                output_vtxo_ids: self.output_vtxo_ids.cst_decode(),
             }
         }
     }
@@ -6448,6 +6462,7 @@ mod io {
                 expiry_height: self.expiry_height.cst_decode(),
                 state: self.state.cst_decode(),
                 refresh_missed: self.refresh_missed.cst_decode(),
+                expiry_payout: self.expiry_payout.cst_decode(),
                 cosigners: self.cosigners.cst_decode(),
             }
         }
@@ -6762,6 +6777,8 @@ mod io {
                 completed_at: core::ptr::null_mut(),
                 offboard_txid: core::ptr::null_mut(),
                 offboard_address: core::ptr::null_mut(),
+                input_vtxo_ids: core::ptr::null_mut(),
+                output_vtxo_ids: core::ptr::null_mut(),
             }
         }
     }
@@ -6884,6 +6901,7 @@ mod io {
                 expiry_height: Default::default(),
                 state: Default::default(),
                 refresh_missed: Default::default(),
+                expiry_payout: Default::default(),
                 cosigners: core::ptr::null_mut(),
             }
         }
@@ -7571,8 +7589,8 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_board_anchor()
-    -> *mut wire_cst_scuttle_board_anchor {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_board_anchor(
+    ) -> *mut wire_cst_scuttle_board_anchor {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_board_anchor::new_with_null_ptr(),
         )
@@ -7586,32 +7604,32 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_exit_progress_review()
-    -> *mut wire_cst_scuttle_exit_progress_review {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_exit_progress_review(
+    ) -> *mut wire_cst_scuttle_exit_progress_review {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_exit_progress_review::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_expiry_payout_sweep()
-    -> *mut wire_cst_scuttle_expiry_payout_sweep {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_expiry_payout_sweep(
+    ) -> *mut wire_cst_scuttle_expiry_payout_sweep {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_expiry_payout_sweep::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_reserve_coin()
-    -> *mut wire_cst_scuttle_reserve_coin {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_reserve_coin(
+    ) -> *mut wire_cst_scuttle_reserve_coin {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_reserve_coin::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_server_info()
-    -> *mut wire_cst_scuttle_server_info {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_server_info(
+    ) -> *mut wire_cst_scuttle_server_info {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_server_info::new_with_null_ptr(),
         )
@@ -8069,6 +8087,8 @@ mod io {
         completed_at: *mut i64,
         offboard_txid: *mut wire_cst_list_prim_u_8_strict,
         offboard_address: *mut wire_cst_list_prim_u_8_strict,
+        input_vtxo_ids: *mut wire_cst_list_String,
+        output_vtxo_ids: *mut wire_cst_list_String,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -8135,6 +8155,7 @@ mod io {
         expiry_height: u32,
         state: i32,
         refresh_missed: bool,
+        expiry_payout: bool,
         cosigners: *mut i32,
     }
 }

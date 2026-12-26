@@ -52,6 +52,8 @@ ArkMovement projectScuttleMovement(scuttle.ScuttleMovement movement) {
     ),
     isOnchainSend: isOnchainSend,
     sentTo: [?recipient],
+    inputVtxoIds: movement.inputVtxoIds,
+    outputVtxoIds: movement.outputVtxoIds,
     positiveEffectiveAmount: movement.effectiveSats > 0,
     fee: Sats(movement.feeSats),
     createdAt: _seconds(movement.createdAt),
@@ -161,10 +163,9 @@ Set<String> scuttleRoundInputs(List<scuttle.ScuttleRoundState> rounds) => {
     if (round.scheduledHeight == null) ...round.inputVtxoIds,
 };
 
-/// Renewal reconciliation by round id. Bark proves success from a refresh
-/// movement's inputs and outputs, which the bridge does not expose: here the
-/// round must be gone from the pending rounds, every renewed VTXO spent, and a
-/// successful round movement recorded. Anything less is not a proof.
+/// Renewal reconciliation by round id: the round must be gone from the pending
+/// rounds, every renewed VTXO spent, and a successful round movement recorded.
+/// Anything less is not a proof.
 ArkOperationStatus? scuttleRenewalOutcome({
   required String? reference,
   required List<String> actualIds,

@@ -18,6 +18,8 @@ ScuttleMovement _movement({
   int? completedAt,
   String? offboardTxid,
   String? offboardAddress,
+  List<String> inputs = const [],
+  List<String> outputs = const [],
 }) => ScuttleMovement(
   id: id,
   subsystem: subsystem,
@@ -31,6 +33,8 @@ ScuttleMovement _movement({
   completedAt: completedAt,
   offboardTxid: offboardTxid,
   offboardAddress: offboardAddress,
+  inputVtxoIds: inputs,
+  outputVtxoIds: outputs,
 );
 
 ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
@@ -39,6 +43,7 @@ ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
   expiryHeight: 500,
   state: state,
   refreshMissed: false,
+  expiryPayout: false,
 );
 
 ArkVtxo _arkVtxo(String id) => ArkVtxo(
@@ -129,6 +134,14 @@ void main() {
     final outgoing = projectScuttleMovement(_movement(effective: -1000));
     expect(outgoing.direction, ArkMovementDirection.outgoing);
     expect(outgoing.amount?.value, BigInt.from(1000));
+  });
+
+  test('a movement names the VTXOs it consumed and gave', () {
+    final payment = projectScuttleMovement(
+      _movement(inputs: ['spent'], outputs: ['change']),
+    );
+    expect(payment.inputVtxoIds, ['spent']);
+    expect(payment.outputVtxoIds, ['change']);
   });
 
   test('movement subsystems map like Bark', () {

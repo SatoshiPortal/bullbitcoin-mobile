@@ -41,6 +41,9 @@ final class ArkVtxo {
   /// The server has not run the refresh scheduled for this VTXO, past the delay the wallet allows it.
   final bool refreshMissed;
 
+  /// The server settled this expired VTXO with an expiry payout.
+  final bool expiryPayout;
+
   /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
   final ArkCosignerVerdict? cosigners;
 
@@ -52,6 +55,7 @@ final class ArkVtxo {
     this.anchor,
     this.pendingRound = false,
     this.refreshMissed = false,
+    this.expiryPayout = false,
     this.cosigners,
   }) {
     if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');

@@ -162,6 +162,12 @@ class ScuttleMovement {
   final String? offboardTxid;
   final String? offboardAddress;
 
+  /// The VTXOs the movement consumed, with the HTLC VTXOs a Lightning payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
+  final List<String> inputVtxoIds;
+
+  /// The VTXOs the movement gave the wallet, change included.
+  final List<String> outputVtxoIds;
+
   const ScuttleMovement({
     required this.id,
     required this.subsystem,
@@ -175,6 +181,8 @@ class ScuttleMovement {
     this.completedAt,
     this.offboardTxid,
     this.offboardAddress,
+    required this.inputVtxoIds,
+    required this.outputVtxoIds,
   });
 
   @override
@@ -190,7 +198,9 @@ class ScuttleMovement {
       updatedAt.hashCode ^
       completedAt.hashCode ^
       offboardTxid.hashCode ^
-      offboardAddress.hashCode;
+      offboardAddress.hashCode ^
+      inputVtxoIds.hashCode ^
+      outputVtxoIds.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -208,7 +218,9 @@ class ScuttleMovement {
           updatedAt == other.updatedAt &&
           completedAt == other.completedAt &&
           offboardTxid == other.offboardTxid &&
-          offboardAddress == other.offboardAddress;
+          offboardAddress == other.offboardAddress &&
+          inputVtxoIds == other.inputVtxoIds &&
+          outputVtxoIds == other.outputVtxoIds;
 }
 
 enum ScuttleMovementStatus { pending, successful, failed, canceled }

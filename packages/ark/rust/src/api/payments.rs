@@ -128,6 +128,10 @@ pub struct ScuttleMovement {
     pub completed_at: Option<i64>,
     pub offboard_txid: Option<String>,
     pub offboard_address: Option<String>,
+    /// The VTXOs the movement consumed, with the HTLC VTXOs a Lightning payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
+    pub input_vtxo_ids: Vec<String>,
+    /// The VTXOs the movement gave the wallet, change included.
+    pub output_vtxo_ids: Vec<String>,
 }
 
 impl ScuttleWallet {
@@ -618,6 +622,25 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             }
             _ => None,
         },
+        input_vtxo_ids: movement
+            .input_vtxos
+            .iter()
+            .map(ToString::to_string)
+            .chain(
+                movement
+                    .metadata
+                    .get("htlc_vtxos")
+                    .and_then(|ids| ids.as_array())
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|id| id.as_str().map(str::to_owned)),
+            )
+            .collect(),
+        output_vtxo_ids: movement
+            .output_vtxos
+            .iter()
+            .map(ToString::to_string)
+            .collect(),
     }
 }
 
@@ -754,14 +777,14 @@ mod tests {
             "id": 7,
             "status": MovementStatus::Successful.as_str(),
             "subsystem": { "name": "bark.arkoor", "kind": "send" },
-            "metadata": {},
+            "metadata": { "htlc_vtxos": [format!("{}:0", "3".repeat(64))] },
             "intended_balance": -1_000,
             "effective_balance": -1_010,
             "offchain_fee": 10,
             "sent_to": [],
             "received_on": [],
-            "input_vtxos": [],
-            "output_vtxos": [],
+            "input_vtxos": ["1111111111111111111111111111111111111111111111111111111111111111:0"],
+            "output_vtxos": ["2222222222222222222222222222222222222222222222222222222222222222:1"],
             "exited_vtxos": [],
             "time": {
                 "created_at": "2026-01-01T00:00:00+00:00",
@@ -784,5 +807,13 @@ mod tests {
         assert_eq!(projected.fee_sats, 10);
         assert_eq!(projected.updated_at - projected.created_at, 10);
         assert_eq!(projected.completed_at, Some(projected.created_at + 20));
+        assert_eq!(
+            projected.input_vtxo_ids,
+            [
+                format!("{}:0", "1".repeat(64)),
+                format!("{}:0", "3".repeat(64))
+            ]
+        );
+        assert_eq!(projected.output_vtxo_ids, [format!("{}:1", "2".repeat(64))]);
     }
 }
