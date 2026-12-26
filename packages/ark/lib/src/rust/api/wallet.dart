@@ -29,7 +29,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Waits for an admitted operation to finish before dropping the wallet.
   Future<void> close();
 
-  /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting.
+  /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
   Future<List<ScuttleReserveCoin>> confirmedReserve();
 
   /// Stores a fresh BOLT11 invoice and returns it; the claim happens in a later pass.

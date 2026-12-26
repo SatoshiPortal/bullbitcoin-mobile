@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `build_mixed_claim`, `confirmed_coins`, `exits`, `parse_destination`, `parse_rate`, `parse_selection`, `persist_confirmed_reserve_transaction`, `progress_review`, `project_exit`, `regtest_reserve_funding`, `review_matches`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`, `verify_cpfp_candidate`
+// These functions are ignored because they are not marked as `pub`: `build_mixed_claim`, `confirmed_coins`, `exits`, `parse_destination`, `parse_rate`, `parse_selection`, `persist_confirmed_reserve_transaction`, `progress_review`, `project_exit`, `record_confirmed_reserve_spends`, `regtest_reserve_funding`, `review_matches`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`, `verify_cpfp_candidate`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 
 class ScuttleExit {

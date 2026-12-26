@@ -128,7 +128,7 @@ pub struct ScuttleMovement {
     pub completed_at: Option<i64>,
     pub offboard_txid: Option<String>,
     pub offboard_address: Option<String>,
-    /// The VTXOs the movement consumed, with the HTLC VTXOs a Lightning payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
+    /// The VTXOs the movement consumed, with the VTXOs a Lightning or bitcoin payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
     pub input_vtxo_ids: Vec<String>,
     /// The VTXOs the movement gave the wallet, change included.
     pub output_vtxo_ids: Vec<String>,
@@ -627,11 +627,9 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             .iter()
             .map(ToString::to_string)
             .chain(
-                movement
-                    .metadata
-                    .get("htlc_vtxos")
-                    .and_then(|ids| ids.as_array())
+                ["htlc_vtxos", "offboard_vtxos"]
                     .into_iter()
+                    .filter_map(|key| movement.metadata.get(key)?.as_array())
                     .flatten()
                     .filter_map(|id| id.as_str().map(str::to_owned)),
             )
@@ -777,7 +775,10 @@ mod tests {
             "id": 7,
             "status": MovementStatus::Successful.as_str(),
             "subsystem": { "name": "bark.arkoor", "kind": "send" },
-            "metadata": { "htlc_vtxos": [format!("{}:0", "3".repeat(64))] },
+            "metadata": {
+                "htlc_vtxos": [format!("{}:0", "3".repeat(64))],
+                "offboard_vtxos": [format!("{}:0", "4".repeat(64))]
+            },
             "intended_balance": -1_000,
             "effective_balance": -1_010,
             "offchain_fee": 10,
@@ -811,7 +812,8 @@ mod tests {
             projected.input_vtxo_ids,
             [
                 format!("{}:0", "1".repeat(64)),
-                format!("{}:0", "3".repeat(64))
+                format!("{}:0", "3".repeat(64)),
+                format!("{}:0", "4".repeat(64))
             ]
         );
         assert_eq!(projected.output_vtxo_ids, [format!("{}:1", "2".repeat(64))]);

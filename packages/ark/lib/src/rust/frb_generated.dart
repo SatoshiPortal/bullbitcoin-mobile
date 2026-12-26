@@ -5623,7 +5623,7 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
   Future<void> close() =>
       ScuttleCore.instance.api.crateApiWalletScuttleWalletClose(that: this);
 
-  /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting.
+  /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
   Future<List<ScuttleReserveCoin>> confirmedReserve() => ScuttleCore
       .instance
       .api

@@ -162,7 +162,7 @@ class ScuttleMovement {
   final String? offboardTxid;
   final String? offboardAddress;
 
-  /// The VTXOs the movement consumed, with the HTLC VTXOs a Lightning payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
+  /// The VTXOs the movement consumed, with the VTXOs a Lightning or bitcoin payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
   final List<String> inputVtxoIds;
 
   /// The VTXOs the movement gave the wallet, change included.
