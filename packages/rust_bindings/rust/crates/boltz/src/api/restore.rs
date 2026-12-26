@@ -1349,6 +1349,41 @@ mod tests {
         assert_eq!(submarine.expected_onchain_amount, None);
     }
 
+    fn unknown_type_entry(f: &Fixture) -> serde_json::Value {
+        let mut entry = testnet_entry(submarine_restore_json(f));
+        entry["id"] = serde_json::json!("newTypeSwap1");
+        entry["type"] = serde_json::json!("a-type-added-later");
+        entry
+    }
+
+    #[tokio::test]
+    async fn swap_of_an_unknown_type_is_left_out_and_the_rest_restore() {
+        let f = fixture();
+        let unknown = unknown_type_entry(&f);
+        let parsed: SwapRestoreResponse = serde_json::from_value(unknown.clone()).unwrap();
+        assert!(matches!(parsed.swap_type, SwapRestoreType::Unknown));
+
+        let restored = restore_over_http(vec![
+            testnet_entry(reverse_restore_json(&f, &f.reverse_preimage_hash)),
+            unknown.clone(),
+            testnet_entry(submarine_restore_json(&f)),
+        ])
+        .await;
+        let ids: Vec<&str> = restored.swaps.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, ["revSwapTest1", SUBMARINE_SWAP_ID]);
+        assert!(restored.skipped.is_empty());
+
+        let addr = serve_once(
+            serde_json::Value::Array(vec![unknown, testnet_entry(submarine_restore_json(&f))])
+                .to_string(),
+        );
+        let summaries = restore_swap_summaries(test_master_key(), format!("http://{addr}/v2"))
+            .await
+            .unwrap();
+        let ids: Vec<&str> = summaries.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, [SUBMARINE_SWAP_ID]);
+    }
+
     #[tokio::test]
     async fn unrebuildable_swap_is_skipped_and_reported() {
         // A legacy reverse swap whose preimage hash cannot match its
