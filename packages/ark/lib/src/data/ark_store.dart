@@ -121,11 +121,11 @@ final class ArkStore {
             .where(
               (m) =>
                   terminalMovementRetires(m, old.id, snapshot.vtxos) ||
+                  paymentRetires(m, old.id, snapshot.vtxos) ||
                   (m.status == ArkMovementStatus.successful &&
                       m.inputVtxoIds.contains(old.id) &&
-                      (m.kind == ArkMovementKind.payment ||
-                          (m.kind == ArkMovementKind.renewal &&
-                              m.outputVtxoIds.isNotEmpty)) &&
+                      m.kind == ArkMovementKind.renewal &&
+                      m.outputVtxoIds.isNotEmpty &&
                       m.outputVtxoIds.every(
                         (id) => snapshot.vtxos.any(
                           (v) =>

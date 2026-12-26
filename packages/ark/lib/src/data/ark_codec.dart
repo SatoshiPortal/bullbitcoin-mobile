@@ -382,6 +382,26 @@ bool expiryPayoutRetires(String id, List<ArkVtxo> inventory) => inventory.any(
   (v) => v.id == id && v.state == ArkVtxoState.spent && v.expiryPayout,
 );
 
+// A payment accounts for its inputs once every VTXO it gave back is in the inventory, even one spent again since. While it is in flight its amount must still be there as well, locked in the HTLC VTXOs it made.
+bool paymentRetires(ArkMovement movement, String id, List<ArkVtxo> inventory) {
+  bool has(String id, bool Function(ArkVtxoState) state) =>
+      inventory.any((v) => v.id == id && state(v.state));
+  return movement.kind == ArkMovementKind.payment &&
+      movement.inputVtxoIds.contains(id) &&
+      movement.outputVtxoIds.every(
+        (output) => has(output, (state) => state != ArkVtxoState.unknown),
+      ) &&
+      switch (movement.status) {
+        ArkMovementStatus.successful => true,
+        ArkMovementStatus.pending =>
+          has(id, (state) => state == ArkVtxoState.spent) &&
+              movement.inputVtxoIds.any(
+                (input) => has(input, (state) => state == ArkVtxoState.locked),
+              ),
+        _ => false,
+      };
+}
+
 // Terminal native movements retire only VTXOs also observed natively spent:
 // the inputs of a failed movement or a received Lightning payment, and the
 // output of a failed Board. Bark fails a Board once a confirmed transaction
