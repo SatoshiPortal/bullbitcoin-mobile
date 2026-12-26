@@ -1061,7 +1061,7 @@ final class BarkArkClient implements ArkClient {
     ) async {
       final failed = <String>[];
       // What makes the pass one not to rely on. Any other failed stage is reported with the pass and tried again on the next one: it holds back neither payments nor renewals.
-      bool held() => failed.any(_SyncFailures.holdsStage);
+      bool outOfDate() => failed.any(_SyncFailures.holdsStage);
       final completed = <ArkStage>{};
       final failedKinds = <ArkStage>{};
       final rounds = <String>[];
@@ -1157,7 +1157,7 @@ final class BarkArkClient implements ArkClient {
           account,
           source,
           commit: false,
-          authoritativePass: !held(),
+          authoritativePass: !outOfDate(),
           syncFailures: barriers,
           successfulStages: successfulStages,
         );
@@ -1191,7 +1191,7 @@ final class BarkArkClient implements ArkClient {
         }
         rethrow;
       }
-      if (held()) snapshot = copySnapshot(snapshot, stale: true);
+      if (outOfDate()) snapshot = copySnapshot(snapshot, stale: true);
       if (renew &&
           _mayRun(account) &&
           completed.contains(ArkStage.vtxos) &&
@@ -1280,7 +1280,7 @@ final class BarkArkClient implements ArkClient {
       }
       // Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Asked of the policy as any other lot. Like the payout check it never fails the pass: the observation stands without it and the next pass tries again.
       if (renew &&
-          !held() &&
+          !outOfDate() &&
           _mayRun(account) &&
           await childProvider.admitBatch(account) is Ok) {
         try {
@@ -1292,7 +1292,7 @@ final class BarkArkClient implements ArkClient {
         }
       }
 
-      if (held() || rounds.isNotEmpty) {
+      if (outOfDate() || rounds.isNotEmpty) {
         snapshot = copySnapshot(snapshot, stale: true);
       }
       final settled = <ArkOperation>[];
@@ -1344,7 +1344,7 @@ final class BarkArkClient implements ArkClient {
         snapshot,
         settledOperations: settled,
         syncFailures: barriers.encode(
-          !held() &&
+          !outOfDate() &&
                   !snapshot.stale &&
                   snapshot.vtxoInventoryComplete &&
                   snapshot.recovery == ArkRecoveryStatus.complete
