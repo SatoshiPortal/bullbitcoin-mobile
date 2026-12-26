@@ -402,6 +402,45 @@ bool paymentRetires(ArkMovement movement, String id, List<ArkVtxo> inventory) {
       };
 }
 
+// A renewal accounts for its input once every VTXO it gave back can be spent now, or has itself gone with a record of where it went: a payout, a claimed exit or another movement. A wallet opened rarely finds the replacement renewed, paid out or exited in turn.
+bool renewalRetires(
+  ArkMovement movement,
+  String id,
+  ArkSnapshot snapshot, [
+  Set<String>? visited,
+]) {
+  final seen = visited ?? <String>{};
+  bool gone(String output) =>
+      seen.add(output) &&
+      (expiryPayoutRetires(output, snapshot.vtxos) ||
+          snapshot.exitDetails.any(
+            (exit) =>
+                exit.id == output &&
+                exit.status == ArkExitStatus.claimed &&
+                RegExp(r'^[0-9a-f]{64}$').hasMatch(exit.claimTxid ?? ''),
+          ) ||
+          (snapshot.vtxos.any(
+                (v) => v.id == output && v.state == ArkVtxoState.spent,
+              ) &&
+              snapshot.movements.any(
+                (next) =>
+                    terminalMovementRetires(next, output, snapshot.vtxos) ||
+                    paymentRetires(next, output, snapshot.vtxos) ||
+                    renewalRetires(next, output, snapshot, seen),
+              )));
+  return movement.kind == ArkMovementKind.renewal &&
+      movement.status == ArkMovementStatus.successful &&
+      movement.inputVtxoIds.contains(id) &&
+      movement.outputVtxoIds.isNotEmpty &&
+      movement.outputVtxoIds.every(
+        (output) =>
+            snapshot.vtxos.any(
+              (v) => v.id == output && v.eligibleAt(snapshot.tipHeight ?? 0),
+            ) ||
+            gone(output),
+      );
+}
+
 // Terminal native movements retire only VTXOs also observed natively spent:
 // the inputs of a failed movement or a received Lightning payment, and the
 // output of a failed Board. Bark fails a Board once a confirmed transaction

@@ -1195,6 +1195,109 @@ void main() {
       },
     );
   }
+  group('a wallet opened after its renewal was followed by', () {
+    ArkMovement renewed(String from, String to) => ArkMovement(
+      id: 'renew-$from',
+      kind: ArkMovementKind.renewal,
+      status: ArkMovementStatus.successful,
+      inputVtxoIds: [from],
+      outputVtxoIds: [to],
+    );
+    ArkVtxo spent(String id, {bool payout = false}) => ArkVtxo(
+      id: id,
+      amount: Sats.fromInt(10000),
+      expiryHeight: 1100,
+      state: ArkVtxoState.spent,
+      expiryPayout: payout,
+    );
+    // The inventory after 'a' was renewed into 'r' with the wallet closed, and what a later pass makes of 'a'.
+    Future<ArkVtxoState?> reopened(
+      List<ArkVtxo> inventory, {
+      List<ArkMovement> movements = const [],
+      List<ArkExit> exits = const [],
+    }) async {
+      native.inventoryOverride = [item('a')];
+      await client.create(config);
+      native.inventoryOverride = [spent('a'), ...inventory];
+      native.movementEvidence = [renewed('a', 'r'), ...movements];
+      native.exitDetails = exits;
+      ArkSnapshot? snapshot;
+      for (var pass = 0; pass < 2; pass++) {
+        final result = await client.synchronize(account, renew: false);
+        snapshot =
+            (result as Ok<ArkPassOutcome, ArkWalletFailure>).value.snapshot;
+        await client.close();
+        client = build();
+      }
+      return snapshot?.vtxos.where((v) => v.id == 'a').firstOrNull?.state;
+    }
+
+    test('another renewal accounts for the first', () async {
+      expect(
+        await reopened([spent('r'), item('s')], movements: [renewed('r', 's')]),
+        ArkVtxoState.spent,
+      );
+    });
+    test('a payout accounts for it', () async {
+      expect(await reopened([spent('r', payout: true)]), ArkVtxoState.spent);
+    });
+    test('a payment accounts for it', () async {
+      expect(
+        await reopened(
+          [spent('r')],
+          movements: [
+            ArkMovement(
+              id: 'paid',
+              kind: ArkMovementKind.payment,
+              status: ArkMovementStatus.successful,
+              inputVtxoIds: ['r'],
+            ),
+          ],
+        ),
+        ArkVtxoState.spent,
+      );
+    });
+    test('a claimed exit accounts for it', () async {
+      expect(
+        await reopened(
+          [item('r', state: ArkVtxoState.exited)],
+          exits: [
+            ArkExit(
+              id: 'r',
+              amount: Sats.fromInt(10000),
+              status: ArkExitStatus.claimed,
+              claimTxid: 'c' * 64,
+            ),
+          ],
+        ),
+        ArkVtxoState.spent,
+      );
+    });
+    test('renewals ending in a VTXO gone without a record do not', () async {
+      expect(
+        await reopened(
+          [spent('r'), spent('s')],
+          movements: [renewed('r', 's')],
+        ),
+        ArkVtxoState.unknown,
+      );
+    });
+    test('an exit not yet claimed does not', () async {
+      expect(
+        await reopened(
+          [item('r', state: ArkVtxoState.exited)],
+          exits: [
+            ArkExit(
+              id: 'r',
+              amount: Sats.fromInt(10000),
+              status: ArkExitStatus.pending,
+            ),
+          ],
+        ),
+        ArkVtxoState.unknown,
+      );
+    });
+  });
   test(
     'authoritative usable renewal replacement retires old inventory durably',
     () async {

@@ -122,17 +122,7 @@ final class ArkStore {
               (m) =>
                   terminalMovementRetires(m, old.id, snapshot.vtxos) ||
                   paymentRetires(m, old.id, snapshot.vtxos) ||
-                  (m.status == ArkMovementStatus.successful &&
-                      m.inputVtxoIds.contains(old.id) &&
-                      m.kind == ArkMovementKind.renewal &&
-                      m.outputVtxoIds.isNotEmpty &&
-                      m.outputVtxoIds.every(
-                        (id) => snapshot.vtxos.any(
-                          (v) =>
-                              v.id == id &&
-                              v.eligibleAt(snapshot.tipHeight ?? 0),
-                        ),
-                      )),
+                  renewalRetires(m, old.id, snapshot),
             )
             .firstOrNull;
         final exit = snapshot.exitDetails
