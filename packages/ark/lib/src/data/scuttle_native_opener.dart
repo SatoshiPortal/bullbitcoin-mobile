@@ -1085,6 +1085,31 @@ final class _ScuttleSession
         claimRecovery: operation.claimRecovery,
       );
     }
+    if (operation.kind == ArkOperationKind.claim) {
+      // Done once the wallet itself reports every exit claimed by this transaction; until then it is delivered again.
+      final exits = await _stages.run(
+        'scuttle-reconcile-claim',
+        _wallet.exitInventory,
+      );
+      final claimed = {
+        for (final exit in exits.map(_projectExit))
+          if (exit.status == ArkExitStatus.claimed && exit.claimTxid == txid)
+            exit.id,
+      };
+      if (txid == null || !claimed.containsAll(operation.actualIds)) {
+        return null;
+      }
+      return ArkOperation(
+        id: operation.id,
+        kind: operation.kind,
+        status: ArkOperationStatus.succeeded,
+        chainSource: operation.chainSource,
+        configGeneration: operation.configGeneration,
+        nativeReference: txid,
+        actualIds: operation.actualIds,
+        claimRecovery: operation.claimRecovery,
+      );
+    }
     if (operation.kind != ArkOperationKind.board ||
         operation.status != ArkOperationStatus.pending ||
         operation.boardFunding?.scuttleToken == null ||

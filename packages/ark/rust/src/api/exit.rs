@@ -120,10 +120,11 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot create reserve address".into())
     }
 
-    /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting.
+    /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
     pub async fn confirmed_reserve(&self) -> Result<Vec<ScuttleReserveCoin>, String> {
         let guard = self.wallet.lock().await;
         let session = guard.as_ref().ok_or("Wallet closed")?;
+        record_confirmed_reserve_spends(session).await?;
         confirmed_coins(session).await
     }
 
@@ -819,6 +820,50 @@ impl ScuttleWallet {
             inputs,
         })
     }
+}
+
+/// While an exit is live, its journaled imports alone update the reserve.
+#[frb(ignore)]
+#[allow(deprecated)]
+async fn record_confirmed_reserve_spends(session: &ScuttleSession) -> Result<(), String> {
+    let mut onchain = session.onchain.write().await;
+    let mut known = Vec::new();
+    let mut since = u32::MAX;
+    for output in onchain.list_unspent() {
+        if let Some(height) = output.chain_position.confirmation_height_upper_bound() {
+            known.push(output.outpoint);
+            since = since.min(height);
+        }
+    }
+    if known.is_empty() {
+        return Ok(());
+    }
+    let live = session
+        .exit_mgr()
+        .list_live(false, false)
+        .await
+        .map_err(|_| "Cannot observe exits")?;
+    if !live.is_empty() {
+        return Ok(());
+    }
+    let chain = session.chain();
+    let spends: HashMap<_, _> = chain
+        .txs_spending_inputs(known, since.into())
+        .await
+        .map_err(|_| "Cannot read reserve spends")?
+        .confirmed_txids()
+        .collect();
+    for (txid, block) in spends {
+        let tx = chain
+            .get_tx(&txid)
+            .await
+            .map_err(|_| "Cannot read reserve spend")?
+            .ok_or("Missing reserve spend")?;
+        let height = block.height.to_u32();
+        persist_confirmed_reserve_transaction(session, &mut onchain, tx, height, block.hash)
+            .await?;
+    }
+    Ok(())
 }
 
 #[frb(ignore)]
