@@ -205,7 +205,10 @@ final class BarkArkClient implements ArkClient {
           operations: await _verifiedOperations(store, account),
           stale:
               snapshot.stale ||
-              _SyncFailures.load(store, account).causes.isNotEmpty ||
+              _SyncFailures.load(
+                store,
+                account,
+              ).causes.any(_SyncFailures.holds) ||
               now().difference(snapshot.observedAt) >
                   const Duration(minutes: 5),
         ),
@@ -898,7 +901,7 @@ final class BarkArkClient implements ArkClient {
       ...successfulStages,
       if (syncFailures != null) 'observe',
     }, source);
-    if (barriers.candidate.isNotEmpty) {
+    if (barriers.candidate.any(_SyncFailures.holds)) {
       observed = copySnapshot(observed, stale: true);
     }
     final previousTip = previous?.tipHeight;
@@ -1059,6 +1062,8 @@ final class BarkArkClient implements ArkClient {
       stages,
     ) async {
       final failed = <String>[];
+      // What makes the pass one not to rely on. Any other failed stage is reported with the pass and tried again on the next one: it holds back neither payments nor renewals.
+      bool held() => failed.any(_SyncFailures.holdsStage);
       final completed = <ArkStage>{};
       final failedKinds = <ArkStage>{};
       final rounds = <String>[];
@@ -1154,7 +1159,7 @@ final class BarkArkClient implements ArkClient {
           account,
           source,
           commit: false,
-          authoritativePass: failed.isEmpty,
+          authoritativePass: !held(),
           syncFailures: barriers,
           successfulStages: successfulStages,
         );
@@ -1188,7 +1193,7 @@ final class BarkArkClient implements ArkClient {
         }
         rethrow;
       }
-      if (failed.isNotEmpty) snapshot = copySnapshot(snapshot, stale: true);
+      if (held()) snapshot = copySnapshot(snapshot, stale: true);
       if (renew &&
           _mayRun(account) &&
           completed.contains(ArkStage.vtxos) &&
@@ -1275,9 +1280,9 @@ final class BarkArkClient implements ArkClient {
           }
         }
       }
-      // Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Only after a clean pass, and asked of the policy as any other lot. Like the payout check it never fails the pass: the observation stands without it and the next pass tries again.
+      // Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Asked of the policy as any other lot. Like the payout check it never fails the pass: the observation stands without it and the next pass tries again.
       if (renew &&
-          failed.isEmpty &&
+          !held() &&
           _mayRun(account) &&
           await childProvider.admitBatch(account) is Ok) {
         try {
@@ -1289,7 +1294,7 @@ final class BarkArkClient implements ArkClient {
         }
       }
 
-      if (failed.isNotEmpty || rounds.isNotEmpty) {
+      if (held() || rounds.isNotEmpty) {
         snapshot = copySnapshot(snapshot, stale: true);
       }
       final settled = <ArkOperation>[];
@@ -1341,7 +1346,7 @@ final class BarkArkClient implements ArkClient {
         snapshot,
         settledOperations: settled,
         syncFailures: barriers.encode(
-          failed.isEmpty &&
+          !held() &&
                   !snapshot.stale &&
                   snapshot.vtxoInventoryComplete &&
                   snapshot.recovery == ArkRecoveryStatus.complete
@@ -1394,6 +1399,12 @@ final class BarkArkClient implements ArkClient {
           (snapshot.recovery != ArkRecoveryStatus.complete ||
               (!liveBoard &&
                   (snapshot.stale || !snapshot.vtxoInventoryComplete)))) {
+        return const Err(ArkRecoveryRequiredFailure());
+      }
+      // Funding a Board waits for every stage to have passed.
+      if (request is ArkBoardQuoteRequest &&
+          !liveBoard &&
+          _SyncFailures.load(store, account).causes.isNotEmpty) {
         return const Err(ArkRecoveryRequiredFailure());
       }
       var needsClaimAuthority = false;
@@ -1821,7 +1832,10 @@ final class BarkArkClient implements ArkClient {
       await _reprice(storeSnapshot: previous, session: session, quote: quote);
       return quote.observedTip;
     }
-    if (_SyncFailures.load(store, quote.account).causes.isNotEmpty) {
+    if (_SyncFailures.load(store, quote.account).causes.any(
+      (cause) =>
+          quote.kind == ArkOperationKind.board || _SyncFailures.holds(cause),
+    )) {
       throw const ArkBoundaryException(ArkStaleQuoteFailure());
     }
     if (quote.kind == ArkOperationKind.board) {
@@ -2273,6 +2287,12 @@ final class _SyncFailures {
     'exits-observe',
     'observe',
   };
+
+  /// Whether a failure of [stage] leaves the wallet out of date: the server could not be reached, the pass was cut short, the inventory could not be read or a renewal did not end clearly. Every other stage does one thing of its own: its failure is kept and still refuses what needs a fully clean pass, such as funding a Board.
+  static bool holdsStage(String stage) =>
+      const {'server', 'observe', 'deferred', 'renewal'}.contains(stage);
+  static bool holds(Map<String, Object?> cause) =>
+      cause['kind'] == 'deferred' || holdsStage(cause['stage'] as String);
   static _SyncFailures load(ArkStore store, ArkAccountId account) {
     final data = store.get('sync-stage-failures');
     if (data == null) return _SyncFailures(account, []);

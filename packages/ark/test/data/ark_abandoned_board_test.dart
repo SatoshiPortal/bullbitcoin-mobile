@@ -341,7 +341,7 @@ void main() {
     native.observationStale = true;
     expect((await synchronize()).stale, true);
     native.observationStale = false;
-    native.failingStage = 'lightning';
+    native.failingStage = 'server';
     expect((await synchronize()).stale, true);
   });
   test('a real payment quote excludes the abandoned Board and still refuses without its proof', () async {

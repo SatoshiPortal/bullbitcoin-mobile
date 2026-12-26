@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart';
+import 'package:ark/src/data/ark_store.dart';
 import 'package:ark/src/data/bark_ark_client.dart';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
@@ -68,12 +69,30 @@ void main() {
     expect(stages, isNot(contains('offboards')));
   });
 
-  test('failed progress remains stale until foreground retries it', () async {
+  test('failed progress is kept until foreground retries it', () async {
+    List<Object?> kept() {
+      final store = ArkStore.open(
+        '${ArkStore.accountPath(temp.path, account)}/state.sqlite',
+        create: false,
+        readOnly: true,
+      );
+      try {
+        final causes = store.get('sync-stage-failures')?['causes'];
+        return [
+          for (final cause in causes as List? ?? const []) cause['stage'],
+        ];
+      } finally {
+        store.close();
+      }
+    }
+
     native.failingStage = 'offboards';
     final failed = requireOk(await client.synchronize(account, renew: false));
     expect(failed.failedStages, contains('offboards'));
-    expect(failed.snapshot.stale, isTrue);
     expect(failed.failedStageKinds, contains(ArkStage.onchain));
+    // Kept against what needs every stage clean; the wallet is not out of date.
+    expect(failed.snapshot.stale, isFalse);
+    expect(kept(), ['offboards']);
 
     native.failingStage = null;
     await client.close();
@@ -81,7 +100,8 @@ void main() {
     final background = requireOk(
       await client.synchronize(account, renew: true),
     );
-    expect(background.snapshot.stale, isTrue);
+    expect(background.failedStages, isNot(contains('offboards')));
+    expect(kept(), ['offboards']);
 
     await client.close();
     client = build(ArkExecutionMode.foreground);
@@ -90,5 +110,6 @@ void main() {
     );
     expect(recovered.failedStages, isEmpty);
     expect(recovered.snapshot.stale, isFalse);
+    expect(kept(), isEmpty);
   });
 }

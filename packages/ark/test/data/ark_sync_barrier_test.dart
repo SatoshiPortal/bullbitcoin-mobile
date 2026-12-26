@@ -87,7 +87,8 @@ void main() {
     final pass = requireOk(await client.synchronize(account, renew: false));
     expect(pass.failedStages, ['onchain']);
     expect(pass.completedStages, isNot(contains(ArkStage.onchain)));
-    expect(pass.snapshot.stale, true);
+    // Kept against funding a Board; the wallet itself is not out of date.
+    expect(pass.snapshot.stale, false);
     expect(pass.snapshot.recovery, ArkRecoveryStatus.complete);
     expect(pass.snapshot.vtxoInventoryComplete, true);
     expect(pass.snapshot.tipHeight, 100);
@@ -97,7 +98,7 @@ void main() {
     ]);
   }
 
-  Future<void> refuseQuoteAndSubmission() async {
+  Future<void> refuseQuoteAndSubmission({bool stale = false}) async {
     final quoted = await client.quote(account, request);
     // Exercise the unsafe continuation before asserting, rather than letting
     // the first quote assertion hide an independently admitted funding call.
@@ -118,7 +119,7 @@ void main() {
     expect(native.fundings, 0);
     expect(native.registrations, 0);
     expect(native.executes, 0);
-    expect((await snapshot()).stale, true);
+    expect((await snapshot()).stale, stale);
   }
 
   for (final restart in [false, true]) {
@@ -132,6 +133,40 @@ void main() {
           client = build();
         }
         await refuseQuoteAndSubmission();
+      },
+    );
+  }
+  for (final stage in ['ark', 'lightning', 'rounds', 'onchain']) {
+    test(
+      'a failed $stage stage refuses a Board and admits a payment',
+      () async {
+        native.failingStage = stage;
+        final pass = requireOk(await client.synchronize(account, renew: false));
+        expect(pass.failedStages, [stage]);
+        await refuseQuoteAndSubmission();
+        final quote = requireOk(
+          await client.quote(
+            account,
+            ArkQuoteRequest.payment(
+              destination: ArkPaymentDestination(
+                kind: ArkDestinationKind.ark,
+                value: 'address',
+              ),
+              amount: Sats.fromInt(1000),
+            ),
+          ),
+        );
+        final paid = requireOk(
+          await client.submit(
+            account,
+            ArkSubmission.confirmQuote(
+              quoteId: quote.id,
+              operationId: 'payment',
+            ),
+          ),
+        );
+        expect(paid.status, ArkOperationStatus.pending);
+        expect(native.executes, 1);
       },
     );
   }
@@ -205,7 +240,7 @@ void main() {
       expect(pass.failedStages, ['server']);
       expect(pass.snapshot.stale, true);
       native.failingStage = null;
-      await refuseQuoteAndSubmission();
+      await refuseQuoteAndSubmission(stale: true);
       final recovered = requireOk(
         await client.synchronize(account, renew: false),
       );
@@ -232,7 +267,7 @@ void main() {
       expect(deferred.snapshot.stale, true);
       budget.allowed = true;
       native.afterStage = null;
-      await refuseQuoteAndSubmission();
+      await refuseQuoteAndSubmission(stale: true);
       final actualStages = <String>[];
       native.afterStage = actualStages.add;
       final recovered = requireOk(
@@ -257,7 +292,7 @@ void main() {
           await client.synchronize(account, renew: false),
         );
         expect(failed.failedStages, [stage]);
-        expect(failed.snapshot.stale, true);
+        expect(failed.snapshot.stale, false);
         native.failingStage = null;
         await refuseQuoteAndSubmission();
         final actualStages = <String>[];
@@ -320,7 +355,7 @@ void main() {
       native.failingStage = 'onchain';
       final failed = requireOk(await client.synchronize(other, renew: false));
       expect(failed.failedStages, ['onchain']);
-      expect(failed.snapshot.stale, true);
+      expect(failed.snapshot.stale, false);
       native.failingStage = null;
       transport.primaryUnreachable = true;
       final alternate = requireOk(
@@ -330,7 +365,7 @@ void main() {
       expect(alternate.snapshot.recovery, ArkRecoveryStatus.complete);
       expect(alternate.snapshot.vtxoInventoryComplete, true);
       expect(alternate.snapshot.tipHeight, 100);
-      expect(alternate.snapshot.stale, true);
+      expect(alternate.snapshot.stale, false);
       expect(
         await client.quote(other, request),
         isA<Err<ArkQuote, ArkWalletFailure>>(),
@@ -378,10 +413,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await subscription.cancel();
       expect(seen, hasLength(1));
-      expect(seen.every((s) => s.stale), true);
+      expect(seen.single.revision, previous.revision);
       final stored = await snapshot();
       expect(stored.revision, previous.revision);
-      expect(stored.stale, true);
+      expect(stored.stale, false);
       final cleanup = sqlite3.open(path);
       try {
         cleanup.execute('DROP TRIGGER refuse_observation');

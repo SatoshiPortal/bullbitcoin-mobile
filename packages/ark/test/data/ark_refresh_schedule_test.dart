@@ -60,18 +60,37 @@ void main() {
     expect(stages.last, 'refresh-schedule');
   });
 
-  test('schedules nothing without renewal or after a failed stage', () async {
+  test('schedules nothing without renewal or when the server cannot be '
+      'reached', () async {
     final stages = <String>[];
     native.afterStage = stages.add;
     requireOk(await client.synchronize(account, renew: false));
     expect(stages, isNot(contains('refresh-schedule')));
 
     stages.clear();
-    native.failingStage = 'lightning';
+    native.failingStage = 'server';
     final pass = requireOk(await client.synchronize(account, renew: true));
-    expect(pass.failedStages, contains('lightning'));
+    expect(pass.failedStages, contains('server'));
+    expect(pass.snapshot.stale, isTrue);
     expect(stages, isNot(contains('refresh-schedule')));
   });
+
+  for (final stage in ['ark', 'lightning', 'rounds', 'boards', 'onchain']) {
+    test('a failed $stage stage holds back neither the schedule nor the '
+        'wallet', () async {
+      final stages = <String>[];
+      native.afterStage = stages.add;
+      native.failingStage = stage;
+      final pass = requireOk(await client.synchronize(account, renew: true));
+      expect(pass.failedStages, [stage]);
+      expect(stages.last, 'refresh-schedule');
+      // A pass that starts no renewal: one that does is out of date until the next.
+      final plain = requireOk(await client.synchronize(account, renew: false));
+      expect(plain.failedStages, [stage]);
+      expect(plain.snapshot.stale, isFalse);
+      expect(requireOk(await client.read(account)).stale, isFalse);
+    });
+  }
 
   test('a failed payout check does not fail the pass', () async {
     native.failingStage = 'payouts';
