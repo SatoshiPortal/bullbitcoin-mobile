@@ -593,5 +593,13 @@
   "arkAutoswapTriggerTooLow": "La limite doit être au moins le double du montant gardé sur Ark.",
   "arkAutoswapTargetTooLow": "Gardez au moins {minimum} sats sur Ark.",
   "arkAutoswapFeeInvalid": "Entrez des frais supérieurs à 0 % et d’au plus {maximum} %.",
-  "arkAutoswapConsent": "Quand votre solde Ark atteint {trigger} sats, tout ce qui dépasse {target} sats part automatiquement vers votre portefeuille Bitcoin sécurisé, pour des frais d’au plus {fee} %. Vous pouvez modifier ou désactiver ce réglage dans les paramètres Ark."
+  "arkAutoswapConsent": "Quand votre solde Ark atteint {trigger} sats, tout ce qui dépasse {target} sats part automatiquement vers votre portefeuille Bitcoin sécurisé, pour des frais d’au plus {fee} %. Vous pouvez modifier ou désactiver ce réglage dans les paramètres Ark.",
+  "arkRefreshMissed": "Le serveur a manqué un renouvellement prévu. Gardez l’application ouverte pour renouveler maintenant. Si ce message persiste, sortez vos fonds d’Ark avant leur expiration.",
+  "arkCosignersUnconfirmed": "Des cosignataires indépendants n’ont pas confirmé une partie de vos fonds renouvelés. Touchez pour voir lesquels.",
+  "arkCosigners": "Cosignataires",
+  "arkCosignersAwaiting": "Pas encore confirmé",
+  "arkCosignersMet": "Confirmé",
+  "arkCosignersUnmet": "Trop peu de signatures",
+  "arkCosignersInvalid": "Preuve invalide",
+  "arkCosignersNote": "Sans cette confirmation, vous dépendez du seul serveur Ark pour ces fonds. Vous pouvez les renouveler de nouveau ou les envoyer vers Bitcoin."
 }

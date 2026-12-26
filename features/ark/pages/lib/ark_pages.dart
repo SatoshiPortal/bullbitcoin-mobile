@@ -111,7 +111,11 @@ export 'src/ark_settings_page.dart'
         ArkSettingsPage;
 export 'src/ark_unavailable_page.dart' show ArkUnavailablePage;
 export 'src/ark_vtxo_details_page.dart'
-    show ArkVtxoDetailTone, ArkVtxoDetailsData, ArkVtxoDetailsPage;
+    show
+        ArkVtxoCosigners,
+        ArkVtxoDetailTone,
+        ArkVtxoDetailsData,
+        ArkVtxoDetailsPage;
 export 'src/ark_vtxos_page.dart'
     show
         ArkVtxoFilterData,

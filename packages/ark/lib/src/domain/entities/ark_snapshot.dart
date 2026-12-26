@@ -21,6 +21,15 @@ enum ArkExitStatus {
 
 enum ArkObligationStatus { unknown, none, present }
 
+/// Whether enough of the co-signers the app trusts signed a refresh.
+enum ArkCosignerVerdict {
+  /// The server has not delivered the proof.
+  awaiting,
+  met,
+  unmet,
+  invalid,
+}
+
 final class ArkVtxo {
   final String id;
   final Sats amount;
@@ -29,6 +38,12 @@ final class ArkVtxo {
   final String? anchor;
   final bool pendingRound;
 
+  /// The server has not run the refresh scheduled for this VTXO, past the delay the wallet allows it.
+  final bool refreshMissed;
+
+  /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
+  final ArkCosignerVerdict? cosigners;
+
   ArkVtxo({
     required this.id,
     required this.amount,
@@ -36,9 +51,15 @@ final class ArkVtxo {
     required this.state,
     this.anchor,
     this.pendingRound = false,
+    this.refreshMissed = false,
+    this.cosigners,
   }) {
     if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');
   }
+
+  /// Without enough co-signers, the operator alone could take this VTXO back while its owner was away.
+  bool get cosignersUnconfirmed =>
+      cosigners != null && cosigners != ArkCosignerVerdict.met;
 
   bool eligibleAt(int tipHeight) =>
       state == ArkVtxoState.spendable &&

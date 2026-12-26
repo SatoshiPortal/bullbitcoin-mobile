@@ -63,6 +63,8 @@ async fn bridge_closes_and_reopens_existing_wallet() {
             format!("http://{address}"),
             vec![0; 64],
             true,
+            Vec::new(),
+            0,
         )
     };
     let missing = match open(OpenMode::Existing).await {
@@ -112,6 +114,8 @@ async fn bridge_closes_and_reopens_existing_wallet() {
         format!("http://{address}"),
         vec![0; 64],
         true,
+        Vec::new(),
+        0,
     )
     .await;
     assert!(matches!(wrong_network, Err(error) if error == "Cannot open wallet"));

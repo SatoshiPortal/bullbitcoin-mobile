@@ -10,6 +10,8 @@ ArkVtxoDetailsPage _page({
   bool hidden = false,
   DateTime? createdAt,
   VoidCallback? onRenew,
+  bool refreshMissed = false,
+  ArkVtxoCosigners? cosigners,
 }) => ArkVtxoDetailsPage(
   data: ArkVtxoDetailsData(
     id: 'atlas-vtxo',
@@ -25,12 +27,42 @@ ArkVtxoDetailsPage _page({
     createdAt: createdAt,
     warning: null,
     canRenew: true,
+    refreshMissed: refreshMissed,
+    cosigners: cosigners,
   ),
   onBack: () {},
   onRenew: onRenew,
 );
 
 void main() {
+  testWidgets('co-signers read as a warning until they are confirmed', (
+    tester,
+  ) async {
+    final note = find.textContaining('rely on the Ark server alone');
+    for (final (cosigners, text) in [
+      (ArkVtxoCosigners.awaiting, 'Not confirmed yet'),
+      (ArkVtxoCosigners.unmet, 'Too few signed'),
+      (ArkVtxoCosigners.invalid, 'Invalid proof'),
+    ]) {
+      await mountArk(tester, BullScaffold(body: _page(cosigners: cosigners)));
+      expect(find.text(text), findsOneWidget);
+      expect(note, findsOneWidget);
+    }
+    await mountArk(
+      tester,
+      BullScaffold(body: _page(cosigners: ArkVtxoCosigners.met)),
+    );
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(note, findsNothing);
+    await mountArk(tester, BullScaffold(body: _page()));
+    expect(find.text('Co-signers'), findsNothing);
+  });
+
+  testWidgets('a missed renewal is a warning', (tester) async {
+    await mountArk(tester, BullScaffold(body: _page(refreshMissed: true)));
+    expect(find.textContaining('missed a scheduled renewal'), findsOneWidget);
+  });
+
   testWidgets('hidden VTXO amounts show the placeholder', (tester) async {
     await mountArk(tester, BullScaffold(body: _page(hidden: true)));
     expect(find.text('••••'), findsWidgets);

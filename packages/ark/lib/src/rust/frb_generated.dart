@@ -73,7 +73,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1231073171;
+  int get rustContentHash => -888683418;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -238,6 +238,8 @@ abstract class ScuttleCoreApi extends BaseApi {
     required String esploraAddress,
     required String childMnemonic,
     required bool allowUnreachableServer,
+    required List<String> cosigners,
+    required int minimumCosigners,
   });
 
   Future<ScuttlePaymentRequest> crateApiWalletScuttleWalletParsePaymentRequest({
@@ -366,6 +368,10 @@ abstract class ScuttleCoreApi extends BaseApi {
   Future<void> crateApiWalletScuttleWalletStartExit({
     required ScuttleWallet that,
     required List<String> vtxoIds,
+  });
+
+  Future<void> crateApiWalletScuttleWalletSyncCosignerProofs({
+    required ScuttleWallet that,
   });
 
   Future<void> crateApiWalletScuttleWalletSyncExpiryPayouts({
@@ -1473,6 +1479,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     required String esploraAddress,
     required String childMnemonic,
     required bool allowUnreachableServer,
+    required List<String> cosigners,
+    required int minimumCosigners,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1484,6 +1492,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
           var arg4 = cst_encode_String(esploraAddress);
           var arg5 = cst_encode_String(childMnemonic);
           var arg6 = cst_encode_bool(allowUnreachableServer);
+          var arg7 = cst_encode_list_String(cosigners);
+          var arg8 = cst_encode_u_16(minimumCosigners);
           return wire.wire__crate__api__wallet__ScuttleWallet_open(
             port_,
             arg0,
@@ -1493,6 +1503,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
             arg4,
             arg5,
             arg6,
+            arg7,
+            arg8,
           );
         },
         codec: DcoCodec(
@@ -1509,6 +1521,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
           esploraAddress,
           null,
           allowUnreachableServer,
+          cosigners,
+          minimumCosigners,
         ],
         apiImpl: this,
       ),
@@ -1526,6 +1540,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
           "esploraAddress",
           "childMnemonic",
           "allowUnreachableServer",
+          "cosigners",
+          "minimumCosigners",
         ],
       );
 
@@ -2445,6 +2461,40 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       );
 
   @override
+  Future<void> crateApiWalletScuttleWalletSyncCosignerProofs({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_sync_cosigner_proofs(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_unit,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletSyncCosignerProofsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletSyncCosignerProofsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_sync_cosigner_proofs",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateApiWalletScuttleWalletSyncExpiryPayouts({
     required ScuttleWallet that,
   }) {
@@ -2684,6 +2734,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleCosignerVerdict dco_decode_box_autoadd_scuttle_cosigner_verdict(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scuttle_cosigner_verdict(raw);
+  }
+
+  @protected
   ScuttleExitProgressReview dco_decode_box_autoadd_scuttle_exit_progress_review(
     dynamic raw,
   ) {
@@ -2870,6 +2928,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleCosignerVerdict? dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_scuttle_cosigner_verdict(raw);
+  }
+
+  @protected
   ScuttleExpiryPayoutSweep?
   dco_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -2982,6 +3050,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       settled: dco_decode_u_32(arr[0]),
       pending: dco_decode_u_32(arr[1]),
     );
+  }
+
+  @protected
+  ScuttleCosignerVerdict dco_decode_scuttle_cosigner_verdict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScuttleCosignerVerdict.values[raw as int];
   }
 
   @protected
@@ -3370,13 +3444,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxo dco_decode_scuttle_vtxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ScuttleVtxo(
       id: dco_decode_String(arr[0]),
       amountSats: dco_decode_u_64(arr[1]),
       expiryHeight: dco_decode_u_32(arr[2]),
       state: dco_decode_scuttle_vtxo_state(arr[3]),
+      refreshMissed: dco_decode_bool(arr[4]),
+      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[5]),
     );
   }
 
@@ -3384,6 +3460,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxoState dco_decode_scuttle_vtxo_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ScuttleVtxoState.values[raw as int];
+  }
+
+  @protected
+  int dco_decode_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -3477,6 +3559,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_scuttle_board_anchor(deserializer));
+  }
+
+  @protected
+  ScuttleCosignerVerdict sse_decode_box_autoadd_scuttle_cosigner_verdict(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scuttle_cosigner_verdict(deserializer));
   }
 
   @protected
@@ -3754,6 +3844,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleCosignerVerdict? sse_decode_opt_box_autoadd_scuttle_cosigner_verdict(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scuttle_cosigner_verdict(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ScuttleExpiryPayoutSweep?
   sse_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     SseDeserializer deserializer,
@@ -3901,6 +4004,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_settled = sse_decode_u_32(deserializer);
     var var_pending = sse_decode_u_32(deserializer);
     return ScuttleClaimReport(settled: var_settled, pending: var_pending);
+  }
+
+  @protected
+  ScuttleCosignerVerdict sse_decode_scuttle_cosigner_verdict(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScuttleCosignerVerdict.values[inner];
   }
 
   @protected
@@ -4363,11 +4475,17 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_amountSats = sse_decode_u_64(deserializer);
     var var_expiryHeight = sse_decode_u_32(deserializer);
     var var_state = sse_decode_scuttle_vtxo_state(deserializer);
+    var var_refreshMissed = sse_decode_bool(deserializer);
+    var var_cosigners = sse_decode_opt_box_autoadd_scuttle_cosigner_verdict(
+      deserializer,
+    );
     return ScuttleVtxo(
       id: var_id,
       amountSats: var_amountSats,
       expiryHeight: var_expiryHeight,
       state: var_state,
+      refreshMissed: var_refreshMissed,
+      cosigners: var_cosigners,
     );
   }
 
@@ -4376,6 +4494,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ScuttleVtxoState.values[inner];
+  }
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint16();
   }
 
   @protected
@@ -4456,6 +4580,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  int cst_encode_scuttle_cosigner_verdict(ScuttleCosignerVerdict raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return cst_encode_i_32(raw.index);
+  }
+
+  @protected
   int cst_encode_scuttle_exit_state(ScuttleExitState raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
@@ -4509,6 +4639,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   int cst_encode_scuttle_vtxo_state(ScuttleVtxoState raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
+  }
+
+  @protected
+  int cst_encode_u_16(int raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw;
   }
 
   @protected
@@ -4596,6 +4732,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_scuttle_board_anchor(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scuttle_cosigner_verdict(
+    ScuttleCosignerVerdict self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scuttle_cosigner_verdict(self, serializer);
   }
 
   @protected
@@ -4864,6 +5009,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_scuttle_cosigner_verdict(
+    ScuttleCosignerVerdict? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scuttle_cosigner_verdict(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep? self,
     SseSerializer serializer,
@@ -4991,6 +5149,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.settled, serializer);
     sse_encode_u_32(self.pending, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_cosigner_verdict(
+    ScuttleCosignerVerdict self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -5351,6 +5518,11 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_64(self.amountSats, serializer);
     sse_encode_u_32(self.expiryHeight, serializer);
     sse_encode_scuttle_vtxo_state(self.state, serializer);
+    sse_encode_bool(self.refreshMissed, serializer);
+    sse_encode_opt_box_autoadd_scuttle_cosigner_verdict(
+      self.cosigners,
+      serializer,
+    );
   }
 
   @protected
@@ -5360,6 +5532,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint16(self);
   }
 
   @protected
@@ -5810,6 +5988,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
       .instance
       .api
       .crateApiWalletScuttleWalletStartExit(that: this, vtxoIds: vtxoIds);
+
+  /// Fetches and verifies the cosigner proofs of refreshed VTXOs that have none yet. Does nothing when no cosigners are configured.
+  Future<void> syncCosignerProofs() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletSyncCosignerProofs(that: this);
 
   /// Records the expiry payouts the server decided for this wallet's expired VTXOs and for the ones whose payout was still confirming. Does nothing when the server pays no expiry payouts.
   Future<void> syncExpiryPayouts() => ScuttleCore.instance.api

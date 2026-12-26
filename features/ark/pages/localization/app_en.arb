@@ -2187,7 +2187,7 @@
   },
   "arkAutoswapConsent": "When your Ark balance reaches {trigger} sats, everything above {target} sats goes automatically to your Secure Bitcoin wallet, for a fee of at most {fee}%. You can change this or turn it off in Ark settings.",
   "@arkAutoswapConsent": {
-    "description": "Notice in the sheet shown before Ark is turned on; accepting the sheet turns the automatic transfer on",
+    "description": "Notice in the sheet shown before Ark is turned on",
     "placeholders": {
       "trigger": {
         "type": "String"
@@ -2199,5 +2199,37 @@
         "type": "String"
       }
     }
+  },
+  "arkRefreshMissed": "The server missed a scheduled renewal. Keep the app open to renew now. If this message stays, move your funds out of Ark before they expire.",
+  "@arkRefreshMissed": {
+    "description": "Warning on the Ark screen and VTXO details: the server did not run a scheduled renewal"
+  },
+  "arkCosignersUnconfirmed": "Independent co-signers have not confirmed some of your renewed funds. Tap to see which.",
+  "@arkCosignersUnconfirmed": {
+    "description": "Warning on the Ark screen; tapping opens the VTXO list"
+  },
+  "arkCosigners": "Co-signers",
+  "@arkCosigners": {
+    "description": "VTXO details: row label for the co-signer check"
+  },
+  "arkCosignersAwaiting": "Not confirmed yet",
+  "@arkCosignersAwaiting": {
+    "description": "VTXO details: the server has not delivered the co-signers' proof"
+  },
+  "arkCosignersMet": "Confirmed",
+  "@arkCosignersMet": {
+    "description": "VTXO details: enough co-signers signed the renewal"
+  },
+  "arkCosignersUnmet": "Too few signed",
+  "@arkCosignersUnmet": {
+    "description": "VTXO details: fewer co-signers signed than the app requires"
+  },
+  "arkCosignersInvalid": "Invalid proof",
+  "@arkCosignersInvalid": {
+    "description": "VTXO details: the co-signers' proof does not check out"
+  },
+  "arkCosignersNote": "Without this confirmation you rely on the Ark server alone for these funds. You can renew them again or move them to Bitcoin.",
+  "@arkCosignersNote": {
+    "description": "VTXO details: explains a missing co-signer confirmation"
   }
 }

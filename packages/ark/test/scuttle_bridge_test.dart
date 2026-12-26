@@ -41,7 +41,14 @@ void main() {
         externalLibrary: library == null ? null : ExternalLibrary.open(library),
         handler: handler,
       );
-      Future<ScuttleWallet> open(OpenMode mode) => ScuttleWallet.open(
+      const keys = [
+        '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
+        '02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5',
+      ];
+      Future<ScuttleWallet> open(
+        OpenMode mode, {
+        List<String> cosigners = keys,
+      }) => ScuttleWallet.open(
         network: ScuttleNetwork.regtest,
         mode: mode,
         datadir: dir.path,
@@ -49,7 +56,19 @@ void main() {
         esploraAddress: 'http://127.0.0.1:${server.port}',
         childMnemonic: '${'abandon ' * 11}about',
         allowUnreachableServer: true,
+        cosigners: cosigners,
+        minimumCosigners: 2,
       );
+      // Refused before anything is created, rather than opened unchecked.
+      for (final refused in [
+        ['not a key'],
+        [keys.first],
+      ]) {
+        await expectLater(
+          open(OpenMode.new_, cosigners: refused),
+          throwsA(anything),
+        );
+      }
       final wallet = await open(OpenMode.new_);
       final fingerprint = await wallet.fingerprint();
       expect(await wallet.exitInventory(), isEmpty);

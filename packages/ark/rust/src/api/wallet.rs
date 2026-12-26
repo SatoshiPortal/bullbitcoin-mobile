@@ -1,11 +1,15 @@
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
 
+use bark::ark::VtxoId;
+use bark::ark::vtxo::refresh::RefreshCosignerPolicy;
 use bark::onchain::bdk_wallet::KeychainKind;
 use bark::onchain::{OnchainWallet, OnchainWalletTrait};
 use bark::payment_request::ArkAddressType;
 use bark::persist::BarkPersister;
+use bark::round::refresh_proof::Status;
 use bark::vtxo::VtxoState;
 use bark::{Config, OpenWalletArgs, Wallet, WalletSeed};
 use bitcoin::bip32::{DerivationPath, Xpriv, Xpub};
@@ -53,6 +57,18 @@ pub struct ScuttleVtxo {
     pub amount_sats: u64,
     pub expiry_height: u32,
     pub state: ScuttleVtxoState,
+    /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
+    pub refresh_missed: bool,
+    /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
+    pub cosigners: Option<ScuttleCosignerVerdict>,
+}
+
+pub enum ScuttleCosignerVerdict {
+    /// The server has not delivered the proof yet.
+    Awaiting,
+    Met,
+    Unmet,
+    Invalid,
 }
 
 /// Local inventory and chain tip. Freshness comes from the sync stages the
@@ -153,7 +169,10 @@ impl ScuttleWallet {
         esplora_address: String,
         child_mnemonic: String,
         allow_unreachable_server: bool,
+        cosigners: Vec<String>,
+        minimum_cosigners: u16,
     ) -> Result<Self, String> {
+        let refresh_cosigners = cosigner_policy(&cosigners, minimum_cosigners)?;
         let child_mnemonic = Zeroizing::new(child_mnemonic);
         let seed_bytes = Zeroizing::new(
             bark::bip39::Mnemonic::parse_in_normalized(
@@ -242,6 +261,7 @@ impl ScuttleWallet {
         let config = Config {
             server_address,
             esplora_address: Some(esplora_address),
+            refresh_cosigners,
             ..Config::network_default(network)
         };
         let recovery_status = Arc::new(std::sync::Mutex::new(ScuttleRecoveryStatus::Unknown));
@@ -368,6 +388,17 @@ impl ScuttleWallet {
             .balance()
             .await
             .map_err(|_| "Cannot observe wallet balance")?;
+        let missed = overdue_refresh_inputs(&session.wallet).await?;
+        let ids: Vec<_> = vtxos.iter().map(|vtxo| vtxo.id()).collect();
+        let mut verdicts = if session.wallet.config().refresh_cosigners.is_some() {
+            session
+                .wallet
+                .refresh_cosigner_verdicts(&ids)
+                .await
+                .map_err(|_| "Cannot observe refresh cosigners")?
+        } else {
+            Default::default()
+        };
         let confirmed_reserve_sats = session.onchain.read().await.balance().confirmed.to_sat();
         let server = session
             .wallet
@@ -403,9 +434,27 @@ impl ScuttleWallet {
                         VtxoState::Spent => ScuttleVtxoState::Spent,
                         VtxoState::Exited => ScuttleVtxoState::Exited,
                     },
+                    refresh_missed: missed.contains(&vtxo.id()),
+                    cosigners: verdicts.remove(&vtxo.id()).and_then(|v| match v.status {
+                        Status::PolicyOff => None,
+                        Status::AwaitingProof => Some(ScuttleCosignerVerdict::Awaiting),
+                        Status::ThresholdMet => Some(ScuttleCosignerVerdict::Met),
+                        Status::ThresholdUnmet => Some(ScuttleCosignerVerdict::Unmet),
+                        Status::InvalidProof => Some(ScuttleCosignerVerdict::Invalid),
+                    }),
                 })
                 .collect(),
         })
+    }
+
+    /// Fetches and verifies the cosigner proofs of refreshed VTXOs that have none yet. Does nothing when no cosigners are configured.
+    pub async fn sync_cosigner_proofs(&self) -> Result<(), String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        wallet
+            .sync_refresh_cosigner_proofs()
+            .await
+            .map_err(|_| "Cannot sync refresh cosigner proofs".into())
     }
 
     /// Waits for an admitted operation to finish before dropping the wallet.
@@ -575,11 +624,10 @@ impl ScuttleWallet {
                         .await
                         .map_err(|_| "Cannot identify pending board")?
                         .ok_or("Cannot identify pending board")?;
-                    let has_final_funding = stored
-                        .funding_psbt
-                        .inputs
-                        .iter()
-                        .all(|i| i.final_script_sig.is_some() || i.final_script_witness.is_some());
+                    let has_final_funding =
+                        stored.funding_psbt.inputs.iter().all(|i| {
+                            i.final_script_sig.is_some() || i.final_script_witness.is_some()
+                        });
                     pending.push((
                         stored.funding_psbt.unsigned_tx.compute_txid(),
                         board.vtxo_id,
@@ -671,6 +719,67 @@ impl ScuttleWallet {
             .map(|movement| movement.0)
             .map_err(|_| "Payment outcome unknown".into())
     }
+}
+
+/// The cosigners whose signatures the wallet looks for, as compressed public keys. None when the list is empty.
+#[frb(ignore)]
+fn cosigner_policy(keys: &[String], minimum: u16) -> Result<Option<RefreshCosignerPolicy>, String> {
+    if keys.is_empty() {
+        return Ok(None);
+    }
+    let identities = keys
+        .iter()
+        .map(|key| {
+            bitcoin::secp256k1::PublicKey::from_str(key).map(|key| key.x_only_public_key().0)
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| "Invalid refresh cosigners")?;
+    RefreshCosignerPolicy::new(minimum, identities)
+        .map(Some)
+        .map_err(|_| "Invalid refresh cosigners".into())
+}
+
+/// The spendable inputs of scheduled refreshes the server is later with than the wallet allows. The library keeps such a refresh frozen and leaves its inputs out of the VTXOs to refresh, so nothing but an explicit request replaces it.
+#[frb(ignore)]
+pub(crate) async fn overdue_refresh_inputs(wallet: &Wallet) -> Result<HashSet<VtxoId>, String> {
+    let tip = wallet
+        .chain()
+        .tip()
+        .await
+        .map_err(|_| "Cannot observe chain tip")?;
+    let grace = wallet.config().vtxo_refresh_schedule_grace;
+    let overdue: HashSet<_> = wallet
+        .pending_round_states()
+        .await
+        .map_err(|_| "Cannot read pending rounds")?
+        .iter()
+        .filter(|round| {
+            round
+                .state()
+                .scheduled_height()
+                .is_some_and(|height| height + grace <= tip)
+        })
+        .flat_map(|round| {
+            round
+                .state()
+                .participation()
+                .inputs
+                .iter()
+                .map(|input| input.id())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    if overdue.is_empty() {
+        return Ok(overdue);
+    }
+    Ok(wallet
+        .spendable_vtxos()
+        .await
+        .map_err(|_| "Cannot observe VTXOs")?
+        .iter()
+        .map(|vtxo| vtxo.id())
+        .filter(|id| overdue.contains(id))
+        .collect())
 }
 
 /// The key of the first BIP86 address of the child reserve, `m/86'/coin'/0'/0/0`.

@@ -1126,6 +1126,16 @@ final class BarkArkClient implements ArkClient {
           failedKinds.add(entry.value);
         }
       }
+      // After the rounds stage, which is what records a refresh to verify. It never fails the pass: without a proof the VTXO reads as unconfirmed.
+      if (executionMode == ArkExecutionMode.foreground && _mayRun(account)) {
+        try {
+          await session.synchronizeStage('cosigners');
+        } on ArkStageDeferred {
+          // Out of budget: the next pass asks again.
+        } catch (error) {
+          if (error is Error) rethrow;
+        }
+      }
       for (final operation in store.operations) {
         if (!_mayRun(account)) break;
         if (operation.status == ArkOperationStatus.succeeded ||

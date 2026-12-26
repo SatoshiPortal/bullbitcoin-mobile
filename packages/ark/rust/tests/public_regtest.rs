@@ -39,6 +39,8 @@ async fn bridge_opens_and_derives_mailbox_address() {
             ESPLORA.into(),
             seed.to_vec(),
             false,
+            Vec::new(),
+            0,
         )
         .await
         .expect("bridge open failed");

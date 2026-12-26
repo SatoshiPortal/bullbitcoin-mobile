@@ -22,6 +22,12 @@ final class ArkVtxoDetailsData {
   final ArkVtxoWarningKind? warning;
   final bool canRenew;
 
+  /// The server did not run the refresh scheduled for this VTXO.
+  final bool refreshMissed;
+
+  /// Whether enough co-signers signed the refresh; null when there is nothing to confirm.
+  final ArkVtxoCosigners? cosigners;
+
   /// Opens the system share sheet for the VTXO id, or null when unavailable.
   final VoidCallback? onShareId;
 
@@ -45,6 +51,8 @@ final class ArkVtxoDetailsData {
     required this.createdAt,
     required this.warning,
     required this.canRenew,
+    this.refreshMissed = false,
+    this.cosigners,
     this.onShareId,
     this.onShareAnchor,
     this.onAnchorExplorer,
@@ -206,6 +214,17 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                         ),
                       },
                     ),
+                    if (data.cosigners case final cosigners?)
+                      _row(
+                        context,
+                        label: loc.arkCosigners,
+                        value: switch (cosigners) {
+                          ArkVtxoCosigners.awaiting => loc.arkCosignersAwaiting,
+                          ArkVtxoCosigners.met => loc.arkCosignersMet,
+                          ArkVtxoCosigners.unmet => loc.arkCosignersUnmet,
+                          ArkVtxoCosigners.invalid => loc.arkCosignersInvalid,
+                        },
+                      ),
                     if (data.createdAt case final created?)
                       _row(
                         context,
@@ -236,6 +255,16 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                     ),
                   ],
                 ),
+                for (final warning in [
+                  if (data.refreshMissed && !data.renewing)
+                    loc.arkRefreshMissed,
+                  if (data.cosigners != null &&
+                      data.cosigners != ArkVtxoCosigners.met)
+                    loc.arkCosignersNote,
+                ]) ...[
+                  const Gap(BullSpacing.md),
+                  BullNotice(body: warning, tone: BullNoticeTone.warning),
+                ],
                 if (note != null) ...[
                   const Gap(BullSpacing.md),
                   if (noteWarning)
@@ -274,5 +303,7 @@ class ArkVtxoDetailsPage extends StatelessWidget {
     );
   }
 }
+
+enum ArkVtxoCosigners { awaiting, met, unmet, invalid }
 
 enum ArkVtxoDetailTone { active, expiring, expired, locked, other }

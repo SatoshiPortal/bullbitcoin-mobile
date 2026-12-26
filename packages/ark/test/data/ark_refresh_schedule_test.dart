@@ -81,6 +81,19 @@ void main() {
     expect(pass.snapshot.stale, isFalse);
   });
 
+  test('co-signer proofs are fetched after the rounds and never fail the '
+      'pass', () async {
+    final stages = <String>[];
+    native.afterStage = stages.add;
+    requireOk(await client.synchronize(account, renew: false));
+    expect(stages.indexOf('cosigners'), greaterThan(stages.indexOf('rounds')));
+    native.failingStage = 'cosigners';
+    final pass = requireOk(await client.synchronize(account, renew: false));
+    expect(pass.failedStages, isEmpty);
+    expect(pass.failedStageKinds, isEmpty);
+    expect(pass.snapshot.stale, isFalse);
+  });
+
   test('a failed schedule update does not fail the pass', () async {
     native.failingStage = 'refresh-schedule';
     final pass = requireOk(await client.synchronize(account, renew: true));

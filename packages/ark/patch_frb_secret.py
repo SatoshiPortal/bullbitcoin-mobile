@@ -7,11 +7,15 @@ source = path.read_text()
 before = """          esploraAddress,
           childMnemonic,
           allowUnreachableServer,
+          cosigners,
+          minimumCosigners,
         ],
         apiImpl: this,"""
 after = """          esploraAddress,
           null,
           allowUnreachableServer,
+          cosigners,
+          minimumCosigners,
         ],
         apiImpl: this,"""
 if source.count(before) + source.count(after) != 1:

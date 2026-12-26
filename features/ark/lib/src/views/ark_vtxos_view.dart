@@ -229,6 +229,14 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         createdAt: created,
         warning: _warning(snapshot),
         canRenew: canRenew,
+        refreshMissed: vtxo.refreshMissed,
+        cosigners: switch (vtxo.cosigners) {
+          ArkCosignerVerdict.awaiting => ArkVtxoCosigners.awaiting,
+          ArkCosignerVerdict.met => ArkVtxoCosigners.met,
+          ArkCosignerVerdict.unmet => ArkVtxoCosigners.unmet,
+          ArkCosignerVerdict.invalid => ArkVtxoCosigners.invalid,
+          null => null,
+        },
         onShareId: AddressIdentifierSheet.shareAction(
           context,
           address: vtxo.id,

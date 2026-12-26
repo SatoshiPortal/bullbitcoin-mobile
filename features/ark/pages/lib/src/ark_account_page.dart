@@ -62,7 +62,12 @@ class ArkFiatEquivalent extends StatelessWidget {
 enum ArkAccountQualifier { loading, stale }
 
 /// What needs the user's attention before anything else.
-enum ArkAccountAttention { renewalDue, offFunded }
+enum ArkAccountAttention {
+  refreshMissed,
+  renewalDue,
+  cosignersUnconfirmed,
+  offFunded,
+}
 
 final class ArkAccountData {
   final bool enabled;
@@ -177,6 +182,10 @@ class ArkAccountPage extends StatelessWidget {
                           if (data.qualifier != null) const Gap(12),
                           BullNotice(
                             body: switch (attention) {
+                              ArkAccountAttention.refreshMissed =>
+                                loc.arkRefreshMissed,
+                              ArkAccountAttention.cosignersUnconfirmed =>
+                                loc.arkCosignersUnconfirmed,
                               ArkAccountAttention.renewalDue =>
                                 loc.arkRenewalWarning,
                               ArkAccountAttention.offFunded => loc.arkOffFunded,

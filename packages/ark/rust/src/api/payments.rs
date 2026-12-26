@@ -13,7 +13,7 @@ use bark::{FeeEstimate, Wallet};
 use bitcoin::Amount;
 use flutter_rust_bridge::frb;
 
-use super::wallet::ScuttleWallet;
+use super::wallet::{ScuttleWallet, overdue_refresh_inputs};
 
 /// Amounts are in sats. For sends, `gross_sats` is what leaves the wallet and `net_sats` what
 /// the recipient gets; for receives and refreshes, `net_sats` is what the wallet ends up with.
@@ -375,11 +375,16 @@ impl ScuttleWallet {
     pub async fn vtxos_to_refresh(&self) -> Result<Vec<String>, String> {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
-        wallet
-            .get_vtxos_to_refresh()
-            .await
-            .map(|vtxos| vtxos.iter().map(|v| v.vtxo_id().to_string()).collect())
-            .map_err(|_| "Cannot read VTXOs to refresh".into())
+        let mut ids = overdue_refresh_inputs(wallet).await?;
+        ids.extend(
+            wallet
+                .get_vtxos_to_refresh()
+                .await
+                .map_err(|_| "Cannot read VTXOs to refresh")?
+                .iter()
+                .map(|v| v.vtxo_id()),
+        );
+        Ok(ids.iter().map(|id| id.to_string()).collect())
     }
 
     /// Joins the next round in delegated mode and returns the stored round id, or `None` when

@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'payments.dart';
 import 'payouts.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `validate_unsigned_board`
+// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `validate_unsigned_board`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
@@ -148,6 +148,8 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required String esploraAddress,
     required String childMnemonic,
     required bool allowUnreachableServer,
+    required List<String> cosigners,
+    required int minimumCosigners,
   }) => ScuttleCore.instance.api.crateApiWalletScuttleWalletOpen(
     network: network,
     mode: mode,
@@ -156,6 +158,8 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     esploraAddress: esploraAddress,
     childMnemonic: childMnemonic,
     allowUnreachableServer: allowUnreachableServer,
+    cosigners: cosigners,
+    minimumCosigners: minimumCosigners,
   );
 
   /// Parses a payment request and keeps only Ark, BOLT11 and bitcoin options. The native
@@ -270,6 +274,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   /// Starts only the selected currently spendable VTXOs; an error after admission is unknown.
   Future<void> startExit({required List<String> vtxoIds});
+
+  /// Fetches and verifies the cosigner proofs of refreshed VTXOs that have none yet. Does nothing when no cosigners are configured.
+  Future<void> syncCosignerProofs();
 
   /// Records the expiry payouts the server decided for this wallet's expired VTXOs and for the ones whose payout was still confirming. Does nothing when the server pays no expiry payouts.
   Future<void> syncExpiryPayouts();
@@ -414,6 +421,14 @@ class ScuttleBoardTerms {
           netSats == other.netSats;
 }
 
+enum ScuttleCosignerVerdict {
+  /// The server has not delivered the proof yet.
+  awaiting,
+  met,
+  unmet,
+  invalid,
+}
+
 enum ScuttleNetwork { bitcoin, testnet, signet, regtest }
 
 /// Local inventory and chain tip. Freshness comes from the sync stages the
@@ -513,11 +528,19 @@ class ScuttleVtxo {
   final int expiryHeight;
   final ScuttleVtxoState state;
 
+  /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
+  final bool refreshMissed;
+
+  /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
+  final ScuttleCosignerVerdict? cosigners;
+
   const ScuttleVtxo({
     required this.id,
     required this.amountSats,
     required this.expiryHeight,
     required this.state,
+    required this.refreshMissed,
+    this.cosigners,
   });
 
   @override
@@ -525,7 +548,9 @@ class ScuttleVtxo {
       id.hashCode ^
       amountSats.hashCode ^
       expiryHeight.hashCode ^
-      state.hashCode;
+      state.hashCode ^
+      refreshMissed.hashCode ^
+      cosigners.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -535,7 +560,9 @@ class ScuttleVtxo {
           id == other.id &&
           amountSats == other.amountSats &&
           expiryHeight == other.expiryHeight &&
-          state == other.state;
+          state == other.state &&
+          refreshMissed == other.refreshMissed &&
+          cosigners == other.cosigners;
 }
 
 enum ScuttleVtxoState { spendable, locked, spent, exited }

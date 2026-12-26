@@ -15,7 +15,14 @@ import 'scuttle_mapping.dart';
 final class ScuttleNativeOpener implements ArkNativeOpener {
   static Future<void>? _initialization;
 
-  const ScuttleNativeOpener();
+  /// Public keys of the co-signers whose signatures are looked for on refreshed VTXOs, and how many must have signed. Part of the build: taken from the Ark server they would prove nothing. Empty turns the check off.
+  final List<String> cosigners;
+  final int minimumCosigners;
+
+  const ScuttleNativeOpener({
+    this.cosigners = const [],
+    this.minimumCosigners = 0,
+  });
 
   @override
   bool datadirExists(String datadir) =>
@@ -58,6 +65,8 @@ final class ScuttleNativeOpener implements ArkNativeOpener {
         esploraAddress: chainSource.toString(),
         childMnemonic: mnemonic,
         allowUnreachableServer: false,
+        cosigners: cosigners,
+        minimumCosigners: minimumCosigners,
       );
     });
     try {
@@ -142,6 +151,8 @@ final class _ScuttleSession
         await _stages.run(name, _wallet.syncPendingBoards);
       case 'exits-observe':
         await _stages.run(name, _wallet.refreshExitInventory);
+      case 'cosigners':
+        await _stages.run(name, _wallet.syncCosignerProofs);
       case 'refresh-schedule':
         // Not Scuttle's general sync: this submits scheduled refreshes to the Ark server and broadcasts nothing.
         await _stages.run(name, _wallet.flushRefreshSchedule);
@@ -202,6 +213,16 @@ final class _ScuttleSession
           },
           anchor: vtxo.id,
           pendingRound: pendingIds.contains(vtxo.id),
+          refreshMissed: vtxo.refreshMissed,
+          cosigners: switch (vtxo.cosigners) {
+            scuttle.ScuttleCosignerVerdict.awaiting =>
+              ArkCosignerVerdict.awaiting,
+            scuttle.ScuttleCosignerVerdict.met => ArkCosignerVerdict.met,
+            scuttle.ScuttleCosignerVerdict.unmet => ArkCosignerVerdict.unmet,
+            scuttle.ScuttleCosignerVerdict.invalid =>
+              ArkCosignerVerdict.invalid,
+            null => null,
+          },
         ),
     ];
     final liveExits = exitDetails.where(

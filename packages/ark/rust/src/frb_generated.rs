@@ -29,7 +29,7 @@
 
 use crate::api::wallet::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1231073171;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -888683418;
 
 // Section: executor
 
@@ -1363,6 +1363,8 @@ fn wire__crate__api__wallet__ScuttleWallet_open_impl(
     esplora_address: impl CstDecode<String>,
     child_mnemonic: impl CstDecode<String>,
     allow_unreachable_server: impl CstDecode<bool>,
+    cosigners: impl CstDecode<Vec<String>>,
+    minimum_cosigners: impl CstDecode<u16>,
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
@@ -1378,6 +1380,8 @@ fn wire__crate__api__wallet__ScuttleWallet_open_impl(
             let api_esplora_address = esplora_address.cst_decode();
             let api_child_mnemonic = child_mnemonic.cst_decode();
             let api_allow_unreachable_server = allow_unreachable_server.cst_decode();
+            let api_cosigners = cosigners.cst_decode();
+            let api_minimum_cosigners = minimum_cosigners.cst_decode();
             move |context| async move {
                 transform_result_dco::<_, _, String>(
                     (move || async move {
@@ -1389,6 +1393,8 @@ fn wire__crate__api__wallet__ScuttleWallet_open_impl(
                             api_esplora_address,
                             api_child_mnemonic,
                             api_allow_unreachable_server,
+                            api_cosigners,
+                            api_minimum_cosigners,
                         )
                         .await?;
                         std::result::Result::Ok(output_ok)
@@ -2552,6 +2558,52 @@ fn wire__crate__api__wallet__ScuttleWallet_start_exit_impl(
         },
     )
 }
+fn wire__crate__api__wallet__ScuttleWallet_sync_cosigner_proofs_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_sync_cosigner_proofs",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::wallet::ScuttleWallet::sync_cosigner_proofs(
+                            &*api_that_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<
@@ -2821,6 +2873,18 @@ impl CstDecode<crate::api::wallet::OpenMode> for i32 {
         }
     }
 }
+impl CstDecode<crate::api::wallet::ScuttleCosignerVerdict> for i32 {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> crate::api::wallet::ScuttleCosignerVerdict {
+        match self {
+            0 => crate::api::wallet::ScuttleCosignerVerdict::Awaiting,
+            1 => crate::api::wallet::ScuttleCosignerVerdict::Met,
+            2 => crate::api::wallet::ScuttleCosignerVerdict::Unmet,
+            3 => crate::api::wallet::ScuttleCosignerVerdict::Invalid,
+            _ => unreachable!("Invalid variant for ScuttleCosignerVerdict: {}", self),
+        }
+    }
+}
 impl CstDecode<crate::api::exit::ScuttleExitState> for i32 {
     // Codec=Cst (C-struct based), see doc to use other codecs
     fn cst_decode(self) -> crate::api::exit::ScuttleExitState {
@@ -2933,6 +2997,12 @@ impl CstDecode<crate::api::wallet::ScuttleVtxoState> for i32 {
             3 => crate::api::wallet::ScuttleVtxoState::Exited,
             _ => unreachable!("Invalid variant for ScuttleVtxoState: {}", self),
         }
+    }
+}
+impl CstDecode<u16> for u16 {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> u16 {
+        self
     }
 }
 impl CstDecode<u32> for u32 {
@@ -3229,6 +3299,19 @@ impl SseDecode for Option<crate::api::wallet::ScuttleBoardAnchor> {
     }
 }
 
+impl SseDecode for Option<crate::api::wallet::ScuttleCosignerVerdict> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::wallet::ScuttleCosignerVerdict>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::payouts::ScuttleExpiryPayoutSweep> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3375,6 +3458,20 @@ impl SseDecode for crate::api::payments::ScuttleClaimReport {
         return crate::api::payments::ScuttleClaimReport {
             settled: var_settled,
             pending: var_pending,
+        };
+    }
+}
+
+impl SseDecode for crate::api::wallet::ScuttleCosignerVerdict {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::wallet::ScuttleCosignerVerdict::Awaiting,
+            1 => crate::api::wallet::ScuttleCosignerVerdict::Met,
+            2 => crate::api::wallet::ScuttleCosignerVerdict::Unmet,
+            3 => crate::api::wallet::ScuttleCosignerVerdict::Invalid,
+            _ => unreachable!("Invalid variant for ScuttleCosignerVerdict: {}", inner),
         };
     }
 }
@@ -3894,11 +3991,16 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
         let mut var_amountSats = <u64>::sse_decode(deserializer);
         let mut var_expiryHeight = <u32>::sse_decode(deserializer);
         let mut var_state = <crate::api::wallet::ScuttleVtxoState>::sse_decode(deserializer);
+        let mut var_refreshMissed = <bool>::sse_decode(deserializer);
+        let mut var_cosigners =
+            <Option<crate::api::wallet::ScuttleCosignerVerdict>>::sse_decode(deserializer);
         return crate::api::wallet::ScuttleVtxo {
             id: var_id,
             amount_sats: var_amountSats,
             expiry_height: var_expiryHeight,
             state: var_state,
+            refresh_missed: var_refreshMissed,
+            cosigners: var_cosigners,
         };
     }
 }
@@ -3914,6 +4016,13 @@ impl SseDecode for crate::api::wallet::ScuttleVtxoState {
             3 => crate::api::wallet::ScuttleVtxoState::Exited,
             _ => unreachable!("Invalid variant for ScuttleVtxoState: {}", inner),
         };
+    }
+}
+
+impl SseDecode for u16 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u16::<NativeEndian>().unwrap()
     }
 }
 
@@ -4120,6 +4229,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::payments::ScuttleClaimReport>
     for crate::api::payments::ScuttleClaimReport
 {
     fn into_into_dart(self) -> crate::api::payments::ScuttleClaimReport {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleCosignerVerdict {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Awaiting => 0.into_dart(),
+            Self::Met => 1.into_dart(),
+            Self::Unmet => 2.into_dart(),
+            Self::Invalid => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wallet::ScuttleCosignerVerdict
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::ScuttleCosignerVerdict>
+    for crate::api::wallet::ScuttleCosignerVerdict
+{
+    fn into_into_dart(self) -> crate::api::wallet::ScuttleCosignerVerdict {
         self
     }
 }
@@ -4853,6 +4985,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleVtxo {
             self.amount_sats.into_into_dart().into_dart(),
             self.expiry_height.into_into_dart().into_dart(),
             self.state.into_into_dart().into_dart(),
+            self.refresh_missed.into_into_dart().into_dart(),
+            self.cosigners.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5114,6 +5248,16 @@ impl SseEncode for Option<crate::api::wallet::ScuttleBoardAnchor> {
     }
 }
 
+impl SseEncode for Option<crate::api::wallet::ScuttleCosignerVerdict> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::wallet::ScuttleCosignerVerdict>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::payouts::ScuttleExpiryPayoutSweep> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5219,6 +5363,24 @@ impl SseEncode for crate::api::payments::ScuttleClaimReport {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.settled, serializer);
         <u32>::sse_encode(self.pending, serializer);
+    }
+}
+
+impl SseEncode for crate::api::wallet::ScuttleCosignerVerdict {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::wallet::ScuttleCosignerVerdict::Awaiting => 0,
+                crate::api::wallet::ScuttleCosignerVerdict::Met => 1,
+                crate::api::wallet::ScuttleCosignerVerdict::Unmet => 2,
+                crate::api::wallet::ScuttleCosignerVerdict::Invalid => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -5615,6 +5777,11 @@ impl SseEncode for crate::api::wallet::ScuttleVtxo {
         <u64>::sse_encode(self.amount_sats, serializer);
         <u32>::sse_encode(self.expiry_height, serializer);
         <crate::api::wallet::ScuttleVtxoState>::sse_encode(self.state, serializer);
+        <bool>::sse_encode(self.refresh_missed, serializer);
+        <Option<crate::api::wallet::ScuttleCosignerVerdict>>::sse_encode(
+            self.cosigners,
+            serializer,
+        );
     }
 }
 
@@ -5633,6 +5800,13 @@ impl SseEncode for crate::api::wallet::ScuttleVtxoState {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for u16 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u16::<NativeEndian>(self).unwrap();
     }
 }
 
@@ -5684,7 +5858,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -5736,6 +5910,13 @@ mod io {
         fn cst_decode(self) -> crate::api::wallet::ScuttleBoardAnchor {
             let wrap = unsafe { flutter_rust_bridge::for_generated::box_from_leak_ptr(self) };
             CstDecode::<crate::api::wallet::ScuttleBoardAnchor>::cst_decode(*wrap).into()
+        }
+    }
+    impl CstDecode<crate::api::wallet::ScuttleCosignerVerdict> for *mut i32 {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::ScuttleCosignerVerdict {
+            let wrap = unsafe { flutter_rust_bridge::for_generated::box_from_leak_ptr(self) };
+            CstDecode::<crate::api::wallet::ScuttleCosignerVerdict>::cst_decode(*wrap).into()
         }
     }
     impl CstDecode<crate::api::exit::ScuttleExitProgressReview>
@@ -6266,6 +6447,8 @@ mod io {
                 amount_sats: self.amount_sats.cst_decode(),
                 expiry_height: self.expiry_height.cst_decode(),
                 state: self.state.cst_decode(),
+                refresh_missed: self.refresh_missed.cst_decode(),
+                cosigners: self.cosigners.cst_decode(),
             }
         }
     }
@@ -6700,6 +6883,8 @@ mod io {
                 amount_sats: Default::default(),
                 expiry_height: Default::default(),
                 state: Default::default(),
+                refresh_missed: Default::default(),
+                cosigners: core::ptr::null_mut(),
             }
         }
     }
@@ -7029,6 +7214,8 @@ mod io {
         esplora_address: *mut wire_cst_list_prim_u_8_strict,
         child_mnemonic: *mut wire_cst_list_prim_u_8_strict,
         allow_unreachable_server: bool,
+        cosigners: *mut wire_cst_list_String,
+        minimum_cosigners: u16,
     ) {
         wire__crate__api__wallet__ScuttleWallet_open_impl(
             port_,
@@ -7039,6 +7226,8 @@ mod io {
             esplora_address,
             child_mnemonic,
             allow_unreachable_server,
+            cosigners,
+            minimum_cosigners,
         )
     }
 
@@ -7302,6 +7491,14 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sync_cosigner_proofs(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_sync_cosigner_proofs_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sync_expiry_payouts(
         port_: i64,
         that: usize,
@@ -7374,40 +7571,47 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_board_anchor(
-    ) -> *mut wire_cst_scuttle_board_anchor {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_board_anchor()
+    -> *mut wire_cst_scuttle_board_anchor {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_board_anchor::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_exit_progress_review(
-    ) -> *mut wire_cst_scuttle_exit_progress_review {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_cosigner_verdict(
+        value: i32,
+    ) -> *mut i32 {
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(value)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_exit_progress_review()
+    -> *mut wire_cst_scuttle_exit_progress_review {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_exit_progress_review::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_expiry_payout_sweep(
-    ) -> *mut wire_cst_scuttle_expiry_payout_sweep {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_expiry_payout_sweep()
+    -> *mut wire_cst_scuttle_expiry_payout_sweep {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_expiry_payout_sweep::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_reserve_coin(
-    ) -> *mut wire_cst_scuttle_reserve_coin {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_reserve_coin()
+    -> *mut wire_cst_scuttle_reserve_coin {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_reserve_coin::new_with_null_ptr(),
         )
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_server_info(
-    ) -> *mut wire_cst_scuttle_server_info {
+    pub extern "C" fn frbgen_ark_cst_new_box_autoadd_scuttle_server_info()
+    -> *mut wire_cst_scuttle_server_info {
         flutter_rust_bridge::for_generated::new_leak_box_ptr(
             wire_cst_scuttle_server_info::new_with_null_ptr(),
         )
@@ -7930,6 +8134,8 @@ mod io {
         amount_sats: u64,
         expiry_height: u32,
         state: i32,
+        refresh_missed: bool,
+        cosigners: *mut i32,
     }
 }
 #[cfg(not(target_family = "wasm"))]

@@ -80,6 +80,8 @@ async fn open(mode: OpenMode, path: &str, chain: SocketAddr) -> Result<ScuttleWa
         format!("http://{chain}"),
         WORDS.into(),
         true,
+        Vec::new(),
+        0,
     )
     .await
 }

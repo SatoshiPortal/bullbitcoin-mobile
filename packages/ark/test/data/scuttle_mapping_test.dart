@@ -38,6 +38,7 @@ ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
   amountSats: BigInt.from(1000),
   expiryHeight: 500,
   state: state,
+  refreshMissed: false,
 );
 
 ArkVtxo _arkVtxo(String id) => ArkVtxo(

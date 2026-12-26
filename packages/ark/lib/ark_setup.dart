@@ -13,6 +13,13 @@ import 'src/data/bark_ark_client.dart';
 import 'src/data/ark_chain_preflight.dart';
 import 'src/data/scuttle_native_opener.dart';
 
+/// The co-signers the app looks for on refreshed VTXOs: compressed public keys separated by commas, and how many must have signed.
+const _cosigners = String.fromEnvironment('BULL_ARK_REGTEST_COSIGNERS');
+const _minimumCosigners = int.fromEnvironment(
+  'BULL_ARK_REGTEST_MINIMUM_COSIGNERS',
+  defaultValue: 1,
+);
+
 ArkClient createArkClient({
   required String storagePath,
   required ArkChildProviderPort childProvider,
@@ -31,6 +38,9 @@ ArkClient createArkClient({
   exitObserver: exitObserver,
   executionMode: executionMode,
   stageBudget: stageBudget,
-  opener: const ScuttleNativeOpener(),
+  opener: ScuttleNativeOpener(
+    cosigners: _cosigners.isEmpty ? const [] : _cosigners.split(','),
+    minimumCosigners: _minimumCosigners,
+  ),
   preflight: const HttpArkChainPreflight(),
 );

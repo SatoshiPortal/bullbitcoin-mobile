@@ -16,6 +16,14 @@ Before each foreground renewal, `RunArkAutoswapUsecase` sends a large Ark balanc
 
 Autoswap comes first so that nothing is renewed, at a cost, just before it leaves Ark; renewal leaves out the VTXOs of a pending payment. Whatever stops a transfer, a fee above the limit included, leaves the VTXOs to the renewal that follows. There is one transfer at a time: its operation is stored before it is submitted, and an unclear outcome is never followed by a second attempt. The receiving address is labelled before anything is sent to it and kept until it is used. The headless worker never sends.
 
+## Checking the server
+
+The server runs the scheduled renewals while the app is closed, so the app checks two things afterwards.
+
+**That it ran them.** The wallet library keeps a scheduled renewal in place once its height has come and leaves its VTXOs out of what it renews by itself, so a renewal the server missed would run to expiry. Once the server is later than the wallet's grace, the next foreground or background pass asks for those VTXOs explicitly, which replaces the missed renewal. Until that is accepted the Ark screen and the VTXO details warn.
+
+**That the co-signers signed.** Each renewed VTXO comes with a proof of which co-signers signed it. A foreground pass fetches the proof and the library verifies it against the public keys built into the app. This happens after the renewal, so it warns and refuses nothing: the server is what waits for the co-signers. A proof that was never delivered warns like one that is wrong. Boarded and received VTXOs have no renewal to verify. The check is off when the build names no keys.
+
 ## Dependencies
 
 - `sync` supplies funding, wallet display data and the native runtime used by Ark journeys.

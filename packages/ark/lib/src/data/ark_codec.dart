@@ -53,6 +53,8 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'state': v.state.name,
   'anchor': v.anchor,
   'round': v.pendingRound,
+  'missed': v.refreshMissed,
+  'cosigners': v.cosigners?.name,
 };
 ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
   () => ArkVtxo(
@@ -62,6 +64,11 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
     state: ArkVtxoState.values.byName(m['state'] as String),
     anchor: m['anchor'] as String?,
     pendingRound: m['round'] as bool,
+    refreshMissed: m['missed'] as bool? ?? false,
+    cosigners: switch (m['cosigners']) {
+      final String name => ArkCosignerVerdict.values.byName(name),
+      _ => null,
+    },
   ),
 );
 Map<String, Object?> movementToJson(ArkMovement v) => {

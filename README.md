@@ -122,6 +122,6 @@ Service URLs must include a host and must not contain credentials, whitespace, a
 
 Payjoin on Regtest requires a local host for its logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`. Pass `BULL_PAYJOIN_CERT_DER_BASE64` and `BULL_PAYJOIN_CERT_SHA256` as build defines for the approved fixture certificate. Missing or mismatched trust disables Regtest Payjoin without weakening TLS.
 
-Ark is configured independently with `BULL_ARK_REGTEST_URL` and `BULL_ARK_REGTEST_ESPLORA_URL`. Both must be set; one alone silently leaves Ark unavailable. `BULL_ARK_REGTEST_INITIALIZE_NEW` defaults to `false`; opt in only to initialize a fresh, controlled Ark profile.
+Ark is configured independently with `BULL_ARK_REGTEST_URL` and `BULL_ARK_REGTEST_ESPLORA_URL`. Both must be set; one alone silently leaves Ark unavailable. `BULL_ARK_REGTEST_INITIALIZE_NEW` defaults to `false`; opt in only to initialize a fresh, controlled Ark profile. `BULL_ARK_REGTEST_COSIGNERS` holds the public keys of the refresh co-signers the app verifies, separated by commas, and `BULL_ARK_REGTEST_MINIMUM_COSIGNERS` how many must have signed (1 by default). Without keys nothing is verified.
 
 A saved Regtest installation fails to start without a valid profile. To recover it, rebuild with `BULL_REGTEST_HOST` or all seven explicit service URLs. It does not fall back to mainnet, testnet, or loopback. Liquid regtest receive QR codes and links contain the bare address: the displayed requested amount and note are not encoded until an interoperable regtest URI/asset contract is supported.
