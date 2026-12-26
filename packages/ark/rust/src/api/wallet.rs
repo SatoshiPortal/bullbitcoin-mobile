@@ -22,6 +22,9 @@ use zeroize::Zeroizing;
 
 use super::exit::ScuttleExitProgressReview;
 
+/// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
+const BOARD_LIFETIME_BLOCKS: u16 = 4320;
+
 pub enum ScuttleNetwork {
     Bitcoin,
     Testnet,
@@ -264,6 +267,7 @@ impl ScuttleWallet {
             server_address,
             esplora_address: Some(esplora_address),
             refresh_cosigners,
+            board_lifetime: BOARD_LIFETIME_BLOCKS.into(),
             ..Config::network_default(network)
         };
         let recovery_status = Arc::new(std::sync::Mutex::new(ScuttleRecoveryStatus::Unknown));
