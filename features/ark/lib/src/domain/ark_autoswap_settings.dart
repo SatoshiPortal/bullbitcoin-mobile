@@ -25,7 +25,7 @@ final class ArkAutoswapSettings {
   final String? recipientWalletId;
 
   const ArkAutoswapSettings({
-    required this.enabled,
+    this.enabled = true,
     this.triggerSats = 500000,
     this.targetSats = 250000,
     this.maxFeePercent = 3,

@@ -9,7 +9,7 @@ import '../domain/ark_autoswap_settings.dart';
 import '../domain/ark_failure.dart';
 import '../domain/repositories/ark_autoswap_repository.dart';
 
-/// Kept per Ark account. A record that cannot be read is a failure, never a default: no money moves on settings the user did not choose.
+/// Kept per Ark account. A record that cannot be read is a failure, never the default: the user may have turned the transfers off.
 final class SharedPreferencesArkAutoswapRepository
     implements ArkAutoswapRepository {
   final SharedPreferencesAsync _preferences;
@@ -52,18 +52,24 @@ final class SharedPreferencesArkAutoswapRepository
   }
 
   @override
-  Future<Result<ArkAutoswapSettings?, ArkFailure>> settings(
+  Future<Result<ArkAutoswapSettings, ArkFailure>> settings(
     ArkAccountId account,
-  ) => _read(
-    _key('settings', account),
-    (json) => ArkAutoswapSettings(
-      enabled: json['enabled'] as bool,
-      triggerSats: json['trigger'] as int,
-      targetSats: json['target'] as int,
-      maxFeePercent: (json['maxFee'] as num).toDouble(),
-      recipientWalletId: json['wallet'] as String?,
-    ),
-  );
+  ) async {
+    final stored = await _read(
+      _key('settings', account),
+      (json) => ArkAutoswapSettings(
+        enabled: json['enabled'] as bool,
+        triggerSats: json['trigger'] as int,
+        targetSats: json['target'] as int,
+        maxFeePercent: (json['maxFee'] as num).toDouble(),
+        recipientWalletId: json['wallet'] as String?,
+      ),
+    );
+    return switch (stored) {
+      Ok(:final value) => Ok(value ?? const ArkAutoswapSettings()),
+      Err(:final failure) => Err(failure),
+    };
+  }
 
   @override
   Future<Result<void, ArkFailure>> saveSettings(

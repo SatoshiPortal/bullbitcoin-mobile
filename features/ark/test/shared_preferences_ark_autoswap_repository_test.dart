@@ -18,7 +18,12 @@ void main() {
   });
 
   test('settings and transfer survive a restart', () async {
-    expect((await repository.settings(account()) as Ok).value, isNull);
+    // On for everyone until changed.
+    final initial = await repository.settings(account());
+    expect(
+      (initial as Ok<ArkAutoswapSettings, ArkFailure>).value.active,
+      isTrue,
+    );
     await repository.saveSettings(
       account(),
       const ArkAutoswapSettings(
@@ -40,14 +45,14 @@ void main() {
     final again = SharedPreferencesArkAutoswapRepository();
     final settings = (await again.settings(
       account(),
-    ) as Ok<ArkAutoswapSettings?, ArkFailure>).value;
+    ) as Ok<ArkAutoswapSettings, ArkFailure>).value;
     expect(
       (
-        settings?.enabled,
-        settings?.triggerSats,
-        settings?.targetSats,
-        settings?.maxFeePercent,
-        settings?.recipientWalletId,
+        settings.enabled,
+        settings.triggerSats,
+        settings.targetSats,
+        settings.maxFeePercent,
+        settings.recipientWalletId,
       ),
       (true, 800000, 300000, 1.5, 'savings'),
     );

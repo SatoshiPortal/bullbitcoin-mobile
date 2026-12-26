@@ -35,7 +35,7 @@ final class RunArkAutoswapUsecase {
     switch (await _autoswap.settings(account)) {
       case Err(:final failure):
         return Err(failure);
-      case Ok(value: final value?) when value.active:
+      case Ok(:final value) when value.active:
         settings = value;
       case Ok():
         return const Ok(null);
@@ -150,8 +150,7 @@ final class RunArkAutoswapUsecase {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        if (value == null ||
-            !value.active ||
+        if (!value.active ||
             value.triggerSats != settings.triggerSats ||
             value.targetSats != settings.targetSats ||
             value.maxFeePercent != settings.maxFeePercent ||

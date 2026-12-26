@@ -27,7 +27,7 @@ class _ArkAutoswapViewState extends State<ArkAutoswapView> {
     builder: (context, _) {
       final state = widget.cubit.state;
       final loc = arkLocalizationsOf(context);
-      final saved = state.settings ?? const ArkAutoswapSettings(enabled: false);
+      final saved = state.settings ?? const ArkAutoswapSettings();
       final trigger = _trigger ?? '${saved.triggerSats}';
       final target = _target ?? '${saved.targetSats}';
       final maxFee = _maxFee ?? _percent(saved.maxFeePercent);

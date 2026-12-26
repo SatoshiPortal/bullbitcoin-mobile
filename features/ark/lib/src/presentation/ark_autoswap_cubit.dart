@@ -10,7 +10,7 @@ final class ArkAutoswapState {
   final bool loaded;
   final bool saving;
 
-  /// Null until the user has made a choice.
+  /// Null until loaded.
   final ArkAutoswapSettings? settings;
   final List<ArkAutoswapWallet> wallets;
   final ArkFailure? failure;
@@ -45,19 +45,10 @@ final class ArkAutoswapCubit extends Cubit<ArkAutoswapState> {
     }
   }
 
-  /// The user agreed to the notice that states the default amounts. An earlier choice is kept.
-  Future<void> acceptDefaults() async {
-    if (!state.loaded) await load();
-    if (!isClosed && state.loaded && state.settings == null) {
-      await save(const ArkAutoswapSettings(enabled: true));
-    }
+  Future<bool> setEnabled(bool enabled) async {
+    final settings = state.settings;
+    return settings != null && await save(settings.withEnabled(enabled));
   }
-
-  Future<bool> setEnabled(bool enabled) => save(
-    (state.settings ?? const ArkAutoswapSettings(enabled: false)).withEnabled(
-      enabled,
-    ),
-  );
 
   Future<bool> save(ArkAutoswapSettings settings) async {
     if (isClosed || !state.loaded || state.saving) return false;

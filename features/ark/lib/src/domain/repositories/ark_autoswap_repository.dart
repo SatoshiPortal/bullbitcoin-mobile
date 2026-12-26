@@ -6,9 +6,9 @@ import '../ark_autoswap_settings.dart';
 import '../ark_failure.dart';
 
 abstract interface class ArkAutoswapRepository {
-  /// Null until the user has made a choice: nothing moves before that.
+  /// On, with the default amounts, until the user changes them.
   @useResult
-  Future<Result<ArkAutoswapSettings?, ArkFailure>> settings(
+  Future<Result<ArkAutoswapSettings, ArkFailure>> settings(
     ArkAccountId account,
   );
   @useResult

@@ -119,15 +119,13 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
   /// The consent is bound to the exact providers shown in the dialog: if the
   /// configuration changes while the dialog is open, nothing is enabled.
   Future<void> _turnOn(ArkSettingsCubit owner, ArkAccountConfig shown) async {
-    // Shown, and accepted with the sheet, only while no choice was made yet.
-    final offered = switch (widget.autoswap) {
-      final cubit? when cubit.state.loaded && cubit.state.settings == null =>
-        cubit,
-      _ => null,
-    };
+    final transfers = widget.autoswap?.state.settings;
     final accepted = await BullBottomSheet.show<bool>(
       context: context,
-      child: _ConsentSheet(config: shown, autoswap: offered != null),
+      child: _ConsentSheet(
+        config: shown,
+        autoswap: transfers != null && transfers.active ? transfers : null,
+      ),
     );
     if (accepted != true || !mounted || owner.isClosed) return;
     if (!identical(owner, widget.cubit)) return;
@@ -137,7 +135,6 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     if (current.settings?.enabled == true) return;
     if (_configuration(config) != _configuration(shown)) return;
     await owner.enable(privacyDisclosureAccepted: true);
-    if (owner.state.settings?.enabled == true) await offered?.acceptDefaults();
   }
 
   ArkSettingsAutoswapData? _autoswap(
@@ -145,9 +142,8 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     VoidCallback? onEdit,
   ) {
     final cubit = widget.autoswap;
-    if (cubit == null || !cubit.state.loaded) return null;
-    final settings =
-        cubit.state.settings ?? const ArkAutoswapSettings(enabled: false);
+    final settings = cubit?.state.settings;
+    if (cubit == null || settings == null) return null;
     final amounts = _amounts(settings, arkLocalizationsOf(context).localeName);
     return ArkSettingsAutoswapData(
       enabled: settings.enabled,
@@ -303,8 +299,8 @@ class _NextRoundCardState extends State<_NextRoundCard> {
 class _ConsentSheet extends StatelessWidget {
   final ArkAccountConfig config;
 
-  /// Whether accepting also turns on automatic transfers to Bitcoin.
-  final bool autoswap;
+  /// The automatic transfers to Bitcoin that come with Ark; null when off.
+  final ArkAutoswapSettings? autoswap;
 
   const _ConsentSheet({required this.config, required this.autoswap});
 
@@ -312,10 +308,10 @@ class _ConsentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     final fallback = config.fallbackEsploraUrl;
-    final defaults = _amounts(
-      const ArkAutoswapSettings(enabled: true),
-      l10n.localeName,
-    );
+    final transfers = switch (autoswap) {
+      final settings? => _amounts(settings, l10n.localeName),
+      null => null,
+    };
     return Semantics(
       namesRoute: true,
       label: l10n.settingsConsentTitle,
@@ -350,13 +346,13 @@ class _ConsentSheet extends StatelessWidget {
                   ),
               ],
             ),
-            if (autoswap) ...[
+            if (transfers != null) ...[
               const Gap(BullSpacing.md),
               BullText(
                 l10n.arkAutoswapConsent(
-                  defaults.trigger,
-                  defaults.target,
-                  defaults.fee,
+                  transfers.trigger,
+                  transfers.target,
+                  transfers.fee,
                 ),
                 role: BullTextRole.body,
                 color: context.bull.textMuted,

@@ -129,7 +129,7 @@ void main() {
   group('autoswap', () {
     Future<(Fixture, Store)> open(
       WidgetTester tester, {
-      ArkAutoswapSettings? chosen,
+      ArkAutoswapSettings chosen = const ArkAutoswapSettings(),
       bool enabled = false,
     }) async {
       final f = Fixture()..preferences.enabled = enabled;
@@ -150,8 +150,9 @@ void main() {
       return (f, store);
     }
 
-    testWidgets('the notice states the amounts and accepting it turns the '
-        'transfers on', (tester) async {
+    testWidgets('the notice shown before Ark is turned on states the amounts', (
+      tester,
+    ) async {
       final (_, store) = await open(tester);
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();
@@ -160,26 +161,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('at most 3%'), findsOneWidget);
-      expect(store.chosen, isNull);
       await tester.tap(find.text('I UNDERSTAND'));
       await tester.pumpAndSettle();
-      expect(store.chosen?.active, isTrue);
+      expect(store.chosen.active, isTrue);
       expect(
         find.text('Above 500,000 sats, keep 250,000 · max 3%'),
         findsOneWidget,
       );
     });
 
-    testWidgets('cancelling turns nothing on', (tester) async {
-      final (_, store) = await open(tester);
-      await tester.tap(find.byType(BullSwitch));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(store.chosen, isNull);
-    });
-
-    testWidgets('an earlier refusal survives turning Ark on again', (
+    testWidgets('once switched off it stays off when Ark is turned on again', (
       tester,
     ) async {
       final (_, store) = await open(
@@ -191,7 +182,7 @@ void main() {
       expect(find.textContaining('everything above'), findsNothing);
       await tester.tap(find.text('I UNDERSTAND'));
       await tester.pumpAndSettle();
-      expect(store.chosen?.enabled, isFalse);
+      expect(store.chosen.enabled, isFalse);
     });
 
     testWidgets('the settings row switches it and opens the editor', (
@@ -199,11 +190,11 @@ void main() {
     ) async {
       final (f, store) = await open(tester, enabled: true);
       final toggle = find.byType(BullSwitch).last;
-      expect(tester.widget<BullSwitch>(toggle).value, isFalse);
+      expect(tester.widget<BullSwitch>(toggle).value, isTrue);
       await tester.ensureVisible(toggle);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
-      expect(store.chosen?.active, isTrue);
+      expect(store.chosen.enabled, isFalse);
       await tester.ensureVisible(find.text('Auto swap settings'));
       await tester.tap(find.text('Auto swap settings'));
       expect(f.opened, ['autoswap']);
@@ -237,14 +228,14 @@ void main() {
       );
       await tester.tap(find.text('SAVE'), warnIfMissed: false);
       await tester.pump();
-      expect(store.chosen?.triggerSats, 500000);
+      expect(store.chosen.triggerSats, 500000);
       await tester.enterText(trigger, '900000');
       await tester.pump();
       await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
-      expect(store.chosen?.triggerSats, 900000);
-      expect(store.chosen?.enabled, isTrue);
-      expect(store.chosen?.recipientWalletId, isNull);
+      expect(store.chosen.triggerSats, 900000);
+      expect(store.chosen.enabled, isTrue);
+      expect(store.chosen.recipientWalletId, isNull);
     });
   });
 

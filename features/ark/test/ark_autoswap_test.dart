@@ -17,7 +17,7 @@ import 'fake_ark_client.dart';
 const _tip = 1000;
 
 class Store implements ArkAutoswapRepository {
-  ArkAutoswapSettings? chosen = const ArkAutoswapSettings(enabled: true);
+  ArkAutoswapSettings chosen = const ArkAutoswapSettings();
   ArkAutoswapTransfer? current;
   bool unreadable = false;
 
@@ -25,7 +25,7 @@ class Store implements ArkAutoswapRepository {
   (int, ArkAutoswapSettings)? changes;
   int reads = 0;
   @override
-  Future<Result<ArkAutoswapSettings?, ArkFailure>> settings(
+  Future<Result<ArkAutoswapSettings, ArkFailure>> settings(
     ArkAccountId account,
   ) async {
     if (unreadable) return const Err(ArkFeatureStorageFailure());
@@ -296,22 +296,18 @@ void main() {
     expect(destination.calls, ['address secure']);
   });
 
-  test(
-    'nothing moves before a choice, when off, or on broken amounts',
-    () async {
-      for (final settings in [
-        null,
-        const ArkAutoswapSettings(enabled: false),
-        const ArkAutoswapSettings(enabled: true, triggerSats: 300000),
-      ]) {
-        store.chosen = settings;
-        expect(await pass(), isA<Ok<void, ArkFailure>>());
-      }
-      expect(client.calls, isNot(contains('sync')));
-      expect(client.calls, isNot(contains('quote')));
-      expect(client.calls, contains('renew'));
-    },
-  );
+  test('nothing moves when off or on broken amounts', () async {
+    for (final settings in [
+      const ArkAutoswapSettings(enabled: false),
+      const ArkAutoswapSettings(enabled: true, triggerSats: 300000),
+    ]) {
+      store.chosen = settings;
+      expect(await pass(), isA<Ok<void, ArkFailure>>());
+    }
+    expect(client.calls, isNot(contains('sync')));
+    expect(client.calls, isNot(contains('quote')));
+    expect(client.calls, contains('renew'));
+  });
 
   test('while Ark is off nothing is sent and the pass is no failure', () async {
     preferences.enabled = false;
@@ -428,17 +424,15 @@ void main() {
   });
 
   group('cubit', () {
-    test('accepting the notice turns the defaults on, once', () async {
-      store.chosen = null;
+    test('switches the transfers and keeps the amounts', () async {
+      store.chosen = const ArkAutoswapSettings(triggerSats: 900000);
       final cubit = ArkAutoswapCubit(store, null, account: account());
       addTearDown(cubit.close);
-      await cubit.acceptDefaults();
-      expect(store.chosen?.active, isTrue);
-      expect(store.chosen?.triggerSats, 500000);
-      expect(store.chosen?.targetSats, 250000);
-      await cubit.setEnabled(false);
-      await cubit.acceptDefaults();
-      expect(store.chosen?.enabled, isFalse);
+      expect(await cubit.setEnabled(false), isFalse);
+      await cubit.load();
+      expect(await cubit.setEnabled(false), isTrue);
+      expect(store.chosen.enabled, isFalse);
+      expect(store.chosen.triggerSats, 900000);
     });
 
     test('unreadable settings are never replaced', () async {
@@ -448,7 +442,6 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       expect(cubit.state.failure, isA<ArkFeatureStorageFailure>());
-      await cubit.acceptDefaults();
       expect(await cubit.setEnabled(true), isFalse);
       expect(store.chosen, same(before));
     });
