@@ -281,15 +281,10 @@ dev_dependencies:
   toml: ^0.18.0
   bloc_test: ^10.0.0
 
-# Payjoin 0.26.0's archive predates upstream's hooks-2 metadata-only fix:
-# https://github.com/payjoin/rust-payjoin/commit/6c39a08
-# Keep the official archive; remove these once its released constraints allow 2.
 dependency_overrides:
   # UPower 0.7 metadata still requires dbus 0.7. Its unchanged runtime passes
   # all 14 upstream tests with 0.8; remove after battery_plus/UPower update.
   dbus: ^0.8.0
-  hooks: ^2.0.2
-  code_assets: ^2.0.0
 
 hooks:
   user_defines:
