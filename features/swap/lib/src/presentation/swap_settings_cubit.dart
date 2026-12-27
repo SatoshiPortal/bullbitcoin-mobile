@@ -7,7 +7,6 @@ import '../domain/usecases/check_swap_server_usecase.dart';
 import '../domain/usecases/get_swap_route_settings_usecase.dart';
 import '../domain/usecases/get_swap_server_usecase.dart';
 import '../domain/usecases/get_zero_conf_policy_usecase.dart';
-import '../domain/usecases/set_swap_exchange_fallback_usecase.dart';
 import '../domain/usecases/set_swap_route_override_usecase.dart';
 import '../domain/usecases/set_swap_server_usecase.dart';
 import '../domain/usecases/set_zero_conf_policy_usecase.dart';
@@ -18,7 +17,6 @@ part 'swap_settings_state.dart';
 class SwapSettingsCubit extends Cubit<SwapSettingsState> {
   SwapSettingsCubit({
     required this._getSwapRouteSettingsUsecase,
-    required this._setSwapExchangeFallbackUsecase,
     required this._setSwapRouteOverrideUsecase,
     required this._getSwapServerUsecase,
     required this._setSwapServerUsecase,
@@ -28,7 +26,6 @@ class SwapSettingsCubit extends Cubit<SwapSettingsState> {
   }) : super(const SwapSettingsState());
 
   final GetSwapRouteSettingsUsecase _getSwapRouteSettingsUsecase;
-  final SetSwapExchangeFallbackUsecase _setSwapExchangeFallbackUsecase;
   final SetSwapRouteOverrideUsecase _setSwapRouteOverrideUsecase;
   final GetSwapServerUsecase _getSwapServerUsecase;
   final SetSwapServerUsecase _setSwapServerUsecase;
@@ -69,27 +66,12 @@ class SwapSettingsCubit extends Cubit<SwapSettingsState> {
         emit(
           state.copyWith(
             loaded: true,
-            exchangeFallbackEnabled: value.exchangeFallbackEnabled,
             routeOverride: value.override,
-            devModeEnabled: value.devModeEnabled,
             failure: null,
           ),
         );
       case Err(:final failure):
         emit(state.copyWith(failure: failure));
-    }
-  }
-
-  Future<void> setExchangeFallbackEnabled(bool enabled) async {
-    if (state.saving || !state.loaded) return;
-    emit(state.copyWith(saving: true, failure: null));
-    final result = await _setSwapExchangeFallbackUsecase.execute(enabled);
-    if (isClosed) return;
-    switch (result) {
-      case Ok():
-        emit(state.copyWith(saving: false, exchangeFallbackEnabled: enabled));
-      case Err(:final failure):
-        emit(state.copyWith(saving: false, failure: failure));
     }
   }
 

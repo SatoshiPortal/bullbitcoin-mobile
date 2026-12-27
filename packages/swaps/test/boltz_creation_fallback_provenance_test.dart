@@ -11,7 +11,6 @@ import 'package:swaps/src/domain/boltz_swaps.dart';
 import 'package:swaps/src/domain/entities/derived_swap_master_key.dart';
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_failure.dart';
-import 'package:swaps/src/domain/entities/swap_route.dart';
 import 'package:swaps/src/util.dart';
 import 'package:test/test.dart';
 
@@ -118,7 +117,7 @@ BoltzApiException _answered(int status) => BoltzApiException(
 /// Every creation starts by refreshing the fees the quote is checked against.
 /// That refresh happens before the native request is built, so it is a
 /// preflight failure: nothing exists, but Boltz is only proved unavailable by
-/// the creation request itself, so the exchange fallback stays out of reach.
+/// the creation request itself, so it is never reported as Boltz unavailable.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => registerFallbackValue(<Network>{}));
@@ -225,32 +224,24 @@ void main() {
       };
 
   for (final creation in creations.entries) {
-    test('${creation.key}: a failed fee refresh before the request never '
-        'falls back', () async {
+    test('${creation.key}: a failed fee refresh before the request is a '
+        'network failure', () async {
       final failure = await failureOf(
         creation.value(repository(() async => throw _noAnswer())),
       );
 
       expect(failure, isA<SwapsNetworkFailure>());
-      expect(
-        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-        isFalse,
-      );
     });
   }
 
-  test('a fee refresh Boltz answered with a server error never falls back '
-      'either', () async {
+  test('a fee refresh Boltz answered with a server error is a network '
+      'failure too', () async {
     final failure = await failureOf(
       repository(() async => throw _answered(503))
           .createLightningToLiquidSwap(walletId: 'w-liquid', amountSat: 100000),
     );
 
     expect(failure, isA<SwapsNetworkFailure>());
-    expect(
-      SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-      isFalse,
-    );
   });
 
   test(
@@ -263,10 +254,6 @@ void main() {
       );
 
       expect(failure, isA<SwapsBoltzRejectedFailure>());
-      expect(
-        SwapRoute.boltzWithExchangeFallback.fallsBackToExchangeAfter(failure),
-        isFalse,
-      );
     },
   );
 

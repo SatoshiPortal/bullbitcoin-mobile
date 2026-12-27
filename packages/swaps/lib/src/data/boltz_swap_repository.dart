@@ -2429,31 +2429,44 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         isTransient: _isServerFailure,
         operation: (connection) async {
           Future<PendingClaim> signNew(String claimAddress) async {
-            // A claim always pays the live (fastest) estimate, as a rate
-            // priced on the script-path size, the larger claim: the
-            // cooperative claim pays it on its own size, and a script-path
-            // claim, the binding's retry after a failed cooperative one
-            // included, stays within the half-amount cap. Without a live
-            // estimate nothing is signed: the fee stored at creation is a
-            // fixed amount quoted for the cooperative claim, and a
-            // script-path claim paying it can fall under the relay minimum.
+            // A claim pays a rate, never a fixed amount: the library applies
+            // it to the claim it actually builds, so a script-path claim,
+            // the binding's retry after a failed cooperative one included,
+            // pays for its own larger size. The rate is the higher of the
+            // live (fastest) estimate, floored at the relay minimum, and the
+            // rate at which the cooperative claim pays exactly the claim fee
+            // quoted at creation: while the network is quiet the user
+            // receives the amount they were shown. Without a live estimate
+            // nothing is signed.
             Future<boltz.TxFee> claimFeeRate() async {
               try {
-                final txSize = await getSwapClaimTxSize(
-                  swapId: swap.id,
-                  swapType: swap.type,
-                  isCooperative: false,
-                  claimAddressForChainSwaps: swap is ChainSwap
-                      ? claimAddress
-                      : null,
-                  electrum: connection,
-                );
+                Future<int> size({required bool cooperative}) =>
+                    getSwapClaimTxSize(
+                      swapId: swap.id,
+                      swapType: swap.type,
+                      isCooperative: cooperative,
+                      claimAddressForChainSwaps: swap is ChainSwap
+                          ? claimAddress
+                          : null,
+                      electrum: connection,
+                    );
+                final scriptPathSize = await size(cooperative: false);
                 final fees = await _resolveFees(
-                  txSize: txSize,
+                  txSize: scriptPathSize,
                   isLiquid: claimOnLiquid,
                   amountSat: _amountSatOrNull(swap),
+                  relayMinimumFloor: true,
                 );
-                return boltz.TxFee.relative(fees / txSize);
+                final liveRate = fees / scriptPathSize;
+                final quoted = swap.fees?.claimFee;
+                if (quoted == null || quoted <= 0) {
+                  return boltz.TxFee.relative(liveRate);
+                }
+                final cooperativeSize = await size(cooperative: true);
+                final quotedRate = (quoted - 0.5) / cooperativeSize;
+                return boltz.TxFee.relative(
+                  quotedRate > liveRate ? quotedRate : liveRate,
+                );
               } catch (e) {
                 if (e is! SwapsFailure) {
                   swapsLog.warning(
@@ -3118,8 +3131,13 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     required int txSize,
     required bool isLiquid,
     int? amountSat,
+    bool relayMinimumFloor = false,
   }) async {
-    final floor = isLiquid ? (txSize * 0.11).ceil() + 1 : txSize;
+    final floor = !isLiquid
+        ? txSize
+        : relayMinimumFloor
+        ? (txSize * 0.1).ceil()
+        : (txSize * 0.11).ceil() + 1;
     int fees;
     try {
       final live = await _fastestFee(

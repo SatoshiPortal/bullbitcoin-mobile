@@ -971,6 +971,30 @@ void main() {
     },
   );
 
+  test('a swap the engine settles leaves Home at once and the balances are '
+      'read again, without waiting for a wallet sync', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final swap = pendingSwap('swap-1');
+    h.swaps.result = Ok([swap]);
+    h.finished.add(bitcoinKey);
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+    final syncsBefore = h.sync.triggers.length;
+
+    h.swaps.result = const Ok([]);
+    h.swaps.changes['swap-1']!.add(swap);
+    await flushEvents();
+
+    expect(h.controller.current.ongoingSwaps, isEmpty);
+    expect(h.sync.triggers.skip(syncsBefore), [SyncTrigger.automatic]);
+  });
+
   test(
     'replacement never republishes swaps from the retired catalogue',
     () async {

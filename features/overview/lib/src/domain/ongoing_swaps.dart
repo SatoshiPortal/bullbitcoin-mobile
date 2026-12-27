@@ -8,6 +8,9 @@ abstract interface class OngoingSwaps {
   factory OngoingSwaps(SwapStore store) = _OngoingSwaps;
 
   Future<Result<List<Swap>, OngoingSwapsFailure>> read();
+
+  /// [swapId] as stored now and after every change the engine makes to it.
+  Stream<Swap> watch(String swapId);
 }
 
 sealed class OngoingSwapsFailure extends Failure {
@@ -22,6 +25,9 @@ final class _OngoingSwaps implements OngoingSwaps {
   final SwapStore _store;
 
   const _OngoingSwaps(this._store);
+
+  @override
+  Stream<Swap> watch(String swapId) => _store.watch(swapId);
 
   @override
   Future<Result<List<Swap>, OngoingSwapsFailure>> read() async {

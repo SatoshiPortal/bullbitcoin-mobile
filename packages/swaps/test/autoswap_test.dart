@@ -106,35 +106,36 @@ void main() {
     verifyNever(() => boltz.execute(any(), network: any(named: 'network')));
   });
 
-  test('Boltz unreachable without the fallback stays a failure', () async {
-    when(() => boltz.execute(any(), network: any(named: 'network')))
-        .thenAnswer((_) async => const Err(AutoswapBoltzUnavailableFailure()));
+  test(
+    'Boltz unreachable stays a failure and the exchange is never asked',
+    () async {
+      when(
+        () => boltz.execute(any(), network: any(named: 'network')),
+      ).thenAnswer((_) async => const Err(AutoswapBoltzUnavailableFailure()));
+
+      final result = await usecase.execute(network: LiquidNetwork.mainnet);
+
+      expect((result as Err).failure, isA<AutoswapBoltzUnavailableFailure>());
+      verifyNever(
+        () => exchange.execute(any(), network: any(named: 'network')),
+      );
+    },
+  );
+
+  test('an exchange failure on the exchange route never asks Boltz', () async {
+    when(host.getRoute).thenAnswer((_) async => SwapRoute.exchange);
+    when(() => exchange.execute(any(), network: any(named: 'network')))
+        .thenAnswer((_) async => const Err(AutoswapExecutionFailure()));
 
     final result = await usecase.execute(network: LiquidNetwork.mainnet);
 
-    expect((result as Err).failure, isA<AutoswapBoltzUnavailableFailure>());
-    verifyNever(() => exchange.execute(any(), network: any(named: 'network')));
-  });
-
-  test('falls back to the exchange when the Boltz creation request failed '
-      'and the fallback is on', () async {
-    when(host.getRoute)
-        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-    when(() => boltz.execute(any(), network: any(named: 'network')))
-        .thenAnswer((_) async => const Err(AutoswapBoltzUnavailableFailure()));
-
-    expect(
-      okValue(await usecase.execute(network: LiquidNetwork.mainnet)),
-      'exchange-order',
-    );
+    expect((result as Err).failure, isA<AutoswapExecutionFailure>());
     verify(() => exchange.execute(valid, network: LiquidNetwork.mainnet))
         .called(1);
-    verifyNever(() => exchange.execute(any(), network: LiquidNetwork.testnet));
+    verifyNever(() => boltz.execute(any(), network: any(named: 'network')));
   });
 
   test('never falls back on an amount Boltz refused', () async {
-    when(host.getRoute)
-        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
     when(() => boltz.execute(any(), network: any(named: 'network')))
         .thenAnswer((_) async => const Err(AutoswapAmountOutOfBoundsFailure()));
 
@@ -145,8 +146,6 @@ void main() {
   });
 
   test('never falls back once Boltz has created a swap', () async {
-    when(host.getRoute)
-        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
     for (final failure in const <AutoswapFailure>[
       AutoswapPendingFailure(),
       AutoswapPayinMismatchFailure(),
@@ -224,8 +223,6 @@ void main() {
   );
 
   test('does not fall back if Boltz throws instead of refusing', () async {
-    when(host.getRoute)
-        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
     when(() => boltz.execute(any(), network: any(named: 'network'))).thenAnswer(
       (_) async => throw const FormatException('private provider response'),
     );

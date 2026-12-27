@@ -113,10 +113,6 @@ class SwapSettingsView extends StatelessWidget {
                 onTap: autoSwap.loading || autoSwap.saving ? null : openEditor,
               )
             : null,
-        fallback: (
-          value: state.exchangeFallbackEnabled,
-          onChanged: canEdit ? cubit.setExchangeFallbackEnabled : null,
-        ),
         server: state.canEditSwapServer
             ? (
                 customHost: state.isDefaultSwapServer
@@ -125,7 +121,7 @@ class SwapSettingsView extends StatelessWidget {
                 onTap: canEdit ? () => _SwapServerEditor.show(context) : null,
               )
             : null,
-        providerOverride: state.loaded && state.devModeEnabled
+        providerOverride: state.loaded
             ? (
                 selectedIndex: state.routeOverride.index,
                 onChanged: canEdit

@@ -32,7 +32,6 @@ class SwapsSettingsPage extends StatelessWidget {
   final SwapSettingToggleData? autoSwap;
   final SwapAutoSwapEditorData? autoSwapEditor;
   final Widget? autoSwapStatus;
-  final SwapSettingToggleData fallback;
   final SwapProviderOverrideData? providerOverride;
   final SwapServerSettingData? server;
   final SwapZeroConfData? zeroConf;
@@ -44,7 +43,6 @@ class SwapsSettingsPage extends StatelessWidget {
     this.autoSwap,
     this.autoSwapEditor,
     this.autoSwapStatus,
-    required this.fallback,
     this.providerOverride,
     this.server,
     this.zeroConf,
@@ -88,19 +86,11 @@ class SwapsSettingsPage extends StatelessWidget {
             const Gap(BullSpacing.lg),
           ],
           _SectionHeading(copy.swapSettingsRouting),
-          _ToggleRow(
-            icon: Icons.alt_route,
-            title: copy.swapSettingsExchangeFallbackLabel,
-            detail: copy.swapSettingsExchangeFallbackDescription,
-            value: fallback.value,
-            onChanged: fallback.onChanged,
-          ),
           if (providerOverride case final override?)
             _ActionRow(
               icon: Icons.alt_route,
               title: copy.swapSettingsProviderOverride,
               detail: [
-                copy.swapSettingsRouteOverrideAuto,
                 copy.swapSettingsRouteOverrideBoltzOnly,
                 copy.swapSettingsRouteOverrideExchangeOnly,
               ][override.selectedIndex],
@@ -110,7 +100,6 @@ class SwapsSettingsPage extends StatelessWidget {
                       context,
                       title: copy.swapSettingsProviderOverride,
                       options: [
-                        copy.swapSettingsRouteOverrideAuto,
                         copy.swapSettingsRouteOverrideBoltzOnly,
                         copy.swapSettingsRouteOverrideExchangeOnly,
                       ],

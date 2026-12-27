@@ -6081,10 +6081,11 @@ void main() {
     );
     expect(find.text('Auto Swap Settings'), findsNothing);
     expect(find.text('Swap Restore'), findsNothing);
-    final fallback = find.text('Fallback swap provider');
+    expect(find.text('Fallback swap provider'), findsNothing);
+    final provider = find.text('Swap provider');
     final server = find.text('Swap server');
     expect(
-      tester.getTopLeft(fallback).dy,
+      tester.getTopLeft(provider).dy,
       lessThan(tester.getTopLeft(server).dy),
     );
     await tester.ensureVisible(server);
@@ -6502,15 +6503,19 @@ void main() {
     expect(find.text('Provider override'), findsNothing);
   });
 
-  testWidgets('developer frame lets a provider be pinned', (tester) async {
-    await pumpVariant(tester, 'move-swap-settings', 'dev-mode');
-    await tester.tap(find.text('Provider override'));
+  testWidgets('swap settings let every user choose the swap provider', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    await tester.tap(find.text('Swap provider'));
     await tester.pumpAndSettle();
-    expect(find.text('Boltz only'), findsOneWidget);
-    await tester.tap(find.text('Trusted only'));
+    await tester.tap(find.text('Trusted provider'));
     await tester.pumpAndSettle();
-    expect(find.text('Trusted only'), findsOneWidget);
-    expect(find.text('Boltz only'), findsNothing);
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (

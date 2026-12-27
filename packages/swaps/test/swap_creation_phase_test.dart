@@ -1,5 +1,4 @@
 import 'package:swaps/src/domain/entities/swap_failure.dart';
-import 'package:swaps/src/domain/entities/swap_route.dart';
 import 'package:swaps/src/util.dart';
 import 'package:test/test.dart';
 
@@ -22,12 +21,10 @@ BoltzApiException _protocolError() => BoltzApiException(
 
 /// Boltz creates the swap inside the request it answers: it re-checks the
 /// quote and records the swap before answering. Only a refusal it sent back
-/// proves that nothing exists, but the accepted fallback rule also treats a
-/// creation request that got no answer or a 5xx as a request outage the
-/// exchange may act on. Which phase a failure belongs to decides that.
+/// proves that nothing exists. A creation request that got no answer or a
+/// 5xx is a request outage; anything later leaves the creation unconfirmed.
+/// Which phase a failure belongs to decides that.
 void main() {
-  const route = SwapRoute.boltzWithExchangeFallback;
-
   SwapsFailure failureOf(Object error) => classifySwapCreationFailure(error);
 
   Object preflightCause(Object classified) => switch (classified) {
@@ -45,13 +42,12 @@ void main() {
       expect(preflightCause(classified), same(error));
     });
 
-    test('never earns the fallback before the request', () {
+    test('is a network failure before the request', () {
       final classified = SwapCreationAttempt().classify(_noAnswer());
 
       final failure = failureOf(preflightCause(classified));
 
       expect(failure, isA<SwapsNetworkFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('keeps a refusal-shaped cause refused', () {
@@ -60,7 +56,6 @@ void main() {
       final failure = failureOf(preflightCause(classified));
 
       expect(failure, isA<SwapsBoltzRejectedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('an amount limit before the request keeps its amount meaning', () {
@@ -74,7 +69,6 @@ void main() {
       final failure = failureOf(preflightCause(classified));
 
       expect(failure, isA<SwapsAmountOutOfLimitsFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
   });
 
@@ -91,7 +85,6 @@ void main() {
       expect(attempt.classify(refusal), same(refusal));
       final failure = failureOf(refusal);
       expect(failure, isA<SwapsBoltzRejectedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     for (final status in [500, 502, 503]) {
@@ -107,7 +100,6 @@ void main() {
         final failure = failureOf(attempt.classify(error));
 
         expect(failure, isA<SwapsBoltzUnavailableFailure>());
-        expect(route.fallsBackToExchangeAfter(failure), isTrue);
       });
     }
 
@@ -123,7 +115,6 @@ void main() {
       final failure = failureOf(attempt.classify(error));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     for (final kind in ['HTTP', 'IO', 'WebSocket']) {
@@ -140,7 +131,6 @@ void main() {
 
         expect(failure, isA<SwapsBoltzUnavailableFailure>());
         expect(failure.logMessage, error.message);
-        expect(route.fallsBackToExchangeAfter(failure), isTrue);
       });
     }
 
@@ -156,7 +146,6 @@ void main() {
       final failure = failureOf(attempt.classify(error));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a statusless native rejection is unconfirmed', () async {
@@ -171,7 +160,6 @@ void main() {
       final failure = failureOf(attempt.classify(error));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a 303 answer to the creation request is unconfirmed', () async {
@@ -190,7 +178,6 @@ void main() {
       final failure = failureOf(attempt.classify(error));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test(
@@ -210,7 +197,6 @@ void main() {
         final failure = failureOf(attempt.classify(error));
 
         expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-        expect(route.fallsBackToExchangeAfter(failure), isFalse);
       },
     );
   });
@@ -223,7 +209,6 @@ void main() {
       final failure = failureOf(attempt.classify(_answered(400)));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a quote mismatch is unconfirmed', () async {
@@ -237,7 +222,6 @@ void main() {
       );
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a local persistence failure is unconfirmed', () async {
@@ -249,7 +233,6 @@ void main() {
       );
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a later no-answer is unconfirmed too', () async {
@@ -259,7 +242,6 @@ void main() {
       final failure = failureOf(attempt.classify(_noAnswer()));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
 
     test('a later server error is unconfirmed too', () async {
@@ -269,7 +251,6 @@ void main() {
       final failure = failureOf(attempt.classify(_answered(503)));
 
       expect(failure, isA<SwapsBoltzCreationUnconfirmedFailure>());
-      expect(route.fallsBackToExchangeAfter(failure), isFalse);
     });
   });
 

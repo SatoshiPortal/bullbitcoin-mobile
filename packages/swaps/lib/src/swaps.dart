@@ -227,7 +227,7 @@ final class Swaps
             regtestProfileResolver: regtestProfileResolver,
           ),
           AutoSwapSettingsRepositoryImpl(database),
-          StoredSwapRouting(SwapRouteSettingRepositoryImpl(), preferences),
+          StoredSwapRouting(SwapRouteSettingRepositoryImpl()),
           zeroConf,
           engine,
           switcher,
@@ -271,11 +271,6 @@ final class Swaps
   @useResult
   Future<Result<SwapRouteSettings, SwapsFailure>> readRouteSettings() =>
       _routing.readRouteSettings();
-
-  @override
-  @useResult
-  Future<Result<void, SwapsFailure>> setExchangeFallbackEnabled(bool enabled) =>
-      _routing.setExchangeFallbackEnabled(enabled);
 
   @override
   @useResult

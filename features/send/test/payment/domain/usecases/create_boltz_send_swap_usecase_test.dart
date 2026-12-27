@@ -68,11 +68,11 @@ void main() {
   test('reads the swap route from the swap feature', () async {
     final routing = _MockSwapRouting();
     when(() => routing.resolveRoute())
-        .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+        .thenAnswer((_) async => SwapRoute.exchange);
 
     expect(
       await GetSendSwapRouteUsecase(routing).execute(),
-      SwapRoute.boltzWithExchangeFallback,
+      SwapRoute.exchange,
     );
   });
 

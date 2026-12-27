@@ -17,7 +17,6 @@ class AtlasWalletSession extends ChangeNotifier {
   bool _electrumFees = false;
   final Map<String, String> _autoswapTyped = {};
   bool _swapAutoSwap = true;
-  bool _swapFallback = false;
   int _swapRouteOverride = 0;
   bool _swapZeroConfLiquid = true;
   bool _swapZeroConfBitcoin = false;
@@ -44,7 +43,6 @@ class AtlasWalletSession extends ChangeNotifier {
   /// The text last typed in each autoswap field, by field name.
   Map<String, String> get autoswapTyped => Map.unmodifiable(_autoswapTyped);
   bool get swapAutoSwap => _swapAutoSwap;
-  bool get swapFallback => _swapFallback;
   int get swapRouteOverride => _swapRouteOverride;
   bool get swapZeroConfLiquid => _swapZeroConfLiquid;
   bool get swapZeroConfBitcoin => _swapZeroConfBitcoin;
@@ -68,12 +66,6 @@ class AtlasWalletSession extends ChangeNotifier {
   set swapAutoSwap(bool value) {
     if (_swapAutoSwap == value) return;
     _swapAutoSwap = value;
-    notifyListeners();
-  }
-
-  set swapFallback(bool value) {
-    if (_swapFallback == value) return;
-    _swapFallback = value;
     notifyListeners();
   }
 

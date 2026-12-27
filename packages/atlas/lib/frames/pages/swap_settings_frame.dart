@@ -1,5 +1,4 @@
 import 'package:atlas/atlas_entry.dart';
-import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
@@ -52,7 +51,6 @@ class SwapSettingsFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     builder: (context) {
-      final variant = AtlasFixtureVariants.of(context, entry.id);
       final session = AtlasWalletScope.of(context);
       final routeUri = GoRouterState.of(context).uri;
       final network = SettingsWalletFrame.networkFromUri(
@@ -86,16 +84,10 @@ class SwapSettingsFrame extends StatelessWidget {
                 ),
               )
             : null,
-        fallback: (
-          value: session.swapFallback,
-          onChanged: (value) => session.swapFallback = value,
+        providerOverride: (
+          selectedIndex: session.swapRouteOverride,
+          onChanged: (index) => session.swapRouteOverride = index,
         ),
-        providerOverride: variant == 'dev-mode'
-            ? (
-                selectedIndex: session.swapRouteOverride,
-                onChanged: (index) => session.swapRouteOverride = index,
-              )
-            : null,
         server: network == BitcoinNetwork.regtest
             ? null
             : (customHost: null, onTap: () => _editServer(context, session)),

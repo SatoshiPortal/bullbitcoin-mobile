@@ -53,8 +53,6 @@ void main() {
       () => cubit.stream,
     ).thenAnswer((_) => StreamController<SwapSettingsState>.broadcast().stream);
     when(() => cubit.close()).thenAnswer((_) async {});
-    when(() => cubit.setExchangeFallbackEnabled(any()))
-        .thenAnswer((_) async {});
     when(() => cubit.setZeroConf(any())).thenAnswer((_) async {});
     final autoswap = _MockAutoSwapSettingsCubit();
     when(() => autoswap.state).thenReturn(autoswapState);
@@ -244,46 +242,50 @@ void main() {
     });
   }
 
-  testWidgets('the provider override is offered only in dev mode', (
+  testWidgets('the swap provider is offered to every user', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    when(() => cubit.setRouteOverride(SwapRouteOverride.exchange))
+        .thenAnswer((_) async {});
+    expect(find.text('Swap provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsOneWidget);
+    expect(find.text('Trusted provider'), findsNothing);
+    await tester.tap(find.text('Swap provider'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted provider'), findsOneWidget);
+    await tester.tap(find.text('Trusted provider'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.setRouteOverride(SwapRouteOverride.exchange)).called(1);
+  });
+
+  testWidgets('the stored exchange choice is shown as the trusted provider', (
     tester,
   ) async {
-    await pump(tester, const SwapSettingsState(loaded: true));
-    expect(find.text('Provider override'), findsNothing);
-
     await pump(
       tester,
-      const SwapSettingsState(loaded: true, devModeEnabled: true),
+      const SwapSettingsState(
+        loaded: true,
+        routeOverride: SwapRouteOverride.exchange,
+      ),
     );
-    when(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly))
-        .thenAnswer((_) async {});
-    expect(find.text('Provider override'), findsOneWidget);
-    expect(find.text('Boltz only'), findsNothing);
-    await tester.tap(find.text('Provider override'));
-    await tester.pumpAndSettle();
-    expect(find.text('Boltz only'), findsOneWidget);
-    await tester.tap(find.text('Boltz only'));
-    await tester.pumpAndSettle();
-    verify(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly)).called(1);
+
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
   });
 
-  testWidgets('the fallback switch turns the fallback on', (tester) async {
+  testWidgets('there is no fallback switch', (tester) async {
     await pump(tester, const SwapSettingsState(loaded: true));
 
-    await tester.tap(switchNamed('Fallback swap provider'));
-    await tester.pump();
-
-    verify(() => cubit.setExchangeFallbackEnabled(true)).called(1);
+    expect(switchNamed('Fallback swap provider'), findsNothing);
+    expect(find.text('Auto'), findsNothing);
   });
 
-  testWidgets('the switch is inert until the stored value is known', (
+  testWidgets('the provider is not offered until the stored value is known', (
     tester,
   ) async {
     await pump(tester, const SwapSettingsState());
 
-    await tester.tap(switchNamed('Fallback swap provider'));
-    await tester.pump();
-
-    verifyNever(() => cubit.setExchangeFallbackEnabled(any()));
+    expect(find.text('Swap provider'), findsNothing);
+    verifyNever(() => cubit.setRouteOverride(SwapRouteOverride.exchange));
   });
 
   testWidgets('turning bitcoin zero-conf on asks first and stores it only '

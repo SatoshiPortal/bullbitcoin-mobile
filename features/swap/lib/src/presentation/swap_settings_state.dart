@@ -4,9 +4,7 @@ part of 'swap_settings_cubit.dart';
 abstract class SwapSettingsState with _$SwapSettingsState {
   const factory SwapSettingsState({
     @Default(false) bool loaded,
-    @Default(false) bool exchangeFallbackEnabled,
-    @Default(SwapRouteOverride.auto) SwapRouteOverride routeOverride,
-    @Default(false) bool devModeEnabled,
+    @Default(SwapRouteOverride.boltz) SwapRouteOverride routeOverride,
     @Default(SwapServer.mainnetDefault) SwapServer swapServer,
     NetworkEnv? swapServerEnvironment,
     @Default(ZeroConfPolicy()) ZeroConfPolicy zeroConf,

@@ -394,7 +394,6 @@ void main() {
     final changes = <String>[];
     SwapsSettingsPage page({bool withZeroConf = true}) => SwapsSettingsPage(
       onBack: () {},
-      fallback: (value: false, onChanged: (_) {}),
       zeroConf: withZeroConf
           ? (
               liquid: (
@@ -430,26 +429,48 @@ void main() {
     );
   });
 
-  testPage('settings names the fallback switch and delegates changes', (
+  testPage('settings offers the two swap providers and delegates the choice', (
     tester,
   ) async {
-    bool? changed;
+    int? changed;
     await tester.pumpWidget(
       _app(
         SwapsSettingsPage(
           onBack: () {},
-          fallback: (value: false, onChanged: (value) => changed = value),
+          providerOverride: (
+            selectedIndex: 0,
+            onChanged: (value) => changed = value,
+          ),
           onRecover: () {},
         ),
       ),
     );
-    final toggle = find.bySemanticsLabel('Fallback swap provider');
-    expect(
-      tester.getSemantics(toggle),
-      isSemantics(hasToggledState: true, isToggled: false),
+    expect(find.bySemanticsLabel('Fallback swap provider'), findsNothing);
+    expect(find.text('Boltz'), findsOneWidget);
+    expect(find.text('Trusted provider'), findsNothing);
+    await _checkActions(tester);
+    await tester.tap(find.text('Swap provider'));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto'), findsNothing);
+    await tester.tap(find.text('Trusted provider'));
+    await tester.pumpAndSettle();
+    expect(changed, 1);
+  });
+
+  testPage('settings shows the trusted provider when it is the choice', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        SwapsSettingsPage(
+          onBack: () {},
+          providerOverride: (selectedIndex: 1, onChanged: (_) {}),
+          onRecover: () {},
+        ),
+      ),
     );
-    await tester.tap(toggle);
-    expect(changed, isTrue);
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
     await _checkActions(tester);
   });
 
@@ -633,7 +654,6 @@ void main() {
           supportedLocales: SwapLocalizations.supportedLocales,
           home: SwapsSettingsPage(
             onBack: () {},
-            fallback: (value: false, onChanged: (_) {}),
             autoSwap: (value: true, onChanged: (_) {}),
             autoSwapEditor: (
               triggerBalanceSats: 1234567,

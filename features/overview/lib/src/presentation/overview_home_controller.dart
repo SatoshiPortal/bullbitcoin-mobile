@@ -57,6 +57,7 @@ final class OverviewHomeController
   late final StreamSubscription<WalletKey> _finishedSubscription;
   late final StreamSubscription<HomeElectrumOutcome> _electrumSubscription;
   late final StreamSubscription<bool> _activitySubscription;
+  final Map<String, StreamSubscription<Swap>> _swapWatches = {};
   late final StreamSubscription<AmountDisplayPreferences?>
   _amountDisplaySubscription;
 
@@ -237,6 +238,10 @@ final class OverviewHomeController
     await _electrumSubscription.cancel();
     await _activitySubscription.cancel();
     await _amountDisplaySubscription.cancel();
+    for (final watch in _swapWatches.values) {
+      await watch.cancel();
+    }
+    _swapWatches.clear();
     await _silentHome.close();
     _state.dispose();
   }
@@ -337,8 +342,36 @@ final class OverviewHomeController
       _swaps
         ..clear()
         ..addAll(value);
+      final settled = _watchSwaps();
       _publish();
+      // A swap that left the list paid a wallet or was refunded to one:
+      // the balances on screen are older than that.
+      if (settled) {
+        unawaited(
+          _beginRefresh(trigger: SyncTrigger.automatic, retrySwaps: false),
+        );
+      }
     }
+  }
+
+  /// Follows every listed swap, so Home changes when the engine changes one
+  /// and not only when a wallet sync happens to finish. Answers whether a
+  /// followed swap is no longer listed.
+  bool _watchSwaps() {
+    final listed = {for (final swap in _swaps) swap.id};
+    final ended = _swapWatches.keys
+        .where((id) => !listed.contains(id))
+        .toList();
+    for (final id in ended) {
+      unawaited(_swapWatches.remove(id)?.cancel());
+    }
+    for (final id in listed) {
+      _swapWatches[id] ??= _ongoingSwaps
+          .watch(id)
+          .skip(1)
+          .listen((_) => unawaited(_readSwaps()), onError: (Object _) {});
+    }
+    return ended.isNotEmpty;
   }
 
   Future<void> _checkSwapServer() async {

@@ -143,6 +143,17 @@ final class FakeOngoingSwaps implements OngoingSwaps {
   bool manual = false;
   int reads = 0;
   final _pending = <Completer<Result<List<Swap>, OngoingSwapsFailure>>>[];
+  final changes = <String, StreamController<Swap>>{};
+
+  @override
+  Stream<Swap> watch(String swapId) async* {
+    final current = switch (result) {
+      Ok(:final value) => value.where((swap) => swap.id == swapId).firstOrNull,
+      Err() => null,
+    };
+    if (current != null) yield current;
+    yield* (changes[swapId] ??= StreamController<Swap>.broadcast()).stream;
+  }
 
   @override
   Future<Result<List<Swap>, OngoingSwapsFailure>> read() {
