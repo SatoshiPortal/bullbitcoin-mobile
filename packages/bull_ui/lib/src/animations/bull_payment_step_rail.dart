@@ -8,7 +8,7 @@ import 'bull_payment_progress.dart';
 import 'payment_scenes.dart';
 
 /// One segment per observed status; the step name and count remain in a spoken live region.
-/// Held steps are dashed; refunds are neutral rather than red.
+/// Held steps are dashed; a refund follows its red failure and ends green.
 class BullPaymentStepRail extends StatefulWidget {
   final BullPaymentProgress progress;
   final BullPaymentNetwork network;
@@ -77,10 +77,12 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
   bool get _pulsing =>
       !widget.reduced &&
       widget.progress.setup == null &&
-      _failedIndex == null &&
+      (_failedIndex == null ||
+          widget.progress.refund == BullPaymentRefund.available) &&
       widget.phase != BullPaymentPhase.success &&
       _visualCurrent < widget.progress.total &&
-      widget.progress.currentState != BullPaymentStepState.held;
+      widget.progress.currentState != BullPaymentStepState.held &&
+      widget.progress.currentState != BullPaymentStepState.waiting;
 
   void _syncPulse() {
     if (_pulsing) {
@@ -105,14 +107,23 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     final failed = _failedIndex;
     final success = widget.phase == BullPaymentPhase.success;
     final visualCurrent = _visualCurrent;
+    final refundAt = switch (progress.refund) {
+      _ when failed == null => null,
+      BullPaymentRefund.available => failed + 1,
+      BullPaymentRefund.done => progress.total - 1,
+      null => null,
+    };
     // Lighting the next segment does not mean the chain has reached it.
     final shown = success
         ? progress.total - 1
-        : failed ?? progress.current ?? progress.total - 1;
+        : refundAt?.clamp(0, progress.total - 1) ??
+              failed ??
+              progress.current ??
+              progress.total - 1;
     final label = progress.steps[shown];
     final stepText = progress.setup != null && failed != null
         ? label
-        : failed == null
+        : failed == null || refundAt != null
         ? l10n.paymentStepOf(shown + 1, progress.total, label)
         : l10n.paymentStepFailed(shown + 1, progress.total, label);
     final leftText = failed == null && progress.setup == null
@@ -157,11 +168,15 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
   Widget _segment(int i, int current, int? failed, PaymentAnimationPalette p) {
     final progress = widget.progress;
     if (i == failed) {
-      return switch (progress.refund) {
-        BullPaymentRefund.available => Container(height: 6, color: p.gray),
-        BullPaymentRefund.done => Container(height: 6, color: p.foreground),
-        null => Container(height: 10, color: p.failure),
-      };
+      return Container(height: 6, color: p.failure);
+    }
+    if (failed != null && progress.refund != null && i > failed) {
+      if (progress.refund == BullPaymentRefund.done) {
+        return Container(height: 6, color: p.success);
+      }
+      if (i > failed + 1) return _pending(p);
+      final alpha = widget.reduced ? 1.0 : .45 + .55 * _pulse.value;
+      return Container(height: 6, color: p.foreground.withValues(alpha: alpha));
     }
     if (i == progress.skippedAt) {
       return Container(height: 6, color: p.gray);
@@ -173,6 +188,7 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     if (i == current) {
       final alpha = widget.reduced ? 1.0 : .45 + .55 * _pulse.value;
       return switch (progress.currentState) {
+        BullPaymentStepState.waiting => _pending(p),
         BullPaymentStepState.active || BullPaymentStepState.broadcast =>
           Container(height: 6, color: p.foreground.withValues(alpha: alpha)),
         BullPaymentStepState.held => SizedBox(

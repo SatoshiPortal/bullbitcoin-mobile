@@ -18,7 +18,8 @@ import 'payment_scenes.dart';
 
 export 'payment_scenes.dart' show BullPaymentNetwork, BullPaymentPhase;
 
-const _settledSentElapsed = 2.0;
+/// Past the end of every scene's announcement, the swap pump's the longest.
+const _settledSentElapsed = 10.0;
 
 /// Decorative payment scene. Only the caller decides the payment outcome.
 class BullPaymentAnimation extends StatefulWidget {
@@ -99,9 +100,13 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     (BullPaymentNetwork.exchange, BullPaymentPhase.success) => 1.1,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
-    (BullPaymentNetwork.bitcoin, BullPaymentPhase.failed) =>
-      bitcoinFailureBadgeAt,
-    (BullPaymentNetwork.lightning, BullPaymentPhase.failed) => 1.4,
+    (
+      BullPaymentNetwork.bitcoin ||
+          BullPaymentNetwork.lightning ||
+          BullPaymentNetwork.boltz,
+      BullPaymentPhase.failed,
+    ) =>
+      paymentFailureAt,
     (_, BullPaymentPhase.failed) => 1.6,
     _ => null,
   };
@@ -162,7 +167,20 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
         !_markTried) {
       unawaited(_loadMark());
     }
-    if (widget.phase != oldWidget.phase ||
+    // A Lightning payment strikes when it completes, unless it already did. One
+    // opened after the fact has nothing new to announce.
+    if (widget.network == BullPaymentNetwork.lightning &&
+        widget.phase == BullPaymentPhase.success &&
+        oldWidget.phase == BullPaymentPhase.sending &&
+        widget.network == oldWidget.network) {
+      _sentAt ??= _frame.time;
+    }
+    // A refundable swap keeps sending, but the moment it broke is its own.
+    final broke =
+        widget.progress?.failedAt != null &&
+        oldWidget.progress?.failedAt == null;
+    if (broke ||
+        widget.phase != oldWidget.phase ||
         widget.network != oldWidget.network ||
         widget.direction != oldWidget.direction) {
       _frame.elapsed = 0;
@@ -177,10 +195,30 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     }
   }
 
+  /// Whether the payment is on the network: the moment its scene flashes.
+  bool get _hasReachedNetwork {
+    final progress = widget.progress;
+    if (progress == null) return false;
+    return switch (widget.network) {
+      BullPaymentNetwork.bitcoin => progress.hasReachedSent,
+      // The claim broadcast.
+      BullPaymentNetwork.boltz =>
+        progress.completed >= 3 &&
+            progress.failedAt == null &&
+            progress.currentState != BullPaymentStepState.held,
+      _ => false,
+    };
+  }
+
+  /// How long after its moment, and after success, a scene keeps moving.
+  ({double moment, double success}) get _settleTime => switch (widget.network) {
+    BullPaymentNetwork.lightning => (moment: 1.7, success: 0),
+    BullPaymentNetwork.boltz => (moment: 7.5, success: 3),
+    _ => (moment: 0, success: 0),
+  };
+
   void _updateSentTime() {
-    if (widget.network != BullPaymentNetwork.bitcoin) return;
-    if (widget.phase == BullPaymentPhase.sending &&
-        widget.progress?.hasReachedSent == true) {
+    if (widget.phase == BullPaymentPhase.sending && _hasReachedNetwork) {
       _sentAt ??= _frame.time;
     } else if (widget.phase != BullPaymentPhase.success) {
       _sentAt = null;
@@ -191,6 +229,11 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     }
   }
 
+  /// Whether the scene keeps moving after its payment went through.
+  bool get _loops =>
+      widget.network == BullPaymentNetwork.lightning &&
+      widget.phase == BullPaymentPhase.success;
+
   bool get _setupFailure =>
       widget.network.isSetup && widget.phase == BullPaymentPhase.failed;
 
@@ -199,7 +242,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     final active =
         _visible &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
-    if (!active || _reduced || _done || _setupFailure) {
+    if (!active || _reduced || (_done && !_loops) || _setupFailure) {
       _ticker.stop();
       _lastTick = null;
       unawaited(_motion?.cancel());
@@ -251,8 +294,15 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     }
     final finished = widget.network.isSetup
         ? setupSettled(widget.network, widget.phase, _frame.elapsed)
-        : _frame.elapsed >= terminalAt + .5;
-    if (finished) _finish();
+        : _frame.elapsed >= terminalAt + .5 &&
+              (widget.phase != BullPaymentPhase.success || _hasSettled);
+    if (finished && !_done) _finish();
+  }
+
+  bool get _hasSettled {
+    final settle = _settleTime, sentAt = _sentAt;
+    return _frame.elapsed >= settle.success &&
+        (sentAt == null || _frame.time - sentAt >= settle.moment);
   }
 
   void _finish() {
@@ -392,6 +442,7 @@ class _PaymentPainter extends CustomPainter {
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
       exchange: progress?.exchange,
+      swapRoute: progress?.swapRoute,
       exchangeMark: mark,
       // Framed scenes keep the step labels and the captions of the diagram's
       // own ends; the header above the frame already carries the descriptor

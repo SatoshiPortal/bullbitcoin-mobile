@@ -209,7 +209,7 @@ void main() {
     }
   }
 
-  testWidgets('refunded state does not use success treatment', (tester) async {
+  testWidgets('a refunded payment still reads as failed', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.themeData(AppThemeType.dark),
@@ -220,21 +220,31 @@ void main() {
             network: BullPaymentNetwork.boltz,
             phase: BullPaymentPhase.failed,
             progress: BullPaymentProgress(
-              steps: const ['Locked', 'Completed'],
+              steps: const ['Locked', 'Failed', 'Refunding', 'Refunded'],
               completed: 1,
               failedAt: 1,
+              swapRoute: BullSwapRoute.bitcoinToLiquid,
               refund: BullPaymentRefund.done,
             ),
-            status: 'Refunded',
+            status: 'Payment failed',
+            refundStatus: 'Refunded',
+            route: const [
+              (network: BullPaymentNetwork.bitcoin, name: 'Bitcoin'),
+              (network: BullPaymentNetwork.liquid, name: 'Liquid'),
+            ],
             onDone: () {},
           ),
         ),
       ),
     );
-    final headline = tester.widget<Text>(find.text('REFUNDED'));
+    const palette = PaymentAnimationPalette.standard;
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    expect(colorOf('PAYMENT FAILED'), palette.failure);
+    expect(colorOf('Refunded'), palette.success);
     expect(
-      headline.style?.color,
-      isNot(PaymentAnimationPalette.standard.success),
+      tester.getCenter(find.text('Bitcoin')).dx,
+      lessThan(tester.getCenter(find.text('Liquid')).dx),
     );
   });
 
@@ -571,6 +581,9 @@ void main() {
                         steps: labels.take(nodes).toList(),
                         setup: setupDetails(network),
                         exchange: exchangeDetails(network, nodes),
+                        swapRoute: network == BullPaymentNetwork.boltz
+                            ? BullSwapRoute.bitcoinToLiquid
+                            : null,
                         completed: completed,
                         failedAt: phase == BullPaymentPhase.failed
                             ? completed.clamp(0, nodes - 1)
@@ -607,6 +620,9 @@ void main() {
                   steps: labels.take(nodes).toList(),
                   setup: setupDetails(network),
                   exchange: exchangeDetails(network, nodes),
+                  swapRoute: network == BullPaymentNetwork.boltz
+                      ? BullSwapRoute.bitcoinToLiquid
+                      : null,
                   completed: 1,
                   skippedAt: 1,
                 ),
@@ -800,7 +816,8 @@ void main() {
           network: BullPaymentNetwork.boltz,
           phase: BullPaymentPhase.sending,
           progress: BullPaymentProgress(
-            steps: const ['Lockup sent', 'Boltz locked', 'Claimed'],
+            steps: const ['Lockup sent', 'Failed', 'Refunding', 'Refunded'],
+            swapRoute: BullSwapRoute.bitcoinToLiquid,
             completed: 1,
             failedAt: 1,
             refund: BullPaymentRefund.available,
@@ -812,10 +829,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(
-      find.bySemanticsLabel('Stopped before step 2 of 3 · Boltz locked'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Step 3 of 4 · Refunding'), findsOneWidget);
     expect(done, 0);
     semantics.dispose();
   });
@@ -828,7 +842,8 @@ void main() {
           network: BullPaymentNetwork.boltz,
           phase: BullPaymentPhase.failed,
           progress: BullPaymentProgress(
-            steps: const ['Lockup sent', 'Boltz locked', 'Claimed'],
+            steps: const ['Lockup sent', 'Failed', 'Refunding', 'Refunded'],
+            swapRoute: BullSwapRoute.bitcoinToLiquid,
             completed: 1,
             failedAt: 1,
             refund: BullPaymentRefund.done,
@@ -1032,7 +1047,7 @@ void main() {
   });
 
   for (final refund in [null, ...BullPaymentRefund.values]) {
-    testWidgets('rail distinguishes a $refund refund from a loss', (
+    testWidgets('rail keeps the failure red with a $refund refund', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -1042,7 +1057,9 @@ void main() {
                 ? BullPaymentPhase.sending
                 : BullPaymentPhase.failed,
             progress: BullPaymentProgress(
-              steps: steps,
+              steps: refund == null
+                  ? steps
+                  : const ['Sent', 'Failed', 'Refunding', 'Refunded'],
               completed: 1,
               failedAt: 1,
               refund: refund,
@@ -1056,20 +1073,18 @@ void main() {
             widget.color == PaymentAnimationPalette.standard.failure,
       );
       expect(find.byType(BullPaymentStepRail), findsOneWidget);
-      expect(red, refund == null ? findsOneWidget : findsNothing);
-      if (refund != null) {
-        const palette = PaymentAnimationPalette.standard;
-        final color = refund == BullPaymentRefund.available
-            ? palette.gray
-            : palette.foreground;
+      expect(red, findsOneWidget);
+      if (refund == BullPaymentRefund.done) {
         expect(
           find.descendant(
             of: find.byType(BullPaymentStepRail),
             matching: find.byWidgetPredicate(
-              (widget) => widget is Container && widget.color == color,
+              (widget) =>
+                  widget is Container &&
+                  widget.color == PaymentAnimationPalette.standard.success,
             ),
           ),
-          findsOneWidget,
+          findsNWidgets(3),
         );
       }
     });
@@ -1342,7 +1357,7 @@ void main() {
     (BullPaymentPhase.failed, BullPaymentRefund.done, 1),
     (BullPaymentPhase.failed, BullPaymentRefund.available, 0),
   ]) {
-    testWidgets('Bitcoin $phase/$refund impacts only with a visible badge', (
+    testWidgets('Bitcoin $phase/$refund impacts once when it breaks', (
       tester,
     ) async {
       var impacts = 0;
@@ -1363,7 +1378,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 1499));
+      await tester.pump(const Duration(milliseconds: 1399));
       if (phase == BullPaymentPhase.failed) expect(impacts, 0);
       await tester.pump(const Duration(milliseconds: 2));
       expect(impacts, expectedImpacts);

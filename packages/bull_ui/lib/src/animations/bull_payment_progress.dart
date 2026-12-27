@@ -287,6 +287,9 @@ final class BullExchangeScene {
 /// the same diagram mirrored so the value travels down toward the user.
 enum BullPaymentDirection { outgoing, incoming }
 
+/// The two coins of a swap between chains, source first.
+enum BullSwapRoute { bitcoinToLiquid, liquidToBitcoin }
+
 /// State of the refund of a failed Boltz swap whose funds return to the
 /// source: [available] while the refund can still be broadcast, [done] once
 /// the refund transaction exists.
@@ -294,10 +297,11 @@ enum BullPaymentRefund { available, done }
 
 /// How the status the payment is currently in reads.
 ///
-/// [active]: work is in progress. [broadcast]: a transaction is on the network
-/// and waits for its confirmation. [held]: the outcome is uncertain or the
+/// [waiting]: the payment has not been seen yet, so not even this status is
+/// reached. [active]: work is in progress. [broadcast]: a transaction is on the
+/// network and waits for its confirmation. [held]: the outcome is uncertain or the
 /// payment waits on something else; neither progressing nor failed.
-enum BullPaymentStepState { active, broadcast, held }
+enum BullPaymentStepState { waiting, active, broadcast, held }
 
 /// The statuses of one payment, in order, supplied by its owner.
 ///
@@ -319,17 +323,21 @@ final class BullPaymentProgress {
   /// exchange network. One leg per step.
   final BullExchangeScene? exchange;
 
+  /// The coins the Boltz scene swaps; required by (and only by) that network.
+  final BullSwapRoute? swapRoute;
+
   /// How the current status reads.
   final BullPaymentStepState currentState;
 
-  /// Index of a step that failed, if any. Steps after it are not reached.
+  /// Index of a step that failed, if any. Steps after it are not reached,
+  /// except the two of a [refund]: under way, then done.
   final int? failedAt;
 
   /// Index of a step the protocol bypassed without failing the payment (for
   /// example a Payjoin whose original transaction was broadcast instead).
   final int? skippedAt;
 
-  /// Refund of a failed swap; drawn as a return trace to the source.
+  /// Refund of a failed swap; its scene sends the value back to the source.
   final BullPaymentRefund? refund;
 
   /// Observed progress, from 0 to 1, of the awaited step (for example the
@@ -347,6 +355,7 @@ final class BullPaymentProgress {
     required this.completed,
     this.setup,
     this.exchange,
+    this.swapRoute,
     this.currentState = BullPaymentStepState.active,
     this.failedAt,
     this.skippedAt,
@@ -369,6 +378,24 @@ final class BullPaymentProgress {
          currentFraction == null ||
              (currentFraction >= 0 && currentFraction <= 1),
        );
+
+  BullPaymentProgress copyWith({
+    List<String>? steps,
+    BullExchangeScene? exchange,
+    BullSwapRoute? swapRoute,
+  }) => BullPaymentProgress(
+    steps: steps ?? this.steps,
+    completed: completed,
+    setup: setup,
+    exchange: exchange ?? this.exchange,
+    swapRoute: swapRoute ?? this.swapRoute,
+    currentState: currentState,
+    failedAt: failedAt,
+    skippedAt: skippedAt,
+    refund: refund,
+    currentFraction: currentFraction,
+    sentStep: sentStep,
+  );
 
   int get total => steps.length;
 
@@ -395,6 +422,7 @@ final class BullPaymentProgress {
       other is BullPaymentProgress &&
       other.setup == setup &&
       other.exchange == exchange &&
+      other.swapRoute == swapRoute &&
       other.completed == completed &&
       other.currentState == currentState &&
       other.failedAt == failedAt &&
@@ -408,6 +436,7 @@ final class BullPaymentProgress {
   int get hashCode => Object.hash(
     setup,
     exchange,
+    swapRoute,
     completed,
     currentState,
     failedAt,

@@ -9,6 +9,7 @@ import '../data_display/bull_status_block.dart';
 import '../theme/app_theme.dart' show AppTheme, AppThemeType;
 import '../theme/bull_shapes.dart';
 import '../theme/bull_theme.dart';
+import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import '../theme/payment_animation_palette.dart';
 import 'bull_payment_animation.dart';
@@ -19,6 +20,9 @@ import 'payment_scenes.dart' show PaymentSceneText;
 /// Payjoin tag of a Bitcoin payment: dim while the two wallets arrange it, lit
 /// once it is ready.
 enum BullPayjoinTag { arranging, ready }
+
+/// One network a payment goes through, with its translated name.
+typedef BullPaymentHop = ({BullPaymentNetwork network, String name});
 
 /// Hosts the presentation of one payment attempt. Dismissing it only hides the
 /// presentation; no callback starts, cancels, or settles a payment.
@@ -57,6 +61,14 @@ class BullPaymentTransition extends StatefulWidget {
   /// Setup and other hosts keep their existing presentation.
   final bool useStatusCaption;
 
+  /// Translated status of the refund, shown under the headline of a failed
+  /// payment.
+  final String? refundStatus;
+
+  /// The networks a swap goes through, source first, or the single one a
+  /// payment ended up using.
+  final List<BullPaymentHop> route;
+
   /// Optional localized information about the current observed status.
   final String? explanation;
 
@@ -85,6 +97,8 @@ class BullPaymentTransition extends StatefulWidget {
     this.amount,
     this.fiat,
     this.useStatusCaption = false,
+    this.refundStatus,
+    this.route = const [],
     this.explanation,
     this.bottom,
     this.extraFooterHeight = 0,
@@ -194,21 +208,23 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     return (override ?? descriptor.split('//').first).trim().toUpperCase();
   }
 
-  Color _networkColor(PaymentAnimationPalette p) => switch (widget.network) {
-    BullPaymentNetwork.bitcoin => p.bitcoin,
-    BullPaymentNetwork.lightning => p.lightning,
-    BullPaymentNetwork.liquid => p.liquid,
-    BullPaymentNetwork.ark || BullPaymentNetwork.arkExit => p.ark,
-    BullPaymentNetwork.boltz => p.boltz,
-    BullPaymentNetwork.exchange => switch (widget.progress?.exchange?.wallet) {
-      BullExchangeWallet.bitcoin => p.bitcoin,
-      BullExchangeWallet.liquid => p.liquid,
-      BullExchangeWallet.lightning => p.lightning,
-      BullExchangeWallet.ark => p.ark,
-      null => p.gray,
-    },
-    BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
-  };
+  Color _networkColor(PaymentAnimationPalette p, BullPaymentNetwork network) =>
+      switch (network) {
+        BullPaymentNetwork.bitcoin => p.bitcoin,
+        BullPaymentNetwork.lightning => p.lightning,
+        BullPaymentNetwork.liquid => p.liquid,
+        BullPaymentNetwork.ark || BullPaymentNetwork.arkExit => p.ark,
+        BullPaymentNetwork.boltz => p.boltz,
+        BullPaymentNetwork.exchange =>
+          switch (widget.progress?.exchange?.wallet) {
+            BullExchangeWallet.bitcoin => p.bitcoin,
+            BullExchangeWallet.liquid => p.liquid,
+            BullExchangeWallet.lightning => p.lightning,
+            BullExchangeWallet.ark => p.ark,
+            null => p.gray,
+          },
+        BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
+      };
 
   Widget _badge(
     BuildContext context,
@@ -249,6 +265,33 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     ),
   );
 
+  Widget _route(BuildContext context, PaymentAnimationPalette palette) {
+    final style = context.bullType.body.copyWith(
+      fontWeight: FontWeight.w600,
+      color: palette.foreground,
+    );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: BullSpacing.xs,
+      children: [
+        for (final (i, hop) in widget.route.indexed) ...[
+          if (i > 0) Icon(Icons.arrow_forward, size: 16, color: palette.gray),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: BullSpacing.xs,
+            children: [
+              ColoredBox(
+                color: _networkColor(palette, hop.network),
+                child: const SizedBox.square(dimension: 7),
+              ),
+              Text(hop.name, style: style),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _badges(
     BuildContext context,
     BullUiLocalizations l10n,
@@ -257,7 +300,12 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
   }) {
     final network = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width * .42),
-      child: _badge(context, palette, _chip(l10n), _networkColor(palette)),
+      child: _badge(
+        context,
+        palette,
+        _chip(l10n),
+        _networkColor(palette, widget.network),
+      ),
     );
     final payjoin = widget.payjoin;
     if (payjoin == null) return network;
@@ -306,8 +354,8 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final successful = phase == BullPaymentPhase.success;
     final headline = masked ? _initialStatus : widget.status;
     final failed =
-        phase == BullPaymentPhase.failed &&
-        widget.progress?.refund != BullPaymentRefund.done;
+        phase == BullPaymentPhase.failed ||
+        (!showIntro && widget.progress?.refund != null);
     final tag = widget.statusTag;
     final explanation = widget.explanation;
     final subtitles = {
@@ -476,6 +524,32 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                       ),
                                     ),
                                   ),
+                                  if (!masked)
+                                    if (widget.refundStatus case final refund?)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: BullSpacing.xxs,
+                                        ),
+                                        child: Text(
+                                          refund,
+                                          style: type.subtitle.copyWith(
+                                            color:
+                                                widget.progress?.refund ==
+                                                    BullPaymentRefund.done
+                                                ? palette.success
+                                                : palette.foreground,
+                                          ),
+                                        ),
+                                      ),
+                                  if (widget.route.isNotEmpty)
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        top: widget.refundStatus == null
+                                            ? BullSpacing.xxs
+                                            : BullSpacing.sm,
+                                      ),
+                                      child: _route(context, palette),
+                                    ),
                                   if (amount != null)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 4),

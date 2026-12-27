@@ -160,8 +160,7 @@ void main() {
     expect(p.broadcast, AppColors.dark.warning);
     expect(p.gray, AppColors.dark.textMuted);
     expect(p.liquid, AppColors.dark.liquidTeal);
-    expect(p.failure, AppColors.dark.primary);
-    expect(p.failure, const Color(0xFFC50909));
+    expect(p.failure, AppColors.dark.error);
     expect(p.success, AppColors.dark.success);
     expect(p.grid, p.foreground.withValues(alpha: .15));
   });

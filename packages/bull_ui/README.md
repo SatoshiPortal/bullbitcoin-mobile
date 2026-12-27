@@ -134,7 +134,7 @@ The animations live in `lib/src/animations/`, one file per scene:
 
 | Folder | Scenes |
 |---|---|
-| `payment/` | Bitcoin, Lightning, Liquid, Boltz, Payjoin |
+| `payment/` | Bitcoin, Lightning, Liquid, chain swaps, Payjoin |
 | `ark/` | Ark, Ark exit |
 | `onboarding/` | App setup, wallet setup, and the label placement both share |
 | `exchange/` | Exchange order and its mark |
