@@ -12,7 +12,7 @@ doctest = false
 crate-type = ["lib", "staticlib", "cdylib"]
 
 [dependencies]
-boltz-client = { git = "https://github.com/SatoshiPortal/boltz-rust", rev = "e4ce47f5aa1c1d802b1761a34322209ca24437dc", features = ["lnurl", "electrum"] }
+boltz-client = { git = "https://github.com/SatoshiPortal/boltz-rust", rev = "e546d222edb307e08db066ab3ec36d418a8c58b5", features = ["lnurl", "electrum"] }
 # Pin the rustls crypto provider to ring and install it explicitly before any
 # electrum TLS connection. Both ring + aws-lc-rs can be linked transitively
 # (notably in the bull_sdk aggregate), which makes rustls 0.23 abort when it
@@ -29,7 +29,7 @@ hex = "0.4"
 bip85_extended = "1.1.0"
 zeroize = "1"
 reqwest = { version = "0.12", features = ["json"] }
-lnurl-rs = { version = "0.9.0", default-features = false }
+lnurl-rs = { version = "0.11.0", default-features = false }
 
 [features]
 bull_sdk = []
