@@ -384,15 +384,13 @@ bool expiryPayoutRetires(String id, List<ArkVtxo> inventory) => inventory.any(
   (v) => v.id == id && v.state == ArkVtxoState.spent && v.expiryPayout,
 );
 
-// A payment accounts for its inputs once every VTXO it gave back is in the inventory, even one spent again since. While it is in flight its amount must still be there as well, locked in the HTLC VTXOs it made.
+// A payment accounts for its inputs once every VTXO it gave back is in the inventory, even one spent again since or itself unaccounted for. While it is in flight its amount must still be there as well, locked in the HTLC VTXOs it made.
 bool paymentRetires(ArkMovement movement, String id, List<ArkVtxo> inventory) {
   bool has(String id, bool Function(ArkVtxoState) state) =>
       inventory.any((v) => v.id == id && state(v.state));
   return movement.kind == ArkMovementKind.payment &&
       movement.inputVtxoIds.contains(id) &&
-      movement.outputVtxoIds.every(
-        (output) => has(output, (state) => state != ArkVtxoState.unknown),
-      ) &&
+      movement.outputVtxoIds.every((output) => has(output, (_) => true)) &&
       switch (movement.status) {
         ArkMovementStatus.successful => true,
         ArkMovementStatus.pending =>

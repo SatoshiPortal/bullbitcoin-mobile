@@ -54,14 +54,11 @@ void main() {
       ArkVtxoState.spendable,
       ArkVtxoState.locked,
       ArkVtxoState.spent,
+      ArkVtxoState.unknown,
     ]) {
       expect(retires(ArkMovementStatus.successful, changeState: state), isTrue);
     }
     expect(retires(ArkMovementStatus.successful, changeState: null), isFalse);
-    expect(
-      retires(ArkMovementStatus.successful, changeState: ArkVtxoState.unknown),
-      isFalse,
-    );
   });
 
   test('a failed payment is left to its own rule', () {
