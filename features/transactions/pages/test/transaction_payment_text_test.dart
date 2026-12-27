@@ -107,7 +107,7 @@ void main() {
             'This updates when the Lightning payment arrives.',
         TransactionPaymentWord.fundsReceived: 'The funds have been sent to your wallet. You can close this screen.',
         TransactionPaymentWord.paymentNotReceived: 'Payment not received',
-        TransactionPaymentWord.paymentNotReceivedDetails: 'The Lightning payment didn’t complete. Anything sent goes back to the sender automatically.',
+        TransactionPaymentWord.paymentNotReceivedDetails: 'The Lightning payment didn’t complete. Anything sent goes back to the sender automatically. To get paid, create a new invoice.',
         TransactionPaymentWord.swapInProgress: 'Swap in progress',
         TransactionPaymentWord.swapWaiting: 'Your funds have been sent. Waiting for the Boltz swap provider to do its part.',
         TransactionPaymentWord.swapCompleted: 'Swap completed',
@@ -117,7 +117,7 @@ void main() {
         TransactionPaymentWord.paymentFailed: 'Payment failed',
         TransactionPaymentWord.swapFailed: 'Swap failed',
         TransactionPaymentWord.fundsNeverLeft:
-            'Your funds never left your wallet.',
+            'Your funds never left your wallet. You can try again.',
         TransactionPaymentWord.refundPending:
             'Your funds will come back to your wallet.',
         TransactionPaymentWord.refundDone:

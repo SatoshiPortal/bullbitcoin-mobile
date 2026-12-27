@@ -1318,6 +1318,39 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets(
+    'the rail of a payment that stopped for good ends on its failure',
+    (tester) async {
+      Future<int> segments(BullPaymentRefund? refund) async {
+        await tester.pumpWidget(
+          host(
+            transition(
+              network: BullPaymentNetwork.lightning,
+              phase: BullPaymentPhase.failed,
+              progress: BullPaymentProgress(
+                steps: const ['Sending', 'Failed', 'Refund', 'Refunded'],
+                completed: 1,
+                failedAt: 1,
+                refund: refund,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return find
+            .descendant(
+              of: find.byType(BullPaymentStepRail),
+              matching: find.byType(Expanded),
+            )
+            .evaluate()
+            .length;
+      }
+
+      expect(await segments(null), 2);
+      expect(await segments(BullPaymentRefund.done), 4);
+    },
+  );
+
   testWidgets('only success makes the on-chain headline green', (tester) async {
     const palette = PaymentAnimationPalette.standard;
     Future<Color?> headline(BullPaymentPhase phase, String title) async {

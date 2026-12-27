@@ -1489,7 +1489,7 @@
   "@paymentStatusPaymentNotReceived": {
     "description": "Headline of a Lightning receive that failed"
   },
-  "paymentStatusPaymentNotReceivedDetails": "The Lightning payment didn’t complete. Anything sent goes back to the sender automatically.",
+  "paymentStatusPaymentNotReceivedDetails": "The Lightning payment didn’t complete. Anything sent goes back to the sender automatically. To get paid, create a new invoice.",
   "@paymentStatusPaymentNotReceivedDetails": {
     "description": "Under the headline of a Lightning receive that failed"
   },
@@ -1525,7 +1525,7 @@
   "@paymentStatusSwapFailed": {
     "description": "Headline of a swap between the user's own wallets that failed, refunded or not"
   },
-  "paymentStatusFundsNeverLeft": "Your funds never left your wallet.",
+  "paymentStatusFundsNeverLeft": "Your funds never left your wallet. You can try again.",
   "@paymentStatusFundsNeverLeft": {
     "description": "Under the headline of a payment or swap that failed before anything was sent"
   },

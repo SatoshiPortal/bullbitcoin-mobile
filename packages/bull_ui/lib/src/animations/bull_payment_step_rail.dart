@@ -8,7 +8,8 @@ import 'bull_payment_progress.dart';
 import 'payment_scenes.dart';
 
 /// One segment per observed status; the step name and count remain in a spoken live region.
-/// Held steps are dashed; a refund follows its red failure and ends green.
+/// Held steps are dashed; a refund follows its red failure and ends green, and
+/// a payment that stopped for good ends on it.
 class BullPaymentStepRail extends StatefulWidget {
   final BullPaymentProgress progress;
   final BullPaymentNetwork network;
@@ -107,6 +108,10 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     final failed = _failedIndex;
     final success = widget.phase == BullPaymentPhase.success;
     final visualCurrent = _visualCurrent;
+    final segments =
+        failed == null || progress.refund != null || progress.setup != null
+        ? progress.total
+        : failed + 1;
     final refundAt = switch (progress.refund) {
       _ when failed == null => null,
       BullPaymentRefund.available => failed + 1,
@@ -144,12 +149,10 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
           animation: _pulse,
           builder: (context, _) => Row(
             children: [
-              for (var i = 0; i < progress.total; i++)
+              for (var i = 0; i < segments; i++)
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(
-                      right: i == progress.total - 1 ? 0 : 4,
-                    ),
+                    padding: EdgeInsets.only(right: i == segments - 1 ? 0 : 4),
                     child: SizedBox(
                       height: 12,
                       child: Center(
