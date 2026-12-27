@@ -27,6 +27,8 @@ import 'package:payjoin/http.dart' show fetchOhttpKeys;
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, NetworkEnv, NetworkPersistenceCode, Outpoint;
 
+part 'legacy_sender_request_id.dart';
+
 /// Fetches the OHTTP key config published by [directoryUrl] through
 /// [ohttpRelayUrl]. Matches the signature of `payjoin/http.dart`'s top-level
 /// `fetchOhttpKeys`, which is the default implementation used in production;
@@ -369,6 +371,11 @@ class PdkPayjoinDatasource {
       } on ReceiverCreateRequestException {
         // Same on the receiver side, an expired session included.
         rethrow;
+      } on FatalSenderPersistedException {
+        // The directory answered and the native state machine rejected it.
+        rethrow;
+      } on FatalReceiverPersistedException {
+        rethrow;
       } catch (e) {
         if (cancelToken?.isCancelled ?? false) rethrow;
         failed.add((relay, e));
@@ -479,15 +486,16 @@ class PdkPayjoinDatasource {
     }
   }
 
-  /// The canonical payment request is the sender session's primary key, so a
-  /// rust-payjoin bump that changes `asString()` needs a row migration, not a
-  /// new expectation in `prepared sender request identity`.
+  /// Use the current parser for protocol operations and a frozen 0.26 identity
+  /// for the persisted sender primary key and duplicate check.
   PreparedSenderRequest prepareSenderRequest(String bip21) {
     try {
       final parsedUri = Uri.parse(uri: bip21);
       final pjUri = parsedUri.checkPjSupported();
-      // Match the serialization already stored in the sender's primary key.
-      return PreparedSenderRequest(id: parsedUri.asString(), pjUri: pjUri);
+      return PreparedSenderRequest(
+        id: _legacySenderRequestId(bip21, pjUri),
+        pjUri: pjUri,
+      );
     } catch (_) {
       throw const NoValidPayjoinBip21Exception();
     }
@@ -1142,10 +1150,8 @@ class PdkPayjoinDatasource {
         return const DirectoryPollResult(DirectoryPollOutcome.empty);
       }
 
-      final maybeInputsOwned = unchecked.assumeInteractiveReceiver().save(
-        persister: persister,
-      );
-      final originalTxBytes = maybeInputsOwned.extractTxToScheduleBroadcast();
+      final originalTxBytes = unchecked.extractTxToCheckBroadcastSuitability();
+      unchecked.assumeInteractiveReceiver().save(persister: persister);
       final originalTx = _codec.decodeTransaction(originalTxBytes);
       final amountSat = amountReceived(
         originalTx,
@@ -1165,6 +1171,9 @@ class PdkPayjoinDatasource {
       );
     } on PayjoinExpiredException {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
+    } on FatalReceiverPersistedException {
+      // No further poll can help. Keep the independent session expiry armed.
+      return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
         return const DirectoryPollResult(DirectoryPollOutcome.expired);
@@ -1249,6 +1258,8 @@ class PdkPayjoinDatasource {
       );
     } on PayjoinExpiredException {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
+    } on FatalSenderPersistedException {
+      return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
         return const DirectoryPollResult(DirectoryPollOutcome.expired);
@@ -1313,6 +1324,8 @@ class PdkPayjoinDatasource {
       throw PayjoinNotFoundException('Could not create poll request');
     } on PayjoinExpiredException {
       rethrow;
+    } on FatalReceiverPersistedException {
+      rethrow;
     } catch (e) {
       throw PayjoinNotFoundException('Failed to poll receiver: $e');
     }
@@ -1353,6 +1366,8 @@ class PdkPayjoinDatasource {
         }
       }, cancelToken: cancelToken);
     } on PayjoinExpiredException {
+      rethrow;
+    } on FatalSenderPersistedException {
       rethrow;
     } on CreateRequestException {
       _pollFailed(

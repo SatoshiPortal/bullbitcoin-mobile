@@ -1675,10 +1675,10 @@ packages:
     dependency: transitive
     description:
       name: payjoin
-      sha256: e9b8f8db6878d0363e1f6de6e2a9594f66be000ba56621112cd157218cdca399
+      sha256: f8129c68a49228f664dbe8385cb3f73fae5b9f75a27f7cdae1ad543d19a33dc5
       url: "https://pub.dev"
     source: hosted
-    version: "0.26.0"
+    version: "0.27.0"
   permission_handler:
     dependency: "direct main"
     description:
