@@ -2614,5 +2614,5 @@ packages:
     source: hosted
     version: "2.2.4"
 sdks:
-  dart: "3.14.3"
-  flutter: "3.50.3"
+  dart: "3.14.4"
+  flutter: "3.50.4"
