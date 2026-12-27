@@ -303,6 +303,10 @@ final class OverviewHomeController
       _isRefreshing = false;
       _syncFailure = null;
       _swaps.clear();
+      for (final watch in _swapWatches.values) {
+        unawaited(watch.cancel());
+      }
+      _swapWatches.clear();
       _warnings = [];
       _swapServerUnreachable = false;
       _networkWarnings.reset();

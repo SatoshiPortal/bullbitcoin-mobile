@@ -140,15 +140,15 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
       qrLogo: _qrLogo(context),
       warningId: swap?.id,
       warnings: [
-        if (swap != null && swap.showFeeWarning())
-          (
-            kind: ReceiveFeeWarningKind.highTotalFee,
-            percent: swap.getFeeAsPercentOfAmount(),
-          ),
         if (swap != null && swap.isProviderFeeHigh)
           (
             kind: ReceiveFeeWarningKind.highProviderFee,
             percent: swap.providerFeePercent,
+          ),
+        if (swap != null && swap.showFeeWarning())
+          (
+            kind: ReceiveFeeWarningKind.highTotalFee,
+            percent: swap.getFeeAsPercentOfAmount(),
           ),
       ],
       addressFailure: !lightning && state.qrData.isEmpty

@@ -601,6 +601,20 @@ void main() {
       expect(merged.status, 'claimable');
     });
 
+    test('the fees and the receiving wallet a stored swap holds survive a '
+        'rescue that does not carry them', () {
+      final merged = mergeRescuedSwap(
+        chainModel(status: 'refundable', claimFees: 111),
+        (chainModel(status: 'refundable') as ChainSwapModel).copyWith(
+          receiveWalletId: null,
+          claimFees: null,
+        ),
+      ) as ChainSwapModel;
+
+      expect(merged.claimFees, 111);
+      expect(merged.receiveWalletId, 'w-btc');
+    });
+
     test('a signed claim and its mark survive the rescue', () {
       const claim = PendingClaim(
         txHex: 'signed-claim',
@@ -929,8 +943,70 @@ void main() {
       expect(claimedFee(), const frb.TxFee.relative(900 / 200));
     });
 
-    test('pays the rate at which the cooperative claim costs the quoted fee '
-        'while the live rate is lower', () async {
+    void stubSizes({required int cooperative, required int scriptPath}) =>
+        when(
+          () => boltz.getChainClaimTxSize(
+            swapId: any(named: 'swapId'),
+            claimAddress: any(named: 'claimAddress'),
+            isCooperative: any(named: 'isCooperative'),
+            counterpartyElectrum: any(named: 'counterpartyElectrum'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer(
+          (invocation) async =>
+              invocation.namedArguments[#isCooperative] == true
+              ? cooperative
+              : scriptPath,
+        );
+
+    test(
+      'a quoted claim fee that covers the script-path claim is paid as it '
+      'stands, so the recipient gets the exact amount on either path',
+      () async {
+        stubSizes(cooperative: 100, scriptPath: 140);
+        stubClaimBroadcast();
+
+        await repo(fastest: 100)
+            .claim(chainSwap(status: 'claimable', claimFees: 150));
+
+        expect(claimedFee(), frb.TxFee.absolute(BigInt.from(150)));
+      },
+    );
+
+    test('a quoted claim fee that only covers the cooperative claim is paid '
+        'as a rate: exact when Boltz co-signs', () async {
+      stubSizes(cooperative: 100, scriptPath: 140);
+      stubClaimBroadcast();
+
+      await repo(fastest: 100)
+          .claim(chainSwap(status: 'claimable', claimFees: 111));
+
+      expect(claimedFee(), const frb.TxFee.relative(110.5 / 100));
+    });
+
+    test('a quoted claim fee under the relay minimum is ignored', () async {
+      stubSizes(cooperative: 100, scriptPath: 140);
+      stubClaimBroadcast();
+
+      await repo(fastest: 100)
+          .claim(chainSwap(status: 'claimable', claimFees: 60));
+
+      expect(claimedFee(), const frb.TxFee.relative(140 / 140));
+    });
+
+    test('a quoted claim fee above twice the live rate is ignored: the claim '
+        'pays the live rate', () async {
+      stubSizes(cooperative: 100, scriptPath: 140);
+      stubClaimBroadcast();
+
+      await repo(fastest: 100)
+          .claim(chainSwap(status: 'claimable', claimFees: 90000));
+
+      expect(claimedFee(), const frb.TxFee.relative(140 / 140));
+    });
+
+    test('a cooperative claim that cannot be sized is still claimed, at the '
+        'live rate', () async {
       when(
         () => boltz.getChainClaimTxSize(
           swapId: any(named: 'swapId'),
@@ -939,16 +1015,40 @@ void main() {
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
-      ).thenAnswer(
-        (invocation) async =>
-            invocation.namedArguments[#isCooperative] == true ? 100 : 140,
-      );
+      ).thenAnswer((invocation) async {
+        if (invocation.namedArguments[#isCooperative] == true) {
+          throw Exception('no cooperative size');
+        }
+        return 140;
+      });
       stubClaimBroadcast();
 
-      await repo(fastest: 100)
+      final result = await repo(fastest: 100)
           .claim(chainSwap(status: 'claimable', claimFees: 111));
 
-      expect(claimedFee(), const frb.TxFee.relative(110.5 / 100));
+      expect(result, isA<Ok<String, SwapsFailure>>());
+      expect(claimedFee(), const frb.TxFee.relative(140 / 140));
+    });
+
+    test('the user\'s own retry never sizes the cooperative claim', () async {
+      stubSizes(cooperative: 100, scriptPath: 140);
+      stubClaimBroadcast();
+
+      await repo(fastest: 100).claim(
+        chainSwap(status: 'claimable', claimFees: 111),
+        scriptPathOnly: true,
+      );
+
+      expect(claimedFee(), const frb.TxFee.relative(140 / 140));
+      verifyNever(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: true,
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      );
     });
 
     group('a stored signed claim', () {

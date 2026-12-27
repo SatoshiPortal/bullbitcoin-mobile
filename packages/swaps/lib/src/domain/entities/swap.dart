@@ -573,13 +573,17 @@ extension SwapFeePercent on Swap {
   static const double highTotalFeePercent = 5.0;
   static const int highProviderFeePercent = 1;
 
+  /// The provider's own fee, as a share of the amount, above which the user
+  /// is warned before they decide.
+  static const double providerFeeWarningPercent = 1.5;
+
   static bool isHighTotalFee({required int amountSat, required int feeSat}) =>
       feeSat * 100 > amountSat * highTotalFeePercent;
 
   static bool isHighProviderFee({
     required int amountSat,
     required int feeSat,
-  }) => feeSat > (amountSat * highProviderFeePercent / 100).ceil();
+  }) => feeSat * 100 > amountSat * providerFeeWarningPercent;
 
   int? get totalFeesSat {
     final fees = this.fees;

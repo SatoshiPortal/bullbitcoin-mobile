@@ -2429,15 +2429,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         isTransient: _isServerFailure,
         operation: (connection) async {
           Future<PendingClaim> signNew(String claimAddress) async {
-            // A claim pays a rate, never a fixed amount: the library applies
-            // it to the claim it actually builds, so a script-path claim,
-            // the binding's retry after a failed cooperative one included,
-            // pays for its own larger size. The rate is the higher of the
-            // live (fastest) estimate, floored at the relay minimum, and the
-            // rate at which the cooperative claim pays exactly the claim fee
-            // quoted at creation: while the network is quiet the user
-            // receives the amount they were shown. Without a live estimate
-            // nothing is signed.
+            // The claim fee quoted at creation is what the swap amount was
+            // built around: a cross-chain payment promised its recipient an
+            // exact amount, and only a claim paying exactly that fee delivers
+            // it. So the quote is paid as it stands, on either path, when it
+            // meets the relay minimum for the larger script-path claim.
+            // When it only meets it for the cooperative claim it is paid as
+            // a rate: exact when Boltz co-signs, and a script-path claim
+            // pays for its own size. A quote under the relay minimum, one
+            // more than twice or less than half the live rate (the
+            // provider's word is not trusted that far, and a claim priced
+            // for a much quieter network may not confirm), the user's own
+            // retry and a claim that replaces a refused one all pay the
+            // live rate, which falls to the relay minimum when no estimate
+            // can be read.
             Future<boltz.TxFee> claimFeeRate() async {
               try {
                 Future<int> size({required bool cooperative}) =>
@@ -2451,22 +2456,47 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                       electrum: connection,
                     );
                 final scriptPathSize = await size(cooperative: false);
+                final amountSat = _amountSatOrNull(swap);
+                final capBase = amountSat != null && amountSat > 0
+                    ? amountSat
+                    : swap.expectedOnchainAmountSat;
                 final fees = await _resolveFees(
                   txSize: scriptPathSize,
                   isLiquid: claimOnLiquid,
-                  amountSat: _amountSatOrNull(swap),
+                  amountSat: capBase,
                   relayMinimumFloor: true,
                 );
                 final liveRate = fees / scriptPathSize;
                 final quoted = swap.fees?.claimFee;
-                if (quoted == null || quoted <= 0) {
+                if (scriptPathOnly ||
+                    replaceRefused ||
+                    quoted == null ||
+                    quoted <= 0) {
                   return boltz.TxFee.relative(liveRate);
                 }
-                final cooperativeSize = await size(cooperative: true);
+                final int cooperativeSize;
+                try {
+                  cooperativeSize = await size(cooperative: true);
+                } catch (e) {
+                  if (e is SwapsFailure) rethrow;
+                  return boltz.TxFee.relative(liveRate);
+                }
+                if (cooperativeSize <= 0) {
+                  return boltz.TxFee.relative(liveRate);
+                }
                 final quotedRate = (quoted - 0.5) / cooperativeSize;
-                return boltz.TxFee.relative(
-                  quotedRate > liveRate ? quotedRate : liveRate,
-                );
+                if (quotedRate > liveRate * _quotedClaimRateCeiling ||
+                    quotedRate * _quotedClaimRateCeiling < liveRate) {
+                  return boltz.TxFee.relative(liveRate);
+                }
+                final relayRate = claimOnLiquid ? 0.1 : 1.0;
+                if (quoted >= (scriptPathSize * relayRate).ceil()) {
+                  return boltz.TxFee.absolute(BigInt.from(quoted));
+                }
+                if (quoted >= (cooperativeSize * relayRate).ceil()) {
+                  return boltz.TxFee.relative(quotedRate);
+                }
+                return boltz.TxFee.relative(liveRate);
               } catch (e) {
                 if (e is! SwapsFailure) {
                   swapsLog.warning(
@@ -3127,6 +3157,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   /// Live fee, floored at the relay minimum (a lower fee cannot broadcast)
   /// and capped at half the swap amount (an automatic action must never burn
   /// the swap on fees). Fee-API outage falls back to the floor itself.
+  /// How far from the live rate, above or below, a provider's quoted claim
+  /// fee may sit and still be paid; past it the quote is ignored.
+  static const _quotedClaimRateCeiling = 2;
+
   Future<int> _resolveFees({
     required int txSize,
     required bool isLiquid,
@@ -3649,6 +3683,12 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     pendingClaimFailedBroadcasts: e.pendingClaimFailedBroadcasts,
     completionTime: e.completionTime,
     expectedOnchainAmount: e.expectedOnchainAmount ?? r.expectedOnchainAmount,
+    receiveWalletId: e.receiveWalletId ?? r.receiveWalletId,
+    boltzFees: e.boltzFees ?? r.boltzFees,
+    lockupFees: e.lockupFees ?? r.lockupFees,
+    claimFees: e.claimFees ?? r.claimFees,
+    refundFees: e.refundFees ?? r.refundFees,
+    serverNetworkFees: e.serverNetworkFees ?? r.serverNetworkFees,
   ),
   (final LnSendSwapModel e, final LnSendSwapModel r) => r.copyWith(
     status: e.refundTxid != null ? e.status : r.status,
@@ -3659,6 +3699,10 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     pendingLockupTx: e.pendingLockupTx,
     pendingLockupTxid: e.pendingLockupTxid,
     completionTime: e.completionTime,
+    boltzFees: e.boltzFees ?? r.boltzFees,
+    lockupFees: e.lockupFees ?? r.lockupFees,
+    claimFees: e.claimFees ?? r.claimFees,
+    refundFees: e.refundFees ?? r.refundFees,
   ),
   (final LnReceiveSwapModel e, final LnReceiveSwapModel r) => r.copyWith(
     status: e.receiveTxid != null || e.preimageSent ? e.status : r.status,
@@ -3673,6 +3717,9 @@ SwapModel mergeRescuedSwap(SwapModel existing, SwapModel rescued) => switch ((
     pendingClaimFailedBroadcasts: e.pendingClaimFailedBroadcasts,
     completionTime: e.completionTime,
     expectedOnchainAmount: e.expectedOnchainAmount ?? r.expectedOnchainAmount,
+    boltzFees: e.boltzFees ?? r.boltzFees,
+    lockupFees: e.lockupFees ?? r.lockupFees,
+    claimFees: e.claimFees ?? r.claimFees,
   ),
   _ => rescued,
 };

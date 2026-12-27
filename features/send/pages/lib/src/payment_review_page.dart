@@ -363,18 +363,18 @@ Widget _reviewWarnings(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   spacing: BullSpacing.sm,
   children: [
-    if (warnings.feePercent case final percent?)
-      BullNotice(
-        title: copy.sendHighFeeWarning,
-        body: copy.sendHighFeeWarningDescription(percent.toStringAsFixed(2)),
-        tone: BullNoticeTone.error,
-      ),
     if (warnings.providerFeePercent case final percent?)
       BullNotice(
         title: copy.sendHighProviderFeeWarning,
         body: copy.sendHighProviderFeeWarningDescription(
           percent.toStringAsFixed(2),
         ),
+        tone: BullNoticeTone.error,
+      ),
+    if (warnings.feePercent case final percent?)
+      BullNotice(
+        title: copy.sendHighFeeWarning,
+        body: copy.sendHighFeeWarningDescription(percent.toStringAsFixed(2)),
         tone: BullNoticeTone.error,
       ),
     if (warnings.slow)

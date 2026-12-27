@@ -126,20 +126,24 @@ void main() {
   });
 
   group('provider fee', () {
-    test('exactly 1% is not high', () {
+    test('exactly 1.5% is not high', () {
+      expect(chain(boltzFee: 1_500).isProviderFeeHigh, isFalse);
+    });
+
+    test('above 1.5% is high', () {
+      final swap = chain(boltzFee: 1_501);
+
+      expect(swap.isProviderFeeHigh, isTrue);
+      expect(swap.providerFeePercent, 1.5);
+    });
+
+    test('a rate providers charge today, 1%, is not high', () {
       expect(chain(boltzFee: 1_000).isProviderFeeHigh, isFalse);
     });
 
-    test('above 1% is high', () {
-      final swap = chain(boltzFee: 1_001);
-
-      expect(swap.isProviderFeeHigh, isTrue);
-      expect(swap.providerFeePercent, 1.0);
-    });
-
-    test('the limit rounds up to a whole sat on small amounts', () {
-      expect(reverse(boltzFee: 10).isProviderFeeHigh, isFalse);
-      expect(reverse(boltzFee: 11).isProviderFeeHigh, isTrue);
+    test('the limit holds to the sat on small amounts', () {
+      expect(reverse(boltzFee: 15).isProviderFeeHigh, isFalse);
+      expect(reverse(boltzFee: 16).isProviderFeeHigh, isTrue);
     });
 
     test('a swap without stored fees is not flagged', () {

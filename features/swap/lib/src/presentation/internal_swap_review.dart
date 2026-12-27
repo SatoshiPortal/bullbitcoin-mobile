@@ -80,18 +80,18 @@ SwapConfirmInternalReview transferReview(
             ],
           ),
     warnings: [
-      if (state.orderSwap == null && swap != null && swap.showFeeWarning())
-        (
-          title: copy.swapHighFeeWarning,
-          body: copy.swapHighFeeWarningDescription(
-            swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
-          ),
-        ),
       if (state.orderSwap == null && swap != null && swap.isProviderFeeHigh)
         (
           title: copy.swapHighProviderFeeWarning,
           body: copy.swapHighProviderFeeWarningDescription(
             swap.providerFeePercent.toStringAsFixed(2),
+          ),
+        ),
+      if (state.orderSwap == null && swap != null && swap.showFeeWarning())
+        (
+          title: copy.swapHighFeeWarning,
+          body: copy.swapHighFeeWarningDescription(
+            swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
           ),
         ),
     ],

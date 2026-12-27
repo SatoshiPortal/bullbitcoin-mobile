@@ -995,6 +995,36 @@ void main() {
     expect(h.sync.triggers.skip(syncsBefore), [SyncTrigger.automatic]);
   });
 
+  test('a retired catalogue stops following its swaps: the next catalogue '
+      'starts no sync for them', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('old', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    h.swaps.result = Ok([pendingSwap('old-swap')]);
+    h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+
+    h.source.publish(snapshot(OverviewCatalogueStatus.revoked, const []));
+    await flushEvents();
+    h.swaps.result = const Ok([]);
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('new', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final syncsBefore = h.sync.triggers.length;
+    h.finished.add(WalletKey(id: 'new', network: BitcoinNetwork.regtest));
+    await flushEvents();
+
+    expect(h.sync.triggers.skip(syncsBefore), isEmpty);
+  });
+
   test(
     'replacement never republishes swaps from the retired catalogue',
     () async {
