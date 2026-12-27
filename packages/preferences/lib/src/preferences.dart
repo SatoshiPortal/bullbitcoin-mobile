@@ -30,14 +30,6 @@ part 'data/legacy_preferences.dart';
 /// Encrypted preferences. Opening requires runtime admission and committed
 /// owner readiness.
 class Preferences implements domain.SettingsRepository {
-  /// Applies the primary store's consent once foreground startup admits it.
-  Future<void> refreshReportingConsent() => Report.refreshConsent(
-    () async => (await fetch()).fold(
-      (value) => value.isErrorReportingEnabled,
-      (_) => throw Exception('Preferences read failed'),
-    ),
-  );
-
   final PreferencesDao _settingsDatasource;
   final PreferencesStore? _store;
   final StreamController<Result<String, PreferencesFailure>>
@@ -561,17 +553,14 @@ class Preferences implements domain.SettingsRepository {
       );
     }
 
-    // Only the write above decides Ok/Err. updateConsent sets the live
-    // Report.consent gate before it writes the boot mirror, so a mirror failure
-    // cannot leave reporting on for this session; and boot re-syncs consent
-    // from this table (main.dart), so the stale mirror only affects events
-    // fired before that. Reporting it as "not saved" would tell the user their
-    // choice was lost when it was not.
+    // Only the SQLite write decides Ok/Err. Report stops an existing session
+    // before updating the best-effort wizard display hint. A stale hint
+    // cannot affect SDK activation on this or the next launch.
     try {
       await Report.updateConsent(enabled);
     } on Exception catch (e, st) {
       log.severe(
-        message: 'Error-reporting consent saved but the boot mirror is stale',
+        message: 'Error-reporting consent saved but the wizard hint is stale',
         error: e,
         trace: st,
       );

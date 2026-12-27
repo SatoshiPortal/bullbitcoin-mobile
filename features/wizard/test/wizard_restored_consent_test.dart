@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wizard/src/data/datasource/wizard_local_datasource.dart';
+import 'package:wizard/src/data/repository/wizard_repository_impl.dart';
 import 'package:wizard/wizard.dart';
 
 import 'test_branding.dart';
@@ -42,12 +43,10 @@ void main() {
     await tester.pump();
     expect(await startup, isA<Ok<WizardRun, WizardFailure>>());
     expect(
-      await wizard.readReportingConsent(),
-      isA<Ok<bool?, WizardFailure>>().having(
-        (result) => result.value,
-        'pending consent',
-        isNull,
-      ),
+      (await WizardRepositoryImpl(
+        WizardLocalDatasourceImpl(),
+      ).readPending())?.reportingConsent,
+      isNull,
     );
   });
 
