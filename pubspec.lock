@@ -375,10 +375,10 @@ packages:
     dependency: "direct dev"
     description:
       name: cbor
-      sha256: "5439fbf755377fa1492cffc124c3f92e4911ff883daecbbda0549612a6cd5ee5"
+      sha256: cc6a3e09a7eda8d3d5ee749c37676167a5404d3c5fde2f258a3ee46f00cc7e29
       url: "https://pub.dev"
     source: hosted
-    version: "6.5.6"
+    version: "6.5.7"
   characters:
     dependency: transitive
     description:
@@ -599,10 +599,10 @@ packages:
     dependency: transitive
     description:
       name: decimal
-      sha256: "4137d4de00a42ff638a7ad60b1bcfa739d96695ede7fd8720a08576f668427a5"
+      sha256: "37c402fb8014a0d1d3be0aa7716ba19efe54eaa25e827f30161ecb63fbb81258"
       url: "https://pub.dev"
     source: hosted
-    version: "3.2.7"
+    version: "3.3.0"
   device_frame_plus:
     dependency: transitive
     description:
