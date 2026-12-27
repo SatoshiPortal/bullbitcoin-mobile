@@ -20,6 +20,8 @@ import 'package:transactions/src/widgets/payjoin_status_notes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:transactions/src/widgets/status_action_failure.dart';
+import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// The transaction facts and (when available) its animated status scene.
 ///
@@ -335,14 +337,9 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
     final switchable =
         animation != null && animationsEnabled == true && !reduced;
     final requestedView = TransactionDetailsTab.fromQuery(query);
-    final recoveryPending = transactionHasPendingRecovery(
-      detailsState.transaction,
-    );
     if (_statusSelected == null && loaded && animationsEnabled != null) {
       _statusSelected =
-          requestedView == TransactionDetailsTab.status &&
-          switchable &&
-          !recoveryPending;
+          requestedView == TransactionDetailsTab.status && switchable;
     }
     // A Status entry can still resolve to Details. Wait without mounting the
     // Details page until the transaction and its animation preference decide.
@@ -351,7 +348,6 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
         requestedView == TransactionDetailsTab.status &&
         animationsEnabled != false &&
         !reduced &&
-        !recoveryPending &&
         (!loaded || animation != null);
     final showingStatus = switchable && _statusSelected == true;
     if (showingStatus) _statusHasOpened = true;
@@ -405,14 +401,23 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                               progress: animation.progress,
                               status: animation.status,
                               payjoin: animation.payjoin,
+                              route: animation.route,
                               explanation: animation.explanation,
                               amountSat: animation.amountSat,
                             ))
                       : null,
-                  statusBottom: payjoin == null
-                      ? null
-                      : PayjoinStatusNotes(payjoin: payjoin),
-                  statusAction: payjoinRetry ?? payjoinFallback,
+                  statusBottom: switch ((
+                    payjoin,
+                    detailsState.swapRetryFailure,
+                  )) {
+                    (final payjoin?, _) => PayjoinStatusNotes(payjoin: payjoin),
+                    (_, final failure?) => StatusActionFailure(failure),
+                    _ => null,
+                  },
+                  statusAction:
+                      payjoinRetry ??
+                      payjoinFallback ??
+                      swapRecoveryAction(context, detailsState),
                   onViewDetails: () => _showStatus(false),
                   details: TransactionDetailsBody(
                     model: TransactionDetailsModel(

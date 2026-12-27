@@ -1449,6 +1449,180 @@
   "@paymentStatusPayjoinExpired": {
     "description": "Headline of a Payjoin whose time ran out"
   },
+  "paymentTitleSwap": "Swap",
+  "@paymentTitleSwap": {
+    "description": "Title of the payment status view of a swap between the user's own wallets"
+  },
+  "paymentStatusSwapSending": "Sending your funds to the Boltz swap provider.",
+  "@paymentStatusSwapSending": {
+    "description": "Under the headline while a swap's funding transaction is being sent"
+  },
+  "paymentStatusLightningWaitingPaid": "Your funds have been sent. Waiting for the Boltz swap provider to pay the recipient.",
+  "@paymentStatusLightningWaitingPaid": {
+    "description": "Under the headline of a Lightning send whose funds reached the swap provider"
+  },
+  "paymentStatusLightningPaid": "The recipient has been paid. Finishing up.",
+  "@paymentStatusLightningPaid": {
+    "description": "Under the headline of a Lightning send whose invoice is paid but whose swap is not closed yet"
+  },
+  "paymentStatusPaymentCompleted": "Payment completed",
+  "@paymentStatusPaymentCompleted": {
+    "description": "Headline of a completed Lightning send"
+  },
+  "paymentStatusPaymentCompletedDetails": "Your recipient has received the funds over the Lightning Network.",
+  "@paymentStatusPaymentCompletedDetails": {
+    "description": "Under the headline of a completed Lightning send"
+  },
+  "paymentStatusWaitingForPayment": "Waiting for payment…",
+  "@paymentStatusWaitingForPayment": {
+    "description": "Headline of a Lightning receive nobody paid yet"
+  },
+  "paymentStatusWaitingForPaymentDetails": "This updates when the Lightning payment arrives.",
+  "@paymentStatusWaitingForPaymentDetails": {
+    "description": "Under the headline of a Lightning receive nobody paid yet"
+  },
+  "paymentStatusFundsReceived": "The funds have been sent to your wallet. You can close this screen.",
+  "@paymentStatusFundsReceived": {
+    "description": "Under the headline of a Lightning receive whose claim is on the network"
+  },
+  "paymentStatusPaymentNotReceived": "Payment not received",
+  "@paymentStatusPaymentNotReceived": {
+    "description": "Headline of a Lightning receive that failed"
+  },
+  "paymentStatusPaymentNotReceivedDetails": "The Lightning payment didn’t complete. Anything sent goes back to the sender automatically.",
+  "@paymentStatusPaymentNotReceivedDetails": {
+    "description": "Under the headline of a Lightning receive that failed"
+  },
+  "paymentStatusSwapInProgress": "Swap in progress",
+  "@paymentStatusSwapInProgress": {
+    "description": "Headline of a swap between the user's own wallets"
+  },
+  "paymentStatusSwapWaiting": "Your funds have been sent. Waiting for the Boltz swap provider to do its part.",
+  "@paymentStatusSwapWaiting": {
+    "description": "Under the headline of a swap between the user's own wallets, waiting for the provider's side"
+  },
+  "paymentStatusSwapCompleted": "Swap completed",
+  "@paymentStatusSwapCompleted": {
+    "description": "Headline of a swap whose claim is on the network"
+  },
+  "paymentStatusSwapConfirmed": "Swap confirmed",
+  "@paymentStatusSwapConfirmed": {
+    "description": "Headline of a swap whose claim is confirmed"
+  },
+  "paymentStatusChainSwapping": "Your funds are with the Boltz swap provider. Waiting for it to do its part.",
+  "@paymentStatusChainSwapping": {
+    "description": "Under the headline of a payment to an address on the other chain, waiting for the provider's side"
+  },
+  "paymentStatusChainPaid": "The payment has been sent to the recipient. You can close this screen.",
+  "@paymentStatusChainPaid": {
+    "description": "Under the headline of a payment sent to an address on the other chain"
+  },
+  "paymentStatusPaymentFailed": "Payment failed",
+  "@paymentStatusPaymentFailed": {
+    "description": "Headline of a payment that failed, refunded or not"
+  },
+  "paymentStatusSwapFailed": "Swap failed",
+  "@paymentStatusSwapFailed": {
+    "description": "Headline of a swap between the user's own wallets that failed, refunded or not"
+  },
+  "paymentStatusFundsNeverLeft": "Your funds never left your wallet.",
+  "@paymentStatusFundsNeverLeft": {
+    "description": "Under the headline of a payment or swap that failed before anything was sent"
+  },
+  "paymentStatusRefundPending": "Your funds will come back to your wallet.",
+  "@paymentStatusRefundPending": {
+    "description": "Under the headline of a failed payment or swap whose refund is under way"
+  },
+  "paymentStatusRefundDone": "Your funds have been sent back to your wallet.",
+  "@paymentStatusRefundDone": {
+    "description": "Under the headline of a failed payment or swap that was refunded"
+  },
+  "paymentStatusCheckingPayment": "Checking your payment",
+  "@paymentStatusCheckingPayment": {
+    "description": "Headline of a failed payment whose funds may or may not have left the wallet"
+  },
+  "paymentStatusCheckingPaymentDetails": "The payment didn’t go through. If your funds left your wallet, they will come back.",
+  "@paymentStatusCheckingPaymentDetails": {
+    "description": "Under the headline of a failed payment whose funds may or may not have left the wallet"
+  },
+  "paymentStatusCheckingSwap": "Checking your swap",
+  "@paymentStatusCheckingSwap": {
+    "description": "Headline of a failed swap whose funds may or may not have left the wallet"
+  },
+  "paymentStatusCheckingSwapDetails": "The swap didn’t go through. If your funds left your wallet, they will come back.",
+  "@paymentStatusCheckingSwapDetails": {
+    "description": "Under the headline of a failed swap whose funds may or may not have left the wallet"
+  },
+  "paymentStatusClaimReady": "The Boltz swap provider has created the swap. Your funds are now ready to be claimed on {network}.",
+  "@paymentStatusClaimReady": {
+    "description": "Under the headline of a swap whose funds the app can claim",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusSwapSettling": "Your funds have been sent to your wallet. Waiting for the {network} network to confirm. You can close this screen.",
+  "@paymentStatusSwapSettling": {
+    "description": "Under the headline of a swap whose claim is on the network",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusSwapSettled": "The {network} network has confirmed your swap.",
+  "@paymentStatusSwapSettled": {
+    "description": "Under the headline of a swap whose claim is confirmed",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusChainPaying": "The Boltz swap provider has created the swap. The payment is now being sent to the recipient on {network}.",
+  "@paymentStatusChainPaying": {
+    "description": "Under the headline of a payment to an address on the other chain, whose funds the app can claim for the recipient",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusSwapConfirming": "The sender has paid. Waiting for the {network} network to confirm the swap.",
+  "@paymentStatusSwapConfirming": {
+    "description": "Under the headline of a Lightning receive whose swap transaction is not confirmed",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusDirectConfirming": "The sender has paid. Waiting for the {network} network to confirm it.",
+  "@paymentStatusDirectConfirming": {
+    "description": "Under the headline of a Lightning receive the sender paid straight on chain",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
+  "paymentStatusDirectConfirmed": "The {network} network has confirmed your payment.",
+  "@paymentStatusDirectConfirmed": {
+    "description": "Under the headline of a confirmed Lightning receive the sender paid straight on chain",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
+  },
   "paymentStatusPaymentPaused": "Payment paused",
   "@paymentStatusPaymentPaused": {
     "description": "Headline of a Payjoin send the wallet cannot finish yet"

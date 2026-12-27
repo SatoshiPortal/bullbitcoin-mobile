@@ -855,7 +855,7 @@ void main() {
         );
         final expected = isOrder
             ? BullPaymentNetwork.exchange
-            : BullPaymentNetwork.boltz;
+            : BullPaymentNetwork.lightning;
         for (var frame = 0; frame < 3; frame++) {
           await tester.pump();
           expect(
@@ -1543,12 +1543,20 @@ void main() {
       expect(detailsBody, findsOneWidget);
     });
 
-    testWidgets('a pending recovery action opens on the details', (
+    testWidgets('a pending refund opens on the status, with its button', (
       tester,
     ) async {
       await pump(tester, transaction: refundableSwap());
-      expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(detailsBody, findsOneWidget);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(detailsBody, findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullButton &&
+              widget.label.toLowerCase() == 'retry refund',
+        ),
+        findsOneWidget,
+      );
     });
 
     for (final animated in [true, false]) {

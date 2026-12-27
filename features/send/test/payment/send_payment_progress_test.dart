@@ -115,7 +115,7 @@ void main() {
         SwapStatus.expired,
       ]) {
         final p = progress(withStatus(swap, status, sendTxid: 'tx'));
-        expect(p.completed, 1, reason: '${swap.runtimeType} ${status.name}');
+        expect(p.completed, 2, reason: '${swap.runtimeType} ${status.name}');
         expect(p.failedAt, 2, reason: '${swap.runtimeType} ${status.name}');
         expect(
           p.refund,
@@ -136,7 +136,7 @@ void main() {
         completionTime: DateTime.utc(2026),
       ),
     );
-    expect(invoicePaidThenFailed.completed, 1);
+    expect(invoicePaidThenFailed.failedAt, 2);
     final claimableThenExpired = progress(
       withStatus(chain, SwapStatus.expired, sendTxid: 'tx'),
     );
@@ -192,7 +192,9 @@ void main() {
       pendingLockupTx: 'raw',
       pendingLockupTxid: 'uncertain',
     );
-    expect(progress(uncertain).refund, BullPaymentRefund.available);
+    expect(progress(uncertain).refund, isNull);
+    expect(progress(uncertain).failedAt, isNull);
+    expect(progress(uncertain).currentState, BullPaymentStepState.held);
     expect(boltzPaymentPhase(uncertain), isNull);
   });
 

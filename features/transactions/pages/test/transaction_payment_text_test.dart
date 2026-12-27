@@ -93,13 +93,44 @@ void main() {
         TransactionPaymentWord.paymentPaused: 'Payment paused',
         TransactionPaymentWord.paymentPausedDetails:
             'Your wallet can’t finish this yet. Don’t start a new payment.',
+        TransactionPaymentWord.titleSwap: 'Swap',
+        TransactionPaymentWord.swapSending:
+            'Sending your funds to the Boltz swap provider.',
+        TransactionPaymentWord.lightningWaitingPaid: 'Your funds have been sent. Waiting for the Boltz swap provider to pay the recipient.',
+        TransactionPaymentWord.lightningPaid:
+            'The recipient has been paid. Finishing up.',
+        TransactionPaymentWord.paymentCompleted: 'Payment completed',
+        TransactionPaymentWord.paymentCompletedDetails:
+            'Your recipient has received the funds over the Lightning Network.',
+        TransactionPaymentWord.waitingForPayment: 'Waiting for payment…',
+        TransactionPaymentWord.waitingForPaymentDetails:
+            'This updates when the Lightning payment arrives.',
+        TransactionPaymentWord.fundsReceived: 'The funds have been sent to your wallet. You can close this screen.',
+        TransactionPaymentWord.paymentNotReceived: 'Payment not received',
+        TransactionPaymentWord.paymentNotReceivedDetails: 'The Lightning payment didn’t complete. Anything sent goes back to the sender automatically.',
+        TransactionPaymentWord.swapInProgress: 'Swap in progress',
+        TransactionPaymentWord.swapWaiting: 'Your funds have been sent. Waiting for the Boltz swap provider to do its part.',
+        TransactionPaymentWord.swapCompleted: 'Swap completed',
+        TransactionPaymentWord.swapConfirmed: 'Swap confirmed',
+        TransactionPaymentWord.chainSwapping: 'Your funds are with the Boltz swap provider. Waiting for it to do its part.',
+        TransactionPaymentWord.chainPaid: 'The payment has been sent to the recipient. You can close this screen.',
+        TransactionPaymentWord.paymentFailed: 'Payment failed',
+        TransactionPaymentWord.swapFailed: 'Swap failed',
+        TransactionPaymentWord.fundsNeverLeft:
+            'Your funds never left your wallet.',
+        TransactionPaymentWord.refundPending:
+            'Your funds will come back to your wallet.',
+        TransactionPaymentWord.refundDone:
+            'Your funds have been sent back to your wallet.',
+        TransactionPaymentWord.checkingPayment: 'Checking your payment',
+        TransactionPaymentWord.checkingPaymentDetails: 'The payment didn’t go through. If your funds left your wallet, they will come back.',
+        TransactionPaymentWord.checkingSwap: 'Checking your swap',
+        TransactionPaymentWord.checkingSwapDetails: 'The swap didn’t go through. If your funds left your wallet, they will come back.',
         TransactionPaymentWord.titleBuy: 'Buy',
         TransactionPaymentWord.titleSell: 'Sell',
         TransactionPaymentWord.titlePay: 'Pay',
         TransactionPaymentWord.amountExpectedCredit:
             'Expected destination credit',
-        TransactionPaymentWord.destinationQuoteRefundPending:
-            'Original destination quote · Refund pending',
         TransactionPaymentWord.amountRequestedNotReceived:
             TransactionsLocalizations.of(context)
                 .paymentAmountRequestedNotReceived,

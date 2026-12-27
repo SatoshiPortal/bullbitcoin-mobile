@@ -22,6 +22,8 @@ import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 import 'transaction_details_rows.dart';
 
+import 'package:transactions/src/widgets/swap_recovery_action.dart';
+
 /// One scroll surface for the transaction facts and one pinned action stack.
 class TransactionDetailsBody extends StatefulWidget {
   final TransactionDetailsModel model;
@@ -77,7 +79,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         failure == null &&
         retryWaiting == null;
     final walletTx = state.walletTransaction;
-    final swap = state.swap;
     final order = tx?.order;
     final payjoin = tx?.payjoin;
     final title = pending != null
@@ -98,22 +99,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
               ));
     final askAboutOrder = actions.askAboutOrder;
     final actionList = <TransactionDetailsAction>[
-      if (swap != null && swap.requiresAction)
-        (
-          kind: swap.nextAction == SwapAction.refund
-              ? .retryRefund
-              : .retryClaim,
-          onPressed: state.retryingSwap
-              ? null
-              : () {
-                  if (cubit.retrySwap()) {
-                    BullSnackBar.show(
-                      context,
-                      message: loc.transactionDetailSwapRetryStarted,
-                    );
-                  }
-                },
-        ),
+      ?swapRecoveryAction(context, state),
       if (model.canAddNote)
         (kind: .addNote, onPressed: () => _addNote(context)),
       if (retryWaiting case final retry?) (kind: .retry, onPressed: retry),

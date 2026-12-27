@@ -89,14 +89,6 @@ BullPaymentProgress directPaymentProgress({
   );
 }
 
-bool _boltzRefunded(Swap swap) =>
-    (switch (swap) {
-      LnSendSwap(:final refundTxid) ||
-      ChainSwap(:final refundTxid) => refundTxid != null,
-      _ => false,
-    }) ||
-    swap.status == SwapStatus.refunded;
-
 /// Whether the lockup of this send swap left the wallet.
 bool _boltzLockedUp(Swap swap) {
   final (sendTxid, refundTxid) = switch (swap) {
@@ -124,7 +116,7 @@ bool _boltzLockedUp(Swap swap) {
 ///
 /// Funds that moved and are not refunded yet keep the payment sending with the
 /// refund available; a broadcast refund, or a failure before any funds moved,
-/// stops it.
+/// stops it. A lockup whose broadcast has no known outcome is held.
 BullPaymentProgress boltzPaymentProgress({
   required List<String> steps,
   required Swap? swap,
@@ -132,7 +124,7 @@ BullPaymentProgress boltzPaymentProgress({
   assert(steps.length == 4);
   if (swap == null) return BullPaymentProgress(steps: steps, completed: 0);
   final status = swap.status;
-  final refunded = _boltzRefunded(swap);
+  final refunded = swap.isRefundedToUs;
   final lockedUp = _boltzLockedUp(swap);
   final reached = !lockedUp
       ? 0
@@ -155,9 +147,7 @@ BullPaymentProgress boltzPaymentProgress({
         };
   final stopped =
       refunded ||
-      status == SwapStatus.refundable ||
-      status == SwapStatus.failed ||
-      status == SwapStatus.expired;
+      reached < 3 && (status == SwapStatus.refundable || status.hasFailed);
   if (!stopped) {
     return BullPaymentProgress(
       steps: steps,
@@ -179,9 +169,16 @@ BullPaymentProgress boltzPaymentProgress({
   if (!lockedUp && !swap.hasPendingLockup) {
     return BullPaymentProgress(steps: steps, completed: 1, failedAt: 1);
   }
+  if (!lockedUp) {
+    return BullPaymentProgress(
+      steps: steps,
+      completed: 0,
+      currentState: BullPaymentStepState.held,
+    );
+  }
   return BullPaymentProgress(
     steps: steps,
-    completed: reached,
+    completed: neverReached,
     failedAt: neverReached,
     refund: BullPaymentRefund.available,
   );
@@ -266,7 +263,7 @@ BullPaymentPhase? orderPaymentPhase(
 /// submarine swap, the claim transaction for a chain swap. A swap that failed
 /// before its lockup left holds nothing to refund and is over.
 BullPaymentPhase? boltzPaymentPhase(Swap swap) {
-  if (_boltzRefunded(swap)) return BullPaymentPhase.failed;
+  if (swap.isRefundedToUs) return BullPaymentPhase.failed;
   final status = swap.status;
   final completedProven = switch (swap) {
     ChainSwap(:final receiveTxid) => receiveTxid?.isNotEmpty ?? false,

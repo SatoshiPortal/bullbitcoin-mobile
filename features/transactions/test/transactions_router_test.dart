@@ -233,17 +233,10 @@ void main() {
         TransactionsNavigation.openDetails(context, target);
       }
     });
-    // A pending recovery opens Details first; Status is still reachable.
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is BullButton && widget.label.toLowerCase() == 'status',
-      ),
-    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('REFUND IN PROGRESS'), findsOneWidget);
+    expect(find.text('Refund in progress'), findsOneWidget);
     expect(find.byType(BullAmountHero), findsNothing);
 
     final refunded = pendingRefund.copyWith(
@@ -252,7 +245,7 @@ void main() {
     );
     details.resolveRefund(refunded);
     await tester.pump();
-    expect(find.text('REFUNDED'), findsOneWidget);
+    expect(find.text('Refunded'), findsOneWidget);
     expect(find.byType(BullAmountHero), findsNothing);
 
     details.resolveRefund(

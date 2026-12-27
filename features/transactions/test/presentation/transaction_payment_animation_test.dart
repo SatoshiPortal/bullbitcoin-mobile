@@ -135,12 +135,6 @@ void main() {
       );
       final quoted = transactionPaymentAnimation(state(tx), labels);
       expect(quoted?.amountSat, 990);
-      expect(
-        quoted?.amountQualifier,
-        const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
-        ),
-      );
       final resolved = state(tx).copyWith(swapClaimedAmountSat: 978);
       expectActualAmount(resolved, 978);
       expectActualAmount(
@@ -175,9 +169,11 @@ void main() {
         expect(quoted?.amountSat, 1000);
         expect(
           quoted?.amountQualifier,
-          const TransactionPaymentText.word(
-            TransactionPaymentWord.amountRequested,
-          ),
+          tx.swap == null
+              ? const TransactionPaymentText.word(
+                  TransactionPaymentWord.amountRequested,
+                )
+              : isNull,
         );
         expectActualAmount(
           state(
@@ -376,12 +372,12 @@ void main() {
       )!;
       expect(unconfirmed.network, BullPaymentNetwork.lightning);
       expect(unconfirmed.direction, BullPaymentDirection.incoming);
-      expect(unconfirmed.progress.steps, [
-        'Boltz lockup',
-        'Claim broadcast',
-        'Completed',
+      expect(unconfirmed.progress.steps, ['Boltz lockup', 'Claim broadcast']);
+      expect(unconfirmed.progress.completed, 1);
+      expect(unconfirmed.route, [
+        BullPaymentNetwork.lightning,
+        BullPaymentNetwork.bitcoin,
       ]);
-      expect(unconfirmed.progress.completed, 2);
       expect(unconfirmed.phase, BullPaymentPhase.success);
       expectActualAmount(
         state(
@@ -396,28 +392,22 @@ void main() {
         state(transaction),
         labels,
       )!;
-      expect(unobserved.progress.completed, 2);
+      expect(unobserved.progress.completed, 1);
       expect(unobserved.phase, BullPaymentPhase.success);
     });
 
-    test('Lightning send is a four status Boltz payment', () {
+    test('Lightning send is a four status Lightning payment', () {
       final transaction = Transaction(swap: lnSend());
       final animation = transactionPaymentAnimation(
         state(transaction),
         labels,
       )!;
-      expect(animation.network, BullPaymentNetwork.boltz);
+      expect(animation.network, BullPaymentNetwork.lightning);
       expect(animation.progress.sentStep, isNull);
       expect(animation.amountSat, 1000);
       expect(
         animation.amountSat,
         TransactionDetailsModel(state(transaction)).hero?.magnitude,
-      );
-      expect(
-        animation.amountQualifier,
-        const TransactionPaymentText.word(
-          TransactionPaymentWord.amountRequested,
-        ),
       );
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
@@ -455,12 +445,6 @@ void main() {
       expect(waiting.progress.steps.last, 'Confirmed');
       expect(waiting.phase, BullPaymentPhase.sending);
       expect(waiting.amountSat, 990);
-      expect(
-        waiting.amountQualifier,
-        const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
-        ),
-      );
       expect(waiting.direction, BullPaymentDirection.outgoing);
       final done = transactionPaymentAnimation(
         state(transaction),
@@ -498,8 +482,8 @@ void main() {
       expect(animation.phase, BullPaymentPhase.sending);
       expect(animation.progress.completed, 0);
       expect(
-        animation.status,
-        const TransactionPaymentText.text('Sending lockup'),
+        animation.explanation,
+        const TransactionPaymentText.word(TransactionPaymentWord.swapSending),
       );
     });
 
@@ -514,12 +498,80 @@ void main() {
       expect(animation.progress.refund, BullPaymentRefund.available);
       expect(
         animation.status,
-        const TransactionPaymentText.word(
-          TransactionPaymentWord.refundInProgress,
-        ),
+        const TransactionPaymentText.word(TransactionPaymentWord.paymentFailed),
       );
-      expect(transactionHasPendingRecovery(transaction), isTrue);
+      expect(animation.progress.steps, [
+        'Sending lockup',
+        'Lockup sent',
+        'Failed',
+        'Refund in progress',
+        'Refunded',
+      ]);
     });
+
+    test('a swap being refunded hides the amount it meant to pay', () {
+      final refundable = chain(
+        status: SwapStatus.refundable,
+        receiveWalletId: 'receiver',
+        fees: const SwapFees(claimFee: 10),
+      );
+      for (final swap in <Swap>[
+        refundable,
+        refundable.copyWith(receiveWalletId: null),
+        lnSend().copyWith(status: SwapStatus.failed),
+      ]) {
+        final animation = transactionPaymentAnimation(
+          state(Transaction(swap: swap)),
+          labels,
+        )!;
+        expect(animation.progress.refund, BullPaymentRefund.available);
+        expect(animation.amountSat, isNull);
+      }
+    });
+
+    for (final (pending, explanation) in [
+      (null, TransactionPaymentWord.fundsNeverLeft),
+      ('raw', TransactionPaymentWord.checkingPaymentDetails),
+    ]) {
+      test('an expired send with lockup $pending says $explanation', () {
+        final animation = transactionPaymentAnimation(
+          state(
+            Transaction(
+              swap: lnSend().copyWith(
+                status: SwapStatus.expired,
+                sendTxid: null,
+                pendingLockupTx: pending,
+              ),
+            ),
+          ),
+          labels,
+        )!;
+        expect(animation.explanation, TransactionPaymentText.word(explanation));
+      });
+
+      test('an expired own swap with lockup $pending is worded alike', () {
+        final animation = transactionPaymentAnimation(
+          state(
+            Transaction(
+              swap: chain(receiveWalletId: 'receiver').copyWith(
+                status: SwapStatus.expired,
+                sendTxid: null,
+                pendingLockupTx: pending,
+              ),
+            ),
+          ),
+          labels,
+        )!;
+        expect(
+          animation.explanation,
+          TransactionPaymentText.word(
+            pending == null
+                ? explanation
+                : TransactionPaymentWord.checkingSwapDetails,
+          ),
+        );
+      });
+    }
 
     test('only a matched source-wallet credit is shown as a refund', () {
       final transaction = Transaction(
@@ -757,15 +809,6 @@ void main() {
         labels,
       )!;
       expect(animation.progress.completed, 2);
-    });
-
-    test('its actions are on the status view, so no recovery is pending', () {
-      expect(
-        transactionHasPendingRecovery(
-          Transaction(payjoin: senderSession(PayjoinStatus.requested)),
-        ),
-        isFalse,
-      );
     });
   });
 

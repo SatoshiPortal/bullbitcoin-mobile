@@ -7,6 +7,7 @@ import 'package:bull_payjoin/bull_payjoin.dart'
 import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart'
     show
+        TransactionPaymentChainWord,
         TransactionPaymentText,
         TransactionPaymentWord,
         TransactionsLocalizations;
@@ -38,6 +39,9 @@ final class TransactionPaymentAnimation {
   /// Payjoin tag of a Bitcoin payment, null when it does not use one.
   final BullPayjoinTag? payjoin;
 
+  /// The networks a Boltz swap goes through, source first.
+  final List<BullPaymentNetwork> route;
+
   /// Localized context for the outcome, if there is any.
   final TransactionPaymentText? explanation;
 
@@ -60,6 +64,7 @@ final class TransactionPaymentAnimation {
     required this.status,
     this.title,
     this.payjoin,
+    this.route = const [],
     this.explanation,
     int? amountSat,
     this.fiatAmount,
@@ -86,10 +91,16 @@ final class TransactionPaymentAnimation {
     required BullPaymentPhase phase,
     required BullPaymentProgress progress,
     TransactionPaymentText? status,
+    TransactionPaymentText? title,
     BullPayjoinTag? payjoin,
+    List<BullPaymentNetwork> route = const [],
     TransactionPaymentText? explanation,
   }) {
-    final amount = payment.selectedLeg == TransactionPaymentLeg.refund
+    // While the funds come back, the amount that was meant to be paid is no
+    // longer true; what came back shows once received.
+    final amount =
+        payment.selectedLeg == TransactionPaymentLeg.refund ||
+            progress.refund != null
         ? null
         : payment.amount;
     final sats = amount != null && amount.currency == 'sats'
@@ -102,7 +113,9 @@ final class TransactionPaymentAnimation {
       phase: phase,
       progress: progress,
       status: status ?? _status(progress, phase, labels),
+      title: title,
       payjoin: payjoin,
+      route: route,
       explanation: explanation,
       amountSat: sats,
       amountIsFunded: amount?.sign != DetailsSign.none,
@@ -115,10 +128,6 @@ final class TransactionPaymentAnimation {
               DetailsQualifier.expectedCredit => TransactionPaymentText.word(
                 TransactionPaymentWord.amountExpectedCredit,
               ),
-              DetailsQualifier.destinationQuoteRefundPending =>
-                TransactionPaymentText.word(
-                  TransactionPaymentWord.destinationQuoteRefundPending,
-                ),
               DetailsQualifier.requestExpired => TransactionPaymentText.word(
                 TransactionPaymentWord.amountRequestedNotReceived,
               ),
@@ -207,11 +216,6 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   return null;
 }
 
-/// Whether the transaction holds an action only the Details view offers:
-/// retrying or refunding a swap. The details are then shown first.
-bool transactionHasPendingRecovery(Transaction? transaction) =>
-    transaction?.swap?.requiresAction ?? false;
-
 TransactionPaymentText _current(BullPaymentProgress progress) =>
     TransactionPaymentText.text(
       progress.steps[progress.completed.clamp(0, progress.steps.length - 1)],
@@ -228,12 +232,6 @@ TransactionPaymentText _status(
   if (phase == BullPaymentPhase.success) {
     return TransactionPaymentText.text(progress.steps.last);
   }
-  if (progress.refund == BullPaymentRefund.done) {
-    return TransactionPaymentText.word(TransactionPaymentWord.refunded);
-  }
-  if (progress.refund == BullPaymentRefund.available) {
-    return TransactionPaymentText.word(TransactionPaymentWord.refundInProgress);
-  }
   if (progress.failedAt != null || phase == BullPaymentPhase.failed) {
     return TransactionPaymentText.word(TransactionPaymentWord.failed);
   }
@@ -242,6 +240,76 @@ TransactionPaymentText _status(
     return TransactionPaymentText.word(TransactionPaymentWord.pendingMempool);
   }
   return _current(progress);
+}
+
+/// [progress] with the statuses a stopped payment never reached replaced by what
+/// happened instead: it failed and, when its funds return, the refund.
+BullPaymentProgress _stopped(
+  BullPaymentProgress progress,
+  TransactionsLocalizations labels,
+) {
+  final failedAt = progress.failedAt;
+  if (failedAt == null) return progress;
+  final refunds = progress.refund != null;
+  final exchange = progress.exchange;
+  return progress.copyWith(
+    steps: [
+      ...progress.steps.take(failedAt),
+      labels.paymentStatusFailed,
+      if (refunds) ...[
+        labels.paymentStatusRefundInProgress,
+        labels.paymentStatusRefunded,
+      ] else
+        ...progress.steps.skip(failedAt + 1),
+    ],
+    exchange: !refunds || exchange == null
+        ? null
+        : BullExchangeScene(
+            kind: exchange.kind,
+            wallet: exchange.wallet,
+            fiatBalance: exchange.fiatBalance,
+            broadcastSteps: exchange.broadcastSteps,
+            legs: [
+              ...exchange.legs.take(failedAt + 1),
+              BullExchangeLeg.payout,
+              BullExchangeLeg.payout,
+            ],
+          ),
+  );
+}
+
+/// What a swap that stopped, or may have, says; null while it goes on. [own] is
+/// a swap between the user's wallets rather than a payment to someone.
+(TransactionPaymentText, TransactionPaymentText)? _stoppedCaption(
+  BullPaymentProgress progress, {
+  required bool own,
+}) {
+  final (status, explanation) = switch (progress) {
+    BullPaymentProgress(failedAt: _?, :final refund) => (
+      own
+          ? TransactionPaymentWord.swapFailed
+          : TransactionPaymentWord.paymentFailed,
+      switch (refund) {
+        BullPaymentRefund.available => TransactionPaymentWord.refundPending,
+        BullPaymentRefund.done => TransactionPaymentWord.refundDone,
+        null => TransactionPaymentWord.fundsNeverLeft,
+      },
+    ),
+    BullPaymentProgress(currentState: BullPaymentStepState.held) => (
+      own
+          ? TransactionPaymentWord.checkingSwap
+          : TransactionPaymentWord.checkingPayment,
+      own
+          ? TransactionPaymentWord.checkingSwapDetails
+          : TransactionPaymentWord.checkingPaymentDetails,
+    ),
+    _ => (null, null),
+  };
+  if (status == null || explanation == null) return null;
+  return (
+    TransactionPaymentText.word(status),
+    TransactionPaymentText.word(explanation),
+  );
 }
 
 /// A plain send opened before the wallet lists its transaction: signing until
@@ -429,12 +497,19 @@ TransactionPaymentAnimation? _orderSwap(
     ] else
       labels.paymentStatusCompleted,
   ];
-  final progress = orderSwapDetailsProgress(
-    steps: steps,
-    record: record,
-    confirmed: confirmed,
+  final progress = _stopped(
+    orderSwapDetailsProgress(
+      steps: steps,
+      record: record,
+      confirmed: confirmed,
+    ),
+    labels,
   );
   final phase = orderSwapDetailsPhase(record: record, confirmed: confirmed);
+  final (status, explanation) = progress.failedAt == null
+      ? (null, null)
+      : _stoppedCaption(progress, own: record.destinationWalletId != null) ??
+            (null, null);
   return TransactionPaymentAnimation._forPayment(
     payment: payment,
     labels: labels,
@@ -442,6 +517,8 @@ TransactionPaymentAnimation? _orderSwap(
     direction: BullPaymentDirection.outgoing,
     phase: phase,
     progress: progress,
+    status: status,
+    explanation: explanation,
   );
 }
 
@@ -451,109 +528,296 @@ TransactionPaymentAnimation _boltzSwap(
   required TransactionPaymentProjection payment,
   required bool confirmed,
   required WalletTransaction? observed,
+}) => switch (swap) {
+  LnReceiveSwap() => _lightningReceive(
+    swap,
+    labels,
+    payment: payment,
+    confirmed: confirmed,
+  ),
+  LnSendSwap() => _lightningSend(swap, labels, payment: payment),
+  ChainSwap() => _chainSwap(swap, labels, payment: payment, observed: observed),
+};
+
+/// The networks of [type], source first.
+List<BullPaymentNetwork> _swapNetworks(SwapType type) => switch (type) {
+  SwapType.lightningToBitcoin => const [
+    BullPaymentNetwork.lightning,
+    BullPaymentNetwork.bitcoin,
+  ],
+  SwapType.lightningToLiquid => const [
+    BullPaymentNetwork.lightning,
+    BullPaymentNetwork.liquid,
+  ],
+  SwapType.liquidToLightning => const [
+    BullPaymentNetwork.liquid,
+    BullPaymentNetwork.lightning,
+  ],
+  SwapType.bitcoinToLightning => const [
+    BullPaymentNetwork.bitcoin,
+    BullPaymentNetwork.lightning,
+  ],
+  SwapType.liquidToBitcoin => const [
+    BullPaymentNetwork.liquid,
+    BullPaymentNetwork.bitcoin,
+  ],
+  SwapType.bitcoinToLiquid => const [
+    BullPaymentNetwork.bitcoin,
+    BullPaymentNetwork.liquid,
+  ],
+};
+
+TransactionPaymentAnimation _lightningReceive(
+  LnReceiveSwap swap,
+  TransactionsLocalizations labels, {
+  required TransactionPaymentProjection payment,
+  required bool confirmed,
 }) {
-  switch (swap) {
-    case LnReceiveSwap():
-      final direct = swap.wasDirectPayment;
-      final hasReceiveTxid = swap.receiveTxid?.isNotEmpty ?? false;
-      final steps = [
+  final direct = swap.wasDirectPayment;
+  final hasReceiveTxid = swap.receiveTxid?.isNotEmpty ?? false;
+  final route = _swapNetworks(swap.type);
+  final chain = route.last;
+  final phase = receiveLightningPhase(
+    status: swap.status,
+    wasDirectPayment: direct,
+    hasReceiveTxid: hasReceiveTxid,
+    confirmed: confirmed,
+  );
+  final progress = _stopped(
+    receiveLightningProgress(
+      steps: direct
+          ? [labels.paymentStatusIncoming, labels.txDetailsReceived]
+          : [
+              labels.paymentStatusBoltzLockup,
+              labels.paymentStatusClaimBroadcast,
+            ],
+      status: swap.status,
+      wasDirectPayment: direct,
+      hasReceiveTxid: hasReceiveTxid,
+      confirmed: confirmed,
+    ),
+    labels,
+  );
+  final (
+    TransactionPaymentWord status,
+    TransactionPaymentText explanation,
+  ) = switch (phase) {
+    BullPaymentPhase.success => (
+      TransactionPaymentWord.paymentReceived,
+      direct
+          ? TransactionPaymentText.on(
+              chain,
+              TransactionPaymentChainWord.directConfirmed,
+            )
+          : const TransactionPaymentText.word(
+              TransactionPaymentWord.fundsReceived,
+            ),
+    ),
+    BullPaymentPhase.failed => (
+      TransactionPaymentWord.paymentNotReceived,
+      const TransactionPaymentText.word(
+        TransactionPaymentWord.paymentNotReceivedDetails,
+      ),
+    ),
+    _ when progress.currentState == BullPaymentStepState.waiting => (
+      TransactionPaymentWord.waitingForPayment,
+      const TransactionPaymentText.word(
+        TransactionPaymentWord.waitingForPaymentDetails,
+      ),
+    ),
+    _ => (
+      TransactionPaymentWord.paymentIncoming,
+      TransactionPaymentText.on(
+        chain,
         direct
-            ? labels.paymentStatusPaymentDetected
-            : labels.paymentStatusBoltzLockup,
-        if (!direct) labels.paymentStatusClaimBroadcast,
-        direct
-            ? labels.paymentStatusReceivedConfirmed
-            : labels.paymentStatusCompleted,
-      ];
-      final progress = receiveLightningProgress(
-        steps: steps,
-        status: swap.status,
-        wasDirectPayment: direct,
-        hasReceiveTxid: hasReceiveTxid,
-        confirmed: confirmed,
-      );
-      final phase = receiveLightningPhase(
-        status: swap.status,
-        wasDirectPayment: direct,
-        hasReceiveTxid: hasReceiveTxid,
-        confirmed: confirmed,
-      );
-      return TransactionPaymentAnimation._forPayment(
-        payment: payment,
-        labels: labels,
-        network: BullPaymentNetwork.lightning,
-        direction: BullPaymentDirection.incoming,
-        phase: phase,
-        progress: progress,
-      );
-    case LnSendSwap():
-      final steps = [
+            ? TransactionPaymentChainWord.directConfirming
+            : swap.nextAction == SwapAction.claim
+            ? TransactionPaymentChainWord.claimReady
+            : TransactionPaymentChainWord.swapConfirming,
+      ),
+    ),
+  };
+  return TransactionPaymentAnimation._forPayment(
+    payment: payment,
+    labels: labels,
+    network: BullPaymentNetwork.lightning,
+    direction: BullPaymentDirection.incoming,
+    phase: phase,
+    progress: progress,
+    status: TransactionPaymentText.word(status),
+    route: direct ? [chain] : route,
+    explanation: explanation,
+  );
+}
+
+TransactionPaymentAnimation _lightningSend(
+  LnSendSwap swap,
+  TransactionsLocalizations labels, {
+  required TransactionPaymentProjection payment,
+}) {
+  final phase = boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
+  final progress = _stopped(
+    boltzPaymentProgress(
+      steps: [
         labels.paymentStatusSendingLockup,
         labels.paymentStatusLockupSent,
         labels.paymentStatusInvoicePaid,
         labels.paymentStatusCompleted,
-      ];
-      return _boltzSend(swap, steps, labels, payment);
-    case ChainSwap():
-      if (swapReceiveObservable(swap)) {
-        final steps = [
-          labels.paymentStatusSendingLockup,
-          labels.paymentStatusLockupSent,
-          labels.paymentStatusClaimable,
-          labels.paymentStatusClaimBroadcast,
-          labels.paymentStatusConfirmed,
-        ];
-        final progress = swapTransitionProgress(
-          swapId: swap.id,
-          orderId: null,
-          swap: swap,
-          order: null,
-          steps: steps,
-          receiveTransaction: observed,
-        );
-        final phase = swapTransitionPhase(
-          swapId: swap.id,
-          orderId: null,
-          swap: swap,
-          order: null,
-          receiveTransaction: observed,
-        );
-        return TransactionPaymentAnimation._forPayment(
-          payment: payment,
-          labels: labels,
-          network: BullPaymentNetwork.boltz,
-          direction: BullPaymentDirection.outgoing,
-          phase: phase,
-          progress: progress,
-        );
-      }
-      final steps = [
-        labels.paymentStatusSendingLockup,
-        labels.paymentStatusLockupSent,
-        labels.paymentStatusClaimable,
-        labels.paymentStatusClaimBroadcast,
-      ];
-      return _boltzSend(swap, steps, labels, payment);
-  }
+      ],
+      swap: swap,
+    ),
+    labels,
+  );
+  final (status, explanation) =
+      _stoppedCaption(progress, own: false) ??
+      _words(switch (progress.completed) {
+        _ when phase == BullPaymentPhase.success => (
+          TransactionPaymentWord.paymentCompleted,
+          TransactionPaymentWord.paymentCompletedDetails,
+        ),
+        0 => (
+          TransactionPaymentWord.sendingPayment,
+          TransactionPaymentWord.swapSending,
+        ),
+        1 => (
+          TransactionPaymentWord.sendingPayment,
+          TransactionPaymentWord.lightningWaitingPaid,
+        ),
+        _ => (
+          TransactionPaymentWord.paymentSent,
+          TransactionPaymentWord.lightningPaid,
+        ),
+      });
+  return TransactionPaymentAnimation._forPayment(
+    payment: payment,
+    labels: labels,
+    network: BullPaymentNetwork.lightning,
+    direction: BullPaymentDirection.outgoing,
+    phase: phase,
+    progress: progress,
+    status: status,
+    route: _swapNetworks(swap.type),
+    explanation: explanation,
+  );
 }
 
-TransactionPaymentAnimation _boltzSend(
-  Swap swap,
-  List<String> steps,
-  TransactionsLocalizations labels,
-  TransactionPaymentProjection payment,
-) {
-  final progress = boltzPaymentProgress(steps: steps, swap: swap);
-  final phase = boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
+(TransactionPaymentText, TransactionPaymentText) _words(_Caption caption) => (
+  TransactionPaymentText.word(caption.$1),
+  TransactionPaymentText.word(caption.$2),
+);
+
+/// A swap that pays a wallet of this app is a swap between the user's wallets;
+/// any other pays someone on the other chain.
+TransactionPaymentAnimation _chainSwap(
+  ChainSwap swap,
+  TransactionsLocalizations labels, {
+  required TransactionPaymentProjection payment,
+  required WalletTransaction? observed,
+}) {
+  final own = swapReceiveObservable(swap);
+  final route = _swapNetworks(swap.type);
+  final steps = [
+    labels.paymentStatusSendingLockup,
+    labels.paymentStatusLockupSent,
+    labels.paymentStatusClaimable,
+    labels.paymentStatusClaimBroadcast,
+    if (own) labels.paymentStatusConfirmed,
+  ];
+  final phase = own
+      ? swapTransitionPhase(
+          swapId: swap.id,
+          orderId: null,
+          swap: swap,
+          order: null,
+          receiveTransaction: observed,
+        )
+      : boltzPaymentPhase(swap) ?? BullPaymentPhase.sending;
+  final progress = _stopped(
+    own
+        ? swapTransitionProgress(
+            swapId: swap.id,
+            orderId: null,
+            swap: swap,
+            order: null,
+            steps: steps,
+            receiveTransaction: observed,
+          )
+        : boltzPaymentProgress(steps: steps, swap: swap),
+    labels,
+  );
+  final (status, explanation) =
+      _stoppedCaption(progress, own: own) ??
+      (own
+          ? _ownSwapCaption(progress, phase, route.last)
+          : _chainPaymentCaption(progress, route.last));
   return TransactionPaymentAnimation._forPayment(
     payment: payment,
     labels: labels,
     network: BullPaymentNetwork.boltz,
     direction: BullPaymentDirection.outgoing,
     phase: phase,
-    progress: progress,
+    progress: progress.copyWith(
+      swapRoute: route.first == BullPaymentNetwork.bitcoin
+          ? BullSwapRoute.bitcoinToLiquid
+          : BullSwapRoute.liquidToBitcoin,
+    ),
+    status: status,
+    title: own
+        ? const TransactionPaymentText.word(TransactionPaymentWord.titleSwap)
+        : null,
+    route: route,
+    explanation: explanation,
   );
 }
+
+(TransactionPaymentText, TransactionPaymentText) _ownSwapCaption(
+  BullPaymentProgress progress,
+  BullPaymentPhase phase,
+  BullPaymentNetwork target,
+) => switch (progress.completed) {
+  _ when phase == BullPaymentPhase.success => (
+    const TransactionPaymentText.word(TransactionPaymentWord.swapConfirmed),
+    TransactionPaymentText.on(target, TransactionPaymentChainWord.swapSettled),
+  ),
+  0 => _words((
+    TransactionPaymentWord.swapInProgress,
+    TransactionPaymentWord.swapSending,
+  )),
+  1 => _words((
+    TransactionPaymentWord.swapInProgress,
+    TransactionPaymentWord.swapWaiting,
+  )),
+  2 => (
+    const TransactionPaymentText.word(TransactionPaymentWord.swapInProgress),
+    TransactionPaymentText.on(target, TransactionPaymentChainWord.claimReady),
+  ),
+  _ => (
+    const TransactionPaymentText.word(TransactionPaymentWord.swapCompleted),
+    TransactionPaymentText.on(target, TransactionPaymentChainWord.swapSettling),
+  ),
+};
+
+(TransactionPaymentText, TransactionPaymentText) _chainPaymentCaption(
+  BullPaymentProgress progress,
+  BullPaymentNetwork target,
+) => switch (progress.completed) {
+  0 => _words((
+    TransactionPaymentWord.sendingPayment,
+    TransactionPaymentWord.swapSending,
+  )),
+  1 => _words((
+    TransactionPaymentWord.sendingPayment,
+    TransactionPaymentWord.chainSwapping,
+  )),
+  2 => (
+    const TransactionPaymentText.word(TransactionPaymentWord.sendingPayment),
+    TransactionPaymentText.on(target, TransactionPaymentChainWord.chainPaying),
+  ),
+  _ => _words((
+    TransactionPaymentWord.paymentSent,
+    TransactionPaymentWord.chainPaid,
+  )),
+};
 
 /// A Payjoin is a Bitcoin payment whose first two statuses arrange it. That it
 /// failed is known only once the regular transaction is on the network.

@@ -24,6 +24,7 @@ TransactionPaymentStatusData transactionPaymentStatusData(
     progress: animation.progress,
     status: animation.status,
     payjoin: animation.payjoin,
+    route: animation.route,
     explanation: animation.explanation,
     amountSat: sats,
     amountIsFunded: animation.amountIsFunded,

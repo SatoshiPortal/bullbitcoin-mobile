@@ -1,12 +1,11 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullCountdown, BullThemeX, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullCountdown, BullTypographyX;
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
-import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
+import 'package:transactions/src/widgets/status_action_failure.dart';
 
 /// What a Payjoin adds under its payment status: in a send's last hour, the
 /// countdown to the app settling it as a regular payment by itself, and why
@@ -44,11 +43,7 @@ class PayjoinStatusNotes extends StatelessWidget {
             ),
             style: context.bullType.body,
           ),
-        if (failure != null)
-          Text(
-            failure.toTranslated(context),
-            style: context.bullType.body.copyWith(color: context.bull.error),
-          ),
+        if (failure != null) StatusActionFailure(failure),
       ],
     );
   }

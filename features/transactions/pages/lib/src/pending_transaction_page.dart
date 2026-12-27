@@ -34,6 +34,7 @@ final class TransactionPaymentStatusData {
     required this.status,
     this.title,
     this.payjoin,
+    this.route = const [],
     this.explanation,
     this.amountSat,
     this.amountIsFunded = true,
@@ -50,6 +51,9 @@ final class TransactionPaymentStatusData {
   final TransactionPaymentText status;
   final TransactionPaymentText? title;
   final BullPayjoinTag? payjoin;
+
+  /// The networks a swap goes through, source first.
+  final List<BullPaymentNetwork> route;
   final TransactionPaymentText? explanation;
   final int? amountSat;
 
@@ -101,6 +105,18 @@ class TransactionPaymentStatus extends StatelessWidget {
     status: data.status.resolve(context),
     statusTag: data.status.resolve(context),
     payjoin: data.payjoin,
+    refundStatus: switch (data.progress.refund) {
+      BullPaymentRefund.available =>
+        TransactionPaymentWord.refundInProgress.resolve(context),
+      BullPaymentRefund.done => TransactionPaymentWord.refunded.resolve(
+        context,
+      ),
+      null => null,
+    },
+    route: [
+      for (final network in data.route)
+        (network: network, name: transactionNetworkName(context, network)),
+    ],
     explanation: data.explanation?.resolve(context),
     useStatusCaption: true,
     amount: switch (data.progress.refund) {

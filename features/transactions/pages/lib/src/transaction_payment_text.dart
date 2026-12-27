@@ -36,11 +36,36 @@ enum TransactionPaymentWord {
   payjoinExpired,
   paymentPaused,
   paymentPausedDetails,
+  swapSending,
+  lightningWaitingPaid,
+  lightningPaid,
+  paymentCompleted,
+  paymentCompletedDetails,
+  waitingForPayment,
+  waitingForPaymentDetails,
+  fundsReceived,
+  paymentNotReceived,
+  paymentNotReceivedDetails,
+  swapInProgress,
+  swapWaiting,
+  swapCompleted,
+  swapConfirmed,
+  chainSwapping,
+  chainPaid,
+  paymentFailed,
+  swapFailed,
+  fundsNeverLeft,
+  refundPending,
+  refundDone,
+  checkingPayment,
+  checkingPaymentDetails,
+  checkingSwap,
+  checkingSwapDetails,
+  titleSwap,
   titleBuy,
   titleSell,
   titlePay,
   amountExpectedCredit,
-  destinationQuoteRefundPending,
   amountRequestedNotReceived,
   amountRequested,
   notFundedExpired,
@@ -80,18 +105,80 @@ enum TransactionPaymentWord {
       payjoinExpired => loc.paymentStatusPayjoinExpired,
       paymentPaused => loc.paymentStatusPaymentPaused,
       paymentPausedDetails => loc.paymentStatusPaymentPausedDetails,
+      titleSwap => loc.paymentTitleSwap,
+      swapSending => loc.paymentStatusSwapSending,
+      lightningWaitingPaid => loc.paymentStatusLightningWaitingPaid,
+      lightningPaid => loc.paymentStatusLightningPaid,
+      paymentCompleted => loc.paymentStatusPaymentCompleted,
+      paymentCompletedDetails => loc.paymentStatusPaymentCompletedDetails,
+      waitingForPayment => loc.paymentStatusWaitingForPayment,
+      waitingForPaymentDetails => loc.paymentStatusWaitingForPaymentDetails,
+      fundsReceived => loc.paymentStatusFundsReceived,
+      paymentNotReceived => loc.paymentStatusPaymentNotReceived,
+      paymentNotReceivedDetails => loc.paymentStatusPaymentNotReceivedDetails,
+      swapInProgress => loc.paymentStatusSwapInProgress,
+      swapWaiting => loc.paymentStatusSwapWaiting,
+      swapCompleted => loc.paymentStatusSwapCompleted,
+      swapConfirmed => loc.paymentStatusSwapConfirmed,
+      chainSwapping => loc.paymentStatusChainSwapping,
+      chainPaid => loc.paymentStatusChainPaid,
+      paymentFailed => loc.paymentStatusPaymentFailed,
+      swapFailed => loc.paymentStatusSwapFailed,
+      fundsNeverLeft => loc.paymentStatusFundsNeverLeft,
+      refundPending => loc.paymentStatusRefundPending,
+      refundDone => loc.paymentStatusRefundDone,
+      checkingPayment => loc.paymentStatusCheckingPayment,
+      checkingPaymentDetails => loc.paymentStatusCheckingPaymentDetails,
+      checkingSwap => loc.paymentStatusCheckingSwap,
+      checkingSwapDetails => loc.paymentStatusCheckingSwapDetails,
       titleBuy => loc.paymentTitleBuy,
       titleSell => loc.paymentTitleSell,
       titlePay => loc.paymentTitlePay,
       amountExpectedCredit => loc.paymentAmountExpectedCredit,
-      destinationQuoteRefundPending =>
-        loc.txDetailsDestinationQuoteRefundPending,
       amountRequestedNotReceived => loc.paymentAmountRequestedNotReceived,
       amountRequested => loc.txDetailsRequested,
       notFundedExpired => loc.txDetailsNotFundedExpired,
       amountUnfunded => loc.paymentAmountUnfunded,
     };
   }
+}
+
+/// The sentences of the payment status scene that name a chain.
+enum TransactionPaymentChainWord {
+  claimReady,
+  swapSettling,
+  swapSettled,
+  chainPaying,
+  swapConfirming,
+  directConfirming,
+  directConfirmed;
+
+  String resolve(BuildContext context, BullPaymentNetwork network) {
+    final loc = TransactionsLocalizations.of(context);
+    final name = transactionNetworkName(context, network);
+    return switch (this) {
+      claimReady => loc.paymentStatusClaimReady(name),
+      swapSettling => loc.paymentStatusSwapSettling(name),
+      swapSettled => loc.paymentStatusSwapSettled(name),
+      chainPaying => loc.paymentStatusChainPaying(name),
+      swapConfirming => loc.paymentStatusSwapConfirming(name),
+      directConfirming => loc.paymentStatusDirectConfirming(name),
+      directConfirmed => loc.paymentStatusDirectConfirmed(name),
+    };
+  }
+}
+
+/// The name of a network a payment goes through.
+String transactionNetworkName(
+  BuildContext context,
+  BullPaymentNetwork network,
+) {
+  final loc = TransactionsLocalizations.of(context);
+  return switch (network) {
+    BullPaymentNetwork.lightning => loc.transactionNetworkLightning,
+    BullPaymentNetwork.liquid => loc.transactionNetworkLiquid,
+    _ => loc.transactionNetworkBitcoin,
+  };
 }
 
 /// A sentence of the payment status scene: one the page words, or the label
@@ -101,6 +188,12 @@ sealed class TransactionPaymentText {
 
   const factory TransactionPaymentText.word(TransactionPaymentWord word) =
       _PaymentWord;
+
+  /// A sentence naming the chain it happens on.
+  const factory TransactionPaymentText.on(
+    BullPaymentNetwork network,
+    TransactionPaymentChainWord word,
+  ) = _PaymentChainWord;
 
   const factory TransactionPaymentText.text(String text) = _PaymentLabel;
 
@@ -123,6 +216,28 @@ final class _PaymentWord extends TransactionPaymentText {
 
   @override
   String toString() => 'TransactionPaymentText.word($word)';
+}
+
+final class _PaymentChainWord extends TransactionPaymentText {
+  final BullPaymentNetwork network;
+  final TransactionPaymentChainWord word;
+
+  const _PaymentChainWord(this.network, this.word);
+
+  @override
+  String resolve(BuildContext context) => word.resolve(context, network);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PaymentChainWord &&
+      other.network == network &&
+      other.word == word;
+
+  @override
+  int get hashCode => Object.hash(network, word);
+
+  @override
+  String toString() => 'TransactionPaymentText.on($network, $word)';
 }
 
 final class _PaymentLabel extends TransactionPaymentText {
