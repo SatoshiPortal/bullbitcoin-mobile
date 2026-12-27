@@ -25,6 +25,12 @@ use super::exit::ScuttleExitProgressReview;
 /// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
 const BOARD_LIFETIME_BLOCKS: u16 = 4320;
 
+/// The server refreshes a VTXO this many blocks before it expires, about a day, on every network. The library's own default is that only on mainnet.
+const REFRESH_BLOCKS_BEFORE_EXPIRY: u16 = 144;
+
+/// VTXOs that expire at most this many blocks apart, about an hour, are refreshed together, at the time of the first. The library's mainnet default of a day would refresh some of them a day early.
+const REFRESH_TOGETHER_BLOCKS: u16 = 6;
+
 pub enum ScuttleNetwork {
     Bitcoin,
     Testnet,
@@ -267,8 +273,7 @@ impl ScuttleWallet {
             server_address,
             esplora_address: Some(esplora_address),
             refresh_cosigners,
-            board_lifetime: BOARD_LIFETIME_BLOCKS.into(),
-            ..Config::network_default(network)
+            ..wallet_config(network)
         };
         let recovery_status = Arc::new(std::sync::Mutex::new(ScuttleRecoveryStatus::Unknown));
         let callback_status = Arc::clone(&recovery_status);
@@ -728,6 +733,21 @@ impl ScuttleWallet {
     }
 }
 
+/// The lifetimes and refresh times of the wallet, the same on every network.
+#[frb(ignore)]
+fn wallet_config(network: Network) -> Config {
+    let mainnet = Config::network_default(Network::Bitcoin);
+    let margin = mainnet.vtxo_refresh_schedule_margin;
+    Config {
+        board_lifetime: BOARD_LIFETIME_BLOCKS.into(),
+        vtxo_refresh_expiry_threshold: margin + REFRESH_BLOCKS_BEFORE_EXPIRY.into(),
+        vtxo_refresh_schedule_margin: margin,
+        vtxo_refresh_schedule_grace: mainnet.vtxo_refresh_schedule_grace,
+        vtxo_refresh_participation_delta: REFRESH_TOGETHER_BLOCKS.into(),
+        ..Config::network_default(network)
+    }
+}
+
 /// The cosigners whose signatures the wallet looks for, as compressed public keys. None when the list is empty.
 #[frb(ignore)]
 fn cosigner_policy(keys: &[String], minimum: u16) -> Result<Option<RefreshCosignerPolicy>, String> {
@@ -1017,6 +1037,19 @@ mod tests {
         assert!(!closing.is_finished());
         drop(admitted);
         closing.await.unwrap().unwrap();
+    }
+
+    #[test]
+    fn refreshes_are_scheduled_a_day_before_expiry_on_every_network() {
+        for network in [Network::Bitcoin, Network::Signet, Network::Regtest] {
+            let config = wallet_config(network);
+            let before_expiry = config
+                .vtxo_refresh_expiry_threshold
+                .saturating_sub(config.vtxo_refresh_schedule_margin);
+            assert_eq!(before_expiry.to_u16(), 144, "{network}");
+            // A refresh the server missed is noticed with most of the day left.
+            assert_eq!(config.vtxo_refresh_schedule_grace.to_u16(), 24, "{network}");
+        }
     }
 
     #[test]
