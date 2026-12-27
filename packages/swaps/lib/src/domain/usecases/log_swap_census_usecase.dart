@@ -89,7 +89,7 @@ class LogSwapCensusUsecase {
     SwapsStorageFailure() => 'storage',
     SwapsInvalidLockupFailure() => 'invalid_lockup',
     SwapsRefundNotFinalFailure() => 'timelock',
-    SwapsClaimAwaitsUserFailure() => 'awaits_user',
+    SwapsLockupNotVisibleFailure() => 'lockup_not_visible',
     SwapsServerLockupSpentFailure() => 'server_lockup_spent',
     SwapsAuthorizationFailure() => 'authorization',
     SwapsBusyFailure() => 'busy',

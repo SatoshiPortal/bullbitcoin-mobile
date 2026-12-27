@@ -56,18 +56,18 @@ void main() {
     expect(await rows.fetch(LiquidNetwork.mainnet, 'BBBBBBBBBBBB'), isNull);
   });
 
-  test('a signed claim, its refusals and the mark survive the database on '
+  test('a signed claim, the refusal count and the mark survive the database on '
       'chain and reverse swaps', () async {
     const claim = PendingClaim(
       txHex: 'signed-claim',
       txid: 'claim-txid',
       feeSat: 700,
       address: 'bc1qclaim',
-      failedBroadcasts: 1,
     );
     final chainSwap = (chain('AAAAAAAAAAAA').toEntity() as ChainSwap).copyWith(
       preimageSent: true,
       pendingClaim: claim,
+      refusedClaims: 3,
     );
     final reverse = Swap.lnReceive(
       id: 'BBBBBBBBBBBB',
@@ -92,6 +92,7 @@ void main() {
             as LnReceiveSwap;
 
     expect(storedChain.pendingClaim, claim);
+    expect(storedChain.refusedClaims, 3);
     expect(storedChain.preimageSent, isTrue);
     expect(storedReverse.pendingClaim, claim);
     expect(storedReverse.preimageSent, isTrue);

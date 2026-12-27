@@ -164,6 +164,7 @@ sealed class Swap with _$Swap {
     // Our signed claim, stored before it is broadcast and dropped once
     // [receiveTxid] is recorded: it is rebroadcast, never signed again.
     PendingClaim? pendingClaim,
+    @Default(0) int refusedClaims,
     SwapFees? fees,
     int? expectedOnchainAmount,
     DateTime? completionTime,
@@ -242,6 +243,7 @@ sealed class Swap with _$Swap {
     // Our signed claim, stored before it is broadcast and dropped once
     // [receiveTxid] is recorded: it is rebroadcast, never signed again.
     PendingClaim? pendingClaim,
+    @Default(0) int refusedClaims,
     String? refundAddress,
     String? refundTxid,
     SwapFees? fees,
@@ -384,14 +386,24 @@ sealed class Swap with _$Swap {
   bool mayStillNeedProvider(DateTime now) =>
       now.difference(creationTime) < const Duration(hours: 24);
 
+  /// Signed claims of this swap a node refused before the engine offers the
+  /// user a retry of their own.
+  static const refusedClaimsBeforeUserRetry = 2;
+
+  /// The engine claims and refunds on its own. The user is offered a claim
+  /// retry only once nodes keep refusing the claims it signs.
   bool get requiresAction => switch (this) {
-    LnReceiveSwap(:final status) => status == SwapStatus.claimable,
+    LnReceiveSwap(:final status, :final refusedClaims) =>
+      status == SwapStatus.claimable &&
+          refusedClaims >= refusedClaimsBeforeUserRetry,
     LnSendSwap(:final status) =>
       status == SwapStatus.canCoop ||
           status == SwapStatus.failed ||
           status == SwapStatus.refundable,
-    ChainSwap(:final status) =>
-      status == SwapStatus.claimable || status == SwapStatus.refundable,
+    ChainSwap(:final status, :final refusedClaims) =>
+      status == SwapStatus.refundable ||
+          (status == SwapStatus.claimable &&
+              refusedClaims >= refusedClaimsBeforeUserRetry),
   };
 
   String? get txId => switch (this) {

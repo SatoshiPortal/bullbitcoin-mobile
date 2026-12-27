@@ -1,6 +1,8 @@
 import 'package:rust_bindings/boltz.dart' show BoltzError, ClaimTx;
 import 'package:swaps/src/data/boltz_api.dart';
+import 'package:primitives/primitives.dart' show LiquidNetwork;
 import 'package:swaps/src/domain/entities/pending_claim.dart';
+import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:test/test.dart';
 
 final _tx = ClaimTx(txHex: 'aa', txid: 'bb', feeSat: BigInt.from(200));
@@ -98,21 +100,30 @@ void main() {
     });
   });
 
-  group('a pending claim', () {
-    test('waits for the user after two refused broadcasts', () {
-      expect(_claim.waitsForUser, isFalse);
-      expect(_claim.refused().waitsForUser, isFalse);
-      expect(_claim.refused().refused().waitsForUser, isTrue);
+  group('the claim retry offered to the user', () {
+    LnReceiveSwap claimable({int refusedClaims = 0}) => Swap.lnReceive(
+      id: 'BBBBBBBBBBBB',
+      keyIndex: 1,
+      type: SwapType.lightningToLiquid,
+      status: SwapStatus.claimable,
+      network: LiquidNetwork.mainnet,
+      creationTime: DateTime(2026, 7),
+      receiveWalletId: 'w-liquid',
+      invoice: 'lnbc',
+      refusedClaims: refusedClaims,
+    ) as LnReceiveSwap;
+
+    test('is not shown while the engine is claiming on its own', () {
+      expect(claimable().requiresAction, isFalse);
+      expect(claimable(refusedClaims: 1).requiresAction, isFalse);
     });
 
-    test('keeps its transaction when a refusal is counted', () {
-      final refused = _claim.refused();
-
-      expect(refused.failedBroadcasts, 1);
-      expect(refused.txHex, _claim.txHex);
-      expect(refused.txid, _claim.txid);
-      expect(refused.feeSat, _claim.feeSat);
-      expect(refused.address, _claim.address);
+    test('is shown once nodes keep refusing the claims it signs', () {
+      expect(
+        claimable(refusedClaims: Swap.refusedClaimsBeforeUserRetry)
+            .requiresAction,
+        isTrue,
+      );
     });
   });
 }

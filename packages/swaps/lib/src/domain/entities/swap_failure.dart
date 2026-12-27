@@ -66,10 +66,10 @@ final class SwapsRefundNotFinalFailure extends SwapsFailure {
   const SwapsRefundNotFinalFailure([super.logMessage]);
 }
 
-/// The stored signed claim was not accepted by the node twice: it is
-/// broadcast again only when the user asks.
-final class SwapsClaimAwaitsUserFailure extends SwapsFailure {
-  const SwapsClaimAwaitsUserFailure([super.logMessage]);
+/// The user's own chain server does not list Boltz's lockup yet: nothing
+/// was signed, and the claim is tried again shortly.
+final class SwapsLockupNotVisibleFailure extends SwapsFailure {
+  const SwapsLockupNotVisibleFailure([super.logMessage]);
 }
 
 /// Boltz's lockup is spent by a confirmed transaction that is not our claim:

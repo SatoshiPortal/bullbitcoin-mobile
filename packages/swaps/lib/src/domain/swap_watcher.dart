@@ -24,6 +24,7 @@ class SwapWatcher {
   final Map<SwapProvider, SwapResolver> _resolvers;
   final Duration _heartbeat;
   final Duration _requestBudget;
+  final Duration _lockupRetryDelay;
 
   final List<StreamSubscription<Swap>> _updates = [];
   Timer? _heartbeatTimer;
@@ -39,12 +40,16 @@ class SwapWatcher {
       {};
   static const _maxRetryDelay = Duration(minutes: 30);
   static const _timelockRetryDelay = Duration(hours: 1);
+  static const _lockupQuickTries = 12;
+  final Map<String, int> _lockupWaits = {};
+  final Map<String, Timer> _lockupTimers = {};
 
   SwapWatcher({
     required this._store,
     required this._resolvers,
     this._heartbeat = const Duration(minutes: 3),
     this._requestBudget = const Duration(milliseconds: 100),
+    this._lockupRetryDelay = const Duration(seconds: 10),
   });
 
   bool get isRunning =>
@@ -63,6 +68,10 @@ class SwapWatcher {
     _stopped = true;
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
+    for (final timer in _lockupTimers.values) {
+      timer.cancel();
+    }
+    _lockupTimers.clear();
     for (final resolver in _resolvers.values) {
       resolver.suspendEffects();
     }
@@ -347,14 +356,21 @@ class SwapWatcher {
           'next try after $_timelockRetryDelay '
           'op=watcher_action category=timelock',
         );
-      case Err(failure: SwapsClaimAwaitsUserFailure()):
-        _retrySchedule[swap.id] = (
-          attempts: 0,
-          nextAttemptAt: DateTime.now().add(_maxRetryDelay),
-        );
+      case Err(failure: SwapsLockupNotVisibleFailure()):
+        final quickTries = (_lockupWaits[swap.id] ?? 0) + 1;
+        if (quickTries > _lockupQuickTries) {
+          _recordFailure(swap.id);
+        } else {
+          _lockupWaits[swap.id] = quickTries;
+          _lockupTimers[swap.id]?.cancel();
+          _lockupTimers[swap.id] = Timer(
+            _lockupRetryDelay,
+            () => unawaited(_retryAfterLockupWait(swap.id)),
+          );
+        }
         swapsLog.fine(
-          'SWAPS: claim waits for the user op=watcher_action '
-          'category=awaits_user',
+          'SWAPS: lockup not listed yet; claim tried again shortly '
+          'op=watcher_action category=lockup_not_visible',
         );
       case Err(:final failure):
         _recordFailure(swap.id);
@@ -381,5 +397,16 @@ class SwapWatcher {
     swapsLog.fine('SWAPS: swap attempt $attempts failed; next after $clamped');
   }
 
-  void _clearRetries(String swapId) => _retrySchedule.remove(swapId);
+  Future<void> _retryAfterLockupWait(String swapId) async {
+    _lockupTimers.remove(swapId);
+    if (await _store.get(swapId) case Ok(:final value)) {
+      await processSwap(value);
+    }
+  }
+
+  void _clearRetries(String swapId) {
+    _retrySchedule.remove(swapId);
+    _lockupWaits.remove(swapId);
+    _lockupTimers.remove(swapId)?.cancel();
+  }
 }

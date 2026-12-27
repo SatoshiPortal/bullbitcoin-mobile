@@ -122,6 +122,7 @@ sealed class SwapModel with _$SwapModel {
         wasDirectPayment: final wasDirectPayment,
         preimageSent: final preimageSent,
         pendingClaim: final pendingClaim,
+        refusedClaims: final refusedClaims,
         fees: final fees,
         expectedOnchainAmount: final expectedOnchainAmount,
         completionTime: final completionTime,
@@ -145,7 +146,7 @@ sealed class SwapModel with _$SwapModel {
           pendingClaimTxid: pendingClaim?.txid,
           pendingClaimFee: pendingClaim?.feeSat,
           pendingClaimAddress: pendingClaim?.address,
-          pendingClaimFailedBroadcasts: pendingClaim?.failedBroadcasts ?? 0,
+          pendingClaimFailedBroadcasts: refusedClaims,
           completionTime: completionTime?.millisecondsSinceEpoch,
           boltzFees: fees?.boltzFee,
           lockupFees: fees?.lockupFee,
@@ -219,6 +220,7 @@ sealed class SwapModel with _$SwapModel {
         receiveTxid: final receiveTxid,
         preimageSent: final preimageSent,
         pendingClaim: final pendingClaim,
+        refusedClaims: final refusedClaims,
         refundAddress: final refundAddress,
         refundTxid: final refundTxid,
         fees: final fees,
@@ -248,7 +250,7 @@ sealed class SwapModel with _$SwapModel {
           pendingClaimTxid: pendingClaim?.txid,
           pendingClaimFee: pendingClaim?.feeSat,
           pendingClaimAddress: pendingClaim?.address,
-          pendingClaimFailedBroadcasts: pendingClaim?.failedBroadcasts ?? 0,
+          pendingClaimFailedBroadcasts: refusedClaims,
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           completionTime: completionTime?.millisecondsSinceEpoch,
@@ -314,8 +316,8 @@ sealed class SwapModel with _$SwapModel {
             pendingClaimTxid,
             pendingClaimFee,
             pendingClaimAddress,
-            pendingClaimFailedBroadcasts,
           ),
+          refusedClaims: pendingClaimFailedBroadcasts,
           fees: SwapFees(
             boltzFee: boltzFees,
             lockupFee: lockupFees,
@@ -430,8 +432,8 @@ sealed class SwapModel with _$SwapModel {
             pendingClaimTxid,
             pendingClaimFee,
             pendingClaimAddress,
-            pendingClaimFailedBroadcasts,
           ),
+          refusedClaims: pendingClaimFailedBroadcasts,
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           fees: SwapFees(
@@ -482,13 +484,6 @@ PendingClaim? _pendingClaim(
   String? txid,
   int? feeSat,
   String? address,
-  int failedBroadcasts,
 ) => txHex == null || txid == null || feeSat == null || address == null
     ? null
-    : PendingClaim(
-        txHex: txHex,
-        txid: txid,
-        feeSat: feeSat,
-        address: address,
-        failedBroadcasts: failedBroadcasts,
-      );
+    : PendingClaim(txHex: txHex, txid: txid, feeSat: feeSat, address: address);

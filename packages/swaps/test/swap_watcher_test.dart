@@ -168,20 +168,44 @@ void main() {
     verify(() => resolver.resolve(any())).called(1);
   });
 
-  test('a claim waiting for the user is not retried at once', () async {
+  test('a claim whose lockup is not listed yet is not backed off', () async {
     when(() => resolver.resolve(any()))
-        .thenAnswer((_) async => const Err(SwapsClaimAwaitsUserFailure()));
+        .thenAnswer((_) async => const Err(SwapsLockupNotVisibleFailure()));
     final swap = chainSwap(SwapStatus.claimable);
 
     await watcher.processSwap(swap);
     await watcher.processSwap(swap);
 
-    verify(() => resolver.resolve(any())).called(1);
+    verify(() => resolver.resolve(any())).called(2);
   });
 
-  test('the user can retry a claim the watcher left to them', () async {
+  test('a claim whose lockup is not listed yet is tried again by itself, '
+      'without waiting for the heartbeat', () async {
+    final swap = chainSwap(SwapStatus.claimable);
+    var resolves = 0;
+    when(() => resolver.resolve(any())).thenAnswer(
+      (_) async => ++resolves == 1
+          ? const Err(SwapsLockupNotVisibleFailure())
+          : Ok(swap),
+    );
+    when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+    await watcher.stop();
+    watcher = SwapWatcher(
+      store: store,
+      resolvers: {SwapProvider.boltz: resolver},
+      lockupRetryDelay: const Duration(milliseconds: 20),
+    );
+    await watcher.start();
+
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+
+    expect(resolves, 2);
+  });
+
+  test('the user can retry a claim the watcher keeps failing', () async {
     when(() => resolver.resolve(any()))
-        .thenAnswer((_) async => const Err(SwapsClaimAwaitsUserFailure()));
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
     final swap = chainSwap(SwapStatus.claimable);
     when(() => resolver.resolveScriptPath(any()))
         .thenAnswer((_) async => Ok(swap));
