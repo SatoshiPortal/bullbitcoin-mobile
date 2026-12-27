@@ -1010,14 +1010,9 @@
   "@vtxosAnchorCopied": {
     "description": "Ark VTXOs screen"
   },
-  "vtxosRenewNote": "Ark funds have an expiry date. The app renews them for you automatically, as long as you open it during the last {days, plural, =1{day} other{{days} days}}. You can also renew them yourself at any time, for a fee.",
-  "@vtxosRenewNote": {
-    "description": "Ark VTXOs screen",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
+  "vtxosAutoRenewNote": "Ark funds have an expiry date. They are renewed automatically about a day before it, even while the app is closed. You can also renew them yourself at any time, for a fee.",
+  "@vtxosAutoRenewNote": {
+    "description": "Ark VTXOs screen, for a VTXO whose renewal is scheduled with the server"
   },
   "vtxosRenewNoteDue": "Less than {blocks} blocks left. Renew now so this VTXO does not expire.",
   "@vtxosRenewNoteDue": {

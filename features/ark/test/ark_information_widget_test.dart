@@ -79,7 +79,7 @@ void main() {
         'Ark server': 'https://ark.example.com',
         'Primary Esplora': 'https://esplora.nodl.example.com',
         'Unreachable-only fallback': 'https://blockstream.example.com/api',
-        'Renewal threshold (blocks)': '1008',
+        'Renewal threshold (blocks)': '144',
       });
     },
   );
@@ -146,7 +146,7 @@ void main() {
     );
     expect(
       details(tester),
-      containsPair('Auto-renew before expiry', '1,008 blocks (~7 days)'),
+      containsPair('Auto-renew before expiry', '144 blocks (~1 day)'),
     );
     expect(
       details(tester),

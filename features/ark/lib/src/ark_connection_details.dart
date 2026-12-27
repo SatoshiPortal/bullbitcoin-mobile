@@ -27,7 +27,7 @@ class ArkConnectionDetails extends StatelessWidget {
           ),
         BullDetailsTableItem(
           label: l10n.renewalThreshold,
-          displayValue: config.renewalThresholdBlocks.toString(),
+          displayValue: arkRefreshBlocksBeforeExpiry.toString(),
         ),
       ],
     );

@@ -20,7 +20,6 @@
   "vtxosAboutDays": "{count, plural, =1{~{count} din} other{~{count} din}}",
   "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Agli samapti {time} mein",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
-  "vtxosRenewNote": "Ark funds ki samapti tithi hoti hai. Agar aap {days, plural, =0{aakhri {days} din} =1{aakhri din} other{aakhri {days} din}} mein app kholte hain to app unhe apne aap renew kar deta hai. Aap shulk dekar kabhi bhi khud bhi renew kar sakte hain.",
   "exitVtxoExpiresIn": "{count, plural, =1{{count} block mein samapt hoga} other{{count} block mein samapt hoga}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{{count} block baaki} other{{count} block baaki}}",
   "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",

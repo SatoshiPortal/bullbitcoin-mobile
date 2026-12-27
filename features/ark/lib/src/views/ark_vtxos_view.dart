@@ -126,7 +126,10 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
       return _VtxoKind.other;
     }
     if (vtxo.expiryHeight <= tip) return _VtxoKind.expired;
-    if (vtxo.renewalDueAt(tip, widget.renewalThresholdBlocks)) {
+    // One whose refresh is scheduled renews by itself.
+    if ((vtxo.refreshMissed ||
+            widget.snapshot.renewal == ArkRenewalStatus.due) &&
+        vtxo.renewalDueAt(tip, widget.renewalThresholdBlocks)) {
       return _VtxoKind.expiring;
     }
     return _VtxoKind.active;

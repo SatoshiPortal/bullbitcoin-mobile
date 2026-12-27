@@ -163,6 +163,23 @@ Set<String> scuttleRoundInputs(List<scuttle.ScuttleRoundState> rounds) => {
     if (round.scheduledHeight == null) ...round.inputVtxoIds,
 };
 
+/// What the VTXOs still need: nothing while the server holds a refresh for each. One is due once the time of its refresh has come and none is scheduled for it.
+ArkRenewalStatus scuttleRenewalStatus(
+  List<ArkVtxo> vtxos,
+  List<scuttle.ScuttleRoundState> rounds,
+  int tipHeight,
+) {
+  if (scuttleRoundInputs(rounds).isNotEmpty) return ArkRenewalStatus.delegated;
+  final scheduled = {for (final round in rounds) ...round.inputVtxoIds};
+  return vtxos.any(
+        (v) =>
+            v.renewalDueAt(tipHeight, arkRefreshBlocksBeforeExpiry) &&
+            !scheduled.contains(v.id),
+      )
+      ? ArkRenewalStatus.due
+      : ArkRenewalStatus.current;
+}
+
 /// Renewal reconciliation by round id: the round must be gone from the pending
 /// rounds, every renewed VTXO spent, and a successful round movement recorded.
 /// Anything less is not a proof.

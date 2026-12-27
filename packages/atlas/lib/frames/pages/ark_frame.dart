@@ -236,7 +236,7 @@ class ArkFrame extends StatelessWidget {
 
   const ArkFrame({super.key, required this.entry});
 
-  static const _renewalThresholdBlocks = 1008;
+  static const _renewalThresholdBlocks = 144;
   static const _vtxoBlocksLeft = 288;
   static const _vtxoExpiryHeight = 720;
   static const _vtxo =

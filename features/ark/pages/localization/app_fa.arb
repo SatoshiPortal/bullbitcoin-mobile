@@ -20,7 +20,6 @@
   "vtxosAboutDays": "{count, plural, =1{~{count} روز} other{~{count} روز}}",
   "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · انقضای بعدی تا {time} دیگر",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
-  "vtxosRenewNote": "وجوه Ark تاریخ انقضا دارند. اگر در {days, plural, =0{{days} روز آخر} =1{روز آخر} other{{days} روز آخر}} برنامه را باز کنید، به‌طور خودکار تمدید می‌شوند. همچنین می‌توانید هر زمان با پرداخت کارمزد خودتان تمدید کنید.",
   "exitVtxoExpiresIn": "{count, plural, =1{تا {count} بلاک دیگر منقضی می‌شود} other{تا {count} بلاک دیگر منقضی می‌شود}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{{count} بلاک باقی مانده} other{{count} بلاک باقی مانده}}",
   "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",

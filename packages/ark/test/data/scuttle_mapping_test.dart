@@ -448,6 +448,58 @@ void main() {
     );
   });
 
+  test('a renewal is due only once the time has come with none scheduled', () {
+    ArkRenewalStatus status({
+      required int blocksLeft,
+      List<ScuttleRoundState> rounds = const [],
+      ArkVtxoState state = ArkVtxoState.spendable,
+    }) => scuttleRenewalStatus(
+      [
+        ArkVtxo(
+          id: 'a',
+          amount: Sats.fromInt(1000),
+          expiryHeight: 1000 + blocksLeft,
+          state: state,
+        ),
+      ],
+      rounds,
+      1000,
+    );
+    ScuttleRoundState round({int? scheduledHeight, String input = 'a'}) =>
+        ScuttleRoundState(
+          id: 1,
+          flow: ScuttleRoundFlow.delegatedPending,
+          scheduledHeight: scheduledHeight,
+          inputVtxoIds: [input],
+          inputSats: BigInt.from(1000),
+          pendingSats: BigInt.from(1000),
+        );
+
+    expect(status(blocksLeft: 1007), ArkRenewalStatus.current);
+    expect(status(blocksLeft: 144), ArkRenewalStatus.current);
+    expect(status(blocksLeft: 143), ArkRenewalStatus.due);
+    expect(
+      status(blocksLeft: 143, rounds: [round(scheduledHeight: 999)]),
+      ArkRenewalStatus.current,
+      reason: 'the server renews it in one of its next rounds',
+    );
+    expect(
+      status(
+        blocksLeft: 143,
+        rounds: [round(scheduledHeight: 999, input: 'b')],
+      ),
+      ArkRenewalStatus.due,
+    );
+    expect(
+      status(blocksLeft: 143, rounds: [round()]),
+      ArkRenewalStatus.delegated,
+    );
+    expect(
+      status(blocksLeft: 143, state: ArkVtxoState.spent),
+      ArkRenewalStatus.current,
+    );
+  });
+
   group('renewal reconciliation', () {
     final done = _movement(subsystem: 'bark.round', kind: 'refresh');
     ScuttleRoundState round(int id) => ScuttleRoundState(

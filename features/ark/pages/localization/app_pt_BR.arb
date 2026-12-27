@@ -20,7 +20,6 @@
   "vtxosAboutDays": "{count, plural, =1{~{count} dia} other{~{count} dias}}",
   "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Próxima expiração em {time}",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
-  "vtxosRenewNote": "Os fundos Ark têm data de expiração. O app os renova automaticamente se você abri-lo {days, plural, =0{nos últimos {days} dias} =1{no último dia} other{nos últimos {days} dias}}. Você também pode renová-los quando quiser, mediante uma taxa.",
   "exitVtxoExpiresIn": "{count, plural, =1{Expira em {count} bloco} other{Expira em {count} blocos}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{Falta {count} bloco} other{Faltam {count} blocos}}",
   "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",

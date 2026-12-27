@@ -5,8 +5,6 @@ import 'ark_amount_text.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
 import 'ark_vtxos_page.dart';
 
-const _blocksPerDay = 144;
-
 final class ArkVtxoDetailsData {
   final String id;
   final String? anchor;
@@ -141,9 +139,7 @@ class ArkVtxoDetailsPage extends StatelessWidget {
       ArkVtxoDetailTone.expiring => loc.arkVtxosRenewNoteDue(
         data.renewalThresholdBlocks.toString(),
       ),
-      ArkVtxoDetailTone.active => loc.vtxosRenewNote(
-        (data.renewalThresholdBlocks / _blocksPerDay).ceil().clamp(1, 365),
-      ),
+      ArkVtxoDetailTone.active => loc.vtxosAutoRenewNote,
       ArkVtxoDetailTone.expired => loc.arkVtxosExpiredNote,
       ArkVtxoDetailTone.locked => loc.arkVtxosLockedNote,
       ArkVtxoDetailTone.other => null,

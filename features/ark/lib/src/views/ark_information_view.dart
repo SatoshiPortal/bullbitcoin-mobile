@@ -27,7 +27,7 @@ class ArkInformationView extends StatelessWidget {
         boardConfirmations: info?.boardConfirmations,
         vtxoLifetimeBlocks: info?.vtxoLifetimeBlocks,
         roundIntervalSeconds: info?.roundIntervalSeconds,
-        renewalThresholdBlocks: config.renewalThresholdBlocks,
+        renewalThresholdBlocks: arkRefreshBlocksBeforeExpiry,
       ),
       onBack: () => Navigator.pop(context),
     );

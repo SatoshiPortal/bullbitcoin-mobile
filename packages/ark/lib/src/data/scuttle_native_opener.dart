@@ -269,16 +269,7 @@ final class _ScuttleSession
       movements: [
         for (final movement in history) projectScuttleMovement(movement),
       ],
-      renewal: pendingIds.isNotEmpty
-          ? ArkRenewalStatus.delegated
-          : vtxos.any(
-              (v) => v.renewalDueAt(
-                native.tipHeight,
-                _config.renewalThresholdBlocks,
-              ),
-            )
-          ? ArkRenewalStatus.due
-          : ArkRenewalStatus.current,
+      renewal: scuttleRenewalStatus(vtxos, rounds, native.tipHeight),
       obligations:
           native.pendingSats > BigInt.zero ||
               native.pendingBoardSats > BigInt.zero ||

@@ -20,7 +20,6 @@
   "vtxosAboutDays": "{count, plural, one{~{count} день} few{~{count} дні} many{~{count} днів} other{~{count} дня}}",
   "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Наступне завершення через {time}",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
-  "vtxosRenewNote": "Кошти Ark мають термін дії. Застосунок продовжує їх автоматично, якщо ви відкриєте його протягом останніх {days} дн. Ви також можете продовжити їх самостійно будь-коли за комісію.",
   "exitVtxoExpiresIn": "{count, plural, one{Спливає через {count} блок} few{Спливає через {count} блоки} many{Спливає через {count} блоків} other{Спливає через {count} блока}}",
   "exitStepDelayBlocksLeft": "{count, plural, one{Залишився {count} блок} few{Залишилося {count} блоки} many{Залишилося {count} блоків} other{Залишилося {count} блока}}",
   "exitVtxoCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",

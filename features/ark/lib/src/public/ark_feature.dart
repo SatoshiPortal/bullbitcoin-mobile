@@ -643,7 +643,7 @@ class _ArkViewState extends State<_ArkView> {
     return switch (widget.kind) {
       _Kind.vtxos => ArkVtxosView(
         snapshot: snapshot,
-        renewalThresholdBlocks: widget.feature._config.renewalThresholdBlocks,
+        renewalThresholdBlocks: arkRefreshBlocksBeforeExpiry,
         // Boarding is new money: offer it only while Ark is enabled.
         onBoard: _enabled ? () => _open(owner, _Kind.board) : null,
         onRenew: (ids) => _renew(owner, ids),

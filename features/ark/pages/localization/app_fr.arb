@@ -278,7 +278,7 @@
   "vtxosIdCopied": "ID du VTXO copié",
   "vtxosAnchorPoint": "Point d’ancrage",
   "vtxosAnchorCopied": "Point d’ancrage copié",
-  "vtxosRenewNote": "Les fonds Ark ont une date d’expiration. L’app les renouvelle automatiquement pour vous, à condition que vous l’ouvriez {days, plural, =1{la veille} other{pendant les {days} derniers jours}}. Vous pouvez aussi les renouveler vous-même à tout moment, moyennant des frais.",
+  "vtxosAutoRenewNote": "Les fonds Ark ont une date d’expiration. Ils sont renouvelés automatiquement environ un jour avant, même quand l’app est fermée. Vous pouvez aussi les renouveler vous-même à tout moment, moyennant des frais.",
   "vtxosRenewNoteDue": "Moins de {blocks} blocs restants. Renouvelez maintenant pour que ce VTXO n’expire pas.",
   "vtxosExpiredNote": "Ce VTXO a expiré et ne peut pas être renouvelé.",
   "vtxosLockedNote": "Ce VTXO est verrouillé. Il ne peut être ni dépensé ni renouvelé avant la fin de l’opération.",

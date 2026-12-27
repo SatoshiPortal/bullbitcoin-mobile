@@ -27,10 +27,6 @@ void main() {
             reason: '$language ${entry.key}($count)',
           );
         }
-        // The exact singular branch is allowed to say "the last day".
-        if (count != 1) {
-          expect(loc.vtxosRenewNote(count), contains('$count'));
-        }
       }
     });
   }

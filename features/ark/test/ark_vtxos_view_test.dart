@@ -122,6 +122,7 @@ void main() {
     await paint(
       tester,
       view(
+        renewal: ArkRenewalStatus.due,
         values: [
           coin('active', expiry: 2000, amount: 2000),
           coin('expiring', amount: 1000),
@@ -175,7 +176,10 @@ void main() {
     final handle = tester.ensureSemantics();
     await paint(
       tester,
-      view(values: [coin('late', expiry: 3000), coin('soon', expiry: 200)]),
+      view(
+        renewal: ArkRenewalStatus.due,
+        values: [coin('late', expiry: 3000), coin('soon', expiry: 200)],
+      ),
       [],
     );
     expect(
@@ -214,6 +218,7 @@ void main() {
     await paint(
       tester,
       view(
+        renewal: ArkRenewalStatus.due,
         values: [
           coin('active', expiry: 2000),
           coin('expiring'),
@@ -243,6 +248,19 @@ void main() {
     expect(row('locked'), findsOneWidget);
     expect(row('round'), findsOneWidget);
     expect(row('active'), findsNothing);
+  });
+
+  testWidgets('a VTXO near its expiry asks for nothing while its renewal is '
+      'scheduled', (tester) async {
+    await paint(tester, view(values: [coin('soon', expiry: 200)]), []);
+    expect(find.textContaining('Expiring'), findsNothing);
+    expect(find.text('Expires in ~17 hours'), findsOneWidget);
+    await open(tester, 'soon');
+    expect(
+      find.textContaining('renewed automatically about a day before'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Renew now'), findsNothing);
   });
 
   testWidgets('stale data never classifies expiry', (tester) async {
@@ -279,7 +297,10 @@ void main() {
     final id = 'a3f9c2e8${'0' * 50}71e0:1';
     await paint(
       tester,
-      view(values: [coin(id, anchor: 'actual-anchor')]),
+      view(
+        renewal: ArkRenewalStatus.due,
+        values: [coin(id, anchor: 'actual-anchor')],
+      ),
       calls,
     );
     await open(tester, id);
@@ -512,9 +533,9 @@ void main() {
     );
     expect(
       find.text(
-        'Ark funds have an expiry date. The app renews them for you '
-        'automatically, as long as you open it during the last 7 days. You '
-        'can also renew them yourself at any time, for a fee.',
+        'Ark funds have an expiry date. They are renewed automatically about '
+        'a day before it, even while the app is closed. You can also renew '
+        'them yourself at any time, for a fee.',
       ),
       findsOneWidget,
     );

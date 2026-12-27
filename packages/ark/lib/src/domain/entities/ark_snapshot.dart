@@ -3,6 +3,9 @@ import 'package:primitives/primitives.dart';
 import 'ark_account.dart';
 import 'ark_operation.dart';
 
+/// The server refreshes a VTXO this many blocks before it expires, about a day. The native wallet is opened with the same number.
+const arkRefreshBlocksBeforeExpiry = 144;
+
 enum ArkVtxoState { spendable, locked, spent, exited, unknown, abandonedBoard }
 
 enum ArkRecoveryStatus { unknown, notRun, complete, incomplete, failed }
