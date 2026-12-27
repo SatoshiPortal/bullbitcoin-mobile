@@ -332,15 +332,15 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
 | `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
 | `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
-| `Rust: lwk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_common (runtime)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_prices (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_registry (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_signer (runtime)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: lwk / lwk_wollet (runtime)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
+| `Rust: lwk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_common (runtime)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_prices (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_registry (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_signer (runtime)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: lwk / lwk_wollet (runtime)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
 | `Rust: rust_lib_bull_sdk / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
-| `Rust: rust_lib_bull_sdk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: rust_lib_bull_sdk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: rust_lib_bull_sdk / lwk_prices (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
-| `Rust: rust_lib_bull_sdk / lwk_registry (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `2029196071468011826f78273104c47ac833bdbf` | — |
+| `Rust: rust_lib_bull_sdk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: rust_lib_bull_sdk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: rust_lib_bull_sdk / lwk_prices (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
+| `Rust: rust_lib_bull_sdk / lwk_registry (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |

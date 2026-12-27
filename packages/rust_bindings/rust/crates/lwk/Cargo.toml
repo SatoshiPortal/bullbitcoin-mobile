@@ -15,11 +15,11 @@ crate-type = ["lib", "staticlib", "cdylib"]
 # transitively in the bull_sdk aggregate, which makes rustls 0.23 panic when it
 # tries to auto-pick a default. We install ring explicitly at runtime.
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
-# Blockstream/lwk 0.21.0 + SatoshiPortal blocking scanner no-op fix.
-# Switch back to crates.io once the no-op scan patch is released upstream.
-lwk_wollet = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_signer = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
+# Blockstream/lwk 0.22.0 + SatoshiPortal blocking scanner fixes.
+# Switch back to crates.io once the scan fixes are released upstream.
+lwk_wollet = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_signer = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
 thiserror = "2.0.18"
 flutter_rust_bridge = "=2.13.0"
 anyhow = "1.0.68"
@@ -33,10 +33,10 @@ zeroize = "1.8"
 # dependents. Redirect them here too, so the graph holds a single copy of each
 # (two lwk_common copies would make their `Signer` traits incompatible).
 [patch.crates-io]
-lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
+lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
 
 [features]
 bull_sdk = []

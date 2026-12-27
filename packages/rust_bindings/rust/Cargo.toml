@@ -44,10 +44,10 @@ resolver = "2"
 # each LWK crate (two lwk_common copies make their `Signer` traits
 # incompatible). Keep these revs equal to crates/lwk's.
 [patch.crates-io]
-lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
+lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
 
 [profile.dev]
 debug = false
