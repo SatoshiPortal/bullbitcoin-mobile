@@ -285,7 +285,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde_json` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `zeroize` | `runtime` | `1` |
-| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip39` | `dev` | `2` |
+| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip39` | `dev` | `3.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `tokio` | `dev` | `1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `flutter_rust_bridge_codegen` | `build` | `=2.13.0` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `bitcoin` | `runtime` | `0.32` |
@@ -297,13 +297,12 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `log` | `runtime` | `0.4` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde_json` | `runtime` | `1` |
-| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `thiserror` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `ureq` | `runtime` | `3` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `zeroize` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `hex` | `dev` | `0.4` |
-| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `reqwest` | `dev` | `0.12` |
+| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `reqwest` | `dev` | `0.13` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `tempfile` | `dev` | `3` |
-| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `walkdir` | `dev` | `2` |
+| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `walkdir` | `dev` | `3` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `anyhow` | `runtime` | `1.0.68` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `hex` | `runtime` | `0.4` |
@@ -315,7 +314,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `rustls` | `runtime` | `0.23` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `thiserror` | `runtime` | `2.0.18` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `zeroize` | `runtime` | `1.8` |
-| [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `bip39` | `dev` | `2` |
+| [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `bip39` | `dev` | `3.0.0` |
 | [`lwk`](packages/rust_bindings/rust/crates/lwk/Cargo.toml) | `flutter_rust_bridge_codegen` | `build` | `=2.13.0` |
 
 ## Git sources

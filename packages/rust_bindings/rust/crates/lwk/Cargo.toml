@@ -61,4 +61,4 @@ rustflags = [
 ]
 
 [dev-dependencies]
-bip39 = { version = "2", features = ["japanese"] }
+bip39 = { version = "3.0.0", features = ["japanese"] }
