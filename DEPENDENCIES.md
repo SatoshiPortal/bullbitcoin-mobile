@@ -297,7 +297,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `log` | `runtime` | `0.4` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `serde_json` | `runtime` | `1` |
-| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `ureq` | `runtime` | `3` |
+| [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `ureq` | `runtime` | `3.6.1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `zeroize` | `runtime` | `1` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `hex` | `dev` | `0.4` |
 | [`dart_bwk`](packages/rust_bindings/rust/crates/bwk/Cargo.toml) | `reqwest` | `dev` | `0.13` |
