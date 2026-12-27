@@ -94,7 +94,6 @@ jobs:
             **/*.gr.dart
             **/*.config.dart
             features/*/pages/lib/generated/**
-            !packages/bull_ui_catalogue/lib/main.directories.g.dart
           key: ${{ steps.setup.outputs.buildrunner-cache-key }}
 
       # Reuse the content-addressed key computed in the composite action so warm hook hits are not re-uploaded.

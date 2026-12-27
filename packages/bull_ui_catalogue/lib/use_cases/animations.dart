@@ -1,7 +1,7 @@
 // Animation workshop: every bull_ui animation, without a backend.
 //
 // The `[Animations]` folders mirror `packages/bull_ui/lib/src/animations/`.
-// Each family has two use cases that share the same state knobs.
+// Each family has two use cases that share the same state controls.
 //
 // - Live: with `auto replay` (on by default), the real public widget plays a
 //   whole run from its start to the chosen outcome, then starts over. With it
@@ -16,13 +16,12 @@ import 'package:bull_ui/preview.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart' as m;
 import 'package:widgetbook/widgetbook.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+import '../catalogue_story.dart';
 
 // ---------------------------------------------------------------------------
 // Shared pieces
 // ---------------------------------------------------------------------------
-
-String _name(Object? value) => value == null ? 'none' : (value as Enum).name;
 
 /// Wraps [child] in a MediaQuery that asks for reduced motion when [reduced].
 m.Widget _motion(m.BuildContext context, bool reduced, m.Widget child) =>
@@ -33,40 +32,52 @@ m.Widget _motion(m.BuildContext context, bool reduced, m.Widget child) =>
       )
     : child;
 
-T _pick<T extends Object?>(
-  m.BuildContext context,
-  String label,
+SingleArg<T> _choice<T extends Enum>(
+  String name,
   List<T> options, {
   T? initial,
-}) => context.knobs.object.dropdown<T>(
-  label: label,
-  options: options,
-  initialOption: initial,
-  labelBuilder: _name,
+}) => SingleArg(
+  initial ?? options.first,
+  name: name,
+  values: options,
+  labelBuilder: (value) => value.name,
 );
 
-/// Like [_pick], with a leading `none` that gives null. Widgetbook's dropdown
-/// cannot hold a null option, so the knob lists names.
-T? _pickOrNone<T extends Enum>(
-  m.BuildContext context,
-  String label,
+NullableSingleArg<T> _optionalChoice<T extends Enum>(
+  String name,
   List<T> values,
-) {
-  final name = context.knobs.object.dropdown<String>(
-    label: label,
-    options: ['none', ...values.map((v) => v.name)],
-  );
-  return values.where((v) => v.name == name).firstOrNull;
-}
+) => NullableSingleArg(
+  null,
+  name: name,
+  values: values,
+  labelBuilder: (value) => value.name,
+);
 
-/// Reads a knob that counts from 0 to [max].
-int _count(m.BuildContext context, String label, int max, int initial) =>
-    context.knobs.int.slider(
-      label: label,
-      initialValue: initial.clamp(0, max),
-      min: 0,
-      max: max,
-    );
+IntArg _count(
+  String name, {
+  required int min,
+  required int max,
+  required int initial,
+}) => IntArg(
+  initial,
+  name: name,
+  style: SliderIntArgStyle(min: min, max: max, divisions: max - min),
+);
+
+DoubleArg _time(
+  String name, {
+  required double initial,
+  required double max,
+  int? divisions,
+}) => DoubleArg(
+  initial,
+  name: name,
+  style: SliderDoubleArgStyle(
+    min: 0,
+    max: max,
+    divisions: divisions ?? (max * 20).round(),
+  ),
+);
 
 /// How a live run ends.
 enum AnimationOutcome { success, fail }
@@ -81,36 +92,20 @@ typedef AnimationScript<T> = ({List<AnimationBeat<T>> beats, double length});
 T animationStateAt<T>(AnimationScript<T> script, double time) =>
     script.beats.lastWhere((b) => b.at <= time).state;
 
-/// Knobs every live use case reads first: auto replay and reduced motion.
-({bool auto, bool reduced}) _liveKnobs(m.BuildContext context) => (
-  auto: context.knobs.boolean(label: 'auto replay', initialValue: true),
-  reduced: context.knobs.boolean(label: 'reduced motion'),
-);
+/// Controls shared by the live animation stories.
+final class _ReplayArgs {
+  final auto = BoolArg(true, name: 'auto replay');
+  final reduced = BoolArg(false, name: 'reduced motion');
+  final outcome = _choice('outcome', AnimationOutcome.values);
+  final pause = _time(
+    'pause between loops (s)',
+    initial: 2,
+    max: 10,
+    divisions: 20,
+  );
 
-AnimationOutcome _outcomeKnob(m.BuildContext context) =>
-    _pick(context, 'outcome', AnimationOutcome.values);
-
-double _pauseKnob(m.BuildContext context) => context.knobs.double.slider(
-  label: 'pause between loops (s)',
-  initialValue: 2,
-  min: 0,
-  max: 10,
-  divisions: 20,
-);
-
-/// Reads a time knob in seconds, shown while auto replay is off.
-double _time(
-  m.BuildContext context,
-  String label, {
-  required double initial,
-  required double max,
-}) => context.knobs.double.slider(
-  label: label,
-  initialValue: initial,
-  min: 0,
-  max: max,
-  divisions: (max * 20).round(),
-);
+  List<Arg<Object?>> get list => [auto, reduced, outcome, pause];
+}
 
 /// Plays [script] from its start and starts over at its end, handing the
 /// state of each beat to [builder]. The builder key changes every loop so the
@@ -304,7 +299,7 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
       ],
     };
 
-/// Everything the payment knobs decide.
+/// The state of a payment animation.
 typedef AnimationPaymentState = ({
   BullPaymentNetwork network,
   BullPaymentPhase phase,
@@ -462,94 +457,6 @@ String animationStatus(BullPaymentPhase phase, BullPaymentProgress progress) {
   };
 }
 
-AnimationPaymentState _paymentKnobs(
-  m.BuildContext context,
-  List<BullPaymentNetwork> networks,
-) {
-  final network = _pick(context, 'network', networks);
-  final phase = _pick(
-    context,
-    'phase',
-    BullPaymentPhase.values,
-    initial: BullPaymentPhase.sending,
-  );
-  final direction = _pick(context, 'direction', BullPaymentDirection.values);
-  final total = animationStepLabels(network).length;
-  final completed = _count(context, 'steps completed', total, 1);
-  final failedAt = context.knobs.int.slider(
-    label: 'failed at (-1 = last reached)',
-    initialValue: -1,
-    min: -1,
-    max: total - 1,
-  );
-  final state = _pick(context, 'current step', BullPaymentStepState.values);
-  final skippedAt = network == BullPaymentNetwork.payjoin
-      ? context.knobs.int.slider(
-          label: 'skipped at (-1 = none)',
-          initialValue: -1,
-          min: -1,
-          max: total - 1,
-        )
-      : -1;
-  final refund = network == BullPaymentNetwork.boltz
-      ? _pickOrNone(context, 'refund', BullPaymentRefund.values)
-      : null;
-  final fraction = network == BullPaymentNetwork.arkExit
-      ? context.knobs.double.slider(
-          label: 'timelock elapsed',
-          initialValue: .4,
-          min: 0,
-          max: 1,
-          divisions: 20,
-        )
-      : null;
-  final setupFault = network.isSetup
-      ? context.knobs.boolean(label: 'setup fails')
-      : false;
-  final kind = network == BullPaymentNetwork.exchange
-      ? _pick(context, 'order', BullExchangeKind.values)
-      : BullExchangeKind.buy;
-  final wallet = network == BullPaymentNetwork.exchange
-      ? _pick(context, 'wallet', BullExchangeWallet.values)
-      : BullExchangeWallet.bitcoin;
-  final secret = network == BullPaymentNetwork.walletSetup
-      ? _pick(
-          context,
-          'secret',
-          BullSetupSecretState.values,
-          initial: BullSetupSecretState.resolved,
-        )
-      : BullSetupSecretState.resolved;
-  final backup = network == BullPaymentNetwork.walletSetup
-      ? _pick(
-          context,
-          'backup',
-          BullSetupBackupState.values,
-          initial: BullSetupBackupState.active,
-        )
-      : BullSetupBackupState.active;
-  return (
-    network: network,
-    phase: phase,
-    direction: direction,
-    progress: animationProgress(
-      network,
-      phase,
-      completed: completed,
-      failedAt: failedAt < 0 ? null : failedAt,
-      skippedAt: skippedAt < 0 ? null : skippedAt,
-      state: state,
-      refund: refund,
-      fraction: fraction,
-      setupFault: setupFault,
-      exchangeKind: kind,
-      exchangeWallet: wallet,
-      secret: secret,
-      backup: backup,
-    ),
-  );
-}
-
 /// A whole run of [network]: preparing, each step confirmed in turn, then
 /// [outcome] (a failure stops at the middle step), held for its finale and
 /// [pause] seconds.
@@ -593,25 +500,13 @@ AnimationScript<AnimationPaymentState> animationPaymentScript(
 }
 
 m.Widget _paymentLive(
-  m.BuildContext context,
-  List<BullPaymentNetwork> networks,
-) {
-  final live = _liveKnobs(context);
-  if (!live.auto) {
-    final elapsed = _time(context, 'time (s)', initial: 1, max: 6);
-    final state = _paymentKnobs(context, networks);
-    return _liveFrame(
-      context,
-      m.SizedBox(
-        width: 420,
-        child: animationPaymentFrame(state, elapsed, reduced: live.reduced),
-      ),
-    );
-  }
-  final network = _pick(context, 'network', networks);
-  final direction = _pick(context, 'direction', BullPaymentDirection.values);
-  final outcome = _outcomeKnob(context);
-  final pause = _pauseKnob(context);
+  m.BuildContext context, {
+  required BullPaymentNetwork network,
+  required BullPaymentDirection direction,
+  required AnimationOutcome outcome,
+  required double pause,
+  required bool reduced,
+}) {
   return _liveFrame(
     context,
     m.SizedBox(
@@ -619,7 +514,7 @@ m.Widget _paymentLive(
       height: 780,
       child: _motion(
         context,
-        live.reduced,
+        reduced,
         AnimationLoop<AnimationPaymentState>(
           key: m.ValueKey((network, direction, outcome, pause)),
           script: animationPaymentScript(
@@ -711,10 +606,142 @@ m.Widget animationPaymentStoryboard(AnimationPaymentState state) {
   );
 }
 
-m.Widget _paymentStoryboardCase(
-  m.BuildContext context,
-  List<BullPaymentNetwork> networks,
-) => animationPaymentStoryboard(_paymentKnobs(context, networks));
+CataloguePreview _paymentPreview(
+  List<BullPaymentNetwork> networks, {
+  bool live = false,
+}) {
+  final replay = live ? _ReplayArgs() : null;
+  final elapsed = live ? _time('time (s)', initial: 1, max: 6) : null;
+  final network = _choice('network', networks);
+  final direction = _choice('direction', BullPaymentDirection.values);
+  final phase = _choice(
+    'phase',
+    BullPaymentPhase.values,
+    initial: BullPaymentPhase.sending,
+  );
+  final total = networks
+      .map((item) => animationStepLabels(item).length)
+      .reduce((a, b) => a > b ? a : b);
+  final completed = _count('steps completed', min: 0, max: total, initial: 1);
+  final failedAt = _count(
+    'failed at (-1 = last reached)',
+    min: -1,
+    max: total - 1,
+    initial: -1,
+  );
+  final step = _choice('current step', BullPaymentStepState.values);
+  final skippedAt = networks.contains(BullPaymentNetwork.payjoin)
+      ? _count(
+          'skipped at (-1 = none)',
+          min: -1,
+          max: animationStepLabels(BullPaymentNetwork.payjoin).length - 1,
+          initial: -1,
+        )
+      : null;
+  final refund = networks.contains(BullPaymentNetwork.boltz)
+      ? _optionalChoice('refund', BullPaymentRefund.values)
+      : null;
+  final fraction = networks.contains(BullPaymentNetwork.arkExit)
+      ? _time('timelock elapsed', initial: .4, max: 1)
+      : null;
+  final setupFault = networks.any((item) => item.isSetup)
+      ? BoolArg(false, name: 'setup fails')
+      : null;
+  final kind = networks.contains(BullPaymentNetwork.exchange)
+      ? _choice('order', BullExchangeKind.values)
+      : null;
+  final wallet = networks.contains(BullPaymentNetwork.exchange)
+      ? _choice('wallet', BullExchangeWallet.values)
+      : null;
+  final secret = networks.contains(BullPaymentNetwork.walletSetup)
+      ? _choice(
+          'secret',
+          BullSetupSecretState.values,
+          initial: BullSetupSecretState.resolved,
+        )
+      : null;
+  final backup = networks.contains(BullPaymentNetwork.walletSetup)
+      ? _choice(
+          'backup',
+          BullSetupBackupState.values,
+          initial: BullSetupBackupState.active,
+        )
+      : null;
+
+  return (
+    args: [
+      ...?replay?.list,
+      ?elapsed,
+      network,
+      direction,
+      phase,
+      completed,
+      failedAt,
+      step,
+      ?skippedAt,
+      ?refund,
+      ?fraction,
+      ?setupFault,
+      ?kind,
+      ?wallet,
+      ?secret,
+      ?backup,
+    ],
+    builder: (context) {
+      final selected = network.value;
+      final selectedDirection = direction.value;
+      if (replay != null && replay.auto.value) {
+        return _paymentLive(
+          context,
+          network: selected,
+          direction: selectedDirection,
+          outcome: replay.outcome.value,
+          pause: replay.pause.value,
+          reduced: replay.reduced.value,
+        );
+      }
+      final lastStep = animationStepLabels(selected).length - 1;
+      final failed = failedAt.value.clamp(-1, lastStep);
+      final skipped = selected == BullPaymentNetwork.payjoin
+          ? skippedAt?.value
+          : null;
+      final state = (
+        network: selected,
+        phase: phase.value,
+        direction: selectedDirection,
+        progress: animationProgress(
+          selected,
+          phase.value,
+          completed: completed.value,
+          failedAt: failed < 0 ? null : failed,
+          skippedAt: skipped != null && skipped >= 0 ? skipped : null,
+          state: step.value,
+          refund: selected == BullPaymentNetwork.boltz ? refund?.value : null,
+          fraction: fraction?.value,
+          setupFault: setupFault?.value ?? false,
+          exchangeKind: kind?.value ?? BullExchangeKind.buy,
+          exchangeWallet: wallet?.value ?? BullExchangeWallet.bitcoin,
+          secret: secret?.value ?? BullSetupSecretState.resolved,
+          backup: backup?.value ?? BullSetupBackupState.active,
+        ),
+      );
+      if (replay == null || elapsed == null) {
+        return animationPaymentStoryboard(state);
+      }
+      return _liveFrame(
+        context,
+        m.SizedBox(
+          width: 420,
+          child: animationPaymentFrame(
+            state,
+            elapsed.value,
+            reduced: replay.reduced.value,
+          ),
+        ),
+      );
+    },
+  );
+}
 
 const _paymentNetworks = [
   BullPaymentNetwork.bitcoin,
@@ -730,83 +757,27 @@ const _onboardingNetworks = [
 ];
 const _exchangeNetworks = [BullPaymentNetwork.exchange];
 
-// Payment
-
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullPaymentTransition,
-  path: '[Animations]/Payment',
-)
-m.Widget animationsPaymentLive(m.BuildContext context) =>
-    _paymentLive(context, _paymentNetworks);
-
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullPaymentTransition,
-  path: '[Animations]/Payment',
-)
-m.Widget animationsPaymentStoryboard(m.BuildContext context) =>
-    _paymentStoryboardCase(context, _paymentNetworks);
-
-// Ark
-
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullPaymentTransition,
-  path: '[Animations]/Ark',
-)
-m.Widget animationsArkLive(m.BuildContext context) =>
-    _paymentLive(context, _arkNetworks);
-
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullPaymentTransition,
-  path: '[Animations]/Ark',
-)
-m.Widget animationsArkStoryboard(m.BuildContext context) =>
-    _paymentStoryboardCase(context, _arkNetworks);
-
-// Onboarding
-
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullPaymentTransition,
-  path: '[Animations]/Onboarding',
-)
-m.Widget animationsOnboardingLive(m.BuildContext context) =>
-    _paymentLive(context, _onboardingNetworks);
-
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullPaymentTransition,
-  path: '[Animations]/Onboarding',
-)
-m.Widget animationsOnboardingStoryboard(m.BuildContext context) =>
-    _paymentStoryboardCase(context, _onboardingNetworks);
-
-// Exchange
-
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullPaymentTransition,
-  path: '[Animations]/Exchange',
-)
-m.Widget animationsExchangeLive(m.BuildContext context) =>
-    _paymentLive(context, _exchangeNetworks);
-
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullPaymentTransition,
-  path: '[Animations]/Exchange',
-)
-m.Widget animationsExchangeStoryboard(m.BuildContext context) =>
-    _paymentStoryboardCase(context, _exchangeNetworks);
+CataloguePreview animationsPaymentLive() =>
+    _paymentPreview(_paymentNetworks, live: true);
+CataloguePreview animationsPaymentStoryboard() =>
+    _paymentPreview(_paymentNetworks);
+CataloguePreview animationsArkLive() =>
+    _paymentPreview(_arkNetworks, live: true);
+CataloguePreview animationsArkStoryboard() => _paymentPreview(_arkNetworks);
+CataloguePreview animationsOnboardingLive() =>
+    _paymentPreview(_onboardingNetworks, live: true);
+CataloguePreview animationsOnboardingStoryboard() =>
+    _paymentPreview(_onboardingNetworks);
+CataloguePreview animationsExchangeLive() =>
+    _paymentPreview(_exchangeNetworks, live: true);
+CataloguePreview animationsExchangeStoryboard() =>
+    _paymentPreview(_exchangeNetworks);
 
 // ---------------------------------------------------------------------------
 // RecoverBull: Tor connection
 // ---------------------------------------------------------------------------
 
-/// Everything the connection knobs decide.
+/// The state of a connection animation.
 typedef AnimationConnectionState = ({
   BullConnectionPose pose,
   BullConnectionRoute route,
@@ -862,29 +833,6 @@ String animationConnectionStatus(BullConnectionPose pose) => switch (pose) {
   BullConnectionPose.connected => 'Connected privately',
   BullConnectionPose.failed => 'Could not connect',
 };
-
-AnimationConnectionState _connectionKnobs(m.BuildContext context) {
-  final pose = _pick(
-    context,
-    'pose',
-    BullConnectionPose.values,
-    initial: BullConnectionPose.searching,
-  );
-  final route = _pick(
-    context,
-    'route',
-    BullConnectionRoute.values,
-    initial: BullConnectionRoute.direct,
-  );
-  final filterPlate = context.knobs.boolean(label: 'filter plate');
-  final reached = _count(context, 'steps reached', 2, 1);
-  return (
-    pose: pose,
-    route: route,
-    filterPlate: filterPlate,
-    steps: animationConnectionSteps(pose, reached),
-  );
-}
 
 /// One frozen connection frame.
 m.Widget animationConnectionFrame(
@@ -964,46 +912,77 @@ AnimationScript<AnimationConnectionState> animationConnectionScript({
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullRecoverBullConnection,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsConnectionLive(m.BuildContext context) {
-  final live = _liveKnobs(context);
-  if (!live.auto) {
-    final search = _time(context, 'search time (s)', initial: 1, max: 6);
-    final terminal = _time(context, 'finale time (s)', initial: 0, max: 2.35);
-    final state = _connectionKnobs(context);
-    return _liveFrame(
-      context,
-      m.SizedBox(
-        width: 420,
-        child: animationConnectionFrame(
-          state,
-          search: search,
-          terminal: terminal,
-          still: live.reduced,
-        ),
-      ),
-    );
-  }
-  final route = _pick(
-    context,
+CataloguePreview _connectionPreview({bool live = false}) {
+  final replay = live ? _ReplayArgs() : null;
+  final search = live ? _time('search time (s)', initial: 1, max: 6) : null;
+  final terminal = live
+      ? _time('finale time (s)', initial: 0, max: 2.35)
+      : null;
+  final pose = _choice(
+    'pose',
+    BullConnectionPose.values,
+    initial: BullConnectionPose.searching,
+  );
+  final route = _choice(
     'route',
     BullConnectionRoute.values,
     initial: BullConnectionRoute.direct,
   );
-  final filterPlate = context.knobs.boolean(label: 'filter plate');
-  final outcome = _outcomeKnob(context);
-  final pause = _pauseKnob(context);
+  final plate = BoolArg(false, name: 'filter plate');
+  final reached = _count('steps reached', min: 0, max: 2, initial: 1);
+  return (
+    args: [...?replay?.list, ?search, ?terminal, pose, route, plate, reached],
+    builder: (context) {
+      if (replay != null && replay.auto.value) {
+        return _connectionLive(
+          context,
+          route: route.value,
+          filterPlate: plate.value,
+          outcome: replay.outcome.value,
+          pause: replay.pause.value,
+          reduced: replay.reduced.value,
+        );
+      }
+      final state = (
+        pose: pose.value,
+        route: route.value,
+        filterPlate: plate.value,
+        steps: animationConnectionSteps(pose.value, reached.value),
+      );
+      if (replay == null || search == null || terminal == null) {
+        return animationConnectionStoryboard(state);
+      }
+      return _liveFrame(
+        context,
+        m.SizedBox(
+          width: 420,
+          child: animationConnectionFrame(
+            state,
+            search: search.value,
+            terminal: terminal.value,
+            still: replay.reduced.value,
+          ),
+        ),
+      );
+    },
+  );
+}
+
+m.Widget _connectionLive(
+  m.BuildContext context, {
+  required BullConnectionRoute route,
+  required bool filterPlate,
+  required AnimationOutcome outcome,
+  required double pause,
+  required bool reduced,
+}) {
   return _liveFrame(
     context,
     m.SizedBox(
       width: 360,
       child: _motion(
         context,
-        live.reduced,
+        reduced,
         m.SingleChildScrollView(
           child: AnimationLoop<AnimationConnectionState>(
             key: m.ValueKey((route, filterPlate, outcome, pause)),
@@ -1032,19 +1011,14 @@ m.Widget animationsConnectionLive(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullRecoverBullConnection,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsConnectionStoryboard(m.BuildContext context) =>
-    animationConnectionStoryboard(_connectionKnobs(context));
+CataloguePreview animationsConnectionLive() => _connectionPreview(live: true);
+CataloguePreview animationsConnectionStoryboard() => _connectionPreview();
 
 // ---------------------------------------------------------------------------
 // RecoverBull: vault
 // ---------------------------------------------------------------------------
 
-/// Everything the vault knobs decide.
+/// The state of a vault animation.
 typedef AnimationVaultState = ({
   BullVaultFlow flow,
   BullVaultProgress progress,
@@ -1077,19 +1051,6 @@ List<String> animationVaultSteps(BullVaultFlow flow) {
     BullVaultFlow.unlockWithKey ||
     BullVaultFlow.verifyWithKey => recover.sublist(3),
   };
-}
-
-AnimationVaultState _vaultKnobs(m.BuildContext context) {
-  final flow = _pick(
-    context,
-    'flow',
-    BullVaultFlow.values,
-    initial: BullVaultFlow.recover,
-  );
-  final progress = _pick(context, 'progress', BullVaultProgress.values);
-  final failure = _pickOrNone(context, 'failure', BullVaultFailure.values);
-  final resume = context.knobs.boolean(label: 'resume at the last step');
-  return (flow: flow, progress: progress, failure: failure, resume: resume);
 }
 
 /// A whole vault run of [flow]: working, the key server answer when the flow
@@ -1164,55 +1125,71 @@ m.Widget _vaultWidget(m.Key key, AnimationVaultState state) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Live',
-  type: BullRecoverBullVault,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsVaultLive(m.BuildContext context) {
-  final live = _liveKnobs(context);
-  if (!live.auto) {
-    final at = _time(context, 'time (s)', initial: 3, max: 12);
-    final state = _vaultKnobs(context);
-    return _liveFrame(
-      context,
-      m.SizedBox(
-        width: 420,
-        child: BullRecoverBullVaultPreview(
-          flow: state.flow,
-          progress: state.progress,
-          failure: state.failure,
-          resume: state.resume,
-          steps: animationVaultSteps(state.flow),
-          at: at,
-          reduced: live.reduced,
-        ),
-      ),
-    );
-  }
-  final flow = _pick(
-    context,
+CataloguePreview _vaultPreview({bool live = false}) {
+  final replay = live ? _ReplayArgs() : null;
+  final at = live ? _time('time (s)', initial: 3, max: 12) : null;
+  final flow = _choice(
     'flow',
     BullVaultFlow.values,
     initial: BullVaultFlow.recover,
   );
-  final outcome = _outcomeKnob(context);
-  final failure = outcome == AnimationOutcome.fail
-      ? _pick(
+  final progress = _choice('progress', BullVaultProgress.values);
+  final failure = _optionalChoice('failure', BullVaultFailure.values);
+  final resume = BoolArg(false, name: 'resume at the last step');
+  return (
+    args: [...?replay?.list, ?at, flow, progress, failure, resume],
+    builder: (context) {
+      if (replay != null && replay.auto.value) {
+        return _vaultLive(
           context,
-          'failure',
-          BullVaultFailure.values,
-          initial: BullVaultFailure.keyServer,
-        )
-      : null;
-  final pause = _pauseKnob(context);
+          flow: flow.value,
+          failure: replay.outcome.value == AnimationOutcome.fail
+              ? failure.value ?? BullVaultFailure.keyServer
+              : null,
+          pause: replay.pause.value,
+          reduced: replay.reduced.value,
+        );
+      }
+      final state = (
+        flow: flow.value,
+        progress: progress.value,
+        failure: failure.value,
+        resume: resume.value,
+      );
+      if (replay == null || at == null) return animationVaultStoryboard(state);
+      return _liveFrame(
+        context,
+        m.SizedBox(
+          width: 420,
+          child: BullRecoverBullVaultPreview(
+            flow: state.flow,
+            progress: state.progress,
+            failure: state.failure,
+            resume: state.resume,
+            steps: animationVaultSteps(state.flow),
+            at: at.value,
+            reduced: replay.reduced.value,
+          ),
+        ),
+      );
+    },
+  );
+}
+
+m.Widget _vaultLive(
+  m.BuildContext context, {
+  required BullVaultFlow flow,
+  required BullVaultFailure? failure,
+  required double pause,
+  required bool reduced,
+}) {
   return _liveFrame(
     context,
     m.SizedBox(
       width: 360,
       child: _motion(
         context,
-        live.reduced,
+        reduced,
         m.SingleChildScrollView(
           child: AnimationLoop<AnimationVaultState>(
             key: m.ValueKey((flow, failure, pause)),
@@ -1254,10 +1231,5 @@ m.Widget animationVaultStoryboard(AnimationVaultState state) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Storyboard',
-  type: BullRecoverBullVault,
-  path: '[Animations]/RecoverBull',
-)
-m.Widget animationsVaultStoryboard(m.BuildContext context) =>
-    animationVaultStoryboard(_vaultKnobs(context));
+CataloguePreview animationsVaultLive() => _vaultPreview(live: true);
+CataloguePreview animationsVaultStoryboard() => _vaultPreview();

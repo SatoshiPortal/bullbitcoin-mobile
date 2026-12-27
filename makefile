@@ -181,7 +181,7 @@ atlas-web:
 	@fvm dart packages/atlas/tool/check_web_plugin_registrant.dart
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
-.PHONY: atlas-web-site catalogue-web catalogue-registry-check
+.PHONY: atlas-web-site catalogue-web
 # Only the Pages jobs override the launchers, using the verified SDK on PATH.
 SITE_FLUTTER ?= fvm flutter
 SITE_DART ?= fvm dart
@@ -193,10 +193,6 @@ atlas-web-site:
 
 catalogue-web:
 	@cd packages/bull_ui_catalogue && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)catalogue/$(SITE_REVISION)/"
-
-# Run after the normal workspace code generation, not in the Pages build.
-catalogue-registry-check:
-	@git diff --exit-code HEAD -- packages/bull_ui_catalogue/lib/main.directories.g.dart
 
 # The atlas tests guard cross-package state that the app's own unit tests do
 # not: the manifest against the app routing table, the committed registry
@@ -704,13 +700,11 @@ exchange-credentials-device-test:
 	@fvm dart run integration_test/device/driver.dart
 
 # Build & render the bull_ui design-system catalogue (Widgetbook) locally in the
-# browser. Dev-only tooling — never shipped in the app. Regenerates the
-# @UseCase directories, then runs the catalogue app on Chrome (hot-reload).
+# browser. Dev-only tooling — never shipped in the app. The story registry
+# is ordinary Dart and does not need code generation.
 catalogue:
 	@echo "📚 Building & rendering the bull_ui catalogue in the browser"
-	@cd packages/bull_ui_catalogue && \
-		fvm dart run build_runner build && \
-		fvm flutter run -d chrome
+	@cd packages/bull_ui_catalogue && fvm flutter run -d chrome
 
 # Keep the icon tool's cli_util separate from Melos, and resolve asset/output
 # paths from the app root using the tool's explicit package configuration.
