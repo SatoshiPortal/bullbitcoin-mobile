@@ -3,8 +3,8 @@ description: Live Bitcoin quotes and fiat amount display.
 publish_to: none
 resolution: workspace
 environment:
-  sdk: "3.14.3"
-  flutter: "3.50.3"
+  sdk: "3.14.4"
+  flutter: "3.50.4"
 dependencies:
   bitcoin_price_pages: any
   bull_logger:

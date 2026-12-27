@@ -2,8 +2,8 @@ name: views_pages
 description: Presentational pages shared by the app and its developer atlas.
 publish_to: none
 environment:
-  sdk: 3.14.3
-  flutter: 3.50.3
+  sdk: 3.14.4
+  flutter: 3.50.4
 resolution: workspace
 flutter:
   generate: true

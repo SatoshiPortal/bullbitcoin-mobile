@@ -2,7 +2,7 @@ name: bull_docs_site
 description: Static developer documentation site builder (mdBook + Pagefind) for BULL.
 publish_to: none
 environment:
-  sdk: "3.14.3"
+  sdk: "3.14.4"
 dependencies:
   analyzer: 14.8.0
   args: ^2.7.0
