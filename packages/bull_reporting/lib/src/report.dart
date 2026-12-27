@@ -19,6 +19,15 @@ class Report {
   static const _installUuidKey = 'install_uuid';
   static bool _started = false;
 
+  /// Replaces both SDK lifecycle calls, including the release-mode guard,
+  /// without installing any real SDK hooks or transport in tests.
+  @visibleForTesting
+  static ({
+    Future<void> Function(String dsn) start,
+    Future<void> Function() close,
+  })?
+  sdkForTesting;
+
   static String? fromVersion;
   static String? toVersion;
 
@@ -40,28 +49,18 @@ class Report {
     }
   }
 
-  /// Error-report consent at boot time, before the SQLite settings
-  /// repository is available. Seeded by [init] from the prefs mirror
-  /// under [_consentKey]; refreshed from SQLite once the locator is
-  /// ready. Kept in sync via [updateConsent] — callers of the primary
-  /// SQLite write notify here.
+  /// Live gate for an admitted reporting session. It stays off until startup
+  /// reads affirmative consent from the authoritative settings store.
   static bool consent = false;
 
-  /// Reads the previous choice before the preferences database is available.
-  static Future<bool> readStartupConsent() async =>
-      (await SharedPreferences.getInstance()).getBool(_consentKey) ?? false;
+  /// Display hint for the pre-init wizard, never used to start the SDK.
+  static Future<bool> readWizardConsentHint() async =>
+      (await SharedPreferences.getInstance()).get(_consentKey) == true;
 
-  /// Refreshes the in-memory gate once the primary preference store is ready.
-  /// Unlike [updateConsent], this does not rewrite the startup mirror.
-  static Future<void> refreshConsent(Future<bool> Function() read) async {
-    await _applyConsent(await read());
-  }
-
-  /// Populates version context and the consent mirror so events fired
-  /// during `Bull.init` (FSS fallback, Drift schema, etc.) carry
-  /// from/to tags and so `SentryFlutter.init` can read consent. Safe
-  /// to call before Sentry is initialized — no capture here.
-  static Future<void> init({required String dsn, bool? wizardConsent}) async {
+  /// Prepares version and install context without reading consent or starting
+  /// the SDK. Early migration diagnostics remain local.
+  static Future<void> prepareStartupContext() async {
+    await _stopReporting();
     // `_schemaToVersion` maps historical schemas to the app versions that
     // shipped them. It is no longer extended for new schema bumps — an
     // unlisted schema simply tags as `'schema-N'` via [_versionFromSchema],
@@ -76,26 +75,39 @@ class Report {
     fromVersion = from;
     toVersion = to;
 
-    // The pre-init wizard answers consent for this very boot — pass
-    // it through so migrations + Drift schema work + Sentry init see
-    // the user's freshest choice. Falls back to the prefs mirror on
-    // launches where the wizard didn't run (already completed for the
-    // current `kCurrentWizardVersion`).
-    final bootConsent = wizardConsent ?? prefs.getBool(_consentKey) ?? false;
-
     var uuid = prefs.getString(_installUuidKey);
     if (uuid == null) {
       uuid = _generateInstallUuid();
       await prefs.setString(_installUuidKey, uuid);
     }
     installUuid = uuid;
+  }
 
-    await _applyConsent(bootConsent);
-    if (!kReleaseMode || dsn.isEmpty || !consent || _started) return;
+  /// Only foreground startup calls this, after migration and wizard apply.
+  /// A failed authoritative read must never fall back to the display hint.
+  static Future<void> startAtBoot({
+    required String dsn,
+    required bool vetoed,
+    required Future<bool> Function() readAuthoritativeConsent,
+  }) async {
+    if (vetoed ||
+        (!kReleaseMode && sdkForTesting == null) ||
+        dsn.isEmpty ||
+        _started) {
+      return;
+    }
+    try {
+      if (!await readAuthoritativeConsent()) return;
+    } on Exception {
+      log.warning('Could not read authoritative crash reporting consent');
+      return;
+    }
 
+    if (_started) return;
+    consent = true;
     _started = true;
     try {
-      await _initSentry(dsn);
+      await (sdkForTesting?.start ?? _initSentry)(dsn);
     } catch (_) {
       await _stopReporting();
       debugPrint('Could not start the crash reporting SDK.');
@@ -292,38 +304,26 @@ class Report {
     };
   }
 
-  static Future<void> _applyConsent(bool enabled) async {
-    consent = enabled;
-    // Activation is deferred until the next launch. Withdrawal stops
-    // reporting while the restart prompt is still on screen.
-    if (!enabled) await _stopReporting();
-  }
-
   static Future<void> _stopReporting() async {
+    consent = false;
     if (!_started) return;
     try {
-      await Sentry.close();
+      await (sdkForTesting?.close ?? Sentry.close)();
       _started = false;
     } catch (_) {
       debugPrint('Could not stop the crash reporting SDK.');
     }
   }
 
-  /// Writes the boot-time consent mirror so the next cold start's
-  /// Sentry init can read it before the SQLite locator is available.
-  /// Called right after the primary SQLite write in
-  /// `SettingsRepository.setErrorReportingEnabled`.
-  ///
-  /// The live [consent] flag is set first, so an opt-out takes effect for the
-  /// rest of the session even if persisting the mirror then fails.
+  /// Updates the wizard display hint after the authoritative SQLite write.
+  /// Withdrawal immediately disables the Dart capture gate, even if the
+  /// hint write fails, and attempts to close the SDK if started. If closing
+  /// the SDK throws, native reporting shutdown cannot be confirmed.
+  /// Enabling reporting takes effect only at the next admitted startup.
   static Future<void> updateConsent(bool enabled) async {
-    final sdk = _applyConsent(enabled);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_consentKey, enabled);
-    } finally {
-      await sdk;
-    }
+    if (!enabled) await _stopReporting();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_consentKey, enabled);
   }
 
   /// Emits the milestone before advancing its durable version marker.
@@ -416,7 +416,7 @@ class Report {
     String? message,
     ReportCategory category = ReportCategory.error,
   }) async {
-    if (!Sentry.isEnabled) return;
+    if (!consent || !Sentry.isEnabled) return;
     // The microtask hop alone doesn't break the recursion loop — a throw
     // inside the body still surfaces to `runZonedGuarded`'s error
     // handler in `main.dart`, which would call `log.severe` →
@@ -462,7 +462,7 @@ class Report {
     StackTrace? stackTrace,
     ReportCategory? category,
   }) async {
-    if (!Sentry.isEnabled) return;
+    if (!consent || !Sentry.isEnabled) return;
     final categoryTag = category?.name ?? 'none';
     if (exception != null && stackTrace != null) {
       await Sentry.captureException(

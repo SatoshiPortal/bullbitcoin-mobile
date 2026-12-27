@@ -73,11 +73,13 @@ WizardBloc buildWizardBloc(
   bool initialReportingConsent = false,
   bool initialStatisticsConsent = false,
   bool defaultConsentToOn = false,
+  WizardChoices? pendingChoices,
   Future<bool> Function(bool)? saveStatisticsConsent,
 }) => WizardBloc(
   initialReportingConsent: initialReportingConsent,
   initialStatisticsConsent: initialStatisticsConsent,
   defaultConsentToOn: defaultConsentToOn,
+  pendingChoices: pendingChoices,
   savePending: SavePendingWizardChoicesUsecase(
     repository: repository,
     saveStatisticsConsent: saveStatisticsConsent,

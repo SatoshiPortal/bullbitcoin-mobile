@@ -101,22 +101,9 @@ class Bull {
       directory: bullDirectory,
       reporter: const ReportLoggerAdapter(),
     );
-    // The pre-init wizard writes consent to prefs via the bloc's
-    // `SavePendingWizardChoicesUsecase` right before this runs. Pull
-    // it so Sentry initializes with the user's freshest answer rather
-    // than a stale mirror, and so migration errors that happen on this
-    // very boot are captured if the user just opted in.
-    final wizardConsent = await startupWizard.readReportingConsent();
-    final bool? consent;
-    switch (wizardConsent) {
-      case Ok(:final value):
-        consent = value;
-      case Err(:final failure):
-        return Err(failure);
-    }
     const reportingDsn =
         'https://b6a8d5134da043eda72f231891c6e51a@cc.bullbitcoin.com/1';
-    await Report.init(dsn: reportingDsn, wizardConsent: consent);
+    await Report.prepareStartupContext();
     await initFlutterRustBridgeDependencies();
 
     // Foreground only: background tasks never read a price, and must not open
@@ -451,7 +438,6 @@ class Bull {
       configureLogTorContext(
         () => loadTorDiagnosticContext(settings, locator<Tor>()),
       );
-      await settings.refreshReportingConsent();
       try {
         await Statistics.instance.start(
           dsn: reportingDsn,
@@ -460,10 +446,21 @@ class Bull {
       } on Exception {
         // Statistics are optional and must not block wallet startup.
       }
-      await Report.recordMigration();
       // Last, under the setup animation: the app then opens on its first
       // destination instead of a loading screen.
       await locator<StartupFeature>().prepare();
+      if (applied case Ok(value: final reportingVetoed)) {
+        await Report.startAtBoot(
+          dsn: reportingDsn,
+          vetoed: reportingVetoed,
+          readAuthoritativeConsent: () async =>
+              switch (await settings.fetch()) {
+                Ok(:final value) => value.isErrorReportingEnabled,
+                Err() => false,
+              },
+        );
+      }
+      await Report.recordMigration();
       // Probe the staged servers through the network capability, off the critical path. A rejected value stays pending for the next launch.
       final applyOtherServers = startupWizard.applyPendingNetworkPrivacy(
         skipOnion: true,

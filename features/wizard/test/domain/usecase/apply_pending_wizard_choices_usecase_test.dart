@@ -104,7 +104,7 @@ void main() {
     final result = await usecase.execute();
     expect(
       result,
-      isA<Err<void, PreferencesFailure>>().having(
+      isA<Err<bool, PreferencesFailure>>().having(
         (value) => value.failure,
         'failure',
         isA<PreferencesWriteFailure>(),
@@ -129,6 +129,50 @@ void main() {
     verifyZeroInteractions(settings);
   });
 
+  test('does not replay a restored reporting opt-in over Settings', () async {
+    when(() => wizard.readPending()).thenAnswer(
+      (_) async => const WizardChoices(
+        reportingConsent: true,
+        touched: {WizardField.reportingConsent},
+      ),
+    );
+
+    await usecase.execute();
+
+    verifyNever(() => settings.setErrorReportingEnabled(true));
+    verify(() => wizard.clearPending()).called(1);
+  });
+
+  for (final enabled in [true, false]) {
+    test(
+      'failed reporting write vetoes this boot (enabled: $enabled)',
+      () async {
+        when(() => wizard.readPending()).thenAnswer(
+          (_) async => WizardChoices(
+            reportingConsent: enabled,
+            touched: const {WizardField.reportingConsent},
+          ),
+        );
+        when(() => settings.setErrorReportingEnabled(enabled))
+            .thenAnswer((_) async => const Err(PreferencesWriteFailure()));
+
+        final result = await usecase.execute(allowReportingOptIn: enabled);
+
+        expect(result.fold((value) => value, (_) => null), isTrue);
+        if (enabled) {
+          verify(() => wizard.clearPending()).called(1);
+        } else {
+          verifyNever(() => wizard.clearPending());
+          final kept =
+              verify(() => wizard.savePending(captureAny())).captured.single
+                  as WizardChoices;
+          expect(kept.touched, {WizardField.reportingConsent});
+          expect(kept.reportingConsent, isFalse);
+        }
+      },
+    );
+  }
+
   test('startup defers all staged network privacy choices', () async {
     final pending = const WizardChoices().copyWith(
       electrumServer: WizardServerChoice.tryCreate(
@@ -142,7 +186,7 @@ void main() {
     );
     when(() => wizard.readPending()).thenAnswer((_) async => pending);
 
-    expect(await usecase.execute(), isA<Ok<void, PreferencesFailure>>());
+    expect(await usecase.execute(), isA<Ok<bool, PreferencesFailure>>());
     verifyNever(() => wizard.clearPending());
     final kept =
         verify(() => wizard.savePending(captureAny())).captured.single
@@ -173,8 +217,9 @@ void main() {
         ),
       );
 
-      await usecase.execute();
+      final result = await usecase.execute(allowReportingOptIn: true);
 
+      expect(result.fold((value) => value, (_) => null), isFalse);
       verify(() => settings.setThemeMode(AppThemeMode.dark)).called(1);
       verify(() => settings.setErrorReportingEnabled(true)).called(1);
       verifyNever(() => settings.setLanguage(any()));

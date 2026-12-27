@@ -48,7 +48,10 @@ final class WizardLocalDatasourceImpl {
 
   Future<Map<String, Object?>> readPendingRecord() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(_payloadKey) case final payload?) {
+    if (prefs.get(_payloadKey) case final payload?) {
+      if (payload is! String) {
+        throw const FormatException('Invalid pending wizard record');
+      }
       final decoded = jsonDecode(payload);
       if (decoded is! Map<String, Object?>) {
         throw const FormatException('Invalid pending wizard record');
