@@ -104,6 +104,7 @@ void main() {
         final result = progress(claimed, receiveTransaction: transaction);
         expect(result.completed, 3);
         expect(result.currentState, BullPaymentStepState.broadcast);
+        expect(result.hasReachedSent, isTrue);
         expect(
           swapTransitionPhase(
             swapId: 'swap',

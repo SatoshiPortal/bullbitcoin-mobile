@@ -132,6 +132,8 @@ BullPaymentProgress swapTransitionProgress({
         : broadcast
         ? BullPaymentStepState.broadcast
         : BullPaymentStepState.active,
+    // The claim or payout is out and only waits for its confirmation.
+    sentStep: observable ? 3 : null,
   );
 }
 

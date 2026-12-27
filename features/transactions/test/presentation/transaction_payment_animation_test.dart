@@ -332,7 +332,7 @@ void main() {
         state(Transaction(walletTransaction: walletTx('tx', incoming: true))),
         TransactionsLocalizationsFr(),
       )!;
-      expect(fr.progress.steps, ['Entrant', 'Confirmée']);
+      expect(fr.progress.steps, ['Entrant', 'Confirmé']);
       expect(pending.progress.completed, 0);
       expect(pending.progress.sentStep, 0);
       expect(pending.progress.hasReachedSent, isTrue);
