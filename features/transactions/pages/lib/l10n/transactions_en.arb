@@ -160,7 +160,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receivePaymentNormally": "Receive payment normally",
+  "receivePaymentNormally": "Receive without Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -308,7 +308,7 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionPayjoinSendWithout": "Send without payjoin",
+  "transactionPayjoinSendWithout": "Send without Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
@@ -924,22 +924,6 @@
   "@paymentStatusClaimBroadcast": {
     "description": "Boltz swap status: the claim is on the network"
   },
-  "paymentStatusRequested": "Requested",
-  "@paymentStatusRequested": {
-    "description": "Payjoin send status: the request was sent"
-  },
-  "paymentStatusProposed": "Proposed",
-  "@paymentStatusProposed": {
-    "description": "Payjoin send status: a proposal was received"
-  },
-  "paymentStatusOriginalReceived": "Original received",
-  "@paymentStatusOriginalReceived": {
-    "description": "Payjoin receive status: the original transaction was received"
-  },
-  "paymentStatusProposalSent": "Proposal sent",
-  "@paymentStatusProposalSent": {
-    "description": "Payjoin receive status: the proposal was sent"
-  },
   "paymentStatusPaymentDetected": "Payment detected",
   "@paymentStatusPaymentDetected": {
     "description": "Receive status: the payment is detected"
@@ -1004,10 +988,6 @@
   "@paymentStatusFailed": {
     "description": "Payment status: failed"
   },
-  "paymentStatusExpired": "Expired",
-  "@paymentStatusExpired": {
-    "description": "Payment status: expired"
-  },
   "paymentStatusRefundInProgress": "Refund in progress",
   "@paymentStatusRefundInProgress": {
     "description": "Payment status: the refund is in progress"
@@ -1024,7 +1004,7 @@
   "@transactionPayjoinPaused": {
     "description": "A retained Payjoin proposal of a send cannot proceed; inputs stay reserved and only a retry of the same proposal can continue."
   },
-  "transactionPayjoinFallbackCountdown": "Falling back to a normal payment in",
+  "transactionPayjoinFallbackCountdown": "Switching to a regular payment in",
   "@transactionPayjoinFallbackCountdown": {
     "description": "Countdown label before a Payjoin send falls back to broadcasting the original transaction, shown when the session expires within an hour."
   },
@@ -1051,18 +1031,6 @@
   "receivePayjoinFallbackCompletedSubtext": "A Payjoin could not be completed this time, so the payment was received as a regular transaction.",
   "@receivePayjoinFallbackCompletedSubtext": {
     "description": "Subtext for a generic Payjoin fallback completion in the transaction details."
-  },
-  "transactionPayjoinFallbackBroadcast": "The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.",
-  "@transactionPayjoinFallbackBroadcast": {
-    "description": "Status explanation for an outgoing aborted Payjoin after the original Bitcoin transaction was broadcast."
-  },
-  "transactionPayjoinWithoutChip": "Without Payjoin",
-  "@transactionPayjoinWithoutChip": {
-    "description": "Short payment status chip for a standard Bitcoin transaction sent after a Payjoin fallback."
-  },
-  "transactionPayjoinReceiveFallbackStandard": "The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.",
-  "@transactionPayjoinReceiveFallbackStandard": {
-    "description": "Status explanation for an incoming aborted Payjoin, whichever side broadcast the original Bitcoin transaction."
   },
   "txDetailsDate": "Date",
   "@txDetailsDate": {
@@ -1368,5 +1336,129 @@
   "transactionDetailsRetry": "Retry",
   "@transactionDetailsRetry": {
     "description": "Generic retry button label"
+  },
+  "paymentStatusSending": "Sending",
+  "@paymentStatusSending": {
+    "description": "Step of a Bitcoin send: signing and broadcasting"
+  },
+  "paymentStatusSent": "Sent",
+  "@paymentStatusSent": {
+    "description": "Step of a Bitcoin send: on the network"
+  },
+  "paymentStatusIncoming": "Incoming",
+  "@paymentStatusIncoming": {
+    "description": "Step of a Bitcoin receive: seen on the network, unconfirmed"
+  },
+  "paymentStatusPayjoinSetup": "Payjoin setup",
+  "@paymentStatusPayjoinSetup": {
+    "description": "Step: the two wallets are arranging the Payjoin"
+  },
+  "paymentStatusPayjoinReady": "Payjoin ready",
+  "@paymentStatusPayjoinReady": {
+    "description": "Step: the Payjoin is arranged"
+  },
+  "paymentStatusPayjoinFailed": "Payjoin failed",
+  "@paymentStatusPayjoinFailed": {
+    "description": "Crossed-out step: no Payjoin happened and a regular payment was sent instead"
+  },
+  "paymentStatusPaused": "Paused",
+  "@paymentStatusPaused": {
+    "description": "Step: the Payjoin send is paused"
+  },
+  "paymentStatusSendingPayment": "Sending payment…",
+  "@paymentStatusSendingPayment": {
+    "description": "Headline of a Bitcoin send that is not on the network yet"
+  },
+  "paymentStatusSendingPaymentDetails": "Signing and broadcasting your transaction.",
+  "@paymentStatusSendingPaymentDetails": {
+    "description": "Under Sending payment…"
+  },
+  "paymentStatusPaymentSent": "Payment sent",
+  "@paymentStatusPaymentSent": {
+    "description": "Headline of an unconfirmed Bitcoin send"
+  },
+  "paymentStatusPaymentSentDetails": "Waiting for the Bitcoin network to confirm it. You can close this screen.",
+  "@paymentStatusPaymentSentDetails": {
+    "description": "Under Payment sent"
+  },
+  "paymentStatusPaymentSentLate": "It’s taking longer than usual to appear in your wallet. Don’t send it again.",
+  "@paymentStatusPaymentSentLate": {
+    "description": "Under Payment sent, when the wallet does not list the broadcast transaction yet"
+  },
+  "paymentStatusPaymentConfirmed": "Payment confirmed",
+  "@paymentStatusPaymentConfirmed": {
+    "description": "Headline of a confirmed Bitcoin send"
+  },
+  "paymentStatusPaymentConfirmedDetails": "The Bitcoin network has confirmed your payment.",
+  "@paymentStatusPaymentConfirmedDetails": {
+    "description": "Under Payment confirmed"
+  },
+  "paymentStatusReceivingPayment": "Receiving payment…",
+  "@paymentStatusReceivingPayment": {
+    "description": "Headline of a Payjoin receive that is not on the network yet"
+  },
+  "paymentStatusPaymentIncoming": "Payment incoming",
+  "@paymentStatusPaymentIncoming": {
+    "description": "Headline of an unconfirmed Bitcoin receive"
+  },
+  "paymentStatusPaymentIncomingDetails": "Waiting for the Bitcoin network to confirm it. It can still be reversed.",
+  "@paymentStatusPaymentIncomingDetails": {
+    "description": "Under Payment incoming"
+  },
+  "paymentStatusPaymentReceived": "Payment received",
+  "@paymentStatusPaymentReceived": {
+    "description": "Headline of a confirmed Bitcoin receive"
+  },
+  "paymentStatusPaymentReceivedDetails": "The Bitcoin network has confirmed this payment.",
+  "@paymentStatusPaymentReceivedDetails": {
+    "description": "Under Payment received"
+  },
+  "paymentStatusPayjoinSendSetup": "Arranging Payjoin with the recipient…",
+  "@paymentStatusPayjoinSendSetup": {
+    "description": "Under Sending payment…, first step of a Payjoin"
+  },
+  "paymentStatusPayjoinSendReady": "Payjoin is ready. Sending your payment.",
+  "@paymentStatusPayjoinSendReady": {
+    "description": "Under Sending payment…, second step of a Payjoin"
+  },
+  "paymentStatusPayjoinSendFailed": "Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it.",
+  "@paymentStatusPayjoinSendFailed": {
+    "description": "Under Payment sent, when a regular payment replaced the Payjoin"
+  },
+  "paymentStatusPayjoinSendExpired": "This payment may still go through. Check Transactions before paying again.",
+  "@paymentStatusPayjoinSendExpired": {
+    "description": "Under Payjoin expired for a send. The recipient may still broadcast it: never say it was not sent"
+  },
+  "paymentStatusPayjoinReceiveSetup": "Arranging Payjoin with the sender…",
+  "@paymentStatusPayjoinReceiveSetup": {
+    "description": "Under Receiving payment…, first step of a Payjoin"
+  },
+  "paymentStatusPayjoinReceiveReady": "Payjoin is ready. Waiting for the sender to send the payment.",
+  "@paymentStatusPayjoinReceiveReady": {
+    "description": "Under Receiving payment…, second step of a Payjoin"
+  },
+  "paymentStatusPayjoinReceiveFailed": "Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it. It can still be reversed.",
+  "@paymentStatusPayjoinReceiveFailed": {
+    "description": "Under Payment incoming, when a regular payment replaced the Payjoin"
+  },
+  "paymentStatusPayjoinReceiveExpired": "You can still receive this as a regular payment.",
+  "@paymentStatusPayjoinReceiveExpired": {
+    "description": "Under Payjoin expired for a receive that holds the sender’s regular transaction"
+  },
+  "paymentStatusPayjoinExpired": "Payjoin expired",
+  "@paymentStatusPayjoinExpired": {
+    "description": "Headline of a Payjoin whose time ran out"
+  },
+  "paymentStatusPaymentPaused": "Payment paused",
+  "@paymentStatusPaymentPaused": {
+    "description": "Headline of a Payjoin send the wallet cannot finish yet"
+  },
+  "paymentStatusPaymentPausedDetails": "Your wallet can’t finish this yet. Don’t start a new payment.",
+  "@paymentStatusPaymentPausedDetails": {
+    "description": "Under Payment paused"
+  },
+  "paymentStatusTryAgain": "Try again",
+  "@paymentStatusTryAgain": {
+    "description": "Button that retries a paused Payjoin send"
   }
 }

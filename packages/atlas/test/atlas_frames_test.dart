@@ -3075,7 +3075,7 @@ void main() {
       await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
-      expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
       expect(
         tester.getSize(find.byTooltip('Close')).shortestSide,

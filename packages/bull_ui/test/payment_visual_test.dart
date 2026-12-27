@@ -172,7 +172,7 @@ void main() {
     expect(p.lightning, const Color(0xFFFFD84A));
     expect(p.ark, const Color(0xFF6D9BFF));
     expect(p.boltz, const Color(0xFFB38CFF));
-    expect(p.payjoin, const Color(0xFFE86BD8));
+    expect(p.payjoin, const Color(0xFF9BE3FF));
     expect(p.tor, const Color(0xFFA07CCC));
   });
 

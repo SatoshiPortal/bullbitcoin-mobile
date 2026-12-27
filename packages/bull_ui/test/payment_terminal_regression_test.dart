@@ -25,14 +25,13 @@ void main() {
       'liquid': layoutLiquid(count: 3, labels: labels),
       'ark': layoutArk(count: 3, labels: labels),
       'boltz': layoutBoltz(count: 3, incoming: false, labels: labels),
-      'payjoin': layoutPayjoin(count: 3, incoming: false, labels: labels),
       'arkExit': layoutArkExit(count: 3, labels: labels),
     };
     const expectedWidths = {'First': 29.0, 'Second': 41.0, 'Final': 29.0};
     const expected = {
       'bitcoin': (
         [(44.0, 369.5), (44.0, 325.5), (44.0, 281.5)],
-        Offset(82, 236),
+        Offset(88, 236),
       ),
       'lightning': (
         [(83.1, 380.8), (43.0, 306.8), (124.9, 257.6)],
@@ -46,10 +45,6 @@ void main() {
       'boltz': (
         [(79.0, 371.0), (194.8, 315.5), (228.0, 264.0)],
         Offset(106, 320),
-      ),
-      'payjoin': (
-        [(123.1, 382.4), (171.9, 382.4), (182.0, 226.5)],
-        Offset(82, 320),
       ),
       'arkExit': (
         [(44.0, 209.5), (44.0, 295.5), (44.0, 357.5)],

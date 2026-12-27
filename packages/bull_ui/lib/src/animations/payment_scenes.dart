@@ -17,7 +17,6 @@ part 'payment/bitcoin_scene.dart';
 part 'payment/boltz_scene.dart';
 part 'payment/lightning_scene.dart';
 part 'payment/liquid_scene.dart';
-part 'payment/payjoin_scene.dart';
 part 'recoverbull/onion_scene.dart';
 part 'recoverbull/vault_scene.dart';
 
@@ -35,7 +34,6 @@ enum BullPaymentNetwork {
   liquid,
   ark,
   boltz,
-  payjoin,
   arkExit,
   exchange,
   appSetup,
@@ -123,6 +121,10 @@ class _Steps {
       currentState,
     );
   }
+
+  /// Whether the payment stopped, or waits on something else.
+  bool get halted =>
+      failed != null || currentState == BullPaymentStepState.held;
 
   String label(int i) => i >= 0 && i < labels.length ? labels[i] : '';
 
@@ -239,7 +241,6 @@ class PaymentSceneText {
               BullPaymentNetwork.ark => l10n.paymentNetworkArk,
               BullPaymentNetwork.arkExit => l10n.paymentNetworkArkExit,
               BullPaymentNetwork.boltz => l10n.paymentNetworkBoltz,
-              BullPaymentNetwork.payjoin => l10n.paymentNetworkPayjoin,
               BullPaymentNetwork.exchange => l10n.paymentNetworkExchange,
             },
       tag: network.isSetup
@@ -429,8 +430,6 @@ class PaymentScenes {
         );
       case BullPaymentNetwork.boltz:
         _boltz(canvas, phase, elapsed, time, gx, palette, steps, incoming);
-      case BullPaymentNetwork.payjoin:
-        _payjoin(canvas, phase, elapsed, time, gx, palette, steps, incoming);
       case BullPaymentNetwork.exchange:
         _exchange(
           canvas,
@@ -957,8 +956,9 @@ void _directionSignal(
   PaymentAnimationPalette palette,
   Color color,
   double elapsed,
-  bool incoming,
-) {
+  bool incoming, {
+  required bool moving,
+}) {
   const x = 316.0, top = 230.0, bottom = 410.0;
   final end = incoming ? bottom : top;
   _line(
@@ -971,10 +971,10 @@ void _directionSignal(
   _line(
     canvas,
     [Offset(x - 5, tail), Offset(x, end), Offset(x + 5, tail)],
-    _alpha(color, .9),
+    moving ? _alpha(color, .9) : _alpha(palette.gray, .7),
     2,
   );
-  if (_still) return;
+  if (_still || !moving) return;
   final y = _lerp(incoming ? top : bottom, end, (elapsed * .8) % 1);
   canvas.drawRect(
     Rect.fromCenter(center: Offset(x, y), width: 6, height: 6),
@@ -982,9 +982,22 @@ void _directionSignal(
   );
 }
 
+/// How much of the step column the flash hides, [e] seconds after its moment.
+double _flashHide(double? e) =>
+    _still || e == null ? 0 : 1 - _progress(e, .7, 1.3);
+
+/// Runs [draw] with [hide] of its opacity removed, from 0 to 1.
+void _faded(Canvas c, double hide, void Function() draw) {
+  if (hide >= 1) return;
+  if (hide <= 0) return draw();
+  c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, 1 - hide));
+  draw();
+  c.restore();
+}
+
 /// The block's own white flash (reference `cubeFlash`, HTML l. 850, and its
-/// inline copy l. 1789): a burst whose wave, grid, echo outlines and green
-/// corner marks follow the block's hexagonal silhouette as it flies outward.
+/// inline copy l. 1789): a burst whose wave, grid, echo outlines and
+/// [signal] corner marks follow the block's hexagonal silhouette as it flies outward.
 void _cubeFlash(
   Canvas c,
   PaymentAnimationPalette p,
@@ -994,9 +1007,8 @@ void _cubeFlash(
   double rx,
   double e,
   double ff, {
-  Color? accent,
+  required Color signal,
 }) {
-  final signal = accent ?? p.success;
   final ph = (e / 1.2).clamp(0.0, 1.0), fade = 1 - ph;
   const radius = 380.0, rot = .6;
   c.drawRect(
@@ -1076,7 +1088,7 @@ void _cubeFlash(
       _stroke(_alpha(p.foreground, .8 * fade), 1.5),
     );
   }
-  // Green corner marks hug each corner of the outline as it flies out.
+  // Corner marks hug each corner of the outline as it flies out.
   final box = outline(1.3 + ph * 2.2), blade = 14 + ph * 10;
   for (var i = 0; i < box.length; i++) {
     final q = box[i],

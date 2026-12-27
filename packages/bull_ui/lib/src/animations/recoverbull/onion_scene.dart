@@ -242,7 +242,7 @@ void _recoverBullOnion(
     final strength = flash < .06 ? flash / .06 : 1 - (flash - .06) / 1.24;
     c.save();
     c.clipRect(const Rect.fromLTRB(144, 170, 314, 470));
-    _cubeFlash(c, p, x, cy, 52, -.55, flash, strength, accent: p.tor);
+    _cubeFlash(c, p, x, cy, 52, -.55, flash, strength, signal: p.tor);
     c.restore();
   }
 

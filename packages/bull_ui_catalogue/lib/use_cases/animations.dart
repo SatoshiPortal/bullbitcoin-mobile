@@ -267,13 +267,6 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Invoice paid',
         'Claimed',
       ],
-      BullPaymentNetwork.payjoin => const [
-        'Original PSBT sent',
-        'Proposal received',
-        'Proposal signed',
-        'Broadcast to the network',
-        'Confirmed in a block',
-      ],
       BullPaymentNetwork.ark => const [
         'Round joined',
         'Coins signed',
@@ -483,7 +476,7 @@ AnimationPaymentState _paymentKnobs(
     max: total - 1,
   );
   final state = _pick(context, 'current step', BullPaymentStepState.values);
-  final skippedAt = network == BullPaymentNetwork.payjoin
+  final skippedAt = network == BullPaymentNetwork.bitcoin
       ? context.knobs.int.slider(
           label: 'skipped at (-1 = none)',
           initialValue: -1,
@@ -721,7 +714,6 @@ const _paymentNetworks = [
   BullPaymentNetwork.lightning,
   BullPaymentNetwork.liquid,
   BullPaymentNetwork.boltz,
-  BullPaymentNetwork.payjoin,
 ];
 const _arkNetworks = [BullPaymentNetwork.ark, BullPaymentNetwork.arkExit];
 const _onboardingNetworks = [

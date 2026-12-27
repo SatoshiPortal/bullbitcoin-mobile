@@ -40,6 +40,7 @@ BullPaymentProgress receivePayjoinProgress({
     return BullPaymentProgress(
       steps: steps,
       completed: confirmed ? 3 : 2,
+      sentStep: 2,
       currentState: confirmed
           ? BullPaymentStepState.active
           : BullPaymentStepState.broadcast,

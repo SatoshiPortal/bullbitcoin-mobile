@@ -96,7 +96,7 @@ void _liquid(
     _line(c, points, _alpha(p.liquid, .9), 2);
   }
   c.restore();
-  _directionSignal(c, p, p.liquid, e, incoming);
+  _directionSignal(c, p, p.liquid, e, incoming, moving: !s.halted);
   final layout = layoutLiquid(count: s.count, labels: s.labels);
   if (s.tracked) {
     _drawColumn(

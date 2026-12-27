@@ -71,8 +71,7 @@ enum BullSetupAccent {
   teal,
   yellow,
   blue,
-  violet,
-  pink;
+  violet;
 
   Color resolve(PaymentAnimationPalette palette) => switch (this) {
     orange => palette.bitcoin,
@@ -80,7 +79,6 @@ enum BullSetupAccent {
     yellow => palette.lightning,
     blue => palette.ark,
     violet => palette.boltz,
-    pink => palette.payjoin,
   };
 }
 
@@ -382,10 +380,10 @@ final class BullPaymentProgress {
   int? get current => isComplete ? null : completed;
 
   bool get hasReachedSent {
-    final step = sentStep;
+    final step = sentStep, skipped = skippedAt;
     return step != null &&
         failedAt == null &&
-        skippedAt == null &&
+        (skipped == null || skipped < step) &&
         currentState != BullPaymentStepState.held &&
         (completed > step ||
             completed == step &&

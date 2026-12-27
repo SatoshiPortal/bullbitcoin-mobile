@@ -590,87 +590,6 @@ PaymentNodeLayout layoutArk({
   );
 }
 
-// -------------------------------------------------------------- Payjoin
-
-/// Sender input, receiver input and output traces, kept inside the frame
-/// below the tag line; mirrored vertically when the payment is incoming.
-({List<Offset> sender, List<Offset> receiver, List<Offset> output})
-payjoinTraces({required bool incoming, double gx = 0}) {
-  Offset m(Offset o) =>
-      (incoming ? Offset(o.dx, 640 - o.dy) : o).translate(gx * 4, 0);
-  return (
-    sender: [
-      for (final o in const [
-        Offset(88, 436),
-        Offset(88, 408),
-        Offset(150, 346),
-      ])
-        m(o),
-    ],
-    receiver: [
-      for (final o in const [
-        Offset(248, 436),
-        Offset(248, 408),
-        Offset(186, 346),
-      ])
-        m(o),
-    ],
-    output: [
-      for (final o in const [Offset(168, 256), Offset(168, 206)]) m(o),
-    ],
-  );
-}
-
-PaymentNodeLayout layoutPayjoin({
-  required int count,
-  required bool incoming,
-  required List<String> labels,
-  bool bypassReceiver = false,
-  double gx = 0,
-}) {
-  final traces = payjoinTraces(incoming: incoming, gx: gx);
-  final list = [traces.sender, traces.receiver, traces.output];
-  final nodes = <Offset>[];
-  final kinds = <int>[];
-  for (var i = 0; i < count; i++) {
-    final u = (i + .5) / count * 3;
-    final segment = u.floor().clamp(0, 2);
-    // The skipped proposal stays on the receiver input, but the original
-    // transaction's broadcast and confirmation are both output milestones.
-    final (k, fraction) = switch ((bypassReceiver, count, i)) {
-      (true, 4, 2) => (2, .25),
-      (true, 4, 3) => (2, .75),
-      _ => (segment, u - segment),
-    };
-    nodes.add(polylinePoint(list[k], polylineLength(list[k]) * fraction));
-    kinds.add(k);
-  }
-  final block = incoming
-      ? const Rect.fromLTRB(124, 294, 212, 384)
-      : const Rect.fromLTRB(124, 256, 212, 346);
-  final obstacles = [
-    block.shift(Offset(gx * 4, 0)).inflate(2),
-    for (final t in list)
-      Rect.fromCenter(center: t.first, width: 16, height: 16),
-    Rect.fromCenter(center: traces.output.last, width: 16, height: 16),
-  ];
-  return _solve(
-    nodes: nodes,
-    distances: const [],
-    labels: labels,
-    preferred: [
-      for (final k in kinds)
-        k == 0
-            ? [PaymentLabelSide.right, PaymentLabelSide.left]
-            : k == 1
-            ? [PaymentLabelSide.left, PaymentLabelSide.right]
-            : [PaymentLabelSide.right, PaymentLabelSide.left],
-    ],
-    obstacles: obstacles,
-    strokes: list,
-  );
-}
-
 // -------------------------------------------------------------- Bitcoin
 
 List<double> paymentColumnRows(int count) => [
@@ -678,7 +597,7 @@ List<double> paymentColumnRows(int count) => [
 ];
 
 /// Resting centre of the wireframe cube.
-const bitcoinCubeCenterX = 206.0;
+const bitcoinCubeCenterX = 216.0;
 
 /// Half the cube's projected width (52 × (cos .6 + sin .6)), rounded up.
 const bitcoinCubeHalfWidth = 73.0;

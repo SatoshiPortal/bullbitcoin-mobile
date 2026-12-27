@@ -131,7 +131,6 @@ class SwapStatusFrame extends StatelessWidget {
                     ? .text(copy.paymentStatusLockupSent)
                     : .text(copy.paymentStatusSendingLockup),
                 amountSat: magnitude,
-                amountSign: sign,
                 fiatEquivalent: fiat,
                 amountQualifier: quote.external
                     ? (funded ? null : const .word(.amountRequested))

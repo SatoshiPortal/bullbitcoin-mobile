@@ -203,9 +203,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
 
-    expect(find.text('CONFIRMED'), findsOneWidget);
-    expect(find.text('−1,000'), findsOneWidget);
-    expect(find.textContaining(r'$0.60', findRichText: true), findsOneWidget);
+    expect(find.text('PAYMENT CONFIRMED'), findsOneWidget);
+    expect(find.text('1,000'), findsOneWidget);
+    expect(find.textContaining('0.60 USD', findRichText: true), findsOneWidget);
     expect(
       tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
       isTrue,
@@ -260,10 +260,9 @@ void main() {
       receipt: walletTx('refund-tx', incoming: true).copyWith(amountSat: 950),
     );
     await tester.pump();
-    expect(find.text('+950'), findsOneWidget);
-    expect(find.text('−1,000'), findsNothing);
-    expect(find.text('+1,000'), findsNothing);
-    expect(find.textContaining(r'$0.57', findRichText: true), findsOneWidget);
+    expect(find.text('950'), findsOneWidget);
+    expect(find.text('1,000'), findsNothing);
+    expect(find.textContaining('0.57 USD', findRichText: true), findsOneWidget);
   });
 
   for (final orderStatus in [

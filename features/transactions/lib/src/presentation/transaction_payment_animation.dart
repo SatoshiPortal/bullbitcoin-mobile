@@ -1,12 +1,15 @@
 import 'package:bull_payjoin/bull_payjoin.dart'
-    show PayjoinReceiverSession, PayjoinSession, PayjoinStatus;
+    show
+        PayjoinReceiverSession,
+        PayjoinSenderSession,
+        PayjoinSession,
+        PayjoinStatus;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart'
     show
         TransactionPaymentText,
         TransactionPaymentWord,
         TransactionsLocalizations;
-import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart'
     show BuyOrder, Order, OrderPayinStatus, OrderType;
 import 'package:primitives/primitives.dart' show ConvertAmount;
@@ -32,8 +35,8 @@ final class TransactionPaymentAnimation {
   /// own name (an Exchange buy, sell or pay).
   final TransactionPaymentText? title;
 
-  /// Localized label for the fallback chip.
-  final TransactionPaymentText? fallbackChipLabel;
+  /// Payjoin tag of a Bitcoin payment, null when it does not use one.
+  final BullPayjoinTag? payjoin;
 
   /// Localized context for the outcome, if there is any.
   final TransactionPaymentText? explanation;
@@ -46,9 +49,6 @@ final class TransactionPaymentAnimation {
   /// Matched source-wallet refund credit, never the lockup.
   final int? refundCreditSat;
 
-  /// The caption can credit a destination while the scene animates a send.
-  final bool amountIsCredit;
-
   /// An unfunded order can show its quoted amount without implying a debit.
   final bool amountIsFunded;
 
@@ -59,13 +59,12 @@ final class TransactionPaymentAnimation {
     required this.progress,
     required this.status,
     this.title,
-    this.fallbackChipLabel,
+    this.payjoin,
     this.explanation,
     int? amountSat,
     this.fiatAmount,
     this.amountQualifier,
     int? refundCreditSat,
-    bool? amountIsCredit,
     bool amountIsActual = false,
     this.amountIsFunded = true,
   }) : amountSat =
@@ -75,9 +74,7 @@ final class TransactionPaymentAnimation {
            : null,
        refundCreditSat = refundCreditSat != null && refundCreditSat >= 0
            ? refundCreditSat
-           : null,
-       amountIsCredit =
-           amountIsCredit ?? direction == BullPaymentDirection.incoming;
+           : null;
 
   /// Binds payment facts to the scene without changing its visual direction
   /// or using a confirmation as proof of an amount.
@@ -89,7 +86,7 @@ final class TransactionPaymentAnimation {
     required BullPaymentPhase phase,
     required BullPaymentProgress progress,
     TransactionPaymentText? status,
-    TransactionPaymentText? fallbackChipLabel,
+    BullPayjoinTag? payjoin,
     TransactionPaymentText? explanation,
   }) {
     final amount = payment.selectedLeg == TransactionPaymentLeg.refund
@@ -105,14 +102,15 @@ final class TransactionPaymentAnimation {
       phase: phase,
       progress: progress,
       status: status ?? _status(progress, phase, labels),
-      fallbackChipLabel: fallbackChipLabel,
+      payjoin: payjoin,
       explanation: explanation,
       amountSat: sats,
-      amountIsCredit: amount?.sign == DetailsSign.credit,
       amountIsFunded: amount?.sign != DetailsSign.none,
       amountIsActual: !isEstimate,
       refundCreditSat: payment.refundTransaction?.amountSat,
-      amountQualifier: isEstimate && sats != null && sats > 0
+      // An explanation already says where the payment stands.
+      amountQualifier:
+          explanation == null && isEstimate && sats != null && sats > 0
           ? switch (amount.qualifier) {
               DetailsQualifier.expectedCredit => TransactionPaymentText.word(
                 TransactionPaymentWord.amountExpectedCredit,
@@ -201,19 +199,18 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     );
   }
   final walletTransaction = transaction.walletTransaction;
-  if (walletTransaction != null) return _wallet(walletTransaction, labels);
+  if (walletTransaction != null) {
+    return walletTransaction.isBitcoin
+        ? _bitcoinWallet(walletTransaction, labels)
+        : _liquidWallet(walletTransaction, labels);
+  }
   return null;
 }
 
-/// Whether the transaction holds an action the user can still take that the
-/// Details view owns: retrying or refunding a swap, broadcasting the original
-/// Payjoin transaction. The details are shown first so it stays reachable.
-bool transactionHasPendingRecovery(Transaction? transaction) {
-  if (transaction == null) return false;
-  if (transaction.swap?.requiresAction ?? false) return true;
-  return transaction.payjoin?.canManuallyBroadcastOriginalAt(clock.now()) ??
-      false;
-}
+/// Whether the transaction holds an action only the Details view offers:
+/// retrying or refunding a swap. The details are then shown first.
+bool transactionHasPendingRecovery(Transaction? transaction) =>
+    transaction?.swap?.requiresAction ?? false;
 
 TransactionPaymentText _current(BullPaymentProgress progress) =>
     TransactionPaymentText.text(
@@ -247,18 +244,134 @@ TransactionPaymentText _status(
   return _current(progress);
 }
 
-BullPaymentNetwork? _chainNetwork(bool bitcoin, bool liquid) => bitcoin
-    ? BullPaymentNetwork.bitcoin
-    : liquid
-    ? BullPaymentNetwork.liquid
-    : null;
+/// A plain send opened before the wallet lists its transaction: signing until
+/// [broadcast], and [late] once the wallet has looked for it in vain.
+TransactionPaymentAnimation pendingSendAnimation(
+  TransactionsLocalizations labels, {
+  required bool isLiquid,
+  required bool broadcast,
+  required bool late,
+  int? amountSat,
+}) {
+  if (!isLiquid) {
+    return _bitcoinSend(
+      labels,
+      broadcast: broadcast,
+      late: late,
+      amountSat: amountSat,
+    );
+  }
+  return TransactionPaymentAnimation(
+    network: BullPaymentNetwork.liquid,
+    direction: BullPaymentDirection.outgoing,
+    phase: BullPaymentPhase.sending,
+    // Each step in its own words: waiting until the broadcast returns, then in
+    // the mempool until the wallet loads it.
+    status: TransactionPaymentText.word(
+      !broadcast
+          ? TransactionPaymentWord.broadcastWaiting
+          : late
+          ? TransactionPaymentWord.broadcastWaitExpired
+          : TransactionPaymentWord.pendingMempool,
+    ),
+    progress: directPaymentProgress(
+      steps: [
+        labels.paymentStatusSigning,
+        labels.paymentStatusBroadcasted,
+        labels.paymentStatusConfirmed,
+      ],
+      broadcast: broadcast,
+      failed: false,
+    ),
+    amountSat: amountSat,
+  );
+}
 
-TransactionPaymentAnimation? _wallet(
+/// The headline of a Bitcoin payment and the sentence under it.
+typedef _Caption = (TransactionPaymentWord, TransactionPaymentWord);
+
+TransactionPaymentAnimation _bitcoinSend(
+  TransactionsLocalizations labels, {
+  bool broadcast = true,
+  bool late = false,
+  bool confirmed = false,
+  int? amountSat,
+}) {
+  final (status, explanation) = switch (broadcast) {
+    false => (
+      TransactionPaymentWord.sendingPayment,
+      TransactionPaymentWord.sendingPaymentDetails,
+    ),
+    true when confirmed => (
+      TransactionPaymentWord.paymentConfirmed,
+      TransactionPaymentWord.paymentConfirmedDetails,
+    ),
+    true => (
+      TransactionPaymentWord.paymentSent,
+      late
+          ? TransactionPaymentWord.paymentSentLate
+          : TransactionPaymentWord.paymentSentDetails,
+    ),
+  };
+  return TransactionPaymentAnimation(
+    network: BullPaymentNetwork.bitcoin,
+    direction: BullPaymentDirection.outgoing,
+    phase: confirmed ? BullPaymentPhase.success : BullPaymentPhase.sending,
+    progress: directPaymentProgress(
+      steps: [
+        labels.paymentStatusSending,
+        labels.paymentStatusSent,
+        labels.paymentStatusConfirmed,
+      ],
+      broadcast: broadcast,
+      failed: false,
+    ),
+    status: TransactionPaymentText.word(status),
+    explanation: TransactionPaymentText.word(explanation),
+    amountSat: amountSat,
+  );
+}
+
+TransactionPaymentAnimation _bitcoinWallet(
   WalletTransaction transaction,
   TransactionsLocalizations labels,
 ) {
-  final network = _chainNetwork(transaction.isBitcoin, transaction.isLiquid);
-  if (network == null) return null;
+  final confirmed = transaction.isConfirmed;
+  if (!transaction.isIncoming) {
+    return _bitcoinSend(
+      labels,
+      confirmed: confirmed,
+      amountSat: transaction.amountSat,
+    );
+  }
+  return TransactionPaymentAnimation(
+    network: BullPaymentNetwork.bitcoin,
+    direction: BullPaymentDirection.incoming,
+    phase: receiveOnchainPhase(confirmed: confirmed),
+    progress: receiveOnchainProgress(
+      steps: [labels.paymentStatusIncoming, labels.paymentStatusConfirmed],
+      confirmed: confirmed,
+    ),
+    status: TransactionPaymentText.word(
+      confirmed
+          ? TransactionPaymentWord.paymentReceived
+          : TransactionPaymentWord.paymentIncoming,
+    ),
+    explanation: TransactionPaymentText.word(
+      confirmed
+          ? TransactionPaymentWord.paymentReceivedDetails
+          : TransactionPaymentWord.paymentIncomingDetails,
+    ),
+    amountSat: transaction.amountSat,
+  );
+}
+
+TransactionPaymentAnimation? _liquidWallet(
+  WalletTransaction transaction,
+  TransactionsLocalizations labels,
+) {
+  if (!transaction.isLiquid) return null;
+  const network = BullPaymentNetwork.liquid;
   final confirmed = transaction.isConfirmed;
   if (transaction.isIncoming) {
     final steps = [
@@ -442,6 +555,8 @@ TransactionPaymentAnimation _boltzSend(
   );
 }
 
+/// A Payjoin is a Bitcoin payment whose first two statuses arrange it. That it
+/// failed is known only once the regular transaction is on the network.
 TransactionPaymentAnimation _payjoin(
   Transaction transaction,
   PayjoinSession payjoin,
@@ -450,82 +565,126 @@ TransactionPaymentAnimation _payjoin(
   required bool confirmed,
 }) {
   final status = transaction.displayPayjoinStatus ?? payjoin.status;
-  if (payjoin is PayjoinReceiverSession) {
-    final steps = [
-      labels.paymentStatusOriginalReceived,
-      labels.paymentStatusProposalSent,
-      labels.paymentStatusPaymentDetected,
-      labels.paymentStatusReceivedConfirmed,
-    ];
-    final progress = receivePayjoinProgress(
-      steps: steps,
-      status: status,
-      hasOriginal: payjoin.hasOriginalTransaction,
-      hasProposal: payjoin.hasProposal,
-      confirmed: confirmed,
-    );
-    final phase = receivePayjoinPhase(status: status, confirmed: confirmed);
-    final fellBack = status == PayjoinStatus.aborted;
-    return TransactionPaymentAnimation._forPayment(
-      payment: payment,
-      labels: labels,
-      network: BullPaymentNetwork.payjoin,
-      direction: BullPaymentDirection.incoming,
-      phase: phase,
-      progress: progress,
-      status: _payjoinStatus(progress, phase, status, labels),
-      fallbackChipLabel: fellBack
-          ? TransactionPaymentText.word(
-              TransactionPaymentWord.payjoinWithoutChip,
-            )
-          : null,
-      explanation: fellBack
-          ? TransactionPaymentText.word(
-              TransactionPaymentWord.payjoinReceiveFallbackStandard,
-            )
-          : null,
-    );
-  }
+  final paused =
+      payjoin is PayjoinSenderSession &&
+      payjoin.isOngoing &&
+      payjoin.spendFailure != null;
+  final incoming = payjoin is PayjoinReceiverSession;
   final steps = [
-    labels.paymentStatusRequested,
-    labels.paymentStatusProposed,
-    labels.paymentStatusBroadcasted,
+    labels.paymentStatusPayjoinSetup,
+    switch (status) {
+      PayjoinStatus.aborted => labels.paymentStatusPayjoinFailed,
+      PayjoinStatus.proposed when paused => labels.paymentStatusPaused,
+      _ => labels.paymentStatusPayjoinReady,
+    },
+    incoming ? labels.paymentStatusIncoming : labels.paymentStatusSent,
     labels.paymentStatusConfirmed,
   ];
-  final progress = payjoinPaymentProgress(steps: steps, status: status);
-  final phase = payjoinPaymentPhase(status, confirmed: confirmed);
-  final fellBack = status == PayjoinStatus.aborted;
+  final (headline, explanation) = payjoin is PayjoinReceiverSession
+      ? _payjoinReceiveCaption(
+          status,
+          confirmed: confirmed,
+          hasOriginal: payjoin.hasOriginalTransaction,
+        )
+      : _payjoinSendCaption(status, confirmed: confirmed, paused: paused);
   return TransactionPaymentAnimation._forPayment(
     payment: payment,
     labels: labels,
-    network: BullPaymentNetwork.payjoin,
-    direction: BullPaymentDirection.outgoing,
-    phase: phase,
-    progress: progress,
-    status: _payjoinStatus(progress, phase, status, labels),
-    fallbackChipLabel: fellBack
-        ? TransactionPaymentText.word(TransactionPaymentWord.payjoinWithoutChip)
-        : null,
-    explanation: fellBack
-        ? TransactionPaymentText.word(
-            TransactionPaymentWord.payjoinFallbackBroadcast,
+    network: BullPaymentNetwork.bitcoin,
+    direction: incoming
+        ? BullPaymentDirection.incoming
+        : BullPaymentDirection.outgoing,
+    phase: incoming
+        ? receivePayjoinPhase(status: status, confirmed: confirmed)
+        : payjoinPaymentPhase(status, confirmed: confirmed),
+    progress: payjoin is PayjoinReceiverSession
+        ? receivePayjoinProgress(
+            steps: steps,
+            status: status,
+            hasOriginal: payjoin.hasOriginalTransaction,
+            hasProposal: payjoin.hasProposal,
+            confirmed: confirmed,
           )
-        : null,
+        : payjoinPaymentProgress(steps: steps, status: status, paused: paused),
+    payjoin: switch (status) {
+      PayjoinStatus.aborted => null,
+      PayjoinStatus.completed => BullPayjoinTag.ready,
+      PayjoinStatus.proposed when !paused => BullPayjoinTag.ready,
+      _ => BullPayjoinTag.arranging,
+    },
+    status: TransactionPaymentText.word(headline),
+    explanation: TransactionPaymentText.word(explanation),
   );
 }
 
-TransactionPaymentText _payjoinStatus(
-  BullPaymentProgress progress,
-  BullPaymentPhase phase,
-  PayjoinStatus status,
-  TransactionsLocalizations labels,
-) {
-  if (status == PayjoinStatus.expired &&
-      progress.currentState == BullPaymentStepState.held) {
-    return TransactionPaymentText.word(TransactionPaymentWord.expired);
-  }
-  return _status(progress, phase, labels, broadcastWording: true);
-}
+_Caption _payjoinSendCaption(
+  PayjoinStatus status, {
+  required bool confirmed,
+  required bool paused,
+}) => switch (status) {
+  PayjoinStatus.completed || PayjoinStatus.aborted when confirmed => (
+    TransactionPaymentWord.paymentConfirmed,
+    TransactionPaymentWord.paymentConfirmedDetails,
+  ),
+  PayjoinStatus.completed => (
+    TransactionPaymentWord.paymentSent,
+    TransactionPaymentWord.paymentSentDetails,
+  ),
+  PayjoinStatus.aborted => (
+    TransactionPaymentWord.paymentSent,
+    TransactionPaymentWord.payjoinSendFailed,
+  ),
+  // The recipient may still broadcast the original: never say it was not sent.
+  PayjoinStatus.expired => (
+    TransactionPaymentWord.payjoinExpired,
+    TransactionPaymentWord.payjoinSendExpired,
+  ),
+  _ when paused => (
+    TransactionPaymentWord.paymentPaused,
+    TransactionPaymentWord.paymentPausedDetails,
+  ),
+  PayjoinStatus.proposed => (
+    TransactionPaymentWord.sendingPayment,
+    TransactionPaymentWord.payjoinSendReady,
+  ),
+  PayjoinStatus.started || PayjoinStatus.requested => (
+    TransactionPaymentWord.sendingPayment,
+    TransactionPaymentWord.payjoinSendSetup,
+  ),
+};
+
+_Caption _payjoinReceiveCaption(
+  PayjoinStatus status, {
+  required bool confirmed,
+  required bool hasOriginal,
+}) => switch (status) {
+  PayjoinStatus.completed || PayjoinStatus.aborted when confirmed => (
+    TransactionPaymentWord.paymentReceived,
+    TransactionPaymentWord.paymentReceivedDetails,
+  ),
+  PayjoinStatus.completed => (
+    TransactionPaymentWord.paymentIncoming,
+    TransactionPaymentWord.paymentIncomingDetails,
+  ),
+  PayjoinStatus.aborted => (
+    TransactionPaymentWord.paymentIncoming,
+    TransactionPaymentWord.payjoinReceiveFailed,
+  ),
+  PayjoinStatus.expired => (
+    TransactionPaymentWord.payjoinExpired,
+    hasOriginal
+        ? TransactionPaymentWord.payjoinReceiveExpired
+        : TransactionPaymentWord.payjoinReceiveNoPayment,
+  ),
+  PayjoinStatus.proposed => (
+    TransactionPaymentWord.receivingPayment,
+    TransactionPaymentWord.payjoinReceiveReady,
+  ),
+  PayjoinStatus.started || PayjoinStatus.requested => (
+    TransactionPaymentWord.receivingPayment,
+    TransactionPaymentWord.payjoinReceiveSetup,
+  ),
+};
 
 TransactionPaymentAnimation _buy(
   BuyOrder order,
@@ -596,7 +755,6 @@ TransactionPaymentAnimation? _genericOrder(
     status: _status(progress, phase, labels),
     amountSat: _orderDisplaySats(order),
     fiatAmount: _orderDisplayFiat(order),
-    amountIsCredit: order.isIncoming,
     amountIsFunded: _orderPayinObserved(order),
     amountQualifier: _orderPayinPending(order)
         ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)

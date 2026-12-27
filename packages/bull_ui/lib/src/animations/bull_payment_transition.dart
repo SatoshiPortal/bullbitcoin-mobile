@@ -16,6 +16,10 @@ import 'bull_payment_progress.dart';
 import 'bull_payment_step_rail.dart';
 import 'payment_scenes.dart' show PaymentSceneText;
 
+/// Payjoin tag of a Bitcoin payment: dim while the two wallets arrange it, lit
+/// once it is ready.
+enum BullPayjoinTag { arranging, ready }
+
 /// Hosts the presentation of one payment attempt. Dismissing it only hides the
 /// presentation; no callback starts, cancels, or settles a payment.
 class BullPaymentTransition extends StatefulWidget {
@@ -27,8 +31,8 @@ class BullPaymentTransition extends StatefulWidget {
   /// Additional translated status, shown only when it adds to the headline.
   final String? statusTag;
 
-  /// Localized fallback outcome shown in place of the network chip label.
-  final String? fallbackChipLabel;
+  /// Shown beside the network chip while the payment uses Payjoin.
+  final BullPayjoinTag? payjoin;
 
   /// Translated chip override in the form `NETWORK // DETAIL` (both parts nonempty).
   /// Only the network part is shown; otherwise the chip uses the default network descriptor.
@@ -58,6 +62,10 @@ class BullPaymentTransition extends StatefulWidget {
 
   /// Owner supplied control shown after the status (for example retry).
   final Widget? bottom;
+
+  /// Height the host's footer takes beyond its usual single action. The text
+  /// area gives it up, so the scene keeps its size when an action comes or goes.
+  final double extraFooterHeight;
   final VoidCallback? onBackdropTap;
   final VoidCallback? onBack;
   final VoidCallback onDone;
@@ -69,7 +77,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.direction = BullPaymentDirection.outgoing,
     this.progress,
     this.statusTag,
-    this.fallbackChipLabel,
+    this.payjoin,
     this.descriptor,
     this.title,
     this.headerBuilder,
@@ -79,6 +87,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.useStatusCaption = false,
     this.explanation,
     this.bottom,
+    this.extraFooterHeight = 0,
     this.onBackdropTap,
     this.onBack,
     required this.onDone,
@@ -191,7 +200,6 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     BullPaymentNetwork.liquid => p.liquid,
     BullPaymentNetwork.ark || BullPaymentNetwork.arkExit => p.ark,
     BullPaymentNetwork.boltz => p.boltz,
-    BullPaymentNetwork.payjoin => p.payjoin,
     BullPaymentNetwork.exchange => switch (widget.progress?.exchange?.wallet) {
       BullExchangeWallet.bitcoin => p.bitcoin,
       BullExchangeWallet.liquid => p.liquid,
@@ -202,45 +210,71 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     BullPaymentNetwork.appSetup || BullPaymentNetwork.walletSetup => p.gray,
   };
 
-  Widget _networkBadge(
+  Widget _badge(
+    BuildContext context,
+    PaymentAnimationPalette palette,
+    String label,
+    Color color, {
+    bool dim = false,
+  }) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      border: Border.all(
+        color: dim ? palette.gray.withValues(alpha: .5) : palette.gray,
+      ),
+      borderRadius: BorderRadius.circular(context.bullShapes.chip),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: dim ? null : color,
+            border: Border.all(color: color),
+          ),
+          child: const SizedBox.square(dimension: 6),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: context.bullType.caption.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.3,
+              color: dim ? palette.gray : palette.foreground,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _badges(
     BuildContext context,
     BullUiLocalizations l10n,
     PaymentAnimationPalette palette, {
     required double width,
   }) {
-    final fallbackLabel = widget.network.isSetup
-        ? ''
-        : widget.fallbackChipLabel?.trim() ?? '';
-    final hasFallback = fallbackLabel.isNotEmpty;
-    final accent = hasFallback ? palette.broadcast : null;
-    return Container(
-      // At 360 dp, the fallback needs 132.42 dp of text plus 30 dp of chrome.
-      constraints: BoxConstraints(maxWidth: width * (hasFallback ? .46 : .42)),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        border: Border.all(color: palette.gray),
-        borderRadius: BorderRadius.circular(context.bullShapes.chip),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox.square(
-            dimension: 6,
-            child: ColoredBox(color: accent ?? _networkColor(palette)),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              hasFallback ? fallbackLabel.toUpperCase() : _chip(l10n),
-              style: context.bullType.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.3,
-                color: accent ?? palette.foreground,
-              ),
-            ),
-          ),
-        ],
-      ),
+    final network = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width * .42),
+      child: _badge(context, palette, _chip(l10n), _networkColor(palette)),
+    );
+    final payjoin = widget.payjoin;
+    if (payjoin == null) return network;
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        _badge(
+          context,
+          palette,
+          l10n.paymentTagPayjoin.toUpperCase(),
+          palette.payjoin,
+          dim: payjoin == BullPayjoinTag.arranging,
+        ),
+        network,
+      ],
     );
   }
 
@@ -264,40 +298,27 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final setup = widget.network.isSetup;
     final showIntro = !setup && !_reduced && !_canAdvance;
     final phase = showIntro ? BullPaymentPhase.initiated : widget.phase;
+    // The intro of a payment still on its way already tells the truth.
+    final masked = showIntro && widget.phase != BullPaymentPhase.sending;
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
     final successful = phase == BullPaymentPhase.success;
-    final progress = widget.progress;
-    final sent =
-        phase == BullPaymentPhase.sending && progress?.hasReachedSent == true;
-    final headline = switch ((showIntro, successful && !setup, progress)) {
-      (true, _, _) when widget.phase != BullPaymentPhase.sending =>
-        _initialStatus,
-      (_, true, final progress?) => progress.steps.last,
-      _ => widget.status,
-    };
+    final headline = masked ? _initialStatus : widget.status;
     final failed =
         phase == BullPaymentPhase.failed &&
         widget.progress?.refund != BullPaymentRefund.done;
     final tag = widget.statusTag;
     final explanation = widget.explanation;
     final subtitles = {
-      if (!showIntro && headline != widget.status) widget.status,
-      if (!showIntro && tag != null && tag.isNotEmpty && tag != headline) tag,
-      if (explanation != null &&
+      if (!masked && tag != null && tag.isNotEmpty && tag != headline) tag,
+      if (!masked &&
+          explanation != null &&
           explanation != headline &&
           explanation != widget.status)
         explanation,
     };
-    final amount =
-        !showIntro &&
-            (sent ||
-                successful ||
-                widget.progress?.sentStep == null ||
-                (widget.useStatusCaption && failed))
-        ? widget.amount
-        : null;
+    final amount = masked ? null : widget.amount;
     final fiat = amount != null ? widget.fiat : null;
     final back = widget.onBack ?? widget.onBackdropTap;
     final type = context.bullType;
@@ -340,17 +361,14 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                   // Give the caption and owner controls more room as text grows.
                   final sceneHeight = math.min(
                     width * (300 / 336),
-                    height * .44 / math.max(1.0, textScale),
+                    (height + widget.extraFooterHeight) *
+                        .44 /
+                        math.max(1.0, textScale),
                   );
                   final top = math.min(40.0, height * .06);
                   final inset = math.min(22.0, width * .07);
                   final headerBuilder = widget.headerBuilder;
-                  final badge = _networkBadge(
-                    context,
-                    l10n,
-                    palette,
-                    width: width,
-                  );
+                  final badge = _badges(context, l10n, palette, width: width);
                   final scene = Center(
                     child: SizedBox(
                       width: width,
@@ -476,15 +494,18 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                       ),
                                     ),
                                   for (final subtitle in subtitles)
-                                    Text(
-                                      subtitle,
-                                      style: type.body.copyWith(
-                                        color: palette.foreground,
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        subtitle,
+                                        style: type.body.copyWith(
+                                          color: palette.foreground,
+                                        ),
                                       ),
                                     ),
                                   if (widget.bottom case final bottom?)
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 8),
+                                      padding: const EdgeInsets.only(top: 16),
                                       child: Align(
                                         alignment: Alignment.centerLeft,
                                         child: bottom,

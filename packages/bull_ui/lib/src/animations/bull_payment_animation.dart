@@ -87,8 +87,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentNetwork.bitcoin ||
           BullPaymentNetwork.ark ||
           BullPaymentNetwork.arkExit ||
-          BullPaymentNetwork.boltz ||
-          BullPaymentNetwork.payjoin,
+          BullPaymentNetwork.boltz,
       BullPaymentPhase.success,
     ) =>
       1.1,

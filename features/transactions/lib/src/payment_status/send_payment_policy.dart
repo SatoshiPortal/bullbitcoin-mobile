@@ -214,11 +214,13 @@ BullPaymentProgress payjoinPaymentProgress({
     PayjoinStatus.completed => BullPaymentProgress(
       steps: steps,
       completed: 2,
+      sentStep: 2,
       currentState: BullPaymentStepState.broadcast,
     ),
     PayjoinStatus.aborted => BullPaymentProgress(
       steps: steps,
       completed: 2,
+      sentStep: 2,
       currentState: BullPaymentStepState.broadcast,
       skippedAt: 1,
     ),

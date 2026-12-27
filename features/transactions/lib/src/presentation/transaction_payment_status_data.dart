@@ -16,11 +16,6 @@ TransactionPaymentStatusData transactionPaymentStatusData(
   final refund = animation.progress.refund == BullPaymentRefund.done
       ? animation.refundCreditSat
       : null;
-  final sign = !animation.amountIsFunded
-      ? BullAmountSign.none
-      : animation.amountIsCredit
-      ? BullAmountSign.credit
-      : BullAmountSign.debit;
   return TransactionPaymentStatusData(
     network: animation.network,
     direction: animation.direction,
@@ -28,17 +23,13 @@ TransactionPaymentStatusData transactionPaymentStatusData(
     phase: animation.phase,
     progress: animation.progress,
     status: animation.status,
-    fallbackChipLabel: animation.fallbackChipLabel,
+    payjoin: animation.payjoin,
     explanation: animation.explanation,
     amountSat: sats,
-    amountSign: sign,
+    amountIsFunded: animation.amountIsFunded,
     fiatEquivalent: sats == null || animation.progress.refund != null
         ? null
-        : BitcoinPriceFeature.watchFiatAmount(
-            context,
-            sats,
-            localizedSymbol: true,
-          ),
+        : BitcoinPriceFeature.watchFiatAmount(context, sats),
     refundCredit: refund == null
         ? null
         : (
@@ -46,7 +37,6 @@ TransactionPaymentStatusData transactionPaymentStatusData(
             fiatEquivalent: BitcoinPriceFeature.watchFiatAmount(
               context,
               refund,
-              localizedSymbol: true,
             ),
           ),
     fiatAmount: fiat == null

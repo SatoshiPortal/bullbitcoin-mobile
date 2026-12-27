@@ -20,7 +20,6 @@ import '../presentation/transaction_failure_l10n.dart';
 import '../presentation/transactions_localizations_x.dart';
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
-import 'broadcast_payjoin_original_tx_button.dart';
 import 'transaction_details_rows.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
@@ -33,6 +32,7 @@ class TransactionDetailsBody extends StatefulWidget {
   final VoidCallback? onStatus;
   final TransactionDetailsNoticeText? waitingMessage;
   final VoidCallback? retryWaiting;
+  final TransactionDetailsAction? payjoinFallback;
 
   const TransactionDetailsBody({
     super.key,
@@ -44,6 +44,7 @@ class TransactionDetailsBody extends StatefulWidget {
     this.onStatus,
     this.waitingMessage,
     this.retryWaiting,
+    this.payjoinFallback,
   });
 
   @override
@@ -131,6 +132,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ),
       if (onStatus case final showStatus?)
         (kind: .viewStatus, onPressed: showStatus),
+      ?widget.payjoinFallback,
       if (order is FiatPaymentOrder &&
           order.payoutMethod == OrderPaymentMethod.sinpe &&
           order.payoutCurrency == 'CRC')
@@ -166,7 +168,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ).build(context),
       extras: [
         ?notices,
-        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
         if (order is BuyOrder && model.payment.canAccelerateBuy)
           actions.accelerateOrder(context, order.orderId),
         if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
@@ -213,6 +214,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         : null;
     final swapFailure = state.swapRetryFailure;
     final payjoinFailure = state.payjoinProposalRetryFailure;
+    final fallbackFailure = state.payjoinBroadcastFailure;
     TransactionDetailsNoticeText? text(String message) => message.trim().isEmpty
         ? null
         : TransactionDetailsNoticeText.text(message);
@@ -230,6 +232,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ?text(
           payjoinFailure?.toTranslated(context) ?? loc.transactionPayjoinPaused,
         ),
+      if (fallbackFailure != null) ?text(fallbackFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession &&
           payjoinStatus == PayjoinStatus.aborted)
         const TransactionDetailsNoticeText.kind(.payjoinSentWithout),
@@ -260,7 +263,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     if (messages.isEmpty && !countdownVisible) return null;
     return TransactionDetailsNotice(
       messages: messages,
-      tone: isFailedSwap || swapFailure != null || payjoinFailure != null
+      tone:
+          isFailedSwap ||
+              swapFailure != null ||
+              payjoinFailure != null ||
+              fallbackFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
       action: payjoin != null && countdownVisible

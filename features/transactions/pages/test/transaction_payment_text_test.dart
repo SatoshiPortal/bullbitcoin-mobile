@@ -58,11 +58,41 @@ void main() {
         TransactionPaymentWord.broadcastWaitExpired:
             TransactionsLocalizations.of(context)
                 .transactionBroadcastWaitExpired,
-        TransactionPaymentWord.expired: 'Expired',
         TransactionPaymentWord.swapExpired: 'Expired',
-        TransactionPaymentWord.payjoinWithoutChip: 'Without Payjoin',
-        TransactionPaymentWord.payjoinFallbackBroadcast: 'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
-        TransactionPaymentWord.payjoinReceiveFallbackStandard: 'The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.',
+        TransactionPaymentWord.sendingPayment: 'Sending payment…',
+        TransactionPaymentWord.sendingPaymentDetails:
+            'Signing and broadcasting your transaction.',
+        TransactionPaymentWord.paymentSent: 'Payment sent',
+        TransactionPaymentWord.paymentSentDetails: 'Waiting for the Bitcoin network to confirm it. You can close this screen.',
+        TransactionPaymentWord.paymentSentLate: 'It’s taking longer than usual to appear in your wallet. Don’t send it again.',
+        TransactionPaymentWord.paymentConfirmed: 'Payment confirmed',
+        TransactionPaymentWord.paymentConfirmedDetails:
+            'The Bitcoin network has confirmed your payment.',
+        TransactionPaymentWord.receivingPayment: 'Receiving payment…',
+        TransactionPaymentWord.paymentIncoming: 'Payment incoming',
+        TransactionPaymentWord.paymentIncomingDetails: 'Waiting for the Bitcoin network to confirm it. It can still be reversed.',
+        TransactionPaymentWord.paymentReceived: 'Payment received',
+        TransactionPaymentWord.paymentReceivedDetails:
+            'The Bitcoin network has confirmed this payment.',
+        TransactionPaymentWord.payjoinSendSetup:
+            'Arranging Payjoin with the recipient…',
+        TransactionPaymentWord.payjoinSendReady:
+            'Payjoin is ready. Sending your payment.',
+        TransactionPaymentWord.payjoinSendFailed: 'Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it.',
+        TransactionPaymentWord.payjoinSendExpired: 'This payment may still go through. Check Transactions before paying again.',
+        TransactionPaymentWord.payjoinReceiveSetup:
+            'Arranging Payjoin with the sender…',
+        TransactionPaymentWord.payjoinReceiveReady:
+            'Payjoin is ready. Waiting for the sender to send the payment.',
+        TransactionPaymentWord.payjoinReceiveFailed: 'Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it. It can still be reversed.',
+        TransactionPaymentWord.payjoinReceiveExpired:
+            'You can still receive this as a regular payment.',
+        TransactionPaymentWord.payjoinReceiveNoPayment:
+            'The payjoin window closed and no payment arrived.',
+        TransactionPaymentWord.payjoinExpired: 'Payjoin expired',
+        TransactionPaymentWord.paymentPaused: 'Payment paused',
+        TransactionPaymentWord.paymentPausedDetails:
+            'Your wallet can’t finish this yet. Don’t start a new payment.',
         TransactionPaymentWord.titleBuy: 'Buy',
         TransactionPaymentWord.titleSell: 'Sell',
         TransactionPaymentWord.titlePay: 'Pay',

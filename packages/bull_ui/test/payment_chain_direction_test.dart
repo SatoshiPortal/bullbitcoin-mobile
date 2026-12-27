@@ -205,18 +205,13 @@ void main() {
   );
 
   test('cube V2 fills its front face without a success badge', () async {
-    int greenPixels(Uint8List bytes, {bool opaque = false}) {
-      final success = PaymentAnimationPalette.standard.success.toARGB32();
+    /// Pixels tinted by the block's orange face, inside the block.
+    int tinted(Uint8List bytes) {
       var count = 0;
       for (var y = 110; y < 195; y++) {
         for (var x = 150; x < 270; x++) {
           final i = (y * 336 + x) * 4;
-          final red = bytes[i], green = bytes[i + 1], blue = bytes[i + 2];
-          if (opaque
-              ? red == ((success >> 16) & 255) &&
-                    green == ((success >> 8) & 255) &&
-                    blue == (success & 255)
-              : green > red + 8 && green > blue + 8) {
+          if (bytes[i] > bytes[i + 1] + 8 && bytes[i + 1] > bytes[i + 2] + 8) {
             count++;
           }
         }
@@ -250,11 +245,10 @@ void main() {
       refund: BullPaymentRefund.available,
       framed: true,
     );
-    expect(greenPixels(success), greaterThan(100));
-    expect(greenPixels(success, opaque: true), 0);
-    expect(greenPixels(failure), 0);
-    expect(greenPixels(refunded), 0);
-    expect(greenPixels(refundable), 0);
+    expect(tinted(success), greaterThan(100));
+    expect(tinted(failure), 0);
+    expect(tinted(refunded), 0);
+    expect(tinted(refundable), 0);
 
     // The frame origin moved to the top of the illustration. A bright flash
     // lights the area around the cube only at the observed sent moment.
@@ -275,6 +269,6 @@ void main() {
     );
     const outsideCube = (64 * 336 + 280) * 4;
     expect(flash[outsideCube], greaterThan(settled[outsideCube] + 100));
-    expect(greenPixels(settled), greaterThan(100));
+    expect(tinted(settled), greaterThan(100));
   });
 }

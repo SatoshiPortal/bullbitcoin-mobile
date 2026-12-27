@@ -129,18 +129,49 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
         final copy = TransactionsLocalizations.of(context);
         final steps = payjoin
             ? [
-                copy.paymentStatusRequested,
-                copy.paymentStatusProposed,
-                copy.paymentStatusBroadcasted,
+                copy.paymentStatusPayjoinSetup,
+                fallback
+                    ? copy.paymentStatusPayjoinFailed
+                    : copy.paymentStatusPayjoinReady,
+                copy.paymentStatusSent,
                 copy.paymentStatusConfirmed,
               ]
-            : incoming
-            ? [copy.paymentStatusPaymentDetected, copy.paymentStatusConfirmed]
             : [
-                copy.paymentStatusSigning,
-                copy.paymentStatusBroadcasted,
+                if (!incoming)
+                  liquid
+                      ? copy.paymentStatusSigning
+                      : copy.paymentStatusSending,
+                switch ((incoming, liquid)) {
+                  (true, true) => copy.paymentStatusPaymentDetected,
+                  (true, false) => copy.paymentStatusIncoming,
+                  (false, true) => copy.paymentStatusBroadcasted,
+                  (false, false) => copy.paymentStatusSent,
+                },
                 copy.paymentStatusConfirmed,
               ];
+        final (
+          TransactionPaymentText status,
+          TransactionPaymentText? explanation,
+        ) = switch ((liquid, incoming, pending)) {
+          (true, _, true) => (const .word(.pendingMempool), null),
+          (true, _, false) => (.text(steps.last), null),
+          (false, true, true) => (
+            const .word(.paymentIncoming),
+            const .word(.paymentIncomingDetails),
+          ),
+          (false, true, false) => (
+            const .word(.paymentReceived),
+            const .word(.paymentReceivedDetails),
+          ),
+          (false, false, true) => (
+            const .word(.paymentSent),
+            .word(fallback ? .payjoinSendFailed : .paymentSentDetails),
+          ),
+          (false, false, false) => (
+            const .word(.paymentConfirmed),
+            const .word(.paymentConfirmedDetails),
+          ),
+        };
         final motion =
             !MediaQuery.disableAnimationsOf(context) &&
             !MediaQuery.reduceMotionOf(context);
@@ -158,11 +189,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
           onClose: close,
           statusData: canSwitch
               ? TransactionPaymentStatusData(
-                  network: payjoin
-                      ? .payjoin
-                      : liquid
-                      ? .liquid
-                      : .bitcoin,
+                  network: liquid ? .liquid : .bitcoin,
                   direction: incoming ? .incoming : .outgoing,
                   phase: pending ? .sending : .success,
                   progress: transactionPaymentProgress(
@@ -171,18 +198,14 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                     currentState: incoming && !pending ? .active : .broadcast,
                     skippedAt: fallback ? 1 : null,
                     sentStep: payjoin
-                        ? null
+                        ? 2
                         : incoming
                         ? 0
                         : 1,
                   ),
-                  status: pending ? .word(.pendingMempool) : .text(steps.last),
-                  fallbackChipLabel: fallback
-                      ? .word(.payjoinWithoutChip)
-                      : null,
-                  explanation: fallback
-                      ? .word(.payjoinFallbackBroadcast)
-                      : null,
+                  status: status,
+                  payjoin: payjoin && !fallback ? .ready : null,
+                  explanation: explanation,
                   amountSat: sats,
                 )
               : null,

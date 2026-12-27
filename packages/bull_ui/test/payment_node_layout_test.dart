@@ -6,12 +6,6 @@ import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
 const _long = ['Lockup sent', 'Boltz lockup', 'Claim broadcast', 'Completed'];
-const _longer = [
-  'Original received',
-  'Proposal sent',
-  'Proposal received',
-  'Payout in progress',
-];
 
 /// Whether [stroke] passes through [box], sampled every 2 canvas units.
 bool _crosses(List<Offset> stroke, Rect box) {
@@ -67,7 +61,6 @@ void main() {
   for (final incoming in [false, true]) {
     for (final n in [2, 3, 4]) {
       final labels = _long.take(n).toList();
-      final longer = _longer.take(n).toList();
       for (final refund in [false, true]) {
         test('boltz $n nodes incoming=$incoming refund=$refund', () {
           final layout = layoutBoltz(
@@ -117,12 +110,6 @@ void main() {
         _expectClean(
           layoutLightning(count: n, incoming: incoming, labels: labels),
           'lightning',
-        );
-      });
-      test('payjoin $n nodes incoming=$incoming', () {
-        _expectClean(
-          layoutPayjoin(count: n, incoming: incoming, labels: longer),
-          'payjoin',
         );
       });
       test('ark $n nodes', () {
@@ -187,10 +174,6 @@ void main() {
           'lightning long',
         );
         _expectClean(
-          layoutPayjoin(count: n, incoming: incoming, labels: labels),
-          'payjoin long',
-        );
-        _expectClean(
           layoutBoltz(count: n, incoming: incoming, labels: labels),
           'boltz long',
         );
@@ -230,11 +213,6 @@ void main() {
               count: n,
               incoming: incoming,
               labels: _long.take(n).toList(),
-            ),
-            'payjoin': layoutPayjoin(
-              count: n,
-              incoming: incoming,
-              labels: _longer.take(n).toList(),
             ),
           };
           for (final entry in layouts.entries) {

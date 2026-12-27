@@ -4,8 +4,8 @@ const bitcoinFailureBadgeAt = 1.5;
 
 /// Bitcoin, cube V2 (reference `sceneBitcoinV2`, HTML l. 1771): white only; the
 /// block breathes while broadcasting, echoes itself along the direction of
-/// travel, snaps and flashes when the value is sent, then keeps a light green
-/// front face that fills and locks at confirmation, without a success badge.
+/// travel, snaps and flashes when the value is sent, then keeps a light
+/// orange front face that fills at confirmation, without a success badge.
 ///
 /// [sentElapsed] is the time since the observed "sent" moment, kept across
 /// the success phase so the flash plays once.
@@ -35,7 +35,7 @@ void _bitcoin(
   final x =
       centerX +
       (gx * 30).clamp(-bitcoinCubeTravel, bitcoinCubeTravel).toDouble();
-  _directionSignal(c, p, p.bitcoin, e, incoming);
+  _directionSignal(c, p, p.bitcoin, e, incoming, moving: !s.halted);
   final rx = -.55 + spring * .3;
   Offset at(int i, double size, {double dy = 0}) {
     final vx = i < 4 ? -1.0 : 1.0,
@@ -69,7 +69,9 @@ void _bitcoin(
   final ff = se != null && !_still && se < 1.3
       ? (se < .06 ? se / .06 : math.max(0.0, 1 - (se - .06) / 1.24))
       : 0.0;
-  if (ff > 0 && se != null) _cubeFlash(c, p, x, y, size, rx, se, ff);
+  if (ff > 0 && se != null) {
+    _cubeFlash(c, p, x, y, size, rx, se, ff, signal: p.bitcoin);
+  }
 
   const edges = [
     (0, 1),
@@ -172,8 +174,7 @@ void _bitcoin(
         2.5,
       );
     }
-    // Light green front face at Sent, greener and more solid at Confirmed;
-    // no check mark (HTML l. 1844).
+    // Light orange front face at Sent, more solid at Confirmed; no check mark.
     final q = success ? 1.0 : ((se ?? 0) - 1) / .4;
     if (q > 0) {
       final alpha =
@@ -187,20 +188,24 @@ void _bitcoin(
         ..lineTo(cc.dx, cc.dy)
         ..lineTo(d.dx, d.dy)
         ..close();
-      c.drawPath(face, _fill(_alpha(p.success, alpha)));
+      c.drawPath(face, _fill(_alpha(p.bitcoin, alpha)));
     }
   }
 
   final layout = layoutBitcoin(count: n, labels: s.labels, incoming: incoming);
   if (s.tracked) {
-    _drawColumn(
+    _faded(
       c,
-      layout,
-      s,
-      phase,
-      p,
-      p.bitcoin,
-      .55 + .45 * math.sin(time * 5),
+      _flashHide(se),
+      () => _drawColumn(
+        c,
+        layout,
+        s,
+        phase,
+        p,
+        p.bitcoin,
+        .55 + .45 * math.sin(time * 5),
+      ),
     );
   }
   if (failed) {
