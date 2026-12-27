@@ -41,6 +41,9 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
        );
 
   Future<void> onQrScanned(String payload) async {
+    // The camera can deliver again before the accepted scan's route exits.
+    // A new scan starts with resetState; incomplete and invalid scans can retry.
+    if (state.transaction != null) return;
     final attempt = _startImport();
     try {
       if (payload.startsWith('cHN')) {

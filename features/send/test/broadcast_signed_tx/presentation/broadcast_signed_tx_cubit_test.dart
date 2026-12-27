@@ -209,6 +209,35 @@ void main() {
     });
   });
 
+  test('accepts one QR result per scan and allows a fresh scan after reset', () async {
+    final cubit = BroadcastSignedTxCubit(
+      network: BitcoinNetwork.testnet,
+      broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+      verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+    );
+    addTearDown(cubit.close);
+    final imported = cubit.stream
+        .where((state) => state.transaction != null)
+        .toList();
+    const tx =
+        '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
+        '01a086010000000000160014222222222222222222222222222222222222222200000000';
+
+    await cubit.onQrScanned('invalid QR data');
+    expect(cubit.state.transaction, isNull);
+    await cubit.onQrScanned(tx);
+    final first = cubit.state.transaction;
+    expect(first?.data, tx);
+    await cubit.onQrScanned(tx);
+    expect(cubit.state.transaction, same(first));
+
+    await cubit.resetState();
+    await cubit.onQrScanned(tx);
+    expect(cubit.state.transaction?.data, tx);
+    await cubit.close();
+    expect(await imported, hasLength(2));
+  });
+
   test(
     'a pasted input that fails to parse keeps its text out of the logs',
     () async {
