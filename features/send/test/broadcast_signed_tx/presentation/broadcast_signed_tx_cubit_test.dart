@@ -1,6 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:satoshifier/bbqr.dart';
 
 import 'package:preferences/preferences.dart';
@@ -71,6 +75,116 @@ void main() {
       'cHNidP8BAFICAAAAARERERERERERERERERERERERERERERERERERERERERERAAAAAAD9////'
       'AaCGAQAAAAAAFgAUIiIiIiIiIiIiIiIiIiIiIiIiIiIAAAAAAAEBH2iHAQAAAAAAFgAUMzMz'
       'MzMzMzMzMzMzMzMzMzMzMzMAAA==';
+
+  group('NFC PushTx', () {
+    const channel = MethodChannel('flutter_nfc_kit/method');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    final tag = NFCTag.fromJson({
+      'type': 'iso15693',
+      'id': 'fixture',
+      'standard': 'ISO 15693',
+    });
+
+    late BroadcastSignedTxCubit cubit;
+    late String rawTx;
+    late String fragment;
+
+    String encodePart(List<int> bytes) =>
+        base64Url.encode(bytes).replaceAll('=', '');
+    String pushTxFragment(List<int> bytes) =>
+        't=${encodePart(bytes)}&c=${encodePart(sha256.convert(bytes).bytes.take(4).toList())}';
+
+    void readUri(String uri) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        return jsonEncode([
+          {
+            'identifier': '',
+            'type': '55',
+            // URI RTD prefix byte 0: the remainder contains the full URI.
+            'payload': hex.encode([0, ...utf8.encode(uri)]),
+            'typeNameFormat': 'nfcWellKnown',
+          },
+        ]);
+      });
+    }
+
+    setUp(() {
+      final parsedPsbt = bdk.Psbt(psbtBase64: psbt);
+      final transaction = parsedPsbt.extractTx();
+      final bytes = transaction.serialize();
+      rawTx = hex.encode(bytes);
+      fragment = pushTxFragment(bytes);
+      transaction.dispose();
+      parsedPsbt.dispose();
+      cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+      );
+      addTearDown(cubit.close);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    });
+
+    test(
+      'only publishes a URI with its successfully parsed transaction',
+      () async {
+        final uri = 'https://example.invalid/push#$fragment';
+        readUri(uri);
+        final states = cubit.stream.toList();
+        await cubit.onNfcScanned(tag);
+
+        expect(cubit.state.transaction?.data, rawTx);
+        expect(cubit.state.pushTxUri, Uri.parse(uri));
+
+        await cubit.tryParseTransaction('not a transaction');
+        expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+        expect(cubit.state.pushTxUri, isNull, reason: 'stale PushTx URI');
+        expect(cubit.state.transaction, isNull);
+
+        await cubit.close();
+        expect(
+          (await states)
+              .where((state) => state.transaction?.data == rawTx)
+              .map((state) => state.pushTxUri),
+          everyElement(Uri.parse(uri)),
+        );
+      },
+    );
+
+    test('rejects missing host, HTTP, bad and ambiguous parameters', () async {
+      for (final uri in [
+        'https:/push#$fragment',
+        'http://example.invalid/push#$fragment',
+        'https://example.invalid/push#$fragment&t=AA',
+        'https://example.invalid/push#$fragment&%63=AAAAAA',
+        'https://example.invalid/push#t=%25&c=AAAAAA',
+        'https://example.invalid/push#t=AA&c=AAAAAA',
+      ]) {
+        readUri(uri);
+        await cubit.onNfcScanned(tag);
+        expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+        expect(cubit.state.pushTxUri, isNull);
+        expect(cubit.state.transaction, isNull);
+      }
+    });
+
+    test(
+      'invalid transaction with valid checksum clears the previous URI',
+      () async {
+        readUri('https://example.invalid/push#$fragment');
+        await cubit.onNfcScanned(tag);
+        expect(cubit.state.pushTxUri, isNotNull);
+
+        readUri('https://example.invalid/push#${pushTxFragment([0])}');
+        await cubit.onNfcScanned(tag);
+        expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+        expect(cubit.state.pushTxUri, isNull);
+        expect(cubit.state.transaction, isNull);
+      },
+    );
+  });
 
   test(
     'a pasted input that fails to parse keeps its text out of the logs',

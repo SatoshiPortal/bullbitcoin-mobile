@@ -1,12 +1,65 @@
-import 'dart:convert' show base64, utf8;
-import 'dart:typed_data';
+import 'dart:convert' show base64, jsonEncode, utf8;
 
+import 'package:convert/convert.dart';
+import 'package:flutter/services.dart';
+import 'package:scanning/scanning.dart';
 import 'package:scanning/testing.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ndef/ndef.dart' as ndef;
 
 void main() {
+  group('readNfcUri', () {
+    const channel = MethodChannel('flutter_nfc_kit/method');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    const hostAndPath = 'example.invalid/push#t=AQID&c=A5BYxg';
+    const uri = 'https://$hostAndPath';
+    final compressedUri = {
+      'identifier': '',
+      'type': '55',
+      'payload': hex.encode([0x04, ...utf8.encode(hostAndPath)]),
+      'typeNameFormat': 'nfcWellKnown',
+    };
+    final absoluteUri = {
+      'identifier': '',
+      'type': hex.encode(utf8.encode(uri)),
+      'payload': '',
+      'typeNameFormat': 'absoluteURI',
+    };
+    final textUri = {
+      'identifier': '',
+      'type': '54',
+      'payload': hex.encode([2, ...utf8.encode('enuri=$uri')]),
+      'typeNameFormat': 'nfcWellKnown',
+    };
+    void provideRecords(List<Map<String, String>> records) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        return jsonEncode(records);
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    }
+
+    test(
+      'decodes a compressed URI record and preserves the fragment',
+      () async {
+        provideRecords([compressedUri, textUri]);
+        expect(await readNfcUri(), Uri.parse(uri));
+      },
+    );
+
+    test('decodes an absolute URI record', () async {
+      provideRecords([absoluteUri]);
+      expect(await readNfcUri(), Uri.parse(uri));
+    });
+
+    test('does not parse text or look past a non-URI first record', () async {
+      provideRecords([textUri, compressedUri]);
+      expect(await readNfcUri(), isNull);
+    });
+  });
+
   group('payloadFromNdefRecords', () {
     test('returns text from the last record', () {
       final records = [
