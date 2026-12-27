@@ -25,6 +25,7 @@ dependencies:
   intl: any
   material_ui: ^1.11.0
   ndef: ^0.6.0
+  primitives:
   signers:
 
 flutter:

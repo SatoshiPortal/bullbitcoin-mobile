@@ -2,7 +2,6 @@ import 'dart:convert' show base64, utf8;
 
 import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart';
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:ndef/ndef.dart' as ndef;
 
 const _bitcoinNfcTypePrefix = 'urn:nfc:ext:';
@@ -10,27 +9,6 @@ const _bitcoinPsbtType = 'bitcoin.org:psbt';
 const _bitcoinTxnType = 'bitcoin.org:txn';
 const _bitcoinSha256Type = 'bitcoin.org:sha256';
 const _jsonMimeType = 'application/json';
-
-/// Reads a URI only when the first record of the active tag is a URI record.
-Future<Uri?> readNfcUri() async {
-  try {
-    final records = await FlutterNfcKit.readNDEFRawRecords();
-    if (records.isEmpty) return null;
-    return _uriFromNdefRecord(NDEFRecordConvert.fromRaw(records.first));
-  } on FormatException {
-    return null;
-  }
-}
-
-Uri? _uriFromNdefRecord(ndef.NDEFRecord record) {
-  final value = switch (record) {
-    ndef.UriRecord(:final iriString) => iriString,
-    ndef.AbsoluteUriRecord(:final uri) => uri,
-    _ => null,
-  };
-  if (value == null || value.isEmpty) return null;
-  return Uri.tryParse(value);
-}
 
 String? payloadFromNdefRecords(List<ndef.NDEFRecord> records) {
   if (records.isEmpty) return null;

@@ -1,7 +1,6 @@
 import 'package:satoshifier/bbqr.dart';
-import 'package:scanning/scanning.dart';
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_imported_bitcoin_usecase.dart';
-import 'package:send/src/broadcast_signed_tx/domain/push_tx.dart';
+import 'package:send/src/broadcast_signed_tx/domain/read_push_tx_nfc_uri_usecase.dart';
 import 'package:sync/sync.dart' show BitcoinTx;
 import 'package:primitives/primitives.dart';
 import 'package:spend/spend.dart';
@@ -14,19 +13,20 @@ import 'package:sync/sync.dart'
 import 'package:bitcoin_base/bitcoin_base.dart' show Psbt, PsbtBuilder;
 import 'package:convert/convert.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
   final BroadcastImportedBitcoinUsecase _broadcastImportedBitcoin;
   final Future<BitcoinNetwork?> capturedNetwork;
   final VerifyBroadcastSignedTxUsecase _verifySignedTxUsecase;
+  final ReadPushTxNfcUriUsecase _readPushTxNfcUri;
   final PreparedBitcoinSpend? _prepared;
   int _importAttempt = 0;
 
   BroadcastSignedTxCubit({
     required this._broadcastImportedBitcoin,
     required this._verifySignedTxUsecase,
+    this._readPushTxNfcUri = const ReadPushTxNfcUriUsecase(),
     PreparedBitcoinSpend? prepared,
     BitcoinNetwork? network,
   }) : _prepared = prepared,
@@ -127,34 +127,19 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
     );
   }
 
-  Future<void> onNfcScanned(NFCTag tag) async {
+  Future<void> onNfcScanned() async {
     final attempt = _startImport();
-    try {
-      final uri = await readNfcUri();
-      if (!_isCurrentImport(attempt)) return;
-      final pushTx = PushTx.tryParse(uri);
-      if (pushTx == null) {
-        emit(state.copyWith(failure: const InvalidPushTxFailure()));
-        return;
-      }
-
-      await _parseTransaction(
-        pushTx.transactionHex,
-        attempt: attempt,
-        pushTxUri: pushTx.uri,
-      );
-    } on Exception catch (e, st) {
-      if (!_isCurrentImport(attempt)) return;
-      log.warning(
-        'Failed to scan NFC PushTx tag',
-        error: e.runtimeType,
-        trace: st,
-      );
-      emit(
-        state.copyWith(
-          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
-        ),
-      );
+    final result = await _readPushTxNfcUri.execute();
+    if (!_isCurrentImport(attempt)) return;
+    switch (result) {
+      case Ok(value: final pushTx):
+        await _parseTransaction(
+          pushTx.transactionHex,
+          attempt: attempt,
+          pushTxUri: pushTx.uri,
+        );
+      case Err(:final failure):
+        emit(state.copyWith(failure: failure));
     }
   }
 

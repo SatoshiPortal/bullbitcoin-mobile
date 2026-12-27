@@ -2,6 +2,7 @@ import 'dart:convert' show base64, jsonEncode, utf8;
 
 import 'package:convert/convert.dart';
 import 'package:flutter/services.dart';
+import 'package:primitives/primitives.dart';
 import 'package:scanning/scanning.dart';
 import 'package:scanning/testing.dart';
 import 'package:crypto/crypto.dart';
@@ -45,18 +46,75 @@ void main() {
       'decodes a compressed URI record and preserves the fragment',
       () async {
         provideRecords([compressedUri, textUri]);
-        expect(await readNfcUri(), Uri.parse(uri));
+        expect(
+          await readNfcUri(),
+          isA<Ok<Uri?, ScanningFailure>>().having(
+            (result) => result.value,
+            'URI',
+            Uri.parse(uri),
+          ),
+        );
       },
     );
 
     test('decodes an absolute URI record', () async {
       provideRecords([absoluteUri]);
-      expect(await readNfcUri(), Uri.parse(uri));
+      expect(
+        await readNfcUri(),
+        isA<Ok<Uri?, ScanningFailure>>().having(
+          (result) => result.value,
+          'URI',
+          Uri.parse(uri),
+        ),
+      );
     });
 
     test('does not parse text or look past a non-URI first record', () async {
       provideRecords([textUri, compressedUri]);
-      expect(await readNfcUri(), isNull);
+      expect(
+        await readNfcUri(),
+        isA<Ok<Uri?, ScanningFailure>>().having(
+          (result) => result.value,
+          'URI',
+          isNull,
+        ),
+      );
+    });
+
+    test('returns a typed failure when the tag is lost', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        throw PlatformException(code: 'tag_lost', message: 'private-tag-data');
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      expect(
+        await readNfcUri(),
+        isA<Err<Uri?, ScanningFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<NfcTransportFailure>(),
+        ),
+      );
+    });
+
+    test('returns a typed failure for a malformed URI record', () async {
+      for (final payload in [
+        '',
+        '00ff',
+        hex.encode([0, ...utf8.encode('https://[invalid')]),
+      ]) {
+        provideRecords([
+          {...compressedUri, 'payload': payload},
+        ]);
+        expect(
+          await readNfcUri(),
+          isA<Err<Uri?, ScanningFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<NfcFormatFailure>(),
+          ),
+        );
+      }
     });
   });
 

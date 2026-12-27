@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:satoshifier/bbqr.dart';
 
 import 'package:preferences/preferences.dart';
@@ -14,6 +13,8 @@ import 'package:primitives/primitives.dart';
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 import 'package:send/src/broadcast_signed_tx/domain/verify_broadcast_signed_tx_usecase.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
+import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_failure_l10n.dart';
+import 'package:send_pages/send_pages.dart' show BroadcastSignedTxIssue;
 import 'package:rust_bindings/bdk.dart' as bdk;
 import 'package:convert/convert.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,12 +81,6 @@ void main() {
     const channel = MethodChannel('flutter_nfc_kit/method');
     final messenger =
         TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
-    final tag = NFCTag.fromJson({
-      'type': 'iso15693',
-      'id': 'fixture',
-      'standard': 'ISO 15693',
-    });
-
     late BroadcastSignedTxCubit cubit;
     late String rawTx;
     late String fragment;
@@ -133,7 +128,7 @@ void main() {
         final uri = 'https://example.invalid/push#$fragment';
         readUri(uri);
         final states = cubit.stream.toList();
-        await cubit.onNfcScanned(tag);
+        await cubit.onNfcScanned();
 
         expect(cubit.state.transaction?.data, rawTx);
         expect(cubit.state.pushTxUri, Uri.parse(uri));
@@ -163,7 +158,7 @@ void main() {
         'https://example.invalid/push#t=AA&c=AAAAAA',
       ]) {
         readUri(uri);
-        await cubit.onNfcScanned(tag);
+        await cubit.onNfcScanned();
         expect(cubit.state.failure, isA<InvalidPushTxFailure>());
         expect(cubit.state.pushTxUri, isNull);
         expect(cubit.state.transaction, isNull);
@@ -174,16 +169,44 @@ void main() {
       'invalid transaction with valid checksum clears the previous URI',
       () async {
         readUri('https://example.invalid/push#$fragment');
-        await cubit.onNfcScanned(tag);
+        await cubit.onNfcScanned();
         expect(cubit.state.pushTxUri, isNotNull);
 
         readUri('https://example.invalid/push#${pushTxFragment([0])}');
-        await cubit.onNfcScanned(tag);
+        await cubit.onNfcScanned();
         expect(cubit.state.failure, isA<InvalidTransactionFailure>());
         expect(cubit.state.pushTxUri, isNull);
         expect(cubit.state.transaction, isNull);
       },
     );
+
+    test('a transport failure clears the previous URI and payload', () async {
+      readUri('https://example.invalid/push#$fragment');
+      await cubit.onNfcScanned();
+      expect(cubit.state.pushTxUri, isNotNull);
+
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        throw PlatformException(code: 'tag_lost', message: 'private-tag-data');
+      });
+      await cubit.onNfcScanned();
+
+      expect(cubit.state.failure, isA<PushTxReadFailure>());
+      expect(cubit.state.failure?.logMessage, isNull);
+      expect(cubit.state.failure?.issue, BroadcastSignedTxIssue.unexpected);
+      expect(cubit.state.pushTxUri, isNull);
+      expect(cubit.state.transaction, isNull);
+    });
+
+    test('malformed NFC URI maps to the invalid PushTx message', () async {
+      readUri('https://[invalid');
+      await cubit.onNfcScanned();
+
+      expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+      expect(cubit.state.failure?.issue, BroadcastSignedTxIssue.invalidPushTx);
+      expect(cubit.state.pushTxUri, isNull);
+      expect(cubit.state.transaction, isNull);
+    });
   });
 
   test(
