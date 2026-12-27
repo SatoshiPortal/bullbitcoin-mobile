@@ -168,14 +168,36 @@ void main() {
     verify(() => resolver.resolve(any())).called(1);
   });
 
-  test('a claim whose lockup is not listed yet is not backed off', () async {
+  test('a failed swap whose status changed is tried at once', () async {
     when(() => resolver.resolve(any()))
-        .thenAnswer((_) async => const Err(SwapsLockupNotVisibleFailure()));
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
+
+    await watcher.processSwap(chainSwap(SwapStatus.pending));
+    await watcher.processSwap(chainSwap(SwapStatus.claimable));
+
+    verify(() => resolver.resolve(any())).called(2);
+  });
+
+  test('a failed swap gets one retry by itself, then waits for the next '
+      'trigger', () async {
     final swap = chainSwap(SwapStatus.claimable);
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
+    when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+    await watcher.stop();
+    watcher = SwapWatcher(
+      store: store,
+      resolvers: {SwapProvider.boltz: resolver},
+      retryDelay: const Duration(milliseconds: 20),
+    );
+    await watcher.start();
 
     await watcher.processSwap(swap);
-    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    verify(() => resolver.resolve(any())).called(2);
 
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
     verify(() => resolver.resolve(any())).called(2);
   });
 
@@ -193,7 +215,7 @@ void main() {
     watcher = SwapWatcher(
       store: store,
       resolvers: {SwapProvider.boltz: resolver},
-      lockupRetryDelay: const Duration(milliseconds: 20),
+      retryDelay: const Duration(milliseconds: 20),
     );
     await watcher.start();
 
@@ -445,7 +467,7 @@ void main() {
           'SWAPS: reconcile failed, driving stored op=watcher_reconcile category=unexpected',
         ),
       );
-      expect(recordMessages, contains('SWAPS: refund waits for its timelock;'));
+      expect(recordMessages, contains('SWAPS: refund waits for its timelock'));
       expect(persisted, contains('op=watcher_action category=timelock'));
       expect(
         recordMessages,
@@ -453,7 +475,6 @@ void main() {
           'SWAPS: action failed status=refundable op=watcher_action category=unexpected',
         ),
       );
-      expect(recordMessages, contains('SWAPS: swap attempt 1 failed;'));
       expect(
         recordMessages,
         contains('SWAPS: action already in flight — coalesced'),

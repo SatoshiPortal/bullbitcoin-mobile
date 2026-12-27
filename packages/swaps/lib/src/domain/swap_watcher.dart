@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:primitives/primitives.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
@@ -24,7 +23,7 @@ class SwapWatcher {
   final Map<SwapProvider, SwapResolver> _resolvers;
   final Duration _heartbeat;
   final Duration _requestBudget;
-  final Duration _lockupRetryDelay;
+  final Duration _retryDelay;
 
   final List<StreamSubscription<Swap>> _updates = [];
   Timer? _heartbeatTimer;
@@ -36,20 +35,15 @@ class SwapWatcher {
   Future<void>? _startup;
   Future<void>? _sweepWork;
   Future<void>? _providerWork;
-  final Map<String, ({int attempts, DateTime nextAttemptAt})> _retrySchedule =
-      {};
-  static const _maxRetryDelay = Duration(minutes: 30);
-  static const _timelockRetryDelay = Duration(hours: 1);
-  static const _lockupQuickTries = 12;
-  final Map<String, int> _lockupWaits = {};
-  final Map<String, Timer> _lockupTimers = {};
+  final Map<String, ({DateTime at, SwapStatus status})> _lastAttempt = {};
+  final Map<String, Timer> _retryTimers = {};
 
   SwapWatcher({
     required this._store,
     required this._resolvers,
     this._heartbeat = const Duration(minutes: 3),
     this._requestBudget = const Duration(milliseconds: 100),
-    this._lockupRetryDelay = const Duration(seconds: 10),
+    this._retryDelay = const Duration(seconds: 9),
   });
 
   bool get isRunning =>
@@ -68,10 +62,7 @@ class SwapWatcher {
     _stopped = true;
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
-    for (final timer in _lockupTimers.values) {
-      timer.cancel();
-    }
-    _lockupTimers.clear();
+    _forgetRetries();
     for (final resolver in _resolvers.values) {
       resolver.suspendEffects();
     }
@@ -189,7 +180,7 @@ class SwapWatcher {
   /// lever, not an event replay to be suppressed) and re-sweeps.
   Future<void> restart() async {
     if (_stopped) return;
-    _retrySchedule.clear();
+    _forgetRetries();
     if (_sweeping) return;
     await _runSweep();
   }
@@ -298,17 +289,25 @@ class SwapWatcher {
   }
 
   /// Hands [swap] to its provider's resolver. Safe to call repeatedly:
-  /// resolution is idempotent on recorded txids, concurrent calls for the
-  /// same swap coalesce, and failures back off exponentially.
-  Future<void> processSwap(Swap swap) async {
-    if (_stopped || _draining || _suspended || !_shouldAttempt(swap.id)) return;
+  /// resolution is idempotent on recorded txids and concurrent calls for the
+  /// same swap coalesce. A failed attempt is followed by one retry
+  /// [_retryDelay] later; after that the next heartbeat, status event or sync
+  /// tries again, and every attempt reads the chain afresh. Attempts on one
+  /// swap stay [_retryDelay] apart unless its status changed, so a replayed
+  /// event cannot spin.
+  Future<void> processSwap(Swap swap) => _process(swap, isRetry: false);
+
+  Future<void> _process(Swap swap, {required bool isRetry}) async {
+    if (_stopped || _draining || _suspended) return;
     final resolver = _resolvers[swap.provider];
     if (resolver == null) return;
     if (_inFlight.containsKey(swap.id)) {
       swapsLog.fine('SWAPS: action already in flight — coalesced');
       return;
     }
-    final action = _resolve(swap, resolver.resolve);
+    if (!_shouldAttempt(swap)) return;
+    _lastAttempt[swap.id] = (at: DateTime.now(), status: swap.status);
+    final action = _resolve(swap, resolver.resolve, isRetry: isRetry);
     _inFlight[swap.id] = action;
     try {
       await action;
@@ -341,39 +340,25 @@ class SwapWatcher {
 
   Future<void> _resolve(
     Swap swap,
-    Future<Result<Swap, SwapsFailure>> Function(Swap) resolve,
-  ) async {
+    Future<Result<Swap, SwapsFailure>> Function(Swap) resolve, {
+    required bool isRetry,
+  }) async {
     switch (await resolve(swap)) {
       case Ok():
         _clearRetries(swap.id);
       case Err(failure: SwapsRefundNotFinalFailure()):
-        _retrySchedule[swap.id] = (
-          attempts: 0,
-          nextAttemptAt: DateTime.now().add(_timelockRetryDelay),
-        );
         swapsLog.fine(
-          'SWAPS: refund waits for its timelock; '
-          'next try after $_timelockRetryDelay '
+          'SWAPS: refund waits for its timelock '
           'op=watcher_action category=timelock',
         );
-      case Err(failure: SwapsLockupNotVisibleFailure()):
-        final quickTries = (_lockupWaits[swap.id] ?? 0) + 1;
-        if (quickTries > _lockupQuickTries) {
-          _recordFailure(swap.id);
-        } else {
-          _lockupWaits[swap.id] = quickTries;
-          _lockupTimers[swap.id]?.cancel();
-          _lockupTimers[swap.id] = Timer(
-            _lockupRetryDelay,
-            () => unawaited(_retryAfterLockupWait(swap.id)),
+      case Err(:final failure):
+        if (!isRetry) {
+          _retryTimers.remove(swap.id)?.cancel();
+          _retryTimers[swap.id] = Timer(
+            _retryDelay,
+            () => unawaited(_retryScheduled(swap.id)),
           );
         }
-        swapsLog.fine(
-          'SWAPS: lockup not listed yet; claim tried again shortly '
-          'op=watcher_action category=lockup_not_visible',
-        );
-      case Err(:final failure):
-        _recordFailure(swap.id);
         swapsLog.warning(
           'SWAPS: action failed status=${swap.status.name} '
           'op=watcher_action category=${swapDiagnosticCategory(failure)}',
@@ -381,32 +366,34 @@ class SwapWatcher {
     }
   }
 
-  bool _shouldAttempt(String swapId) {
-    final schedule = _retrySchedule[swapId];
-    return schedule == null || DateTime.now().isAfter(schedule.nextAttemptAt);
+  bool _shouldAttempt(Swap swap) {
+    final last = _lastAttempt[swap.id];
+    return last == null ||
+        last.status != swap.status ||
+        !DateTime.now().isBefore(last.at.add(_retryDelay));
   }
 
-  void _recordFailure(String swapId) {
-    final attempts = (_retrySchedule[swapId]?.attempts ?? 0) + 1;
-    final delay = Duration(minutes: min(1 << min(attempts, 5), 30));
-    final clamped = delay > _maxRetryDelay ? _maxRetryDelay : delay;
-    _retrySchedule[swapId] = (
-      attempts: attempts,
-      nextAttemptAt: DateTime.now().add(clamped),
-    );
-    swapsLog.fine('SWAPS: swap attempt $attempts failed; next after $clamped');
-  }
-
-  Future<void> _retryAfterLockupWait(String swapId) async {
-    _lockupTimers.remove(swapId);
+  Future<void> _retryScheduled(String swapId) async {
+    _retryTimers.remove(swapId);
     if (await _store.get(swapId) case Ok(:final value)) {
-      await processSwap(value);
+      await _process(value, isRetry: true);
     }
   }
 
   void _clearRetries(String swapId) {
-    _retrySchedule.remove(swapId);
-    _lockupWaits.remove(swapId);
-    _lockupTimers.remove(swapId)?.cancel();
+    _lastAttempt.remove(swapId);
+    _retryTimers.remove(swapId)?.cancel();
+  }
+
+  void _cancelRetryTimers() {
+    for (final timer in _retryTimers.values) {
+      timer.cancel();
+    }
+    _retryTimers.clear();
+  }
+
+  void _forgetRetries() {
+    _cancelRetryTimers();
+    _lastAttempt.clear();
   }
 }
