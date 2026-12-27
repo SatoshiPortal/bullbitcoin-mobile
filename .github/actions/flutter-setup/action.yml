@@ -121,8 +121,8 @@ runs:
           export PATH="$HOME/.cargo/bin:$PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
         fi
-        # BDK and official hosted Payjoin explicitly select their own compilers.
-        for version in "$RUST_VERSION" "$BDK_RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do
+        # BDK shares the SDK compiler; official hosted Payjoin selects its own.
+        for version in "$RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do
           rustup toolchain install "$version" --profile minimal
           rustup run "$version" rustc --version | grep -F "rustc $version "
         done
@@ -271,9 +271,9 @@ runs:
           .dart_tool/hooks_runner/*/*/hook.dill.d
           .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
           .dart_tool/hooks_runner/shared/*/build/download-*/*.so
-        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.BDK_RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.cache-date.outputs.week }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
+        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.cache-date.outputs.week }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
         restore-keys: |
-          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.BDK_RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-
+          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-
           hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Generate code (build_runner)

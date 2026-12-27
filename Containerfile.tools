@@ -18,7 +18,7 @@ ARG ANDROID_CMDLINE_TOOLS_VERSION="14742923"
 
 # Native Assets hooks select exact Rust versions. RUSTUP_TOOLCHAIN covers
 # inherited cargo/rustc calls; explicit rustup run requests use the preinstalled
-# SDK, BDK and Payjoin toolchains below.
+# shared SDK/BDK and separate Payjoin toolchains below.
 ARG RUST_VERSION="1.101.0"
 
 # Android versions (passed via --build-arg from Makefile, defaults as fallback)
@@ -158,12 +158,6 @@ RUN rustup target add x86_64-linux-android
 RUN rustup target add i686-linux-android
 RUN rustc --version && cargo --version
 
-# SatoshiPortal's BDK Native Assets hook pins Rust 1.100.0.
-ARG BDK_RUST_VERSION="1.100.0"
-RUN rustup toolchain install ${BDK_RUST_VERSION}
-RUN rustup component add --toolchain ${BDK_RUST_VERSION} clippy rustfmt
-RUN rustup target add --toolchain ${BDK_RUST_VERSION} aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
-
 # Official hosted Payjoin 0.26 explicitly invokes rustup run 1.85.1; this
 # upstream compiler pin overrides RUSTUP_TOOLCHAIN and stays separate from SP.
 ARG PAYJOIN_RUST_VERSION="1.85.1"
@@ -171,7 +165,7 @@ RUN rustup toolchain install ${PAYJOIN_RUST_VERSION} --profile minimal
 RUN rustup component add --toolchain ${PAYJOIN_RUST_VERSION} clippy rustfmt
 RUN rustup target add --toolchain ${PAYJOIN_RUST_VERSION} aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
 RUN set -e; \
-    for version in "$RUST_VERSION" "$BDK_RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do \
+    for version in "$RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do \
       rustup run "$version" rustc --version | grep -F "rustc $version "; \
     done
 

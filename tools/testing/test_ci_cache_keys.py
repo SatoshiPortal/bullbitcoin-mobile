@@ -95,7 +95,8 @@ class CiCacheKeysTest(unittest.TestCase):
 
         rust_step = _extract_block(text, "- name: Install pinned Rust toolchains")
         self.assertIn("inputs.codegen-artifact == '' || inputs.install-rust == 'true'", rust_step)
-        self.assertIn('rustup toolchain install "$RUST_VERSION"', rust_step)
+        self.assertIn('for version in "$RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do', rust_step)
+        self.assertIn('rustup toolchain install "$version"', rust_step)
         self.assertNotIn("clippy", rust_step)
         self.assertNotIn("rustfmt", rust_step)
 
@@ -146,7 +147,6 @@ class CiCacheKeysTest(unittest.TestCase):
             "runner.os",
             "runner.arch",
             "env.RUST_VERSION",
-            "env.BDK_RUST_VERSION",
             "env.PAYJOIN_RUST_VERSION",
             "steps.cache-date.outputs.week",
             "pubspec.lock",

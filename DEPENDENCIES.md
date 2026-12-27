@@ -322,7 +322,7 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | Declaration | Repository | Ref / revision | Repository subdirectory |
 | --- | --- | --- | --- |
 | `Dart: bb_mobile / ur (dev)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
-| `Dart: rust_bindings / bdk_dart (runtime)` | `https://github.com/SatoshiPortal/bdk-dart` | `f75516a624d58ef2a4ef8eaf7b6819c62664b488` | — |
+| `Dart: rust_bindings / bdk_dart (runtime)` | `https://github.com/SatoshiPortal/bdk-dart` | `17104fbce27ef157c4eeee5ad321327a7114566f` | — |
 | `Dart: signers / ledger_bitcoin (runtime)` | `https://github.com/SatoshiPortal/ledger-flutter-plus-plugins` | `3e712626d9c32575e0fd7bd5c6e34c142d48ae37` | `packages/ledger-bitcoin` |
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |

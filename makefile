@@ -412,7 +412,6 @@ container-tools:
 		--build-arg ANDROID_API_LEVEL=$$android_api \
 		--build-arg ANDROID_BUILD_TOOLS=$$android_build_tools \
 		--build-arg ANDROID_NDK=$$android_ndk \
-		--build-arg BDK_RUST_VERSION=$(BDK_RUST_VERSION) \
 		--build-arg PAYJOIN_RUST_VERSION=$(PAYJOIN_RUST_VERSION) \
 		$(if $(EXPECTED_RUST_VERSION),--build-arg EXPECTED_RUST_VERSION=$(EXPECTED_RUST_VERSION)) \
 		.
@@ -522,23 +521,20 @@ RUST_VERSION ?= 1.101.0
 # Each hook still selects its own pinned compiler for the Cargo build.
 export RUSTUP_TOOLCHAIN ?= $(RUST_VERSION)
 export RUSTUP_AUTO_INSTALL ?= 0
-# Keep BDK separate until bdk-dart updates its native/rust-toolchain.toml.
-BDK_RUST_VERSION ?= 1.100.0
 # Official hosted Payjoin pins this compiler explicitly in native/rust-toolchain.toml.
 PAYJOIN_RUST_VERSION ?= 1.85.1
 EXPECTED_ABIS ?= arm64-v8a
 # The pinned Rust compilers as KEY=VALUE lines: CI loads them into $GITHUB_ENV so these variables stay their single source.
 rust-versions:
 	@echo RUST_VERSION=$(RUST_VERSION)
-	@echo BDK_RUST_VERSION=$(BDK_RUST_VERSION)
 	@echo PAYJOIN_RUST_VERSION=$(PAYJOIN_RUST_VERSION)
 verify-rustc-pins:
 	@set -e; \
-	for version in $(RUST_VERSION) $(BDK_RUST_VERSION) $(PAYJOIN_RUST_VERSION); do \
+	for version in $(RUST_VERSION) $(PAYJOIN_RUST_VERSION); do \
 		actual=$$($(CONTAINER) run --rm bull-app rustup run $$version rustc --version); \
 		case "$$actual" in "rustc $$version ("*) ;; *) echo "Unexpected Rust compiler: $$actual" >&2; exit 1 ;; esac; \
 	done; \
-	bash tools/verify_rustc_pins.sh --require-scuttle "$(APK)" "$(RUST_VERSION)" "$(BDK_RUST_VERSION)" "$(PAYJOIN_RUST_VERSION)" $(EXPECTED_ABIS)
+	bash tools/verify_rustc_pins.sh --require-scuttle "$(APK)" "$(RUST_VERSION)" "$(PAYJOIN_RUST_VERSION)" $(EXPECTED_ABIS)
 
 verify-repro-stamps:
 	@set -e; \
