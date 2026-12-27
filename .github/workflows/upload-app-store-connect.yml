@@ -105,13 +105,13 @@ jobs:
 
       # Install the pinned native FVM binary without executing the mutable
       # fvm.app installer script on a runner that later receives signing keys.
-      - name: Install FVM 4.3.2
+      - name: Install FVM 4.4.1
         run: |
-          archive="$RUNNER_TEMP/fvm-4.3.2-macos-arm64.tar.gz"
+          archive="$RUNNER_TEMP/fvm-4.4.1-macos-arm64.tar.gz"
           curl -fsSL \
-            https://github.com/leoafarias/fvm/releases/download/4.3.2/fvm-4.3.2-macos-arm64.tar.gz \
+            https://github.com/btwld/fvm/releases/download/4.4.1/fvm-4.4.1-macos-arm64.tar.gz \
             -o "$archive"
-          echo "c9b1e67e5ff4ddae4710669ff9aa312f750947f68fac5b15fc5d248fb4419342  $archive" \
+          echo "f32ed0970962be9ef45e0da06ccc5b8fdd3c291e9846d10406ae23243a221726  $archive" \
             | shasum -a 256 -c -
           mkdir -p "$HOME/fvm/bin"
           tar -xzf "$archive" -C "$HOME/fvm/bin" --strip-components=1 fvm/fvm

@@ -12,7 +12,7 @@ ENV USER=$USERNAME
 # android/gradle.properties); the FVM CI install pins FVM separately. Keep these
 # defaults in sync with .fvmrc / android/gradle.properties so the dev container
 # and the reproducible release build never diverge on toolchain versions.
-ARG FVM_VERSION="4.3.2"
+ARG FVM_VERSION="4.4.1"
 ARG FLUTTER_VERSION="3.50.4"
 ARG ANDROID_CMDLINE_TOOLS_VERSION="14742923"
 
@@ -188,9 +188,9 @@ RUN if [ -n "$EXPECTED_RUST_VERSION" ]; then \
 # what install.sh produces — it copies the contents of the archive's fvm/
 # directory into ${INSTALL_BASE}/bin, which is the directory added to PATH.
 # Refresh: sha256sum of the linux-x64 asset on the FVM release for this version.
-ARG FVM_SHA256="17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb"
+ARG FVM_SHA256="a68a058d859378fbf94a0a84032f170ce67f87f35937eaf860f9a463f1f38a2e"
 RUN curl -fsSL \
-      https://github.com/leoafarias/fvm/releases/download/${FVM_VERSION}/fvm-${FVM_VERSION}-linux-x64.tar.gz \
+      https://github.com/btwld/fvm/releases/download/${FVM_VERSION}/fvm-${FVM_VERSION}-linux-x64.tar.gz \
       -o /tmp/fvm.tar.gz \
     && echo "${FVM_SHA256}  /tmp/fvm.tar.gz" | sha256sum -c - \
     && mkdir -p /home/$USER/fvm/bin /tmp/fvm-extract \

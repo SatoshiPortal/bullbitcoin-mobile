@@ -163,17 +163,17 @@ runs:
         case "$(uname -m)" in
           x86_64)
             fvm_arch=x64
-            fvm_sha=17dfced05f5b0cb32398dadd0691acc2bc458e8c4b0045a781cd5aa6c85f6ecb
+            fvm_sha=a68a058d859378fbf94a0a84032f170ce67f87f35937eaf860f9a463f1f38a2e
             ;;
           aarch64|arm64)
             fvm_arch=arm64
-            fvm_sha=df05c7682eeac21b08939e7be131687dc3d54fd5575b5e4bca931717ddeb0a01
+            fvm_sha=8d63d970a8f5aef1d8df0b94b34cfafccf93fc40e288eef417bdc4178fb6354b
             ;;
           *) echo "Unsupported FVM architecture: $(uname -m)" >&2; exit 1 ;;
         esac
-        archive="$RUNNER_TEMP/fvm-4.3.2-linux-${fvm_arch}.tar.gz"
+        archive="$RUNNER_TEMP/fvm-4.4.1-linux-${fvm_arch}.tar.gz"
         curl --retry 5 --retry-all-errors -fL \
-          "https://github.com/conceptadev/fvm/releases/download/4.3.2/fvm-4.3.2-linux-${fvm_arch}.tar.gz" \
+          "https://github.com/btwld/fvm/releases/download/4.4.1/fvm-4.4.1-linux-${fvm_arch}.tar.gz" \
           -o "$archive"
         echo "$fvm_sha  $archive" | sha256sum --check --strict
         mkdir -p "$HOME/fvm/bin"
