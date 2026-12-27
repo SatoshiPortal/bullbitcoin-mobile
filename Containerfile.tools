@@ -86,6 +86,7 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get update && apt-get install -y \
     clang \
     lld \
+    llvm \
     cmake \
     ninja-build \
     pkg-config \
@@ -240,10 +241,11 @@ RUN sdkmanager --sdk_root=${ANDROID_HOME} "platforms;android-${ANDROID_API_LEVEL
 RUN sdkmanager --sdk_root=${ANDROID_HOME} "build-tools;${ANDROID_BUILD_TOOLS}"
 RUN sdkmanager --sdk_root=${ANDROID_HOME} "ndk;${ANDROID_NDK}"
 
-# AGP resolves an NDK/CMake version per-subproject: flutter_zxing pins NDK
-# 27.0.12077973 for its vendored C++ build, and any plugin without an explicit
-# ndkVersion falls back to the Flutter Gradle plugin's default (28.2.13676358
-# for this Flutter version), which also needs CMake 3.22.1. Without these
+# AGP resolves an NDK/CMake version per-subproject. ZXing now uses a native
+# asset build hook; retain its former NDK 27 pin until all remaining native
+# consumers are audited. A plugin without an explicit ndkVersion falls back
+# to the Flutter Gradle plugin's default (28.2.13676358 for this Flutter
+# version), which also needs CMake 3.22.1. Without these
 # pre-installed, AGP silently fetches ~2GB from dl.google.com mid-build —
 # content-pinned so it doesn't change output bytes, but it makes the build
 # depend on Google continuing to serve them and adds an unpinned network step.

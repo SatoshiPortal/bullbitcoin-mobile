@@ -997,13 +997,13 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_zxing:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: flutter_zxing
-      sha256: aba36b8235a3a985da7dc9e300be05b62ed0a8b1b27f04cbc299ef3246e70bc6
+      sha256: dd85a9ea2adbe19d18479b992e43214fe0e368e723370fd50ed53446258cb0d0
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.1"
+    version: "4.2.0"
   freezed:
     dependency: "direct dev"
     description:

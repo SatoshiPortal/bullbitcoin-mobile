@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "لم يُعثر على بيانات NFC مدعومة",
   "broadcastSignedTxColdcardNfcSheetTitle": "قرّب جهاز Coldcard لاستلام المعاملة الموقّعة عبر NFC",
-  "importColdcardScanNfcSheetTitle": "قرّب جهاز {deviceName} لاستيراد واصف المحفظة عبر NFC"
+  "importColdcardScanNfcSheetTitle": "قرّب جهاز {deviceName} لاستيراد واصف المحفظة عبر NFC",
+  "qrScanGallery": "مسح صورة من المعرض",
+  "qrScanTorch": "المصباح",
+  "qrScanSwitchCamera": "تبديل الكاميرا"
 }

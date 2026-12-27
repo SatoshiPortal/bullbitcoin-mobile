@@ -13,5 +13,8 @@
   "nfcFailed": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "nfcInvalidData": "Աջակցվող NFC տվյալներ չեն գտնվել",
   "broadcastSignedTxColdcardNfcSheetTitle": "Հպեք ձեր Coldcard-ը՝ ստորագրված գործարքը NFC-ով ստանալու համար",
-  "importColdcardScanNfcSheetTitle": "Հպեք ձեր {deviceName}-ը՝ դրամապանակի դեսկրիպտորը NFC-ով ներմուծելու համար"
+  "importColdcardScanNfcSheetTitle": "Հպեք ձեր {deviceName}-ը՝ դրամապանակի դեսկրիպտորը NFC-ով ներմուծելու համար",
+  "qrScanGallery": "Սկանավորել պատկեր պատկերասրահից",
+  "qrScanTorch": "Լապտեր",
+  "qrScanSwitchCamera": "Փոխել տեսախցիկը"
 }

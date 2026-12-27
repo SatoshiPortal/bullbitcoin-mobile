@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "কোনো সমৰ্থিত NFC ডাটা পোৱা নগ'ল",
   "broadcastSignedTxColdcardNfcSheetTitle": "স্বাক্ষৰিত লেনদেনটো NFC ৰ জৰিয়তে ৰিচিভ কৰিবলৈ আপোনাৰ Coldcard টেপ কৰক",
-  "importColdcardScanNfcSheetTitle": "wallet descriptor NFC ৰ জৰিয়তে আমদানি কৰিবলৈ আপোনাৰ {deviceName} টেপ কৰক"
+  "importColdcardScanNfcSheetTitle": "wallet descriptor NFC ৰ জৰিয়তে আমদানি কৰিবলৈ আপোনাৰ {deviceName} টেপ কৰক",
+  "qrScanGallery": "গেলেৰীৰ পৰা এখন ছবি স্কেন কৰক",
+  "qrScanTorch": "টৰ্চ",
+  "qrScanSwitchCamera": "কেমেৰা সলনি কৰক"
 }

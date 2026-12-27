@@ -12,7 +12,6 @@ import 'package:wallet_import/src/watch_only_qr.dart';
 import 'package:primitives/primitives.dart' show Ok;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 
@@ -54,7 +53,6 @@ class _ScanWatchOnlyViewState extends State<ScanWatchOnlyView> {
         scanDelay: widget.signerDevice?.supportedQrType == QrType.urqr
             ? const Duration(milliseconds: 10)
             : const Duration(milliseconds: 50),
-        resolution: ResolutionPreset.high,
         onScanned: (data) async {
           if (_handled) return;
           _handled = true;

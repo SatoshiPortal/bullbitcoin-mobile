@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "Desteklenen bir NFC verisi bulunamadı",
   "broadcastSignedTxColdcardNfcSheetTitle": "İmzalanmış işlemi NFC ile almak için Coldcard'ınıza dokunun",
-  "importColdcardScanNfcSheetTitle": "Cüzdan tanımlayıcısını NFC ile içe aktarmak için {deviceName} cihazınıza dokunun"
+  "importColdcardScanNfcSheetTitle": "Cüzdan tanımlayıcısını NFC ile içe aktarmak için {deviceName} cihazınıza dokunun",
+  "qrScanGallery": "Galeriden bir görsel tara",
+  "qrScanTorch": "El feneri",
+  "qrScanSwitchCamera": "Kamerayı değiştir"
 }

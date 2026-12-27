@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "কোনো সমর্থিত NFC ডেটা পাওয়া যায়নি",
   "broadcastSignedTxColdcardNfcSheetTitle": "NFC-এর মাধ্যমে স্বাক্ষরিত লেনদেন গ্রহণ করতে আপনার Coldcard-এ ট্যাপ করুন",
-  "importColdcardScanNfcSheetTitle": "NFC-এর মাধ্যমে ওয়ালেট ডেসক্রিপ্টর আমদানি করতে আপনার {deviceName}-এ ট্যাপ করুন"
+  "importColdcardScanNfcSheetTitle": "NFC-এর মাধ্যমে ওয়ালেট ডেসক্রিপ্টর আমদানি করতে আপনার {deviceName}-এ ট্যাপ করুন",
+  "qrScanGallery": "গ্যালারি থেকে একটি ছবি স্ক্যান করুন",
+  "qrScanTorch": "টর্চ",
+  "qrScanSwitchCamera": "ক্যামেরা বদলান"
 }

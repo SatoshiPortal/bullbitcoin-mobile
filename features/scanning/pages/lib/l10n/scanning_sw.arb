@@ -13,5 +13,8 @@
   "nfcFailed": "Lo! Hitilafu fulani imetokea",
   "nfcInvalidData": "Hakuna data ya NFC inayoungwa mkono iliyopatikana",
   "broadcastSignedTxColdcardNfcSheetTitle": "Gusa Coldcard yako ili kupokea muamala uliosainiwa kupitia NFC",
-  "importColdcardScanNfcSheetTitle": "Gusa {deviceName} yako ili kuingiza descriptor ya pochi kupitia NFC"
+  "importColdcardScanNfcSheetTitle": "Gusa {deviceName} yako ili kuingiza descriptor ya pochi kupitia NFC",
+  "qrScanGallery": "Changanua picha kutoka kwenye ghala",
+  "qrScanTorch": "Tochi",
+  "qrScanSwitchCamera": "Badilisha kamera"
 }

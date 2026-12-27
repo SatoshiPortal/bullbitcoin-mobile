@@ -6,8 +6,10 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:cbor/cbor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rust_bindings/rust_bindings.dart';
+import 'package:satoshifier/bbqr.dart';
 import 'package:ur/ur.dart';
 import 'package:ur/ur_encoder.dart';
 
@@ -33,7 +35,9 @@ Future<List<String>> _pump(
         data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
         child: child ?? const SizedBox(),
       ),
-      home: Scaffold(body: QrScannerWidget(onScanned: scans.add)),
+      home: Scaffold(
+        body: QrScannerWidget(onScanned: scans.add, scanDelay: Duration.zero),
+      ),
     ),
   );
   // The viewfinder animates for as long as it is searching: never settle.
@@ -42,8 +46,26 @@ Future<List<String>> _pump(
 }
 
 void _scan(WidgetTester tester, String text) {
-  final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
-  reader.onScan!(Code(text: text, isValid: true));
+  final reader = tester.widget<BarcodeScanner>(find.byType(BarcodeScanner));
+  reader.onDetect?.call(
+    BarcodeCapture(
+      barcodes: [
+        Barcode(
+          format: BarcodeFormat.qrCode,
+          text: text,
+          bytes: Uint8List.fromList(utf8.encode(text)),
+          position: const BarcodePosition(
+            topLeft: Offset.zero,
+            topRight: Offset.zero,
+            bottomRight: Offset.zero,
+            bottomLeft: Offset.zero,
+          ),
+        ),
+      ],
+      imageSize: const Size(720, 1280),
+      time: DateTime(2026),
+    ),
+  );
 }
 
 Future<void> _play(WidgetTester tester, Duration total) async {
@@ -74,23 +96,23 @@ void main() {
     (tester) async {
       final scans = await _pump(tester);
 
-      final readerFinder = find.byType(ReaderWidget);
-      final reader = tester.widget<ReaderWidget>(readerFinder);
+      final readerFinder = find.byType(BarcodeScanner);
+      final reader = tester.widget<BarcodeScanner>(readerFinder);
       final labels = ScanningLocalizations.of(tester.element(readerFinder));
-      expect(reader.showScannerOverlay, isFalse);
+      expect(reader.template, isNull);
       expect(find.byType(Image), findsNothing);
-      expect(reader.cropPercent, 0.5);
-      expect(reader.showGallery, isTrue);
-      expect(reader.tryInverted, isTrue);
+      expect(find.byTooltip(labels.qrScanGallery), findsOneWidget);
+      expect(reader.controller?.options.tryInvert, isTrue);
+      expect(reader.controller?.formats, isNull);
+      expect(reader.controller?.resolution, CameraResolution.hd);
+      expect(reader.controller?.maxBarcodes, 1);
 
       final bytes = cbor.encode(CborBytes(utf8.encode('fixture')));
       final fixture = UREncoder(
         UR('bytes', Uint8List.fromList(bytes)),
         100,
       ).nextPart();
-      final frame = Code(text: fixture, isValid: true);
-
-      reader.onScan!(frame);
+      _scan(tester, fixture);
       await tester.pump();
       // The localized feedback is immediate, the result follows the acquisition.
       expect(scans, isEmpty);
@@ -98,11 +120,43 @@ void main() {
       await _play(tester, const Duration(milliseconds: 400));
       expect(scans, ['fixture']);
 
-      reader.onScan!(frame);
+      _scan(tester, fixture);
       await _play(tester, const Duration(milliseconds: 400));
       expect(scans, ['fixture', 'fixture']);
     },
   );
+
+  testWidgets('passes reordered BBQR frames to the transaction assembler', (
+    tester,
+  ) async {
+    final scans = await _pump(tester, reducedMotion: true);
+    const rawTx =
+        '020000000111111111111111111111111111111111111111111111111111111111111111'
+        '110000000000fdffffff01a0860100000000001600142222222222222222222222222222'
+        '22222222222200000000';
+    const split = 80;
+    final first = 'B\$HT0200${rawTx.substring(0, split).toUpperCase()}';
+    final second = 'B\$HT0201${rawTx.substring(split).toUpperCase()}';
+
+    for (final part in [second, second, first]) {
+      _scan(tester, part);
+    }
+    expect(scans, [second, second, first]);
+
+    await tester.runAsync(() async {
+      await BullSdk.init();
+      try {
+        final reader = Bbqr();
+        expect((await reader.scanTransaction(scans[0])).$1, isNull);
+        expect((await reader.scanTransaction(scans[1])).$1, isNull);
+        final (decoded, _) = await reader.scanTransaction(scans[2]);
+        expect(decoded?.data, rawTx);
+        expect(decoded?.format, TxFormat.hex);
+      } finally {
+        BullSdk.dispose();
+      }
+    });
+  });
 
   group('UR acquisition', () {
     testWidgets('a partial code is not handed over', (tester) async {
@@ -121,7 +175,12 @@ void main() {
       final scans = await _pump(tester);
       final parts = _urParts(fragments: 4);
 
-      for (final part in parts.take(parts.length - 1)) {
+      for (final part in [
+        parts[1],
+        parts[1],
+        parts.first,
+        ...parts.skip(2).take(parts.length - 3),
+      ]) {
         _scan(tester, part);
         await _play(tester, const Duration(milliseconds: 50));
       }

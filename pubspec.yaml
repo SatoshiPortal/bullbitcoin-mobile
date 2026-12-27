@@ -215,7 +215,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  flutter_zxing: ^3.1.1
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.10.10
   webview_flutter_wkwebview: ^3.23.4
@@ -262,6 +261,8 @@ dev_dependencies:
   freezed: ^4.0.0
   flutter_test:
     sdk: flutter
+  # Root scanner tests drive the BarcodeScanner capture callback.
+  flutter_zxing: ^4.2.0
   integration_test:
     sdk: flutter
   json_serializable: ^6.11.2
