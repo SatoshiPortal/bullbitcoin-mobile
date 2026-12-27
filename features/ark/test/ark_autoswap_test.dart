@@ -394,6 +394,46 @@ void main() {
     expect(client.quoted_.last.destination.value, 'bcrt1qsecure3');
   });
 
+  ArkMovement paying(ArkMovementStatus status, String address) => ArkMovement(
+    id: address,
+    kind: ArkMovementKind.payment,
+    status: status,
+    isOnchainSend: true,
+    sentTo: [address],
+  );
+
+  test('a transfer that succeeded without a transaction id is over', () async {
+    await pass();
+    client
+      ..movements = [paying(ArkMovementStatus.successful, 'bcrt1qsecure1')]
+      ..vtxos = [_coin('left', 250000, 300)];
+    await pass();
+    expect(destination.calls, ['address secure']);
+    expect(store.current, isNull);
+  });
+
+  test('a transfer still pending without a transaction id is waited '
+      'for', () async {
+    await pass();
+    client.movements = [paying(ArkMovementStatus.pending, 'bcrt1qsecure1')];
+    await pass();
+    expect(client.submitted_, hasLength(1));
+    expect(store.current?.operationId, isNotNull);
+  });
+
+  test('a transfer the wallet marked failed is over, and its address is not '
+      'used again', () async {
+    client.outcome = ArkOperationStatus.outcomeUnknown;
+    await pass();
+    client.movements = [paying(ArkMovementStatus.failed, 'bcrt1qsecure1')];
+    await pass();
+    expect(client.submitted_, hasLength(2));
+    expect(client.quoted_.last.destination.value, 'bcrt1qsecure2');
+    // The earlier failure says nothing about the transfer now in flight.
+    await pass();
+    expect(client.submitted_, hasLength(2));
+  });
+
   test('a chosen wallet receives instead, at its own address', () async {
     client.fee = 11000;
     await pass();

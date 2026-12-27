@@ -177,7 +177,7 @@ final class RunArkAutoswapUsecase {
     )).map<void>((_) {});
   }
 
-  /// Follows up a submitted transfer from what is already known locally: labels its transaction once there is one, or frees the address when nothing was sent. Returns the transfer that remains. Runs whether or not autoswap is still on.
+  /// Follows up a submitted transfer from what is already known locally: labels its transaction once there is one, ends it when the wallet marked its payment successful or failed, or frees the address when nothing was sent. Returns the transfer that remains. Runs whether or not autoswap is still on.
   Future<Result<ArkAutoswapTransfer?, ArkFailure>> settle(
     ArkAccountId account,
   ) async {
@@ -196,24 +196,29 @@ final class RunArkAutoswapUsecase {
       case Ok(:final value):
         snapshot = value;
     }
-    final sent = snapshot.movements
+    // An address that a payment has named is never used again, so every movement paying it is this transfer.
+    final paying = snapshot.movements.where(
+      (movement) =>
+          movement.isOnchainSend && movement.sentTo.contains(transfer.address),
+    );
+    final sent = paying
         .where(
           (movement) =>
-              movement.isOnchainSend &&
-              movement.status != ArkMovementStatus.failed &&
-              movement.transactionId != null &&
-              movement.sentTo.contains(transfer.address),
+              movement.status == ArkMovementStatus.successful ||
+              (movement.status != ArkMovementStatus.failed &&
+                  movement.transactionId != null),
         )
-        .firstOrNull
-        ?.transactionId;
+        .firstOrNull;
     ArkAutoswapTransfer? remaining;
     if (sent != null) {
-      if (await _destination.labelTransaction(transfer.walletId, sent) case Err(
-        :final failure,
-      )) {
-        return Err(failure);
+      // A payment the wallet found on the blockchain by itself has no transaction id.
+      if (sent.transactionId case final txid?) {
+        if (await _destination.labelTransaction(transfer.walletId, txid)
+            case Err(:final failure)) {
+          return Err(failure);
+        }
       }
-    } else {
+    } else if (paying.isEmpty) {
       // The client records an operation before it sends: one that left no record, or failed, sent nothing.
       final operation = snapshot.operations
           .where((operation) => operation.id == transfer.operationId)
@@ -225,6 +230,10 @@ final class RunArkAutoswapUsecase {
         walletId: transfer.walletId,
         address: transfer.address,
       );
+    } else if (paying.any(
+      (movement) => movement.status != ArkMovementStatus.failed,
+    )) {
+      return stored;
     }
     return (await _autoswap.saveTransfer(
       account,
