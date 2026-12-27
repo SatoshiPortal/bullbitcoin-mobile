@@ -7,15 +7,16 @@ if [ "${1:-}" = "--require-scuttle" ]; then
   shift
 fi
 
-if [ "$#" -lt 4 ]; then
-  echo "Usage: $0 [--require-scuttle] APK SDK_RUST_VERSION PAYJOIN_RUST_VERSION EXPECTED_ABI..." >&2
+if [ "$#" -lt 5 ]; then
+  echo "Usage: $0 [--require-scuttle] APK SDK_RUST_VERSION BDK_RUST_VERSION PAYJOIN_RUST_VERSION EXPECTED_ABI..." >&2
   exit 2
 fi
 
 apk=$1
 sdk_rust=$2
-payjoin_rust=$3
-shift 3
+bdk_rust=$3
+payjoin_rust=$4
+shift 4
 expected_abis=("$@")
 
 for tool in unzip strings find sort; do
@@ -82,7 +83,8 @@ for abi_dir in "${abi_dirs[@]}"; do
       exit 1
     fi
     case "$name" in
-      librust_lib_onion.so|librust_lib_bull_sdk.so|libbdk_dart_ffi.so|librust_lib_scuttle.so) expected=$sdk_rust ;;
+      librust_lib_onion.so|librust_lib_bull_sdk.so|librust_lib_scuttle.so) expected=$sdk_rust ;;
+      libbdk_dart_ffi.so) expected=$bdk_rust ;;
       libpayjoin_ffi_wrapper.so) expected=$payjoin_rust ;;
     esac
     if ! strings "$so" > "$tmpdir/strings"; then

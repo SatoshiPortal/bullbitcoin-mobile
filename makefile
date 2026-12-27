@@ -521,12 +521,13 @@ android: container-app
 # compilers used by Native Assets. The shell verifier fails on missing ABI/lib,
 # invalid archive, absent or conflicting compiler markers, and new Rust libs.
 # APKs are arm64-only (see FLUTTER_BUILD above).
-RUST_VERSION ?= 1.100.0
+RUST_VERSION ?= 1.101.0
 # Prevent rustup from installing unrelated declared targets during hook setup.
 # Each hook still selects its own pinned compiler for the Cargo build.
 export RUSTUP_TOOLCHAIN ?= $(RUST_VERSION)
 export RUSTUP_AUTO_INSTALL ?= 0
-BDK_RUST_VERSION ?= $(RUST_VERSION)
+# Keep BDK separate until bdk-dart updates its native/rust-toolchain.toml.
+BDK_RUST_VERSION ?= 1.100.0
 # Official hosted Payjoin pins this compiler explicitly in native/rust-toolchain.toml.
 PAYJOIN_RUST_VERSION ?= 1.85.1
 EXPECTED_ABIS ?= arm64-v8a
@@ -541,7 +542,7 @@ verify-rustc-pins:
 		actual=$$($(CONTAINER) run --rm bull-app rustup run $$version rustc --version); \
 		case "$$actual" in "rustc $$version ("*) ;; *) echo "Unexpected Rust compiler: $$actual" >&2; exit 1 ;; esac; \
 	done; \
-	bash tools/verify_rustc_pins.sh --require-scuttle "$(APK)" "$(RUST_VERSION)" "$(PAYJOIN_RUST_VERSION)" $(EXPECTED_ABIS)
+	bash tools/verify_rustc_pins.sh --require-scuttle "$(APK)" "$(RUST_VERSION)" "$(BDK_RUST_VERSION)" "$(PAYJOIN_RUST_VERSION)" $(EXPECTED_ABIS)
 
 verify-repro-stamps:
 	@set -e; \

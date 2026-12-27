@@ -121,11 +121,11 @@ runs:
           export PATH="$HOME/.cargo/bin:$PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
         fi
-        rustup toolchain install "$RUST_VERSION" --profile minimal
-        # Official hosted Payjoin explicitly selects its own compiler.
-        rustup toolchain install "$PAYJOIN_RUST_VERSION" --profile minimal
-        rustup run "$RUST_VERSION" rustc --version | grep -F "rustc $RUST_VERSION"
-        rustup run "$PAYJOIN_RUST_VERSION" rustc --version | grep -F "rustc $PAYJOIN_RUST_VERSION"
+        # BDK and official hosted Payjoin explicitly select their own compilers.
+        for version in "$RUST_VERSION" "$BDK_RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do
+          rustup toolchain install "$version" --profile minimal
+          rustup run "$version" rustc --version | grep -F "rustc $version "
+        done
 
     # FVM is RESTORE ONLY like pub/cargo/build_runner so evicted develop keys
     # never cause PR jobs to upload ~850 MB PR-scoped copies. cache-warmer.yml
