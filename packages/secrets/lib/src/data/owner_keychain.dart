@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/src/data/android_storage_options.dart';
 import 'package:secrets/src/data/boundary.dart';
 import 'package:secrets/src/data/exceptions.dart';
 import 'package:secrets/src/domain/domain.dart';
@@ -26,10 +27,7 @@ enum OwnerKey {
 /// Internal transport; the plugin and arbitrary key access never leave data/.
 final class OwnerKeychain {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      resetOnError: false,
-      migrateOnAlgorithmChange: false,
-    ),
+    aOptions: androidStorageOptions,
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
