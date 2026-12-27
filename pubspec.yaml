@@ -244,7 +244,10 @@ dev_dependencies:
   dio: ^5.9.0
   convert: ^3.1.2
   unorm_dart: ^0.3.2
-  bip85_entropy: ^1.0.2
+  bip85_entropy:
+    git:
+      url: https://github.com/ethicnology/dart-bip85-entropy.git
+      ref: 24a4577c470c9b8227721291a8d9b17d90e46a57
   bip32_keys: ^3.1.1
   bip39_mnemonic: ^4.1.0
   gif: ^2.3.0
