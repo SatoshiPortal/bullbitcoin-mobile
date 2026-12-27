@@ -55,4 +55,4 @@ Update [`databases.json`](databases.json) when a production database, export dir
 
 ## Pinned tools
 
-mdBook 0.5.4, Pagefind 1.6.0 and Mermaid 11.17.2 are pinned in [`pinned_tools.dart`](lib/src/pinned_tools.dart). The downloads and cached binaries are SHA-256 checked. Mermaid is loaded through mdBook's `additional-js`; Node is not needed. When upgrading a pin, update the URL and digests together and run both checks.
+mdBook 0.5.4, Pagefind 1.6.0 and Mermaid 13.0.0 are pinned in [`pinned_tools.dart`](lib/src/pinned_tools.dart). The downloads and cached binaries are SHA-256 checked. Mermaid is loaded through mdBook's `additional-js`; Node is not needed. When upgrading a pin, update the URL and digests together and run both checks.
