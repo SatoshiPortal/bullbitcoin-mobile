@@ -180,7 +180,7 @@ class _ScannerState extends State<QrScannerWidget> {
         child: Padding(
           padding: const EdgeInsets.all(kQrActionStripPadding),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(context.bullShapes.card),
             child: ColoredBox(
               color: context.bull.onSurfaceFixed,
               child: Row(
