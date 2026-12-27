@@ -75,6 +75,28 @@ void main() {
     expect(stages, isNot(contains('refresh-schedule')));
   });
 
+  test('a VTXO found gone without a record in the pass that renews the '
+      'rest holds back neither the renewal nor the schedule', () async {
+    final stages = <String>[];
+    native.afterStage = stages.add;
+    native.inventoryOverride = [
+      ArkVtxo(
+        id: FakeOpener.firstId,
+        amount: Sats.fromInt(10000),
+        expiryHeight: 1100,
+        state: ArkVtxoState.spendable,
+      ),
+    ];
+    final pass = requireOk(await client.synchronize(account, renew: true));
+    expect(pass.failedStages, isEmpty);
+    expect(pass.submittedRounds, isNotEmpty);
+    expect(stages.last, 'refresh-schedule');
+    expect(
+      pass.snapshot.vtxos.singleWhere((v) => v.id == FakeOpener.secondId).state,
+      ArkVtxoState.unknown,
+    );
+  });
+
   for (final stage in ['ark', 'lightning', 'rounds', 'boards', 'onchain']) {
     test('a failed $stage stage holds back neither the schedule nor the '
         'wallet', () async {
