@@ -9,10 +9,10 @@ crate-type = ["cdylib", "staticlib"]
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 log = "0.4"
-# Transaction signature verification (GHSA-6jp4-8v48-cc5v guard); versions
-# already unified in the graph via boltz/lwk.
+# Transaction signature verification (GHSA-6jp4-8v48-cc5v guard).
+# LWK still uses Miniscript 12 through elements-miniscript.
 bitcoin = "0.32"
-miniscript = "12"
+miniscript = "13.2.0"
 # Binding crates live in this package; their upstream libraries stay pinned by
 # immutable revisions inside each crate so clean builds remain reproducible.
 bitbox = { path = "crates/bitbox", features = ["bull_sdk"] }

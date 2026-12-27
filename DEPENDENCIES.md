@@ -257,7 +257,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `log` | `runtime` | `0.4` |
 | [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `lwk` | `runtime` | `path: crates/lwk` |
-| [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `miniscript` | `runtime` | `12` |
+| [`rust_lib_bull_sdk`](packages/rust_bindings/rust/Cargo.toml) | `miniscript` | `runtime` | `13.2.0` |
 | [`dart_bbqr`](packages/rust_bindings/rust/crates/bbqr/Cargo.toml) | `anyhow` | `runtime` | `1.0.68` |
 | [`dart_bbqr`](packages/rust_bindings/rust/crates/bbqr/Cargo.toml) | `bbqr` | `runtime` | `git (see below)` |
 | [`dart_bbqr`](packages/rust_bindings/rust/crates/bbqr/Cargo.toml) | `extend` | `runtime` | `1.2.0` |
@@ -271,7 +271,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `bitcoin` | `runtime` | `0.32` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `lazy_static` | `runtime` | `1.5` |
-| [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `miniscript` | `runtime` | `12.0.0` |
+| [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `miniscript` | `runtime` | `13.2.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `tokio` | `runtime` | `1.40` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `anyhow` | `runtime` | `1.0.68` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip85_extended` | `runtime` | `1.1.0` |
