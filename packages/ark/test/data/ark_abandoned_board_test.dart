@@ -372,7 +372,7 @@ void main() {
     client = build(mode: ArkExecutionMode.backgroundExisting);
     // The background lane only opens for a renewal; no lot is admitted, so the
     // pass observes and proves the closure without spending.
-    child.refuseBatchAt = 0;
+    child.refuseBatchAt = child.batchAdmissions;
     final creates = native.creates;
     final pass = await client.synchronize(account, renew: true);
     expect(pass, isA<Ok>(), reason: '$pass');

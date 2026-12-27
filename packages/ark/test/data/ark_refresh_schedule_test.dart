@@ -60,14 +60,58 @@ void main() {
     expect(stages.last, 'refresh-schedule');
   });
 
-  test('schedules nothing without renewal or when the server cannot be '
-      'reached', () async {
+  test('a pass that may not renew schedules refreshes too', () async {
     final stages = <String>[];
     native.afterStage = stages.add;
     requireOk(await client.synchronize(account, renew: false));
-    expect(stages, isNot(contains('refresh-schedule')));
+    expect(native.executes, 0);
+    expect(stages.last, 'refresh-schedule');
+  });
 
-    stages.clear();
+  group('a payment', () {
+    Future<ArkOperation> pay() async {
+      final quote = requireOk(
+        await client.quote(
+          account,
+          ArkQuoteRequest.payment(
+            destination: ArkPaymentDestination(
+              kind: ArkDestinationKind.ark,
+              value: 'destination',
+            ),
+            amount: Sats.fromInt(5000),
+          ),
+        ),
+      );
+      return requireOk(
+        await client.submit(
+          account,
+          ArkSubmission.confirmQuote(operationId: 'pay', quoteId: quote.id),
+        ),
+      );
+    }
+
+    test('schedules the refresh of its change', () async {
+      final stages = <String>[];
+      native.afterStage = stages.add;
+      await pay();
+      expect(native.executes, 1);
+      expect(stages, ['refresh-schedule']);
+    });
+
+    test('stands when the schedule cannot be updated', () async {
+      native.failingStage = 'refresh-schedule';
+      final paid = await pay();
+      expect(paid.status, isNot(ArkOperationStatus.outcomeUnknown));
+      expect(
+        requireOk(await client.read(account)).operations.single.status,
+        paid.status,
+      );
+    });
+  });
+
+  test('schedules nothing when the server cannot be reached', () async {
+    final stages = <String>[];
+    native.afterStage = stages.add;
     native.failingStage = 'server';
     final pass = requireOk(await client.synchronize(account, renew: true));
     expect(pass.failedStages, contains('server'));

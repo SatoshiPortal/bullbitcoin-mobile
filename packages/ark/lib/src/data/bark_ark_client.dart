@@ -1278,19 +1278,7 @@ final class BarkArkClient implements ArkClient {
           }
         }
       }
-      // Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Asked of the policy as any other lot. Like the payout check it never fails the pass: the observation stands without it and the next pass tries again.
-      if (renew &&
-          !outOfDate() &&
-          _mayRun(account) &&
-          await childProvider.admitBatch(account) is Ok) {
-        try {
-          await session.synchronizeStage('refresh-schedule');
-        } on ArkStageDeferred {
-          // Out of budget: the next pass flushes.
-        } catch (error) {
-          if (error is Error) rethrow;
-        }
-      }
+      if (!outOfDate()) await _scheduleRefreshes(session, account);
 
       if (outOfDate() || rounds.isNotEmpty) {
         snapshot = copySnapshot(snapshot, stale: true);
@@ -1700,7 +1688,12 @@ final class BarkArkClient implements ArkClient {
       if (quote.kind == ArkOperationKind.claim) {
         return _claim(store, session, quote, operationId);
       }
-      return Ok(await _executeQuote(store, session, quote, operationId));
+      final operation = await _executeQuote(store, session, quote, operationId);
+      // Before the app can be closed on a change that nothing would renew.
+      if (quote.kind == ArkOperationKind.payment) {
+        await _scheduleRefreshes(session, account);
+      }
+      return Ok(operation);
     }, requiredSource: quote.chainSource);
   });
 
@@ -1937,6 +1930,23 @@ final class BarkArkClient implements ArkClient {
         ),
       _ => throw const ArkBoundaryException(ArkValidationFailure()),
     };
+  }
+
+  /// Keeps a refresh scheduled ahead of every VTXO's expiry, so the server refreshes while the app is closed. Asked of the policy as any other lot. Never fails what it follows: the next pass schedules what this one could not.
+  Future<void> _scheduleRefreshes(
+    ArkNativeSession session,
+    ArkAccountId account,
+  ) async {
+    if (!_mayRun(account) || await childProvider.admitBatch(account) is Err) {
+      return;
+    }
+    try {
+      await session.synchronizeStage('refresh-schedule');
+    } on ArkStageDeferred {
+      // Out of budget: the next pass schedules.
+    } catch (error) {
+      if (error is Error) rethrow;
+    }
   }
 
   Future<ArkOperation> _executeQuote(
