@@ -84,6 +84,29 @@ ArkOperationStatus scuttlePaymentMovementOutcome(
   _ => ArkOperationStatus.pending,
 };
 
+/// The outcome of a payment whose reference was never stored, because the app stopped or the server was too slow. No other payment can use its VTXOs before it is settled, so a bitcoin payment in history that used all of them is this one. A failed or canceled one can be an earlier payment that gave them back: it proves nothing.
+ArkOperationStatus? scuttleUnreferencedPaymentOutcome(
+  List<String> actualIds,
+  List<scuttle.ScuttleMovement> history,
+) {
+  if (actualIds.isEmpty) return null;
+  for (final movement in history) {
+    if (movement.kind != 'send_onchain' ||
+        !movement.inputVtxoIds.toSet().containsAll(actualIds)) {
+      continue;
+    }
+    switch (movement.status) {
+      case scuttle.ScuttleMovementStatus.pending:
+      case scuttle.ScuttleMovementStatus.successful:
+        return scuttlePaymentMovementOutcome(movement.status);
+      case scuttle.ScuttleMovementStatus.failed:
+      case scuttle.ScuttleMovementStatus.canceled:
+        continue;
+    }
+  }
+  return null;
+}
+
 ArkOperationStatus scuttleLightningSendOutcome(
   scuttle.ScuttleLightningSendStatus status,
 ) => switch (status) {

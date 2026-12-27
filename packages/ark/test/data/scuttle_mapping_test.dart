@@ -37,6 +37,16 @@ ScuttleMovement _movement({
   outputVtxoIds: outputs,
 );
 
+ScuttleMovement _bitcoin(
+  ScuttleMovementStatus status, {
+  String kind = 'send_onchain',
+}) => _movement(
+  subsystem: 'bark.offboard',
+  kind: kind,
+  status: status,
+  inputs: const ['a', 'b', 'made-on-the-way'],
+);
+
 ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
   id: id,
   amountSats: BigInt.from(1000),
@@ -601,6 +611,46 @@ void main() {
     test('needs a round id', () {
       expect(outcome(reference: null), isNull);
       expect(outcome(reference: 'x'), isNull);
+    });
+  });
+
+  group('a payment without a stored reference', () {
+    ArkOperationStatus? outcome(
+      List<ScuttleMovement> history, [
+      List<String> ids = const ['a', 'b'],
+    ]) => scuttleUnreferencedPaymentOutcome(ids, history);
+
+    test('is the bitcoin payment that used its VTXOs', () {
+      expect(
+        outcome([_bitcoin(ScuttleMovementStatus.pending)]),
+        ArkOperationStatus.pending,
+      );
+      expect(
+        outcome([_bitcoin(ScuttleMovementStatus.successful)]),
+        ArkOperationStatus.succeeded,
+      );
+    });
+
+    test('stays unknown when history does not prove it', () {
+      expect(outcome([]), isNull);
+      expect(outcome([_bitcoin(ScuttleMovementStatus.pending)], []), isNull);
+      expect(
+        outcome([_bitcoin(ScuttleMovementStatus.pending)], ['a', 'other']),
+        isNull,
+      );
+      expect(
+        outcome([_bitcoin(ScuttleMovementStatus.pending, kind: 'refresh')]),
+        isNull,
+      );
+    });
+
+    test('is never failed by an earlier payment that gave them back', () {
+      final failed = _bitcoin(ScuttleMovementStatus.failed);
+      expect(outcome([failed]), isNull);
+      expect(
+        outcome([failed, _bitcoin(ScuttleMovementStatus.pending)]),
+        ArkOperationStatus.pending,
+      );
     });
   });
 }

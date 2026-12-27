@@ -59,6 +59,19 @@ void main() {
     expect(stages.indexOf('offboards'), lessThan(stages.indexOf('onchain')));
   });
 
+  test('closing the foreground client releases what still goes on', () async {
+    requireOk(await client.synchronize(account, renew: false));
+    expect(native.released, isEmpty);
+    await client.close();
+    expect(native.released, [temp.path]);
+  });
+
+  test('closing a background client leaves it alone', () async {
+    final background = build(ArkExecutionMode.backgroundExisting);
+    await background.close();
+    expect(native.released, isEmpty);
+  });
+
   test('background does not progress offboard checkpoints', () async {
     await client.close();
     client = build(ArkExecutionMode.backgroundExisting);

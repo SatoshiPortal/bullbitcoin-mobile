@@ -2245,6 +2245,10 @@ final class BarkArkClient implements ArkClient {
   Future<void> close() async {
     _closing = true;
     await Future.wait(_inflight.toList());
+    // Only the foreground pays, so a background task must not stop what it left going on.
+    if (executionMode == ArkExecutionMode.foreground) {
+      await opener.release(storagePath);
+    }
     for (final controller in _changes.values) {
       await controller.close();
     }

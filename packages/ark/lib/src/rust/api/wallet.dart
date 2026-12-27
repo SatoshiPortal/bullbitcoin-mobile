@@ -11,9 +11,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'payments.dart';
 import 'payouts.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `validate_unsigned_board`
+// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `validate_unsigned_board`, `wallet_config`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
+
+/// Stops the payments that go on after their wallet was closed, for every wallet under `directory`. They stay saved and are resumed by the next sync.
+Future<void> stopOffboardFollowUps({required String directory}) => ScuttleCore
+    .instance
+    .api
+    .crateApiWalletStopOffboardFollowUps(directory: directory);
 
 // Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>
 abstract class ScuttleWallet implements RustOpaqueInterface {
@@ -26,7 +32,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Drives every pending Lightning receive once without waiting.
   Future<ScuttleClaimReport> claimLightningReceives();
 
-  /// Waits for an admitted operation to finish before dropping the wallet.
+  /// Waits for an admitted operation to finish before dropping the wallet. A bitcoin payment the server has not finished goes on after it: see [stop_offboard_follow_ups].
   Future<void> close();
 
   /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
@@ -223,7 +229,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required ScuttleExitProgressReview review,
   });
 
-  /// Resumes only the native offboard checkpoints from admitted payments.
+  /// Makes sure the saved bitcoin payments are followed up in the background, without waiting for the server to answer any of them.
   Future<void> progressPendingOffboards();
 
   Future<void> progressPendingRounds();
@@ -265,9 +271,8 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// A failure after native admission must be treated as an unknown outcome, not retried.
   Future<int> sendArk({required String address, required BigInt amountSats});
 
-  /// Offboards `amount_sats` to a bitcoin address. A failure after native admission must be
-  /// treated as an unknown outcome, not retried.
-  Future<ScuttleOnchainSend> sendOnchain({
+  /// Offboards `amount_sats` to a bitcoin address and returns the id of the movement that records it. When the server is slow the payment is returned while still pending, and goes on in the background. A failure after native admission must be treated as an unknown outcome, not retried.
+  Future<int> sendOnchain({
     required String address,
     required BigInt amountSats,
   });
@@ -297,7 +302,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required BigInt amountSats,
   });
 
-  /// Spendable VTXOs the wallet wants to refresh now.
+  /// Spendable VTXOs the wallet has to refresh itself, in the next round. The scheduled refresh is what renews a VTXO, so there are none before its time: only once one was missed, was never scheduled or would come too late, or when a VTXO cannot be sent again without a refresh. The library then refreshes every VTXO near its expiry along.
   Future<List<String>> vtxosToRefresh();
 }
 

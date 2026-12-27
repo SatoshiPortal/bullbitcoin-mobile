@@ -21,6 +21,7 @@ use tokio::sync::{Mutex, RwLock};
 use zeroize::Zeroizing;
 
 use super::exit::ScuttleExitProgressReview;
+use crate::offboards::{OpenedAs, SharedLocks, SharedWallet};
 
 /// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
 const BOARD_LIFETIME_BLOCKS: u16 = 4320;
@@ -106,15 +107,13 @@ pub struct ScuttleServerInfo {
 
 #[frb(opaque)]
 pub struct ScuttleWallet {
-    pub(super) wallet: Mutex<Option<ScuttleSession>>,
+    pub(crate) wallet: Mutex<Option<ScuttleSession>>,
     pub(super) account_id: String,
 }
 
 #[frb(ignore)]
-pub(super) struct ScuttleSession {
-    pub(super) wallet: Wallet,
-    pub(super) db: Arc<bark::persist::sqlite::SqliteClient>,
-    pub(super) onchain: Arc<RwLock<OnchainWallet>>,
+pub(crate) struct ScuttleSession {
+    pub(crate) shared: SharedWallet,
     pub(super) progress_review: Option<ScuttleExitProgressReview>,
     pub(super) recovery_status: ScuttleRecoveryStatus,
 }
@@ -133,10 +132,10 @@ fn map_recovery(status: bark::RecoveryStatus) -> ScuttleRecoveryStatus {
 }
 
 impl std::ops::Deref for ScuttleSession {
-    type Target = Wallet;
+    type Target = SharedWallet;
 
-    fn deref(&self) -> &Wallet {
-        &self.wallet
+    fn deref(&self) -> &SharedWallet {
+        &self.shared
     }
 }
 
@@ -168,6 +167,13 @@ pub struct ScuttleBoardResult {
     pub movement_id: u32,
     pub amount_sats: u64,
     pub vtxo_ids: Vec<String>,
+}
+
+/// Stops the payments that go on after their wallet was closed, for every wallet under `directory`. They stay saved and are resumed by the next sync.
+pub async fn stop_offboard_follow_ups(directory: String) {
+    if let Ok(directory) = PathBuf::from(directory).canonicalize() {
+        crate::offboards::stop(&directory).await;
+    }
 }
 
 impl ScuttleWallet {
@@ -211,8 +217,31 @@ impl ScuttleWallet {
         let path = path
             .canonicalize()
             .map_err(|_| "Cannot access wallet directory")?;
-        let lock = bark::lock_manager::platform_default(Some(&path), Some(seed.fingerprint()))
-            .map_err(|_| "Cannot lock wallet directory")?;
+        let opened_as = OpenedAs {
+            path: path.clone(),
+            network,
+            account_id: account_id.clone(),
+            server_address: server_address.clone(),
+            esplora_address: esplora_address.clone(),
+            cosigners,
+            minimum_cosigners,
+        };
+        if matches!(mode, OpenMode::Existing)
+            && let Some(shared) = crate::offboards::reopen(&opened_as).await
+        {
+            return Ok(Self {
+                wallet: Mutex::new(Some(ScuttleSession {
+                    shared,
+                    progress_review: None,
+                    recovery_status: ScuttleRecoveryStatus::NotRun,
+                })),
+                account_id,
+            });
+        }
+        let locks = SharedLocks(Arc::from(
+            bark::lock_manager::platform_default(Some(&path), Some(seed.fingerprint()))
+                .map_err(|_| "Cannot lock wallet directory")?,
+        ));
         let db_exists = path.join(bark::persist::sqlite::DEFAULT_DB_FILE).exists();
         match (mode, db_exists) {
             (OpenMode::New, true) => return Err("Wallet data already exists".into()),
@@ -284,7 +313,7 @@ impl ScuttleWallet {
             OpenWalletArgs {
                 datadir: Some(path),
                 persister: Some(db.clone()),
-                lock_manager: Some(lock),
+                lock_manager: Some(Box::new(locks.clone())),
                 onchain: Some(onchain.clone()),
                 create_if_not_exists: !db_exists,
                 create_without_server: allow_unreachable_server,
@@ -307,9 +336,17 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot read recovery status")?;
         Ok(Self {
             wallet: Mutex::new(Some(ScuttleSession {
-                wallet,
-                db,
-                onchain,
+                shared: SharedWallet {
+                    wallet,
+                    db,
+                    onchain,
+                    locks,
+                    opened_as,
+                    recovered: matches!(
+                        recovery_status,
+                        ScuttleRecoveryStatus::NotRun | ScuttleRecoveryStatus::Complete
+                    ),
+                },
                 progress_review: None,
                 recovery_status,
             })),
@@ -469,7 +506,7 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot sync refresh cosigner proofs".into())
     }
 
-    /// Waits for an admitted operation to finish before dropping the wallet.
+    /// Waits for an admitted operation to finish before dropping the wallet. A bitcoin payment the server has not finished goes on after it: see [stop_offboard_follow_ups].
     pub async fn close(&self) -> Result<(), String> {
         let mut guard = self.wallet.lock().await;
         drop(guard.take());

@@ -20,6 +20,9 @@ abstract interface class ArkNativeOpener {
     onOpened,
   });
   bool datadirExists(String datadir);
+
+  /// Stops what goes on after its session was closed, for every wallet under [storagePath]. Nothing is given up: the next session resumes it.
+  Future<void> release(String storagePath);
 }
 
 abstract interface class ArkStageRunner {

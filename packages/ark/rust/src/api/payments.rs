@@ -43,11 +43,6 @@ pub struct ScuttlePaymentRequest {
     pub options: Vec<ScuttlePaymentOption>,
 }
 
-pub struct ScuttleOnchainSend {
-    pub txid: String,
-    pub movement_id: u32,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScuttleLightningSendStatus {
     Unknown,
@@ -247,33 +242,22 @@ impl ScuttleWallet {
             .map_err(|_| "Payment outcome unknown".into())
     }
 
-    /// Offboards `amount_sats` to a bitcoin address. A failure after native admission must be
-    /// treated as an unknown outcome, not retried.
-    pub async fn send_onchain(
-        &self,
-        address: String,
-        amount_sats: u64,
-    ) -> Result<ScuttleOnchainSend, String> {
+    /// Offboards `amount_sats` to a bitcoin address and returns the id of the movement that records it. When the server is slow the payment is returned while still pending, and goes on in the background. A failure after native admission must be treated as an unknown outcome, not retried.
+    pub async fn send_onchain(&self, address: String, amount_sats: u64) -> Result<u32, String> {
         let amount = amount(amount_sats)?;
         let guard = self.wallet.lock().await;
-        let wallet = guard.as_ref().ok_or("Wallet closed")?;
-        let address = bitcoin_address(wallet, &address).await?;
-        wallet
-            .send_onchain(address, amount)
+        let session = guard.as_ref().ok_or("Wallet closed")?;
+        let address = bitcoin_address(session, &address).await?;
+        crate::offboards::send(&session.shared, address, amount)
             .await
-            .map(|result| ScuttleOnchainSend {
-                txid: result.txid.to_string(),
-                movement_id: result.movement_id.0,
-            })
             .map_err(|_| "Payment outcome unknown".into())
     }
 
-    /// Resumes only the native offboard checkpoints from admitted payments.
+    /// Makes sure the saved bitcoin payments are followed up in the background, without waiting for the server to answer any of them.
     pub async fn progress_pending_offboards(&self) -> Result<(), String> {
         let guard = self.wallet.lock().await;
-        let wallet = guard.as_ref().ok_or("Wallet closed")?;
-        wallet
-            .sync_pending_offboards()
+        let session = guard.as_ref().ok_or("Wallet closed")?;
+        crate::offboards::follow_up(&session.shared)
             .await
             .map_err(|_| "Cannot progress offboards".into())
     }
