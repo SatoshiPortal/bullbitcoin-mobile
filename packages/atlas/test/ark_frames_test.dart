@@ -512,7 +512,7 @@ void main() {
     ]);
     expect(
       find.bySemanticsLabel(
-        '150,000 sats, Expiring · in ~2 days. Show details',
+        '150,000 sats, Expiring · in ~23 hours. Show details',
       ),
       findsOneWidget,
     );
@@ -533,14 +533,14 @@ void main() {
     expect(detail.tone, ArkVtxoDetailTone.expiring);
     expect(
       find.text(
-        'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
+        'Less than 144 blocks left. Renew now so this VTXO does not expire.',
       ),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await mountRefreshFrame(tester, 'ark-info');
     expect(find.text('Auto-renew before expiry'), findsOneWidget);
-    expect(find.text('1,008 blocks (~7 days)'), findsOneWidget);
+    expect(find.text('144 blocks (~1 day)'), findsOneWidget);
   });
 
   testWidgets('Ark VTXO of an unknown state shows its state, not an expiry', (
