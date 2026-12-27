@@ -599,7 +599,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \
@@ -646,7 +646,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \
@@ -711,7 +711,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \
